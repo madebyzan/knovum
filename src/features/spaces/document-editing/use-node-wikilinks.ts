@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/vue-query";
 import { computed, type Ref } from "vue";
 
 import { queryClient } from "../../../foundation/query/query-client";
-import { getNodeWikiLinks } from "../knowledge/wikilink-operations";
+import { loadNodeWikiLinks } from "../knowledge/wikilink-operations";
 import { nodeWikiLinksKey } from "../structure/wikilinks-query";
 
 /**
@@ -20,7 +20,7 @@ export function useNodeWikiLinks(
       queryFn: async () => {
         const currentSpaceId = spaceId();
         if (!currentSpaceId) return { backlinks: [], unresolvedMentions: [], outgoing: [] };
-        return getNodeWikiLinks(currentSpaceId, nodeId());
+        return loadNodeWikiLinks(currentSpaceId, nodeId());
       },
       enabled: computed(() => Boolean(active.value && spaceId() && nodeId())),
       staleTime: 30_000,

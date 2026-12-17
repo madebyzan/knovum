@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import SpaceReaderInfoSurface from "./SpaceReaderInfoSurface.vue";
+import SpaceReaderInspectionSurface from "./SpaceReaderInspectionSurface.vue";
 
 defineProps<{
   node: SpaceCanvasNode;
@@ -29,11 +29,11 @@ const emit = defineEmits<{
         data-reader-ignore-selection
         class="absolute inset-y-0 right-0 z-20 w-[min(22rem,88%)] border-l border-stroke-divider bg-surface-panel shadow-xl"
       >
-        <SpaceReaderInfoSurface :node="node" />
+        <SpaceReaderInspectionSurface :node="node" />
       </div>
     </Transition>
   </template>
-  <SpaceReaderInfoSurface v-else class="absolute inset-0 z-10" :node="node" />
+  <SpaceReaderInspectionSurface v-else class="absolute inset-0 z-10" :node="node" />
 </template>
 
 <style scoped>

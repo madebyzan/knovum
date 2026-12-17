@@ -3,7 +3,7 @@ import type { Node as ProseMirrorNode, Schema } from "@tiptap/pm/model";
 import { TextSelection } from "@tiptap/pm/state";
 
 import type { EditorialSplitSide } from "../../../shared/rich-content/editorial-split";
-import { parseImageCardCaption } from "../../../shared/rich-content/image-group-layout";
+import { parseImageGroupCaption } from "../../../shared/rich-content/image-group-layout";
 import { isVideoMediaUrl } from "../../../shared/rich-content/markdown-media";
 import type { ImageContent } from "../rich-text/tiptap-images";
 
@@ -92,7 +92,7 @@ export function mergeAdjacentImagesIntoGroup(editor: Editor, getPos: () => numbe
 function buildInitialSplitProse(schema: Schema, rawAlt: string): ProseMirrorNode[] {
   const paragraph = schema.nodes.paragraph!;
   const heading = schema.nodes.heading;
-  const { title, description } = parseImageCardCaption(rawAlt);
+  const { title, description } = parseImageGroupCaption(rawAlt);
   const blocks: ProseMirrorNode[] = [];
   if (title && heading) blocks.push(heading.create({ level: 3 }, schema.text(title)));
   else if (title) blocks.push(paragraph.create(null, schema.text(title)));

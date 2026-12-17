@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { isFileDropInside, listenForFileDrops } from "../../../../../foundation/desktop/file-drop";
+import { isFileDropInside, listenFileDrops } from "../../../../../foundation/desktop/file-drop";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import { createAsyncDisposer } from "../../../../../foundation/lifecycle/async-disposer";
 import type { SpaceImportSourceAccess } from "../../../assets/asset-operations";
@@ -138,7 +138,7 @@ export function useSpaceCanvasImports(dropTarget: MaybeRefOrGetter<HTMLElement |
   onMounted(() => {
     void fileDropListener
       .attach(
-        listenForFileDrops({
+        listenFileDrops({
           hover(active, position) {
             fileHover.value =
               active && operations.allows("create") && isFileDropInside(toValue(dropTarget), position);
