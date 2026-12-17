@@ -53,15 +53,19 @@ export const useShortcutsStore = defineStore("shortcuts", () => {
         for (const status of statuses) {
           applyGlobalStatus(status);
         }
-        for (const action of GLOBAL_ACTIONS) {
+        const customGlobalEntries = GLOBAL_ACTIONS.flatMap((action) => {
           const custom = customShortcuts[action];
-          if (!custom) continue;
-          const updated = await invokeCommand<GlobalShortcutStatus>("plugin:desktop|set_global_shortcut", {
-            action,
-            shortcut: toGlobalAccelerator(custom),
-          });
-          applyGlobalStatus(updated);
-        }
+          return custom ? [{ action, custom }] : [];
+        });
+        const synced = await Promise.all(
+          customGlobalEntries.map(({ action, custom }) =>
+            invokeCommand<GlobalShortcutStatus>("plugin:desktop|set_global_shortcut", {
+              action,
+              shortcut: toGlobalAccelerator(custom),
+            }),
+          ),
+        );
+        for (const status of synced) applyGlobalStatus(status);
       } catch (error) {
         void logError(`Failed to sync global shortcuts: ${formatErrorDiagnostic(error)}`);
       }
@@ -123,15 +127,15 @@ export const useShortcutsStore = defineStore("shortcuts", () => {
   async function resetAll() {
     for (const key of Object.keys(customShortcuts)) delete customShortcuts[key];
     await persist();
-    for (const action of GLOBAL_ACTIONS) {
-      try {
-        const status = await invokeCommand<GlobalShortcutStatus>("plugin:desktop|reset_global_shortcut", {
+    const statuses = await Promise.all(
+      GLOBAL_ACTIONS.map((action) =>
+        invokeCommand<GlobalShortcutStatus>("plugin:desktop|reset_global_shortcut", {
           action,
-        });
-        applyGlobalStatus(status);
-      } catch {
-        // Best-effort reset on unsupported platforms
-      }
+        }).catch(() => undefined),
+      ),
+    );
+    for (const status of statuses) {
+      if (status) applyGlobalStatus(status);
     }
   }
 

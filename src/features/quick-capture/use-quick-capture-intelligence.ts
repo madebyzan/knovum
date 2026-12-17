@@ -13,6 +13,12 @@ export interface SuggestedDestination {
   readonly reasonTitle: string;
 }
 
+interface QueuedMatch {
+  readonly trimmed: string;
+  readonly normalized: string;
+  readonly gen: number;
+}
+
 const PASTE_MATCH_DELAY_MS = 160;
 const TYPING_SETTLE_DELAY_MS = 650;
 const INDICATOR_DELAY_MS = 80;
@@ -44,12 +50,8 @@ function extractCandidateDestinations(
     seen.add(spaceId);
     results.push({ spaceId, spaceTitle, reasonTitle: reasonTitle.trim() });
   };
-  for (const item of response.related) {
-    pushCandidate(item.spaceId, item.spaceTitle, item.title);
-  }
-  for (const item of response.objects) {
-    pushCandidate(item.spaceId, item.spaceTitle, item.title);
-  }
+  for (const item of response.related) pushCandidate(item.spaceId, item.spaceTitle, item.title);
+  for (const item of response.objects) pushCandidate(item.spaceId, item.spaceTitle, item.title);
   const needle = trimmed.toLowerCase();
   for (const dest of destinations) {
     if (dest.kind === "inbox") continue;
@@ -77,7 +79,7 @@ export function useQuickCaptureIntelligence(options: {
   let inFlight = false;
   let lastObservedLength = 0;
   let lastQueriedNormalized = "";
-  let pendingQuery: { trimmed: string; normalized: string; gen: number } | null = null;
+  let pendingQuery: QueuedMatch | null = null;
   let matchTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
   let indicatorTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
 
@@ -91,15 +93,18 @@ export function useQuickCaptureIntelligence(options: {
     );
   });
 
+  function clearIndicatorTimer() {
+    if (indicatorTimer === null) return;
+    globalThis.clearTimeout(indicatorTimer);
+    indicatorTimer = null;
+  }
+
   function clearTimers() {
     if (matchTimer !== null) {
       globalThis.clearTimeout(matchTimer);
       matchTimer = null;
     }
-    if (indicatorTimer !== null) {
-      globalThis.clearTimeout(indicatorTimer);
-      indicatorTimer = null;
-    }
+    clearIndicatorTimer();
   }
 
   function clearIntelligence() {
@@ -122,6 +127,30 @@ export function useQuickCaptureIntelligence(options: {
     dismissedSpaceIds.value = next;
   }
 
+  function applyMatchResponse(response: KnowledgeMatchResponse, trimmed: string) {
+    duplicateMatch.value = response.duplicates[0] ?? null;
+    candidates.value = options.destinationPinned.value
+      ? []
+      : extractCandidateDestinations(
+          response,
+          options.destinations.value,
+          trimmed,
+          options.selectedDestination.value.spaceId,
+        );
+  }
+
+  function settleMatch(currentGen: number) {
+    inFlight = false;
+    clearIndicatorTimer();
+    const queued = pendingQuery;
+    pendingQuery = null;
+    if (queued && queued.gen === generation && queued.normalized !== lastQueriedNormalized) {
+      void runMatch(queued.trimmed, queued.normalized, queued.gen);
+      return;
+    }
+    if (currentGen === generation) isMatching.value = false;
+  }
+
   async function runMatch(trimmed: string, normalized: string, currentGen: number) {
     if (inFlight) {
       pendingQuery = { trimmed, normalized, gen: currentGen };
@@ -140,31 +169,11 @@ export function useQuickCaptureIntelligence(options: {
         query: trimmed.slice(0, 240),
         limit: 6,
       });
-      if (currentGen !== generation) return;
-      duplicateMatch.value = response.duplicates[0] ?? null;
-      candidates.value = options.destinationPinned.value
-        ? []
-        : extractCandidateDestinations(
-            response,
-            options.destinations.value,
-            trimmed,
-            options.selectedDestination.value.spaceId,
-          );
+      if (currentGen === generation) applyMatchResponse(response, trimmed);
     } catch {
       // Non-blocking intelligence hint
     } finally {
-      inFlight = false;
-      if (indicatorTimer !== null) {
-        globalThis.clearTimeout(indicatorTimer);
-        indicatorTimer = null;
-      }
-      const queued = pendingQuery;
-      pendingQuery = null;
-      if (queued && queued.gen === generation && queued.normalized !== lastQueriedNormalized) {
-        void runMatch(queued.trimmed, queued.normalized, queued.gen);
-      } else if (currentGen === generation) {
-        isMatching.value = false;
-      }
+      settleMatch(currentGen);
     }
   }
 
@@ -173,7 +182,6 @@ export function useQuickCaptureIntelligence(options: {
     const trimmed = rawValue.trim();
     const prevLength = lastObservedLength;
     lastObservedLength = trimmed.length;
-
     if (!hasEnoughQueryChars(trimmed)) {
       clearIntelligence();
       return;
@@ -192,14 +200,9 @@ export function useQuickCaptureIntelligence(options: {
     }, delayMs);
   }
 
-  watch(options.inputText, (value) => {
-    scheduleFromInput(value, false);
-  });
-
+  watch(options.inputText, (value) => scheduleFromInput(value, false));
   watch(options.isComposing, (composing) => {
-    if (!composing) {
-      scheduleFromInput(options.inputText.value, true);
-    }
+    if (!composing) scheduleFromInput(options.inputText.value, true);
   });
 
   onScopeDispose(clearIntelligence);

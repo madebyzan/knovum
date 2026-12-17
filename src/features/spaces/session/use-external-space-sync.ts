@@ -6,7 +6,7 @@ import type { QuickCaptureNavigatePayload } from "../../../shared/contracts/gene
 import { tauriEvents } from "../../../shared/contracts/generated/core/tauri-events";
 import { scheduleSpaceKnowledgeIndex } from "../structure/indexing/index-scheduler";
 import { invalidateSpaceWikiLinks } from "../structure/wikilinks-query";
-import { revealSpaceNode } from "./canvas/selection-actions";
+import { getCanvasEditorSession } from "./canvas/editor-session";
 import { refreshSpace } from "./space-session-actions";
 import type { SpaceSessionContext } from "./space-session-context";
 import { openSpace } from "./workbench-navigation-actions";
@@ -39,7 +39,7 @@ export function useExternalSpaceSync(context: SpaceSessionContext) {
     () =>
       context.spaces.value
         .filter((space) => !space.archivedAt && space.kind !== "inbox")
-        .sort((left, right) => right.lastOpenedAt - left.lastOpenedAt)
+        .toSorted((left, right) => right.lastOpenedAt - left.lastOpenedAt)
         .slice(0, MAX_TRAY_RECENT_SPACES)
         .map((space) => ({ spaceId: space.id, title: space.title })),
     (recentSpaces) => {
@@ -77,6 +77,6 @@ async function handleQuickCaptureNavigate(
     await refreshSpace(context);
   }
   if (payload.nodeId) {
-    revealSpaceNode(payload.nodeId, "focus");
+    getCanvasEditorSession().reveal([payload.nodeId], "focus");
   }
 }

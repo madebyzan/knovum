@@ -7,8 +7,8 @@ import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { getProductShortcuts } from "../../../foundation/shortcuts/shortcut-catalog";
 import { useShortcutsStore } from "../../../foundation/shortcuts/shortcut-store";
 import type { CommandCategory } from "../../../shared/contracts/app-command";
-import { fuzzySearchThreshold } from "../../../shared/contracts/fuzzy-search-threshold";
 import type { GlobalShortcutAction } from "../../../shared/contracts/generated/core/GlobalShortcutAction";
+import { fuzzySearchThreshold } from "../../../shared/contracts/fuzzy-search-threshold";
 
 const CATEGORIES: readonly CommandCategory[] = ["general", "navigation", "canvas", "editing"];
 
@@ -57,14 +57,17 @@ export function useShortcutsEditor() {
   const globalCommands = computed<EditorShortcutItem[]>(() => {
     return getProductShortcuts()
       .filter((item) => item.isGlobal)
-      .map((item) => ({
-        id: item.id,
-        title: t(item.titleKey),
-        ...(item.descriptionKey ? { description: t(item.descriptionKey) } : {}),
-        shortcut: item.defaultShortcut,
-        category: item.category,
-        isGlobal: true,
-      }));
+      .map((item) => {
+        const entry: EditorShortcutItem = {
+          id: item.id,
+          title: t(item.titleKey),
+          shortcut: item.defaultShortcut,
+          category: item.category,
+          isGlobal: true,
+        };
+        if (item.descriptionKey) entry.description = t(item.descriptionKey);
+        return entry;
+      });
   });
 
   const inAppCommands = computed<EditorShortcutItem[]>(() => {

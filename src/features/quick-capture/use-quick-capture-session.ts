@@ -17,6 +17,8 @@ import {
 } from "./quick-capture-ipc";
 import {
   canUndoCaptureReceipt,
+  createInboxDestination,
+  DEFAULT_CAPTURE_DESTINATION,
   executeQuickCaptureSubmission,
   undoQuickCaptureReceipt,
   type CaptureReceipt,
@@ -28,28 +30,12 @@ import { useQuickCaptureIntelligence } from "./use-quick-capture-intelligence";
 const AUTO_HIDE_DELAY_MS = 1650;
 const DESTINATION_FLASH_MS = 560;
 
-function destinationFromInbox(inbox: QuickCaptureDestination): SelectedDestination {
-  return {
-    spaceId: inbox.spaceId,
-    spaceTitle: inbox.title,
-    isInbox: true,
-    sectionId: null,
-    sectionTitle: null,
-  };
-}
-
 export function useQuickCaptureSession(focusInput: () => void) {
   const inputText = shallowRef("");
   const isComposing = shallowRef(false);
   const sourceApp = shallowRef<string | null>(null);
   const destinations = shallowRef<QuickCaptureDestination[]>([]);
-  const selectedDestination = shallowRef<SelectedDestination>({
-    spaceId: null,
-    spaceTitle: "Inbox",
-    isInbox: true,
-    sectionId: null,
-    sectionTitle: null,
-  });
+  const selectedDestination = shallowRef<SelectedDestination>(DEFAULT_CAPTURE_DESTINATION);
   const destinationPinned = shallowRef(false);
   const destinationHighlighted = shallowRef(false);
   const pickerOpen = shallowRef(false);
@@ -71,9 +57,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
   const autoHide = useTimeoutFn(
     () => void hideQuickCaptureWindow({ restoreFocus: true }),
     AUTO_HIDE_DELAY_MS,
-    {
-      immediate: false,
-    },
+    { immediate: false },
   );
   const clearDestFlash = useTimeoutFn(() => (destinationHighlighted.value = false), DESTINATION_FLASH_MS, {
     immediate: false,
@@ -98,6 +82,17 @@ export function useQuickCaptureSession(focusInput: () => void) {
     intelligence.clearIntelligence();
   }
 
+  async function refreshDestinations() {
+    try {
+      const list = await listDestinations();
+      destinations.value = list;
+      const inbox = list.find((item) => item.kind === "inbox");
+      if (!destinationPinned.value && inbox) selectedDestination.value = createInboxDestination(inbox);
+    } catch {
+      // Non-blocking destination refresh
+    }
+  }
+
   function refreshOnOpen(nextSourceApp: string | null) {
     autoHide.stop();
     sourceApp.value = nextSourceApp;
@@ -109,13 +104,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
 
     void syncQuickCaptureAppearance().catch(() => undefined);
     void attachments.refreshClipboard().catch(() => undefined);
-    void listDestinations()
-      .then((list) => {
-        destinations.value = list;
-        const inbox = list.find((item) => item.kind === "inbox");
-        if (!destinationPinned.value && inbox) selectedDestination.value = destinationFromInbox(inbox);
-      })
-      .catch(() => undefined);
+    void refreshDestinations();
   }
 
   function togglePicker() {
@@ -241,6 +230,8 @@ export function useQuickCaptureSession(focusInput: () => void) {
   });
 
   return {
+    ...attachments,
+    ...intelligence,
     inputText,
     isComposing,
     sourceApp,
@@ -265,18 +256,5 @@ export function useQuickCaptureSession(focusInput: () => void) {
     pauseAutoHide: autoHide.stop,
     resizeWindow: resizeQuickCaptureWindow,
     startDragging: startPanelDragging,
-    attachedImage: attachments.attachedImage,
-    attachedFiles: attachments.attachedFiles,
-    clipboardSnapshot: attachments.clipboardSnapshot,
-    insertClipboardContent: attachments.insertClipboardContent,
-    dismissClipboardWhisper: attachments.dismissClipboardWhisper,
-    removeAttachedImage: attachments.removeAttachedImage,
-    removeAttachedFile: attachments.removeAttachedFile,
-    browseFiles: attachments.browseFiles,
-    handleImagePaste: attachments.handleImagePaste,
-    duplicateMatch: intelligence.duplicateMatch,
-    suggestedDestination: intelligence.suggestedDestination,
-    isMatching: intelligence.isMatching,
-    dismissSuggestion: intelligence.dismissSuggestion,
   };
 }

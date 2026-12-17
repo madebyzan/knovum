@@ -92,14 +92,18 @@ export function useQuickCaptureAttachments(options: {
 
   function handleImagePaste(file: File) {
     const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== "string") return;
-      attachedImage.value = {
-        base64Data: reader.result,
-        contentType: file.type || "image/png",
-        fileName: file.name || `pasted-${Date.now()}.png`,
-      };
-    };
+    reader.addEventListener(
+      "load",
+      () => {
+        if (typeof reader.result !== "string") return;
+        attachedImage.value = {
+          base64Data: reader.result,
+          contentType: file.type || "image/png",
+          fileName: file.name || `pasted-${Date.now()}.png`,
+        };
+      },
+      { once: true },
+    );
     reader.readAsDataURL(file);
   }
 

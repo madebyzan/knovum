@@ -17,38 +17,40 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const summary = computed(() => {
-  if (props.snapshot.files.length > 0) {
-    const first = fileNameFromPath(props.snapshot.files[0] ?? "");
-    const extra = props.snapshot.files.length - 1;
-    return {
-      kind: "file" as const,
-      label: extra > 0 ? `${first} +${extra}` : first,
-    };
-  }
-  if (props.snapshot.imageDataUrl) {
-    const dims =
-      props.snapshot.imageWidth && props.snapshot.imageHeight
-        ? `${props.snapshot.imageWidth}×${props.snapshot.imageHeight}`
-        : "";
-    return {
-      kind: "image" as const,
-      label: dims ? `${t("quickCapture.clipboard.image")} · ${dims}` : t("quickCapture.clipboard.image"),
-    };
-  }
-  const text = (props.snapshot.text ?? "").trim().replace(/\s+/g, " ");
+function summarizeFiles(files: readonly string[]) {
+  const first = fileNameFromPath(files[0] ?? "");
+  const extra = files.length - 1;
+  return { kind: "file" as const, label: extra > 0 ? `${first} +${extra}` : first };
+}
+
+function summarizeImage(snapshot: SpaceClipboardContent, imageLabel: string) {
+  const hasDims = Boolean(snapshot.imageWidth && snapshot.imageHeight);
+  return {
+    kind: "image" as const,
+    label: hasDims ? `${imageLabel} · ${snapshot.imageWidth}×${snapshot.imageHeight}` : imageLabel,
+  };
+}
+
+function summarizeText(rawText: string | null) {
+  const text = (rawText ?? "").trim().replace(/\s+/g, " ");
   const isUrl = /^https?:\/\/\S+$/i.test(text);
   return {
     kind: isUrl ? ("url" as const) : ("text" as const),
     label: text.length > 64 ? `${text.slice(0, 64)}…` : text,
   };
+}
+
+const summary = computed(() => {
+  if (props.snapshot.files.length > 0) return summarizeFiles(props.snapshot.files);
+  if (props.snapshot.imageDataUrl) return summarizeImage(props.snapshot, t("quickCapture.clipboard.image"));
+  return summarizeText(props.snapshot.text);
 });
 </script>
 
 <template>
   <div class="px-4 pb-2.5">
     <div
-      class="group flex h-8 items-center gap-1.5 rounded-md bg-surface-muted/75 pr-1.5 pl-2.5 text-caption ring-1 ring-stroke-default/70 transition-colors duration-150 ease-standard ring-inset hover:bg-surface-control-hover hover:ring-stroke-default-hover"
+      class="group flex h-8 items-center gap-1.5 rounded-md bg-surface-muted/75 pl-2.5 pr-1.5 text-caption ring-1 ring-inset ring-stroke-default/70 transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:ring-stroke-default-hover"
     >
       <button
         type="button"
@@ -62,16 +64,8 @@ const summary = computed(() => {
           alt=""
           class="size-5 shrink-0 rounded object-cover ring-1 ring-stroke-default"
         />
-        <Link2
-          v-else-if="summary.kind === 'url'"
-          :stroke-width="1.65"
-          class="size-3.5 shrink-0 text-fg-accent"
-        />
-        <FileText
-          v-else-if="summary.kind === 'file'"
-          :stroke-width="1.65"
-          class="size-3.5 shrink-0 text-fg-tertiary"
-        />
+        <Link2 v-else-if="summary.kind === 'url'" :stroke-width="1.65" class="size-3.5 shrink-0 text-fg-accent" />
+        <FileText v-else-if="summary.kind === 'file'" :stroke-width="1.65" class="size-3.5 shrink-0 text-fg-tertiary" />
         <Clipboard v-else :stroke-width="1.65" class="size-3.5 shrink-0 text-fg-tertiary" />
 
         <span class="shrink-0 text-caption-sm text-fg-tertiary">

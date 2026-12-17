@@ -1,4 +1,5 @@
 import type { CaptureOutcome } from "../../shared/contracts/generated/spaces/CaptureOutcome";
+import type { QuickCaptureDestination } from "../../shared/contracts/generated/spaces/QuickCaptureDestination";
 import {
   buildCaptureContent,
   extractInlineTags,
@@ -18,6 +19,24 @@ export interface SelectedDestination {
   readonly isInbox: boolean;
   readonly sectionId: string | null;
   readonly sectionTitle: string | null;
+}
+
+export const DEFAULT_CAPTURE_DESTINATION: SelectedDestination = {
+  spaceId: null,
+  spaceTitle: "Inbox",
+  isInbox: true,
+  sectionId: null,
+  sectionTitle: null,
+};
+
+export function createInboxDestination(inbox: QuickCaptureDestination): SelectedDestination {
+  return {
+    spaceId: inbox.spaceId,
+    spaceTitle: inbox.title,
+    isInbox: true,
+    sectionId: null,
+    sectionTitle: null,
+  };
 }
 
 export interface CaptureReceipt {
@@ -49,11 +68,11 @@ export async function executeQuickCaptureSubmission(
   const sectionId = input.destination.sectionId;
   const idempotencyKey = `qc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-  const outcomes: CaptureOutcome[] = [];
+  let outcomes: CaptureOutcome[];
   if (input.attachedFiles.length > 0) {
-    for (const file of input.attachedFiles) {
-      outcomes.push(
-        await captureQuickFile({
+    outcomes = await Promise.all(
+      input.attachedFiles.map((file) =>
+        captureQuickFile({
           filePath: file.filePath,
           spaceId,
           sectionId,
@@ -61,10 +80,10 @@ export async function executeQuickCaptureSubmission(
           tags,
           idempotencyKey: `${idempotencyKey}-${file.fileName}`,
         }),
-      );
-    }
+      ),
+    );
   } else if (input.attachedImage) {
-    outcomes.push(
+    outcomes = [
       await captureQuickImageBytes({
         base64Data: input.attachedImage.base64Data,
         contentType: input.attachedImage.contentType,
@@ -75,10 +94,13 @@ export async function executeQuickCaptureSubmission(
         tags,
         idempotencyKey,
       }),
-    );
+    ];
   } else {
-    const content = buildCaptureContent(cleanedText || input.inputText.trim(), input.sourceApp ?? undefined);
-    outcomes.push(
+    const content = buildCaptureContent(
+      cleanedText || input.inputText.trim(),
+      input.sourceApp ?? undefined,
+    );
+    outcomes = [
       await captureQuickContent({
         spaceId,
         sectionId,
@@ -87,7 +109,7 @@ export async function executeQuickCaptureSubmission(
         idempotencyKey,
         content,
       }),
-    );
+    ];
   }
 
   return {
@@ -100,13 +122,17 @@ export async function executeQuickCaptureSubmission(
 
 export function canUndoCaptureReceipt(receipt: CaptureReceipt): boolean {
   if (receipt.undone) return false;
-  return receipt.outcomes.some((outcome) => outcome.editRevision !== null && !outcome.alreadyExists);
+  return receipt.outcomes.some(
+    (outcome) => outcome.editRevision !== null && !outcome.alreadyExists,
+  );
 }
 
 export async function undoQuickCaptureReceipt(receipt: CaptureReceipt): Promise<void> {
-  for (let index = receipt.outcomes.length - 1; index >= 0; index -= 1) {
-    const outcome = receipt.outcomes[index];
-    if (!outcome || outcome.editRevision === null || outcome.alreadyExists) continue;
-    await undoQuickCapture(outcome.spaceId, outcome.editRevision);
-  }
+  const reversible = receipt.outcomes
+    .filter((outcome) => outcome.editRevision !== null && !outcome.alreadyExists)
+    .toReversed();
+  await reversible.reduce<Promise<void>>(
+    (chain, outcome) => chain.then(() => undoQuickCapture(outcome.spaceId, outcome.editRevision!)),
+    Promise.resolve(),
+  );
 }
