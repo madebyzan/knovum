@@ -17,7 +17,10 @@
   },
   "intelligence": {
     "duplicateIn": "Ya guardado en {space}",
-    "suggestSpace": "Sugerido: {space}"
+    "suggestSpace": "Sugerido: {space}",
+    "matching": "Buscando espacio relacionado…",
+    "matchedReason": "Relacionado con «{title}»",
+    "dismissSuggestion": "Descartar sugerencia"
   },
   "status": {
     "savedTo": "Guardado en {destination}",

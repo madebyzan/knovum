@@ -163,6 +163,7 @@ function handlePaste(event: ClipboardEvent) {
         :destination="session.selectedDestination.value"
         :source-app="session.sourceApp.value"
         :detected-kind="session.detectedKind.value"
+        :highlighted="session.destinationHighlighted.value"
         @open-picker="session.pickerOpen.value = true"
         @dismiss="session.dismissPanel()"
         @drag-start="session.startDragging"
@@ -204,8 +205,10 @@ function handlePaste(event: ClipboardEvent) {
       <QuickCaptureIntelligenceBar
         :duplicate="session.duplicateMatch.value"
         :suggestion="session.suggestedDestination.value"
+        :matching="session.isMatching.value"
         @open-duplicate="(spaceId, nodeId) => session.openInMainWindow(spaceId, nodeId)"
         @accept-suggestion="session.acceptSuggestion"
+        @dismiss-suggestion="session.dismissSuggestion"
       />
 
       <QuickCaptureStatusToast

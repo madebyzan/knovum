@@ -17,7 +17,10 @@
   },
   "intelligence": {
     "duplicateIn": "已儲存在「{space}」",
-    "suggestSpace": "建議歸檔至：{space}"
+    "suggestSpace": "建議歸檔至：{space}",
+    "matching": "正在比對相關空間…",
+    "matchedReason": "關聯「{title}」",
+    "dismissSuggestion": "忽略建議"
   },
   "status": {
     "savedTo": "已儲存至 {destination}",

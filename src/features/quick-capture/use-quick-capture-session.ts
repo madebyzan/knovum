@@ -26,15 +26,10 @@ import { useQuickCaptureAttachments } from "./use-quick-capture-attachments";
 import { useQuickCaptureIntelligence } from "./use-quick-capture-intelligence";
 
 const AUTO_HIDE_DELAY_MS = 1650;
+const DESTINATION_FLASH_MS = 560;
 
 function destinationFromInbox(inbox: QuickCaptureDestination): SelectedDestination {
-  return {
-    spaceId: inbox.spaceId,
-    spaceTitle: inbox.title,
-    isInbox: true,
-    sectionId: null,
-    sectionTitle: null,
-  };
+  return { spaceId: inbox.spaceId, spaceTitle: inbox.title, isInbox: true, sectionId: null, sectionTitle: null };
 }
 
 export function useQuickCaptureSession(focusInput: () => void) {
@@ -49,6 +44,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
     sectionTitle: null,
   });
   const destinationPinned = shallowRef(false);
+  const destinationHighlighted = shallowRef(false);
   const pickerOpen = shallowRef(false);
   const saving = shallowRef(false);
   const errorMessage = shallowRef<string | null>(null);
@@ -58,7 +54,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
   const unlisteners: Array<() => void> = [];
 
   const attachments = useQuickCaptureAttachments({ inputText, focusInput });
-  const { duplicateMatch, suggestedDestination, clearIntelligence } = useQuickCaptureIntelligence({
+  const intelligence = useQuickCaptureIntelligence({
     inputText,
     selectedDestination,
     destinationPinned,
@@ -66,25 +62,28 @@ export function useQuickCaptureSession(focusInput: () => void) {
   const autoHide = useTimeoutFn(() => void hideQuickCaptureWindow(true), AUTO_HIDE_DELAY_MS, {
     immediate: false,
   });
+  const clearDestFlash = useTimeoutFn(
+    () => {
+      destinationHighlighted.value = false;
+    },
+    DESTINATION_FLASH_MS,
+    { immediate: false },
+  );
 
   const parsedTags = computed(() => extractInlineTags(inputText.value).tags);
   const detectedKind = computed(() =>
-    detectCaptureKind(
-      inputText.value,
-      attachments.attachedImage.value,
-      attachments.attachedFiles.value,
-    ),
+    detectCaptureKind(inputText.value, attachments.attachedImage.value, attachments.attachedFiles.value),
+  );
+  const hasComposerContent = computed(
+    () =>
+      inputText.value.trim().length > 0 ||
+      attachments.attachedImage.value !== undefined ||
+      attachments.attachedFiles.value.length > 0,
   );
   const hasClipboardWhisper = computed(
     () => receipt.value === null && attachments.hasClipboardWhisper.value,
   );
-  const canSubmit = computed(
-    () =>
-      !saving.value &&
-      (inputText.value.trim().length > 0 ||
-        attachments.attachedImage.value !== undefined ||
-        attachments.attachedFiles.value.length > 0),
-  );
+  const canSubmit = computed(() => !saving.value && hasComposerContent.value);
 
   watch(inputText, (value) => {
     if (!saving.value && receipt.value && value.length > 0) receipt.value = null;
@@ -94,7 +93,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
     inputText.value = "";
     attachments.clearAttachments();
     errorMessage.value = null;
-    clearIntelligence();
+    intelligence.clearIntelligence();
   }
 
   function refreshOnOpen(nextSourceApp: string | null) {
@@ -103,6 +102,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
     pickerOpen.value = false;
     errorMessage.value = null;
     receipt.value = null;
+    if (!hasComposerContent.value) destinationPinned.value = false;
     focusInput();
 
     void syncQuickCaptureAppearance().catch(() => undefined);
@@ -140,12 +140,11 @@ export function useQuickCaptureSession(focusInput: () => void) {
     selectedDestination.value = next;
     destinationPinned.value = true;
     pickerOpen.value = false;
-    suggestedDestination.value = null;
     focusInput();
   }
 
   function acceptSuggestion() {
-    const suggestion = suggestedDestination.value;
+    const suggestion = intelligence.suggestedDestination.value;
     if (!suggestion) return;
     const matched = destinations.value.find((item) => item.spaceId === suggestion.spaceId);
     selectDestination({
@@ -155,6 +154,8 @@ export function useQuickCaptureSession(focusInput: () => void) {
       sectionId: null,
       sectionTitle: null,
     });
+    destinationHighlighted.value = true;
+    clearDestFlash.start();
   }
 
   async function submit(keepOpen = false) {
@@ -224,36 +225,27 @@ export function useQuickCaptureSession(focusInput: () => void) {
 
   onUnmounted(() => {
     autoHide.stop();
+    clearDestFlash.stop();
     for (const unlisten of unlisteners) unlisten();
   });
 
   return {
     inputText,
-    attachedImage: attachments.attachedImage,
-    attachedFiles: attachments.attachedFiles,
     sourceApp,
     destinations,
     selectedDestination,
+    destinationHighlighted,
     pickerOpen,
     saving,
     errorMessage,
-    clipboardSnapshot: attachments.clipboardSnapshot,
     hasClipboardWhisper,
-    duplicateMatch,
-    suggestedDestination,
     receipt,
     parsedTags,
     detectedKind,
     canSubmit,
     togglePicker,
-    insertClipboardContent: attachments.insertClipboardContent,
-    dismissClipboardWhisper: attachments.dismissClipboardWhisper,
     selectDestination,
     acceptSuggestion,
-    removeAttachedImage: attachments.removeAttachedImage,
-    removeAttachedFile: attachments.removeAttachedFile,
-    browseFiles: attachments.browseFiles,
-    handleImagePaste: attachments.handleImagePaste,
     submit,
     undoLastCapture,
     openInMainWindow,
@@ -261,5 +253,18 @@ export function useQuickCaptureSession(focusInput: () => void) {
     pauseAutoHide: autoHide.stop,
     resizeWindow: resizeQuickCaptureWindow,
     startDragging: startPanelDragging,
+    attachedImage: attachments.attachedImage,
+    attachedFiles: attachments.attachedFiles,
+    clipboardSnapshot: attachments.clipboardSnapshot,
+    insertClipboardContent: attachments.insertClipboardContent,
+    dismissClipboardWhisper: attachments.dismissClipboardWhisper,
+    removeAttachedImage: attachments.removeAttachedImage,
+    removeAttachedFile: attachments.removeAttachedFile,
+    browseFiles: attachments.browseFiles,
+    handleImagePaste: attachments.handleImagePaste,
+    duplicateMatch: intelligence.duplicateMatch,
+    suggestedDestination: intelligence.suggestedDestination,
+    isMatching: intelligence.isMatching,
+    dismissSuggestion: intelligence.dismissSuggestion,
   };
 }

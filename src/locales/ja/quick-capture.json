@@ -17,7 +17,10 @@
   },
   "intelligence": {
     "duplicateIn": "{space} に保存済み",
-    "suggestSpace": "候補: {space}"
+    "suggestSpace": "候補: {space}",
+    "matching": "関連スペースを検索中…",
+    "matchedReason": "関連「{title}」",
+    "dismissSuggestion": "候補を閉じる"
   },
   "status": {
     "savedTo": "{destination} に保存しました",

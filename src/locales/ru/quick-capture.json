@@ -17,7 +17,10 @@
   },
   "intelligence": {
     "duplicateIn": "Уже сохранено в «{space}»",
-    "suggestSpace": "Предложено: {space}"
+    "suggestSpace": "Предложено: {space}",
+    "matching": "Поиск подходящего пространства…",
+    "matchedReason": "Связано с «{title}»",
+    "dismissSuggestion": "Скрыть предложение"
   },
   "status": {
     "savedTo": "Сохранено в {destination}",

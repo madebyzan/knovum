@@ -19,6 +19,7 @@ defineProps<{
   destination: SelectedDestination;
   sourceApp: string | null;
   detectedKind: DetectedCaptureKind;
+  highlighted?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -41,6 +42,7 @@ const pickerShortcutLabel = isMac() ? "⌘K" : "Ctrl+K";
         type="button"
         data-testid="qc-destination-trigger"
         class="group -ml-1.5 inline-flex h-6 max-w-[300px] items-center gap-1.5 rounded-md px-1.5 text-caption font-medium text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
+        :class="highlighted ? 'qc-dest-pulse' : ''"
         @click="emit('openPicker')"
       >
         <Inbox

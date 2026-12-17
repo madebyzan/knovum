@@ -17,7 +17,10 @@
   },
   "intelligence": {
     "duplicateIn": "{space}에 이미 저장됨",
-    "suggestSpace": "추천: {space}"
+    "suggestSpace": "추천: {space}",
+    "matching": "관련 스페이스 찾는 중…",
+    "matchedReason": "관련 「{title}」",
+    "dismissSuggestion": "추천 닫기"
   },
   "status": {
     "savedTo": "{destination}에 저장됨",

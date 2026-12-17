@@ -98,6 +98,42 @@
   }
 }
 
+@keyframes qc-shimmer-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes qc-dest-flash {
+  0% {
+    background-color: var(--color-surface-accent-subtle);
+    color: var(--color-fg-accent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
 .qc-view-enter {
   animation: qc-view-in 130ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.qc-collapse {
+  display: grid;
+  transition:
+    grid-template-rows 180ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.qc-shimmer-line {
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--color-fg-accent), transparent);
+  animation: qc-shimmer-sweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.qc-dest-pulse {
+  animation: qc-dest-flash 520ms cubic-bezier(0.2, 0, 0, 1);
 }
