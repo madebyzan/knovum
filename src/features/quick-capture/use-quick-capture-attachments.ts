@@ -116,12 +116,15 @@ export function useQuickCaptureAttachments(options: {
     insertClipboardContent,
     dismissClipboardWhisper: () => {
       clipboardDismissed.value = true;
+      options.focusInput();
     },
     removeAttachedImage: () => {
       attachedImage.value = undefined;
+      options.focusInput();
     },
     removeAttachedFile: (filePath: string) => {
       attachedFiles.value = attachedFiles.value.filter((item) => item.filePath !== filePath);
+      options.focusInput();
     },
     browseFiles,
     handleImagePaste,

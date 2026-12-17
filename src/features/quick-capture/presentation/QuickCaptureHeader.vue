@@ -11,6 +11,7 @@ import {
 } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
+import { isMac } from "../../../foundation/desktop/host-platform";
 import type { DetectedCaptureKind } from "../quick-capture-classifier";
 import type { SelectedDestination } from "../quick-capture-submission";
 
@@ -27,22 +28,23 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const pickerShortcutLabel = isMac() ? "⌘K" : "Ctrl+K";
 </script>
 
 <template>
   <header
-    class="flex shrink-0 items-center justify-between gap-2 px-4 pt-3 pb-1"
+    class="flex shrink-0 items-center justify-between gap-2 px-4 pt-3 pb-1.5"
     @mousedown.self="emit('dragStart')"
   >
     <div class="flex min-w-0 items-center gap-1.5" @mousedown.self="emit('dragStart')">
       <button
         type="button"
         data-testid="qc-destination-trigger"
-        class="-ml-1.5 inline-flex max-w-[300px] items-center gap-1.5 rounded-md px-1.5 py-1 text-caption font-medium text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary"
+        class="group -ml-1.5 inline-flex h-6 max-w-[320px] items-center gap-1.5 rounded-md px-1.5 text-caption font-medium text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
         @click="emit('openPicker')"
       >
-        <Inbox v-if="destination.isInbox" class="size-3.5 shrink-0 text-fg-tertiary" />
-        <Folder v-else class="size-3.5 shrink-0 text-fg-tertiary" />
+        <Inbox v-if="destination.isInbox" class="size-3.5 shrink-0 text-fg-tertiary group-hover:text-fg-secondary" />
+        <Folder v-else class="size-3.5 shrink-0 text-fg-tertiary group-hover:text-fg-secondary" />
         <span class="truncate">
           {{ destination.spaceTitle }}
           <template v-if="destination.sectionTitle">
@@ -50,12 +52,17 @@ const { t } = useI18n();
             {{ destination.sectionTitle }}
           </template>
         </span>
-        <ChevronDown class="size-3 shrink-0 text-fg-tertiary opacity-70" />
+        <ChevronDown class="size-3 shrink-0 text-fg-tertiary opacity-65 transition-transform duration-150 group-hover:opacity-100" />
+        <kbd
+          class="ml-0.5 hidden rounded border border-stroke-default bg-surface-panel px-1 py-px font-mono text-[9px] leading-none text-fg-tertiary group-hover:inline-block"
+        >
+          {{ pickerShortcutLabel }}
+        </kbd>
       </button>
 
       <span
         v-if="sourceApp"
-        class="truncate text-caption-sm text-fg-tertiary"
+        class="truncate text-caption-sm text-fg-tertiary/80"
         @mousedown="emit('dragStart')"
       >
         · {{ t("quickCapture.context.fromApp", { app: sourceApp }) }}
@@ -65,7 +72,7 @@ const { t } = useI18n();
     <div class="flex shrink-0 items-center gap-1.5">
       <span
         v-if="detectedKind !== 'note'"
-        class="inline-flex items-center gap-1 rounded-full bg-surface-accent-subtle px-2 py-0.5 text-caption-sm font-medium text-fg-accent"
+        class="inline-flex h-5 items-center gap-1 rounded-full bg-surface-accent-subtle px-2 text-caption-sm font-medium text-fg-accent"
       >
         <Link2 v-if="detectedKind === 'webpage'" class="size-3" />
         <Code2 v-else-if="detectedKind === 'code'" class="size-3" />
@@ -77,7 +84,7 @@ const { t } = useI18n();
 
       <button
         type="button"
-        class="rounded-md px-1.5 py-0.5 font-mono text-[10px] text-fg-tertiary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-secondary"
+        class="inline-flex h-5 items-center rounded border border-stroke-default bg-surface-panel px-1.5 font-mono text-[10px] leading-none text-fg-tertiary transition-colors duration-150 ease-standard hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-secondary active:bg-surface-control-pressed"
         @click="emit('dismiss')"
       >
         Esc

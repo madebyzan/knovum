@@ -12,13 +12,12 @@ import QuickCaptureIntelligenceBar from "./presentation/QuickCaptureIntelligence
 import QuickCaptureStatusToast from "./presentation/QuickCaptureStatusToast.vue";
 import { useQuickCaptureSession } from "./use-quick-capture-session";
 
-const COMPOSER_MIN_HEIGHT = 76;
+const COMPOSER_MIN_HEIGHT = 62;
 const COMPOSER_MAX_HEIGHT = 200;
 
 const { t } = useI18n();
 const panelRef = shallowRef<HTMLDivElement | null>(null);
 const composerRef = shallowRef<HTMLTextAreaElement | null>(null);
-const pickerShortcutLabel = isMac() ? "⌘K" : "Ctrl+K";
 const saveShortcutLabel = isMac() ? "⌘↵" : "Ctrl+↵";
 const saveContinueShortcutLabel = isMac() ? "⌘⇧↵" : "Ctrl+Shift+↵";
 
@@ -97,6 +96,21 @@ function handleModShortcut(event: KeyboardEvent): boolean {
   return false;
 }
 
+function handleTabShortcut(event: KeyboardEvent): boolean {
+  if (event.key !== "Tab" || event.shiftKey || session.pickerOpen.value) return false;
+  if (session.hasClipboardWhisper.value) {
+    event.preventDefault();
+    session.insertClipboardContent();
+    return true;
+  }
+  if (session.suggestedDestination.value !== null) {
+    event.preventDefault();
+    session.acceptSuggestion();
+    return true;
+  }
+  return false;
+}
+
 function handleKeydown(event: KeyboardEvent) {
   if (event.isComposing || event.keyCode === 229) return;
   if (event.key === "Escape") {
@@ -105,28 +119,26 @@ function handleKeydown(event: KeyboardEvent) {
     return;
   }
   if ((event.metaKey || event.ctrlKey) && handleModShortcut(event)) return;
-  const canAcceptSuggestion =
-    event.key === "Tab" &&
-    !event.shiftKey &&
-    !session.pickerOpen.value &&
-    session.suggestedDestination.value !== null;
-  if (canAcceptSuggestion) {
-    event.preventDefault();
-    session.acceptSuggestion();
-  }
+  handleTabShortcut(event);
 }
 
 function handlePaste(event: ClipboardEvent) {
   const items = event.clipboardData?.items;
-  if (!items) return;
-  for (const item of items) {
-    if (!item.type.startsWith("image/")) continue;
-    const file = item.getAsFile();
-    if (file) {
-      event.preventDefault();
-      session.handleImagePaste(file);
-      return;
+  if (items) {
+    for (const item of items) {
+      if (!item.type.startsWith("image/")) continue;
+      const file = item.getAsFile();
+      if (file) {
+        event.preventDefault();
+        session.handleImagePaste(file);
+        return;
+      }
     }
+  }
+  const snap = session.clipboardSnapshot.value;
+  if (session.hasClipboardWhisper.value && snap && snap.files.length > 0) {
+    event.preventDefault();
+    session.insertClipboardContent();
   }
 }
 </script>
@@ -134,7 +146,7 @@ function handlePaste(event: ClipboardEvent) {
 <template>
   <div
     ref="panelRef"
-    class="relative flex w-full flex-col overflow-hidden rounded-[14px] border border-stroke-strong/70 bg-surface-raised text-fg-primary"
+    class="relative flex w-full flex-col overflow-hidden rounded-[14px] border border-stroke-strong/75 bg-surface-raised text-fg-primary"
     @keydown="handleKeydown"
   >
     <QuickCaptureDestinationPicker
@@ -156,13 +168,13 @@ function handlePaste(event: ClipboardEvent) {
         @drag-start="session.startDragging"
       />
 
-      <main class="relative flex flex-col px-4 pt-1 pb-2.5">
+      <main class="relative flex flex-col px-4 pt-0.5 pb-2.5">
         <textarea
           ref="composerRef"
           v-model="session.inputText.value"
           data-testid="qc-composer"
           :placeholder="t('quickCapture.composer.placeholder')"
-          class="min-h-[76px] max-h-[200px] w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-[1.6] text-fg-primary outline-none placeholder:text-fg-tertiary"
+          class="min-h-[62px] max-h-[200px] w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-[1.6] text-fg-primary outline-none placeholder:text-fg-tertiary/80 focus-visible:outline-none"
           @paste="handlePaste"
         />
 
@@ -212,34 +224,24 @@ function handlePaste(event: ClipboardEvent) {
       />
 
       <footer
-        class="flex h-11 shrink-0 items-center justify-between gap-2 border-t border-stroke-divider bg-surface-panel/70 px-3.5"
+        class="flex h-10 shrink-0 items-center justify-between gap-2 border-t border-stroke-divider bg-surface-panel/70 px-3.5"
         @mousedown.self="session.startDragging"
       >
-        <div class="flex items-center gap-1">
-          <button
-            type="button"
-            data-testid="qc-attach-file"
-            class="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-caption text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary"
-            @click="session.browseFiles"
-          >
-            <Paperclip class="size-3.5 text-fg-tertiary" />
-            <span>{{ t("quickCapture.actions.attach") }}</span>
-          </button>
-
-          <button
-            type="button"
-            class="inline-flex h-7 items-center gap-1 rounded-md px-2 text-caption-sm text-fg-tertiary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-secondary"
-            @click="session.pickerOpen.value = true"
-          >
-            <kbd class="font-mono text-[10px]">{{ pickerShortcutLabel }}</kbd>
-          </button>
-        </div>
+        <button
+          type="button"
+          data-testid="qc-attach-file"
+          class="-ml-1 inline-flex h-[26px] items-center gap-1.5 rounded-md px-2 text-caption text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
+          @click="session.browseFiles"
+        >
+          <Paperclip class="size-3.5 text-fg-tertiary" />
+          <span>{{ t("quickCapture.actions.attach") }}</span>
+        </button>
 
         <div class="flex items-center gap-1.5">
           <button
             v-if="session.canSubmit.value"
             type="button"
-            class="inline-flex h-7 items-center gap-1 rounded-md px-2 text-caption text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary"
+            class="inline-flex h-[26px] items-center gap-1 rounded-md px-2 text-caption text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
             @click="session.submit(true)"
           >
             <span>{{ t("quickCapture.actions.saveAndContinue") }}</span>
@@ -250,11 +252,11 @@ function handlePaste(event: ClipboardEvent) {
             type="button"
             data-testid="qc-submit"
             :disabled="!session.canSubmit.value"
-            class="inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-caption font-medium transition-all duration-150 ease-standard"
+            class="inline-flex h-[26px] items-center gap-1.5 rounded-md px-2.5 text-caption font-medium transition-all duration-150 ease-standard"
             :class="
               session.canSubmit.value
-                ? 'bg-surface-inverse text-fg-inverse shadow-control hover:opacity-90'
-                : 'bg-surface-control text-fg-tertiary'
+                ? 'bg-surface-inverse text-fg-inverse shadow-control hover:bg-surface-inverse-hover active:opacity-85'
+                : 'border border-stroke-default bg-surface-raised/60 text-fg-tertiary/75'
             "
             @click="session.submit(false)"
           >
