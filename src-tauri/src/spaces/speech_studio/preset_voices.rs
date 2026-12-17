@@ -24,7 +24,6 @@ pub(crate) fn require(speaker_id: &str, language: &str) -> Result<PresetVoice, S
         .ok_or_else(|| "MossNano voice is absent from the pinned model catalog".into())
 }
 
-#[tauri::command]
-pub fn list_presets() -> Vec<PresetVoice> {
+pub(crate) fn list_presets() -> Vec<PresetVoice> {
     catalog()
 }

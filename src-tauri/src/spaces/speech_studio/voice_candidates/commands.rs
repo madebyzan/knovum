@@ -4,16 +4,14 @@ use super::{
 };
 use crate::{foundation::app_error::AppError, spaces::db, spaces::runs::RunObservation};
 
-#[tauri::command]
-pub async fn draft_candidate(
+pub(crate) async fn draft_candidate(
     app: tauri::AppHandle,
     request: DraftVoiceCandidateRequest,
 ) -> Result<RunObservation, AppError> {
     Ok(super::start::start(&app, request).await?)
 }
 
-#[tauri::command]
-pub async fn get_candidate(
+pub(crate) async fn get_candidate(
     app: tauri::AppHandle,
     candidate_id: String,
 ) -> Result<VoiceCandidate, AppError> {
@@ -21,13 +19,11 @@ pub async fn get_candidate(
     Ok(load_candidate(db::pool(&app).await?, &candidate_id).await?)
 }
 
-#[tauri::command]
-pub async fn list_candidates(app: tauri::AppHandle) -> Result<Vec<VoiceCandidate>, AppError> {
+pub(crate) async fn list_candidates(app: tauri::AppHandle) -> Result<Vec<VoiceCandidate>, AppError> {
     Ok(list_ready(db::pool(&app).await?).await?)
 }
 
-#[tauri::command]
-pub async fn get_active_candidate_run(
+pub(crate) async fn get_active_candidate_run(
     app: tauri::AppHandle,
 ) -> Result<Option<RunObservation>, AppError> {
     let pool = db::pool(&app).await?;
@@ -45,8 +41,7 @@ pub async fn get_active_candidate_run(
     }
 }
 
-#[tauri::command]
-pub async fn mark_candidate_auditioned(
+pub(crate) async fn mark_candidate_auditioned(
     app: tauri::AppHandle,
     candidate_id: String,
 ) -> Result<VoiceCandidate, AppError> {
@@ -73,8 +68,7 @@ pub async fn mark_candidate_auditioned(
     Ok(load_candidate(pool, &candidate_id).await?)
 }
 
-#[tauri::command]
-pub async fn discard_candidate(
+pub(crate) async fn discard_candidate(
     app: tauri::AppHandle,
     candidate_id: String,
 ) -> Result<(), AppError> {

@@ -55,7 +55,7 @@ function sectionOutlineMembers(
 
 function safeOutlineContent(data: SpaceNodePayload): unknown {
   if (isSpaceManagedAssetPayload(data))
-    return { assetType: data.kind, fileName: data.fileName, size: data.size };
+    return { assetType: data.kind, fileName: data.fileName, sizeBytes: data.sizeBytes };
   if (data.kind === "note" || data.kind === "text") return { plainText: data.plainText };
   if (data.kind === "markdown") return { text: data.text };
   if (data.kind === "website")

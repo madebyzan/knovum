@@ -1,22 +1,25 @@
+pub(crate) mod candidates;
+pub(crate) mod commands;
 pub(crate) mod creation;
 pub(crate) mod management;
+pub(crate) mod preview;
 pub(crate) mod reference_preparation;
 pub(crate) mod signal_quality;
 
 pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     tauri::plugin::Builder::new("voices")
         .invoke_handler(tauri::generate_handler![
-            crate::spaces::speech_studio::commands::list_revisions,
-            crate::spaces::speech_studio::commands::create_preset,
-            crate::spaces::speech_studio::preset_voices::list_presets,
-            crate::spaces::speech_studio::execution::preview,
-            crate::spaces::speech_studio::execution::discard_preview,
-            crate::spaces::speech_studio::voice_candidates::commands::draft_candidate,
-            crate::spaces::speech_studio::voice_candidates::commands::get_candidate,
-            crate::spaces::speech_studio::voice_candidates::commands::list_candidates,
-            crate::spaces::speech_studio::voice_candidates::commands::get_active_candidate_run,
-            crate::spaces::speech_studio::voice_candidates::commands::mark_candidate_auditioned,
-            crate::spaces::speech_studio::voice_candidates::commands::discard_candidate,
+            commands::list_revisions,
+            commands::create_preset,
+            commands::list_presets,
+            preview::preview,
+            preview::discard_preview,
+            candidates::draft_candidate,
+            candidates::get_candidate,
+            candidates::list_candidates,
+            candidates::get_active_candidate_run,
+            candidates::mark_candidate_auditioned,
+            candidates::discard_candidate,
             signal_quality::inspect_audio_signal,
             management::list_profiles,
             management::rename_profile,

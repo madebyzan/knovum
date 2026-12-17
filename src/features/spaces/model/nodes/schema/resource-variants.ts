@@ -18,7 +18,7 @@ const assetFields = {
     .string()
     .max(512 * 1024)
     .optional(),
-  size: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
+  sizeBytes: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
   modifiedAt: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
   processingState: z.enum(["importing", "processing", "failed"]).optional(),
 };
@@ -27,7 +27,7 @@ const resourceEntrySchema = z
   .object({
     path: z.string().min(1).max(4096),
     kind: z.enum(["file", "folder"]),
-    size: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
+    sizeBytes: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
   })
   .strict();
 
