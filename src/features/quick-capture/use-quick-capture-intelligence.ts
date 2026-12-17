@@ -13,27 +13,22 @@ export interface SuggestedDestination {
   readonly reasonTitle: string;
 }
 
-const PASTE_MATCH_DELAY_MS = 80;
-const BOUNDARY_MATCH_DELAY_MS = 240;
-const TYPING_MATCH_DELAY_MS = 420;
-const INDICATOR_DELAY_MS = 120;
+const PASTE_MATCH_DELAY_MS = 160;
+const TYPING_SETTLE_DELAY_MS = 650;
+const INDICATOR_DELAY_MS = 80;
 const BULK_INSERT_MIN_DELTA = 12;
 const CJK_PATTERN = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
-const PHRASE_BOUNDARY_PATTERN = /[\s.,!?;:。，！？；：、]$/;
 
 function hasEnoughQueryChars(trimmed: string): boolean {
   return trimmed.length >= (CJK_PATTERN.test(trimmed) ? 2 : 3);
 }
 
-function resolveMatchDelayMs(rawValue: string, trimmed: string, prevTrimmedLength: number): number {
-  const delta = Math.abs(trimmed.length - prevTrimmedLength);
-  if (delta >= BULK_INSERT_MIN_DELTA || extractPrimaryUrl(trimmed) !== null) {
+function resolveMatchDelayMs(trimmed: string, prevLength: number, fromCompositionEnd: boolean): number {
+  const delta = Math.abs(trimmed.length - prevLength);
+  if ((!fromCompositionEnd && delta >= BULK_INSERT_MIN_DELTA) || extractPrimaryUrl(trimmed) !== null) {
     return PASTE_MATCH_DELAY_MS;
   }
-  if (PHRASE_BOUNDARY_PATTERN.test(rawValue)) {
-    return BOUNDARY_MATCH_DELAY_MS;
-  }
-  return TYPING_MATCH_DELAY_MS;
+  return TYPING_SETTLE_DELAY_MS;
 }
 
 function extractCandidateDestinations(
@@ -79,7 +74,10 @@ export function useQuickCaptureIntelligence(options: {
   const isMatching = shallowRef(false);
 
   let generation = 0;
+  let inFlight = false;
+  let lastObservedLength = 0;
   let lastQueriedNormalized = "";
+  let pendingQuery: { trimmed: string; normalized: string; gen: number } | null = null;
   let matchTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
   let indicatorTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
 
@@ -108,6 +106,8 @@ export function useQuickCaptureIntelligence(options: {
   function clearIntelligence() {
     generation += 1;
     clearTimers();
+    pendingQuery = null;
+    lastObservedLength = 0;
     lastQueriedNormalized = "";
     isMatching.value = false;
     duplicateMatch.value = null;
@@ -124,6 +124,11 @@ export function useQuickCaptureIntelligence(options: {
   }
 
   async function runMatch(trimmed: string, normalized: string, currentGen: number) {
+    if (inFlight) {
+      pendingQuery = { trimmed, normalized, gen: currentGen };
+      return;
+    }
+    inFlight = true;
     lastQueriedNormalized = normalized;
     if (!options.destinationPinned.value) {
       indicatorTimer = globalThis.setTimeout(() => {
@@ -149,19 +154,27 @@ export function useQuickCaptureIntelligence(options: {
     } catch {
       // Non-blocking intelligence hint
     } finally {
-      if (currentGen === generation) {
-        if (indicatorTimer !== null) {
-          globalThis.clearTimeout(indicatorTimer);
-          indicatorTimer = null;
-        }
+      inFlight = false;
+      if (indicatorTimer !== null) {
+        globalThis.clearTimeout(indicatorTimer);
+        indicatorTimer = null;
+      }
+      const queued = pendingQuery;
+      pendingQuery = null;
+      if (queued && queued.gen === generation && queued.normalized !== lastQueriedNormalized) {
+        void runMatch(queued.trimmed, queued.normalized, queued.gen);
+      } else if (currentGen === generation) {
         isMatching.value = false;
       }
     }
   }
 
-  function scheduleFromInput(rawValue: string, prevTrimmedLength: number) {
+  function scheduleFromInput(rawValue: string, fromCompositionEnd: boolean) {
     if (options.isComposing.value) return;
     const trimmed = rawValue.trim();
+    const prevLength = lastObservedLength;
+    lastObservedLength = trimmed.length;
+
     if (!hasEnoughQueryChars(trimmed)) {
       clearIntelligence();
       return;
@@ -170,23 +183,23 @@ export function useQuickCaptureIntelligence(options: {
     if (normalized === lastQueriedNormalized) return;
 
     generation += 1;
+    pendingQuery = null;
     clearTimers();
-    isMatching.value = false;
     const currentGen = generation;
-    const delayMs = resolveMatchDelayMs(rawValue, trimmed, prevTrimmedLength);
+    const delayMs = resolveMatchDelayMs(trimmed, prevLength, fromCompositionEnd);
     matchTimer = globalThis.setTimeout(() => {
       matchTimer = null;
       void runMatch(trimmed, normalized, currentGen);
     }, delayMs);
   }
 
-  watch(options.inputText, (value, prevValue) => {
-    scheduleFromInput(value, prevValue.trim().length);
+  watch(options.inputText, (value) => {
+    scheduleFromInput(value, false);
   });
 
   watch(options.isComposing, (composing) => {
     if (!composing) {
-      scheduleFromInput(options.inputText.value, 0);
+      scheduleFromInput(options.inputText.value, true);
     }
   });
 

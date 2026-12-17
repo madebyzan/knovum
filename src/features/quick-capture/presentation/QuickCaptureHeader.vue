@@ -89,61 +89,67 @@ const suggestionTooltip = computed(() => {
         </kbd>
       </button>
 
-      <template v-if="suggestion">
-        <ArrowRight
-          :stroke-width="1.75"
-          class="size-3 shrink-0 text-fg-tertiary/50"
-          aria-hidden="true"
-        />
+      <Transition name="qc-route" mode="out-in">
         <div
-          class="qc-suggest-enter group inline-flex h-6 min-w-0 max-w-full items-center gap-1 rounded-md bg-surface-accent-subtle/75 pl-2 pr-1 text-caption ring-1 ring-inset ring-stroke-accent/20 transition-colors duration-150 ease-standard hover:bg-surface-accent-subtle hover:ring-stroke-accent/35"
+          v-if="suggestion"
+          :key="`suggest:${suggestion.spaceId}`"
+          class="flex min-w-0 items-center gap-1.5"
         >
-          <button
-            type="button"
-            data-testid="qc-suggestion-pill"
-            :title="suggestionTooltip"
-            class="flex min-w-0 items-center gap-1.5 text-left focus-visible:outline-none"
-            @click="emit('acceptSuggestion')"
+          <ArrowRight
+            :stroke-width="1.75"
+            class="size-3 shrink-0 text-fg-tertiary/50"
+            aria-hidden="true"
+          />
+          <div
+            class="group inline-flex h-6 min-w-0 max-w-full items-center gap-1 rounded-md bg-surface-accent-subtle/75 pl-2 pr-1 text-caption ring-1 ring-inset ring-stroke-accent/20 transition-colors duration-150 ease-standard hover:bg-surface-accent-subtle hover:ring-stroke-accent/35"
           >
-            <span
-              class="size-1.5 shrink-0 rounded-full bg-fg-accent"
-              :class="matching ? 'animate-pulse' : ''"
-              aria-hidden="true"
-            />
-            <span class="shrink-0 font-medium text-fg-primary">
-              {{ suggestion.spaceTitle }}
-            </span>
-            <span
-              v-if="suggestion.reasonTitle"
-              class="truncate text-caption-sm text-fg-tertiary"
+            <button
+              type="button"
+              data-testid="qc-suggestion-pill"
+              :title="suggestionTooltip"
+              class="flex min-w-0 items-center gap-1.5 text-left focus-visible:outline-none"
+              @click="emit('acceptSuggestion')"
             >
-              · {{ suggestion.reasonTitle }}
-            </span>
-            <kbd
-              class="ml-0.5 shrink-0 font-mono text-[10px] leading-none text-fg-accent/70"
-            >
-              Tab
-            </kbd>
-          </button>
+              <span
+                class="size-1.5 shrink-0 rounded-full bg-fg-accent"
+                :class="matching ? 'animate-pulse' : ''"
+                aria-hidden="true"
+              />
+              <span class="shrink-0 font-medium text-fg-primary">
+                {{ suggestion.spaceTitle }}
+              </span>
+              <span
+                v-if="suggestion.reasonTitle"
+                class="truncate text-caption-sm text-fg-tertiary"
+              >
+                · {{ suggestion.reasonTitle }}
+              </span>
+              <kbd
+                class="ml-0.5 shrink-0 font-mono text-[10px] leading-none text-fg-accent/70"
+              >
+                Tab
+              </kbd>
+            </button>
 
-          <button
-            type="button"
-            :aria-label="t('quickCapture.intelligence.dismissSuggestion')"
-            class="inline-flex size-4 shrink-0 items-center justify-center rounded text-fg-tertiary/65 transition-colors duration-150 hover:bg-surface-control-pressed hover:text-fg-primary"
-            @click.stop="emit('dismissSuggestion')"
-          >
-            <X :stroke-width="1.8" class="size-2.5" />
-          </button>
+            <button
+              type="button"
+              :aria-label="t('quickCapture.intelligence.dismissSuggestion')"
+              class="inline-flex size-4 shrink-0 items-center justify-center rounded text-fg-tertiary/65 transition-colors duration-150 hover:bg-surface-control-pressed hover:text-fg-primary"
+              @click.stop="emit('dismissSuggestion')"
+            >
+              <X :stroke-width="1.8" class="size-2.5" />
+            </button>
+          </div>
         </div>
-      </template>
 
-      <template v-else-if="matching">
-        <span class="h-3 w-px shrink-0 bg-stroke-default" aria-hidden="true" />
-        <span
+        <div
+          v-else-if="matching"
+          key="matching"
           data-testid="qc-matching-indicator"
-          class="qc-suggest-enter inline-flex min-w-0 items-center gap-1.5 text-caption"
+          class="flex min-w-0 items-center gap-1.5 text-caption"
           @mousedown="emit('dragStart')"
         >
+          <span class="h-3 w-px shrink-0 bg-stroke-default" aria-hidden="true" />
           <span
             class="size-1.5 shrink-0 animate-pulse rounded-full bg-fg-accent/75"
             aria-hidden="true"
@@ -151,18 +157,20 @@ const suggestionTooltip = computed(() => {
           <span class="qc-text-shimmer truncate">
             {{ t("quickCapture.intelligence.matching") }}
           </span>
-        </span>
-      </template>
+        </div>
 
-      <template v-else-if="sourceApp">
-        <span class="h-3 w-px shrink-0 bg-stroke-default" aria-hidden="true" />
-        <span
-          class="truncate text-caption text-fg-tertiary"
+        <div
+          v-else-if="sourceApp"
+          key="source"
+          class="flex min-w-0 items-center gap-1.5"
           @mousedown="emit('dragStart')"
         >
-          {{ t("quickCapture.context.fromApp", { app: sourceApp }) }}
-        </span>
-      </template>
+          <span class="h-3 w-px shrink-0 bg-stroke-default" aria-hidden="true" />
+          <span class="truncate text-caption text-fg-tertiary">
+            {{ t("quickCapture.context.fromApp", { app: sourceApp }) }}
+          </span>
+        </div>
+      </Transition>
     </div>
 
     <div class="flex shrink-0 items-center gap-1.5">

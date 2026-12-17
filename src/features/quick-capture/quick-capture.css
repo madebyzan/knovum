@@ -98,17 +98,6 @@
   }
 }
 
-@keyframes qc-suggest-in {
-  from {
-    opacity: 0;
-    transform: translateX(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 @keyframes qc-text-shimmer {
   0% {
     background-position: 100% 0;
@@ -132,8 +121,21 @@
   animation: qc-view-in 130ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
-.qc-suggest-enter {
-  animation: qc-suggest-in 160ms cubic-bezier(0.2, 0, 0, 1) both;
+.qc-route-enter-active,
+.qc-route-leave-active {
+  transition:
+    opacity 150ms cubic-bezier(0.2, 0, 0, 1),
+    transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.qc-route-enter-from {
+  opacity: 0;
+  transform: translateX(-4px);
+}
+
+.qc-route-leave-to {
+  opacity: 0;
+  transform: translateX(4px);
 }
 
 .qc-collapse {
