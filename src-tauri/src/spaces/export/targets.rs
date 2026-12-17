@@ -152,7 +152,7 @@ fn code_routes(payload: &Value) -> Result<Vec<(String, Export)>, String> {
     );
     let readable = payload.get("previewText").and_then(Value::as_str).is_some()
         && payload
-            .get("size")
+            .get("sizeBytes")
             .and_then(Value::as_u64)
             .is_none_or(|size| size <= MAX_AUTHORING_BYTES as u64);
     if !readable {

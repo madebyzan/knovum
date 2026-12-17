@@ -195,7 +195,7 @@ fn build_capture_payload(
             "assetPath": asset_path.clone(),
             "fileName": display_name,
             "previewLanguage": language,
-            "size": size,
+            "sizeBytes": size,
             "sourceRevision": source_revision,
         });
         if let Some(preview) = inspected.preview_text {
@@ -265,7 +265,7 @@ fn build_asset_capture(
             "title": title,
             "assetPath": asset_path.clone(),
             "fileName": display_name,
-            "size": size,
+            "sizeBytes": size,
             "sourceRevision": source_revision,
         }),
         created_asset_path: Some(asset_path),
