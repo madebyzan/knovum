@@ -6,7 +6,7 @@ import { VueNodeViewRenderer } from "@tiptap/vue-3";
 import type { Component } from "vue";
 
 import { highlightCodeSpans, type CodeTokenSpan } from "../../../shared/rich-content/code-highlighter";
-import { handleCodeBlockIndent } from "./tiptap-code-block-indent";
+import { indentCodeBlock, outdentCodeBlock } from "./tiptap-code-block-indent";
 
 const SHIKI_PLUGIN_KEY = new PluginKey<DecorationSet>("codeBlockShiki");
 
@@ -142,8 +142,8 @@ export function createSpaceCodeBlockExtension(interactive: boolean, nodeView?: C
       return {
         ...this.parent?.(),
         Enter: () => handleCodeBlockEnter(this.editor),
-        Tab: () => handleCodeBlockIndent(this.editor.view, false),
-        "Shift-Tab": () => handleCodeBlockIndent(this.editor.view, true),
+        Tab: () => indentCodeBlock(this.editor.view),
+        "Shift-Tab": () => outdentCodeBlock(this.editor.view),
         "Mod-Enter": () => {
           if (!this.editor.isActive("codeBlock")) return false;
           return this.editor.commands.exitCode();

@@ -8,8 +8,8 @@ import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
 import UiSplitterHandle from "../../../../shared/ui/UiSplitterHandle.vue";
 import type { ReaderLocationSnapshot, ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import {
-  REFERENCE_PANEL_WIDTH_MAX,
-  REFERENCE_PANEL_WIDTH_MIN,
+  REFERENCE_READER_WIDTH_MAX_PERCENT,
+  REFERENCE_READER_WIDTH_MIN_PERCENT,
   REFERENCE_SPLIT_MIN_WIDTH_PX,
   type SourceReaderHost,
   type SourceReaderRequest,
@@ -214,9 +214,9 @@ const interactions = useReaderPrimaryInteractions({
         <SplitterPanel
           id="reference-reader"
           :order="2"
-          :min-size="REFERENCE_PANEL_WIDTH_MIN"
+          :min-size="REFERENCE_READER_WIDTH_MIN_PERCENT"
           :default-size="reader.store.referenceWidth"
-          :max-size="REFERENCE_PANEL_WIDTH_MAX"
+          :max-size="REFERENCE_READER_WIDTH_MAX_PERCENT"
           class="flex min-h-0 min-w-0 flex-col"
           @resize="reader.store.setReferenceWidth"
         >

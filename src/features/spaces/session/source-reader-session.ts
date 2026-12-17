@@ -7,7 +7,7 @@ import {
 } from "../model/reading/reader-navigation-snapshot";
 import {
   classifyReadableSource,
-  REFERENCE_PANEL_WIDTH_DEFAULT,
+  REFERENCE_READER_WIDTH_DEFAULT_PERCENT,
   SOURCE_READER_SPLIT_WIDTH_DEFAULT,
   SOURCE_READER_WIDTH_DEFAULT,
   type ReferenceLoopCue,
@@ -51,7 +51,7 @@ export function defaultSourceReaderSession(): SourceReaderSession {
     referenceLoopCue: undefined,
     readerWidth: SOURCE_READER_WIDTH_DEFAULT,
     splitReaderWidth: SOURCE_READER_SPLIT_WIDTH_DEFAULT,
-    referenceWidth: REFERENCE_PANEL_WIDTH_DEFAULT,
+    referenceWidth: REFERENCE_READER_WIDTH_DEFAULT_PERCENT,
     readerFocusMode: false,
   };
 }
@@ -98,7 +98,7 @@ function resolveSavedWidths(saved: SavedSourceReaderState) {
   return {
     readerWidth: saved.readerWidth ?? SOURCE_READER_WIDTH_DEFAULT,
     splitReaderWidth: saved.splitReaderWidth ?? SOURCE_READER_SPLIT_WIDTH_DEFAULT,
-    referenceWidth: saved.referenceWidth ?? REFERENCE_PANEL_WIDTH_DEFAULT,
+    referenceWidth: saved.referenceWidth ?? REFERENCE_READER_WIDTH_DEFAULT_PERCENT,
   };
 }
 
@@ -159,7 +159,7 @@ export function serializeSavedReaderState(
   if (view.splitReaderWidth !== SOURCE_READER_SPLIT_WIDTH_DEFAULT) {
     entry.splitReaderWidth = view.splitReaderWidth;
   }
-  if (view.referenceWidth !== REFERENCE_PANEL_WIDTH_DEFAULT) entry.referenceWidth = view.referenceWidth;
+  if (view.referenceWidth !== REFERENCE_READER_WIDTH_DEFAULT_PERCENT) entry.referenceWidth = view.referenceWidth;
   if (view.readingTarget && view.readerFocusMode) entry.readerFocusMode = true;
   return entry;
 }

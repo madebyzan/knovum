@@ -7,7 +7,7 @@ import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import UiPanelToggleIcon from "../../../../shared/ui/UiPanelToggleIcon.vue";
+import UiSidebarToggleIcon from "../../../../shared/ui/UiSidebarToggleIcon.vue";
 import { useSpaceStore } from "../space-store";
 
 defineProps<{
@@ -99,7 +99,7 @@ const activeSpaceTitle = computed(() => spaceStore.activeSpace?.title || t("spac
         size="sm"
         @click="rightSidebar.close()"
       >
-        <UiPanelToggleIcon class="size-4" side="right" :open="true" />
+        <UiSidebarToggleIcon class="size-4" side="right" :open="true" />
       </UiIconButton>
       <UiIconButton v-if="closable" :label="t('common.close')" size="sm" @click="emit('close')">
         <X class="size-3.5" :stroke-width="1.55" />

@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import { shallowRef } from "vue";
 
 import {
-  REFERENCE_PANEL_WIDTH_DEFAULT,
+  REFERENCE_READER_WIDTH_DEFAULT_PERCENT,
   SOURCE_READER_SPLIT_WIDTH_DEFAULT,
   SOURCE_READER_WIDTH_DEFAULT,
   type ReferenceLoopCue,
@@ -22,7 +22,7 @@ export function createSpaceReaderState() {
     readingFollowsSelection: shallowRef(false),
     readerWidth: shallowRef(SOURCE_READER_WIDTH_DEFAULT),
     splitReaderWidth: shallowRef(SOURCE_READER_SPLIT_WIDTH_DEFAULT),
-    referenceWidth: shallowRef(REFERENCE_PANEL_WIDTH_DEFAULT),
+    referenceWidth: shallowRef(REFERENCE_READER_WIDTH_DEFAULT_PERCENT),
     readerFocusMode: shallowRef(false),
   };
 }

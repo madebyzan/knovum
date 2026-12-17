@@ -37,9 +37,9 @@ export const SOURCE_READER_SPLIT_WIDTH_DEFAULT = 76;
 export const SOURCE_READER_SPLIT_WIDTH_MIN = 56;
 export const SOURCE_READER_SPLIT_WIDTH_MAX = 84;
 
-export const REFERENCE_PANEL_WIDTH_DEFAULT = 48;
-export const REFERENCE_PANEL_WIDTH_MIN = 32;
-export const REFERENCE_PANEL_WIDTH_MAX = 64;
+export const REFERENCE_READER_WIDTH_DEFAULT_PERCENT = 48;
+export const REFERENCE_READER_WIDTH_MIN_PERCENT = 32;
+export const REFERENCE_READER_WIDTH_MAX_PERCENT = 64;
 export const REFERENCE_SPLIT_MIN_WIDTH_PX = 620;
 
 export function clampSourceReaderWidth(size: number): number | undefined {
@@ -52,9 +52,9 @@ export function clampSplitReaderWidth(size: number): number | undefined {
   return clamp(Math.round(size * 10) / 10, SOURCE_READER_SPLIT_WIDTH_MIN, SOURCE_READER_SPLIT_WIDTH_MAX);
 }
 
-export function clampReferencePanelWidth(size: number): number | undefined {
+export function clampReferenceReaderWidth(size: number): number | undefined {
   if (!Number.isFinite(size)) return undefined;
-  return clamp(Math.round(size * 10) / 10, REFERENCE_PANEL_WIDTH_MIN, REFERENCE_PANEL_WIDTH_MAX);
+  return clamp(Math.round(size * 10) / 10, REFERENCE_READER_WIDTH_MIN_PERCENT, REFERENCE_READER_WIDTH_MAX_PERCENT);
 }
 
 export interface SourceReadingTarget {
