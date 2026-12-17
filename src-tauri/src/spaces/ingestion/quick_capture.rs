@@ -107,7 +107,7 @@ pub(crate) async fn capture_quick_file(
     let source_path = PathBuf::from(request.file_path.trim());
     if !webview.fs_scope().is_allowed(&source_path) {
         return Err(AppError::new(
-            AppErrorCode::PermissionDenied,
+            AppErrorCode::Forbidden,
             "Selected file is not authorized for Quick Capture",
         ));
     }
