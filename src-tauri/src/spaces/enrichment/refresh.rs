@@ -48,7 +48,7 @@ async fn refresh_content(
     let source = required_string(payload, "assetPath")?;
     let file_name = required_string(payload, "fileName")?;
     let known_revision = optional_string(payload, "sourceRevision");
-    let known_size = payload.get("size").and_then(Value::as_u64);
+    let known_size = payload.get("sizeBytes").and_then(Value::as_u64);
     let known_modified_at = payload.get("modifiedAt").and_then(Value::as_u64);
     let app_handle = app.clone();
     let refreshed = crate::foundation::blocking::run(move || {
@@ -121,8 +121,8 @@ fn apply_metadata_fields(
         .ok_or_else(|| "Space node data must be an object".to_owned())?;
     let mut changed = false;
     if let Some(size) = size {
-        changed |= object.get("size").and_then(Value::as_u64) != Some(size);
-        object.insert("size".into(), Value::Number(size.into()));
+        changed |= object.get("sizeBytes").and_then(Value::as_u64) != Some(size);
+        object.insert("sizeBytes".into(), Value::Number(size.into()));
     }
     if let Some(modified_at) = modified_at {
         changed |= object.get("modifiedAt").and_then(Value::as_u64) != Some(modified_at);
@@ -139,7 +139,7 @@ fn apply_refresh_fields(payload: &mut Value, asset: &PreparedAsset) -> Result<()
     set_optional(object, "sourceRevision", asset.source_revision.as_ref());
     set_optional(object, "previewLanguage", asset.preview_language.as_ref());
     if let Some(size) = asset.size {
-        object.insert("size".into(), Value::Number(size.into()));
+        object.insert("sizeBytes".into(), Value::Number(size.into()));
     }
     if let Some(modified_at) = asset.modified_at {
         object.insert("modifiedAt".into(), Value::Number(modified_at.into()));

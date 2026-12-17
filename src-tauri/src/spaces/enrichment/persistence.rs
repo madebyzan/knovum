@@ -42,7 +42,7 @@ pub(crate) async fn persist_processing_state(
         "processingState",
         "sourceRevision",
         "previewLanguage",
-        "size",
+        "sizeBytes",
         "modifiedAt",
         "entries",
     ]

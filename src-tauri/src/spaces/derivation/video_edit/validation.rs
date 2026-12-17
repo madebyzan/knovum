@@ -29,7 +29,7 @@ pub(in crate::spaces) fn validate_project(
     validate_video_track(project, &overlaps, &mut ids)?;
     let duration_ms = timing::duration_ms(project);
     validate_audio_track(project, duration_ms, &mut ids)?;
-    for item in &project.text_track.items {
+    for item in &project.text_track.overlays {
         validate_text(item, duration_ms)?;
         if !ids.insert(&item.id) {
             return Err("Video project identities must be unique".into());
@@ -60,7 +60,7 @@ fn validate_limits(project: &VideoEditProject) -> Result<(), String> {
         || project.video_track.clips.len() > 500
         || project.transitions.len() >= project.video_track.clips.len()
         || project.audio_track.clips.len() > 100
-        || project.text_track.items.len() > 500
+        || project.text_track.overlays.len() > 500
     {
         return Err("Video project exceeds its media limits".into());
     }
@@ -213,7 +213,7 @@ fn validate_text(item: &TextOverlay, duration_ms: u64) -> Result<(), String> {
         || item.text.encode_utf16().count() > 500
         || !(-0.5..=1.5).contains(&item.x)
         || !(-0.5..=1.5).contains(&item.y)
-        || !(12..=200).contains(&style.size)
+        || !(12..=200).contains(&style.font_size_px)
         || !(100..=900).contains(&style.weight)
         || style.decoration_strength > 20
         || style.family.is_empty()

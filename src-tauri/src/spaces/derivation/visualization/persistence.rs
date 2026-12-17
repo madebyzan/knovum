@@ -124,7 +124,7 @@ async fn persist_completion(
         "sourceRevision".into(),
         format!("sha256:{}", hex::encode(Sha256::digest(bytes))).into(),
     );
-    object.insert("size".into(), (bytes.len() as u64).into());
+    object.insert("sizeBytes".into(), (bytes.len() as u64).into());
     object.insert("modifiedAt".into(), now.into());
     object.insert("intrinsicWidth".into(), width.into());
     object.insert("intrinsicHeight".into(), height.into());

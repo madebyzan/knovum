@@ -31,7 +31,7 @@ pub(super) fn render(
     let project = &source.project;
     let output_duration_ms = super::timing::duration_ms(project);
     let (input_args, has_audio) = super::render_inputs::prepare(&ffmpeg, &source, cancellation)?;
-    let subtitle = if project.text_track.items.is_empty() {
+    let subtitle = if project.text_track.overlays.is_empty() {
         None
     } else {
         let file = ScratchFile::new(directory.join(format!("video-edit-{}.ass", Uuid::new_v4())));

@@ -16,7 +16,7 @@ pub(super) fn project() -> VideoEditProject {
  {"id":"d51a4384-70ab-4b44-90cc-3bfcf0f5341f","assetId":"source","sourceInMs":1000,"sourceOutMs":3000,"timelineStartMs":0,"volume":1,"fadeInMs":0,"fadeOutMs":0,"transform":{"x":0,"y":0,"scale":1,"rotation":90,"opacity":1,"fit":"contain","flipHorizontal":true,"flipVertical":false}},
  {"id":"d51a4384-70ab-4b44-90cc-3bfcf0f5342f","assetId":"source","sourceInMs":5000,"sourceOutMs":8000,"timelineStartMs":2000,"volume":0.5,"fadeInMs":0,"fadeOutMs":0,"transform":{"x":0,"y":0,"scale":1,"rotation":0,"opacity":1,"fit":"cover","flipHorizontal":false,"flipVertical":false}}]},
  "transitions":[],
- "audioTrack":{"clips":[]},"textTrack":{"items":[]}
+ "audioTrack":{"clips":[]},"textTrack":{"overlays":[]}
 }"##,
     )
     .unwrap()
@@ -101,7 +101,7 @@ fn rejects_unknown_assets_and_impossible_overlaps() {
 
 #[test]
 fn rejects_obsolete_and_incomplete_project_shapes() {
-    let incomplete_shape = r#"{"version":1,"sourceRevision":"revision","assets":[],"output":{"width":2,"height":2,"frameRate":30},"videoTrack":{"clips":[]},"audioTrack":{"clips":[]},"textTrack":{"items":[]}}"#;
+    let incomplete_shape = r#"{"version":1,"sourceRevision":"revision","assets":[],"output":{"width":2,"height":2,"frameRate":30},"videoTrack":{"clips":[]},"audioTrack":{"clips":[]},"textTrack":{"overlays":[]}}"#;
     assert!(serde_json::from_str::<VideoEditProject>(incomplete_shape).is_err());
     let mut bad_version = project();
     bad_version.version = 2;
