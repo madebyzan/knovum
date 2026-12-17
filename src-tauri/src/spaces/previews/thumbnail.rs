@@ -3,7 +3,16 @@ use std::path::{Path, PathBuf};
 use tokio_util::sync::CancellationToken;
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
-use crate::spaces::enrichment::ensure_active;
+const ASSET_PROCESSING_CANCELLED: &str = "space-asset-processing-cancelled";
+
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+fn ensure_active(cancellation: &CancellationToken) -> Result<(), String> {
+    if cancellation.is_cancelled() {
+        Err(ASSET_PROCESSING_CANCELLED.to_owned())
+    } else {
+        Ok(())
+    }
+}
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 use super::paths;

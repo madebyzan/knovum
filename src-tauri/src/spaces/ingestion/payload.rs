@@ -270,7 +270,7 @@ pub(crate) async fn prepare_code(
             "fileName": display_name,
             "previewText": preview,
             "previewLanguage": lang,
-            "size": size,
+            "sizeBytes": size,
             "sourceRevision": source_revision,
         }),
         created_asset_path: Some(asset_path),

@@ -20,6 +20,7 @@ pub(super) fn remap(value: &mut Value, maps: &mut IdMaps, types: &[Value]) -> Re
         }) {
             return Err("Package Markdown node requires a Knowledge revision".into());
         }
+        normalize_legacy_node_fields(data);
         crate::spaces::assets::rewrite_node_asset_paths(data, |path| maps.asset(path))?;
         match data["kind"].as_str() {
             Some("object") => {
@@ -131,4 +132,45 @@ fn remap_tiptap_wikilinks(node: &mut Value, maps: &IdMaps) -> Result<(), String>
         }
     }
     Ok(())
+}
+
+fn normalize_legacy_node_fields(data: &mut Value) {
+    let Some(object) = data.as_object_mut() else {
+        return;
+    };
+    if matches!(
+        object.get("kind").and_then(Value::as_str),
+        Some("image" | "video" | "audio" | "file" | "code")
+    ) {
+        if let Some(legacy_size) = object.remove("size") {
+            object.entry("sizeBytes".to_owned()).or_insert(legacy_size);
+        }
+    }
+    if let Some(entries) = object.get_mut("entries").and_then(Value::as_array_mut) {
+        for entry in entries {
+            if let Some(entry_obj) = entry.as_object_mut() {
+                if let Some(legacy_size) = entry_obj.remove("size") {
+                    entry_obj.entry("sizeBytes".to_owned()).or_insert(legacy_size);
+                }
+            }
+        }
+    }
+    if let Some(text_track) = object
+        .get_mut("videoEditProject")
+        .and_then(|v| v.get_mut("textTrack"))
+        .and_then(Value::as_object_mut)
+    {
+        if let Some(legacy_items) = text_track.remove("items") {
+            text_track.entry("overlays".to_owned()).or_insert(legacy_items);
+        }
+        if let Some(overlays) = text_track.get_mut("overlays").and_then(Value::as_array_mut) {
+            for overlay in overlays {
+                if let Some(style) = overlay.get_mut("style").and_then(Value::as_object_mut) {
+                    if let Some(legacy_size) = style.remove("size") {
+                        style.entry("fontSizePx".to_owned()).or_insert(legacy_size);
+                    }
+                }
+            }
+        }
+    }
 }
