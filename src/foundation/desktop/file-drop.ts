@@ -5,7 +5,7 @@ import { platform, type Platform } from "@tauri-apps/plugin-os";
 
 import { formatErrorDiagnostic } from "../errors/error-format";
 
-export interface DragDropPosition {
+interface DragDropPosition {
   x: number;
   y: number;
 }
@@ -23,7 +23,7 @@ export function isFileDropInside(
   );
 }
 
-export interface FileDropHandlers {
+interface FileDropHandlers {
   hover?(active: boolean, position?: DragDropPosition): void;
   drop(payload: FileDrop): void | Promise<void>;
 }

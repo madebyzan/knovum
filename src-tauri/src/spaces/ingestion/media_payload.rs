@@ -109,7 +109,7 @@ fn finalize_streamed_capture_sync(
     streamed
         .persist_to(&target)
         .map_err(|error| error.to_string())?;
-    let result = classify_and_build_capture(
+    let result = build_capture_payload(
         &target,
         size,
         source_revision,
@@ -124,7 +124,7 @@ fn finalize_streamed_capture_sync(
     result
 }
 
-fn classify_and_build_capture(
+fn build_capture_payload(
     target: &Path,
     size_u64: u64,
     source_revision: String,
