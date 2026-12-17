@@ -139,7 +139,7 @@ export function resizedSectionFrame(
   );
   const { width, height } = aspectLocked
     ? { width: frame.width * scale, height: frame.height * scale }
-    : atLeastSectionMinimum(dragged, false);
+    : atLeastSectionMinimum(dragged, { lockAspectRatio: false });
   return {
     x: west ? frame.x + frame.width - width : frame.x,
     y: north ? frame.y + frame.height - height : frame.y,

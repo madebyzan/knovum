@@ -13,7 +13,7 @@ import {
 import { ToolbarButton } from "reka-ui";
 import { useI18n } from "vue-i18n";
 
-import { hostPlatform as platform } from "../../../../../../foundation/desktop/host-platform";
+import { getHostPlatform as platform } from "../../../../../../foundation/desktop/host-platform";
 import { SUBMENU_CONTENT_CLASSES } from "../../../../../../shared/ui/ui-classes";
 import UiDropdownMenu from "../../../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../../../shared/ui/UiDropdownMenuItem.vue";

@@ -8,7 +8,7 @@ import UiDropdownMenuItem from "../../../../../../shared/ui/UiDropdownMenuItem.v
 import UiSeparator from "../../../../../../shared/ui/UiSeparator.vue";
 import type { StructureArrangementAvailability } from "../../../../structure/action-availability";
 import type { CanvasAlignMode, CanvasDistributeMode } from "../../../core/contracts/canvas-editor-port";
-import SpaceCanvasAlignmentItems from "./SpaceCanvasAlignmentItems.vue";
+import SpaceCanvasAlignmentMenuOptions from "./SpaceCanvasAlignmentMenuOptions.vue";
 
 defineProps<{ availability: StructureArrangementAvailability; rowClass: string; submenuClass: string }>();
 const emit = defineEmits<{
@@ -28,7 +28,7 @@ const { t } = useI18n();
     </DropdownMenuSubTrigger>
     <DropdownMenuPortal>
       <DropdownMenuSubContent :side-offset="4" :align-offset="-4" :class="submenuClass">
-        <SpaceCanvasAlignmentItems
+        <SpaceCanvasAlignmentMenuOptions
           :availability="availability"
           @align="emit('align', $event)"
           @distribute="emit('distribute', $event)"
