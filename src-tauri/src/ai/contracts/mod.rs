@@ -14,7 +14,9 @@ pub mod completion;
 pub mod image;
 pub mod image_analysis;
 pub mod reference;
+pub mod security;
 pub mod target;
+pub mod usage_purpose;
 pub mod video;
 
 pub use chat::{ChatRequest, ChatResponse, StreamFrame, StreamFrameStream, TokenUsage};
@@ -35,7 +37,9 @@ pub use provider::{
     AiProvider, ChatModelProtocol, ExecutionCapability, ProviderKind, RoutingPurpose,
 };
 pub use reference::{ImageReference, MediaForm, MediaReference};
+pub use security::SecurityContext;
 pub use target::{ModelExecutionTarget, ModelTargetSelection};
+pub use usage_purpose::UsagePurpose;
 pub use video::{
     GeneratedVideo, VideoAspectRatio, VideoGenerationCapability, VideoGenerationInput,
     VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission, VideoInputMode,

@@ -1,6 +1,6 @@
 mod build_support;
 
-#[path = "src/foundation/tauri_commands.rs"]
+#[path = "src/app/tauri_commands.rs"]
 mod tauri_commands;
 
 fn main() {
@@ -10,7 +10,7 @@ fn main() {
         "src/local_gateway/migrations",
         "src/ai/usage/migrations",
         "src/secrets/migrations",
-        "src/foundation/tauri_commands.rs",
+        "src/app/tauri_commands.rs",
         "src/spaces/command_registry/declarations.rs",
     ] {
         println!("cargo:rerun-if-changed={source}");
@@ -32,18 +32,14 @@ fn main() {
     let spaces_commands = build_support::spaces::commands();
     let mut attributes = tauri_build::Attributes::new();
     for spec in tauri_commands::NON_SPACES_PLUGINS {
-        let mut plugin = tauri_build::InlinedPlugin::new().commands(spec.commands);
-        if spec.allow_all_default {
-            plugin =
-                plugin.default_permission(tauri_build::DefaultPermissionRule::AllowAllCommands);
-        }
-        attributes = attributes.plugin(spec.name, plugin);
+        attributes = attributes.plugin(
+            spec.name,
+            tauri_build::InlinedPlugin::new().commands(spec.commands),
+        );
     }
     attributes = attributes.plugin(
         "spaces",
-        tauri_build::InlinedPlugin::new()
-            .commands(spaces_commands)
-            .default_permission(tauri_build::DefaultPermissionRule::AllowAllCommands),
+        tauri_build::InlinedPlugin::new().commands(spaces_commands),
     );
     tauri_build::try_build(attributes).expect("failed to build Tauri application manifest");
 

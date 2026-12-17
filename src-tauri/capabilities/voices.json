@@ -2,6 +2,30 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "voices",
   "description": "Permissions for global Voice Library profiles, cloning, design, and audition.",
-  "webviews": ["main"],
-  "permissions": ["voices:default"]
+  "webviews": [
+    "main"
+  ],
+  "permissions": [
+    "voices:allow-list-revisions",
+    "voices:allow-create-preset",
+    "voices:allow-list-presets",
+    "voices:allow-preview",
+    "voices:allow-discard-preview",
+    "voices:allow-draft-candidate",
+    "voices:allow-get-candidate",
+    "voices:allow-list-candidates",
+    "voices:allow-get-active-candidate-run",
+    "voices:allow-mark-candidate-auditioned",
+    "voices:allow-discard-candidate",
+    "voices:allow-inspect-audio-signal",
+    "voices:allow-list-profiles",
+    "voices:allow-rename-profile",
+    "voices:allow-revise-profile",
+    "voices:allow-archive-profile",
+    "voices:allow-unarchive-profile",
+    "voices:allow-delete-profile",
+    "voices:allow-prepare-reference",
+    "voices:allow-authorize-reference-source",
+    "voices:allow-create-profile-from-candidate"
+  ]
 }

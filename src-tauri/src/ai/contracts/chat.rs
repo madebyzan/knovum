@@ -22,7 +22,7 @@ pub enum StreamFrame {
 
 #[derive(Debug, Clone)]
 pub struct ChatRequest {
-    pub purpose: crate::ai::usage::UsagePurpose,
+    pub purpose: super::UsagePurpose,
     pub system_prompt: Option<String>,
     pub instruction: Option<String>,
     pub text: String,

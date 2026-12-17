@@ -6,7 +6,7 @@ use super::target::ModelExecutionTarget;
 
 #[derive(Debug)]
 pub struct CompletionRequest {
-    pub purpose: crate::ai::usage::UsagePurpose,
+    pub purpose: super::UsagePurpose,
     pub target: ModelExecutionTarget,
     pub system_prompt: String,
     pub instruction: String,
