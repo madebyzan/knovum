@@ -77,9 +77,7 @@ function isRowSelected(row: PickerRow): boolean {
 
 function scrollActiveIntoView() {
   void nextTick(() => {
-    const activeEl = listRef.value?.querySelector<HTMLElement>(
-      `[data-picker-index="${activeIndex.value}"]`,
-    );
+    const activeEl = listRef.value?.querySelector<HTMLElement>(`[data-picker-index="${activeIndex.value}"]`);
     activeEl?.scrollIntoView({ block: "nearest" });
   });
 }
@@ -166,10 +164,7 @@ onMounted(() => {
     </div>
 
     <div ref="listRef" class="max-h-[248px] overflow-y-auto p-1.5">
-      <div
-        v-if="rows.length === 0"
-        class="px-3 py-6 text-center text-caption text-fg-tertiary"
-      >
+      <div v-if="rows.length === 0" class="px-3 py-6 text-center text-caption text-fg-tertiary">
         {{ t("quickCapture.picker.empty") }}
       </div>
 

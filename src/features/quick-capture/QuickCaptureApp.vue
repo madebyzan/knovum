@@ -167,7 +167,7 @@ function handlePaste(event: ClipboardEvent) {
           v-model="session.inputText.value"
           data-testid="qc-composer"
           :placeholder="t('quickCapture.composer.placeholder')"
-          class="min-h-[58px] max-h-[200px] w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-[1.58] text-fg-primary outline-none placeholder:text-fg-tertiary/80 focus-visible:outline-none"
+          class="max-h-[200px] min-h-[58px] w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-[1.58] text-fg-primary outline-none placeholder:text-fg-tertiary/80 focus-visible:outline-none"
           @compositionstart="session.isComposing.value = true"
           @compositionend="session.isComposing.value = false"
           @paste="handlePaste"
