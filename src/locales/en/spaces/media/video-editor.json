@@ -1,7 +1,6 @@
 {
   "edit": "Edit video",
   "title": "Video editor",
-  "loading": "Loading video editor…",
   "closeInspector": "Close edit panel",
   "preview": {
     "retry": "Retry preview preparation",
