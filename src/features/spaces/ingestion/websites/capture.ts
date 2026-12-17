@@ -1,6 +1,6 @@
-import { warn as logWarn } from "@tauri-apps/plugin-log";
 import pLimit from "p-limit";
 
+import { logDesktopWarn } from "../../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload, SpaceWebsitePayload } from "../../model/nodes/node-payload";
@@ -37,7 +37,9 @@ export async function addSavedWebsite(
     void websiteCaptureConcurrency(() =>
       hydrateSavedWebsite(binding(context, spaceId, node), url, { preserveTitle: false }),
     ).catch((error: unknown) =>
-      logWarn(`Website metadata state could not be saved for ${node.id}: ${formatErrorDiagnostic(error)}`),
+      logDesktopWarn(
+        `Website metadata state could not be saved for ${node.id}: ${formatErrorDiagnostic(error)}`,
+      ),
     );
   }
   return node;
@@ -79,7 +81,7 @@ async function hydrateSavedWebsite(
       ...(metadata.canonicalUrl ? { canonicalUrl: metadata.canonicalUrl } : {}),
     });
   } catch (error) {
-    void logWarn(
+    void logDesktopWarn(
       `Website metadata hydration failed for ${target.id} (${url}): ${formatErrorDiagnostic(error)}`,
     );
     await markSavedWebsiteFailedAfter(target, error);
@@ -105,7 +107,7 @@ async function hydrateDirectImage(
       previewImagePath,
     );
   } catch (error) {
-    void logWarn(
+    void logDesktopWarn(
       `Direct website image hydration failed for ${target.id} (${url}): ${formatErrorDiagnostic(error)}`,
     );
     await markSavedWebsiteFailedAfter(target, error);
@@ -125,7 +127,7 @@ async function cacheOptionalWebsiteAsset(url: string | undefined, kind: string) 
   try {
     return await cacheWebsiteAsset(url);
   } catch (error) {
-    void logWarn(`Website ${kind} could not be cached: ${formatErrorDiagnostic(error)}`);
+    void logDesktopWarn(`Website ${kind} could not be cached: ${formatErrorDiagnostic(error)}`);
     return undefined;
   }
 }

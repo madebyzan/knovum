@@ -1,5 +1,4 @@
-import { warn as logWarn } from "@tauri-apps/plugin-log";
-
+import { logDesktopWarn } from "../../../../foundation/desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
 import { prepareSpaceAssetImport, type SpaceImportSourceAccess } from "../../assets/asset-operations";
@@ -138,7 +137,7 @@ async function disposeCommittedSource(source: SpaceImportSource) {
   try {
     await source.dispose();
   } catch (error) {
-    void logWarn(
+    void logDesktopWarn(
       `Space import committed, but its source could not be released: ${formatErrorDiagnostic(error)}`,
     );
   }

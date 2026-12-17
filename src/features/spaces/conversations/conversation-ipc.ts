@@ -1,5 +1,4 @@
-import { Channel } from "@tauri-apps/api/core";
-
+import { createIpcChannel } from "../../../foundation/ipc/channel";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import { requestRunControl } from "../../../foundation/runs/run-control";
 import type { ActiveConversationRun } from "../../../shared/contracts/generated/spaces/ActiveConversationRun";
@@ -97,7 +96,7 @@ export async function startConversationTask(
 }> {
   let finish!: (update: ConversationTaskFinishedUpdate) => void;
   const settled = new Promise<ConversationTaskFinishedUpdate>((resolve) => (finish = resolve));
-  const updates = new Channel<ConversationTaskUpdate>((update) => {
+  const updates = createIpcChannel<ConversationTaskUpdate>((update) => {
     if (update.type === "finished") finish(update);
     else onUpdate(update);
   });

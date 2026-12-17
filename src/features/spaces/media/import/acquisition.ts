@@ -1,5 +1,4 @@
-import { info as logInfo } from "@tauri-apps/plugin-log";
-
+import { logDesktopInfo } from "../../../../foundation/desktop/logger";
 import { createAppError, decodeAppError } from "../../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { i18n } from "../../../../foundation/i18n/instance";
@@ -45,7 +44,7 @@ export async function acquireMediaSource(
   );
   tasks.describeSubject(jobId, nodeTaskSubject(subject.nodeId, subject.kind, subject.title));
   try {
-    void logInfo("[spaces.url-capture] media acquisition started");
+    void logDesktopInfo("[spaces.url-capture] media acquisition started");
     const mediaAcquisition = await requestMediaImport({
       jobId,
       resourceTitle: i18n.global.t("spaces.media.import.preparing"),
@@ -54,18 +53,18 @@ export async function acquireMediaSource(
       onProgress: (progress) => {
         if (progress.stage !== loggedStage) {
           loggedStage = progress.stage;
-          void logInfo(`[spaces.url-capture] media stage=${progress.stage}`);
+          void logDesktopInfo(`[spaces.url-capture] media stage=${progress.stage}`);
         }
         updateProgress(jobId, progress);
       },
     });
     if (mediaAcquisition.outcome === "unsupported") {
-      void logInfo("[spaces.url-capture] media source unsupported");
+      void logDesktopInfo("[spaces.url-capture] media source unsupported");
       tasks.dismiss(jobId);
       return mediaAcquisition;
     }
     tasks.succeed(jobId);
-    void logInfo("[spaces.url-capture] media acquisition completed");
+    void logDesktopInfo("[spaces.url-capture] media acquisition completed");
     return { outcome: "imported", payload: mediaPayloadFromImport(mediaAcquisition.media) };
   } catch (error) {
     if (decodeAppError(error)?.code === "media_acquisition_cancelled") {

@@ -1,6 +1,6 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { onScopeDispose, ref } from "vue";
 
+import { logDesktopError } from "../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
 import { cancelSpaceAudioRecording, type SpaceAudioRecordingSession } from "../session/media/audio-recording";
 import {
@@ -170,7 +170,7 @@ export function useAudioRecorderController(options: AudioRecorderControllerOptio
   }
 
   function reportFailure(error: unknown) {
-    void logError(`Audio recording lifecycle failed: ${formatErrorDiagnostic(error)}`);
+    void logDesktopError(`Audio recording lifecycle failed: ${formatErrorDiagnostic(error)}`);
     options.failed();
   }
 

@@ -1,6 +1,6 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { shallowRef } from "vue";
 
+import { logDesktopError } from "../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
 
 export interface AudioInputDeviceOption {
@@ -13,7 +13,7 @@ async function listAudioInputDevices(): Promise<AudioInputDeviceOption[]> {
   try {
     devices = await navigator.mediaDevices.enumerateDevices();
   } catch (cause) {
-    void logError(`Audio input enumeration failed: ${formatErrorDiagnostic(cause)}`);
+    void logDesktopError(`Audio input enumeration failed: ${formatErrorDiagnostic(cause)}`);
     throw cause;
   }
   return devices

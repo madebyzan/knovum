@@ -1,6 +1,6 @@
-import { warn as logWarn } from "@tauri-apps/plugin-log";
 import { compact } from "es-toolkit";
 
+import { logDesktopWarn } from "../../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
 import type { StrictOmit } from "../../../../shared/contracts/strict-omit";
 import { removeSpaceAssets } from "../../assets/asset-operations";
@@ -49,7 +49,7 @@ export async function persistSavedWebsite(
   try {
     await removeSpaceAssets(stalePaths);
   } catch (error) {
-    void logWarn(`Website asset reclamation failed for ${target.id}: ${formatErrorDiagnostic(error)}`);
+    void logDesktopWarn(`Website asset reclamation failed for ${target.id}: ${formatErrorDiagnostic(error)}`);
   }
 }
 

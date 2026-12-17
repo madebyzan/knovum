@@ -1,5 +1,4 @@
-import { open } from "@tauri-apps/plugin-dialog";
-
+import { openDesktopFileDialog } from "../../../foundation/desktop/dialogs";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { renderNodeMermaidDiagrams } from "./diagrams";
@@ -40,7 +39,7 @@ export function selectionExportTarget(spaceId: string, nodes: readonly SpaceCanv
           };
         }),
       );
-      const directoryPath = await open({ directory: true, multiple: false });
+      const directoryPath = await openDesktopFileDialog({ directory: true, multiple: false });
       if (!directoryPath) return false;
       const jobId = crypto.randomUUID();
       onStart(jobId);
