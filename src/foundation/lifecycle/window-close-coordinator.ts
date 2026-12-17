@@ -1,4 +1,3 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { toast } from "vue-sonner";
 
 import {
@@ -6,6 +5,7 @@ import {
   isApplicationLeaveCancelled,
 } from "../../shared/contracts/application-leave";
 import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
+import { logDesktopError } from "../desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../errors/error-format";
 import { i18n } from "../i18n/instance";
 import { invokeCommand } from "../ipc/invoke-command";
@@ -35,7 +35,7 @@ export async function initializeExitCoordination() {
 export function registerWindowCloseCommit(commit: WindowCloseCommit) {
   commits.add(commit);
   void initializeExitCoordination().catch((error) =>
-    logError(`Application close coordinator initialization failed: ${formatErrorDiagnostic(error)}`),
+    logDesktopError(`Application close coordinator initialization failed: ${formatErrorDiagnostic(error)}`),
   );
   return () => commits.delete(commit);
 }
@@ -94,7 +94,7 @@ async function handleExitRequest(requestId: number) {
       });
     } catch (error) {
       if (!isApplicationLeaveCancelled(error)) {
-        await logError(`Application exit commit failed: ${formatErrorDiagnostic(error)}`);
+        await logDesktopError(`Application exit commit failed: ${formatErrorDiagnostic(error)}`);
         reportCloseFailure(error);
       }
       await decideExitRequest(requestId, false);
@@ -110,7 +110,7 @@ async function acknowledgeExitRequest(requestId: number) {
     await invokeCommand("plugin:desktop|acknowledge_app_exit_request", { requestId });
     return true;
   } catch (error) {
-    await logError(`Application exit acknowledgement failed: ${formatErrorDiagnostic(error)}`);
+    await logDesktopError(`Application exit acknowledgement failed: ${formatErrorDiagnostic(error)}`);
     return false;
   }
 }
@@ -119,7 +119,7 @@ async function decideExitRequest(requestId: number, approved: boolean) {
   try {
     await invokeCommand("plugin:desktop|decide_app_exit_request", { requestId, approved });
   } catch (error) {
-    await logError(`Application exit decision failed: ${formatErrorDiagnostic(error)}`);
+    await logDesktopError(`Application exit decision failed: ${formatErrorDiagnostic(error)}`);
   }
 }
 

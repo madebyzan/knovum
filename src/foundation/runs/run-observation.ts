@@ -1,6 +1,5 @@
-import { Channel } from "@tauri-apps/api/core";
-
 import type { RunObservation } from "../../shared/contracts/generated/spaces/RunObservation";
+import { createIpcChannel } from "../ipc/channel";
 import { invokeCommand } from "../ipc/invoke-command";
 
 interface RunObserver {
@@ -18,7 +17,7 @@ export function observeRun(runId: string, observer: RunObserver) {
   }
   const observers = new Set([observer]);
   observersByRunId.set(runId, observers);
-  const updates = new Channel<RunObservation>((run) => {
+  const updates = createIpcChannel<RunObservation>((run) => {
     for (const subscriber of observers) subscriber.update(run);
   });
   void invokeCommand("plugin:spaces|observe_run", { runId, updates })

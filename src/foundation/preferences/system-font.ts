@@ -1,7 +1,7 @@
-import { platform } from "@tauri-apps/plugin-os";
+import { hostPlatform } from "../desktop/host-platform";
 
 export function systemSansFamily(): string {
-  switch (platform()) {
+  switch (hostPlatform()) {
     case "macos":
       return "PingFang SC";
     case "windows":

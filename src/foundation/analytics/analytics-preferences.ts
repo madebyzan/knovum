@@ -1,7 +1,7 @@
-import { load as loadStore } from "@tauri-apps/plugin-store";
 import { defineStore } from "pinia";
 import { shallowRef } from "vue";
 
+import { loadDesktopStore, type DesktopKeyValueStore } from "../desktop/key-value-store";
 import { invokeCommand } from "../ipc/invoke-command";
 
 type PersistedPreferences = {
@@ -20,11 +20,11 @@ export const useAnalyticsPreferencesStore = defineStore("analytics-preferences",
   const ready = shallowRef(false);
   let installationId: string | null = null;
   let lastSentDate: string | null = null;
-  let persistence: Awaited<ReturnType<typeof loadStore>> | undefined;
+  let persistence: DesktopKeyValueStore | undefined;
   let attemptedThisRun = false;
 
   async function getPersistence() {
-    persistence ??= await loadStore(STORE_FILE, { autoSave: false });
+    persistence ??= await loadDesktopStore(STORE_FILE, { autoSave: false });
     return persistence;
   }
 

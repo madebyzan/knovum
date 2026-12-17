@@ -1,9 +1,9 @@
-import { error as logError, info as logInfo } from "@tauri-apps/plugin-log";
 import { toast } from "vue-sonner";
 
 import { canRunAction, type ActionAvailability } from "../../shared/contracts/action-availability";
 import type { AppCommand } from "../../shared/contracts/app-command";
 import { isApplicationLeaveCancelled } from "../../shared/contracts/application-leave";
+import { logDesktopError, logDesktopInfo } from "../desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../errors/error-format";
 import { isApplicationTransitioning } from "../lifecycle/application-transition";
 
@@ -37,14 +37,14 @@ export function runAppCommand(command: AppCommand): void {
     // A refusal the user asked for must leave evidence. Availability can be owned by state the user
     // cannot see — a held editing session, a suspended canvas — and a silent return makes that
     // indistinguishable from a broken command.
-    void logInfo(`Command ${command.id} not dispatched: ${describeAvailability(availability)}`);
+    void logDesktopInfo(`Command ${command.id} not dispatched: ${describeAvailability(availability)}`);
     return;
   }
   void Promise.resolve()
     .then(() => (isApplicationTransitioning() || !modalScopeAllows(command.id) ? undefined : command.run()))
     .catch((error) => {
       if (isApplicationLeaveCancelled(error)) return;
-      void logError(`Command ${command.id} failed: ${formatErrorDiagnostic(error)}`);
+      void logDesktopError(`Command ${command.id} failed: ${formatErrorDiagnostic(error)}`);
       toast.error(getErrorMessage(error));
     });
 }

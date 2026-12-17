@@ -1,7 +1,6 @@
-import { getCurrentWindow } from "@tauri-apps/api/window";
-import { error as logError } from "@tauri-apps/plugin-log";
-
 import { isApplicationLeaveCancelled } from "../../shared/contracts/application-leave";
+import { closeCurrentWindow, listenCurrentWindowCloseRequested } from "../desktop/current-window";
+import { logDesktopError } from "../desktop/logger";
 import { formatErrorDiagnostic } from "../errors/error-format";
 import { invokeCommand } from "../ipc/invoke-command";
 import { isApplicationTransitioning, runApplicationTransition } from "./application-transition";
@@ -15,7 +14,7 @@ interface WindowCloseCoordination {
 let handlingClose = false;
 
 export function attachWindowCloseListener(coordination: WindowCloseCoordination) {
-  return getCurrentWindow().onCloseRequested(async (event) => {
+  return listenCurrentWindowCloseRequested(async (event) => {
     event.preventDefault();
     if (handlingClose) return;
     handlingClose = true;
@@ -32,7 +31,7 @@ async function handleWindowClose(coordination: WindowCloseCoordination) {
   try {
     requestId = await invokeCommand<number>("plugin:desktop|start_window_close");
   } catch (error) {
-    await logError(`Window close could not begin: ${formatErrorDiagnostic(error)}`);
+    await logDesktopError(`Window close could not begin: ${formatErrorDiagnostic(error)}`);
     coordination.reportFailure(error, retryWindowClose);
     return;
   }
@@ -48,7 +47,7 @@ async function handleWindowClose(coordination: WindowCloseCoordination) {
     });
   } catch (error) {
     if (!isApplicationLeaveCancelled(error)) {
-      await logError(`Window close commit failed: ${formatErrorDiagnostic(error)}`);
+      await logDesktopError(`Window close commit failed: ${formatErrorDiagnostic(error)}`);
       coordination.reportFailure(error, retryWindowClose);
     }
     await completeWindowClose(requestId, false);
@@ -62,7 +61,7 @@ async function acknowledgeWindowClose(requestId: number) {
     await invokeCommand("plugin:desktop|acknowledge_window_close", { requestId });
     return true;
   } catch (error) {
-    await logError(`Window close acknowledgement failed: ${formatErrorDiagnostic(error)}`);
+    await logDesktopError(`Window close acknowledgement failed: ${formatErrorDiagnostic(error)}`);
     return false;
   }
 }
@@ -71,10 +70,10 @@ async function completeWindowClose(requestId: number, hide: boolean) {
   try {
     await invokeCommand("plugin:desktop|complete_window_close", { requestId, hide });
   } catch (error) {
-    await logError(`Window close completion failed: ${formatErrorDiagnostic(error)}`);
+    await logDesktopError(`Window close completion failed: ${formatErrorDiagnostic(error)}`);
   }
 }
 
 function retryWindowClose() {
-  void getCurrentWindow().close();
+  void closeCurrentWindow();
 }
