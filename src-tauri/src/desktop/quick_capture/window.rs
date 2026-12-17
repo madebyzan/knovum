@@ -84,8 +84,10 @@ fn monitor_at_cursor<R: Runtime>(app: &AppHandle<R>) -> Option<Monitor> {
         for monitor in monitors {
             let pos = monitor.position();
             let size = monitor.size();
-            let inside_x = cursor.x >= pos.x as f64 && cursor.x < (pos.x + size.width as i32) as f64;
-            let inside_y = cursor.y >= pos.y as f64 && cursor.y < (pos.y + size.height as i32) as f64;
+            let inside_x =
+                cursor.x >= pos.x as f64 && cursor.x < (pos.x + size.width as i32) as f64;
+            let inside_y =
+                cursor.y >= pos.y as f64 && cursor.y < (pos.y + size.height as i32) as f64;
             if inside_x && inside_y {
                 return Some(monitor);
             }
