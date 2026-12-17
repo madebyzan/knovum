@@ -1,3 +1,5 @@
+import { useTimeoutFn } from "@vueuse/core";
+import { uniqBy } from "es-toolkit";
 import { computed, onScopeDispose, shallowRef, watch, type Ref } from "vue";
 
 import type { DuplicateNodeMatch } from "../../shared/contracts/generated/spaces/DuplicateNodeMatch";
@@ -43,24 +45,24 @@ function extractCandidateDestinations(
   trimmed: string,
   currentSpaceId: string | null,
 ): SuggestedDestination[] {
-  const seen = new Set<string>();
-  const results: SuggestedDestination[] = [];
-  const pushCandidate = (spaceId: string, spaceTitle: string, reasonTitle: string) => {
-    if (!spaceId || spaceId === currentSpaceId || seen.has(spaceId)) return;
-    seen.add(spaceId);
-    results.push({ spaceId, spaceTitle, reasonTitle: reasonTitle.trim() });
-  };
-  for (const item of response.related) pushCandidate(item.spaceId, item.spaceTitle, item.title);
-  for (const item of response.objects) pushCandidate(item.spaceId, item.spaceTitle, item.title);
   const needle = trimmed.toLowerCase();
-  for (const dest of destinations) {
-    if (dest.kind === "inbox") continue;
-    const title = dest.title.trim().toLowerCase();
-    if (title.length >= 2 && (needle.includes(title) || title.includes(needle))) {
-      pushCandidate(dest.spaceId, dest.title, "");
-    }
-  }
-  return results;
+  const semanticHits: SuggestedDestination[] = [...response.related, ...response.objects].map((item) => ({
+    spaceId: item.spaceId,
+    spaceTitle: item.spaceTitle,
+    reasonTitle: item.title.trim(),
+  }));
+  const titleHits: SuggestedDestination[] = destinations
+    .filter((dest) => {
+      if (dest.kind === "inbox") return false;
+      const title = dest.title.trim().toLowerCase();
+      return title.length >= 2 && (needle.includes(title) || title.includes(needle));
+    })
+    .map((dest) => ({ spaceId: dest.spaceId, spaceTitle: dest.title, reasonTitle: "" }));
+
+  return uniqBy(
+    [...semanticHits, ...titleHits].filter((item) => item.spaceId && item.spaceId !== currentSpaceId),
+    (item) => item.spaceId,
+  );
 }
 
 export function useQuickCaptureIntelligence(options: {
@@ -74,14 +76,32 @@ export function useQuickCaptureIntelligence(options: {
   const candidates = shallowRef<SuggestedDestination[]>([]);
   const dismissedSpaceIds = shallowRef<ReadonlySet<string>>(new Set());
   const isMatching = shallowRef(false);
+  const matchDelayMs = shallowRef(TYPING_SETTLE_DELAY_MS);
 
   let generation = 0;
   let inFlight = false;
   let lastObservedLength = 0;
   let lastQueriedNormalized = "";
+  let scheduledQuery: QueuedMatch | null = null;
   let pendingQuery: QueuedMatch | null = null;
-  let matchTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
-  let indicatorTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
+
+  const indicatorTimeout = useTimeoutFn(
+    () => {
+      isMatching.value = true;
+    },
+    INDICATOR_DELAY_MS,
+    { immediate: false },
+  );
+
+  const matchTimeout = useTimeoutFn(
+    () => {
+      const next = scheduledQuery;
+      scheduledQuery = null;
+      if (next) void runMatch(next.trimmed, next.normalized, next.gen);
+    },
+    matchDelayMs,
+    { immediate: false },
+  );
 
   const suggestedDestination = computed<SuggestedDestination | null>(() => {
     if (options.destinationPinned.value) return null;
@@ -93,23 +113,11 @@ export function useQuickCaptureIntelligence(options: {
     );
   });
 
-  function clearIndicatorTimer() {
-    if (indicatorTimer === null) return;
-    globalThis.clearTimeout(indicatorTimer);
-    indicatorTimer = null;
-  }
-
-  function clearTimers() {
-    if (matchTimer !== null) {
-      globalThis.clearTimeout(matchTimer);
-      matchTimer = null;
-    }
-    clearIndicatorTimer();
-  }
-
   function clearIntelligence() {
     generation += 1;
-    clearTimers();
+    matchTimeout.stop();
+    indicatorTimeout.stop();
+    scheduledQuery = null;
     pendingQuery = null;
     lastObservedLength = 0;
     lastQueriedNormalized = "";
@@ -141,7 +149,7 @@ export function useQuickCaptureIntelligence(options: {
 
   function settleMatch(currentGen: number) {
     inFlight = false;
-    clearIndicatorTimer();
+    indicatorTimeout.stop();
     const queued = pendingQuery;
     pendingQuery = null;
     if (queued && queued.gen === generation && queued.normalized !== lastQueriedNormalized) {
@@ -158,11 +166,7 @@ export function useQuickCaptureIntelligence(options: {
     }
     inFlight = true;
     lastQueriedNormalized = normalized;
-    if (!options.destinationPinned.value) {
-      indicatorTimer = globalThis.setTimeout(() => {
-        if (currentGen === generation) isMatching.value = true;
-      }, INDICATOR_DELAY_MS);
-    }
+    if (!options.destinationPinned.value) indicatorTimeout.start();
     try {
       const response = await matchQuickCaptureKnowledge({
         url: extractPrimaryUrl(trimmed) ?? null,
@@ -191,13 +195,10 @@ export function useQuickCaptureIntelligence(options: {
 
     generation += 1;
     pendingQuery = null;
-    clearTimers();
-    const currentGen = generation;
-    const delayMs = resolveMatchDelayMs(trimmed, prevLength, fromCompositionEnd);
-    matchTimer = globalThis.setTimeout(() => {
-      matchTimer = null;
-      void runMatch(trimmed, normalized, currentGen);
-    }, delayMs);
+    indicatorTimeout.stop();
+    scheduledQuery = { trimmed, normalized, gen: generation };
+    matchDelayMs.value = resolveMatchDelayMs(trimmed, prevLength, fromCompositionEnd);
+    matchTimeout.start();
   }
 
   watch(options.inputText, (value) => scheduleFromInput(value, false));

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { Check, Folder, Inbox, Layers, Search } from "@lucide/vue";
+import { search } from "fast-fuzzy";
 import { computed, nextTick, onMounted, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { fuzzySearchThreshold } from "../../../shared/contracts/fuzzy-search-threshold";
 import type { QuickCaptureDestination } from "../../../shared/contracts/generated/spaces/QuickCaptureDestination";
 import type { SelectedDestination } from "../quick-capture-submission";
 
@@ -29,11 +31,10 @@ const listRef = shallowRef<HTMLDivElement | null>(null);
 const query = shallowRef("");
 const activeIndex = shallowRef(0);
 
-function appendSpaceRows(list: PickerRow[], space: QuickCaptureDestination, needle: string) {
-  const isInbox = space.kind === "inbox";
-  const spaceMatches = !needle || space.title.toLowerCase().includes(needle);
-  if (spaceMatches) {
-    list.push({
+const allRows = computed<PickerRow[]>(() =>
+  props.destinations.flatMap((space) => {
+    const isInbox = space.kind === "inbox";
+    const spaceRow: PickerRow = {
       key: `space:${space.spaceId}`,
       destination: {
         spaceId: space.spaceId,
@@ -42,11 +43,8 @@ function appendSpaceRows(list: PickerRow[], space: QuickCaptureDestination, need
         sectionId: null,
         sectionTitle: null,
       },
-    });
-  }
-  for (const section of space.sections) {
-    if (!spaceMatches && !section.title.toLowerCase().includes(needle)) continue;
-    list.push({
+    };
+    const sectionRows: PickerRow[] = space.sections.map((section) => ({
       key: `section:${space.spaceId}:${section.sectionId}`,
       destination: {
         spaceId: space.spaceId,
@@ -56,17 +54,18 @@ function appendSpaceRows(list: PickerRow[], space: QuickCaptureDestination, need
         sectionTitle: section.title,
       },
       subtitle: space.title,
-    });
-  }
-}
+    }));
+    return [spaceRow, ...sectionRows];
+  }),
+);
 
 const rows = computed<PickerRow[]>(() => {
-  const needle = query.value.trim().toLowerCase();
-  const list: PickerRow[] = [];
-  for (const space of props.destinations) {
-    appendSpaceRows(list, space, needle);
-  }
-  return list;
+  const needle = query.value.trim();
+  if (!needle) return allRows.value;
+  return search(needle, allRows.value, {
+    keySelector: (row) => `${row.destination.sectionTitle ?? ""} ${row.destination.spaceTitle}`,
+    threshold: fuzzySearchThreshold(needle, 0.55),
+  });
 });
 
 function isRowSelected(row: PickerRow): boolean {
@@ -78,7 +77,9 @@ function isRowSelected(row: PickerRow): boolean {
 
 function scrollActiveIntoView() {
   void nextTick(() => {
-    const activeEl = listRef.value?.querySelector<HTMLElement>(`[data-picker-index="${activeIndex.value}"]`);
+    const activeEl = listRef.value?.querySelector<HTMLElement>(
+      `[data-picker-index="${activeIndex.value}"]`,
+    );
     activeEl?.scrollIntoView({ block: "nearest" });
   });
 }
@@ -165,7 +166,10 @@ onMounted(() => {
     </div>
 
     <div ref="listRef" class="max-h-[248px] overflow-y-auto p-1.5">
-      <div v-if="rows.length === 0" class="px-3 py-6 text-center text-caption text-fg-tertiary">
+      <div
+        v-if="rows.length === 0"
+        class="px-3 py-6 text-center text-caption text-fg-tertiary"
+      >
         {{ t("quickCapture.picker.empty") }}
       </div>
 

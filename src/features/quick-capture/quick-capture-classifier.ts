@@ -133,9 +133,3 @@ export function buildCaptureContent(rawText: string, sourceApp?: string): Captur
   }
   return { type: "note", text: trimmed, markdown: MARKDOWN_SIGNAL_RE.test(trimmed) };
 }
-
-export function fileNameFromPath(filePath: string): string {
-  const normalized = filePath.replace(/\\/g, "/");
-  const lastSlash = normalized.lastIndexOf("/");
-  return lastSlash >= 0 ? normalized.slice(lastSlash + 1) : normalized;
-}

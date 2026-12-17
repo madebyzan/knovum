@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Clipboard, FileText, Link2, X } from "@lucide/vue";
+import { basename } from "pathe";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { SpaceClipboardContent } from "../../../shared/contracts/generated/spaces/SpaceClipboardContent";
-import { fileNameFromPath } from "../quick-capture-classifier";
 
 const props = defineProps<{
   snapshot: SpaceClipboardContent;
@@ -18,7 +18,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 function summarizeFiles(files: readonly string[]) {
-  const first = fileNameFromPath(files[0] ?? "");
+  const first = basename(files[0] ?? "");
   const extra = files.length - 1;
   return { kind: "file" as const, label: extra > 0 ? `${first} +${extra}` : first };
 }

@@ -1,11 +1,9 @@
+import { uniqBy } from "es-toolkit";
+import { basename } from "pathe";
 import { computed, shallowRef, type ShallowRef } from "vue";
 
 import type { SpaceClipboardContent } from "../../shared/contracts/generated/spaces/SpaceClipboardContent";
-import {
-  fileNameFromPath,
-  type AttachedFileDraft,
-  type AttachedImageDraft,
-} from "./quick-capture-classifier";
+import type { AttachedFileDraft, AttachedImageDraft } from "./quick-capture-classifier";
 import { pickLocalFiles, readClipboardSnapshot } from "./quick-capture-ipc";
 
 function clipboardSignature(snapshot: SpaceClipboardContent): string {
@@ -50,13 +48,10 @@ export function useQuickCaptureAttachments(options: {
 
   function appendFilePaths(paths: readonly string[]) {
     if (paths.length === 0) return;
-    const existing = new Set(attachedFiles.value.map((file) => file.filePath));
-    const added = paths
-      .filter((filePath) => !existing.has(filePath))
-      .map((filePath) => ({ filePath, fileName: fileNameFromPath(filePath) }));
-    if (added.length > 0) {
-      attachedFiles.value = [...attachedFiles.value, ...added];
-    }
+    attachedFiles.value = uniqBy(
+      [...attachedFiles.value, ...paths.map((filePath) => ({ filePath, fileName: basename(filePath) }))],
+      (file) => file.filePath,
+    );
   }
 
   async function refreshClipboard() {

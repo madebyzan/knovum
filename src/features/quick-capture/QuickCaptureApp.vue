@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Paperclip } from "@lucide/vue";
-import { nextTick, onMounted, onUnmounted, shallowRef, watch } from "vue";
+import { useResizeObserver } from "@vueuse/core";
+import { clamp } from "es-toolkit";
+import { nextTick, onMounted, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { isMac } from "../../foundation/desktop/host-platform";
@@ -21,14 +23,11 @@ const composerRef = shallowRef<HTMLTextAreaElement | null>(null);
 const saveShortcutLabel = isMac() ? "⌘↵" : "Ctrl+↵";
 const saveContinueShortcutLabel = isMac() ? "⌘⇧↵" : "Ctrl+Shift+↵";
 
-let panelObserver: ResizeObserver | null = null;
-
 function syncComposerHeight() {
   const el = composerRef.value;
   if (!el) return;
   el.style.height = `${COMPOSER_MIN_HEIGHT}px`;
-  const next = Math.min(COMPOSER_MAX_HEIGHT, Math.max(COMPOSER_MIN_HEIGHT, el.scrollHeight));
-  el.style.height = `${next}px`;
+  el.style.height = `${clamp(el.scrollHeight, COMPOSER_MIN_HEIGHT, COMPOSER_MAX_HEIGHT)}px`;
 }
 
 function focusInput() {
@@ -48,26 +47,15 @@ watch(
 );
 
 function syncWindowHeight() {
-  const el = panelRef.value;
-  if (!el) return;
-  const height = el.getBoundingClientRect().height;
+  const height = panelRef.value?.getBoundingClientRect().height ?? 0;
   if (height > 0) void session.resizeWindow(height);
 }
+
+useResizeObserver(panelRef, syncWindowHeight);
 
 onMounted(() => {
   syncComposerHeight();
   syncWindowHeight();
-  if (panelRef.value && typeof globalThis.ResizeObserver === "function") {
-    panelObserver = new globalThis.ResizeObserver(() => {
-      syncWindowHeight();
-    });
-    panelObserver.observe(panelRef.value);
-  }
-});
-
-onUnmounted(() => {
-  panelObserver?.disconnect();
-  panelObserver = null;
 });
 
 function closePicker() {
@@ -179,7 +167,7 @@ function handlePaste(event: ClipboardEvent) {
           v-model="session.inputText.value"
           data-testid="qc-composer"
           :placeholder="t('quickCapture.composer.placeholder')"
-          class="max-h-[200px] min-h-[58px] w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-[1.58] text-fg-primary outline-none placeholder:text-fg-tertiary/80 focus-visible:outline-none"
+          class="min-h-[58px] max-h-[200px] w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-[1.58] text-fg-primary outline-none placeholder:text-fg-tertiary/80 focus-visible:outline-none"
           @compositionstart="session.isComposing.value = true"
           @compositionend="session.isComposing.value = false"
           @paste="handlePaste"
