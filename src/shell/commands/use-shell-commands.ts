@@ -41,7 +41,8 @@ export function useShellCommands(options: ShellCommandControllerOptions) {
   }
 
   const commands = computed(() =>
-    createShellCommands(options.workspace, toValue(options.workspaceActive), {
+    createShellCommands(options.workspace, {
+      workspaceActive: toValue(options.workspaceActive),
       workspaceCommands: toValue(options.workspaceCommands),
       actions: {
         openCommandPalette: options.openCommandPalette,

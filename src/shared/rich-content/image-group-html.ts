@@ -2,7 +2,7 @@ import { escapeHtml } from "./escape-html";
 import {
   formatImagePlainCaption,
   isRichCaptionLayout,
-  parseImageCardCaption,
+  parseImageGroupCaption,
   resolveImageGroupColumns,
   type ImageGroupFit,
   type ImageGroupLayout,
@@ -25,7 +25,7 @@ function renderCompareHtml(before: LightboxImageItem, after: LightboxImageItem):
 }
 
 function renderCardBodyHtml(caption: string): string {
-  const { title, description } = parseImageCardCaption(caption);
+  const { title, description } = parseImageGroupCaption(caption);
   if (!title && !description) return "";
   const titleHtml = title ? `<div class="ui-image-group-card-title">${escapeHtml(title)}</div>` : "";
   const descHtml = description

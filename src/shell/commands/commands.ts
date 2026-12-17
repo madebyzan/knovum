@@ -24,6 +24,7 @@ interface ShellCommandLabels {
 }
 
 interface ShellCommandContext {
+  workspaceActive: boolean;
   actions: ShellCommandActions;
   labels: ShellCommandLabels;
   workspaceCommands: readonly AppCommand[];
@@ -31,10 +32,9 @@ interface ShellCommandContext {
 
 export function createShellCommands(
   workspace: WorkspaceDefinition,
-  workspaceActive: boolean,
   context: ShellCommandContext,
 ): readonly AppCommand[] {
-  const { actions, labels, workspaceCommands } = context;
+  const { workspaceActive, actions, labels, workspaceCommands } = context;
   const viewCommands: AppCommand[] = [];
   if (workspaceActive) {
     viewCommands.push({

@@ -50,13 +50,13 @@ export interface LightboxImageItem {
   readonly caption: string;
 }
 
-export interface ParsedCardCaption {
+interface ImageGroupCaption {
   readonly title: string;
   readonly description: string;
 }
 
 /** Splits an image's `alt` into optional card title and description (`Title | Description`). */
-export function parseImageCardCaption(alt: string): ParsedCardCaption {
+export function parseImageGroupCaption(alt: string): ImageGroupCaption {
   const trimmed = alt.trim();
   if (!trimmed) return { title: "", description: "" };
   const sepIndex = trimmed.indexOf("|");
@@ -72,7 +72,7 @@ export function parseImageCardCaption(alt: string): ParsedCardCaption {
 
 /** Formats any image caption (including `Title | Desc<br>...`) as clean single-line text for non-card layouts. */
 export function formatImagePlainCaption(alt: string): string {
-  const { title, description } = parseImageCardCaption(alt);
+  const { title, description } = parseImageGroupCaption(alt);
   const cleanDesc = description.replace(/\s*\n+\s*/gu, " ").trim();
   if (title && cleanDesc) return `${title} — ${cleanDesc}`;
   return title || cleanDesc;

@@ -19,7 +19,8 @@ function workspace(rightSidebarAvailable = true): WorkspaceDefinition {
 }
 
 function commands(workspaceActive: boolean, rightSidebarAvailable = true) {
-  return createShellCommands(workspace(rightSidebarAvailable), workspaceActive, {
+  return createShellCommands(workspace(rightSidebarAvailable), {
+    workspaceActive,
     workspaceCommands: [],
     actions: {
       openCommandPalette: vi.fn<() => void>(),

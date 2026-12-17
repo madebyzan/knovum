@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { AppCommand } from "../../../shared/contracts/app-command";
-import { collectShortcuts } from "../shortcut-modal-items";
+import { collectShortcuts } from "../shortcut-listings";
 
 vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
 

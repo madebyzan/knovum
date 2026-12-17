@@ -6,7 +6,7 @@ import { overlayScopeVisibleKey } from "../shared/contracts/overlay-scope-visibi
 import type { WorkspaceDefinition } from "../shared/contracts/workspace-definition";
 import { workspaceLayoutMotionKey } from "../shared/contracts/workspace-layout-motion";
 import FeatureErrorBoundary from "./FeatureErrorBoundary.vue";
-import type { WorkspaceEdges } from "./layout/use-workspace-edges";
+import type { WorkspaceEdges } from "./layout/workspace-edges";
 import WorkspaceLayout from "./layout/WorkspaceLayout.vue";
 import { useShellController } from "./use-shell-controller";
 

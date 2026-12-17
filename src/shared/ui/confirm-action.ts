@@ -1,6 +1,6 @@
 import { readonly, shallowRef } from "vue";
 
-export interface ConfirmActionOptions {
+interface ConfirmActionOptions {
   title: string;
   description: string;
   confirmLabel: string;

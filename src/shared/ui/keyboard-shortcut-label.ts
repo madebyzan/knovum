@@ -47,7 +47,7 @@ const NON_MAC_LABEL_BY_TOKEN: Readonly<Record<string, string>> = {
   del: "Del",
 };
 
-export interface KbdKeyGroup {
+interface KbdKeyGroup {
   connector?: string | undefined;
   keys: string[];
 }

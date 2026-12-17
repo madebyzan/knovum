@@ -1,10 +1,10 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 
-import UiPanelToggleIcon from "../UiPanelToggleIcon.vue";
+import UiSidebarToggleIcon from "../UiSidebarToggleIcon.vue";
 
 function mountIcon(side: "left" | "right", open: boolean) {
-  return mount(UiPanelToggleIcon, { props: { side, open } });
+  return mount(UiSidebarToggleIcon, { props: { side, open } });
 }
 
 describe("panel toggle icon", () => {

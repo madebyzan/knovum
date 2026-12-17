@@ -4,7 +4,7 @@ import type { CSSProperties } from "vue";
 const VIEWPORT_MARGIN = 12;
 const ANCHOR_GAP = 6;
 
-export interface AnchorPositionOptions {
+interface AnchorPositionOptions {
   readonly width: number;
   readonly topFlipThreshold: number;
 }
