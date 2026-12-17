@@ -2,8 +2,8 @@ import { computed, type ComputedRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { useClipboardCopy } from "../../../../foundation/desktop/use-clipboard-copy";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 import type { SpeakerBadge } from "../../media/speaker-display";
 import { formatTranscriptPlainText, formatTranscriptSrt } from "../../media/transcript-export";
 import type { SpaceTranscriptSegment } from "../../model/media/transcript";

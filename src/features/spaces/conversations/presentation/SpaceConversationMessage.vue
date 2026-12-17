@@ -4,11 +4,11 @@ import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { ConversationMessage } from "../../../../shared/contracts/generated/spaces/ConversationMessage";
 import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiCollapsibleClamp from "../../../../shared/ui/UiCollapsibleClamp.vue";
-import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
 import SpaceCitationPreview from "../../knowledge/presentation/SpaceCitationPreview.vue";
 import { useCitationHover } from "../../knowledge/presentation/use-citation-hover";
@@ -83,7 +83,7 @@ async function followLink(href: string) {
         v-if="messageText"
         class="shrink-0 pb-0.5 opacity-0 transition-opacity duration-120 will-change-[opacity] group-focus-within:opacity-100 group-hover:opacity-100"
       >
-        <UiCopyButton
+        <CopyButton
           :text="messageText"
           :label="t('spaces.conversation.messages.copy')"
           :copied-label="t('common.copied')"

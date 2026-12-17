@@ -3,8 +3,8 @@ import { camelCase } from "es-toolkit";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import CopyButton from "../../../../../../foundation/desktop/CopyButton.vue";
 import { formatBytes } from "../../../../../../shared/format/bytes";
-import UiCopyButton from "../../../../../../shared/ui/UiCopyButton.vue";
 import { mediaProviderDisplayName } from "../../../../media/provider-display-name";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import {
@@ -106,7 +106,7 @@ function sourceUrl(data: SpaceNodePayload) {
           :title="row.value"
           >{{ row.value }}</span
         >
-        <UiCopyButton
+        <CopyButton
           v-if="row.copyable"
           :text="row.value"
           class="-my-1 shrink-0 opacity-0 transition-opacity duration-100 group-hover:opacity-100 focus-visible:opacity-100"

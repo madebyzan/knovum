@@ -3,12 +3,12 @@ import { Check, Code2, Copy, Eye, Search, WrapText } from "@lucide/vue";
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { useClipboardCopy } from "../../../../foundation/desktop/use-clipboard-copy";
 import { useDocumentTheme } from "../../../../shared/dom/use-document-theme";
 import UiFindBar from "../../../../shared/ui/UiFindBar.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
-import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
