@@ -1,0 +1,44 @@
+{
+  "context": {
+    "fromApp": "de {app}"
+  },
+  "clipboard": {
+    "prefix": "Área de transferência",
+    "image": "Imagem",
+    "dismiss": "Dispensar área de transferência"
+  },
+  "picker": {
+    "searchPlaceholder": "Ir para um espaço ou seção…",
+    "empty": "Nenhum destino correspondente"
+  },
+  "composer": {
+    "placeholder": "Capture uma nota, link ou código… #tag"
+  },
+  "intelligence": {
+    "duplicateIn": "Já salvo em {space}",
+    "suggestSpace": "Sugerido: {space}",
+    "matching": "Buscando espaço relacionado…",
+    "matchedReason": "Relacionado a “{title}”",
+    "dismissSuggestion": "Dispensar sugestão"
+  },
+  "status": {
+    "savedTo": "Salvo em {destination}",
+    "alreadyExists": "Já existe em {destination}",
+    "undone": "Captura desfeita"
+  },
+  "kinds": {
+    "webpage": "Página",
+    "code": "Código",
+    "selection": "Citação",
+    "image": "Imagem",
+    "file": "Arquivo"
+  },
+  "actions": {
+    "attach": "Anexar",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "saveAndContinue": "Salvar e novo",
+    "openInApp": "Abrir",
+    "openExisting": "Abrir"
+  }
+}

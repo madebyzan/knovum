@@ -1,0 +1,27 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "quick-capture",
+  "description": "Least-privilege permissions scoped strictly to the Global Quick Capture floating window.",
+  "webviews": ["quick-capture"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-theme",
+    "core:window:allow-start-dragging",
+    "log:default",
+    "store:default",
+    "os:default",
+    "dialog:allow-open",
+    "desktop:allow-execute-editing-command",
+    "desktop:allow-hide-quick-capture",
+    "desktop:allow-set-quick-capture-blur-guard",
+    "desktop:allow-resize-quick-capture",
+    "desktop:allow-open-captured-node",
+    "spaces:allow-read-space-clipboard-content",
+    "spaces:allow-capture-quick-content",
+    "spaces:allow-capture-quick-file",
+    "spaces:allow-capture-quick-image-bytes",
+    "spaces:allow-match-quick-capture-knowledge",
+    "spaces:allow-list-quick-capture-destinations",
+    "spaces:allow-undo-quick-capture"
+  ]
+}

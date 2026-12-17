@@ -24,5 +24,9 @@
   "resetAll": "모두 기본값으로 재설정",
   "saved": "단축키가 업데이트되었습니다",
   "resetSuccess": "단축키가 기본값으로 재설정되었습니다",
-  "resetAllSuccess": "모든 단축키가 기본값으로 재설정되었습니다"
+  "resetAllSuccess": "모든 단축키가 기본값으로 재설정되었습니다",
+  "quickCapture": {
+    "label": "빠른 캡처",
+    "description": "어느 앱에서나 플로팅 빠른 캡처 창을 엽니다."
+  }
 }

@@ -1,0 +1,44 @@
+{
+  "context": {
+    "fromApp": "{app}에서"
+  },
+  "clipboard": {
+    "prefix": "클립보드",
+    "image": "이미지",
+    "dismiss": "클립보드 제안 닫기"
+  },
+  "picker": {
+    "searchPlaceholder": "공간 또는 섹션 검색…",
+    "empty": "일치하는 대상이 없습니다"
+  },
+  "composer": {
+    "placeholder": "메모, 링크 또는 코드를 입력하세요… #태그 지원"
+  },
+  "intelligence": {
+    "duplicateIn": "{space}에 이미 저장됨",
+    "suggestSpace": "추천: {space}",
+    "matching": "관련 스페이스 찾는 중…",
+    "matchedReason": "관련 「{title}」",
+    "dismissSuggestion": "추천 닫기"
+  },
+  "status": {
+    "savedTo": "{destination}에 저장됨",
+    "alreadyExists": "{destination}에 이미 있음",
+    "undone": "캡처가 취소되었습니다"
+  },
+  "kinds": {
+    "webpage": "웹페이지",
+    "code": "코드",
+    "selection": "인용",
+    "image": "이미지",
+    "file": "파일"
+  },
+  "actions": {
+    "attach": "첨부",
+    "save": "저장",
+    "saving": "저장 중…",
+    "saveAndContinue": "저장 후 계속",
+    "openInApp": "열기",
+    "openExisting": "열기"
+  }
+}

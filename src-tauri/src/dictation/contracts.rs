@@ -96,12 +96,3 @@ impl DictationSnapshot {
         }
     }
 }
-
-#[derive(Clone, Serialize, ts_rs::TS)]
-#[ts(export_to = "dictation/")]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct DictationShortcutStatus {
-    pub(crate) shortcut: String,
-    pub(crate) registered: bool,
-    pub(crate) error: Option<String>,
-}

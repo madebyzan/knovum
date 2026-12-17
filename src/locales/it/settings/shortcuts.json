@@ -24,5 +24,9 @@
   "resetAll": "Reimposta tutte ai valori predefiniti",
   "saved": "Scorciatoia aggiornata",
   "resetSuccess": "Scorciatoia reimpostata ai valori predefiniti",
-  "resetAllSuccess": "Tutte le scorciatoie reimpostate ai valori predefiniti"
+  "resetAllSuccess": "Tutte le scorciatoie reimpostate ai valori predefiniti",
+  "quickCapture": {
+    "label": "Acquisizione rapida",
+    "description": "Apri la finestra mobile di acquisizione rapida da qualsiasi app."
+  }
 }

@@ -21,46 +21,36 @@ mod progress;
 #[cfg(knovum_supported_desktop)]
 mod recorder;
 #[cfg(knovum_supported_desktop)]
-pub(crate) mod shortcut;
-#[cfg(knovum_supported_desktop)]
 mod transcription;
 
 #[cfg(knovum_supported_desktop)]
 mod runtime {
     use std::sync::Arc;
 
-    use tauri::{plugin::TauriPlugin, AppHandle, Manager, Runtime, State, Wry};
-    use tauri_plugin_global_shortcut::ShortcutState;
+    use tauri::{plugin::TauriPlugin, AppHandle, Manager, State, Wry};
 
     use super::{
-        contracts::{DictationShortcutStatus, DictationSnapshot},
+        contracts::DictationSnapshot,
         engine::{DictationAction, DictationEngine},
         insertion,
-        shortcut::{DictationShortcut, DEFAULT_DICTATION_SHORTCUT},
     };
     use crate::foundation::app_error::{AppError, AppResult};
 
-    pub(crate) fn global_shortcut_plugin() -> TauriPlugin<Wry> {
-        tauri_plugin_global_shortcut::Builder::new()
-            .with_handler(|app, _, event| {
-                let action = match event.state {
-                    ShortcutState::Pressed => DictationAction::Press,
-                    ShortcutState::Released => DictationAction::Release,
-                };
-                if let Some(engine) = app.try_state::<Arc<DictationEngine>>() {
-                    engine.dispatch(action);
-                }
-            })
-            .build()
+    pub(crate) fn dispatch_shortcut(app: &AppHandle<Wry>, pressed: bool) {
+        let action = if pressed {
+            DictationAction::Press
+        } else {
+            DictationAction::Release
+        };
+        if let Some(engine) = app.try_state::<Arc<DictationEngine>>() {
+            engine.dispatch(action);
+        }
     }
 
     pub(crate) fn plugin() -> TauriPlugin<Wry> {
         tauri::plugin::Builder::new("dictation")
             .setup(|app, _api| {
                 app.manage(Arc::new(DictationEngine::start(app.clone())));
-                let manager = Arc::new(DictationShortcut::new());
-                manager.register_shortcut(app, DEFAULT_DICTATION_SHORTCUT);
-                app.manage(manager);
                 Ok(())
             })
             .on_event(|app, event| {
@@ -74,10 +64,7 @@ mod runtime {
                 get_state,
                 cancel,
                 dismiss_transcription,
-                copy_transcription,
-                get_shortcut,
-                set_shortcut,
-                reset_shortcut
+                copy_transcription
             ])
             .build()
     }
@@ -108,34 +95,7 @@ mod runtime {
             .await
             .map_err(AppError::from)
     }
-
-    #[tauri::command]
-    fn get_shortcut(
-        manager: State<'_, Arc<DictationShortcut>>,
-    ) -> AppResult<DictationShortcutStatus> {
-        Ok(manager.current_status())
-    }
-
-    #[tauri::command]
-    fn set_shortcut<R: Runtime>(
-        app: AppHandle<R>,
-        manager: State<'_, Arc<DictationShortcut>>,
-        shortcut: String,
-    ) -> AppResult<DictationShortcutStatus> {
-        if shortcut.trim().is_empty() {
-            return Err(AppError::invalid("Shortcut cannot be empty"));
-        }
-        Ok(manager.register_shortcut(&app, &shortcut))
-    }
-
-    #[tauri::command]
-    fn reset_shortcut<R: Runtime>(
-        app: AppHandle<R>,
-        manager: State<'_, Arc<DictationShortcut>>,
-    ) -> AppResult<DictationShortcutStatus> {
-        Ok(manager.register_shortcut(&app, DEFAULT_DICTATION_SHORTCUT))
-    }
 }
 
 #[cfg(knovum_supported_desktop)]
-pub(crate) use runtime::{global_shortcut_plugin, plugin};
+pub(crate) use runtime::{dispatch_shortcut, plugin};

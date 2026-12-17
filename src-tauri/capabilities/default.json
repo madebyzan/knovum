@@ -20,6 +20,7 @@
     "secrets:allow-delete",
     "desktop:allow-set-locale",
     "desktop:allow-set-workspace-menu-state",
+    "desktop:allow-set-tray-recent-spaces",
     "desktop:allow-open-main-window",
     "desktop:allow-send-analytics-event",
     "desktop:allow-mark-exit-coordinator-ready",
@@ -32,6 +33,10 @@
     "desktop:allow-start-window-close",
     "desktop:allow-acknowledge-window-close",
     "desktop:allow-complete-window-close",
-    "desktop:allow-decide-app-exit-request"
+    "desktop:allow-decide-app-exit-request",
+    "desktop:allow-list-global-shortcuts",
+    "desktop:allow-set-global-shortcut",
+    "desktop:allow-reset-global-shortcut",
+    "desktop:allow-open-quick-capture"
   ]
 }

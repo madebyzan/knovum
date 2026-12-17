@@ -24,5 +24,9 @@
   "resetAll": "重設所有預設值",
   "saved": "快捷鍵已更新",
   "resetSuccess": "已重設為預設快捷鍵",
-  "resetAllSuccess": "所有快捷鍵已重設為預設值"
+  "resetAllSuccess": "所有快捷鍵已重設為預設值",
+  "quickCapture": {
+    "label": "快速擷取",
+    "description": "在任意應用程式中叫出全域快速擷取浮窗。"
+  }
 }

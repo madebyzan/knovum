@@ -42,7 +42,7 @@ fn allows_reader_webview(url: &Url) -> bool {
     }
 }
 
-/// What the app itself serves: its one page (routing lives in the fragment), its assets, and
+/// What the app itself serves: its app pages (routing lives in the fragment), its assets, and
 /// documents it creates in place. A path link resolves against the app's own origin, so the origin
 /// alone does not make a destination the app. The `http(s)://*.localhost` forms are how Windows
 /// and Android address the same protocols.
@@ -61,7 +61,7 @@ fn serves_app(url: &Url, dev_url: Option<&Url>) -> bool {
 }
 
 fn is_app_page(url: &Url) -> bool {
-    matches!(url.path(), "" | "/" | "/index.html")
+    matches!(url.path(), "" | "/" | "/index.html" | "/quick-capture.html")
 }
 
 #[cfg(test)]

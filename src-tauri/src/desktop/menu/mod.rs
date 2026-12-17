@@ -2,10 +2,11 @@ use std::sync::Mutex;
 
 use tauri::{
     menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu, WINDOW_SUBMENU_ID},
-    AppHandle, Emitter, Runtime,
+    AppHandle, Emitter, Manager, Runtime,
 };
 
 use super::locale::{labels, MenuLabels};
+use super::QUICK_CAPTURE_WINDOW_LABEL;
 use crate::preferences::LocalePreference;
 mod state;
 
@@ -54,7 +55,7 @@ fn build_for_locale<R: Runtime>(
     app: &AppHandle<R>,
     locale: LocalePreference,
 ) -> tauri::Result<Menu<R>> {
-    let labels = labels(locale).map_err(std::io::Error::other)?.menu;
+    let labels = &labels(locale).map_err(std::io::Error::other)?.menu;
     let menu = Menu::default(app)?;
     let check_for_updates = MenuItem::with_id(
         app,
@@ -114,7 +115,7 @@ fn build_for_locale<R: Runtime>(
     menu.insert(&file_submenu, 1)?;
     remove_window_close_item(&menu)?;
 
-    let edit = edit_submenu(app, &labels)?;
+    let edit = edit_submenu(app, labels)?;
     menu.remove_at(2)?;
     menu.insert(&edit, 2)?;
 
@@ -192,7 +193,16 @@ pub fn handle_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     if !COMMAND_IDS.contains(&command_id) {
         return;
     }
-    if let Err(error) = app.emit(COMMAND_EVENT, command_id) {
+    let quick_capture_focused = app
+        .get_webview_window(QUICK_CAPTURE_WINDOW_LABEL)
+        .and_then(|win| win.is_focused().ok())
+        .unwrap_or(false);
+    let result = if quick_capture_focused {
+        app.emit_to(QUICK_CAPTURE_WINDOW_LABEL, COMMAND_EVENT, command_id)
+    } else {
+        app.emit_to("main", COMMAND_EVENT, command_id)
+    };
+    if let Err(error) = result {
         log::error!("failed to handle application menu command: {error}");
     }
 }

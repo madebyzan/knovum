@@ -1,0 +1,44 @@
+{
+  "context": {
+    "fromApp": "depuis {app}"
+  },
+  "clipboard": {
+    "prefix": "Presse-papiers",
+    "image": "Image",
+    "dismiss": "Ignorer le presse-papiers"
+  },
+  "picker": {
+    "searchPlaceholder": "Aller à un espace ou une section…",
+    "empty": "Aucune destination correspondante"
+  },
+  "composer": {
+    "placeholder": "Saisissez une note, un lien ou du code… #tag"
+  },
+  "intelligence": {
+    "duplicateIn": "Déjà enregistré dans {space}",
+    "suggestSpace": "Suggéré : {space}",
+    "matching": "Recherche d'un espace associé…",
+    "matchedReason": "Lié à « {title} »",
+    "dismissSuggestion": "Ignorer la suggestion"
+  },
+  "status": {
+    "savedTo": "Enregistré dans {destination}",
+    "alreadyExists": "Déjà présent dans {destination}",
+    "undone": "Capture annulée"
+  },
+  "kinds": {
+    "webpage": "Page web",
+    "code": "Code",
+    "selection": "Citation",
+    "image": "Image",
+    "file": "Fichier"
+  },
+  "actions": {
+    "attach": "Joindre",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saveAndContinue": "Enregistrer et continuer",
+    "openInApp": "Ouvrir",
+    "openExisting": "Ouvrir"
+  }
+}

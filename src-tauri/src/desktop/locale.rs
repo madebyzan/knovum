@@ -29,13 +29,16 @@ pub(super) struct MenuLabels {
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 pub(super) struct TrayLabels {
+    pub quick_capture: &'static str,
+    pub open_inbox: &'static str,
+    pub recent_spaces: &'static str,
     pub show: &'static str,
     pub quit: &'static str,
 }
 
 pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
     use LocalePreference::*;
-    let [_check_for_updates, _command_palette, _settings, _edit, _undo, _redo, _cut, _copy, _paste, _select_all, _file, _new_space, _reopen_closed_tab, _close_tab, _show, _quit, completed, failed] =
+    let [_check_for_updates, _command_palette, _settings, _edit, _undo, _redo, _cut, _copy, _paste, _select_all, _file, _new_space, _reopen_closed_tab, _close_tab, _quick_capture, _open_inbox, _recent_spaces, _show, _quit, completed, failed] =
         match locale {
             System => {
                 return Err(
@@ -57,6 +60,9 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "New Space",
                 "Reopen Closed Tab",
                 "Close Tab",
+                "Quick Capture…",
+                "Open Inbox",
+                "Recent Spaces",
                 "Show Knovum",
                 "Quit Knovum",
                 "Task completed.",
@@ -77,6 +83,9 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "新建空间",
                 "重新打开关闭的标签页",
                 "关闭标签页",
+                "快速捕获…",
+                "打开收件箱",
+                "最近空间",
                 "显示知生知",
                 "退出知生知",
                 "任务已完成。",
@@ -97,6 +106,9 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "新增空間",
                 "重新開啟已關閉的分頁",
                 "關閉分頁",
+                "快速擷取…",
+                "開啟收件匣",
+                "最近空間",
                 "顯示知生知",
                 "結束知生知",
                 "任務已完成。",
@@ -117,6 +129,9 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "新しいスペース",
                 "閉じたタブを再度開く",
                 "タブを閉じる",
+                "クイックキャプチャ…",
+                "インボックスを開く",
+                "最近のスペース",
                 "Knovumを表示",
                 "Knovumを終了",
                 "タスクが完了しました。",
@@ -137,6 +152,9 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "새 공간",
                 "닫은 탭 다시 열기",
                 "탭 닫기",
+                "빠른 캡처…",
+                "받은함 열기",
+                "최근 공간",
                 "Knovum 표시",
                 "Knovum 종료",
                 "작업이 완료되었습니다.",
@@ -157,6 +175,9 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "Nouvel espace",
                 "Rouvrir l’onglet fermé",
                 "Fermer l’onglet",
+                "Capture rapide…",
+                "Ouvrir la boîte de réception",
+                "Espaces récents",
                 "Afficher Knovum",
                 "Quitter Knovum",
                 "Tâche terminée.",
@@ -177,6 +198,9 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "Neuer Wissensraum",
                 "Geschlossenen Tab wieder öffnen",
                 "Tab schließen",
+                "Schnellerfassung…",
+                "Posteingang öffnen",
+                "Zuletzt verwendete Räume",
                 "Knovum anzeigen",
                 "Knovum beenden",
                 "Aufgabe abgeschlossen.",
@@ -197,6 +221,9 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "Nuevo espacio",
                 "Reabrir pestaña cerrada",
                 "Cerrar pestaña",
+                "Captura rápida…",
+                "Abrir bandeja de entrada",
+                "Espacios recientes",
                 "Mostrar Knovum",
                 "Salir de Knovum",
                 "Tarea completada.",
@@ -217,6 +244,9 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "Novo espaço",
                 "Reabrir aba fechada",
                 "Fechar aba",
+                "Captura rápida…",
+                "Abrir caixa de entrada",
+                "Espaços recentes",
                 "Mostrar Knovum",
                 "Sair do Knovum",
                 "Tarefa concluída.",
@@ -237,6 +267,9 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "Nuovo spazio",
                 "Riapri scheda chiusa",
                 "Chiudi scheda",
+                "Acquisizione rapida…",
+                "Apri posta in arrivo",
+                "Spazi recenti",
                 "Mostra Knovum",
                 "Esci da Knovum",
                 "Attività completata.",
@@ -257,6 +290,9 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "Новое пространство",
                 "Открыть закрытую вкладку",
                 "Закрыть вкладку",
+                "Быстрый захват…",
+                "Открыть входящие",
+                "Недавние пространства",
                 "Показать Knovum",
                 "Выйти из Knovum",
                 "Задача завершена.",
@@ -283,6 +319,9 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
         },
         #[cfg(any(target_os = "macos", target_os = "windows"))]
         tray: TrayLabels {
+            quick_capture: _quick_capture,
+            open_inbox: _open_inbox,
+            recent_spaces: _recent_spaces,
             show: _show,
             quit: _quit,
         },

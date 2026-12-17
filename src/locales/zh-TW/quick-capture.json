@@ -1,0 +1,44 @@
+{
+  "context": {
+    "fromApp": "來自 {app}"
+  },
+  "clipboard": {
+    "prefix": "剪貼簿",
+    "image": "圖片",
+    "dismiss": "忽略剪貼簿提示"
+  },
+  "picker": {
+    "searchPlaceholder": "切換到空間或分區…",
+    "empty": "沒有相符的目標"
+  },
+  "composer": {
+    "placeholder": "記錄想法、貼上連結或程式碼… 支援 #標籤"
+  },
+  "intelligence": {
+    "duplicateIn": "已儲存在「{space}」",
+    "suggestSpace": "建議歸檔至：{space}",
+    "matching": "正在比對相關空間…",
+    "matchedReason": "關聯「{title}」",
+    "dismissSuggestion": "忽略建議"
+  },
+  "status": {
+    "savedTo": "已儲存至 {destination}",
+    "alreadyExists": "已存在於 {destination}",
+    "undone": "已還原此次擷取"
+  },
+  "kinds": {
+    "webpage": "網頁",
+    "code": "程式碼",
+    "selection": "摘錄",
+    "image": "圖片",
+    "file": "檔案"
+  },
+  "actions": {
+    "attach": "附件",
+    "save": "儲存",
+    "saving": "儲存中…",
+    "saveAndContinue": "儲存並繼續",
+    "openInApp": "開啟",
+    "openExisting": "檢視"
+  }
+}

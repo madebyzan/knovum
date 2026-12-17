@@ -1,0 +1,44 @@
+{
+  "context": {
+    "fromApp": "aus {app}"
+  },
+  "clipboard": {
+    "prefix": "Zwischenablage",
+    "image": "Bild",
+    "dismiss": "Zwischenablage ausblenden"
+  },
+  "picker": {
+    "searchPlaceholder": "Zu Wissensraum oder Abschnitt wechseln…",
+    "empty": "Keine passenden Ziele"
+  },
+  "composer": {
+    "placeholder": "Notiz, Link oder Code eingeben… #Tag"
+  },
+  "intelligence": {
+    "duplicateIn": "Bereits in {space} gespeichert",
+    "suggestSpace": "Vorschlag: {space}",
+    "matching": "Passenden Space suchen…",
+    "matchedReason": "Ähnlich zu „{title}“",
+    "dismissSuggestion": "Vorschlag ausblenden"
+  },
+  "status": {
+    "savedTo": "In {destination} gespeichert",
+    "alreadyExists": "Bereits in {destination}",
+    "undone": "Erfassung rückgängig gemacht"
+  },
+  "kinds": {
+    "webpage": "Webseite",
+    "code": "Code",
+    "selection": "Zitat",
+    "image": "Bild",
+    "file": "Datei"
+  },
+  "actions": {
+    "attach": "Anhängen",
+    "save": "Speichern",
+    "saving": "Speichern…",
+    "saveAndContinue": "Speichern & Neu",
+    "openInApp": "Öffnen",
+    "openExisting": "Öffnen"
+  }
+}

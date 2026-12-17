@@ -8,27 +8,9 @@ pub(crate) fn plugin() -> TauriPlugin<Wry> {
             get_state,
             cancel,
             dismiss_transcription,
-            copy_transcription,
-            get_shortcut,
-            set_shortcut,
-            reset_shortcut
+            copy_transcription
         ])
         .build()
-}
-
-#[tauri::command]
-fn get_shortcut() -> AppResult<super::contracts::DictationShortcutStatus> {
-    Err(unsupported())
-}
-
-#[tauri::command]
-fn set_shortcut(_shortcut: String) -> AppResult<super::contracts::DictationShortcutStatus> {
-    Err(unsupported())
-}
-
-#[tauri::command]
-fn reset_shortcut() -> AppResult<super::contracts::DictationShortcutStatus> {
-    Err(unsupported())
 }
 
 #[tauri::command]

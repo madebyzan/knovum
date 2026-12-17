@@ -24,5 +24,9 @@
   "resetAll": "Restablecer todos los valores predeterminados",
   "saved": "Atajo actualizado",
   "resetSuccess": "Atajo restablecido a los valores predeterminados",
-  "resetAllSuccess": "Todos los atajos se han restablecido a los valores predeterminados"
+  "resetAllSuccess": "Todos los atajos se han restablecido a los valores predeterminados",
+  "quickCapture": {
+    "label": "Captura rápida",
+    "description": "Abre la ventana flotante de captura rápida desde cualquier aplicación."
+  }
 }

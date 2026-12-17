@@ -8,6 +8,7 @@ import { getProductShortcuts } from "../../../foundation/shortcuts/shortcut-cata
 import { useShortcutsStore } from "../../../foundation/shortcuts/shortcut-store";
 import type { CommandCategory } from "../../../shared/contracts/app-command";
 import { fuzzySearchThreshold } from "../../../shared/contracts/fuzzy-search-threshold";
+import type { GlobalShortcutAction } from "../../../shared/contracts/generated/core/GlobalShortcutAction";
 
 const CATEGORIES: readonly CommandCategory[] = ["general", "navigation", "canvas", "editing"];
 
@@ -21,9 +22,14 @@ const CATEGORY_LABEL_KEYS: Readonly<Record<CommandCategory, string>> = {
 export interface EditorShortcutItem {
   id: string;
   title: string;
+  description?: string;
   shortcut: string;
   category: CommandCategory;
   isGlobal?: boolean;
+}
+
+function isGlobalShortcutAction(value: string): value is GlobalShortcutAction {
+  return value === "dictation" || value === "quick-capture";
 }
 
 export function useShortcutsEditor() {
@@ -46,6 +52,22 @@ export function useShortcutsEditor() {
       shortcut: item.defaultShortcut,
       category: item.category,
     }));
+  });
+
+  const globalCommands = computed<EditorShortcutItem[]>(() => {
+    return getProductShortcuts()
+      .filter((item) => item.isGlobal)
+      .map((item) => {
+        const entry: EditorShortcutItem = {
+          id: item.id,
+          title: t(item.titleKey),
+          shortcut: item.defaultShortcut,
+          category: item.category,
+          isGlobal: true,
+        };
+        if (item.descriptionKey) entry.description = t(item.descriptionKey);
+        return entry;
+      });
   });
 
   const inAppCommands = computed<EditorShortcutItem[]>(() => {
@@ -85,12 +107,12 @@ export function useShortcutsEditor() {
     if (!recordingTarget.value) return;
     const { id, isGlobal } = recordingTarget.value;
     try {
-      if (isGlobal) {
-        await shortcutsStore.setDictationShortcut(chord);
-        if (shortcutsStore.dictationStatus?.registered) {
+      if (isGlobal && isGlobalShortcutAction(id)) {
+        const status = await shortcutsStore.setGlobalShortcut(id, chord);
+        if (status.registered) {
           toast.success(t("settings.shortcuts.saved"));
         } else {
-          toast.warning(t("settings.shortcuts.conflictWarning"));
+          toast.warning(status.error ?? t("settings.shortcuts.conflictWarning"));
         }
       } else {
         await shortcutsStore.setCustomShortcut(id, chord);
@@ -103,8 +125,8 @@ export function useShortcutsEditor() {
 
   async function handleReset(id: string, isGlobal = false) {
     try {
-      if (isGlobal) {
-        await shortcutsStore.resetDictationShortcut();
+      if (isGlobal && isGlobalShortcutAction(id)) {
+        await shortcutsStore.resetGlobalShortcut(id);
       } else {
         await shortcutsStore.resetCustomShortcut(id);
       }
@@ -129,6 +151,7 @@ export function useShortcutsEditor() {
     recordingTarget,
     shortcutsStore,
     allCommands: allCatalogCommands,
+    globalCommands,
     groupedCommands,
     openRecorder,
     handleSaveChord,

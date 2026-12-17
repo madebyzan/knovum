@@ -1,9 +1,12 @@
 pub(crate) mod resources;
 mod task_projection;
 
-use tauri::{Builder, Manager, Wry};
+use tauri::{AppHandle, Builder, Manager, Wry};
 
-use crate::desktop::{updater, window};
+use crate::desktop::{
+    global_shortcuts::{GlobalShortcutAction, GlobalShortcutDispatcher},
+    updater, window, QUICK_CAPTURE_WINDOW_LABEL,
+};
 use crate::{ai, desktop, extensions, secrets, spaces};
 
 pub(crate) fn run() {
@@ -64,13 +67,29 @@ fn base_builder() -> Builder<Wry> {
 #[cfg(knovum_supported_desktop)]
 fn dictation_builder(builder: Builder<Wry>) -> Builder<Wry> {
     builder
-        .plugin(crate::dictation::global_shortcut_plugin())
+        .plugin(desktop::global_shortcuts::plugin())
         .plugin(crate::dictation::plugin())
 }
 
 #[cfg(not(knovum_supported_desktop))]
 fn dictation_builder(builder: Builder<Wry>) -> Builder<Wry> {
     builder.plugin(crate::dictation::unsupported::plugin())
+}
+
+fn dispatch_global_shortcut(app: &AppHandle<Wry>, action: GlobalShortcutAction, pressed: bool) {
+    match action {
+        GlobalShortcutAction::Dictation => {
+            #[cfg(knovum_supported_desktop)]
+            crate::dictation::dispatch_shortcut(app, pressed);
+            #[cfg(not(knovum_supported_desktop))]
+            let _ = (app, pressed);
+        }
+        GlobalShortcutAction::QuickCapture => {
+            if pressed {
+                desktop::quick_capture::toggle(app);
+            }
+        }
+    }
 }
 
 fn log_plugin() -> tauri::plugin::TauriPlugin<Wry> {
@@ -83,6 +102,7 @@ fn log_plugin() -> tauri::plugin::TauriPlugin<Wry> {
 
 fn window_state_plugin() -> tauri::plugin::TauriPlugin<Wry> {
     tauri_plugin_window_state::Builder::default()
+        .with_denylist(&[QUICK_CAPTURE_WINDOW_LABEL])
         .with_state_flags(
             tauri_plugin_window_state::StateFlags::SIZE
                 | tauri_plugin_window_state::StateFlags::POSITION
@@ -120,6 +140,7 @@ fn finish(builder: Builder<Wry>) -> tauri::App<Wry> {
     e2e_builder(builder)
         .on_window_event(desktop::handle_window_event)
         .setup(|app| {
+            app.manage(GlobalShortcutDispatcher(dispatch_global_shortcut));
             desktop::install(app.handle());
             #[cfg(knovum_supported_desktop)]
             app.manage(crate::dictation::WindowFocusHook(
