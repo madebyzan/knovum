@@ -13,12 +13,12 @@ export interface StructureSearchMatch {
   spaceTitle?: string | undefined;
 }
 
-export type KnowledgeSearchItem = KnowledgeSearchMatch & {
+export type ContentSearchMatch = KnowledgeSearchMatch & {
   kind: "content";
   matchOrigin: SearchMatchOrigin;
 };
 
-export type UnifiedSearchMatch = StructureSearchMatch | KnowledgeSearchItem;
+export type UnifiedSearchMatch = StructureSearchMatch | ContentSearchMatch;
 
 export type GlobalKnowledgeSearchMatch = KnowledgeSearchMatch & {
   kind: "content";

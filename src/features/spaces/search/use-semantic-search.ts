@@ -119,14 +119,5 @@ export function useSemanticSearch(open: Ref<boolean>, scope: Ref<SearchScope>) {
     }
   }
 
-  return {
-    active,
-    available,
-    preferred,
-    status,
-    preparing,
-    indexing,
-    enable,
-    setPreferred: preferences.setPreferred,
-  };
+  return { active, status, enable };
 }

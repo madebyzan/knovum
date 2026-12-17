@@ -6,10 +6,10 @@ import { useI18n } from "vue-i18n";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { nodeIcon } from "../../canvas/host/presentation/node-icon";
-import { highlightedSnippet } from "../highlighted-snippet";
+import { highlightedSnippet, sanitizeSearchText } from "../highlighted-snippet";
 import {
   searchMatchKey,
-  type KnowledgeSearchItem,
+  type ContentSearchMatch,
   type StructureSearchMatch,
   type UnifiedSearchMatch,
 } from "../search-match";
@@ -18,6 +18,7 @@ import {
   type SearchDefaultNodePreview,
   type SearchPreviewTarget,
 } from "../search-preview-context";
+import SpaceSearchSnippet from "./SpaceSearchSnippet.vue";
 
 const props = defineProps<{
   preview: SearchPreviewTarget | null;
@@ -36,7 +37,7 @@ const { t } = useI18n();
 const scrollContainer = useTemplateRef<HTMLElement>("scrollContainer");
 const imageFailed = shallowRef(false);
 
-const contentMatch = computed<KnowledgeSearchItem | null>(() =>
+const contentMatch = computed<ContentSearchMatch | null>(() =>
   props.preview?.match.kind === "content" ? props.preview.match : null,
 );
 const structureMatch = computed<StructureSearchMatch | null>(() =>
@@ -64,7 +65,7 @@ watch(
   { flush: "post" },
 );
 
-const headerInfo = computed(() => {
+const previewHeader = computed(() => {
   if (contentMatch.value) {
     return {
       icon: nodeIcon(contentMatch.value.nodeKind),
@@ -109,7 +110,10 @@ const showExcerptBlock = computed(() => {
   const excerpt = activeNodePreview.value?.excerpt;
   if (!excerpt) return false;
   if (!contentMatch.value) return true;
-  return !showSnippetBlock.value || !contentMatch.value.text.includes(excerpt.slice(0, 60));
+  if (!showSnippetBlock.value) return true;
+  const normalizedMatchText = sanitizeSearchText(contentMatch.value.text);
+  const normalizedExcerptHead = sanitizeSearchText(excerpt).slice(0, 60);
+  return !normalizedExcerptHead || !normalizedMatchText.includes(normalizedExcerptHead);
 });
 const footerMeta = computed(() => {
   const nodeMeta = activeNodePreview.value;
@@ -139,7 +143,7 @@ function handleOpen() {
 <template>
   <aside data-testid="search-preview" class="hidden min-h-0 min-w-0 flex-col bg-surface-muted/25 md:flex">
     <div
-      v-if="headerInfo"
+      v-if="previewHeader"
       ref="scrollContainer"
       data-testid="search-preview-scroll"
       class="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto p-4"
@@ -161,12 +165,12 @@ function handleOpen() {
         <span
           class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-surface-control text-fg-secondary ring-1 ring-stroke-divider ring-inset"
         >
-          <component :is="headerInfo.icon" class="size-4" />
+          <component :is="previewHeader.icon" class="size-4" />
         </span>
         <div class="min-w-0 flex-1">
-          <h3 class="text-label font-medium break-words text-fg-primary">{{ headerInfo.title }}</h3>
-          <p v-if="headerInfo.subtitle" class="mt-0.5 truncate text-caption-sm text-fg-tertiary">
-            {{ headerInfo.subtitle }}
+          <h3 class="text-label font-medium break-words text-fg-primary">{{ previewHeader.title }}</h3>
+          <p v-if="previewHeader.subtitle" class="mt-0.5 truncate text-caption-sm text-fg-tertiary">
+            {{ previewHeader.subtitle }}
           </p>
         </div>
       </div>
@@ -175,7 +179,7 @@ function handleOpen() {
         <span
           class="inline-flex items-center rounded-md bg-surface-control px-2 py-0.5 text-caption-sm text-fg-secondary"
         >
-          {{ headerInfo.primaryBadge }}
+          {{ previewHeader.primaryBadge }}
         </span>
         <span
           v-if="contentMatch?.matchOrigin === 'semantic'"
@@ -214,15 +218,7 @@ function handleOpen() {
         v-if="showSnippetBlock"
         class="min-w-0 rounded-lg border border-stroke-divider bg-surface-document p-3 text-caption leading-relaxed [overflow-wrap:anywhere] break-words text-fg-primary"
       >
-        <template v-for="(segment, index) in snippetSegments" :key="index">
-          <mark
-            v-if="segment.match"
-            class="rounded-[3px] bg-surface-accent-subtle px-0.5 font-medium text-fg-accent"
-          >
-            {{ segment.text }}
-          </mark>
-          <template v-else>{{ segment.text }}</template>
-        </template>
+        <SpaceSearchSnippet :segments="snippetSegments" />
       </div>
 
       <div
@@ -252,7 +248,7 @@ function handleOpen() {
     </div>
 
     <div
-      v-if="headerInfo"
+      v-if="previewHeader"
       data-testid="search-preview-action-bar"
       class="flex items-center justify-between gap-2 border-t border-stroke-divider px-4 py-2.5"
     >

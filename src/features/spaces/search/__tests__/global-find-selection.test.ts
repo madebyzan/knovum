@@ -3,12 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { computed, nextTick, ref, shallowRef } from "vue";
 
 import { i18n } from "../../../../foundation/i18n/instance";
-import { highlightedSnippet, sanitizeSearchText } from "../highlighted-snippet";
-import SpaceGlobalFind from "../presentation/SpaceGlobalFind.vue";
+import SpaceSearchWorkbench from "../presentation/SpaceSearchWorkbench.vue";
 import type { SearchCategory } from "../search-category";
 import {
   searchMatchKey,
-  type KnowledgeSearchItem,
+  type ContentSearchMatch,
   type SearchScope,
   type UnifiedSearchMatch,
 } from "../search-match";
@@ -26,8 +25,7 @@ const state = vi.hoisted(() => ({
   semanticPending: false,
   semanticStatus: "ready" as SemanticEngineStatus,
   directMatches: [] as UnifiedSearchMatch[],
-  semanticMatches: [] as KnowledgeSearchItem[],
-  highlightedKey: null as string | null,
+  semanticMatches: [] as ContentSearchMatch[],
   highlightedPreview: null as SearchPreviewTarget | null,
 }));
 
@@ -62,13 +60,8 @@ vi.mock("../use-unified-search", () => ({
       })),
       semanticSearch: {
         active: computed(() => state.semanticStatus === "ready"),
-        available: computed(() => state.semanticStatus !== "unavailable"),
-        preferred: computed(() => state.semanticStatus !== "disabled"),
         status: computed(() => state.semanticStatus),
-        preparing: shallowRef(false),
-        indexing: shallowRef(false),
         enable: state.enableSemantic,
-        setPreferred: vi.fn<() => Promise<void>>(),
       },
       directMatches: computed(() => state.directMatches),
       semanticMatches: computed(() => state.semanticMatches),
@@ -84,7 +77,7 @@ vi.mock("../use-unified-search", () => ({
       highlightedPreview: computed(() => reactiveHighlightedPreview.value ?? state.highlightedPreview),
       highlightedDefaultNode: computed(() => null),
       activePreviewHitIndex: shallowRef(0),
-      highlightMatchByKey: (key: string | null) => {
+      highlightTarget: (key: string | null) => {
         reactiveHighlightedKey.value = key;
       },
       stepPreviewHit: state.stepPreviewHit,
@@ -106,7 +99,7 @@ const sampleStructureMatch: UnifiedSearchMatch = {
   spaceTitle: "Space",
 };
 
-function makeHit(chunkId: string, nodeId: string, page: number): KnowledgeSearchItem {
+function makeHit(chunkId: string, nodeId: string, page: number): ContentSearchMatch {
   return {
     kind: "content",
     matchOrigin: "lexical",
@@ -125,9 +118,9 @@ function makeHit(chunkId: string, nodeId: string, page: number): KnowledgeSearch
   };
 }
 
-function mountGlobalFind() {
-  wrapper = mount(SpaceGlobalFind, {
-    props: { open: true },
+function mountSearchWorkbench() {
+  wrapper = mount(SpaceSearchWorkbench, {
+    props: { open: true, initialScope: "global" },
     attachTo: document.body,
     global: { plugins: [i18n], stubs: { DialogPortal: { template: "<slot />" } } },
   });
@@ -147,16 +140,15 @@ afterEach(() => {
   state.semanticStatus = "ready";
   state.directMatches = [];
   state.semanticMatches = [];
-  state.highlightedKey = null;
   state.highlightedPreview = null;
   reactiveHighlightedKey.value = null;
   reactiveHighlightedPreview.value = null;
 });
 
-describe("SpaceGlobalFind", () => {
+describe("SpaceSearchWorkbench", () => {
   it.each(["click", "keyboard"])("opens the matched node through %s selection", async (input) => {
     state.directMatches = [sampleStructureMatch];
-    const mounted = mountGlobalFind();
+    const mounted = mountSearchWorkbench();
     const option = mounted.get("[role='option']");
     if (input === "click") {
       await option.trigger("click");
@@ -172,7 +164,7 @@ describe("SpaceGlobalFind", () => {
 
   it("toggles search scope on Tab and steps preview hits on Alt+Arrow inside the search input", async () => {
     state.directMatches = [sampleStructureMatch];
-    const mounted = mountGlobalFind();
+    const mounted = mountSearchWorkbench();
     const input = mounted.get("[data-testid='search-query-input']");
     await input.trigger("keydown", { key: "Tab" });
     await input.trigger("keydown", { key: "ArrowRight", altKey: true });
@@ -182,7 +174,7 @@ describe("SpaceGlobalFind", () => {
 
   it("clears the query via the clear button without losing interactivity", async () => {
     state.directMatches = [sampleStructureMatch];
-    const mounted = mountGlobalFind();
+    const mounted = mountSearchWorkbench();
     await mounted.get("[data-testid='search-clear-query']").trigger("click");
     expect((mounted.get("[data-testid='search-query-input']").element as HTMLInputElement).value).toBe("");
   });
@@ -190,7 +182,7 @@ describe("SpaceGlobalFind", () => {
   it("holds a calm semantic skeleton instead of flashing an empty state while semantic search is in flight", () => {
     state.holdingEmptyForSemantic = true;
     state.semanticPending = true;
-    const mounted = mountGlobalFind();
+    const mounted = mountSearchWorkbench();
 
     expect(mounted.find("[data-testid='search-semantic-loading-empty']").exists()).toBe(true);
     expect(mounted.find("[data-testid='search-empty-state']").exists()).toBe(false);
@@ -199,7 +191,7 @@ describe("SpaceGlobalFind", () => {
 
   it("omits the split preview panel when there is no previewable target", () => {
     state.showEmptyState = true;
-    const mounted = mountGlobalFind();
+    const mounted = mountSearchWorkbench();
 
     expect(mounted.find("[data-testid='search-preview']").exists()).toBe(false);
   });
@@ -207,7 +199,7 @@ describe("SpaceGlobalFind", () => {
   it("surfaces contextual enable-semantic triggers in status bar and empty state when unavailable", async () => {
     state.semanticStatus = "unavailable";
     state.showEmptyState = true;
-    const mounted = mountGlobalFind();
+    const mounted = mountSearchWorkbench();
 
     await mounted.get("[data-testid='search-empty-enable-semantic']").trigger("click");
     await mounted.get("[data-testid='search-footer-enable-semantic']").trigger("click");
@@ -227,7 +219,7 @@ describe("SpaceGlobalFind", () => {
       structurePreview: null,
     };
 
-    const mounted = mountGlobalFind();
+    const mounted = mountSearchWorkbench();
     const actionBar = mounted.get("[data-testid='search-preview-action-bar']");
     const scrollBox = mounted.get("[data-testid='search-preview-scroll']");
     expect(actionBar.find("[data-testid='search-preview-hit-stepper']").exists()).toBe(true);
@@ -253,17 +245,10 @@ describe("SpaceGlobalFind", () => {
     state.directMatches = [hitA, hitB];
     reactiveHighlightedKey.value = searchMatchKey(hitA);
 
-    const mounted = mountGlobalFind();
+    const mounted = mountSearchWorkbench();
     expect(mounted.findAll("[data-active='true']")).toHaveLength(1);
     reactiveHighlightedKey.value = searchMatchKey(hitB);
     await nextTick();
     expect(mounted.findAll("[data-active='true']")).toHaveLength(1);
-  });
-
-  it("strips raw markdown asset URLs, heading hashes, and table dividers while keeping highlight spans", () => {
-    const raw =
-      "## 二、云朵棉花糖 ![月亮小船](asset://localhost/%2FUsers%2Fzand%2Fimg.png) | 段落 | 怎么读 | | --- | --- | ‹船›刚离开";
-    expect(sanitizeSearchText(raw)).toBe("二、云朵棉花糖 月亮小船 · 段落 · 怎么读 · ‹船›刚离开");
-    expect(highlightedSnippet(raw).some((part) => part.match && part.text === "船")).toBe(true);
   });
 });

@@ -2,12 +2,12 @@
 import { useI18n } from "vue-i18n";
 
 import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
-import { searchMatchKey, type KnowledgeSearchItem } from "../search-match";
+import { searchMatchKey, type ContentSearchMatch } from "../search-match";
 import SpaceSearchKnowledgeMatch from "./SpaceSearchKnowledgeMatch.vue";
 import SpaceSearchSemanticSkeleton from "./SpaceSearchSemanticSkeleton.vue";
 
 defineProps<{
-  matches: readonly KnowledgeSearchItem[];
+  matches: readonly ContentSearchMatch[];
   pending: boolean;
   hasDirectMatches: boolean;
   showSpaceTitle: boolean;
@@ -15,7 +15,7 @@ defineProps<{
   resolveThumbnail: (spaceId: string | undefined, nodeId: string) => string | undefined;
 }>();
 
-const emit = defineEmits<{ select: [match: KnowledgeSearchItem] }>();
+const emit = defineEmits<{ select: [match: ContentSearchMatch] }>();
 const { t } = useI18n();
 </script>
 
@@ -46,6 +46,6 @@ const { t } = useI18n();
   <SpaceSearchSemanticSkeleton
     v-if="pending && matches.length === 0"
     :count="2"
-    test-id="search-semantic-loading-tail"
+    data-testid="search-semantic-loading-tail"
   />
 </template>

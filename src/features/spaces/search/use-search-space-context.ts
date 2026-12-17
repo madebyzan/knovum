@@ -1,4 +1,5 @@
 import { useQueries } from "@tanstack/vue-query";
+import { compact, take, uniq } from "es-toolkit";
 import { computed, type ComputedRef, type Ref } from "vue";
 
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
@@ -36,14 +37,12 @@ export function useSearchSpaceContext(options: SearchSpaceContextOptions) {
   const remoteSpaceIds = computed<readonly string[]>(() => {
     if (!options.open.value) return [];
     const activeId = options.activeSpaceId.value;
-    const seen = new Set<string>();
-    for (const match of options.visibleMatches.value) {
-      if (match.spaceId && match.spaceId !== activeId) {
-        seen.add(match.spaceId);
-        if (seen.size >= MAX_PREFETCHED_SPACES) break;
-      }
-    }
-    return [...seen];
+    const candidates = compact(
+      options.visibleMatches.value.map((match) =>
+        match.spaceId && match.spaceId !== activeId ? match.spaceId : undefined,
+      ),
+    );
+    return take(uniq(candidates), MAX_PREFETCHED_SPACES);
   });
 
   const remoteQueries = useQueries({

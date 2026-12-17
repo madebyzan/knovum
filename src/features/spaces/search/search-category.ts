@@ -1,3 +1,5 @@
+import { countBy } from "es-toolkit";
+
 import type { UnifiedSearchMatch } from "./search-match";
 
 export type SearchCategory = "all" | "notes" | "documents" | "media" | "images" | "web" | "structure";
@@ -45,19 +47,16 @@ export function classifySearchMatchCategory(
 export function countSearchCategories(
   matches: readonly Pick<UnifiedSearchMatch, "kind" | "nodeKind">[],
 ): Record<SearchCategory, number> {
-  const counts: Record<SearchCategory, number> = {
+  const counted = countBy(matches, classifySearchMatchCategory);
+  return {
     all: matches.length,
-    notes: 0,
-    documents: 0,
-    media: 0,
-    images: 0,
-    web: 0,
-    structure: 0,
+    notes: counted.notes ?? 0,
+    documents: counted.documents ?? 0,
+    media: counted.media ?? 0,
+    images: counted.images ?? 0,
+    web: counted.web ?? 0,
+    structure: counted.structure ?? 0,
   };
-  for (const match of matches) {
-    counts[classifySearchMatchCategory(match)] += 1;
-  }
-  return counts;
 }
 
 export function filterSearchMatches<T extends Pick<UnifiedSearchMatch, "kind" | "nodeKind">>(

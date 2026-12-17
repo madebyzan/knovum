@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/vue-query";
-import { refDebounced } from "@vueuse/core";
+import { refDebounced, whenever } from "@vueuse/core";
 import { take } from "es-toolkit";
 import { computed, ref, shallowRef, watch, type Ref } from "vue";
 
@@ -10,7 +10,7 @@ import { useSpaceStore } from "../session/space-store";
 import { searchGlobalKnowledge, searchGlobalStructure } from "./global-search";
 import { countSearchCategories, filterSearchMatches, type SearchCategory } from "./search-category";
 import type {
-  KnowledgeSearchItem,
+  ContentSearchMatch,
   SearchScope,
   StructureSearchMatch,
   UnifiedSearchMatch,
@@ -118,7 +118,7 @@ export function useUnifiedSearch(open: Ref<boolean>, initialScope: SearchScope) 
     ...structureMatches.value,
     ...mergedKnowledge.value.directMatches,
   ]);
-  const allSemanticMatches = computed<readonly KnowledgeSearchItem[]>(
+  const allSemanticMatches = computed<readonly ContentSearchMatch[]>(
     () => mergedKnowledge.value.semanticMatches,
   );
   const categoryCounts = computed(() =>
@@ -150,16 +150,15 @@ export function useUnifiedSearch(open: Ref<boolean>, initialScope: SearchScope) 
     resolveSnapshot: spaceContext.resolveSnapshot,
   });
 
-  watch(open, (isOpen) => {
-    if (!isOpen) return;
+  whenever(open, () => {
     query.value = "";
     category.value = "all";
     preview.resetPreview();
     scope.value = initialScope === "space" && !store.activeSpaceId ? "global" : initialScope;
   });
 
-  watch(trimmed, (value) => {
-    if (!value) category.value = "all";
+  watch(trimmed, () => {
+    category.value = "all";
   });
 
   function setScope(next: SearchScope) {

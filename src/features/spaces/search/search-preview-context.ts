@@ -6,8 +6,9 @@ import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import type { SpaceRelation } from "../model/relations/relation";
 import type { StructureNode } from "../model/structure/schema/structure";
+import { truncateUtf16 } from "../model/text";
 import { sanitizeSearchText } from "./highlighted-snippet";
-import type { KnowledgeSearchItem, StructureSearchMatch, UnifiedSearchMatch } from "./search-match";
+import type { ContentSearchMatch, StructureSearchMatch, UnifiedSearchMatch } from "./search-match";
 
 const MAX_EXCERPT_CHARS = 520;
 
@@ -37,7 +38,7 @@ export interface SearchStructurePreview {
 
 export interface SearchPreviewTarget {
   readonly match: UnifiedSearchMatch;
-  readonly siblingHits: readonly KnowledgeSearchItem[];
+  readonly siblingHits: readonly ContentSearchMatch[];
   readonly nodePreview: SearchNodePreview | null;
   readonly structurePreview: SearchStructurePreview | null;
 }
@@ -70,11 +71,10 @@ export function buildSearchSpaceSnapshot(
 function trimExcerpt(raw: string | undefined, preserveRaw = false): string | null {
   if (!raw) return null;
   const cleaned = preserveRaw ? raw.trim() : sanitizeSearchText(raw, { preserveNewlines: true });
-  if (!cleaned) return null;
-  return cleaned.length > MAX_EXCERPT_CHARS ? `${cleaned.slice(0, MAX_EXCERPT_CHARS).trimEnd()}…` : cleaned;
+  return cleaned ? truncateUtf16(cleaned, MAX_EXCERPT_CHARS) : null;
 }
 
-function resolveNodeSubtitle(data: SpaceNodePayload): string | null {
+export function resolveNodeSubtitle(data: SpaceNodePayload): string | null {
   if ("fileName" in data && data.fileName) return data.fileName;
   if ("siteName" in data && data.siteName) return data.siteName;
   if ("url" in data && data.url) return data.url;
@@ -152,7 +152,7 @@ export function resolveSearchStructurePreview(
 
 type SearchTranslate = (key: string, params?: Record<string, string>) => string;
 
-export function localizeSearchLocationLabel(match: KnowledgeSearchItem, translate: SearchTranslate): string {
+export function localizeSearchLocationLabel(match: ContentSearchMatch, translate: SearchTranslate): string {
   const resolved = matchLocatorFor(match);
   if (resolved.kind === "node") return translate("spaces.search.find.defaultContentLabel");
   if (resolved.kind === "image-description")

@@ -58,7 +58,9 @@ const SpaceAudioRecordingDock = defineAsyncComponent(
 const SpaceKnowledgeHealthDialog = defineAsyncComponent(
   () => import("./knowledge/presentation/SpaceKnowledgeHealthDialog.vue"),
 );
-const SpaceGlobalFind = defineAsyncComponent(() => import("./search/presentation/SpaceGlobalFind.vue"));
+const SpaceSearchWorkbench = defineAsyncComponent(
+  () => import("./search/presentation/SpaceSearchWorkbench.vue"),
+);
 
 registerCanvasContributions();
 const store = useSpaceStore();
@@ -221,7 +223,11 @@ onMounted(() => void initialize());
           v-if="store.knowledgeHealthOpen"
           v-model:open="store.knowledgeHealthOpen"
         />
-        <SpaceGlobalFind v-if="store.globalFindOpen" v-model:open="store.globalFindOpen" />
+        <SpaceSearchWorkbench
+          v-if="store.globalFindOpen"
+          v-model:open="store.globalFindOpen"
+          initial-scope="global"
+        />
       </div>
     </div>
   </div>

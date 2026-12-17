@@ -5,12 +5,11 @@ import UiSkeleton from "../../../../shared/ui/UiSkeleton.vue";
 defineProps<{
   count: number;
   label?: string | undefined;
-  testId: string;
 }>();
 </script>
 
 <template>
-  <div :data-testid="testId" class="space-y-1 px-2.5 py-2">
+  <div class="space-y-1 px-2.5 py-2">
     <div v-if="label" class="pb-1.5">
       <UiShimmerText indicator="spark" class="text-caption-sm font-medium">{{ label }}</UiShimmerText>
     </div>

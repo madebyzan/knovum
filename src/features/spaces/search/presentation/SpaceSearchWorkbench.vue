@@ -102,7 +102,7 @@ function handleScopeChange(next: SearchScope) {
 }
 
 function handleHighlight(payload: { value: unknown } | undefined) {
-  if (payload && typeof payload.value === "string") search.highlightMatchByKey(payload.value);
+  if (payload && typeof payload.value === "string") search.highlightTarget(payload.value);
 }
 
 function handleFilterKeydown(event: KeyboardEvent) {
@@ -216,7 +216,7 @@ function handleFilterKeydown(event: KeyboardEvent) {
                   v-if="search.holdingEmptyForSemantic.value"
                   :count="3"
                   :label="t('spaces.search.semantic.searching')"
-                  test-id="search-semantic-loading-empty"
+                  data-testid="search-semantic-loading-empty"
                 />
 
                 <SpaceSearchSemanticSection

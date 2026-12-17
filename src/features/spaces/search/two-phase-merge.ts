@@ -1,9 +1,11 @@
+import { keyBy } from "es-toolkit";
+
 import type { KnowledgeSearchMatch } from "../model/knowledge/schema/search-match";
-import { knowledgeChunkKey, type KnowledgeSearchItem } from "./search-match";
+import { knowledgeChunkKey, type ContentSearchMatch } from "./search-match";
 
 export interface TwoPhaseKnowledgeMatches {
-  readonly directMatches: readonly KnowledgeSearchItem[];
-  readonly semanticMatches: readonly KnowledgeSearchItem[];
+  readonly directMatches: readonly ContentSearchMatch[];
+  readonly semanticMatches: readonly ContentSearchMatch[];
 }
 
 /**
@@ -26,16 +28,12 @@ export function mergeTwoPhaseMatches(
     };
   }
 
-  const hybridByKey = new Map<string, KnowledgeSearchMatch>();
-  for (const match of hybridMatches) {
-    hybridByKey.set(knowledgeChunkKey(match), match);
-  }
-
+  const hybridByKey = keyBy(hybridMatches, knowledgeChunkKey);
   const seenDirectKeys = new Set<string>();
-  const directMatches: KnowledgeSearchItem[] = lexicalMatches.map((match) => {
+  const directMatches: ContentSearchMatch[] = lexicalMatches.map((match) => {
     const key = knowledgeChunkKey(match);
     seenDirectKeys.add(key);
-    const hybrid = hybridByKey.get(key);
+    const hybrid = hybridByKey[key];
     if (hybrid?.semanticScore !== undefined) {
       return {
         ...match,
@@ -51,10 +49,9 @@ export function mergeTwoPhaseMatches(
     };
   });
 
-  const semanticMatches: KnowledgeSearchItem[] = [];
+  const semanticMatches: ContentSearchMatch[] = [];
   for (const match of hybridMatches) {
-    const key = knowledgeChunkKey(match);
-    if (seenDirectKeys.has(key)) continue;
+    if (seenDirectKeys.has(knowledgeChunkKey(match))) continue;
     semanticMatches.push({
       ...match,
       kind: "content" as const,
