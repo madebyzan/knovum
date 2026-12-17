@@ -8,7 +8,7 @@
 use futures::future::BoxFuture;
 use tokio_util::sync::CancellationToken;
 
-use super::image_task::submit_and_collect;
+use super::image_task::execute_submission;
 use crate::ai::{
     contracts::{GeneratedImage, ImageGenerationCapability, ImageGenerationInput, MediaForm},
     providers::dashscope::image_protocol,
@@ -33,7 +33,7 @@ impl ImageGenerationCapability for QianwenAiImageAdapter {
     ) -> BoxFuture<'a, AppResult<GeneratedImage>> {
         Box::pin(async move {
             let submission = image_protocol::create_image_request(&ctx.model, req)?;
-            let (bytes, revised_prompt) = submit_and_collect(ctx, submission, cancellation).await?;
+            let (bytes, revised_prompt) = execute_submission(ctx, submission, cancellation).await?;
             Ok(GeneratedImage {
                 bytes,
                 provider: ctx.provider.clone(),

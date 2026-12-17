@@ -10,7 +10,7 @@ use tokio_util::sync::CancellationToken;
 use self::directives::{
     collect_directives, parse_directive, EditorMediaKind, MediaGenerationDirective,
 };
-use self::generation::{generate_and_persist, resolve_targets};
+use self::generation::{generate_media_asset, resolve_targets};
 use crate::{
     ai::{
         channel::send_channel_event,
@@ -136,7 +136,7 @@ pub(crate) async fn materialize_generated_media(
                     ),
                 },
             );
-            let url = generate_and_persist(app, &target, &directive, events, cancellation).await?;
+            let url = generate_media_asset(app, &target, &directive, events, cancellation).await?;
             Ok::<_, AppError>((directive, url))
         })
         .buffer_unordered(MAX_CONCURRENT_MEDIA_JOBS)

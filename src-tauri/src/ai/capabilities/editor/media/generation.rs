@@ -72,7 +72,7 @@ pub(super) fn resolve_targets(
     Ok(ResolvedMediaTargets { image, video })
 }
 
-pub(super) async fn generate_and_persist(
+pub(super) async fn generate_media_asset(
     app: &AppHandle,
     target: &TaskExecutionTarget,
     directive: &MediaGenerationDirective,
