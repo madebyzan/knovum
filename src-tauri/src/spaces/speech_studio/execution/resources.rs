@@ -13,7 +13,7 @@ use tokio_util::sync::CancellationToken;
 
 /// The model a voice revision speaks with, prepared for one job: MOSS-TTS-Nano on the CPU, or an
 /// audio.cpp voice model (VoxCPM2 or a cloning family) on its probed backend.
-pub(in crate::spaces::speech_studio) enum PreparedSynthesis {
+pub(crate) enum PreparedSynthesis {
     MossNano(PreparedModels),
     Voice {
         model: PreparedVoiceModel,
@@ -21,7 +21,7 @@ pub(in crate::spaces::speech_studio) enum PreparedSynthesis {
     },
 }
 
-pub(in crate::spaces::speech_studio) async fn prepare_synthesis(
+pub(crate) async fn prepare_synthesis(
     app: &AppHandle,
     engine: &str,
     model_spec_id: &str,
@@ -63,7 +63,7 @@ pub(in crate::spaces::speech_studio) async fn prepare_synthesis(
 }
 
 impl PreparedSynthesis {
-    pub(in crate::spaces::speech_studio) async fn synthesize(
+    pub(crate) async fn synthesize(
         &self,
         app: &AppHandle,
         params: SpeechSynthesizeParams,

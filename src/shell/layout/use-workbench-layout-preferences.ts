@@ -18,19 +18,19 @@ export function useWorkbenchLayoutPreferences() {
   const sidebarPinned = shallowRef(
     restore ? preferences.workbench.sidebarVisible : preferenceDefaults.workbench.sidebarVisible,
   );
-  const sidebarWidth = shallowRef(preferences.workbench.sidebarWidth);
+  const sidebarWidth = shallowRef(preferences.workbench.sidebarWidthPx);
   const rightSidebarOpen = shallowRef(
     restore ? preferences.workbench.rightSidebarVisible : preferenceDefaults.workbench.rightSidebarVisible,
   );
-  const rightSidebarWidth = shallowRef(preferences.workbench.rightSidebarWidth);
+  const rightSidebarWidth = shallowRef(preferences.workbench.rightSidebarWidthPx);
 
   function commitPersist() {
     void preferences
       .setWorkbenchLayout({
         sidebarVisible: sidebarPinned.value,
-        sidebarWidth: sidebarWidth.value,
+        sidebarWidthPx: sidebarWidth.value,
         rightSidebarVisible: rightSidebarOpen.value,
-        rightSidebarWidth: rightSidebarWidth.value,
+        rightSidebarWidthPx: rightSidebarWidth.value,
       })
       .catch((error) => {
         toast.error(t("shell.layout.saveFailed"), { id: "workbench-layout-save-failed" });

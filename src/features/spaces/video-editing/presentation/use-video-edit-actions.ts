@@ -46,7 +46,7 @@ export function useVideoEditActions(options: ActionOptions) {
     Boolean(selection.clip.value || selection.audio.value || selection.text.value),
   );
 
-  function seekAndReveal(timeMs: number) {
+  function seekTimeline(timeMs: number) {
     options.seek(timeMs);
     options.reveal(timeMs);
   }
@@ -102,13 +102,13 @@ export function useVideoEditActions(options: ActionOptions) {
             0,
             lastFrameMs(current),
           );
-    seekAndReveal(target);
+    seekTimeline(target);
   }
 
   function jump(edge: "start" | "end") {
     if (!project.value) return;
     options.pause();
-    seekAndReveal(edge === "start" ? 0 : lastFrameMs(project.value));
+    seekTimeline(edge === "start" ? 0 : lastFrameMs(project.value));
   }
 
   function jumpCut(direction: -1 | 1) {
@@ -121,7 +121,7 @@ export function useVideoEditActions(options: ActionOptions) {
       direction < 0
         ? (points.findLast((point) => point < now - 5) ?? 0)
         : (points.find((point) => point > now + 5) ?? lastFrameMs(current));
-    seekAndReveal(Math.min(target, lastFrameMs(current)));
+    seekTimeline(Math.min(target, lastFrameMs(current)));
   }
 
   async function render() {

@@ -3,7 +3,7 @@ import { z } from "zod";
 export const relatedContentResponseSchema = z
   .object({
     state: z.enum(["ready", "unindexed", "no_content"]),
-    items: z.array(
+    matches: z.array(
       z
         .object({
           nodeId: z.string().min(1),

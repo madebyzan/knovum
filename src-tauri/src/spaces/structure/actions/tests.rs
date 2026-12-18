@@ -47,7 +47,7 @@ async fn seeded_space() -> (SqlitePool, Vec<String>) {
     .into_iter()
     .enumerate()
     {
-        let receipt = crate::spaces::nodes::actions::create::execute(
+        let receipt = crate::spaces::action_execution::node_actions::create::execute(
             &mut tx,
             None,
             &principal,

@@ -153,12 +153,12 @@ pub(super) fn recover(app: AppHandle) {
     });
 }
 
-pub(super) async fn resume(app: AppHandle, run_id: &str) -> Result<(), String> {
+pub(crate) async fn resume(app: AppHandle, run_id: &str) -> Result<(), String> {
     cancellation::wait_idle(run_id).await?;
     recovery::recover_one(app, run_id, true, None).await
 }
 
-pub(super) async fn retry_model(
+pub(crate) async fn retry_model(
     app: AppHandle,
     run_id: &str,
     expected_version: i64,

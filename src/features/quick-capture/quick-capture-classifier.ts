@@ -95,7 +95,9 @@ function buildQuoteSelection(trimmed: string, sourceApp?: string): CaptureConten
   return {
     type: "selection",
     text: quoted || trimmed,
+    sourceUrl: null,
     sourceTitle: sourceApp ?? null,
+    note: null,
   };
 }
 
@@ -117,16 +119,25 @@ export function detectCaptureKind(
 export function buildCaptureContent(rawText: string, sourceApp?: string): CaptureContent {
   const trimmed = rawText.trim();
   if (SINGLE_URL_RE.test(trimmed)) {
-    return { type: "webpage", url: trimmed };
+    return {
+      type: "webpage",
+      url: trimmed,
+      canonicalUrl: null,
+      pageTitle: null,
+      siteName: null,
+      description: null,
+      contentPreview: null,
+      sections: [],
+    };
   }
   const fenced = FENCED_CODE_RE.exec(trimmed);
   if (fenced) {
     const body = fenced[2] ?? "";
     const lang = (fenced[1] ?? "").trim() || detectCodeLanguage(body);
-    return { type: "code", code: body, language: lang };
+    return { type: "code", code: body, language: lang, fileName: null };
   }
   if (looksLikeCode(trimmed)) {
-    return { type: "code", code: trimmed, language: detectCodeLanguage(trimmed) };
+    return { type: "code", code: trimmed, language: detectCodeLanguage(trimmed), fileName: null };
   }
   if (trimmed.startsWith("> ")) {
     return buildQuoteSelection(trimmed, sourceApp);

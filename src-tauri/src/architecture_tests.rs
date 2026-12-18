@@ -108,11 +108,16 @@ fn strip_comments_and_strings(src: &str) -> String {
     out
 }
 
-fn extract_crate_deps(src: &str, top_mods: &BTreeSet<String>, owner: &str) -> BTreeSet<String> {
+fn extract_prefixed_deps(
+    src: &str,
+    prefix: &str,
+    mods: &BTreeSet<String>,
+    owner: &str,
+) -> BTreeSet<String> {
     let cleaned = strip_comments_and_strings(src);
     let mut deps = BTreeSet::new();
     let bytes = cleaned.as_bytes();
-    let needle = b"crate::";
+    let needle = prefix.as_bytes();
     let mut i = 0;
     while i + needle.len() < bytes.len() {
         if &bytes[i..i + needle.len()] == needle
@@ -141,7 +146,7 @@ fn extract_crate_deps(src: &str, top_mods: &BTreeSet<String>, owner: &str) -> BT
                         '}' => sub_depth = sub_depth.saturating_sub(1),
                         ',' if sub_depth == 0 => {
                             let tok = cur.trim().split("::").next().unwrap_or("").trim();
-                            if top_mods.contains(tok) && tok != owner {
+                            if mods.contains(tok) && tok != owner {
                                 deps.insert(tok.to_owned());
                             }
                             cur.clear();
@@ -151,7 +156,7 @@ fn extract_crate_deps(src: &str, top_mods: &BTreeSet<String>, owner: &str) -> BT
                     }
                 }
                 let tok = cur.trim().split("::").next().unwrap_or("").trim();
-                if top_mods.contains(tok) && tok != owner {
+                if mods.contains(tok) && tok != owner {
                     deps.insert(tok.to_owned());
                 }
             } else {
@@ -160,7 +165,7 @@ fn extract_crate_deps(src: &str, top_mods: &BTreeSet<String>, owner: &str) -> BT
                     j += 1;
                 }
                 let tok = &cleaned[start..j];
-                if top_mods.contains(tok) && tok != owner {
+                if mods.contains(tok) && tok != owner {
                     deps.insert(tok.to_owned());
                 }
             }
@@ -172,37 +177,14 @@ fn extract_crate_deps(src: &str, top_mods: &BTreeSet<String>, owner: &str) -> BT
     deps
 }
 
-fn build_top_level_graph() -> (BTreeSet<String>, BTreeMap<String, BTreeSet<String>>) {
-    let root = src_root();
-    let mods = top_level_modules(&root);
-    let mut graph: BTreeMap<String, BTreeSet<String>> =
-        mods.iter().map(|m| (m.clone(), BTreeSet::new())).collect();
-    let mut files = Vec::new();
-    collect_rs_files(&root, &mut files);
-    for file in files {
-        let rel = file.strip_prefix(&root).expect("relative to src");
-        let first = rel
-            .components()
-            .next()
-            .expect("component")
-            .as_os_str()
-            .to_string_lossy();
-        let owner = first.strip_suffix(".rs").unwrap_or(&first);
-        if !mods.contains(owner) {
-            continue;
-        }
-        let Ok(content) = fs::read_to_string(&file) else {
-            continue;
-        };
-        let deps = extract_crate_deps(&content, &mods, owner);
-        graph.entry(owner.to_owned()).or_default().extend(deps);
-    }
-    (mods, graph)
+fn extract_crate_deps(src: &str, top_mods: &BTreeSet<String>, owner: &str) -> BTreeSet<String> {
+    extract_prefixed_deps(src, "crate::", top_mods, owner)
 }
 
-#[test]
-fn top_level_rust_modules_are_strictly_acyclic() {
-    let (mods, graph) = build_top_level_graph();
+fn find_sccs(
+    mods: &BTreeSet<String>,
+    graph: &BTreeMap<String, BTreeSet<String>>,
+) -> Vec<Vec<String>> {
     let mut index = 0usize;
     let mut stack = Vec::new();
     let mut on_stack = BTreeSet::new();
@@ -256,11 +238,11 @@ fn top_level_rust_modules_are_strictly_acyclic() {
         }
     }
 
-    for m in &mods {
+    for m in mods {
         if !indices.contains_key(m) {
             strongconnect(
                 m,
-                &graph,
+                graph,
                 &mut index,
                 &mut stack,
                 &mut on_stack,
@@ -270,9 +252,110 @@ fn top_level_rust_modules_are_strictly_acyclic() {
             );
         }
     }
+    sccs
+}
+
+fn build_submodule_graph(
+    dir: &Path,
+    prefix: &str,
+) -> (BTreeSet<String>, BTreeMap<String, BTreeSet<String>>) {
+    let mut mods = BTreeSet::new();
+    for entry in fs::read_dir(dir).expect("read module dir").flatten() {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if name == "mod.rs" || name == "tests" || name == "tests.rs" {
+            continue;
+        }
+        if path.is_dir() {
+            mods.insert(name);
+        } else if let Some(stem) = name.strip_suffix(".rs") {
+            mods.insert(stem.to_owned());
+        }
+    }
+    let mut graph: BTreeMap<String, BTreeSet<String>> =
+        mods.iter().map(|m| (m.clone(), BTreeSet::new())).collect();
+    let mut files = Vec::new();
+    collect_rs_files(dir, &mut files);
+    for file in files {
+        let rel = file.strip_prefix(dir).expect("relative to module dir");
+        let rel_posix = posix_rel(&file, dir);
+        if rel_posix.contains("/tests/")
+            || rel_posix.ends_with("/tests.rs")
+            || rel_posix == "tests.rs"
+        {
+            continue;
+        }
+        let first = rel
+            .components()
+            .next()
+            .expect("component")
+            .as_os_str()
+            .to_string_lossy();
+        let owner = first.strip_suffix(".rs").unwrap_or(&first);
+        if !mods.contains(owner) {
+            continue;
+        }
+        let Ok(content) = fs::read_to_string(&file) else {
+            continue;
+        };
+        let deps = extract_prefixed_deps(&content, prefix, &mods, owner);
+        graph.entry(owner.to_owned()).or_default().extend(deps);
+    }
+    (mods, graph)
+}
+
+fn build_top_level_graph() -> (BTreeSet<String>, BTreeMap<String, BTreeSet<String>>) {
+    let root = src_root();
+    let mods = top_level_modules(&root);
+    let mut graph: BTreeMap<String, BTreeSet<String>> =
+        mods.iter().map(|m| (m.clone(), BTreeSet::new())).collect();
+    let mut files = Vec::new();
+    collect_rs_files(&root, &mut files);
+    for file in files {
+        let rel = file.strip_prefix(&root).expect("relative to src");
+        let first = rel
+            .components()
+            .next()
+            .expect("component")
+            .as_os_str()
+            .to_string_lossy();
+        let owner = first.strip_suffix(".rs").unwrap_or(&first);
+        if !mods.contains(owner) {
+            continue;
+        }
+        let Ok(content) = fs::read_to_string(&file) else {
+            continue;
+        };
+        let deps = extract_crate_deps(&content, &mods, owner);
+        graph.entry(owner.to_owned()).or_default().extend(deps);
+    }
+    (mods, graph)
+}
+
+#[test]
+fn top_level_rust_modules_are_strictly_acyclic() {
+    let (mods, graph) = build_top_level_graph();
+    let sccs = find_sccs(&mods, &graph);
     assert!(
         sccs.is_empty(),
         "Top-level Rust module cycles detected: {sccs:?}"
+    );
+}
+
+#[test]
+fn ai_submodules_are_strictly_acyclic() {
+    let (mods, graph) = build_submodule_graph(&src_root().join("ai"), "crate::ai::");
+    let sccs = find_sccs(&mods, &graph);
+    assert!(sccs.is_empty(), "ai submodule cycles detected: {sccs:?}");
+}
+
+#[test]
+fn intra_spaces_top_level_modules_are_strictly_acyclic() {
+    let (mods, graph) = build_submodule_graph(&src_root().join("spaces"), "crate::spaces::");
+    let sccs = find_sccs(&mods, &graph);
+    assert!(
+        sccs.is_empty(),
+        "spaces top-level submodule cycles detected: {sccs:?}"
     );
 }
 
@@ -291,6 +374,7 @@ fn top_level_rust_tier_boundaries_hold() {
         "file_inspection",
         "local_resources",
         "object_storage",
+        "platform_os",
         "media",
         "images",
         "documents",
@@ -320,10 +404,18 @@ fn top_level_rust_tier_boundaries_hold() {
         }
     }
     if let Some(spaces_deps) = graph.get("spaces") {
-        for forbidden in ["voices", "backup", "local_gateway", "app"] {
+        for forbidden in ["desktop", "voices", "backup", "local_gateway", "app"] {
             assert!(
                 !spaces_deps.contains(forbidden),
                 "spaces must not depend on `{forbidden}`"
+            );
+        }
+    }
+    if let Some(desktop_deps) = graph.get("desktop") {
+        for forbidden in ["spaces", "voices", "backup", "local_gateway", "app"] {
+            assert!(
+                !desktop_deps.contains(forbidden),
+                "desktop must not depend on `{forbidden}`"
             );
         }
     }
@@ -516,7 +608,11 @@ fn all_registered_tauri_commands_granted_in_capabilities() {
         }
     }
     let mut missing = Vec::new();
+    let mut expected_allow_perms = BTreeSet::new();
+    let mut first_party_plugins = BTreeSet::new();
+    first_party_plugins.insert("spaces");
     for plugin in crate::app::tauri_commands::NON_SPACES_PLUGINS {
+        first_party_plugins.insert(plugin.name);
         let default_perm = format!("{}:default", plugin.name);
         assert!(
             !granted.contains(&default_perm),
@@ -524,6 +620,7 @@ fn all_registered_tauri_commands_granted_in_capabilities() {
         );
         for cmd in plugin.commands {
             let allow_perm = format!("{}:allow-{}", plugin.name, cmd.replace('_', "-"));
+            expected_allow_perms.insert(allow_perm.clone());
             if !granted.contains(&allow_perm) {
                 missing.push(format!("plugin:{}|{cmd} (need {allow_perm})", plugin.name));
             }
@@ -535,6 +632,7 @@ fn all_registered_tauri_commands_granted_in_capabilities() {
     );
     for cmd in crate::spaces::command_registry::all_command_names() {
         let allow_perm = format!("spaces:allow-{}", cmd.replace('_', "-"));
+        expected_allow_perms.insert(allow_perm.clone());
         if !granted.contains(&allow_perm) {
             missing.push(format!("plugin:spaces|{cmd} (need {allow_perm})"));
         }
@@ -543,6 +641,66 @@ fn all_registered_tauri_commands_granted_in_capabilities() {
         missing.is_empty(),
         "Registered Tauri commands missing capability grants: {missing:?}"
     );
+    let orphan_grants: Vec<&String> = granted
+        .iter()
+        .filter(|perm| {
+            let Some((plugin, rest)) = perm.split_once(':') else {
+                return false;
+            };
+            first_party_plugins.contains(plugin)
+                && rest.starts_with("allow-")
+                && !expected_allow_perms.contains(*perm)
+        })
+        .collect();
+    assert!(
+        orphan_grants.is_empty(),
+        "Capabilities grant unregistered first-party Tauri commands: {orphan_grants:?}"
+    );
+
+    let plugin_handler_files: &[(&str, &str)] = &[
+        ("desktop", "desktop/mod.rs"),
+        ("backup", "backup/mod.rs"),
+        ("dictation", "dictation/mod.rs"),
+        ("local-resources", "app/resources.rs"),
+        ("secrets", "secrets/mod.rs"),
+        ("object-storage", "object_storage/mod.rs"),
+        ("ai", "ai/mod.rs"),
+        ("extensions", "extensions/mod.rs"),
+        ("local-gateway", "local_gateway/mod.rs"),
+        ("voices", "voices/mod.rs"),
+    ];
+    let spec_by_name: BTreeMap<&str, BTreeSet<String>> =
+        crate::app::tauri_commands::NON_SPACES_PLUGINS
+            .iter()
+            .map(|p| (p.name, p.commands.iter().map(|c| (*c).to_owned()).collect()))
+            .collect();
+    assert_eq!(
+        spec_by_name.len(),
+        plugin_handler_files.len(),
+        "plugin_handler_files must cover every entry in NON_SPACES_PLUGINS"
+    );
+    for (plugin_name, rel_path) in plugin_handler_files {
+        let src = fs::read_to_string(src_root().join(rel_path)).expect("read plugin file");
+        let cleaned = strip_comments_and_strings(&src);
+        let start = cleaned
+            .find("generate_handler![")
+            .unwrap_or_else(|| panic!("{rel_path} missing generate_handler![...]"))
+            + "generate_handler![".len();
+        let end = cleaned[start..]
+            .find(']')
+            .unwrap_or_else(|| panic!("{rel_path} unclosed generate_handler![...]"));
+        let registered: BTreeSet<String> = cleaned[start..start + end]
+            .split(',')
+            .map(str::trim)
+            .filter(|entry| !entry.is_empty())
+            .map(|entry| entry.rsplit("::").next().unwrap_or(entry).trim().to_owned())
+            .collect();
+        assert_eq!(
+            &registered,
+            &spec_by_name[plugin_name],
+            "NON_SPACES_PLUGINS entry for `{plugin_name}` drifted from generate_handler! in {rel_path}"
+        );
+    }
 }
 
 #[test]
@@ -686,7 +844,7 @@ const WINDOW_MUTATING_CALLS: &[&str] = &[
     "webview.close()",
     "webview.eval(",
     "focus_main(",
-    "open_or_navigate_child_webview(",
+    "show_child_webview(",
     "show(&app)",
     "hide(&app",
     "navigate_main(",

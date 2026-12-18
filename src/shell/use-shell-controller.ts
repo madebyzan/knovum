@@ -35,7 +35,7 @@ export function useShellController(
     persist,
   } = useWorkbenchLayoutPreferences();
   const initialRightWidth =
-    rightSidebarWidth.value === preferenceDefaults.workbench.rightSidebarWidth
+    rightSidebarWidth.value === preferenceDefaults.workbench.rightSidebarWidthPx
       ? workspace.rightSidebarLayout.defaultWidthPx
       : rightSidebarWidth.value;
   rightSidebarWidth.value = clamp(

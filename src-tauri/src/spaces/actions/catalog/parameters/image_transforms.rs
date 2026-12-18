@@ -1,4 +1,4 @@
-use crate::spaces::derivation::image_operations::contracts::ImageTransformParameters;
+use crate::spaces::actions::image_contracts::ImageTransformParameters;
 use serde_json::Value;
 use std::sync::LazyLock;
 

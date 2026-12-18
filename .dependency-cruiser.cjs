@@ -36,17 +36,13 @@ module.exports = {
       name: "renderer-has-no-document-generation-engine",
       comment: "Document serialization belongs to Rust documents/generation; the Renderer submits intent.",
       from: { path: "^src(?:/|$)" },
-      to: {
-        path: "node_modules/(?:pptxgenjs|docx|pdfkit)(?:/|$)",
-      },
+      to: { path: "node_modules/(?:pptxgenjs|docx|pdfkit)(?:/|$)" },
     },
     {
       name: "renderer-has-no-sql-client",
       comment: "SQLite authority is Rust-only; WebView code may not import the Tauri SQL client.",
       from: { path: "^src(?:/|$)" },
-      to: {
-        path: "node_modules/@tauri-apps/plugin-sql(?:/|$)",
-      },
+      to: { path: "node_modules/@tauri-apps/plugin-sql(?:/|$)" },
     },
     {
       name: "tauri-is-confined-to-foundation-facade",
@@ -56,9 +52,7 @@ module.exports = {
         path: "^src/(?!foundation/(?:desktop|ipc)(?:/|$))",
         pathNot: "(?:^|/)__tests__/",
       },
-      to: {
-        path: "node_modules/(?:@tauri-apps|tauri-plugin-)",
-      },
+      to: { path: "node_modules/(?:@tauri-apps|tauri-plugin-)" },
     },
     {
       name: "shared-is-leaf",
@@ -104,9 +98,7 @@ module.exports = {
         path: "(?:[.]vue$|^src/shell/|^src/features/[^/]+/.+/presentation/)",
         pathNot: "(?:^|/)__tests__/",
       },
-      to: {
-        path: ["^src/foundation/ipc/invoke-command[.]ts$", "/persistence(?:/|$)", "-ipc\\.ts$", "/ipc\\.ts$"],
-      },
+      to: { path: ["^src/foundation/ipc(?:/|$)", "/persistence(?:/|$)", "-ipc\\.ts$", "/ipc\\.ts$"] },
     },
     {
       name: "spaces-presentation-does-not-own-persistence",
@@ -204,9 +196,7 @@ module.exports = {
         path: "^src/(?!features/spaces/(?:canvas/konva|video-editing/stage)(?:/|$))",
         pathNot: "(?:^|/)__tests__/",
       },
-      to: {
-        path: "node_modules/(?:konva|vue-konva)(?:/|$)",
-      },
+      to: { path: "node_modules/(?:konva|vue-konva)(?:/|$)" },
     },
     {
       name: "spaces-business-does-not-depend-on-konva-implementation",
@@ -216,7 +206,7 @@ module.exports = {
         pathNot: "(?:^|/)__tests__/",
       },
       to: {
-        path: "^src/features/spaces/canvas/konva/(?!host/CanvasSurfaceHost[.]vue$|canvas-overlay-camera[.]ts$|viewport-zoom[.]ts$|persistence/)",
+        path: "^src/features/spaces/canvas/konva/(?!host/CanvasSurfaceHost[.]vue$|viewport-zoom[.]ts$|persistence/)",
       },
     },
     {
@@ -224,7 +214,7 @@ module.exports = {
       comment: "The neutral host may assemble the adapter entry component, never its internals.",
       from: { path: "^src/features/spaces/canvas/konva/host(?:/|$)" },
       to: {
-        path: "^src/features/spaces/canvas/konva/(?!KonvaCanvasSurface[.]vue$|host/|canvas-overlay-camera[.]ts$|persistence/)",
+        path: "^src/features/spaces/canvas/konva/(?!KonvaCanvasSurface[.]vue$|host/|persistence/)",
       },
     },
     {
@@ -245,7 +235,7 @@ module.exports = {
     {
       name: "spaces-capability-budgets-do-not-depend-on-session",
       from: {
-        path: "^src/features/spaces/(?:ingestion/files/(?:concurrency-budget|import-transfer|processing-scheduler)|media/(?:inference-budget|actions))[.]ts$",
+        path: "^src/features/spaces/(?:enrichment/(?:concurrency-budget|processing-scheduler)|structure/indexing/index-scheduler|ingestion/files/import-transfer|media/run-local-media-task)[.]ts$",
       },
       to: { path: "^src/features/spaces/session/" },
     },

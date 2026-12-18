@@ -5,13 +5,13 @@ import { clamp } from "es-toolkit";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { LightboxImageItem } from "../../../../shared/rich-content/image-group-layout";
+import type { LightboxImage } from "../../../../shared/rich-content/image-group-layout";
 
 const props = defineProps<{
   open: boolean;
   src?: string;
   caption?: string;
-  images?: readonly LightboxImageItem[];
+  images?: readonly LightboxImage[];
   initialIndex?: number;
 }>();
 const emit = defineEmits<{ close: [] }>();
@@ -22,10 +22,10 @@ const MAX_ZOOM = 2.5;
 const zoom = shallowRef(1);
 const activeIndex = shallowRef(0);
 
-const gallery = computed<readonly LightboxImageItem[]>(() =>
+const gallery = computed<readonly LightboxImage[]>(() =>
   props.images?.length ? props.images : [{ src: props.src ?? "", caption: props.caption ?? "" }],
 );
-const currentItem = computed<LightboxImageItem>(
+const currentItem = computed<LightboxImage>(
   () => gallery.value[activeIndex.value] ?? gallery.value[0] ?? { src: "", caption: "" },
 );
 const hasMultiple = computed(() => gallery.value.length > 1);

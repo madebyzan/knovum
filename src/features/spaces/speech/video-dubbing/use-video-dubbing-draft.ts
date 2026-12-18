@@ -13,8 +13,8 @@ import type { VideoDubbingOutputConfig } from "../../../../shared/contracts/gene
 import type { VideoTranslation } from "../../../../shared/contracts/generated/spaces/VideoTranslation";
 import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import type { SpaceMediaTranscript } from "../../model/media/transcript";
-import { usePronunciationLexicon } from "../shared/use-pronunciation-lexicon";
-import { useSpeechDraftChanges } from "../shared/use-speech-draft-changes";
+import { usePronunciationLexicon } from "../studio/use-pronunciation-lexicon";
+import { useSpeechDraftChanges } from "../studio/use-speech-draft-changes";
 import type { DubbingSubtitle } from "./dubbing-subtitles";
 import {
   applyDialogueIntervals,

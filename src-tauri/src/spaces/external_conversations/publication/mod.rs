@@ -13,7 +13,7 @@ use crate::{
         db,
         derivation::placement::{self, DerivedOutputs, SetMember},
         knowledge,
-        nodes::{self, contracts::InsertNode},
+        nodes::{self, InsertNode},
         structure,
     },
 };

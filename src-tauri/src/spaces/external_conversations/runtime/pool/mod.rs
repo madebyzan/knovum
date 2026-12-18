@@ -27,7 +27,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::{
     extensions::contracts::AgentExtensionSnapshot, external_agents::ExternalAgentKind,
-    spaces::agent_mcp_server::agent_server::AgentMcpBinding,
+    spaces::external_conversations::runtime::mcp_binding::ExternalAgentMcpBinding,
 };
 
 const IDLE_TIMEOUT: Duration = Duration::from_secs(15 * 60);
@@ -56,7 +56,7 @@ struct Runtime {
     branch_id: String,
     digest: String,
     workspace: PathBuf,
-    mcp: Arc<AgentMcpBinding>,
+    mcp: Arc<dyn ExternalAgentMcpBinding>,
     session: AgentSession,
     state: Mutex<RuntimeState>,
 }

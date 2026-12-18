@@ -1,16 +1,16 @@
-import type { EventCallback, listen } from "@tauri-apps/api/event";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import type { invokeCommand } from "../../../foundation/ipc/invoke-command";
+import type { listenEvent } from "../../../foundation/ipc/listen-event";
 import type { DictationSnapshot } from "../../../shared/contracts/generated/dictation/DictationSnapshot";
 import { useDictationSession } from "../use-dictation-session";
 
 const mocks = vi.hoisted(() => ({
-  listen: vi.fn<typeof listen<DictationSnapshot>>(),
+  listen: vi.fn<typeof listenEvent>(),
   invoke: vi.fn<typeof invokeCommand>(),
   release: vi.fn<() => void>(),
 }));
-vi.mock("@tauri-apps/api/event", () => ({ listen: mocks.listen }));
+vi.mock("../../../foundation/ipc/listen-event", () => ({ listenEvent: mocks.listen }));
 vi.mock("../../../foundation/ipc/invoke-command", () => ({ invokeCommand: mocks.invoke }));
 
 const snapshot: DictationSnapshot = {
@@ -28,9 +28,9 @@ const snapshot: DictationSnapshot = {
 beforeEach(() => vi.clearAllMocks());
 
 it("keeps a newer event when the initial state request resolves late", async () => {
-  let received: EventCallback<DictationSnapshot> | undefined;
-  mocks.listen.mockImplementation((_name: string, callback: typeof received) => {
-    received = callback;
+  let received: ((payload: DictationSnapshot) => void) | undefined;
+  mocks.listen.mockImplementation((_name, callback) => {
+    received = callback as (payload: DictationSnapshot) => void;
     return Promise.resolve(mocks.release);
   });
   let finish: ((value: DictationSnapshot) => void) | undefined;
@@ -42,11 +42,7 @@ it("keeps a newer event when the initial state request resolves late", async () 
   const session = useDictationSession();
   const start = session.start();
   await Promise.resolve();
-  received?.({
-    event: "dictation-state",
-    id: 1,
-    payload: { ...snapshot, phase: "transcribing", sessionId: "current" },
-  });
+  received?.({ ...snapshot, phase: "transcribing", sessionId: "current" });
   finish?.(snapshot);
   await start;
   expect(session.state.value.sessionId).toBe("current");

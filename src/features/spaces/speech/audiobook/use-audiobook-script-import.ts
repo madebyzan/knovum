@@ -2,7 +2,7 @@ import { readonly, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue
 import { useI18n } from "vue-i18n";
 
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import { useSpeechJob } from "../shared/use-speech-job";
+import { useSpeechJob } from "../studio/use-speech-job";
 import type { ImportedAudiobookScript } from "./audiobook-script";
 import { readNodeAudiobookScript } from "./audiobook-script-import";
 

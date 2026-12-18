@@ -128,9 +128,9 @@ it("loads absent optional preferences without rewriting disk and saves a complet
       restorePreviousWorkspace: true,
       workbench: {
         sidebarVisible: true,
-        sidebarWidth: 224,
+        sidebarWidthPx: 224,
         rightSidebarVisible: false,
-        rightSidebarWidth: 380,
+        rightSidebarWidthPx: 380,
       },
       canvas: {
         backgroundPattern: "dots",

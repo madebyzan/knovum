@@ -7,7 +7,6 @@ mod contracts;
 mod desktop_tasks;
 pub(crate) use desktop_tasks::snapshot as desktop_tasks;
 mod events;
-pub(super) mod execution;
 mod intervention;
 pub(crate) mod live_activity;
 pub(crate) mod observation;
@@ -41,6 +40,27 @@ pub(crate) async fn request_cancellation(
     run_id: &str,
 ) -> Result<(), String> {
     repository::request_control(pool, run_id, "cancel").await
+}
+
+pub(crate) async fn stop_runs_owing(
+    tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
+    space_id: &str,
+    node_ids: &[String],
+    now: i64,
+) -> Result<(), String> {
+    let run_ids: Vec<String> = sqlx::query_scalar(
+        "SELECT DISTINCT run_id FROM spaces_reserved_outputs \
+         WHERE space_id=$1 AND node_id IN (SELECT value FROM json_each($2)) ORDER BY run_id",
+    )
+    .bind(space_id)
+    .bind(sqlx::types::Json(node_ids))
+    .fetch_all(&mut **tx)
+    .await
+    .map_err(crate::spaces::db::sql_error)?;
+    for run_id in run_ids {
+        request_cancellation_in_transaction(tx, &run_id, now).await?;
+    }
+    Ok(())
 }
 
 pub(crate) async fn cancel_active_attempts(

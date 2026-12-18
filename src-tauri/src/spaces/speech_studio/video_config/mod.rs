@@ -104,7 +104,7 @@ pub(crate) fn validate(config: &VideoDubbingOutputConfig) -> Result<(), String> 
         })?;
     separation::validate(config)?;
     if let Some(translation) = &config.translation {
-        crate::ai::capabilities::translation::validate_target(&translation.target_language)
+        crate::ai::tasks::translation::validate_target(&translation.target_language)
             .map_err(|error| error.to_string())?;
         if !canonical_uuid(&translation.run_id)
             || translation.provider.trim().is_empty()

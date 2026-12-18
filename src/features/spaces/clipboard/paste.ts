@@ -34,7 +34,7 @@ export async function pasteSpaceClipboard(handlers: SpaceClipboardPasteHandlers)
       })
     )
       return true;
-    return await pasteImageOrText(content.text, handlers, (current) => {
+    return await pasteClipboardPayload(content.text, handlers, (current) => {
       stage = current;
     });
   } catch (error) {
@@ -56,7 +56,7 @@ async function pasteClipboardFiles(handlers: SpaceClipboardPasteHandlers, setSta
   return true;
 }
 
-async function pasteImageOrText(
+async function pasteClipboardPayload(
   text: string | null,
   handlers: SpaceClipboardPasteHandlers,
   setStage: (stage: string) => void,

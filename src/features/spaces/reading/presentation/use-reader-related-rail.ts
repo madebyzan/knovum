@@ -55,7 +55,7 @@ export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined
 
   const relatedNodes = computed<readonly RelatedNodePreview[]>(() => {
     const activeNodeId = resolvedNodeId.value;
-    const relatedMatches = query.data.value?.items;
+    const relatedMatches = query.data.value?.matches;
     if (!activeNodeId || !relatedMatches?.length) {
       previewCache.clear();
       return [];

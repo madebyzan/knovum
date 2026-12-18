@@ -12,7 +12,7 @@ pub struct ImportedMedia {
     pub intrinsic_height: Option<u32>,
     pub asset_path: String,
     pub file_name: String,
-    pub size: u64,
+    pub size_bytes: u64,
     pub modified_at: u64,
     pub source_revision: String,
     pub preview_path: Option<String>,

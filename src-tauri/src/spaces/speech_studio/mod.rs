@@ -5,7 +5,7 @@ pub(crate) mod book_import;
 pub(crate) mod cancellation;
 pub(crate) mod commands;
 pub(crate) mod contracts;
-pub(in crate::spaces) mod delivery_instruction;
+pub(crate) mod delivery_instruction;
 pub(crate) mod execution;
 mod generation_attempt;
 mod media_source;
@@ -15,11 +15,12 @@ pub(crate) mod project_config;
 mod project_publication;
 pub(crate) mod project_source;
 pub(crate) mod publication;
-mod repository;
+pub(crate) mod repository;
 pub(crate) mod revisions;
 pub(crate) mod run_execution;
 mod run_start;
 pub(in crate::spaces) mod runtime_identity;
+pub(crate) mod source_separation;
 mod steps;
 pub(crate) mod subtitle_import;
 #[cfg(test)]
@@ -43,6 +44,6 @@ pub(crate) async fn rollback_expired_attempt(
 }
 
 pub(crate) async fn reconcile_interrupted(app: &tauri::AppHandle) -> Result<(), String> {
-    crate::spaces::assets::source_separation::cleanup_stale_workspaces(app)?;
+    source_separation::cleanup_stale_workspaces(app)?;
     publication::reconcile_interrupted(app).await
 }

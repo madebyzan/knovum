@@ -45,7 +45,7 @@ export function resolveImageGroupColumns(layout: ImageGroupLayout, count: number
   return count === 2 || count === 4 ? 2 : 3;
 }
 
-export interface LightboxImageItem {
+export interface LightboxImage {
   readonly src: string;
   readonly caption: string;
 }

@@ -22,7 +22,7 @@ const { query, indexStatus, preparing, prepare } = useRelatedContent(activeSpace
 const expanded = shallowRef(false);
 const currentNodes = computed(() => new Map(nodes.value.map((node) => [node.id, node])));
 const items = computed(() =>
-  (query.data.value?.items ?? []).flatMap((item) => {
+  (query.data.value?.matches ?? []).flatMap((item) => {
     const node = currentNodes.value.get(item.nodeId);
     if (!node) return [];
     const data = node.data;

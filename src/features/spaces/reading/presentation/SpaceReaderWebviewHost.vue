@@ -77,7 +77,7 @@ async function hideWebviewIfNeeded() {
   await updateReaderWebviewBounds({ x: 0, y: 0, width: 1, height: 1 }, false).catch(() => {});
 }
 
-async function openAndTrack(bounds: ReaderWebviewBounds, key: string, signature: string, token: number) {
+async function mountWebview(bounds: ReaderWebviewBounds, key: string, signature: string, token: number) {
   await openTarget(bounds);
   opened.value = true;
   loadedSourceKey = key;
@@ -100,7 +100,7 @@ async function syncWebview() {
   const signature = layoutSignature(bounds);
   try {
     if (!opened.value || loadedSourceKey !== key) {
-      await openAndTrack(bounds, key, signature, token);
+      await mountWebview(bounds, key, signature, token);
       return;
     }
     if (signature === lastLayoutSignature) return;

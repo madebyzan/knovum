@@ -6,11 +6,11 @@ use super::super::{
     persistence, preparation::PreparedSubtitles, start, RenderSubtitledVideoRequest,
 };
 use crate::spaces::{
+    commands::nodes::contracts::InsertNodesRequest,
     db,
     derivation::{action_execution::ExecutionAuthority, video_output::RenderedVideo},
     enrichment::jobs::revision::visual_revision,
     knowledge::model::revision,
-    nodes::contracts::InsertNodesRequest,
     previews::GeneratedPreview,
     structure::repository,
 };
@@ -57,7 +57,7 @@ async fn fixture(with_transcript: bool) -> (SqlitePool, RenderSubtitledVideoRequ
             {"id":"output","kind":"video","initialX":400,"initialY":0,"width":300,"height":200,"sizingMode":"frame","data":output,"sourceChunks":[]}
         ]
     })).unwrap();
-    crate::spaces::nodes::tests::insert_many_in_transaction(&mut tx, nodes)
+    crate::spaces::commands::nodes::tests::insert_many_in_transaction(&mut tx, nodes)
         .await
         .unwrap();
     tx.commit().await.unwrap();

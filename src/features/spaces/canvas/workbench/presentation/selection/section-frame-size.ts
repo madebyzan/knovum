@@ -1,4 +1,4 @@
-import { atLeastSectionMinimum } from "../../../../model/structure/section-metrics";
+import { atLeastSectionMinimum } from "../../../../model/structure/section-dimensions";
 
 export interface SectionSize {
   width: number;

@@ -20,7 +20,7 @@ import { nodeTaskSubject } from "../structure/nodes/node-task-subject";
 import type { VideoEditProject } from "./project";
 
 const videoEditProgressSchema: z.ZodType<VideoEditProgress> = z
-  .object({ stage: z.string().min(1), progress: z.number().int().min(0).max(100) })
+  .object({ stage: z.string().min(1), progressPct: z.number().int().min(0).max(100) })
   .strict();
 
 export async function renderVideoEdit(
@@ -53,7 +53,7 @@ export async function renderVideoEdit(
   );
   tasks.describeSubject(taskId, nodeTaskSubject(pending.id, "video", pendingContent.title));
   const progress = createIpcChannel<VideoEditProgress>((event) => {
-    const { stage, progress: value } = videoEditProgressSchema.parse(event);
+    const { stage, progressPct: value } = videoEditProgressSchema.parse(event);
     tasks.progress(taskId, value, i18n.global.t(`spaces.media.videoEditor.render.stages.${stage}`));
   });
   try {

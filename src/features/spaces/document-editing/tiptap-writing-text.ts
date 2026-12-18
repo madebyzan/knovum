@@ -74,7 +74,7 @@ export function markReasoning(editor: Editor, source: TransformSource) {
   setReasoningTraceRange(editor.view, source.from, source.to);
 }
 
-export function captureSelectionOrCursor(
+export function captureTransformRange(
   editor: Editor,
   explicitRange?: { from: number; to: number },
 ): TransformSource {
@@ -93,7 +93,7 @@ export function actionSource(
   action: EditorTransformAction,
   explicitRange?: { from: number; to: number },
 ): TransformSource | undefined {
-  const captured = captureSelectionOrCursor(editor, explicitRange);
+  const captured = captureTransformRange(editor, explicitRange);
   if (action === "custom") return captured;
   if (action === "complete") {
     if (captured.hasSelection) return captured;

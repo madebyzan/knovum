@@ -14,7 +14,7 @@ const bridge = vi.hoisted(() => ({
 vi.mock("../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: bridge.invoke }));
 vi.mock("../conversation-ipc", () => ({
   listActiveConversationRuns: bridge.list,
-  getConversationTaskError: bridge.error,
+  loadConversationTaskError: bridge.error,
 }));
 vi.mock("../conversation-run-observation", () => ({
   observeConversationRun: ({ onUpdate }: { onUpdate: (run: RunObservation) => void }) => {

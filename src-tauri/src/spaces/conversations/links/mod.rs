@@ -60,7 +60,7 @@ pub(crate) async fn follow(
         },
         Err(_) => held_file(app, &path).ok_or_else(unavailable)?,
     };
-    crate::desktop::associated_app::open(app, &file)?;
+    crate::platform_os::associated_app::open(app, &file)?;
     Ok(ConversationLink::Opened)
 }
 

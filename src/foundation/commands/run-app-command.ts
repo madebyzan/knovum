@@ -3,8 +3,10 @@ import { toast } from "vue-sonner";
 import { canRunAction, type ActionAvailability } from "../../shared/contracts/action-availability";
 import type { AppCommand } from "../../shared/contracts/app-command";
 import { isApplicationLeaveCancelled } from "../../shared/contracts/application-leave";
+import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
 import { logDesktopError, logDesktopInfo } from "../desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../errors/error-format";
+import { listenEvent } from "../ipc/listen-event";
 import { isApplicationTransitioning } from "../lifecycle/application-transition";
 
 let registeredCommands: readonly AppCommand[] = [];
@@ -27,6 +29,10 @@ export function getAppCommand(commandId: string): AppCommand | undefined {
 export function runAppCommandById(commandId: string): void {
   const command = getAppCommand(commandId);
   if (command) runAppCommand(command);
+}
+
+export function listenCommandRequests(): Promise<() => void> {
+  return listenEvent(tauriEvents.commandsRun, (commandId) => runAppCommandById(commandId));
 }
 
 export function runAppCommand(command: AppCommand): void {

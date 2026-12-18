@@ -26,7 +26,7 @@ const props = defineProps<{
   presentationContext: CanvasNodePresentationContext;
   verticalClass: string;
   fitContentHeight: (nodeId: string, measurement: CanvasContentHeightMeasurement) => void;
-  fontSize: number;
+  fontSizePx: number;
   frameWidth: number;
   textAlign: "left" | "center" | "right";
   persist: (nodeId: string, payload: SpaceCanvasTextPayload) => Promise<void>;
@@ -47,8 +47,8 @@ const { beginEditing, cancelEditing, editing, editor, save } = useCanvasTextEdit
 
 const measurement = useCanvasTextMeasurement(() => ({
   content: props.data.tiptapContent,
-  width: props.frameWidth,
-  fontSize: props.fontSize,
+  widthPx: props.frameWidth,
+  fontSizePx: props.fontSizePx,
   scale: props.typographyScale,
   alignment: props.textAlign,
 }));
@@ -88,7 +88,7 @@ function reportContentHeight(height: number) {
       :node-id="id"
       :editor="editor"
       kind="text"
-      :default-font-size="fontSize"
+      :default-font-size="fontSizePx"
       :default-alignment="textAlign"
       :typography-scale="typographyScale"
     />

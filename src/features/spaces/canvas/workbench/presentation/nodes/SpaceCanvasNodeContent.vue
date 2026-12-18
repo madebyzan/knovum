@@ -89,7 +89,7 @@ const textPresentation = computed(() =>
         :presentation-context="presentationContext"
         :persist="persist"
         :vertical-class="textPresentation.verticalClass"
-        :font-size="textPresentation.fontSize"
+        :font-size-px="textPresentation.fontSize"
         :text-align="textPresentation.textAlign"
       />
       <SpaceCanvasText
@@ -101,7 +101,7 @@ const textPresentation = computed(() =>
         :persist="persist"
         :vertical-class="textPresentation.verticalClass"
         :fit-content-height="fitContentHeight"
-        :font-size="textPresentation.fontSize"
+        :font-size-px="textPresentation.fontSize"
         :frame-width="layout.frame.width"
         :sizing-mode="layout.sizingMode"
         :text-align="textPresentation.textAlign"

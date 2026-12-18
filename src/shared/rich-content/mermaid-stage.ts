@@ -17,7 +17,7 @@ export interface MermaidStageOptions {
 }
 
 export interface MermaidStageHandle {
-  update(svgMarkup: string, dark: boolean): boolean;
+  update(svgMarkup: string, theme: "light" | "dark"): boolean;
   setLabels(labels: MermaidViewerLabels): void;
   openFullscreen(): void;
   destroy(): void;
@@ -39,11 +39,11 @@ function measureViewportBounds(viewport: HTMLElement, host: HTMLElement): Diagra
 function createCompactStage(host: HTMLElement, initialLabels: MermaidViewerLabels): MermaidStageHandle {
   let labels = initialLabels;
   let currentSvg = "";
-  let currentDark = false;
+  let currentTheme: "light" | "dark" = "light";
   return {
-    update(svgMarkup, dark) {
+    update(svgMarkup, theme) {
       currentSvg = svgMarkup;
-      currentDark = dark;
+      currentTheme = theme;
       if (!svgMarkup) {
         host.shadowRoot?.replaceChildren();
         return false;
@@ -54,7 +54,7 @@ function createCompactStage(host: HTMLElement, initialLabels: MermaidViewerLabel
       labels = next;
     },
     openFullscreen() {
-      if (currentSvg) openMermaidLightbox({ svg: currentSvg, dark: currentDark, labels });
+      if (currentSvg) openMermaidLightbox({ svg: currentSvg, theme: currentTheme, labels });
     },
     destroy() {},
   };
@@ -66,7 +66,7 @@ export function createMermaidStage(host: HTMLElement, options: MermaidStageOptio
   if (options.compact) return createCompactStage(host, labels);
 
   let currentSvg = "";
-  let currentDark = false;
+  let currentTheme: "light" | "dark" = "light";
   let diagram: DiagramSize | null = null;
 
   host.classList.add("ui-mermaid-stage");
@@ -77,7 +77,7 @@ export function createMermaidStage(host: HTMLElement, options: MermaidStageOptio
   viewport.append(canvas);
 
   const openFullscreen = () => {
-    if (currentSvg) openMermaidLightbox({ svg: currentSvg, dark: currentDark, labels });
+    if (currentSvg) openMermaidLightbox({ svg: currentSvg, theme: currentTheme, labels });
   };
 
   let expandPill: HTMLDivElement | null = null;
@@ -128,9 +128,9 @@ export function createMermaidStage(host: HTMLElement, options: MermaidStageOptio
   resizeObserver.observe(viewport);
 
   return {
-    update(svgMarkup, dark) {
+    update(svgMarkup, theme) {
       currentSvg = svgMarkup;
-      currentDark = dark;
+      currentTheme = theme;
       if (!svgMarkup) {
         diagram = null;
         canvas.shadowRoot?.replaceChildren();

@@ -53,7 +53,7 @@ pub(crate) fn has_meaningful_raster_dimensions(bytes: &[u8]) -> bool {
     is_meaningful_pixel_size(width, height)
 }
 
-pub(crate) fn is_repeated_watermark_or_template(
+pub(crate) fn is_repeated_boilerplate_visual(
     containers_with_item: usize,
     max_in_single_container: usize,
 ) -> bool {

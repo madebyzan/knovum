@@ -69,7 +69,7 @@ export async function chooseSpaceTiptapImages(
   });
   if (!selected || editor.isDestroyed) return false;
   const paths = Array.isArray(selected) ? selected : [selected];
-  await importAndCommitImages(editor, paths, (items) => {
+  await commitImportedImages(editor, paths, (items) => {
     if (!commit) {
       insertImages(editor, items);
       return;
@@ -79,7 +79,7 @@ export async function chooseSpaceTiptapImages(
   return paths.length > 0;
 }
 
-async function importAndCommitImages(
+async function commitImportedImages(
   editor: Pick<Editor, "isDestroyed">,
   paths: readonly string[],
   commit: (items: ImageContent[]) => void,
@@ -119,7 +119,7 @@ export async function insertSpaceTiptapImagePaths(
   paths: readonly string[],
   position?: number,
 ) {
-  await importAndCommitImages(editor, paths, (content) => insertImages(editor, content, position));
+  await commitImportedImages(editor, paths, (content) => insertImages(editor, content, position));
 }
 
 export async function insertSpaceTiptapImages(

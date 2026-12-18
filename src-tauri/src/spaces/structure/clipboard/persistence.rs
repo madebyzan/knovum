@@ -7,7 +7,7 @@ use super::{ClipboardNode, ClipboardRelation};
 use crate::spaces::structure::{
     planner::spatial::world_transform, planner::tree_policy::Index, StructureLayout, StructureNode,
 };
-use crate::spaces::{commands::relations::SpaceRelationInput, db};
+use crate::spaces::{db, knowledge::relations::store::SpaceRelationInput};
 
 pub(super) async fn insert_nodes(
     tx: &mut Transaction<'_, Sqlite>,
@@ -80,11 +80,12 @@ pub(super) async fn insert_relations(
             status: crate::spaces::knowledge::contracts::RelationStatus::parse(&relation.status)?,
             confidence: relation.confidence,
         };
-        crate::spaces::commands::relations::create_relation_in_transaction(
+        crate::spaces::knowledge::relations::store::create_relation_in_transaction(
             tx, &input, "human", None, now,
         )
         .await?;
-        let (source, target) = crate::spaces::commands::relations::canonical_endpoints(&input);
+        let (source, target) =
+            crate::spaces::knowledge::relations::store::canonical_endpoints(&input);
         response.push(serde_json::json!({"id":input.id,"spaceId":space_id,"sourceId":source,"targetId":target,"kind":input.kind,"origin":"asserted","rationale":input.rationale,"status":input.status,"statusBeforeInvalidation":null,"confidence":input.confidence,"actorKind":"human","actorId":null,"createdAt":now,"updatedAt":now}));
     }
     Ok(response)

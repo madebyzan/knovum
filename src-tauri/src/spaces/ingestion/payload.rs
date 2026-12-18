@@ -232,7 +232,7 @@ fn prepare_note(
             "kind": "note",
             "title": title,
             "plainText": content,
-            "tiptapContent": crate::spaces::nodes::actions::tiptap_document(content),
+            "tiptapContent": crate::spaces::nodes::tiptap_document(content),
         }),
         created_asset_path: None,
     })

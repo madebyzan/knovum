@@ -1,5 +1,5 @@
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
-import { canvasChromeMetrics, showsConnectorControls } from "../../../core/canvas-chrome-metrics";
+import { canvasChromeMetrics, showsConnectorControls } from "../../../core/canvas-chrome-layout";
 import { isCanvasNodeConnectable } from "../../../core/canvas-node-interaction";
 import type { CanvasNodeFrame } from "../../../core/schema/document";
 

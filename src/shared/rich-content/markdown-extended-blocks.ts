@@ -2,7 +2,7 @@ import type { MarkdownIt, StateBlock, StateCore } from "markdown-it";
 
 import { escapeHtml } from "./escape-html";
 import { registerExtendedInlineMarks } from "./markdown-inline-marks";
-import { normalizeTableCellAlignment, parseTableCellMetaPrefix } from "./table-cell-meta";
+import { normalizeTableCellAlignment, parseTableCellMetaPrefix } from "./table-cell-attributes";
 
 const DETAILS_OPEN_LINE =
   /^[ \t]*<details(?:\s+(open))?[ \t]*>(?:[ \t]*<summary>([\s\S]*?)<\/summary>)?[ \t]*$/i;

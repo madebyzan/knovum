@@ -137,7 +137,7 @@ pub(super) async fn mark_nodes_deleted(
     .await?;
     remove_nodes_from_scene_focus(tx, space_id, node_ids, now).await?;
     cancel_enrichment_jobs_for_nodes(tx, space_id, node_ids, now).await?;
-    crate::spaces::derivation::pending_output::stop_runs_owing(tx, space_id, node_ids, now).await?;
+    crate::spaces::runs::stop_runs_owing(tx, space_id, node_ids, now).await?;
     for id in node_ids {
         sqlx::query(
             "UPDATE spaces_nodes SET deleted_at=$1,updated_at=$1 WHERE id=$2 AND space_id=$3",
@@ -196,8 +196,10 @@ pub(super) async fn restore_nodes(
         crate::spaces::knowledge::validation::validate_node(tx, space_id, &kind, &data).await?;
         // Trashing cancelled the node's enrichment; restoring it owes whatever its data still asks
         // for. Vision's execution choice is resolved when the job is dispatched.
-        crate::spaces::enrichment::jobs::intent::synchronize_for_node(tx, space_id, id, &data, now)
-            .await?;
+        crate::spaces::knowledge::enrichment_plan::intent::synchronize_for_node(
+            tx, space_id, id, &data, now,
+        )
+        .await?;
         crate::spaces::knowledge::events::append(
             tx,
             crate::spaces::knowledge::events::KnowledgeEvent::new(

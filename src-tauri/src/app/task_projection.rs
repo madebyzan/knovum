@@ -1,8 +1,8 @@
 use tauri::AppHandle;
 
 use crate::{
-    desktop::tasks::contracts::{DesktopTask, DesktopTaskState},
     local_resources::preparation::contracts::ResourcePreparationState,
+    platform_os::desktop_tasks::{DesktopTask, DesktopTaskState},
 };
 
 fn resource_desktop_tasks() -> Result<Vec<DesktopTask>, String> {

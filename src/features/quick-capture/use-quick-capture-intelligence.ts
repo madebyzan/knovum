@@ -171,6 +171,9 @@ export function useQuickCaptureIntelligence(options: {
       const response = await matchQuickCaptureKnowledge({
         url: extractPrimaryUrl(trimmed) ?? null,
         query: trimmed.slice(0, 240),
+        title: null,
+        text: null,
+        spaceIds: null,
         limit: 6,
       });
       if (currentGen === generation) applyMatchResponse(response, trimmed);

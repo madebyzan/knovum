@@ -15,7 +15,7 @@ export function listSourceSeparations(spaceId: string, source: SpeechMediaSource
   });
 }
 
-export function getLatestSourceSeparationRun(
+export function loadLatestSourceSeparationRun(
   spaceId: string,
   sourceNodeId: string,
   source: SpeechMediaSource,

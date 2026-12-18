@@ -10,7 +10,7 @@ use tauri::{AppHandle, Runtime};
 
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
-    db, derivation,
+    db,
     knowledge::{self, events::EventActor},
     structure::{self, StructureLayout},
 };
@@ -128,7 +128,7 @@ pub(crate) async fn transfer_selection_in_transaction(
         .map_err(db::sql_error)?;
     }
 
-    derivation::ownership::follow_moved_nodes(tx, selected, now).await?;
+    crate::spaces::knowledge::derivation_ownership::follow_moved_nodes(tx, selected, now).await?;
     operations::move_dependencies(tx, &request, &carried, now).await?;
     knowledge::wikilinks::sync::transfer_to_space(
         tx,

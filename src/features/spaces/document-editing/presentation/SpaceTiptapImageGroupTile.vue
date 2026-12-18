@@ -7,12 +7,12 @@ import {
   formatImagePlainCaption,
   isRichCaptionLayout,
   type ImageGroupLayout,
-  type LightboxImageItem,
+  type LightboxImage,
 } from "../../../../shared/rich-content/image-group-layout";
 import SpaceTiptapImageGroupCaption from "./SpaceTiptapImageGroupCaption.vue";
 
 const props = defineProps<{
-  item: LightboxImageItem;
+  item: LightboxImage;
   index: number;
   layout: ImageGroupLayout;
   isEditable: boolean;

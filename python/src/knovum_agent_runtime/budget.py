@@ -34,7 +34,7 @@ class ModelBudget(AsyncCallbackHandler):
         **kwargs: Any,
     ) -> None:
         context = cast(ExecutionContext, get_runtime().context)
-        context.boundary()
+        context.check_control_point()
         request_id = str(run_id)
         await context.projection.commit()
         checkpoint_id = context.projection.cursor or await context.checkpoint_id()

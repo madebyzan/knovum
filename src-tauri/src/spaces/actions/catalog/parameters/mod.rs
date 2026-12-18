@@ -149,7 +149,7 @@ pub(super) struct EmptyParameters {}
 pub(super) struct ImageLayersParameters {
     #[schemars(length(min = 1, max = 512))]
     title: String,
-    models: crate::spaces::derivation::image_layers::ImageLayersModels,
+    models: crate::spaces::actions::image_contracts::layers::ImageLayersModels,
 }
 
 #[derive(Deserialize, JsonSchema)]

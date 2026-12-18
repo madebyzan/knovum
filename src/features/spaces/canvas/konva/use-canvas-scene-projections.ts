@@ -2,7 +2,7 @@ import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
 import { derivedOutputCounts } from "../../model/relations/lineage";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
-import { SECTION_HEADER_HEIGHT } from "../../model/structure/section-metrics";
+import { SECTION_HEADER_HEIGHT } from "../../model/structure/section-dimensions";
 import { ancestorsOf, createStructureIndex } from "../../model/structure/structure-index";
 import { isStructureNodeEffectivelyLocked } from "../../model/structure/structure-queries";
 import type { WorldBounds } from "../../model/structure/world-bounds";

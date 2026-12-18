@@ -7,7 +7,7 @@ type TaskUpdate =
   | { type: "tool_started"; toolCallId: string };
 
 const ipc = vi.hoisted(() => ({
-  getConversationTaskError: vi.fn<(runId: string) => Promise<string | null>>(),
+  loadConversationTaskError: vi.fn<(runId: string) => Promise<string | null>>(),
   startConversationTask: vi.fn<
     (
       request: unknown,
@@ -57,7 +57,7 @@ describe("conversation task settlement", () => {
     expect(state.error.value).toContain("final state could not be read");
     expect(state.loading.value).toBe(false);
     expect(state.activeRunId.value).toBeUndefined();
-    expect(ipc.getConversationTaskError).not.toHaveBeenCalled();
+    expect(ipc.loadConversationTaskError).not.toHaveBeenCalled();
     expect(restoreDraft).not.toHaveBeenCalled();
   });
 

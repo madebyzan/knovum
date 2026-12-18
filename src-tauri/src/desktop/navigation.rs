@@ -5,8 +5,7 @@
 
 use tauri::{Runtime, Url, Webview};
 
-pub const SOURCE_READER_WEBVIEW_LABEL: &str = "source-reader-web";
-pub const READER_PREVIEW_SCHEME: &str = "knovum-preview";
+use crate::platform_os::reader_webview::{READER_PREVIEW_SCHEME, SOURCE_READER_WEBVIEW_LABEL};
 
 pub(super) fn allows<R: Runtime>(webview: &Webview<R>, url: &Url) -> bool {
     if webview.label() == SOURCE_READER_WEBVIEW_LABEL {

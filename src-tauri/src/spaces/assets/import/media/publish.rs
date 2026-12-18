@@ -98,7 +98,7 @@ fn build_import(
         intrinsic_width: dimensions.map(|value| value.0),
         intrinsic_height: dimensions.map(|value| value.1),
         asset_path: target.to_string_lossy().into_owned(),
-        size: file_metadata.len(),
+        size_bytes: file_metadata.len(),
         modified_at: modified_millis(&file_metadata)?,
         source_revision: content_revision(target)?,
         preview_path,

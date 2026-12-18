@@ -143,16 +143,26 @@ fn normalize_legacy_node_fields(data: &mut Value) {
         Some("image" | "video" | "audio" | "file" | "code")
     ) {
         if let Some(legacy_size) = object.remove("size") {
-            object.entry("sizeBytes".to_owned()).or_insert(legacy_size);
+            if !legacy_size.is_null()
+                && !object
+                    .get("sizeBytes")
+                    .is_some_and(|value| !value.is_null())
+            {
+                object.insert("sizeBytes".to_owned(), legacy_size);
+            }
         }
     }
     if let Some(entries) = object.get_mut("entries").and_then(Value::as_array_mut) {
         for entry in entries {
             if let Some(entry_obj) = entry.as_object_mut() {
                 if let Some(legacy_size) = entry_obj.remove("size") {
-                    entry_obj
-                        .entry("sizeBytes".to_owned())
-                        .or_insert(legacy_size);
+                    if !legacy_size.is_null()
+                        && !entry_obj
+                            .get("sizeBytes")
+                            .is_some_and(|value| !value.is_null())
+                    {
+                        entry_obj.insert("sizeBytes".to_owned(), legacy_size);
+                    }
                 }
             }
         }
@@ -163,15 +173,29 @@ fn normalize_legacy_node_fields(data: &mut Value) {
         .and_then(Value::as_object_mut)
     {
         if let Some(legacy_items) = text_track.remove("items") {
-            text_track
-                .entry("overlays".to_owned())
-                .or_insert(legacy_items);
+            let has_non_empty_overlays = text_track
+                .get("overlays")
+                .and_then(Value::as_array)
+                .is_some_and(|overlays| !overlays.is_empty());
+            if !has_non_empty_overlays {
+                if legacy_items.is_array() {
+                    text_track.insert("overlays".to_owned(), legacy_items);
+                } else if !text_track.get("overlays").is_some_and(Value::is_array) {
+                    text_track.insert("overlays".to_owned(), Value::Array(Vec::new()));
+                }
+            }
         }
         if let Some(overlays) = text_track.get_mut("overlays").and_then(Value::as_array_mut) {
             for overlay in overlays {
                 if let Some(style) = overlay.get_mut("style").and_then(Value::as_object_mut) {
                     if let Some(legacy_size) = style.remove("size") {
-                        style.entry("fontSizePx".to_owned()).or_insert(legacy_size);
+                        if !legacy_size.is_null()
+                            && !style
+                                .get("fontSizePx")
+                                .is_some_and(|value| !value.is_null())
+                        {
+                            style.insert("fontSizePx".to_owned(), legacy_size);
+                        }
                     }
                 }
             }

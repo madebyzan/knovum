@@ -1,9 +1,8 @@
 use std::path::PathBuf;
 
-use super::super::PreparedAsset;
+use super::super::{processing_error, PreparedAsset};
 use super::{commit, prepare, registry};
 use crate::foundation::app_error::AppError;
-use crate::spaces::enrichment;
 
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -40,35 +39,10 @@ pub async fn commit_asset_import(
 ) -> Result<PreparedAsset, AppError> {
     crate::foundation::blocking::run(move || commit::copy_pending_import(&job_id, &on_progress))
         .await
-        .map_err(enrichment::processing_error)
+        .map_err(processing_error)
 }
 
 #[tauri::command]
 pub fn cancel_asset_import(job_id: String) -> Result<(), AppError> {
     Ok((registry::cancel(&job_id))?)
-}
-
-#[tauri::command]
-pub async fn enrich_asset(
-    app: tauri::AppHandle,
-    space_id: String,
-    node_id: String,
-    job_id: String,
-    on_payload: tauri::ipc::Channel<serde_json::Value>,
-) -> Result<serde_json::Value, AppError> {
-    let (cancellation, _lease) = enrichment::registry::acquire(job_id)?;
-    enrichment::enrich_node_with_cancellation(
-        &app,
-        space_id,
-        node_id,
-        &cancellation,
-        Some(&on_payload),
-        None,
-    )
-    .await
-}
-
-#[tauri::command]
-pub fn cancel_asset_enrichment(job_id: String) -> Result<(), AppError> {
-    Ok((enrichment::registry::cancel(&job_id))?)
 }

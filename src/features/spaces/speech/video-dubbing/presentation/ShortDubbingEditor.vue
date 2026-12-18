@@ -11,17 +11,17 @@ import type { VoiceLibraryRevision } from "../../../../../shared/contracts/gener
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
 import UiTextarea from "../../../../../shared/ui/UiTextarea.vue";
-import PronunciationLexiconEditor from "../../shared/presentation/PronunciationLexiconEditor.vue";
+import PronunciationLexiconEditor from "../../studio/presentation/PronunciationLexiconEditor.vue";
 import type {
   SpeechEditorBusyEmits,
   SpeechEditorEmits,
-} from "../../shared/presentation/speech-editor-contract";
-import SpeechDeliveryInstructionField from "../../shared/presentation/SpeechDeliveryInstructionField.vue";
-import SpeechNarrationPrepareMenu from "../../shared/presentation/SpeechNarrationPrepareMenu.vue";
-import SpeechSettingsDisclosure from "../../shared/presentation/SpeechSettingsDisclosure.vue";
-import WavPrecisionSelect from "../../shared/presentation/WavPrecisionSelect.vue";
-import { formatEstimatedDuration } from "../../shared/spoken-duration";
-import { useNarrationScriptPreparation } from "../../shared/use-narration-script-preparation";
+} from "../../studio/presentation/speech-editor-contract";
+import SpeechDeliveryInstructionField from "../../studio/presentation/SpeechDeliveryInstructionField.vue";
+import SpeechNarrationPrepareMenu from "../../studio/presentation/SpeechNarrationPrepareMenu.vue";
+import SpeechSettingsDisclosure from "../../studio/presentation/SpeechSettingsDisclosure.vue";
+import WavPrecisionSelect from "../../studio/presentation/WavPrecisionSelect.vue";
+import { formatEstimatedDuration } from "../../studio/spoken-duration";
+import { useNarrationScriptPreparation } from "../../studio/use-narration-script-preparation";
 import { useShortDubbingDraft } from "../use-short-dubbing-draft";
 
 const props = defineProps<{

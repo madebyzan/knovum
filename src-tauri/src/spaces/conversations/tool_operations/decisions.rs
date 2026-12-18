@@ -2,7 +2,7 @@ use super::intervention::ToolOperationDecision;
 use crate::spaces::db;
 use sqlx::{Row, SqlitePool};
 
-pub(super) async fn apply(
+pub(crate) async fn apply(
     pool: &SqlitePool,
     operation_id: &str,
     decision: ToolOperationDecision,

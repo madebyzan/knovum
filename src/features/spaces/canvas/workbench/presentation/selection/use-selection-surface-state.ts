@@ -7,7 +7,7 @@ import { useSpaceStore } from "../../../../session/space-store";
 import {
   NODE_SPEECH_OPERATIONS,
   type NodeSpeechOperation,
-} from "../../../../speech/shared/presentation/node-speech-operations";
+} from "../../../../speech/studio/presentation/node-speech-operations";
 import { useNodeOperationGate } from "../../../host/use-node-operation-gate";
 
 /** Keeps selection controls attached to the owning capability interaction. */

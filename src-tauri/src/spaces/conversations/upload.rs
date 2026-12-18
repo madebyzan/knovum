@@ -42,7 +42,7 @@ pub async fn preview_conversation_upload(
 ) -> Result<(), AppError> {
     let source = authorize(&app, &path)?;
     classify(&source)?;
-    crate::desktop::system_preview::open(app, source).await?;
+    crate::platform_os::system_preview::open(app, source).await?;
     Ok(())
 }
 

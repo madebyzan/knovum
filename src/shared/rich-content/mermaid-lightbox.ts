@@ -14,18 +14,18 @@ import {
 
 export interface MermaidLightboxOptions {
   readonly svg: string;
-  readonly dark: boolean;
+  readonly theme: "light" | "dark";
   readonly labels?: MermaidViewerLabels;
 }
 
 const PAN_KEY_STEP = 80;
 let activeClose: (() => void) | null = null;
 
-function createLightboxDom(dark: boolean) {
+function createLightboxDom(theme: "light" | "dark") {
   const overlay = document.createElement("div");
   overlay.className = "ui-mermaid-lightbox";
   overlay.dataset.testid = "mermaid-lightbox";
-  overlay.dataset.surfaceTheme = dark ? "dark" : "light";
+  overlay.dataset.surfaceTheme = theme;
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
   overlay.tabIndex = -1;
@@ -50,7 +50,7 @@ export function openMermaidLightbox(options: MermaidLightboxOptions): () => void
   if (!options.svg.trim()) return () => {};
   const labels = options.labels ?? DEFAULT_MERMAID_LABELS;
   const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  const { overlay, stage, card, svgHost } = createLightboxDom(options.dark);
+  const { overlay, stage, card, svgHost } = createLightboxDom(options.theme);
 
   const diagram: DiagramSize = mountMermaidSvg(svgHost, options.svg) ?? UNREPORTED_DIAGRAM_SIZE;
   const fitScale = () =>

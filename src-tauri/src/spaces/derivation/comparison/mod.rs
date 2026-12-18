@@ -99,8 +99,10 @@ async fn resolve(pool: &sqlx::SqlitePool, node_id: &str) -> Result<Option<Compar
     let Some((action, source_revision, input_revision, snapshot, data)) = row else {
         return Ok(None);
     };
-    if !ImageAction::recorded(&action).is_some_and(|action| action.output().compares_with_source())
-    {
+    if !ImageAction::recorded(&action).is_some_and(|action| {
+        crate::spaces::derivation::image_operations::derived_output_for_action(action)
+            .compares_with_source()
+    }) {
         return Ok(None);
     }
     let data: Value = serde_json::from_str(&data).map_err(db::json_error)?;

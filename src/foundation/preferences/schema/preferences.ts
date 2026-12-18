@@ -12,6 +12,44 @@ import {
 } from "../../../shared/contracts/generated/core/contract-values";
 import type { Preferences as PersistedPreferences } from "../../../shared/contracts/generated/core/Preferences";
 
+function normalizeLegacyWorkbench(raw: unknown): unknown {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
+  const candidate = raw as Record<string, unknown>;
+  if (!("sidebarWidth" in candidate) && !("rightSidebarWidth" in candidate)) return raw;
+  const next = { ...candidate };
+  if ("sidebarWidth" in next && !("sidebarWidthPx" in next)) {
+    next.sidebarWidthPx = next.sidebarWidth;
+    delete next.sidebarWidth;
+  }
+  if ("rightSidebarWidth" in next && !("rightSidebarWidthPx" in next)) {
+    next.rightSidebarWidthPx = next.rightSidebarWidth;
+    delete next.rightSidebarWidth;
+  }
+  return next;
+}
+
+const workbenchSchema = z.preprocess(
+  normalizeLegacyWorkbench,
+  z
+    .object({
+      sidebarVisible: z.boolean().default(preferenceDefaults.workbench.sidebarVisible),
+      sidebarWidthPx: z
+        .number()
+        .int()
+        .min(workbenchWidthLimits.sidebar[0])
+        .max(workbenchWidthLimits.sidebar[1])
+        .default(preferenceDefaults.workbench.sidebarWidthPx),
+      rightSidebarVisible: z.boolean().default(preferenceDefaults.workbench.rightSidebarVisible),
+      rightSidebarWidthPx: z
+        .number()
+        .int()
+        .min(workbenchWidthLimits.rightSidebar[0])
+        .max(workbenchWidthLimits.rightSidebar[1])
+        .default(preferenceDefaults.workbench.rightSidebarWidthPx),
+    })
+    .strict(),
+);
+
 const preferencesSchema = z
   .object({
     theme: z.enum(preferenceThemes),
@@ -20,25 +58,7 @@ const preferencesSchema = z
     locale: z.enum(preferenceLocales),
     backgroundTaskNotifications: z.boolean().default(preferenceDefaults.backgroundTaskNotifications),
     restorePreviousWorkspace: z.boolean().default(preferenceDefaults.restorePreviousWorkspace),
-    workbench: z
-      .object({
-        sidebarVisible: z.boolean().default(preferenceDefaults.workbench.sidebarVisible),
-        sidebarWidth: z
-          .number()
-          .int()
-          .min(workbenchWidthLimits.sidebar[0])
-          .max(workbenchWidthLimits.sidebar[1])
-          .default(preferenceDefaults.workbench.sidebarWidth),
-        rightSidebarVisible: z.boolean().default(preferenceDefaults.workbench.rightSidebarVisible),
-        rightSidebarWidth: z
-          .number()
-          .int()
-          .min(workbenchWidthLimits.rightSidebar[0])
-          .max(workbenchWidthLimits.rightSidebar[1])
-          .default(preferenceDefaults.workbench.rightSidebarWidth),
-      })
-      .strict()
-      .prefault({}),
+    workbench: workbenchSchema.prefault({}),
     canvas: z
       .object({
         backgroundPattern: z

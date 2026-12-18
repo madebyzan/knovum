@@ -5,12 +5,12 @@ use serde_json::json;
 use super::running_action_pool;
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
-    db,
+    commands, db,
     derivation::{
         pending_output::{self, PendingOutput},
         persist_output_node,
     },
-    nodes, structure,
+    structure,
 };
 
 const RESERVED: &str = "run-output";
@@ -45,12 +45,12 @@ async fn space_with_reserved_output() -> sqlx::SqlitePool {
     structure::repository::initialize_empty_in_transaction(&mut tx, "space")
         .await
         .unwrap();
-    nodes::tests::insert_source_in_transaction(
+    commands::nodes::tests::insert_source_in_transaction(
         &mut tx,
         "space",
         "source",
         "note",
-        nodes::tests::source_note("Source"),
+        commands::nodes::tests::source_note("Source"),
     )
     .await
     .unwrap();

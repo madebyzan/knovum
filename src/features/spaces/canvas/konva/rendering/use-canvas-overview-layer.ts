@@ -4,6 +4,7 @@ import { computed, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from 
 import type { CanvasDragTranslation } from "../interaction/drag-translation";
 import { buildSceneTileIndex } from "../overview/spatial-tile-buckets";
 import { SpatialOverviewTileCache } from "../overview/spatial-tile-cache";
+import { createOverviewBakeContinuation } from "./overview-bake-continuation";
 import { createOverviewBitmapRegistry } from "./overview-bitmap-registry";
 import { createOverviewGroupPool, syncOverviewLayerChildren } from "./overview-group-pool";
 import {
@@ -45,15 +46,24 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   const sceneTileIndex = computed(() =>
     options.scene ? buildSceneTileIndex(toValue(options.scene).nodes) : undefined,
   );
-  let disposed = false;
   let dirtyWhilePaused = false;
   let spaceSwitchPendingDraw = false;
   let lastDragNodeIds: ReadonlySet<string> | undefined;
-  let bakeContinuationFrame: number | undefined;
   let stopObservingDrag: (() => void) | undefined;
 
   const isRenderingPaused = () =>
     options.renderingEnabled !== undefined && !toValue(options.renderingEnabled);
+
+  const bakeContinuation = createOverviewBakeContinuation({
+    isPaused: isRenderingPaused,
+    onPausedDirty: () => {
+      dirtyWhilePaused = true;
+    },
+    onContinue: () => {
+      const layer = toValue(options.layer);
+      if (layer) update(layer, true);
+    },
+  });
 
   const bitmaps = createOverviewBitmapRegistry({
     isPanning: () => Boolean(toValue(options.panning)),
@@ -67,31 +77,11 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     },
   });
 
-  function cancelBakeContinuation() {
-    if (bakeContinuationFrame === undefined) return;
-    cancelAnimationFrame(bakeContinuationFrame);
-    bakeContinuationFrame = undefined;
-  }
-
-  function scheduleBakeContinuation() {
-    if (disposed || isRenderingPaused() || bakeContinuationFrame !== undefined) return;
-    bakeContinuationFrame = requestAnimationFrame(() => {
-      bakeContinuationFrame = undefined;
-      if (disposed) return;
-      if (isRenderingPaused()) {
-        dirtyWhilePaused = true;
-        return;
-      }
-      const layer = toValue(options.layer);
-      if (layer) update(layer, true);
-    });
-  }
-
   function resetForSpaceSwitch(nextSpaceId: string | undefined) {
     transitions.reset();
     lastDragNodeIds = undefined;
     spaceSwitchPendingDraw = true;
-    cancelBakeContinuation();
+    bakeContinuation.cancel();
     tileCache.setScope(nextSpaceId ?? "");
     const empty = new Set<string>();
     groupPool.prune(empty);
@@ -111,7 +101,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
   }): readonly Konva.Image[] {
     const { frame, partitioned, placeholderIds, atomicTransition, maxBakesOverride } = input;
     if (!frame.useTiles) {
-      cancelBakeContinuation();
+      bakeContinuation.cancel();
       tileCache.clearCurrentScope();
       return [];
     }
@@ -130,15 +120,15 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
       atomicTransition,
       maxBakesOverride,
     });
-    if (outcome.pendingBakes) scheduleBakeContinuation();
-    else cancelBakeContinuation();
+    if (outcome.pendingBakes) bakeContinuation.schedule();
+    else bakeContinuation.cancel();
     return outcome.images;
   }
 
   function update(layer: Konva.Layer, forceSceneDraw = false) {
     if (isRenderingPaused()) {
       dirtyWhilePaused = true;
-      cancelBakeContinuation();
+      bakeContinuation.cancel();
       return;
     }
     dirtyWhilePaused = false;
@@ -240,8 +230,8 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     () => (options.renderingEnabled === undefined ? true : toValue(options.renderingEnabled)),
     (enabled) => {
       if (!enabled) {
-        if (bakeContinuationFrame !== undefined) dirtyWhilePaused = true;
-        cancelBakeContinuation();
+        if (bakeContinuation.hasPendingFrame) dirtyWhilePaused = true;
+        bakeContinuation.cancel();
         return;
       }
       if (!dirtyWhilePaused) return;
@@ -251,10 +241,9 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     { flush: "post" },
   );
   onScopeDispose(() => {
-    disposed = true;
     stopObservingDrag?.();
     stopObservingDrag = undefined;
-    cancelBakeContinuation();
+    bakeContinuation.dispose();
     tileCache.clear();
     groupPool.dispose();
     dragGroupPool.dispose();

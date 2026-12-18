@@ -2,16 +2,9 @@ use std::{collections::HashSet, time::Duration};
 
 use serde::{de::IntoDeserializer, Deserialize, Serialize};
 use tauri::{ipc::Channel, AppHandle, Emitter};
-use tokio::{
-    sync::{Notify, SemaphorePermit},
-    task::JoinSet,
-};
+use tokio::{sync::SemaphorePermit, task::JoinSet};
 
-static WAKE_SCHEDULER: Notify = Notify::const_new();
-
-pub(crate) fn wake() {
-    WAKE_SCHEDULER.notify_one();
-}
+pub(crate) use crate::spaces::enrichment::wake;
 
 use crate::{ai::tasks::TaskTargetSelection, foundation::app_error::AppError};
 
@@ -68,7 +61,7 @@ async fn run(app: AppHandle) -> Result<(), String> {
                 active.remove(&node);
                 dispatch(&app, pool, &mut active, &mut workers).await?;
             }
-            _ = WAKE_SCHEDULER.notified() => dispatch(&app, pool, &mut active, &mut workers).await?,
+            _ = crate::spaces::enrichment::wake_signal().notified() => dispatch(&app, pool, &mut active, &mut workers).await?,
             _ = interval.tick() => dispatch(&app, pool, &mut active, &mut workers).await?,
         }
     }

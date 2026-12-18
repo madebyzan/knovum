@@ -8,7 +8,22 @@ use std::path::Path;
 
 use serde_json::{Map, Value};
 
-use crate::spaces::previews::GeneratedPreview;
+/// The cover of a managed asset, as the canvas shows it. Its own geometry stands in for the
+/// geometry a media file does not report, which is how an imported video gets its aspect ratio.
+pub(crate) struct GeneratedPreview {
+    pub path: String,
+    pub width: u32,
+    pub height: u32,
+}
+
+impl GeneratedPreview {
+    /// Makes this the cover of the visual node `object` describes.
+    pub(crate) fn settle_onto(&self, object: &mut Map<String, Value>) {
+        object.insert("previewPath".into(), self.path.clone().into());
+        object.insert("intrinsicWidth".into(), self.width.into());
+        object.insert("intrinsicHeight".into(), self.height.into());
+    }
+}
 
 pub(crate) struct PublishedAsset<'a> {
     pub path: &'a str,

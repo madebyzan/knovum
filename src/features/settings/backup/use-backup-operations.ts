@@ -7,7 +7,7 @@ import { runApplicationTransition } from "../../../foundation/lifecycle/applicat
 import { flushWindowCloseCommits } from "../../../foundation/lifecycle/window-close-coordinator";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
 import { confirmAction } from "../../../shared/ui/confirm-action";
-import { LOCALE_KEYS_BY_DATA_MAINTENANCE_OPERATION } from "./data-maintenance-locale";
+import { LOCALE_KEYS_BY_DATA_MAINTENANCE_OPERATION } from "./maintenance-locale";
 
 const FILTER = [{ name: "Knovum backup", extensions: ["knovum-backup"] }];
 

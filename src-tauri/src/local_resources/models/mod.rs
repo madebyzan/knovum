@@ -28,8 +28,8 @@ pub struct ModelStatus {
     pub installed: bool,
     pub verified: bool,
     pub path: String,
-    pub size: Option<u64>,
-    pub download_size: u64,
+    pub size_bytes: Option<u64>,
+    pub download_size_bytes: u64,
 }
 
 pub(crate) fn snapshot_directory<R: Runtime>(
@@ -77,8 +77,8 @@ pub(crate) fn status<R: Runtime>(
         installed: metadata.is_some(),
         verified,
         path: path.to_string_lossy().into_owned(),
-        size: metadata.map(|value| value.len()),
-        download_size: descriptor.download_size,
+        size_bytes: metadata.map(|value| value.len()),
+        download_size_bytes: descriptor.download_size,
     })
 }
 

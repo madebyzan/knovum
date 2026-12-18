@@ -15,7 +15,7 @@ import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
-import { navigateToSpaceNode } from "../../navigate-node";
+import { navigateToSpaceNode } from "../../session/node-navigation";
 import { useSpaceStore } from "../../session/space-store";
 import { normalizeUrl } from "../url-validation";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";

@@ -77,7 +77,7 @@ fn build_prepared_asset(
         preview_language: optional_string(payload, "previewLanguage"),
         preview_path: optional_string(payload, "previewPath"),
         extracted_text: optional_string(payload, "extractedText"),
-        size: payload.get("sizeBytes").and_then(Value::as_u64),
+        size_bytes: payload.get("sizeBytes").and_then(Value::as_u64),
         modified_at: payload.get("modifiedAt").and_then(Value::as_u64),
         source_revision: Some(revision.to_owned()),
         processing_state: Some(crate::spaces::assets::kind::PreparedAssetState::Processing),

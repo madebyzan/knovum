@@ -104,8 +104,8 @@ export async function renderMermaidToPngBase64(code: string): Promise<string | n
       theme: "base",
       layout: "elk",
       elk: { mergeEdges: false, nodePlacementStrategy: "NETWORK_SIMPLEX" },
-      themeVariables: buildMermaidThemeVariables(false),
-      themeCSS: buildMermaidThemeCss(false),
+      themeVariables: buildMermaidThemeVariables("light"),
+      themeCSS: buildMermaidThemeCss("light"),
       flowchart: {
         htmlLabels: false,
         padding: 18,

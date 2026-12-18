@@ -25,7 +25,8 @@ impl From<std::io::Error> for HashError {
 struct VerificationReceipt {
     schema_version: u8,
     sha256: String,
-    size: u64,
+    #[serde(alias = "size")]
+    size_bytes: u64,
     modified_nanos: u64,
 }
 
@@ -53,7 +54,7 @@ pub(crate) fn receipt_matches(
     };
     Ok(receipt.schema_version == 1
         && receipt.sha256 == sha256
-        && receipt.size == metadata.len()
+        && receipt.size_bytes == metadata.len()
         && receipt.modified_nanos == modified_nanos(metadata)?)
 }
 
@@ -89,7 +90,7 @@ pub(crate) fn record(path: &Path, sha256: &str) -> Result<(), String> {
     let receipt = VerificationReceipt {
         schema_version: 1,
         sha256: sha256.to_owned(),
-        size: metadata.len(),
+        size_bytes: metadata.len(),
         modified_nanos: modified_nanos(&metadata)?,
     };
     let bytes = serde_json::to_vec(&receipt).map_err(|error| error.to_string())?;

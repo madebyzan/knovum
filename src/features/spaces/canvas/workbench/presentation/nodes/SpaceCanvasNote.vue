@@ -24,7 +24,7 @@ const props = defineProps<{
   interactive: boolean;
   presentationContext: CanvasNodePresentationContext;
   verticalClass: string;
-  fontSize: number;
+  fontSizePx: number;
   textAlign: "left" | "center" | "right";
   persist: (nodeId: string, payload: SpaceCanvasTextPayload) => Promise<void>;
 }>();
@@ -61,7 +61,7 @@ const { beginEditing, cancelEditing, editing, editor, save } = useCanvasTextEdit
       :node-id="id"
       :editor="editor"
       kind="note"
-      :default-font-size="fontSize"
+      :default-font-size="fontSizePx"
       :default-alignment="textAlign"
       :typography-scale="1"
     />

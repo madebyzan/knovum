@@ -6,7 +6,10 @@ use tokio_util::sync::CancellationToken;
 use agent_client_protocol::schema::v1::{HttpHeader, McpServer, McpServerHttp};
 
 use super::agent_turn::{AgentTurn, AgentTurns};
-use crate::extensions::contracts::AgentExtensionSnapshot;
+use crate::{
+    extensions::contracts::AgentExtensionSnapshot,
+    spaces::external_conversations::{ExternalAgentMcpBinding, McpBoxFuture},
+};
 
 /// The Knovum MCP server one desktop Agent runtime is given. It is announced to the Agent once,
 /// when its session is created, and serves every turn of that runtime; each turn binds the
@@ -56,6 +59,39 @@ impl AgentMcpBinding {
     pub(crate) fn end_turn(&self) {
         self.turns.end();
     }
+}
+
+impl ExternalAgentMcpBinding for AgentMcpBinding {
+    fn server(&self) -> McpServer {
+        AgentMcpBinding::server(self)
+    }
+
+    fn begin_turn<'a>(
+        &'a self,
+        app: &'a AppHandle,
+        actor_id: &'a str,
+        run_id: &'a str,
+        extensions: Arc<AgentExtensionSnapshot>,
+    ) -> McpBoxFuture<'a, Result<(), String>> {
+        Box::pin(AgentMcpBinding::begin_turn(
+            self, app, actor_id, run_id, extensions,
+        ))
+    }
+
+    fn end_turn(&self) {
+        AgentMcpBinding::end_turn(self);
+    }
+}
+
+pub(crate) fn start_boxed(
+    app: AppHandle,
+    space_id: String,
+    extensions: Arc<AgentExtensionSnapshot>,
+) -> McpBoxFuture<'static, Result<Arc<dyn ExternalAgentMcpBinding>, String>> {
+    Box::pin(async move {
+        let binding = start(app, space_id, extensions).await?;
+        Ok(Arc::new(binding) as Arc<dyn ExternalAgentMcpBinding>)
+    })
 }
 
 impl Drop for AgentMcpBinding {

@@ -120,7 +120,7 @@ pub enum VoicePreviewSource {
 }
 
 #[derive(Debug, sqlx::FromRow)]
-pub(in crate::spaces::speech_studio) struct VoiceExecution {
+pub(crate) struct VoiceExecution {
     pub revision_id: String,
     pub source_kind: String,
     pub engine_id: String,

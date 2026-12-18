@@ -42,7 +42,7 @@ export interface MarkdownRendererOptions {
  * A link is rendered only where following it leads somewhere; any other keeps its label as text.
  * Markdown links do not nest, so one flag tracks the link being read.
  */
-function withoutDeadLinks(tokens: Token[], localLinks: boolean): Token[] {
+function filterValidLinks(tokens: Token[], localLinks: boolean): Token[] {
   let dead = false;
   return tokens.filter((token) => {
     if (token.type === "link_open") {
@@ -74,7 +74,7 @@ export function createMarkdownRenderer({
   md.linkify.set({ fuzzyLink: false });
   md.core.ruler.push("unlink_dead_destinations", (state: StateCore) => {
     for (const block of state.tokens) {
-      if (block.children) block.children = withoutDeadLinks(block.children, localLinks);
+      if (block.children) block.children = filterValidLinks(block.children, localLinks);
     }
   });
   md.inline.ruler.before("link", "citation", (state, silent) => {

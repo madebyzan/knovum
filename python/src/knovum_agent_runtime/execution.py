@@ -11,6 +11,7 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from knovum_agent_runtime.composition import close_model_clients, create_agent_graph
 from knovum_agent_runtime.contracts.generated.control import (
     AgentExecute,
+    AgentExecutionIdentity,
     AgentExecutionObservation,
     AgentExecutionState,
     AgentInterrupt,
@@ -31,9 +32,9 @@ async def close_execution_resources() -> None:
 class _DeltaCoalescer:
     """Coalesces consecutive streamed text/reasoning chunks for the same message within a short frame window."""
 
-    def __init__(self, peer: Peer, identity: Any) -> None:
+    def __init__(self, peer: Peer, execution_identity: AgentExecutionIdentity) -> None:
         self._peer = peer
-        self._identity = identity
+        self._execution_identity = execution_identity
         self._method: str | None = None
         self._message_id: str | None = None
         self._chunks: list[str] = []
@@ -60,7 +61,7 @@ class _DeltaCoalescer:
         self._last_flush = time.monotonic()
         await self._peer.notify(
             method,
-            AgentContentDelta(identity=self._identity, message_id=message_id, text=text),
+            AgentContentDelta(identity=self._execution_identity, message_id=message_id, text=text),
         )
 
 
@@ -75,6 +76,10 @@ class Execution:
         )
         self.context = ExecutionContext(request.identity, peer, graph=self.graph, projection=self.publisher)
         self.task: asyncio.Task[Any] | None = None
+
+    @property
+    def is_running(self) -> bool:
+        return self.task is not None
 
     async def run(self) -> AgentExecutionObservation:
         self.task = asyncio.current_task()
@@ -128,6 +133,6 @@ class Execution:
             self.task = None
 
     def cancel(self) -> None:
-        self.context.cancelled = True
+        self.context.is_cancelled = True
         if self.task is not None:
             self.task.cancel()

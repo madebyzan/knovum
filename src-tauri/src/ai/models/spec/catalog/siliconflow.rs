@@ -19,7 +19,7 @@ use crate::ai::models::spec::{ImageModelSpec, ModelSpec, VideoDuration, VideoMod
 
 /// The `image_size` enum these models publish holds a square, a 16:9 and a 9:16;
 /// its portrait frames are 3:4 and 1:2, which the product does not offer.
-fn square_and_wides() -> Vec<ImageAspectRatio> {
+fn three_way_ratios() -> Vec<ImageAspectRatio> {
     vec![
         ImageAspectRatio::Square,
         ImageAspectRatio::Widescreen,
@@ -29,7 +29,7 @@ fn square_and_wides() -> Vec<ImageAspectRatio> {
 
 /// Kolors publishes 1:1 and 9:16 of the frames on offer; its other two sizes are
 /// 3:4 and 1:2.
-fn square_and_vertical() -> Vec<ImageAspectRatio> {
+fn portrait_square_ratios() -> Vec<ImageAspectRatio> {
     vec![ImageAspectRatio::Square, ImageAspectRatio::Vertical]
 }
 
@@ -86,11 +86,11 @@ pub(super) fn catalog() -> &'static VendorCatalog {
             // China only, where `image2` and `image3` carry two pictures more.
             image_model("Qwen/Qwen-Image-Edit-2509", 3, all_image_ratios()),
             // China only, and its `image` field makes it image-to-image as well.
-            image_model("Kwai-Kolors/Kolors", 1, square_and_vertical()),
+            image_model("Kwai-Kolors/Kolors", 1, portrait_square_ratios()),
             // International only, and no picture: these schemas document no
             // image input field at all.
-            image_model("black-forest-labs/FLUX.2", 0, square_and_wides()),
-            image_model("Tongyi-MAI/Z-Image", 0, square_and_wides()),
+            image_model("black-forest-labs/FLUX.2", 0, three_way_ratios()),
+            image_model("Tongyi-MAI/Z-Image", 0, three_way_ratios()),
             // International only. `image_prompt` would take a picture, but it is
             // not the `image` field the reference shape sends, so the entry
             // promises none. Covers `FLUX-1.1-pro-Ultra` too.

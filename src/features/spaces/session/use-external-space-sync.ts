@@ -7,7 +7,7 @@ import { tauriEvents } from "../../../shared/contracts/generated/core/tauri-even
 import { scheduleSpaceKnowledgeIndex } from "../structure/indexing/index-scheduler";
 import { invalidateSpaceWikiLinks } from "../structure/wikilinks-query";
 import { getCanvasEditorSession } from "./canvas/editor-session";
-import { refreshSpace } from "./space-session-actions";
+import { refreshSpace } from "./space-cache-reconciliation";
 import type { SpaceSessionContext } from "./space-session-context";
 import { openSpace } from "./workbench-navigation-actions";
 

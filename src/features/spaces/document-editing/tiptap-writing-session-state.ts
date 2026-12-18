@@ -8,7 +8,7 @@ import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarg
 import type { TranslationTarget } from "../ai/translation";
 import { clearReasoningTrace } from "./tiptap-reasoning-trace";
 import type { RunningAction } from "./tiptap-writing-catalog";
-import { captureSelectionOrCursor, markReasoning, type TransformSource } from "./tiptap-writing-text";
+import { captureTransformRange, markReasoning, type TransformSource } from "./tiptap-writing-text";
 
 export interface LastWritingExecution {
   readonly kind: "transform" | "translate";
@@ -81,7 +81,7 @@ export function createWritingSessionState() {
   }
 
   function openPrompt(instance: Editor, explicitRange?: { from: number; to: number }) {
-    const captured = captureSelectionOrCursor(instance, explicitRange);
+    const captured = captureTransformRange(instance, explicitRange);
     activeSource.value = captured;
     markReasoning(instance, captured);
     draftText.value = "";

@@ -1,7 +1,7 @@
 import { clamp } from "es-toolkit";
 
 import { renderImageGroupHtml } from "./image-group-html";
-import { normalizeImageGroupLayout, type LightboxImageItem } from "./image-group-layout";
+import { normalizeImageGroupLayout, type LightboxImage } from "./image-group-layout";
 
 function bindCompareSlider(stage: HTMLElement) {
   if (stage.dataset.compareBound === "true") return;
@@ -73,7 +73,7 @@ function upgradeStaticNoteImageGroups(container: HTMLElement) {
       group.dataset.imageGroupUpgraded = "true";
       continue;
     }
-    const items: LightboxImageItem[] = rawImages.map((img) => ({
+    const items: LightboxImage[] = rawImages.map((img) => ({
       src: img.getAttribute("src") ?? "",
       caption: img.getAttribute("alt") ?? "",
     }));

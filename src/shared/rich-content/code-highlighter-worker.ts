@@ -6,17 +6,17 @@ interface HighlightRequest {
   mode?: "lines" | "spans";
   code: string;
   language: string;
-  dark: boolean;
+  theme: "light" | "dark";
 }
 
-async function handleHighlight({ id, mode = "lines", code, language, dark }: HighlightRequest) {
+async function handleHighlight({ id, mode = "lines", code, language, theme }: HighlightRequest) {
   try {
     if (mode === "spans") {
-      const spans = await tokenizeCodeSpans(code, language, dark);
+      const spans = await tokenizeCodeSpans(code, language, theme);
       globalThis.postMessage({ id, spans });
       return;
     }
-    const lines = await tokenizeCodeLines(code, language, dark);
+    const lines = await tokenizeCodeLines(code, language, theme);
     globalThis.postMessage({ id, lines });
   } catch {
     globalThis.postMessage(mode === "spans" ? { id, spans: undefined } : { id, lines: undefined });

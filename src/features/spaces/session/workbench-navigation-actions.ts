@@ -5,12 +5,12 @@ import { formatErrorDiagnostic, getErrorMessage } from "../../../foundation/erro
 import { ensureDraftSpace } from "./draft-space-actions";
 import { recordWorkbenchNavigation } from "./navigation-history";
 import { flushSpaceSessionBackground } from "./session-participants";
+import { refreshSpace } from "./space-cache-reconciliation";
 import { createSessionSpace } from "./space-creation";
 import { listSpaces } from "./space-operations";
 import {
   cancelPendingSpaceOpen,
   prepareSpaceSessionSwitch,
-  refreshSpace,
   requireAvailableSpace,
   type SpaceSessionSwitchPlan,
 } from "./space-session-actions";

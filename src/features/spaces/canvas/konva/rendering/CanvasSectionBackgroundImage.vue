@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import { Rect as KonvaRect } from "vue-konva/core";
 
 import { versionedMediaSource } from "../../../../../foundation/media/media-element-source";
-import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
+import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-dimensions";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 
 const props = defineProps<{

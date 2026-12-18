@@ -49,7 +49,7 @@ export function listActiveConversationRuns(spaceId?: string): Promise<ActiveConv
   return invokeCommand("plugin:spaces|list_active_conversation_runs", { spaceId });
 }
 
-export function getConversationTaskError(runId: string): Promise<string | null> {
+export function loadConversationTaskError(runId: string): Promise<string | null> {
   return invokeCommand("plugin:spaces|get_conversation_task_error", { runId });
 }
 
@@ -62,7 +62,7 @@ export function previewConversationUpload(path: string): Promise<void> {
 }
 
 export function listConversations(spaceId: string, query = "", archived = false): Promise<Conversation[]> {
-  return invokeCommand("plugin:spaces|list_conversations", { spaceId, query, archived });
+  return invokeCommand("plugin:spaces|list_conversations", { request: { spaceId, query, archived } });
 }
 
 export function listConversationMessages(
@@ -156,9 +156,11 @@ export function branchConversation({
   includeBoundary = true,
 }: BranchConversationInput): Promise<string> {
   return invokeCommand("plugin:spaces|branch_conversation", {
-    conversationId,
-    sourceBranchId,
-    throughMessageId,
-    includeBoundary,
+    request: {
+      conversationId,
+      sourceBranchId,
+      throughMessageId,
+      includeBoundary,
+    },
   });
 }

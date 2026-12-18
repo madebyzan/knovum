@@ -6,7 +6,7 @@ import type {
   CreationIntentDecisions,
   CreationIntentId,
 } from "../../../../derivation/catalog/creation-intent-definitions";
-import type { NodeSpeechOperation } from "../../../../speech/shared/presentation/node-speech-operations";
+import type { NodeSpeechOperation } from "../../../../speech/studio/presentation/node-speech-operations";
 import SpaceCanvasImageActionBar from "./SpaceCanvasImageActionBar.vue";
 import SpaceCanvasMultiSelectionBar from "./SpaceCanvasMultiSelectionBar.vue";
 import SpaceCanvasNodeActionBar from "./SpaceCanvasNodeActionBar.vue";

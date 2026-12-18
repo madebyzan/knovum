@@ -42,7 +42,7 @@ pub(super) async fn execute(
     } = request;
     match action_id {
         "create-node" => {
-            crate::spaces::nodes::actions::create::execute(
+            crate::spaces::action_execution::node_actions::create::execute(
                 tx,
                 app,
                 principal,
@@ -55,13 +55,13 @@ pub(super) async fn execute(
             .await
         }
         "update-node" => {
-            crate::spaces::nodes::actions::update::execute(
+            crate::spaces::action_execution::node_actions::update::execute(
                 tx, principal, run_id, space_id, parameters, now,
             )
             .await
         }
         "delete-nodes" => {
-            crate::spaces::nodes::actions::delete::execute(
+            crate::spaces::action_execution::node_actions::delete::execute(
                 tx,
                 principal,
                 invocation_id,
@@ -71,7 +71,7 @@ pub(super) async fn execute(
             .await
         }
         "move-nodes-to-space" => {
-            crate::spaces::nodes::actions::move_space::execute(
+            crate::spaces::action_execution::node_actions::move_space::execute(
                 tx,
                 principal,
                 invocation_id,
@@ -82,7 +82,7 @@ pub(super) async fn execute(
             .await
         }
         "capture-webpage" => {
-            crate::spaces::nodes::actions::capture_webpage::execute(
+            crate::spaces::action_execution::node_actions::capture_webpage::execute(
                 tx, principal, space_id, parameters, now,
             )
             .await
@@ -128,7 +128,7 @@ pub(super) async fn execute(
             .await
         }
         "commit-knowledge-changes" => {
-            crate::spaces::knowledge::action::commit_changes(
+            crate::spaces::action_execution::knowledge_commit::action::commit_changes(
                 tx, principal, run_id, space_id, parameters, now,
             )
             .await

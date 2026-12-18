@@ -1,7 +1,7 @@
 import { useThrottleFn } from "@vueuse/core";
 import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
-import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
+import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-dimensions";
 import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 import type { CanvasCamera } from "../viewport/canvas-camera";

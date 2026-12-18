@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { SECTION_MINIMUM_SIZE } from "../section-metrics";
+import { SECTION_MINIMUM_SIZE } from "../section-dimensions";
 import { CONTENT_FILL_PRESETS, contentAppearanceSchema } from "./content-appearance";
 
 export const MAX_STRUCTURE_NODES = 100_000;

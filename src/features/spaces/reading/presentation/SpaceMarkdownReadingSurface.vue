@@ -153,7 +153,7 @@ function onNoteBodyKeyDown(event: KeyboardEvent) {
   event.preventDefault();
   openResolvedWikiLink(noteWikiLinkNode(el));
 }
-async function locateAndHighlight() {
+async function scrollToTargetPassage() {
   await nextTick();
   if (props.viewState?.kind === "prose" && scrollerRef.value) {
     scrollerRef.value.scrollTop = props.viewState.scrollTop;
@@ -163,7 +163,7 @@ async function locateAndHighlight() {
   applyProseCitationHighlight(proseRef.value, { heading, quote: props.quote });
 }
 
-onMounted(() => void locateAndHighlight());
+onMounted(() => void scrollToTargetPassage());
 watch(
   [proseRef, markdownText, noteHtml, isDark],
   async ([container]) => {
@@ -171,8 +171,9 @@ watch(
     await nextTick();
     // UiMarkdown already hydrates rich blocks (Mermaid/KaTeX/image groups) via useMarkdownPaint;
     // avoid duplicate DOM scans for Markdown while still hydrating Note HTML and Shiki code blocks.
-    const tasks: Promise<unknown>[] = [highlightContainerCodeBlocks(container, isDark.value)];
-    if (!isMarkdown.value) tasks.push(hydrateRichPreviewContainer(container, isDark.value));
+    const theme: "light" | "dark" = isDark.value ? "dark" : "light";
+    const tasks: Promise<unknown>[] = [highlightContainerCodeBlocks(container, theme)];
+    if (!isMarkdown.value) tasks.push(hydrateRichPreviewContainer(container, theme));
     await Promise.all(tasks);
   },
   { immediate: true, flush: "post" },
@@ -192,7 +193,7 @@ watch(
       markdownText.value,
       noteHtml.value,
     ] as const,
-  () => void locateAndHighlight(),
+  () => void scrollToTargetPassage(),
   { flush: "post" },
 );
 </script>

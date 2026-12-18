@@ -94,7 +94,7 @@ describe("video render IPC boundary", () => {
       const progress = (args as { onProgress: Channel<VideoEditProgress> }).onProgress;
       expect(progress).toBeInstanceOf(Channel);
       if (progress instanceof Channel)
-        progress.onmessage({ stage: "renderingVideoEdit", progress: 45 } satisfies VideoEditProgress);
+        progress.onmessage({ stage: "renderingVideoEdit", progressPct: 45 } satisfies VideoEditProgress);
       return { nodeId: pending.id, data: source.data };
     });
     await renderVideoEdit("space-id", source, project);

@@ -6,7 +6,7 @@ use tokio_util::sync::CancellationToken;
 use super::publication::dimensions;
 use crate::{
     external_agents::artifacts as agent_artifacts,
-    spaces::{assets, db, enrichment, nodes::contracts::InsertNode, structure},
+    spaces::{assets, db, enrichment, nodes::InsertNode, structure},
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]

@@ -225,7 +225,7 @@ const interactions = useReaderPrimaryInteractions({
             :primary-title="reader.sourceNode.value.data.title"
             @focus-primary-from-loop="reader.focusPrimaryFromLoop"
             @promote-to-primary="reader.promoteReference"
-            @close="reader.closeReferenceAndFocus"
+            @close="reader.dismissReferenceDrawer"
           />
         </SplitterPanel>
       </template>
@@ -241,7 +241,7 @@ const interactions = useReaderPrimaryInteractions({
         :primary-title="reader.sourceNode.value.data.title"
         @focus-primary-from-loop="reader.focusPrimaryFromLoop"
         @promote-to-primary="reader.promoteReference"
-        @close="reader.closeReferenceAndFocus"
+        @close="reader.dismissReferenceDrawer"
       />
     </div>
 

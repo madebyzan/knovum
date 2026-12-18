@@ -48,7 +48,7 @@ describe("Space media import contracts", () => {
       intrinsicHeight: 1080,
       assetPath: "/spaces/assets/video.mp4",
       fileName: "video.mp4",
-      size: 1024,
+      sizeBytes: 1024,
       modifiedAt: 1,
       sourceRevision: "asset1",
       previewPath: null,

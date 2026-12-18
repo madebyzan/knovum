@@ -42,7 +42,7 @@ pub(crate) fn inspect<R: Runtime>(
             LocalModelId::Qwen3Embedding | LocalModelId::PpOcrV6Small
         ),
         total_bytes: snapshot.total_bytes(),
-        installed_bytes: parts.iter().filter_map(|part| part.size).sum(),
+        installed_bytes: parts.iter().filter_map(|part| part.size_bytes).sum(),
         installed: parts.iter().any(|part| part.installed),
         verified: parts.iter().all(|part| part.verified),
         memory_advisory_bytes: metadata.memory.advisory_bytes(usable_memory),

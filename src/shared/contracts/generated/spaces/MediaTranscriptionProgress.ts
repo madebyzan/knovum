@@ -2,4 +2,4 @@
 import type { ResourcePreparationProgress } from "../ai/ResourcePreparationProgress";
 import type { MediaTranscriptionPartial } from "./MediaTranscriptionPartial";
 
-export type MediaTranscriptionProgress = { stage: string, progress: number, partial: MediaTranscriptionPartial | null, resources: ResourcePreparationProgress | null, };
+export type MediaTranscriptionProgress = { stage: string, progressPct: number, partial: MediaTranscriptionPartial | null, resources: ResourcePreparationProgress | null, };

@@ -59,7 +59,7 @@ function toggle() {
   open.value = false;
 }
 
-function closeAndRestoreFocus() {
+function closeBackgroundMenu() {
   open.value = false;
   void nextTick(() => triggerWrap.value?.querySelector("button")?.focus());
 }
@@ -82,7 +82,7 @@ function orbitStyle(index: number) {
 function handleOrbitKeydown(index: number, event: KeyboardEvent) {
   if (event.key === "Escape") {
     event.preventDefault();
-    closeAndRestoreFocus();
+    closeBackgroundMenu();
     return;
   }
   const delta =
@@ -99,12 +99,12 @@ function handleOrbitKeydown(index: number, event: KeyboardEvent) {
 
 function pick(value: CanvasBackgroundPattern) {
   store.setBackgroundPattern(value);
-  closeAndRestoreFocus();
+  closeBackgroundMenu();
 }
 </script>
 
 <template>
-  <div ref="triggerWrap" @keydown.esc="closeAndRestoreFocus">
+  <div ref="triggerWrap" @keydown.esc="closeBackgroundMenu">
     <UiIconButton
       :label="t('spaces.canvas.background.title')"
       :tooltip="!open"

@@ -80,7 +80,7 @@ impl SpaceMcpServer {
         let outcome = invocation::invoke(
             self,
             &turn.run_id,
-            actions::ActionInvocationRequest {
+            crate::spaces::action_execution::ActionInvocationRequest {
                 invocation_id: invocation_id.clone(),
                 idempotency_key: invocation_id,
                 grant_id: turn.grant_id.clone(),
@@ -176,7 +176,7 @@ impl SpaceMcpServer {
         let outcome = invocation::invoke(
             self,
             &turn.run_id,
-            actions::ActionInvocationRequest {
+            crate::spaces::action_execution::ActionInvocationRequest {
                 invocation_id,
                 idempotency_key,
                 grant_id: turn.grant_id.clone(),
@@ -243,7 +243,7 @@ async fn invoke_for_external_client(
     input_snapshot: Value,
     expected_revisions: Value,
     idempotency_key: Option<String>,
-) -> Result<actions::ActionInvocationOutcome, McpError> {
+) -> Result<crate::spaces::action_execution::ActionInvocationOutcome, McpError> {
     let media = discovery::ConfiguredMedia::from_app(app);
     let surface = AgentSurface::ExternalMcp(policy);
     let allowed_actions: Vec<String> = actions::definitions()
@@ -277,9 +277,9 @@ async fn invoke_for_external_client(
         }
         None => format!("ext-mcp:{invocation_id}"),
     };
-    actions::invoke_with_app(
+    crate::spaces::action_execution::invoke_with_app(
         app,
-        actions::ActionInvocationRequest {
+        crate::spaces::action_execution::ActionInvocationRequest {
             invocation_id,
             idempotency_key: scoped_key,
             grant_id,

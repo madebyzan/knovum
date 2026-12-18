@@ -125,7 +125,7 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
     menu.value = index === undefined ? { kind, anchorRect } : { kind, index, anchorRect };
   }
 
-  function runAndSync(action: () => void) {
+  function executeTableEdit(action: () => void) {
     action();
     closeMenu();
     syncSelectionState();
@@ -138,7 +138,7 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
       const geo = geometry.value;
       if (!geo) return;
       const move = axis === "row" ? moveTableRowTo : moveTableColumnTo;
-      runAndSync(() => move(getEditor(), geo.tablePos, from, to));
+      executeTableEdit(() => move(getEditor(), geo.tablePos, from, to));
     },
   });
 
@@ -268,6 +268,6 @@ export function useSpaceTiptapTableControls(getEditor: () => Editor, getHost: ()
     startRowHandle: (e: MouseEvent) => startHandle("row", e),
     startColHandle: (e: MouseEvent) => startHandle("col", e),
     openCellsMenu: (rect: DOMRect) => openMenu("cells", rect),
-    ...createTableControlActions(getEditor, () => geometry.value, runAndSync),
+    ...createTableControlActions(getEditor, () => geometry.value, executeTableEdit),
   };
 }

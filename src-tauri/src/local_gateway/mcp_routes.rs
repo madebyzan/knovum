@@ -41,7 +41,7 @@ pub(super) struct McpServicePool {
 }
 
 impl McpServicePool {
-    pub(super) fn get_or_create(
+    pub(super) fn resolve_service(
         &self,
         app: &AppHandle,
         client: &GatewayClient,
@@ -144,7 +144,7 @@ pub(super) async fn handle_mcp_request(
     let Some(app) = state.app.as_ref() else {
         return Err(StatusCode::SERVICE_UNAVAILABLE);
     };
-    let service = state.mcp_pool.get_or_create(app, &client);
+    let service = state.mcp_pool.resolve_service(app, &client);
     let forwarded = Request::from_parts(parts, Body::from(bytes));
     let response = service.handle(forwarded).await.map(Body::new);
     if matches!(method, Method::POST | Method::DELETE) {

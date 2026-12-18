@@ -6,11 +6,11 @@ use std::{
 use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
+use super::super::mcp_binding;
 use super::{
     retiring, runtimes, AgentSession, Lease, PoolSlot, Runtime, RuntimeState, StartingGuard, Turn,
     Wanted,
 };
-use crate::spaces::agent_mcp_server::agent_server;
 
 /// Leases the conversation's runtime for the turn `binding_id`, continuing the one that holds the
 /// conversation or replacing it with a new one. All slot transitions happen atomically under the
@@ -132,15 +132,13 @@ async fn start(app: &AppHandle, id: String, wanted: &Wanted<'_>) -> Result<Runti
             .map_err(|error| error.to_string())
     })
     .await?;
-    let mcp = Arc::new(
-        agent_server::start(
-            app.clone(),
-            wanted.space_id.to_owned(),
-            wanted.extensions.clone(),
-        )
-        .await?,
-    );
-    let keepalive: Arc<dyn Send + Sync> = mcp.clone();
+    let mcp = mcp_binding::start(
+        app.clone(),
+        wanted.space_id.to_owned(),
+        wanted.extensions.clone(),
+    )
+    .await?;
+    let keepalive: Arc<dyn Send + Sync> = Arc::new(mcp.clone());
     let session = crate::external_agents::conversation::start(
         id.clone(),
         wanted.kind,

@@ -36,7 +36,7 @@ describe("Konva rich node interactions", () => {
           viewport: PREVIEW_POLICY_BY_LEVEL.full,
           mode: "preview",
         },
-        fontSize: 16,
+        fontSizePx: 16,
         interactive: false,
         persist,
         textAlign: "left",

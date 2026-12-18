@@ -1,13 +1,14 @@
 use crate::{
     ai::{
-        capabilities::{
-            self,
-            translation::speech_rate::{estimate_duration_ms, requires_reduction},
-        },
         contracts::ExecutionCapability,
         contracts::ModelExecutionTarget,
         settings,
-        tasks::{self, completion::TaskInput, TaskExecutionTarget},
+        tasks::{
+            self,
+            completion::TaskInput,
+            translation::speech_rate::{estimate_duration_ms, requires_reduction},
+            TaskExecutionTarget,
+        },
     },
     foundation::app_error::AppError,
     spaces::{
@@ -60,7 +61,7 @@ pub(crate) async fn execute(
                 claim,
                 &target,
                 &config,
-                capabilities::translation::dubbing_input(
+                tasks::translation::dubbing_input(
                     config.segment.text.clone(),
                     config.target_language.clone(),
                     config.segment.target_duration_ms,
@@ -113,7 +114,7 @@ async fn reduce_to_fit(
         claim,
         target,
         config,
-        capabilities::translation::dubbing_reduction_input(
+        tasks::translation::dubbing_reduction_input(
             config.segment.text.clone(),
             config.target_language.clone(),
             window_ms,

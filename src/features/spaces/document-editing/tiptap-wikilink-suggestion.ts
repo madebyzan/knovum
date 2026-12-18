@@ -143,7 +143,7 @@ export function createWikiLinkSuggestionController(): WikiLinkSuggestionControll
     if (rect) state.value = { ...state.value, rect };
   }
 
-  async function createAndInsert(editor: Editor, range: Range, title: string, alias: string | null) {
+  async function insertCreatedWikilink(editor: Editor, range: Range, title: string, alias: string | null) {
     if (creating) return;
     creating = true;
     const expectedTrigger = readRangeText(editor, range);
@@ -174,7 +174,7 @@ export function createWikiLinkSuggestionController(): WikiLinkSuggestionControll
       insertWikiLinkNode(editor, range, { targetNodeId: item.nodeId, targetTitle: item.title, alias });
       return;
     }
-    void createAndInsert(editor, range, item.targetTitle, item.alias ?? alias);
+    void insertCreatedWikilink(editor, range, item.targetTitle, item.alias ?? alias);
   }
 
   function executeItem(item: WikiLinkSuggestionItem) {

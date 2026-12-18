@@ -3,6 +3,7 @@ use sqlx::{Sqlite, Transaction};
 use crate::spaces::db;
 
 mod endpoints;
+pub(crate) mod store;
 mod validation;
 
 pub(crate) use endpoints::{canonical as canonical_endpoints, is_symmetric as is_symmetric_kind};

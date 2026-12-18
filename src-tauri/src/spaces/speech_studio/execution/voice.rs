@@ -12,7 +12,7 @@ pub(in crate::spaces::speech_studio) const VOICE_QUERY: &str =
      r.reference_source_revision,r.reference_text,r.design_description,r.synthesis_config \
      FROM spaces_voice_revisions r JOIN spaces_voice_profiles p ON p.id=r.profile_id WHERE r.id=?";
 
-pub(in crate::spaces::speech_studio) async fn load_voice(
+pub(crate) async fn load_voice(
     pool: &sqlx::SqlitePool,
     revision_id: &str,
 ) -> Result<VoiceExecution, String> {

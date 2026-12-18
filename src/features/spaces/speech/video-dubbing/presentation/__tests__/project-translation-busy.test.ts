@@ -5,7 +5,7 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import { i18n } from "../../../../../../foundation/i18n/instance";
 import type { SpeechProjectSnapshot } from "../../../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
-import SpeechProjectEditor from "../../../shared/presentation/SpeechProjectEditor.vue";
+import SpeechProjectEditor from "../../../studio/presentation/SpeechProjectEditor.vue";
 
 it("prevents synthesis while the dubbing script is being translated and releases the editor afterward", async () => {
   const project: SpeechProjectSnapshot = {

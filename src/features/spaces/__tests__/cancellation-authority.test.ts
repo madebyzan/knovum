@@ -79,7 +79,7 @@ describe("producer cancellation authority", () => {
         assets.cancelImport.mockRejectedValueOnce(new Error("cancel rejected"));
       assets.copy.mockReturnValueOnce(producer.promise);
       const pending = commitManagedImport(
-        imageImport(taskId, { size: 1, modifiedAt: 1, sourceRevision: "r" }),
+        imageImport(taskId, { sizeBytes: 1, modifiedAt: 1, sourceRevision: "r" }),
       );
       await tasks.cancel(taskId);
       expect(tasks.tasks[0]).toMatchObject(expectedCancellationState(cancellation));

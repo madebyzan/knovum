@@ -10,10 +10,8 @@ use crate::{
     agent_runtime::protocol::tools::{AgentToolInvocation, AgentToolOutcome},
     extensions::contracts::AgentToolBinding,
     spaces::{
-        actions::{
-            self, ActionInvocationOutcome, ActionInvocationRequest, RequestedModelTarget,
-            SpaceActionDefinition,
-        },
+        action_execution::{ActionInvocationOutcome, ActionInvocationRequest},
+        actions::{RequestedModelTarget, SpaceActionDefinition},
         conversations::{
             execution::gateway::{tool_key, Gateway},
             tool_operations::{self, ToolTarget},
@@ -173,7 +171,7 @@ async fn execute_space_action(
         if let Some(target) = operation.target_selection {
             input_snapshot["targets"] = json!({definition.id: target});
         }
-        let outcome = match actions::invoke_with_app(
+        let outcome = match crate::spaces::action_execution::invoke_with_app(
             &context.app,
             ActionInvocationRequest {
                 invocation_id: invocation_id.clone(),

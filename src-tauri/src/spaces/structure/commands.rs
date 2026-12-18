@@ -102,13 +102,8 @@ pub(crate) async fn execute_in_transaction_with_actor(
                 _ => None,
             })
             .collect::<Vec<_>>();
-        crate::spaces::nodes::fit_content_sizes_in_snapshot(
-            &mut *tx,
-            &request.space_id,
-            &mut snapshot,
-            &node_ids,
-        )
-        .await?;
+        super::content_size::fit_in_snapshot(&mut *tx, &request.space_id, &mut snapshot, &node_ids)
+            .await?;
     }
     if let Some(deletion) = &plan.deletion {
         super::deletion_transaction::apply(tx, &request, &mut snapshot, deletion, actor).await?;

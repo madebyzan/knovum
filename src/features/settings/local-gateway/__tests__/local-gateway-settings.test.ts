@@ -33,7 +33,7 @@ vi.mock("../../../../foundation/ipc/listen-event", () => ({
 }));
 
 const operations = vi.hoisted(() => ({
-  getLocalGatewayStatus: vi.fn<() => Promise<LocalGatewayStatus>>(),
+  loadLocalGatewayStatus: vi.fn<() => Promise<LocalGatewayStatus>>(),
   updateLocalGatewaySettings: vi.fn<(request: UpdateGatewaySettingsRequest) => Promise<LocalGatewayStatus>>(),
   listGatewayClients: vi.fn<() => Promise<GatewayClient[]>>(),
   createGatewayClient: vi.fn<(request: CreateGatewayClientRequest) => Promise<IssuedGatewayClient>>(),
@@ -42,7 +42,7 @@ const operations = vi.hoisted(() => ({
   revokeGatewayClient: vi.fn<(clientId: string) => Promise<void>>(),
   createGatewayPairingChallenge:
     vi.fn<(request: CreatePairingChallengeRequest) => Promise<PairingChallenge>>(),
-  getGatewayPairingChallenge: vi.fn<() => Promise<PairingChallenge | null>>(),
+  loadGatewayPairingChallenge: vi.fn<() => Promise<PairingChallenge | null>>(),
   cancelGatewayPairingChallenge: vi.fn<() => Promise<void>>(),
   listGatewayAuditLog: vi.fn<(limit?: number) => Promise<GatewayAuditEvent[]>>(),
   clearGatewayAuditLog: vi.fn<() => Promise<void>>(),
@@ -111,10 +111,10 @@ describe("LocalGatewaySettingsPane", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     eventHandlers.onGatewayChange = undefined;
-    operations.getLocalGatewayStatus.mockResolvedValue(createStatus());
+    operations.loadLocalGatewayStatus.mockResolvedValue(createStatus());
     operations.updateLocalGatewaySettings.mockResolvedValue(createStatus());
     operations.listGatewayClients.mockResolvedValue([createClient()]);
-    operations.getGatewayPairingChallenge.mockResolvedValue(null);
+    operations.loadGatewayPairingChallenge.mockResolvedValue(null);
     operations.listGatewayAuditLog.mockResolvedValue([]);
     operations.listSelectableGatewaySpaces.mockResolvedValue([
       { id: "space-inbox", kind: "inbox", title: "Inbox" },
@@ -158,12 +158,12 @@ describe("LocalGatewaySettingsPane", () => {
   });
 
   it("renders load failure state with retry when status fails to load", async () => {
-    operations.getLocalGatewayStatus.mockRejectedValueOnce(new Error("database unavailable"));
+    operations.loadLocalGatewayStatus.mockRejectedValueOnce(new Error("database unavailable"));
     const wrapper = mountPane();
     await flushPromises();
 
     expect(wrapper.find('[data-testid="gateway-load-retry"]').exists()).toBe(true);
-    operations.getLocalGatewayStatus.mockResolvedValueOnce(createStatus());
+    operations.loadLocalGatewayStatus.mockResolvedValueOnce(createStatus());
     await wrapper.get('[data-testid="gateway-load-retry"]').trigger("click");
     await flushPromises();
 
@@ -171,7 +171,7 @@ describe("LocalGatewaySettingsPane", () => {
   });
 
   it("disables pairing when gateway is stopped and offers retry when port binding fails", async () => {
-    operations.getLocalGatewayStatus.mockResolvedValue(
+    operations.loadLocalGatewayStatus.mockResolvedValue(
       createStatus({
         enabled: true,
         running: false,

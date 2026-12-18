@@ -2,16 +2,14 @@ import { computed, onMounted, onUnmounted, toValue, watch, watchEffect, type May
 import { useI18n } from "vue-i18n";
 
 import { bindCommandShortcuts, commandShortcutSignature } from "../../foundation/commands/command-shortcuts";
-import { registerAppCommands, runAppCommandById } from "../../foundation/commands/run-app-command";
+import { listenCommandRequests, registerAppCommands } from "../../foundation/commands/run-app-command";
 import { logDesktopError } from "../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../foundation/errors/error-format";
-import { listenEvent } from "../../foundation/ipc/listen-event";
 import { createAsyncDisposer } from "../../foundation/lifecycle/async-disposer";
 import { useShortcutsStore } from "../../foundation/shortcuts/shortcut-store";
 import { canCheckForUpdate } from "../../foundation/updates/update-presentation";
 import { useUpdateStore } from "../../foundation/updates/update-store";
 import type { AppCommand } from "../../shared/contracts/app-command";
-import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
 import { createShellCommands } from "./commands";
 
@@ -84,7 +82,7 @@ export function useShellCommands(options: ShellCommandControllerOptions) {
   );
   onMounted(() => {
     void menuCommandListener
-      .attach(listenEvent(tauriEvents.commandsRun, (commandId) => runAppCommandById(commandId)))
+      .attach(listenCommandRequests())
       .catch(
         (error) =>
           void logDesktopError(`Failed to register menu command listener: ${formatErrorDiagnostic(error)}`),

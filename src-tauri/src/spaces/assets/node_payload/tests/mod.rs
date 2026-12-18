@@ -26,7 +26,7 @@ fn markdown(source_revision: Option<&str>) -> PreparedAsset {
         preview_language: None,
         preview_path: None,
         extracted_text: None,
-        size: None,
+        size_bytes: None,
         modified_at: None,
         source_revision: source_revision.map(str::to_owned),
         processing_state: None,
@@ -62,7 +62,7 @@ fn an_imported_resource_node_omits_what_the_file_does_not_have() {
     asset.name = "deck.pptx".into();
     asset.path = Some("/assets/import-1/deck.pptx".into());
     asset.text = None;
-    asset.size = Some(42);
+    asset.size_bytes = Some(42);
     assert_eq!(
         from_import(asset).unwrap(),
         serde_json::json!({

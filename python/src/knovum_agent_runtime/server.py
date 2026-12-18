@@ -53,7 +53,7 @@ class Server:
             case "agentRuntime.initialize":
                 return await self.initialize(parse_parameters(AgentInitialize, value))
             case "agentRuntime.execute":
-                if self.saver is None or (self.execution is not None and self.execution.task is not None):
+                if self.saver is None or (self.execution is not None and self.execution.is_running):
                     raise HostRejectedError(-32000, "agent-runtime-not-ready")
                 request = parse_parameters(AgentExecute, value)
                 from knovum_agent_runtime.execution import Execution, close_execution_resources
@@ -74,7 +74,7 @@ class Server:
                 if control.operation == AgentControlOperation.cancel:
                     self.execution.cancel()
                 else:
-                    self.execution.context.paused = True
+                    self.execution.context.is_paused = True
                 return None
             case "agentRuntime.projection":
                 projection = parse_parameters(AgentProjectionRequest, value)
@@ -87,7 +87,7 @@ class Server:
                 )
             case "agentRuntime.pruneThreads":
                 prune = parse_parameters(AgentPruneThreads, value)
-                if self.saver is None or (self.execution is not None and self.execution.task is not None):
+                if self.saver is None or (self.execution is not None and self.execution.is_running):
                     raise HostRejectedError(-32000, "agent-runtime-not-idle")
                 await prune_checkpoints(self.saver, prune)
                 return None

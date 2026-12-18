@@ -15,7 +15,7 @@ function previewKey({ path, sourceRevision }: FileAttachment) {
 async function createPreview(path: string) {
   const bytes = await readDesktopFile(path);
   const type = /\.png$/i.test(path) ? "image/png" : /\.webp$/i.test(path) ? "image/webp" : "image/jpeg";
-  const source = URL.createObjectURL(new Blob([bytes], { type }));
+  const source = URL.createObjectURL(new Blob([bytes.slice()], { type }));
   try {
     const image = new Image();
     image.src = source;

@@ -14,6 +14,8 @@ use super::{
 };
 use crate::spaces::db;
 
+/// Internal transaction snapshot of Space structure state. Kept in default `snake_case`
+/// serde layout for historical `spaces_edit_history` compatibility.
 #[derive(Clone, serde::Deserialize, serde::Serialize)]
 pub(crate) struct SpaceStructureSnapshot {
     pub structure: Vec<StructureNode>,

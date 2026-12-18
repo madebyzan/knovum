@@ -47,7 +47,7 @@ describe("mermaid inline stage & unified fullscreen lightbox", () => {
     document.body.append(host);
 
     const stage = createMermaidStage(host);
-    expect(stage.update(WIDE_SVG, false)).toBe(true);
+    expect(stage.update(WIDE_SVG, "light")).toBe(true);
     expect(host.querySelector(".ui-mermaid-viewport")?.getAttribute("data-pannable")).toBe("true");
     expect(host.querySelectorAll("button")).toHaveLength(1);
 
@@ -72,7 +72,7 @@ describe("mermaid inline stage & unified fullscreen lightbox", () => {
     document.body.append(host);
 
     const stage = createMermaidStage(host, { showExpandButton: false });
-    expect(stage.update(TALL_SVG, false)).toBe(true);
+    expect(stage.update(TALL_SVG, "light")).toBe(true);
     expect(host.querySelector(".ui-mermaid-viewport")?.getAttribute("data-pannable")).toBe("true");
     expect(host.querySelector(".ui-mermaid-expand-pill")).toBeNull();
 
@@ -89,10 +89,10 @@ describe("mermaid inline stage & unified fullscreen lightbox", () => {
     document.body.append(host);
 
     const stage = createMermaidStage(host);
-    expect(stage.update(COMPACT_SVG, true)).toBe(true);
+    expect(stage.update(COMPACT_SVG, "dark")).toBe(true);
     expect(host.querySelector(".ui-mermaid-viewport")?.getAttribute("data-pannable")).toBe("false");
 
-    const close = openMermaidLightbox({ svg: COMPACT_SVG, dark: true });
+    const close = openMermaidLightbox({ svg: COMPACT_SVG, theme: "dark" });
     expect(
       document.querySelector<HTMLElement>('[data-testid="mermaid-lightbox"]')?.dataset.surfaceTheme,
     ).toBe("dark");

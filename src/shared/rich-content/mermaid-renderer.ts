@@ -39,8 +39,8 @@ export function resetMermaidTheme() {
   configuredTheme = null;
 }
 
-export function buildMermaidThemeVariables(dark: boolean) {
-  if (dark) {
+export function buildMermaidThemeVariables(theme: "light" | "dark") {
+  if (theme === "dark") {
     return {
       darkMode: true,
       background: "transparent",
@@ -74,8 +74,8 @@ export function buildMermaidThemeVariables(dark: boolean) {
   };
 }
 
-export function buildMermaidThemeCss(dark: boolean): string {
-  const clusterLabel = dark ? "#a1a1aa" : "#52525b";
+export function buildMermaidThemeCss(theme: "light" | "dark"): string {
+  const clusterLabel = theme === "dark" ? "#a1a1aa" : "#52525b";
   return [
     ".cluster rect { rx: 10px; ry: 10px; stroke-dasharray: 4 3; }",
     `.cluster-label span, .cluster-label p { color: ${clusterLabel}; font-weight: 600; font-size: 12px; }`,
@@ -110,17 +110,19 @@ export function mountMermaidSvg(
   return dimensions;
 }
 
-export async function renderMermaidDiagram(code: string, dark: boolean): Promise<MermaidRenderOutcome> {
+export async function renderMermaidDiagram(
+  code: string,
+  theme: "light" | "dark",
+): Promise<MermaidRenderOutcome> {
   const source = code.trim();
   if (!source) return { ok: true, svg: "" };
-  const themeKey = dark ? "dark" : "light";
-  const cacheKey = `${themeKey}\0${source}`;
+  const cacheKey = `${theme}\0${source}`;
   const cached = mermaidSvgCache.get(cacheKey);
   if (cached !== undefined) return { ok: true, svg: cached };
   const id = `knovum-mermaid-${++renderCounter}`;
   try {
     const engine = await loadMermaidEngine();
-    if (configuredTheme !== themeKey) {
+    if (configuredTheme !== theme) {
       engine.initialize({
         startOnLoad: false,
         securityLevel: "strict",
@@ -130,8 +132,8 @@ export async function renderMermaidDiagram(code: string, dark: boolean): Promise
           mergeEdges: false,
           nodePlacementStrategy: "NETWORK_SIMPLEX",
         },
-        themeVariables: buildMermaidThemeVariables(dark),
-        themeCSS: buildMermaidThemeCss(dark),
+        themeVariables: buildMermaidThemeVariables(theme),
+        themeCSS: buildMermaidThemeCss(theme),
         flowchart: {
           htmlLabels: true,
           padding: 16,
@@ -140,7 +142,7 @@ export async function renderMermaidDiagram(code: string, dark: boolean): Promise
         },
         suppressErrorRendering: true,
       });
-      configuredTheme = themeKey;
+      configuredTheme = theme;
     }
     const rendered = await engine.render(id, source);
     mermaidSvgCache.set(cacheKey, rendered.svg);

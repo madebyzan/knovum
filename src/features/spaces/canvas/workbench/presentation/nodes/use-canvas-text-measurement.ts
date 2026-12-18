@@ -6,8 +6,8 @@ import type { TiptapJsonNode } from "../../../../model/tiptap-document";
 
 interface TextMeasurementInput {
   content: TiptapJsonNode;
-  width: number;
-  fontSize: number;
+  widthPx: number;
+  fontSizePx: number;
   scale: number;
   alignment: string;
 }
@@ -46,8 +46,8 @@ export function useCanvasTextMeasurement(input: () => TextMeasurementInput) {
 
 function sameMeasurementInput(a: Measurement, b: StrictOmit<Measurement, "height">) {
   return (
-    a.width === b.width &&
-    a.fontSize === b.fontSize &&
+    a.widthPx === b.widthPx &&
+    a.fontSizePx === b.fontSizePx &&
     a.scale === b.scale &&
     a.alignment === b.alignment &&
     a.fontEpoch === b.fontEpoch

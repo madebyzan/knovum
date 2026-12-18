@@ -6,10 +6,10 @@ import {
   resolveImageGroupColumns,
   type ImageGroupFit,
   type ImageGroupLayout,
-  type LightboxImageItem,
+  type LightboxImage,
 } from "./image-group-layout";
 
-function renderCompareHtml(before: LightboxImageItem, after: LightboxImageItem): string {
+function renderCompareHtml(before: LightboxImage, after: LightboxImage): string {
   const beforeLabel = escapeHtml(formatImagePlainCaption(before.caption) || "Before");
   const afterLabel = escapeHtml(formatImagePlainCaption(after.caption) || "After");
   return (
@@ -34,7 +34,7 @@ function renderCardBodyHtml(caption: string): string {
   return `<figcaption class="ui-image-group-card-body">${titleHtml}${descHtml}</figcaption>`;
 }
 
-function renderItemHtml(item: LightboxImageItem, layout: ImageGroupLayout, index: number): string {
+function renderItemHtml(item: LightboxImage, layout: ImageGroupLayout, index: number): string {
   const plain = formatImagePlainCaption(item.caption);
   const media = `<div class="ui-image-group-media" data-gallery-index="${index}"><img src="${escapeHtml(item.src)}" alt="${escapeHtml(plain)}" loading="lazy" /></div>`;
   if (isRichCaptionLayout(layout)) {
@@ -46,7 +46,7 @@ function renderItemHtml(item: LightboxImageItem, layout: ImageGroupLayout, index
 
 export function renderImageGroupHtml(
   layout: ImageGroupLayout,
-  images: readonly LightboxImageItem[],
+  images: readonly LightboxImage[],
   fit: ImageGroupFit = "cover",
 ): string {
   const cols = resolveImageGroupColumns(layout, images.length);

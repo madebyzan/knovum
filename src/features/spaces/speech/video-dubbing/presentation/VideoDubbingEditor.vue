@@ -16,15 +16,15 @@ import {
   TRANSLATION_TARGETS,
   type TranslationTarget,
 } from "../../../ai/translation";
-import PronunciationLexiconEditor from "../../shared/presentation/PronunciationLexiconEditor.vue";
+import PronunciationLexiconEditor from "../../studio/presentation/PronunciationLexiconEditor.vue";
 import type {
   SpeechEditorBusyEmits,
   SpeechEditorEmits,
-} from "../../shared/presentation/speech-editor-contract";
-import SpeechEditorPage from "../../shared/presentation/SpeechEditorPage.vue";
-import SpeechEditorTabs from "../../shared/presentation/SpeechEditorTabs.vue";
-import SpeechSettingsDisclosure from "../../shared/presentation/SpeechSettingsDisclosure.vue";
-import { useSpeechMediaSources } from "../../shared/use-speech-media-sources";
+} from "../../studio/presentation/speech-editor-contract";
+import SpeechEditorPage from "../../studio/presentation/SpeechEditorPage.vue";
+import SpeechEditorTabs from "../../studio/presentation/SpeechEditorTabs.vue";
+import SpeechSettingsDisclosure from "../../studio/presentation/SpeechSettingsDisclosure.vue";
+import { useSpeechMediaSources } from "../../studio/use-speech-media-sources";
 import { useVideoDubbingDraft } from "../use-video-dubbing-draft";
 import VideoDubbingLines from "./VideoDubbingLines.vue";
 import VideoDubbingMixSettings from "./VideoDubbingMixSettings.vue";

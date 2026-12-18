@@ -5,7 +5,7 @@ import { createSpaceNode } from "../../canvas/core/node";
 import { formatSubtitleSrt, formatSubtitleVtt, parseSubtitleCues } from "../../media/subtitle-codec";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceVideoPayload } from "../../model/nodes/node-payload";
-import { estimateSpokenDurationMs } from "../../speech/shared/spoken-duration";
+import { estimateSpokenDurationMs } from "../../speech/studio/spoken-duration";
 import { splitClip } from "../edits/arrange";
 import { splitAudioClip } from "../edits/audio";
 import {

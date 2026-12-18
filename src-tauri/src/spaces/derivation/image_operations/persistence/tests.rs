@@ -11,9 +11,10 @@ use super::super::{
 use crate::{
     local_resources::model_catalog::LocalModelId,
     spaces::{
-        db, derivation::action_execution::ExecutionAuthority,
+        commands::nodes::contracts::InsertNodesRequest, db,
+        derivation::action_execution::ExecutionAuthority,
         enrichment::jobs::revision::visual_revision, knowledge::model::revision,
-        nodes::contracts::InsertNodesRequest, structure::repository,
+        structure::repository,
     },
 };
 
@@ -34,7 +35,7 @@ async fn fixture() -> (SqlitePool, DeriveImageRequest, Value) {
             {"id":"output","kind":"image","initialX":400,"initialY":0,"width":300,"height":200,"sizingMode":"frame","data":output,"sourceChunks":[]}
         ]
     })).unwrap();
-    crate::spaces::nodes::tests::insert_many_in_transaction(&mut tx, nodes)
+    crate::spaces::commands::nodes::tests::insert_many_in_transaction(&mut tx, nodes)
         .await
         .unwrap();
     sqlx::query("INSERT INTO spaces_knowledge_derivations(id,space_id,output_node_id,action_kind,action_version,engine,status,created_at,updated_at) VALUES('job','space','output','generate-image-depth',1,'local:test','running',1,1)")

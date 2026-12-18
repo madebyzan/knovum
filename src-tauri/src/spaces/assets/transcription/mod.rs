@@ -46,7 +46,7 @@ pub(in crate::spaces) async fn resolve_model(
 #[serde(rename_all = "camelCase")]
 pub struct MediaTranscriptionProgress {
     stage: String,
-    progress: u8,
+    progress_pct: u8,
     #[serde(skip_serializing_if = "Option::is_none")]
     partial: Option<MediaTranscriptionPartial>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -55,13 +55,13 @@ pub struct MediaTranscriptionProgress {
 
 impl MediaTranscriptionProgress {
     pub(in crate::spaces) fn progress(&self) -> u8 {
-        self.progress
+        self.progress_pct
     }
 
-    pub(crate) fn stage(stage: &str, progress: u8) -> Self {
+    pub(crate) fn stage(stage: &str, progress_pct: u8) -> Self {
         Self {
             stage: stage.into(),
-            progress,
+            progress_pct,
             partial: None,
             resources: None,
         }
@@ -126,7 +126,7 @@ pub(in crate::spaces) async fn transcribe_media(
                 &on_progress,
                 MediaTranscriptionProgress {
                     stage: "preparingResources".into(),
-                    progress: 0,
+                    progress_pct: 0,
                     partial: None,
                     resources: Some(resources),
                 },
@@ -243,7 +243,7 @@ pub(crate) fn send_partial_progress(
         channel,
         MediaTranscriptionProgress {
             stage: "transcribing".to_owned(),
-            progress,
+            progress_pct: progress,
             resources: None,
             partial: Some(MediaTranscriptionPartial {
                 language: language.to_owned(),

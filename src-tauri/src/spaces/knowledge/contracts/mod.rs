@@ -1,4 +1,5 @@
 mod actor;
+pub(crate) mod change;
 mod external_source;
 mod relation;
 pub use actor::KnowledgeActorKind;

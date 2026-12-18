@@ -28,12 +28,12 @@ function isStandalonePicture(node: ProseMirrorNode): boolean {
   return !isVideoMediaUrl(mediaPath);
 }
 
-function isImageOrGroup(node: ProseMirrorNode): boolean {
+function isImageLayoutBlock(node: ProseMirrorNode): boolean {
   return isStandalonePicture(node) || node.type.name === "imageGroup";
 }
 
 function isBridgeable(node: ProseMirrorNode): boolean {
-  return isImageOrGroup(node) || isEmptyParagraph(node);
+  return isImageLayoutBlock(node) || isEmptyParagraph(node);
 }
 
 function extractImagesFromBlock(node: ProseMirrorNode): ProseMirrorNode[] {
@@ -66,7 +66,7 @@ function expandRunBounds(blocks: readonly TopLevelBlock[], centerIndex: number):
 export function findMergeableImageRun(doc: ProseMirrorNode, pos: number): MergeableImageRun | null {
   const blocks = topLevelBlocks(doc);
   const centerIndex = blocks.findIndex((block) => block.pos === pos);
-  if (centerIndex === -1 || !isImageOrGroup(blocks[centerIndex]!.node)) return null;
+  if (centerIndex === -1 || !isImageLayoutBlock(blocks[centerIndex]!.node)) return null;
 
   const [start, end] = expandRunBounds(blocks, centerIndex);
   const images = blocks.slice(start, end + 1).flatMap((block) => extractImagesFromBlock(block.node));

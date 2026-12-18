@@ -1,5 +1,8 @@
 use crate::foundation::app_error::AppError;
 pub(crate) mod catalog;
+pub(crate) mod clipboard_content;
+pub(crate) mod conversations;
+pub(crate) mod nodes;
 mod permanent_deletion;
 pub(crate) mod relations;
 pub(crate) mod retrieval;

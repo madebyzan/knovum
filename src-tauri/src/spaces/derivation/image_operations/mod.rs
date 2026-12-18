@@ -1,6 +1,6 @@
 mod agent;
 mod capabilities;
-pub(crate) mod contracts;
+pub(crate) use crate::spaces::actions::image_contracts as contracts;
 mod execution;
 mod local;
 mod mask;
@@ -17,3 +17,4 @@ mod validation;
 pub use capabilities::capabilities;
 pub use contracts::ImageOperationCapabilities;
 pub(crate) use execution::derive_for_action;
+pub(crate) use persistence::derived_output_for_action;

@@ -6,7 +6,7 @@ use tauri::{AppHandle, Runtime};
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
     commands::relations::SpaceRelationInput,
-    nodes::contracts::InsertNode,
+    nodes::InsertNode,
     structure::{RelationStyle, StructureLayout, StructureNode},
 };
 

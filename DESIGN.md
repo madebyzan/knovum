@@ -227,7 +227,7 @@ Always compose from `src/shared/ui/` before creating bespoke markup:
 - **`UiSettingsSection.vue` + `PreferenceField.vue` + `UiSettingsHeaderActions.vue`:** Keep `PreferenceField` rows clean without left icons. Place live pane status or pane-level actions in `UiSettingsHeaderActions` aligned with `<h1>`. Use borderless `bg-surface-muted/60` inset strips (`divide-stroke-divider`) for live endpoints—never bordered cards nested inside a card.
 - **`UiSegmentedTabs.vue` vs `UiSelect.vue`:** Use `UiSegmentedTabs` for 2-option binary switches with a quiet 1-line hint below—never oversized blue-bordered radio cards. Use `UiSelect` (with built-in `option.description`) for 3+ options or labels that lengthen in European locales.
 - **`UiDropdownMenu.vue`:** Keep list rows to a crisp 2-line hierarchy with at most one primary inline action plus a `⋯` dropdown menu (`separator: true` before `destructive: true` items) instead of 4–5 adjacent icon buttons.
-- **Code & API Previews:** Anchor `UiCopyButton` inside the top-right corner of the code frame. Put parameter hints as inline `//` comments in the displayed preview while copying strict valid JSON/commands.
+- **Code & API Previews:** Anchor `CopyButton` (`src/foundation/desktop/CopyButton.vue`) inside the top-right corner of the code frame. Put parameter hints as inline `//` comments in the displayed preview while copying strict valid JSON/commands.
 
 ## Do's and Don'ts
 

@@ -33,12 +33,12 @@ pub(super) async fn speech_project(
     crate::spaces::structure::repository::initialize_empty_in_transaction(&mut tx, "space")
         .await
         .unwrap();
-    crate::spaces::nodes::tests::insert_source_in_transaction(
+    crate::spaces::commands::nodes::tests::insert_source_in_transaction(
         &mut tx,
         "space",
         "source",
         "note",
-        crate::spaces::nodes::tests::source_note("Source"),
+        crate::spaces::commands::nodes::tests::source_note("Source"),
     )
     .await
     .unwrap();

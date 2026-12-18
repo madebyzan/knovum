@@ -11,11 +11,11 @@ import type {
 import { hasVisibleCreationActions } from "../../../../derivation/presentation/visible-derivation-actions";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import { useNodeReaderAction } from "../../../../reading/use-node-reader-action";
+import { useNodeSeparation } from "../../../../speech/source-separation/presentation/use-node-separation";
 import {
   nodeSpeechOperationIds,
   type NodeSpeechOperation,
-} from "../../../../speech/shared/presentation/node-speech-operations";
-import { useNodeSeparation } from "../../../../speech/source-separation/presentation/use-node-separation";
+} from "../../../../speech/studio/presentation/node-speech-operations";
 import { isTranslatableNode } from "../../../../translation/translatable-node";
 import { CANVAS_ACTION_BAR_CLASSES } from "../../../host/presentation/canvas-action-classes";
 import { useNodeActionBarDensity } from "../../../host/presentation/selection/use-node-action-bar-density";
@@ -29,7 +29,7 @@ import { useNodeWebsiteRefresh } from "./use-node-website-refresh";
 
 /** The speech popover and its separation bar only exist once the user opens an operation on a node. */
 const SpaceNodeSpeechControls = defineAsyncComponent(
-  () => import("../../../../speech/shared/presentation/SpaceNodeSpeechControls.vue"),
+  () => import("../../../../speech/studio/presentation/SpaceNodeSpeechControls.vue"),
 );
 const SpaceNodeSeparationBar = defineAsyncComponent(
   () => import("../../../../speech/source-separation/presentation/SpaceNodeSeparationBar.vue"),

@@ -30,7 +30,7 @@ pub(super) async fn analyze(
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<(), AppError> {
     let source = picture::shown(app, payload).await?;
-    let locale = crate::desktop::tasks::current_locale(app);
+    let locale = crate::platform_os::locale::current_locale(app);
     let completion = interpret(
         &completion::ProductExecutor(app),
         target,

@@ -75,7 +75,7 @@ function postWorkerRequest(
   mode: "lines" | "spans",
   code: string,
   language: string,
-  dark: boolean,
+  theme: "light" | "dark",
 ): Promise<WorkerResponse | undefined> {
   const worker = getWorker();
   if (!worker) return Promise.resolve(undefined);
@@ -83,7 +83,7 @@ function postWorkerRequest(
     const id = ++nextRequestId;
     pendingRequests.set(id, resolve);
     // oxlint-disable-next-line unicorn/require-post-message-target-origin -- Worker.postMessage has no targetOrigin parameter.
-    worker.postMessage({ id, mode, code, language, dark });
+    worker.postMessage({ id, mode, code, language, theme });
   });
 }
 
@@ -102,17 +102,17 @@ export function normalizeCodeLanguage(raw?: string, fileName?: string): string |
 export async function highlightCodeLines(
   code: string,
   language: string | undefined,
-  dark: boolean,
+  theme: "light" | "dark",
 ): Promise<readonly string[] | undefined> {
   const normalized = normalizeCodeLanguage(language);
   if (!normalized || normalized === "text") return undefined;
-  const key = `${dark ? 1 : 0}:${normalized}\0${code}`;
+  const key = `${theme}:${normalized}\0${code}`;
   const cached = lineCache.get(key);
   if (cached) return cached;
-  const response = await postWorkerRequest("lines", code, normalized, dark);
+  const response = await postWorkerRequest("lines", code, normalized, theme);
   const lines = response
     ? response.lines
-    : await (await import("./code-highlighter-engine")).tokenizeCodeLines(code, normalized, dark);
+    : await (await import("./code-highlighter-engine")).tokenizeCodeLines(code, normalized, theme);
   if (lines) lineCache.set(key, lines);
   return lines;
 }
@@ -121,17 +121,17 @@ export async function highlightCodeLines(
 export async function highlightCodeSpans(
   code: string,
   language: string | undefined,
-  dark: boolean,
+  theme: "light" | "dark",
 ): Promise<readonly CodeTokenSpan[] | undefined> {
   const normalized = normalizeCodeLanguage(language);
   if (!normalized || normalized === "text" || !code) return undefined;
-  const key = `${dark ? 1 : 0}:${normalized}\0${code}`;
+  const key = `${theme}:${normalized}\0${code}`;
   const cached = spanCache.get(key);
   if (cached) return cached;
-  const response = await postWorkerRequest("spans", code, normalized, dark);
+  const response = await postWorkerRequest("spans", code, normalized, theme);
   const spans = response
     ? response.spans
-    : await (await import("./code-highlighter-engine")).tokenizeCodeSpans(code, normalized, dark);
+    : await (await import("./code-highlighter-engine")).tokenizeCodeSpans(code, normalized, theme);
   if (spans) spanCache.set(key, spans);
   return spans;
 }
@@ -144,20 +144,22 @@ function languageFromCodeElement(codeElement: HTMLElement): string | undefined {
 }
 
 /** Enhances fenced code blocks inside rendered Markdown or Note containers in-place via Shiki. */
-export async function highlightContainerCodeBlocks(container: HTMLElement, dark: boolean): Promise<void> {
+export async function highlightContainerCodeBlocks(
+  container: HTMLElement,
+  theme: "light" | "dark",
+): Promise<void> {
   const codeBlocks = [...container.querySelectorAll<HTMLElement>("pre > code")];
-  const themeKey = dark ? "dark" : "light";
   await Promise.all(
     codeBlocks.map(async (codeElement) => {
-      if (codeElement.dataset.shikiTheme === themeKey) return;
+      if (codeElement.dataset.shikiTheme === theme) return;
       const language = languageFromCodeElement(codeElement);
       if (!language || language === "mermaid") return;
       const rawSource = codeElement.dataset.rawCode ?? codeElement.textContent ?? "";
       codeElement.dataset.rawCode = rawSource;
-      const lines = await highlightCodeLines(rawSource, language, dark);
+      const lines = await highlightCodeLines(rawSource, language, theme);
       if (!lines || !codeElement.isConnected) return;
       codeElement.innerHTML = lines.join("\n");
-      codeElement.dataset.shikiTheme = themeKey;
+      codeElement.dataset.shikiTheme = theme;
     }),
   );
 }

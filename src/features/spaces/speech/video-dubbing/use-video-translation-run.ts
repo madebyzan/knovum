@@ -9,10 +9,10 @@ import type { RunObservation } from "../../../../shared/contracts/generated/spac
 import type { TranslateVideoDubbingRequest } from "../../../../shared/contracts/generated/spaces/TranslateVideoDubbingRequest";
 import type { VideoTranslation } from "../../../../shared/contracts/generated/spaces/VideoTranslation";
 import {
-  getVideoTranslation,
-  getVideoTranslationRun,
+  loadVideoTranslation,
+  loadVideoTranslationRun,
   translateVideoDubbing,
-} from "../shared/speech-project-ipc";
+} from "../studio/speech-project-ipc";
 
 export function useVideoTranslationRun(translated: (translation: VideoTranslation) => void) {
   const { t } = useI18n();
@@ -38,7 +38,7 @@ export function useVideoTranslationRun(translated: (translation: VideoTranslatio
     const current = epoch;
     submitting.value = true;
     try {
-      const run = await getVideoTranslationRun(projectId, expectedRevision);
+      const run = await loadVideoTranslationRun(projectId, expectedRevision);
       if (current === epoch && run) await attach(run, current);
     } catch (cause) {
       if (current === epoch) error.value = getErrorMessage(cause);
@@ -93,7 +93,7 @@ export function useVideoTranslationRun(translated: (translation: VideoTranslatio
     activeRunId.value = undefined;
     submitting.value = true;
     try {
-      const translation = await getVideoTranslation(runId);
+      const translation = await loadVideoTranslation(runId);
       if (current === epoch) {
         error.value = undefined;
         translated(translation);

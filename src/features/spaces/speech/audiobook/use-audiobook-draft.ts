@@ -6,8 +6,8 @@ import {
 } from "../../../../foundation/voices/voice-options";
 import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
-import { usePronunciationLexicon } from "../shared/use-pronunciation-lexicon";
-import { useSpeechDraftChanges } from "../shared/use-speech-draft-changes";
+import { usePronunciationLexicon } from "../studio/use-pronunciation-lexicon";
+import { useSpeechDraftChanges } from "../studio/use-speech-draft-changes";
 import {
   audiobookDraftIsValid,
   audiobookSegments,

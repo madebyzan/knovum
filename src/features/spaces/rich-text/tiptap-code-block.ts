@@ -29,11 +29,11 @@ function collectCodeBlocks(doc: Parameters<typeof DecorationSet.create>[0]) {
 function buildDecorations(
   doc: Parameters<typeof DecorationSet.create>[0],
   spansByKey: ReadonlyMap<string, readonly CodeTokenSpan[]>,
-  dark: boolean,
+  theme: "light" | "dark",
 ): DecorationSet {
   const decorations: Decoration[] = [];
   for (const block of collectCodeBlocks(doc)) {
-    const key = `${dark ? 1 : 0}:${block.language}\0${block.code}`;
+    const key = `${theme}:${block.language}\0${block.code}`;
     const spans = spansByKey.get(key);
     if (!spans?.length) continue;
     const contentStart = block.pos + 1;
@@ -50,20 +50,20 @@ function buildDecorations(
 function createShikiHighlightPlugin() {
   const cache = new Map<string, readonly CodeTokenSpan[]>();
   const inflight = new Set<string>();
-  let currentDark = isDarkAppearance();
+  let currentTheme: "light" | "dark" = isDarkAppearance() ? "dark" : "light";
 
   async function highlightBlock(
     view: EditorView,
     block: { readonly language: string; readonly code: string },
-    dark: boolean,
+    theme: "light" | "dark",
   ) {
-    const key = `${dark ? 1 : 0}:${block.language}\0${block.code}`;
+    const key = `${theme}:${block.language}\0${block.code}`;
     inflight.add(key);
     try {
-      const spans = await highlightCodeSpans(block.code, block.language, dark);
+      const spans = await highlightCodeSpans(block.code, block.language, theme);
       cache.set(key, spans ?? []);
       if (!view.isDestroyed) {
-        const next = buildDecorations(view.state.doc, cache, currentDark);
+        const next = buildDecorations(view.state.doc, cache, currentTheme);
         view.dispatch(view.state.tr.setMeta(SHIKI_PLUGIN_KEY, next));
       }
     } catch {
@@ -74,19 +74,19 @@ function createShikiHighlightPlugin() {
   }
 
   function scheduleHighlights(view: EditorView) {
-    const dark = isDarkAppearance();
-    currentDark = dark;
+    const theme: "light" | "dark" = isDarkAppearance() ? "dark" : "light";
+    currentTheme = theme;
     for (const block of collectCodeBlocks(view.state.doc)) {
-      const key = `${dark ? 1 : 0}:${block.language}\0${block.code}`;
+      const key = `${theme}:${block.language}\0${block.code}`;
       if (cache.has(key) || inflight.has(key)) continue;
-      void highlightBlock(view, block, dark);
+      void highlightBlock(view, block, theme);
     }
   }
 
   return new Plugin({
     key: SHIKI_PLUGIN_KEY,
     state: {
-      init: (_, state) => buildDecorations(state.doc, cache, currentDark),
+      init: (_, state) => buildDecorations(state.doc, cache, currentTheme),
       apply(tr, previous) {
         const meta = tr.getMeta(SHIKI_PLUGIN_KEY) as DecorationSet | undefined;
         if (meta) return meta;
@@ -102,12 +102,12 @@ function createShikiHighlightPlugin() {
         typeof MutationObserver === "undefined"
           ? undefined
           : new MutationObserver(() => {
-              const nextDark = isDarkAppearance();
-              if (nextDark === currentDark) return;
-              currentDark = nextDark;
+              const nextTheme: "light" | "dark" = isDarkAppearance() ? "dark" : "light";
+              if (nextTheme === currentTheme) return;
+              currentTheme = nextTheme;
               scheduleHighlights(editorView);
               if (!editorView.isDestroyed) {
-                const next = buildDecorations(editorView.state.doc, cache, currentDark);
+                const next = buildDecorations(editorView.state.doc, cache, currentTheme);
                 editorView.dispatch(editorView.state.tr.setMeta(SHIKI_PLUGIN_KEY, next));
               }
             });

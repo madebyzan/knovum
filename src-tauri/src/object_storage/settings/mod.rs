@@ -104,7 +104,7 @@ async fn read_secret(key: &str) -> AppResult<String> {
     Ok(value.trim().to_owned())
 }
 
-fn validate(settings: &ObjectStorageSettings) -> AppResult<()> {
+pub(crate) fn validate(settings: &ObjectStorageSettings) -> AppResult<()> {
     validate_https_url(&settings.endpoint, "endpoint")?;
     if settings.region.trim().is_empty() {
         return Err(AppError::invalid("Object storage region is required"));

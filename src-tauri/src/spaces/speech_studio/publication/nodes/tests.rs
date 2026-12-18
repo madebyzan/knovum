@@ -2,12 +2,11 @@ use serde_json::json;
 
 use super::{settle, MediaNodeOutput};
 use crate::spaces::{
-    db,
+    commands, db,
     derivation::{
         inheritance::DerivedOutput,
         pending_output::{self, PendingOutput},
     },
-    nodes,
     speech_studio::contracts::SpeechAudioOutput,
     structure::{self, Size},
 };
@@ -52,7 +51,7 @@ async fn reserved_outputs_carry_their_lineage_and_settle_without_touching_the_so
         .unwrap();
     sqlx::query("INSERT INTO spaces_runs(id,scope_kind,home_space_id,principal_kind,principal_id,kind,state,execution_epoch,policy_snapshot,input_snapshot,budget,created_at,updated_at) VALUES('run','space','space','user','local-user','workflow','running',0,'{}','{}','{}',1,1)")
         .execute(&mut *tx).await.unwrap();
-    nodes::tests::insert_source_in_transaction(
+    commands::nodes::tests::insert_source_in_transaction(
         &mut tx,
         "space",
         "source",
@@ -151,7 +150,7 @@ async fn an_output_that_was_never_reserved_cannot_be_settled() {
     structure::repository::initialize_empty_in_transaction(&mut tx, "space")
         .await
         .unwrap();
-    nodes::tests::insert_source_in_transaction(
+    commands::nodes::tests::insert_source_in_transaction(
         &mut tx,
         "space",
         "source",

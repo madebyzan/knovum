@@ -17,8 +17,7 @@ use crate::{
     documents::generation::{input::DocumentInput, worker},
     foundation::{app_error::AppError, scratch_file::ScratchFile},
     spaces::{
-        actions::catalog::parameters::RenderDocumentFormat,
-        assets::{self, PreparedAsset},
+        actions::catalog::parameters::RenderDocumentFormat, assets::PreparedAsset,
         knowledge::model::revision,
     },
 };
@@ -61,7 +60,7 @@ pub(crate) async fn render_to_managed_file(
             fs::create_dir_all(parent).map_err(|error| error.to_string())?;
         }
         fs::write(&path_for_write, &bytes).map_err(|error| error.to_string())?;
-        let asset = assets::files::inspect_managed_asset(
+        let asset = crate::spaces::enrichment::refresh::inspect_managed_asset(
             &app_for_write,
             &path_for_write,
             &name_for_write,
@@ -100,7 +99,7 @@ pub(crate) fn apply_rendered_file(
     object.insert("fileName".into(), rendered.file_name.clone().into());
     object.insert("assetPath".into(), asset_path.into());
     object.insert("sourceRevision".into(), source_revision.into());
-    insert_optional_u64(object, "sizeBytes", rendered.prepared.size);
+    insert_optional_u64(object, "sizeBytes", rendered.prepared.size_bytes);
     object.insert(
         "modifiedAt".into(),
         rendered

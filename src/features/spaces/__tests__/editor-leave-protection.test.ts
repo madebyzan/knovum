@@ -4,7 +4,7 @@ import { defineComponent, nextTick, shallowRef } from "vue";
 
 import { ApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
 import { flushSpaceSessionContent, hasBlockingSessionParticipants } from "../session/session-participants";
-import { useSpeechProjectLeave } from "../speech/shared/use-speech-project-leave";
+import { useSpeechProjectLeave } from "../speech/studio/use-speech-project-leave";
 
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 

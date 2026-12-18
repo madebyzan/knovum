@@ -18,7 +18,9 @@ export function openReaderAssetPreview(spaceId: string, nodeId: string, bounds: 
 }
 
 export function updateReaderWebviewBounds(bounds: ReaderWebviewBounds, visible: boolean) {
-  return invokeCommand<void>("plugin:spaces|update_reader_webview_bounds", { bounds, visible });
+  return invokeCommand<void>("plugin:spaces|update_reader_webview_bounds", {
+    request: { bounds, visible },
+  });
 }
 
 export function navigateReaderWebview(action: ReaderWebviewNavigation) {

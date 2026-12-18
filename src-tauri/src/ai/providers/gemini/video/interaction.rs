@@ -11,7 +11,7 @@ use crate::ai::contracts::VideoGenerationStatus;
 use crate::ai::transport::response;
 use crate::foundation::app_error::{AppError, AppResult};
 
-/// The prefix `capabilities::video::output` recognises as pixels, and the media
+/// The prefix `providers::video_materialize` recognises as pixels, and the media
 /// type §6.10 names for the clip it returns.
 const CLIP_DATA_PREFIX: &str = "data:video/mp4;base64,";
 

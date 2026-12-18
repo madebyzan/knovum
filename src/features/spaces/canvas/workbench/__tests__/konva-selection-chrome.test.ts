@@ -6,7 +6,7 @@ import {
   showsConnectorControls,
   showsRelationLabel,
   showsSelectionResizeHandles,
-} from "../../core/canvas-chrome-metrics";
+} from "../../core/canvas-chrome-layout";
 import { canvasWorldZoomFromPercent } from "../../core/canvas-zoom";
 import { createSpaceNode } from "../../core/node";
 import { connectorControlCenter } from "../../konva/scene/connector-geometry";

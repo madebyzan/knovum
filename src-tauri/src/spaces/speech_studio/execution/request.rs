@@ -16,7 +16,7 @@ use std::path::Path;
 const SYNTHESIS_BUDGET_MS: u64 = 600_000;
 
 #[derive(Clone, Copy)]
-pub(in crate::spaces::speech_studio) struct SynthesisAttempt<'a> {
+pub(crate) struct SynthesisAttempt<'a> {
     pub request_id: &'a str,
     pub owner_kind: &'a str,
     pub owner_id: &'a str,
@@ -28,14 +28,14 @@ pub(in crate::spaces::speech_studio) struct SynthesisAttempt<'a> {
 /// How one rendering of a line is generated: the seed, and for an engine that controls duration,
 /// the share of its natural length it is generated at.
 #[derive(Clone, Copy)]
-pub(in crate::spaces::speech_studio) struct Take {
+pub(crate) struct Take {
     pub seed: u32,
     pub duration_scale: Option<f32>,
 }
 
 /// `take` is explicit because duration-fitted lines derive further takes from the voice
 /// revision's frozen seed; every other caller passes the frozen seed itself at natural length.
-pub(in crate::spaces::speech_studio) fn synthesis_params(
+pub(crate) fn synthesis_params(
     app: &tauri::AppHandle,
     voice: &VoiceExecution,
     text: &str,

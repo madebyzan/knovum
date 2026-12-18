@@ -101,6 +101,7 @@ export async function executeQuickCaptureSubmission(
       await captureQuickContent({
         spaceId,
         sectionId,
+        title: null,
         tags,
         deduplicate: true,
         idempotencyKey,

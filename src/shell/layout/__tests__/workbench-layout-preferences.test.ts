@@ -32,9 +32,9 @@ describe("useWorkbenchLayoutPreferences", () => {
     preferences.restorePreviousWorkspace = true;
     preferences.workbench = {
       sidebarVisible: false,
-      sidebarWidth: 260,
+      sidebarWidthPx: 260,
       rightSidebarVisible: true,
-      rightSidebarWidth: 420,
+      rightSidebarWidthPx: 420,
     };
 
     const scope = effectScope();
@@ -51,9 +51,9 @@ describe("useWorkbenchLayoutPreferences", () => {
     preferences.restorePreviousWorkspace = false;
     preferences.workbench = {
       sidebarVisible: false,
-      sidebarWidth: 260,
+      sidebarWidthPx: 260,
       rightSidebarVisible: true,
-      rightSidebarWidth: 420,
+      rightSidebarWidthPx: 420,
     };
 
     const scope = effectScope();

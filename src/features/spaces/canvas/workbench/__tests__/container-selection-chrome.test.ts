@@ -1,6 +1,6 @@
 import { assert, describe, expect, it } from "vitest";
 
-import { canvasChromeMetrics } from "../../core/canvas-chrome-metrics";
+import { canvasChromeMetrics } from "../../core/canvas-chrome-layout";
 import { canvasSelectionGap } from "../presentation/selection/canvas-selection-gap";
 import { placeSelectionSurface } from "../presentation/selection/selection-surface-placement";
 

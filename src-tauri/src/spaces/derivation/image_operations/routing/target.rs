@@ -2,27 +2,13 @@ use super::super::contracts::{ImageExecutionTarget, ImageOperation};
 use crate::{
     ai::{contracts::ExecutionCapability, settings, tasks::TaskExecutionTarget},
     foundation::app_error::AppError,
-    local_resources::model_catalog::{LocalModelCapability, LocalModelId},
+    local_resources::model_catalog::LocalModelId,
 };
 use tauri::AppHandle;
 
 pub(crate) enum ResolvedImageTarget {
     Local(LocalModelId),
     Remote(TaskExecutionTarget),
-}
-
-pub(crate) fn local_capability(operation: &ImageOperation) -> Option<LocalModelCapability> {
-    use LocalModelCapability as C;
-    match operation {
-        ImageOperation::Upscale { .. } => Some(C::ImageUpscaling),
-        ImageOperation::RemoveObject { .. } | ImageOperation::RemoveSelectedObject { .. } => {
-            Some(C::ImageInpainting)
-        }
-        ImageOperation::ExtractSelection { .. } => Some(C::ImageSelection),
-        ImageOperation::GenerateDepth => Some(C::ImageDepth),
-        ImageOperation::RemoveBackground => Some(C::ImageSegmentation),
-        _ => None,
-    }
 }
 
 pub(crate) fn resolve(

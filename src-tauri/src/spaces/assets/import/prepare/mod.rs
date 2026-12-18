@@ -136,7 +136,7 @@ fn prepared_asset(
         preview_language: classification.source_language().map(str::to_owned),
         preview_path: None,
         extracted_text: None,
-        size: total_bytes,
+        size_bytes: total_bytes,
         modified_at: Some(modified_millis(metadata)?),
         source_revision: None,
         processing_state: Some(PreparedAssetState::Importing),

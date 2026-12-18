@@ -68,7 +68,7 @@ pub(crate) async fn align_media(
                 progress,
                 MediaTranscriptionProgress {
                     stage: "preparingResources".into(),
-                    progress: 8,
+                    progress_pct: 8,
                     partial: None,
                     resources: Some(resources),
                 },

@@ -1,11 +1,11 @@
-mod paths;
 mod thumbnail;
 
 use std::path::Path;
 
 use tokio_util::sync::CancellationToken;
 
-use super::{assets::PreparedAsset, enrichment::ensure_active};
+pub(crate) use super::assets::published_asset::GeneratedPreview;
+use super::assets::{ensure_active, preview_paths as paths, PreparedAsset};
 
 pub(crate) fn authorize_generated_preview(
     app: &tauri::AppHandle,
@@ -89,23 +89,6 @@ fn attach_thumbnail_at(
         return Ok(());
     };
     apply_thumbnail(path, asset)
-}
-
-/// The cover of a managed asset, as the canvas shows it. Its own geometry stands in for the
-/// geometry a media file does not report, which is how an imported video gets its aspect ratio.
-pub(crate) struct GeneratedPreview {
-    pub path: String,
-    pub width: u32,
-    pub height: u32,
-}
-
-impl GeneratedPreview {
-    /// Makes this the cover of the visual node `object` describes.
-    pub(crate) fn settle_onto(&self, object: &mut serde_json::Map<String, serde_json::Value>) {
-        object.insert("previewPath".into(), self.path.clone().into());
-        object.insert("intrinsicWidth".into(), self.width.into());
-        object.insert("intrinsicHeight".into(), self.height.into());
-    }
 }
 
 /// Makes the cover of an asset a Space itself published. A derived asset carries its own cover

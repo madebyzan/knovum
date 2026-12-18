@@ -52,7 +52,7 @@ it("projects the whole resource download budget onto the cancellable node task",
       error: null,
       progress: {
         stage: "preparingResources",
-        progress: 0,
+        progressPct: 0,
         partial: null,
         resources: { stage: "downloading", downloaded: 512, total: 1024, percent: 50 },
       },

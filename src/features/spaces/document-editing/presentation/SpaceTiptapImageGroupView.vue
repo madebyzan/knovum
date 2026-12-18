@@ -10,7 +10,7 @@ import {
   resolveImageGroupColumns,
   type ImageGroupFit,
   type ImageGroupLayout,
-  type LightboxImageItem,
+  type LightboxImage,
 } from "../../../../shared/rich-content/image-group-layout";
 import { chooseSpaceTiptapImages } from "../../rich-text/tiptap-images";
 import {
@@ -53,8 +53,8 @@ watch(layout, () => {
   if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) active.blur();
 });
 
-const images = computed<readonly LightboxImageItem[]>(() => {
-  const list: LightboxImageItem[] = [];
+const images = computed<readonly LightboxImage[]>(() => {
+  const list: LightboxImage[] = [];
   props.node.forEach((child) => {
     if (child.type.name !== "image") return;
     const assetPath = child.attrs.assetPath;
@@ -69,7 +69,7 @@ const images = computed<readonly LightboxImageItem[]>(() => {
   return list;
 });
 
-const lightboxItems = computed<readonly LightboxImageItem[]>(() =>
+const lightboxItems = computed<readonly LightboxImage[]>(() =>
   images.value.map((item) => ({ src: item.src, caption: formatImagePlainCaption(item.caption) })),
 );
 const columns = computed(() => resolveImageGroupColumns(layout.value, images.value.length));

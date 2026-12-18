@@ -94,7 +94,7 @@ fn resource_node(asset: &PreparedAsset) -> Result<ResourceNode<'_>, String> {
         preview_path: asset.preview_path.as_deref(),
         preview_text: asset.preview_text.as_deref(),
         preview_language,
-        size_bytes: asset.size,
+        size_bytes: asset.size_bytes,
         modified_at: asset.modified_at,
         processing_state: asset.processing_state,
         intrinsic_width: asset.intrinsic_width,

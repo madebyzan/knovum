@@ -9,7 +9,7 @@ import { isRunTerminal } from "../../../../foundation/runs/run-terminal-state";
 import type { LocalModelId } from "../../../../shared/contracts/generated/ai/LocalModelId";
 import type { RunObservation } from "../../../../shared/contracts/generated/spaces/RunObservation";
 import type { SpeechMediaSource } from "../../../../shared/contracts/generated/spaces/SpeechMediaSource";
-import { getLatestSourceSeparationRun, startSpeechSourceSeparation } from "./source-separation-ipc";
+import { loadLatestSourceSeparationRun, startSpeechSourceSeparation } from "./source-separation-ipc";
 
 export function useSourceSeparation() {
   const { t } = useI18n();
@@ -61,7 +61,7 @@ export function useSourceSeparation() {
     const currentEpoch = observationEpoch;
     isPreparing.value = true;
     try {
-      const run = await getLatestSourceSeparationRun(spaceId, sourceNodeId, source);
+      const run = await loadLatestSourceSeparationRun(spaceId, sourceNodeId, source);
       if (run && currentEpoch === observationEpoch) observe(run, currentEpoch);
     } catch (cause) {
       if (currentEpoch === observationEpoch) error.value = getErrorMessage(cause);

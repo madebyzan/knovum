@@ -11,11 +11,11 @@ use crate::{
     foundation::{app_error::AppError, blocking},
     local_resources::{model_catalog::LocalModelId, preparation},
     spaces::{
+        assets::image_tensors,
         assets::{
             authorize_spaces_asset,
             transcription::{send_progress, MediaTranscriptionProgress},
         },
-        derivation::image_tensors,
         enrichment::{
             commit, ensure_active,
             jobs::recognition_source::{self, Picture, RecognitionSource},

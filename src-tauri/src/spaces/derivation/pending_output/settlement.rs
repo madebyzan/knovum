@@ -36,30 +36,6 @@ pub(crate) async fn settle_failed(
     release(tx, node_id).await.map_err(|error| error.message)
 }
 
-/// Calls off the Runs that owe content to nodes a person has just deleted, the way deleting a node
-/// cancels the enrichment queued for it: work nobody is waiting for stops. The reservations stay,
-/// so each is settled when its Run ends — including if the deletion is undone meanwhile.
-pub(crate) async fn stop_runs_owing(
-    tx: &mut Transaction<'_, Sqlite>,
-    space_id: &str,
-    node_ids: &[String],
-    now: i64,
-) -> Result<(), String> {
-    let runs: Vec<String> = sqlx::query_scalar(
-        "SELECT DISTINCT run_id FROM spaces_reserved_outputs \
-         WHERE space_id=$1 AND node_id IN (SELECT value FROM json_each($2)) ORDER BY run_id",
-    )
-    .bind(space_id)
-    .bind(sqlx::types::Json(node_ids))
-    .fetch_all(&mut **tx)
-    .await
-    .map_err(db::sql_error)?;
-    for run_id in runs {
-        crate::spaces::runs::request_cancellation_in_transaction(tx, &run_id, now).await?;
-    }
-    Ok(())
-}
-
 /// Settles outputs whose Run ended without publishing them. A Run can stop at any step, so the
 /// reservation is answered by the Run's own outcome rather than by the step that happened to fail:
 /// nothing is left waiting on work that is over.

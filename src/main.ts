@@ -18,7 +18,7 @@ async function start(): Promise<void> {
   installContextMenuPolicy();
   installLinkPolicy({
     onNodeLink: async (nodeId) => {
-      const { navigateToSpaceNode } = await import("./features/spaces/navigate-node");
+      const { navigateToSpaceNode } = await import("./features/spaces/space-startup");
       const navigated = await navigateToSpaceNode(nodeId);
       if (!navigated) {
         const { toast } = await import("vue-sonner");

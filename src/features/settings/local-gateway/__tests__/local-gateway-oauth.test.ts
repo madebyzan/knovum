@@ -31,11 +31,11 @@ vi.mock("../../../../foundation/ipc/listen-event", () => ({
 }));
 
 const operations = vi.hoisted(() => ({
-  getLocalGatewayStatus: vi.fn<() => Promise<LocalGatewayStatus>>(),
+  loadLocalGatewayStatus: vi.fn<() => Promise<LocalGatewayStatus>>(),
   listGatewayClients: vi.fn<() => Promise<GatewayClient[]>>(),
-  getGatewayPairingChallenge: vi.fn<() => Promise<PairingChallenge | null>>(),
+  loadGatewayPairingChallenge: vi.fn<() => Promise<PairingChallenge | null>>(),
   listGatewayAuditLog: vi.fn<(limit?: number) => Promise<GatewayAuditEvent[]>>(),
-  getPendingOAuthAuthorization: vi.fn<() => Promise<PendingOAuthAuthorization | null>>(),
+  loadPendingOAuthAuthorization: vi.fn<() => Promise<PendingOAuthAuthorization | null>>(),
   decideOAuthAuthorization:
     vi.fn<(request: DecideOAuthAuthorizationRequest) => Promise<PendingOAuthAuthorization | null>>(),
   listSelectableGatewaySpaces: vi.fn<() => Promise<GatewaySpaceOption[]>>(),
@@ -81,7 +81,7 @@ describe("LocalGatewayOAuthHost", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     eventHandlers.onGatewayChange = undefined;
-    operations.getPendingOAuthAuthorization.mockResolvedValue(null);
+    operations.loadPendingOAuthAuthorization.mockResolvedValue(null);
     operations.decideOAuthAuthorization.mockResolvedValue(null);
     operations.listSelectableGatewaySpaces.mockResolvedValue([
       { id: "space-inbox", kind: "inbox", title: "Inbox" },
@@ -98,7 +98,7 @@ describe("LocalGatewayOAuthHost", () => {
     await flushPromises();
     expect(document.body.querySelector('[data-testid="gateway-oauth-consent-dialog"]')).toBeNull();
 
-    operations.getPendingOAuthAuthorization.mockResolvedValue(createPending());
+    operations.loadPendingOAuthAuthorization.mockResolvedValue(createPending());
     eventHandlers.onGatewayChange?.({ kind: "oauth_pending", clientName: "Terminal MCP Client" });
     await flushPromises();
 
@@ -139,7 +139,7 @@ describe("LocalGatewayOAuthHost", () => {
       clientName: "Second Client",
       pendingCount: 1,
     });
-    operations.getPendingOAuthAuthorization.mockResolvedValue(first);
+    operations.loadPendingOAuthAuthorization.mockResolvedValue(first);
     operations.decideOAuthAuthorization.mockResolvedValueOnce(second);
 
     mountHost();
@@ -164,7 +164,7 @@ describe("LocalGatewayOAuthHost", () => {
   it("refreshes without sending a spurious deny when the countdown expires", async () => {
     vi.useFakeTimers();
     const expiring = createPending({ requestId: "req-exp", expiresAt: Date.now() + 2_000 });
-    operations.getPendingOAuthAuthorization.mockResolvedValueOnce(expiring).mockResolvedValueOnce(null);
+    operations.loadPendingOAuthAuthorization.mockResolvedValueOnce(expiring).mockResolvedValueOnce(null);
 
     mountHost();
     await flushPromises();
@@ -174,12 +174,12 @@ describe("LocalGatewayOAuthHost", () => {
     await flushPromises();
 
     expect(operations.decideOAuthAuthorization).not.toHaveBeenCalled();
-    expect(operations.getPendingOAuthAuthorization).toHaveBeenCalledTimes(2);
+    expect(operations.loadPendingOAuthAuthorization).toHaveBeenCalledTimes(2);
     expect(document.body.querySelector('[data-testid="gateway-oauth-consent-dialog"]')).toBeNull();
   });
 
   it("renders OAuth clients in Local Access with OAuth badge, URL-only snippets, and live clients refresh", async () => {
-    operations.getLocalGatewayStatus.mockResolvedValue({
+    operations.loadLocalGatewayStatus.mockResolvedValue({
       enabled: true,
       running: true,
       port: 47821,
@@ -204,7 +204,7 @@ describe("LocalGatewayOAuthHost", () => {
         lastUsedAt: null,
       },
     ]);
-    operations.getGatewayPairingChallenge.mockResolvedValue(null);
+    operations.loadGatewayPairingChallenge.mockResolvedValue(null);
     operations.listGatewayAuditLog.mockResolvedValue([]);
 
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

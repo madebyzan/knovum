@@ -224,7 +224,7 @@ fn asset_revision(payload: &Value) -> Result<Option<String>, String> {
     let kind = payload["kind"]
         .as_str()
         .ok_or("Resource kind is unavailable")?;
-    use crate::spaces::derivation::input_revision::{resolve, RevisionBasis};
+    use crate::spaces::knowledge::input_revision::{resolve, RevisionBasis};
     let basis = if kind == "image" {
         RevisionBasis::Rendered
     } else {

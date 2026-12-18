@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct KnowledgeChangesParameters {
-    pub(crate) operations: Vec<crate::spaces::knowledge::change_commit::KnowledgeChange>,
+    pub(crate) operations: Vec<crate::spaces::knowledge::contracts::change::KnowledgeChange>,
 }
 
 #[derive(Deserialize, JsonSchema)]

@@ -17,9 +17,9 @@ import {
   isSpaceWebsitePayload,
 } from "../../model/nodes/capabilities";
 import SpaceInspectorSection from "../../session/presentation/SpaceInspectorSection.vue";
-import SpaceNodeCapabilitySections from "../host/info/presentation/SpaceNodeCapabilitySections.vue";
-import SpaceNodeMetadata from "../host/info/presentation/SpaceNodeMetadata.vue";
-import SpaceVisualAnalysis from "../host/info/presentation/SpaceVisualAnalysis.vue";
+import SpaceNodeCapabilitySections from "../host/inspection/presentation/SpaceNodeCapabilitySections.vue";
+import SpaceNodeMetadata from "../host/inspection/presentation/SpaceNodeMetadata.vue";
+import SpaceVisualAnalysis from "../host/inspection/presentation/SpaceVisualAnalysis.vue";
 
 const props = defineProps<{ node: SpaceCanvasNode }>();
 const { d, t } = useI18n();

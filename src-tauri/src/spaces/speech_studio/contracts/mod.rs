@@ -7,7 +7,7 @@ pub use super::voice_candidates::CreateCandidateVoiceRequest;
 pub use super::voice_candidates::{
     DraftVoiceCandidateRequest, VoiceCandidate, VoiceCandidateStatus,
 };
-pub(super) use voice::VoiceExecution;
+pub(crate) use voice::VoiceExecution;
 pub(crate) use voice::{parse_synthesis_config, VoiceSynthesisConfig};
 pub use voice::{
     CreatePresetVoiceRequest, PreviewVoiceRequest, SpeechPreviewAudioChunk, VoiceLibraryRevision,

@@ -40,32 +40,32 @@ function ensureStage(): MermaidStageHandle | undefined {
   return stage;
 }
 
-function mountSvg(svgMarkup: string, dark: boolean) {
+function mountSvg(svgMarkup: string, theme: "light" | "dark") {
   const handle = ensureStage();
   if (!handle) return;
   if (!svgMarkup) {
-    handle.update("", dark);
+    handle.update("", theme);
     hasSvg.value = false;
     return;
   }
   hasSvg.value = true;
-  if (!handle.update(svgMarkup, dark)) hasSvg.value = false;
+  if (!handle.update(svgMarkup, theme)) hasSvg.value = false;
 }
 
 const renderNow = useDebounceFn(async () => {
   const current = ++renderNonce;
   const source = props.code.trim();
-  const dark = isDarkTheme();
+  const theme: "light" | "dark" = isDarkTheme() ? "dark" : "light";
   if (!source) {
     errorMessage.value = null;
-    mountSvg("", dark);
+    mountSvg("", theme);
     return;
   }
-  const rendered = await renderMermaidDiagram(source, dark);
+  const rendered = await renderMermaidDiagram(source, theme);
   if (current !== renderNonce) return;
   if (rendered.ok) {
     errorMessage.value = null;
-    mountSvg(rendered.svg, dark);
+    mountSvg(rendered.svg, theme);
   } else {
     errorMessage.value = rendered.error;
   }

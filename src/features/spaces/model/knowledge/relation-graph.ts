@@ -117,12 +117,12 @@ function unwindPath(previousNodeIdByNodeId: ReadonlyMap<string, string>, sourceI
 
 function matchesNode(node: SpaceCanvasNode, relationIndex: SpaceRelationIndex, filter: SpaceSavedViewFilter) {
   if (!isSpaceSemanticNode(node)) return false;
-  if (!matchesTextAndTags(node, filter)) return false;
+  if (!matchesQueryCriteria(node, filter)) return false;
   if (!matchesObjectFilters(node, filter)) return false;
   return matchesRelationFilters(node.id, relationIndex, filter);
 }
 
-function matchesTextAndTags(node: SpaceCanvasNode, filter: SpaceSavedViewFilter) {
+function matchesQueryCriteria(node: SpaceCanvasNode, filter: SpaceSavedViewFilter) {
   if (filter.text && !node.data.title.toLocaleLowerCase().includes(filter.text.toLocaleLowerCase()))
     return false;
   if (!filter.tags?.length) return true;

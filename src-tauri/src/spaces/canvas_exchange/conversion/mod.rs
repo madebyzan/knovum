@@ -10,7 +10,7 @@ use super::{
 };
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
-    nodes::contracts::InsertNode,
+    nodes::InsertNode,
     structure::{
         repository::SpaceStructureSnapshot, LocalTransform, Point, Size, SizingMode,
         StructureLayout, StructureNode,

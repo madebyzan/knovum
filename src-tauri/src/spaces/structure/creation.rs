@@ -1,4 +1,5 @@
-use crate::spaces::nodes::{contracts::InsertNode, fitted_content_size};
+use super::content_size::fitted_size as fitted_content_size;
+use crate::spaces::nodes::InsertNode;
 
 use super::planner::spatial::{local_from_world, world_transform};
 use super::planner::tree_policy::{require_editable, Index};

@@ -1,28 +1,55 @@
-pub(crate) mod actions;
-pub(crate) mod commands;
-mod content_size;
-pub(crate) mod contracts;
-mod derived;
-mod insert;
+pub(crate) mod derived;
+mod insert_rows;
 mod lifecycle;
 mod space_timestamp;
-mod update;
 
-pub(in crate::spaces) use content_size::fit_in_snapshot as fit_content_sizes_in_snapshot;
-pub(in crate::spaces) use content_size::fitted_size as fitted_content_size;
-pub(in crate::spaces) use content_size::is_pictured;
-pub(in crate::spaces) use content_size::sync_node_ids_in_transaction as sync_content_sizes_in_transaction;
-#[cfg(any(test, feature = "contract-codegen"))]
-pub(crate) use content_size::FOOTPRINTS as CONTENT_FOOTPRINTS;
-pub use insert::insert_many;
-pub(in crate::spaces) use insert::insert_rows_in_transaction;
-pub(in crate::spaces) use insert::insert_rows_with_actor;
-pub(in crate::spaces) use lifecycle::restore_in_transaction;
-pub(in crate::spaces) use lifecycle::trash_in_transaction;
-pub(in crate::spaces) use lifecycle::trash_in_transaction_with_actor;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+
+use crate::spaces::knowledge::indexing::KnowledgeChunkInput;
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[ts(export_to = "spaces/")]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum SizingMode {
+    Content,
+    Frame,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct InsertNode {
+    pub id: String,
+    pub kind: String,
+    pub initial_x: f64,
+    pub initial_y: f64,
+    pub width: f64,
+    pub height: f64,
+    pub sizing_mode: SizingMode,
+    #[serde(default)]
+    pub appearance: Option<Value>,
+    #[serde(default)]
+    pub file_subpath: Option<String>,
+    pub data: Value,
+    pub source_chunks: Vec<KnowledgeChunkInput>,
+}
+
+pub(in crate::spaces) fn tiptap_document(content: &str) -> Value {
+    let paragraphs = content
+        .lines()
+        .map(|line| {
+            if line.is_empty() {
+                json!({"type": "paragraph"})
+            } else {
+                json!({"type": "paragraph", "content": [{"type": "text", "text": line}]})
+            }
+        })
+        .collect::<Vec<_>>();
+    json!({"type": "doc", "content": paragraphs})
+}
+
+pub(in crate::spaces) use insert_rows::{insert_rows_in_transaction, insert_rows_with_actor};
+pub(in crate::spaces) use lifecycle::{
+    restore_in_transaction, trash_in_transaction, trash_in_transaction_with_actor,
+};
 pub(in crate::spaces) use space_timestamp::touch_updated_at;
-pub(in crate::spaces) use update::update_many;
-pub(in crate::spaces) use update::update_many_in_transaction;
-
-#[cfg(test)]
-pub(in crate::spaces) mod tests;

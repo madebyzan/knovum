@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   scheduleSpaceKnowledgeIndex: vi.fn<(spaceId: string) => void>(),
   statusListeners: new Map<string, Set<(status: string) => void>>(),
   changeListeners: new Map<string, Set<() => void>>(),
-  queryData: { value: { state: "ready", items: [] } as { state: string; items: unknown[] } | undefined },
+  queryData: { value: { state: "ready", matches: [] } as { state: string; matches: unknown[] } | undefined },
   toastError: vi.fn<(message: string) => void>(),
 }));
 
@@ -46,7 +46,7 @@ describe("related content resource preparation", () => {
     vi.clearAllMocks();
     mocks.statusListeners.clear();
     mocks.changeListeners.clear();
-    mocks.queryData.value = { state: "ready", items: [] };
+    mocks.queryData.value = { state: "ready", matches: [] };
     mocks.prepareTextEmbedding.mockResolvedValue(true);
   });
   afterEach(() => scope.stop());
@@ -112,7 +112,7 @@ describe("related content resource preparation", () => {
   });
 
   it("recovers from an unindexed result once the Space index reports ready", () => {
-    mocks.queryData.value = { state: "unindexed", items: [] };
+    mocks.queryData.value = { state: "unindexed", matches: [] };
     scope.run(() => useRelatedContent("space-1", "node-1"));
     for (const listener of mocks.statusListeners.get("space-1") ?? []) listener("ready");
     expect(mocks.invalidateQueries).toHaveBeenCalledOnce();

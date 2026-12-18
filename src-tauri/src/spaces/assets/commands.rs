@@ -1,23 +1,11 @@
 use std::{collections::BTreeSet, path::PathBuf};
 
 use crate::foundation::app_error::AppError;
-use crate::spaces::{
-    assets::{
-        access, external_open, files,
-        image::{document, preview},
-        reclamation,
-    },
-    enrichment,
+use crate::spaces::assets::{
+    access, external_open, files,
+    image::{document, preview},
+    reclamation,
 };
-
-#[tauri::command]
-pub async fn refresh_asset(
-    app: tauri::AppHandle,
-    space_id: String,
-    node_id: String,
-) -> Result<Option<serde_json::Value>, AppError> {
-    enrichment::refresh::refresh_node(&app, space_id, node_id).await
-}
 
 #[tauri::command]
 pub async fn open_asset(app: tauri::AppHandle, source_path: String) -> Result<(), AppError> {
@@ -30,7 +18,7 @@ pub async fn open_asset(app: tauri::AppHandle, source_path: String) -> Result<()
 #[tauri::command]
 pub async fn preview_asset(app: tauri::AppHandle, source_path: String) -> Result<(), AppError> {
     let source = access::authorize_spaces_asset(&app, &PathBuf::from(source_path))?;
-    Ok((crate::desktop::system_preview::open(app, source).await)?)
+    Ok((crate::platform_os::system_preview::open(app, source).await)?)
 }
 
 #[tauri::command]
@@ -43,7 +31,7 @@ pub async fn preview_image(
     let render_app = app.clone();
     let path =
         crate::foundation::blocking::run(move || preview::prepare(&render_app, document)).await?;
-    Ok((crate::desktop::system_preview::open(app, path).await)?)
+    Ok((crate::platform_os::system_preview::open(app, path).await)?)
 }
 
 #[tauri::command]

@@ -205,20 +205,22 @@ impl Drop for LeasedProcess {
     }
 }
 
-fn take_idle_or_preparation() -> (
-    Option<ResidentProcess>,
-    Option<tokio::sync::futures::OwnedNotified>,
-) {
+enum IdleSlot {
+    Ready(ResidentProcess),
+    Preparing(tokio::sync::futures::OwnedNotified),
+    Empty,
+}
+
+fn claim_idle_slot() -> IdleSlot {
     let mut state = pool_state();
     if let Some(resident) = state.idle.take() {
         state.generation = state.generation.wrapping_add(1);
-        return (Some(resident), None);
+        return IdleSlot::Ready(resident);
     }
-    let waiting = state
-        .preparing
-        .as_ref()
-        .map(|notify| Arc::clone(notify).notified_owned());
-    (None, waiting)
+    if let Some(notify) = state.preparing.as_ref() {
+        return IdleSlot::Preparing(Arc::clone(notify).notified_owned());
+    }
+    IdleSlot::Empty
 }
 
 /// Acquires a warm initialized Agent runtime process for `checkpoint_path` or starts a new one,
@@ -229,13 +231,17 @@ pub(crate) async fn acquire(
     checkpoint_path: &Path,
     host: Arc<dyn Host>,
 ) -> Result<LeasedProcess, String> {
-    let (mut cached, waiting) = take_idle_or_preparation();
-    if cached.is_none() {
-        if let Some(notified) = waiting {
+    let cached = match claim_idle_slot() {
+        IdleSlot::Ready(resident) => Some(resident),
+        IdleSlot::Preparing(notified) => {
             notified.await;
-            cached = take_idle_or_preparation().0;
+            match claim_idle_slot() {
+                IdleSlot::Ready(resident) => Some(resident),
+                IdleSlot::Preparing(_) | IdleSlot::Empty => None,
+            }
         }
-    }
+        IdleSlot::Empty => None,
+    };
     if let Some(mut resident) = cached {
         if resident.checkpoint_path == checkpoint_path && resident.process.is_alive() {
             resident.slot.bind(host);

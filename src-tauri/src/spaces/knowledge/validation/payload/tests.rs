@@ -24,7 +24,7 @@ fn video() -> serde_json::Value {
  {"id":"d51a4384-70ab-4b44-90cc-3bfcf0f5341f","assetId":"source","sourceInMs":1000,"sourceOutMs":3000,"timelineStartMs":0,"volume":1,"fadeInMs":0,"fadeOutMs":0,"transform":{"x":0,"y":0,"scale":1,"rotation":90,"opacity":1,"fit":"contain","flipHorizontal":true,"flipVertical":false}},
  {"id":"d51a4384-70ab-4b44-90cc-3bfcf0f5342f","assetId":"source","sourceInMs":5000,"sourceOutMs":8000,"timelineStartMs":1500,"volume":0.5,"fadeInMs":0,"fadeOutMs":0,"transform":{"x":0,"y":0,"scale":1,"rotation":0,"opacity":1,"fit":"cover","flipHorizontal":false,"flipVertical":false}}]},
  "transitions":[{"id":"6b2f3f4e-0f39-4a51-9d9a-6f0f2dd6f0a1","fromClipId":"d51a4384-70ab-4b44-90cc-3bfcf0f5341f","kind":"dissolve","durationMs":500}],
- "audioTrack":{"clips":[]},"textTrack":{"items":[]}
+ "audioTrack":{"clips":[]},"textTrack":{"overlays":[]}
 }"##).unwrap()
     })
 }

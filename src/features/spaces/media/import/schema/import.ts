@@ -12,7 +12,7 @@ export const importedMediaSchema = z
     intrinsicHeight: z.number().int().positive().max(100_000).nullable(),
     assetPath: z.string().min(1).max(4096),
     fileName: z.string().min(1).max(1024),
-    size: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+    sizeBytes: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
     modifiedAt: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
     sourceRevision: z.string().min(1).max(128),
     previewPath: z.string().min(1).max(4096).nullable(),

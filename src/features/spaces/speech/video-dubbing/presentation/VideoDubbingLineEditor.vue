@@ -7,7 +7,7 @@ import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
 import UiTextarea from "../../../../../shared/ui/UiTextarea.vue";
-import SpeechDeliveryInstructionField from "../../shared/presentation/SpeechDeliveryInstructionField.vue";
+import SpeechDeliveryInstructionField from "../../studio/presentation/SpeechDeliveryInstructionField.vue";
 import { milliseconds, type VideoLineDraft } from "../video-dubbing-draft";
 
 const TIME_INPUT_CLASS =

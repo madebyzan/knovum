@@ -178,11 +178,7 @@ async fn persist(
             serde_json::json!({"encoding":"relative-inverse-depth-u16-v1","modelSpecId":spec_id}),
         );
     }
-    request
-        .operation
-        .action()
-        .output()
-        .inherit(payload, source)?;
+    derived_output_for_action(request.operation.action()).inherit(payload, source)?;
     revision::apply(payload)?;
     crate::spaces::knowledge::validation::validate_node(tx, &request.space_id, "image", payload)
         .await?;
@@ -197,6 +193,21 @@ async fn persist(
         .await
         .map_err(db::sql_error)?;
     Ok(())
+}
+
+pub(crate) const fn derived_output_for_action(
+    action: super::contracts::ImageAction,
+) -> crate::spaces::derivation::inheritance::DerivedOutput {
+    use super::contracts::ImageAction;
+    use crate::spaces::derivation::inheritance::DerivedOutput;
+    match action {
+        ImageAction::Upscale => DerivedOutput::UpscaledImage,
+        ImageAction::RemoveBackground => DerivedOutput::BackgroundRemovedImage,
+        ImageAction::ExtractSelection => DerivedOutput::ExtractedObject,
+        ImageAction::GenerateDepth => DerivedOutput::DepthMap,
+        ImageAction::GenerateAngle => DerivedOutput::NewView,
+        ImageAction::RemoveObject => DerivedOutput::ObjectRemovedImage,
+    }
 }
 
 #[cfg(test)]

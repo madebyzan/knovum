@@ -12,7 +12,7 @@ import {
   CONTENT_FILL_PRESETS,
   type ContentFillPreset,
 } from "../../../../model/structure/schema/content-appearance";
-import { SECTION_MINIMUM_SIZE } from "../../../../model/structure/section-metrics";
+import { SECTION_MINIMUM_SIZE } from "../../../../model/structure/section-dimensions";
 import {
   NODE_ACTION_LABEL_CLASS,
   nodeActionLabelState,

@@ -17,8 +17,8 @@ use preview::{
 
 use super::assets::access;
 use super::enrichment;
-use crate::desktop::SOURCE_READER_WEBVIEW_LABEL;
 use crate::foundation::app_error::AppError;
+use crate::platform_os::reader_webview::SOURCE_READER_WEBVIEW_LABEL;
 
 const MAIN_WINDOW_LABEL: &str = "main";
 
@@ -74,7 +74,7 @@ fn validate_bounds(
     ))
 }
 
-fn open_or_navigate_child_webview(
+fn show_child_webview(
     app: &AppHandle,
     target: Url,
     bounds: &ReaderWebviewBounds,
@@ -134,7 +134,7 @@ pub async fn open_reader_webview(
 ) -> Result<(), AppError> {
     let target = parse_external_http_url(&url)?;
     clear_active_preview();
-    open_or_navigate_child_webview(&app, target, &bounds)
+    show_child_webview(&app, target, &bounds)
 }
 
 #[tauri::command]
@@ -160,19 +160,25 @@ pub async fn open_reader_asset_preview(
     let html_bytes = build_preview_html(kind, raw_bytes)?;
     let token = store_active_preview(html_bytes);
     let target = preview_document_url(&token)?;
-    open_or_navigate_child_webview(&app, target, &bounds)
+    show_child_webview(&app, target, &bounds)
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct UpdateReaderWebviewBoundsRequest {
+    bounds: ReaderWebviewBounds,
+    visible: bool,
 }
 
 #[tauri::command]
 pub async fn update_reader_webview_bounds(
     app: AppHandle,
-    bounds: ReaderWebviewBounds,
-    visible: bool,
+    request: UpdateReaderWebviewBoundsRequest,
 ) -> Result<(), AppError> {
     let Some(webview) = app.get_webview(SOURCE_READER_WEBVIEW_LABEL) else {
         return Ok(());
     };
-    if !visible {
+    if !request.visible {
         webview.hide().map_err(|error| {
             AppError::new(
                 crate::foundation::app_error::AppErrorCode::OperationFailed,
@@ -181,7 +187,7 @@ pub async fn update_reader_webview_bounds(
         })?;
         return Ok(());
     }
-    let (position, size) = validate_bounds(&bounds)?;
+    let (position, size) = validate_bounds(&request.bounds)?;
     webview.set_position(position).map_err(|error| {
         AppError::new(
             crate::foundation::app_error::AppErrorCode::OperationFailed,

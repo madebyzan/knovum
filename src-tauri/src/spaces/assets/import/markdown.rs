@@ -45,7 +45,7 @@ pub(super) fn import_markdown(
         preview_language: None,
         preview_path: None,
         extracted_text: None,
-        size: None,
+        size_bytes: None,
         modified_at: None,
         source_revision: None,
         processing_state: None,

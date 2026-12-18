@@ -1,7 +1,7 @@
 mod ass;
 mod audio;
 mod clip_filter;
-mod contracts;
+pub(crate) use crate::spaces::video_edit_model::contracts;
 mod filter_graph;
 pub(crate) mod fonts;
 mod media_source;
@@ -13,8 +13,8 @@ mod render;
 mod render_inputs;
 mod sources;
 mod start;
-mod timing;
-mod validation;
+pub(crate) use crate::spaces::video_edit_model::timing;
+pub(crate) use crate::spaces::video_edit_model::validation;
 mod waveform_peaks;
 
 #[cfg(test)]
@@ -29,7 +29,7 @@ pub use audio::{read as read_audio, stream_waveform};
 pub use contracts::{
     PrepareVideoEditProxyRequest, ReadVideoEditAudioRequest, RenderVideoEditRequest,
     StreamVideoEditWaveformRequest, VideoEditMediaSource, VideoEditProgress, VideoEditProject,
-    VideoEditWaveformChunk, PROJECT_VERSION,
+    VideoEditWaveformChunk,
 };
 pub(in crate::spaces) use validation::validate_project;
 
@@ -107,6 +107,9 @@ fn report(
     progress: u8,
 ) -> Result<(), String> {
     channel
-        .send(VideoEditProgress { stage, progress })
+        .send(VideoEditProgress {
+            stage,
+            progress_pct: progress,
+        })
         .map_err(|error| error.to_string())
 }

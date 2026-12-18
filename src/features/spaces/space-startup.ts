@@ -5,6 +5,8 @@ export function registerSpacesRunHost() {
   return registerSpaceRunHost(() => useSpaceStore());
 }
 
+export { navigateToSpaceNode } from "./session/node-navigation";
+
 export function commitSpacesNavigation() {
   return useSpaceStore().commitWorkspaceNavigation();
 }

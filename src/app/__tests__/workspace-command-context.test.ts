@@ -17,9 +17,9 @@ vi.mock("../../foundation/preferences/preferences-store", () => ({
   usePreferencesStore: () => ({
     workbench: {
       sidebarVisible: true,
-      sidebarWidth: 260,
+      sidebarWidthPx: 260,
       rightSidebarVisible: false,
-      rightSidebarWidth: 380,
+      rightSidebarWidthPx: 380,
     },
     setWorkbenchLayout: async () => {},
   }),

@@ -50,8 +50,7 @@ pub struct CompletionOutput {
     pub usage: Option<crate::ai::contracts::TokenUsage>,
 }
 
-#[derive(Debug, Serialize, Deserialize, ts_rs::TS)]
-#[ts(export_to = "ai/")]
+#[derive(Debug, Serialize, Deserialize)]
 #[serde(
     tag = "event",
     rename_all = "snake_case",

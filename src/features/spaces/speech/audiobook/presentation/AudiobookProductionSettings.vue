@@ -2,8 +2,8 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import PronunciationLexiconEditor from "../../shared/presentation/PronunciationLexiconEditor.vue";
-import SpeechSettingsDisclosure from "../../shared/presentation/SpeechSettingsDisclosure.vue";
+import PronunciationLexiconEditor from "../../studio/presentation/PronunciationLexiconEditor.vue";
+import SpeechSettingsDisclosure from "../../studio/presentation/SpeechSettingsDisclosure.vue";
 import type { useAudiobookDraft } from "../use-audiobook-draft";
 import AudiobookMetadataEditor from "./AudiobookMetadataEditor.vue";
 import AudiobookOutputSettings from "./AudiobookOutputSettings.vue";

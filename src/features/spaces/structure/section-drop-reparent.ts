@@ -3,7 +3,7 @@ import { maxBy } from "es-toolkit";
 import type { SpaceEditCommand } from "../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import type { SpacePoint } from "../../../shared/contracts/generated/spaces/SpacePoint";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
-import { SECTION_HEADER_HEIGHT } from "../model/structure/section-metrics";
+import { SECTION_HEADER_HEIGHT } from "../model/structure/section-dimensions";
 import { createStructureIndex, effectiveOperationRoots } from "../model/structure/structure-index";
 import { boundsForOperationRoots, type WorldBounds } from "../model/structure/world-bounds";
 

@@ -9,8 +9,8 @@ it("reuses canonical measurements across remounts and invalidates changed geomet
   Object.defineProperty(document, "fonts", { value: fonts, configurable: true });
   const metrics = shallowReactive({
     content: { type: "doc" },
-    width: 200,
-    fontSize: 14,
+    widthPx: 200,
+    fontSizePx: 14,
     scale: 1,
     alignment: "left",
   });
@@ -27,7 +27,7 @@ it("reuses canonical measurements across remounts and invalidates changed geomet
   first.unmount();
   const second = mount(component);
   expect(measurement.cachedHeight.value).toBe(140);
-  metrics.width = 240;
+  metrics.widthPx = 240;
   await nextTick();
   expect(measurement.required.value).toBe(true);
   measurement.record(120);

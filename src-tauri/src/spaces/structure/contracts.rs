@@ -118,13 +118,7 @@ pub(crate) struct Size {
     pub height: f64,
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize, ts_rs::TS)]
-#[serde(rename_all = "lowercase")]
-#[ts(export_to = "spaces/")]
-pub(crate) enum SizingMode {
-    Content,
-    Frame,
-}
+pub(crate) use crate::spaces::nodes::SizingMode;
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize, ts_rs::TS)]
 #[ts(export_to = "spaces/")]

@@ -1,5 +1,5 @@
 use super::{
-    repository::{discard_candidate, list_ready, load_candidate, load_record, mark_auditioned},
+    repository::{list_ready, load_candidate, load_record, mark_auditioned},
     DraftVoiceCandidateRequest, VoiceCandidate, WORKFLOW,
 };
 use crate::{foundation::app_error::AppError, spaces::db, spaces::runs::RunObservation};
@@ -76,7 +76,7 @@ pub(crate) async fn discard_candidate(
 ) -> Result<(), AppError> {
     super::require_uuid(&candidate_id, "Voice candidate identity")?;
     let pool = db::pool(&app).await?;
-    let assets = discard_candidate(pool, &candidate_id).await?;
+    let assets = super::repository::discard_candidate(pool, &candidate_id).await?;
     super::super::voice_assets::reclaim_unreferenced(&app, pool, assets)
         .await
         .map_err(|error| {

@@ -75,7 +75,7 @@ export interface CodeTokenSpan {
 async function codeTokens(
   code: string,
   normalizedLanguage: string,
-  dark: boolean,
+  theme: "light" | "dark",
 ): Promise<readonly (readonly ThemedToken[])[] | undefined> {
   const { highlighter, languages } = await getHighlighter();
   const loader = Object.hasOwn(languages, normalizedLanguage) ? languages[normalizedLanguage] : undefined;
@@ -86,7 +86,7 @@ async function codeTokens(
   }
   const result = highlighter.codeToTokens(code, {
     lang: normalizedLanguage,
-    theme: dark ? DARK_THEME : LIGHT_THEME,
+    theme: theme === "dark" ? DARK_THEME : LIGHT_THEME,
   });
   return result.tokens;
 }
@@ -95,9 +95,9 @@ async function codeTokens(
 export async function tokenizeCodeLines(
   code: string,
   normalizedLanguage: string,
-  dark: boolean,
+  theme: "light" | "dark",
 ): Promise<readonly string[] | undefined> {
-  const tokens = await codeTokens(code, normalizedLanguage, dark);
+  const tokens = await codeTokens(code, normalizedLanguage, theme);
   return tokens?.map(renderTokenLine);
 }
 
@@ -105,9 +105,9 @@ export async function tokenizeCodeLines(
 export async function tokenizeCodeSpans(
   code: string,
   normalizedLanguage: string,
-  dark: boolean,
+  theme: "light" | "dark",
 ): Promise<readonly CodeTokenSpan[] | undefined> {
-  const lines = await codeTokens(code, normalizedLanguage, dark);
+  const lines = await codeTokens(code, normalizedLanguage, theme);
   if (!lines) return undefined;
   const spans: CodeTokenSpan[] = [];
   for (const line of lines) {

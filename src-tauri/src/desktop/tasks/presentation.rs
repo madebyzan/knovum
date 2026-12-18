@@ -1,5 +1,5 @@
 use super::TaskHub;
-use crate::desktop::tasks::contracts::{DesktopTask, DesktopTaskState};
+use crate::platform_os::desktop_tasks::{DesktopTask, DesktopTaskState};
 use std::sync::atomic::Ordering;
 use tauri::{
     window::{ProgressBarState, ProgressBarStatus},
@@ -56,13 +56,7 @@ pub(super) fn notify<R: Runtime>(app: &AppHandle<R>, hub: &TaskHub, task: &Deskt
     if !background {
         return;
     }
-    let locale = match hub.locale.lock() {
-        Ok(locale) => *locale,
-        Err(error) => {
-            log::error!("Desktop task language is unavailable: {error}");
-            return;
-        }
-    };
+    let locale = crate::platform_os::locale::current_locale(app);
     let labels = match super::super::locale::labels(locale) {
         Ok(labels) => labels,
         Err(error) => {

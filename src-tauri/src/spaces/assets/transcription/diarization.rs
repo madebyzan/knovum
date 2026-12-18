@@ -78,7 +78,7 @@ pub(crate) async fn diarize_media(
         &mut |resources| {
             let update = MediaTranscriptionProgress {
                 stage: "preparingResources".into(),
-                progress: 0,
+                progress_pct: 0,
                 partial: None,
                 resources: Some(resources),
             };

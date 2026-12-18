@@ -1,6 +1,6 @@
 import { shallowRef } from "vue";
 
-import { SECTION_DEFAULT_SIZE } from "../../../model/structure/section-metrics";
+import { SECTION_DEFAULT_SIZE } from "../../../model/structure/section-dimensions";
 import { sectionDrawFrame } from "../../../structure/section-draw-candidates";
 import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
 

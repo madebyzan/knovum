@@ -6,7 +6,7 @@ import {
   normalizeImageGroupLayout,
   type ImageGroupFit,
   type ImageGroupLayout,
-  type LightboxImageItem,
+  type LightboxImage,
 } from "./image-group-layout";
 import { isDirectiveCloseLine, parseDirectiveOpenLine } from "./markdown-directives";
 import { isVideoMediaUrl, parsePendingMediaDirective } from "./markdown-media";
@@ -77,7 +77,7 @@ function isParagraphTriple(tokens: StateCore["tokens"], openIndex: number): bool
   );
 }
 
-function toImageItem(child: InlineChild): LightboxImageItem | null {
+function toImageItem(child: InlineChild): LightboxImage | null {
   const raw = child.attrGet("src");
   const src = raw === null ? "" : String(raw);
   if (!src || isVideoMediaUrl(src) || parsePendingMediaDirective(src)) return null;
@@ -87,9 +87,9 @@ function toImageItem(child: InlineChild): LightboxImageItem | null {
 function extractImagesFromParagraph(
   tokens: StateCore["tokens"],
   openIndex: number,
-): { images: LightboxImageItem[]; nextIndex: number } | null {
+): { images: LightboxImage[]; nextIndex: number } | null {
   if (!isParagraphTriple(tokens, openIndex)) return null;
-  const images: LightboxImageItem[] = [];
+  const images: LightboxImage[] = [];
   for (const child of tokens[openIndex + 1]!.children ?? []) {
     if (child.type === "image") {
       const item = toImageItem(child);
@@ -102,8 +102,8 @@ function extractImagesFromParagraph(
   return images.length ? { images, nextIndex: openIndex + 3 } : null;
 }
 
-function collectImagesInRange(tokens: StateCore["tokens"], start: number, end: number): LightboxImageItem[] {
-  const images: LightboxImageItem[] = [];
+function collectImagesInRange(tokens: StateCore["tokens"], start: number, end: number): LightboxImage[] {
+  const images: LightboxImage[] = [];
   for (let i = start; i < end; i += 1) {
     const token = tokens[i]!;
     if (token.type !== "inline" || !token.children) continue;
@@ -119,7 +119,7 @@ function collectImagesInRange(tokens: StateCore["tokens"], start: number, end: n
 interface GroupTokenOptions {
   readonly layout: ImageGroupLayout;
   readonly fit: ImageGroupFit;
-  readonly images: readonly LightboxImageItem[];
+  readonly images: readonly LightboxImage[];
   readonly map?: [number, number] | null | undefined;
 }
 
@@ -163,7 +163,7 @@ function consumeParagraphRun(state: StateCore, startIndex: number, output: State
     output.push(source[startIndex]!);
     return startIndex + 1;
   }
-  const grouped: LightboxImageItem[] = [...firstPara.images];
+  const grouped: LightboxImage[] = [...firstPara.images];
   let cursor = firstPara.nextIndex;
   let lastMap = source[startIndex]?.map;
   while (cursor < source.length) {
@@ -207,7 +207,7 @@ export function registerImageGroupMarkdownPlugin(md: MarkdownIt): void {
   md.core.ruler.after("gfm_task_lists", "auto_image_groups", transformImageGroups);
   md.renderer.rules.image_group_rendered = (tokens, index) => {
     const meta = tokens[index]?.meta as
-      | { layout?: ImageGroupLayout; fit?: ImageGroupFit; images?: readonly LightboxImageItem[] }
+      | { layout?: ImageGroupLayout; fit?: ImageGroupFit; images?: readonly LightboxImage[] }
       | undefined;
     if (!meta?.images?.length) return "";
     return renderImageGroupHtml(

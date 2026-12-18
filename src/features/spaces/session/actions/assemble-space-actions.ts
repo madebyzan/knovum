@@ -10,8 +10,8 @@ import {
   updateSpaceScene,
 } from "../scenes/scene-actions";
 import type { SpaceState } from "../session-state";
+import { refreshSpace } from "../space-cache-reconciliation";
 import { favoriteSpace, unfavoriteSpace } from "../space-operations";
-import { refreshSpace } from "../space-session-actions";
 import type { SpaceSessionContext } from "../space-session-context";
 import { renameSpace } from "../space-title-actions";
 import { commitActiveSpaceSession, transitionActiveSpaceSession } from "../space-transition";

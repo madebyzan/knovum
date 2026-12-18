@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import type { WavPrecision } from "../../../../../shared/contracts/generated/spaces/WavPrecision";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
-import WavPrecisionSelect from "../../shared/presentation/WavPrecisionSelect.vue";
+import WavPrecisionSelect from "../../studio/presentation/WavPrecisionSelect.vue";
 
 defineProps<{ disabled: boolean }>();
 const format = defineModel<"wav" | "mp3" | "m4b">("format", { required: true });

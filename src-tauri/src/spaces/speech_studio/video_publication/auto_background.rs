@@ -19,11 +19,11 @@ use crate::{
     ai::local_runtime::separation::SeparationTargets,
     local_resources::model_catalog::LocalModelId,
     spaces::{
-        assets::source_separation::{
+        db,
+        speech_studio::source_separation::{
             media::pcm_wav_metadata,
             separate::{self, Requester, Separation},
         },
-        db,
     },
 };
 
