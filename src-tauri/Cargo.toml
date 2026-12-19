@@ -102,8 +102,8 @@ tokio = { version = "1.53.2", features = ["process", "io-util", "fs", "sync", "t
 uuid = { version = "1.27.0", features = ["v4"] }
 fnv = "1.0.7"
 lancedb = "=0.42.1"
-arrow-array = "59.3.3"
-arrow-schema = "59.3.3"
+arrow-array = "60.2.0"
+arrow-schema = "60.2.0"
 object_store = { version = "=0.14.2", default-features = false, features = ["aws"] }
 
 # Spaces knowledge server
