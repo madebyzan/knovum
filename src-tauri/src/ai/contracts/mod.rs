@@ -16,6 +16,7 @@ pub mod image_analysis;
 pub mod reference;
 pub mod security;
 pub mod target;
+pub mod task_target;
 pub mod usage_purpose;
 pub mod video;
 
@@ -39,6 +40,7 @@ pub use provider::{
 pub use reference::{ImageReference, MediaForm, MediaReference};
 pub use security::SecurityContext;
 pub use target::{ModelExecutionTarget, ModelTargetSelection};
+pub use task_target::{ExecutionSource, TaskExecutionTarget, TaskTarget, TaskTargetSelection};
 pub use usage_purpose::UsagePurpose;
 pub use video::{
     GeneratedVideo, VideoAspectRatio, VideoGenerationCapability, VideoGenerationInput,

@@ -8,7 +8,7 @@ import { useI18n } from "vue-i18n";
 import {
   formatImagePlainCaption,
   type LightboxImage,
-} from "../../../../shared/rich-content/image-group-layout";
+} from "../../../../shared/rich-content/markdown/image-group-layout";
 
 defineProps<{
   before: LightboxImage;

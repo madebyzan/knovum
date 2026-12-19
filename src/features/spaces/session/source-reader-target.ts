@@ -42,20 +42,20 @@ export const REFERENCE_READER_WIDTH_MIN_PERCENT = 32;
 export const REFERENCE_READER_WIDTH_MAX_PERCENT = 64;
 export const REFERENCE_SPLIT_MIN_WIDTH_PX = 620;
 
-export function clampSourceReaderWidth(size: number): number | undefined {
-  if (!Number.isFinite(size)) return undefined;
-  return clamp(Math.round(size * 10) / 10, SOURCE_READER_WIDTH_MIN, SOURCE_READER_WIDTH_MAX);
+export function clampSourceReaderWidth(widthPx: number): number | undefined {
+  if (!Number.isFinite(widthPx)) return undefined;
+  return clamp(Math.round(widthPx * 10) / 10, SOURCE_READER_WIDTH_MIN, SOURCE_READER_WIDTH_MAX);
 }
 
-export function clampSplitReaderWidth(size: number): number | undefined {
-  if (!Number.isFinite(size)) return undefined;
-  return clamp(Math.round(size * 10) / 10, SOURCE_READER_SPLIT_WIDTH_MIN, SOURCE_READER_SPLIT_WIDTH_MAX);
+export function clampSplitReaderWidth(widthPx: number): number | undefined {
+  if (!Number.isFinite(widthPx)) return undefined;
+  return clamp(Math.round(widthPx * 10) / 10, SOURCE_READER_SPLIT_WIDTH_MIN, SOURCE_READER_SPLIT_WIDTH_MAX);
 }
 
-export function clampReferenceReaderWidth(size: number): number | undefined {
-  if (!Number.isFinite(size)) return undefined;
+export function clampReferenceReaderWidth(widthPct: number): number | undefined {
+  if (!Number.isFinite(widthPct)) return undefined;
   return clamp(
-    Math.round(size * 10) / 10,
+    Math.round(widthPct * 10) / 10,
     REFERENCE_READER_WIDTH_MIN_PERCENT,
     REFERENCE_READER_WIDTH_MAX_PERCENT,
   );

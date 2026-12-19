@@ -8,14 +8,14 @@ use crate::foundation::app_error::AppError;
 use crate::spaces::{
     db,
     derivation::{inputs, pending_output, source_validation, CompletedDerivationOutput},
-    knowledge::model::revision,
+    knowledge::revision,
 };
 
 pub async fn start(
     app: &AppHandle,
     request: &DeriveImageRequest,
     engine: &str,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
 ) -> Result<(), AppError> {
     validation::request(request)?;
     let pool = db::pool(app).await?;
@@ -80,7 +80,7 @@ pub async fn complete(
     app: &AppHandle,
     request: &DeriveImageRequest,
     image: CanonicalImage,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<CompletedDerivationOutput, AppError> {
     let pool = db::pool(app).await?;
@@ -98,7 +98,7 @@ async fn complete_persistence(
     request: &DeriveImageRequest,
     image: &CanonicalImage,
     path: &Path,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<CompletedDerivationOutput, AppError> {
     let mut tx = db::begin_write(pool).await?;
@@ -158,7 +158,7 @@ async fn persist(
     crate::spaces::assets::published_asset::PublishedAsset {
         path: &asset_path,
         revision: image.digest.clone(),
-        size: Some(image.png.len() as u64),
+        size_bytes: Some(image.png.len() as u64),
         // An image is its own cover; the canvas renders the file itself.
         cover: None,
     }

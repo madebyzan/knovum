@@ -1,7 +1,11 @@
-import { Channel, type InvokeArgs } from "@tauri-apps/api/core";
-import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  clearTauriIpcMocks as clearMocks,
+  mockTauriIpc as mockIPC,
+  TauriChannel as Channel,
+  type TauriInvokeArgs as InvokeArgs,
+} from "../../../foundation/ipc/testing";
 import { deferred } from "../../../shared/__tests__/support/deferred";
 import type { RenderVideoEditRequest } from "../../../shared/contracts/generated/spaces/RenderVideoEditRequest";
 import type { VideoEditProgress } from "../../../shared/contracts/generated/spaces/VideoEditProgress";
@@ -25,7 +29,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("../session/space-store", () => ({ useSpaceStore: () => mocks.current }));
 vi.mock("vue-sonner", () => ({ toast: { error: mocks.toastError, success: mocks.toastSuccess } }));
-vi.mock("@tauri-apps/plugin-log", () => ({ error: mocks.logError }));
+vi.mock("../../../foundation/desktop/logger", () => ({ logDesktopError: mocks.logError }));
 vi.mock("../../../foundation/tasks/task-store", () => ({ useTaskStore: () => mocks.tasks }));
 vi.mock("../../../foundation/i18n/instance", () => ({ i18n: { global: { t: (key: string) => key } } }));
 

@@ -3,13 +3,13 @@ import { Server, Trash2 } from "@lucide/vue";
 import { shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { confirmAction } from "../../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { deleteMcpConnection } from "../../../../foundation/extensions/connection-operations";
 import { useSettingsLeaveContext } from "../../../../foundation/lifecycle/use-settings-leave-context";
 import { isApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";
 import type { ConnectorDefinition } from "../../../../shared/contracts/generated/extensions/ConnectorDefinition";
 import type { McpConnection } from "../../../../shared/contracts/generated/extensions/McpConnection";
-import { confirmAction } from "../../../../shared/ui/confirm-action";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import type { ExtensionDestination } from "../../navigation/extension-destination";
 import ExtensionAvailability from "../../presentation/ExtensionAvailability.vue";

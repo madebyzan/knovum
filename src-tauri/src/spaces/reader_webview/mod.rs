@@ -18,7 +18,7 @@ use preview::{
 use super::assets::access;
 use super::enrichment;
 use crate::foundation::app_error::AppError;
-use crate::platform_os::reader_webview::SOURCE_READER_WEBVIEW_LABEL;
+use crate::foundation::reader_webview::SOURCE_READER_WEBVIEW_LABEL;
 
 const MAIN_WINDOW_LABEL: &str = "main";
 

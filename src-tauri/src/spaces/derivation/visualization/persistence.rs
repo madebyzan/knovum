@@ -7,16 +7,16 @@ use tauri::AppHandle;
 use super::{validation, GenerateVisualizationRequest, VisualizationContent, VisualizationOutput};
 use crate::spaces::derivation::{inputs, pending_output, source_inputs};
 use crate::{
-    ai::tasks::TaskExecutionTarget,
+    ai::contracts::TaskExecutionTarget,
     foundation::app_error::AppError,
-    spaces::{assets::asset_directory, db, knowledge::model::revision},
+    spaces::{assets::asset_directory, db, knowledge::revision},
 };
 
 pub async fn start(
     app: &AppHandle,
     request: &GenerateVisualizationRequest,
     target: &TaskExecutionTarget,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
 ) -> Result<(), AppError> {
     validation::validate_request(request)?;
     let pool = db::pool(app).await?;
@@ -58,7 +58,7 @@ pub async fn complete(
     app: &AppHandle,
     request: &GenerateVisualizationRequest,
     generated: VisualizationContent,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<VisualizationOutput, AppError> {
     let (bytes, width, height) = validation::canonical_png(&generated.bytes)?;

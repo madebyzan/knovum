@@ -2,6 +2,7 @@
 #   filename:  agent_runtime.schema.json
 
 from ._internal import (
+    AgentChildRunInterrupt,
     AgentControl,
     AgentControlOperation,
     AgentExecute,
@@ -10,16 +11,16 @@ from ._internal import (
     AgentExecutionState,
     AgentInitialize,
     AgentInterrupt,
-    AgentInterruptVariant1,
-    AgentInterruptVariant2,
-    AgentInterruptVariant3,
+    AgentPauseInterrupt,
     AgentPruneThreads,
     AgentReady,
     AgentSkillFile,
+    AgentToolInterventionInterrupt,
     SkillFileEncoding,
 )
 
 __all__ = [
+    "AgentChildRunInterrupt",
     "AgentControl",
     "AgentControlOperation",
     "AgentExecute",
@@ -28,11 +29,10 @@ __all__ = [
     "AgentExecutionState",
     "AgentInitialize",
     "AgentInterrupt",
-    "AgentInterruptVariant1",
-    "AgentInterruptVariant2",
-    "AgentInterruptVariant3",
+    "AgentPauseInterrupt",
     "AgentPruneThreads",
     "AgentReady",
     "AgentSkillFile",
+    "AgentToolInterventionInterrupt",
     "SkillFileEncoding",
 ]

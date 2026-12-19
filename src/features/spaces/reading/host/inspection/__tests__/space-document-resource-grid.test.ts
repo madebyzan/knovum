@@ -6,8 +6,8 @@ import { i18n } from "../../../../../../foundation/i18n/instance";
 import type { DocumentResourceProjection } from "../presentation/document-resource-projection";
 import SpaceDocumentResourceGrid from "../presentation/SpaceDocumentResourceGrid.vue";
 
-vi.mock("@tauri-apps/api/core", () => ({
-  convertFileSrc: (path: string) => `asset://${path}`,
+vi.mock("../../../../../../foundation/desktop/asset-url", () => ({
+  toDesktopAssetUrl: (path: string) => `asset://${path}`,
 }));
 let viewportWidth = 320;
 const observers = new Set<TestResizeObserver>();

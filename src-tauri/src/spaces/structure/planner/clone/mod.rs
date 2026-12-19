@@ -7,7 +7,7 @@ use crate::spaces::structure::contracts::{LocalTransform, StructureNode};
 use crate::spaces::structure::edit_contract::SpacePoint;
 use crate::spaces::structure::planner::spatial::world_transform;
 use crate::spaces::structure::planner::tree_policy::{effective_roots, Index};
-use crate::spaces::structure::repository::SpaceStructureSnapshot;
+use crate::spaces::structure::SpaceStructureSnapshot;
 mod mapping;
 mod persistence;
 

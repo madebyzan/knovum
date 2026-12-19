@@ -31,11 +31,15 @@ pub(super) async fn resolve(
     let mut digests = BTreeMap::new();
     for engine in engines {
         let target = match engine.as_str() {
-            "moss_nano" => crate::local_resources::preparation::contracts::ResourcePreparationTarget::SpeechSynthesis,
-            "voxcpm2" => crate::local_resources::preparation::contracts::ResourcePreparationTarget::VoiceDesign,
+            "moss_nano" => {
+                crate::local_resources::preparation::ResourcePreparationTarget::SpeechSynthesis
+            }
+            "voxcpm2" => {
+                crate::local_resources::preparation::ResourcePreparationTarget::VoiceDesign
+            }
             _ => return Err("runtime_mismatch: speech engine has no resource profile".into()),
         };
-        crate::local_resources::preparation::prepare_models_for_job(
+        crate::local_resources::model_preparation::prepare_models_for_job(
             app,
             target,
             &format!("{job_id}:resources:{engine}"),

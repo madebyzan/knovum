@@ -1,8 +1,8 @@
 import { persistSpaceImageBytes } from "../../../assets/asset-operations";
-import { addPassageNode } from "../../../ingestion/files/passage-capture";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
 import type { PdfNormalizedRect } from "../../../model/reading/pdf-rect-geometry";
+import { addPassageNode } from "../../../session/import/passage-capture";
 import { buildSourceReaderLocator } from "../../../session/source-reader-target";
 import type { PdfReaderSession } from "./pdf-editor-params";
 

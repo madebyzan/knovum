@@ -40,7 +40,13 @@ export function useSpeechPreview() {
     listening.value = playing;
   });
 
-  function discard(path: string, reportFailure = true, expectedEpoch = errorEpoch) {
+  function discard(
+    path: string,
+    {
+      reportFailure = true,
+      expectedEpoch = errorEpoch,
+    }: { reportFailure?: boolean; expectedEpoch?: number } = {},
+  ) {
     void discardSpeechPreview(path).catch((cause) => {
       if (reportFailure && expectedEpoch === errorEpoch && !error.value) {
         error.value = getErrorMessage(cause);
@@ -50,12 +56,12 @@ export function useSpeechPreview() {
     });
   }
 
-  function clearPreview(reportCleanupFailure = true) {
+  function clearPreview({ reportCleanupFailure = true }: { reportCleanupFailure?: boolean } = {}) {
     audioQueue.stop();
     const path = preview.value?.path;
     preview.value = undefined;
     progress.value = undefined;
-    if (path) discard(path, reportCleanupFailure);
+    if (path) discard(path, { reportFailure: reportCleanupFailure });
   }
 
   function reset() {
@@ -67,7 +73,7 @@ export function useSpeechPreview() {
       });
     jobId.value = undefined;
     error.value = undefined;
-    clearPreview(false);
+    clearPreview({ reportCleanupFailure: false });
   }
 
   function clearJob(job: string) {
@@ -99,7 +105,7 @@ export function useSpeechPreview() {
 
   function commitPreviewOutput(output: SpeechAudioOutput, expectedJobId: string, previousPath?: string) {
     if (jobId.value !== expectedJobId) {
-      discard(output.path, false);
+      discard(output.path, { reportFailure: false });
       return;
     }
     preview.value = { ...output, source: toDesktopAssetUrl(output.path) };

@@ -1,8 +1,8 @@
 import { computed, inject, shallowRef, watch } from "vue";
 
-import type { MarkdownCitations } from "../../../../shared/rich-content/markdown-renderer";
-import { loadGroundedDocumentMetadata } from "../../derivation/derivation-metadata";
-import { useCitationHover } from "../../knowledge/presentation/use-citation-hover";
+import type { MarkdownCitations } from "../../../../shared/rich-content/markdown/renderer";
+import { loadGroundedDocumentProvenance } from "../../actions/derivation-provenance";
+import { useCitationHover } from "../../canvas/host/citations/use-citation-hover";
 import { findCitationTrigger, parseCitationLinkIndex } from "../../model/knowledge/citation-trigger";
 import { findGroundedCitation, groundedCitationPeekTarget } from "../../model/knowledge/grounded-citation";
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
@@ -42,9 +42,9 @@ export function useReadingCitations(node: () => SpaceCanvasNode | undefined) {
         return;
       }
       try {
-        const metadata = await loadGroundedDocumentMetadata(id);
+        const provenance = await loadGroundedDocumentProvenance(id);
         if (current !== requestNonce) return;
-        citations.value = metadata?.citations ?? [];
+        citations.value = provenance?.citations ?? [];
       } catch {
         if (current !== requestNonce) return;
         citations.value = [];

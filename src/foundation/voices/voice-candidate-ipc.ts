@@ -8,13 +8,13 @@ import { invokeCommand } from "../ipc/invoke-command";
 export function draftVoiceCandidate(request: DraftVoiceCandidateRequest) {
   return invokeCommand<RunObservation>("plugin:voices|draft_candidate", { request });
 }
-export function getVoiceCandidate(candidateId: string) {
+export function loadVoiceCandidate(candidateId: string) {
   return invokeCommand<VoiceCandidate>("plugin:voices|get_candidate", { candidateId });
 }
 export function listVoiceCandidates() {
   return invokeCommand<VoiceCandidate[]>("plugin:voices|list_candidates");
 }
-export function getActiveVoiceCandidateRun() {
+export function loadActiveVoiceCandidateRun() {
   return invokeCommand<RunObservation | null>("plugin:voices|get_active_candidate_run");
 }
 export function markVoiceCandidateAuditioned(candidateId: string) {

@@ -1,8 +1,9 @@
 use crate::{foundation::app_error::AppError, spaces::db};
 
 use super::{
-    contracts::{CreateSpeechProjectRequest, SpeechProjectOverview, SpeechProjectSnapshot},
+    contracts::{CreateSpeechProjectRequest, SpeechProjectOverview},
     project_config::ProjectOutputConfig,
+    project_snapshot::SpeechProjectSnapshot,
     repository,
 };
 

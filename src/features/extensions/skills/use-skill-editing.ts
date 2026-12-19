@@ -2,9 +2,9 @@ import { useMutation, useQuery } from "@tanstack/vue-query";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import { useSettingsEditorLeave } from "../../../foundation/lifecycle/use-settings-editor-leave";
 import type { SkillContent } from "../../../shared/contracts/generated/extensions/SkillContent";
-import { confirmAction } from "../../../shared/ui/confirm-action";
 import { skillQuery } from "../extension-queries";
 import { useExtensionChanges } from "../use-extension-changes";
 import { readSkill, createSkill, saveSkillRevision, deleteSkill } from "./skill-operations";

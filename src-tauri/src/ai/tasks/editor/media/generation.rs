@@ -12,10 +12,11 @@ use crate::{
         },
         channel::send_channel_event,
         contracts::{
-            ExecutionCapability, ImageAspectRatio, RoutingPurpose, VideoAspectRatio, VideoTaskInput,
+            ExecutionCapability, ImageAspectRatio, RoutingPurpose, TaskExecutionTarget,
+            VideoAspectRatio, VideoTaskInput,
         },
         settings,
-        tasks::{stream::TaskStreamEvent, TaskExecutionTarget},
+        tasks::stream::TaskStreamEvent,
     },
     documents::markdown_media::{
         persist_detected_image_bytes as persist_detected_bytes, persist_detected_video_bytes,

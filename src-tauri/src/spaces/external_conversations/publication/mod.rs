@@ -71,17 +71,6 @@ fn drain_committed_workspace(workspace: &Path) {
     }
 }
 
-pub(super) fn dimensions(kind: &str) -> (f64, f64) {
-    match kind {
-        "image" => (256.0, 156.0),
-        "video" => (304.0, 170.0),
-        "audio" => (288.0, 80.0),
-        "markdown" => (260.0, 184.0),
-        "code" => (304.0, 224.0),
-        _ => (256.0, 192.0),
-    }
-}
-
 async fn commit(
     pool: &sqlx::SqlitePool,
     conversation_id: &str,

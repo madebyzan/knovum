@@ -20,8 +20,7 @@ const mocks = vi.hoisted(() => ({
   logError: vi.fn<(message: string) => Promise<void>>(),
 }));
 
-vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
-vi.mock("@tauri-apps/plugin-log", () => ({ error: mocks.logError }));
+vi.mock("../../desktop/logger", () => ({ logDesktopError: mocks.logError }));
 vi.mock("../../ipc/invoke-command", () => ({ invokeCommand: mocks.invoke }));
 
 function platformEdits() {

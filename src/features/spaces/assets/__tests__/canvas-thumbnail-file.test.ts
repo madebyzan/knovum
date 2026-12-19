@@ -1,16 +1,19 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { clearTauriIpcMocks, mockTauriInvoke } from "../../../../foundation/ipc/testing";
 
 const mocks = vi.hoisted(() => ({
   invoke: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
 }));
-vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.invoke }));
 
 import { saveCanvasThumbnailBlob } from "../canvas-thumbnail-file";
 
 describe("managed canvas thumbnail file", () => {
   beforeEach(() => {
     mocks.invoke.mockReset().mockResolvedValue("/managed/spaces/assets/canvas-thumbnail-thumbnail-id.jpg");
+    mockTauriInvoke(mocks.invoke);
   });
+  afterEach(() => clearTauriIpcMocks());
 
   it("persists JPEG bytes rather than a Data URL", async () => {
     const path = await saveCanvasThumbnailBlob(

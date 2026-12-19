@@ -1,7 +1,7 @@
-import { Channel } from "@tauri-apps/api/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { invokeCommand } from "../../../../foundation/ipc/invoke-command";
+import { TauriChannel as Channel } from "../../../../foundation/ipc/testing";
 import { deferred } from "../../../../shared/__tests__/support/deferred";
 import type { SpacePackageProgress } from "../../../../shared/contracts/generated/spaces/SpacePackageProgress";
 import { cancelSpacePackageTransfer, exportSpacePackage } from "../transfer";
@@ -11,14 +11,9 @@ const bridge = vi.hoisted(() => ({
 }));
 
 vi.mock("../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: bridge.invoke }));
-vi.mock("@tauri-apps/api/core", () => ({
-  Channel: class {
-    onmessage: ((event: SpacePackageProgress) => void) | undefined;
-  },
-}));
-vi.mock("@tauri-apps/plugin-dialog", () => ({
-  open: vi.fn<() => Promise<null>>(),
-  save: vi.fn<() => Promise<null>>(),
+vi.mock("../../../../foundation/desktop/dialogs", () => ({
+  openDesktopFileDialog: vi.fn<() => Promise<null>>(),
+  saveDesktopFileDialog: vi.fn<() => Promise<null>>(),
 }));
 
 function admitted(channel: Channel<SpacePackageProgress>) {

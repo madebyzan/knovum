@@ -15,9 +15,11 @@ use tauri::{ipc::Channel, AppHandle};
 
 use crate::ai::{
     capabilities::video::{self, VideoGenerationRequest},
-    contracts::{ExecutionCapability, GeneratedVideo, VideoAspectRatio, VideoInputMode},
+    contracts::{
+        ExecutionCapability, ExecutionSource, GeneratedVideo, TaskExecutionTarget,
+        TaskTargetSelection, VideoAspectRatio, VideoInputMode,
+    },
     settings,
-    tasks::{ExecutionSource, TaskExecutionTarget, TaskTargetSelection},
 };
 use crate::spaces::derivation::source_inputs::SourceInput;
 
@@ -45,7 +47,7 @@ pub struct VideoOutput {
 }
 
 pub(super) async fn generate_for_action(
-    authority: super::action_execution::ExecutionAuthority,
+    authority: crate::spaces::derivation::contracts::ExecutionAuthority,
     app: AppHandle,
     request: GenerateVideoRequest,
     stages: Channel<String>,
@@ -70,7 +72,7 @@ async fn execute(
     target: &TaskExecutionTarget,
     stages: Channel<String>,
     cancellation: &tokio_util::sync::CancellationToken,
-    authority: &super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
 ) -> Result<VideoOutput, AppError> {
     let prepared = match preparation::start(app, request, target, authority).await {
         Ok(prepared) => prepared,

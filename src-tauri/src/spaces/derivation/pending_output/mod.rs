@@ -15,14 +15,14 @@ use serde_json::Value;
 use sqlx::{Sqlite, Transaction};
 use tauri::AppHandle;
 
-use super::action_execution::ExecutionAuthority;
 pub(crate) use super::placement::OutputPlacement;
 use super::placement::{self, DerivedCell};
 use super::relations;
 use crate::foundation::app_error::AppError;
+use crate::spaces::derivation::contracts::ExecutionAuthority;
 use crate::spaces::{
     db,
-    knowledge::{indexing::KnowledgeChunkInput, model::revision},
+    knowledge::{indexing::KnowledgeChunkInput, revision},
     nodes::{self, InsertNode},
     structure::{self, Size},
 };

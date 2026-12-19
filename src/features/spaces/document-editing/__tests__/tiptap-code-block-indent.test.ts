@@ -7,7 +7,7 @@ import { indentCodeBlock, outdentCodeBlock } from "../../rich-text/tiptap-code-b
 
 function createCodeEditor(code: string) {
   return new Editor({
-    extensions: [StarterKit.configure({ codeBlock: false }), createSpaceCodeBlockExtension(false)],
+    extensions: [StarterKit.configure({ codeBlock: false }), createSpaceCodeBlockExtension("static")],
     content: `<pre><code>${code}</code></pre>`,
   });
 }

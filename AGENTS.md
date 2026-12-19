@@ -19,7 +19,7 @@ Run the narrowest check while iterating; widen before merge:
 
 - **UI & visual system**: `DESIGN.md` (linted via `pnpm check:design`; runtime tokens in `src/styles/tokens.css`).
 - **Architecture & budget truth**: `.dependency-cruiser.cjs` (frontend), `src-tauri/src/architecture_tests.rs` (Rust L0–L5 DAG & command limits), `scripts/checks/line-budget.mjs` (line caps), `python/tests/test_architecture.py` (Python).
-- **Extension registries** (extend these instead of cross-layer `switch`/`match`/`v-if` trees): `src-tauri/src/local_resources/manifest.rs`, `src-tauri/src/ai/providers/descriptors.rs`, `src/features/spaces/model/content-kind-registry.ts`, `src/features/spaces/canvas/host/canvas-node-renderer-registry.ts`.
+- **Extension registries** (extend these instead of cross-layer `switch`/`match`/`v-if` trees): `src-tauri/src/local_resources/manifest/mod.rs`, `src-tauri/src/ai/providers/descriptors.rs`, `src/features/spaces/model/content-kind-registry.ts`, `src/features/spaces/canvas/host/canvas-node-renderer-registry.ts`.
 
 ## Boundaries
 

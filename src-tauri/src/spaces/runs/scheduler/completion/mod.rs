@@ -7,7 +7,7 @@ use super::resolution::{
 };
 use crate::spaces::{
     db,
-    runs::{run_rows::enum_text, AttemptClaim, WaitReason},
+    runs::{rows::enum_text, AttemptClaim, WaitReason},
 };
 
 mod resumption;

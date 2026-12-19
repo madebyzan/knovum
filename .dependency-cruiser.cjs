@@ -16,9 +16,9 @@ const featureIsolationRules = featureNames.map((featureName) => ({
 
 const spacesPresentation = "^src/features/spaces/.+/presentation(?:/|$)";
 const spacesL3 =
-  "commands|conversations|derivation|document-editing|export|image-editing|ingestion|knowledge|media|outline|package|reading|scenes|search|speech|translation|video-editing";
+  "conversations|derivation|document-editing|export|image-editing|ingestion|knowledge|media|outline|package|reading|scenes|search|speech|translation|video-editing";
 const spacesPersistence =
-  "^src/features/spaces/(?:canvas/konva/persistence|structure/(?:space-edit-operations|structure-transfer-operations|nodes/node-operations|relations/relation-operations)|credentials/credential-storage|knowledge/persistence|session/(?:scenes/scene-operations|space-operations)|search/global-search)(?:/|$|\\.ts$)";
+  "^src/features/spaces/(?:canvas/konva/persistence|structure/(?:space-edit-operations|structure-transfer-operations|nodes/node-operations|relations/relation-operations)|credentials/credential-storage|session/(?:knowledge/persistence|scenes/scene-operations|space-operations)|search/global-search)(?:/|$|\\.ts$)";
 
 module.exports = {
   forbidden: [
@@ -34,24 +34,17 @@ module.exports = {
     },
     {
       name: "renderer-has-no-document-generation-engine",
-      comment: "Document serialization belongs to Rust documents/generation; the Renderer submits intent.",
       from: { path: "^src(?:/|$)" },
       to: { path: "node_modules/(?:pptxgenjs|docx|pdfkit)(?:/|$)" },
     },
     {
       name: "renderer-has-no-sql-client",
-      comment: "SQLite authority is Rust-only; WebView code may not import the Tauri SQL client.",
       from: { path: "^src(?:/|$)" },
       to: { path: "node_modules/@tauri-apps/plugin-sql(?:/|$)" },
     },
     {
       name: "tauri-is-confined-to-foundation-facade",
-      comment:
-        "Tauri SDK and plugin packages may only be imported inside src/foundation/desktop or src/foundation/ipc.",
-      from: {
-        path: "^src/(?!foundation/(?:desktop|ipc)(?:/|$))",
-        pathNot: "(?:^|/)__tests__/",
-      },
+      from: { path: "^src/(?!foundation/(?:desktop|ipc)(?:/|$))" },
       to: { path: "node_modules/(?:@tauri-apps|tauri-plugin-)" },
     },
     {
@@ -95,7 +88,7 @@ module.exports = {
       comment:
         "Components and presentation consume capability operations; IPC transport and persistence belong to their owners.",
       from: {
-        path: "(?:[.]vue$|^src/shell/|^src/features/[^/]+/.+/presentation/)",
+        path: ["[.]vue$", "^src/shell/", "^src/features/.+/presentation/"],
         pathNot: "(?:^|/)__tests__/",
       },
       to: { path: ["^src/foundation/ipc(?:/|$)", "/persistence(?:/|$)", "-ipc\\.ts$", "/ipc\\.ts$"] },
@@ -137,7 +130,8 @@ module.exports = {
         path: [
           "^node_modules/(?:vue|pinia|konva|vue-konva|@vueuse)(?:/|$)",
           "^src/features/spaces/session(?:/|$)",
-          "^src/features/spaces/canvas/(?:host|konva|minimap|workbench)(?:/|$)",
+          "^src/features/spaces/canvas/(?:host|konva|minimap)(?:/|$)",
+          "^src/features/spaces/workbench(?:/|$)",
           spacesPresentation,
         ],
       },
@@ -150,15 +144,16 @@ module.exports = {
         pathNot: "(?:^|/)__tests__/",
       },
       to: {
-        path: `^src/features/spaces/(?:session|canvas/(?:host|konva|minimap|workbench)|workspace|${spacesL3})(?:/|$)`,
+        path: `^src/features/spaces/(?:actions|session|canvas/(?:host|konva|minimap)|commands|workbench|workspace|${spacesL3})(?:/|$)`,
       },
     },
     {
       name: "spaces-l2-session-does-not-depend-on-features-or-workbench",
-      comment: "Spaces L2 session store cannot depend on canvas UI host, L3 features, or L4 composition.",
-      from: { path: "^src/features/spaces/session(?:/|$)", pathNot: "(?:^|/)__tests__/" },
+      comment:
+        "Spaces L2 session and actions cannot depend on canvas UI host, L3 features, or L4 composition.",
+      from: { path: "^src/features/spaces/(?:actions|session)(?:/|$)", pathNot: "(?:^|/)__tests__/" },
       to: {
-        path: `^src/features/spaces/(?:canvas/(?:host|konva|minimap|workbench)|workspace|${spacesL3})(?:/|$)`,
+        path: `^src/features/spaces/(?:canvas/(?:host|konva|minimap)|commands|workbench|workspace|${spacesL3})(?:/|$)`,
       },
     },
     {
@@ -168,18 +163,24 @@ module.exports = {
         path: "^src/features/spaces/canvas/(?:host|konva|minimap)(?:/|$)",
         pathNot: "(?:^|/)__tests__/",
       },
-      to: { path: `^src/features/spaces/(?:canvas/workbench|workspace|${spacesL3})(?:/|$)` },
+      to: { path: `^src/features/spaces/(?:commands|workbench|workspace|${spacesL3})(?:/|$)` },
     },
     {
       name: "spaces-l3-features-do-not-depend-on-l4-composition",
       comment: "Spaces L3 vertical feature slices cannot depend on L4 canvas/workbench or workspace.",
       from: { path: `^src/features/spaces/(?:${spacesL3})(?:/|$)`, pathNot: "(?:^|/)__tests__/" },
-      to: { path: "^src/features/spaces/(?:canvas/workbench|workspace)(?:/|$)" },
+      to: { path: "^src/features/spaces/(?:commands|workbench|workspace)(?:/|$)" },
     },
     {
-      name: "spaces-canvas-workbench-does-not-depend-on-workspace",
-      comment: "Spaces canvas/workbench cannot depend on top-level workspace composition.",
-      from: { path: "^src/features/spaces/canvas/workbench(?:/|$)", pathNot: "(?:^|/)__tests__/" },
+      name: "spaces-l3-no-sibling-imports",
+      comment: "Spaces L3 vertical slices are isolated across siblings.",
+      from: { path: `^src/features/spaces/(${spacesL3})(?:/|$)`, pathNot: "(?:^|/)__tests__/" },
+      to: { path: `^src/features/spaces/(?!$1(?:/|$))(?:${spacesL3})(?:/|$)` },
+    },
+    {
+      name: "spaces-workbench-does-not-depend-on-workspace",
+      comment: "Spaces workbench/commands cannot depend on top-level workspace composition.",
+      from: { path: "^src/features/spaces/(?:commands|workbench)(?:/|$)", pathNot: "(?:^|/)__tests__/" },
       to: { path: "^src/features/spaces/workspace(?:/|$)" },
     },
     {
@@ -190,8 +191,7 @@ module.exports = {
     },
     {
       name: "konva-is-confined-to-the-spaces-adapter",
-      comment:
-        "Only the Spaces Konva adapters (canvas/konva and video-editing/stage) may depend on Konva packages.",
+      comment: "Only Spaces Konva adapters may depend on Konva packages.",
       from: {
         path: "^src/(?!features/spaces/(?:canvas/konva|video-editing/stage)(?:/|$))",
         pathNot: "(?:^|/)__tests__/",
@@ -206,7 +206,7 @@ module.exports = {
         pathNot: "(?:^|/)__tests__/",
       },
       to: {
-        path: "^src/features/spaces/canvas/konva/(?!host/CanvasSurfaceHost[.]vue$|viewport-zoom[.]ts$|persistence/)",
+        path: "^src/features/spaces/canvas/konva/(?!host/CanvasSurfaceHost[.]vue$|persistence/)",
       },
     },
     {
@@ -219,8 +219,7 @@ module.exports = {
     },
     {
       name: "konva-adapter-does-not-own-canvas-exchange",
-      comment:
-        "The Konva adapter implements neutral canvas editing and never parses or serializes exchange formats.",
+      comment: "Konva adapter never parses or serializes exchange formats.",
       from: {
         path: "^src/features/spaces/canvas/konva(?:/|$)",
         pathNot: "^src/features/spaces/canvas/konva/host(?:/|$)",
@@ -235,7 +234,7 @@ module.exports = {
     {
       name: "spaces-capability-budgets-do-not-depend-on-session",
       from: {
-        path: "^src/features/spaces/(?:enrichment/(?:concurrency-budget|processing-scheduler)|structure/indexing/index-scheduler|ingestion/files/import-transfer|media/run-local-media-task)[.]ts$",
+        path: "^src/features/spaces/(?:enrichment/(?:concurrency-budget|processing-scheduler)|structure/indexing/index-scheduler|assets/import-transfer|media/run-local-media-task)[.]ts$",
       },
       to: { path: "^src/features/spaces/session/" },
     },

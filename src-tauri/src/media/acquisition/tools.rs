@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
-use crate::local_resources::preparation::contracts::ResourcePreparationProgress;
+use crate::local_resources::preparation_progress::ResourcePreparationProgress;
 use crate::local_resources::tools;
 
 pub(crate) struct AcquisitionTools {

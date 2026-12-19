@@ -1,5 +1,6 @@
 import { toast } from "vue-sonner";
 
+import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { CreateGatewayClientRequest } from "../../../shared/contracts/generated/settings/CreateGatewayClientRequest";
 import type { CreatePairingChallengeRequest } from "../../../shared/contracts/generated/settings/CreatePairingChallengeRequest";
@@ -7,7 +8,6 @@ import type { GatewayClient } from "../../../shared/contracts/generated/settings
 import type { IssuedGatewayClient } from "../../../shared/contracts/generated/settings/IssuedGatewayClient";
 import type { UpdateGatewayClientRequest } from "../../../shared/contracts/generated/settings/UpdateGatewayClientRequest";
 import type { UpdateGatewaySettingsRequest } from "../../../shared/contracts/generated/settings/UpdateGatewaySettingsRequest";
-import { confirmAction } from "../../../shared/ui/confirm-action";
 import type { useLocalGateway } from "./use-local-gateway";
 
 export function createLocalGatewayActions(

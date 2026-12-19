@@ -12,9 +12,8 @@ use crate::{
     local_resources::model_catalog::LocalModelId,
     spaces::{
         commands::nodes::contracts::InsertNodesRequest, db,
-        derivation::action_execution::ExecutionAuthority,
-        enrichment::jobs::revision::visual_revision, knowledge::model::revision,
-        structure::repository,
+        derivation::contracts::ExecutionAuthority, enrichment::jobs::revision::visual_revision,
+        knowledge::revision, structure::repository,
     },
 };
 

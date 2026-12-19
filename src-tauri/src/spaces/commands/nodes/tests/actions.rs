@@ -1,7 +1,10 @@
 use serde_json::json;
 
 use crate::spaces::{
-    action_execution::node_actions::{create, delete, update},
+    action_execution::{
+        self,
+        node_actions::{create, delete, update},
+    },
     authorization::{Principal, PrincipalKind},
     db, structure,
 };
@@ -925,7 +928,7 @@ async fn create_node_normalizes_knovum_node_links_populates_wikilinks_and_suppor
         kind: PrincipalKind::BuiltinAgent,
         id: "task-links".into(),
     };
-    let sec_receipt = structure::actions::create_section(
+    let sec_receipt = action_execution::structure_actions::create_section(
         &mut init_tx,
         &principal,
         "s1",
@@ -1100,7 +1103,7 @@ async fn capture_webpage_deduplicates_normalized_urls_and_places_in_section() {
         kind: PrincipalKind::ExternalAgent,
         id: "client-1".into(),
     };
-    let sec = structure::actions::create_section(
+    let sec = action_execution::structure_actions::create_section(
         &mut init_tx,
         &principal,
         "s1",
@@ -1187,7 +1190,7 @@ async fn move_nodes_to_space_transfers_nodes_into_target_space_and_section() {
         kind: PrincipalKind::ExternalAgent,
         id: "client-move".into(),
     };
-    let target_sec = structure::actions::create_section(
+    let target_sec = action_execution::structure_actions::create_section(
         &mut init_tx,
         &principal,
         "s2",

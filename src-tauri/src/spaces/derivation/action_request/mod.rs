@@ -13,19 +13,19 @@ pub(super) async fn prepare(
     space_id: &str,
     parameters: &Value,
     snapshot: &Value,
-    authority: &super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
 ) -> Result<Value, AppError> {
     let definition = actions::require(action_id)?;
     let resolved =
         inputs::resolve(app, space_id, action_id, definition.min_inputs, snapshot).await?;
     let mut request = Map::new();
-    request.insert("inputs".into(), Value::Array(resolved.items.clone()));
+    request.insert("inputs".into(), Value::Array(resolved.input_nodes.clone()));
     if definition.routing_purpose.is_some() {
         let target = snapshot
             .get("targets")
             .and_then(|targets| targets.get(action_id))
             .ok_or("action-target-missing: select an execution target for this Action")?;
-        let target: crate::ai::tasks::TaskTargetSelection =
+        let target: crate::ai::contracts::TaskTargetSelection =
             serde_json::from_value(target.clone()).map_err(crate::spaces::db::json_error)?;
         let capability = definition
             .execution_capability

@@ -6,7 +6,7 @@ use super::super::inheritance::DerivedOutput;
 use super::super::video_output::{self, RenderedVideo};
 use super::super::{pending_output, CompletedDerivationOutput};
 use crate::foundation::app_error::AppError;
-use crate::spaces::{db, knowledge::model::revision};
+use crate::spaces::{db, knowledge::revision};
 
 pub struct VideoSubtitleSource {
     pub path: String,
@@ -17,7 +17,7 @@ pub async fn complete(
     pool: &SqlitePool,
     derivation_id: &str,
     output: RenderedVideo,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
     cancellation: &CancellationToken,
 ) -> Result<CompletedDerivationOutput, AppError> {
     let mut tx = db::begin_write(pool).await?;

@@ -9,7 +9,7 @@ use crate::spaces::structure::planner::section::layout::{
     SECTION_MARGIN, SECTION_MINIMUM_HEIGHT, SECTION_TITLE_CLEARANCE,
 };
 use crate::spaces::structure::planner::tree_policy::Index;
-use crate::spaces::structure::repository::SpaceStructureSnapshot;
+use crate::spaces::structure::SpaceStructureSnapshot;
 use crate::spaces::structure::{Size, StructureLayout};
 
 /// Align, distribute and auto-layout put roots where the person asked. An auto-layout Section's

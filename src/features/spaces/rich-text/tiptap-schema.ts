@@ -47,15 +47,16 @@ export interface RichTextSchemaOptions {
  */
 function createInteractiveBlockExtensions(options: RichTextSchemaOptions) {
   const { interactiveSurface, nodeViews } = options;
+  const mode = interactiveSurface ? "interactive" : "static";
   return [
-    createSpaceCodeBlockExtension(interactiveSurface, nodeViews?.codeBlock),
-    createCalloutExtension(interactiveSurface, nodeViews?.callout),
-    createToggleBlockExtension(interactiveSurface, nodeViews?.toggleBlock),
-    createSpaceImageExtension(interactiveSurface, nodeViews?.image),
-    createEditorialSplitExtension(interactiveSurface, nodeViews?.editorialSplit),
-    createImageGroupExtension(interactiveSurface, nodeViews?.imageGroup),
-    createTableOfContentsExtension(interactiveSurface, nodeViews?.tableOfContents),
-    createWikiLinkExtension(interactiveSurface, nodeViews?.wikiLink, options.wikiLinkResolvers),
+    createSpaceCodeBlockExtension(mode, nodeViews?.codeBlock),
+    createCalloutExtension(mode, nodeViews?.callout),
+    createToggleBlockExtension(mode, nodeViews?.toggleBlock),
+    createSpaceImageExtension(mode, nodeViews?.image),
+    createEditorialSplitExtension(mode, nodeViews?.editorialSplit),
+    createImageGroupExtension(mode, nodeViews?.imageGroup),
+    createTableOfContentsExtension(mode, nodeViews?.tableOfContents),
+    createWikiLinkExtension(mode, nodeViews?.wikiLink, options.wikiLinkResolvers),
   ];
 }
 
@@ -82,7 +83,7 @@ export function createRichTextSchemaExtensions(options: RichTextSchemaOptions) {
     FontSize,
     TextAlign.configure({ types: ["heading", "paragraph"] }),
     Typography,
-    ...createSpaceTableExtensions(options.interactiveSurface),
+    ...createSpaceTableExtensions(options.interactiveSurface ? "interactive" : "static"),
   ];
 }
 

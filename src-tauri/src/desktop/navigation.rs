@@ -5,7 +5,7 @@
 
 use tauri::{Runtime, Url, Webview};
 
-use crate::platform_os::reader_webview::{READER_PREVIEW_SCHEME, SOURCE_READER_WEBVIEW_LABEL};
+use crate::foundation::reader_webview::{READER_PREVIEW_SCHEME, SOURCE_READER_WEBVIEW_LABEL};
 
 pub(super) fn allows<R: Runtime>(webview: &Webview<R>, url: &Url) -> bool {
     if webview.label() == SOURCE_READER_WEBVIEW_LABEL {

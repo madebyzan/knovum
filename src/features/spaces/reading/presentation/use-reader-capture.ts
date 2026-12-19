@@ -8,17 +8,16 @@ import type { CanvasPoint } from "../../canvas/core/contracts/canvas-editor-port
 import { useCanvasSelectionProjection } from "../../canvas/host/use-canvas-selection-projection";
 import { useContextDock } from "../../canvas/host/use-context-dock";
 import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
-import { useConversationSessionStore } from "../../conversations/conversation-session-store";
-import { createSourceEvidence } from "../../ingestion/files/knowledge-capture";
-import { acceptsPassage, addPassageNode, appendPassage } from "../../ingestion/files/passage-capture";
-import { noteFromPlainText } from "../../ingestion/files/text-import";
-import { quotedFollowUp } from "../../model/conversations/answer-capture";
 import { knowledgeLocationLabel } from "../../model/knowledge/location-label";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { truncateUtf16 } from "../../model/text";
 import { currentCanvasEditor, getCanvasEditorSession } from "../../session/canvas/editor-session";
+import { useConversationHandoffStore } from "../../session/conversation-handoff-store";
+import { acceptsPassage, addPassageNode, appendPassage } from "../../session/import/passage-capture";
+import { noteFromPlainText } from "../../session/import/text-import";
 import { buildSourceReaderLocator } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
+import { createSourceEvidence } from "../knowledge-capture";
 import type { SourceReaderPassage } from "./use-reader-selection";
 
 const TITLE_UNITS = 40;
@@ -36,7 +35,7 @@ export function useReaderCapture(sourceNode: MaybeRefOrGetter<SpaceCanvasNode | 
   const store = useSpaceStore();
   const gate = useNodeOperationGate();
   const dock = useContextDock();
-  const conversationSession = useConversationSessionStore();
+  const conversationHandoff = useConversationHandoffStore();
   const { selectedNodes } = useCanvasSelectionProjection(() => store.nodes);
   const { t } = useI18n();
 
@@ -139,8 +138,7 @@ export function useReaderCapture(sourceNode: MaybeRefOrGetter<SpaceCanvasNode | 
       const source = toValue(sourceNode);
       if (!source) return;
       dock.openAsk();
-      conversationSession.addNodeAttachments([source.id]);
-      conversationSession.prompt = quotedFollowUp(passage.text, conversationSession.prompt);
+      conversationHandoff.queuePassageFollowUp(source.id, passage.text);
     },
     async copyPassage(passage: SourceReaderPassage) {
       await writeDesktopClipboardText(passage.text).catch((error: unknown) =>

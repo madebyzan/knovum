@@ -86,12 +86,17 @@ pub async fn branch_conversation(
     app: tauri::AppHandle,
     request: BranchConversationRequest,
 ) -> Result<String, AppError> {
+    let boundary = if request.include_boundary {
+        repository::BranchBoundary::Inclusive
+    } else {
+        repository::BranchBoundary::Exclusive
+    };
     Ok((repository::branch(
         crate::spaces::db::pool(&app).await?,
         &request.conversation_id,
         &request.source_branch_id,
         &request.through_message_id,
-        request.include_boundary,
+        boundary,
     )
     .await)?)
 }

@@ -6,7 +6,9 @@ import { defineComponent, h } from "vue";
 import { i18n } from "../../../../foundation/i18n/instance";
 import SpaceStructureTreeItem from "../presentation/SpaceStructureTreeItem.vue";
 
-vi.mock("@tauri-apps/plugin-log", () => ({ error: vi.fn<(message: string) => Promise<void>>() }));
+vi.mock("../../../../foundation/desktop/logger", () => ({
+  logDesktopError: vi.fn<(message: string) => Promise<void>>(),
+}));
 
 function render(saveName: (title: string) => Promise<unknown>) {
   const item = { id: "note", kind: "content" as const, locked: false, title: "Original" };

@@ -2,15 +2,15 @@ import type { JSONContent, MarkdownParseHelpers, MarkdownRendererHelpers, Markdo
 import { Table, TableCell, TableHeader, TableKit } from "@tiptap/extension-table";
 
 import {
-  formatTableCellMetaPrefix,
+  formatTableCellAttributePrefix,
   normalizeTableCellAlignment,
   normalizeTableCellTone,
-  parseTableCellMetaPrefix,
+  parseTableCellAttributePrefix,
   TABLE_CELL_ALIGNMENTS,
   TABLE_CELL_TONES,
   type TableCellAlignment,
   type TableCellTone,
-} from "../../../shared/rich-content/table-cell-attributes";
+} from "../../../shared/rich-content/markdown/table-cell-attributes";
 import { TableCellClickGuard, TableResizeGuard } from "./tiptap-table-click-guard";
 
 export { TABLE_CELL_ALIGNMENTS, TABLE_CELL_TONES, type TableCellAlignment, type TableCellTone };
@@ -66,7 +66,7 @@ function consumePrefixMetaToken(token: MarkdownToken, acc: ExtractedCellMeta): b
     return false;
   }
   const rawText = readRawTokenText(token);
-  const parsed = parseTableCellMetaPrefix(rawText);
+  const parsed = parseTableCellAttributePrefix(rawText);
   if (!parsed.backgroundColor && !parsed.textAlign) {
     acc.remaining.push(token);
     return !rawText.trim();
@@ -93,7 +93,7 @@ function extractLeadingCellMeta(tokens: readonly MarkdownToken[]): ExtractedCell
 
 function parseFallbackCellMeta(cell: MarkedTableCellToken) {
   if (cell.tokens && cell.tokens.length > 0) return { backgroundColor: null, textAlign: null };
-  return parseTableCellMetaPrefix(cell.text ?? "");
+  return parseTableCellAttributePrefix(cell.text ?? "");
 }
 
 function resolveMarkedCellAttrs(
@@ -164,7 +164,7 @@ function renderMarkdownCell(
   const bg = normalizeTableCellTone(cell.attrs?.backgroundColor);
   const align = normalizeTableCellAlignment(cell.attrs?.textAlign);
   const alignOverride = align && align !== columnAlign ? align : null;
-  const prefix = formatTableCellMetaPrefix(bg, alignOverride);
+  const prefix = formatTableCellAttributePrefix(bg, alignOverride);
   if (!prefix) return content;
   return content ? `${prefix} ${content}` : prefix;
 }
@@ -231,7 +231,8 @@ const SpaceTableHeader = TableHeader.extend({
   },
 });
 
-export function createSpaceTableExtensions(interactiveSurface: boolean) {
+export function createSpaceTableExtensions(mode: "interactive" | "static") {
+  const interactiveSurface = mode === "interactive";
   return [
     ...(interactiveSurface ? [TableResizeGuard] : []),
     TableKit.configure({ table: false, tableCell: false, tableHeader: false }),

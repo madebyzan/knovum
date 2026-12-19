@@ -1,13 +1,11 @@
 use crate::{
     ai::{
-        contracts::ExecutionCapability,
-        contracts::ModelExecutionTarget,
+        contracts::{ExecutionCapability, ModelExecutionTarget, TaskExecutionTarget},
         settings,
         tasks::{
             self,
             completion::TaskInput,
             translation::speech_rate::{estimate_duration_ms, requires_reduction},
-            TaskExecutionTarget,
         },
     },
     foundation::app_error::AppError,
@@ -149,7 +147,7 @@ async fn complete_once(
     )
     .await?;
     match &output.execution_source {
-        tasks::ExecutionSource::Model { provider, model }
+        crate::ai::contracts::ExecutionSource::Model { provider, model }
             if provider == &config.provider && model == &config.model => {}
         _ => return Err("invalid_output: video translation execution source differs".into()),
     }

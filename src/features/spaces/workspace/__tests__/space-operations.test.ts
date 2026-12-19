@@ -1,17 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { clearTauriIpcMocks, mockTauriInvoke } from "../../../../foundation/ipc/testing";
 import { deleteSpacePermanently } from "../../session/space-operations";
 
 const persistence = vi.hoisted(() => ({
   invoke: vi.fn<(command: string, args?: unknown) => Promise<unknown>>(),
 }));
 
-vi.mock("@tauri-apps/api/core", () => ({
-  invoke: persistence.invoke,
-}));
-
 describe("Space deletion operations", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockTauriInvoke(persistence.invoke);
+  });
+  afterEach(() => clearTauriIpcMocks());
 
   it("returns private asset paths collected by the atomic deletion", async () => {
     persistence.invoke.mockResolvedValue([

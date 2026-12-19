@@ -7,9 +7,10 @@ use super::{
     catalog::{MediaImportToolKind, ToolDescriptor},
     filesystem, ToolPreparationProgress,
 };
-use crate::local_resources::download;
-use crate::local_resources::preparation::contracts::ResourcePreparationStage;
-use crate::local_resources::preparation::RESOURCE_PREPARATION_CANCELLED;
+use crate::local_resources::{
+    download, preparation_progress::ResourcePreparationStage,
+    verification::RESOURCE_PREPARATION_CANCELLED,
+};
 
 pub(super) async fn install_tool<R: Runtime>(
     app: &AppHandle<R>,

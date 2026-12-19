@@ -3,14 +3,14 @@ import { TextSelection } from "@tiptap/pm/state";
 import { VueNodeViewRenderer } from "@tiptap/vue-3";
 import type { Component } from "vue";
 
+import { formatDirectiveAttrs, matchDirectiveBlock } from "../../../shared/rich-content/markdown/directives";
 import {
   normalizeImageGroupFit,
   normalizeImageGroupLayout,
   resolveImageGroupColumns,
   type ImageGroupFit,
   type ImageGroupLayout,
-} from "../../../shared/rich-content/image-group-layout";
-import { formatDirectiveAttrs, matchDirectiveBlock } from "../../../shared/rich-content/markdown-directives";
+} from "../../../shared/rich-content/markdown/image-group-layout";
 import {
   createImageGroupNormalizerPlugin,
   normalizeImageGroupsInState,
@@ -45,7 +45,8 @@ declare module "@tiptap/core" {
   }
 }
 
-export function createImageGroupExtension(interactive: boolean, nodeView?: Component) {
+export function createImageGroupExtension(mode: "interactive" | "static", nodeView?: Component) {
+  const interactive = mode === "interactive";
   return Node.create({
     name: "imageGroup",
     group: "block",

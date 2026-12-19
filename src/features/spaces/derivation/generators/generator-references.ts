@@ -1,5 +1,5 @@
+import { creationSources, type CreationSource } from "../../actions/catalog/creation-source";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import { creationSources, type CreationSource } from "../catalog/creation-source";
 
 /**
  * What a generator can make of a referenced node right now. A reference is held by node id and
@@ -16,10 +16,10 @@ export type ReferenceReading =
  * `working` is whether the node has work queued or running on it (import, analysis, indexing):
  * such a node is about to become readable, so it waits instead of being refused.
  */
-export function readReference(node: SpaceCanvasNode, working: boolean): ReferenceReading {
+export function readReference(node: SpaceCanvasNode, activity: "working" | "idle"): ReferenceReading {
   const [source] = creationSources([node]);
   if (source) return { state: "ready", source };
-  return working || arriving(node) ? { state: "preparing" } : { state: "unreadable" };
+  return activity === "working" || arriving(node) ? { state: "preparing" } : { state: "unreadable" };
 }
 
 /** A resource whose file is still being imported or processed; a failed one will not arrive. */

@@ -1,4 +1,4 @@
-use crate::platform_os::desktop_tasks::{DesktopTask, DesktopTaskState};
+use crate::foundation::desktop_tasks::{DesktopTask, DesktopTaskState};
 use sqlx::{Row, SqlitePool};
 
 pub(crate) async fn snapshot(pool: &SqlitePool) -> Result<Vec<DesktopTask>, String> {

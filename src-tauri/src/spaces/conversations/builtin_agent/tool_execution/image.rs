@@ -21,7 +21,7 @@ pub(super) async fn read_node(
     let Some(revision) = node["assetRevision"].as_str() else {
         return Ok(Vec::new());
     };
-    let asset = crate::spaces::assets::node_asset::resolve(app, node, revision).await?;
+    let asset = crate::spaces::assets::resolved_node_asset::resolve(app, node, revision).await?;
     let image = super::super::context::image_input_from_file(&asset.path).await?;
     Ok(vec![image])
 }

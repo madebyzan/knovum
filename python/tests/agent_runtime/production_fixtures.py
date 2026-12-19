@@ -5,6 +5,7 @@ from typing import Any
 from agent_runtime.sdk_fixtures import ScriptedModel
 
 from knovum_agent_runtime.budget import ModelBudget
+from knovum_agent_runtime.control import checkpoint_root_namespace
 from knovum_agent_runtime.model_binding import model_profile
 from knovum_agent_runtime.transport import HostRejectedError, wire_value
 
@@ -25,7 +26,7 @@ class LedgerHost:
             if any(state in {"unknown", "usage_unknown"} for state in self.states.values()):
                 raise HostRejectedError(-32000, "agent-runtime-model-admission-denied")
             self.states[value["requestId"]] = "requesting"
-            self.scopes[value["requestId"]] = value["graphNamespace"].rpartition("|")[0]
+            self.scopes[value["requestId"]] = checkpoint_root_namespace(value["graphNamespace"])
         elif method == "agentRuntime.completeModel":
             self.states[value["requestId"]] = "received" if value["inputTokens"] is not None else "usage_unknown"
         elif method == "agentRuntime.failModel":

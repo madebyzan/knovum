@@ -1,8 +1,5 @@
 mod audit;
-mod bridge_capture;
-mod bridge_http;
-mod bridge_knowledge;
-mod bridge_routes;
+mod bridge;
 mod commands;
 pub(crate) mod contracts;
 mod credentials;

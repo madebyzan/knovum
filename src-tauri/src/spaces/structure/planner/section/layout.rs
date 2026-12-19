@@ -1,7 +1,7 @@
 use crate::spaces::structure::edit_contract::SpaceRect;
 use crate::spaces::structure::planner::bounds::Bounds;
 use crate::spaces::structure::planner::tree_policy::Index;
-use crate::spaces::structure::repository::SpaceStructureSnapshot;
+use crate::spaces::structure::SpaceStructureSnapshot;
 use crate::spaces::structure::{Point, Size, StructureLayout, StructureNode};
 use std::collections::HashMap;
 

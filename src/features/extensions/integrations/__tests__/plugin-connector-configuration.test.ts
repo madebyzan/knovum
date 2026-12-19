@@ -1,8 +1,8 @@
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
-import type { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { flushPromises, mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
 
+import type { DesktopDialogOpenFn } from "../../../../foundation/desktop/testing";
 import { i18n } from "../../../../foundation/i18n/instance";
 import type { ConnectorDefinition } from "../../../../shared/contracts/generated/extensions/ConnectorDefinition";
 import { settingsLeaveCoordinatorKey } from "../../../../shared/contracts/settings-leave";
@@ -10,10 +10,10 @@ import PluginConnectorConfiguration from "../presentation/PluginConnectorConfigu
 
 const mocks = vi.hoisted(() => ({
   invoke: vi.fn<(command: string, payload?: Record<string, unknown>) => Promise<unknown>>(),
-  open: vi.fn<typeof openDialog>(),
+  open: vi.fn<DesktopDialogOpenFn>(),
 }));
 vi.mock("../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: mocks.invoke }));
-vi.mock("@tauri-apps/plugin-dialog", () => ({ open: mocks.open }));
+vi.mock("../../../../foundation/desktop/dialogs", () => ({ openDesktopFileDialog: mocks.open }));
 
 it("binds a user-selected installed executable without modifying the publisher declaration", async () => {
   const connector: ConnectorDefinition = {

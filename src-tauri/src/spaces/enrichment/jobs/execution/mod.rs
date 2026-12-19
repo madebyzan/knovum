@@ -12,7 +12,7 @@ use tokio::sync::{Semaphore, SemaphorePermit};
 
 use crate::foundation::app_error::AppError;
 use crate::{
-    ai::tasks::TaskTargetSelection, spaces::assets::transcription::MediaTranscriptionProgress,
+    ai::contracts::TaskTargetSelection, spaces::assets::transcription::MediaTranscriptionProgress,
 };
 
 use super::{job::EnrichmentJobType, EnqueueEnrichmentJobRequest};

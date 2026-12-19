@@ -66,9 +66,14 @@ function statusForGlobal(id: string) {
           :reset-label="t('settings.shortcuts.reset')"
           :customized-label="t('settings.shortcuts.customized')"
           @edit="
-            openRecorder(cmd.id, cmd.title, shortcutsStore.getEffectiveShortcut(cmd.id, cmd.shortcut), true)
+            openRecorder({
+              id: cmd.id,
+              title: cmd.title,
+              currentChord: shortcutsStore.getEffectiveShortcut(cmd.id, cmd.shortcut),
+              scope: 'global',
+            })
           "
-          @reset="handleReset(cmd.id, true)"
+          @reset="handleReset(cmd.id, 'global')"
         />
       </template>
     </UiSettingsSection>
@@ -90,8 +95,15 @@ function statusForGlobal(id: string) {
         :edit-label="t('settings.shortcuts.edit')"
         :reset-label="t('settings.shortcuts.reset')"
         :customized-label="t('settings.shortcuts.customized')"
-        @edit="openRecorder(cmd.id, cmd.title, shortcutsStore.getEffectiveShortcut(cmd.id, cmd.shortcut))"
-        @reset="handleReset(cmd.id)"
+        @edit="
+          openRecorder({
+            id: cmd.id,
+            title: cmd.title,
+            currentChord: shortcutsStore.getEffectiveShortcut(cmd.id, cmd.shortcut),
+            scope: 'local',
+          })
+        "
+        @reset="handleReset(cmd.id, 'local')"
       />
     </UiSettingsSection>
 

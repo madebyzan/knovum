@@ -22,7 +22,9 @@ export async function showSpaceRelationKindMenu(
   const t = i18n.global.t;
   await popupSpaceContextMenu(
     RELATION_KINDS.map((kind) =>
-      spaceCheckItem(t(`spaces.knowledge.relations.kinds.${kind}`), current === kind, () => update(kind)),
+      spaceCheckItem(t(`spaces.knowledge.relations.kinds.${kind}`), () => update(kind), {
+        checked: current === kind,
+      }),
     ),
   );
 }

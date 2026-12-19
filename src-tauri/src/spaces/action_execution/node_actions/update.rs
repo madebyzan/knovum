@@ -8,6 +8,7 @@ use super::{
 use crate::{
     foundation::app_error::AppError,
     spaces::{
+        action_execution::structure_actions,
         actions::catalog::parameters::UpdateNodeParameters,
         authorization::Principal,
         db,
@@ -15,10 +16,7 @@ use crate::{
         knowledge::events::EventActor,
         nodes,
         queries::knowledge_projection::load_single_node_membership,
-        structure::{
-            self,
-            node_updates::{self, NodeContentChange},
-        },
+        structure::node_updates::{self, NodeContentChange},
     },
 };
 
@@ -54,7 +52,7 @@ pub(crate) async fn execute(
     let mut edit_revision = None;
     if input.locked == Some(false) && currently_locked {
         edit_revision =
-            structure::actions::set_content_node_lock(tx, space_id, &node.id, false).await?;
+            structure_actions::set_content_node_lock(tx, space_id, &node.id, false).await?;
     }
 
     let mut after = node.before.clone();
@@ -112,7 +110,7 @@ pub(crate) async fn execute(
 
     if input.locked == Some(true) {
         if let Some(rev) =
-            structure::actions::set_content_node_lock(tx, space_id, &node.id, true).await?
+            structure_actions::set_content_node_lock(tx, space_id, &node.id, true).await?
         {
             edit_revision = Some(rev);
         }

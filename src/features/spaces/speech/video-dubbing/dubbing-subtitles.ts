@@ -1,6 +1,6 @@
 import { sumBy } from "es-toolkit";
 
-import { parseSubtitleCues } from "../../media/subtitle-codec";
+import { parseSubtitleCues } from "../../model/media/subtitle-codec";
 
 export interface DubbingSubtitle {
   startMs: number;

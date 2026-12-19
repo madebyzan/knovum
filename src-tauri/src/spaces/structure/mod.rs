@@ -1,4 +1,3 @@
-pub(crate) mod actions;
 mod appearance;
 mod clipboard;
 pub(crate) mod commands;
@@ -22,17 +21,20 @@ pub(crate) mod receipts;
 pub(crate) mod reclamation;
 pub(crate) mod repository;
 pub(crate) mod search;
+pub(crate) mod selection_transfer;
 mod validation;
 
 pub(crate) use contracts::{
-    LocalTransform, Point, RelationColor, RelationStyle, Size, SizingMode, StructureLayout,
-    StructureNode,
+    LocalTransform, Point, RelationColor, RelationStyle, Size, SizingMode, SpaceStructureSnapshot,
+    StructureLayout, StructureNode,
 };
 pub(crate) use edit_contract::SpaceEditSnapshotResponse;
 pub(crate) use placement::{
-    expand_section_frame_to_children, place_derived_content, place_in_section, place_new_content,
-    place_new_content_excluding, DerivedBlock, CONTENT_GAP,
+    expand_section_frame_to_children, move_structure_nodes_to_root, place_derived_content,
+    place_in_section, place_new_content, place_new_content_excluding,
+    place_structure_nodes_into_section, DerivedBlock, CONTENT_GAP,
 };
+pub(in crate::spaces) use planner::plan as plan_edit;
 pub(crate) use repository::initialize_empty_in_transaction;
 pub(crate) use validation::{validate_content_coverage, validate_space_snapshot};
 

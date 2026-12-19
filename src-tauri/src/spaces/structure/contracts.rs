@@ -185,3 +185,14 @@ impl StructureLayout {
         }
     }
 }
+
+/// Internal transaction snapshot of Space structure state. Accepts historical `snake_case`
+/// `relation_styles` via serde alias when replaying legacy payloads.
+#[derive(Clone, serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SpaceStructureSnapshot {
+    pub structure: Vec<StructureNode>,
+    pub layouts: Vec<StructureLayout>,
+    #[serde(alias = "relation_styles")]
+    pub relation_styles: Vec<RelationStyle>,
+}

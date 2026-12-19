@@ -40,7 +40,7 @@ pub struct InspectedFile {
     pub preview_text: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preview_language: Option<String>,
-    pub size: u64,
+    pub size_bytes: u64,
     pub modified_at: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entries: Option<Vec<ArchiveMember>>,

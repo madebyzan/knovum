@@ -4,7 +4,9 @@ mod window;
 
 use tauri::{AppHandle, Emitter, Manager, Runtime, State, Window, WindowEvent};
 
-pub(crate) use contracts::{QuickCaptureNavigatePayload, QuickCaptureOpenedPayload};
+pub(crate) use contracts::{
+    BlurGuardState, QuickCaptureHideFocus, QuickCaptureNavigatePayload, QuickCaptureOpenedPayload,
+};
 pub(crate) use window::QUICK_CAPTURE_WINDOW_LABEL;
 
 use crate::desktop::frontmost_app;
@@ -112,28 +114,28 @@ pub(crate) async fn open_quick_capture<R: Runtime>(app: AppHandle<R>) -> AppResu
 #[tauri::command]
 pub(crate) async fn hide_quick_capture<R: Runtime>(
     app: AppHandle<R>,
-    restore_focus: Option<bool>,
+    focus: QuickCaptureHideFocus,
 ) -> AppResult<()> {
-    hide(&app, restore_focus.unwrap_or(true));
+    hide(&app, matches!(focus, QuickCaptureHideFocus::Restore));
     Ok(())
 }
 
 #[tauri::command]
 pub(crate) fn set_quick_capture_blur_guard(
     state: State<'_, QuickCaptureState>,
-    active: bool,
+    blur_guard: BlurGuardState,
 ) -> AppResult<()> {
-    state.set_blur_guarded(active);
+    state.set_blur_guarded(matches!(blur_guard, BlurGuardState::Active));
     Ok(())
 }
 
 #[tauri::command]
 pub(crate) async fn resize_quick_capture<R: Runtime>(
     app: AppHandle<R>,
-    height: f64,
+    height_px: f64,
 ) -> AppResult<()> {
     if let Some(win) = app.get_webview_window(QUICK_CAPTURE_WINDOW_LABEL) {
-        window::resize(&win, height)
+        window::resize(&win, height_px)
             .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error))?;
     }
     Ok(())

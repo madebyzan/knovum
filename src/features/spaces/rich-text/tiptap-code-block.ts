@@ -5,7 +5,10 @@ import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { VueNodeViewRenderer } from "@tiptap/vue-3";
 import type { Component } from "vue";
 
-import { highlightCodeSpans, type CodeTokenSpan } from "../../../shared/rich-content/code-highlighter";
+import {
+  highlightCodeSpans,
+  type CodeTokenSpan,
+} from "../../../shared/rich-content/code-highlighting/highlighter";
 import { indentCodeBlock, outdentCodeBlock } from "./tiptap-code-block-indent";
 
 const SHIKI_PLUGIN_KEY = new PluginKey<DecorationSet>("codeBlockShiki");
@@ -136,7 +139,8 @@ function handleCodeBlockEnter(editor: { state: EditorView["state"]; view: Editor
   return true;
 }
 
-export function createSpaceCodeBlockExtension(interactive: boolean, nodeView?: Component) {
+export function createSpaceCodeBlockExtension(mode: "interactive" | "static", nodeView?: Component) {
+  const interactive = mode === "interactive";
   return CodeBlock.extend({
     addKeyboardShortcuts() {
       return {

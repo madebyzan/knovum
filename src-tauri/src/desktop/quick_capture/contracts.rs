@@ -17,3 +17,19 @@ pub(crate) struct QuickCaptureNavigatePayload {
     pub(crate) node_id: Option<String>,
     pub(crate) open_inbox: bool,
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export_to = "core/")]
+pub(crate) enum QuickCaptureHideFocus {
+    Restore,
+    Preserve,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export_to = "core/")]
+pub(crate) enum BlurGuardState {
+    Active,
+    Inactive,
+}

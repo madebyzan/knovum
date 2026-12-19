@@ -57,12 +57,12 @@ pub(super) fn remap(
                     }
                 }
             }
-            crate::spaces::knowledge::model::revision::apply(payload)?;
+            crate::spaces::knowledge::revision::apply(payload)?;
         }
         Some("markdown" | "note") => {
             if let Some(tiptap) = payload.get_mut("tiptapContent") {
                 if remap_tiptap_wikilinks(tiptap, node_id_by_source_id) {
-                    crate::spaces::knowledge::model::revision::apply(payload)?;
+                    crate::spaces::knowledge::revision::apply(payload)?;
                 }
             }
         }

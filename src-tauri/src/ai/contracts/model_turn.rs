@@ -14,8 +14,7 @@ pub enum ModelBinarySource {
     Url { url: String },
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, TS)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ModelRole {
     System,
@@ -55,8 +54,7 @@ pub enum ModelContentPart {
     },
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, TS)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelMessage {
     pub role: ModelRole,

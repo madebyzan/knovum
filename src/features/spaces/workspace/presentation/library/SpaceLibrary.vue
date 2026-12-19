@@ -83,7 +83,11 @@ function showSpaceMenu(space: Space) {
   void popupSpaceContextMenu([
     [spaceMenuItem(t("spaces.space.open"), () => store.openSpace(space.id))],
     [spaceMenuItem(t("spaces.space.rename"), () => beginRenaming(space))],
-    [spaceCheckItem(t("spaces.space.favorite"), space.favorite, () => store.toggleSpaceFavorite(space.id))],
+    [
+      spaceCheckItem(t("spaces.space.favorite"), () => store.toggleSpaceFavorite(space.id), {
+        checked: space.favorite,
+      }),
+    ],
     ...spaceMenuGroups(space),
     [spaceMenuItem(t("spaces.space.archive"), () => archiveSpace(space))],
   ]);

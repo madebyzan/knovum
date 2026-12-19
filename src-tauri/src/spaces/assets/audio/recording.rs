@@ -122,7 +122,7 @@ pub fn finish(session_id: &str) -> Result<PreparedAsset, String> {
     }
     validate_container(&staged.0, &mime_type)?;
     let mut snapshot = crate::file_inspection::inspect_file(&staged.0, &name)?;
-    if snapshot.kind != "audio" || snapshot.size != bytes_written {
+    if snapshot.kind != "audio" || snapshot.size_bytes != bytes_written {
         return Err("Recorded asset does not satisfy the audio publication contract".into());
     }
     let revision = crate::foundation::file_revision::content_revision(&staged.0)?;

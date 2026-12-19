@@ -14,11 +14,16 @@ pub async fn list_conversations(
     app: tauri::AppHandle,
     request: ListConversationsRequest,
 ) -> Result<Vec<Conversation>, AppError> {
+    let scope = if request.archived.unwrap_or(false) {
+        repository::ConversationArchiveScope::Archived
+    } else {
+        repository::ConversationArchiveScope::Active
+    };
     Ok((repository::list_conversations(
         crate::spaces::db::pool(&app).await?,
         &request.space_id,
         request.query.as_deref(),
-        request.archived.unwrap_or(false),
+        scope,
     )
     .await)?)
 }

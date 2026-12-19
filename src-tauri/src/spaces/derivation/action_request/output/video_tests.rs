@@ -6,7 +6,7 @@ use crate::spaces::derivation::subtitled_video::RenderSubtitledVideoRequest;
 #[test]
 fn automatic_action_projects_one_video_with_distinct_asset_and_knowledge_revisions() {
     let inputs = ResolvedInputs {
-        items: vec![],
+        input_nodes: vec![],
         nodes: vec![ResolvedNode {
             id: "video".into(),
             kind: "video".into(),

@@ -45,7 +45,7 @@ const virtualList = useVirtualListLayout({
   estimateSize: () => 88,
   getItemKey: (index) => `${props.node.id}:${blocks.value[index]?.id ?? index}`,
   overscan: 10,
-  gap: 16,
+  gapPx: 16,
   remeasureKey: () => [props.node.id, typography.proseStyle.value, blocks.value.length] as const,
 });
 const {

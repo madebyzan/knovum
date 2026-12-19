@@ -11,7 +11,7 @@ from typing import Any
 MANIFEST = "agent-manifest.json"
 
 
-def inventory(root: Path) -> list[dict[str, Any]]:
+def build_inventory(root: Path) -> list[dict[str, Any]]:
     boundary = root.resolve(strict=True)
     entries: list[dict[str, Any]] = []
     for path in sorted(root.rglob("*")):
@@ -44,9 +44,9 @@ def seal(root: Path, target: str) -> bytes:
     from sbom import write_sbom
 
     (root / "agent-sbom.cdx.json").unlink(missing_ok=True)
-    write_sbom(root, inventory(root))
+    write_sbom(root, build_inventory(root))
     manifest = json.dumps(
-        {"schemaVersion": 1, "target": target, "files": inventory(root)},
+        {"schemaVersion": 1, "target": target, "files": build_inventory(root)},
         ensure_ascii=False,
         sort_keys=True,
         separators=(",", ":"),
@@ -56,7 +56,7 @@ def seal(root: Path, target: str) -> bytes:
 
 
 def verify(root: Path, trusted: bytes) -> None:
-    if (root / MANIFEST).read_bytes() != trusted or inventory(root) != json.loads(trusted)["files"]:
+    if (root / MANIFEST).read_bytes() != trusted or build_inventory(root) != json.loads(trusted)["files"]:
         raise ValueError("Agent distribution differs from the trusted build")
 
 

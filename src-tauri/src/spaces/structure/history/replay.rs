@@ -21,7 +21,7 @@ pub(in crate::spaces) async fn apply(
     if let Some(group_id) = group_id {
         return group::apply(tx, &group_id, space_id, current_revision, redo).await;
     }
-    let side = Side::of(redo);
+    let side = if redo { Side::After } else { Side::Before };
     apply_nodes(tx, space_id, &patch, side).await?;
     apply_relations(tx, &patch, side).await?;
     repository::rows::vacate(tx, space_id, &patch.structure_ids()).await?;

@@ -1,12 +1,12 @@
 import { openDesktopFileDialog } from "../../../foundation/desktop/dialogs";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
+import { safeExportFileName } from "../assets/export/naming";
+import type { ExportTarget } from "../assets/export/target";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { renderNodeMermaidDiagrams } from "./diagrams";
 import { nodeExportFormats } from "./formats";
-import { safeExportFileName } from "./naming";
 import { serializePayloadExport } from "./payloads";
 import { DEFAULT_EXPORT_FORMAT, selectionExportFormats } from "./selection-formats";
-import type { ExportTarget } from "./target";
 
 export function selectionExportTarget(spaceId: string, nodes: readonly SpaceCanvasNode[]): ExportTarget {
   const snapshot = [...nodes];

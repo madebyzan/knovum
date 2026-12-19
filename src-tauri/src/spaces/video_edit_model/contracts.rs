@@ -148,7 +148,7 @@ pub struct PrepareVideoEditProxyRequest {
     pub source: VideoEditMediaSource,
 }
 
-// A stretch of source audio, decoded to interleaved stereo `f32le` at `sample_rate`.
+// A stretch of source audio, decoded to interleaved stereo `f32le` at `sample_rate_hz`.
 #[derive(Deserialize, ts_rs::TS)]
 #[ts(export_to = "spaces/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -156,7 +156,8 @@ pub struct ReadVideoEditAudioRequest {
     pub source: VideoEditMediaSource,
     pub from_ms: u32,
     pub length_ms: u32,
-    pub sample_rate: u32,
+    #[serde(alias = "sampleRate")]
+    pub sample_rate_hz: u32,
 }
 
 #[derive(Deserialize, ts_rs::TS)]

@@ -123,8 +123,9 @@ export function resizedSectionFrame(
   frame: CanvasRect,
   corner: SectionResizeCorner,
   delta: CanvasPoint,
-  aspectLocked: boolean,
+  aspectMode: "locked" | "free",
 ): CanvasRect {
+  const aspectLocked = aspectMode === "locked";
   const west = corner.endsWith("west");
   const north = corner.startsWith("north");
   const dragged = {

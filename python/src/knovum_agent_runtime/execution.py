@@ -81,6 +81,9 @@ class Execution:
     def is_running(self) -> bool:
         return self.task is not None
 
+    def pause(self) -> None:
+        self.context.is_paused = True
+
     async def run(self) -> AgentExecutionObservation:
         self.task = asyncio.current_task()
         config: RunnableConfig = {

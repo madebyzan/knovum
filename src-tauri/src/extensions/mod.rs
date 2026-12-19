@@ -1,12 +1,20 @@
 pub(crate) mod availability;
+mod connector_lifecycle;
+mod connector_requirements;
 mod connectors;
 mod content;
 pub(crate) mod contracts;
 mod database;
 pub(crate) mod mcp;
+mod mcp_commands;
+pub(crate) mod mcp_invocation;
+mod mcp_protocol;
+mod plugin_lifecycle;
+mod plugin_packages;
 mod plugins;
 pub(crate) mod reclamation;
 pub(crate) mod recovery;
+mod skill_commands;
 mod skills;
 pub(crate) mod snapshots;
 
@@ -30,7 +38,7 @@ pub(crate) struct ExtensionState {
         HashMap<
             String,
             rmcp::transport::auth::AuthClient<
-                crate::extensions::mcp::http_client::BoundedHttpClient,
+                crate::extensions::mcp_protocol::http_client::BoundedHttpClient,
             >,
         >,
     >,
@@ -57,45 +65,45 @@ pub(crate) fn plugin() -> TauriPlugin<Wry> {
         })
         .invoke_handler(tauri::generate_handler![
             plugins::operations::cancel_plugin_operation,
-            plugins::commands::inspect_plugin_source,
-            plugins::commands::inspect_plugin_update,
-            plugins::commands::install_plugin,
-            plugins::commands::update_plugin,
-            plugins::commands::list_plugin_installations,
-            plugins::commands::enable_plugin,
-            plugins::commands::disable_plugin,
-            plugins::commands::uninstall_plugin,
+            plugin_lifecycle::commands::inspect_plugin_source,
+            plugin_lifecycle::commands::inspect_plugin_update,
+            plugin_lifecycle::commands::install_plugin,
+            plugin_lifecycle::commands::update_plugin,
+            plugin_lifecycle::commands::list_plugin_installations,
+            plugin_lifecycle::commands::enable_plugin,
+            plugin_lifecycle::commands::disable_plugin,
+            plugin_lifecycle::commands::uninstall_plugin,
             plugins::marketplaces::create_plugin_marketplace,
             plugins::marketplaces::refresh_plugin_marketplace,
             plugins::marketplaces::delete_plugin_marketplace,
             plugins::marketplaces::search_plugins,
-            skills::commands::list_skills,
-            skills::commands::read_skill,
-            skills::commands::read_skill_file,
-            skills::commands::create_skill,
-            skills::commands::save_skill_revision,
-            skills::commands::import_skill,
-            skills::commands::export_skill,
-            skills::commands::duplicate_skill,
-            skills::commands::enable_skill,
-            skills::commands::disable_skill,
-            skills::commands::delete_skill,
+            skill_commands::list_skills,
+            skill_commands::read_skill,
+            skill_commands::read_skill_file,
+            skill_commands::create_skill,
+            skill_commands::save_skill_revision,
+            skill_commands::import_skill,
+            skill_commands::export_skill,
+            skill_commands::duplicate_skill,
+            skill_commands::enable_skill,
+            skill_commands::disable_skill,
+            skill_commands::delete_skill,
             mcp::browsing::read_mcp_resource,
             mcp::browsing::get_mcp_prompt,
-            connectors::server_creation::create_mcp_server,
-            mcp::commands::create_mcp_connection,
-            mcp::commands::update_mcp_connection,
-            mcp::commands::list_mcp_connections,
-            mcp::commands::check_mcp_connection,
-            mcp::commands::delete_mcp_connection,
-            connectors::commands::list_connector_accounts,
-            connectors::definition_commands::list_connector_definitions,
-            connectors::definition_commands::update_connector_definition,
-            connectors::definition_commands::delete_connector_definition,
-            connectors::plugin_configuration::configure_plugin_connector,
-            connectors::commands::connect_account,
-            connectors::commands::cancel_connector_authorization,
-            connectors::commands::disconnect_account,
+            connector_lifecycle::server_creation::create_mcp_server,
+            mcp_commands::create_mcp_connection,
+            mcp_commands::update_mcp_connection,
+            mcp_commands::list_mcp_connections,
+            mcp_commands::check_mcp_connection,
+            mcp_commands::delete_mcp_connection,
+            connector_lifecycle::account_commands::list_connector_accounts,
+            connector_lifecycle::definition_commands::list_connector_definitions,
+            connector_lifecycle::definition_commands::update_connector_definition,
+            connector_lifecycle::definition_commands::delete_connector_definition,
+            connector_lifecycle::plugin_configuration::configure_plugin_connector,
+            connector_lifecycle::account_commands::connect_account,
+            connector_lifecycle::account_commands::cancel_connector_authorization,
+            connector_lifecycle::account_commands::disconnect_account,
             availability::get_availability,
         ])
         .build()

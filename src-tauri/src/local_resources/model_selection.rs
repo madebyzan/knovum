@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Runtime};
 use tauri_plugin_store::StoreExt;
 
-use super::model_catalog::{self, LocalModelCapability, LocalModelId};
+use super::model_catalog::{LocalModelCapability, LocalModelId};
 use crate::foundation::app_error::AppError;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -225,7 +225,7 @@ pub(crate) async fn select_local_model(
 ) -> Result<(), AppError> {
     let group =
         group(model).ok_or_else(|| AppError::invalid("This model has a fixed capability"))?;
-    let _usage = super::preparation::locks::resource_lock(
+    let _usage = super::model_preparation::locks::resource_lock(
         model
             .snapshot()
             .expect("Selectable models own a complete snapshot"),
@@ -233,9 +233,13 @@ pub(crate) async fn select_local_model(
     .read_owned()
     .await;
     crate::foundation::blocking::run(move || {
-        let status = model_catalog::inspect(&app, model)?;
-        if !status.verified {
-            return Err("Download and verify the model before selecting it".into());
+        let snapshot = model
+            .snapshot()
+            .ok_or("Local model is unavailable on this platform")?;
+        for kind in snapshot.models() {
+            if !super::models::status(&app, super::models::catalog::descriptor(*kind))?.verified {
+                return Err("Download and verify the model before selecting it".into());
+            }
         }
         let store = app
             .store("settings.json")

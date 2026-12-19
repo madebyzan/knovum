@@ -1,5 +1,5 @@
 use super::external_agent;
-use crate::ai::tasks::TaskTargetSelection;
+use crate::ai::contracts::TaskTargetSelection;
 use crate::foundation::app_error::AppError;
 use crate::spaces::conversations::{
     builtin_agent, ConversationTaskAccepted, ConversationTaskUpdate, SubmitConversationTaskRequest,

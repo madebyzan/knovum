@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Download, FileText } from "@lucide/vue";
-import { computed } from "vue";
+import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { formatBytes } from "../../../../../../shared/format/bytes";
@@ -8,13 +8,15 @@ import UiBadge from "../../../../../../shared/ui/UiBadge.vue";
 import UiDialog from "../../../../../../shared/ui/UiDialog.vue";
 import UiExpandableText from "../../../../../../shared/ui/UiExpandableText.vue";
 import UiIconButton from "../../../../../../shared/ui/UiIconButton.vue";
+import type { ExportTarget } from "../../../../assets/export/target";
+import { useExportRun } from "../../../../assets/export/use-export-run";
 import { spaceAssetSource } from "../../../../assets/node-preview-source";
+import { SPACE_CAPABILITY_COMPONENTS_KEY } from "../../../../canvas/host/presentation/space-capability-components";
 import SpaceRecognizedText from "../../../../enrichment/presentation/SpaceRecognizedText.vue";
-import SpaceExportMenu from "../../../../export/presentation/SpaceExportMenu.vue";
-import type { ExportTarget } from "../../../../export/target";
-import { useExportRun } from "../../../../export/use-export-run";
 import { knowledgeLocationLabelFromLocation } from "../../../../model/knowledge/location-label";
 import type { DocumentResourceProjection } from "./document-resource-projection";
+
+const capabilities = inject(SPACE_CAPABILITY_COMPONENTS_KEY, {});
 
 const open = defineModel<boolean>("open", { required: true });
 const props = defineProps<{
@@ -57,7 +59,12 @@ function cleanContext(context: string, altText: string | null): string {
     body-class="p-0 grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_340px] overflow-hidden"
   >
     <template #actions>
-      <SpaceExportMenu :target="exportTarget" @save="save">
+      <component
+        :is="capabilities.ExportMenu"
+        v-if="capabilities.ExportMenu"
+        :target="exportTarget"
+        @save="save"
+      >
         <template #trigger>
           <UiIconButton
             :label="t('common.export')"
@@ -68,7 +75,7 @@ function cleanContext(context: string, altText: string | null): string {
             <Download class="size-3.5" />
           </UiIconButton>
         </template>
-      </SpaceExportMenu>
+      </component>
     </template>
     <div
       class="relative flex h-full min-h-0 items-center justify-center overflow-hidden bg-surface-canvas/50 p-6 select-none"

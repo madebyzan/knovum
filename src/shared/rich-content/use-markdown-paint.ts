@@ -6,8 +6,8 @@ import {
   createMarkdownRenderer,
   type MarkdownCitations,
   type MarkdownRendererOptions,
-} from "./markdown-renderer";
-import { createMarkdownStream, type MarkdownFrame } from "./markdown-stream";
+} from "./markdown/renderer";
+import { createMarkdownStream, type MarkdownFrame } from "./markdown/stream";
 import { cleanupRichPreviewContainer, hydrateRichPreviewContainer } from "./rich-block-hydrator";
 
 const rendererPool = new Map<string, MarkdownIt>();

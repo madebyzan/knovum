@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { SpaceNodeAnnotation } from "../../knowledge/annotations/annotation-operations";
+import type { SpaceNodeAnnotation } from "../../canvas/host/annotations/annotation-operations";
 import { cellDecorationKey, indexSheetAnnotations, parseSpreadsheetRange } from "../spreadsheet-annotations";
 
 const COLUMNS = ["A", "B", "C", "D"] as const;

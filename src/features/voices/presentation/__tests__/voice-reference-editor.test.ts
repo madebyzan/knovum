@@ -15,8 +15,8 @@ const mocks = vi.hoisted(() => ({
   prepare: vi.fn<typeof prepareVoiceReference>(),
   cancel: vi.fn<(jobId: string) => Promise<void>>(),
 }));
-vi.mock("@tauri-apps/api/core", () => ({ convertFileSrc: (path: string) => path }));
-vi.mock("@tauri-apps/plugin-dialog", () => ({ open: mocks.open }));
+vi.mock("../../../../foundation/desktop/asset-url", () => ({ toDesktopAssetUrl: (path: string) => path }));
+vi.mock("../../../../foundation/desktop/dialogs", () => ({ openDesktopFileDialog: mocks.open }));
 vi.mock("../../../../foundation/voices/voice-ipc", () => ({ cancelSpeechGeneration: mocks.cancel }));
 vi.mock("../../../../foundation/voices/voice-reference-ipc", () => ({
   authorizeVoiceReferenceSource: mocks.authorize,

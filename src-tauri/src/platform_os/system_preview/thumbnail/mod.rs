@@ -2,8 +2,6 @@ use std::{fs, path::Path};
 
 use tokio_util::sync::CancellationToken;
 
-use crate::documents::rendering::PdfRenderer;
-
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(any(test, target_os = "macos", target_os = "windows"))]
@@ -29,9 +27,10 @@ pub(crate) fn save_owned(
     target: &Path,
     cancellation: &CancellationToken,
     claim_path: &mut dyn FnMut(&Path) -> Result<(), String>,
+    render_pdf_cover: &dyn Fn(&Path) -> Result<Vec<u8>, String>,
 ) -> Result<(), String> {
     if is_pdf(source) {
-        match save_pdf_cover(source, target, cancellation, claim_path) {
+        match save_pdf_cover(source, target, cancellation, claim_path, render_pdf_cover) {
             Ok(()) => return Ok(()),
             Err(error) if is_cancelled_error(&error) => return Err(error),
             Err(_) => {}
@@ -78,13 +77,13 @@ fn save_pdf_cover(
     target: &Path,
     cancellation: &CancellationToken,
     claim_path: &mut dyn FnMut(&Path) -> Result<(), String>,
+    render_pdf_cover: &dyn Fn(&Path) -> Result<Vec<u8>, String>,
 ) -> Result<(), String> {
     ensure_not_cancelled(cancellation)?;
-    let renderer = PdfRenderer::open(source)?;
-    let raster = renderer.render_cover_page(1)?;
+    let png_bytes = render_pdf_cover(source)?;
     ensure_not_cancelled(cancellation)?;
     let partial = claim_output_paths(target, claim_path)?;
-    let published = fs::write(&partial, &raster.bytes)
+    let published = fs::write(&partial, &png_bytes)
         .map_err(|error| format!("PDF thumbnail write failed: {error}"))
         .and_then(|()| ensure_not_cancelled(cancellation))
         .and_then(|()| fs::rename(&partial, target).map_err(|error| error.to_string()));

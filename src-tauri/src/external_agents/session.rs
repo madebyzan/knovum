@@ -1,4 +1,4 @@
-use std::{path::PathBuf, sync::Arc};
+use std::path::PathBuf;
 
 use agent_client_protocol::{
     schema::v1::{
@@ -12,9 +12,7 @@ use tokio_util::sync::CancellationToken;
 use crate::external_agents::ExternalAgentKind;
 use crate::foundation::app_error::{AppError, AppResult};
 
-pub use super::updates::AgentSessionUpdate;
-
-pub type AgentUpdateHandler = Arc<dyn Fn(AgentSessionUpdate) -> AppResult<()> + Send + Sync>;
+pub use super::updates::{AgentSessionUpdate, AgentUpdateHandler};
 
 pub fn run(
     kind: ExternalAgentKind,

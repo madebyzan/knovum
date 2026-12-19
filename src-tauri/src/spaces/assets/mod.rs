@@ -9,12 +9,12 @@ pub(crate) mod image_tensors;
 pub(crate) mod import;
 pub(crate) mod kind;
 pub(crate) mod media_analysis;
-pub(crate) mod node_asset;
 pub(crate) mod node_payload;
 pub(crate) mod preview_paths;
 pub(crate) mod published_asset;
 pub(crate) mod reclamation;
 mod references;
+pub(crate) mod resolved_node_asset;
 pub(crate) mod transcription;
 pub(crate) mod transfer;
 
@@ -100,7 +100,7 @@ pub(crate) fn snapshot_to_imported(
         preview_language: snapshot.preview_language,
         preview_path: None,
         extracted_text: None,
-        size_bytes: Some(snapshot.size),
+        size_bytes: Some(snapshot.size_bytes),
         modified_at: Some(snapshot.modified_at),
         source_revision: Some(revision),
         processing_state: None,

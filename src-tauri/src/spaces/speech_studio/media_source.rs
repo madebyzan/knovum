@@ -1,7 +1,16 @@
+use serde::{Deserialize, Serialize};
 use sqlx::{Sqlite, Transaction};
 
-use super::video_config::SpeechMediaSource;
 use crate::spaces::db;
+
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "spaces/")]
+pub struct SpeechMediaSource {
+    pub asset_path: String,
+    pub source_revision: String,
+    pub duration_ms: u64,
+}
 
 pub(crate) async fn is_owned(
     tx: &mut Transaction<'_, Sqlite>,

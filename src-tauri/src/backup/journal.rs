@@ -1,10 +1,10 @@
-use serde::{Deserialize, Serialize};
 use std::{
     collections::HashSet,
     io::Write,
     path::{Path, PathBuf},
 };
 
+pub use super::contracts::{Journal, JournalPhase, PublicationTarget};
 use super::{
     file_publication, journal_validation,
     paths::{self, AppPaths},
@@ -13,42 +13,9 @@ use super::{
 const FILE: &str = "restore-publication-v1.json";
 const JOURNAL_LIMIT: u64 = 64 * 1024;
 
-#[derive(Deserialize, Serialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct Journal {
-    pub phase: JournalPhase,
-    pub entries: Vec<PublicationTarget>,
-}
-
-#[derive(Clone, Copy, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub enum JournalPhase {
-    Prepared,
-    Committed,
-}
-
 pub enum ReconcileOutcome {
     None,
     RecoveredCommit { cleanup_warning: Option<String> },
-}
-
-#[derive(Deserialize, Serialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct PublicationTarget {
-    pub live: PathBuf,
-    pub staged: Option<PathBuf>,
-    pub rollback: PathBuf,
-    pub had_original: bool,
-    pub present: bool,
-}
-
-impl Journal {
-    pub fn prepared(entries: Vec<PublicationTarget>) -> Self {
-        Self {
-            phase: JournalPhase::Prepared,
-            entries,
-        }
-    }
 }
 
 pub fn write(paths: &AppPaths, journal: &Journal) -> Result<(), String> {

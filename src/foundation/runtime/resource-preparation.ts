@@ -19,7 +19,7 @@ export function isResourcePreparationCancelled(error: unknown): boolean {
   return decodeAppError(error)?.code === CANCELLED_CODE;
 }
 
-export interface ResourcePreparationHandle {
+interface ResourcePreparationHandle {
   completion: Promise<void>;
   cancel: () => Promise<void>;
 }

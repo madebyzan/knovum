@@ -104,7 +104,7 @@ watch(
             :class="reference.jobId && 'animate-spin motion-reduce:animate-none'"
             :stroke-width="1.6"
           />
-          <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact)]">{{
+          <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]">{{
             referenceActionLabel
           }}</span>
         </UiButton>

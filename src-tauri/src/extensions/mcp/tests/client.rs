@@ -173,7 +173,7 @@ async fn http_json_and_sse_use_the_same_official_catalog_and_interaction_contrac
                 .unwrap();
         });
         let uri = format!("http://{address}/mcp");
-        let http = super::super::endpoint::http_client(&uri, true)
+        let http = crate::extensions::mcp_protocol::endpoint::http_client(&uri, true)
             .await
             .unwrap();
         let interaction = Arc::new(UserInteraction::default());
@@ -182,7 +182,7 @@ async fn http_json_and_sse_use_the_same_official_catalog_and_interaction_contrac
         };
         let mut client = handler
             .serve(StreamableHttpClientTransport::with_client(
-                super::super::http_client::BoundedHttpClient(http),
+                crate::extensions::mcp_protocol::http_client::BoundedHttpClient(http),
                 StreamableHttpClientTransportConfig::with_uri(uri).reinit_on_expired_session(false),
             ))
             .await

@@ -6,7 +6,7 @@ use tokio::{sync::SemaphorePermit, task::JoinSet};
 
 pub(crate) use crate::spaces::enrichment::wake;
 
-use crate::{ai::tasks::TaskTargetSelection, foundation::app_error::AppError};
+use crate::{ai::contracts::TaskTargetSelection, foundation::app_error::AppError};
 
 use super::{
     execution::RunEnrichmentJobRequest,
@@ -200,7 +200,7 @@ async fn execute(
     app: &AppHandle,
     pool: &sqlx::SqlitePool,
     job: super::job::EnrichmentJobState,
-    target: Option<crate::ai::tasks::TaskTargetSelection>,
+    target: Option<crate::ai::contracts::TaskTargetSelection>,
     permit: SemaphorePermit<'static>,
 ) -> Result<(), String> {
     let update = EnrichmentJobUpdate {

@@ -1,6 +1,21 @@
 use std::path::{Path, PathBuf};
-use tauri::{AppHandle, Runtime};
+use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_fs::FsExt;
+
+pub(crate) struct MaintenanceShellHook<R: Runtime> {
+    pub(crate) set_progress: fn(&AppHandle<R>, Option<u8>) -> Result<(), String>,
+    pub(crate) finish_progress: fn(&AppHandle<R>, bool) -> Result<(), String>,
+    pub(crate) restart_for_maintenance: fn(&AppHandle<R>) -> !,
+}
+
+pub(super) fn report_progress<R: Runtime>(app: &AppHandle<R>, progress: Option<u8>) {
+    let Some(hook) = app.try_state::<MaintenanceShellHook<R>>() else {
+        return;
+    };
+    if let Err(error) = (hook.set_progress)(app, progress) {
+        log::warn!("failed to set maintenance progress: {error}");
+    }
+}
 
 use crate::foundation::app_error::{AppError, AppResult};
 use crate::foundation::maintenance_gate;
@@ -55,9 +70,7 @@ fn start<R: Runtime>(app: &AppHandle<R>) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         if has_work {
-            if let Err(error) = crate::desktop::set_maintenance_progress(&app, Some(5)) {
-                log::warn!("failed to set maintenance progress: {error}");
-            }
+            report_progress(&app, Some(5));
         }
         let maintenance = maintenance::run(&app).await;
         let succeeded = matches!(&maintenance, Ok(true));
@@ -67,8 +80,10 @@ fn start<R: Runtime>(app: &AppHandle<R>) {
         let outcome = maintenance.map(|_| ());
         maintenance_gate::finish(&app, outcome);
         if has_work {
-            if let Err(error) = crate::desktop::finish_maintenance_progress(&app, succeeded) {
-                log::warn!("failed to finish maintenance progress: {error}");
+            if let Some(hook) = app.try_state::<MaintenanceShellHook<R>>() {
+                if let Err(error) = (hook.finish_progress)(&app, succeeded) {
+                    log::warn!("failed to finish maintenance progress: {error}");
+                }
             }
         }
     });
@@ -129,7 +144,10 @@ fn schedule<R: Runtime>(app: &AppHandle<R>, operation: PendingOperation) -> Resu
         );
     }
     paths::write_pending(&paths, &operation)?;
-    crate::desktop::restart_for_maintenance(app)
+    let hook = app
+        .try_state::<MaintenanceShellHook<R>>()
+        .ok_or_else(|| "Maintenance shell restart hook is unavailable".to_owned())?;
+    (hook.restart_for_maintenance)(app)
 }
 
 #[tauri::command]

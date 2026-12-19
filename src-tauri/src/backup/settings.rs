@@ -6,7 +6,6 @@ use super::paths;
 const KEYS: &[&str] = &[
     "preferences",
     "ai.models",
-    "creation.library",
     "storage.objectStorage",
     "shortcuts",
     "speech.defaultVoiceProfileId",

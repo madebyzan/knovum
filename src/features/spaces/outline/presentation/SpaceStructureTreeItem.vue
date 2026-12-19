@@ -9,7 +9,7 @@ import { useI18n } from "vue-i18n";
 import { logDesktopError as logError } from "../../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
 import UiInput from "../../../../shared/ui/UiInput.vue";
-import type { OutlineTreeItem } from "./outline-tree-items";
+import type { OutlineTreeItem } from "./outline-tree-nodes";
 import SpaceOutlineTitle from "./SpaceOutlineTitle.vue";
 
 defineOptions({ inheritAttrs: false });

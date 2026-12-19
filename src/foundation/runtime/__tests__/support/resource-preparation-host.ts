@@ -14,7 +14,7 @@ export const resourceEngine = {
 export const resourceQuery = {
   invalidateLocalResources: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
 };
-export const logPlugin = { error: vi.fn<(message: string) => Promise<void>>() };
+export const logPlugin = { logDesktopError: vi.fn<(message: string) => Promise<void>>() };
 export const keyedI18n = { i18n: { global: { t: (key: string) => key } } };
 
 /** Each test starts with a fresh task store on fake timers. */

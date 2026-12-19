@@ -19,7 +19,7 @@ use std::future::Future;
 use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
-use super::{action_execution::ExecutionAuthority, failure, CompletedDerivationOutput};
+use super::{contracts::ExecutionAuthority, failure, CompletedDerivationOutput};
 use crate::foundation::app_error::AppError;
 pub(crate) use contracts::{ImageSet, ImageSetRequest};
 

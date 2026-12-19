@@ -3,7 +3,7 @@ import {
   setCurrentWindowTheme,
   type DesktopWindowTheme,
 } from "../../foundation/desktop/current-window";
-import { getHostLocale, getHostPlatform } from "../../foundation/desktop/host-platform";
+import { loadHostLocale, getHostPlatform } from "../../foundation/desktop/host-platform";
 import { createDesktopStore } from "../../foundation/desktop/key-value-store";
 import { ensureLocaleLoaded, i18n, systemLocale, type AppLocale } from "../../foundation/i18n/instance";
 import { decodePreferences, type Preferences } from "../../foundation/preferences/schema/preferences";
@@ -46,7 +46,7 @@ async function readPreferences(): Promise<Preferences> {
 
 async function resolveOsLocaleCached(): Promise<string | null> {
   if (cachedOsLocale === undefined) {
-    cachedOsLocale = await getHostLocale().catch(() => null);
+    cachedOsLocale = await loadHostLocale().catch(() => null);
   }
   return cachedOsLocale;
 }

@@ -10,6 +10,7 @@ pub(crate) mod index_writer;
 pub(crate) mod indexing_control;
 pub(crate) mod invalidation_outbox;
 pub(crate) mod lancedb_store;
+pub(crate) mod lexical;
 pub(crate) mod predicates;
 pub(crate) mod rebuild;
 pub(crate) mod related;

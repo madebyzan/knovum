@@ -37,6 +37,26 @@ function getChangedSrcFiles(root) {
   return changedFiles;
 }
 
+function collectAncestorDirs(files) {
+  if (!files) return null;
+  const dirs = new Set();
+  for (const rel of files) {
+    let dir = path.posix.dirname(rel);
+    while (dir && dir !== "." && dir.startsWith("src/")) {
+      dirs.add(dir);
+      dir = path.posix.dirname(dir);
+    }
+  }
+  return dirs;
+}
+
+function checkLineBudget(rel, source, limit, violations) {
+  const nonBlank = countNonBlankLines(source);
+  if (nonBlank > limit) {
+    violations.push(`${rel}: ${nonBlank} non-blank lines (max ${limit})`);
+  }
+}
+
 function walkTests(ctx, dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -47,6 +67,9 @@ function walkTests(ctx, dir) {
     const rel = toPosix(ctx.root, full);
     if (ctx.changedFiles && !ctx.changedFiles.has(rel)) continue;
     checkTestName(entry.name, rel, ctx.violations);
+    if (/\.tsx?$/u.test(entry.name)) {
+      checkLineBudget(rel, fs.readFileSync(full, "utf8"), ctx.maxTsLines, ctx.violations);
+    }
   }
 }
 
@@ -59,17 +82,15 @@ function auditFile(ctx, siblingDirNames, full, entry) {
   if (ctx.changedFiles && !ctx.changedFiles.has(rel)) return;
   ctx.checkedFiles += 1;
 
-  if (isTs) checkTypeScriptName(entry.name, rel, siblingDirNames, ctx.violations);
-  if (isVue) checkVueName(entry.name, rel, ctx.violations);
-
   const source = fs.readFileSync(full, "utf8");
-  if (isTs) checkTypeOnlyModelFile(entry.name, rel, source, ctx.violations);
-  if (isVue) {
+  if (isTs) {
+    checkTypeScriptName(entry.name, rel, siblingDirNames, ctx.violations);
+    checkTypeOnlyModelFile(entry.name, rel, source, ctx.violations);
+    checkLineBudget(rel, source, ctx.maxTsLines, ctx.violations);
+  } else {
+    checkVueName(entry.name, rel, ctx.violations);
     checkVueSfcSyntax(rel, source, ctx.violations);
-    const nonBlank = countNonBlankLines(source);
-    if (nonBlank > ctx.maxVueLines) {
-      ctx.violations.push(`${rel}: ${nonBlank} non-blank lines (max ${ctx.maxVueLines})`);
-    }
+    checkLineBudget(rel, source, ctx.maxVueLines, ctx.violations);
   }
   checkSourcePatterns(rel, source, ctx.violations);
   checkDesignTokens(rel, source, ctx.designTokens, ctx.violations);
@@ -89,7 +110,9 @@ function walkSourceTree(ctx, dir) {
       walkTests(ctx, full);
       continue;
     }
-    if (!ctx.changedFiles) checkDirectoryName(entry.name, toPosix(ctx.root, full), ctx.violations);
+    const relDir = toPosix(ctx.root, full);
+    if (!ctx.changedDirs || ctx.changedDirs.has(relDir))
+      checkDirectoryName(entry.name, relDir, ctx.violations);
     walkSourceTree(ctx, full);
   }
 }
@@ -97,6 +120,7 @@ function walkSourceTree(ctx, dir) {
 export function runFrontendAudit({
   root = path.resolve(import.meta.dirname, "../.."),
   maxVueLines = DEFAULT_LINE_LIMITS[".vue"],
+  maxTsLines = DEFAULT_LINE_LIMITS[".ts"],
   changedOnly = false,
 } = {}) {
   const repoRoot = path.resolve(root);
@@ -104,10 +128,13 @@ export function runFrontendAudit({
   if (!fs.existsSync(srcDir)) {
     return { checkedFiles: 0, violations: ["src: source directory not found"] };
   }
+  const changedFiles = changedOnly ? getChangedSrcFiles(repoRoot) : null;
   const ctx = {
     root: repoRoot,
     maxVueLines,
-    changedFiles: changedOnly ? getChangedSrcFiles(repoRoot) : null,
+    maxTsLines,
+    changedFiles,
+    changedDirs: collectAncestorDirs(changedFiles),
     designTokens: loadDesignTokenIndex(repoRoot),
     checkedFiles: 0,
     violations: [],
@@ -144,7 +171,9 @@ function reportAudit(auditReport, { format, changed }) {
     return;
   }
   const scope = changed ? "changed files" : `${auditReport.checkedFiles} file(s)`;
-  console.log(`Frontend audit passed (${scope}, max ${DEFAULT_LINE_LIMITS[".vue"]} Vue lines).`);
+  console.log(
+    `Frontend audit passed (${scope}, max ${DEFAULT_LINE_LIMITS[".vue"]} Vue / ${DEFAULT_LINE_LIMITS[".ts"]} TS lines).`,
+  );
 }
 
 function runCli() {

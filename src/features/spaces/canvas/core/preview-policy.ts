@@ -35,9 +35,9 @@ export function canvasPreviewPolicy(_zoomPercent: number, _nodeCount: number): C
 
 export function canvasNodePresentationContext(
   viewport: CanvasPreviewPolicy,
-  interactive: boolean,
+  mode: "interactive" | "preview",
 ): CanvasNodePresentationContext {
-  return { viewport, mode: interactive ? "interactive" : "preview" };
+  return { viewport, mode };
 }
 
 export function richPreviewZoomThreshold(nodeCount: number) {

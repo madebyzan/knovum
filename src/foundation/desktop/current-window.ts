@@ -17,7 +17,7 @@ async function runWindowAction<T>(operation: () => Promise<T>): Promise<T> {
   }
 }
 
-export function getCurrentWindowTheme(): Promise<DesktopWindowTheme | null> {
+export function loadCurrentWindowTheme(): Promise<DesktopWindowTheme | null> {
   return runWindowAction(() => getCurrentWindow().theme());
 }
 

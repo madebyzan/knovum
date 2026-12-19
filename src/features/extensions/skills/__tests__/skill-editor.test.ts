@@ -2,13 +2,16 @@ import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import {
+  activeConfirmation,
+  resolveConfirmation,
+} from "../../../../foundation/confirm-action/confirm-action";
 import { i18n } from "../../../../foundation/i18n/instance";
 import type { AgentExtensionAvailability } from "../../../../shared/contracts/generated/extensions/AgentExtensionAvailability";
 import {
   settingsLeaveCoordinatorKey,
   type SettingsLeaveParticipant,
 } from "../../../../shared/contracts/settings-leave";
-import { activeConfirmation, resolveConfirmation } from "../../../../shared/ui/confirm-action";
 import SkillOverview from "../presentation/SkillOverview.vue";
 import SkillSettings from "../presentation/SkillSettings.vue";
 

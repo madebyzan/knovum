@@ -1,13 +1,13 @@
 import { formatDurationMs } from "../../../foundation/media/format-duration";
 import { spaceCanvasOverviewSource, spaceNodePreviewSource } from "../assets/node-preview-source";
 import { knowledgeLocationLabel } from "../model/knowledge/location-label";
-import { matchLocatorFor } from "../model/knowledge/match-locator";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import type { SpaceRelation } from "../model/relations/relation";
 import type { StructureNode } from "../model/structure/schema/structure";
 import { truncateUtf16 } from "../model/text";
 import { sanitizeSearchText } from "./highlighted-snippet";
+import { matchLocatorFor } from "./match-locator";
 import type { ContentSearchMatch, StructureSearchMatch, UnifiedSearchMatch } from "./search-match";
 
 const MAX_EXCERPT_CHARS = 520;
@@ -212,9 +212,9 @@ function resolveMatchHeader(
 export function resolvePreviewHeader(
   preview: SearchPreviewTarget | null,
   defaultNode: SearchDefaultNodePreview | null,
-  showSpaceTitle: boolean,
-  translate: SearchTranslate,
+  options: { readonly showSpaceTitle: boolean; readonly translate: SearchTranslate },
 ): SearchPreviewHeader | null {
+  const { showSpaceTitle, translate } = options;
   if (preview) return resolveMatchHeader(preview.match, showSpaceTitle, translate);
   if (!defaultNode) return null;
   return {

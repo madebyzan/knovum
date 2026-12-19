@@ -2,11 +2,11 @@ import { useQuery } from "@tanstack/vue-query";
 import { compact } from "es-toolkit";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
-import { loadSpaceProvenance } from "../../../../knowledge/queries/use-space-provenance-query";
 import type { SpaceProvenance } from "../../../../model/knowledge/provenance";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import type { SpaceNodeKind } from "../../../../model/nodes/node-payload";
 import type { PdfNormalizedRect } from "../../../../model/reading/pdf-rect-geometry";
+import { loadSpaceProvenance } from "../../../../session/knowledge/queries/use-space-provenance-query";
 import { useSpaceStore } from "../../../../session/space-store";
 
 export interface PdfProvenanceLink {

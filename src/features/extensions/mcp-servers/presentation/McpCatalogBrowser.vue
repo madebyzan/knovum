@@ -6,7 +6,7 @@ import { computed, ref, shallowRef } from "vue";
 import { useClipboardCopy } from "../../../../foundation/desktop/use-clipboard-copy";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { promptArguments, resourceParameters } from "../../../../foundation/extensions/catalog-input";
-import { getMcpPrompt, readMcpResource } from "../../../../foundation/extensions/connection-operations";
+import { loadMcpPrompt, readMcpResource } from "../../../../foundation/extensions/connection-operations";
 import type { McpConnection } from "../../../../shared/contracts/generated/extensions/McpConnection";
 import type { McpConnectionCatalog } from "../../../../shared/contracts/generated/extensions/McpConnectionCatalog";
 import type { McpResourceSelection } from "../../../../shared/contracts/generated/extensions/McpResourceSelection";
@@ -40,7 +40,7 @@ const items = computed(() => {
 const reading = useMutation({
   mutationFn: async () => {
     if (kind.value === "prompt")
-      return getMcpPrompt(
+      return loadMcpPrompt(
         props.connection,
         props.catalog.digest,
         name.value,

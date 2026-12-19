@@ -11,9 +11,9 @@ import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
 import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import { knowledgeLocationLabel } from "../../model/knowledge/location-label";
 import type { SpaceProvenanceTargetKind } from "../../model/knowledge/provenance";
+import { attachProvenanceFromPeek, detachProvenance } from "../../session/knowledge/provenance-actions";
+import { useSpaceProvenanceQuery } from "../../session/knowledge/queries/use-space-provenance-query";
 import { useSpaceStore } from "../../session/space-store";
-import { attachProvenanceFromPeek, detachProvenance } from "../provenance-actions";
-import { useSpaceProvenanceQuery } from "../queries/use-space-provenance-query";
 
 const props = defineProps<{
   targetKind: SpaceProvenanceTargetKind;

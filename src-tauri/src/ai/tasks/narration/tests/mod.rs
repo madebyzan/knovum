@@ -1,5 +1,5 @@
 use super::*;
-use crate::ai::tasks::TaskTargetSelection;
+use crate::ai::contracts::TaskTargetSelection;
 
 fn request(mode: NarrationPreparationMode, text: &str) -> NarrationPreparationCommandRequest {
     NarrationPreparationCommandRequest {

@@ -84,6 +84,17 @@ def namespace_references(value: Any, owners: dict[str, str]) -> Any:
     }
 
 
+def variant_title(schema_name: str, variant: dict[str, Any], position: int) -> str:
+    base_name = schema_name.rsplit(".", 1)[-1]
+    type_const = variant.get("properties", {}).get("type", {}).get("const")
+    if isinstance(type_const, str) and type_const:
+        tag = "".join(word.capitalize() for word in type_const.split("_"))
+        if base_name.startswith("Agent"):
+            return f"{schema_name.rsplit('.', 1)[0]}.Agent{tag}{base_name.removeprefix('Agent')}"
+        return f"{schema_name}{tag}"
+    return f"{schema_name}Variant{position}"
+
+
 def generate_owned_contracts(capability: str, modules: dict[str, set[str]], schema_name: str) -> None:
     root = Path(__file__).resolve().parents[1]
     schema = json.loads((root / f"schemas/{capability}.schema.json").read_text())
@@ -95,7 +106,7 @@ def generate_owned_contracts(capability: str, modules: dict[str, set[str]], sche
     for name, definition in schema["$defs"].items():
         definition["title"] = name
         for position, variant in enumerate(definition.get("oneOf", []), start=1):
-            variant["title"] = f"{name}Variant{position}"
+            variant["title"] = variant_title(name, variant, position)
     schema["title"] = f"schema.{schema_name}"
     output = root / f"src/knovum_{capability}/contracts/generated"
     with tempfile.TemporaryDirectory(prefix="knovum-contracts-") as directory:

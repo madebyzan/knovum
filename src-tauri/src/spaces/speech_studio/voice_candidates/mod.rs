@@ -10,8 +10,8 @@ mod start;
 mod tests;
 
 pub use contracts::{
-    CreateCandidateVoiceRequest, DraftVoiceCandidateRequest, VoiceCandidate, VoiceCandidateSource,
-    VoiceCandidateStatus, VoiceModel,
+    DraftVoiceCandidateRequest, VoiceCandidate, VoiceCandidateSource, VoiceCandidateStatus,
+    VoiceModel,
 };
 use contracts::{ReferenceSourceSnapshot, VoiceCandidateStepConfiguration};
 pub(crate) use execution::execute;

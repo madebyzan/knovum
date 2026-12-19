@@ -4,7 +4,7 @@ export type SpaceSurface =
   | { kind: "document"; nodeId: string }
   | { kind: "video"; nodeId: string };
 
-export function spaceWorkbenchCapabilities(surface: SpaceSurface, hasSpace: boolean) {
-  const canvas = hasSpace && surface.kind === "canvas";
+export function spaceWorkbenchCapabilities(surface: SpaceSurface, spacePresence: "loaded" | "none") {
+  const canvas = spacePresence === "loaded" && surface.kind === "canvas";
   return { canvas, outline: canvas, rightSidebar: canvas };
 }

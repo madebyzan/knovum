@@ -1,8 +1,8 @@
+import { chooseExportDestination } from "../assets/export/destination";
+import { exportResource, exportTextFile } from "../assets/export/ipc";
+import { safeExportFileName } from "../assets/export/naming";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
-import { chooseExportDestination } from "./destination";
 import { renderNodeMermaidDiagrams } from "./diagrams";
-import { exportResource, exportTextFile } from "./ipc";
-import { safeExportFileName } from "./naming";
 import { serializePayloadExport } from "./payloads";
 
 export interface NodeExportOptions {

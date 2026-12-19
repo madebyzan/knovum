@@ -8,9 +8,6 @@ import type { WorkspaceDefinition } from "../../../shared/contracts/workspace-de
 import { useShellController } from "../../use-shell-controller";
 import WorkspaceLayout from "../WorkspaceLayout.vue";
 
-vi.mock("@tauri-apps/api/event", () => ({ listen: async () => () => {} }));
-vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
-vi.mock("@tauri-apps/plugin-log", () => ({ error: async () => {} }));
 vi.mock("../../../foundation/preferences/preferences-store", () => ({
   usePreferencesStore: () => ({
     restorePreviousWorkspace: true,
@@ -47,12 +44,12 @@ it("hides unavailable panel controls while retaining the user's requested layout
           h(WorkspaceLayout, {
             workspace,
             sidebarPinned: true,
-            sidebarWidth: 260,
+            sidebarWidthPx: 260,
             sidebarPreview: false,
             rightSidebarOpen: controller.rightSidebarOpen.value,
             rightSidebarExpanded: controller.rightSidebarExpanded.value,
             rightSidebarContentMounted: controller.rightSidebarContentMounted.value,
-            rightSidebarWidth: 380,
+            rightSidebarWidthPx: 380,
             edges: { leading: 260, sidebar: 260, trailing: controller.rightSidebarOpen.value ? 380 : 0 },
           });
       },

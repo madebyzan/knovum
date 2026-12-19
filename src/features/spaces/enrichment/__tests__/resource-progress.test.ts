@@ -8,15 +8,15 @@ import { ENRICHMENT_TASK_PRODUCER } from "../job-tasks";
 import { useEnrichmentJobObservation } from "../use-enrichment-job-observation";
 
 const mocks = vi.hoisted(() => ({
-  observe: undefined as ((event: { payload: EnrichmentJobUpdate }) => void) | undefined,
+  observe: undefined as ((payload: EnrichmentJobUpdate) => void) | undefined,
 }));
-vi.mock("@tauri-apps/api/event", () => ({
-  listen: vi.fn<
-    (name: string, callback: (event: { payload: EnrichmentJobUpdate }) => void) => Promise<() => void>
-  >(async (name, callback) => {
-    if (name === "knovum://enrichment/updated") mocks.observe = callback;
-    return () => {};
-  }),
+vi.mock("../../../../foundation/ipc/listen-event", () => ({
+  listenEvent: vi.fn<(name: string, callback: (payload: EnrichmentJobUpdate) => void) => Promise<() => void>>(
+    async (name, callback) => {
+      if (name === "knovum://enrichment/updated") mocks.observe = callback;
+      return () => {};
+    },
+  ),
 }));
 vi.mock("../enrichment-jobs-query", () => ({ refreshEnrichmentJobs: vi.fn<() => Promise<void>>() }));
 
@@ -41,21 +41,19 @@ it("projects the whole resource download budget onto the cancellable node task",
   );
   onTestFinished(() => scope.stop());
   mocks.observe!({
-    payload: {
-      jobId: "job",
-      spaceId: "space",
-      nodeId: "node",
-      jobType: "diarize_media_transcript",
-      createdAt: 1,
-      status: "running",
-      data: null,
-      error: null,
-      progress: {
-        stage: "preparingResources",
-        progressPct: 0,
-        partial: null,
-        resources: { stage: "downloading", downloaded: 512, total: 1024, percent: 50 },
-      },
+    jobId: "job",
+    spaceId: "space",
+    nodeId: "node",
+    jobType: "diarize_media_transcript",
+    createdAt: 1,
+    status: "running",
+    data: null,
+    error: null,
+    progress: {
+      stage: "preparingResources",
+      progressPct: 0,
+      partial: null,
+      resources: { stage: "downloading", downloaded: 512, total: 1024, percent: 50 },
     },
   });
   expect(tasks.tasks[0]).toMatchObject({ status: "running", progress: 50, cancellable: true });

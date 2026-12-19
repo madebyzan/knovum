@@ -6,7 +6,7 @@ use super::super::{
     content::{self, PackageFiles},
     contracts::PluginSource,
 };
-use crate::foundation::app_error::{AppError, AppResult};
+use crate::foundation::app_error::AppResult;
 pub(super) use archive::read_bounded;
 use std::path::Path;
 use tokio_util::sync::CancellationToken;
@@ -65,61 +65,7 @@ pub(crate) async fn read(
     }
 }
 
-pub(crate) fn directory_files(
-    root: &Path,
-    cancellation: &CancellationToken,
-) -> AppResult<PackageFiles> {
-    if !std::fs::symlink_metadata(root)
-        .map_err(|error| error.to_string())?
-        .is_dir()
-    {
-        return Err("package-source-must-be-directory".into());
-    }
-    let mut files = PackageFiles::new();
-    let mut total = 0usize;
-    for entry in walkdir::WalkDir::new(root).follow_links(false) {
-        if cancellation.is_cancelled() {
-            return Err(AppError::cancelled("Plugin source reading was cancelled"));
-        }
-        let entry = entry.map_err(|error| error.to_string())?;
-        if entry.depth() == 0 {
-            continue;
-        }
-        if entry.file_type().is_dir() {
-            continue;
-        }
-        if !entry.file_type().is_file() {
-            return Err("package-special-file-not-supported".into());
-        }
-        let metadata = entry.metadata().map_err(|error| error.to_string())?;
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::MetadataExt;
-            if metadata.nlink() != 1 {
-                return Err("package-hardlink-not-supported".into());
-            }
-        }
-        if metadata.len() > content::MAX_FILE_BYTES as u64 {
-            return Err("package-file-size-limit".into());
-        }
-        let path = entry
-            .path()
-            .strip_prefix(root)
-            .map_err(|error| error.to_string())?
-            .to_str()
-            .ok_or("package-path-must-be-utf8")?
-            .replace(std::path::MAIN_SEPARATOR, "/");
-        content::validate_path(&path)?;
-        let bytes = archive::read_bounded(entry.path(), content::MAX_FILE_BYTES)?;
-        total += bytes.len();
-        if total > content::MAX_PACKAGE_BYTES || files.len() >= content::MAX_FILES {
-            return Err("package-size-limit-exceeded".into());
-        }
-        files.insert(path, bytes);
-    }
-    content::validate_files(&files)?;
-    Ok(files)
-}
+pub(crate) use super::super::content::directory_files;
 
 pub(crate) async fn download(url: &str, limit: usize) -> Result<Vec<u8>, String> {
     network::download(url, limit).await

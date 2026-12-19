@@ -40,10 +40,15 @@ pub enum AgentSessionUpdate {
         output: Option<String>,
     },
 }
+
+pub type AgentUpdateHandler = std::sync::Arc<
+    dyn Fn(AgentSessionUpdate) -> crate::foundation::app_error::AppResult<()> + Send + Sync,
+>;
+
 pub(super) async fn receive_message(
     message: SessionMessage,
     workspace: &Path,
-    on_update: &super::session::AgentUpdateHandler,
+    on_update: &AgentUpdateHandler,
 ) -> Result<(), Error> {
     let SessionMessage::SessionMessage(dispatch) = message else {
         return Ok(());

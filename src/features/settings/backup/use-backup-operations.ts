@@ -1,12 +1,12 @@
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import { openDesktopFileDialog, saveDesktopFileDialog } from "../../../foundation/desktop/dialogs";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import { runApplicationTransition } from "../../../foundation/lifecycle/application-transition";
 import { flushWindowCloseCommits } from "../../../foundation/lifecycle/window-close-coordinator";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
-import { confirmAction } from "../../../shared/ui/confirm-action";
 import { LOCALE_KEYS_BY_DATA_MAINTENANCE_OPERATION } from "./maintenance-locale";
 
 const FILTER = [{ name: "Knovum backup", extensions: ["knovum-backup"] }];

@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { FileText } from "@lucide/vue";
 import { camelCase, compact } from "es-toolkit";
-import { computed } from "vue";
+import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { formatDurationMs } from "../../../../foundation/media/format-duration";
 import { formatBytes } from "../../../../shared/format/bytes";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
-import SpaceDerivedInspection from "../../derivation/presentation/SpaceDerivedInspection.vue";
-import SpaceNodeKnowledgeSections from "../../knowledge/presentation/SpaceNodeKnowledgeSections.vue";
-import SpaceRelatedContent from "../../knowledge/presentation/SpaceRelatedContent.vue";
+import { SPACE_CAPABILITY_COMPONENTS_KEY } from "../../canvas/host/presentation/space-capability-components";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import {
   isSpaceManagedAssetPayload,
@@ -18,10 +16,11 @@ import {
 } from "../../model/nodes/capabilities";
 import SpaceInspectorSection from "../../session/presentation/SpaceInspectorSection.vue";
 import SpaceNodeCapabilitySections from "../host/inspection/presentation/SpaceNodeCapabilitySections.vue";
-import SpaceNodeMetadata from "../host/inspection/presentation/SpaceNodeMetadata.vue";
+import SpaceNodeProperties from "../host/inspection/presentation/SpaceNodeProperties.vue";
 import SpaceVisualAnalysis from "../host/inspection/presentation/SpaceVisualAnalysis.vue";
 
 const props = defineProps<{ node: SpaceCanvasNode }>();
+const capabilities = inject(SPACE_CAPABILITY_COMPONENTS_KEY, {});
 const { d, t } = useI18n();
 const visual = computed(() => props.node.data.kind === "image" || props.node.data.kind === "video");
 const kindLabel = computed(() => t(`spaces.nodeTypes.${camelCase(props.node.data.kind)}`));
@@ -67,15 +66,19 @@ function managedAssetBits(data: SpaceCanvasNode["data"]): (string | undefined)[]
       </div>
       <SpaceVisualAnalysis v-if="visual" :node="node" />
       <SpaceNodeCapabilitySections :node="node" />
-      <SpaceDerivedInspection :node="node" />
-      <SpaceRelatedContent :node-id="node.id" />
-      <SpaceNodeKnowledgeSections :node="node" />
+      <component :is="capabilities.DerivedInspection" v-if="capabilities.DerivedInspection" :node="node" />
+      <component :is="capabilities.RelatedContent" v-if="capabilities.RelatedContent" :node-id="node.id" />
+      <component
+        :is="capabilities.NodeKnowledgeSections"
+        v-if="capabilities.NodeKnowledgeSections"
+        :node="node"
+      />
       <SpaceInspectorSection
         :title="t('spaces.inspector.basicInformation')"
         :icon="FileText"
         :default-expanded="false"
       >
-        <SpaceNodeMetadata :node="node" />
+        <SpaceNodeProperties :node="node" />
       </SpaceInspectorSection>
     </div>
     <UiScrollEdgeFade surface="panel" top-class="h-5" bottom-class="h-10" />

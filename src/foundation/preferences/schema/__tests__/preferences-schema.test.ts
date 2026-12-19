@@ -133,4 +133,19 @@ describe("preferences schema", () => {
       "Persisted preferences use an unsupported or invalid schema.",
     );
   });
+
+  it("drops legacy width fields even when pixel width fields already coexist", () => {
+    const decoded = decodePreferences({
+      schemaVersion: 1,
+      value: {
+        ...current,
+        workbench: {
+          ...current.workbench,
+          sidebarWidth: 200,
+          rightSidebarWidth: 360,
+        },
+      },
+    });
+    expect(decoded.workbench).toEqual(current.workbench);
+  });
 });

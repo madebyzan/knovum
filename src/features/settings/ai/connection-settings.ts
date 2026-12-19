@@ -10,7 +10,7 @@ import { deleteSecret, persistOptionalSecret } from "../../../foundation/secrets
 import type { AiConnectionSettings } from "../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { AiModelDefinition } from "../../../shared/contracts/generated/ai/AiModelDefinition";
 
-export type AiConnectionSaveOutcome = { status: "saved" } | { status: "credential-failed"; cause: unknown };
+type AiConnectionSaveOutcome = { status: "saved" } | { status: "credential-failed"; cause: unknown };
 
 function autoAssignDefaultTarget(connectionId: string, models: readonly AiModelDefinition[]) {
   const defaults = useAiSettingsStore().settings.defaults;

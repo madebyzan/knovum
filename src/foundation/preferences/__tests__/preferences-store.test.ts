@@ -10,15 +10,7 @@ const calls = vi.hoisted(() => ({
   save: vi.fn<() => Promise<void>>(),
   stored: undefined as unknown,
 }));
-vi.mock("@tauri-apps/plugin-store", () => ({ load: calls.load }));
-vi.mock("@tauri-apps/plugin-os", () => ({ locale: async () => "en" }));
-vi.mock("@tauri-apps/api/window", () => ({
-  getCurrentWindow: () => ({
-    theme: async () => "light",
-    setTheme: async () => {},
-    onThemeChanged: async () => () => {},
-  }),
-}));
+vi.mock("../../desktop/key-value-store", () => ({ loadDesktopStore: calls.load }));
 vi.mock("../../ipc/invoke-command", () => ({ invokeCommand: async () => {} }));
 vi.mock("../../i18n/instance", () => ({
   ensureLocaleLoaded: async () => {},

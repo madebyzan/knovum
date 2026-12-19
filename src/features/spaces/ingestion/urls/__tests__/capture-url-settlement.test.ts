@@ -7,8 +7,8 @@ import {
   RESERVED_ASSET,
   URL,
 } from "../../../__tests__/support/capture-url-harness";
-import type { MediaAcquisitionSubject } from "../../../media/import/acquisition";
 import type { SpaceMediaPayload } from "../../../model/nodes/capabilities";
+import type { MediaAcquisitionSubject } from "../media-acquisition";
 
 const mocks = vi.hoisted(() => ({
   acquireMediaSource:
@@ -24,12 +24,17 @@ const mocks = vi.hoisted(() => ({
   logWarn: vi.fn<(message: string) => void>(),
 }));
 
-vi.mock("@tauri-apps/plugin-log", () => ({ info: mocks.logInfo, warn: mocks.logWarn }));
+vi.mock("../../../../../foundation/desktop/logger", () => ({
+  logDesktopInfo: mocks.logInfo,
+  logDesktopWarn: mocks.logWarn,
+}));
 vi.mock("../../../../../foundation/i18n/instance", () => ({
   i18n: { global: { t: (key: string) => key } },
 }));
-vi.mock("../../../media/import/acquisition", () => ({ acquireMediaSource: mocks.acquireMediaSource }));
-vi.mock("../../../media/import/ipc", () => ({ allocateMediaImportAsset: mocks.allocateMediaImportAsset }));
+vi.mock("../media-acquisition", () => ({ acquireMediaSource: mocks.acquireMediaSource }));
+vi.mock("../../../assets/media-import-ipc", () => ({
+  allocateMediaImportAsset: mocks.allocateMediaImportAsset,
+}));
 vi.mock("../../websites/capture", () => ({ addSavedWebsite: mocks.addSavedWebsite }));
 
 import { captureSpaceUrl } from "../capture-url";

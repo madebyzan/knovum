@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tokio_util::sync::CancellationToken;
 
+pub const RESOURCE_PREPARATION_CANCELLED: &str = "local-resource-preparation-cancelled";
+
 #[derive(Debug)]
 pub(crate) enum HashError {
     Cancelled,

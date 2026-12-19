@@ -3,8 +3,8 @@ use std::{collections::HashMap, sync::LazyLock};
 use serde::{Deserialize, Serialize, Serializer};
 use serde_json::Value;
 
+use crate::ai::contracts::TaskTargetSelection;
 use crate::ai::contracts::{ExecutionCapability, RoutingPurpose};
-use crate::ai::tasks::TaskTargetSelection;
 
 pub(crate) mod catalog;
 pub(crate) mod discovery;

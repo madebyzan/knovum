@@ -40,8 +40,7 @@ pub enum EditorTransformAction {
     TonePersuasive,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
-#[ts(export_to = "ai/")]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CompletionOutput {
     pub text: String,

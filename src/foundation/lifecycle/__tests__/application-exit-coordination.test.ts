@@ -3,19 +3,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   listen:
     vi.fn<
-      (
-        name: string,
-        handler: (event: { payload: { requestId: number } }) => Promise<void>,
-      ) => Promise<() => void>
+      (name: string, handler: (payload: { requestId: number }) => Promise<void>) => Promise<() => void>
     >(),
   close: vi.fn<(handler: (event: { preventDefault(): void }) => Promise<void>) => Promise<() => void>>(),
   invoke: vi.fn<(command: string, payload?: Record<string, unknown>) => Promise<unknown>>(),
 }));
-vi.mock("@tauri-apps/api/event", () => ({ listen: mocks.listen }));
-vi.mock("@tauri-apps/api/window", () => ({
-  getCurrentWindow: () => ({ onCloseRequested: mocks.close }),
+vi.mock("../../ipc/listen-event", () => ({ listenEvent: mocks.listen }));
+vi.mock("../../desktop/current-window", () => ({
+  listenCurrentWindowCloseRequested: mocks.close,
 }));
-vi.mock("@tauri-apps/plugin-log", () => ({ error: vi.fn<(message: string) => void>() }));
+vi.mock("../../desktop/logger", () => ({ logDesktopError: vi.fn<(message: string) => void>() }));
 vi.mock("../../ipc/invoke-command", () => ({ invokeCommand: mocks.invoke }));
 vi.mock("../../i18n/instance", () => ({ i18n: { global: { t: (key: string) => key } } }));
 
@@ -25,7 +22,7 @@ beforeEach(() => {
   vi.resetModules();
   vi.resetAllMocks();
   mocks.listen.mockImplementation(async (_name, handler) => {
-    exit = (requestId = 1) => handler({ payload: { requestId } });
+    exit = (requestId = 1) => handler({ requestId });
     return () => undefined;
   });
   mocks.close.mockImplementation(async (handler) => {
@@ -47,7 +44,7 @@ describe("quit, hide and update installation exclusion", () => {
     await lifecycle.runApplicationTransition(exit);
     expect(mocks.invoke).toHaveBeenLastCalledWith("plugin:desktop|decide_app_exit_request", {
       requestId: 1,
-      approved: false,
+      decision: "cancel",
     });
     expect(save).not.toHaveBeenCalled();
   });
@@ -61,7 +58,7 @@ describe("quit, hide and update installation exclusion", () => {
     expect(event.preventDefault).toHaveBeenCalledOnce();
     expect(mocks.invoke).toHaveBeenLastCalledWith("plugin:desktop|complete_window_close", {
       requestId: 1,
-      hide: false,
+      action: "keepOpen",
     });
   });
 
@@ -84,7 +81,7 @@ describe("quit, hide and update installation exclusion", () => {
     expect(lifecycle.isApplicationTransitioning()).toBe(false);
     expect(mocks.invoke).toHaveBeenLastCalledWith("plugin:desktop|decide_app_exit_request", {
       requestId: 1,
-      approved: true,
+      decision: "approve",
     });
   });
 

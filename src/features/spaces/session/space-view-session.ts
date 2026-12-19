@@ -5,19 +5,19 @@ import type { CanvasBackgroundPattern } from "../../../shared/contracts/generate
 import { canvasBackgroundPatterns } from "../../../shared/contracts/generated/core/contract-values";
 import type { RelationKind } from "../../../shared/contracts/generated/spaces/RelationKind";
 import type { RelationStatus } from "../../../shared/contracts/generated/spaces/RelationStatus";
-import { snapshotSpaceQueryFilter } from "../model/knowledge/query-filter";
 import type { SpaceSavedViewFilter } from "../model/knowledge/saved-view-filter";
 import { savedReaderSnapshotSchema } from "../model/reading/reader-navigation-snapshot";
 import type { SpaceScene } from "../model/scenes/scene";
+import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
+import { createStructureIndex, type StructureIndex } from "../model/structure/structure-index";
+import { reconcileGroupScopePath, sameGroupScopePath } from "../model/structure/structure-queries";
+import { snapshotSpaceQueryFilter } from "./query-filter";
 import {
   applySceneProjection,
   buildSceneViewProjection,
   type SceneProjectionContent,
   type SceneProjectionRefs,
-} from "../model/scenes/scene-view-projection";
-import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
-import { createStructureIndex, type StructureIndex } from "../model/structure/structure-index";
-import { reconcileGroupScopePath, sameGroupScopePath } from "../model/structure/structure-queries";
+} from "./scenes/scene-view-projection";
 import {
   applySourceReaderSession,
   captureSourceReaderSession,

@@ -1,13 +1,13 @@
 import type { JSONContent, MarkdownParseHelpers, MarkdownRendererHelpers, MarkdownToken } from "@tiptap/core";
 import { compact } from "es-toolkit";
 
+import { matchDirectiveBlock } from "../../../shared/rich-content/markdown/directives";
 import {
   formatSplitDirectiveHeader,
   normalizeSplitAlign,
   normalizeSplitRatio,
   normalizeSplitSide,
-} from "../../../shared/rich-content/editorial-split";
-import { matchDirectiveBlock } from "../../../shared/rich-content/markdown-directives";
+} from "../../../shared/rich-content/markdown/editorial-split";
 
 const SPLIT_DIRECTIVE_START = /^:{3,}split(?:\{[^}]*\})?[ \t]*$/im;
 

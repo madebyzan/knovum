@@ -11,7 +11,7 @@ use tokio_util::sync::CancellationToken;
 use super::image_task::execute_submission;
 use crate::ai::{
     contracts::{GeneratedImage, ImageGenerationCapability, ImageGenerationInput, MediaForm},
-    providers::dashscope::image_protocol,
+    providers::dashscope::image::protocol as image_protocol,
     transport::SecurityContext,
 };
 use crate::foundation::app_error::AppResult;

@@ -3,10 +3,10 @@ import { Plus } from "@lucide/vue";
 import { onScopeDispose, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { confirmAction } from "../../foundation/confirm-action/confirm-action";
 import { useSettingsLeaveContext } from "../../foundation/lifecycle/use-settings-leave-context";
 import { useSpeechVoices } from "../../foundation/voices/use-speech-voices";
 import type { CreatePresetVoiceRequest } from "../../shared/contracts/generated/spaces/CreatePresetVoiceRequest";
-import { confirmAction } from "../../shared/ui/confirm-action";
 import UiButton from "../../shared/ui/UiButton.vue";
 import UiSettingsHeaderActions from "../../shared/ui/UiSettingsHeaderActions.vue";
 import VoiceCreation, { type VoiceCreationKind } from "./presentation/VoiceCreation.vue";

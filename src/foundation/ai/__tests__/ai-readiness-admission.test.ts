@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
     ensureLoaded: vi.fn<() => Promise<void>>(),
   },
 }));
-vi.mock("../../runtime/local-resources", () => ({ getLocalModelCatalog: mocks.catalog }));
+vi.mock("../../runtime/local-resources", () => ({ loadLocalModelCatalog: mocks.catalog }));
 vi.mock("../external-agents", () => ({
   loadExternalAgentDescriptors: () =>
     Promise.resolve([{ kind: "codex", displayName: "Codex", executableNames: ["codex"], help: {} }]),

@@ -7,17 +7,17 @@ use tokio_util::sync::CancellationToken;
 
 use super::{engine, TranslateDocumentRequest, TranslatedDocumentOutput};
 use crate::{
-    ai::tasks::ExecutionSource,
+    ai::contracts::ExecutionSource,
     documents::generation::{document::DocumentSource, input::DocumentInput},
     foundation::app_error::AppError,
     spaces::{
         actions::catalog::parameters::RenderDocumentFormat,
         assets, db,
         derivation::{
-            action_execution::ExecutionAuthority, document_rendering, grounded_document, inputs,
+            contracts::ExecutionAuthority, document_rendering, grounded_document, inputs,
             persist_output_node, source_inputs, stage,
         },
-        knowledge::{grounding, model::revision, validation},
+        knowledge::{grounding, revision, validation},
     },
 };
 

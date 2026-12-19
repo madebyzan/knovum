@@ -1,7 +1,7 @@
 use office_oxide::ir::{Element, List, ListItem, ListStyle, Paragraph};
 
-use super::{blocks, inlines, model, Context};
-use model::Node;
+use super::{blocks, inlines, tiptap_ast, Context};
+use tiptap_ast::Node;
 
 pub(super) fn parse(
     node: &Node,
@@ -14,12 +14,12 @@ pub(super) fn parse(
     }
     let (ordered, start, item_kind) = match node.kind.as_str() {
         "bulletList" => {
-            model::no_attrs(&node.attrs, "bulletList")?;
+            tiptap_ast::no_attrs(&node.attrs, "bulletList")?;
             (false, None, "listItem")
         }
         "orderedList" => {
-            model::allowed_attrs(&node.attrs, "orderedList", &["start", "type"])?;
-            let start = model::u32_attr(&node.attrs, "start", 1)?;
+            tiptap_ast::allowed_attrs(&node.attrs, "orderedList", &["start", "type"])?;
+            let start = tiptap_ast::u32_attr(&node.attrs, "start", 1)?;
             if start == 0 || start > i32::MAX as u32 {
                 return Err("Tiptap ordered-list start is outside the supported range".into());
             }
@@ -27,7 +27,7 @@ pub(super) fn parse(
             (true, Some(start), "listItem")
         }
         "taskList" => {
-            model::no_attrs(&node.attrs, "taskList")?;
+            tiptap_ast::no_attrs(&node.attrs, "taskList")?;
             (false, None, "taskItem")
         }
         _ => return Err("Unsupported Tiptap list node".into()),
@@ -65,10 +65,10 @@ fn list_item(
         return Err(format!("Tiptap list requires {expected} children"));
     }
     let checked = if expected == "taskItem" {
-        model::allowed_attrs(&node.attrs, "taskItem", &["checked"])?;
-        Some(model::bool_attr(&node.attrs, "checked", false)?)
+        tiptap_ast::allowed_attrs(&node.attrs, "taskItem", &["checked"])?;
+        Some(tiptap_ast::bool_attr(&node.attrs, "checked", false)?)
     } else {
-        model::no_attrs(&node.attrs, "listItem")?;
+        tiptap_ast::no_attrs(&node.attrs, "listItem")?;
         None
     };
     let mut content = Vec::new();
@@ -122,7 +122,7 @@ fn prepend_task_state(content: &mut Vec<Element>, checked: bool) {
 }
 
 fn validate_ordered_type(node: &Node) -> Result<(), String> {
-    match model::string_attr(&node.attrs, "type")? {
+    match tiptap_ast::string_attr(&node.attrs, "type")? {
         None | Some("1") => Ok(()),
         Some(_) => Err("Only decimal Tiptap ordered lists are supported".into()),
     }

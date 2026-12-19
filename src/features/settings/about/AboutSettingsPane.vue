@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { useAnalyticsPreferencesStore } from "../../../foundation/analytics/analytics-preferences";
-import { getAppVersion as getVersion } from "../../../foundation/desktop/app-version";
+import { loadAppVersion as getVersion } from "../../../foundation/desktop/app-version";
 import { logDesktopError as logError } from "../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
 import { useUpdateStore } from "../../../foundation/updates/update-store";

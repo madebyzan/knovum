@@ -15,8 +15,12 @@ export function spaceMenuItem(
   return menuItem(text, action, { ...options, scope: "Space" });
 }
 
-export function spaceCheckItem(text: string, checked: boolean, action: () => void | Promise<void>) {
-  return checkMenuItem(text, checked, action, { scope: "Space" });
+export function spaceCheckItem(
+  text: string,
+  action: () => void | Promise<void>,
+  options: { checked: boolean },
+) {
+  return checkMenuItem(text, action, { ...options, scope: "Space" });
 }
 
 export function popupSpaceContextMenu(

@@ -6,8 +6,8 @@ export interface AttachedImageDraft {
   readonly base64Data: string;
   readonly contentType: string;
   readonly fileName: string;
-  readonly width?: number | undefined;
-  readonly height?: number | undefined;
+  readonly widthPx?: number | undefined;
+  readonly heightPx?: number | undefined;
 }
 
 export interface AttachedFileDraft {
@@ -15,7 +15,7 @@ export interface AttachedFileDraft {
   readonly fileName: string;
 }
 
-export interface ParsedInlineTags {
+interface ParsedInlineTags {
   readonly tags: string[];
   readonly cleanedText: string;
 }

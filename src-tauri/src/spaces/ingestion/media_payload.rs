@@ -101,7 +101,7 @@ fn finalize_streamed_capture_sync(
         .trim()
         .to_ascii_lowercase();
     let ext = infer_file_extension(&streamed.head_bytes, &mime, file_name.as_deref());
-    let size = streamed.size;
+    let size = streamed.size_bytes;
     let source_revision = format!("sha256:{}", streamed.sha256);
     let target = streamed
         .path()
@@ -226,7 +226,7 @@ fn build_image_capture(
     title: String,
     asset_path: String,
     display_name: String,
-    size: i64,
+    size_bytes: i64,
     dims: Option<(i64, i64)>,
     source_revision: String,
 ) -> PreparedCapture {
@@ -235,7 +235,7 @@ fn build_image_capture(
         title,
         asset_path,
         display_name,
-        size,
+        size_bytes,
         source_revision,
         (320.0, 240.0),
     );
@@ -251,7 +251,7 @@ fn build_asset_capture(
     title: String,
     asset_path: String,
     display_name: String,
-    size: i64,
+    size_bytes: i64,
     source_revision: String,
     (width, height): (f64, f64),
 ) -> PreparedCapture {
@@ -265,7 +265,7 @@ fn build_asset_capture(
             "title": title,
             "assetPath": asset_path.clone(),
             "fileName": display_name,
-            "sizeBytes": size,
+            "sizeBytes": size_bytes,
             "sourceRevision": source_revision,
         }),
         created_asset_path: Some(asset_path),

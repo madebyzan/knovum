@@ -7,7 +7,7 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import { CANVAS_ACTION_BAR_CLASSES } from "../../canvas/host/presentation/canvas-action-classes";
-import type { ImageLayersChoiceGroup } from "../../derivation/image-layers-models";
+import type { ImageLayersChoiceGroup } from "../image-layers-models";
 
 const props = defineProps<{ groups: readonly ImageLayersChoiceGroup[] }>();
 const emit = defineEmits<{ run: [selections: Record<string, string>]; cancel: [] }>();

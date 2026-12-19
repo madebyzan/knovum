@@ -4,6 +4,7 @@ import {
   ApplicationLeaveCancelled,
   isApplicationLeaveCancelled,
 } from "../../shared/contracts/application-leave";
+import type { AppExitDecision } from "../../shared/contracts/generated/core/AppExitDecision";
 import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
 import { logDesktopError } from "../desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../errors/error-format";
@@ -75,7 +76,7 @@ async function attachExitRequestListener() {
 async function handleExitRequest(requestId: number) {
   if (activeExitRequest === requestId) return;
   if (activeExitRequest !== undefined) {
-    await decideExitRequest(requestId, false);
+    await decideExitRequest(requestId, "cancel");
     return;
   }
   activeExitRequest = requestId;
@@ -84,20 +85,20 @@ async function handleExitRequest(requestId: number) {
     if (!(await acknowledgeExitRequest(requestId))) return;
     stopHeartbeat = startRequestHeartbeat(() => acknowledgeExitRequest(requestId));
     if (isApplicationTransitioning()) {
-      await decideExitRequest(requestId, false);
+      await decideExitRequest(requestId, "cancel");
       return;
     }
     try {
       await runApplicationTransition(async () => {
         await flushWindowCloseCommits();
-        await decideExitRequest(requestId, true);
+        await decideExitRequest(requestId, "approve");
       });
     } catch (error) {
       if (!isApplicationLeaveCancelled(error)) {
         await logDesktopError(`Application exit commit failed: ${formatErrorDiagnostic(error)}`);
         reportCloseFailure(error);
       }
-      await decideExitRequest(requestId, false);
+      await decideExitRequest(requestId, "cancel");
     }
   } finally {
     stopHeartbeat?.();
@@ -115,9 +116,9 @@ async function acknowledgeExitRequest(requestId: number) {
   }
 }
 
-async function decideExitRequest(requestId: number, approved: boolean) {
+async function decideExitRequest(requestId: number, decision: AppExitDecision) {
   try {
-    await invokeCommand("plugin:desktop|decide_app_exit_request", { requestId, approved });
+    await invokeCommand("plugin:desktop|decide_app_exit_request", { requestId, decision });
   } catch (error) {
     await logDesktopError(`Application exit decision failed: ${formatErrorDiagnostic(error)}`);
   }

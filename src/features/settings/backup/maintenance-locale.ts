@@ -9,10 +9,8 @@
  */
 import type { MaintenanceOperation } from "../../../shared/contracts/generated/settings/MaintenanceOperation";
 
-export type DataMaintenanceOperation = MaintenanceOperation;
-
 export const LOCALE_KEYS_BY_DATA_MAINTENANCE_OPERATION: Record<
-  DataMaintenanceOperation,
+  MaintenanceOperation,
   { action: string; failed: string; confirmTitle: string; confirmDescription: string }
 > = {
   backup: {

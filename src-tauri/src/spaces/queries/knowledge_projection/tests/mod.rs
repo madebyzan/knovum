@@ -22,7 +22,7 @@ async fn database() -> SqlitePool {
 
 async fn seed(pool: &SqlitePool, id: &str, kind: &str, space: &str) {
     let mut data = json!({"kind":kind,"title":id,"sourceRevision":"source-r1","assetPath":"/managed/source.png"});
-    crate::spaces::knowledge::model::revision::apply(&mut data).unwrap();
+    crate::spaces::knowledge::revision::apply(&mut data).unwrap();
     sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES($1,$2,$3,0,0,$4,1,1)")
         .bind(id).bind(space).bind(kind).bind(data.to_string()).execute(pool).await.unwrap();
 }
@@ -117,7 +117,7 @@ async fn search_actions_and_mcp_share_chinese_search_and_revision_aware_matches(
     let data = json!({"kind":"note","title":"Space evidence","plainText":"画布有图片资料","tiptapContent":{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"画布有图片资料"}]}]}});
     let mut normalized = data;
     normalized["knowledgeRevision"] = Value::String(
-        crate::spaces::knowledge::model::revision::authoritative(&normalized)
+        crate::spaces::knowledge::revision::authoritative(&normalized)
             .unwrap()
             .unwrap(),
     );
@@ -251,7 +251,7 @@ async fn node_projection_compacts_raw_data_and_paginates_chunks_in_natural_order
             }
         }
     });
-    crate::spaces::knowledge::model::revision::apply(&mut video_data).unwrap();
+    crate::spaces::knowledge::revision::apply(&mut video_data).unwrap();
     let revision = video_data["knowledgeRevision"].as_str().unwrap().to_owned();
     sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES('vid','space','video',0,0,$1,1,1)")
         .bind(video_data.to_string()).execute(&pool).await.unwrap();
@@ -444,7 +444,7 @@ async fn scoped_search_and_graph_introspection_filter_by_node_role_and_relation_
     let pool = database().await;
     for (id, title) in [("n1", "Alpha"), ("n2", "Beta")] {
         let mut data = json!({"kind":"note","title":title,"plainText":title,"tiptapContent":{"type":"doc","content":[]}});
-        crate::spaces::knowledge::model::revision::apply(&mut data).unwrap();
+        crate::spaces::knowledge::revision::apply(&mut data).unwrap();
         let revision = data["knowledgeRevision"].as_str().unwrap().to_owned();
         sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES($1,'space','note',0,0,$2,1,1)")
             .bind(id).bind(data.to_string()).execute(&pool).await.unwrap();
@@ -602,7 +602,7 @@ async fn load_node_truncates_oversized_inline_text_while_load_node_record_preser
     let pool = database().await;
     let long_body = "长文档段落内容。".repeat(300);
     let mut long_data = json!({"kind":"markdown","title":"Long Report","text":long_body});
-    crate::spaces::knowledge::model::revision::apply(&mut long_data).unwrap();
+    crate::spaces::knowledge::revision::apply(&mut long_data).unwrap();
     sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES('long','space','markdown',0,0,$1,1,1)")
         .bind(long_data.to_string())
         .execute(&pool)
@@ -610,7 +610,7 @@ async fn load_node_truncates_oversized_inline_text_while_load_node_record_preser
         .unwrap();
 
     let mut short_data = json!({"kind":"note","title":"Short Note","plainText":"简短记录"});
-    crate::spaces::knowledge::model::revision::apply(&mut short_data).unwrap();
+    crate::spaces::knowledge::revision::apply(&mut short_data).unwrap();
     sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES('short','space','note',0,0,$1,1,1)")
         .bind(short_data.to_string())
         .execute(&pool)
@@ -641,7 +641,7 @@ async fn load_node_truncates_oversized_inline_text_while_load_node_record_preser
 async fn load_node_returns_deduplicated_navigable_heading_outline_with_chunk_offsets() {
     let pool = database().await;
     let mut doc = json!({"kind":"markdown","title":"Spec","text":"# Architecture\n\nDetails\n\n# Pricing\n\nTiers"});
-    crate::spaces::knowledge::model::revision::apply(&mut doc).unwrap();
+    crate::spaces::knowledge::revision::apply(&mut doc).unwrap();
     let revision = doc["knowledgeRevision"].as_str().unwrap().to_owned();
     sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES('doc','space','markdown',0,0,$1,1,1)")
         .bind(doc.to_string())

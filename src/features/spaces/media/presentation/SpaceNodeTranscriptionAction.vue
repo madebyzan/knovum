@@ -3,9 +3,9 @@ import { RotateCcw, ScanText } from "@lucide/vue";
 import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import ModelChoiceTrigger from "../../../../foundation/ai/ModelChoiceTrigger.vue";
 import { useLocalModelOptions } from "../../../../foundation/ai/use-model-choice-options";
 import type { LocalModelId } from "../../../../shared/contracts/generated/ai/LocalModelId";
+import ModelChoiceTrigger from "../../ai/presentation/ModelChoiceTrigger.vue";
 import SpaceCanvasActionTrigger from "../../canvas/host/presentation/SpaceCanvasActionTrigger.vue";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useMediaKnowledge } from "../use-media-knowledge";

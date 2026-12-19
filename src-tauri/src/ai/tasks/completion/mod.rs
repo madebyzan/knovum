@@ -4,7 +4,7 @@ use serde::Serialize;
 use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
-use super::{ExecutionSource, TaskExecutionTarget};
+use crate::ai::contracts::{ExecutionSource, TaskExecutionTarget};
 use crate::ai::{
     capabilities::{chat, response_text, vision},
     contracts::{CompletionOutput, CompletionRequest, ImageAnalysisRequest, ModelExecutionTarget},

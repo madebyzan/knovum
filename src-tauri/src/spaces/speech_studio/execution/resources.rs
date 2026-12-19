@@ -3,8 +3,9 @@ use crate::{
         contracts::runtime::RuntimeDeviceProfile,
         local_runtime::{device_profiles, speech},
     },
-    local_resources::preparation::{
-        self, contracts::ResourcePreparationProgress, PreparedModels, PreparedVoiceModel,
+    local_resources::{
+        model_preparation::{self, PreparedModels, PreparedVoiceModel},
+        preparation_progress::ResourcePreparationProgress,
     },
 };
 use knovum_inference_contracts::speech_wire::SpeechSynthesizeParams;
@@ -35,9 +36,9 @@ pub(crate) async fn prepare_synthesis(
             return Err("runtime_mismatch: MOSS engine and model specification differ".into());
         }
         return Ok(PreparedSynthesis::MossNano(
-            preparation::prepare_models_for_job(
+            model_preparation::prepare_models_for_job(
                 app,
-                preparation::contracts::ResourcePreparationTarget::SpeechSynthesis,
+                crate::local_resources::preparation::ResourcePreparationTarget::SpeechSynthesis,
                 job_id,
                 title,
                 cancellation,
@@ -46,7 +47,7 @@ pub(crate) async fn prepare_synthesis(
             .await?,
         ));
     }
-    let model = preparation::prepare_voice_for_job(
+    let model = model_preparation::prepare_voice_for_job(
         app,
         model_spec_id,
         job_id,

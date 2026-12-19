@@ -1,7 +1,7 @@
 mod presentation;
 
 use crate::{
-    foundation::app_error::AppError, platform_os::desktop_tasks::DesktopTask,
+    foundation::{app_error::AppError, desktop_tasks::DesktopTask},
     preferences::LocalePreference,
 };
 use std::collections::{BTreeMap, HashMap};
@@ -26,7 +26,7 @@ impl Default for TaskHub {
 }
 
 pub(crate) fn install(app: &AppHandle) {
-    crate::platform_os::locale::install(app);
+    crate::preferences::active_locale::install(app);
     app.manage(TaskHub::default());
 }
 
@@ -34,7 +34,7 @@ pub(crate) fn set_locale<R: Runtime>(
     app: &AppHandle<R>,
     locale: LocalePreference,
 ) -> Result<(), String> {
-    crate::platform_os::locale::set_locale(app, locale)
+    crate::preferences::active_locale::set_locale(app, locale)
 }
 
 #[tauri::command]
@@ -113,8 +113,8 @@ pub(crate) fn publish<R: Runtime>(
         merged.values().filter(|task| {
             matches!(
                 task.state,
-                crate::platform_os::desktop_tasks::DesktopTaskState::Queued
-                    | crate::platform_os::desktop_tasks::DesktopTaskState::Running
+                crate::foundation::desktop_tasks::DesktopTaskState::Queued
+                    | crate::foundation::desktop_tasks::DesktopTaskState::Running
             )
         }),
     )
@@ -138,9 +138,9 @@ pub(crate) fn maintenance<R: Runtime>(
         None => crate::foundation::clock::unix_time_millis()?,
     };
     let state = match outcome {
-        None => crate::platform_os::desktop_tasks::DesktopTaskState::Running,
-        Some(true) => crate::platform_os::desktop_tasks::DesktopTaskState::Succeeded,
-        Some(false) => crate::platform_os::desktop_tasks::DesktopTaskState::Failed,
+        None => crate::foundation::desktop_tasks::DesktopTaskState::Running,
+        Some(true) => crate::foundation::desktop_tasks::DesktopTaskState::Succeeded,
+        Some(false) => crate::foundation::desktop_tasks::DesktopTaskState::Failed,
     };
     publish(
         app,

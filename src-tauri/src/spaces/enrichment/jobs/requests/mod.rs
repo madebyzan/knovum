@@ -2,7 +2,7 @@ pub(crate) mod alignment;
 pub(crate) mod diarization;
 
 use super::job::EnrichmentJobType;
-use crate::ai::tasks::TaskTargetSelection;
+use crate::ai::contracts::TaskTargetSelection;
 use crate::foundation::app_error::AppError;
 use crate::local_resources::model_catalog::LocalModelId;
 use crate::spaces::db;
@@ -223,7 +223,7 @@ async fn enqueue_manual_job(
     node_id: &str,
     job_type: EnrichmentJobType,
     revision: &str,
-    target: Option<crate::ai::tasks::TaskTargetSelection>,
+    target: Option<crate::ai::contracts::TaskTargetSelection>,
 ) -> Result<String, AppError> {
     let now = crate::foundation::clock::unix_time_millis()?;
     let id = uuid::Uuid::new_v4().to_string();

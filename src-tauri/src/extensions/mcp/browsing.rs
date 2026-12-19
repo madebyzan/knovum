@@ -43,7 +43,7 @@ pub(crate) async fn read_resource(
                 uri.clone()
             }
             McpResourceSelection::Template { selection } => {
-                super::resource_selection::expand(&catalog, selection)?
+                crate::extensions::mcp_protocol::resource_selection::expand(&catalog, selection)?
             }
         };
         super::connections::require_current(app, connection).await?;
@@ -133,8 +133,10 @@ async fn get_mcp_prompt_impl(
         {
             return Err("mcp-browse-prompt-not-in-reviewed-catalog".into());
         }
-        let schema =
-            super::resource_selection::prompt_schema(&catalog, std::slice::from_ref(&name));
+        let schema = crate::extensions::mcp_protocol::resource_selection::prompt_schema(
+            &catalog,
+            std::slice::from_ref(&name),
+        );
         jsonschema::validator_for(&schema)
             .map_err(|error| error.to_string())?
             .validate(&serde_json::json!({"name":name,"arguments":arguments}))

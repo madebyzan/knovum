@@ -9,7 +9,7 @@ async fn stale_claim_cannot_adopt_the_current_execution_epoch() {
         .execute(&pool)
         .await
         .unwrap();
-    let stale = super::action_execution::ExecutionAuthority {
+    let stale = crate::spaces::derivation::contracts::ExecutionAuthority {
         run_id: "action".into(),
         execution_epoch: 7,
     };
@@ -39,7 +39,7 @@ async fn pending_pause_keeps_the_claimed_action_authority_active() {
         .execute(&pool)
         .await
         .unwrap();
-    let authority = super::action_execution::ExecutionAuthority {
+    let authority = crate::spaces::derivation::contracts::ExecutionAuthority {
         run_id: "paused-action".into(),
         execution_epoch: 3,
     };
@@ -61,7 +61,7 @@ async fn cancelled_authority_cannot_reserve_or_publish() {
         .execute(&pool)
         .await
         .unwrap();
-    let authority = super::action_execution::ExecutionAuthority {
+    let authority = crate::spaces::derivation::contracts::ExecutionAuthority {
         run_id: "guarded".into(),
         execution_epoch: 2,
     };
@@ -82,7 +82,7 @@ async fn cancelled_authority_cannot_reserve_or_publish() {
 
 async fn guarded_write(
     pool: &sqlx::SqlitePool,
-    authority: &super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
     phase: &str,
 ) -> Result<(), String> {
     let mut tx = crate::spaces::db::begin_write(pool).await?;

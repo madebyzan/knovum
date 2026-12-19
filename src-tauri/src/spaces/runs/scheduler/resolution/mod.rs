@@ -3,7 +3,7 @@ use sqlx::{Row, Sqlite, Transaction};
 
 use crate::spaces::{
     db,
-    runs::{run_rows::enum_text, RunState},
+    runs::{rows::enum_text, RunState},
 };
 
 mod branches;

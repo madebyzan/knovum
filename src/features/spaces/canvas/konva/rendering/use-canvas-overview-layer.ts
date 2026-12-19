@@ -170,7 +170,7 @@ export function useCanvasOverviewLayer(options: CanvasOverviewLayerOptions) {
     drawOverviewLayers(
       layer,
       frame.drag,
-      forceSceneDraw || isSpaceSwitchFrame || transition.requiresImmediateDraw,
+      forceSceneDraw || isSpaceSwitchFrame || transition.requiresImmediateDraw ? "immediate" : "batched",
     );
   }
 

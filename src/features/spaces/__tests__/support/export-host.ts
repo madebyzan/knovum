@@ -1,5 +1,6 @@
-import { vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 
+import { clearTauriIpcMocks, mockTauriInvoke } from "../../../../foundation/ipc/testing";
 import { createSpaceNode } from "../../canvas/core/node";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 
@@ -9,8 +10,12 @@ export const exportHost = {
   save: vi.fn<(options: unknown) => Promise<string | null>>(),
 };
 
-export const tauriCore = { invoke: exportHost.invoke };
-export const tauriDialog = { save: exportHost.save };
+export const tauriDialogs = { saveDesktopFileDialog: exportHost.save };
+
+export function useExportHostIpc() {
+  beforeEach(() => mockTauriInvoke(exportHost.invoke));
+  afterEach(() => clearTauriIpcMocks());
+}
 
 export function canvasNode(nodeId: string, data: SpaceCanvasNode["data"]): SpaceCanvasNode {
   return createSpaceNode(data, { x: 0, y: 0 }, nodeId);

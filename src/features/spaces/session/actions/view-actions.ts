@@ -1,8 +1,8 @@
 import { findSemanticRelationPath, relationNeighborhood } from "../../model/knowledge/relation-graph";
-import { applySceneProjection, buildSceneViewProjection } from "../../model/scenes/scene-view-projection";
 import { createStructureIndex } from "../../model/structure/structure-index";
 import { contentNodeIdsWithin } from "../../model/structure/structure-queries";
 import type { SpacePlacement } from "../canvas/navigation-requests";
+import { applySceneProjection, buildSceneViewProjection } from "../scenes/scene-view-projection";
 import type { SpaceState } from "../session-state";
 import { clearSceneProjection } from "../space-view-session";
 

@@ -9,9 +9,9 @@ import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
 import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";
+import { useRelatedContent } from "../../session/knowledge/queries/use-related-content";
 import SpaceInspectorSection from "../../session/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../session/space-store";
-import { useRelatedContent } from "../queries/use-related-content";
 
 const props = defineProps<{ nodeId: string }>();
 const { t } = useI18n();

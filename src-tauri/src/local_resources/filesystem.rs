@@ -23,7 +23,7 @@ pub(crate) async fn verify_file(
             &path,
             &expected_sha256,
             &cancellation,
-            super::preparation::RESOURCE_PREPARATION_CANCELLED,
+            super::verification::RESOURCE_PREPARATION_CANCELLED,
         )
     })
     .await

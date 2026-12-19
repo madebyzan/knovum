@@ -13,7 +13,7 @@ use crate::{
     foundation::{app_error::AppError, file_revision::content_revision},
     spaces::{
         assets::{access::authorize_spaces_asset, snapshot_to_imported, PreparedAsset},
-        knowledge::model::revision,
+        knowledge::revision,
         previews,
     },
 };
@@ -28,7 +28,7 @@ pub(crate) struct RefreshAssetRequest {
     pub source: PathBuf,
     pub file_name: String,
     pub known_revision: Option<String>,
-    pub known_size: Option<u64>,
+    pub known_size_bytes: Option<u64>,
     pub known_modified_at: Option<u64>,
 }
 
@@ -61,7 +61,7 @@ fn refresh_asset_file(
 ) -> Result<RefreshedAsset, String> {
     let canonical = authorize_spaces_asset(app, &request.source)?;
     let metadata = file_metadata(&canonical)?;
-    if metadata == (request.known_size, request.known_modified_at) && canonical.is_file() {
+    if metadata == (request.known_size_bytes, request.known_modified_at) && canonical.is_file() {
         return Ok(RefreshedAsset {
             asset: None,
             size_bytes: metadata.0,
@@ -134,7 +134,7 @@ async fn refresh_content(
     let source = required_string(payload, "assetPath")?;
     let file_name = required_string(payload, "fileName")?;
     let known_revision = optional_string(payload, "sourceRevision");
-    let known_size = payload.get("sizeBytes").and_then(Value::as_u64);
+    let known_size_bytes = payload.get("sizeBytes").and_then(Value::as_u64);
     let known_modified_at = payload.get("modifiedAt").and_then(Value::as_u64);
     let app_handle = app.clone();
     let refreshed = crate::foundation::blocking::run(move || {
@@ -144,7 +144,7 @@ async fn refresh_content(
                 source: PathBuf::from(source),
                 file_name,
                 known_revision,
-                known_size,
+                known_size_bytes,
                 known_modified_at,
             },
         )

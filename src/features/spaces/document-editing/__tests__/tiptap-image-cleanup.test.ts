@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { clearTauriIpcMocks, mockTauriInvoke } from "../../../../foundation/ipc/testing";
 
 const bridge = vi.hoisted(() => ({
   invoke: vi.fn<(command: string, args?: unknown) => Promise<unknown>>(),
@@ -6,13 +8,15 @@ const bridge = vi.hoisted(() => ({
 const assets = vi.hoisted(() => ({
   remove: vi.fn<(paths: readonly string[]) => Promise<void>>(),
 }));
-vi.mock("@tauri-apps/api/core", () => ({
-  convertFileSrc: (path: string) => `asset://${path}`,
-  invoke: bridge.invoke,
+vi.mock("../../../../foundation/desktop/asset-url", () => ({
+  toDesktopAssetUrl: (path: string) => `asset://${path}`,
 }));
 vi.mock("../../assets/asset-operations", () => ({ removeSpaceAssets: assets.remove }));
 
 import { insertSpaceTiptapImagePaths, type SpaceTiptapImageEditor } from "../../rich-text/tiptap-images";
+
+beforeEach(() => mockTauriInvoke(bridge.invoke));
+afterEach(() => clearTauriIpcMocks());
 
 interface ChainStub {
   focus(): ChainStub;

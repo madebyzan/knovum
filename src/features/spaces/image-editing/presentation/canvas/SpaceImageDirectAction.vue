@@ -19,16 +19,16 @@ import UiBadge from "../../../../../shared/ui/UiBadge.vue";
 import UiDropdownMenuItem from "../../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiPopover from "../../../../../shared/ui/UiPopover.vue";
 import UiTooltip from "../../../../../shared/ui/UiTooltip.vue";
+import {
+  preferredVerifiedImageTarget,
+  verifiedImageTargetOptions,
+} from "../../../actions/image-model-targets";
 import { CANVAS_ACTION_BUTTON_CLASSES } from "../../../canvas/host/presentation/canvas-action-classes";
 import {
   NODE_ACTION_LABEL_CLASS,
   nodeActionLabelState,
 } from "../../../canvas/host/presentation/selection/node-action-label";
-import {
-  preferredVerifiedImageTarget,
-  verifiedImageTargetOptions,
-} from "../../../derivation/image-model-targets";
-import { useImageOperationCapabilities } from "../../../derivation/use-image-operation-capabilities";
+import { useImageOperationCapabilities } from "../../use-image-operation-capabilities";
 import type { ImageActionAvailability } from "./image-action-availability";
 import SpaceCanvasImageActionTrigger from "./SpaceCanvasImageActionTrigger.vue";
 
@@ -113,9 +113,10 @@ function pick(execution: ImageExecutionTarget) {
             :title="compact ? t(labelKey) : undefined"
           >
             <component :is="icon" class="size-4.5" :stroke-width="1.6" />
-            <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(Boolean(compact))]">{{
-              t(labelKey)
-            }}</span>
+            <span
+              :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]"
+              >{{ t(labelKey) }}</span
+            >
           </button>
         </ToolbarButton>
       </template>

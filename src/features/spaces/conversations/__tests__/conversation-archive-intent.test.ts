@@ -8,8 +8,10 @@ import type { ConversationSelectionOptions } from "../conversation-selection";
 
 const ipc = vi.hoisted(() => ({ invoke: vi.fn<(...args: unknown[]) => Promise<void>>() }));
 vi.mock("../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: ipc.invoke }));
-vi.mock("@tauri-apps/plugin-dialog", () => ({ save: vi.fn<() => Promise<null>>() }));
-vi.mock("../../../../shared/ui/confirm-action", () => ({ confirmAction: async () => true }));
+vi.mock("../../../../foundation/desktop/dialogs", () => ({
+  saveDesktopFileDialog: vi.fn<() => Promise<null>>(),
+}));
+vi.mock("../../../../foundation/confirm-action/confirm-action", () => ({ confirmAction: async () => true }));
 
 function session() {
   const conversation: Conversation = {

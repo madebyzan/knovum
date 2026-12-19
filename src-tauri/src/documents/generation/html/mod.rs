@@ -1,10 +1,13 @@
 use base64::{engine::general_purpose::STANDARD, Engine};
 use pulldown_cmark::{html::push_html, Event};
 
+mod escape;
+
 use super::{
     document::{Alignment, Block, DocumentSource, Inline, Table, TableCell},
     images::Images,
 };
+use escape::{push_escaped_attr, push_escaped_href, push_escaped_text};
 
 /// Renders a validated Markdown document directly from the shared `Document` AST so HTML, DOCX,
 /// PDF, PPTX, and TXT share one single parsing, callout, toggle, TOC, math, image, and Mermaid
@@ -152,7 +155,10 @@ fn write_blocks(
             }
             Block::Table(value) => write_table(output, value, images)?,
             Block::Math(latex) => {
-                output.push_str(&super::math::to_mathml(latex, true));
+                output.push_str(&super::math::to_mathml(
+                    latex,
+                    super::math::MathDisplayMode::Block,
+                ));
                 output.push('\n');
             }
             Block::Rule => output.push_str("<hr />\n"),
@@ -281,8 +287,14 @@ fn write_inlines(output: &mut String, content: &[Inline], images: &Images) -> Re
                 push_escaped_text(output, text);
                 output.push_str("</code>");
             }
-            Inline::Math(latex) => output.push_str(&super::math::to_mathml(latex, false)),
-            Inline::DisplayMath(latex) => output.push_str(&super::math::to_mathml(latex, true)),
+            Inline::Math(latex) => output.push_str(&super::math::to_mathml(
+                latex,
+                super::math::MathDisplayMode::Inline,
+            )),
+            Inline::DisplayMath(latex) => output.push_str(&super::math::to_mathml(
+                latex,
+                super::math::MathDisplayMode::Block,
+            )),
             Inline::Link { url, content } => {
                 super::links::validate(url)?;
                 output.push_str("<a href=\"");
@@ -308,51 +320,12 @@ fn write_inlines(output: &mut String, content: &[Inline], images: &Images) -> Re
                 ));
             }
             Inline::Task(checked) => {
-                if *checked {
-                    output.push_str("<input disabled=\"\" type=\"checkbox\" checked=\"\"/> ");
-                } else {
-                    output.push_str("<input disabled=\"\" type=\"checkbox\"/> ");
-                }
+                let attr = if *checked { " checked=\"\"" } else { "" };
+                output.push_str(&format!("<input disabled=\"\" type=\"checkbox\"{attr}/> "));
             }
             Inline::SoftBreak => output.push('\n'),
             Inline::HardBreak => output.push_str("<br />\n"),
         }
     }
     Ok(())
-}
-
-fn push_escaped_text(output: &mut String, value: &str) {
-    for ch in value.chars() {
-        match ch {
-            '&' => output.push_str("&amp;"),
-            '<' => output.push_str("&lt;"),
-            '>' => output.push_str("&gt;"),
-            _ => output.push(ch),
-        }
-    }
-}
-
-fn push_escaped_attr(output: &mut String, value: &str) {
-    for ch in value.chars() {
-        match ch {
-            '&' => output.push_str("&amp;"),
-            '<' => output.push_str("&lt;"),
-            '>' => output.push_str("&gt;"),
-            '"' => output.push_str("&quot;"),
-            _ => output.push(ch),
-        }
-    }
-}
-
-fn push_escaped_href(output: &mut String, value: &str) {
-    for ch in value.chars() {
-        match ch {
-            '&' => output.push_str("&amp;"),
-            '"' => output.push_str("%22"),
-            '<' => output.push_str("%3C"),
-            '>' => output.push_str("%3E"),
-            ' ' => output.push_str("%20"),
-            _ => output.push(ch),
-        }
-    }
 }

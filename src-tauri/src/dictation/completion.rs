@@ -3,12 +3,11 @@ use std::sync::{Arc, RwLock};
 use tauri::{AppHandle, Emitter, Runtime};
 
 use super::{
-    actor::ActiveSession,
     insertion::{self, InsertionTarget},
-    transcription::TranscriptionOutcome,
+    session::ActiveSession,
 };
 use crate::dictation::contracts::{
-    DictationFailure, DictationPhase, DictationSnapshot, InsertionOutcome,
+    DictationFailure, DictationPhase, DictationSnapshot, InsertionOutcome, TranscriptionOutcome,
 };
 
 const STATE_EVENT: &str = crate::foundation::tauri_events::DICTATION_STATE;

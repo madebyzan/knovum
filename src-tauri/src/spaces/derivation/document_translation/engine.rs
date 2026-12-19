@@ -10,8 +10,8 @@ use super::{
 };
 use crate::{
     ai::{
-        contracts::TokenUsage,
-        tasks::{completion as task_completion, translation, ExecutionSource, TaskExecutionTarget},
+        contracts::{ExecutionSource, TaskExecutionTarget, TokenUsage},
+        tasks::{completion as task_completion, translation},
     },
     foundation::app_error::{AppError, AppErrorCode},
 };

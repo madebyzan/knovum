@@ -289,6 +289,16 @@ async fn commit_node(
     Ok(receipt)
 }
 
+fn content_geometry(x: f64, y: f64, size: Size) -> NodeGeometry {
+    NodeGeometry {
+        x,
+        y,
+        width: size.width,
+        height: size.height,
+        sizing_mode: SizingMode::Content,
+    }
+}
+
 async fn plan_placement(
     tx: &mut Transaction<'_, Sqlite>,
     space_id: &str,
@@ -312,13 +322,7 @@ async fn plan_placement(
             fitted.height,
             &HashSet::new(),
         )?;
-        return Ok(NodeGeometry {
-            x,
-            y,
-            width: fitted.width,
-            height: fitted.height,
-            sizing_mode: SizingMode::Content,
-        });
+        return Ok(content_geometry(x, y, fitted));
     }
     if placement_sources.is_empty() {
         let (x, y) = structure::place_new_content(
@@ -327,13 +331,7 @@ async fn plan_placement(
             fitted.width,
             fitted.height,
         )?;
-        return Ok(NodeGeometry {
-            x,
-            y,
-            width: fitted.width,
-            height: fitted.height,
-            sizing_mode: SizingMode::Content,
-        });
+        return Ok(content_geometry(x, y, fitted));
     }
     let cells = placement::plan(
         tx,

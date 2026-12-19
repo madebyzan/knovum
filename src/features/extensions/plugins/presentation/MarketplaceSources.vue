@@ -3,10 +3,10 @@ import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { confirmAction } from "../../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { MarketplaceSource } from "../../../../shared/contracts/generated/extensions/MarketplaceSource";
 import type { PluginMarketplace } from "../../../../shared/contracts/generated/extensions/PluginMarketplace";
-import { confirmAction } from "../../../../shared/ui/confirm-action";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDialog from "../../../../shared/ui/UiDialog.vue";
 import { marketplaceQuery } from "../../extension-queries";

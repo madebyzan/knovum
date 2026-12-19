@@ -5,14 +5,14 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio_util::sync::CancellationToken;
 
 use super::{
-    actor::ActiveSession,
-    completion,
-    engine::DictationAction,
-    insertion,
-    recorder::{RecordedAudio, Recorder},
+    completion, insertion,
+    recorder::Recorder,
+    session::{ActiveSession, DictationAction},
     transcription,
 };
-use crate::dictation::contracts::{DictationFailure, DictationPhase, DictationSnapshot};
+use crate::dictation::contracts::{
+    DictationFailure, DictationPhase, DictationSnapshot, RecordedAudio,
+};
 
 pub(super) fn cleanup_cache<R: Runtime>(app: &AppHandle<R>) {
     let Ok(directory) = app.path().app_cache_dir() else {
@@ -51,7 +51,14 @@ pub(super) fn start<R: Runtime>(
             DictationFailure::classified("dictation_audio_cache_failed", error.to_string())
         })?;
         let wav = directory.join(format!("{id}.wav"));
-        let recorder = Box::new(Recorder::start(&id, sender.clone())?);
+        let failure_tx = sender.clone();
+        let failure_session = id.clone();
+        let recorder = Box::new(Recorder::start(Arc::new(move |failure| {
+            let _ = failure_tx.send(DictationAction::DeviceFailed {
+                session_id: failure_session.clone(),
+                failure,
+            });
+        }))?);
         Ok::<_, DictationFailure>((target, wav, recorder, model))
     })();
     match capture {

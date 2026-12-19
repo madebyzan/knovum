@@ -4,7 +4,7 @@ use crate::spaces::structure::planner::spatial::layout_keeping_world;
 use crate::spaces::structure::planner::tree_policy::{
     apply_sequences, effective_roots, require_editable, Index,
 };
-use crate::spaces::structure::repository::SpaceStructureSnapshot;
+use crate::spaces::structure::SpaceStructureSnapshot;
 
 pub(in crate::spaces::structure) fn dissolve(
     snapshot: &mut SpaceStructureSnapshot,

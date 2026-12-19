@@ -1,3 +1,4 @@
+pub(crate) mod active_locale;
 use serde::{Deserialize, Serialize};
 
 pub const SCHEMA_VERSION: u8 = 1;

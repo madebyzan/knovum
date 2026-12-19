@@ -2,11 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createCanvasEditingCommands } from "../canvas-editing-commands";
 
-vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
-vi.mock("@tauri-apps/plugin-log", () => ({
-  info: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
-}));
-
 const copySelection = vi.fn<() => Promise<void>>();
 const pasteSelection = vi.fn<() => Promise<boolean>>();
 const editor = {

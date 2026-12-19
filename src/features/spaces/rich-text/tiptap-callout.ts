@@ -30,7 +30,8 @@ declare module "@tiptap/core" {
   }
 }
 
-export function createCalloutExtension(interactive: boolean, nodeView?: Component) {
+export function createCalloutExtension(mode: "interactive" | "static", nodeView?: Component) {
+  const interactive = mode === "interactive";
   return Node.create({
     name: "callout",
     group: "block",

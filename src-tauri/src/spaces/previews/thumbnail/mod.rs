@@ -36,6 +36,12 @@ pub(super) fn reserve_with_suffix(
 }
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
+fn render_pdf_cover(source: &Path) -> Result<Vec<u8>, String> {
+    let renderer = crate::documents::rendering::PdfRenderer::open(source)?;
+    Ok(renderer.render_cover_page(1)?.bytes)
+}
+
+#[cfg(any(target_os = "macos", target_os = "windows"))]
 pub(super) fn generate_at_supported(
     source: &Path,
     target: &Path,
@@ -48,6 +54,7 @@ pub(super) fn generate_at_supported(
         target,
         cancellation,
         claim_path,
+        &render_pdf_cover,
     ) {
         if target.is_file() {
             if let Err(cleanup) = std::fs::remove_file(target) {

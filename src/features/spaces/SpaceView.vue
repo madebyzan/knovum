@@ -21,7 +21,6 @@ import { registerWindowCloseCommit } from "../../foundation/lifecycle/window-clo
 import { usePreferencesStore } from "../../foundation/preferences/preferences-store";
 import { overlayScopeVisibleKey } from "../../shared/contracts/overlay-scope-visibility";
 import UiButton from "../../shared/ui/UiButton.vue";
-import SpaceCanvas from "./canvas/workbench/presentation/SpaceCanvas.vue";
 import { restoreConversationRuns } from "./conversations/conversation-run-observation";
 import { enrichmentProjectionKey } from "./enrichment/enrichment-projection-key";
 import { useEnrichmentTaskProjection } from "./enrichment/use-enrichment-task-projection";
@@ -30,6 +29,8 @@ import SpaceReaderDock from "./reading/presentation/SpaceReaderDock.vue";
 import { useSpaceReaderDockLayout } from "./reading/presentation/use-space-reader-dock-layout";
 import { revealSpaceNode } from "./session/canvas/selection-actions";
 import { useSpaceStore } from "./session/space-store";
+import SpaceCanvas from "./workbench/presentation/SpaceCanvas.vue";
+import { provideSpaceCapabilities } from "./workspace/presentation/provide-space-capabilities";
 import SpaceEditorSurfaces from "./workspace/presentation/SpaceEditorSurfaces.vue";
 import { registerCanvasContributions } from "./workspace/register-canvas-contributions";
 
@@ -49,6 +50,7 @@ const SpaceSearchWorkbench = defineAsyncComponent(
 );
 
 registerCanvasContributions();
+provideSpaceCapabilities();
 const store = useSpaceStore();
 const preferences = usePreferencesStore();
 const workspaceVisible = inject(overlayScopeVisibleKey)!;

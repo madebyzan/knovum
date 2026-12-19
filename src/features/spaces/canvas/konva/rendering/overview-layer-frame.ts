@@ -152,8 +152,12 @@ export function resetOverviewLayer(layer: Konva.Layer | undefined) {
   layer.drawScene();
 }
 
-export function drawOverviewLayers(layer: Konva.Layer, drag: Konva.Layer | undefined, immediate: boolean) {
-  if (immediate) {
+export function drawOverviewLayers(
+  layer: Konva.Layer,
+  drag: Konva.Layer | undefined,
+  mode: "immediate" | "batched",
+) {
+  if (mode === "immediate") {
     layer.drawScene();
     drag?.drawScene();
     return;

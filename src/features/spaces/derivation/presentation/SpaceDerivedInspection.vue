@@ -12,9 +12,9 @@ import { isSpaceManagedAssetPayload } from "../../model/nodes/capabilities";
 import { createStructureIndex } from "../../model/structure/structure-index";
 import SpaceInspectorSection from "../../session/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../session/space-store";
-import { useDerivationMetadata } from "../use-derivation-metadata";
+import { useDerivationProvenance } from "../use-derivation-provenance";
 import SpaceDerivationFailureRecovery from "./SpaceDerivationFailureRecovery.vue";
-import SpaceDerivationMetadataView from "./SpaceDerivationMetadataView.vue";
+import SpaceDerivationProvenanceView from "./SpaceDerivationProvenanceView.vue";
 import SpaceGroundedDocumentCitations from "./SpaceGroundedDocumentCitations.vue";
 
 const props = defineProps<{ node: SpaceCanvasNode }>();
@@ -22,7 +22,8 @@ const { t } = useI18n();
 const store = useSpaceStore();
 const operations = useNodeOperationGate();
 const currentNode = toRef(props, "node");
-const { documentMetadata, imageMetadata, videoMetadata, failure } = useDerivationMetadata(currentNode);
+const { documentProvenance, imageProvenance, videoProvenance, failure } =
+  useDerivationProvenance(currentNode);
 
 const retrying = shallowRef(false);
 const canRetry = computed(() => {
@@ -84,29 +85,29 @@ async function removeFailedOutput() {
   </SpaceInspectorSection>
 
   <SpaceInspectorSection
-    v-if="imageMetadata"
+    v-if="imageProvenance"
     :title="$t('spaces.creation.shared.knowledgeDerivation')"
     :icon="Sparkles"
     :default-expanded="false"
   >
-    <SpaceDerivationMetadataView :metadata="imageMetadata" />
+    <SpaceDerivationProvenanceView :provenance="imageProvenance" />
   </SpaceInspectorSection>
 
   <SpaceInspectorSection
-    v-if="videoMetadata"
+    v-if="videoProvenance"
     :title="$t('spaces.creation.shared.knowledgeDerivation')"
     :icon="Sparkles"
     :default-expanded="false"
   >
-    <SpaceDerivationMetadataView :metadata="videoMetadata" />
+    <SpaceDerivationProvenanceView :provenance="videoProvenance" />
   </SpaceInspectorSection>
 
   <SpaceInspectorSection
-    v-if="documentMetadata"
+    v-if="documentProvenance"
     :title="$t('spaces.creation.shared.knowledgeDerivation')"
     :icon="Sparkles"
-    :default-expanded="documentMetadata.citations.length > 0"
+    :default-expanded="documentProvenance.citations.length > 0"
   >
-    <SpaceGroundedDocumentCitations :metadata="documentMetadata" />
+    <SpaceGroundedDocumentCitations :provenance="documentProvenance" />
   </SpaceInspectorSection>
 </template>

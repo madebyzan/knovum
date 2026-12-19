@@ -47,7 +47,7 @@ async function readAiReadiness(requirements: readonly AiRequirement[]) {
   const needsAgents = aiSourcesOf(requirements, settings.value).has("agents");
   const hadCachedAgents =
     needsAgents && queryClient.getQueryData(agentInstallationsQueryOptions.queryKey) !== undefined;
-  let agents = needsAgents ? await loadAgents(false) : await unread<AiReadinessSources["agents"]>();
+  let agents = needsAgents ? await loadAgents("cached") : await unread<AiReadinessSources["agents"]>();
   const resolve = (currentAgents: SourceRead<AiReadinessSources["agents"]>) =>
     resolveAiReadiness(requirements, {
       settings: settings.value,
@@ -61,7 +61,7 @@ async function readAiReadiness(requirements: readonly AiRequirement[]) {
   // Reuse the 30s cached desktop-agent probe when ready, but re-probe once on a cached miss so a
   // newly installed CLI works immediately on the next click.
   if (hadCachedAgents && !agents.failed && !canStartWith(readiness)) {
-    agents = await loadAgents(true);
+    agents = await loadAgents("fresh");
     readiness = resolve(agents);
   }
   return readiness;
@@ -82,13 +82,13 @@ function loadModels(): Promise<SourceRead<AiReadinessSources["models"]>> {
   return fresh(() => queryClient.fetchQuery({ ...localModelsQueryOptions, staleTime: 0, retry: false }));
 }
 
-function loadAgents(forceFresh: boolean): Promise<SourceRead<AiReadinessSources["agents"]>> {
+function loadAgents(freshness: "cached" | "fresh"): Promise<SourceRead<AiReadinessSources["agents"]>> {
   return fresh(async () => {
     const [descriptors, installations] = await Promise.all([
       queryClient.fetchQuery(agentDescriptorsQueryOptions),
       queryClient.fetchQuery({
         ...agentInstallationsQueryOptions,
-        ...(forceFresh ? { staleTime: 0 } : {}),
+        ...(freshness === "fresh" ? { staleTime: 0 } : {}),
         retry: false,
       }),
     ]);

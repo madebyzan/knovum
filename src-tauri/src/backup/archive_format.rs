@@ -7,7 +7,6 @@ use std::{
 use zip::{write::SimpleFileOptions, CompressionMethod, ZipArchive, ZipWriter};
 
 use super::{
-    archive,
     contracts::{
         ArchiveFile, Manifest, APPLICATION_ID, ARCHIVE_SCHEMA, MANIFEST_PATH, MAX_FILES,
         MAX_FILE_BYTES, MAX_MANIFEST_BYTES, MAX_TOTAL_BYTES, ROOTS,
@@ -123,7 +122,7 @@ pub fn validate_manifest(paths: &AppPaths, manifest: &Manifest) -> Result<(), St
         {
             return Err("Backup file manifest is invalid".into());
         }
-        archive::ensure_managed_path(&file.path)?;
+        ensure_managed_path(&file.path)?;
         let root = ROOTS
             .iter()
             .find(|root| file.path == **root || file.path.starts_with(&format!("{root}/")))
@@ -136,6 +135,32 @@ pub fn validate_manifest(paths: &AppPaths, manifest: &Manifest) -> Result<(), St
         }
     }
     Ok(())
+}
+
+pub(super) fn staged_path(
+    config_directory: &Path,
+    data_directory: &Path,
+    archive_path: &str,
+) -> Result<PathBuf, String> {
+    if let Some(value) = archive_path.strip_prefix("data/config/") {
+        return Ok(config_directory.join(value));
+    }
+    if archive_path == "data/store/settings.json" {
+        return Ok(data_directory.join("settings.json"));
+    }
+    if let Some(value) = archive_path.strip_prefix("data/assets/spaces/") {
+        return Ok(data_directory.join("spaces/assets").join(value));
+    }
+    if let Some(value) = archive_path.strip_prefix("data/assets/extensions/") {
+        return Ok(data_directory.join("agent-extensions").join(value));
+    }
+    Err(format!(
+        "Backup entry is outside managed roots: {archive_path}"
+    ))
+}
+
+fn ensure_managed_path(path: &str) -> Result<(), String> {
+    staged_path(Path::new("."), Path::new("."), path).map(|_| ())
 }
 
 struct FileGuard(PathBuf);

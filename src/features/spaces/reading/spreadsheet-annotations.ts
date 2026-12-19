@@ -1,5 +1,5 @@
-import type { SpaceNodeAnnotation } from "../knowledge/annotations/annotation-operations";
-import { DEFAULT_HIGHLIGHT_COLOR, hexToRgba } from "../knowledge/annotations/annotation-palette";
+import type { SpaceNodeAnnotation } from "../canvas/host/annotations/annotation-operations";
+import { DEFAULT_HIGHLIGHT_COLOR, hexToRgba } from "../canvas/host/annotations/annotation-palette";
 import type { NormalizedRange } from "./spreadsheet-selection";
 
 const A1_RANGE_PATTERN = /^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$/iu;

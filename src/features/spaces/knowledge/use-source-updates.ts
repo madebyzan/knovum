@@ -2,10 +2,10 @@ import { watchDebounced } from "@vueuse/core";
 import { computed } from "vue";
 
 import { queryClient } from "../../../foundation/query/query-client";
-import { sourceUpdateCounts } from "../model/knowledge/health";
+import { sourceUpdateCounts } from "../session/knowledge/knowledge-health";
+import { SPACE_KNOWLEDGE_QUERY_KEYS } from "../session/knowledge/queries/query-options";
+import { useSpaceKnowledgeHealthQuery } from "../session/knowledge/queries/use-space-knowledge-health-query";
 import { useSpaceStore } from "../session/space-store";
-import { SPACE_KNOWLEDGE_QUERY_KEYS } from "./queries/query-options";
-import { useSpaceKnowledgeHealthQuery } from "./queries/use-space-knowledge-health-query";
 
 /** Edits land in bursts; the check runs once they settle. */
 const SETTLE_MS = 800;

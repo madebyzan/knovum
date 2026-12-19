@@ -7,10 +7,10 @@ import { toast } from "vue-sonner";
 
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
 import { resetAiSettings } from "../../../foundation/ai/settings-mutations";
+import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { AiRoutingDefaults } from "../../../shared/contracts/generated/ai/AiRoutingDefaults";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
-import { confirmAction } from "../../../shared/ui/confirm-action";
 import UiSpinner from "../../../shared/ui/UiSpinner.vue";
 import SettingsLoadFailure from "../presentation/SettingsLoadFailure.vue";
 import { setDefaultExecutionTarget } from "./execution-settings";

@@ -4,19 +4,16 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { openAiSettings } from "../../../../foundation/ai/ai-settings-navigation";
-import AiExecutionTargetField from "../../../../foundation/ai/AiExecutionTargetField.vue";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useLocalModelsQuery } from "../../../../foundation/runtime/use-local-models-query";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import type { ImageExecutionTarget } from "../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
-import {
-  preferredVerifiedImageTarget,
-  verifiedImageTargetOptions,
-} from "../../derivation/image-model-targets";
-import { useImageRemovalSessionStore } from "../../derivation/image-removal-session-store";
-import { useImageOperationCapabilities } from "../../derivation/use-image-operation-capabilities";
+import { preferredVerifiedImageTarget, verifiedImageTargetOptions } from "../../actions/image-model-targets";
+import AiExecutionTargetField from "../../ai/presentation/AiExecutionTargetField.vue";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
+import { useImageRemovalSessionStore } from "../image-removal-session-store";
+import { useImageOperationCapabilities } from "../use-image-operation-capabilities";
 import { imageActionAvailability } from "./canvas/image-action-availability";
 import { imageActionHelp } from "./canvas/image-action-help";
 import {

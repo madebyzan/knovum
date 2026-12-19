@@ -3,15 +3,15 @@ import { basename } from "pathe";
 import { logDesktopInfo, logDesktopWarn } from "../../../../foundation/desktop/logger";
 import { decodeAppError } from "../../../../foundation/errors/app-error";
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
-import { acquireMediaSource } from "../../media/import/acquisition";
-import { allocateMediaImportAsset } from "../../media/import/ipc";
+import type { PendingContentContext } from "../../assets/import-contract";
+import { allocateMediaImportAsset } from "../../assets/media-import-ipc";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceMediaPayload } from "../../model/nodes/capabilities";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import type { NodePayloadChangeInput } from "../../structure/nodes/node-operations";
-import type { PendingContentContext } from "../files/import-contract";
 import { addSavedWebsite } from "../websites/capture";
 import { normalizeSpaceUrl } from "../websites/url";
+import { acquireMediaSource } from "./media-acquisition";
 import { mediaPlatformAllowsWebsiteFallback } from "./media-platform-url";
 import { classifyUrlSource } from "./url-source-kind";
 

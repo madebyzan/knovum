@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 
-import AiExecutionSourceLabel from "../../../../foundation/ai/AiExecutionSourceLabel.vue";
-import type { GroundedDocumentMetadata } from "../../model/knowledge/derivation-metadata";
+import AiExecutionSourceLabel from "../../ai/presentation/AiExecutionSourceLabel.vue";
+import type { GroundedDocumentProvenance } from "../../model/knowledge/derivation-provenance";
 import { groundedCitationPeekTarget } from "../../model/knowledge/grounded-citation";
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceDerivationSources from "./SpaceDerivationSources.vue";
 
-defineProps<{ metadata: GroundedDocumentMetadata }>();
+defineProps<{ provenance: GroundedDocumentProvenance }>();
 const { d, t } = useI18n();
 const store = useSpaceStore();
 
@@ -26,18 +26,18 @@ function openCitation(citation: GroundedCitation) {
   <div class="space-y-4">
     <div class="space-y-1 text-caption text-fg-secondary">
       <p>
-        <AiExecutionSourceLabel :source="metadata.executionSource" />
+        <AiExecutionSourceLabel :source="provenance.executionSource" />
       </p>
-      <p class="text-fg-tertiary">{{ d(metadata.createdAt, "short") }}</p>
+      <p class="text-fg-tertiary">{{ d(provenance.createdAt, "short") }}</p>
     </div>
-    <SpaceDerivationSources :sources="metadata.sources" />
-    <div v-if="metadata.citations.length">
+    <SpaceDerivationSources :sources="provenance.sources" />
+    <div v-if="provenance.citations.length">
       <h4 class="mb-2 text-caption-sm font-medium text-fg-tertiary">
-        {{ t("spaces.creation.shared.citations", { count: metadata.citations.length }) }}
+        {{ t("spaces.creation.shared.citations", { count: provenance.citations.length }) }}
       </h4>
       <ul class="space-y-2">
         <li
-          v-for="citation in metadata.citations"
+          v-for="citation in provenance.citations"
           :key="`${citation.index}:${citation.sourceRevision}:${citation.quote}`"
         >
           <button

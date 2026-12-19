@@ -16,7 +16,7 @@ import {
   buildWikiLinkSuggestionItems,
   parseWikiLinkSuggestionQuery,
   type WikiLinkSuggestionItem,
-} from "./wikilink-suggestion-items";
+} from "./wikilink-suggestion-options";
 
 export { buildWikiLinkSuggestionItems, parseWikiLinkSuggestionQuery, type WikiLinkSuggestionItem };
 

@@ -60,7 +60,7 @@ fn normalized_selection_prompts_have_a_fixed_budget() {
 #[test]
 fn local_operations_reject_provider_and_agent_execution_targets() {
     use super::ImageExecutionTarget;
-    use crate::{ai::tasks::TaskTarget, external_agents::ExternalAgentKind};
+    use crate::{ai::contracts::TaskTarget, external_agents::ExternalAgentKind};
     for target in [
         TaskTarget::Model {
             connection_id: "connection".into(),

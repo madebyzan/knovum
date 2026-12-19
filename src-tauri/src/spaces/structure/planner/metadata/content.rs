@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use super::apply_update;
 use crate::spaces::structure::edit_contract::{ContentHeightUpdate, FieldUpdate};
 use crate::spaces::structure::planner::tree_policy::{require_editable, Index};
-use crate::spaces::structure::repository::SpaceStructureSnapshot;
+use crate::spaces::structure::SpaceStructureSnapshot;
 use crate::spaces::structure::{
     LocalTransform, RelationColor, RelationStyle, Size, SizingMode, StructureLayout,
 };

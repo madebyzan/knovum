@@ -5,7 +5,7 @@ import type { GatewayClientSurface } from "../../../shared/contracts/generated/s
 import type { LocalGatewayStatus } from "../../../shared/contracts/generated/settings/LocalGatewayStatus";
 import type { SelectOption } from "../../../shared/ui/UiSelect.vue";
 
-export interface GatewayStatusPresentation {
+interface GatewayStatusPresentation {
   pillClass: string;
   dotClass: string;
   label: string;

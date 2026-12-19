@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  editedSectionSize,
-  sectionSizePreset,
-} from "../canvas/workbench/presentation/selection/section-frame-size";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
 import { arrangementAvailability } from "../structure/action-availability";
+import { editedSectionSize, sectionSizePreset } from "../workbench/presentation/selection/section-frame-size";
 
 describe("Section frame size", () => {
   it("names a preset only for its exact size", () => {
@@ -16,17 +13,17 @@ describe("Section frame size", () => {
 
   it("edits one dimension freely or carries the other with a locked ratio", () => {
     const size = { width: 1600, height: 900 };
-    expect(editedSectionSize(size, { width: 800 }, false)).toEqual({ width: 800, height: 900 });
-    expect(editedSectionSize(size, { width: 800 }, true)).toEqual({ width: 800, height: 450 });
-    expect(editedSectionSize(size, { height: 1800 }, true)).toEqual({ width: 3200, height: 1800 });
+    expect(editedSectionSize(size, { width: 800 }, "free")).toEqual({ width: 800, height: 900 });
+    expect(editedSectionSize(size, { width: 800 }, "locked")).toEqual({ width: 800, height: 450 });
+    expect(editedSectionSize(size, { height: 1800 }, "locked")).toEqual({ width: 3200, height: 1800 });
   });
 
   it("keeps the Section minimum without breaking a locked ratio", () => {
-    expect(editedSectionSize({ width: 1600, height: 900 }, { width: 10 }, false)).toEqual({
+    expect(editedSectionSize({ width: 1600, height: 900 }, { width: 10 }, "free")).toEqual({
       width: 240,
       height: 900,
     });
-    expect(editedSectionSize({ width: 1600, height: 900 }, { width: 100 }, true)).toEqual({
+    expect(editedSectionSize({ width: 1600, height: 900 }, { width: 100 }, "locked")).toEqual({
       width: 284,
       height: 160,
     });

@@ -20,9 +20,9 @@ const { positionStyle, handleItemPointerMove } = useSuggestionMenuPosition({
   rect: () => state.value.rect,
   refreshPosition: () => props.controller.refreshPosition(),
   onSelectIndex: (index) => props.controller.selectIndex(index),
-  width: 320,
-  maxHeight: 320,
-  fallbackHeight: 240,
+  widthPx: 320,
+  maxHeightPx: 320,
+  fallbackHeightPx: 240,
   indexAttribute: "data-wikilink-index",
 });
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ModelSpec } from "../../../../shared/contracts/generated/ai/ModelSpec";
 import type { VideoModelSpec } from "../../../../shared/contracts/generated/ai/VideoModelSpec";
-import { MAX_CREATION_SOURCES } from "../catalog/creation-source";
+import { MAX_CREATION_SOURCES } from "../../actions/catalog/creation-source";
 import {
   generatorSpec,
   modeAcceptsPictures,

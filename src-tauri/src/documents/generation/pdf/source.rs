@@ -85,7 +85,8 @@ fn blocks(output: &mut String, content: &[Block], images: &Images) -> Result<(),
             }
             Block::Table(value) => table(output, value, images)?,
             Block::Math(latex) => {
-                let rendered = super::super::math::to_typst(latex, true);
+                let rendered =
+                    super::super::math::to_typst(latex, super::super::math::MathDisplayMode::Block);
                 if !rendered.is_empty() {
                     output.push_str(&format!("#align(center)[{rendered}]"));
                 }
@@ -134,8 +135,14 @@ fn write_inline(output: &mut String, inline: &Inline, images: &Images) -> Result
     match inline {
         Inline::Text(text) => output.push_str(&format!("#text({})", string(text))),
         Inline::Code(text) => output.push_str(&format!("#raw({})", string(text))),
-        Inline::Math(latex) => output.push_str(&super::super::math::to_typst(latex, false)),
-        Inline::DisplayMath(latex) => output.push_str(&super::super::math::to_typst(latex, true)),
+        Inline::Math(latex) => output.push_str(&super::super::math::to_typst(
+            latex,
+            super::super::math::MathDisplayMode::Inline,
+        )),
+        Inline::DisplayMath(latex) => output.push_str(&super::super::math::to_typst(
+            latex,
+            super::super::math::MathDisplayMode::Block,
+        )),
         Inline::Strong(children) => span(output, "strong", children, images)?,
         Inline::Emphasis(children) => span(output, "emph", children, images)?,
         Inline::Strike(children) => span(output, "strike", children, images)?,

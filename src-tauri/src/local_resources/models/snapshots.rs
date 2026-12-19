@@ -26,7 +26,7 @@ pub(crate) enum SnapshotKind {
 pub(crate) struct SnapshotFile {
     pub path: &'static str,
     pub sha256: &'static str,
-    pub size: u64,
+    pub size_bytes: u64,
 }
 
 impl SnapshotKind {
@@ -85,7 +85,7 @@ impl SnapshotKind {
                 SnapshotFile {
                     path: file.file,
                     sha256: file.sha256,
-                    size: file.download_size,
+                    size_bytes: file.download_size,
                 }
             })
             .collect()
@@ -122,7 +122,7 @@ impl SnapshotKind {
             digest.update(file.path.as_bytes());
             digest.update([0]);
             digest.update(file.sha256.as_bytes());
-            digest.update(file.size.to_le_bytes());
+            digest.update(file.size_bytes.to_le_bytes());
         }
         hex::encode(digest.finalize())
     }

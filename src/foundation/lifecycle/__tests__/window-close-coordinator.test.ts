@@ -5,16 +5,14 @@ import { deferred } from "../../../shared/__tests__/support/deferred";
 vi.mock("../../i18n/instance", () => ({ i18n: { global: { t: (key: string) => key } } }));
 vi.mock("vue-sonner", () => ({ toast: { error: vi.fn<(message: string) => void>() } }));
 
-vi.mock("@tauri-apps/api/event", () => ({
-  listen: vi.fn<() => Promise<() => void>>(async () => vi.fn<() => void>()),
+vi.mock("../../ipc/listen-event", () => ({
+  listenEvent: vi.fn<() => Promise<() => void>>(async () => vi.fn<() => void>()),
 }));
-vi.mock("@tauri-apps/api/window", () => ({
-  getCurrentWindow: () => ({
-    onCloseRequested: vi.fn<() => Promise<() => void>>(async () => vi.fn<() => void>()),
-    hide: vi.fn<() => Promise<void>>(),
-  }),
+vi.mock("../../desktop/current-window", () => ({
+  listenCurrentWindowCloseRequested: vi.fn<() => Promise<() => void>>(async () => vi.fn<() => void>()),
+  hideCurrentWindow: vi.fn<() => Promise<void>>(),
 }));
-vi.mock("@tauri-apps/plugin-log", () => ({ error: vi.fn<(message: string) => Promise<void>>() }));
+vi.mock("../../desktop/logger", () => ({ logDesktopError: vi.fn<(message: string) => Promise<void>>() }));
 vi.mock("../../ipc/invoke-command", () => ({
   invokeCommand: vi.fn<() => Promise<void>>(async () => undefined),
 }));

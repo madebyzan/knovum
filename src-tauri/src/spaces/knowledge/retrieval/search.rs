@@ -39,7 +39,7 @@ pub(crate) async fn embed_query<R: Runtime>(
     if query.is_empty() {
         return Err("Semantic search query is required".to_owned());
     }
-    let resources = crate::local_resources::preparation::acquire_verified_models(
+    let resources = crate::local_resources::model_preparation::acquire_verified_models(
         app,
         crate::local_resources::models::catalog::TEXT_EMBEDDING_MODELS,
         cancellation,

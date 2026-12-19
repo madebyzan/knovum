@@ -2,7 +2,7 @@ import { shouldShowAction } from "../../../../shared/contracts/action-availabili
 import {
   CREATION_INTENT_DEFINITIONS,
   type CreationIntentDecisions,
-} from "../catalog/creation-intent-definitions";
+} from "../../actions/catalog/creation-intent-definitions";
 
 /** Returns the generative creation intents (document, image, video) visible for the active selection. */
 export function visibleCreationActions(derivations: CreationIntentDecisions) {

@@ -28,7 +28,7 @@ pub(super) fn validate(value: &Value, transcript: &TranscriptContract) -> Result
     if insights.contains_key("editedAt") {
         nonnegative(insights, "editedAt")?;
     }
-    let source: crate::ai::tasks::ExecutionSource = serde_json::from_value(
+    let source: crate::ai::contracts::ExecutionSource = serde_json::from_value(
         insights
             .get("executionSource")
             .ok_or("Media execution source is required")?

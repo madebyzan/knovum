@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/vue-query";
 import { computed, type Ref } from "vue";
 
 import { queryClient } from "../../../foundation/query/query-client";
-import { loadNodeWikiLinks } from "../knowledge/wikilink-operations";
+import { loadNodeWikiLinks } from "../session/knowledge/wikilink-operations";
 import { nodeWikiLinksKey } from "../structure/wikilinks-query";
 
 /**

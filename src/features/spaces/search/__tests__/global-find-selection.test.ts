@@ -32,8 +32,6 @@ const state = vi.hoisted(() => ({
 const reactiveHighlightedPreview = shallowRef<SearchPreviewTarget | null>(null);
 const reactiveHighlightedKey = shallowRef<string | null>(null);
 
-vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
-
 vi.mock("../use-unified-search", () => ({
   useUnifiedSearch: () => {
     const query = ref("Section");

@@ -32,7 +32,7 @@ export function createSectionFrameGesture({
   function command() {
     const point = target.getStage()!.getRelativePointerPosition()!;
     const delta = { x: point.x - origin.x, y: point.y - origin.y };
-    const next = resizedSectionFrame(frame, corner, delta, aspectLocked);
+    const next = resizedSectionFrame(frame, corner, delta, aspectLocked ? "locked" : "free");
     void nextTick(() => {
       if (active) position(next);
     });

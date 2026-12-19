@@ -1,6 +1,6 @@
 use super::super::contracts::{ImageExecutionTarget, ImageOperation};
 use crate::{
-    ai::{contracts::ExecutionCapability, settings, tasks::TaskExecutionTarget},
+    ai::{contracts::ExecutionCapability, contracts::TaskExecutionTarget, settings},
     foundation::app_error::AppError,
     local_resources::model_catalog::LocalModelId,
 };

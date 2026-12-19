@@ -15,7 +15,8 @@ use crate::{
     },
     local_resources::{
         model_catalog::LocalModelId,
-        preparation::{self, contracts::ResourcePreparationTarget, PreparedDiarizationModel},
+        model_preparation::{self, PreparedDiarizationModel},
+        preparation::ResourcePreparationTarget,
     },
     media::transcript::{
         MediaTranscript, SpeakerTrack as TranscriptSpeakerTrack,
@@ -67,7 +68,7 @@ pub(crate) async fn diarize_media(
     })
     .await?;
     let variant = request.model.diarization_variant()?;
-    let models = preparation::prepare_models_for_job(
+    let models = model_preparation::prepare_models_for_job(
         app,
         ResourcePreparationTarget::Model {
             model: request.model,

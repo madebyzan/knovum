@@ -13,7 +13,7 @@ use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
 use super::{
-    action_execution::ExecutionAuthority,
+    contracts::ExecutionAuthority,
     image_set::{self, ImageSet, ImageSetRequest},
     CompletedDerivationOutput,
 };

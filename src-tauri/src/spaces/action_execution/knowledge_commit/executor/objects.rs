@@ -59,7 +59,7 @@ pub(super) async fn create(
             status,
             properties.clone(),
         );
-        crate::spaces::knowledge::model::revision::apply(&mut data)?;
+        crate::spaces::knowledge::revision::apply(&mut data)?;
         let object_type_id =
             crate::spaces::knowledge::validation::validate_node(tx, space_id, "object", &data)
                 .await?

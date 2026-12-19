@@ -72,6 +72,7 @@ fn cancelled_pdf_cover_stops_before_claiming_output_paths() {
             claimed = true;
             Ok(())
         },
+        &|_| Err("unexpected render".into()),
     )
     .unwrap_err();
     assert_eq!(error, "SYSTEM_PREVIEW_CANCELLED");

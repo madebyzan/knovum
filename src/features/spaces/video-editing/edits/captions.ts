@@ -1,6 +1,6 @@
 import { clamp, compact, sortBy, sumBy } from "es-toolkit";
 
-import type { SubtitleCue } from "../../media/subtitle-codec";
+import type { SubtitleCue } from "../../model/media/subtitle-codec";
 import type { VideoMaterialNode } from "../material";
 import {
   createTextOverlay,

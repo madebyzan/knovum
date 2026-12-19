@@ -8,9 +8,9 @@ use super::super::{
 use crate::spaces::{
     commands::nodes::contracts::InsertNodesRequest,
     db,
-    derivation::{action_execution::ExecutionAuthority, video_output::RenderedVideo},
+    derivation::{contracts::ExecutionAuthority, video_output::RenderedVideo},
     enrichment::jobs::revision::visual_revision,
-    knowledge::model::revision,
+    knowledge::revision,
     previews::GeneratedPreview,
     structure::repository,
 };
@@ -74,7 +74,7 @@ fn authority() -> ExecutionAuthority {
 fn rendered() -> RenderedVideo {
     RenderedVideo {
         path: "/owned/subtitled.mp4".into(),
-        size: 100,
+        size_bytes: 100,
         revision: "asset:output".into(),
         cover: Some(GeneratedPreview {
             path: "/previews/subtitled.png".into(),

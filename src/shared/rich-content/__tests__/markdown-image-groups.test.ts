@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createMarkdownRenderer } from "../markdown-renderer";
+import { createMarkdownRenderer } from "../markdown/renderer";
 import { hydrateContainerImageGroups } from "../rich-image-group-hydrator";
 
 describe("markdown image groups and compare hydration", () => {

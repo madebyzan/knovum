@@ -29,7 +29,7 @@ pub(crate) struct PublishedAsset<'a> {
     pub path: &'a str,
     pub revision: String,
     /// The file's byte size, when its publisher measured it.
-    pub size: Option<u64>,
+    pub size_bytes: Option<u64>,
     /// The cover the canvas shows, made from this file. Audio has none.
     pub cover: Option<&'a GeneratedPreview>,
 }
@@ -49,8 +49,8 @@ impl PublishedAsset<'_> {
         fields.insert("assetPath".into(), self.path.into());
         fields.insert("fileName".into(), file_name.into());
         fields.insert("sourceRevision".into(), self.revision.clone().into());
-        if let Some(size) = self.size {
-            fields.insert("sizeBytes".into(), size.into());
+        if let Some(size_bytes) = self.size_bytes {
+            fields.insert("sizeBytes".into(), size_bytes.into());
         }
         fields.insert("modifiedAt".into(), now.into());
         fields.remove("processingState");

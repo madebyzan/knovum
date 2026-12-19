@@ -66,7 +66,7 @@ watch(
             :stroke-width="1.6"
           />
           <AudioWaveform v-else class="size-4.5" :stroke-width="1.6" />
-          <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact)]">{{
+          <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]">{{
             t("spaces.speech.voice.candidate.generate")
           }}</span>
         </button>
@@ -121,7 +121,7 @@ watch(
           data-testid="clone-auditions"
         >
           <Headphones class="size-4.5" :stroke-width="1.6" /><span
-            :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact)]"
+            :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]"
             >{{ t("spaces.speech.voice.candidate.auditions") }}</span
           ><span class="tabular-nums">{{ form.candidates.length }}</span>
         </button>

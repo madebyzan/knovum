@@ -17,7 +17,7 @@ pub(crate) use coordinator::prepare_media_import_tools_for_request;
 
 #[derive(Clone)]
 pub(crate) struct ToolPreparationProgress {
-    pub(crate) stage: super::preparation::contracts::ResourcePreparationStage,
+    pub(crate) stage: super::preparation_progress::ResourcePreparationStage,
     pub(crate) downloaded: u64,
     pub(crate) total: Option<u64>,
 }

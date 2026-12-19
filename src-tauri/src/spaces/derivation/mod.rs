@@ -35,8 +35,9 @@ pub(crate) mod visualization;
 use tauri::AppHandle;
 
 use crate::foundation::app_error::AppError;
-pub(crate) use action_execution::{execute as execute_action, ExecutionAuthority};
+pub(crate) use action_execution::execute as execute_action;
 pub use contracts::CompletedDerivationOutput;
+pub(crate) use contracts::ExecutionAuthority;
 
 pub(crate) async fn reconcile_interrupted(app: &AppHandle) -> Result<(), String> {
     failure::reconcile_interrupted(app).await

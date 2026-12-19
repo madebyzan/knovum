@@ -18,7 +18,7 @@ use crate::{
     spaces::{db, runs::RunObservation},
 };
 
-pub(crate) const MOSS_NANO_MODEL_SPEC_ID: &str = "moss-tts-nano-100m-onnx-bundled-v2";
+pub(crate) use crate::media::speech_voice::MOSS_NANO_MODEL_SPEC_ID;
 
 #[tauri::command]
 pub async fn generate_speech_project(

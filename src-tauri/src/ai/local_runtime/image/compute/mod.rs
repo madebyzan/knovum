@@ -11,7 +11,7 @@ use crate::{
         image_wire::{TensorDataType, TensorFileReference},
         runtime::{RuntimeCapability, RuntimeModel},
     },
-    local_resources::{models::catalog::ImageModelVariant, preparation::PreparedModels},
+    local_resources::{model_preparation::PreparedModels, models::catalog::ImageModelVariant},
 };
 use sha2::{Digest, Sha256};
 use std::io::Read;

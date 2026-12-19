@@ -65,7 +65,7 @@ export function createAudioChunks(options: AudioChunkOptions) {
     const bytes = await readSourceAudio(mediaSourceOf(options.spaceId, asset), {
       fromMs,
       lengthMs: Math.min(AUDIO_CHUNK_MS, asset.durationMs - fromMs),
-      sampleRate: context.sampleRate,
+      sampleRateHz: context.sampleRate,
     });
     if (!disposed) keep(keyOf(asset, index), audioBufferOf(context, bytes) ?? null);
   }

@@ -52,7 +52,7 @@ pub(super) async fn execute(
             &target_id,
         )),
         Err(mut cause) => {
-            if let Err(error) = remove_staging_namespace(&unpacked.namespace) {
+            if let Err(error) = super::control::remove_staging_namespace(&unpacked.namespace) {
                 cause = super::control::with_cleanup_error(
                     cause,
                     "Space package import staging cleanup failed",
@@ -91,7 +91,7 @@ pub(crate) async fn reconcile<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> R
         if parsed.to_string() != id {
             return Err("Package import namespace UUID is not canonical".into());
         }
-        validate_staging_namespace(&entry.path())?;
+        super::control::validate_staging_namespace(&entry.path())?;
         let marker = entry.path().join(".pending");
         let committed: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM spaces WHERE id=$1")
             .bind(id)
@@ -103,30 +103,8 @@ pub(crate) async fn reconcile<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> R
                 fs::remove_file(marker).map_err(|e| e.to_string())?;
             }
         } else {
-            remove_staging_namespace(&entry.path())?;
+            super::control::remove_staging_namespace(&entry.path())?;
         }
-    }
-    Ok(())
-}
-
-pub(super) fn remove_staging_namespace(path: &Path) -> Result<(), String> {
-    validate_staging_namespace(path)?;
-    fs::remove_dir_all(path).map_err(|error| error.to_string())
-}
-
-fn validate_staging_namespace(path: &Path) -> Result<(), String> {
-    let id = path
-        .file_name()
-        .and_then(|name| name.to_str())
-        .and_then(|name| name.strip_prefix("package-import-"))
-        .ok_or("Package import namespace is invalid")?;
-    let parsed = uuid::Uuid::parse_str(id).map_err(|_| "Package import namespace is invalid")?;
-    if parsed.to_string() != id {
-        return Err("Package import namespace UUID is not canonical".into());
-    }
-    let metadata = fs::symlink_metadata(path).map_err(|error| error.to_string())?;
-    if metadata.file_type().is_symlink() || !metadata.is_dir() {
-        return Err("Package import namespace must be a real directory".into());
     }
     Ok(())
 }

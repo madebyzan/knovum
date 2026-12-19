@@ -5,7 +5,7 @@ import { i18n } from "../i18n/instance";
 import { observeResourceRun } from "../runs/resource-run-observation";
 import { runStateLabelKey } from "../runs/run-state-label";
 import { isRunTerminal } from "../runs/run-terminal-state";
-import { getVoiceCandidate } from "./voice-candidate-ipc";
+import { loadVoiceCandidate } from "./voice-candidate-ipc";
 
 export function observeVoiceCandidateRun(
   run: RunObservation,
@@ -19,7 +19,7 @@ export function observeVoiceCandidateRun(
       );
       return;
     }
-    void getVoiceCandidate(observation.id)
+    void loadVoiceCandidate(observation.id)
       .then(succeeded)
       .catch((cause: unknown) => {
         settled(getErrorMessage(cause));

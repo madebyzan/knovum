@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   toastError: vi.fn<(message: string) => void>(),
 }));
 
-vi.mock("@tauri-apps/plugin-log", () => ({ error: mocks.logError }));
+vi.mock("../../desktop/logger", () => ({ logDesktopError: mocks.logError }));
 vi.mock("vue-sonner", () => ({ toast: { error: mocks.toastError } }));
 
 function command(): AppCommand {

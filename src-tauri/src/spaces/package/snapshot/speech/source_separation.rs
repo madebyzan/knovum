@@ -2,8 +2,8 @@ use serde_json::{json, Value};
 use sqlx::{Sqlite, Transaction};
 
 use super::super::{
+    assets::PackageAssets,
     decode::{decode_integer, decode_text},
-    package_assets::PackageAssets,
 };
 use crate::spaces::db;
 

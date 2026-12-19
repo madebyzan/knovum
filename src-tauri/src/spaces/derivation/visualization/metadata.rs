@@ -8,8 +8,8 @@ use crate::spaces::db;
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export_to = "spaces/")]
-pub struct VisualizationMetadata {
-    execution_source: crate::ai::tasks::ExecutionSource,
+pub struct VisualizationProvenance {
+    execution_source: crate::ai::contracts::ExecutionSource,
     intent: String,
     aspect_ratio: String,
     revised_prompt: Option<String>,
@@ -17,13 +17,16 @@ pub struct VisualizationMetadata {
     sources: Vec<DerivationSource>,
 }
 
-pub async fn get(app: &AppHandle, node_id: &str) -> Result<Option<VisualizationMetadata>, String> {
+pub async fn get(
+    app: &AppHandle,
+    node_id: &str,
+) -> Result<Option<VisualizationProvenance>, String> {
     let pool = db::pool(app).await?;
     let row = sqlx::query("SELECT d.id,d.created_at,g.execution_source,g.intent,g.aspect_ratio,g.revised_prompt FROM spaces_knowledge_derivations d JOIN spaces_generated_images g ON g.derivation_id=d.id WHERE d.output_node_id=$1 AND d.status='completed'")
         .bind(node_id).fetch_optional(pool).await.map_err(db::sql_error)?;
     let Some(row) = row else { return Ok(None) };
     let id: String = row.try_get("id").map_err(db::sql_error)?;
-    Ok(Some(VisualizationMetadata {
+    Ok(Some(VisualizationProvenance {
         execution_source: serde_json::from_str(
             &row.try_get::<String, _>("execution_source")
                 .map_err(db::sql_error)?,

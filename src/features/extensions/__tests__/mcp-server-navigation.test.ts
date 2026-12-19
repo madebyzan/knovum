@@ -4,13 +4,13 @@ import { expect, it, onTestFinished, vi } from "vitest";
 import { defineComponent } from "vue";
 import { createMemoryHistory, createRouter, RouterView } from "vue-router";
 
+import { activeConfirmation, resolveConfirmation } from "../../../foundation/confirm-action/confirm-action";
 import { i18n } from "../../../foundation/i18n/instance";
 import { ApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
 import {
   settingsLeaveCoordinatorKey,
   type SettingsLeaveParticipant,
 } from "../../../shared/contracts/settings-leave";
-import { activeConfirmation, resolveConfirmation } from "../../../shared/ui/confirm-action";
 import AgentExtensionsSettings from "../AgentExtensionsSettings.vue";
 const invoke = vi.hoisted(() => vi.fn<() => Promise<unknown>>(async () => []));
 vi.mock("../../../foundation/ipc/invoke-command", () => ({ invokeCommand: invoke }));

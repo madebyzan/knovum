@@ -6,7 +6,7 @@ const props = defineProps<{
   controls: string;
   label: string;
   widthPx: number;
-  defaultWidth?: number;
+  defaultWidthPx?: number;
   geometry: { minWidthPx: number; maxWidthPx: number };
 }>();
 const emit = defineEmits<{
@@ -19,7 +19,7 @@ const emit = defineEmits<{
 const { begin, collapseArmed, dragging, end, keydown, move, reset } = useSidebarResize({
   edge: props.edge,
   geometry: props.geometry,
-  defaultWidthPx: props.defaultWidth,
+  defaultWidthPx: props.defaultWidthPx,
   width: () => props.widthPx,
   onResize: (value) => emit("resize", value),
   onCommit: () => emit("commit"),

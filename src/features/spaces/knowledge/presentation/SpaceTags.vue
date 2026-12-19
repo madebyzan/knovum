@@ -9,12 +9,12 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
+import { selectedTagCounts, spaceTagCounts, suggestTags } from "../../canvas/host/tags/tag-projections";
 import { useCanvasSelectionProjection } from "../../canvas/host/use-canvas-selection-projection";
 import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { createTagChanges } from "../../model/nodes/tag-changes";
 import { useSpaceStore } from "../../session/space-store";
-import { selectedTagCounts, spaceTagCounts, suggestTags } from "./tag-projections";
 
 const props = defineProps<{ targetNodes?: readonly SpaceCanvasNode[] | undefined }>();
 const store = useSpaceStore();

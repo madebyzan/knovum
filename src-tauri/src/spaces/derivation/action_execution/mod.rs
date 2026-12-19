@@ -1,9 +1,9 @@
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 use serde_json::{Map, Value};
-use sqlx::{Executor, Sqlite};
 use tauri::{ipc::Channel, AppHandle};
 
+pub(crate) use super::contracts::ExecutionAuthority;
 use super::{
     document_rendering, document_translation, grounded_document, subtitled_video, video_generation,
     visualization,
@@ -152,43 +152,6 @@ pub(crate) async fn execute(
     }
 }
 
-#[derive(Clone, Debug)]
-pub(crate) struct ExecutionAuthority {
-    pub run_id: String,
-    pub execution_epoch: i64,
-}
-
-impl ExecutionAuthority {
-    pub(super) async fn require_active<'e, E>(&self, executor: E) -> Result<(), String>
-    where
-        E: Executor<'e, Database = Sqlite>,
-    {
-        require_active_execution(executor, &self.run_id, self.execution_epoch).await
-    }
-}
-
-pub(super) async fn require_active_execution<'e, E>(
-    executor: E,
-    run_id: &str,
-    execution_epoch: i64,
-) -> Result<(), String>
-where
-    E: Executor<'e, Database = Sqlite>,
-{
-    let active: Option<i64> = sqlx::query_scalar(
-        "SELECT 1 FROM spaces_runs WHERE id=$1 AND execution_epoch=$2 AND state='running'
-         AND cancel_requested_at IS NULL AND completed_at IS NULL",
-    )
-    .bind(run_id)
-    .bind(execution_epoch)
-    .fetch_optional(executor)
-    .await
-    .map_err(crate::spaces::db::sql_error)?;
-    active
-        .map(|_| ())
-        .ok_or_else(|| "action-execution-stale: Run was cancelled, completed, or superseded".into())
-}
-
 fn request_value(
     action_id: &str,
     run_id: &str,
@@ -247,9 +210,10 @@ fn serialize<T: Serialize>(value: T) -> Result<Value, String> {
 
 fn subtitle_progress_channel(run_id: String) -> Channel<subtitled_video::SubtitledVideoProgress> {
     #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
     struct Payload {
         stage: String,
-        progress: u8,
+        progress_pct: u8,
     }
     Channel::new(move |body| {
         if let tauri::ipc::InvokeResponseBody::Json(raw) = body {
@@ -257,7 +221,7 @@ fn subtitle_progress_channel(run_id: String) -> Channel<subtitled_video::Subtitl
                 crate::spaces::runs::live_activity::set_stage(
                     &run_id,
                     &payload.stage,
-                    Some(payload.progress),
+                    Some(payload.progress_pct),
                 );
             }
         }

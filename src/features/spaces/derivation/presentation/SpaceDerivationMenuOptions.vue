@@ -6,9 +6,12 @@ import { useI18n } from "vue-i18n";
 import { canRunAction } from "../../../../shared/contracts/action-availability";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
-import { spaceActionLabel } from "../catalog/action-label";
-import type { CreationIntentIcon, DerivationUnavailableReason } from "../catalog/creation-intent";
-import type { CreationIntentDecisions, CreationIntentId } from "../catalog/creation-intent-definitions";
+import { spaceActionLabel } from "../../actions/catalog/action-label";
+import type { CreationIntentIcon, DerivationUnavailableReason } from "../../actions/catalog/creation-intent";
+import type {
+  CreationIntentDecisions,
+  CreationIntentId,
+} from "../../actions/catalog/creation-intent-definitions";
 import { visibleCreationActions } from "./visible-derivation-actions";
 
 const props = defineProps<{ derivations: CreationIntentDecisions }>();

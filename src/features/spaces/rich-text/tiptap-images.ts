@@ -13,7 +13,8 @@ function isImageNodeInteractiveTarget(target: EventTarget | null): boolean {
   );
 }
 
-export function createSpaceImageExtension(interactive: boolean, nodeView?: Component) {
+export function createSpaceImageExtension(mode: "interactive" | "static", nodeView?: Component) {
+  const interactive = mode === "interactive";
   return Image.extend({
     addAttributes() {
       return {

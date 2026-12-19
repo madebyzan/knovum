@@ -6,8 +6,8 @@ use tauri::AppHandle;
 use super::GenerateVideoRequest;
 use crate::ai::capabilities::video;
 use crate::ai::contracts::ModelExecutionTarget;
+use crate::ai::contracts::TaskExecutionTarget;
 use crate::ai::contracts::{ImageReference, VideoInputMode, VideoTaskInput};
-use crate::ai::tasks::TaskExecutionTarget;
 use crate::external_agents::ExternalAgentKind;
 use crate::foundation::scratch_file::ScratchFile;
 use crate::spaces::derivation::{
@@ -46,7 +46,7 @@ pub async fn start(
     app: &AppHandle,
     request: &GenerateVideoRequest,
     target: &TaskExecutionTarget,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
 ) -> Result<PreparedVideo, String> {
     validate_request(request)?;
     super::validation::require_decoder(app)?;

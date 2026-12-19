@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import { useSpaceKnowledgeHealthQuery } from "../../knowledge/queries/use-space-knowledge-health-query";
+import { useSpaceKnowledgeHealthQuery } from "../../session/knowledge/queries/use-space-knowledge-health-query";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceOutline from "./SpaceOutline.vue";
 

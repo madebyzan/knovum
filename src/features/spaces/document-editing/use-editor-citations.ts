@@ -1,6 +1,6 @@
 import { computed, shallowRef, watch, type Ref } from "vue";
 
-import { loadGroundedDocumentMetadata } from "../derivation/derivation-metadata";
+import { loadGroundedDocumentProvenance } from "../actions/derivation-provenance";
 import { findGroundedCitation } from "../model/knowledge/grounded-citation";
 import type { GroundedCitation } from "../model/knowledge/schema/grounded-citation";
 import type { ReaderLocationSnapshot, ReaderViewState } from "../model/reading/reader-navigation-snapshot";
@@ -62,8 +62,8 @@ export function useEditorCitations(session: DocumentSession, active: Ref<boolean
       return;
     }
     try {
-      const metadata = await loadGroundedDocumentMetadata(node.id);
-      if (current === citationsNonce) groundedCitations.value = metadata?.citations ?? [];
+      const provenance = await loadGroundedDocumentProvenance(node.id);
+      if (current === citationsNonce) groundedCitations.value = provenance?.citations ?? [];
     } catch {
       if (current === citationsNonce) groundedCitations.value = [];
     }
@@ -131,9 +131,9 @@ export function useEditorCitations(session: DocumentSession, active: Ref<boolean
 
   async function isGroundedMarkdownDocument() {
     if (editorNode.value.data.kind !== "markdown") return false;
-    const metadata = await loadGroundedDocumentMetadata(editorNode.value.id);
-    groundedCitations.value = metadata?.citations ?? [];
-    return metadata !== null;
+    const provenance = await loadGroundedDocumentProvenance(editorNode.value.id);
+    groundedCitations.value = provenance?.citations ?? [];
+    return provenance !== null;
   }
 
   watch(

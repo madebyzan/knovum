@@ -11,7 +11,7 @@ const calls = vi.hoisted(() => ({
   log: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
 }));
 vi.mock("../../../foundation/ipc/invoke-command", () => ({ invokeCommand: calls.invoke }));
-vi.mock("@tauri-apps/plugin-log", () => ({ error: calls.log }));
+vi.mock("../../../foundation/desktop/logger", () => ({ logDesktopError: calls.log }));
 vi.mock("vue-sonner", () => ({ toast: calls }));
 vi.mock("../../../foundation/i18n/instance", () => ({
   i18n: { global: { t: (key: string) => key } },

@@ -1,6 +1,6 @@
 use crate::{
     agent_runtime::protocol::control::AgentExecutionIdentity,
-    spaces::conversations::builtin_agent::identity::TaskIds,
+    spaces::conversations::contracts::TaskIds,
 };
 
 pub(in crate::spaces::conversations) async fn database() -> sqlx::SqlitePool {

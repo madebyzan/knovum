@@ -9,7 +9,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::{
     contracts::{AcquisitionProgress, MediaKind},
-    metadata::YtDlpMetadata,
+    probe::YtDlpMetadata,
 };
 use crate::foundation::subprocess;
 

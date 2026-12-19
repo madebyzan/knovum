@@ -32,7 +32,7 @@ let committed = false;
 useTextareaAutosize({ element: textareaRef, input: latex });
 
 const syntaxError = computed(() =>
-  props.target ? validateKatexSyntax(latex.value, props.target.kind === "block") : null,
+  props.target ? validateKatexSyntax(latex.value, props.target.kind) : null,
 );
 
 function commitMathFormula({ refocus = true }: { refocus?: boolean } = {}) {

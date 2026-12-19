@@ -19,7 +19,7 @@ const CATEGORY_LABEL_KEYS: Readonly<Record<CommandCategory, string>> = {
   editing: "shell.shortcuts.categories.editing",
 };
 
-export interface EditorShortcutItem {
+interface EditableShortcutBinding {
   id: string;
   title: string;
   description?: string;
@@ -45,7 +45,7 @@ export function useShortcutsEditor() {
     isGlobal?: boolean | undefined;
   } | null>(null);
 
-  const allCatalogCommands = computed<EditorShortcutItem[]>(() => {
+  const allCatalogCommands = computed<EditableShortcutBinding[]>(() => {
     return getProductShortcuts().map((item) => ({
       id: item.id,
       title: t(item.titleKey),
@@ -54,11 +54,11 @@ export function useShortcutsEditor() {
     }));
   });
 
-  const globalCommands = computed<EditorShortcutItem[]>(() => {
+  const globalCommands = computed<EditableShortcutBinding[]>(() => {
     return getProductShortcuts()
       .filter((item) => item.isGlobal)
       .map((item) => {
-        const entry: EditorShortcutItem = {
+        const entry: EditableShortcutBinding = {
           id: item.id,
           title: t(item.titleKey),
           shortcut: item.defaultShortcut,
@@ -70,7 +70,7 @@ export function useShortcutsEditor() {
       });
   });
 
-  const inAppCommands = computed<EditorShortcutItem[]>(() => {
+  const inAppCommands = computed<EditableShortcutBinding[]>(() => {
     return getProductShortcuts()
       .filter((item) => !item.isGlobal)
       .map((item) => ({
@@ -98,8 +98,18 @@ export function useShortcutsEditor() {
     })).filter((group) => group.commands.length > 0);
   });
 
-  function openRecorder(id: string, title: string, currentChord?: string, isGlobal = false) {
-    recordingTarget.value = { id, title, currentChord, isGlobal };
+  function openRecorder(options: {
+    id: string;
+    title: string;
+    currentChord?: string | undefined;
+    scope: "local" | "global";
+  }) {
+    recordingTarget.value = {
+      id: options.id,
+      title: options.title,
+      currentChord: options.currentChord,
+      isGlobal: options.scope === "global",
+    };
     recorderOpen.value = true;
   }
 
@@ -123,9 +133,9 @@ export function useShortcutsEditor() {
     }
   }
 
-  async function handleReset(id: string, isGlobal = false) {
+  async function handleReset(id: string, scope: "local" | "global" = "local") {
     try {
-      if (isGlobal && isGlobalShortcutAction(id)) {
+      if (scope === "global" && isGlobalShortcutAction(id)) {
         await shortcutsStore.resetGlobalShortcut(id);
       } else {
         await shortcutsStore.resetCustomShortcut(id);

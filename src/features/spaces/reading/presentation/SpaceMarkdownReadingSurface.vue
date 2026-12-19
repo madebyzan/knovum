@@ -3,12 +3,12 @@ import { computed, inject, nextTick, onBeforeUnmount, onMounted, useTemplateRef,
 import { useI18n } from "vue-i18n";
 
 import { useDocumentTheme } from "../../../../shared/dom/use-document-theme";
-import { highlightContainerCodeBlocks } from "../../../../shared/rich-content/code-highlighter";
+import { highlightContainerCodeBlocks } from "../../../../shared/rich-content/code-highlighting/highlighter";
 import { hydrateRichPreviewContainer } from "../../../../shared/rich-content/rich-block-hydrator";
 import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiOutlineRail, { type UiOutlineItem } from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
-import SpaceCitationPreview from "../../knowledge/presentation/SpaceCitationPreview.vue";
+import SpaceCitationPreview from "../../canvas/host/citations/SpaceCitationPreview.vue";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceMarkdownPayload, SpaceNotePayload } from "../../model/nodes/node-payload";
@@ -25,7 +25,7 @@ import { applyProseCitationHighlight } from "../citation-highlight";
 import { extractMarkdownHeadings, extractTiptapHeadings } from "../outline-headings";
 import { READER_VIEW_STATE_BRIDGE_KEY } from "./reader-view-state-bridge";
 import { SOURCE_READER_NAVIGATE_KEY } from "./source-reader-navigation";
-import SpaceMarkdownArticleMeta from "./SpaceMarkdownArticleMeta.vue";
+import SpaceMarkdownArticleHeader from "./SpaceMarkdownArticleHeader.vue";
 import SpaceReaderProseToolbar from "./SpaceReaderProseToolbar.vue";
 import { useDomBlockFind } from "./use-dom-block-find";
 import { useReaderActiveAnchor } from "./use-reader-active-anchor";
@@ -215,7 +215,7 @@ watch(
           >
             {{ node.data.title }}
           </h1>
-          <SpaceMarkdownArticleMeta :node="node" />
+          <SpaceMarkdownArticleHeader :node="node" />
           <div
             v-if="!isEmpty"
             ref="prose"

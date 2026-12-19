@@ -6,15 +6,15 @@ import { toast } from "vue-sonner";
 import { openDesktopFileDialog as open } from "../../../../foundation/desktop/dialogs";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { systemSansFamily } from "../../../../foundation/preferences/system-font";
-import { safeExportFileName } from "../../export/naming";
-import { saveSpaceTextFile } from "../../export/text";
-import { formatSubtitleSrt, formatSubtitleVtt, parseSubtitleCues } from "../../media/subtitle-codec";
-import { readSubtitleFile } from "../../media/subtitle-io";
+import { safeExportFileName } from "../../assets/export/naming";
+import { saveSpaceTextFile } from "../../assets/export/text";
+import { formatSubtitleSrt, formatSubtitleVtt, parseSubtitleCues } from "../../model/media/subtitle-codec";
 import {
   defaultCaptionStyle,
   generateCaptionsFromTranscripts,
   importSubtitlesIntoProject,
 } from "../edits/captions";
+import { readSubtitleFile } from "../subtitle-io";
 import type { VideoEditor } from "./use-video-editor";
 
 export function useVideoCaptions(editor: VideoEditor) {

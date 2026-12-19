@@ -6,12 +6,15 @@ import { useI18n } from "vue-i18n";
 
 import { SUBMENU_CONTENT_CLASSES } from "../../../../../shared/ui/ui-classes";
 import UiDropdownMenu from "../../../../../shared/ui/UiDropdownMenu.vue";
+import type {
+  CreationIntentDecisions,
+  CreationIntentId,
+} from "../../../actions/catalog/creation-intent-definitions";
 import {
   NODE_ACTION_LABEL_CLASS,
   nodeActionLabelState,
 } from "../../../canvas/host/presentation/selection/node-action-label";
 import SpaceCanvasMenuTrigger from "../../../canvas/host/presentation/SpaceCanvasMenuTrigger.vue";
-import type { CreationIntentDecisions, CreationIntentId } from "../../catalog/creation-intent-definitions";
 import SpaceDerivationMenuOptions from "../SpaceDerivationMenuOptions.vue";
 import { hasVisibleCreationActions } from "../visible-derivation-actions";
 import SpaceCanvasCreateIcon from "./SpaceCanvasCreateIcon.vue";
@@ -49,7 +52,7 @@ const hasActions = computed(() => hasVisibleCreationActions(props.derivations));
     <template #trigger>
       <SpaceCanvasMenuTrigger :label="t('spaces.creation.shared.createFromSelection')">
         <SpaceCanvasCreateIcon class="size-4.5 shrink-0" />
-        <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(Boolean(compact))]">{{
+        <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]">{{
           t("spaces.creation.shared.createAction")
         }}</span>
       </SpaceCanvasMenuTrigger>

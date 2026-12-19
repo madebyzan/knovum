@@ -21,7 +21,7 @@ import {
 } from "./run-reconciliation";
 import { runStateLabelKey } from "./run-state-label";
 
-export interface SpaceRunHost {
+interface SpaceRunHost {
   readonly activeSpaceId: string | null | undefined;
   readonly spaces: readonly { readonly id: string; readonly title: string }[] | undefined;
   readonly nodes: readonly { readonly id: string }[] | undefined;
@@ -107,7 +107,7 @@ function runSubject(run: RunObservation, label: string) {
 }
 
 function runProgress(run: RunObservation): number | undefined {
-  return run.activity?.kind === "stage" ? run.activity.progress : undefined;
+  return run.activity?.kind === "stage" ? run.activity.progressPct : undefined;
 }
 
 function syncRunRecovery(tasks: ReturnType<typeof useTaskStore>, run: RunObservation) {

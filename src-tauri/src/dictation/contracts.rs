@@ -57,7 +57,7 @@ pub(crate) enum InsertionOutcome {
 pub(crate) struct DictationSnapshot {
     pub(crate) phase: DictationPhase,
     pub(crate) resources:
-        Option<crate::local_resources::preparation::contracts::ResourcePreparationProgress>,
+        Option<crate::local_resources::preparation_progress::ResourcePreparationProgress>,
     pub(crate) session_id: Option<String>,
     pub(crate) started_at: Option<u64>,
     pub(crate) target_application_name: Option<String>,
@@ -95,4 +95,14 @@ impl DictationSnapshot {
             ..Self::default()
         }
     }
+}
+
+pub(crate) struct RecordedAudio {
+    pub(crate) sample_rate: u32,
+    pub(crate) channels: u16,
+}
+
+pub(crate) struct TranscriptionOutcome {
+    pub(crate) text: String,
+    pub(crate) language: String,
 }

@@ -7,8 +7,8 @@ import { createDesktopStore } from "../../../foundation/desktop/key-value-store"
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { textEmbeddingReady } from "../../../foundation/runtime/local-resources";
 import { useLocalResourcesQuery } from "../../../foundation/runtime/use-local-resources-query";
-import { prepareTextEmbedding } from "../knowledge/indexing/prepare-text-embedding";
-import { startKnowledgeIndexing } from "../knowledge/indexing/start-indexing";
+import { prepareTextEmbedding } from "../session/knowledge/indexing/prepare-text-embedding";
+import { startKnowledgeIndexing } from "../session/knowledge/indexing/start-indexing";
 import { useSpaceStore } from "../session/space-store";
 import { isKnowledgeIndexingCancelled } from "../structure/indexing/indexing-outcome";
 import type { SearchScope } from "./search-match";

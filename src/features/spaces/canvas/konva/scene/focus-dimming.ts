@@ -43,20 +43,23 @@ export function canvasFocusLitSectionIds(
 /** Opacity for one section under the active focus set (1 when focus mode is inactive). */
 export function canvasFocusSectionOpacity(
   sectionId: string,
-  focusActive: boolean,
+  focusState: "focused" | "idle",
   litSectionIds: ReadonlySet<string>,
 ): number {
-  if (!focusActive) return 1;
+  if (focusState === "idle") return 1;
   return litSectionIds.has(sectionId) ? 1 : CANVAS_FOCUS_DIMMED_SECTION_OPACITY;
 }
 
 /** Opacity for one relation line under the active focus set (1 when focus mode is inactive). */
 export function canvasFocusRelationOpacity(
   relation: Pick<CanvasSceneRelation, "relations">,
-  focusNodeIds: ReadonlySet<string>,
-  highlightedNodeIds: ReadonlySet<string>,
-  selected: boolean,
+  options: {
+    readonly focusNodeIds: ReadonlySet<string>;
+    readonly highlightedNodeIds: ReadonlySet<string>;
+    readonly selected: boolean;
+  },
 ): number {
+  const { focusNodeIds, highlightedNodeIds, selected } = options;
   if (focusNodeIds.size === 0 || selected) return 1;
   const isLit = (nodeId: string) => focusNodeIds.has(nodeId) || highlightedNodeIds.has(nodeId);
   let touchesHighlighted = false;

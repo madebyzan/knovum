@@ -5,10 +5,12 @@ import { defineComponent, h, nextTick, shallowRef } from "vue";
 
 import { i18n } from "../../../../foundation/i18n/instance";
 import { isInteractiveTarget } from "../../../../shared/dom/interactive-target";
-import type { OutlineTreeItem } from "../presentation/outline-tree-items";
+import type { OutlineTreeItem } from "../presentation/outline-tree-nodes";
 import SpaceStructureTreeItem from "../presentation/SpaceStructureTreeItem.vue";
 
-vi.mock("@tauri-apps/plugin-log", () => ({ error: vi.fn<(message: string) => Promise<void>>() }));
+vi.mock("../../../../foundation/desktop/logger", () => ({
+  logDesktopError: vi.fn<(message: string) => Promise<void>>(),
+}));
 
 const items: OutlineTreeItem[] = [
   {

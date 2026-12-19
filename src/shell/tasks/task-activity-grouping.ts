@@ -36,7 +36,7 @@ export interface GroupedTaskActivity {
   expanded: boolean;
 }
 
-export type TaskActivity = SingleTaskActivity | GroupedTaskActivity;
+type TaskActivity = SingleTaskActivity | GroupedTaskActivity;
 
 function taskGroupKey(task: AppTask): string {
   return [task.producer ?? "", task.scope?.kind ?? "", task.scope?.id ?? "", task.title, task.status].join(

@@ -10,8 +10,8 @@ import type { ConversationMessage } from "../../../../shared/contracts/generated
 import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiCollapsibleClamp from "../../../../shared/ui/UiCollapsibleClamp.vue";
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
-import SpaceCitationPreview from "../../knowledge/presentation/SpaceCitationPreview.vue";
-import { useCitationHover } from "../../knowledge/presentation/use-citation-hover";
+import SpaceCitationPreview from "../../canvas/host/citations/SpaceCitationPreview.vue";
+import { useCitationHover } from "../../canvas/host/citations/use-citation-hover";
 import { groundedCitationPeekTarget } from "../../model/knowledge/grounded-citation";
 import {
   groundedCitationSchema,
@@ -95,7 +95,7 @@ async function followLink(href: string) {
         ref="body"
         class="w-fit max-w-[88%] min-w-0 rounded-panel bg-surface-control px-3.5 py-2.5 text-body leading-relaxed text-fg-primary ring-1 ring-stroke-divider/45 ring-inset"
       >
-        <UiCollapsibleClamp :max-height="128" :content-key="message.id">
+        <UiCollapsibleClamp :max-height-px="128" :content-key="message.id">
           <div class="space-y-2">
             <template v-for="(part, index) in message.content.parts" :key="index">
               <p

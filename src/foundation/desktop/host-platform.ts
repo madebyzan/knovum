@@ -18,7 +18,7 @@ export function getHostArch(): HostArch {
   return arch();
 }
 
-export async function getHostLocale(): Promise<string | null> {
+export async function loadHostLocale(): Promise<string | null> {
   try {
     return await locale();
   } catch (cause) {

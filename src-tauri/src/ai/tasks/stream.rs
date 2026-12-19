@@ -4,12 +4,10 @@ use serde::Serialize;
 use tauri::{ipc::Channel, AppHandle};
 use tokio_util::sync::CancellationToken;
 
-use super::{
-    completion::{self, TaskCompletionOutput, TaskInput},
-    ExecutionSource, TaskExecutionTarget,
-};
+use super::completion::{self, TaskCompletionOutput, TaskInput};
 use crate::ai::channel::send_channel_event;
 use crate::ai::contracts::{CompletionRequest, CompletionStreamEvent};
+use crate::ai::contracts::{ExecutionSource, TaskExecutionTarget};
 use crate::foundation::app_error::AppResult;
 
 #[derive(Debug, Serialize, ts_rs::TS)]

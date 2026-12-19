@@ -98,7 +98,7 @@ function auditionSelection() {
         >
           <component :is="form.reference ? Check : Scissors" class="size-4.5" :stroke-width="1.6" /><span
             class="tabular-nums"
-            :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact)]"
+            :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]"
             >{{ formatDurationMs(Number(reference.start) * 1000) }}–{{
               formatDurationMs(Number(reference.end) * 1000)
             }}</span

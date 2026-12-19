@@ -10,7 +10,7 @@ interface TokenActivityCell {
   inRange: boolean;
 }
 
-export interface TokenActivityWeek {
+interface TokenActivityWeek {
   key: string;
   month?: string;
   cells: TokenActivityCell[];

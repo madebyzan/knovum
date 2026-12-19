@@ -17,9 +17,6 @@ const rendering = vi.hoisted(() => ({
   cancel: vi.fn<(owner: object) => void>(),
 }));
 vi.mock("../image-editing/use-image-render-worker", () => ({ useImageRenderWorker: () => rendering }));
-vi.mock("@tauri-apps/plugin-log", () => ({
-  error: vi.fn<(message: string) => Promise<void>>().mockResolvedValue(undefined),
-}));
 import { useCanvasImageRaster } from "../image-editing/use-canvas-image-raster";
 
 afterEach(() => vi.unstubAllGlobals());

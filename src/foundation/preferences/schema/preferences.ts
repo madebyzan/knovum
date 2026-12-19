@@ -17,12 +17,12 @@ function normalizeLegacyWorkbench(raw: unknown): unknown {
   const candidate = raw as Record<string, unknown>;
   if (!("sidebarWidth" in candidate) && !("rightSidebarWidth" in candidate)) return raw;
   const next = { ...candidate };
-  if ("sidebarWidth" in next && !("sidebarWidthPx" in next)) {
-    next.sidebarWidthPx = next.sidebarWidth;
+  if ("sidebarWidth" in next) {
+    if (!("sidebarWidthPx" in next)) next.sidebarWidthPx = next.sidebarWidth;
     delete next.sidebarWidth;
   }
-  if ("rightSidebarWidth" in next && !("rightSidebarWidthPx" in next)) {
-    next.rightSidebarWidthPx = next.rightSidebarWidth;
+  if ("rightSidebarWidth" in next) {
+    if (!("rightSidebarWidthPx" in next)) next.rightSidebarWidthPx = next.rightSidebarWidth;
     delete next.rightSidebarWidth;
   }
   return next;

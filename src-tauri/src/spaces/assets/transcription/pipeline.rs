@@ -14,7 +14,7 @@ use crate::{
         local_runtime::{admission::Priority, speech},
     },
     foundation::{blocking, file_revision},
-    local_resources::preparation::PreparedModels,
+    local_resources::model_preparation::PreparedModels,
     media::{
         prepared_audio::PreparedMediaAudio,
         transcript::{from_speech, MediaTranscript, TranscriptProvenance},

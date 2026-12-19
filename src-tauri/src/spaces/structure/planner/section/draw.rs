@@ -5,7 +5,7 @@ use crate::spaces::structure::planner::section::layout::{
 };
 use crate::spaces::structure::planner::spatial::layout_keeping_world;
 use crate::spaces::structure::planner::tree_policy::{apply_sequences, require_editable, Index};
-use crate::spaces::structure::repository::SpaceStructureSnapshot;
+use crate::spaces::structure::SpaceStructureSnapshot;
 use std::collections::{HashMap, HashSet};
 
 pub(in crate::spaces::structure) fn draw(

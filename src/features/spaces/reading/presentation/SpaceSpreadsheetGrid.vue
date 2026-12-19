@@ -3,7 +3,7 @@ import { useVirtualizer } from "@tanstack/vue-virtual";
 import { useEventListener, useRafFn } from "@vueuse/core";
 import { computed, nextTick, onBeforeUnmount, useTemplateRef, watch } from "vue";
 
-import type { SpaceNodeAnnotation } from "../../knowledge/annotations/annotation-operations";
+import type { SpaceNodeAnnotation } from "../../canvas/host/annotations/annotation-operations";
 import { cellDecorationKey, type SheetCellDecoration } from "../spreadsheet-annotations";
 import { spreadsheetCellStyle } from "../spreadsheet-selection";
 import type { SpreadsheetSheetView } from "../spreadsheet-sheet-projection";

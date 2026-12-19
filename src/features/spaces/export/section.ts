@@ -1,12 +1,12 @@
+import { exportFilter, safeExportFileName } from "../assets/export/naming";
+import { saveSpaceTextFile } from "../assets/export/text";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { isSpaceManagedAssetPayload } from "../model/nodes/capabilities";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
 import type { StructureIndex } from "../model/structure/structure-index";
 import { validateStructureSnapshot } from "../model/structure/structure-validation";
-import { exportFilter, safeExportFileName } from "./naming";
 import { credentialMetadata, json, objectDocument, portalDocument } from "./payloads";
-import { saveSpaceTextFile } from "./text";
 
 /**
  * A section is an arrangement rather than a resource, so it is exported as the

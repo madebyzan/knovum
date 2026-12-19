@@ -5,7 +5,7 @@ use super::gateway::RecordedThinking;
 use crate::{
     agent_runtime::protocol::messages::AgentProjection,
     spaces::{
-        conversations::{builtin_agent::identity::TaskIds, repository},
+        conversations::{contracts::TaskIds, repository},
         db,
     },
 };

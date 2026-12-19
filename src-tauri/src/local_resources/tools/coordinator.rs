@@ -1,4 +1,4 @@
-use crate::local_resources::preparation::shared_installation::Registry;
+use crate::local_resources::shared_installation::Registry;
 use std::sync::{Arc, LazyLock};
 use tauri::{AppHandle, Runtime};
 use tokio_util::sync::CancellationToken;
@@ -7,10 +7,10 @@ use super::{
     catalog::{self, MediaImportToolKind},
     filesystem, PreparedMediaImportTools, ToolPreparationProgress,
 };
-use crate::local_resources::preparation::{
-    contracts::{ResourcePreparationProgress, ResourcePreparationStage, ResourcePreparationTarget},
-    requests::{self, PreparationRequest},
-    RESOURCE_PREPARATION_CANCELLED,
+use crate::local_resources::{
+    preparation::{self as requests, PreparationRequest, ResourcePreparationTarget},
+    preparation_progress::{ResourcePreparationProgress, ResourcePreparationStage},
+    verification::RESOURCE_PREPARATION_CANCELLED,
 };
 
 pub(crate) async fn prepare_media_import_tools<R: Runtime>(

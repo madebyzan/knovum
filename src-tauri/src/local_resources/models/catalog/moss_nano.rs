@@ -1,8 +1,7 @@
 use super::{ModelDescriptor, ModelKind, SnapshotKind};
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "camelCase")]
 #[repr(usize)]
 pub enum MossNanoPart {

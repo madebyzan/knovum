@@ -96,3 +96,17 @@ async fn unchanged_snapshot_does_not_rewrite_structure_or_layouts() {
     );
     tx.commit().await.unwrap();
 }
+
+#[test]
+fn space_structure_snapshot_serializes_camel_case_and_accepts_legacy_relation_styles_alias() {
+    let legacy_json = serde_json::json!({
+        "structure": [],
+        "layouts": [],
+        "relation_styles": []
+    });
+    let parsed: crate::spaces::structure::SpaceStructureSnapshot =
+        serde_json::from_value(legacy_json).unwrap();
+    let encoded = serde_json::to_value(&parsed).unwrap();
+    assert!(encoded.get("relationStyles").is_some());
+    assert!(encoded.get("relation_styles").is_none());
+}

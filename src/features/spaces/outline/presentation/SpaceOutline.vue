@@ -13,7 +13,7 @@ import { getCanvasEditorSession } from "../../session/canvas/editor-session";
 import { openSpaceNode } from "../../session/canvas/selection-actions";
 import { useNodeOperationDraftsStore } from "../../session/node-operation-drafts-store";
 import { useSpaceStore } from "../../session/space-store";
-import { buildOutlineTreeItems, type OutlineTreeItem } from "./outline-tree-items";
+import { buildOutlineTreeItems, type OutlineTreeItem } from "./outline-tree-nodes";
 import SpaceStructureTreeItem from "./SpaceStructureTreeItem.vue";
 import { useStructureOutlineMenu } from "./use-structure-outline-menu";
 

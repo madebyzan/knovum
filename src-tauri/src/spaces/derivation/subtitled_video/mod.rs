@@ -36,7 +36,7 @@ pub struct SubtitledVideoProgress {
 }
 
 pub(super) async fn render_for_action(
-    authority: super::action_execution::ExecutionAuthority,
+    authority: crate::spaces::derivation::contracts::ExecutionAuthority,
     app: AppHandle,
     request: RenderSubtitledVideoRequest,
     on_progress: Channel<SubtitledVideoProgress>,

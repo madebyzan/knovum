@@ -4,34 +4,33 @@ use super::super::{
         MarketplaceSource, PluginManifest, PluginMarketplace, PluginPublication, PluginRelease,
         PluginSource,
     },
-    database, ExtensionState,
 };
 use crate::foundation::app_error::AppResult;
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
 pub(super) const MARKETPLACE_ID: &str = "knovum-bundled";
 
-pub(super) struct BundledPlugin {
+pub(crate) struct BundledPlugin {
     pub id: &'static str,
     pub name: &'static str,
     pub manifest: &'static str,
 }
 
-const PACKAGES: &[BundledPlugin] = &[BundledPlugin {
+pub(crate) const PACKAGES: &[BundledPlugin] = &[BundledPlugin {
     id: "b39bd049-006d-4ec6-a16c-548f8086e837",
     name: "evidence-research",
     manifest: include_str!("../../../resources/agent-plugins/evidence-research/plugin.json"),
 }];
 
-pub(super) fn require(name: &str) -> Result<&'static BundledPlugin, String> {
+pub(in crate::extensions) fn require(name: &str) -> Result<&'static BundledPlugin, String> {
     PACKAGES
         .iter()
         .find(|package| package.name == name)
         .ok_or_else(|| "bundled-plugin-not-found".into())
 }
 
-pub(super) fn marketplace() -> PluginMarketplace {
+pub(in crate::extensions) fn marketplace() -> PluginMarketplace {
     PluginMarketplace {
         id: MARKETPLACE_ID.into(),
         name: "knovum".into(),
@@ -54,7 +53,7 @@ pub(super) fn marketplace() -> PluginMarketplace {
     }
 }
 
-pub(super) fn require_publication(
+pub(in crate::extensions) fn require_publication(
     publication: &PluginPublication,
     source: &PluginSource,
 ) -> Result<(), String> {
@@ -67,7 +66,7 @@ pub(super) fn require_publication(
     Ok(())
 }
 
-pub(super) async fn read(
+pub(crate) async fn read(
     app: &AppHandle,
     name: &str,
     cancellation: &CancellationToken,
@@ -89,56 +88,11 @@ pub(super) async fn read(
     let _ = app;
     let cancellation = cancellation.clone();
     let files = crate::foundation::blocking::run(move || {
-        super::sources::directory_files(&directory, &cancellation)
+        content::directory_files(&directory, &cancellation)
     })
     .await?;
     let revision = content::files_digest(&files);
     Ok((files, revision))
-}
-
-pub(crate) async fn reconcile_bundled_plugins(app: &AppHandle) -> Result<(), String> {
-    let state = app.state::<ExtensionState>();
-    let _guard = state.content_lock.lock().await;
-    for plugin in super::list(&database::pool(app).await?)
-        .await?
-        .into_iter()
-        .filter(|plugin| plugin.builtin)
-    {
-        let Some(package) = PACKAGES.iter().find(|package| package.id == plugin.id) else {
-            let change = super::installation::remove_installed(app, &plugin.id).await?;
-            if !change.cleanup_errors.is_empty() {
-                return Err(change.cleanup_errors.join("\n"));
-            }
-            continue;
-        };
-        let (files, revision) = read(app, package.name, &state.shutdown)
-            .await
-            .map_err(|error| error.message)?;
-        if plugin.revision.digest == revision && plugin.revision.manifest.name == package.name {
-            continue;
-        }
-        let publication = plugin.publication.map(|mut publication| {
-            publication.plugin_name = package.name.into();
-            publication
-        });
-        let reviewed = super::packages::inspect(&files, revision)?;
-        let change = super::installation::commit(
-            app,
-            package.id,
-            PluginSource::Bundled {
-                name: package.name.into(),
-            },
-            reviewed,
-            files,
-            true,
-            publication,
-        )
-        .await?;
-        if !change.cleanup_errors.is_empty() {
-            return Err(change.cleanup_errors.join("\n"));
-        }
-    }
-    Ok(())
 }
 
 #[cfg(test)]

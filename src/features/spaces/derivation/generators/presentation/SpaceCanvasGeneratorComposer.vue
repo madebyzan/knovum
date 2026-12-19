@@ -4,12 +4,12 @@ import { useTextareaAutosize } from "@vueuse/core";
 import { computed, onMounted, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import AiExecutionTargetField from "../../../../../foundation/ai/AiExecutionTargetField.vue";
 import AiReadinessNotice from "../../../../../foundation/ai/AiReadinessNotice.vue";
 import { isComposing } from "../../../../../shared/dom/composition";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiDropdownMenu from "../../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
+import AiExecutionTargetField from "../../../ai/presentation/AiExecutionTargetField.vue";
 import type { CanvasGenerator } from "../canvas-generator";
 import { useCanvasGeneratorStore } from "../generator-store";
 import SpaceCanvasGeneratorFormat from "./SpaceCanvasGeneratorFormat.vue";

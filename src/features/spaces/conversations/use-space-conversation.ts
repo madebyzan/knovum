@@ -80,7 +80,7 @@ export function useSpaceConversation(spaceId: Ref<string | undefined>) {
     refresh: refreshConversations,
     select: selectConversation,
   });
-  useImageCommentDraft(spaceId, prompt);
+  useImageCommentDraft(spaceId, prompt, attachmentSession.addNodeAttachments);
   const task = useConversationTask({
     spaceId,
     selectedConversationId,

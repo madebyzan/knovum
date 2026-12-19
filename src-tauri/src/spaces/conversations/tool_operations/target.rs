@@ -11,7 +11,7 @@ use tauri::AppHandle;
 use crate::{
     extensions::{
         contracts::{AgentExtensionSnapshot, AgentExtensionTool, AgentToolBinding, McpToolPolicy},
-        mcp::invocation::{InvocationObservation, PreparedInvocation},
+        mcp_invocation::{InvocationObservation, PreparedInvocation},
     },
     spaces::conversations::shell,
 };
@@ -86,7 +86,7 @@ impl ToolTarget<'_> {
                     pool: pool.clone(),
                     run_id: run_id.into(),
                 });
-                crate::extensions::mcp::invocation::prepare(
+                crate::extensions::mcp_invocation::prepare(
                     app,
                     snapshot,
                     tool,

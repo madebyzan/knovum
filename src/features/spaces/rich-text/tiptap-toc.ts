@@ -14,7 +14,8 @@ declare module "@tiptap/core" {
   }
 }
 
-export function createTableOfContentsExtension(interactive: boolean, nodeView?: Component) {
+export function createTableOfContentsExtension(mode: "interactive" | "static", nodeView?: Component) {
+  const interactive = mode === "interactive";
   return Node.create({
     name: "tableOfContents",
     group: "block",

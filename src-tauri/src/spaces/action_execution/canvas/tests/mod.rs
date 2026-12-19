@@ -1,7 +1,7 @@
 use super::*;
 use crate::foundation::app_error::AppError;
 use crate::spaces::derivation::input_revision::RevisionBasis;
-use crate::spaces::knowledge::model::revision;
+use crate::spaces::knowledge::revision;
 
 pub(super) async fn database() -> SqlitePool {
     let pool = sqlx::sqlite::SqlitePoolOptions::new()
@@ -48,11 +48,13 @@ pub(super) fn pinned_request(
         parameters,
         sources: sources
             .iter()
-            .map(|(id, revision)| SpaceActionSource {
-                node_id: (*id).into(),
-                source_revision: (*revision).into(),
-                revision_basis,
-            })
+            .map(
+                |(id, revision)| super::super::canvas_inputs::SpaceActionSource {
+                    node_id: (*id).into(),
+                    source_revision: (*revision).into(),
+                    revision_basis,
+                },
+            )
             .collect(),
         target,
         output_frame: None,

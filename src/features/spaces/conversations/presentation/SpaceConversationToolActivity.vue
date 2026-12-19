@@ -11,7 +11,7 @@ import {
   isUnfinished,
   type ActivityItem,
   type ToolProgress,
-} from "../conversation-activity-items";
+} from "../conversation-activity-projection";
 import SpaceConversationSearchMatches from "./SpaceConversationSearchMatches.vue";
 import SpaceConversationShimmerText from "./SpaceConversationShimmerText.vue";
 
@@ -29,7 +29,7 @@ function formatValue(value: unknown): string {
 }
 
 const running = computed(() => props.active && isRunning(props.item));
-const failed = computed(() => isUnfinished(props.item, props.active));
+const failed = computed(() => isUnfinished(props.item, props.active ? "active" : "settled"));
 const inputSummary = computed(() => formatActivityInline(props.item.context));
 const formattedInput = computed(() =>
   props.item.context !== undefined && props.item.context !== null ? formatValue(props.item.context) : "",

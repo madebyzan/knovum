@@ -6,7 +6,7 @@ import { positionAnchorRect } from "../../../shared/ui/anchor-position";
 const WIKILINK_HOVER_OPEN_DELAY_MS = 280;
 const WIKILINK_HOVER_CLOSE_DELAY_MS = 180;
 const WIKILINK_HOVER_SWITCH_DELAY_MS = 120;
-const PREVIEW_POSITION = { width: 312, topFlipThreshold: 184 } as const;
+const PREVIEW_POSITION = { widthPx: 312, topFlipThresholdPx: 184 } as const;
 
 type WikiLinkStateKind = "resolved" | "missing" | "unresolved";
 

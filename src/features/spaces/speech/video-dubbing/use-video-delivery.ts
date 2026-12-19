@@ -7,7 +7,7 @@ import { cancelSpeechGeneration } from "../../../../foundation/voices/voice-ipc"
 import type { ExportVideoAudioTracksRequest } from "../../../../shared/contracts/generated/spaces/ExportVideoAudioTracksRequest";
 import type { ExportVideoDubbingAssetRequest } from "../../../../shared/contracts/generated/spaces/ExportVideoDubbingAssetRequest";
 import type { VideoDeliveryAsset } from "../../../../shared/contracts/generated/spaces/VideoDeliveryAsset";
-import { exportFilter, safeExportFileName } from "../../export/naming";
+import { exportFilter, safeExportFileName } from "../../assets/export/naming";
 import {
   exportVideoAudioTracks,
   exportVideoDubbingAsset,

@@ -51,14 +51,20 @@ pub async fn activate(
     tx.commit().await.map_err(db::sql_error)
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BranchBoundary {
+    Inclusive,
+    Exclusive,
+}
+
 pub async fn branch(
     pool: &SqlitePool,
     conversation_id: &str,
     source_branch_id: &str,
     through_message_id: &str,
-    include_boundary: bool,
+    boundary: BranchBoundary,
 ) -> Result<String, String> {
-    let boundary: (i64, i64) = sqlx::query_as(
+    let anchor: (i64, i64) = sqlx::query_as(
         "SELECT created_at,rowid FROM spaces_conversation_messages WHERE id=$1 AND conversation_id=$2
          AND branch_id=$3",
     )
@@ -69,7 +75,10 @@ pub async fn branch(
     .await
     .map_err(db::sql_error)?
     .ok_or("conversation-message-unavailable: branch point is unavailable")?;
-    let comparison = if include_boundary { "<=" } else { "<" };
+    let comparison = match boundary {
+        BranchBoundary::Inclusive => "<=",
+        BranchBoundary::Exclusive => "<",
+    };
     let mut query = sqlx::QueryBuilder::<sqlx::Sqlite>::new(
         "SELECT role,content,created_at FROM spaces_conversation_messages
          WHERE conversation_id=$1 AND branch_id=$2 AND (created_at,rowid) ",
@@ -81,8 +90,8 @@ pub async fn branch(
         .build()
         .bind(conversation_id)
         .bind(source_branch_id)
-        .bind(boundary.0)
-        .bind(boundary.1)
+        .bind(anchor.0)
+        .bind(anchor.1)
         .fetch_all(pool)
         .await
         .map_err(db::sql_error)?;

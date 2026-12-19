@@ -3,14 +3,11 @@ use std::sync::{
     Arc, Mutex,
 };
 
+use crate::dictation::contracts::{DictationFailure, RecordedAudio};
 use cpal::{
     traits::{DeviceTrait, HostTrait, StreamTrait},
     SampleFormat, Stream, StreamConfig,
 };
-use tokio::sync::mpsc::UnboundedSender;
-
-use super::engine::DictationAction;
-use crate::dictation::contracts::DictationFailure;
 
 const MAX_RECORDING_SECONDS: usize = 120;
 
@@ -25,15 +22,9 @@ pub(crate) struct Recorder {
     channels: u16,
 }
 
-pub(crate) struct RecordedAudio {
-    pub(crate) sample_rate: u32,
-    pub(crate) channels: u16,
-}
-
 impl Recorder {
     pub(crate) fn start(
-        session_id: &str,
-        events: UnboundedSender<DictationAction>,
+        on_failure: Arc<dyn Fn(DictationFailure) + Send + Sync>,
     ) -> Result<Self, DictationFailure> {
         let host = cpal::default_host();
         let device = host.default_input_device().ok_or_else(|| {
@@ -65,8 +56,7 @@ impl Recorder {
                 &config,
                 Arc::clone(&samples),
                 maximum,
-                session_id,
-                events,
+                Arc::clone(&on_failure),
                 f32_to_i16,
             ),
             SampleFormat::I16 => build_stream::<i16>(
@@ -74,8 +64,7 @@ impl Recorder {
                 &config,
                 Arc::clone(&samples),
                 maximum,
-                session_id,
-                events,
+                Arc::clone(&on_failure),
                 |sample| sample,
             ),
             SampleFormat::U16 => build_stream::<u16>(
@@ -83,8 +72,7 @@ impl Recorder {
                 &config,
                 Arc::clone(&samples),
                 maximum,
-                session_id,
-                events,
+                on_failure,
                 |sample| (i32::from(sample) - 32_768) as i16,
             ),
             value => Err(DictationFailure::classified(
@@ -149,14 +137,11 @@ fn build_stream<T: cpal::SizedSample + 'static>(
     config: &StreamConfig,
     samples: Arc<Mutex<Vec<i16>>>,
     maximum: usize,
-    session_id: &str,
-    events: UnboundedSender<DictationAction>,
+    on_failure: Arc<dyn Fn(DictationFailure) + Send + Sync>,
     convert: fn(T) -> i16,
 ) -> Result<Stream, DictationFailure> {
     let signalled = AtomicBool::new(false);
-    let failure_session = session_id.to_owned();
-    let overflow_session = session_id.to_owned();
-    let overflow_events = events.clone();
+    let overflow_failure = Arc::clone(&on_failure);
     device
         .build_input_stream(
             *config,
@@ -167,23 +152,17 @@ fn build_stream<T: cpal::SizedSample + 'static>(
                 let remaining = maximum.saturating_sub(output.len());
                 output.extend(input.iter().copied().take(remaining).map(convert));
                 if input.len() > remaining && !signalled.swap(true, Ordering::SeqCst) {
-                    let _ = overflow_events.send(DictationAction::DeviceFailed {
-                        session_id: overflow_session.clone(),
-                        failure: DictationFailure::classified(
-                            "recording_limit_reached",
-                            "Dictation recording exceeded the two minute limit",
-                        ),
-                    });
+                    overflow_failure(DictationFailure::classified(
+                        "recording_limit_reached",
+                        "Dictation recording exceeded the two minute limit",
+                    ));
                 }
             },
             move |error| {
                 if error.kind() == cpal::ErrorKind::DeviceChanged {
                     return;
                 }
-                let _ = events.send(DictationAction::DeviceFailed {
-                    session_id: failure_session.clone(),
-                    failure: audio_error(&error),
-                });
+                on_failure(audio_error(&error));
             },
             None,
         )

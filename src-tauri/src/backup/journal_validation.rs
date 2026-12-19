@@ -4,7 +4,7 @@ use std::{
     path::{Component, Path, PathBuf},
 };
 
-use super::{journal::Journal, paths::AppPaths};
+use super::{contracts::Journal, paths::AppPaths};
 
 pub fn validate(paths: &AppPaths, journal: &Journal) -> Result<(), String> {
     let allowed = allowed_targets(paths);

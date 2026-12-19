@@ -7,7 +7,7 @@ import type { ResourcePreparationTarget } from "../../shared/contracts/generated
 import { createIpcChannel } from "../ipc/channel";
 import { invokeCommand } from "../ipc/invoke-command";
 
-export function getLocalResourcesStatus(): Promise<LocalResourcesStatus> {
+export function loadLocalResourcesStatus(): Promise<LocalResourcesStatus> {
   return invokeCommand("plugin:local-resources|get_status");
 }
 
@@ -48,7 +48,7 @@ export function textEmbeddingReady(status?: LocalResourcesStatus) {
   ].every((model) => model.verified);
 }
 
-export function getLocalModelCatalog(): Promise<LocalModelAvailability[]> {
+export function loadLocalModelCatalog(): Promise<LocalModelAvailability[]> {
   return invokeCommand("plugin:local-resources|list_models");
 }
 export function removeLocalModel(model: LocalModelId): Promise<void> {

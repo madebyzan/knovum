@@ -100,3 +100,36 @@ impl MaintenanceReceipt {
         }
     }
 }
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Journal {
+    pub phase: JournalPhase,
+    pub entries: Vec<PublicationTarget>,
+}
+
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum JournalPhase {
+    Prepared,
+    Committed,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PublicationTarget {
+    pub live: std::path::PathBuf,
+    pub staged: Option<std::path::PathBuf>,
+    pub rollback: std::path::PathBuf,
+    pub had_original: bool,
+    pub present: bool,
+}
+
+impl Journal {
+    pub fn prepared(entries: Vec<PublicationTarget>) -> Self {
+        Self {
+            phase: JournalPhase::Prepared,
+            entries,
+        }
+    }
+}

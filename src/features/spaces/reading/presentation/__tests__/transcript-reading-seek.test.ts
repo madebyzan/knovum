@@ -9,8 +9,8 @@ import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceVideoPayload } from "../../../model/nodes/node-payload";
 import SpaceTranscriptReadingSurface from "../SpaceTranscriptReadingSurface.vue";
 
-vi.mock("@tauri-apps/api/core", () => ({
-  convertFileSrc: (path: string) => `asset://localhost${path}`,
+vi.mock("../../../../../foundation/desktop/asset-url", () => ({
+  toDesktopAssetUrl: (path: string) => `asset://localhost${path}`,
 }));
 
 enableAutoUnmount(afterEach);

@@ -25,9 +25,9 @@ import {
   restoreResourceRuns,
 } from "./foundation/runs/resource-run-observation";
 import { archiveSettingsKey } from "./shared/contracts/archive-settings";
-import UiConfirmAction from "./shared/ui/UiConfirmAction.vue";
 import AppShell from "./shell/AppShell.vue";
 import BootstrapScreen from "./shell/BootstrapScreen.vue";
+import UiConfirmAction from "./shell/UiConfirmAction.vue";
 
 const bootstrap = useBootstrapStore();
 const preferences = usePreferencesStore();

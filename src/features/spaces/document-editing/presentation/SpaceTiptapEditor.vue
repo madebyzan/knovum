@@ -3,7 +3,7 @@ import { EditorContent } from "@tiptap/vue-3";
 import { provide, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { useCitationHover } from "../../knowledge/presentation/use-citation-hover";
+import { useCitationHover } from "../../canvas/host/citations/use-citation-hover";
 import type { MathEditTarget } from "../../rich-text/tiptap-math";
 import { convertSelectionToInlineMath } from "../../rich-text/tiptap-math-rules";
 import SpaceEditorProblem from "../../session/presentation/SpaceEditorProblem.vue";

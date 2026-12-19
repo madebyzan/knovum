@@ -7,7 +7,7 @@ use tokio_util::sync::CancellationToken;
 use crate::{
     foundation::blocking,
     local_resources::model_catalog::LocalModelId,
-    local_resources::preparation,
+    local_resources::model_preparation,
     media::transcript::{MediaTranscript, TranscriptSegment},
     spaces::assets::{authorize_spaces_asset, media_analysis},
 };
@@ -50,7 +50,7 @@ pub struct MediaTranscriptionProgress {
     #[serde(skip_serializing_if = "Option::is_none")]
     partial: Option<MediaTranscriptionPartial>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    resources: Option<preparation::contracts::ResourcePreparationProgress>,
+    resources: Option<crate::local_resources::preparation_progress::ResourcePreparationProgress>,
 }
 
 impl MediaTranscriptionProgress {
@@ -115,9 +115,9 @@ pub(in crate::spaces) async fn transcribe_media(
         crate::foundation::file_revision::verify_content_revision(&inspected, &expected)
     })
     .await?;
-    let prepared = preparation::prepare_models_for_job(
+    let prepared = model_preparation::prepare_models_for_job(
         &app,
-        preparation::contracts::ResourcePreparationTarget::Model { model },
+        crate::local_resources::preparation::ResourcePreparationTarget::Model { model },
         &format!("resource:{job_id}"),
         "Preparing speech recognition",
         &cancellation,
@@ -135,7 +135,8 @@ pub(in crate::spaces) async fn transcribe_media(
     )
     .await
     .map_err(|error| {
-        if cancellation.is_cancelled() || error == preparation::RESOURCE_PREPARATION_CANCELLED {
+        if cancellation.is_cancelled() || error == model_preparation::RESOURCE_PREPARATION_CANCELLED
+        {
             crate::media::TRANSCRIPTION_CANCELLED.into()
         } else {
             format!("local-resource-unavailable: {error}")
@@ -161,7 +162,7 @@ async fn transcribe(
     revision: &str,
     progress: &Channel<MediaTranscriptionProgress>,
     cancellation: &CancellationToken,
-    resources: &preparation::PreparedModels,
+    resources: &model_preparation::PreparedModels,
 ) -> Result<MediaTranscript, String> {
     if cancellation.is_cancelled() {
         return Err(crate::media::TRANSCRIPTION_CANCELLED.into());

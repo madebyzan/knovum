@@ -70,7 +70,7 @@ describe("source audio pieces", () => {
     expect(ipc.readSourceAudio).toHaveBeenCalledOnce();
     expect(ipc.readSourceAudio).toHaveBeenCalledWith(
       { spaceId: "space", sourceNodeId: "source", sourceRevision: "revision" },
-      { fromMs: 2 * AUDIO_CHUNK_MS, lengthMs: 2_000, sampleRate: 4 },
+      { fromMs: 2 * AUDIO_CHUNK_MS, lengthMs: 2_000, sampleRateHz: 4 },
     );
     expect(chunks.chunk(asset, 2)?.length).toBe(1);
   });

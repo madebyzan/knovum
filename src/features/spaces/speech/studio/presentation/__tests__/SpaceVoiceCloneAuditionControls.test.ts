@@ -1,10 +1,13 @@
-import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { flushPromises, mount } from "@vue/test-utils";
 import { ToolbarRoot } from "reka-ui";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { computed, defineComponent, h, reactive, shallowRef } from "vue";
 
 import { i18n } from "../../../../../../foundation/i18n/instance";
+import {
+  clearTauriIpcMocks as clearMocks,
+  mockTauriIpc as mockIPC,
+} from "../../../../../../foundation/ipc/testing";
 import { useVoiceCandidateForm } from "../../../../../../foundation/voices/use-voice-candidate-form";
 import type { useVoiceCandidates } from "../../../../../../foundation/voices/use-voice-candidates";
 import type { PlayableVoiceCandidate } from "../../../../../../foundation/voices/voice-candidate-selection";

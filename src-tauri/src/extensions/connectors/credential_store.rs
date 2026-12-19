@@ -55,13 +55,16 @@ pub(super) async fn lock(app: &AppHandle, connector_id: &str) -> Arc<tokio::sync
         .clone()
 }
 
-pub(super) async fn remove(app: &AppHandle, connector_id: &str) -> Result<(), String> {
+pub(in crate::extensions) async fn remove(
+    app: &AppHandle,
+    connector_id: &str,
+) -> Result<(), String> {
     let lock = lock(app, connector_id).await;
     let _guard = lock.lock().await;
     crate::secrets::remove_secret(&key(connector_id)).await
 }
 
-pub(super) fn key(connector_id: &str) -> String {
+pub(in crate::extensions) fn key(connector_id: &str) -> String {
     format!("agent-extension:{connector_id}")
 }
 

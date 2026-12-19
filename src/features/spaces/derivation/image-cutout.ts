@@ -1,6 +1,6 @@
 import type { ImageExecutionTarget } from "../../../shared/contracts/generated/spaces/ImageExecutionTarget";
+import { deriveImage } from "../actions/image-operation";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
-import { deriveImage } from "./image-operation";
 
 export function canRemoveImageBackground(node: SpaceCanvasNode | undefined): boolean {
   return (

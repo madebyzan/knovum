@@ -3,12 +3,15 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { defineComponent } from "vue";
 
+import {
+  activeConfirmation,
+  resolveConfirmation,
+} from "../../../../foundation/confirm-action/confirm-action";
 import { i18n } from "../../../../foundation/i18n/instance";
 import {
   settingsLeaveCoordinatorKey,
   type SettingsLeaveParticipant,
 } from "../../../../shared/contracts/settings-leave";
-import { activeConfirmation, resolveConfirmation } from "../../../../shared/ui/confirm-action";
 import { connectorFixture } from "../../__tests__/support/connector-fixtures";
 import { useConnectorEditing } from "../use-connector-editing";
 const Editor = defineComponent({ setup: () => useConnectorEditing(), template: "<div />" });

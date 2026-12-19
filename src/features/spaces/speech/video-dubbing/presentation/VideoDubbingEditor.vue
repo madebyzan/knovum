@@ -10,7 +10,7 @@ import {
 import type { SpeechProjectSnapshot } from "../../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type { VoiceLibraryRevision } from "../../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
-import type { SpeechSegmentedTabItem } from "../../../../../shared/ui/UiSegmentedTabs.vue";
+import type { UiSegmentedTabOption } from "../../../../../shared/ui/UiSegmentedTabs.vue";
 import {
   LABEL_KEY_BY_TRANSLATION_TARGET,
   TRANSLATION_TARGETS,
@@ -57,7 +57,7 @@ const draft = useVideoDubbingDraft(
   () => props.project,
   () => props.voices,
 );
-const pages = computed<SpeechSegmentedTabItem[]>(() => [
+const pages = computed<UiSegmentedTabOption[]>(() => [
   {
     value: "script",
     label: t("spaces.speech.project.script.label"),

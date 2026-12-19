@@ -220,7 +220,7 @@ pub async fn search_plugins(app: AppHandle, query: String) -> AppResult<Vec<Plug
         .map_err(AppError::from)
 }
 
-pub(super) async fn require_publication(
+pub(in crate::extensions) async fn require_publication(
     app: &AppHandle,
     publication: &PluginPublication,
     source: &PluginSource,
@@ -249,7 +249,7 @@ pub(super) async fn require_publication(
     Ok(())
 }
 
-pub(super) async fn update_source(
+pub(in crate::extensions) async fn update_source(
     app: &AppHandle,
     plugin: &super::super::contracts::PluginInstallation,
 ) -> Result<PluginSource, String> {

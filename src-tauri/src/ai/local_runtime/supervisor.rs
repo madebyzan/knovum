@@ -17,8 +17,8 @@ use crate::{
         },
     },
     local_resources::{
+        model_preparation::PreparedModels,
         models::catalog::{self, ModelKind},
-        preparation::PreparedModels,
     },
 };
 

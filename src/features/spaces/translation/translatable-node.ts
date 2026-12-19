@@ -1,5 +1,5 @@
+import { hasDerivableKnowledge } from "../actions/catalog/source-capability";
 import type { TranslationTarget } from "../ai/translation";
-import { hasDerivableKnowledge } from "../derivation/catalog/source-capability";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceNodeKind, SpaceNodePayload } from "../model/nodes/node-payload";
 

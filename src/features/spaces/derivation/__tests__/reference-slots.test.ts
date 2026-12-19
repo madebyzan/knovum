@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@tauri-apps/api/core", () => ({ convertFileSrc: (path: string) => path }));
+vi.mock("../../../../foundation/desktop/asset-url", () => ({ toDesktopAssetUrl: (path: string) => path }));
 
 import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import { referenceSlots, type ReferenceView } from "../generators/presentation/use-reference-readings";

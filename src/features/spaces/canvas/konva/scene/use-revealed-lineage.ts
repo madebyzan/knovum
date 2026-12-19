@@ -1,9 +1,9 @@
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
-import { internalLineageRelationIds, lineageRelationIds } from "../../../model/relations/lineage";
 import type { SpaceRelation } from "../../../model/relations/relation";
 import type { StructureIndex } from "../../../model/structure/structure-index";
 import { contentNodeIdsWithin } from "../../../model/structure/structure-queries";
+import { internalLineageRelationIds, lineageRelationIds } from "./relation-lineage";
 
 interface RevealedLineageOptions {
   relations: () => readonly SpaceRelation[];

@@ -1,5 +1,5 @@
 use super::{ImageOperation, ImageOperationCapability};
-use crate::{ai::tasks::TaskTarget, local_resources::model_catalog::LocalModelId};
+use crate::{ai::contracts::TaskTarget, local_resources::model_catalog::LocalModelId};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 

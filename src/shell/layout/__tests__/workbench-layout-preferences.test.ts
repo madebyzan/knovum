@@ -11,17 +11,6 @@ vi.mock("../../../foundation/i18n/instance", () => ({
   i18n: { global: { locale: { value: "en" } } },
   systemLocale: () => "en",
 }));
-vi.mock("@tauri-apps/plugin-store", () => ({
-  load: async () => ({ get: async () => undefined, set: async () => {}, save: async () => {} }),
-}));
-vi.mock("@tauri-apps/plugin-os", () => ({ locale: async () => "en" }));
-vi.mock("@tauri-apps/api/window", () => ({
-  getCurrentWindow: () => ({
-    theme: async () => "light",
-    setTheme: async () => {},
-    onThemeChanged: async () => () => {},
-  }),
-}));
 vi.mock("../../../foundation/ipc/invoke-command", () => ({ invokeCommand: async () => {} }));
 
 describe("useWorkbenchLayoutPreferences", () => {

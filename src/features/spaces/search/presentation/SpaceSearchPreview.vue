@@ -67,7 +67,10 @@ watch(
 );
 
 const previewHeader = computed(() =>
-  resolvePreviewHeader(props.preview, props.defaultNode, Boolean(props.showSpaceTitle), t),
+  resolvePreviewHeader(props.preview, props.defaultNode, {
+    showSpaceTitle: Boolean(props.showSpaceTitle),
+    translate: t,
+  }),
 );
 const previewHeaderIcon = computed(() => {
   const kind = previewHeader.value?.iconKind;

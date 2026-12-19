@@ -38,7 +38,7 @@ async function simulateHeight(wrapper: ReturnType<typeof render>, scrollHeight: 
 
 describe("UiCollapsibleClamp", () => {
   it("does not clamp or show a toggle when content fits within maxHeight", async () => {
-    const wrapper = render({ maxHeight: 128 });
+    const wrapper = render({ maxHeightPx: 128 });
     await simulateHeight(wrapper, 80);
 
     expect(wrapper.find("button").exists()).toBe(false);
@@ -46,7 +46,7 @@ describe("UiCollapsibleClamp", () => {
   });
 
   it("clamps tall content and toggles expand and collapse on click", async () => {
-    const wrapper = render({ maxHeight: 128 }, "Very long user prompt");
+    const wrapper = render({ maxHeightPx: 128 }, "Very long user prompt");
     await simulateHeight(wrapper, 320);
 
     const button = wrapper.get("button");
@@ -66,7 +66,7 @@ describe("UiCollapsibleClamp", () => {
   });
 
   it("resets expanded state when contentKey changes", async () => {
-    const wrapper = render({ maxHeight: 128, contentKey: "msg-1" }, "Long message 1");
+    const wrapper = render({ maxHeightPx: 128, contentKey: "msg-1" }, "Long message 1");
     await simulateHeight(wrapper, 280);
 
     await wrapper.get("button").trigger("click");

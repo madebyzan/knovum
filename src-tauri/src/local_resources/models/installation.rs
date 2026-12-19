@@ -6,11 +6,8 @@ use tokio_util::sync::CancellationToken;
 use super::{catalog, download, installation_path, snapshot_directory, snapshots::SnapshotKind};
 use crate::local_resources::{
     filesystem,
-    preparation::{
-        contracts::{ResourcePreparationProgress, ResourcePreparationStage},
-        RESOURCE_PREPARATION_CANCELLED,
-    },
-    verification,
+    preparation_progress::{ResourcePreparationProgress, ResourcePreparationStage},
+    verification::{self, RESOURCE_PREPARATION_CANCELLED},
 };
 
 pub(crate) fn ready<R: Runtime>(
@@ -127,7 +124,7 @@ fn record_verification(
                 file.path
             ));
         }
-        if metadata.len() != file.size {
+        if metadata.len() != file.size_bytes {
             fs::remove_file(&path).map_err(|error| error.to_string())?;
             return Err(format!(
                 "Model snapshot file metadata differs: {}",

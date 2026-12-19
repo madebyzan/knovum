@@ -1,4 +1,4 @@
-import { deleteSecret, getSecret, setSecret } from "../../../foundation/secrets/secret-store";
+import { deleteSecret, loadSecret, setSecret } from "../../../foundation/secrets/secret-store";
 import { spaceCredentialSchema } from "../model/schema/credential";
 import type { SpaceCredential } from "../model/schema/credential";
 
@@ -8,7 +8,7 @@ function secretKey(nodeId: string) {
 }
 
 export async function loadSpaceCredential(nodeId: string): Promise<SpaceCredential | undefined> {
-  const value = await getSecret(secretKey(nodeId));
+  const value = await loadSecret(secretKey(nodeId));
   if (!value) return undefined;
   return spaceCredentialSchema.parse(JSON.parse(value));
 }

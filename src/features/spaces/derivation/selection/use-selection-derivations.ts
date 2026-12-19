@@ -1,14 +1,14 @@
 import { computed, type Ref } from "vue";
 
 import { canRunAction } from "../../../../shared/contracts/action-availability";
-import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
-import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import { getCanvasEditorSession } from "../../session/canvas/editor-session";
-import { creationIntentCatalog } from "../catalog/creation-intent-catalog";
 import {
   CREATION_INTENT_DEFINITIONS,
   type CreationIntentDecisions,
-} from "../catalog/creation-intent-definitions";
+} from "../../actions/catalog/creation-intent-definitions";
+import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
+import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
+import { getCanvasEditorSession } from "../../session/canvas/editor-session";
+import { creationIntentCatalog } from "../creation-intent-catalog";
 import { createDerivationActions } from "./derivation-actions";
 
 export function useSelectionDerivations(selection: Ref<SpaceCanvasNode[]>) {

@@ -1,4 +1,5 @@
 import { isApplicationLeaveCancelled } from "../../shared/contracts/application-leave";
+import type { WindowCloseAction } from "../../shared/contracts/generated/core/WindowCloseAction";
 import { closeCurrentWindow, listenCurrentWindowCloseRequested } from "../desktop/current-window";
 import { logDesktopError } from "../desktop/logger";
 import { formatErrorDiagnostic } from "../errors/error-format";
@@ -36,21 +37,21 @@ async function handleWindowClose(coordination: WindowCloseCoordination) {
     return;
   }
   if (isApplicationTransitioning()) {
-    await completeWindowClose(requestId, false);
+    await completeWindowClose(requestId, "keepOpen");
     return;
   }
   const stopHeartbeat = startRequestHeartbeat(() => acknowledgeWindowClose(requestId));
   try {
     await runApplicationTransition(async () => {
       await coordination.flush();
-      await invokeCommand("plugin:desktop|complete_window_close", { requestId, hide: true });
+      await invokeCommand("plugin:desktop|complete_window_close", { requestId, action: "hide" });
     });
   } catch (error) {
     if (!isApplicationLeaveCancelled(error)) {
       await logDesktopError(`Window close commit failed: ${formatErrorDiagnostic(error)}`);
       coordination.reportFailure(error, retryWindowClose);
     }
-    await completeWindowClose(requestId, false);
+    await completeWindowClose(requestId, "keepOpen");
   } finally {
     stopHeartbeat();
   }
@@ -66,9 +67,9 @@ async function acknowledgeWindowClose(requestId: number) {
   }
 }
 
-async function completeWindowClose(requestId: number, hide: boolean) {
+async function completeWindowClose(requestId: number, action: WindowCloseAction) {
   try {
-    await invokeCommand("plugin:desktop|complete_window_close", { requestId, hide });
+    await invokeCommand("plugin:desktop|complete_window_close", { requestId, action });
   } catch (error) {
     await logDesktopError(`Window close completion failed: ${formatErrorDiagnostic(error)}`);
   }

@@ -6,6 +6,7 @@ use super::{events, semantic_nodes};
 use crate::{foundation::app_error::AppError, spaces::db};
 
 mod command_contracts;
+pub(crate) use command_contracts::ReviewProvenanceParameters;
 pub use command_contracts::{KnowledgeEventRequest, ProvenanceInput};
 
 #[tauri::command]

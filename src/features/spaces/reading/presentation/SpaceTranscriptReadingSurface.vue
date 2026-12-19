@@ -6,8 +6,7 @@ import { useI18n } from "vue-i18n";
 import type { SpaceMediaPlaybackState } from "../../../../foundation/media/playback";
 import UiOutlineRail from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
-import { useTranscriptExport } from "../../export/presentation/use-transcript-export";
-import SpaceNodeTranscriptionAction from "../../media/presentation/SpaceNodeTranscriptionAction.vue";
+import { SPACE_CAPABILITY_COMPONENTS_KEY } from "../../canvas/host/presentation/space-capability-components";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceAudioPayload, SpaceVideoPayload } from "../../model/nodes/node-payload";
@@ -17,7 +16,10 @@ import { READER_VIEW_STATE_BRIDGE_KEY } from "./reader-view-state-bridge";
 import SpaceTranscriptCue from "./SpaceTranscriptCue.vue";
 import SpaceTranscriptPlayer from "./SpaceTranscriptPlayer.vue";
 import SpaceTranscriptToolbar from "./SpaceTranscriptToolbar.vue";
+import { useTranscriptExport } from "./use-transcript-export";
 import { useTranscriptReading } from "./use-transcript-reading";
+
+const capabilities = inject(SPACE_CAPABILITY_COMPONENTS_KEY, {});
 
 const props = withDefaults(
   defineProps<{
@@ -47,7 +49,7 @@ const reading = useTranscriptReading({
   getViewState: () => (props.viewState?.kind === "media" ? props.viewState : undefined),
   shouldAutoplay: () => props.autoplay,
   scroller,
-  seekPlayer: (startMs, autoplay) => void player.value?.seekTo(startMs, autoplay),
+  seekPlayer: (startMs, seekOptions) => void player.value?.seekTo(startMs, seekOptions),
 });
 
 const unregisterCapture = viewStateBridge?.registerCapture(() => ({
@@ -213,7 +215,11 @@ watch(
             {{ t("spaces.media.analysis.knowledge.pending") }}
           </p>
           <ToolbarRoot class="inline-flex rounded-md border border-stroke-divider bg-surface-raised p-0.5">
-            <SpaceNodeTranscriptionAction :node="node" />
+            <component
+              :is="capabilities.NodeTranscriptionAction"
+              v-if="capabilities.NodeTranscriptionAction"
+              :node="node"
+            />
           </ToolbarRoot>
         </div>
       </div>

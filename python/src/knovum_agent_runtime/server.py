@@ -74,7 +74,7 @@ class Server:
                 if control.operation == AgentControlOperation.cancel:
                     self.execution.cancel()
                 else:
-                    self.execution.context.is_paused = True
+                    self.execution.pause()
                 return None
             case "agentRuntime.projection":
                 projection = parse_parameters(AgentProjectionRequest, value)

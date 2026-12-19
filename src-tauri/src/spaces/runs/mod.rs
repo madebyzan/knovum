@@ -12,7 +12,7 @@ pub(crate) mod live_activity;
 pub(crate) mod observation;
 mod repository;
 mod retry;
-mod run_rows;
+mod rows;
 mod runtime;
 mod scheduler;
 mod signals;

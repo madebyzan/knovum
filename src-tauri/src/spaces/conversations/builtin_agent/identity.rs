@@ -1,42 +1,12 @@
 use sqlx::SqlitePool;
 
+pub(in crate::spaces::conversations) use crate::spaces::conversations::contracts::TaskIds;
 use crate::spaces::{
     actions,
     authorization::{AuthorizationContext, Principal, PrincipalKind, RunScope},
     conversations::StartBuiltinAgentTaskRequest,
     db,
 };
-
-#[derive(Clone)]
-pub(in crate::spaces::conversations) struct TaskIds {
-    pub task_id: String,
-    pub run_id: String,
-    pub conversation_id: String,
-    pub branch_id: String,
-    pub grant_id: String,
-}
-
-impl TaskIds {
-    pub(in crate::spaces::conversations) fn input_id(&self) -> String {
-        format!("input:{}", self.task_id)
-    }
-
-    pub fn new(request: &StartBuiltinAgentTaskRequest) -> Self {
-        Self {
-            task_id: uuid::Uuid::new_v4().to_string(),
-            run_id: uuid::Uuid::new_v4().to_string(),
-            conversation_id: request
-                .conversation_id
-                .clone()
-                .unwrap_or_else(|| uuid::Uuid::new_v4().to_string()),
-            branch_id: request
-                .branch_id
-                .clone()
-                .unwrap_or_else(|| uuid::Uuid::new_v4().to_string()),
-            grant_id: uuid::Uuid::new_v4().to_string(),
-        }
-    }
-}
 
 pub(in crate::spaces::conversations) fn grant(
     request: &StartBuiltinAgentTaskRequest,

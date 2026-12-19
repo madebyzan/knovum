@@ -2,12 +2,12 @@ import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
 import { expect, it, onTestFinished } from "vitest";
 
+import { resolveConfirmation } from "../../../../foundation/confirm-action/confirm-action";
 import { i18n } from "../../../../foundation/i18n/instance";
 import {
   settingsLeaveCoordinatorKey,
   type SettingsLeaveParticipant,
 } from "../../../../shared/contracts/settings-leave";
-import { resolveConfirmation } from "../../../../shared/ui/confirm-action";
 import { connectorFixture, mcpConnectionFixture } from "../../__tests__/support/connector-fixtures";
 import ConnectorConnections from "../presentation/ConnectorConnections.vue";
 

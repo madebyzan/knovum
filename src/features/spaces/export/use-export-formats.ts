@@ -1,7 +1,7 @@
 import { queryOptions, useQuery } from "@tanstack/vue-query";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
-import type { ExportTarget } from "./target";
+import type { ExportTarget } from "../assets/export/target";
 
 /**
  * Asks what a target can be saved as, once the formats are being looked at.

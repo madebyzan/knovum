@@ -5,7 +5,7 @@ use super::decode::decode_json;
 use crate::spaces::queries::knowledge;
 use crate::spaces::{assets, db};
 
-use super::package_assets::PackageAssets;
+use super::assets::PackageAssets;
 
 pub(super) async fn load_space(
     tx: &mut Transaction<'_, Sqlite>,

@@ -1,7 +1,7 @@
 import type * as katexModule from "katex";
 
-import { renderMermaidDiagram } from "./mermaid-renderer";
-import { createMermaidStage, type MermaidStageHandle } from "./mermaid-stage";
+import { renderMermaidDiagram } from "./mermaid/renderer";
+import { createMermaidStage, type MermaidStageHandle } from "./mermaid/stage";
 import { hydrateContainerImageGroups } from "./rich-image-group-hydrator";
 
 const KATEX_OPTIONS = { throwOnError: false, strict: false } as const;
@@ -54,7 +54,7 @@ function removeMermaidHost(host: HTMLElement | null) {
 function attachMermaidHost(
   pre: HTMLElement,
   svgMarkup: string,
-  meta: { readonly theme: "light" | "dark"; readonly source: string },
+  renderContext: { readonly theme: "light" | "dark"; readonly source: string },
 ) {
   const currentHost = findMermaidHost(pre);
   const host = currentHost ?? document.createElement("div");
@@ -66,11 +66,11 @@ function attachMermaidHost(
     stage = createMermaidStage(host, { compact });
     mermaidStages.set(host, stage);
   }
-  if (!stage.update(svgMarkup, meta.theme)) return;
+  if (!stage.update(svgMarkup, renderContext.theme)) return;
   if (!currentHost) pre.after(host);
   pre.hidden = true;
-  pre.dataset.mermaidTheme = meta.theme;
-  pre.dataset.mermaidSource = meta.source;
+  pre.dataset.mermaidTheme = renderContext.theme;
+  pre.dataset.mermaidSource = renderContext.source;
 }
 
 function isMermaidUpToDate(pre: HTMLElement, theme: "light" | "dark", source: string): boolean {

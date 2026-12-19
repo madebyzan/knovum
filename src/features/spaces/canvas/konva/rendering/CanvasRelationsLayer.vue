@@ -70,12 +70,11 @@ function collectRelationNodes(layer: Konva.Layer): Map<string, RelationNodes> {
 }
 
 function relationOpacity(relation: CanvasSceneRelation) {
-  return canvasFocusRelationOpacity(
-    relation,
-    props.focusNodeIds,
-    props.selectedNodeIds,
-    props.selectedRelationIds.has(relation.key),
-  );
+  return canvasFocusRelationOpacity(relation, {
+    focusNodeIds: props.focusNodeIds,
+    highlightedNodeIds: props.selectedNodeIds,
+    selected: props.selectedRelationIds.has(relation.key),
+  });
 }
 const emit = defineEmits<{ pointerDown: [relationIds: readonly string[], event: PointerEvent] }>();
 const relationsLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("relationsLayer");

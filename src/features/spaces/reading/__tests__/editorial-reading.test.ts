@@ -5,7 +5,7 @@ import {
   highlightCodeLines,
   highlightContainerCodeBlocks,
   normalizeCodeLanguage,
-} from "../../../../shared/rich-content/code-highlighter";
+} from "../../../../shared/rich-content/code-highlighting/highlighter";
 import { canvasTextHtml } from "../../rich-text/canvas-text-html";
 import { resolveCodePreviewKind } from "../code-preview";
 import { extractMarkdownHeadings, extractTiptapHeadings } from "../outline-headings";

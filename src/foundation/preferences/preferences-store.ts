@@ -8,12 +8,12 @@ import {
   preferencesSchemaVersion,
 } from "../../shared/contracts/generated/core/contract-values";
 import {
-  getCurrentWindowTheme,
+  loadCurrentWindowTheme,
   listenCurrentWindowThemeChanged,
   setCurrentWindowTheme,
   type DesktopWindowTheme,
 } from "../desktop/current-window";
-import { getHostLocale } from "../desktop/host-platform";
+import { loadHostLocale } from "../desktop/host-platform";
 import { loadDesktopStore } from "../desktop/key-value-store";
 import { ensureLocaleLoaded, i18n, systemLocale, type AppLocale } from "../i18n/instance";
 import { invokeCommand } from "../ipc/invoke-command";
@@ -90,8 +90,8 @@ export const usePreferencesStore = defineStore("preferences", () => {
       loaded = false;
       const store = await loadDesktopStore(SETTINGS_FILE, { autoSave: false });
       const [theme, locale, raw] = await Promise.all([
-        getCurrentWindowTheme(),
-        getHostLocale(),
+        loadCurrentWindowTheme(),
+        loadHostLocale(),
         store.get<unknown>(SETTINGS_KEY),
       ]);
 

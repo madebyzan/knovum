@@ -10,10 +10,7 @@ pub(crate) trait ImageModelCatalog {
     fn spec_id(self) -> String;
 }
 
-#[derive(
-    Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS,
-)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "camelCase")]
 pub enum ImageModelFile {
     GeneralGraph,
@@ -35,10 +32,7 @@ pub enum ImageModelFile {
     License,
 }
 
-#[derive(
-    Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS,
-)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ImageModelPart {
     pub variant: ImageModelVariant,

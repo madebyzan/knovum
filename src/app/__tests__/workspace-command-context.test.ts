@@ -9,9 +9,6 @@ import { i18n } from "../../foundation/i18n/instance";
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
 import { useShellController } from "../../shell/use-shell-controller";
 
-vi.mock("@tauri-apps/api/event", () => ({ listen: async () => () => {} }));
-vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
-vi.mock("@tauri-apps/plugin-log", () => ({ error: async () => {} }));
 vi.mock("../../features/spaces/session/space-store", () => ({ useSpaceStore: () => store }));
 vi.mock("../../foundation/preferences/preferences-store", () => ({
   usePreferencesStore: () => ({

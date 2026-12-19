@@ -8,20 +8,9 @@ pub(crate) use history::invalidate_for_nodes as invalidate_history_for_nodes;
 
 use sqlx::{Sqlite, SqliteConnection, Transaction};
 
-use super::{
-    validate_content_coverage, validate_space_snapshot, RelationStyle, StructureLayout,
-    StructureNode,
-};
+pub(crate) use super::contracts::SpaceStructureSnapshot;
+use super::{validate_content_coverage, validate_space_snapshot, StructureLayout, StructureNode};
 use crate::spaces::db;
-
-/// Internal transaction snapshot of Space structure state. Kept in default `snake_case`
-/// serde layout for historical `spaces_edit_history` compatibility.
-#[derive(Clone, serde::Deserialize, serde::Serialize)]
-pub(crate) struct SpaceStructureSnapshot {
-    pub structure: Vec<StructureNode>,
-    pub layouts: Vec<StructureLayout>,
-    pub relation_styles: Vec<RelationStyle>,
-}
 
 pub(crate) async fn initialize_empty_in_transaction(
     tx: &mut Transaction<'_, Sqlite>,

@@ -124,9 +124,7 @@ pub(super) fn show_error<R: Runtime>(app: &AppHandle<R>, message: &str) {
 }
 
 fn set_progress<R: Runtime>(app: &AppHandle<R>, progress: u8) {
-    if let Err(error) = crate::desktop::set_maintenance_progress(app, Some(progress)) {
-        log::warn!("failed to update maintenance progress: {error}");
-    }
+    super::report_progress(app, Some(progress));
 }
 
 fn success_message(operation: MaintenanceOperation) -> &'static str {

@@ -1,10 +1,13 @@
 pub(crate) mod candidates;
 pub(crate) mod commands;
 pub(crate) mod creation;
+pub(crate) mod host;
 pub(crate) mod preview;
 pub(crate) mod profiles;
 pub(crate) mod reference_preparation;
 pub(crate) mod signal_quality;
+
+pub(crate) use host::VoicesHostHook;
 
 pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     tauri::plugin::Builder::new("voices")

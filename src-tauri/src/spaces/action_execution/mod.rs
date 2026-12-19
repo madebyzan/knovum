@@ -4,6 +4,7 @@ pub(crate) mod invocation;
 pub(crate) mod knowledge_commit;
 pub(crate) mod node_actions;
 mod read;
+pub(crate) mod structure_actions;
 mod write;
 
 pub(crate) use invocation::{

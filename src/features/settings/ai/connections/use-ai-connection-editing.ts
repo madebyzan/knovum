@@ -1,10 +1,10 @@
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { confirmAction } from "../../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useSettingsEditorLeave } from "../../../../foundation/lifecycle/use-settings-editor-leave";
 import type { AiConnectionSettings } from "../../../../shared/contracts/generated/ai/AiConnectionSettings";
-import { confirmAction } from "../../../../shared/ui/confirm-action";
 import { removeAiConnection, saveAiConnection } from "../connection-settings";
 import { useAiEditorMutation } from "../use-ai-editor-mutation";
 import type { AiConnectionSubmission } from "./draft";

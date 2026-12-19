@@ -141,10 +141,11 @@ declare module "@tiptap/core" {
 }
 
 export function createWikiLinkExtension(
-  interactive: boolean,
+  mode: "interactive" | "static",
   nodeView?: Component,
   resolvers?: WikiLinkSchemaResolvers,
 ) {
+  const interactive = mode === "interactive";
   return Node.create({
     name: "wikiLink",
     group: "inline",
@@ -242,12 +243,8 @@ export function createWikiLinkExtension(
     markdownTokenizer: {
       name: "wikiLink",
       level: "inline",
-      start(src: string) {
-        return findNextWikiLinkStart(src);
-      },
-      tokenize(src: string) {
-        return tokenizeWikiLink(src) ?? tokenizeKnovumNodeLink(src, resolvers);
-      },
+      start: findNextWikiLinkStart,
+      tokenize: (src) => tokenizeWikiLink(src) ?? tokenizeKnovumNodeLink(src, resolvers),
     },
 
     parseMarkdown(token, helpers) {

@@ -22,10 +22,13 @@ export function milliseconds(seconds: string) {
 
 export function bindVideoSpeaker(
   lines: readonly VideoLineDraft[],
-  speakerKey: string,
-  voiceRevisionId: string,
-  supportsDeliveryInstruction: boolean,
+  options: {
+    readonly speakerKey: string;
+    readonly voiceRevisionId: string;
+    readonly supportsDeliveryInstruction: boolean;
+  },
 ) {
+  const { speakerKey, voiceRevisionId, supportsDeliveryInstruction } = options;
   return lines.map((line) =>
     line.speakerKey.trim() === speakerKey
       ? {

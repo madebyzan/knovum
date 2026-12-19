@@ -15,8 +15,8 @@ import type {
   SpaceKnowledgeObjectPayload,
   SpaceKnowledgeObjectPropertyValue,
 } from "../../model/nodes/node-payload";
+import { useSpaceObjectTypesQuery } from "../../session/knowledge/queries/use-space-object-types-query";
 import { useSpaceStore } from "../../session/space-store";
-import { useSpaceObjectTypesQuery } from "../queries/use-space-object-types-query";
 import SpaceKnowledgeFieldEditor from "./SpaceKnowledgeFieldEditor.vue";
 
 const props = defineProps<{ nodeId: string; data: SpaceKnowledgeObjectPayload }>();

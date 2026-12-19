@@ -4,9 +4,9 @@ use tauri::AppHandle;
 
 use crate::foundation::app_error::AppError;
 use crate::{
-    ai::tasks::{
-        completion::{self, TaskInput},
-        TaskExecutionTarget,
+    ai::{
+        contracts::TaskExecutionTarget,
+        tasks::completion::{self, TaskInput},
     },
     preferences::LocalePreference,
     spaces::knowledge::validation::visual,
@@ -30,7 +30,7 @@ pub(super) async fn analyze(
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<(), AppError> {
     let source = picture::shown(app, payload).await?;
-    let locale = crate::platform_os::locale::current_locale(app);
+    let locale = crate::preferences::active_locale::current_locale(app);
     let completion = interpret(
         &completion::ProductExecutor(app),
         target,

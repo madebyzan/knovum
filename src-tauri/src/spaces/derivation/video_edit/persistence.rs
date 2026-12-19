@@ -9,7 +9,7 @@ use super::super::{
 };
 use crate::{
     foundation::app_error::AppError,
-    spaces::{db, knowledge::model::revision},
+    spaces::{db, knowledge::revision},
 };
 
 pub async fn complete(

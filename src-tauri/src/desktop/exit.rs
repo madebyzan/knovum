@@ -18,6 +18,14 @@ struct ExitRequest {
     showing_error: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize, ts_rs::TS)]
+#[ts(export_to = "core/")]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum AppExitDecision {
+    Approve,
+    Cancel,
+}
+
 #[derive(Clone, serde::Serialize, ts_rs::TS)]
 #[ts(export_to = "core/")]
 #[serde(rename_all = "camelCase")]
@@ -60,7 +68,7 @@ pub(crate) fn acknowledge_app_exit_request(request_id: u64) -> Result<(), AppErr
 pub(crate) fn decide_app_exit_request<R: Runtime>(
     app: AppHandle<R>,
     request_id: u64,
-    approved: bool,
+    decision: AppExitDecision,
 ) -> Result<(), AppError> {
     let mut pending = PENDING.lock().map_err(|_| state_unavailable())?;
     if pending
@@ -71,7 +79,7 @@ pub(crate) fn decide_app_exit_request<R: Runtime>(
     }
     *pending = None;
     drop(pending);
-    if approved {
+    if matches!(decision, AppExitDecision::Approve) {
         approve(&app);
     }
     Ok(())

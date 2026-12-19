@@ -20,7 +20,7 @@ function createEditor(content: string, resolvers?: WikiLinkSchemaResolvers) {
   return new Editor({
     extensions: [
       StarterKit,
-      createWikiLinkExtension(false, undefined, resolvers),
+      createWikiLinkExtension("static", undefined, resolvers),
       Markdown.configure({ markedOptions: { gfm: true } }),
     ],
     content,

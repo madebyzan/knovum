@@ -16,9 +16,9 @@ interface SuggestionMenuOptions {
   readonly rect: () => SuggestionMenuRect | null;
   readonly refreshPosition: () => void;
   readonly onSelectIndex: (index: number) => void;
-  readonly width: number;
-  readonly maxHeight: number;
-  readonly fallbackHeight: number;
+  readonly widthPx: number;
+  readonly maxHeightPx: number;
+  readonly fallbackHeightPx: number;
   readonly indexAttribute: string;
 }
 
@@ -50,7 +50,7 @@ function scrollOptionIntoView(list: HTMLElement, item: HTMLElement, index: numbe
  * container-only scroll-into-view behavior for TipTap suggestion popups.
  */
 export function useSuggestionMenuPosition(options: SuggestionMenuOptions): SuggestionMenuBindings {
-  const measuredHeight = shallowRef(options.fallbackHeight);
+  const measuredHeight = shallowRef(options.fallbackHeightPx);
   let pointerLocked = true;
   let pointerAnchorX = Number.NaN;
   let pointerAnchorY = Number.NaN;
@@ -59,9 +59,9 @@ export function useSuggestionMenuPosition(options: SuggestionMenuOptions): Sugge
   const positionStyle = computed(() => {
     const rect = options.rect();
     if (!rect) return undefined;
-    const maxLeft = Math.max(VIEWPORT_PADDING, globalThis.innerWidth - options.width - VIEWPORT_PADDING);
+    const maxLeft = Math.max(VIEWPORT_PADDING, globalThis.innerWidth - options.widthPx - VIEWPORT_PADDING);
     const left = clamp(rect.left, VIEWPORT_PADDING, maxLeft);
-    const height = Math.min(measuredHeight.value, options.maxHeight);
+    const height = Math.min(measuredHeight.value, options.maxHeightPx);
     const fitsBelow = rect.bottom + 8 + height <= globalThis.innerHeight - VIEWPORT_PADDING;
     const top = fitsBelow ? rect.bottom + 8 : Math.max(VIEWPORT_PADDING, rect.top - height - 8);
     return { left: `${Math.round(left)}px`, top: `${Math.round(top)}px` };
@@ -110,7 +110,7 @@ export function useSuggestionMenuPosition(options: SuggestionMenuOptions): Sugge
       await nextTick();
       const list = toValue(options.listRef);
       if (list) {
-        measuredHeight.value = list.offsetHeight || options.fallbackHeight;
+        measuredHeight.value = list.offsetHeight || options.fallbackHeightPx;
       }
     },
     { immediate: true },

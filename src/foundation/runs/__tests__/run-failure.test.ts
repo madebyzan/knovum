@@ -1,11 +1,16 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+import { clearTauriIpcMocks, mockTauriInvoke } from "../../ipc/testing";
 
 const bridge = vi.hoisted(() => ({ invoke: vi.fn<(...args: unknown[]) => Promise<unknown>>() }));
-vi.mock("@tauri-apps/api/core", () => ({ invoke: bridge.invoke }));
 
 import { loadLatestRunFailure } from "../run-failure";
 
-beforeEach(() => bridge.invoke.mockReset());
+beforeEach(() => {
+  bridge.invoke.mockReset();
+  mockTauriInvoke(bridge.invoke);
+});
+afterEach(() => clearTauriIpcMocks());
 
 it("returns the latest persisted step failure message", async () => {
   bridge.invoke.mockResolvedValue([

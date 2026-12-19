@@ -9,8 +9,8 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import { systemKnowledgeObjectKind } from "../../model/knowledge/object-types";
 import type { SpaceKnowledgeObjectPayload } from "../../model/nodes/node-payload";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";
+import { useSpaceObjectTypesQuery } from "../../session/knowledge/queries/use-space-object-types-query";
 import { useSpaceStore } from "../../session/space-store";
-import { useSpaceObjectTypesQuery } from "../queries/use-space-object-types-query";
 
 const props = withDefaults(
   defineProps<{ data: SpaceKnowledgeObjectPayload; editable?: boolean; editDisabled?: boolean }>(),

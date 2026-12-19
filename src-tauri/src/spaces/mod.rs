@@ -28,6 +28,7 @@ pub(crate) mod runs;
 pub(crate) mod speech_studio;
 pub(crate) mod structure;
 pub(crate) mod video_edit_model;
+pub(crate) mod voice_library;
 
 pub(crate) use recovery::ready as await_runtime;
 #[cfg(any(test, feature = "contract-codegen"))]

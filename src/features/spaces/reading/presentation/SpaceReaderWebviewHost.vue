@@ -74,7 +74,7 @@ async function hideWebviewIfNeeded() {
   syncToken += 1;
   if (!opened.value || lastLayoutSignature === "0") return;
   lastLayoutSignature = "0";
-  await updateReaderWebviewBounds({ x: 0, y: 0, width: 1, height: 1 }, false).catch(() => {});
+  await updateReaderWebviewBounds({ x: 0, y: 0, width: 1, height: 1 }, "hidden").catch(() => {});
 }
 
 async function mountWebview(bounds: ReaderWebviewBounds, key: string, signature: string, token: number) {
@@ -105,7 +105,7 @@ async function syncWebview() {
     }
     if (signature === lastLayoutSignature) return;
     lastLayoutSignature = signature;
-    await updateReaderWebviewBounds(bounds, true);
+    await updateReaderWebviewBounds(bounds, "visible");
   } catch (error) {
     if (token === syncToken) failure.value = getErrorMessage(error);
   }

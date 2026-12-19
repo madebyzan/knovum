@@ -2,9 +2,9 @@
 import { computed, shallowRef, watch } from "vue";
 
 import { useRecognizedText } from "../../../../enrichment/use-recognized-text";
-import { documentResourceExportTarget } from "../../../../export/document-resource";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../../../session/space-store";
+import { documentResourceExportTarget } from "../document-resource";
 import { projectDocumentResources } from "./document-resource-projection";
 import SpaceDocumentResourceGrid from "./SpaceDocumentResourceGrid.vue";
 import SpaceDocumentResourceViewer from "./SpaceDocumentResourceViewer.vue";

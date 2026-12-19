@@ -1,6 +1,6 @@
 import { uniq } from "es-toolkit";
 
-import { renderMermaidToPngBase64 } from "../../../shared/rich-content/mermaid-export";
+import { renderMermaidToPngBase64 } from "../../../shared/rich-content/mermaid/export";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 import type { TiptapJsonNode } from "../model/tiptap-document";
 

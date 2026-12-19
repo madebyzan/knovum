@@ -6,7 +6,7 @@ use uuid::Uuid;
 use super::{contracts::ImportedMedia, publish};
 use crate::media::acquisition::{
     contracts::{AcquisitionProgress, MediaKind},
-    metadata::is_http_url,
+    probe::is_http_url,
     tools::AcquisitionTools,
     yt_dlp::{self, AcquisitionError},
 };

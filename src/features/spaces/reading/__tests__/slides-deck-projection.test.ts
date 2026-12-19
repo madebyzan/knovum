@@ -4,8 +4,8 @@ import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chun
 import type { SpaceFilePayload } from "../../model/nodes/node-payload";
 import { projectPresentationSlides } from "../slides-deck-projection";
 
-vi.mock("@tauri-apps/api/core", () => ({
-  convertFileSrc: (path: string) => `asset://localhost/${path}`,
+vi.mock("../../../../foundation/desktop/asset-url", () => ({
+  toDesktopAssetUrl: (path: string) => `asset://localhost/${path}`,
 }));
 
 const RES_1 = "a".repeat(64);

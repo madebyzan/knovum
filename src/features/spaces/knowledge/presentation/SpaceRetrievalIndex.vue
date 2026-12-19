@@ -12,11 +12,14 @@ import { assertNever } from "../../../../shared/contracts/exhaustive";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiProgress from "../../../../shared/ui/UiProgress.vue";
+import { readKnowledgeIndex } from "../../session/knowledge/indexing/index-reading";
+import {
+  knowledgeIndexingTaskId,
+  startKnowledgeIndexing,
+} from "../../session/knowledge/indexing/start-indexing";
+import { useKnowledgeIndexStateQuery } from "../../session/knowledge/queries/use-knowledge-index-state-query";
 import { useSpaceStore } from "../../session/space-store";
 import { isKnowledgeIndexingCancelled } from "../../structure/indexing/indexing-outcome";
-import { readKnowledgeIndex } from "../indexing/index-reading";
-import { knowledgeIndexingTaskId, startKnowledgeIndexing } from "../indexing/start-indexing";
-import { useKnowledgeIndexStateQuery } from "../queries/use-knowledge-index-state-query";
 
 const POLL_WHILE_INDEXING_MS = 2000;
 const { t } = useI18n();
@@ -30,7 +33,7 @@ const taskId = computed(() =>
 // index is only visible in the reading, which is why a Space being indexed keeps the panel polling.
 const task = computed(() => tasks.tasks.find(({ id }) => id === taskId.value));
 const ourPass = computed(() => task.value?.status === "running");
-const reading = computed(() => readKnowledgeIndex(data.value, ourPass.value));
+const reading = computed(() => readKnowledgeIndex(data.value, ourPass.value ? "running" : "idle"));
 const progress = computed(() => (ourPass.value ? (task.value?.progress ?? 0) : reading.value.coverage));
 const statusLabel = computed(() => {
   switch (reading.value.condition) {

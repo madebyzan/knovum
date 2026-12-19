@@ -2,7 +2,7 @@
 import { ScanText } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
-import SpaceTextQuote from "../../knowledge/presentation/SpaceTextQuote.vue";
+import SpaceTextQuote from "../../canvas/host/citations/SpaceTextQuote.vue";
 import type { PresentationSlideView } from "../slides-deck-projection";
 
 defineProps<{

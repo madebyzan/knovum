@@ -10,8 +10,8 @@ import type { SpaceMediaPlaybackState } from "../../../../foundation/media/playb
 import { useMediaPlayback } from "../../../../foundation/media/use-media-playback";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import SpaceMediaTimeline from "../../../../shared/ui/UiMediaTimeline.vue";
+import { mediaProviderDisplayName } from "../../model/media/provider-display-name";
 import type { SpaceMediaPayload } from "../../model/nodes/capabilities";
-import { mediaProviderDisplayName } from "../provider-display-name";
 
 const WAVEFORM_BAR_COUNT = 52;
 

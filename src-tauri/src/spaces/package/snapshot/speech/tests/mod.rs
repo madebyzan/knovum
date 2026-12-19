@@ -1,4 +1,4 @@
-use super::super::package_assets::PackageAssets;
+use super::super::assets::PackageAssets;
 
 mod separation;
 

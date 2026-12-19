@@ -2,10 +2,10 @@
 import { computed } from "vue";
 
 import { formatDurationMs } from "../../../../foundation/media/format-duration";
-import SpaceTextQuote from "../../knowledge/presentation/SpaceTextQuote.vue";
-import type { SpeakerBadge } from "../../media/speaker-display";
-import { buildTranscriptWordRuns } from "../../media/transcript-word-runs";
+import SpaceTextQuote from "../../canvas/host/citations/SpaceTextQuote.vue";
+import type { SpeakerBadge } from "../../model/media/speaker-display";
 import type { SpaceTranscriptSegment } from "../../model/media/transcript";
+import { buildTranscriptWordRuns } from "../transcript-word-runs";
 
 const props = defineProps<{
   segment: SpaceTranscriptSegment;

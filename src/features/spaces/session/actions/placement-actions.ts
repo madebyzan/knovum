@@ -1,3 +1,4 @@
+import type { FinalizePendingContentOptions } from "../../assets/import-contract";
 import type { KnowledgeChunkSeed } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
@@ -12,9 +13,7 @@ export interface AddSpaceContentOptions {
   sourceChunks?: readonly KnowledgeChunkSeed[];
 }
 
-export interface FinalizePendingContentOptions {
-  reveal?: boolean;
-}
+export type { FinalizePendingContentOptions };
 
 export function createPlacementActions(
   mutations: SpaceMutations,

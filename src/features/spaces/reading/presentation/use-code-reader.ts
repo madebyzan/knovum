@@ -2,7 +2,10 @@ import { watchDebounced } from "@vueuse/core";
 import { computed, onBeforeUnmount, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
-import { highlightCodeLines, normalizeCodeLanguage } from "../../../../shared/rich-content/code-highlighter";
+import {
+  highlightCodeLines,
+  normalizeCodeLanguage,
+} from "../../../../shared/rich-content/code-highlighting/highlighter";
 import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceCodePayload } from "../../model/nodes/node-payload";

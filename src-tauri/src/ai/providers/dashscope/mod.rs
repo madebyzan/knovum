@@ -1,10 +1,4 @@
-mod image;
-mod image_operation;
-mod image_operation_protocol;
-/// The image endpoint table and request bodies belong to this provider because
-/// `qianwenai` mirrors them verbatim behind its own root.
-pub(crate) mod image_protocol;
-pub(crate) mod image_request;
+pub(crate) mod image;
 /// Shared with `qianwenai`, whose gateway mirrors this protocol verbatim.
 pub(crate) mod protocol;
 mod video;

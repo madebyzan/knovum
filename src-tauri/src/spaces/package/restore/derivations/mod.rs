@@ -139,11 +139,11 @@ fn validate(row: &PackageDerivation) -> Result<(), String> {
                 && (5..=15).contains(&metadata.duration_seconds)
                 && metadata.execution_source.validate().is_ok()
                 && match &metadata.execution_source {
-                    crate::ai::tasks::ExecutionSource::Model { .. } => metadata
+                    crate::ai::contracts::ExecutionSource::Model { .. } => metadata
                         .operation_id
                         .as_ref()
                         .is_some_and(|id| !id.trim().is_empty()),
-                    crate::ai::tasks::ExecutionSource::Agent { .. } => {
+                    crate::ai::contracts::ExecutionSource::Agent { .. } => {
                         metadata.operation_id.is_none()
                     }
                 }

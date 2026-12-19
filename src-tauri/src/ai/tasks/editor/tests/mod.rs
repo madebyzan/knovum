@@ -1,5 +1,5 @@
 use super::*;
-use crate::ai::tasks::{text::EditorContextReference, TaskTargetSelection};
+use crate::ai::{contracts::TaskTargetSelection, tasks::text::EditorContextReference};
 
 fn base_request(action: EditorTransformAction, text: &str) -> EditorTransformCommandRequest {
     EditorTransformCommandRequest {

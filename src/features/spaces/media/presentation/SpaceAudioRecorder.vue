@@ -8,7 +8,7 @@ import { formatErrorDiagnostic } from "../../../../foundation/errors/error-forma
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import type { PersistedAudioSpaceAsset } from "../../session/media/audio-recording";
-import { useAudioRecorderController } from "../use-audio-recorder-controller";
+import { useAudioRecorderController } from "../audio-recording/use-recorder-controller";
 import SpaceAudioRecorderHeader from "./SpaceAudioRecorderHeader.vue";
 import SpaceAudioRecorderMeter from "./SpaceAudioRecorderMeter.vue";
 

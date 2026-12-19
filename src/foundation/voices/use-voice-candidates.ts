@@ -9,7 +9,7 @@ import { decodeAppError } from "../errors/app-error";
 import { getErrorMessage } from "../errors/error-format";
 import { cancelResourceRun } from "../runs/resource-run-observation";
 import { useVoiceCandidateSubmission, type VoiceCandidateDraftInput } from "./use-voice-candidate-submission";
-import { getActiveVoiceCandidateRun, listVoiceCandidates } from "./voice-candidate-ipc";
+import { loadActiveVoiceCandidateRun, listVoiceCandidates } from "./voice-candidate-ipc";
 import { observeVoiceCandidateRun } from "./voice-candidate-run";
 import {
   auditionVoiceCandidate,
@@ -31,7 +31,7 @@ export function useVoiceCandidates() {
   });
   const runQuery = useQuery({
     queryKey: VOICE_QUERY_KEYS.activeCandidateRun,
-    queryFn: getActiveVoiceCandidateRun,
+    queryFn: loadActiveVoiceCandidateRun,
   });
   const activeRunId = shallowRef<string>();
   const localError = shallowRef<string>();

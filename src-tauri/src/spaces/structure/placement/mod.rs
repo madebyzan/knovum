@@ -1,7 +1,9 @@
 use std::collections::HashSet;
 
+mod reparent;
 mod section;
 
+pub(crate) use reparent::{move_structure_nodes_to_root, place_structure_nodes_into_section};
 pub(crate) use section::{expand_section_frame_to_children, place_in_section};
 
 use super::{

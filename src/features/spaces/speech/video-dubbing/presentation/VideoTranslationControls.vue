@@ -18,6 +18,7 @@ import {
   TRANSLATION_TARGETS,
   type TranslationTarget,
 } from "../../../ai/translation";
+import { readPreservedTerms, writePreservedTerms } from "../preserved-terms-storage";
 import { useVideoTranslationRun } from "../use-video-translation-run";
 import {
   parseTranslationTerms,
@@ -41,28 +42,11 @@ const { settings, ready } = storeToRefs(store);
 const target = shallowRef<TranslationModelTarget>();
 const targetLanguage = shallowRef<TranslationTarget>("en");
 const saving = shallowRef(false);
-function readStoredTerms(key: string): string {
-  try {
-    return localStorage.getItem(key) ?? "";
-  } catch {
-    return "";
-  }
-}
-
-function writeStoredTerms(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Ignore storage unavailability or quota errors in restricted WebView contexts.
-  }
-}
-
-const termsKey = computed(() => `knovum:speech:terms:${props.projectId}`);
-const preservedTerms = shallowRef(readStoredTerms(termsKey.value));
-watch(preservedTerms, (val) => writeStoredTerms(termsKey.value, val));
+const preservedTerms = shallowRef(readPreservedTerms(props.projectId));
+watch(preservedTerms, (val) => writePreservedTerms(props.projectId, val));
 watch(
   () => props.projectId,
-  () => (preservedTerms.value = readStoredTerms(termsKey.value)),
+  (projectId) => (preservedTerms.value = readPreservedTerms(projectId)),
 );
 const { activeRunId, submitting, cancelling, error, restore, start, cancel } = useVideoTranslationRun(
   (translation) => emit("translated", translation),

@@ -7,13 +7,13 @@ use super::super::{
     package::{PackageAsset, PACKAGE_VERSION},
 };
 
+mod assets;
 mod content;
 mod conversations;
 mod decode;
 mod derivations;
 mod external_conversations;
 mod knowledge;
-mod package_assets;
 mod runs;
 mod speech;
 
@@ -41,7 +41,7 @@ pub(crate) async fn collect<R: Runtime>(
     let (external_agent_conversations, external_agent_turns) =
         external_conversations::load(&mut tx, &space_id).await?;
     let (conversations, conversation_messages) = conversations::load(&mut tx, &space_id).await?;
-    let mut assets = package_assets::PackageAssets::default();
+    let mut assets = assets::PackageAssets::default();
     let speech = speech::load(&mut tx, &space_id, &mut assets).await?;
     let nodes = content::list_nodes(&mut tx, &space_id, &mut assets).await?;
     let (mut structure, _) =

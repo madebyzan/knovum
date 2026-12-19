@@ -1,5 +1,18 @@
+use schemars::JsonSchema;
+use serde::Deserialize;
+
 const MAX_OR_BRANCHES: usize = 6;
 const MAX_TERMS_PER_BRANCH: usize = 8;
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, JsonSchema, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum SearchOutputMode {
+    /// Returns individual matched passages with excerpts, locators, and cite ids.
+    #[default]
+    Passages,
+    /// Aggregates hits per node (hit count + top excerpt) for low-token Space-wide surveys.
+    Nodes,
+}
 
 #[derive(Debug, Clone)]
 pub(crate) struct KnowledgeSearchPlan {

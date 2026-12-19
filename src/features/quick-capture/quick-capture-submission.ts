@@ -46,7 +46,7 @@ export interface CaptureReceipt {
   readonly undone: boolean;
 }
 
-export interface QuickCaptureSubmissionInput {
+interface QuickCaptureSubmissionInput {
   readonly inputText: string;
   readonly attachedImage: AttachedImageDraft | undefined;
   readonly attachedFiles: readonly AttachedFileDraft[];

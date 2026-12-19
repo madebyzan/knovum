@@ -1,10 +1,10 @@
-import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { effectScope, shallowRef } from "vue";
 
 import type { LocalModelAvailability } from "../../../shared/contracts/generated/ai/LocalModelAvailability";
 import type { LocalModelCapability } from "../../../shared/contracts/generated/ai/LocalModelCapability";
 import type { LocalModelId } from "../../../shared/contracts/generated/ai/LocalModelId";
+import { clearTauriIpcMocks as clearMocks, mockTauriIpc as mockIPC } from "../../ipc/testing";
 import { useVoiceCandidateForm } from "../use-voice-candidate-form";
 
 function localModelAvailability(

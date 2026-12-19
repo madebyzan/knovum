@@ -7,7 +7,7 @@ use crate::spaces::{assets::published_asset::PublishedAsset, previews::Generated
 
 pub struct RenderedVideo {
     pub path: String,
-    pub size: i64,
+    pub size_bytes: i64,
     pub revision: String,
     pub cover: Option<GeneratedPreview>,
 }
@@ -28,7 +28,7 @@ pub fn inspect(
     let cover = crate::spaces::previews::generate_for_published_asset(app, &path, cancellation)?;
     Ok(RenderedVideo {
         path: path.to_string_lossy().into_owned(),
-        size: metadata.len() as i64,
+        size_bytes: metadata.len() as i64,
         revision,
         cover,
     })
@@ -43,7 +43,7 @@ pub fn apply_published(
     PublishedAsset {
         path: &output.path,
         revision: output.revision.clone(),
-        size: Some(output.size as u64),
+        size_bytes: Some(output.size_bytes as u64),
         cover: output.cover.as_ref(),
     }
     .settle_onto(object, now)

@@ -13,7 +13,7 @@ import {
 
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { pdfDocumentPath } from "../../assets/file-presentation";
-import SpaceCitationPreview from "../../knowledge/presentation/SpaceCitationPreview.vue";
+import SpaceCitationPreview from "../../canvas/host/citations/SpaceCitationPreview.vue";
 import {
   CONTENT_KIND_DESCRIPTORS,
   resolveReadingSurfaceKey,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { TabsList, TabsTrigger } from "reka-ui";
 
-export interface SpeechSegmentedTabItem {
+export interface UiSegmentedTabOption {
   value: string;
   label: string;
   badge?: string | number | undefined;
@@ -10,7 +10,7 @@ export interface SpeechSegmentedTabItem {
   testId?: string | undefined;
 }
 
-defineProps<{ label: string; items: readonly SpeechSegmentedTabItem[] }>();
+defineProps<{ label: string; items: readonly UiSegmentedTabOption[] }>();
 </script>
 
 <template>

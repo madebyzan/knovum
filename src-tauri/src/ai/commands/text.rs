@@ -2,7 +2,7 @@ use tauri::ipc::Channel;
 use tokio_util::sync::CancellationToken;
 
 use crate::ai::{
-    contracts::ExecutionCapability,
+    contracts::{ExecutionCapability, TaskExecutionTarget, TaskTargetSelection},
     executions, settings,
     tasks::{
         self,
@@ -12,7 +12,6 @@ use crate::ai::{
             EditorTransformCommandRequest, NarrationPreparationCommandRequest,
             TranslationCommandRequest,
         },
-        TaskExecutionTarget, TaskTargetSelection,
     },
 };
 use crate::foundation::app_error::AppError;

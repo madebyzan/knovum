@@ -9,7 +9,7 @@ use super::{node::required_string, picture, RunEnrichmentJobRequest};
 use crate::{
     ai::local_runtime::image::{compute::ImageTensor, text_recognition},
     foundation::{app_error::AppError, blocking},
-    local_resources::{model_catalog::LocalModelId, preparation},
+    local_resources::{model_catalog::LocalModelId, model_preparation},
     spaces::{
         assets::image_tensors,
         assets::{
@@ -38,9 +38,9 @@ pub(super) async fn run(
 ) -> Result<Value, AppError> {
     let revision = request.source_revision.as_str();
     let job_id = request.job_id.as_str();
-    let prepared = preparation::prepare_models_for_job(
+    let prepared = model_preparation::prepare_models_for_job(
         app,
-        preparation::contracts::ResourcePreparationTarget::Model {
+        crate::local_resources::preparation::ResourcePreparationTarget::Model {
             model: LocalModelId::PpOcrV6Small,
         },
         &format!("resource:{job_id}"),

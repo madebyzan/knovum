@@ -11,7 +11,7 @@ use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
 use super::api_root;
-use crate::ai::providers::dashscope::image_request::ImageSubmission;
+use crate::ai::providers::dashscope::image::request::ImageSubmission;
 use crate::ai::transport::{http_client, response, SecurityContext};
 use crate::foundation::app_error::{AppError, AppResult};
 

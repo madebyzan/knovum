@@ -143,10 +143,20 @@ describe("speech architecture policies", () => {
       startSeconds: "0",
       endSeconds: "1",
     };
-    expect(bindVideoSpeaker([line], "Narrator", "compact", false)[0]?.deliveryInstruction).toBe("");
-    expect(bindVideoSpeaker([line], "Narrator", "expressive", true)[0]?.deliveryInstruction).toBe(
-      "Quiet and measured",
-    );
+    expect(
+      bindVideoSpeaker([line], {
+        speakerKey: "Narrator",
+        voiceRevisionId: "compact",
+        supportsDeliveryInstruction: false,
+      })[0]?.deliveryInstruction,
+    ).toBe("");
+    expect(
+      bindVideoSpeaker([line], {
+        speakerKey: "Narrator",
+        voiceRevisionId: "expressive",
+        supportsDeliveryInstruction: true,
+      })[0]?.deliveryInstruction,
+    ).toBe("Quiet and measured");
   });
 
   it("freezes published separation source identity and clears it for manual background selection", () => {

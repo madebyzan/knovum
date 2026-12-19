@@ -1,5 +1,5 @@
 use crate::spaces::db;
-use crate::spaces::structure::{repository::SpaceStructureSnapshot, RelationStyle};
+use crate::spaces::structure::{RelationStyle, SpaceStructureSnapshot};
 use sqlx::{Row, Sqlite, Transaction};
 use std::collections::HashMap;
 use uuid::Uuid;

@@ -1,8 +1,8 @@
-import type { error as logError } from "@tauri-apps/plugin-log";
 import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { defineComponent, effectScope, shallowRef } from "vue";
 
+import type { DesktopLogFn } from "../../../../../foundation/desktop/testing";
 import { i18n } from "../../../../../foundation/i18n/instance";
 import type { SpeechSignalReport } from "../../../../../shared/contracts/generated/spaces/SpeechSignalReport";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
@@ -11,11 +11,11 @@ import type { ImportedAudiobookScript } from "../../audiobook/audiobook-script";
 const mocks = vi.hoisted(() => ({
   cancel: vi.fn<(jobId: string) => Promise<unknown>>(),
   inspect: vi.fn<() => Promise<SpeechSignalReport>>(),
-  logError: vi.fn<typeof logError>(),
+  logError: vi.fn<DesktopLogFn>(),
   readScript: vi.fn<() => Promise<ImportedAudiobookScript>>(),
 }));
 
-vi.mock("@tauri-apps/plugin-log", () => ({ error: mocks.logError }));
+vi.mock("../../../../../foundation/desktop/logger", () => ({ logDesktopError: mocks.logError }));
 vi.mock("../../../../../foundation/voices/voice-ipc", () => ({ cancelSpeechGeneration: mocks.cancel }));
 vi.mock("../signal-inspection-ipc", () => ({
   inspectSpeechSignal: mocks.inspect,

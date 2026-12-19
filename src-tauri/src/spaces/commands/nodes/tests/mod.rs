@@ -161,7 +161,7 @@ async fn user_edits_receive_a_rust_owned_revision() {
         .unwrap();
     assert_eq!(
         data["knowledgeRevision"].as_str(),
-        crate::spaces::knowledge::model::revision::authoritative(&data)
+        crate::spaces::knowledge::revision::authoritative(&data)
             .unwrap()
             .as_deref()
     );
@@ -179,7 +179,7 @@ async fn resetting_image_edits_replaces_every_reading_of_the_picture_through_the
         "assetPath":"/assets/picture.png", "fileName":"picture.png",
         "imageEdit":crate::images::quarter_turn_edit()
     });
-    crate::spaces::knowledge::model::revision::apply(&mut before).unwrap();
+    crate::spaces::knowledge::revision::apply(&mut before).unwrap();
     sqlx::query("INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('space','space','Space',1,1)")
         .execute(&pool).await.unwrap();
     sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES('node','space','image',0,0,$1,1,1)")
@@ -244,7 +244,7 @@ async fn optimistic_lock_matches_float_and_integer_json_numbers_after_js_roundtr
             "waveform": [0.0, 0.5, 1.0]
         }
     });
-    crate::spaces::knowledge::model::revision::apply(&mut stored).unwrap();
+    crate::spaces::knowledge::revision::apply(&mut stored).unwrap();
     sqlx::query("INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('space','space','Space',1,1)")
         .execute(&pool)
         .await

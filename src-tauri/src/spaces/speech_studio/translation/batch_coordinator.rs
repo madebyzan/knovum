@@ -5,11 +5,10 @@ use tokio::sync::{Mutex, OnceCell};
 
 use crate::{
     ai::{
-        contracts::ModelExecutionTarget,
+        contracts::{ModelExecutionTarget, TaskExecutionTarget},
         tasks::{
             self,
             translation::{self, BatchLineInput},
-            TaskExecutionTarget,
         },
     },
     foundation::app_error::AppError,

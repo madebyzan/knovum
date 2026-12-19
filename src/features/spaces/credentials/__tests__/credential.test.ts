@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const secrets = vi.hoisted(() => ({
   deleteSecret: vi.fn<(key: string) => Promise<void>>(),
-  getSecret: vi.fn<(key: string) => Promise<string | null>>(),
+  loadSecret: vi.fn<(key: string) => Promise<string | null>>(),
   setSecret: vi.fn<(key: string, value: string) => Promise<void>>(),
 }));
 
@@ -35,7 +35,7 @@ describe("spaces credential consistency", () => {
     ).rejects.toThrow("database failure");
 
     expect(secrets.setSecret).toHaveBeenCalledOnce();
-    expect(secrets.getSecret).not.toHaveBeenCalled();
+    expect(secrets.loadSecret).not.toHaveBeenCalled();
     expect(secrets.setSecret).toHaveBeenCalledWith(
       "spaces.credential:credential-node",
       JSON.stringify({ kind: "api-key", secret: "new-secret" }),

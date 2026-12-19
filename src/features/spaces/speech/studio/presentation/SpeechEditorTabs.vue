@@ -2,14 +2,12 @@
 import { TabsRoot } from "reka-ui";
 import { watch } from "vue";
 
-import SpeechSegmentedTabs, {
-  type SpeechSegmentedTabItem,
-} from "../../../../../shared/ui/UiSegmentedTabs.vue";
+import SpeechSegmentedTabs, { type UiSegmentedTabOption } from "../../../../../shared/ui/UiSegmentedTabs.vue";
 
 const page = defineModel<string>({ required: true });
 const props = defineProps<{
   label: string;
-  items: readonly SpeechSegmentedTabItem[];
+  items: readonly UiSegmentedTabOption[];
   invalidPage?: string | undefined;
 }>();
 watch(

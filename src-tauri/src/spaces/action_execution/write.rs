@@ -88,38 +88,52 @@ pub(super) async fn execute(
             .await
         }
         "create-section" => {
-            crate::spaces::structure::actions::create_section(tx, principal, space_id, parameters)
-                .await
+            crate::spaces::action_execution::structure_actions::create_section(
+                tx, principal, space_id, parameters,
+            )
+            .await
         }
         "update-section" => {
-            crate::spaces::structure::actions::update_section(tx, principal, space_id, parameters)
-                .await
+            crate::spaces::action_execution::structure_actions::update_section(
+                tx, principal, space_id, parameters,
+            )
+            .await
         }
         "dissolve-section" => {
-            crate::spaces::structure::actions::dissolve_section(tx, principal, space_id, parameters)
-                .await
+            crate::spaces::action_execution::structure_actions::dissolve_section(
+                tx, principal, space_id, parameters,
+            )
+            .await
         }
         "move-nodes-to-section" => {
-            crate::spaces::structure::actions::move_nodes_to_section(
+            crate::spaces::action_execution::structure_actions::move_nodes_to_section(
                 tx, principal, space_id, parameters,
             )
             .await
         }
         "create-group" => {
-            crate::spaces::structure::actions::create_group(tx, principal, space_id, parameters)
-                .await
+            crate::spaces::action_execution::structure_actions::create_group(
+                tx, principal, space_id, parameters,
+            )
+            .await
         }
         "update-group" => {
-            crate::spaces::structure::actions::update_group(tx, principal, space_id, parameters)
-                .await
+            crate::spaces::action_execution::structure_actions::update_group(
+                tx, principal, space_id, parameters,
+            )
+            .await
         }
         "dissolve-group" => {
-            crate::spaces::structure::actions::dissolve_group(tx, principal, space_id, parameters)
-                .await
+            crate::spaces::action_execution::structure_actions::dissolve_group(
+                tx, principal, space_id, parameters,
+            )
+            .await
         }
         "arrange-nodes" => {
-            crate::spaces::structure::actions::arrange_nodes(tx, principal, space_id, parameters)
-                .await
+            crate::spaces::action_execution::structure_actions::arrange_nodes(
+                tx, principal, space_id, parameters,
+            )
+            .await
         }
         "review-provenance" => {
             crate::spaces::knowledge::provenance::review::review_in_transaction(

@@ -10,7 +10,7 @@ import {
   isRichCaptionLayout,
   parseImageGroupCaption,
   type ImageGroupLayout,
-} from "../../../../shared/rich-content/image-group-layout";
+} from "../../../../shared/rich-content/markdown/image-group-layout";
 
 const props = defineProps<{
   caption: string;
@@ -65,7 +65,7 @@ function onFocusField() {
 }
 
 function commitRich(trimEdges: boolean) {
-  emit("updateAlt", formatImageCardCaption(draftTitle.value, draftDesc.value, trimEdges));
+  emit("updateAlt", formatImageCardCaption(draftTitle.value, draftDesc.value, { trimEdges }));
 }
 
 function onBlurRich() {

@@ -26,14 +26,14 @@ pub(in crate::extensions) fn reserve_maintenance() -> Result<JobAdmissionReserva
     registry().reserve_maintenance()
 }
 
-pub(super) struct PluginOperation {
+pub(in crate::extensions) struct PluginOperation {
     control: Arc<Control>,
     progress: Channel<PluginOperationStage>,
     _lease: JobLease<Arc<Control>>,
 }
 
 impl PluginOperation {
-    pub(super) fn begin(
+    pub(in crate::extensions) fn begin(
         job_id: &str,
         progress: Channel<PluginOperationStage>,
         parent: &CancellationToken,
@@ -55,11 +55,14 @@ impl PluginOperation {
         })
     }
 
-    pub(super) fn cancellation(&self) -> &CancellationToken {
+    pub(in crate::extensions) fn cancellation(&self) -> &CancellationToken {
         &self.control.cancellation
     }
 
-    pub(super) async fn read<T>(&self, future: impl Future<Output = AppResult<T>>) -> AppResult<T> {
+    pub(in crate::extensions) async fn read<T>(
+        &self,
+        future: impl Future<Output = AppResult<T>>,
+    ) -> AppResult<T> {
         self.observe(PluginOperationStage::Reading);
         let operation = tokio::select! {
             biased;
@@ -72,7 +75,7 @@ impl PluginOperation {
         Ok(operation)
     }
 
-    pub(super) fn commit(&self) -> AppResult<()> {
+    pub(in crate::extensions) fn commit(&self) -> AppResult<()> {
         let mut committing = self
             .control
             .committing

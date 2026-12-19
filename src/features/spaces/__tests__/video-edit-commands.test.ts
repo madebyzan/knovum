@@ -23,7 +23,6 @@ vi.mock("../video-editing/use-video-project-save", () => ({
   useVideoProjectSave: () => ({ persist: context.persist, status: { value: "saved" } }),
 }));
 vi.mock("../video-editing/render", () => ({ renderVideoEdit: context.render }));
-vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
 vi.mock("vue-sonner", () => ({
   toast: { success: vi.fn<() => void>(), error: vi.fn<() => void>() },
 }));

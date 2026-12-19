@@ -14,17 +14,15 @@ const boundary = vi.hoisted(() => ({
     .mockResolvedValue(undefined),
 }));
 
-vi.mock("@tauri-apps/plugin-store", () => ({
-  LazyStore: class {
-    get = boundary.get;
-    set = boundary.set;
-    save = boundary.save;
-  },
+vi.mock("../../desktop/key-value-store", () => ({
+  createDesktopStore: () =>
+    new (class {
+      get = boundary.get;
+      set = boundary.set;
+      save = boundary.save;
+    })(),
 }));
 vi.mock("../../ipc/invoke-command", () => ({ invokeCommand: boundary.invoke }));
-vi.mock("@tauri-apps/plugin-log", () => ({
-  error: vi.fn<(message: string) => Promise<void>>().mockResolvedValue(undefined),
-}));
 
 beforeEach(() => {
   vi.useFakeTimers();

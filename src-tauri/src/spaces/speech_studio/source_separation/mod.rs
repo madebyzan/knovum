@@ -1,10 +1,10 @@
 pub(crate) mod commands;
 mod contracts;
+pub(in crate::spaces) mod engine;
 mod execution;
 pub(in crate::spaces) mod media;
 pub(super) mod publication;
 mod repository;
-pub(in crate::spaces) mod separate;
 
 #[cfg(test)]
 mod tests;

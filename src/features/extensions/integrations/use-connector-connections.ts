@@ -1,6 +1,7 @@
 import { computed, onScopeDispose, provide, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import {
   createMcpConnection,
   deleteMcpConnection,
@@ -14,7 +15,6 @@ import {
   settingsLeaveCoordinatorKey,
   type SettingsLeaveParticipant,
 } from "../../../shared/contracts/settings-leave";
-import { confirmAction } from "../../../shared/ui/confirm-action";
 import { useExtensionChanges } from "../use-extension-changes";
 
 interface ConnectorConnectionsOptions {

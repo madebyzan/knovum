@@ -2,7 +2,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::spaces::{
-    ingestion::contracts::WebpageSectionInput, queries::knowledge_projection::SearchOutputMode,
+    ingestion::contracts::WebpageSectionInput, knowledge::search_plan::SearchOutputMode,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize, JsonSchema, ts_rs::TS)]

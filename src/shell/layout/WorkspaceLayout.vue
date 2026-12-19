@@ -20,12 +20,12 @@ const props = withDefaults(
   defineProps<{
     workspace: WorkspaceDefinition;
     sidebarPinned: boolean;
-    sidebarWidth: number;
+    sidebarWidthPx: number;
     sidebarPreview: boolean;
     rightSidebarOpen: boolean;
     rightSidebarExpanded?: boolean;
     rightSidebarContentMounted: boolean;
-    rightSidebarWidth: number;
+    rightSidebarWidthPx: number;
     edges: WorkspaceEdges;
   }>(),
   { rightSidebarExpanded: false },
@@ -77,8 +77,8 @@ function schedulePreviewClose() {
     :style="{
       '--workspace-leading-edge': `${motion.effectiveLeading.value}px`,
       '--workspace-trailing-edge': `${motion.effectiveTrailing.value}px`,
-      '--workspace-sidebar-width': `${sidebarWidth}px`,
-      '--workspace-right-sidebar-width': `${rightSidebarWidth}px`,
+      '--workspace-sidebar-width': `${sidebarWidthPx}px`,
+      '--workspace-right-sidebar-width': `${rightSidebarWidthPx}px`,
     }"
   >
     <div
@@ -111,8 +111,8 @@ function schedulePreviewClose() {
       edge="leading"
       controls="spaces-sidebar"
       :label="t('shell.layout.resizeSidebar')"
-      :width-px="sidebarWidth"
-      :default-width="WORKSPACE_SIDEBAR_GEOMETRY.defaultWidthPx"
+      :width-px="sidebarWidthPx"
+      :default-width-px="WORKSPACE_SIDEBAR_GEOMETRY.defaultWidthPx"
       :geometry="WORKSPACE_SIDEBAR_GEOMETRY"
       @resize="emit('set-sidebar-width', $event)"
       @commit="emit('commit-layout')"
@@ -185,8 +185,8 @@ function schedulePreviewClose() {
       edge="trailing"
       controls="spaces-right-sidebar"
       :label="t('shell.layout.resizeRightSidebar')"
-      :width-px="rightSidebarWidth"
-      :default-width="workspace.rightSidebarLayout.defaultWidthPx"
+      :width-px="rightSidebarWidthPx"
+      :default-width-px="workspace.rightSidebarLayout.defaultWidthPx"
       :geometry="workspace.rightSidebarLayout"
       @resize="emit('set-right-sidebar-width', $event)"
       @commit="emit('commit-layout')"

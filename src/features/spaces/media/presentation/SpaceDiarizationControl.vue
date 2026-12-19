@@ -7,7 +7,6 @@ import { canStartWith, type AiRequirement } from "../../../../foundation/ai/ai-r
 import { admitAiRequirements } from "../../../../foundation/ai/ai-readiness-admission";
 import AiReadinessNotice from "../../../../foundation/ai/AiReadinessNotice.vue";
 import { preferredLocalModel } from "../../../../foundation/ai/local-model-choice";
-import ModelChoiceTrigger from "../../../../foundation/ai/ModelChoiceTrigger.vue";
 import { useAiReadiness } from "../../../../foundation/ai/use-ai-readiness";
 import { useLocalModelOptions } from "../../../../foundation/ai/use-model-choice-options";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
@@ -15,6 +14,7 @@ import type { LocalModelId } from "../../../../shared/contracts/generated/ai/Loc
 import type { EnrichmentJobState } from "../../../../shared/contracts/generated/spaces/EnrichmentJobState";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
+import ModelChoiceTrigger from "../../ai/presentation/ModelChoiceTrigger.vue";
 import { refreshEnrichmentJobs } from "../../enrichment/enrichment-jobs-query";
 import { requestMediaDiarization } from "../../session/media/transcription";
 import { useSpaceStore } from "../../session/space-store";

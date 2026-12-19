@@ -2,7 +2,9 @@ pub(crate) mod resources;
 mod task_projection;
 #[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) mod tauri_commands;
+mod voices_host;
 
+use std::sync::Arc;
 use tauri::{AppHandle, Builder, Manager, Wry};
 
 use crate::desktop::{
@@ -144,6 +146,11 @@ fn finish(builder: Builder<Wry>) -> tauri::App<Wry> {
         .setup(|app| {
             app.manage(GlobalShortcutDispatcher(dispatch_global_shortcut));
             desktop::install(app.handle());
+            app.manage(crate::backup::MaintenanceShellHook::<tauri::Wry> {
+                set_progress: desktop::set_maintenance_progress::<tauri::Wry>,
+                finish_progress: desktop::finish_maintenance_progress::<tauri::Wry>,
+                restart_for_maintenance: desktop::restart_for_maintenance::<tauri::Wry>,
+            });
             #[cfg(knovum_supported_desktop)]
             app.manage(crate::dictation::WindowFocusHook(
                 desktop::window::focus_main::<tauri::Wry>,
@@ -157,6 +164,9 @@ fn finish(builder: Builder<Wry>) -> tauri::App<Wry> {
                 desktop::window::focus_main::<tauri::Wry>,
             ));
             crate::local_gateway::install(app.handle());
+            app.manage(crate::voices::VoicesHostHook(Arc::new(
+                voices_host::AppVoicesHost,
+            )));
             Ok(())
         })
         .build(tauri::generate_context!())

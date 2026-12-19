@@ -34,12 +34,12 @@ function mountLayout(options: {
     props: {
       workspace,
       sidebarPinned: options.sidebarPinned,
-      sidebarWidth: 240,
+      sidebarWidthPx: 240,
       sidebarPreview: preview,
       rightSidebarOpen: rightOpen,
       rightSidebarExpanded: options.rightSidebarExpanded ?? false,
       rightSidebarContentMounted: rightOpen,
-      rightSidebarWidth: 420,
+      rightSidebarWidthPx: 420,
       edges: {
         leading: options.sidebarPinned ? 240 : 0,
         sidebar: options.sidebarPinned || preview ? 240 : 0,

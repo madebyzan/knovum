@@ -8,7 +8,7 @@ pub(crate) async fn derive_for_action(
     app: AppHandle,
     request: DeriveImageRequest,
     stages: Channel<String>,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<CompletedDerivationOutput, AppError> {
     let target = match routing::resolve(&app, &request.operation, &request.execution) {
@@ -65,10 +65,10 @@ pub(crate) async fn derive_for_action(
             }
             routing::ResolvedImageTarget::Remote(target) => {
                 let bytes = match target {
-                    crate::ai::tasks::TaskExecutionTarget::Model(model) => {
+                    crate::ai::contracts::TaskExecutionTarget::Model(model) => {
                         provider::execute(model, &request.operation, &source, cancellation).await?
                     }
-                    crate::ai::tasks::TaskExecutionTarget::Agent { runtime_kind } => {
+                    crate::ai::contracts::TaskExecutionTarget::Agent { runtime_kind } => {
                         agent::execute(
                             &app,
                             *runtime_kind,

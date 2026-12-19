@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 use sqlx::SqlitePool;
 
 use super::{ActionInvocationOutcome, ActionInvocationRequest};
-use crate::ai::tasks::TaskTarget;
+use crate::ai::contracts::TaskTarget;
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
     actions::{self, SpaceActionDefinition, SpaceActionExecutionMode, SpaceActionImpact},
@@ -21,21 +21,10 @@ pub(crate) struct StartSpaceActionRequest {
     pub action_id: String,
     #[ts(type = "Record<string, unknown>")]
     pub parameters: Value,
-    pub sources: Vec<SpaceActionSource>,
+    pub sources: Vec<super::canvas_inputs::SpaceActionSource>,
     pub target: Option<TaskTarget>,
     /// Where the person framed the output on the canvas; without one it joins its sources' field.
     pub output_frame: Option<crate::spaces::derivation::placement::OutputFrame>,
-}
-
-#[derive(Deserialize, ts_rs::TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "spaces/")]
-pub(crate) struct SpaceActionSource {
-    pub node_id: String,
-    /// The revision the user saw, on the basis the canvas pinned it with:
-    /// indexed knowledge for text, the asset itself for pixels.
-    pub source_revision: String,
-    pub revision_basis: crate::spaces::knowledge::input_revision::RevisionBasis,
 }
 
 #[tauri::command]

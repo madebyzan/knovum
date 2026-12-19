@@ -1,9 +1,6 @@
 pub(super) use render_commit::commit_render;
 pub(in crate::spaces) mod nodes;
 mod render_commit;
-pub use recovery::reconcile_interrupted;
-pub(crate) use recovery::rollback_expired_attempt;
-mod recovery;
 #[cfg(test)]
 mod tests;
 use std::{

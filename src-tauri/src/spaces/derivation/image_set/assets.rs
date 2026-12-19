@@ -16,7 +16,7 @@ const MAX_DECODE_BYTES: u64 = 160 * 1024 * 1024;
 pub struct PreparedMember {
     pub path: PathBuf,
     pub digest: String,
-    pub size: usize,
+    pub size_bytes: usize,
     pub width: u32,
     pub height: u32,
 }
@@ -64,7 +64,7 @@ fn prepare_one(
     Ok(PreparedMember {
         path,
         digest: format!("sha256:{}", hex::encode(Sha256::digest(&bytes))),
-        size: bytes.len(),
+        size_bytes: bytes.len(),
         width: decoded.width(),
         height: decoded.height(),
     })

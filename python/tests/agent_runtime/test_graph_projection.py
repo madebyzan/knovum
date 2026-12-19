@@ -139,7 +139,7 @@ def test_rejected_recovery_releases_the_execution_slot(tmp_path: Path, monkeypat
             execution = Execution(AgentExecute.model_validate_json(json.dumps(request_value(tmp_path))), saver, host)
             with pytest.raises(HostRejectedError, match="model-outcome-unknown"):
                 await execution.run()
-            assert execution.task is None
+            assert not execution.is_running
             assert not any(method == "agentRuntime.admitModel" for method, _ in host.calls)
 
     asyncio.run(run())

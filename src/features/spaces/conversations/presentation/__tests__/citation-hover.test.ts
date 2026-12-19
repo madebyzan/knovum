@@ -3,12 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, ref } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
-import SpaceCitationPreview from "../../../knowledge/presentation/SpaceCitationPreview.vue";
+import SpaceCitationPreview from "../../../canvas/host/citations/SpaceCitationPreview.vue";
 import {
   CITATION_HOVER_CLOSE_DELAY_MS,
   CITATION_HOVER_OPEN_DELAY_MS,
   useCitationHover,
-} from "../../../knowledge/presentation/use-citation-hover";
+} from "../../../canvas/host/citations/use-citation-hover";
 import type { GroundedCitation } from "../../../model/knowledge/schema/grounded-citation";
 
 enableAutoUnmount(afterEach);

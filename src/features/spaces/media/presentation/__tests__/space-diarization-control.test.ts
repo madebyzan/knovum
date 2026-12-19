@@ -1,5 +1,4 @@
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
-import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { shallowRef } from "vue";
@@ -7,6 +6,10 @@ import type * as VueI18n from "vue-i18n";
 
 import type { AiReadiness } from "../../../../../foundation/ai/ai-readiness";
 import type * as LocalModelChoice from "../../../../../foundation/ai/local-model-choice";
+import {
+  clearTauriIpcMocks as clearMocks,
+  mockTauriIpc as mockIPC,
+} from "../../../../../foundation/ipc/testing";
 import { localModelAvailability } from "../../../__tests__/support/image-operation-fixtures";
 import SpaceDiarizationControl from "../SpaceDiarizationControl.vue";
 

@@ -15,14 +15,14 @@ import { pasteSpaceClipboard } from "../../../clipboard/paste";
 import { scheduleSpaceAssetProcessing } from "../../../enrichment/processing-scheduler";
 import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
 import { pasteSpaceClipboardAt } from "../../../session/canvas/selection-actions";
+import { importDroppedFiles } from "../../../session/import/drop";
+import { importSpaceBatch, type SpaceImportBatchOutcome } from "../../../session/import/import-batch";
+import { spaceImportContext } from "../../../session/import/import-context";
+import { noteFromPlainText } from "../../../session/import/text-import";
 import { useSpaceStore } from "../../../session/space-store";
 import { captureSpaceUrl } from "../../urls/capture-url";
 import { classifySpaceUrl } from "../../urls/classify-url";
 import { urlCaptureContext } from "../../urls/url-capture-context";
-import { importDroppedFiles } from "../drop";
-import { importSpaceBatch, type SpaceImportBatchOutcome } from "../import-batch";
-import { spaceImportContext } from "../import-context";
-import { noteFromPlainText } from "../text-import";
 
 export function useSpaceCanvasImports(dropTarget: MaybeRefOrGetter<HTMLElement | null>) {
   const store = useSpaceStore();

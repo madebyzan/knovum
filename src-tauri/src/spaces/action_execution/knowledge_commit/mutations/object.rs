@@ -68,7 +68,7 @@ pub(in crate::spaces::action_execution::knowledge_commit) async fn update_object
     let mut data: Value = serde_json::from_str(&raw).map_err(db::json_error)?;
     let before = data.clone();
     apply_object_changes(&mut data, &input)?;
-    crate::spaces::knowledge::model::revision::apply(&mut data)?;
+    crate::spaces::knowledge::revision::apply(&mut data)?;
     let object_type_id =
         crate::spaces::knowledge::validation::validate_node(tx, input.space_id, "object", &data)
             .await?

@@ -12,7 +12,7 @@ import {
   normalizeSplitAlign,
   normalizeSplitRatio,
   normalizeSplitSide,
-} from "../../../../shared/rich-content/editorial-split";
+} from "../../../../shared/rich-content/markdown/editorial-split";
 import { chooseSpaceTiptapImages } from "../../rich-text/tiptap-images";
 import { unwrapEditorialSplit } from "../tiptap-image-layout-actions";
 import SpaceTiptapEditorialSplitBar from "./SpaceTiptapEditorialSplitBar.vue";

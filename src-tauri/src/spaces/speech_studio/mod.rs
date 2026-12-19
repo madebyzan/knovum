@@ -13,8 +13,10 @@ pub(in crate::spaces) mod output_reservation;
 pub(crate) mod preset_voices;
 pub(crate) mod project_config;
 mod project_publication;
+pub(crate) mod project_snapshot;
 pub(crate) mod project_source;
 pub(crate) mod publication;
+mod recovery;
 pub(crate) mod repository;
 pub(crate) mod revisions;
 pub(crate) mod run_execution;
@@ -40,10 +42,10 @@ pub(crate) async fn rollback_expired_attempt(
     retry: bool,
     now: i64,
 ) -> Result<(), String> {
-    publication::rollback_expired_attempt(conn, attempt_id, retry, now).await
+    recovery::rollback_expired_attempt(conn, attempt_id, retry, now).await
 }
 
 pub(crate) async fn reconcile_interrupted(app: &tauri::AppHandle) -> Result<(), String> {
     source_separation::cleanup_stale_workspaces(app)?;
-    publication::reconcile_interrupted(app).await
+    recovery::reconcile_interrupted(app).await
 }

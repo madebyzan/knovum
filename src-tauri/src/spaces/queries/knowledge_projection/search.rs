@@ -1,5 +1,3 @@
-use schemars::JsonSchema;
-use serde::Deserialize;
 use serde_json::Value;
 use sqlx::SqliteConnection;
 use tauri::AppHandle;
@@ -11,22 +9,13 @@ use super::search_lexical::{
     build_validated_plan, non_empty, resolve_scope_node_ids, search_lexical_passages,
     search_lexical_passages_scoped,
 };
+pub(crate) use crate::spaces::knowledge::search_plan::SearchOutputMode;
 use crate::{
     ai::capabilities::embedding,
     spaces::{db, knowledge::retrieval},
 };
 
 pub(super) const MAX_EXCERPT_CHARS: usize = 280;
-
-#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, JsonSchema, PartialEq)]
-#[serde(rename_all = "snake_case")]
-pub(crate) enum SearchOutputMode {
-    /// Returns individual matched passages with excerpts, locators, and cite ids.
-    #[default]
-    Passages,
-    /// Aggregates hits per node (hit count + top excerpt) for low-token Space-wide surveys.
-    Nodes,
-}
 
 pub(crate) struct SearchFilter {
     pub(crate) query: String,

@@ -5,10 +5,10 @@ import { computed, onScopeDispose, provide, shallowRef, useTemplateRef, watch } 
 import { canvasDisplayZoomPercent } from "../../core/canvas-zoom";
 import { canvasPreviewPolicy } from "../../core/preview-policy";
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
+import { canvasPreviewZoomKey } from "../../host/viewport-zoom";
 import type { CanvasDragChannel, CanvasDragTranslation } from "../interaction/drag-translation";
 import type { CanvasScene } from "../scene/canvas-scene";
 import { canvasFocusNodeOpacity } from "../scene/focus-dimming";
-import { canvasPreviewZoomKey } from "../viewport-zoom";
 import type { CanvasCamera } from "../viewport/canvas-camera";
 import { useCameraStyle, worldTransform } from "../viewport/use-camera-style";
 import CanvasDomNodeOverlay from "./CanvasDomNodeOverlay.vue";

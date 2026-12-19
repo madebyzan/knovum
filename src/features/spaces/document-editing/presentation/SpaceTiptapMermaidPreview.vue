@@ -4,9 +4,9 @@ import { useDebounceFn, useMutationObserver } from "@vueuse/core";
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { renderMermaidDiagram } from "../../../../shared/rich-content/mermaid-renderer";
-import { createMermaidStage, type MermaidStageHandle } from "../../../../shared/rich-content/mermaid-stage";
-import type { MermaidViewerLabels } from "../../../../shared/rich-content/mermaid-viewport";
+import { renderMermaidDiagram } from "../../../../shared/rich-content/mermaid/renderer";
+import { createMermaidStage, type MermaidStageHandle } from "../../../../shared/rich-content/mermaid/stage";
+import type { MermaidViewerLabels } from "../../../../shared/rich-content/mermaid/viewport";
 
 const props = defineProps<{ code: string }>();
 const emit = defineEmits<{ edit: [] }>();

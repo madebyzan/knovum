@@ -168,7 +168,7 @@ fn extract_inner(
         if total > MAX_TOTAL_BYTES || entry.size() != declared.size_bytes {
             return Err("Backup size validation failed".into());
         }
-        let destination = staged_path(config_stage, data_stage, &name)?;
+        let destination = archive_format::staged_path(config_stage, data_stage, &name)?;
         let digest = files::copy_bounded(&mut entry, &destination, declared.size_bytes)?;
         if digest != declared.sha256 {
             return Err(format!("Backup hash validation failed: {name}"));
@@ -219,30 +219,4 @@ fn file_entry(path: &str, source: PathBuf) -> Result<(ArchiveFile, PathBuf), Str
         },
         source,
     ))
-}
-
-fn staged_path(
-    config_directory: &Path,
-    data_directory: &Path,
-    archive_path: &str,
-) -> Result<PathBuf, String> {
-    if let Some(value) = archive_path.strip_prefix("data/config/") {
-        return Ok(config_directory.join(value));
-    }
-    if archive_path == "data/store/settings.json" {
-        return Ok(data_directory.join("settings.json"));
-    }
-    if let Some(value) = archive_path.strip_prefix("data/assets/spaces/") {
-        return Ok(data_directory.join("spaces/assets").join(value));
-    }
-    if let Some(value) = archive_path.strip_prefix("data/assets/extensions/") {
-        return Ok(data_directory.join("agent-extensions").join(value));
-    }
-    Err(format!(
-        "Backup entry is outside managed roots: {archive_path}"
-    ))
-}
-
-pub(super) fn ensure_managed_path(path: &str) -> Result<(), String> {
-    staged_path(Path::new("."), Path::new("."), path).map(|_| ())
 }

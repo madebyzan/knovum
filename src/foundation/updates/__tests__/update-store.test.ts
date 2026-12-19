@@ -9,20 +9,20 @@ import { useUpdateStore } from "../update-store";
 
 const mocks = vi.hoisted(() => ({
   invoke: vi.fn<(command: string, payload?: Record<string, unknown>) => Promise<unknown>>(),
-  listen: vi.fn<(event: string, handler: (event: { payload: unknown }) => void) => Promise<() => void>>(),
+  listen: vi.fn<(event: string, handler: (payload: unknown) => void) => Promise<() => void>>(),
   stop: vi.fn<() => void>(),
   flush: vi.fn<() => Promise<void>>(),
   log: vi.fn<(message: string) => void>(),
 }));
-vi.mock("@tauri-apps/api/event", () => ({ listen: mocks.listen }));
-vi.mock("@tauri-apps/plugin-log", () => ({ error: mocks.log }));
+vi.mock("../../ipc/listen-event", () => ({ listenEvent: mocks.listen }));
+vi.mock("../../desktop/logger", () => ({ logDesktopError: mocks.log }));
 vi.mock("../../ipc/invoke-command", () => ({ invokeCommand: mocks.invoke }));
 vi.mock("../../lifecycle/window-close-coordinator", () => ({ flushWindowCloseCommits: mocks.flush }));
 
 const release = { version: "1.2.3", currentVersion: "1.2.2", notes: "Reviewed update" };
-let receive: (event: { payload: unknown }) => void;
+let receive: (payload: unknown) => void;
 function emit(revision: number, state: UpdateState) {
-  receive({ payload: { revision, state } });
+  receive({ revision, state });
 }
 
 beforeEach(() => {
@@ -57,7 +57,7 @@ describe("application update ownership", () => {
   it("rejects malformed IPC events instead of changing the update state", async () => {
     const updates = useUpdateStore();
     await updates.initialize();
-    receive({ payload: { revision: 2, state: { status: "ready", release: { version: "1.2.3" } } } });
+    receive({ revision: 2, state: { status: "ready", release: { version: "1.2.3" } } });
     expect(updates.state?.status).toBe("idle");
     expect(mocks.log).toHaveBeenCalledOnce();
   });

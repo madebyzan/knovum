@@ -100,12 +100,11 @@ export function useVideoDubbingDraft(
     if (config.value) config.value = applyDialogueIntervals(config.value, cues);
   }
   function bindSpeaker(speakerKey: string, voiceRevisionId: string) {
-    lines.value = bindVideoSpeaker(
-      lines.value,
+    lines.value = bindVideoSpeaker(lines.value, {
       speakerKey,
       voiceRevisionId,
-      voiceSupportsDeliveryInstruction(voices(), voiceRevisionId),
-    );
+      supportsDeliveryInstruction: voiceSupportsDeliveryInstruction(voices(), voiceRevisionId),
+    });
   }
   function applyVoiceToAll(voiceRevisionId: string) {
     for (const line of lines.value) line.voiceRevisionId = voiceRevisionId;

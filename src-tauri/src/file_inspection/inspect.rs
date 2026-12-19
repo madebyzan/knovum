@@ -66,7 +66,7 @@ fn inspect_regular_file(
         kind: classification.node_kind(),
         preview_text: preview.text,
         preview_language: preview.language,
-        size: metadata.len(),
+        size_bytes: metadata.len(),
         modified_at: modified_millis(metadata)?,
         entries,
     })

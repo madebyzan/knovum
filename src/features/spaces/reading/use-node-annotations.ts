@@ -7,8 +7,6 @@ import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { AnnotationKind } from "../../../shared/contracts/generated/spaces/AnnotationKind";
 import type { AnnotationStyle } from "../../../shared/contracts/generated/spaces/AnnotationStyle";
 import type { StrictOmit } from "../../../shared/contracts/strict-omit";
-import { addPassageNode } from "../ingestion/files/passage-capture";
-import { noteFromPlainText } from "../ingestion/files/text-import";
 import {
   createNodeAnnotation,
   deleteNodeAnnotation,
@@ -16,11 +14,13 @@ import {
   updateNodeAnnotation,
   type SpaceNodeAnnotation,
   type UpdateSpaceAnnotationInput,
-} from "../knowledge/annotations/annotation-operations";
+} from "../canvas/host/annotations/annotation-operations";
 import { currentSourceRevision } from "../model/knowledge/provenance";
 import type { KnowledgeLocation } from "../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { getCanvasEditorSession } from "../session/canvas/editor-session";
+import { addPassageNode } from "../session/import/passage-capture";
+import { noteFromPlainText } from "../session/import/text-import";
 import { buildSourceReaderLocator } from "../session/source-reader-target";
 import { useSpaceStore } from "../session/space-store";
 

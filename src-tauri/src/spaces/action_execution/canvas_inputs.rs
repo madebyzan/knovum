@@ -1,15 +1,26 @@
 use std::collections::HashSet;
 
+use serde::Deserialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use sqlx::{Row, Sqlite, Transaction};
 
-use super::canvas::SpaceActionSource;
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
     db,
-    knowledge::{input_revision, model::revision},
+    knowledge::{input_revision, revision},
 };
+
+#[derive(Deserialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "spaces/")]
+pub(crate) struct SpaceActionSource {
+    pub node_id: String,
+    /// The revision the user saw, on the basis the canvas pinned it with:
+    /// indexed knowledge for text, the asset itself for pixels.
+    pub source_revision: String,
+    pub revision_basis: crate::spaces::knowledge::input_revision::RevisionBasis,
+}
 
 /// Pin the selection as the user saw it. A resource with indexed knowledge is
 /// pinned on that; a resource that is only an asset - an image nothing has read

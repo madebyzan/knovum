@@ -4,7 +4,7 @@ import {
   derivedOutputCounts,
   internalLineageRelationIds,
   lineageRelationIds,
-} from "../model/relations/lineage";
+} from "../canvas/konva/scene/relation-lineage";
 import type { SpaceRelation } from "../model/relations/relation";
 
 function relation(

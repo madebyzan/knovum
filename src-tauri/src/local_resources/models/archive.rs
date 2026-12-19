@@ -1,11 +1,8 @@
 use super::catalog::{self, ImageModelFile, ModelKind};
 use crate::local_resources::{
     download,
-    preparation::{
-        contracts::{ResourcePreparationProgress, ResourcePreparationStage},
-        RESOURCE_PREPARATION_CANCELLED,
-    },
-    verification,
+    preparation_progress::{ResourcePreparationProgress, ResourcePreparationStage},
+    verification::{self, RESOURCE_PREPARATION_CANCELLED},
 };
 use std::{
     fs,

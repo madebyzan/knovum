@@ -1,6 +1,6 @@
 import { logDesktopError } from "../../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
-import { getLocalResourcesStatus, textEmbeddingReady } from "../../../../foundation/runtime/local-resources";
+import { loadLocalResourcesStatus, textEmbeddingReady } from "../../../../foundation/runtime/local-resources";
 import { isKnowledgeIndexingBusy } from "./indexing-outcome";
 import { indexKnowledgeRetrieval } from "./retrieval-index";
 
@@ -203,7 +203,7 @@ async function indexIfReady(
   state: SpaceIndexState,
   nodeIds: string[] | undefined,
 ): Promise<KnowledgeIndexStatus> {
-  const resources = await getLocalResourcesStatus();
+  const resources = await loadLocalResourcesStatus();
   if (stateBySpaceId.get(spaceId) !== state || !textEmbeddingReady(resources)) return "unprepared";
   setStatus(spaceId, "indexing");
   // Upkeep after an edit is not a task somebody started: it reports through this Space's index

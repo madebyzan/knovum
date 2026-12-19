@@ -1,7 +1,7 @@
 import type { CommandCategory } from "../../shared/contracts/app-command";
 import { isMac } from "../desktop/host-platform";
 
-export interface ShortcutDefinition {
+interface ShortcutDefinition {
   readonly id: string;
   readonly titleKey: string;
   readonly defaultShortcut: string;

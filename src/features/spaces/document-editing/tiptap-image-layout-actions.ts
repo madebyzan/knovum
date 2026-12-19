@@ -2,9 +2,9 @@ import type { Editor } from "@tiptap/core";
 import type { Node as ProseMirrorNode, Schema } from "@tiptap/pm/model";
 import { TextSelection } from "@tiptap/pm/state";
 
-import type { EditorialSplitSide } from "../../../shared/rich-content/editorial-split";
-import { parseImageGroupCaption } from "../../../shared/rich-content/image-group-layout";
-import { isVideoMediaUrl } from "../../../shared/rich-content/markdown-media";
+import type { EditorialSplitSide } from "../../../shared/rich-content/markdown/editorial-split";
+import { parseImageGroupCaption } from "../../../shared/rich-content/markdown/image-group-layout";
+import { isVideoMediaUrl } from "../../../shared/rich-content/markdown/media";
 import type { ImageContent } from "../rich-text/tiptap-images";
 
 interface TopLevelBlock {

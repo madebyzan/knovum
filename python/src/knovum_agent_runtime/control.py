@@ -54,6 +54,10 @@ class CheckpointState(AgentState):
     model_receipts: Annotated[list[str], add]
 
 
+def checkpoint_root_namespace(raw_namespace: str) -> str:
+    return raw_namespace.rpartition("|")[0]
+
+
 class ControlMiddleware(AgentMiddleware[CheckpointState, ExecutionContext]):
     state_schema = CheckpointState
 
@@ -82,7 +86,7 @@ class ControlMiddleware(AgentMiddleware[CheckpointState, ExecutionContext]):
 
     @staticmethod
     def drain_model_receipts(context: ExecutionContext) -> dict[str, Any]:
-        namespace = get_config()["configurable"].get("checkpoint_ns", "").rpartition("|")[0]
+        namespace = checkpoint_root_namespace(get_config()["configurable"].get("checkpoint_ns", ""))
         return {"model_receipts": context.completed_requests.pop(namespace, [])}
 
     async def awrap_tool_call(

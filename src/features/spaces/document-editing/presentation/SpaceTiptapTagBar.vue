@@ -4,8 +4,8 @@ import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
+import { useNodeInlineTags } from "../../canvas/host/tags/use-node-inline-tags";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import { useNodeInlineTags } from "../../reading/presentation/use-node-inline-tags";
 
 const props = defineProps<{
   node: SpaceCanvasNode;

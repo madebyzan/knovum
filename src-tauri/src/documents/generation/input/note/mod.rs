@@ -3,14 +3,14 @@ mod colors;
 mod image;
 mod inlines;
 mod lists;
-mod model;
 mod preflight;
 mod table_cells;
 mod tables;
+mod tiptap_ast;
 
 use office_oxide::ir::{DocumentIR, Element, Heading, InlineContent, TextSpan};
 
-use self::model::Node;
+use self::tiptap_ast::Node;
 use super::super::{document::NoteSource, images::Images, DocumentFormat};
 
 pub(super) fn parse(source: &NoteSource, format: DocumentFormat) -> Result<DocumentIR, String> {
@@ -47,7 +47,7 @@ fn validate_root(root: &Node) -> Result<(), String> {
     if root.kind != "doc" {
         return Err("Tiptap document root must have type doc".into());
     }
-    model::no_attrs(&root.attrs, "doc")?;
+    tiptap_ast::no_attrs(&root.attrs, "doc")?;
     if root.text.is_some() || !root.marks.is_empty() {
         return Err("Tiptap document root contains inline-only fields".into());
     }

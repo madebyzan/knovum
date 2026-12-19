@@ -6,7 +6,7 @@ use crate::spaces::{
     commands::nodes::tests::insert_source_in_transaction,
     db,
     derivation::inputs::{self, DerivationInput, RevisionBasis},
-    knowledge::model::revision,
+    knowledge::revision,
     structure::repository,
 };
 

@@ -5,7 +5,9 @@ import { i18n } from "../../../../../../foundation/i18n/instance";
 import type { VideoDubbingOutputConfig } from "../../../../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
 import VideoSourceControls from "../VideoSourceControls.vue";
 
-vi.mock("@tauri-apps/api/core", () => ({ convertFileSrc: (path: string) => path }));
+vi.mock("../../../../../../foundation/desktop/asset-url", () => ({
+  toDesktopAssetUrl: (path: string) => path,
+}));
 it("keeps original-interval playback compact while the selected canvas video remains the preview", () => {
   const config: VideoDubbingOutputConfig = {
     format: "mp4",

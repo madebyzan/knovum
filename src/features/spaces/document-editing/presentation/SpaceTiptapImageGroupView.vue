@@ -11,7 +11,7 @@ import {
   type ImageGroupFit,
   type ImageGroupLayout,
   type LightboxImage,
-} from "../../../../shared/rich-content/image-group-layout";
+} from "../../../../shared/rich-content/markdown/image-group-layout";
 import { chooseSpaceTiptapImages } from "../../rich-text/tiptap-images";
 import {
   removeGroupImage,

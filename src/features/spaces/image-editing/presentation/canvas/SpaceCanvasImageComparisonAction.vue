@@ -6,10 +6,10 @@ import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import { spaceAssetSource } from "../../../assets/node-preview-source";
-import { useDerivationComparison } from "../../../derivation/comparison/use-derivation-comparison";
-import SpaceImageComparisonViewer from "../../../derivation/presentation/SpaceImageComparisonViewer.vue";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
+import { useDerivationComparison } from "../../comparison/use-derivation-comparison";
+import SpaceImageComparisonViewer from "../SpaceImageComparisonViewer.vue";
 
 /**
  * Reading what a derivation did makes nothing, so it sits with the node's other ways of being read

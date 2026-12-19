@@ -1,19 +1,14 @@
 use crate::local_resources::models::catalog::ImageModelCatalog;
-mod availability;
+pub(crate) mod descriptors;
 mod identity;
 
 use serde::{Deserialize, Serialize};
 
-use super::model_metadata;
-pub use super::model_metadata::{
+use super::models::{catalog, snapshots::SnapshotKind};
+pub use descriptors::{
     LocalModelCapability, LocalModelOperation, LocalModelReferenceDuration,
     LocalModelReferenceTranscript,
 };
-use super::{
-    models::{catalog, snapshots::SnapshotKind},
-    preparation::contracts::ResourcePreparationTarget,
-};
-pub(crate) use availability::{inspect, list};
 
 pub(crate) const VOXCPM2_FULL_SPEC_ID: &str = "voxcpm2-2b-gguf-orig-v1";
 pub(crate) const VOXCPM2_BF16_SPEC_ID: &str = "voxcpm2-2b-gguf-bf16-v1";
@@ -154,14 +149,8 @@ impl LocalModelId {
             _ => self.image_segmentation_spec().map(str::to_owned),
         }
     }
-    pub(crate) fn capability(self) -> LocalModelCapability {
-        model_metadata::metadata(self).capability
-    }
-    pub(crate) fn name(self) -> &'static str {
-        model_metadata::metadata(self).name
-    }
 
-    fn group(self) -> LocalModelGroup {
+    pub(crate) fn group(self) -> LocalModelGroup {
         match self {
             Self::Qwen3Embedding | Self::PpOcrV6Small => LocalModelGroup::Knowledge,
             Self::BirefnetLite
@@ -217,7 +206,7 @@ impl LocalModelId {
             | Self::WhisperMediumFull
             | Self::WhisperLargeV3TurboQ8
             | Self::WhisperLargeV3Turbo
-            | Self::WhisperLargeV3 => Some(availability::transcription_snapshot(self)),
+            | Self::WhisperLargeV3 => Some(transcription_snapshot(self)),
             Self::Qwen3Asr | Self::Qwen3AsrF16 => self.qwen3_asr_variant().map(S::Qwen3Asr),
             Self::MossNano => Some(S::MossNano),
             Self::VoxCpm2 => Some(S::VoxCpm2),
@@ -263,55 +252,21 @@ impl LocalModelId {
             Self::PpOcrV6Small => Some(S::Image(catalog::ImageModelVariant::PpOcrV6Small)),
         }
     }
+}
 
-    pub(crate) fn preparation(self) -> ResourcePreparationTarget {
-        match self {
-            Self::Qwen3Embedding => ResourcePreparationTarget::TextEmbedding,
-            Self::WhisperSmall => ResourcePreparationTarget::Transcription,
-            Self::WhisperTiny
-            | Self::WhisperBase
-            | Self::WhisperMedium
-            | Self::WhisperMediumFull
-            | Self::WhisperLargeV3TurboQ8
-            | Self::WhisperLargeV3Turbo
-            | Self::WhisperLargeV3
-            | Self::Qwen3Asr
-            | Self::Qwen3AsrF16
-            | Self::RealEsrganGeneralX4v3
-            | Self::RealEsrganX4plus
-            | Self::Lama
-            | Self::MobileSam
-            | Self::Sam2HieraTiny
-            | Self::DepthAnythingV2SmallUint8
-            | Self::DepthAnythingV2Small
-            | Self::PpOcrV6Small
-            | Self::BirefnetGeneral
-            | Self::BirefnetPortrait
-            | Self::Ben2Base
-            | Self::IsnetAnime
-            | Self::VoxCpm2Bf16
-            | Self::VoxCpm2Q8
-            | Self::IndexTts2
-            | Self::IndexTts2F16
-            | Self::Qwen3Tts
-            | Self::Qwen3TtsBf16
-            | Self::Qwen3TtsSmall
-            | Self::CosyVoice3
-            | Self::Qwen3AlignerQ8
-            | Self::HtDemucsF16
-            | Self::SherpaDiarizationCampplus
-            | Self::SherpaDiarizationFull
-            | Self::SherpaDiarizationEres2netLarge => {
-                ResourcePreparationTarget::Model { model: self }
-            }
-            Self::MossNano => ResourcePreparationTarget::SpeechSynthesis,
-            Self::VoxCpm2 => ResourcePreparationTarget::VoiceDesign,
-            Self::Qwen3Aligner => ResourcePreparationTarget::SpeechAlignment,
-            Self::BirefnetLite => ResourcePreparationTarget::ImageSegmentation,
-            Self::HtDemucs => ResourcePreparationTarget::SpeechSeparation,
-            Self::SherpaDiarization => ResourcePreparationTarget::SpeechDiarization,
-        }
-    }
+fn transcription_snapshot(model: LocalModelId) -> SnapshotKind {
+    let variant = match model {
+        LocalModelId::WhisperTiny => catalog::WhisperVariant::Tiny,
+        LocalModelId::WhisperBase => catalog::WhisperVariant::Base,
+        LocalModelId::WhisperSmall => catalog::WhisperVariant::Small,
+        LocalModelId::WhisperMedium => catalog::WhisperVariant::Medium,
+        LocalModelId::WhisperMediumFull => catalog::WhisperVariant::MediumFull,
+        LocalModelId::WhisperLargeV3TurboQ8 => catalog::WhisperVariant::LargeV3TurboQ8,
+        LocalModelId::WhisperLargeV3Turbo => catalog::WhisperVariant::LargeV3Turbo,
+        LocalModelId::WhisperLargeV3 => catalog::WhisperVariant::LargeV3,
+        _ => unreachable!("The catalog owns supported transcription models"),
+    };
+    SnapshotKind::Whisper(variant)
 }
 
 #[cfg(test)]

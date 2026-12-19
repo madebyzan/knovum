@@ -18,7 +18,7 @@ use crate::{
     foundation::{app_error::AppError, scratch_file::ScratchFile},
     spaces::{
         actions::catalog::parameters::RenderDocumentFormat, assets::PreparedAsset,
-        knowledge::model::revision,
+        knowledge::revision,
     },
 };
 

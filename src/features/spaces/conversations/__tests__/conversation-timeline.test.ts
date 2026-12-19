@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { conversationToolItems } from "../conversation-activity-items";
+import { conversationToolItems } from "../conversation-activity-projection";
 import { conversationTimeline } from "../conversation-timeline";
 import { recordLiveUpdate, recordedTranscript, type LiveTranscript } from "../conversation-transcript";
 import {

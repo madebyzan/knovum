@@ -102,7 +102,9 @@ onScopeDispose(() => {
               ? SECTION_HEADER_HEIGHT
               : section.bounds.bottom - section.bounds.top,
           fill: fill(section),
-          opacity: 0.22 * canvasFocusSectionOpacity(section.section.id, focusActive, litSectionIds),
+          opacity:
+            0.22 *
+            canvasFocusSectionOpacity(section.section.id, focusActive ? 'focused' : 'idle', litSectionIds),
           cornerRadius: 12,
           listening: false,
           perfectDrawEnabled: false,

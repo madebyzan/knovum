@@ -79,7 +79,7 @@ async fn streaming_binary_capture_writes_to_disk_cleans_up_overflow_and_classifi
     let streamed_png = stream_body_to_temp_file(png_req, &temp_dir, 1024 * 1024)
         .await
         .unwrap();
-    assert_eq!(streamed_png.size, png_bytes.len() as u64);
+    assert_eq!(streamed_png.size_bytes, png_bytes.len() as u64);
     let prepared_img = super::media_payload::finalize_streamed_capture(
         streamed_png,
         Some("Sample PNG"),

@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { ArrowRightLeft, MessageSquareQuote, ScanText } from "@lucide/vue";
+import { inject } from "vue";
 
-import SpaceKnowledgeObjectInspection from "../../../../knowledge/presentation/SpaceKnowledgeObjectInspection.vue";
-import SpaceMediaKnowledge from "../../../../media/presentation/SpaceMediaKnowledge.vue";
+import { SPACE_CAPABILITY_COMPONENTS_KEY } from "../../../../canvas/host/presentation/space-capability-components";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import SpaceInspectorSection from "../../../../session/presentation/SpaceInspectorSection.vue";
 import SpaceDocumentCoverage from "./SpaceDocumentCoverage.vue";
 import SpacePortalEditor from "./SpacePortalEditor.vue";
 
 defineProps<{ node: SpaceCanvasNode }>();
+const capabilities = inject(SPACE_CAPABILITY_COMPONENTS_KEY, {});
 </script>
 
 <template>
@@ -26,7 +27,12 @@ defineProps<{ node: SpaceCanvasNode }>();
     :title="$t('spaces.nodeTypes.object')"
     :icon="MessageSquareQuote"
   >
-    <SpaceKnowledgeObjectInspection :node-id="node.id" :data="node.data" />
+    <component
+      :is="capabilities.KnowledgeObjectInspection"
+      v-if="capabilities.KnowledgeObjectInspection"
+      :node-id="node.id"
+      :data="node.data"
+    />
   </SpaceInspectorSection>
 
   <SpaceInspectorSection
@@ -35,7 +41,12 @@ defineProps<{ node: SpaceCanvasNode }>();
     :icon="ScanText"
     :default-expanded="false"
   >
-    <SpaceMediaKnowledge :key="node.id" :node="node" />
+    <component
+      :is="capabilities.MediaKnowledge"
+      v-if="capabilities.MediaKnowledge"
+      :key="node.id"
+      :node="node"
+    />
   </SpaceInspectorSection>
 
   <SpaceInspectorSection

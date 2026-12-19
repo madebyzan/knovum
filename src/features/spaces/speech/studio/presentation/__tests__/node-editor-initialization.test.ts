@@ -1,11 +1,14 @@
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
-import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { shallowRef } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
 import { i18n } from "../../../../../../foundation/i18n/instance";
+import {
+  clearTauriIpcMocks as clearMocks,
+  mockTauriIpc as mockIPC,
+} from "../../../../../../foundation/ipc/testing";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import SpaceNodeSpeechEditor from "../SpaceNodeSpeechEditor.vue";
 

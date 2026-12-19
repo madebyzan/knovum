@@ -12,7 +12,8 @@
     "clipboard:allow-read-files",
     "clipboard:allow-read-image-binary",
     "clipboard:allow-write-html-and-text",
-    "opener:default",
+    "opener:allow-open-url",
+    "opener:allow-default-urls",
     {
       "identifier": "fs:allow-read-file",
       "allow": [

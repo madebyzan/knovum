@@ -3,7 +3,7 @@ import { useTemplateRef, type HTMLAttributes } from "vue";
 
 import { linkDestination } from "../contracts/link-destination";
 import { cn } from "../ui/cn";
-import type { MarkdownCitations, MarkdownWikiLinks } from "./markdown-renderer";
+import type { MarkdownCitations, MarkdownWikiLinks } from "./markdown/renderer";
 import { useMarkdownPaint } from "./use-markdown-paint";
 
 const props = defineProps<{
@@ -69,4 +69,4 @@ function press(event: MouseEvent) {
   />
 </template>
 
-<style scoped src="./markdown-content.css"></style>
+<style scoped src="./markdown/content.css"></style>

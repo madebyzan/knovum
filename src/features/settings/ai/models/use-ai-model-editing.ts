@@ -3,10 +3,10 @@ import { useI18n } from "vue-i18n";
 
 import { defaultPurposesOfModel, isDefaultModelTarget } from "../../../../foundation/ai/ai-execution";
 import type { AiModelSettings } from "../../../../foundation/ai/schema/model-settings";
+import { confirmAction } from "../../../../foundation/confirm-action/confirm-action";
 import { useSettingsEditorLeave } from "../../../../foundation/lifecycle/use-settings-editor-leave";
 import type { AiConnectionSettings } from "../../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { AiModelDefinition } from "../../../../shared/contracts/generated/ai/AiModelDefinition";
-import { confirmAction } from "../../../../shared/ui/confirm-action";
 import { removeAiConnectionModel, saveAiConnectionModel } from "../connection-settings";
 import { useAiEditorMutation } from "../use-ai-editor-mutation";
 

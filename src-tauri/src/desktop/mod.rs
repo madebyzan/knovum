@@ -5,7 +5,7 @@ pub(crate) mod frontmost_app;
 pub(crate) mod global_shortcuts;
 pub(crate) mod quick_capture;
 #[cfg(any(test, feature = "contract-codegen"))]
-pub(crate) use exit::AppExitRequest;
+pub(crate) use exit::{AppExitDecision, AppExitRequest};
 mod analytics;
 mod editing;
 mod locale;
@@ -14,8 +14,8 @@ pub(crate) use editing::EditingCommand;
 #[cfg(target_os = "macos")]
 mod menu;
 mod navigation;
-mod platform;
-pub(crate) use crate::platform_os::reader_webview::READER_PREVIEW_SCHEME;
+mod os_chrome;
+pub(crate) use crate::foundation::reader_webview::READER_PREVIEW_SCHEME;
 pub(crate) use quick_capture::QUICK_CAPTURE_WINDOW_LABEL;
 mod startup;
 pub(crate) mod tasks;
@@ -24,6 +24,8 @@ mod tray;
 pub(crate) mod updater;
 pub(crate) mod window;
 mod window_close;
+#[cfg(any(test, feature = "contract-codegen"))]
+pub(crate) use window_close::WindowCloseAction;
 
 #[cfg(target_os = "macos")]
 use tauri::menu::{Menu, MenuEvent};
@@ -48,7 +50,7 @@ pub fn set_locale<R: Runtime>(
 ) -> Result<(), AppError> {
     locale::labels(locale)?;
     tasks::set_locale(&app, locale)?;
-    platform::rebuild_locale_chrome(&app, locale)?;
+    os_chrome::rebuild_locale_chrome(&app, locale)?;
     Ok(())
 }
 
@@ -65,7 +67,7 @@ pub fn set_workspace_menu_state<R: Runtime>(
     app: AppHandle<R>,
     state: WorkspaceMenuState,
 ) -> Result<(), AppError> {
-    platform::set_workspace_menu_state(&app, state)?;
+    os_chrome::set_workspace_menu_state(&app, state)?;
     Ok(())
 }
 
@@ -81,7 +83,7 @@ pub fn set_tray_recent_spaces<R: Runtime>(
     app: AppHandle<R>,
     spaces: Vec<TrayRecentSpace>,
 ) -> Result<(), AppError> {
-    platform::update_tray_recent_spaces(&app, spaces)?;
+    os_chrome::update_tray_recent_spaces(&app, spaces)?;
     Ok(())
 }
 
@@ -92,7 +94,7 @@ pub fn set_tray_recent_spaces<R: Runtime>(
 #[tauri::command]
 pub async fn open_main_window<R: Runtime>(app: AppHandle<R>) -> Result<(), AppError> {
     let reveal = || -> Result<(), String> {
-        platform::ensure_tray_installed(&app, crate::preferences::LocalePreference::English)?;
+        os_chrome::ensure_tray_installed(&app, crate::preferences::LocalePreference::English)?;
         crate::desktop::window::focus_main(&app)
     };
     match reveal() {
@@ -160,7 +162,7 @@ pub fn handle_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) 
     }
 
     if let WindowEvent::CloseRequested { api, .. } = event {
-        platform::handle_main_window_close_requested(window, api);
+        os_chrome::handle_main_window_close_requested(window, api);
     }
 }
 
@@ -184,7 +186,7 @@ pub fn handle_run_event<R: Runtime>(app: &AppHandle<R>, event: &RunEvent) {
         return;
     }
 
-    platform::handle_reopen_event(app, event);
+    os_chrome::handle_reopen_event(app, event);
 }
 
 pub(crate) fn request_app_exit<R: Runtime>(app: &AppHandle<R>) {

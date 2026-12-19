@@ -3,7 +3,7 @@ import { shallowRef } from "vue";
 import {
   DEFAULT_HIGHLIGHT_COLOR,
   DEFAULT_INK_COLOR,
-} from "../../../../knowledge/annotations/annotation-palette";
+} from "../../../../canvas/host/annotations/annotation-palette";
 import type { PdfAnnotationTool } from "../pdf-editor-params";
 
 /** Owns persistent non-destructive PDF annotation bar tool, color, and ink stroke width state. */

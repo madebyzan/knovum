@@ -5,7 +5,7 @@ use tauri::{AppHandle, Runtime};
 
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
-    commands::relations::SpaceRelationInput,
+    knowledge::relations::store::{create_relation_in_transaction, SpaceRelationInput},
     nodes::InsertNode,
     structure::{RelationStyle, StructureLayout, StructureNode},
 };
@@ -104,10 +104,7 @@ pub(crate) async fn import_nodes<R: Runtime>(
         if relation.space_id != request.space_id {
             return Err("Imported relation belongs to a different Space".into());
         }
-        crate::spaces::commands::relations::create_relation_in_transaction(
-            &mut tx, relation, "human", None, now,
-        )
-        .await?;
+        create_relation_in_transaction(&mut tx, relation, "human", None, now).await?;
     }
     crate::spaces::nodes::touch_updated_at(&mut tx, &request.space_id, now).await?;
     let mut snapshot = crate::spaces::structure::repository::SpaceStructureSnapshot {

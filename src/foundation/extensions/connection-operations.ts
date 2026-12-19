@@ -18,7 +18,7 @@ export function readMcpResource(
     selection,
   });
 }
-export function getMcpPrompt(
+export function loadMcpPrompt(
   connection: McpConnection,
   catalogDigest: string,
   name: string,

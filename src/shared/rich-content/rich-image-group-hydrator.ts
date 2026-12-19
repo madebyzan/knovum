@@ -1,7 +1,7 @@
 import { clamp } from "es-toolkit";
 
-import { renderImageGroupHtml } from "./image-group-html";
-import { normalizeImageGroupLayout, type LightboxImage } from "./image-group-layout";
+import { renderImageGroupHtml } from "./markdown/image-group-html";
+import { normalizeImageGroupLayout, type LightboxImage } from "./markdown/image-group-layout";
 
 function bindCompareSlider(stage: HTMLElement) {
   if (stage.dataset.compareBound === "true") return;

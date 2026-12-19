@@ -11,10 +11,7 @@ const EMBEDDING_REPO: (&str, &str) = (
     "0743f301363dec56491a490f6d6cbc9d67f9a3bf",
 );
 
-#[derive(
-    Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS,
-)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "camelCase")]
 pub enum DiarizationVariant {
     Int8,
@@ -23,8 +20,7 @@ pub enum DiarizationVariant {
     Eres2netLarge,
 }
 
-#[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "camelCase")]
 pub enum DiarizationFile {
     Segmentation,
@@ -33,8 +29,7 @@ pub enum DiarizationFile {
     EmbeddingLicense,
 }
 
-#[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DiarizationPart {
     pub variant: DiarizationVariant,

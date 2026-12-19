@@ -3,8 +3,8 @@
 //! host-free path its own gateway root can be prefixed to.
 
 use crate::ai::contracts::{ImageAspectRatio, ImageGenerationInput, MediaReference};
-use crate::ai::providers::dashscope::{
-    image_protocol::create_image_request, image_request::ImageSubmission,
+use crate::ai::providers::dashscope::image::{
+    protocol::create_image_request, request::ImageSubmission,
 };
 
 const CRANE: &str = "a paper crane at dawn";

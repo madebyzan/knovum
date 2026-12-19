@@ -57,7 +57,7 @@ export function getUpdateStatusMessageKey(state: UpdateState | null): string {
 }
 
 /** How far an update has come on its way in, read for the progress bar and the line beneath it. */
-export interface UpdateTransfer {
+interface UpdateTransfer {
   /** Bytes received out of `max`; `null` while the size is unknown, which sweeps the bar. */
   value: number | null;
   max: number;

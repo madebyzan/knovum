@@ -170,13 +170,12 @@ export function menuItem(
 
 export function checkMenuItem(
   text: string,
-  checked: boolean,
   action: () => void | Promise<void>,
-  options: { enabled?: boolean; scope?: string } = {},
+  options: { checked: boolean; enabled?: boolean; scope?: string },
 ): CheckMenuItemOptions {
   return {
     text,
-    checked,
+    checked: options.checked,
     enabled: options.enabled ?? true,
     action: options.scope ? wrapAction(options.scope, action) : action,
   };

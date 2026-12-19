@@ -1,6 +1,6 @@
 use sqlx::{types::Json, Sqlite, SqlitePool, Transaction};
 
-use super::run_rows::{enum_text, optional_enum_text, parse_observation};
+use super::rows::{enum_text, optional_enum_text, parse_observation};
 use super::{RunKind, RunObservation, RunState, WaitReason};
 use crate::spaces::{
     authorization::{Principal, RunScope},

@@ -11,8 +11,8 @@ use crate::file_inspection::modified_millis;
 use crate::foundation::file_revision::content_revision;
 use crate::media::acquisition::{
     contracts::{AcquisitionProgress, MediaKind},
-    metadata::YtDlpMetadata,
     output, playable_asset,
+    probe::YtDlpMetadata,
 };
 
 /// Where a downloaded media asset lives. The container follows the kind the link asked for, so the

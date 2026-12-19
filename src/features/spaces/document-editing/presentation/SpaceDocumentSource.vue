@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { SplitterGroup, SplitterPanel } from "reka-ui";
-import { computed, shallowRef } from "vue";
+import { computed, inject, shallowRef } from "vue";
 
 import UiSplitterHandle from "../../../../shared/ui/UiSplitterHandle.vue";
+import { SPACE_CAPABILITY_COMPONENTS_KEY } from "../../canvas/host/presentation/space-capability-components";
 import type { ReaderLocationSnapshot, ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
-import SpaceSourceReader from "../../reading/presentation/SpaceSourceReader.vue";
 import {
   clampSourceReaderWidth,
   SOURCE_READER_WIDTH_DEFAULT,
@@ -13,6 +13,8 @@ import {
   type SourceReaderRequest,
   type SourceReadingTarget,
 } from "../../session/source-reader-target";
+
+const capabilities = inject(SPACE_CAPABILITY_COMPONENTS_KEY, {});
 
 const props = defineProps<{
   active: boolean;
@@ -55,18 +57,20 @@ function updatePanelWidth(size: number) {
         class="flex h-full min-h-0 flex-col border-l border-(--knovum-window-border-color) bg-surface-panel"
         @resize="updatePanelWidth"
       >
-        <SpaceSourceReader
+        <component
+          :is="capabilities.SourceReader"
+          v-if="capabilities.SourceReader"
           host="document"
           :active="active"
           :target="target"
           :history="history"
           :history-index="historyIndex"
           @close="emit('close')"
-          @navigate="(nodeId) => emit('navigate', nodeId)"
-          @open-reference="(request) => emit('openReference', request)"
-          @step-history="(delta) => emit('stepHistory', delta)"
-          @jump-history="(index) => emit('jumpHistory', index)"
-          @capture-view-state="(viewState) => emit('captureViewState', viewState)"
+          @navigate="(nodeId: string) => emit('navigate', nodeId)"
+          @open-reference="(request: SourceReaderRequest) => emit('openReference', request)"
+          @step-history="(delta: -1 | 1) => emit('stepHistory', delta)"
+          @jump-history="(index: number) => emit('jumpHistory', index)"
+          @capture-view-state="(viewState: ReaderViewState) => emit('captureViewState', viewState)"
         />
       </SplitterPanel>
     </template>

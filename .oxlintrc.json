@@ -103,11 +103,29 @@
       }
     },
     {
+      "files": ["src/**/__tests__/**/*.{ts,vue}"],
+      "excludeFiles": ["src/foundation/desktop/**/__tests__/**", "src/foundation/ipc/**/__tests__/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@tauri-apps/*", "@tauri-apps/*/*", "tauri-plugin-*"],
+                "message": "Unit tests outside src/foundation/desktop and src/foundation/ipc must use foundation facades or testing helpers instead of importing Tauri SDK packages directly."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/foundation/desktop/**/*.{ts,vue}", "src/foundation/ipc/**/*.{ts,vue}"],
       "excludeFiles": [
         "src/foundation/ipc/invoke-command.ts",
         "src/foundation/ipc/listen-event.ts",
         "src/foundation/ipc/channel.ts",
+        "src/foundation/ipc/testing.ts",
         "src/**/__tests__/**"
       ],
       "rules": {
@@ -141,7 +159,7 @@
               },
               {
                 "name": "@tauri-apps/api/event",
-                "importNames": ["listen", "emit"],
+                "importNames": ["listen", "emit", "once", "emitTo"],
                 "message": "Use foundation/ipc/listen-event to preserve the typed TauriEventMap contract."
               }
             ]
@@ -182,7 +200,7 @@
               },
               {
                 "name": "@tauri-apps/api/event",
-                "importNames": ["listen", "emit"],
+                "importNames": ["listen", "emit", "once", "emitTo"],
                 "message": "Use foundation/ipc/listen-event to preserve the typed TauriEventMap contract."
               }
             ]
@@ -259,8 +277,24 @@
               },
               {
                 "name": "@tauri-apps/api/event",
-                "importNames": ["listen", "emit"],
+                "importNames": ["listen", "emit", "once", "emitTo"],
                 "message": "Use foundation/ipc/listen-event to preserve the typed TauriEventMap contract."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["tests/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@tauri-apps/*", "@tauri-apps/*/*", "tauri-plugin-*"],
+                "message": "E2E tests drive the running app rather than importing Tauri runtime packages."
               }
             ]
           }

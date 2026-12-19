@@ -7,7 +7,7 @@ import {
   videoAspectRatios,
   videoInputModes,
 } from "../../../../shared/contracts/generated/core/contract-values";
-import { MAX_CREATION_SOURCES } from "../catalog/creation-source";
+import { MAX_CREATION_SOURCES } from "../../actions/catalog/creation-source";
 import type { GeneratorKind } from "./generator-kinds";
 
 /**

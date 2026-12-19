@@ -1,6 +1,5 @@
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
-import { derivedOutputCounts } from "../../model/relations/lineage";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
 import { SECTION_HEADER_HEIGHT } from "../../model/structure/section-dimensions";
 import { ancestorsOf, createStructureIndex } from "../../model/structure/structure-index";
@@ -10,6 +9,7 @@ import type { CanvasSurfaceProps } from "../core/contracts/canvas-surface";
 import { projectStructureCanvasDocument } from "../core/document/structure-canvas-document";
 import { projectStructureScene } from "../core/document/structure-scene-projection";
 import type { CanvasDocumentV1 } from "../core/schema/document";
+import { derivedOutputCounts } from "./scene/relation-lineage";
 import { createCanvasScenePreviewIndex } from "./scene/scene-preview";
 import { projectCanvasScene } from "./scene/scene-projection";
 

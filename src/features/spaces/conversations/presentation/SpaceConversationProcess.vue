@@ -3,7 +3,7 @@ import { AlertCircle, Check, ChevronRight } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { formatActivityInline } from "../conversation-activity-items";
+import { formatActivityInline } from "../conversation-activity-projection";
 import { summarizeProcessBlocks, type TimelineBlock } from "../conversation-timeline";
 import SpaceConversationShimmerText from "./SpaceConversationShimmerText.vue";
 import SpaceConversationThinking from "./SpaceConversationThinking.vue";
@@ -22,7 +22,7 @@ const userExpanded = shallowRef<boolean | null>(null);
 
 const working = computed(() => props.active && !props.hasFinalAnswer);
 const expanded = computed(() => (userExpanded.value !== null ? userExpanded.value : working.value));
-const summary = computed(() => summarizeProcessBlocks(props.blocks, props.active));
+const summary = computed(() => summarizeProcessBlocks(props.blocks, props.active ? "active" : "settled"));
 
 function formatThinkingLabel(seconds: number): string {
   if (seconds >= 60) {

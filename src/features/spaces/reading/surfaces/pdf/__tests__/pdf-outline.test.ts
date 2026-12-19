@@ -12,10 +12,10 @@ const SAMPLE_BOOKMARKS: readonly PdfBookmark[] = [
 describe("pdf outline projection", () => {
   it("projects multi-entry PDF bookmarks into UiOutlineRail items with page metadata", () => {
     expect(pdfBookmarksToOutlineItems(SAMPLE_BOOKMARKS)).toEqual([
-      { id: "0", label: "Overview", level: 1, meta: "p.1" },
-      { id: "1", label: "Key Threads", level: 2, meta: "p.1" },
-      { id: "2", label: "Timeline", level: 1, meta: "p.2" },
-      { id: "3", label: "Limitations", level: 1, meta: "p.4" },
+      { id: "0", label: "Overview", level: 1, secondaryLabel: "p.1" },
+      { id: "1", label: "Key Threads", level: 2, secondaryLabel: "p.1" },
+      { id: "2", label: "Timeline", level: 1, secondaryLabel: "p.2" },
+      { id: "3", label: "Limitations", level: 1, secondaryLabel: "p.4" },
     ]);
   });
 

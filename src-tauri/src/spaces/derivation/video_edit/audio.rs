@@ -42,7 +42,7 @@ pub async fn read(app: AppHandle, request: ReadVideoEditAudioRequest) -> Result<
     if request.length_ms == 0 || request.length_ms > MAX_READ_MS {
         return Err("Audio read length is invalid".into());
     }
-    if !SAMPLE_RATES.contains(&request.sample_rate) {
+    if !SAMPLE_RATES.contains(&request.sample_rate_hz) {
         return Err("Audio sample rate is invalid".into());
     }
     let source = media_source::resolve(&app, &request.source, AUDIO_KINDS).await?;
@@ -102,7 +102,7 @@ fn decode_pcm(
         .args(["-i", source, "-t"])
         .arg(seconds(request.length_ms))
         .args(["-map", "0:a:0", "-vn", "-ac", "2", "-ar"])
-        .arg(request.sample_rate.to_string())
+        .arg(request.sample_rate_hz.to_string())
         .args(["-f", "f32le", "pipe:1"])
         .output()
         .map_err(|error| format!("Unable to read source audio: {error}"))?;

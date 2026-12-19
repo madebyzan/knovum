@@ -7,7 +7,7 @@ use crate::spaces::structure::edit_contract::{FieldUpdate, SpaceRect};
 
 mod content;
 use crate::spaces::structure::planner::tree_policy::{effective_roots, require_editable, Index};
-use crate::spaces::structure::repository::SpaceStructureSnapshot;
+use crate::spaces::structure::SpaceStructureSnapshot;
 pub(in crate::spaces::structure) use content::{
     relation_style, update_content, update_content_heights,
 };

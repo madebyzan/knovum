@@ -7,11 +7,11 @@ use crate::{
     spaces::{
         actions::catalog::parameters::MoveNodesToSpaceParameters,
         authorization::Principal,
-        commands::selection_transfer::{
-            contracts::TransferSelectionRequest, transfer_selection_in_transaction, TransferOptions,
-        },
         db,
         knowledge::events::EventActor,
+        structure::selection_transfer::{
+            contracts::TransferSelectionRequest, transfer_selection_in_transaction, TransferOptions,
+        },
     },
 };
 

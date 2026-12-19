@@ -237,12 +237,12 @@ async fn execute_inner(
     workspace: &Path,
     targets: SeparationTargets<'_>,
 ) -> Result<SeparatedAudio, String> {
-    super::separate::separate(super::separate::Separation {
+    super::engine::separate(super::engine::Separation {
         app,
         model: SeparationConfiguration::from_claim(claim)?.model,
         path,
         source,
-        requester: super::separate::Requester {
+        requester: super::engine::Requester {
             request_id: &claim.run_id,
             owner_kind: "speech_source_separation",
             owner_id: &claim.run_id,

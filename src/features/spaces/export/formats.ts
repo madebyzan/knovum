@@ -1,14 +1,9 @@
+import { listExportFormats } from "../assets/export/ipc";
+import type { ExportFormats } from "../assets/export/target";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
-import { listExportFormats } from "./ipc";
 import { payloadExports } from "./payloads";
 
-/** What a selection can be saved as, and why anything further is unavailable. */
-export interface ExportFormats {
-  /** The admitted formats, in order; the first is the selection's own format. */
-  formats: readonly string[];
-  /** Why nothing further is offered, when the content is outside a contract. */
-  unavailable: string | null;
-}
+export type { ExportFormats };
 
 /**
  * The formats one resource admits, its own format first.

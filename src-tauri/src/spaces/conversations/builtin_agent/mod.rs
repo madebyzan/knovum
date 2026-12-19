@@ -125,6 +125,7 @@ pub async fn start(
                 extensions,
                 session,
                 updates: Some(updates),
+                invoke_tool: |gateway, request| Box::pin(tool_execution::invoke(gateway, request)),
                 last_message: std::sync::Mutex::new(None),
                 thinking: std::sync::Mutex::new(None),
             },

@@ -36,7 +36,7 @@ export function useReferencePicking() {
     const generator = store.active;
     if (!store.picking || !generator || nodes.length === 0) return;
     const readable = nodes.filter(
-      (node) => readReference(node, atWork.value.has(node.id)).state !== "unreadable",
+      (node) => readReference(node, atWork.value.has(node.id) ? "working" : "idle").state !== "unreadable",
     );
     store.addReferences(
       generator.id,

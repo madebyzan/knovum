@@ -12,7 +12,7 @@ use crate::spaces::{
     assets::published_asset::PublishedAsset,
     db,
     derivation::{self, inheritance::DerivedOutput},
-    knowledge::model::revision,
+    knowledge::revision,
     previews::GeneratedPreview,
 };
 
@@ -74,7 +74,7 @@ fn apply_published(
         path: &output.output.path,
         revision: revision_of(&output.output),
         // Encoded audio reports its length in samples rather than bytes.
-        size: None,
+        size_bytes: None,
         cover: output.cover.as_ref(),
     }
     .settle_onto(fields, now)?;

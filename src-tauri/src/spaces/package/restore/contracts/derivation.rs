@@ -24,7 +24,7 @@ pub struct PackageDerivation {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PackageGroundedDocument {
     pub citations: Value,
-    pub execution_source: crate::ai::tasks::ExecutionSource,
+    pub execution_source: crate::ai::contracts::ExecutionSource,
     #[serde(default)]
     pub source_markdown: Option<String>,
 }
@@ -34,7 +34,7 @@ pub struct PackageGroundedDocument {
 pub struct PackageGeneratedImage {
     pub intent: String,
     pub aspect_ratio: String,
-    pub execution_source: crate::ai::tasks::ExecutionSource,
+    pub execution_source: crate::ai::contracts::ExecutionSource,
     pub revised_prompt: Option<String>,
 }
 
@@ -44,7 +44,7 @@ pub struct PackageGeneratedVideo {
     pub prompt: String,
     pub aspect_ratio: String,
     pub duration_seconds: i64,
-    pub execution_source: crate::ai::tasks::ExecutionSource,
+    pub execution_source: crate::ai::contracts::ExecutionSource,
     pub operation_id: Option<String>,
 }
 

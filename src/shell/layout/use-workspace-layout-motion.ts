@@ -5,12 +5,12 @@ import { PANEL_MOTION, type WorkspaceEdges } from "./workspace-edges";
 
 interface WorkspaceLayoutMotionProps {
   sidebarPinned: boolean;
-  sidebarWidth: number;
+  sidebarWidthPx: number;
   sidebarPreview: boolean;
   rightSidebarOpen: boolean;
   rightSidebarExpanded: boolean;
   rightSidebarContentMounted: boolean;
-  rightSidebarWidth: number;
+  rightSidebarWidthPx: number;
   edges: WorkspaceEdges;
 }
 
@@ -138,7 +138,7 @@ export function useWorkspaceLayoutMotion(
 
   const windowControlsStyle = computed(() => {
     if (!sidebarVisible.value) return { width: COLLAPSED_CONTROLS_WIDTH_CSS };
-    const widthPx = props.sidebarPinned ? Math.max(effectiveLeading.value, 160) : props.sidebarWidth;
+    const widthPx = props.sidebarPinned ? Math.max(effectiveLeading.value, 160) : props.sidebarWidthPx;
     return { width: `${widthPx}px` };
   });
 
@@ -156,7 +156,7 @@ export function useWorkspaceLayoutMotion(
   });
 
   const leadingSidebarStyle = computed(() => ({
-    transform: `translate3d(${props.edges.sidebar - props.sidebarWidth - leadingOvershoot.value.offsetPx}px, 0, 0)`,
+    transform: `translate3d(${props.edges.sidebar - props.sidebarWidthPx - leadingOvershoot.value.offsetPx}px, 0, 0)`,
     opacity:
       leadingOvershoot.value.progress > 0 ? String(1 - leadingOvershoot.value.progress * 0.25) : undefined,
   }));
@@ -164,8 +164,8 @@ export function useWorkspaceLayoutMotion(
   const rightSidebarStyle = computed(() => {
     if (props.rightSidebarExpanded) return undefined;
     return {
-      width: `${props.rightSidebarWidth}px`,
-      transform: `translate3d(${props.rightSidebarWidth - effectiveTrailing.value}px, 0, 0)`,
+      width: `${props.rightSidebarWidthPx}px`,
+      transform: `translate3d(${props.rightSidebarWidthPx - effectiveTrailing.value}px, 0, 0)`,
       opacity:
         trailingOvershoot.value.progress > 0
           ? String(1 - trailingOvershoot.value.progress * 0.25)

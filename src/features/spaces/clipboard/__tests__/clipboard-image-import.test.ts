@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { clearTauriIpcMocks, mockTauriInvoke } from "../../../../foundation/ipc/testing";
 
 const mocks = vi.hoisted(() => ({
   hasImage: vi.fn<() => Promise<boolean>>(),
@@ -10,13 +12,13 @@ vi.mock("tauri-plugin-clipboard-api", () => ({
   hasImage: mocks.hasImage,
   readImageBinary: mocks.readImageBinary,
 }));
-vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.invoke }));
 
 import { importSpaceClipboardImage } from "../image-import";
 
 describe("clipboard image import", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockTauriInvoke(mocks.invoke);
     mocks.hasImage.mockResolvedValue(true);
     mocks.readImageBinary.mockResolvedValue(new Uint8Array([137, 80, 78, 71]));
     mocks.invoke.mockResolvedValue({
@@ -24,6 +26,7 @@ describe("clipboard image import", () => {
       sourceRevision: "sha256:image",
     });
   });
+  afterEach(() => clearTauriIpcMocks());
 
   it("persists a copied screenshot as a Space-owned image asset", async () => {
     expect(await importSpaceClipboardImage("Image")).toEqual({
