@@ -27,7 +27,11 @@ function handlePointerLeave() {
 </script>
 
 <template>
-  <div class="flex items-center" @pointerenter="handlePointerEnter" @pointerleave="handlePointerLeave">
+  <div
+    class="pointer-events-auto flex items-center"
+    @pointerenter="handlePointerEnter"
+    @pointerleave="handlePointerLeave"
+  >
     <UiIconButton
       :label="t('shell.layout.toggleSidebar')"
       aria-controls="spaces-sidebar"

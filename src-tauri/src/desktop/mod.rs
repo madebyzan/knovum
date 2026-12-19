@@ -54,6 +54,7 @@ pub fn set_locale<R: Runtime>(
     Ok(())
 }
 
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 #[derive(Clone, Copy, Debug, serde::Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct WorkspaceMenuState {
@@ -71,6 +72,7 @@ pub fn set_workspace_menu_state<R: Runtime>(
     Ok(())
 }
 
+#[cfg_attr(not(any(target_os = "macos", target_os = "windows")), allow(dead_code))]
 #[derive(Clone, Debug, serde::Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TrayRecentSpace {

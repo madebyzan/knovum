@@ -53,7 +53,7 @@ it("routes commands and contextual panes to the active work surface", async () =
     {
       setup() {
         commands = useSpaceCommands({
-          sidebar: { pinned: ref(false), reveal: () => {}, collapse: () => {} },
+          sidebar: { pinned: ref(false), reveal: () => {}, collapse: () => {}, dismissPreview: () => {} },
           rightSidebar: { open: () => {}, close: () => {} },
         });
         return () => null;

@@ -24,14 +24,9 @@ export function useHorizontalEdgeFade(
   const layoutAnimating = inject(workspaceLayoutMotionKey, undefined);
   const canScrollLeft = shallowRef(false);
   const canScrollRight = shallowRef(false);
-  let pendingSync = false;
 
   function sync() {
-    if (layoutAnimating?.value) {
-      pendingSync = true;
-      return;
-    }
-    pendingSync = false;
+    if (layoutAnimating?.value) return;
     const el = container.value;
     if (!el) {
       canScrollLeft.value = false;
@@ -46,7 +41,7 @@ export function useHorizontalEdgeFade(
 
   if (layoutAnimating) {
     watch(layoutAnimating, (animating) => {
-      if (!animating && pendingSync) sync();
+      if (!animating) sync();
     });
   }
 

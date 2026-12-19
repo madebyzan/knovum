@@ -12,23 +12,25 @@ import {
 } from "../../../shared/contracts/generated/core/contract-values";
 import type { Preferences as PersistedPreferences } from "../../../shared/contracts/generated/core/Preferences";
 
+function migrateLegacyNumericKey(
+  workbench: Record<string, unknown>,
+  legacyKey: string,
+  targetKey: string,
+): void {
+  if (!(legacyKey in workbench)) return;
+  if (workbench[targetKey] == null && typeof workbench[legacyKey] === "number") {
+    workbench[targetKey] = workbench[legacyKey];
+  }
+  delete workbench[legacyKey];
+}
+
 function normalizeLegacyWorkbench(raw: unknown): unknown {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw;
   const candidate = raw as Record<string, unknown>;
   if (!("sidebarWidth" in candidate) && !("rightSidebarWidth" in candidate)) return raw;
   const next = { ...candidate };
-  if ("sidebarWidth" in next) {
-    if (next.sidebarWidthPx == null && typeof next.sidebarWidth === "number") {
-      next.sidebarWidthPx = next.sidebarWidth;
-    }
-    delete next.sidebarWidth;
-  }
-  if ("rightSidebarWidth" in next) {
-    if (next.rightSidebarWidthPx == null && typeof next.rightSidebarWidth === "number") {
-      next.rightSidebarWidthPx = next.rightSidebarWidth;
-    }
-    delete next.rightSidebarWidth;
-  }
+  migrateLegacyNumericKey(next, "sidebarWidth", "sidebarWidthPx");
+  migrateLegacyNumericKey(next, "rightSidebarWidth", "rightSidebarWidthPx");
   return next;
 }
 

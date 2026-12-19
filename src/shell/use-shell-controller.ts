@@ -1,4 +1,3 @@
-import { useTimeoutFn } from "@vueuse/core";
 import { clamp } from "es-toolkit";
 import { computed, nextTick, provide, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
@@ -8,17 +7,8 @@ import { workspaceRightSidebarKey } from "../shared/contracts/workspace-right-si
 import { workspaceSidebarKey } from "../shared/contracts/workspace-sidebar";
 import { useShellCommands } from "./commands/use-shell-commands";
 import { useResponsiveSidebarGuard } from "./layout/use-responsive-sidebar-guard";
+import { useSidebarPreview } from "./layout/use-sidebar-preview";
 import { useWorkbenchLayoutPreferences } from "./layout/use-workbench-layout-preferences";
-
-/**
- * Single-source hover-intent timings (no lockable armed-boolean state machine):
- * - Open delay (180ms) prevents hover preview from popping before a direct pin click.
- * - Close delay (220ms) gives natural slack when moving between edge/controls and sidebar.
- * - Collapse cooldown (320ms > 240ms CSS motion) prevents immediate re-trigger after collapsing.
- */
-const PREVIEW_OPEN_DELAY_MS = 180;
-const PREVIEW_CLOSE_DELAY_MS = 220;
-const SIDEBAR_COLLAPSE_COOLDOWN_MS = 320;
 
 export function useShellController(
   workspace: WorkspaceDefinition,
@@ -47,10 +37,6 @@ export function useShellController(
     () => rightSidebarRequested.value && workspace.rightSidebarAvailable.value,
   );
   const rightSidebarExpanded = shallowRef(false);
-  const sidebarPreview = shallowRef(false);
-  const pointerInSidebar = shallowRef(false);
-  const pointerInTrigger = shallowRef(false);
-  let sidebarPreviewSuppressUntil = 0;
 
   /** Keep the right sidebar subtree warm once opened so reopen never stalls slide motion. */
   const rightSidebarEverOpened = shallowRef(rightSidebarOpen.value);
@@ -73,100 +59,42 @@ export function useShellController(
     () => workspace.rightSidebarAvailable.value && (rightSidebarOpen.value || rightSidebarEverOpened.value),
   );
 
-  const { start: startSidebarPreviewOpen, stop: cancelSidebarPreviewOpen } = useTimeoutFn(
-    () => {
-      if (effectiveSidebarPinned.value || Date.now() < sidebarPreviewSuppressUntil) return;
-      if (pointerInTrigger.value || pointerInSidebar.value) {
-        pointerInTrigger.value = false;
-        sidebarPreview.value = true;
-      }
-    },
-    PREVIEW_OPEN_DELAY_MS,
-    { immediate: false },
-  );
-  const { start: startSidebarPreviewClose, stop: cancelSidebarPreviewClose } = useTimeoutFn(
-    () => {
-      if (!pointerInSidebar.value && !pointerInTrigger.value) sidebarPreview.value = false;
-    },
-    PREVIEW_CLOSE_DELAY_MS,
-    { immediate: false },
-  );
-
   const { effectiveSidebarPinned, evaluateBudget, reclaimLeftSidebar } = useResponsiveSidebarGuard({
     sidebarPinned,
     sidebarWidthPx,
     rightSidebarOpen,
     rightSidebarWidthPx,
-    closeSidebarPreview,
     closeRightSidebar,
   });
+
+  const {
+    previewOpen: sidebarPreview,
+    enterZone: enterSidebarPreviewZone,
+    leaveZone: leaveSidebarPreviewZone,
+    closePreview: closeSidebarPreview,
+    resetForPin: resetSidebarPreviewForPin,
+    beginCollapseCooldown: beginSidebarCollapseCooldown,
+  } = useSidebarPreview({ pinned: effectiveSidebarPinned });
 
   function toggleSidebar() {
     if (reclaimLeftSidebar()) return;
     setSidebarPinned(!effectiveSidebarPinned.value);
   }
   function collapseSidebarWithCooldown() {
-    pointerInSidebar.value = false;
-    pointerInTrigger.value = false;
-    sidebarPreviewSuppressUntil = Date.now() + SIDEBAR_COLLAPSE_COOLDOWN_MS;
-    cancelSidebarPreviewOpen();
+    beginSidebarCollapseCooldown();
     setSidebarPinned(false);
   }
   function toggleSidebarFromControl() {
-    cancelSidebarPreviewOpen();
     if (sidebarPinned.value) return collapseSidebarWithCooldown();
     setSidebarPinned(true);
   }
   function setSidebarPinned(value: boolean) {
-    cancelSidebarPreviewOpen();
-    cancelSidebarPreviewClose();
+    if (value) resetSidebarPreviewForPin();
+    else closeSidebarPreview();
     sidebarPinned.value = value;
-    sidebarPreview.value = false;
-    if (value) sidebarPreviewSuppressUntil = 0;
     persist();
   }
   const setSidebarWidth = (value: number) => (sidebarWidthPx.value = Math.round(value));
-  function openSidebarPreview() {
-    pointerInTrigger.value = true;
-    if (effectiveSidebarPinned.value || Date.now() < sidebarPreviewSuppressUntil) return;
-    cancelSidebarPreviewClose();
-    if (!sidebarPreview.value) startSidebarPreviewOpen();
-  }
-  function enterSidebarSurface() {
-    pointerInTrigger.value = false;
-    pointerInSidebar.value = true;
-    cancelSidebarPreviewOpen();
-    if (!effectiveSidebarPinned.value && sidebarPreview.value) cancelSidebarPreviewClose();
-  }
-  function leaveSidebarSurface() {
-    pointerInSidebar.value = false;
-    cancelSidebarPreviewOpen();
-    scheduleSidebarPreviewClose();
-  }
-  function leaveSidebarTrigger() {
-    pointerInTrigger.value = false;
-    cancelSidebarPreviewOpen();
-    scheduleSidebarPreviewClose();
-  }
-  function scheduleSidebarPreviewClose() {
-    cancelSidebarPreviewOpen();
-    const canClose =
-      !effectiveSidebarPinned.value &&
-      !pointerInSidebar.value &&
-      !pointerInTrigger.value &&
-      sidebarPreview.value;
-    if (canClose) {
-      cancelSidebarPreviewClose();
-      startSidebarPreviewClose();
-    }
-  }
-  function closeSidebarPreview() {
-    pointerInSidebar.value = false;
-    pointerInTrigger.value = false;
-    cancelSidebarPreviewOpen();
-    cancelSidebarPreviewClose();
-    sidebarPreview.value = false;
-  }
   function toggleRightSidebar() {
     if (!toValue(workspaceActive) || !workspace.rightSidebarAvailable.value) return;
     if (!rightSidebarOpen.value) workspace.openDefaultRightSidebar();
@@ -208,6 +136,7 @@ export function useShellController(
     pinned: effectiveSidebarPinned,
     reveal: () => setSidebarPinned(true),
     collapse: () => setSidebarPinned(false),
+    dismissPreview: closeSidebarPreview,
   };
   provide(workspaceRightSidebarKey, rightSidebar);
   provide(workspaceSidebarKey, sidebar);
@@ -242,11 +171,8 @@ export function useShellController(
     setSidebarWidth,
     setRightSidebarWidth,
     persistLayout: persist,
-    openSidebarPreview,
-    enterSidebarSurface,
-    leaveSidebarSurface,
-    armSidebarPreview: leaveSidebarTrigger,
-    scheduleSidebarPreviewClose,
+    enterSidebarPreviewZone,
+    leaveSidebarPreviewZone,
     closeSidebarPreview,
     toggleRightSidebar,
     closeRightSidebar,

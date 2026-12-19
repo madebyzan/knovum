@@ -69,12 +69,22 @@
   pointer-events: none;
 }
 
-.workspace-header-controls :deep(button),
-.workspace-header-controls :deep(input),
-.workspace-header-controls :deep(select),
-.workspace-header-controls :deep(textarea),
+.workspace-header-controls :deep(button:not(:disabled)),
+.workspace-header-controls :deep(input:not(:disabled)),
+.workspace-header-controls :deep(select:not(:disabled)),
+.workspace-header-controls :deep(textarea:not(:disabled)),
 .workspace-header-controls :deep(a) {
   pointer-events: auto;
+}
+
+.workspace-toolbar-leading {
+  pointer-events: auto;
+  will-change: transform;
+  transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
+}
+
+.workspace-toolbar-leading.is-sash-dragging {
+  transition: none;
 }
 
 .workspace-sidebar-surface {
@@ -110,7 +120,7 @@
   inset-block: 0;
   right: 0;
   z-index: 25;
-  overflow: hidden;
+  overflow: clip;
   background-color: var(--color-surface-panel);
   will-change: transform;
   transition: transform var(--knovum-panel-motion-duration) var(--knovum-panel-motion-easing);
@@ -154,6 +164,7 @@
   .workspace-right-sidebar-slot,
   .workspace-header-trailing,
   .workspace-right-toggle-slot,
+  .workspace-toolbar-leading,
   .workspace-right-sidebar-slot.is-expanded {
     transition: none;
     animation: none;

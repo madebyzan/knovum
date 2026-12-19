@@ -8,7 +8,6 @@ interface ResponsiveSidebarGuardOptions {
   sidebarWidthPx: MaybeRefOrGetter<number>;
   rightSidebarOpen: MaybeRefOrGetter<boolean>;
   rightSidebarWidthPx: MaybeRefOrGetter<number>;
-  closeSidebarPreview: () => void;
   closeRightSidebar: () => void;
 }
 
@@ -39,10 +38,7 @@ export function useResponsiveSidebarGuard(options: ResponsiveSidebarGuardOptions
       return;
     }
     if (isBelowMainWorkspaceBudget()) {
-      if (!sidebarAutoCollapsed.value) {
-        sidebarAutoCollapsed.value = true;
-        options.closeSidebarPreview();
-      }
+      sidebarAutoCollapsed.value = true;
       return;
     }
     sidebarAutoCollapsed.value = false;

@@ -18,7 +18,6 @@ describe("responsive sidebar guard", () => {
     setViewportWidth(1280);
     const sidebarPinned = ref(true);
     const rightSidebarOpen = ref(true);
-    const closePreview = vi.fn<() => void>();
     const closeRight = vi.fn<() => void>();
     const scope = effectScope();
     const guard = scope.run(() =>
@@ -27,12 +26,10 @@ describe("responsive sidebar guard", () => {
         sidebarWidthPx: ref(240),
         rightSidebarOpen,
         rightSidebarWidthPx: ref(360),
-        closeSidebarPreview: closePreview,
         closeRightSidebar: closeRight,
       }),
     )!;
     await nextTick();
-    expect(closePreview).not.toHaveBeenCalled();
     expect(guard.effectiveSidebarPinned.value).toBe(true);
     expect(sidebarPinned.value).toBe(true);
     scope.stop();
@@ -42,7 +39,6 @@ describe("responsive sidebar guard", () => {
     setViewportWidth(1280);
     const sidebarPinned = ref(true);
     const rightSidebarOpen = ref(false);
-    const closePreview = vi.fn<() => void>();
     const closeRight = vi.fn<() => void>(() => {
       rightSidebarOpen.value = false;
     });
@@ -53,7 +49,6 @@ describe("responsive sidebar guard", () => {
         sidebarWidthPx: ref(240),
         rightSidebarOpen,
         rightSidebarWidthPx: ref(360),
-        closeSidebarPreview: closePreview,
         closeRightSidebar: closeRight,
       }),
     )!;
@@ -65,7 +60,6 @@ describe("responsive sidebar guard", () => {
 
     rightSidebarOpen.value = true;
     await nextTick();
-    expect(closePreview).toHaveBeenCalledTimes(1);
     expect(guard.effectiveSidebarPinned.value).toBe(false);
     expect(sidebarPinned.value).toBe(true);
 

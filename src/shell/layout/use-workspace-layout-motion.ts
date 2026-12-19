@@ -23,11 +23,14 @@ interface WorkspaceLayoutMotionElements {
 interface WorkspaceLayoutMotionCallbacks {
   onMotionChange(animating: boolean): void;
   onExitRightSidebarExpanded(): void;
+  onCloseSidebarPreview(): void;
 }
 
 const RIGHT_TOGGLE_SLOT_PX = 32; // 1.75rem width + 0.25rem margin-left
 const TRANSITION_SAFETY_MS = PANEL_MOTION.durationMs + 80;
-const COLLAPSED_CONTROLS_WIDTH_CSS = "calc(var(--knovum-titlebar-navigation-padding-start) + 6rem)";
+const COLLAPSED_CONTROLS_EXTRA_CSS = "6rem";
+const COLLAPSED_CONTROLS_WIDTH_CSS = `calc(var(--knovum-titlebar-navigation-padding-start) + ${COLLAPSED_CONTROLS_EXTRA_CSS})`;
+const WINDOW_CONTROLS_MIN_WIDTH_PX = 180;
 
 /**
  * Pure GPU-compositor stationary-stage layout controller (Figma / Apple Freeform architecture).
@@ -136,24 +139,35 @@ export function useWorkspaceLayoutMotion(
     },
   );
 
-  const windowControlsStyle = computed(() => {
-    if (!sidebarVisible.value) return { width: COLLAPSED_CONTROLS_WIDTH_CSS };
-    const widthPx = props.sidebarPinned ? Math.max(effectiveLeading.value, 160) : props.sidebarWidthPx;
-    return { width: `${widthPx}px` };
-  });
+  const windowControlsExpandedWidthPx = computed(() =>
+    props.sidebarPinned
+      ? Math.max(effectiveLeading.value, WINDOW_CONTROLS_MIN_WIDTH_PX)
+      : Math.max(props.sidebarWidthPx, WINDOW_CONTROLS_MIN_WIDTH_PX),
+  );
+
+  const windowControlsStyle = computed(() => ({
+    "--workspace-controls-expanded-width": `${windowControlsExpandedWidthPx.value}px`,
+    width: `${windowControlsExpandedWidthPx.value}px`,
+  }));
+
+  const toolbarLeadingStyle = computed(() => ({
+    transform: sidebarVisible.value
+      ? "translate3d(0, 0, 0)"
+      : `translate3d(calc(var(--knovum-titlebar-navigation-padding-start) + ${COLLAPSED_CONTROLS_EXTRA_CSS} - var(--workspace-controls-expanded-width)), 0, 0)`,
+  }));
+
+  const headerTrailingShiftPx = computed(() =>
+    effectiveTrailing.value > 0 ? Math.max(0, effectiveTrailing.value - RIGHT_TOGGLE_SLOT_PX) : 0,
+  );
 
   const stageTabsStyle = computed(() => ({
     paddingLeft: props.sidebarPinned ? `${effectiveLeading.value + 8}px` : COLLAPSED_CONTROLS_WIDTH_CSS,
-    paddingRight: `${Math.max(8, effectiveTrailing.value)}px`,
+    paddingRight: headerTrailingShiftPx.value > 0 ? `${headerTrailingShiftPx.value}px` : undefined,
   }));
 
-  const headerTrailingStyle = computed(() => {
-    const shift =
-      effectiveTrailing.value > 0 ? Math.max(0, effectiveTrailing.value - RIGHT_TOGGLE_SLOT_PX) : 0;
-    return {
-      transform: `translate3d(${-shift}px, 0, 0)`,
-    };
-  });
+  const headerTrailingStyle = computed(() => ({
+    transform: `translate3d(${-headerTrailingShiftPx.value}px, 0, 0)`,
+  }));
 
   const leadingSidebarStyle = computed(() => ({
     transform: `translate3d(${props.edges.sidebar - props.sidebarWidthPx - leadingOvershoot.value.offsetPx}px, 0, 0)`,
@@ -188,22 +202,22 @@ export function useWorkspaceLayoutMotion(
   }
 
   function handleEscapeKey(event: KeyboardEvent) {
-    if (
-      event.key !== "Escape" ||
-      event.defaultPrevented ||
-      event.isComposing ||
-      !props.rightSidebarExpanded
-    ) {
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+    if (props.rightSidebarExpanded) {
+      event.preventDefault();
+      callbacks.onExitRightSidebarExpanded();
       return;
     }
-    event.preventDefault();
-    callbacks.onExitRightSidebarExpanded();
+    if (props.sidebarPreview && !props.sidebarPinned) {
+      event.preventDefault();
+      callbacks.onCloseSidebarPreview();
+    }
   }
 
   watch(
-    () => props.rightSidebarExpanded,
-    (expanded) => {
-      if (expanded) globalThis.addEventListener("keydown", handleEscapeKey);
+    () => props.rightSidebarExpanded || (props.sidebarPreview && !props.sidebarPinned),
+    (active) => {
+      if (active) globalThis.addEventListener("keydown", handleEscapeKey);
       else globalThis.removeEventListener("keydown", handleEscapeKey);
     },
     { immediate: true },
@@ -228,6 +242,7 @@ export function useWorkspaceLayoutMotion(
     effectiveLeading,
     effectiveTrailing,
     windowControlsStyle,
+    toolbarLeadingStyle,
     stageTabsStyle,
     headerTrailingStyle,
     leadingSidebarStyle,

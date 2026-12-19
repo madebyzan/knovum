@@ -206,7 +206,7 @@ impl Drop for LeasedProcess {
 }
 
 enum IdleSlot {
-    Ready(ResidentProcess),
+    Ready(Box<ResidentProcess>),
     Preparing(tokio::sync::futures::OwnedNotified),
     Empty,
 }
@@ -215,7 +215,7 @@ fn claim_idle_slot() -> IdleSlot {
     let mut state = pool_state();
     if let Some(resident) = state.idle.take() {
         state.generation = state.generation.wrapping_add(1);
-        return IdleSlot::Ready(resident);
+        return IdleSlot::Ready(Box::new(resident));
     }
     if let Some(notify) = state.preparing.as_ref() {
         return IdleSlot::Preparing(Arc::clone(notify).notified_owned());
@@ -232,11 +232,11 @@ pub(crate) async fn acquire(
     host: Arc<dyn Host>,
 ) -> Result<LeasedProcess, String> {
     let cached = match claim_idle_slot() {
-        IdleSlot::Ready(resident) => Some(resident),
+        IdleSlot::Ready(resident) => Some(*resident),
         IdleSlot::Preparing(notified) => {
             notified.await;
             match claim_idle_slot() {
-                IdleSlot::Ready(resident) => Some(resident),
+                IdleSlot::Ready(resident) => Some(*resident),
                 IdleSlot::Preparing(_) | IdleSlot::Empty => None,
             }
         }

@@ -43,11 +43,8 @@ const {
   setSidebarWidth,
   setRightSidebarWidth,
   persistLayout,
-  openSidebarPreview,
-  enterSidebarSurface,
-  leaveSidebarSurface,
-  armSidebarPreview,
-  scheduleSidebarPreviewClose,
+  enterSidebarPreviewZone,
+  leaveSidebarPreviewZone,
   closeSidebarPreview,
 } = useShellController(props.workspace, workspaceActive, (pane) => emit("openSettings", pane));
 function handleToggleSidebarFromControl() {
@@ -82,7 +79,7 @@ provide(
 <template>
   <div
     v-if="!workspaceActive"
-    class="absolute inset-0 z-10 h-full min-h-0 w-full min-w-0 overflow-hidden bg-surface-canvas"
+    class="absolute inset-0 z-10 h-full min-h-0 w-full min-w-0 overflow-clip bg-surface-canvas"
   >
     <RouterView v-slot="{ Component }">
       <FeatureErrorBoundary :reset-key="route.fullPath">
@@ -94,7 +91,7 @@ provide(
   <div
     v-if="workspaceMounted"
     data-testid="workspace"
-    class="workspace absolute inset-0 flex h-full min-h-0 w-full min-w-0 overflow-hidden bg-surface-chrome transition-colors duration-220 ease-standard select-none"
+    class="workspace absolute inset-0 flex h-full min-h-0 w-full min-w-0 overflow-clip bg-surface-chrome transition-colors duration-220 ease-standard select-none"
     :class="{ 'opacity-0': !workspaceActive }"
     :aria-hidden="!workspaceActive"
     :inert="!workspaceActive"
@@ -118,11 +115,8 @@ provide(
       @set-right-sidebar-width="setRightSidebarWidth"
       @commit-layout="handleCommitLayout"
       @layout-motion-change="layoutMotionActive = $event"
-      @open-sidebar-preview="openSidebarPreview"
-      @enter-sidebar-surface="enterSidebarSurface"
-      @leave-sidebar-surface="leaveSidebarSurface"
-      @cancel-sidebar-preview="armSidebarPreview"
-      @schedule-sidebar-close="scheduleSidebarPreviewClose"
+      @enter-sidebar-preview-zone="enterSidebarPreviewZone"
+      @leave-sidebar-preview-zone="leaveSidebarPreviewZone"
       @close-sidebar-preview="closeSidebarPreview"
       @open-settings="(pane) => emit('openSettings', pane)"
     />

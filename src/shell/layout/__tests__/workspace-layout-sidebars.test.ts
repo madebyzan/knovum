@@ -91,4 +91,10 @@ it("hides unavailable panel controls while retaining the user's requested layout
   available.value = true;
   await nextTick();
   expect(controller.rightSidebarOpen.value).toBe(true);
+
+  // The shell must use overflow-clip rather than overflow-hidden so offscreen translated panels
+  // can never be programmatically scrolled into view by WebKit.
+  const shell = wrapper.find(".workspace-shell");
+  expect(shell.classes()).toContain("overflow-clip");
+  expect(shell.classes()).not.toContain("overflow-hidden");
 });
