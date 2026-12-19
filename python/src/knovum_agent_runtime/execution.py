@@ -16,10 +16,10 @@ from knovum_agent_runtime.contracts.generated.control import (
     AgentExecutionState,
     AgentInterrupt,
 )
-from knovum_agent_runtime.contracts.generated.messages import AgentContentDelta
+from knovum_agent_runtime.contracts.generated.messages import AgentContentDelta, AgentProjection
 from knovum_agent_runtime.control import ExecutionContext
 from knovum_agent_runtime.inputs import execution_input
-from knovum_agent_runtime.projection import ProjectionPublisher, reasoning_text, visible_text
+from knovum_agent_runtime.projection import ProjectionPublisher, export_projection, reasoning_text, visible_text
 from knovum_agent_runtime.transport import Peer
 
 DELTA_COALESCE_SECONDS = 0.016
@@ -80,6 +80,16 @@ class Execution:
     @property
     def is_running(self) -> bool:
         return self.task is not None
+
+    @property
+    def thread_id(self) -> str:
+        return self.request.identity.thread_id
+
+    def matches_identity(self, identity: AgentExecutionIdentity) -> bool:
+        return self.request.identity == identity
+
+    async def export_projection(self, after_checkpoint_id: str | None) -> AgentProjection:
+        return await export_projection(self.graph, self.saver, self.thread_id, after_checkpoint_id)
 
     def pause(self) -> None:
         self.context.is_paused = True

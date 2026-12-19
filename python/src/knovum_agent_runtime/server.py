@@ -24,6 +24,8 @@ from knovum_agent_runtime.contracts.values import GRAPH_VERSION, PROTOCOL_VERSIO
 from knovum_agent_runtime.retention import prune_checkpoints
 from knovum_agent_runtime.transport import HostRejectedError, Peer
 
+SQLITE_BUSY_TIMEOUT_MS = 5000
+
 if TYPE_CHECKING:
     from knovum_agent_runtime.execution import Execution
 
@@ -69,7 +71,7 @@ class Server:
                 return observation
             case "agentRuntime.control":
                 control = parse_parameters(AgentControl, value)
-                if self.execution is None or control.identity != self.execution.request.identity:
+                if self.execution is None or not self.execution.matches_identity(control.identity):
                     raise HostRejectedError(-32000, "agent-runtime-execution-identity-mismatch")
                 if control.operation == AgentControlOperation.cancel:
                     self.execution.cancel()
@@ -78,13 +80,9 @@ class Server:
                 return None
             case "agentRuntime.projection":
                 projection = parse_parameters(AgentProjectionRequest, value)
-                if self.execution is None or projection.thread_id != self.execution.request.identity.thread_id:
+                if self.execution is None or projection.thread_id != self.execution.thread_id:
                     raise HostRejectedError(-32000, "agent-runtime-thread-unbound")
-                from knovum_agent_runtime.projection import export_projection
-
-                return await export_projection(
-                    self.execution.graph, self.execution.saver, projection.thread_id, projection.after_checkpoint_id
-                )
+                return await self.execution.export_projection(projection.after_checkpoint_id)
             case "agentRuntime.pruneThreads":
                 prune = parse_parameters(AgentPruneThreads, value)
                 if self.saver is None or (self.execution is not None and self.execution.is_running):
@@ -111,7 +109,7 @@ class Server:
         await self.saver.setup()
         async with self.saver.lock:
             await self.saver.conn.execute("PRAGMA synchronous=NORMAL")
-            await self.saver.conn.execute("PRAGMA busy_timeout=5000")
+            await self.saver.conn.execute(f"PRAGMA busy_timeout={SQLITE_BUSY_TIMEOUT_MS}")
             await self.saver.conn.execute("PRAGMA cache_size=-16384")
             await self.saver.conn.execute("PRAGMA temp_store=MEMORY")
         # Pre-import the execution graph stack in the background so a warmed idle process is
