@@ -18,19 +18,19 @@ export function useWorkbenchLayoutPreferences() {
   const sidebarPinned = shallowRef(
     restore ? preferences.workbench.sidebarVisible : preferenceDefaults.workbench.sidebarVisible,
   );
-  const sidebarWidth = shallowRef(preferences.workbench.sidebarWidthPx);
+  const sidebarWidthPx = shallowRef(preferences.workbench.sidebarWidthPx);
   const rightSidebarOpen = shallowRef(
     restore ? preferences.workbench.rightSidebarVisible : preferenceDefaults.workbench.rightSidebarVisible,
   );
-  const rightSidebarWidth = shallowRef(preferences.workbench.rightSidebarWidthPx);
+  const rightSidebarWidthPx = shallowRef(preferences.workbench.rightSidebarWidthPx);
 
   function commitPersist() {
     void preferences
       .setWorkbenchLayout({
         sidebarVisible: sidebarPinned.value,
-        sidebarWidthPx: sidebarWidth.value,
+        sidebarWidthPx: sidebarWidthPx.value,
         rightSidebarVisible: rightSidebarOpen.value,
-        rightSidebarWidthPx: rightSidebarWidth.value,
+        rightSidebarWidthPx: rightSidebarWidthPx.value,
       })
       .catch((error) => {
         toast.error(t("shell.layout.saveFailed"), { id: "workbench-layout-save-failed" });
@@ -44,5 +44,5 @@ export function useWorkbenchLayoutPreferences() {
 
   onScopeDispose(() => schedulePersist.flush());
 
-  return { sidebarPinned, sidebarWidth, rightSidebarOpen, rightSidebarWidth, persist };
+  return { sidebarPinned, sidebarWidthPx, rightSidebarOpen, rightSidebarWidthPx, persist };
 }

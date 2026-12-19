@@ -29,16 +29,16 @@ export function useShellController(
   const shortcutsOpen = shallowRef(false);
   const {
     sidebarPinned,
-    sidebarWidth,
+    sidebarWidthPx,
     rightSidebarOpen: rightSidebarRequested,
-    rightSidebarWidth,
+    rightSidebarWidthPx,
     persist,
   } = useWorkbenchLayoutPreferences();
   const initialRightWidth =
-    rightSidebarWidth.value === preferenceDefaults.workbench.rightSidebarWidthPx
+    rightSidebarWidthPx.value === preferenceDefaults.workbench.rightSidebarWidthPx
       ? workspace.rightSidebarLayout.defaultWidthPx
-      : rightSidebarWidth.value;
-  rightSidebarWidth.value = clamp(
+      : rightSidebarWidthPx.value;
+  rightSidebarWidthPx.value = clamp(
     Math.round(initialRightWidth),
     workspace.rightSidebarLayout.minWidthPx,
     workspace.rightSidebarLayout.maxWidthPx,
@@ -94,9 +94,9 @@ export function useShellController(
 
   const { effectiveSidebarPinned, evaluateBudget, reclaimLeftSidebar } = useResponsiveSidebarGuard({
     sidebarPinned,
-    sidebarWidth,
+    sidebarWidthPx,
     rightSidebarOpen,
-    rightSidebarWidth,
+    rightSidebarWidthPx,
     closeSidebarPreview,
     closeRightSidebar,
   });
@@ -125,7 +125,7 @@ export function useShellController(
     if (value) sidebarPreviewSuppressUntil = 0;
     persist();
   }
-  const setSidebarWidth = (value: number) => (sidebarWidth.value = Math.round(value));
+  const setSidebarWidth = (value: number) => (sidebarWidthPx.value = Math.round(value));
   function openSidebarPreview() {
     pointerInTrigger.value = true;
     if (effectiveSidebarPinned.value || Date.now() < sidebarPreviewSuppressUntil) return;
@@ -179,7 +179,7 @@ export function useShellController(
     rightSidebarRequested.value = true;
     persist();
   }
-  const setRightSidebarWidth = (value: number) => (rightSidebarWidth.value = Math.round(value));
+  const setRightSidebarWidth = (value: number) => (rightSidebarWidthPx.value = Math.round(value));
   function closeRightSidebar() {
     rightSidebarExpanded.value = false;
     rightSidebarRequested.value = false;
@@ -229,12 +229,12 @@ export function useShellController(
     effectiveSidebarPinned,
     evaluateBudget,
     reclaimLeftSidebar,
-    sidebarWidth,
+    sidebarWidthPx,
     sidebarPreview,
     rightSidebarOpen,
     rightSidebarExpanded,
     rightSidebarContentMounted,
-    rightSidebarWidth,
+    rightSidebarWidthPx,
     commands,
     toggleSidebarFromControl,
     collapseSidebarFromSash: collapseSidebarWithCooldown,

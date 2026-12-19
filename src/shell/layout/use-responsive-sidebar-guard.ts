@@ -5,9 +5,9 @@ const MIN_MAIN_WORKSPACE_WIDTH = 480;
 
 interface ResponsiveSidebarGuardOptions {
   sidebarPinned: MaybeRefOrGetter<boolean>;
-  sidebarWidth: MaybeRefOrGetter<number>;
+  sidebarWidthPx: MaybeRefOrGetter<number>;
   rightSidebarOpen: MaybeRefOrGetter<boolean>;
-  rightSidebarWidth: MaybeRefOrGetter<number>;
+  rightSidebarWidthPx: MaybeRefOrGetter<number>;
   closeSidebarPreview: () => void;
   closeRightSidebar: () => void;
 }
@@ -28,7 +28,7 @@ export function useResponsiveSidebarGuard(options: ResponsiveSidebarGuardOptions
     const viewportWidth = globalThis.innerWidth;
     if (!Number.isFinite(viewportWidth) || viewportWidth <= 0) return false;
     return (
-      viewportWidth - toValue(options.sidebarWidth) - toValue(options.rightSidebarWidth) <
+      viewportWidth - toValue(options.sidebarWidthPx) - toValue(options.rightSidebarWidthPx) <
       MIN_MAIN_WORKSPACE_WIDTH
     );
   }

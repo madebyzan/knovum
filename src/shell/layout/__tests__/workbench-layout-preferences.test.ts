@@ -29,9 +29,9 @@ describe("useWorkbenchLayoutPreferences", () => {
     const scope = effectScope();
     const layout = scope.run(() => useWorkbenchLayoutPreferences())!;
     expect(layout.sidebarPinned.value).toBe(false);
-    expect(layout.sidebarWidth.value).toBe(260);
+    expect(layout.sidebarWidthPx.value).toBe(260);
     expect(layout.rightSidebarOpen.value).toBe(true);
-    expect(layout.rightSidebarWidth.value).toBe(420);
+    expect(layout.rightSidebarWidthPx.value).toBe(420);
     scope.stop();
   });
 
@@ -48,9 +48,9 @@ describe("useWorkbenchLayoutPreferences", () => {
     const scope = effectScope();
     const layout = scope.run(() => useWorkbenchLayoutPreferences())!;
     expect(layout.sidebarPinned.value).toBe(preferenceDefaults.workbench.sidebarVisible);
-    expect(layout.sidebarWidth.value).toBe(260);
+    expect(layout.sidebarWidthPx.value).toBe(260);
     expect(layout.rightSidebarOpen.value).toBe(preferenceDefaults.workbench.rightSidebarVisible);
-    expect(layout.rightSidebarWidth.value).toBe(420);
+    expect(layout.rightSidebarWidthPx.value).toBe(420);
     scope.stop();
   });
 });

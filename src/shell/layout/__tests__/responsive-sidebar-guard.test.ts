@@ -24,9 +24,9 @@ describe("responsive sidebar guard", () => {
     const guard = scope.run(() =>
       useResponsiveSidebarGuard({
         sidebarPinned,
-        sidebarWidth: ref(240),
+        sidebarWidthPx: ref(240),
         rightSidebarOpen,
-        rightSidebarWidth: ref(360),
+        rightSidebarWidthPx: ref(360),
         closeSidebarPreview: closePreview,
         closeRightSidebar: closeRight,
       }),
@@ -50,9 +50,9 @@ describe("responsive sidebar guard", () => {
     const guard = scope.run(() =>
       useResponsiveSidebarGuard({
         sidebarPinned,
-        sidebarWidth: ref(240),
+        sidebarWidthPx: ref(240),
         rightSidebarOpen,
-        rightSidebarWidth: ref(360),
+        rightSidebarWidthPx: ref(360),
         closeSidebarPreview: closePreview,
         closeRightSidebar: closeRight,
       }),

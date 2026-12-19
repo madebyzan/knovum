@@ -28,12 +28,12 @@ const {
   effectiveSidebarPinned,
   evaluateBudget,
   reclaimLeftSidebar,
-  sidebarWidth,
+  sidebarWidthPx,
   sidebarPreview,
   rightSidebarOpen,
   rightSidebarExpanded,
   rightSidebarContentMounted,
-  rightSidebarWidth,
+  rightSidebarWidthPx,
   commands,
   toggleSidebarFromControl,
   collapseSidebarFromSash,
@@ -69,9 +69,9 @@ provide(
  * eliminating per-frame AppShell/WorkspaceLayout VNode diffs on heavy 100-1000+ node canvases.
  */
 const edges = computed<WorkspaceEdges>(() => ({
-  leading: effectiveSidebarPinned.value ? sidebarWidth.value : 0,
-  sidebar: effectiveSidebarPinned.value || sidebarPreview.value ? sidebarWidth.value : 0,
-  trailing: rightSidebarOpen.value ? rightSidebarWidth.value : 0,
+  leading: effectiveSidebarPinned.value ? sidebarWidthPx.value : 0,
+  sidebar: effectiveSidebarPinned.value || sidebarPreview.value ? sidebarWidthPx.value : 0,
+  trailing: rightSidebarOpen.value ? rightSidebarWidthPx.value : 0,
 }));
 provide(
   workspaceLayoutMotionKey,
@@ -102,12 +102,12 @@ provide(
     <WorkspaceLayout
       :workspace="workspace"
       :sidebar-pinned="effectiveSidebarPinned"
-      :sidebar-width-px="sidebarWidth"
+      :sidebar-width-px="sidebarWidthPx"
       :sidebar-preview="sidebarPreview"
       :right-sidebar-open="rightSidebarOpen"
       :right-sidebar-expanded="rightSidebarExpanded"
       :right-sidebar-content-mounted="rightSidebarContentMounted"
-      :right-sidebar-width-px="rightSidebarWidth"
+      :right-sidebar-width-px="rightSidebarWidthPx"
       :edges="edges"
       @toggle-sidebar="handleToggleSidebarFromControl"
       @collapse-sidebar="collapseSidebarFromSash"
