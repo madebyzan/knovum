@@ -1,5 +1,6 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use ts_rs::TS;
 
 #[derive(Clone, Debug, Deserialize, Serialize, JsonSchema, TS)]
@@ -174,4 +175,40 @@ pub struct KnowledgeMatchResponse {
     pub duplicates: Vec<DuplicateNodeMatch>,
     pub related: Vec<SemanticNodeMatch>,
     pub objects: Vec<KnowledgeObjectMatch>,
+}
+
+pub(super) const MAX_CODE_PREVIEW_BYTES: usize = 512 * 1024;
+
+pub(crate) struct AuthorizedSpace {
+    pub(crate) id: String,
+    pub(crate) title: String,
+}
+
+pub(crate) struct PreparedCapture {
+    pub(crate) kind: &'static str,
+    pub(crate) title: String,
+    pub(crate) width: f64,
+    pub(crate) height: f64,
+    pub(crate) data: Value,
+    pub(crate) created_asset_path: Option<String>,
+}
+
+pub(crate) fn sanitize_tags(tags: &[String]) -> Result<Vec<String>, String> {
+    if tags.len() > 64 {
+        return Err("Capture supports at most 64 tags".into());
+    }
+    let mut cleaned = Vec::new();
+    for tag in tags {
+        let trimmed = tag.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if trimmed.encode_utf16().count() > 80 {
+            return Err("Tag exceeds maximum length of 80 characters".into());
+        }
+        if !cleaned.iter().any(|existing: &String| existing == trimmed) {
+            cleaned.push(trimmed.to_owned());
+        }
+    }
+    Ok(cleaned)
 }

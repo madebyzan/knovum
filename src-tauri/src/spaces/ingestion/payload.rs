@@ -2,7 +2,9 @@ use serde_json::{json, Value};
 use tauri::AppHandle;
 
 use super::{
-    contracts::{CaptureContent, WebpageSectionInput},
+    contracts::{
+        sanitize_tags, CaptureContent, PreparedCapture, WebpageSectionInput, MAX_CODE_PREVIEW_BYTES,
+    },
     media_payload::{
         persist_asset_bytes, pick_title, prepare_image_from_url, sanitize_file_name, truncate_utf8,
     },
@@ -11,16 +13,6 @@ use super::{
 use crate::foundation::app_error::AppError;
 
 const MAX_CODE_BYTES: usize = 4 * 1024 * 1024;
-pub(super) const MAX_CODE_PREVIEW_BYTES: usize = 512 * 1024;
-
-pub(crate) struct PreparedCapture {
-    pub(crate) kind: &'static str,
-    pub(crate) title: String,
-    pub(crate) width: f64,
-    pub(crate) height: f64,
-    pub(crate) data: Value,
-    pub(crate) created_asset_path: Option<String>,
-}
 
 pub(super) fn extract_dedup_url(content: &CaptureContent) -> Result<Option<String>, AppError> {
     let CaptureContent::Webpage {
@@ -281,26 +273,6 @@ fn set_optional_field(object: &mut Value, key: &str, value: Option<&str>) {
     if let Some(trimmed) = value.map(str::trim).filter(|v| !v.is_empty()) {
         object[key] = json!(trimmed);
     }
-}
-
-pub(crate) fn sanitize_tags(tags: &[String]) -> Result<Vec<String>, String> {
-    if tags.len() > 64 {
-        return Err("Capture supports at most 64 tags".into());
-    }
-    let mut cleaned = Vec::new();
-    for tag in tags {
-        let trimmed = tag.trim();
-        if trimmed.is_empty() {
-            continue;
-        }
-        if trimmed.encode_utf16().count() > 80 {
-            return Err("Tag exceeds maximum length of 80 characters".into());
-        }
-        if !cleaned.iter().any(|existing: &String| existing == trimmed) {
-            cleaned.push(trimmed.to_owned());
-        }
-    }
-    Ok(cleaned)
 }
 
 fn code_extension(language: &str) -> &'static str {

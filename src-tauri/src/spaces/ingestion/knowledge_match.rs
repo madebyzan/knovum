@@ -6,7 +6,8 @@ use tauri::AppHandle;
 
 use super::{
     contracts::{
-        DuplicateNodeMatch, KnowledgeMatchRequest, KnowledgeMatchResponse, SemanticNodeMatch,
+        AuthorizedSpace, DuplicateNodeMatch, KnowledgeMatchRequest, KnowledgeMatchResponse,
+        SemanticNodeMatch,
     },
     object_match::match_knowledge_objects,
     url_normalize::normalize_url,
@@ -18,11 +19,6 @@ use crate::{
         queries::knowledge_projection::{self, SearchFilter, SearchOutputMode},
     },
 };
-
-pub(crate) struct AuthorizedSpace {
-    pub(crate) id: String,
-    pub(crate) title: String,
-}
 
 pub(crate) async fn match_knowledge(
     app: &AppHandle,

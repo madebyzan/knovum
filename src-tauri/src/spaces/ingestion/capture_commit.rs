@@ -4,7 +4,10 @@ use sqlx::{Row, Sqlite, SqlitePool, Transaction};
 use tauri::{AppHandle, Emitter};
 use uuid::Uuid;
 
-use super::{contracts::CaptureOutcome, payload::PreparedCapture, url_normalize::normalize_url};
+use super::{
+    contracts::{CaptureOutcome, PreparedCapture},
+    url_normalize::normalize_url,
+};
 use crate::{
     foundation::app_error::AppError,
     spaces::{

@@ -5,7 +5,7 @@ use sha2::{Digest, Sha256};
 use tauri::AppHandle;
 use uuid::Uuid;
 
-use super::payload::{sanitize_tags, PreparedCapture, MAX_CODE_PREVIEW_BYTES};
+use super::contracts::{sanitize_tags, PreparedCapture, MAX_CODE_PREVIEW_BYTES};
 use crate::{
     file_inspection::{classify_file, inspect_file, ResourceClassification},
     foundation::{app_error::AppError, local_http::StreamedBodyFile},

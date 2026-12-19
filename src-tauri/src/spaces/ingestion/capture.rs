@@ -7,7 +7,9 @@ use tauri::AppHandle;
 pub(crate) use super::capture_commit::{cleanup_asset, find_duplicate_website_in_tx};
 use super::{
     capture_commit::{finalize_prepared_capture, CommitCaptureParams},
-    contracts::{BinaryCaptureRequest, CaptureContent, CaptureOutcome, CaptureRequest},
+    contracts::{
+        sanitize_tags, BinaryCaptureRequest, CaptureContent, CaptureOutcome, CaptureRequest,
+    },
     media_payload, payload,
     url_normalize::normalize_url,
 };
@@ -30,7 +32,7 @@ pub(crate) async fn preflight_binary_capture(
     let pool = db::pool(app).await?;
     resolve_target_space(pool, request.space_id.as_deref(), allowed_space_ids).await?;
     scoped_mutation_id(actor_id, request.idempotency_key.as_deref())?;
-    payload::sanitize_tags(&request.tags)?;
+    sanitize_tags(&request.tags)?;
     Ok(())
 }
 

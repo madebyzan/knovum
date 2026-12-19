@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use serde_json::Value;
 use sqlx::{types::Json, Executor, Row, Sqlite};
 
-use super::{contracts::KnowledgeObjectMatch, knowledge_match::AuthorizedSpace};
+use super::contracts::{AuthorizedSpace, KnowledgeObjectMatch};
 use crate::{foundation::app_error::AppError, spaces::db};
 
 pub(crate) async fn match_knowledge_objects<'e, E>(
