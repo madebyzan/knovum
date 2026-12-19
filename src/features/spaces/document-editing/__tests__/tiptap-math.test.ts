@@ -62,8 +62,8 @@ describe("tiptap math (KaTeX live in-place editing)", () => {
     expect(readLatex(inlineMath)).toBe("E = mc^2");
     expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ kind: "inline", latex: "E = mc^2" }));
 
-    expect(validateKatexSyntax("E = mc^2", false)).toBeNull();
-    expect(validateKatexSyntax("\\frac{1}{", true)).not.toBeNull();
+    expect(validateKatexSyntax("E = mc^2", "inline")).toBeNull();
+    expect(validateKatexSyntax("\\frac{1}{", "block")).not.toBeNull();
     editor.destroy();
   });
 });

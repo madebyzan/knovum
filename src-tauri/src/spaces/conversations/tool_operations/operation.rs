@@ -1,5 +1,5 @@
 use crate::{
-    extensions::{contracts::McpToolPolicy, mcp::invocation::InvocationObservation},
+    extensions::{contracts::McpToolPolicy, mcp_invocation::InvocationObservation},
     spaces::{db, runs},
 };
 use serde_json::Value;

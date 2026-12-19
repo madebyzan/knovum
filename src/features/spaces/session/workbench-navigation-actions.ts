@@ -1,16 +1,16 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { toast } from "vue-sonner";
 
+import { logDesktopError } from "../../../foundation/desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../foundation/errors/error-format";
 import { ensureDraftSpace } from "./draft-space-actions";
 import { recordWorkbenchNavigation } from "./navigation-history";
 import { flushSpaceSessionBackground } from "./session-participants";
+import { refreshSpace } from "./space-cache-reconciliation";
 import { createSessionSpace } from "./space-creation";
 import { listSpaces } from "./space-operations";
 import {
   cancelPendingSpaceOpen,
   prepareSpaceSessionSwitch,
-  refreshSpace,
   requireAvailableSpace,
   type SpaceSessionSwitchPlan,
 } from "./space-session-actions";
@@ -194,7 +194,9 @@ function activateTargetTab(params: ActivateTabParams): boolean {
   const { context } = params;
   const outgoingScope = context.activeSpaceId.value ? { spaceIds: [context.activeSpaceId.value] } : undefined;
   void flushSpaceSessionBackground(outgoingScope).catch((error: unknown) => {
-    void logError(`Background Space session flush failed: ${formatErrorDiagnostic(error)}`).catch(() => {});
+    void logDesktopError(`Background Space session flush failed: ${formatErrorDiagnostic(error)}`).catch(
+      () => {},
+    );
   });
   return commitTabActivation(params);
 }

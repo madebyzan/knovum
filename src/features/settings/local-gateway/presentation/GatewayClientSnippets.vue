@@ -4,9 +4,9 @@ import { TabsRoot } from "reka-ui";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
+import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import type { GatewayClientAuthMethod } from "../../../../shared/contracts/generated/settings/GatewayClientAuthMethod";
 import type { GatewayClientSurface } from "../../../../shared/contracts/generated/settings/GatewayClientSurface";
-import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import UiSegmentedTabs from "../../../../shared/ui/UiSegmentedTabs.vue";
 import {
   buildConnectionParameters,
@@ -92,7 +92,7 @@ const connectionParameters = computed(() =>
         v-if="activeMcpTab === 'mcpJson'"
         class="relative overflow-hidden rounded-lg border border-stroke-default bg-surface-muted/70"
       >
-        <UiCopyButton :text="mcpJsonSnippet" class="absolute top-2 right-2" />
+        <CopyButton :text="mcpJsonSnippet" class="absolute top-2 right-2" />
         <pre
           data-testid="gateway-snippet-code"
           class="max-h-56 overflow-auto py-3 pr-11 pl-3 font-mono text-caption leading-relaxed text-fg-primary select-all"
@@ -115,7 +115,7 @@ const connectionParameters = computed(() =>
               {{ param.value }}
             </div>
           </div>
-          <UiCopyButton :text="param.value" />
+          <CopyButton :text="param.value" />
         </div>
       </div>
     </div>
@@ -141,7 +141,7 @@ const connectionParameters = computed(() =>
                 {{ param.value }}
               </div>
             </div>
-            <UiCopyButton :text="param.value" />
+            <CopyButton :text="param.value" />
           </div>
         </div>
 
@@ -150,7 +150,7 @@ const connectionParameters = computed(() =>
             {{ t("settings.localGateway.snippets.bridgeTitle") }}
           </span>
           <div class="relative overflow-hidden rounded-lg border border-stroke-default bg-surface-muted/70">
-            <UiCopyButton :text="bridgeProbeSnippet" class="absolute top-2 right-2" />
+            <CopyButton :text="bridgeProbeSnippet" class="absolute top-2 right-2" />
             <pre
               data-testid="gateway-snippet-code"
               class="max-h-48 overflow-auto py-3 pr-11 pl-3 font-mono text-caption leading-relaxed text-fg-primary select-all"

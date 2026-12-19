@@ -32,11 +32,11 @@ function mountLayout(props: {
     props: {
       workspace,
       sidebarPinned: props.sidebarPinned,
-      sidebarWidth: 280,
+      sidebarWidthPx: 280,
       sidebarPreview: preview,
       rightSidebarOpen: props.rightSidebarOpen ?? false,
       rightSidebarContentMounted: props.rightSidebarOpen ?? false,
-      rightSidebarWidth: 320,
+      rightSidebarWidthPx: 320,
       edges: restingEdges(
         props.sidebarPinned,
         props.sidebarPinned || preview,

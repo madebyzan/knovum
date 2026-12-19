@@ -4,7 +4,7 @@ import type { GatewayClientSurface } from "../../../shared/contracts/generated/s
 export const GATEWAY_TOKEN_PLACEHOLDER = "YOUR_KNOVUM_TOKEN";
 export const MCP_TRANSPORT_PROTOCOL = "Streamable HTTP";
 
-export interface GatewayConnectionParameter {
+interface GatewayConnectionParameter {
   readonly key: "endpoint" | "baseUrl" | "transport" | "authHeader";
   readonly labelKey: string;
   readonly value: string;

@@ -37,7 +37,7 @@ pub async fn embed<R: Runtime>(
     texts: Vec<String>,
     role: EmbeddingRole,
     identity: &EmbeddingExecutionIdentity,
-    resources: &crate::local_resources::preparation::PreparedModels,
+    resources: &crate::local_resources::model_preparation::PreparedModels,
     cancellation: &CancellationToken,
 ) -> Result<EmbeddingResponse, String> {
     let provider = active_text_provider();

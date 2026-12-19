@@ -4,8 +4,8 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../../../shared/ui/UiIconButton.vue";
-import type { SpaceNodeAnnotation } from "../../../../knowledge/annotations/annotation-operations";
-import SpaceReadingAnnotation from "../../../../knowledge/annotations/SpaceReadingAnnotation.vue";
+import type { SpaceNodeAnnotation } from "../../../../canvas/host/annotations/annotation-operations";
+import SpaceReadingAnnotation from "../../../../canvas/host/annotations/SpaceReadingAnnotation.vue";
 import type { PdfProvenanceLink } from "./use-pdf-source-links";
 
 const props = defineProps<{

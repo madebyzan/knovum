@@ -20,6 +20,12 @@ describe("quick-capture-classifier", () => {
     expect(buildCaptureContent("https://example.com/article")).toEqual({
       type: "webpage",
       url: "https://example.com/article",
+      canonicalUrl: null,
+      pageTitle: null,
+      siteName: null,
+      description: null,
+      contentPreview: null,
+      sections: [],
     });
     expect(extractPrimaryUrl("Check https://example.com/a?x=1 later")).toBe("https://example.com/a?x=1");
   });
@@ -31,6 +37,7 @@ describe("quick-capture-classifier", () => {
       type: "code",
       code: "pub fn add(a: i32, b: i32) -> i32 {\n  a + b\n}",
       language: "rust",
+      fileName: null,
     });
     expect(detectCodeLanguage("SELECT id FROM spaces WHERE archived_at IS NULL")).toBe("sql");
   });
@@ -40,7 +47,9 @@ describe("quick-capture-classifier", () => {
     expect(buildCaptureContent("> Key insight from paper", "Safari")).toEqual({
       type: "selection",
       text: "Key insight from paper",
+      sourceUrl: null,
       sourceTitle: "Safari",
+      note: null,
     });
   });
 

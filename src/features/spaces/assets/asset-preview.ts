@@ -1,9 +1,8 @@
-import { platform } from "@tauri-apps/plugin-os";
-
+import { isMac } from "../../../foundation/desktop/host-platform";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 
 export function hasSystemQuickLook(): boolean {
-  return platform() === "macos";
+  return isMac();
 }
 
 export function systemPreviewLabelKey():

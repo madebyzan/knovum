@@ -6,7 +6,9 @@ import { prepareVideoEditProxy } from "../prepare-video-edit-proxy";
 vi.mock("../../../../foundation/ipc/invoke-command", () => ({
   invokeCommand: vi.fn<typeof invokeCommand>(),
 }));
-vi.mock("@tauri-apps/plugin-log", () => ({ error: vi.fn<(message: string) => Promise<void>>() }));
+vi.mock("../../../../foundation/desktop/logger", () => ({
+  logDesktopError: vi.fn<(message: string) => Promise<void>>(),
+}));
 const source = { spaceId: "space", sourceNodeId: "video", sourceRevision: "revision" };
 beforeEach(() => vi.clearAllMocks());
 

@@ -7,9 +7,11 @@ use super::{
 };
 use crate::{
     ai::{
-        contracts::{ExecutionCapability, RoutingPurpose},
+        contracts::{
+            ExecutionCapability, RoutingPurpose, TaskExecutionTarget, TaskTarget,
+            TaskTargetSelection,
+        },
         settings,
-        tasks::{TaskExecutionTarget, TaskTarget, TaskTargetSelection},
     },
     local_resources::{
         model_catalog::{LocalModelCapability as C, MODELS},

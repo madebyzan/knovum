@@ -46,7 +46,9 @@ const emit = defineEmits<{ invoke: [] }>();
       >
         <UiSpinner v-if="busy" :label="label" class="size-4.5 text-current" />
         <component :is="icon" v-else class="size-4.5" :stroke-width="1.6" />
-        <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(Boolean(compact))]">{{ label }}</span>
+        <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]">{{
+          label
+        }}</span>
       </button>
     </ToolbarButton>
   </UiTooltip>

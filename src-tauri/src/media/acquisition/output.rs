@@ -4,7 +4,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use super::metadata::{is_http_url, YtDlpMetadata};
+use super::probe::{is_http_url, YtDlpMetadata};
 
 const MAX_METADATA_BYTES: u64 = 4 * 1024 * 1024;
 

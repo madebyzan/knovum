@@ -1,14 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
-import { canvasNode, exportHost } from "./support/export-host";
+import { canvasNode, exportHost, useExportHostIpc } from "./support/export-host";
 
-vi.mock("@tauri-apps/api/core", async () => (await import("./support/export-host")).tauriCore);
-vi.mock("@tauri-apps/plugin-dialog", async () => (await import("./support/export-host")).tauriDialog);
+useExportHostIpc();
+vi.mock(
+  "../../../foundation/desktop/dialogs",
+  async () => (await import("./support/export-host")).tauriDialogs,
+);
 
-import { documentResourceExportTarget } from "../export/document-resource";
 import { nodeExportFormats } from "../export/formats";
 import { exportSpaceNode } from "../export/node";
+import { documentResourceExportTarget } from "../reading/host/inspection/document-resource";
 
 /** The formats the engine reports for the resource under test. */
 function engineOffers(formats: string[], unavailable: string | null = null) {

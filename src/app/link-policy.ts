@@ -1,12 +1,12 @@
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEventListener } from "@vueuse/core";
 import { toast } from "vue-sonner";
 
+import { openExternalUrl } from "../foundation/desktop/opener";
 import { getErrorMessage } from "../foundation/errors/error-format";
 import { i18n } from "../foundation/i18n/instance";
 import { linkDestination, parseKnovumNodeHref } from "../shared/contracts/link-destination";
 
-export interface LinkPolicyOptions {
+interface LinkPolicyOptions {
   /** Handles internal `knovum-node://<nodeId>` links in-app instead of dropping clicks. */
   readonly onNodeLink?: ((nodeId: string) => void | Promise<void>) | undefined;
 }
@@ -35,7 +35,7 @@ export function installLinkPolicy(options: LinkPolicyOptions = {}): () => void {
       return;
     }
     if (destination !== "external") return;
-    openUrl(href).catch((error: unknown) =>
+    openExternalUrl(href).catch((error: unknown) =>
       toast.error(i18n.global.t("common.linkOpenFailed"), { description: getErrorMessage(error) }),
     );
   }

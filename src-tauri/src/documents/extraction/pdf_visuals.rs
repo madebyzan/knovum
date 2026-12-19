@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use pdf_inspector::types::ItemType;
 use pdf_inspector::TextItem;
 
-use super::visual::{is_meaningful_point_size, is_repeated_watermark_or_template};
+use super::visual::{is_meaningful_point_size, is_repeated_boilerplate_visual};
 use crate::documents::pdf_input::{PdfInput, PdfRecognitionReason, PdfRegion};
 
 const MIN_TEXT_STRADDLE_PT: f64 = 8.0;
@@ -57,8 +57,8 @@ impl Repetition {
         let size = size_key(rect);
         let max_on_page = self.max_per_page_by_size.get(&size).copied().unwrap_or(0);
         let pages_with_size = self.pages_by_size.get(&size).copied().unwrap_or(0);
-        is_repeated_watermark_or_template(pages_with_rect, 1)
-            || is_repeated_watermark_or_template(pages_with_size, max_on_page) && max_on_page >= 3
+        is_repeated_boilerplate_visual(pages_with_rect, 1)
+            || is_repeated_boilerplate_visual(pages_with_size, max_on_page) && max_on_page >= 3
     }
 }
 

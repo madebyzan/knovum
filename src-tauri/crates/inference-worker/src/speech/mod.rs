@@ -6,7 +6,7 @@ mod cloning;
 pub(crate) mod credits;
 pub(crate) mod diarization;
 pub(crate) mod ffi;
-mod moss;
+mod moss_tts;
 mod qwen3_asr;
 pub(crate) mod separation;
 mod stream;

@@ -4,7 +4,7 @@ use super::*;
 const FILE: SnapshotFile = SnapshotFile {
     path: "model.bin",
     sha256: "9372c470eeadd5ecd9c3c74c2b3cb633f8e2f2fad799250a0f70d652b6b825e4",
-    size: 5,
+    size_bytes: 5,
 };
 
 struct Directory(std::path::PathBuf);

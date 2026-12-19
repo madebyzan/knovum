@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 
 import type { RunObservation } from "../../../../shared/contracts/generated/spaces/RunObservation";
-import type { startDerivationAction } from "../start-action";
+import type { startDerivationAction } from "../../actions/start-action";
 
 const space = vi.hoisted(() => ({
   state: undefined as unknown as { activeSpaceId: string; nodes: { id: string }[] },
@@ -11,7 +11,7 @@ const space = vi.hoisted(() => ({
 const start = vi.hoisted(() => vi.fn<typeof startDerivationAction>());
 const admit = vi.hoisted(() => vi.fn<() => Promise<boolean>>().mockResolvedValue(true));
 vi.mock("../../session/space-store", () => ({ useSpaceStore: () => space.state }));
-vi.mock("../start-action", () => ({ startDerivationAction: start }));
+vi.mock("../../actions/start-action", () => ({ startDerivationAction: start }));
 vi.mock("../../../../foundation/ai/ai-readiness-admission", () => ({ admitAiRequirements: admit }));
 vi.mock("../../../../foundation/i18n/instance", () => ({ i18n: { global: { t: (key: string) => key } } }));
 

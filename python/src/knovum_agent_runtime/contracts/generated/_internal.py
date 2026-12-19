@@ -56,7 +56,7 @@ class AgentExecutionState(StrEnum):
     interrupted = "interrupted"
 
 
-class AgentInterruptVariant1(WireModel):
+class AgentPauseInterrupt(WireModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -64,7 +64,7 @@ class AgentInterruptVariant1(WireModel):
     type: Literal["pause"]
 
 
-class AgentInterruptVariant2(WireModel):
+class AgentChildRunInterrupt(WireModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -72,7 +72,7 @@ class AgentInterruptVariant2(WireModel):
     type: Literal["child_run"]
 
 
-class AgentInterruptVariant3(WireModel):
+class AgentToolInterventionInterrupt(WireModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -82,10 +82,12 @@ class AgentInterruptVariant3(WireModel):
 
 
 class AgentInterrupt(
-    RootModel[AgentInterruptVariant1 | AgentInterruptVariant2 | AgentInterruptVariant3]
+    RootModel[
+        AgentPauseInterrupt | AgentChildRunInterrupt | AgentToolInterventionInterrupt
+    ]
 ):
     root: Annotated[
-        AgentInterruptVariant1 | AgentInterruptVariant2 | AgentInterruptVariant3,
+        AgentPauseInterrupt | AgentChildRunInterrupt | AgentToolInterventionInterrupt,
         Field(title="control.AgentInterrupt"),
     ]
 
@@ -147,7 +149,7 @@ class AgentInputRole(StrEnum):
     assistant = "assistant"
 
 
-class AgentContentPartVariant1(WireModel):
+class AgentTextContentPart(WireModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -155,7 +157,7 @@ class AgentContentPartVariant1(WireModel):
     type: Literal["text"]
 
 
-class AgentContentPartVariant2(WireModel):
+class AgentImageContentPart(WireModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -164,7 +166,7 @@ class AgentContentPartVariant2(WireModel):
     type: Literal["image"]
 
 
-class AgentContentPartVariant3(WireModel):
+class AgentImageLinkContentPart(WireModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -174,12 +176,10 @@ class AgentContentPartVariant3(WireModel):
 
 
 class AgentContentPart(
-    RootModel[
-        AgentContentPartVariant1 | AgentContentPartVariant2 | AgentContentPartVariant3
-    ]
+    RootModel[AgentTextContentPart | AgentImageContentPart | AgentImageLinkContentPart]
 ):
     root: Annotated[
-        AgentContentPartVariant1 | AgentContentPartVariant2 | AgentContentPartVariant3,
+        AgentTextContentPart | AgentImageContentPart | AgentImageLinkContentPart,
         Field(title="messages.AgentContentPart"),
     ]
 
@@ -343,7 +343,7 @@ class AgentToolInvocation(WireModel):
     arguments: Any
 
 
-class AgentToolOutcomeVariant1(WireModel):
+class AgentAwaitUserToolOutcome(WireModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -352,7 +352,7 @@ class AgentToolOutcomeVariant1(WireModel):
     type: Literal["await_user"]
 
 
-class AgentToolOutcomeVariant2(WireModel):
+class AgentCompletedToolOutcome(WireModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -361,7 +361,7 @@ class AgentToolOutcomeVariant2(WireModel):
     type: Literal["completed"]
 
 
-class AgentToolOutcomeVariant3(WireModel):
+class AgentAwaitChildToolOutcome(WireModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -371,11 +371,15 @@ class AgentToolOutcomeVariant3(WireModel):
 
 class AgentToolOutcome(
     RootModel[
-        AgentToolOutcomeVariant1 | AgentToolOutcomeVariant2 | AgentToolOutcomeVariant3
+        AgentAwaitUserToolOutcome
+        | AgentCompletedToolOutcome
+        | AgentAwaitChildToolOutcome
     ]
 ):
     root: Annotated[
-        AgentToolOutcomeVariant1 | AgentToolOutcomeVariant2 | AgentToolOutcomeVariant3,
+        AgentAwaitUserToolOutcome
+        | AgentCompletedToolOutcome
+        | AgentAwaitChildToolOutcome,
         Field(title="tools.AgentToolOutcome"),
     ]
 

@@ -6,14 +6,11 @@ pub use knovum_inference_contracts::image_compute::ImageModelVariant;
 
 pub(crate) trait ImageModelCatalog {
     fn models(self) -> &'static [ModelKind];
-    fn archive(self) -> Option<super::super::model_archive::ModelArchive>;
+    fn archive(self) -> Option<super::super::archive::ModelArchive>;
     fn spec_id(self) -> String;
 }
 
-#[derive(
-    Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS,
-)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "camelCase")]
 pub enum ImageModelFile {
     GeneralGraph,
@@ -35,10 +32,7 @@ pub enum ImageModelFile {
     License,
 }
 
-#[derive(
-    Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS,
-)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ImageModelPart {
     pub variant: ImageModelVariant,
@@ -170,7 +164,7 @@ impl ImageModelCatalog for ImageModelVariant {
             ],
         }
     }
-    fn archive(self) -> Option<super::super::model_archive::ModelArchive> {
+    fn archive(self) -> Option<super::super::archive::ModelArchive> {
         files::archive(self)
     }
     fn spec_id(self) -> String {

@@ -3,8 +3,7 @@ use std::path::Path;
 
 pub(super) fn export(core_output: &Path) -> Result<(), String> {
     let mut all = BTreeSet::new();
-    for spec in crate::foundation::tauri_commands::NON_SPACES_PLUGINS {
-        let _ = spec.allow_all_default;
+    for spec in crate::app::tauri_commands::NON_SPACES_PLUGINS {
         for command in spec.commands {
             all.insert(format!("plugin:{}|{command}", spec.name));
         }

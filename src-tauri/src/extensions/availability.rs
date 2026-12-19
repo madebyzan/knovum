@@ -10,7 +10,7 @@ pub async fn get_availability(app: AppHandle) -> AppResult<AgentExtensionAvailab
 async fn get_agent_extension_availability_impl(
     app: AppHandle,
 ) -> AppResult<AgentExtensionAvailability> {
-    super::plugins::reconcile_bundled_plugins(&app).await?;
+    super::plugin_lifecycle::reconcile_bundled_plugins(&app).await?;
     let pool = database::pool(&app).await?;
     let plugins = super::plugins::list(&pool).await?;
     let connectors = super::connectors::definitions::list(&pool).await?;

@@ -6,7 +6,7 @@ use tauri::AppHandle;
 
 use super::GenerateGroundedDocumentRequest;
 use crate::{
-    ai::{contracts::ModelExecutionTarget, tasks::ExecutionSource},
+    ai::{contracts::ExecutionSource, contracts::ModelExecutionTarget},
     external_agents::ExternalAgentKind,
     spaces::{
         db,
@@ -33,7 +33,7 @@ pub(crate) struct AgentGroundedDocument<'a> {
 pub async fn start(
     app: &AppHandle,
     request: &GenerateGroundedDocumentRequest,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
 ) -> Result<(), String> {
     validate_request(request)?;
     let pool = db::pool(app).await?;

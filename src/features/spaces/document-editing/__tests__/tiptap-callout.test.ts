@@ -9,7 +9,7 @@ function createEditor(content = "") {
   return new Editor({
     extensions: [
       StarterKit,
-      createCalloutExtension(false),
+      createCalloutExtension("static"),
       Markdown.configure({ markedOptions: { gfm: true } }),
     ],
     content,

@@ -32,10 +32,10 @@ let committed = false;
 useTextareaAutosize({ element: textareaRef, input: latex });
 
 const syntaxError = computed(() =>
-  props.target ? validateKatexSyntax(latex.value, props.target.kind === "block") : null,
+  props.target ? validateKatexSyntax(latex.value, props.target.kind) : null,
 );
 
-function commitAndClose(refocus = true) {
+function commitMathFormula({ refocus = true }: { refocus?: boolean } = {}) {
   if (committed) return;
   committed = true;
   const current = props.target;
@@ -55,11 +55,11 @@ function commitAndClose(refocus = true) {
 
 function removeEquation() {
   latex.value = "";
-  commitAndClose(true);
+  commitMathFormula({ refocus: true });
 }
 
 onClickOutside(panelRef, () => {
-  if (props.target) commitAndClose(false);
+  if (props.target) commitMathFormula({ refocus: false });
 });
 
 watch(
@@ -87,7 +87,7 @@ watch(latex, async (nextValue) => {
   if (!current || committed) return;
   const pos = resolveMathNodePos(props.editor, current);
   if (pos === null) return;
-  applyMathNodeMarkup(props.editor, pos, nextValue, false);
+  applyMathNodeMarkup(props.editor, pos, nextValue, { recordHistory: false });
   await nextTick();
   position.value = measureMathPopoverPosition(props.editor, current);
 });
@@ -96,7 +96,7 @@ function handleKeydown(event: KeyboardEvent) {
   if (isComposing(event)) return;
   if (event.key === "Escape" || (event.key === "Enter" && !event.shiftKey)) {
     event.preventDefault();
-    commitAndClose(true);
+    commitMathFormula({ refocus: true });
     return;
   }
   if (event.key === "Backspace" && !latex.value && props.target) {
@@ -150,7 +150,7 @@ onBeforeUnmount(() => {
           size="sm"
           variant="primary"
           class="shrink-0"
-          @click="commitAndClose(true)"
+          @click="commitMathFormula({ refocus: true })"
         >
           <span>{{ t("common.done") }}</span>
           <CornerDownLeft class="size-3 opacity-80" :stroke-width="1.75" />

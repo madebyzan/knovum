@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { clearTauriIpcMocks, mockTauriInvoke } from "../../../../foundation/ipc/testing";
 
 const clipboard = vi.hoisted(() => ({
   hasFiles: vi.fn<() => Promise<boolean>>(),
@@ -9,13 +11,15 @@ const clipboard = vi.hoisted(() => ({
   logWarn: vi.fn<(message: string) => Promise<void>>().mockResolvedValue(undefined),
 }));
 
-vi.mock("tauri-plugin-clipboard-api", () => ({
-  hasFiles: clipboard.hasFiles,
-  readFiles: clipboard.readFiles,
+vi.mock("../../../../foundation/desktop/clipboard", () => ({
+  hasDesktopClipboardFiles: clipboard.hasFiles,
+  readDesktopClipboardFiles: clipboard.readFiles,
 }));
 vi.mock("../image-import", () => ({ importSpaceClipboardImage: clipboard.importImage }));
-vi.mock("@tauri-apps/api/core", () => ({ invoke: clipboard.readContent }));
-vi.mock("@tauri-apps/plugin-log", () => ({ info: clipboard.logInfo, warn: clipboard.logWarn }));
+vi.mock("../../../../foundation/desktop/logger", () => ({
+  logDesktopInfo: clipboard.logInfo,
+  logDesktopWarn: clipboard.logWarn,
+}));
 
 import { pasteSpaceClipboard } from "../paste";
 
@@ -32,10 +36,12 @@ function handlers() {
 describe("canvas clipboard paste", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockTauriInvoke(clipboard.readContent);
     clipboard.importImage.mockResolvedValue(undefined);
     clipboard.hasFiles.mockResolvedValue(false);
     clipboard.readContent.mockResolvedValue({ html: null, text: null });
   });
+  afterEach(() => clearTauriIpcMocks());
 
   it("keeps Knovum node copying ahead of system image and text content", async () => {
     const input = handlers();

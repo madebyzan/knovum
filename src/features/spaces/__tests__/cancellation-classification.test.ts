@@ -23,8 +23,8 @@ vi.mock(
 );
 
 import { useTaskStore } from "../../../foundation/tasks/task-store";
+import { commitManagedImport } from "../assets/import-transfer";
 import { scheduleSpaceAssetProcessing } from "../enrichment/processing-scheduler";
-import { commitManagedImport } from "../ingestion/files/import-transfer";
 
 beforeEach(() => {
   setActivePinia(createPinia());

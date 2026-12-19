@@ -53,13 +53,13 @@ async function openBacklink(item: WikiLinkBacklink) {
   await openSpaceNode(sourceNode);
 }
 
-async function expandAndScroll() {
+async function revealBacklinks() {
   expanded.value = true;
   await nextTick();
   rootRef.value?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-defineExpose({ expandAndScroll });
+defineExpose({ revealBacklinks });
 </script>
 
 <template>

@@ -55,7 +55,9 @@ vi.mock("../../../canvas/host/use-context-dock", () => ({
     closeDock: () => void (mocks.dockClosed += 1),
   }),
 }));
-vi.mock("tauri-plugin-clipboard-api", () => ({ writeText: async () => {} }));
+vi.mock("../../../../../foundation/desktop/clipboard", () => ({
+  writeDesktopClipboardText: async () => {},
+}));
 
 enableAutoUnmount(afterEach);
 

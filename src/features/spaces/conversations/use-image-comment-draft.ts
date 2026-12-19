@@ -2,10 +2,8 @@ import { compact, partition } from "es-toolkit";
 import { watch, type DeepReadonly, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 
-import {
-  useImageCommentSessionStore,
-  type ImageCommentContext,
-} from "../image-editing/comments/image-comment-session-store";
+import { quotedFollowUp } from "../model/conversations/answer-capture";
+import { useConversationHandoffStore, type ImageCommentContext } from "../session/conversation-handoff-store";
 import { useSpaceStore } from "../session/space-store";
 
 function percent(value: number) {
@@ -26,12 +24,16 @@ function coordinates(comment: DeepReadonly<ImageCommentContext>) {
   return `x=${percent(comment.x)}, y=${percent(comment.y)}`;
 }
 
-export function useImageCommentDraft(spaceId: Ref<string | undefined>, prompt: Ref<string>) {
+export function useImageCommentDraft(
+  spaceId: Ref<string | undefined>,
+  prompt: Ref<string>,
+  addNodeAttachments: (nodeIds: readonly string[]) => void,
+) {
   const { t } = useI18n();
   const store = useSpaceStore();
-  const comments = useImageCommentSessionStore();
+  const handoff = useConversationHandoffStore();
   watch(
-    () => comments.conversationDraft,
+    () => handoff.imageCommentDraft,
     (draft) => {
       if (!draft || !spaceId.value || !store.nodes.some(({ id }) => id === draft.nodeId)) return;
       const shape = draft.comment.shape?.kind;
@@ -42,7 +44,17 @@ export function useImageCommentDraft(spaceId: Ref<string | undefined>, prompt: R
         text: draft.comment.text,
       });
       prompt.value = compact([prompt.value.trim(), context]).join("\n\n");
-      comments.takeConversationDraft();
+      handoff.takeImageCommentDraft();
+    },
+    { immediate: true },
+  );
+  watch(
+    () => handoff.passageFollowUp,
+    (followUp) => {
+      if (!followUp || !spaceId.value || !store.nodes.some(({ id }) => id === followUp.nodeId)) return;
+      addNodeAttachments([followUp.nodeId]);
+      prompt.value = quotedFollowUp(followUp.text, prompt.value);
+      handoff.takePassageFollowUp();
     },
     { immediate: true },
   );

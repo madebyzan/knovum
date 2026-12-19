@@ -39,7 +39,10 @@ struct Comparable {
 
 /// Whether a derived picture can be laid over what it was made from.
 #[tauri::command]
-pub async fn is_derivation_comparable(app: AppHandle, node_id: String) -> Result<bool, AppError> {
+pub async fn check_derivation_comparable(
+    app: AppHandle,
+    node_id: String,
+) -> Result<bool, AppError> {
     let pool = db::pool(&app).await?;
     Ok(resolve(pool, &node_id).await?.is_some())
 }
@@ -96,8 +99,10 @@ async fn resolve(pool: &sqlx::SqlitePool, node_id: &str) -> Result<Option<Compar
     let Some((action, source_revision, input_revision, snapshot, data)) = row else {
         return Ok(None);
     };
-    if !ImageAction::recorded(&action).is_some_and(|action| action.output().compares_with_source())
-    {
+    if !ImageAction::recorded(&action).is_some_and(|action| {
+        crate::spaces::derivation::image_operations::derived_output_for_action(action)
+            .compares_with_source()
+    }) {
         return Ok(None);
     }
     let data: Value = serde_json::from_str(&data).map_err(db::json_error)?;

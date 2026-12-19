@@ -1,9 +1,8 @@
-import { warn as logWarn } from "@tauri-apps/plugin-log";
 import pLimit from "p-limit";
 
+import { logDesktopWarn } from "../../../../../foundation/desktop/logger";
 import { spaceAssetSource, spaceCanvasOverviewSource } from "../../../assets/node-preview-source";
-import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
-import type { CanvasBounds } from "../../core/canvas-snap-geometry";
+import { type CanvasBounds, canvasFrameBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasScene, CanvasSceneNode } from "../scene/canvas-scene";
 
 /** Low-zoom overview decode edge; zoomed-in passive canvas images upgrade to `CONTENT_IMAGE_MAX_EDGE_PX`. */
@@ -162,7 +161,7 @@ export async function loadCanvasOverviewImages(
     }),
   );
   if (unavailable) {
-    void logWarn(`Canvas overview could not load ${unavailable} preview image(s)`);
+    void logDesktopWarn(`Canvas overview could not load ${unavailable} preview image(s)`);
   }
   return imageByNodeId;
 }

@@ -15,12 +15,11 @@ use crate::spaces::actions::catalog::parameters::DocumentOutputFormat;
 use crate::spaces::derivation::source_inputs::{self, SourceInput};
 use crate::{
     ai::{
-        contracts::ExecutionCapability,
-        settings,
-        tasks::{
-            completion as task_completion, ExecutionSource, TaskExecutionTarget,
-            TaskTargetSelection,
+        contracts::{
+            ExecutionCapability, ExecutionSource, TaskExecutionTarget, TaskTargetSelection,
         },
+        settings,
+        tasks::completion as task_completion,
     },
     spaces::{
         db,
@@ -52,7 +51,7 @@ pub struct GroundedDocumentOutput {
 }
 
 pub(super) async fn generate_for_action(
-    authority: super::action_execution::ExecutionAuthority,
+    authority: crate::spaces::derivation::contracts::ExecutionAuthority,
     app: AppHandle,
     request: GenerateGroundedDocumentRequest,
     stages: Channel<String>,

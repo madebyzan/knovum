@@ -34,7 +34,7 @@ export function useEnrichmentJobObservation(context: SpaceEnrichmentObserverCont
     projectMediaProgress(context, payload);
     if (payload.progress?.resources) updateTaskProgress(tasks, payload.jobId, payload.progress.resources);
     else if (payload.progress)
-      tasks.progress(payload.jobId, payload.progress.progress, payload.progress.stage);
+      tasks.progress(payload.jobId, payload.progress.progressPct, payload.progress.stage);
     if (payload.data)
       context.applyNodeContentForSpace(
         payload.spaceId,
@@ -89,7 +89,7 @@ function projectMediaProgress(context: SpaceEnrichmentObserverContext, payload: 
         appendSpaceMediaAnalysisPreview({
           previews: context.analysisPreviews,
           nodeId: payload.nodeId,
-          progress: payload.progress.progress,
+          progress: payload.progress.progressPct,
           partial: payload.progress.partial,
         });
     } else {

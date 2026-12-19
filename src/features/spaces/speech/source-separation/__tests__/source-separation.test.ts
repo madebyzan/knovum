@@ -9,7 +9,7 @@ import type * as sourceSeparationIpc from "../source-separation-ipc";
 import { useSourceSeparation } from "../use-source-separation";
 
 const mocks = vi.hoisted(() => ({
-  getLatestSourceSeparationRun: vi.fn<typeof sourceSeparationIpc.getLatestSourceSeparationRun>(),
+  loadLatestSourceSeparationRun: vi.fn<typeof sourceSeparationIpc.loadLatestSourceSeparationRun>(),
   startSpeechSourceSeparation: vi.fn<typeof sourceSeparationIpc.startSpeechSourceSeparation>(),
   observeResourceRun: vi.fn<typeof runObservation.observeResourceRun>(),
   cancelResourceRun: vi.fn<typeof runObservation.cancelResourceRun>(),
@@ -61,7 +61,7 @@ afterEach(() => {
 });
 
 it("settles a completed derivation without a result review or insertion stage", async () => {
-  mocks.getLatestSourceSeparationRun.mockResolvedValue(run("succeeded"));
+  mocks.loadLatestSourceSeparationRun.mockResolvedValue(run("succeeded"));
   const separation = setup();
   await separation.restore("space", "source", source);
   expect(separation.activeRunId.value).toBeUndefined();
@@ -71,17 +71,17 @@ it("settles a completed derivation without a result review or insertion stage", 
 });
 
 it("rejoins the selected node's running task and prevents duplicate submission", async () => {
-  mocks.getLatestSourceSeparationRun.mockResolvedValue(run("running"));
+  mocks.loadLatestSourceSeparationRun.mockResolvedValue(run("running"));
   const separation = setup();
   await separation.restore("space", "source", source);
   await separation.start("space", "source", source);
   expect(separation.activeRunId.value).toBe("run");
-  expect(mocks.getLatestSourceSeparationRun).toHaveBeenCalledWith("space", "source", source);
+  expect(mocks.loadLatestSourceSeparationRun).toHaveBeenCalledWith("space", "source", source);
   expect(mocks.startSpeechSourceSeparation).not.toHaveBeenCalled();
 });
 
 it("exposes observed task states and clears them when the source changes", async () => {
-  mocks.getLatestSourceSeparationRun.mockResolvedValue(run("running"));
+  mocks.loadLatestSourceSeparationRun.mockResolvedValue(run("running"));
   const separation = setup();
   await separation.restore("space", "source", source);
   expect(separation.runState.value).toBe("running");
@@ -95,7 +95,7 @@ it("exposes observed task states and clears them when the source changes", async
 
 it("ignores a late restored task after the selected node changes", async () => {
   const loading = deferred<RunObservation | null>();
-  mocks.getLatestSourceSeparationRun.mockReturnValueOnce(loading.promise).mockResolvedValueOnce(null);
+  mocks.loadLatestSourceSeparationRun.mockReturnValueOnce(loading.promise).mockResolvedValueOnce(null);
   const separation = setup();
   const old = separation.restore("space", "source", source);
   await separation.restore("space", "other-node", source);
@@ -130,7 +130,7 @@ it("keeps the submitted derivation in task observation after its node UI closes"
 it.each(["restore", "start"] as const)(
   "settles %s when publication completes during subscription",
   async (operation) => {
-    mocks.getLatestSourceSeparationRun.mockResolvedValue(run("running"));
+    mocks.loadLatestSourceSeparationRun.mockResolvedValue(run("running"));
     mocks.startSpeechSourceSeparation.mockResolvedValue(run("running"));
     mocks.observeResourceRun.mockImplementation((_run, _title, onChange) => {
       onChange?.(run("succeeded"));
@@ -145,7 +145,7 @@ it.each(["restore", "start"] as const)(
 );
 
 it("allows a cancelled derivation to be started again", async () => {
-  mocks.getLatestSourceSeparationRun.mockResolvedValue(run("cancelled"));
+  mocks.loadLatestSourceSeparationRun.mockResolvedValue(run("cancelled"));
   mocks.startSpeechSourceSeparation.mockResolvedValue(run("running"));
   const separation = setup();
   await separation.restore("space", "source", source);
@@ -165,7 +165,7 @@ it("refreshes a derivation that finishes before the start reply reaches its node
 });
 
 it("submits one cancellation and reports a rejected cancellation on the active source", async () => {
-  mocks.getLatestSourceSeparationRun.mockResolvedValue(run("running"));
+  mocks.loadLatestSourceSeparationRun.mockResolvedValue(run("running"));
   const cancellation = deferred<void>();
   mocks.cancelResourceRun.mockReturnValue(cancellation.promise);
   const separation = setup();

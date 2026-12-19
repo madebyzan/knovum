@@ -1,12 +1,12 @@
 use super::super::SpaceMcpServer;
-use crate::spaces::{actions, conversations::tool_operations, db};
+use crate::spaces::{conversations::tool_operations, db};
 use serde_json::{json, Value};
 
 /// Runs a Space Action an Agent asked for during its turn, recorded under the turn's Run.
 pub(super) async fn invoke(
     server: &SpaceMcpServer,
     run_id: &str,
-    mut request: actions::ActionInvocationRequest,
+    mut request: crate::spaces::action_execution::ActionInvocationRequest,
     wire_name: &str,
 ) -> Result<Value, String> {
     let pool = db::pool(&server.app).await?;
@@ -34,7 +34,8 @@ pub(super) async fn invoke(
         return Ok(receipt);
     }
     request.invocation_id = intent;
-    let receipt = match actions::invoke_with_app(&server.app, request).await {
+    let receipt = match crate::spaces::action_execution::invoke_with_app(&server.app, request).await
+    {
         Ok(outcome) => serde_json::to_value(outcome).map_err(db::json_error)?,
         Err(error) => json!({"isError":true,"content":[{"type":"text","text":error.to_string()}]}),
     };

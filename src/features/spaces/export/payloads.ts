@@ -1,5 +1,5 @@
+import { loadGroundedDocumentProvenance } from "../actions/derivation-provenance";
 import { formatExportMarkdown } from "../assets/markdown-document";
-import { loadGroundedDocumentMetadata } from "../derivation/derivation-metadata";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { isSpaceManagedAssetPayload } from "../model/nodes/capabilities";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
@@ -44,8 +44,8 @@ export async function serializePayloadExport(
   const payload = payloadExports(node.data).find((item) => item.extension === extension);
   if (!payload) return undefined;
   if (node.data.kind === "markdown" && extension === "md") {
-    const metadata = await loadGroundedDocumentMetadata(node.id);
-    return formatExportMarkdown(node.data.title, node.data.text, { stripCitations: metadata !== null });
+    const provenance = await loadGroundedDocumentProvenance(node.id);
+    return formatExportMarkdown(node.data.title, node.data.text, { stripCitations: provenance !== null });
   }
   return payload.text();
 }

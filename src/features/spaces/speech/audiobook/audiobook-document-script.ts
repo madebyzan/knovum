@@ -5,7 +5,7 @@ import {
   prepareSpeechMarkdown,
   pruneNonNarrativeDom,
   sanitizeSpokenText,
-} from "../shared/speech-text-sanitizer";
+} from "../studio/speech-text-sanitizer";
 import type { ImportedAudiobookScript } from "./audiobook-script";
 
 function parseXml(text: string) {

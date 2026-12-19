@@ -2,21 +2,21 @@
 #   filename:  agent_runtime.schema.json
 
 from ._internal import (
+    AgentAwaitChildToolOutcome,
+    AgentAwaitUserToolOutcome,
+    AgentCompletedToolOutcome,
     AgentToolAdmission,
     AgentToolDefinition,
     AgentToolInvocation,
     AgentToolOutcome,
-    AgentToolOutcomeVariant1,
-    AgentToolOutcomeVariant2,
-    AgentToolOutcomeVariant3,
 )
 
 __all__ = [
+    "AgentAwaitChildToolOutcome",
+    "AgentAwaitUserToolOutcome",
+    "AgentCompletedToolOutcome",
     "AgentToolAdmission",
     "AgentToolDefinition",
     "AgentToolInvocation",
     "AgentToolOutcome",
-    "AgentToolOutcomeVariant1",
-    "AgentToolOutcomeVariant2",
-    "AgentToolOutcomeVariant3",
 ]

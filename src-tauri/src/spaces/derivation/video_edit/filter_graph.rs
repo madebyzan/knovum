@@ -23,7 +23,7 @@ pub(super) fn build(
     let visual = join(project, &assembly, &mut filters);
     filters.push(match ass_file {
         Some(file) => format!("[{visual}]ass=filename={file}[outv]"),
-        None if project.text_track.items.is_empty() => format!("[{visual}]null[outv]"),
+        None if project.text_track.overlays.is_empty() => format!("[{visual}]null[outv]"),
         None => return Err("Video edit subtitle track is missing".into()),
     });
     filters.push(mix(project, audio_present));

@@ -16,7 +16,7 @@ vi.mock("../website-resource", () => ({
   cacheWebsiteAsset: mocks.cache,
 }));
 vi.mock("../../../assets/asset-operations", () => ({ removeSpaceAssets: mocks.remove }));
-vi.mock("@tauri-apps/plugin-log", () => ({ warn: mocks.warn }));
+vi.mock("../../../../../foundation/desktop/logger", () => ({ logDesktopWarn: mocks.warn }));
 
 const saved: SpaceWebsitePayload = {
   kind: "website",

@@ -25,7 +25,7 @@ const virtualList = useVirtualListLayout({
     return slide ? `${slide.slideNumber}:${slide.images[0]?.src ?? ""}` : index;
   },
   overscan: 4,
-  gap: 12,
+  gapPx: 12,
   remeasureKey: () => [props.showNotes, props.slides] as const,
 });
 const { measureElement: measureSlide, paddingBottom, paddingTop, virtualItems, virtualizer } = virtualList;

@@ -3,9 +3,9 @@ use tauri::{AppHandle, Runtime};
 
 use super::contracts::AiSettings;
 use crate::ai::{
+    contracts::TaskTarget,
     contracts::{ExecutionCapability, ProviderKind, RoutingPurpose},
     models::spec::{self, ImageModelSpec, ModelSpecProvenance, VideoModelSpec},
-    tasks::TaskTarget,
 };
 use crate::foundation::app_error::AppResult;
 

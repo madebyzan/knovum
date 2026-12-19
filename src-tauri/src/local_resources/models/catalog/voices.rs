@@ -11,10 +11,7 @@ const GGUF_REPO: (&str, &str) = (
     "73ce4162f6cce370dd533c6782b772135c1b2a8e",
 );
 
-#[derive(
-    Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS,
-)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "camelCase")]
 pub enum VoiceVariant {
     IndexTts2,
@@ -25,16 +22,14 @@ pub enum VoiceVariant {
     CosyVoice3,
 }
 
-#[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "camelCase")]
 pub enum VoiceFile {
     Weights,
     License,
 }
 
-#[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct VoicePart {
     pub variant: VoiceVariant,

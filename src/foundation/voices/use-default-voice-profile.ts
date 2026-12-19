@@ -1,16 +1,16 @@
-import { error as logError } from "@tauri-apps/plugin-log";
-import { LazyStore } from "@tauri-apps/plugin-store";
 import { isNil } from "es-toolkit";
 import pLimit from "p-limit";
 import { shallowRef } from "vue";
 import { z } from "zod";
 
+import { createDesktopStore } from "../desktop/key-value-store";
+import { logDesktopError } from "../desktop/logger";
 import { formatErrorDiagnostic } from "../errors/error-format";
 
 const SETTINGS_FILE = "settings.json";
 const SETTING_KEY = "speech.defaultVoiceProfileId";
 const SETTINGS_SCHEMA_VERSION = 1;
-const settingsStore = new LazyStore(SETTINGS_FILE, { autoSave: false });
+const settingsStore = createDesktopStore(SETTINGS_FILE, { autoSave: false });
 
 const serialize = pLimit(1);
 const defaultVoiceProfileId = shallowRef<string | null>(null);
@@ -40,14 +40,19 @@ export async function loadDefaultVoiceProfileId(): Promise<string | null> {
   });
 }
 
-export async function saveDefaultVoiceProfileId(id: string | null): Promise<void> {
+export async function saveDefaultVoiceProfileId(voiceProfileId: string | null): Promise<void> {
   return serialize(async () => {
     try {
-      await settingsStore.set(SETTING_KEY, { schemaVersion: SETTINGS_SCHEMA_VERSION, value: id });
+      await settingsStore.set(SETTING_KEY, {
+        schemaVersion: SETTINGS_SCHEMA_VERSION,
+        value: voiceProfileId,
+      });
       await settingsStore.save();
-      defaultVoiceProfileId.value = id;
+      defaultVoiceProfileId.value = voiceProfileId;
     } catch (error) {
-      void logError(`Speech default voice preference mutation failed: ${formatErrorDiagnostic(error)}`);
+      void logDesktopError(
+        `Speech default voice preference mutation failed: ${formatErrorDiagnostic(error)}`,
+      );
       throw error;
     }
   });

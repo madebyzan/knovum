@@ -4,7 +4,6 @@ import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "reka-ui
 import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import ModelChoiceTrigger from "../../../../foundation/ai/ModelChoiceTrigger.vue";
 import {
   useLocalModelOptions,
   useRoutedTargetOptions,
@@ -12,6 +11,7 @@ import {
 import type { LocalModelId } from "../../../../shared/contracts/generated/ai/LocalModelId";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import ModelChoiceTrigger from "../../ai/presentation/ModelChoiceTrigger.vue";
 import SpaceNodeEnrichmentStatus from "../../enrichment/presentation/SpaceNodeEnrichmentStatus.vue";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../session/space-store";

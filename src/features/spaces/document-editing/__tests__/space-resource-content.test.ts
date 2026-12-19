@@ -24,7 +24,7 @@ describe("spaces resource content validation", () => {
         assetPath: "/private/spaces/assets/index.ts",
         previewText: "export const answer = 42;",
         previewLanguage: "typescript",
-        size: 25,
+        sizeBytes: 25,
         modifiedAt: 1,
       }),
     ).toMatchObject({ kind: "code", previewLanguage: "typescript" });
@@ -35,8 +35,8 @@ describe("spaces resource content validation", () => {
         fileName: "src",
         assetPath: "/private/spaces/assets/src",
         previewText: "index.ts",
-        entries: [{ path: "index.ts", kind: "file", size: 25 }],
-        size: 25,
+        entries: [{ path: "index.ts", kind: "file", sizeBytes: 25 }],
+        sizeBytes: 25,
         modifiedAt: 1,
       }),
     ).toThrow("Invalid discriminator value");
@@ -47,8 +47,8 @@ describe("spaces resource content validation", () => {
         fileName: "bundle.zip",
         assetPath: "/private/spaces/assets/bundle.zip",
         previewText: "src/index.ts",
-        entries: [{ path: "src/index.ts", kind: "file", size: 25 }],
-        size: 100,
+        entries: [{ path: "src/index.ts", kind: "file", sizeBytes: 25 }],
+        sizeBytes: 100,
         modifiedAt: 1,
       }),
     ).toThrow("Invalid discriminator value");
@@ -62,13 +62,13 @@ describe("spaces resource content validation", () => {
         fileName: "bundle.zip",
         assetPath: "/private/spaces/assets/bundle.zip",
         previewText: "src/index.ts",
-        entries: [{ path: "src/index.ts", kind: "file", size: 25 }],
-        size: 100,
+        entries: [{ path: "src/index.ts", kind: "file", sizeBytes: 25 }],
+        sizeBytes: 100,
         modifiedAt: 1,
       }),
     ).toMatchObject({
       kind: "file",
-      entries: [{ path: "src/index.ts", kind: "file", size: 25 }],
+      entries: [{ path: "src/index.ts", kind: "file", sizeBytes: 25 }],
     });
   });
 

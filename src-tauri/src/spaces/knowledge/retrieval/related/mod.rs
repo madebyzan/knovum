@@ -27,7 +27,7 @@ const RESULT_LIMIT: usize = 12;
 #[serde(rename_all = "camelCase")]
 pub struct RelatedContentResponse {
     state: &'static str,
-    items: Vec<RelatedContentItem>,
+    matches: Vec<RelatedContentItem>,
 }
 
 pub async fn list<R: Runtime>(
@@ -52,7 +52,7 @@ pub async fn list<R: Runtime>(
     if available == 0 {
         return Ok(RelatedContentResponse {
             state: "no_content",
-            items: Vec::new(),
+            matches: Vec::new(),
         });
     }
     let Some(generation) =
@@ -60,7 +60,7 @@ pub async fn list<R: Runtime>(
     else {
         return Ok(RelatedContentResponse {
             state: "unindexed",
-            items: Vec::new(),
+            matches: Vec::new(),
         });
     };
     let rows = sqlx::query(
@@ -88,7 +88,7 @@ pub async fn list<R: Runtime>(
     if rows.is_empty() {
         return Ok(RelatedContentResponse {
             state: "unindexed",
-            items: Vec::new(),
+            matches: Vec::new(),
         });
     }
     let chunk_revisions = rows
@@ -141,11 +141,11 @@ pub async fn list<R: Runtime>(
     {
         collect_match(&mut content_by_node_id, &match_value, node_id)?;
     }
-    let mut items = content_by_node_id.into_values().collect::<Vec<_>>();
-    items.sort_by(|left, right| right.score.total_cmp(&left.score));
-    items.truncate(RESULT_LIMIT);
+    let mut matches = content_by_node_id.into_values().collect::<Vec<_>>();
+    matches.sort_by(|left, right| right.score.total_cmp(&left.score));
+    matches.truncate(RESULT_LIMIT);
     Ok(RelatedContentResponse {
         state: "ready",
-        items,
+        matches,
     })
 }

@@ -2,9 +2,7 @@
 
 export type VoiceLibraryRevision = { profileId: string, name: string, sourceKind: string, revisionId: string, revision: number, isActive: boolean, 
 /**
- * Derived from the engine, source and transcript by [`delivery_instruction::supports`]
- * once the row is read (see [`VoiceLibraryRevision::read`]); never computed in SQL.
- *
- * [`delivery_instruction::supports`]: super::super::delivery_instruction::supports
+ * Derived from the engine, source and transcript by [`supports_delivery_instruction`] once
+ * the row is read (see [`VoiceLibraryRevision::read`]); never computed in SQL.
  */
 supportsDeliveryInstruction: boolean, engineId: string, modelSpecId: string, language: string, presetVoiceId?: string, archivedAt?: number, updatedAt: number, };

@@ -16,8 +16,8 @@ class AdmissionRecorder(AsyncCallbackHandler):
     raise_error = True
     run_inline = True
 
-    def __init__(self, *, deny: bool = False) -> None:
-        self.deny = deny
+    def __init__(self, *, allow: bool = True) -> None:
+        self.allow = allow
         self.starts: list[str] = []
         self.completions: list[str] = []
         self.contexts: list[Any] = []
@@ -32,7 +32,7 @@ class AdmissionRecorder(AsyncCallbackHandler):
         if self.checkpoint_reader is not None:
             snapshot = await self.checkpoint_reader()
             self.checkpoints.append(snapshot.config["configurable"]["checkpoint_id"])
-        if self.deny:
+        if not self.allow:
             raise PermissionError("model admission denied")
 
     async def on_llm_end(self, response: Any, **kwargs: Any) -> None:

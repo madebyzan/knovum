@@ -31,7 +31,7 @@ data = [
     (str(root / "uv.lock"), "build-evidence"),
     (str(root / "pyproject.toml"), "build-evidence"),
 ]
-for name in ["agent.spec", "entry.py", "policy.py", "windows.manifest"]:
+for name in ["agent.spec", "runtime_entrypoint.py", "policy.py", "windows.manifest"]:
     data.append((str(root / "packaging" / name), "build-evidence"))
 hidden = []
 for package in packages:
@@ -41,7 +41,7 @@ for name in sorted(runtime_distributions()):
     data.extend(copy_metadata(name))
 
 analysis = Analysis(
-    [str(root / "packaging/entry.py")],
+    [str(root / "packaging/runtime_entrypoint.py")],
     pathex=[str(root / "src")],
     binaries=[],
     datas=data,

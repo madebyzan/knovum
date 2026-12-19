@@ -1,7 +1,7 @@
-import { open, save } from "@tauri-apps/plugin-dialog";
 import { isString } from "es-toolkit";
 import { extname } from "pathe";
 
+import { openDesktopFileDialog, saveDesktopFileDialog } from "../../../foundation/desktop/dialogs";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { CanvasExchangePort } from "./canvas-exchange-port";
 import { activeCanvasExchangePort } from "./canvas-exchange-session";
@@ -9,7 +9,11 @@ import { activeCanvasExchangePort } from "./canvas-exchange-session";
 const JSON_CANVAS_FILTER = [{ name: "JSON Canvas", extensions: ["canvas"] }];
 
 export async function importJsonCanvasFile(exchange: CanvasExchangePort) {
-  const sourcePath = await open({ multiple: false, directory: false, filters: JSON_CANVAS_FILTER });
+  const sourcePath = await openDesktopFileDialog({
+    multiple: false,
+    directory: false,
+    filters: JSON_CANVAS_FILTER,
+  });
   if (!isString(sourcePath)) return false;
   await exchange.importJsonCanvas(sourcePath);
   return true;
@@ -27,7 +31,7 @@ export async function importJsonCanvasPath(spaceId: string, path: string) {
 
 export async function exportJsonCanvasFile(exchange: CanvasExchangePort, title: string) {
   const exported = await exchange.exportJsonCanvas();
-  const destinationPath = await save({
+  const destinationPath = await saveDesktopFileDialog({
     defaultPath: `${canvasFileName(title)}.canvas`,
     filters: JSON_CANVAS_FILTER,
   });

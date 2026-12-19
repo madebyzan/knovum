@@ -1,19 +1,22 @@
-import { getCurrentWindow, type Theme } from "@tauri-apps/api/window";
-import { locale as getOsLocale, platform } from "@tauri-apps/plugin-os";
-import { LazyStore } from "@tauri-apps/plugin-store";
-
+import {
+  listenCurrentWindowThemeChanged,
+  setCurrentWindowTheme,
+  type DesktopWindowTheme,
+} from "../../foundation/desktop/current-window";
+import { loadHostLocale, getHostPlatform } from "../../foundation/desktop/host-platform";
+import { createDesktopStore } from "../../foundation/desktop/key-value-store";
 import { ensureLocaleLoaded, i18n, systemLocale, type AppLocale } from "../../foundation/i18n/instance";
 import { decodePreferences, type Preferences } from "../../foundation/preferences/schema/preferences";
 import { preferenceDefaults } from "../../shared/contracts/generated/core/contract-values";
 
-const settingsStore = new LazyStore("settings.json", { autoSave: false });
-let currentSystemTheme: Theme = "light";
+const settingsStore = createDesktopStore("settings.json", { autoSave: false });
+let currentSystemTheme: DesktopWindowTheme = "light";
 let currentPreferences: Preferences = preferenceDefaults;
 let cachedOsLocale: string | null | undefined;
-let lastAppliedWindowTheme: Theme | null | undefined;
+let lastAppliedWindowTheme: DesktopWindowTheme | null | undefined;
 let themeListenerBound = false;
 
-function resolveTheme(theme: Preferences["theme"]): Theme {
+function resolveTheme(theme: Preferences["theme"]): DesktopWindowTheme {
   return theme === "system" ? currentSystemTheme : theme;
 }
 
@@ -43,7 +46,7 @@ async function readPreferences(): Promise<Preferences> {
 
 async function resolveOsLocaleCached(): Promise<string | null> {
   if (cachedOsLocale === undefined) {
-    cachedOsLocale = await getOsLocale().catch(() => null);
+    cachedOsLocale = await loadHostLocale().catch(() => null);
   }
   return cachedOsLocale;
 }
@@ -52,20 +55,17 @@ async function resolveOsLocaleCached(): Promise<string | null> {
  * Initializes platform dataset attributes, OS theme listener, and persisted appearance.
  */
 export async function installQuickCaptureAppearance(): Promise<void> {
-  document.documentElement.dataset.platform = platform();
+  document.documentElement.dataset.platform = getHostPlatform();
   if (!themeListenerBound) {
     themeListenerBound = true;
-    const win = getCurrentWindow();
-    void win
-      .onThemeChanged(({ payload }) => {
-        currentSystemTheme = payload;
-        if (currentPreferences.theme === "system") {
-          document.documentElement.dataset.theme = payload;
-        }
-      })
-      .catch(() => {
-        themeListenerBound = false;
-      });
+    void listenCurrentWindowThemeChanged((theme) => {
+      currentSystemTheme = theme;
+      if (currentPreferences.theme === "system") {
+        document.documentElement.dataset.theme = theme;
+      }
+    }).catch(() => {
+      themeListenerBound = false;
+    });
   }
   await syncQuickCaptureAppearance();
 }
@@ -75,7 +75,6 @@ export async function installQuickCaptureAppearance(): Promise<void> {
  * Caches OS locale and window theme to avoid redundant IPC round-trips on repeat opens.
  */
 export async function syncQuickCaptureAppearance(): Promise<void> {
-  const win = getCurrentWindow();
   const [osLocale, preferences] = await Promise.all([resolveOsLocaleCached(), readPreferences()]);
   const mediaDark = globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
   currentSystemTheme = mediaDark ? "dark" : "light";
@@ -86,7 +85,7 @@ export async function syncQuickCaptureAppearance(): Promise<void> {
   const tasks: Promise<unknown>[] = [ensureLocaleLoaded(resolvedLocale)];
   if (lastAppliedWindowTheme !== targetWindowTheme) {
     lastAppliedWindowTheme = targetWindowTheme;
-    tasks.push(win.setTheme(targetWindowTheme).catch(() => undefined));
+    tasks.push(setCurrentWindowTheme(targetWindowTheme).catch(() => undefined));
   }
   await Promise.all(tasks);
   applyDocumentAppearance(preferences, resolvedLocale);

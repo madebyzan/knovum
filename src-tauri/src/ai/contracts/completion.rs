@@ -6,7 +6,7 @@ use super::target::ModelExecutionTarget;
 
 #[derive(Debug)]
 pub struct CompletionRequest {
-    pub purpose: crate::ai::usage::UsagePurpose,
+    pub purpose: super::UsagePurpose,
     pub target: ModelExecutionTarget,
     pub system_prompt: String,
     pub instruction: String,
@@ -40,8 +40,7 @@ pub enum EditorTransformAction {
     TonePersuasive,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
-#[ts(export_to = "ai/")]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CompletionOutput {
     pub text: String,
@@ -50,9 +49,12 @@ pub struct CompletionOutput {
     pub usage: Option<crate::ai::contracts::TokenUsage>,
 }
 
-#[derive(Debug, Serialize, Deserialize, ts_rs::TS)]
-#[ts(export_to = "ai/")]
-#[serde(tag = "event", rename_all = "snake_case")]
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(
+    tag = "event",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase"
+)]
 pub enum CompletionStreamEvent {
     Started {
         provider: String,

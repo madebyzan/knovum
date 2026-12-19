@@ -292,7 +292,7 @@ fn a_capture_summary_carries_what_the_space_recorded() {
 fn a_code_resource_keeps_its_bytes_and_is_offered_as_a_listing() {
     let payload = json!({"kind":"code","title":"main.rs","fileName":"main.rs",
                          "assetPath":"/owned/main.rs","sourceRevision":"sha256:current",
-                         "previewLanguage":"rust","previewText":"fn main() {}","size":12});
+                         "previewLanguage":"rust","previewText":"fn main() {}","sizeBytes":12});
     assert_eq!(offered(&payload), ["rs", "txt", "html", "docx", "pdf"]);
     assert_eq!(
         targets::requested(&payload, Path::new("/out/main.pdf")).unwrap(),

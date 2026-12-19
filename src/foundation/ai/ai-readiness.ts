@@ -49,7 +49,7 @@ export type AiReadiness =
   | { readonly state: "unavailable"; readonly source: AiReadinessSource | "platform" };
 
 /** A desktop Agent as this computer has it: launchable only through its command-line entry. */
-export interface ExternalAgentPresence {
+interface ExternalAgentPresence {
   readonly kind: ExternalAgentKind;
   readonly name: string;
   readonly installed: boolean;
@@ -68,7 +68,7 @@ export function externalAgentPresence(
 }
 
 /** What a requirement is decided against. */
-export type AiReadinessSource = "settings" | "models" | "agents";
+type AiReadinessSource = "settings" | "models" | "agents";
 
 export interface AiReadinessSources {
   /** Absent until the AI settings have loaded. */

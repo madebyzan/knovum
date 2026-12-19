@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use tauri::AppHandle;
 
-use super::{filesystem, model_catalog::LocalModelId, preparation::locks};
+use super::{filesystem, model_catalog::LocalModelId, model_preparation::locks};
 use crate::foundation::app_error::AppError;
 
 #[tauri::command]

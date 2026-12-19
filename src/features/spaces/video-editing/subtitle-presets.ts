@@ -13,7 +13,7 @@ export const SUBTITLE_STYLE_TEMPLATES: readonly SubtitleStyleTemplate[] = [
     patch: {
       weight: 600,
       italic: false,
-      size: 36,
+      fontSizePx: 36,
       color: "#FFFFFF",
       decoration: "outline",
       decorationStrength: 2,
@@ -26,7 +26,7 @@ export const SUBTITLE_STYLE_TEMPLATES: readonly SubtitleStyleTemplate[] = [
     patch: {
       weight: 600,
       italic: false,
-      size: 38,
+      fontSizePx: 38,
       color: "#FFFFFF",
       decoration: "box",
       decorationStrength: 7,
@@ -39,7 +39,7 @@ export const SUBTITLE_STYLE_TEMPLATES: readonly SubtitleStyleTemplate[] = [
     patch: {
       weight: 700,
       italic: false,
-      size: 44,
+      fontSizePx: 44,
       color: "#FFD43B",
       decoration: "outline",
       decorationStrength: 4,
@@ -52,7 +52,7 @@ export const SUBTITLE_STYLE_TEMPLATES: readonly SubtitleStyleTemplate[] = [
     patch: {
       weight: 600,
       italic: false,
-      size: 42,
+      fontSizePx: 42,
       color: "#FFFFFF",
       decoration: "shadow",
       decorationStrength: 4,
@@ -65,7 +65,7 @@ export const SUBTITLE_STYLE_TEMPLATES: readonly SubtitleStyleTemplate[] = [
     patch: {
       weight: 600,
       italic: false,
-      size: 38,
+      fontSizePx: 38,
       color: "#111111",
       decoration: "box",
       decorationStrength: 7,
@@ -78,7 +78,7 @@ export const SUBTITLE_STYLE_TEMPLATES: readonly SubtitleStyleTemplate[] = [
     patch: {
       weight: 500,
       italic: false,
-      size: 40,
+      fontSizePx: 40,
       color: "#FFFFFF",
       decoration: "plain",
       decorationStrength: 0,

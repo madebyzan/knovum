@@ -32,11 +32,11 @@ pub struct RenderSubtitledVideoRequest {
 #[serde(rename_all = "camelCase")]
 pub struct SubtitledVideoProgress {
     stage: &'static str,
-    progress: u8,
+    progress_pct: u8,
 }
 
 pub(super) async fn render_for_action(
-    authority: super::action_execution::ExecutionAuthority,
+    authority: crate::spaces::derivation::contracts::ExecutionAuthority,
     app: AppHandle,
     request: RenderSubtitledVideoRequest,
     on_progress: Channel<SubtitledVideoProgress>,
@@ -133,7 +133,7 @@ pub(super) fn progress(
     channel
         .send(SubtitledVideoProgress {
             stage,
-            progress: value,
+            progress_pct: value,
         })
         .map_err(|error| error.to_string())
 }

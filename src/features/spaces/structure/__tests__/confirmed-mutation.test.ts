@@ -1,13 +1,16 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+import { clearTauriIpcMocks, mockTauriInvoke } from "../../../../foundation/ipc/testing";
 
 const mocks = vi.hoisted(() => ({ invoke: vi.fn<(...args: unknown[]) => Promise<unknown>>() }));
-vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.invoke }));
 import { decodeAppError } from "../../../../foundation/errors/app-error";
 import { invokeConfirmedMutation } from "../confirmed-mutation";
 
 beforeEach(() => {
   mocks.invoke.mockReset();
+  mockTauriInvoke(mocks.invoke);
 });
+afterEach(() => clearTauriIpcMocks());
 
 it.each(["space_edit_revision_conflict", "operation_failed"])(
   "does not replace a returned %s failure with an older mutation receipt",

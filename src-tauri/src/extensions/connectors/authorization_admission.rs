@@ -1,7 +1,7 @@
 use super::super::contracts::{ConnectorAuthorization, McpEndpoint};
 use std::collections::BTreeMap;
 
-pub(super) async fn admit(
+pub(in crate::extensions) async fn admit(
     pool: &sqlx::SqlitePool,
     account: &super::super::contracts::ConnectorAccount,
     connector: &super::super::contracts::ConnectorDefinition,

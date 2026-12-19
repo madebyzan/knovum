@@ -183,7 +183,7 @@ async fn isolate(
     duration_ms: u64,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<knovum_inference_contracts::speech_wire::AudioFileReference, String> {
-    use crate::spaces::assets::source_separation::separate::{self, Requester, Separation};
+    use crate::spaces::speech_studio::source_separation::engine::{self, Requester, Separation};
     let request_id = request.request_id.as_str();
     let bounds = request.model.reference_duration();
     let VoiceCandidateSource::Reference {
@@ -195,7 +195,7 @@ async fn isolate(
     std::fs::create_dir(workspace).map_err(|error| error.to_string())?;
     let vocals = workspace.join("vocals.wav");
     let background = workspace.join("background.wav");
-    separate::separate(Separation {
+    engine::separate(Separation {
         app,
         model: *isolation_model,
         path: part,

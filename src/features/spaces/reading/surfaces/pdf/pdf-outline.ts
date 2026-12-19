@@ -111,7 +111,7 @@ export function pdfBookmarksToOutlineItems(bookmarks: readonly PdfBookmark[]): r
     id: String(index),
     label: bookmark.title,
     level: bookmark.level + 1,
-    meta: `p.${bookmark.page}`,
+    secondaryLabel: `p.${bookmark.page}`,
   }));
 }
 

@@ -4,7 +4,7 @@ import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from "@tiptap/vu
 import { computed, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
+import { useClipboardCopy } from "../../../../foundation/desktop/use-clipboard-copy";
 import SpaceTiptapCodeLanguagePicker from "./SpaceTiptapCodeLanguagePicker.vue";
 import SpaceTiptapMermaidPreview from "./SpaceTiptapMermaidPreview.vue";
 

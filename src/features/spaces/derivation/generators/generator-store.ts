@@ -6,9 +6,9 @@ import { admitAiRequirements } from "../../../../foundation/ai/ai-readiness-admi
 import { i18n } from "../../../../foundation/i18n/instance";
 import { runOutputNodeId } from "../../../../foundation/runs/run-output";
 import type { RunState } from "../../../../shared/contracts/generated/spaces/RunState";
+import { MAX_CREATION_SOURCES, type CreationSource } from "../../actions/catalog/creation-source";
+import { startDerivationAction } from "../../actions/start-action";
 import { useSpaceStore } from "../../session/space-store";
-import { MAX_CREATION_SOURCES, type CreationSource } from "../catalog/creation-source";
-import { startDerivationAction } from "../start-action";
 import {
   canGenerate,
   generatorFrame,

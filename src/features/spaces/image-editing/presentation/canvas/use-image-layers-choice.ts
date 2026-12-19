@@ -3,11 +3,8 @@ import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { ImageLayersModels } from "../../../../../shared/contracts/generated/spaces/ImageLayersModels";
-import {
-  readImageLayersModelChoice,
-  type ImageLayersChoiceGroup,
-} from "../../../derivation/image-layers-models";
-import { parseImageExecutionTarget } from "../../../derivation/image-model-targets";
+import { parseImageExecutionTarget } from "../../../actions/image-model-targets";
+import { loadImageLayersModelChoice, type ImageLayersChoiceGroup } from "../../image-layers-models";
 
 interface PendingLayersChoice {
   groups: ImageLayersChoiceGroup[];
@@ -20,7 +17,7 @@ export function useImageLayersChoice(invoke: (models: ImageLayersModels) => void
 
   async function begin(): Promise<void> {
     try {
-      const decision = await readImageLayersModelChoice();
+      const decision = await loadImageLayersModelChoice();
       if (decision.kind === "choose") {
         pending.value = { groups: decision.groups, resolved: decision.resolved };
         return;

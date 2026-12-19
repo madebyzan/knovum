@@ -1,4 +1,5 @@
 use super::*;
+use crate::local_resources::preparation::ResourcePreparationTarget;
 
 #[test]
 fn required_transcription_follows_the_selected_model() {
@@ -278,7 +279,9 @@ fn image_choices_prepare_their_complete_snapshot_without_recursion() {
 
 #[test]
 fn a_hardware_figure_describes_the_machine_and_never_withholds_a_model() {
-    use crate::local_resources::model_metadata::{metadata, LocalModelMemory};
+    use crate::local_resources::{
+        manifest::metadata_for, model_catalog::descriptors::LocalModelMemory,
+    };
     const GIB: u64 = 1024 * 1024 * 1024;
 
     // A model that stays within the ordinary budget never produces an advisory, however small the
@@ -297,7 +300,10 @@ fn a_hardware_figure_describes_the_machine_and_never_withholds_a_model() {
     // qualified on; the BiRefNet and BEN2 segmentation models claim the smallest machine whose
     // budget admits their reserved segmentation peak.
     for &model in MODELS {
-        let declared = matches!(metadata(model).memory, LocalModelMemory::QualifiedOnGib(_));
+        let declared = matches!(
+            metadata_for(model).memory,
+            LocalModelMemory::QualifiedOnGib(_)
+        );
         assert_eq!(
             declared,
             matches!(

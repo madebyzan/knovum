@@ -5,8 +5,8 @@ import { useI18n } from "vue-i18n";
 import type { ConversationMessage } from "../../../../shared/contracts/generated/spaces/ConversationMessage";
 import type { RunEvent } from "../../../../shared/contracts/generated/spaces/RunEvent";
 import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
-import { spaceActionLabel } from "../../derivation/catalog/action-label";
-import { conversationToolItems } from "../conversation-activity-items";
+import { spaceActionLabel } from "../../actions/catalog/action-label";
+import { conversationToolItems } from "../conversation-activity-projection";
 import { conversationTimeline, partitionTurnTimeline } from "../conversation-timeline";
 import { recordedTranscript, type TranscriptStep } from "../conversation-transcript";
 import type { ConversationTurn } from "../conversation-turns";
@@ -51,7 +51,9 @@ const transcript = computed((): readonly TranscriptStep[] => {
   );
 });
 const blocks = computed(() => conversationTimeline(transcript.value, tools.value));
-const partitioned = computed(() => partitionTurnTimeline(blocks.value, props.turn.active));
+const partitioned = computed(() =>
+  partitionTurnTimeline(blocks.value, props.turn.active ? "active" : "settled"),
+);
 
 const waiting = computed(() => {
   if (!props.turn.active || blocks.value.length) return undefined;

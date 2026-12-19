@@ -27,7 +27,6 @@ vi.mock("../../../foundation/ai/use-execution-catalog-query", () => ({
 vi.mock("../../../foundation/lifecycle/window-close-coordinator", () => ({
   registerWindowCloseCommit: () => () => {},
 }));
-vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => ({ label: "main" }) }));
 
 const ready = shallowRef(false);
 const loadError = shallowRef<Error>();

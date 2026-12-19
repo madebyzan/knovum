@@ -5,13 +5,17 @@ import { computed, ref, shallowRef, watch, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import { confirmAction } from "../../../shared/ui/confirm-action";
 import type { SpaceObjectFieldDefinition, SpaceObjectFieldKind } from "../model/knowledge/object-types";
+import {
+  createObjectType,
+  deleteObjectType,
+  updateObjectType,
+} from "../session/knowledge/persistence/knowledge-operations";
+import { SPACE_KNOWLEDGE_QUERY_KEYS } from "../session/knowledge/queries/query-options";
+import { useSpaceObjectTypesQuery } from "../session/knowledge/queries/use-space-object-types-query";
 import { useSpaceStore } from "../session/space-store";
-import { createObjectType, deleteObjectType, updateObjectType } from "./persistence/knowledge-operations";
-import { SPACE_KNOWLEDGE_QUERY_KEYS } from "./queries/query-options";
-import { useSpaceObjectTypesQuery } from "./queries/use-space-object-types-query";
 
 export function useKnowledgeTypeEditor(open: Ref<boolean>) {
   const queryClient = useQueryClient();

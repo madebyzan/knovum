@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use tokio_util::sync::CancellationToken;
 
 use super::reference::{MediaForm, MediaReference};
-use crate::ai::transport::SecurityContext;
+use super::SecurityContext;
 use crate::foundation::app_error::AppResult;
 
 /// The frame a generated image is asked for. Owned here because it is part of

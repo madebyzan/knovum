@@ -37,7 +37,7 @@ pub(super) async fn reserve(
     parameters: &Value,
     inputs: &ResolvedInputs,
     frame: Option<OutputFrame>,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
 ) -> Result<Option<String>, AppError> {
     let Some(output) = build_pending_output_content(app, action_id, parameters, inputs)? else {
         return Ok(None);

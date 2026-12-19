@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Clock3, Inbox, LayoutGrid, Settings, Star } from "@lucide/vue";
+import { Clock3, Inbox, LayoutGrid, Search, Settings, Star } from "@lucide/vue";
 import { storeToRefs } from "pinia";
-import { computed } from "vue";
+import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 import { RouterLink } from "vue-router";
 import { toast } from "vue-sonner";
@@ -10,12 +10,15 @@ import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { getUpdateAttentionVersion } from "../../../../foundation/updates/update-presentation";
 import { useUpdateStore } from "../../../../foundation/updates/update-store";
 import { isApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";
+import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
+import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import SpaceSidebarOutline from "../../outline/presentation/SpaceSidebarOutline.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { useSpaceContextMenu } from "../use-space-context-menu";
 
 const store = useSpaceStore();
 const updates = useUpdateStore();
+const sidebar = inject(workspaceSidebarKey, undefined);
 const { show: showSpaceMenu } = useSpaceContextMenu();
 const { spaces, activeSpaceId, surface, libraryScope } = storeToRefs(store);
 const { t } = useI18n();
@@ -34,12 +37,26 @@ function navigate(operation: () => Promise<void>) {
     if (!isApplicationLeaveCancelled(error)) toast.error(getErrorMessage(error));
   });
 }
+function openGlobalSearch() {
+  sidebar?.dismissPreview();
+  store.globalFindOpen = true;
+}
 </script>
 
 <template>
   <aside class="flex h-full min-h-0 flex-col select-none">
-    <header class="flex h-(--knovum-control-height-lg) shrink-0 items-center px-3">
+    <header class="flex h-(--knovum-control-height-lg) shrink-0 items-center justify-between gap-2 pr-2 pl-3">
       <strong class="min-w-0 truncate text-title-sm font-semibold">{{ t("spaces.space.title") }}</strong>
+      <UiIconButton
+        data-testid="sidebar-global-search"
+        :label="t('spaces.search.allSpaces.title')"
+        shortcut="$mod+Shift+F"
+        size="sm"
+        tooltip-side="bottom"
+        @click="openGlobalSearch"
+      >
+        <Search class="size-3.5" :stroke-width="1.6" />
+      </UiIconButton>
     </header>
     <nav class="shrink-0 space-y-0.5 px-2.5" :aria-label="t('spaces.space.title')">
       <button

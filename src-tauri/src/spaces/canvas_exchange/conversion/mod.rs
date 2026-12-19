@@ -4,13 +4,12 @@ use serde_json::{json, Value};
 
 use super::acquisition::ImportResources;
 use super::{
-    contracts::{JsonCanvasDocumentV1, JsonCanvasNodeV1, NodeFrameV1},
-    file_import::ImportRequest,
+    contracts::{ImportRequest, JsonCanvasDocumentV1, JsonCanvasNodeV1, NodeFrameV1},
     import::{ImportJsonCanvasNodesRequest, JsonCanvasNodeImport},
 };
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
-    nodes::contracts::InsertNode,
+    nodes::InsertNode,
     structure::{
         repository::SpaceStructureSnapshot, LocalTransform, Point, Size, SizingMode,
         StructureLayout, StructureNode,
@@ -275,23 +274,25 @@ fn relation(
     edge: &super::contracts::JsonCanvasEdgeV1,
     node_id_by_source_id: &HashMap<String, String>,
     space: &str,
-) -> Result<crate::spaces::commands::relations::SpaceRelationInput, AppError> {
-    Ok(crate::spaces::commands::relations::SpaceRelationInput {
-        id: uuid::Uuid::new_v4().to_string(),
-        space_id: space.into(),
-        source_id: node_id_by_source_id
-            .get(&edge.from_node)
-            .ok_or("Unknown JSON Canvas edge source")?
-            .clone(),
-        target_id: node_id_by_source_id
-            .get(&edge.to_node)
-            .ok_or("Unknown JSON Canvas edge target")?
-            .clone(),
-        kind: crate::spaces::knowledge::contracts::RelationKind::Related,
-        rationale: edge.label.clone().unwrap_or_default(),
-        status: crate::spaces::knowledge::contracts::RelationStatus::Active,
-        confidence: None,
-    })
+) -> Result<crate::spaces::knowledge::relations::store::SpaceRelationInput, AppError> {
+    Ok(
+        crate::spaces::knowledge::relations::store::SpaceRelationInput {
+            id: uuid::Uuid::new_v4().to_string(),
+            space_id: space.into(),
+            source_id: node_id_by_source_id
+                .get(&edge.from_node)
+                .ok_or("Unknown JSON Canvas edge source")?
+                .clone(),
+            target_id: node_id_by_source_id
+                .get(&edge.to_node)
+                .ok_or("Unknown JSON Canvas edge target")?
+                .clone(),
+            kind: crate::spaces::knowledge::contracts::RelationKind::Related,
+            rationale: edge.label.clone().unwrap_or_default(),
+            status: crate::spaces::knowledge::contracts::RelationStatus::Active,
+            confidence: None,
+        },
+    )
 }
 
 #[cfg(test)]

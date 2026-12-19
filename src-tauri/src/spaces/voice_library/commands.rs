@@ -1,0 +1,92 @@
+use crate::{
+    foundation::app_error::AppError,
+    media::{
+        preset_voices,
+        speech_voice::{
+            parse_synthesis_config, CreatePresetVoiceRequest, VoiceLibraryRevision,
+            MOSS_NANO_MODEL_SPEC_ID,
+        },
+    },
+    spaces::{db, speech_studio::repository},
+};
+
+fn required(value: &str, field: &str, max: usize) -> Result<(), String> {
+    let length = value.trim().chars().count();
+    if length == 0 || length > max {
+        return Err(format!(
+            "{field} must contain between 1 and {max} characters"
+        ));
+    }
+    Ok(())
+}
+
+pub(crate) async fn list_revisions(
+    app: tauri::AppHandle,
+) -> Result<Vec<VoiceLibraryRevision>, AppError> {
+    Ok(repository::list_voices(db::pool(&app).await?).await?)
+}
+
+pub(crate) async fn create_preset(
+    app: tauri::AppHandle,
+    request: CreatePresetVoiceRequest,
+) -> Result<VoiceLibraryRevision, AppError> {
+    required(&request.name, "Voice name", 120)?;
+    required(&request.preset_voice_id, "Preset voice", 120)?;
+    required(&request.engine_id, "Engine identity", 160)?;
+    required(&request.model_spec_id, "Model specification", 240)?;
+    required(&request.language, "Language", 32)?;
+    if request.engine_id != "moss_nano" {
+        return Err("Preset voices require the MossNano synthesis engine".into());
+    }
+    if request.model_spec_id != MOSS_NANO_MODEL_SPEC_ID {
+        return Err("Preset voice model specification is not supported".into());
+    }
+    preset_voices::require(&request.preset_voice_id, &request.language)?;
+    let parsed_config = parse_synthesis_config(&request.synthesis_config)?;
+    if parsed_config.sample_rate != 48_000 {
+        return Err("MossNano voices require 48 kHz synthesis".into());
+    }
+    let profile_id = uuid::Uuid::new_v4().to_string();
+    let revision_id = uuid::Uuid::new_v4().to_string();
+    let now = crate::foundation::clock::unix_time_millis()?;
+    let pool = db::pool(&app).await?;
+    let mut tx = db::begin_write(pool).await?;
+    sqlx::query(
+        "INSERT INTO spaces_voice_profiles(id,name,source_kind,active_revision_id,created_at,updated_at) \
+         VALUES(?,?,'preset',NULL,?,?)",
+    )
+    .bind(&profile_id)
+    .bind(request.name.trim())
+    .bind(now)
+    .bind(now)
+    .execute(&mut *tx)
+    .await
+    .map_err(db::sql_error)?;
+    sqlx::query(
+        "INSERT INTO spaces_voice_revisions(id,profile_id,revision,engine_id,model_spec_id,language, \
+         preset_voice_id,synthesis_config,authorization,created_at) VALUES(?,?,1,?,?,?,?,?,'{}',?)",
+    )
+    .bind(&revision_id)
+    .bind(&profile_id)
+    .bind(request.engine_id.trim())
+    .bind(request.model_spec_id.trim())
+    .bind(request.language.trim())
+    .bind(request.preset_voice_id.trim())
+    .bind(sqlx::types::Json(&parsed_config))
+    .bind(now)
+    .execute(&mut *tx)
+    .await
+    .map_err(db::sql_error)?;
+    sqlx::query("UPDATE spaces_voice_profiles SET active_revision_id=? WHERE id=?")
+        .bind(&revision_id)
+        .bind(&profile_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(db::sql_error)?;
+    tx.commit().await.map_err(db::sql_error)?;
+    Ok(repository::list_voices(pool)
+        .await?
+        .into_iter()
+        .find(|profile| profile.profile_id == profile_id)
+        .ok_or("Created voice profile could not be loaded")?)
+}

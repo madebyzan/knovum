@@ -1,10 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { normalizeChord, parseKeyboardEventToChord, toGlobalAccelerator } from "../shortcut-chord";
-
-vi.mock("@tauri-apps/plugin-os", () => ({
-  platform: () => "macos",
-}));
 
 describe("shortcut-chord", () => {
   it("normalizes chords into consistent modifier order", () => {

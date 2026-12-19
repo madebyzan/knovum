@@ -35,10 +35,10 @@ const positions = computed(() => [
 ]);
 const draft = shallowRef(props.item.text);
 const durationMs = computed(() => (project.value ? projectDurationMs(project.value) : 0));
-const captionCount = computed(() => project.value?.textTrack.items.length ?? 0);
+const captionCount = computed(() => project.value?.textTrack.overlays.length ?? 0);
 const canSplit = computed(() => canSplitTextAt(props.item, player.positionMs()));
 const hasNextCaption = computed(() => {
-  const ordered = sortBy(project.value?.textTrack.items ?? [], [(c) => c.startMs, (c) => c.endMs]);
+  const ordered = sortBy(project.value?.textTrack.overlays ?? [], [(c) => c.startMs, (c) => c.endMs]);
   const index = ordered.findIndex((c) => c.id === props.item.id);
   return index >= 0 && index < ordered.length - 1;
 });
@@ -52,7 +52,7 @@ const patch = (change: Partial<VideoTextOverlay>, mergeKey?: string) =>
 const patchStyle = (change: Partial<VideoTextStyle>, mergeKey?: string) =>
   project.value && commit(updateTextStyle(project.value, props.item.id, change), mergeKey);
 const patchSize = (value: number | undefined) =>
-  patchStyle({ size: Math.round(value ?? props.item.style.size) }, `size:${props.item.id}`);
+  patchStyle({ fontSizePx: Math.round(value ?? props.item.style.fontSizePx) }, `fontSizePx:${props.item.id}`);
 
 function applyToAll() {
   if (!project.value) return;
@@ -113,7 +113,7 @@ function mergeNext() {
           :min="12"
           :max="200"
           :step="1"
-          :model-value="item.style.size"
+          :model-value="item.style.fontSizePx"
           @update:model-value="patchSize($event)"
         />
       </label>

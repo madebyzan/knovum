@@ -3,8 +3,8 @@ import type { PrepareVoiceReferenceRequest } from "../../shared/contracts/genera
 import { invokeCommand } from "../ipc/invoke-command";
 
 export function authorizeVoiceReferenceSource(sourcePath: string) {
-  return invokeCommand<string>("plugin:voices|authorize_voice_reference_source", { sourcePath });
+  return invokeCommand<string>("plugin:voices|authorize_reference_source", { sourcePath });
 }
 export function prepareVoiceReference(request: PrepareVoiceReferenceRequest) {
-  return invokeCommand<PreparedVoiceReference>("plugin:voices|prepare_voice_reference", { request });
+  return invokeCommand<PreparedVoiceReference>("plugin:voices|prepare_reference", { request });
 }

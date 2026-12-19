@@ -133,7 +133,7 @@ impl CellTone {
 }
 
 #[derive(Debug, PartialEq)]
-pub(crate) struct TocEntry {
+pub(crate) struct TocHeading {
     pub level: u8,
     pub text: String,
 }
@@ -154,7 +154,7 @@ pub(crate) enum Block {
         summary: String,
         blocks: Vec<Block>,
     },
-    Toc(Vec<TocEntry>),
+    Toc(Vec<TocHeading>),
     Code {
         language: String,
         text: String,

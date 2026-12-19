@@ -7,7 +7,7 @@ export interface ModelChoiceOption {
   readonly preferred: boolean;
 }
 
-export type ModelChoiceDecision =
+type ModelChoiceDecision =
   | { readonly kind: "run"; readonly id: string }
   | { readonly kind: "choose"; readonly options: readonly ModelChoiceOption[]; readonly selectedId: string }
   | { readonly kind: "none" };

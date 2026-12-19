@@ -2,9 +2,9 @@ import type { Editor } from "@tiptap/core";
 import type { Node as ProseMirrorNode, Schema } from "@tiptap/pm/model";
 import { TextSelection } from "@tiptap/pm/state";
 
-import type { EditorialSplitSide } from "../../../shared/rich-content/editorial-split";
-import { parseImageCardCaption } from "../../../shared/rich-content/image-group-layout";
-import { isVideoMediaUrl } from "../../../shared/rich-content/markdown-media";
+import type { EditorialSplitSide } from "../../../shared/rich-content/markdown/editorial-split";
+import { parseImageGroupCaption } from "../../../shared/rich-content/markdown/image-group-layout";
+import { isVideoMediaUrl } from "../../../shared/rich-content/markdown/media";
 import type { ImageContent } from "../rich-text/tiptap-images";
 
 interface TopLevelBlock {
@@ -28,12 +28,12 @@ function isStandalonePicture(node: ProseMirrorNode): boolean {
   return !isVideoMediaUrl(mediaPath);
 }
 
-function isImageOrGroup(node: ProseMirrorNode): boolean {
+function isImageLayoutBlock(node: ProseMirrorNode): boolean {
   return isStandalonePicture(node) || node.type.name === "imageGroup";
 }
 
 function isBridgeable(node: ProseMirrorNode): boolean {
-  return isImageOrGroup(node) || isEmptyParagraph(node);
+  return isImageLayoutBlock(node) || isEmptyParagraph(node);
 }
 
 function extractImagesFromBlock(node: ProseMirrorNode): ProseMirrorNode[] {
@@ -66,7 +66,7 @@ function expandRunBounds(blocks: readonly TopLevelBlock[], centerIndex: number):
 export function findMergeableImageRun(doc: ProseMirrorNode, pos: number): MergeableImageRun | null {
   const blocks = topLevelBlocks(doc);
   const centerIndex = blocks.findIndex((block) => block.pos === pos);
-  if (centerIndex === -1 || !isImageOrGroup(blocks[centerIndex]!.node)) return null;
+  if (centerIndex === -1 || !isImageLayoutBlock(blocks[centerIndex]!.node)) return null;
 
   const [start, end] = expandRunBounds(blocks, centerIndex);
   const images = blocks.slice(start, end + 1).flatMap((block) => extractImagesFromBlock(block.node));
@@ -92,7 +92,7 @@ export function mergeAdjacentImagesIntoGroup(editor: Editor, getPos: () => numbe
 function buildInitialSplitProse(schema: Schema, rawAlt: string): ProseMirrorNode[] {
   const paragraph = schema.nodes.paragraph!;
   const heading = schema.nodes.heading;
-  const { title, description } = parseImageCardCaption(rawAlt);
+  const { title, description } = parseImageGroupCaption(rawAlt);
   const blocks: ProseMirrorNode[] = [];
   if (title && heading) blocks.push(heading.create({ level: 3 }, schema.text(title)));
   else if (title) blocks.push(paragraph.create(null, schema.text(title)));

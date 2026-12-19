@@ -50,12 +50,19 @@ pub async fn ensure_branch_idle(
     Ok(())
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ConversationArchiveScope {
+    Active,
+    Archived,
+}
+
 pub async fn list_conversations(
     pool: &SqlitePool,
     space_id: &str,
     query: Option<&str>,
-    archived: bool,
+    scope: ConversationArchiveScope,
 ) -> Result<Vec<Conversation>, String> {
+    let archived = matches!(scope, ConversationArchiveScope::Archived);
     let query = query.map(str::trim).filter(|value| !value.is_empty());
     let pattern = query.map(|value| format!("%{value}%"));
     let rows = sqlx::query("SELECT c.id,c.space_id,c.title,c.updated_at,c.active_branch_id AS branch_id

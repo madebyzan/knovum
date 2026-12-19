@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import UiBadge from "../../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
-import SpeechSettingsDisclosure from "../../shared/presentation/SpeechSettingsDisclosure.vue";
+import SpeechSettingsDisclosure from "../../studio/presentation/SpeechSettingsDisclosure.vue";
 import type { VideoLineDraft } from "../video-dubbing-draft";
 
 const props = defineProps<{

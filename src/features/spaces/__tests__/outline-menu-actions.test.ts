@@ -1,10 +1,11 @@
-import type { MenuItemOptions } from "@tauri-apps/api/menu";
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia } from "pinia";
 import type * as Reka from "reka-ui";
 import { beforeEach, expect, it, vi } from "vitest";
 import { h, reactive, shallowRef } from "vue";
 
+import type * as DesktopMenuPopup from "../../../foundation/desktop/context-menu/popup";
+import type { DesktopMenuItemOptions as MenuItemOptions } from "../../../foundation/desktop/testing";
 import { i18n } from "../../../foundation/i18n/instance";
 import type { SpaceEditCommand } from "../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import { workspaceSidebarKey } from "../../../shared/contracts/workspace-sidebar";
@@ -12,18 +13,22 @@ import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot"
 import SpaceOutline from "../outline/presentation/SpaceOutline.vue";
 
 const menuMocks = vi.hoisted(() => ({ items: [] as MenuItemOptions[] }));
-vi.mock("@tauri-apps/api/menu", () => ({
-  Menu: { new: async () => ({ popup: async () => {}, close: async () => {} }) },
-  MenuItem: {
-    new: async (options: MenuItemOptions) => {
-      menuMocks.items.push(options);
-      return { rid: menuMocks.items.length, close: async () => {} };
+vi.mock("../../../foundation/desktop/context-menu/popup", async (importOriginal) => {
+  const actual = await importOriginal<typeof DesktopMenuPopup>();
+  return {
+    ...actual,
+    popupContextMenu: async (groups: readonly unknown[]) => {
+      for (const entry of groups.flat()) {
+        if (entry && typeof entry === "object" && !("item" in entry)) {
+          menuMocks.items.push(entry as MenuItemOptions);
+        }
+      }
     },
-  },
-  PredefinedMenuItem: { new: async () => ({ rid: 0, close: async () => {} }) },
+  };
+});
+vi.mock("../../../foundation/desktop/logger", () => ({
+  logDesktopError: vi.fn<(message: string) => Promise<void>>(),
 }));
-vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => ({ label: "main" }) }));
-vi.mock("@tauri-apps/plugin-log", () => ({ error: vi.fn<(message: string) => Promise<void>>() }));
 vi.mock("../session/space-store", () => ({ useSpaceStore: () => store }));
 vi.mock("../session/canvas/editor-session", () => ({ getCanvasEditorSession: () => editor }));
 vi.mock("../canvas/host/use-node-operation-gate", () => ({

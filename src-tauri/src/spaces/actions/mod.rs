@@ -3,16 +3,13 @@ use std::{collections::HashMap, sync::LazyLock};
 use serde::{Deserialize, Serialize, Serializer};
 use serde_json::Value;
 
+use crate::ai::contracts::TaskTargetSelection;
 use crate::ai::contracts::{ExecutionCapability, RoutingPurpose};
-use crate::ai::tasks::TaskTargetSelection;
-use crate::foundation::app_error::AppError;
 
-pub(crate) mod canvas;
-mod canvas_inputs;
 pub(crate) mod catalog;
 pub(crate) mod discovery;
+pub(crate) mod image_contracts;
 pub(crate) mod input_selection;
-mod invocation;
 
 #[cfg(test)]
 mod tests;
@@ -246,7 +243,8 @@ pub fn validate_parameters(
         return Err(format!("SpaceAction parameters are invalid: {error}"));
     }
     if is_image_transform(definition.id) {
-        let parameters: crate::spaces::derivation::image_operations::contracts::ImageTransformParameters = serde_json::from_value(value.clone()).map_err(crate::spaces::db::json_error)?;
+        let parameters: image_contracts::ImageTransformParameters =
+            serde_json::from_value(value.clone()).map_err(crate::spaces::db::json_error)?;
         if parameters.title.trim().is_empty() {
             return Err("Image output title must not be blank".into());
         }
@@ -271,54 +269,6 @@ where
     S: Serializer,
 {
     factory().serialize(serializer)
-}
-
-pub(crate) use invocation::{
-    invoke_in_transaction, ActionInvocationOutcome, ActionInvocationRequest,
-};
-
-pub(crate) async fn invoke_with_app(
-    app: &tauri::AppHandle,
-    mut request: ActionInvocationRequest,
-) -> Result<ActionInvocationOutcome, AppError> {
-    resolve_target(app, &mut request)?;
-    invocation::invoke_with_app(app, crate::spaces::db::pool(app).await?, request).await
-}
-
-fn resolve_target(
-    app: &tauri::AppHandle,
-    request: &mut ActionInvocationRequest,
-) -> Result<(), AppError> {
-    let definition = require(&request.action_id)?;
-    if let Some(purpose) = definition.routing_purpose {
-        let inputs = request
-            .input_snapshot
-            .as_object_mut()
-            .ok_or_else(|| AppError::action_input_invalid("inputSnapshot must be an object"))?;
-        let targets = inputs
-            .entry("targets")
-            .or_insert_with(|| serde_json::json!({}))
-            .as_object_mut()
-            .ok_or_else(|| AppError::action_input_invalid("targets must be an object"))?;
-        let target = match targets.get(definition.id) {
-            Some(value) => {
-                serde_json::from_value(value.clone()).map_err(crate::spaces::db::json_error)?
-            }
-            None => crate::ai::settings::default_selection(app, purpose)?,
-        };
-        crate::ai::settings::resolve_task(
-            app,
-            target.clone(),
-            definition
-                .execution_capability
-                .ok_or("action-target-invalid: execution capability missing")?,
-        )?;
-        targets.insert(
-            definition.id.into(),
-            serde_json::to_value(target).map_err(crate::spaces::db::json_error)?,
-        );
-    }
-    Ok(())
 }
 
 pub(crate) fn is_image_transform(action_id: &str) -> bool {

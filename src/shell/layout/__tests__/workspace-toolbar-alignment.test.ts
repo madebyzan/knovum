@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { computed, defineComponent, h, markRaw } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
@@ -34,12 +34,12 @@ function mountLayout(options: {
     props: {
       workspace,
       sidebarPinned: options.sidebarPinned,
-      sidebarWidth: 240,
+      sidebarWidthPx: 240,
       sidebarPreview: preview,
       rightSidebarOpen: rightOpen,
       rightSidebarExpanded: options.rightSidebarExpanded ?? false,
       rightSidebarContentMounted: rightOpen,
-      rightSidebarWidth: 420,
+      rightSidebarWidthPx: 420,
       edges: {
         leading: options.sidebarPinned ? 240 : 0,
         sidebar: options.sidebarPinned || preview ? 240 : 0,
@@ -115,6 +115,75 @@ describe("workspace three-column header alignment and fullscreen focus", () => {
     globalThis.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     await wrapper.vm.$nextTick();
     expect(wrapper.emitted("exit-right-sidebar-expanded")).toEqual([[]]);
+    wrapper.unmount();
+  });
+
+  it("keeps toolbarLeading controls inside the sidebar preview hover region and closes preview on Escape", async () => {
+    const onBack = vi.fn<() => void>();
+    const wrapper = mount(WorkspaceLayout, {
+      props: {
+        workspace: {
+          ...workspace,
+          toolbarLeading: markRaw(
+            defineComponent({
+              setup: () => () => h("button", { "data-testid": "history-back", onClick: onBack }, "back"),
+            }),
+          ),
+        } as unknown as WorkspaceDefinition,
+        sidebarPinned: false,
+        sidebarWidthPx: 240,
+        sidebarPreview: true,
+        rightSidebarOpen: false,
+        rightSidebarExpanded: false,
+        rightSidebarContentMounted: false,
+        rightSidebarWidthPx: 420,
+        edges: { leading: 0, sidebar: 240, trailing: 0 },
+      },
+      global: {
+        plugins: [i18n],
+        stubs: {
+          TaskCenter: true,
+          WorkspaceUpdateIndicator: true,
+          WorkspaceNavigationControls: true,
+          UiIconButton: true,
+        },
+      },
+    });
+
+    expect(wrapper.get(".workspace-shell").classes()).toContain("isolate");
+
+    const controls = wrapper.get(".workspace-toolbar-leading");
+    expect((controls.element as HTMLElement).style.transform).toBe("translate3d(0, 0, 0)");
+
+    await controls.trigger("pointerenter");
+    await wrapper.get('[data-testid="history-back"]').trigger("click");
+    expect(onBack).toHaveBeenCalledTimes(1);
+    await controls.trigger("pointerleave");
+    expect(wrapper.emitted("enter-sidebar-preview-zone")).toEqual([["controls"]]);
+    expect(wrapper.emitted("leave-sidebar-preview-zone")).toEqual([["controls"]]);
+
+    globalThis.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.emitted("close-sidebar-preview")).toEqual([[]]);
+    wrapper.unmount();
+  });
+
+  it("keeps the trailing header cluster in flex flow and shifts stage tabs in lockstep with the right sidebar", async () => {
+    const wrapper = mountLayout({ sidebarPinned: false, rightSidebarOpen: false, trailing: 0 });
+    const trailing = wrapper.get(".workspace-header-trailing");
+    const stageTabs = wrapper.get(".workspace-stage-tabs").element as HTMLElement;
+
+    expect(trailing.classes()).toContain("shrink-0");
+    expect(trailing.classes()).not.toContain("absolute");
+    expect(stageTabs.style.paddingRight).toBe("");
+
+    await wrapper.setProps({
+      rightSidebarOpen: true,
+      rightSidebarContentMounted: true,
+      edges: { leading: 0, sidebar: 0, trailing: 420 },
+    });
+    expect(stageTabs.style.paddingRight).toBe("388px");
+    expect((trailing.element as HTMLElement).style.transform).toBe("translate3d(-388px, 0, 0)");
     wrapper.unmount();
   });
 });

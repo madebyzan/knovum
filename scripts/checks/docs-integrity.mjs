@@ -17,7 +17,7 @@ export const KNOVUM_DOCS_CONFIG = {
     "scripts/README.md",
     ".agents/skills",
   ],
-  pathRoots: ["src", "src-tauri", "python", "scripts", ".agents"],
+  pathRoots: ["src", "src-tauri", "python", "scripts", ".agents", "docs", "tests"],
   bannedTerms: [
     "agent-plugins/knowledge-work",
     "spaces/nodes/content_size.rs",
@@ -92,7 +92,7 @@ function checkBacktickPaths({ root, pathPattern, docFile, content, findings }) {
   const docDir = path.dirname(path.join(root, docFile));
   for (const match of content.matchAll(pathPattern)) {
     const candidate = match[1].replace(/[.,:;)]+$/u, "");
-    if (/[*<{]/u.test(candidate) || candidate.endsWith("/")) continue;
+    if (/[*<{]/u.test(candidate)) continue;
     if (candidate.split("/").some((segment) => IGNORE_DIRS.has(segment))) continue;
     const base = candidate.startsWith("../") ? docDir : root;
     if (!fs.existsSync(path.resolve(base, candidate))) {

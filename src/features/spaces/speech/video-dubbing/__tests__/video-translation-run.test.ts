@@ -7,17 +7,17 @@ import { deferred } from "../../../../../shared/__tests__/support/deferred";
 import type { RunObservation } from "../../../../../shared/contracts/generated/spaces/RunObservation";
 import type { TranslateVideoDubbingRequest } from "../../../../../shared/contracts/generated/spaces/TranslateVideoDubbingRequest";
 import type { VideoTranslation } from "../../../../../shared/contracts/generated/spaces/VideoTranslation";
-import type * as ipc from "../../shared/speech-project-ipc";
+import type * as ipc from "../../studio/speech-project-ipc";
 import { useVideoTranslationRun } from "../use-video-translation-run";
 
 const mocks = vi.hoisted(() => ({
   cancelResourceRun: vi.fn<typeof runObservation.cancelResourceRun>(),
-  getVideoTranslation: vi.fn<typeof ipc.getVideoTranslation>(),
-  getVideoTranslationRun: vi.fn<typeof ipc.getVideoTranslationRun>(),
+  loadVideoTranslation: vi.fn<typeof ipc.loadVideoTranslation>(),
+  loadVideoTranslationRun: vi.fn<typeof ipc.loadVideoTranslationRun>(),
   observeResourceRun: vi.fn<typeof runObservation.observeResourceRun>(),
   translateVideoDubbing: vi.fn<typeof ipc.translateVideoDubbing>(),
 }));
-vi.mock("../../shared/speech-project-ipc", () => mocks);
+vi.mock("../../studio/speech-project-ipc", () => mocks);
 vi.mock("../../../../../foundation/runs/resource-run-observation", () => ({
   cancelResourceRun: mocks.cancelResourceRun,
   observeResourceRun: mocks.observeResourceRun,
@@ -64,13 +64,13 @@ function setup() {
 }
 beforeEach(() => {
   vi.resetAllMocks();
-  mocks.getVideoTranslationRun.mockResolvedValue(null);
+  mocks.loadVideoTranslationRun.mockResolvedValue(null);
   mocks.observeResourceRun.mockReturnValue(vi.fn<() => undefined>());
 });
 
 it("does not start a duplicate translation while looking up the existing durable run", async () => {
   const lookup = deferred<RunObservation | null>();
-  mocks.getVideoTranslationRun.mockReturnValue(lookup.promise);
+  mocks.loadVideoTranslationRun.mockReturnValue(lookup.promise);
   const { translation } = setup();
   const restoring = translation.restore("project", 1);
   await translation.start(request);
@@ -89,17 +89,17 @@ it("clears the old submitting state when the project revision changes during cre
   creation.resolve(completed);
   await starting;
   expect(translation.submitting.value).toBe(false);
-  expect(mocks.getVideoTranslation).not.toHaveBeenCalled();
+  expect(mocks.loadVideoTranslation).not.toHaveBeenCalled();
   expect(apply).not.toHaveBeenCalled();
 });
 
 it("keeps the script busy until the completed run's result has arrived", async () => {
-  mocks.getVideoTranslationRun.mockResolvedValueOnce(completed).mockResolvedValueOnce(null);
+  mocks.loadVideoTranslationRun.mockResolvedValueOnce(completed).mockResolvedValueOnce(null);
   const output = deferred<VideoTranslation>();
-  mocks.getVideoTranslation.mockReturnValue(output.promise);
+  mocks.loadVideoTranslation.mockReturnValue(output.promise);
   const { translation } = setup();
   const restoring = translation.restore("project", 1);
-  await vi.waitFor(() => expect(mocks.getVideoTranslation).toHaveBeenCalledWith("run"));
+  await vi.waitFor(() => expect(mocks.loadVideoTranslation).toHaveBeenCalledWith("run"));
   await translation.start(request);
   expect(mocks.translateVideoDubbing).not.toHaveBeenCalled();
   await translation.restore("other-project", 1);
@@ -118,7 +118,7 @@ it("keeps the script busy until the completed run's result has arrived", async (
 
 it("settles cancellation without presenting it as a translation failure", async () => {
   const running = { ...completed, state: "running" as const, completedAt: null };
-  mocks.getVideoTranslationRun.mockResolvedValue(running);
+  mocks.loadVideoTranslationRun.mockResolvedValue(running);
   const { translation } = setup();
   await translation.restore("project", 1);
   mocks.observeResourceRun.mock.calls[0]?.[2]?.({ ...running, state: "cancelled" });
@@ -128,7 +128,7 @@ it("settles cancellation without presenting it as a translation failure", async 
 
 it("keeps cancellation failures attached to the active translation", async () => {
   const running = { ...completed, state: "running" as const, completedAt: null };
-  mocks.getVideoTranslationRun.mockResolvedValue(running);
+  mocks.loadVideoTranslationRun.mockResolvedValue(running);
   mocks.cancelResourceRun.mockRejectedValue(new Error("Cancellation denied"));
   const { translation } = setup();
   await translation.restore("project", 1);

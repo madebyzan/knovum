@@ -6,7 +6,7 @@ use super::{
     INLINE_FRAME, MULTIMODAL_GENERATION, PROMPT, PUBLIC_FRAME, TEXT_TO_IMAGE_SYNTHESIS,
 };
 use crate::ai::contracts::ImageAspectRatio;
-use crate::ai::providers::dashscope::image_protocol::ImageProtocol;
+use crate::ai::providers::dashscope::image::protocol::ImageProtocol;
 
 const FRAME: Option<ImageAspectRatio> = Some(ImageAspectRatio::Square);
 

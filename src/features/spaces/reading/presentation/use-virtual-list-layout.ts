@@ -7,7 +7,7 @@ interface VirtualListLayoutOptions {
   estimateSize: () => number;
   getItemKey: (index: number) => string | number;
   overscan: number;
-  gap: number;
+  gapPx: number;
   remeasureKey?: MaybeRefOrGetter<unknown>;
 }
 
@@ -25,7 +25,7 @@ export function useVirtualListLayout(options: VirtualListLayoutOptions) {
       estimateSize: options.estimateSize,
       getItemKey: options.getItemKey,
       overscan: options.overscan,
-      gap: options.gap,
+      gap: options.gapPx,
     })),
   );
 

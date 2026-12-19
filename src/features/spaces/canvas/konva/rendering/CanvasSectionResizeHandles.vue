@@ -3,7 +3,7 @@ import type Konva from "konva";
 import { computed, onScopeDispose, watch } from "vue";
 import { Circle as KonvaCircle } from "vue-konva/core";
 
-import { canvasChromeMetrics } from "../../core/canvas-chrome-metrics";
+import { canvasChromeMetrics } from "../../core/canvas-chrome-layout";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { SectionResizeCorner } from "../interaction/structure-gesture-preview";

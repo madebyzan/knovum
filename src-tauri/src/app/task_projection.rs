@@ -1,12 +1,12 @@
 use tauri::AppHandle;
 
 use crate::{
-    desktop::tasks::contracts::{DesktopTask, DesktopTaskState},
-    local_resources::preparation::contracts::ResourcePreparationState,
+    foundation::desktop_tasks::{DesktopTask, DesktopTaskState},
+    local_resources::preparation_progress::ResourcePreparationState,
 };
 
 fn resource_desktop_tasks() -> Result<Vec<DesktopTask>, String> {
-    crate::local_resources::preparation::requests::list()?
+    crate::local_resources::preparation::list()?
         .into_iter()
         .map(|task| {
             Ok(DesktopTask {
@@ -29,7 +29,7 @@ fn resource_desktop_tasks() -> Result<Vec<DesktopTask>, String> {
 pub(super) fn install(app: &AppHandle) {
     let resources_app = app.clone();
     tauri::async_runtime::spawn(async move {
-        let mut changes = crate::local_resources::preparation::requests::subscribe();
+        let mut changes = crate::local_resources::preparation::subscribe();
         loop {
             let projection = resource_desktop_tasks();
             match projection.and_then(|tasks| {

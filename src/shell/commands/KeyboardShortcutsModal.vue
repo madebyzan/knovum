@@ -18,7 +18,7 @@ import {
   collectShortcuts,
   LOCALE_KEY_BY_CATEGORY,
   type ShortcutListing,
-} from "./shortcut-modal-items";
+} from "./shortcut-listings";
 
 const open = defineModel<boolean>("open", { required: true });
 const props = defineProps<{ commands: readonly AppCommand[] }>();

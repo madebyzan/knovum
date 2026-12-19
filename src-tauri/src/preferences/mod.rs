@@ -1,3 +1,4 @@
+pub(crate) mod active_locale;
 use serde::{Deserialize, Serialize};
 
 pub const SCHEMA_VERSION: u8 = 1;
@@ -94,18 +95,20 @@ impl Default for CanvasPreferences {
 #[serde(rename_all = "camelCase", deny_unknown_fields, default)]
 pub struct WorkbenchPreferences {
     pub sidebar_visible: bool,
-    pub sidebar_width: u16,
+    #[serde(alias = "sidebarWidth")]
+    pub sidebar_width_px: u16,
     pub right_sidebar_visible: bool,
-    pub right_sidebar_width: u16,
+    #[serde(alias = "rightSidebarWidth")]
+    pub right_sidebar_width_px: u16,
 }
 
 impl Default for WorkbenchPreferences {
     fn default() -> Self {
         Self {
             sidebar_visible: true,
-            sidebar_width: 224,
+            sidebar_width_px: 224,
             right_sidebar_visible: false,
-            right_sidebar_width: 380,
+            right_sidebar_width_px: 380,
         }
     }
 }
@@ -153,9 +156,9 @@ impl Preferences {
     }
 
     pub fn validate(&self) -> Result<(), String> {
-        if !(SIDEBAR_WIDTH_MIN..=SIDEBAR_WIDTH_MAX).contains(&self.workbench.sidebar_width)
+        if !(SIDEBAR_WIDTH_MIN..=SIDEBAR_WIDTH_MAX).contains(&self.workbench.sidebar_width_px)
             || !(RIGHT_SIDEBAR_WIDTH_MIN..=RIGHT_SIDEBAR_WIDTH_MAX)
-                .contains(&self.workbench.right_sidebar_width)
+                .contains(&self.workbench.right_sidebar_width_px)
         {
             return Err("Workbench preferences contain invalid widths".into());
         }

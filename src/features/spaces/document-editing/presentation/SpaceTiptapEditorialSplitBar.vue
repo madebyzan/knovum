@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import type {
   EditorialSplitAlign,
   EditorialSplitSide,
-} from "../../../../shared/rich-content/editorial-split";
+} from "../../../../shared/rich-content/markdown/editorial-split";
 import SpaceTiptapImageLayoutIcon from "./SpaceTiptapImageLayoutIcon.vue";
 
 defineProps<{

@@ -4,7 +4,7 @@
 //!
 //! [`image_set`]: super::image_set
 
-mod contracts;
+pub(crate) use crate::spaces::actions::image_contracts::layers as contracts;
 mod local;
 
 pub(crate) use contracts::ImageLayersModels;
@@ -13,7 +13,7 @@ use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
 use super::{
-    action_execution::ExecutionAuthority,
+    contracts::ExecutionAuthority,
     image_set::{self, ImageSet, ImageSetRequest},
     CompletedDerivationOutput,
 };

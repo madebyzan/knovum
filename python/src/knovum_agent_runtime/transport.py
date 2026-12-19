@@ -18,13 +18,13 @@ from knovum_agent_runtime.contracts.values import MAX_FRAME_BYTES, MAX_PENDING_R
 Handler = Callable[[str, Any], Awaitable[Any]]
 
 
-class HostRejected(RuntimeError):
+class HostRejectedError(RuntimeError):
     def __init__(self, code: int, message: str) -> None:
         super().__init__(message)
         self.code = code
 
 
-class ProtocolClosed(RuntimeError):
+class ProtocolClosedError(RuntimeError):
     pass
 
 
@@ -56,7 +56,7 @@ class Peer:
 
     async def request(self, method: str, params: BaseModel) -> Any:
         if self._closed.is_set():
-            raise ProtocolClosed("agent-runtime-host-disconnected")
+            raise ProtocolClosedError("agent-runtime-host-disconnected")
         if len(self._pending) >= MAX_PENDING_REQUESTS:
             raise RuntimeError("agent-runtime-request-limit")
         request_id = str(uuid4())
@@ -104,7 +104,7 @@ class Peer:
                 if frame is None:
                     break
                 if isinstance(frame, OSError):
-                    raise ProtocolClosed("agent-runtime-input-failed") from frame
+                    raise ProtocolClosedError("agent-runtime-input-failed") from frame
                 self._accept(frame, handler)
                 receive = asyncio.create_task(frames.get())
         finally:
@@ -124,7 +124,7 @@ class Peer:
         self._closed.set()
         for pending in self._pending.values():
             if not pending.done():
-                pending.set_exception(ProtocolClosed("agent-runtime-host-disconnected"))
+                pending.set_exception(ProtocolClosedError("agent-runtime-host-disconnected"))
 
     def _accept(self, frame: bytes, handler: Handler) -> None:
         if len(frame) > MAX_FRAME_BYTES:
@@ -155,7 +155,7 @@ class Peer:
                 or not isinstance(error.get("message"), str)
             ):
                 raise ValueError("agent-runtime-invalid-error")
-            pending.set_exception(HostRejected(error["code"], error["message"]))
+            pending.set_exception(HostRejectedError(error["code"], error["message"]))
         elif "result" in value:
             pending.set_result(value["result"])
         else:
@@ -167,9 +167,9 @@ class Peer:
         try:
             response_value = await handler(value["method"], value.get("params"))
             response = {"jsonrpc": "2.0", "id": request_id, "result": wire_value(response_value)}
-        except (asyncio.CancelledError, ProtocolClosed):
+        except (asyncio.CancelledError, ProtocolClosedError):
             raise
-        except HostRejected as error:
+        except HostRejectedError as error:
             response = {"jsonrpc": "2.0", "id": request_id, "error": {"code": error.code, "message": str(error)}}
         except Exception as error:
             # Pydantic and provider exception text can contain credentials/input.

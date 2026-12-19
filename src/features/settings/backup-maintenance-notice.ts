@@ -1,7 +1,7 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { toast } from "vue-sonner";
 import { z } from "zod";
 
+import { logDesktopError } from "../../foundation/desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../../foundation/errors/error-format";
 import { i18n } from "../../foundation/i18n/instance";
 import { invokeCommand } from "../../foundation/ipc/invoke-command";
@@ -63,7 +63,7 @@ async function acknowledgeReceipt() {
       duration: Infinity,
       action: { label: i18n.global.t("common.retry"), onClick: () => void acknowledgeReceipt() },
     });
-    void logError(`Failed to acknowledge backup maintenance receipt: ${formatErrorDiagnostic(error)}`);
+    void logDesktopError(`Failed to acknowledge backup maintenance receipt: ${formatErrorDiagnostic(error)}`);
   }
 }
 
@@ -74,5 +74,5 @@ function showReadFailure(error: unknown) {
     duration: Infinity,
     action: { label: i18n.global.t("common.retry"), onClick: () => void showBackupMaintenanceNotice() },
   });
-  void logError(`Failed to read backup maintenance receipt: ${formatErrorDiagnostic(error)}`);
+  void logDesktopError(`Failed to read backup maintenance receipt: ${formatErrorDiagnostic(error)}`);
 }

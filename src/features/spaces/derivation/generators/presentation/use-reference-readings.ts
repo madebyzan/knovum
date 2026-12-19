@@ -1,11 +1,11 @@
 import { computed, type MaybeRefOrGetter, toValue } from "vue";
 
 import type { VideoInputMode } from "../../../../../shared/contracts/generated/ai/VideoInputMode";
+import type { CreationSource } from "../../../actions/catalog/creation-source";
 import { spaceNodePreviewSource } from "../../../assets/node-preview-source";
 import { nodeIcon } from "../../../canvas/host/presentation/node-icon";
 import { useNodesAtWork } from "../../../canvas/host/presentation/nodes/use-node-work-task";
 import { useSpaceStore } from "../../../session/space-store";
-import type { CreationSource } from "../../catalog/creation-source";
 import type { CanvasGenerator } from "../canvas-generator";
 import { pinnedReferences, readReference, type ReferenceReading } from "../generator-references";
 
@@ -62,7 +62,7 @@ export function useReferenceReadings(generator: MaybeRefOrGetter<CanvasGenerator
       if (!node) return [];
       return [
         {
-          ...readReference(node, atWork.value.has(nodeId)),
+          ...readReference(node, atWork.value.has(nodeId) ? "working" : "idle"),
           nodeId,
           title: node.data.title,
           icon: nodeIcon(node.data.kind),

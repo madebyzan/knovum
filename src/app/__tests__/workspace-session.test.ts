@@ -67,7 +67,7 @@ describe("workspace session persistence", () => {
     const router = createTestRouter();
     await router.push("/spaces");
 
-    await restoreWorkspaceSession(router, false);
+    await restoreWorkspaceSession(router, { restorePrevious: false });
 
     expect(router.currentRoute.value.fullPath).toBe("/spaces");
     expect(localStorage.getItem("knovum.workspace.lastRoute")).toBeNull();

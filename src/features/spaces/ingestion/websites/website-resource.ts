@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
 import { truncateUtf16 } from "../../model/text";
-import { htmlHeadMetadata } from "./html-head-metadata";
+import { htmlHeadMetadata } from "./html-head-tags";
 import type { SpaceWebsiteMetadata, SpaceWebsiteSection } from "./metadata";
 import { normalizeSpaceUrl, websiteDefaultTitle } from "./url";
 

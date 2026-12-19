@@ -24,10 +24,13 @@ impl SpaceMcpServer {
         tx.commit()
             .await
             .map_err(|error| mcp_error(error.to_string()))?;
-        let asset =
-            crate::spaces::assets::node_asset::resolve(&self.app, &node, &args.asset_revision)
-                .await
-                .map_err(mcp_error)?;
+        let asset = crate::spaces::assets::resolved_node_asset::resolve(
+            &self.app,
+            &node,
+            &args.asset_revision,
+        )
+        .await
+        .map_err(mcp_error)?;
         let data = &node["data"];
         let path = asset.path;
         json_text(json!({

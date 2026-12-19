@@ -3,7 +3,7 @@ import { AlertCircle, ArrowUpRight, ChevronRight, Loader2, Wrench } from "@lucid
 import { computed, ref } from "vue";
 import { z } from "zod";
 
-import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
+import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import { useSpaceStore } from "../../session/space-store";
 import {
   formatActivityInline,
@@ -11,7 +11,7 @@ import {
   isUnfinished,
   type ActivityItem,
   type ToolProgress,
-} from "../conversation-activity-items";
+} from "../conversation-activity-projection";
 import SpaceConversationSearchMatches from "./SpaceConversationSearchMatches.vue";
 import SpaceConversationShimmerText from "./SpaceConversationShimmerText.vue";
 
@@ -29,7 +29,7 @@ function formatValue(value: unknown): string {
 }
 
 const running = computed(() => props.active && isRunning(props.item));
-const failed = computed(() => isUnfinished(props.item, props.active));
+const failed = computed(() => isUnfinished(props.item, props.active ? "active" : "settled"));
 const inputSummary = computed(() => formatActivityInline(props.item.context));
 const formattedInput = computed(() =>
   props.item.context !== undefined && props.item.context !== null ? formatValue(props.item.context) : "",
@@ -117,7 +117,7 @@ function toggleTool(event: Event) {
           <span class="text-[11px] font-medium text-fg-tertiary">
             {{ $t("spaces.conversation.activity.input") }}
           </span>
-          <UiCopyButton
+          <CopyButton
             :text="formattedInput"
             :label="$t('spaces.conversation.messages.copy')"
             :copied-label="$t('common.copied')"
@@ -140,7 +140,7 @@ function toggleTool(event: Event) {
           <span class="text-[11px] font-medium text-fg-tertiary">
             {{ $t("spaces.conversation.activity.output") }}
           </span>
-          <UiCopyButton
+          <CopyButton
             v-if="item.outputName !== 'search_nodes' && formattedOutput"
             :text="formattedOutput"
             :label="$t('spaces.conversation.messages.copy')"

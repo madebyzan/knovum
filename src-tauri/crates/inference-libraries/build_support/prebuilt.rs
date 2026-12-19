@@ -31,7 +31,7 @@ pub fn asset(platform: &str) -> Asset {
     }
 }
 
-pub fn download_and_extract(platform: &str, root: &Path) {
+pub fn install_prebuilt_archive(platform: &str, root: &Path) {
     let asset = asset(platform);
     let url = format!("{BASE_URL}/{}", asset.filename);
     let archive = root

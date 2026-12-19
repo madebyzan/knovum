@@ -1,4 +1,4 @@
-use super::super::document::{Alignment, Block, CellTone, Inline, TocEntry};
+use super::super::document::{Alignment, Block, CellTone, Inline, TocHeading};
 
 /// Returns true if a trimmed line opens a layout directive fence (`:::gallery` or `:::split`).
 pub(super) fn is_directive_open(trimmed: &str) -> bool {
@@ -229,7 +229,7 @@ pub(super) fn populate_toc(blocks: &mut [Block]) {
     fill_toc(blocks, &headings);
 }
 
-fn collect_headings(blocks: &[Block], out: &mut Vec<TocEntry>) {
+fn collect_headings(blocks: &[Block], out: &mut Vec<TocHeading>) {
     for block in blocks {
         match block {
             Block::Heading { level, content } => {
@@ -237,7 +237,7 @@ fn collect_headings(blocks: &[Block], out: &mut Vec<TocEntry>) {
                     .trim()
                     .to_owned();
                 if !text.is_empty() {
-                    out.push(TocEntry {
+                    out.push(TocHeading {
                         level: *level,
                         text,
                     });
@@ -265,13 +265,13 @@ fn collect_headings(blocks: &[Block], out: &mut Vec<TocEntry>) {
     }
 }
 
-fn fill_toc(blocks: &mut [Block], headings: &[TocEntry]) {
+fn fill_toc(blocks: &mut [Block], headings: &[TocHeading]) {
     for block in blocks {
         match block {
             Block::Toc(entries) => {
                 *entries = headings
                     .iter()
-                    .map(|entry| TocEntry {
+                    .map(|entry| TocHeading {
                         level: entry.level,
                         text: entry.text.clone(),
                     })

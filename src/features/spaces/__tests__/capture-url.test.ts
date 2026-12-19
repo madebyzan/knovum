@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createAppError } from "../../../foundation/errors/app-error";
-import type { MediaAcquisitionSubject } from "../media/import/acquisition";
+import type { MediaAcquisitionSubject } from "../ingestion/urls/media-acquisition";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceMediaPayload } from "../model/nodes/capabilities";
 import {
@@ -31,14 +31,17 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock("@tauri-apps/plugin-log", () => ({ info: mocks.logInfo, warn: mocks.logWarn }));
+vi.mock("../../../foundation/desktop/logger", () => ({
+  logDesktopInfo: mocks.logInfo,
+  logDesktopWarn: mocks.logWarn,
+}));
 vi.mock("../../../foundation/i18n/instance", () => ({
   i18n: { global: { t: (key: string) => key } },
 }));
-vi.mock("../media/import/acquisition", () => ({
+vi.mock("../ingestion/urls/media-acquisition", () => ({
   acquireMediaSource: mocks.acquireMediaSource,
 }));
-vi.mock("../media/import/ipc", () => ({ allocateMediaImportAsset: mocks.allocateMediaImportAsset }));
+vi.mock("../assets/media-import-ipc", () => ({ allocateMediaImportAsset: mocks.allocateMediaImportAsset }));
 vi.mock("../ingestion/websites/capture", () => ({ addSavedWebsite: mocks.addSavedWebsite }));
 
 import { captureSpaceUrl } from "../ingestion/urls/capture-url";

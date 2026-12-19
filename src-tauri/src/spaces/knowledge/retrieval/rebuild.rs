@@ -3,7 +3,7 @@ use tauri::{AppHandle, Runtime};
 
 use crate::{
     ai::capabilities::embedding,
-    local_resources::{models::catalog, preparation},
+    local_resources::{model_preparation, models::catalog},
     spaces::db,
 };
 use tokio_util::sync::CancellationToken;
@@ -56,7 +56,7 @@ pub(crate) async fn index_space<R: Runtime>(
         CancellationToken::new(),
     )
     .await?;
-    let resources = preparation::acquire_verified_models(
+    let resources = model_preparation::acquire_verified_models(
         &app,
         catalog::TEXT_EMBEDDING_MODELS,
         pass.cancellation(),
@@ -83,9 +83,9 @@ pub(crate) async fn prepare_space_index<R: Runtime>(
     if space_id.trim().is_empty() {
         return Err("Knowledge retrieval indexing requires a space id".to_owned());
     }
-    let resources = preparation::prepare_models_for_job(
+    let resources = model_preparation::prepare_models_for_job(
         app,
-        preparation::contracts::ResourcePreparationTarget::TextEmbedding,
+        crate::local_resources::preparation::ResourcePreparationTarget::TextEmbedding,
         &format!("resource:{job_id}"),
         "Preparing semantic search",
         cancellation,
@@ -122,7 +122,7 @@ async fn index_with_generation<R: Runtime>(
     app: AppHandle<R>,
     space_id: String,
     node_ids: Option<Vec<String>>,
-    resources: preparation::PreparedModels,
+    resources: model_preparation::PreparedModels,
     cancellation: &CancellationToken,
     progress: ProgressSink<'_>,
 ) -> Result<IndexOutput, String> {

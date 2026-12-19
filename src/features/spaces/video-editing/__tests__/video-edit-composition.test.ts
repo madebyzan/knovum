@@ -92,7 +92,7 @@ describe("video timeline arrangement", () => {
     const project = duplicateClip(initial, initial.videoTrack.clips[0]!.id);
     expect(project.videoTrack.clips.map(({ assetId }) => assetId)).toEqual(["source", "source", "second"]);
     expect(project.videoTrack.clips[1]!.id).not.toBe(initial.videoTrack.clips[0]!.id);
-    expect(project.textTrack.items[0]!.startMs).toBe(8_200);
+    expect(project.textTrack.overlays[0]!.startMs).toBe(8_200);
     expect(initial.videoTrack.clips).toHaveLength(2);
   });
 

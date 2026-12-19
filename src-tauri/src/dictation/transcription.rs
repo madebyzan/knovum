@@ -11,20 +11,14 @@ use crate::{
         contracts::runtime::RuntimeDeviceProfile,
         local_runtime::{admission::Priority, compute_budget::ComputeBudget, speech},
     },
-    local_resources::preparation,
+    local_resources::model_preparation,
 };
 use knovum_inference_contracts::speech_wire::{
     AsrProfile, AudioFileReference, InferenceRequestIdentity, LanguagePolicy,
     SpeechTranscribeParams,
 };
 
-use super::recorder::RecordedAudio;
-use crate::dictation::contracts::DictationFailure;
-
-pub(crate) struct TranscriptionOutcome {
-    pub(crate) text: String,
-    pub(crate) language: String,
-}
+use crate::dictation::contracts::{DictationFailure, RecordedAudio, TranscriptionOutcome};
 
 pub(crate) async fn transcribe<R: Runtime>(
     app: &AppHandle<R>,
@@ -33,11 +27,12 @@ pub(crate) async fn transcribe<R: Runtime>(
     recording: RecordedAudio,
     model: crate::local_resources::model_catalog::LocalModelId,
     cancellation: &CancellationToken,
-    progress: &mut (impl FnMut(preparation::contracts::ResourcePreparationProgress) + Send),
+    progress: &mut (impl FnMut(crate::local_resources::preparation_progress::ResourcePreparationProgress)
+              + Send),
 ) -> Result<TranscriptionOutcome, DictationFailure> {
-    let resources = preparation::prepare_models_for_job(
+    let resources = model_preparation::prepare_models_for_job(
         app,
-        preparation::contracts::ResourcePreparationTarget::Model { model },
+        crate::local_resources::preparation::ResourcePreparationTarget::Model { model },
         &format!("dictation-resource:{session_id}"),
         "Preparing dictation resources",
         cancellation,
@@ -45,7 +40,8 @@ pub(crate) async fn transcribe<R: Runtime>(
     )
     .await
     .map_err(|error| {
-        if cancellation.is_cancelled() || error == preparation::RESOURCE_PREPARATION_CANCELLED {
+        if cancellation.is_cancelled() || error == model_preparation::RESOURCE_PREPARATION_CANCELLED
+        {
             DictationFailure::Cancelled
         } else {
             DictationFailure::classified("local_resource_unavailable", error)

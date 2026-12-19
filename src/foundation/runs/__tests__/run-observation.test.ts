@@ -4,10 +4,13 @@ const bridge = vi.hoisted(() => ({
   invoke: vi.fn<(...args: unknown[]) => Promise<void>>(),
   update: null as null | ((run: unknown) => void),
 }));
-vi.mock("@tauri-apps/api/core", () => ({
-  invoke: bridge.invoke,
-  Channel: function (callback: (run: unknown) => void) {
-    bridge.update = callback;
+vi.mock("../../ipc/invoke-command", () => ({
+  invokeCommand: bridge.invoke,
+}));
+vi.mock("../../ipc/channel", () => ({
+  createIpcChannel: (callback?: (run: unknown) => void) => {
+    bridge.update = callback ?? null;
+    return { onmessage: callback };
   },
 }));
 import { observeRun } from "../run-observation";

@@ -14,8 +14,8 @@ from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 
-@pytest.mark.parametrize("denied", [False, True])
-def test_official_streaming_client_obeys_admission_and_commits_answer(tmp_path: Path, denied: bool) -> None:
+@pytest.mark.parametrize("allowed", [True, False])
+def test_official_streaming_client_obeys_admission_and_commits_answer(tmp_path: Path, allowed: bool) -> None:
     async def run() -> None:
         requests: list[dict] = []
 
@@ -52,7 +52,7 @@ def test_official_streaming_client_obeys_admission_and_commits_answer(tmp_path: 
             "openai:knovum-a0",
             HarnessProfile(general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False)),
         )
-        recorder = AdmissionRecorder(deny=denied)
+        recorder = AdmissionRecorder(allow=allowed)
         config = {"configurable": {"thread_id": "stream-thread"}}
         async with httpx.AsyncClient(transport=httpx.MockTransport(endpoint)) as client:
             model = ChatOpenAI(
@@ -78,7 +78,7 @@ def test_official_streaming_client_obeys_admission_and_commits_answer(tmp_path: 
                     ):
                         events.append(event)
 
-                if denied:
+                if not allowed:
                     with pytest.raises(PermissionError, match="admission denied"):
                         await stream()
                     assert requests == []

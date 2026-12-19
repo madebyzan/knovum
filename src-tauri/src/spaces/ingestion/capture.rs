@@ -7,7 +7,9 @@ use tauri::AppHandle;
 pub(crate) use super::capture_commit::{cleanup_asset, find_duplicate_website_in_tx};
 use super::{
     capture_commit::{finalize_prepared_capture, CommitCaptureParams},
-    contracts::{BinaryCaptureRequest, CaptureContent, CaptureOutcome, CaptureRequest},
+    contracts::{
+        sanitize_tags, BinaryCaptureRequest, CaptureContent, CaptureOutcome, CaptureRequest,
+    },
     media_payload, payload,
     url_normalize::normalize_url,
 };
@@ -30,7 +32,7 @@ pub(crate) async fn preflight_binary_capture(
     let pool = db::pool(app).await?;
     resolve_target_space(pool, request.space_id.as_deref(), allowed_space_ids).await?;
     scoped_mutation_id(actor_id, request.idempotency_key.as_deref())?;
-    payload::sanitize_tags(&request.tags)?;
+    sanitize_tags(&request.tags)?;
     Ok(())
 }
 
@@ -60,7 +62,7 @@ pub(crate) async fn capture_into_space(
         CaptureContent::Image { .. } | CaptureContent::Code { .. }
     );
     if prepare_has_io {
-        if let Some(existing) = precheck_replay_or_duplicate(
+        if let Some(existing) = find_existing_capture(
             pool,
             &space_id,
             mutation_id.as_deref(),
@@ -120,7 +122,7 @@ pub(crate) async fn capture_binary_into_space(
         &streamed.sha256,
     ))?;
 
-    if let Some(existing) = precheck_replay_or_duplicate(
+    if let Some(existing) = find_existing_capture(
         pool,
         &space_id,
         mutation_id.as_deref(),
@@ -195,7 +197,7 @@ fn scoped_mutation_id(actor_id: &str, raw_key: Option<&str>) -> Result<Option<St
     Ok(Some(format!("ingest:{}", &digest[..32])))
 }
 
-async fn precheck_replay_or_duplicate(
+async fn find_existing_capture(
     pool: &SqlitePool,
     space_id: &str,
     mutation_id: Option<&str>,

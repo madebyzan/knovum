@@ -6,7 +6,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::foundation::app_error::AppError;
 use crate::spaces::assets::access::authorize_spaces_asset;
-use crate::spaces::knowledge::model::revision as knowledge_revision;
+use crate::spaces::knowledge::revision as knowledge_revision;
 use node_payload::{load_node_content, required_string};
 use persistence::persist_processing_state;
 
@@ -205,10 +205,39 @@ pub(in crate::spaces) mod node_payload;
 pub(super) mod persistence;
 mod pipeline;
 pub(crate) mod recognized_text;
-pub(super) mod refresh;
+pub(crate) mod recovery;
+pub(crate) mod refresh;
 pub(super) mod registry;
 mod text_chunks;
+pub(crate) use crate::spaces::knowledge::enrichment_plan::{
+    intent, job, recognition_source, revision, wake, wake_signal,
+};
 pub(crate) use fields::apply_asset_fields;
+
+#[tauri::command]
+pub async fn enrich_asset(
+    app: AppHandle,
+    space_id: String,
+    node_id: String,
+    job_id: String,
+    on_payload: tauri::ipc::Channel<Value>,
+) -> Result<Value, AppError> {
+    let (cancellation, _lease) = registry::acquire(job_id)?;
+    enrich_node_with_cancellation(
+        &app,
+        space_id,
+        node_id,
+        &cancellation,
+        Some(&on_payload),
+        None,
+    )
+    .await
+}
+
+#[tauri::command]
+pub fn cancel_asset_enrichment(job_id: String) -> Result<(), AppError> {
+    Ok((registry::cancel(&job_id))?)
+}
 
 pub(crate) fn ensure_active(cancellation: &CancellationToken) -> Result<(), String> {
     if cancellation.is_cancelled() {

@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use tokio_util::sync::CancellationToken;
 
 use super::reference::{MediaForm, MediaReference};
-use crate::ai::transport::SecurityContext;
+use super::SecurityContext;
 use crate::foundation::app_error::AppResult;
 
 /// The frame a generated video is asked for. A narrower vocabulary than an

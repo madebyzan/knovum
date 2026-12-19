@@ -11,7 +11,9 @@ use crate::{
         },
     },
     foundation::app_error::AppError,
-    local_resources::{model_catalog::LocalModelId, models::snapshots::SnapshotKind, preparation},
+    local_resources::{
+        model_catalog::LocalModelId, model_preparation, models::snapshots::SnapshotKind,
+    },
     spaces::derivation::image_tensors,
 };
 use image::{
@@ -166,8 +168,11 @@ impl Pass<'_> {
         ))
     }
 
-    async fn prepare(&self, model: LocalModelId) -> Result<preparation::PreparedModels, AppError> {
-        preparation::prepare_models_for_job(
+    async fn prepare(
+        &self,
+        model: LocalModelId,
+    ) -> Result<model_preparation::PreparedModels, AppError> {
+        model_preparation::prepare_models_for_job(
             self.app,
             model.preparation(),
             self.owner_id,

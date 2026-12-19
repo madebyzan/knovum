@@ -55,7 +55,7 @@ export function textConfig(item: VideoTextOverlay, output: VideoOutput): Konva.T
     text: item.text,
     fontFamily: `"${style.family}", sans-serif`,
     fontStyle: `${style.italic ? "italic " : ""}${style.weight}`,
-    fontSize: style.size * scale,
+    fontSize: style.fontSizePx * scale,
     lineHeight: LINE_HEIGHT,
     align: style.align,
     fill: style.color,

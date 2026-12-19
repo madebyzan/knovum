@@ -14,10 +14,11 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { readStorageItem, writeStorageItem } from "../../../../foundation/storage/local-storage";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
+import { exportSpaceMarkdown } from "../../assets/export/text";
 import { cleanSerializedMarkdown } from "../../assets/markdown-document";
 import { createContextDock } from "../../canvas/host/use-context-dock";
-import { exportSpaceMarkdown } from "../../export/text";
 import { unescapeCitationMarkers } from "../../model/knowledge/citation-markers";
 import { useSpaceStore } from "../../session/space-store";
 import { registerDocumentEditCommands } from "../document-edit-commands";
@@ -31,9 +32,9 @@ interface EditorViewPreferences {
 }
 
 function readViewPreferences(): EditorViewPreferences {
+  const raw = readStorageItem(VIEW_PREFS_KEY);
+  if (!raw) return { showToolbar: true, fullWidth: false };
   try {
-    const raw = globalThis.localStorage?.getItem(VIEW_PREFS_KEY);
-    if (!raw) return { showToolbar: true, fullWidth: false };
     const parsed = JSON.parse(raw) as Partial<EditorViewPreferences>;
     return {
       showToolbar: parsed.showToolbar !== false,
@@ -45,11 +46,7 @@ function readViewPreferences(): EditorViewPreferences {
 }
 
 function writeViewPreferences(prefs: EditorViewPreferences) {
-  try {
-    globalThis.localStorage?.setItem(VIEW_PREFS_KEY, JSON.stringify(prefs));
-  } catch {
-    // Disposable UI preference; ignore storage quota or private-mode restrictions.
-  }
+  writeStorageItem(VIEW_PREFS_KEY, JSON.stringify(prefs));
 }
 
 interface SurfaceDocument {

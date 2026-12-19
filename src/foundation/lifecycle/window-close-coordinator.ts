@@ -1,11 +1,12 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { toast } from "vue-sonner";
 
 import {
   ApplicationLeaveCancelled,
   isApplicationLeaveCancelled,
 } from "../../shared/contracts/application-leave";
+import type { AppExitDecision } from "../../shared/contracts/generated/core/AppExitDecision";
 import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
+import { logDesktopError } from "../desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../errors/error-format";
 import { i18n } from "../i18n/instance";
 import { invokeCommand } from "../ipc/invoke-command";
@@ -35,7 +36,7 @@ export async function initializeExitCoordination() {
 export function registerWindowCloseCommit(commit: WindowCloseCommit) {
   commits.add(commit);
   void initializeExitCoordination().catch((error) =>
-    logError(`Application close coordinator initialization failed: ${formatErrorDiagnostic(error)}`),
+    logDesktopError(`Application close coordinator initialization failed: ${formatErrorDiagnostic(error)}`),
   );
   return () => commits.delete(commit);
 }
@@ -75,7 +76,7 @@ async function attachExitRequestListener() {
 async function handleExitRequest(requestId: number) {
   if (activeExitRequest === requestId) return;
   if (activeExitRequest !== undefined) {
-    await decideExitRequest(requestId, false);
+    await decideExitRequest(requestId, "cancel");
     return;
   }
   activeExitRequest = requestId;
@@ -84,20 +85,20 @@ async function handleExitRequest(requestId: number) {
     if (!(await acknowledgeExitRequest(requestId))) return;
     stopHeartbeat = startRequestHeartbeat(() => acknowledgeExitRequest(requestId));
     if (isApplicationTransitioning()) {
-      await decideExitRequest(requestId, false);
+      await decideExitRequest(requestId, "cancel");
       return;
     }
     try {
       await runApplicationTransition(async () => {
         await flushWindowCloseCommits();
-        await decideExitRequest(requestId, true);
+        await decideExitRequest(requestId, "approve");
       });
     } catch (error) {
       if (!isApplicationLeaveCancelled(error)) {
-        await logError(`Application exit commit failed: ${formatErrorDiagnostic(error)}`);
+        await logDesktopError(`Application exit commit failed: ${formatErrorDiagnostic(error)}`);
         reportCloseFailure(error);
       }
-      await decideExitRequest(requestId, false);
+      await decideExitRequest(requestId, "cancel");
     }
   } finally {
     stopHeartbeat?.();
@@ -110,16 +111,16 @@ async function acknowledgeExitRequest(requestId: number) {
     await invokeCommand("plugin:desktop|acknowledge_app_exit_request", { requestId });
     return true;
   } catch (error) {
-    await logError(`Application exit acknowledgement failed: ${formatErrorDiagnostic(error)}`);
+    await logDesktopError(`Application exit acknowledgement failed: ${formatErrorDiagnostic(error)}`);
     return false;
   }
 }
 
-async function decideExitRequest(requestId: number, approved: boolean) {
+async function decideExitRequest(requestId: number, decision: AppExitDecision) {
   try {
-    await invokeCommand("plugin:desktop|decide_app_exit_request", { requestId, approved });
+    await invokeCommand("plugin:desktop|decide_app_exit_request", { requestId, decision });
   } catch (error) {
-    await logError(`Application exit decision failed: ${formatErrorDiagnostic(error)}`);
+    await logDesktopError(`Application exit decision failed: ${formatErrorDiagnostic(error)}`);
   }
 }
 

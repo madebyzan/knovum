@@ -12,7 +12,7 @@ use crate::spaces::{
         RelationPathParameters, RelationsParameters, SearchNodesParameters,
     },
     db,
-    ingestion::knowledge_match::{enrich_search_response, AuthorizedSpace},
+    ingestion::{contracts::AuthorizedSpace, knowledge_match::enrich_search_response},
     queries::knowledge_projection::{self, ChunkReadFilter, NodeListFilter, SearchFilter},
 };
 

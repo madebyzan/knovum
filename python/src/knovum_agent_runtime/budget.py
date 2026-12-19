@@ -14,7 +14,7 @@ from knovum_agent_runtime.contracts.generated.models import (
     AgentModelFailure,
     AgentModelPurpose,
 )
-from knovum_agent_runtime.control import ExecutionContext
+from knovum_agent_runtime.control import ExecutionContext, checkpoint_root_namespace
 
 
 class ModelBudget(AsyncCallbackHandler):
@@ -34,7 +34,7 @@ class ModelBudget(AsyncCallbackHandler):
         **kwargs: Any,
     ) -> None:
         context = cast(ExecutionContext, get_runtime().context)
-        context.boundary()
+        context.check_control_point()
         request_id = str(run_id)
         await context.projection.commit()
         checkpoint_id = context.projection.cursor or await context.checkpoint_id()
@@ -48,7 +48,9 @@ class ModelBudget(AsyncCallbackHandler):
                 graph_namespace=(metadata or {}).get("langgraph_checkpoint_ns", ""),
             ),
         )
-        context.admitted_requests[request_id] = (metadata or {}).get("langgraph_checkpoint_ns", "").rpartition("|")[0]
+        context.admitted_requests[request_id] = checkpoint_root_namespace(
+            (metadata or {}).get("langgraph_checkpoint_ns", "")
+        )
 
     async def on_llm_end(self, response: LLMResult, *, run_id: UUID, **kwargs: Any) -> None:
         context = cast(ExecutionContext, get_runtime().context)

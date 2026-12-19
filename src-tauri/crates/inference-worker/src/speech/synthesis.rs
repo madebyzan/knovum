@@ -1,4 +1,4 @@
-use super::{cloning::Cloner, credits::Credits, moss::Moss, stream::Publisher, voxcpm::VoxCpm};
+use super::{cloning::Cloner, credits::Credits, moss_tts::Moss, stream::Publisher, voxcpm::VoxCpm};
 use crate::{cancellation::Cancellation, initialization::VerifiedRuntime, protocol::Output};
 use knovum_inference_contracts::{
     runtime::{RuntimeAckChunkParams, RuntimeInitializeParams},

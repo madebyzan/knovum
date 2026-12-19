@@ -7,7 +7,6 @@ use std::{
 use zip::{write::SimpleFileOptions, CompressionMethod, ZipArchive, ZipWriter};
 
 use super::{
-    archive,
     contracts::{
         ArchiveFile, Manifest, APPLICATION_ID, ARCHIVE_SCHEMA, MANIFEST_PATH, MAX_FILES,
         MAX_FILE_BYTES, MAX_MANIFEST_BYTES, MAX_TOTAL_BYTES, ROOTS,
@@ -57,7 +56,7 @@ pub fn write(
         let digest = files::copy_hashed(
             &mut File::open(source).map_err(|error| error.to_string())?,
             &mut writer,
-            entry.size,
+            entry.size_bytes,
         )?;
         if digest != entry.sha256 {
             return Err(format!("Managed backup source changed: {}", entry.path));
@@ -106,7 +105,7 @@ pub fn validate_manifest(paths: &AppPaths, manifest: &Manifest) -> Result<(), St
     let total = manifest
         .files
         .iter()
-        .try_fold(0u64, |total, file| total.checked_add(file.size))
+        .try_fold(0u64, |total, file| total.checked_add(file.size_bytes))
         .ok_or("Backup manifest size overflow")?;
     if manifest.files.len() > MAX_FILES || total > MAX_TOTAL_BYTES {
         return Err("Backup manifest exceeds safety limits".into());
@@ -118,12 +117,12 @@ pub fn validate_manifest(paths: &AppPaths, manifest: &Manifest) -> Result<(), St
             file.sha256.len() == 64 && file.sha256.bytes().all(|byte| byte.is_ascii_hexdigit());
         if file.path == MANIFEST_PATH
             || !identities.insert(file.path.to_lowercase())
-            || file.size > MAX_FILE_BYTES
+            || file.size_bytes > MAX_FILE_BYTES
             || !digest_valid
         {
             return Err("Backup file manifest is invalid".into());
         }
-        archive::ensure_managed_path(&file.path)?;
+        ensure_managed_path(&file.path)?;
         let root = ROOTS
             .iter()
             .find(|root| file.path == **root || file.path.starts_with(&format!("{root}/")))
@@ -136,6 +135,32 @@ pub fn validate_manifest(paths: &AppPaths, manifest: &Manifest) -> Result<(), St
         }
     }
     Ok(())
+}
+
+pub(super) fn staged_path(
+    config_directory: &Path,
+    data_directory: &Path,
+    archive_path: &str,
+) -> Result<PathBuf, String> {
+    if let Some(value) = archive_path.strip_prefix("data/config/") {
+        return Ok(config_directory.join(value));
+    }
+    if archive_path == "data/store/settings.json" {
+        return Ok(data_directory.join("settings.json"));
+    }
+    if let Some(value) = archive_path.strip_prefix("data/assets/spaces/") {
+        return Ok(data_directory.join("spaces/assets").join(value));
+    }
+    if let Some(value) = archive_path.strip_prefix("data/assets/extensions/") {
+        return Ok(data_directory.join("agent-extensions").join(value));
+    }
+    Err(format!(
+        "Backup entry is outside managed roots: {archive_path}"
+    ))
+}
+
+fn ensure_managed_path(path: &str) -> Result<(), String> {
+    staged_path(Path::new("."), Path::new("."), path).map(|_| ())
 }
 
 struct FileGuard(PathBuf);

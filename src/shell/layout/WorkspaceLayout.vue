@@ -4,13 +4,14 @@ import { useI18n } from "vue-i18n";
 
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
 import UiIconButton from "../../shared/ui/UiIconButton.vue";
-import UiPanelToggleIcon from "../../shared/ui/UiPanelToggleIcon.vue";
+import UiSidebarToggleIcon from "../../shared/ui/UiSidebarToggleIcon.vue";
 import FeatureErrorBoundary from "../FeatureErrorBoundary.vue";
 import TaskCenter from "../tasks/TaskCenter.vue";
 import WorkspaceUpdateIndicator from "../updates/WorkspaceUpdateIndicator.vue";
 import { WORKSPACE_SIDEBAR_GEOMETRY } from "./sidebar-geometry";
-import type { WorkspaceEdges } from "./use-workspace-edges";
+import type { SidebarPreviewZone } from "./use-sidebar-preview";
 import { useWorkspaceLayoutMotion } from "./use-workspace-layout-motion";
+import type { WorkspaceEdges } from "./workspace-edges";
 import WorkspaceNavigationControls from "./WorkspaceNavigationControls.vue";
 import WorkspaceRightSidebar from "./WorkspaceRightSidebar.vue";
 import WorkspaceSidebar from "./WorkspaceSidebar.vue";
@@ -20,12 +21,12 @@ const props = withDefaults(
   defineProps<{
     workspace: WorkspaceDefinition;
     sidebarPinned: boolean;
-    sidebarWidth: number;
+    sidebarWidthPx: number;
     sidebarPreview: boolean;
     rightSidebarOpen: boolean;
     rightSidebarExpanded?: boolean;
     rightSidebarContentMounted: boolean;
-    rightSidebarWidth: number;
+    rightSidebarWidthPx: number;
     edges: WorkspaceEdges;
   }>(),
   { rightSidebarExpanded: false },
@@ -40,11 +41,8 @@ const emit = defineEmits<{
   "set-right-sidebar-width": [value: number];
   "commit-layout": [];
   "layout-motion-change": [animating: boolean];
-  "open-sidebar-preview": [];
-  "enter-sidebar-surface": [];
-  "leave-sidebar-surface": [];
-  "cancel-sidebar-preview": [];
-  "schedule-sidebar-close": [];
+  "enter-sidebar-preview-zone": [zone: SidebarPreviewZone];
+  "leave-sidebar-preview-zone": [zone: SidebarPreviewZone];
   "close-sidebar-preview": [];
   "open-settings": [pane?: string];
 }>();
@@ -59,26 +57,27 @@ const motion = useWorkspaceLayoutMotion(
   {
     onMotionChange: (animating) => emit("layout-motion-change", animating),
     onExitRightSidebarExpanded: () => emit("exit-right-sidebar-expanded"),
+    onCloseSidebarPreview: () => emit("close-sidebar-preview"),
   },
 );
 
-function openPreviewFromEdge() {
-  if (!props.sidebarPinned) emit("open-sidebar-preview");
+function enterPreviewZone(zone: SidebarPreviewZone) {
+  emit("enter-sidebar-preview-zone", zone);
 }
-function schedulePreviewClose() {
-  if (!props.sidebarPinned) emit("cancel-sidebar-preview");
+function leavePreviewZone(zone: SidebarPreviewZone) {
+  emit("leave-sidebar-preview-zone", zone);
 }
 </script>
 
 <template>
   <div
     ref="root"
-    class="workspace-shell relative h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-surface-chrome"
+    class="workspace-shell relative isolate h-full min-h-0 min-w-0 flex-1 overflow-clip bg-surface-chrome"
     :style="{
       '--workspace-leading-edge': `${motion.effectiveLeading.value}px`,
       '--workspace-trailing-edge': `${motion.effectiveTrailing.value}px`,
-      '--workspace-sidebar-width': `${sidebarWidth}px`,
-      '--workspace-right-sidebar-width': `${rightSidebarWidth}px`,
+      '--workspace-sidebar-width': `${sidebarWidthPx}px`,
+      '--workspace-right-sidebar-width': `${rightSidebarWidthPx}px`,
     }"
   >
     <div
@@ -97,11 +96,11 @@ function schedulePreviewClose() {
       :style="motion.leadingSidebarStyle.value"
       :aria-hidden="!motion.sidebarVisible.value"
       :inert="!motion.sidebarVisible.value"
-      @pointerenter="emit('enter-sidebar-surface')"
-      @pointerleave="emit('leave-sidebar-surface')"
+      @pointerenter="enterPreviewZone('surface')"
+      @pointerleave="leavePreviewZone('surface')"
     >
       <div class="workspace-sidebar-elevation rounded-[inherit]" aria-hidden="true" />
-      <div class="relative h-full min-h-0 overflow-hidden rounded-[inherit]">
+      <div class="relative h-full min-h-0 overflow-clip rounded-[inherit]">
         <WorkspaceSidebar :workspace="workspace" />
       </div>
     </div>
@@ -111,8 +110,8 @@ function schedulePreviewClose() {
       edge="leading"
       controls="spaces-sidebar"
       :label="t('shell.layout.resizeSidebar')"
-      :width="sidebarWidth"
-      :default-width="WORKSPACE_SIDEBAR_GEOMETRY.defaultWidthPx"
+      :width-px="sidebarWidthPx"
+      :default-width-px="WORKSPACE_SIDEBAR_GEOMETRY.defaultWidthPx"
       :geometry="WORKSPACE_SIDEBAR_GEOMETRY"
       @resize="emit('set-sidebar-width', $event)"
       @commit="emit('commit-layout')"
@@ -122,7 +121,7 @@ function schedulePreviewClose() {
     />
 
     <main
-      class="workspace-column-isolated workspace-stage-surface flex min-h-0 min-w-0 flex-col overflow-hidden bg-surface-canvas select-text"
+      class="workspace-column-isolated workspace-stage-surface flex min-h-0 min-w-0 flex-col overflow-clip bg-surface-canvas select-text"
       :class="[
         motion.leadingEdgeCurved.value && 'workspace-stage-curved',
         rightSidebarExpanded && 'pointer-events-none invisible',
@@ -141,7 +140,7 @@ function schedulePreviewClose() {
           <component :is="workspace.toolbar" class="min-w-0 flex-1" />
         </div>
         <div
-          class="workspace-header-controls workspace-header-trailing absolute top-0 right-0 bottom-0 z-20 flex items-center bg-surface-canvas pr-2.5 pl-1"
+          class="workspace-header-controls workspace-header-trailing relative z-20 flex h-full shrink-0 items-center bg-surface-canvas pr-2.5 pl-1"
           :class="motion.trailingSashDragging.value && 'is-sash-dragging'"
           :style="motion.headerTrailingStyle.value"
         >
@@ -168,12 +167,12 @@ function schedulePreviewClose() {
               size="sm"
               @click="emit('toggle-right-sidebar')"
             >
-              <UiPanelToggleIcon class="size-4" side="right" :open="rightSidebarOpen" />
+              <UiSidebarToggleIcon class="size-4" side="right" :open="rightSidebarOpen" />
             </UiIconButton>
           </div>
         </div>
       </header>
-      <div class="workspace-stage-body relative min-h-0 flex-1 overflow-hidden">
+      <div class="workspace-stage-body relative min-h-0 flex-1 overflow-clip">
         <FeatureErrorBoundary reset-key="spaces">
           <component :is="workspace.view" />
         </FeatureErrorBoundary>
@@ -185,8 +184,8 @@ function schedulePreviewClose() {
       edge="trailing"
       controls="spaces-right-sidebar"
       :label="t('shell.layout.resizeRightSidebar')"
-      :width="rightSidebarWidth"
-      :default-width="workspace.rightSidebarLayout.defaultWidthPx"
+      :width-px="rightSidebarWidthPx"
+      :default-width-px="workspace.rightSidebarLayout.defaultWidthPx"
       :geometry="workspace.rightSidebarLayout"
       @resize="emit('set-right-sidebar-width', $event)"
       @commit="emit('commit-layout')"
@@ -226,10 +225,16 @@ function schedulePreviewClose() {
         :sidebar-pinned="sidebarPinned"
         :preview-trigger="!sidebarPinned"
         @toggle-sidebar="emit('toggle-sidebar')"
-        @preview-sidebar="emit('open-sidebar-preview')"
-        @cancel-sidebar-preview="emit('cancel-sidebar-preview')"
+        @preview-sidebar="enterPreviewZone('toggle')"
+        @cancel-sidebar-preview="leavePreviewZone('toggle')"
       />
-      <div class="shrink-0">
+      <div
+        class="workspace-toolbar-leading shrink-0"
+        :class="motion.leadingSashDragging.value && 'is-sash-dragging'"
+        :style="motion.toolbarLeadingStyle.value"
+        @pointerenter="enterPreviewZone('controls')"
+        @pointerleave="leavePreviewZone('controls')"
+      >
         <component :is="workspace.toolbarLeading" />
       </div>
     </div>
@@ -237,8 +242,8 @@ function schedulePreviewClose() {
     <div
       v-if="!motion.sidebarVisible.value"
       class="absolute top-(--knovum-titlebar-height) bottom-0 left-0 z-40 w-2.5"
-      @pointerenter="openPreviewFromEdge"
-      @pointerleave="schedulePreviewClose"
+      @pointerenter="enterPreviewZone('edge')"
+      @pointerleave="leavePreviewZone('edge')"
     />
     <button
       v-if="sidebarPreview"

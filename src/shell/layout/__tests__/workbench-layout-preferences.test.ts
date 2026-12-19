@@ -11,17 +11,6 @@ vi.mock("../../../foundation/i18n/instance", () => ({
   i18n: { global: { locale: { value: "en" } } },
   systemLocale: () => "en",
 }));
-vi.mock("@tauri-apps/plugin-store", () => ({
-  load: async () => ({ get: async () => undefined, set: async () => {}, save: async () => {} }),
-}));
-vi.mock("@tauri-apps/plugin-os", () => ({ locale: async () => "en" }));
-vi.mock("@tauri-apps/api/window", () => ({
-  getCurrentWindow: () => ({
-    theme: async () => "light",
-    setTheme: async () => {},
-    onThemeChanged: async () => () => {},
-  }),
-}));
 vi.mock("../../../foundation/ipc/invoke-command", () => ({ invokeCommand: async () => {} }));
 
 describe("useWorkbenchLayoutPreferences", () => {
@@ -32,17 +21,17 @@ describe("useWorkbenchLayoutPreferences", () => {
     preferences.restorePreviousWorkspace = true;
     preferences.workbench = {
       sidebarVisible: false,
-      sidebarWidth: 260,
+      sidebarWidthPx: 260,
       rightSidebarVisible: true,
-      rightSidebarWidth: 420,
+      rightSidebarWidthPx: 420,
     };
 
     const scope = effectScope();
     const layout = scope.run(() => useWorkbenchLayoutPreferences())!;
     expect(layout.sidebarPinned.value).toBe(false);
-    expect(layout.sidebarWidth.value).toBe(260);
+    expect(layout.sidebarWidthPx.value).toBe(260);
     expect(layout.rightSidebarOpen.value).toBe(true);
-    expect(layout.rightSidebarWidth.value).toBe(420);
+    expect(layout.rightSidebarWidthPx.value).toBe(420);
     scope.stop();
   });
 
@@ -51,17 +40,17 @@ describe("useWorkbenchLayoutPreferences", () => {
     preferences.restorePreviousWorkspace = false;
     preferences.workbench = {
       sidebarVisible: false,
-      sidebarWidth: 260,
+      sidebarWidthPx: 260,
       rightSidebarVisible: true,
-      rightSidebarWidth: 420,
+      rightSidebarWidthPx: 420,
     };
 
     const scope = effectScope();
     const layout = scope.run(() => useWorkbenchLayoutPreferences())!;
     expect(layout.sidebarPinned.value).toBe(preferenceDefaults.workbench.sidebarVisible);
-    expect(layout.sidebarWidth.value).toBe(260);
+    expect(layout.sidebarWidthPx.value).toBe(260);
     expect(layout.rightSidebarOpen.value).toBe(preferenceDefaults.workbench.rightSidebarVisible);
-    expect(layout.rightSidebarWidth.value).toBe(420);
+    expect(layout.rightSidebarWidthPx.value).toBe(420);
     scope.stop();
   });
 });

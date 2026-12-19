@@ -135,7 +135,7 @@ fn copied_asset(job: &PendingImport, resource: CopiedResource) -> Result<Prepare
         kind: job.classification.node_kind(),
         preview_text: preview.text,
         preview_language: preview.language,
-        size: resource.size,
+        size_bytes: resource.size_bytes,
         modified_at: resource.modified_at,
         entries: preview.entries,
     };

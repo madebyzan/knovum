@@ -12,7 +12,7 @@ use crate::spaces::{
 };
 
 pub(super) struct ResolvedInputs {
-    pub items: Vec<Value>,
+    pub input_nodes: Vec<Value>,
     pub nodes: Vec<ResolvedNode>,
 }
 
@@ -135,7 +135,7 @@ pub(super) async fn resolve(
     if ordered.is_none() {
         order_for_action(action_id, &mut nodes)?;
     }
-    let items = nodes
+    let input_nodes = nodes
         .iter()
         .enumerate()
         .map(|(index, node)| {
@@ -147,7 +147,7 @@ pub(super) async fn resolve(
             })
         })
         .collect();
-    Ok(ResolvedInputs { items, nodes })
+    Ok(ResolvedInputs { input_nodes, nodes })
 }
 
 fn revision_field(basis: RevisionBasis) -> &'static str {

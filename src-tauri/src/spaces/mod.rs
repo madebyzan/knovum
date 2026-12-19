@@ -7,7 +7,6 @@ pub(crate) mod authorization;
 pub(crate) mod backup;
 pub(crate) mod canvas_exchange;
 mod canvas_view_state;
-mod clipboard_content;
 pub(crate) mod command_registry;
 pub(crate) mod commands;
 pub(crate) mod conversations;
@@ -28,6 +27,8 @@ mod run_control;
 pub(crate) mod runs;
 pub(crate) mod speech_studio;
 pub(crate) mod structure;
+pub(crate) mod video_edit_model;
+pub(crate) mod voice_library;
 
 pub(crate) use recovery::ready as await_runtime;
 #[cfg(any(test, feature = "contract-codegen"))]

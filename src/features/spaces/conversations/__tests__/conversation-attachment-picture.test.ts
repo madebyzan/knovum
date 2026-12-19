@@ -5,7 +5,9 @@ import { i18n } from "../../../../foundation/i18n/instance";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 
 const space = vi.hoisted(() => ({ nodes: [] as SpaceCanvasNode[], requestReveal: () => undefined }));
-vi.mock("@tauri-apps/api/core", () => ({ convertFileSrc: (path: string) => `asset://localhost${path}` }));
+vi.mock("../../../../foundation/desktop/asset-url", () => ({
+  toDesktopAssetUrl: (path: string) => `asset://localhost${path}`,
+}));
 vi.mock("../../session/space-store", () => ({ useSpaceStore: () => space }));
 
 import SpaceConversationOutputs from "../presentation/SpaceConversationOutputs.vue";

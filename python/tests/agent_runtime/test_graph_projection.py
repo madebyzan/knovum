@@ -13,7 +13,7 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 from knovum_agent_runtime.contracts.generated.control import AgentExecute
 from knovum_agent_runtime.execution import Execution
-from knovum_agent_runtime.transport import HostRejected
+from knovum_agent_runtime.transport import HostRejectedError
 
 
 def test_summary_receipts_commit_and_old_main_answers_remain_unique(tmp_path: Path, monkeypatch) -> None:
@@ -137,9 +137,9 @@ def test_rejected_recovery_releases_the_execution_slot(tmp_path: Path, monkeypat
         host.states["lost-request"] = "unknown"
         async with AsyncSqliteSaver.from_conn_string(str(tmp_path / "checkpoint.sqlite")) as saver:
             execution = Execution(AgentExecute.model_validate_json(json.dumps(request_value(tmp_path))), saver, host)
-            with pytest.raises(HostRejected, match="model-outcome-unknown"):
+            with pytest.raises(HostRejectedError, match="model-outcome-unknown"):
                 await execution.run()
-            assert execution.task is None
+            assert not execution.is_running
             assert not any(method == "agentRuntime.admitModel" for method, _ in host.calls)
 
     asyncio.run(run())

@@ -8,7 +8,7 @@ import {
   ANNOTATION_HIGHLIGHT_SWATCHES,
   ANNOTATION_INK_SWATCHES,
   ANNOTATION_INK_WIDTHS,
-} from "../../../../knowledge/annotations/annotation-palette";
+} from "../../../../canvas/host/annotations/annotation-palette";
 import type { PdfMarkupState } from "./use-pdf-markup";
 
 const MARKUP_TOOLS = [

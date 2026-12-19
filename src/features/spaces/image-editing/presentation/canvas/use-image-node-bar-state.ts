@@ -2,18 +2,18 @@ import { computed, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrG
 
 import { availableWhen, canRunAction } from "../../../../../shared/contracts/action-availability";
 import type { ImageExecutionTarget } from "../../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
-import { useNodeOperationGate } from "../../../canvas/host/use-node-operation-gate";
 import type {
   CreationIntentDecisions,
   CreationIntentId,
-} from "../../../derivation/catalog/creation-intent-definitions";
-import { useImageRemovalSessionStore } from "../../../derivation/image-removal-session-store";
-import { useImageSelectionSessionStore } from "../../../derivation/image-selection-session-store";
-import { deriveImageSet } from "../../../derivation/image-sets";
+} from "../../../actions/catalog/creation-intent-definitions";
+import { deriveImageSet } from "../../../actions/image-sets";
+import { useNodeOperationGate } from "../../../canvas/host/use-node-operation-gate";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";
 import { useImageCommentSessionStore } from "../../comments/image-comment-session-store";
 import { useImageEditSessionStore, type ImageEditTool } from "../../image-edit-session-store";
+import { useImageRemovalSessionStore } from "../../image-removal-session-store";
+import { useImageSelectionSessionStore } from "../../image-selection-session-store";
 import { imageToolAvailability, type ImageActionAvailability } from "./image-action-availability";
 import { imageActionHelp } from "./image-action-help";
 import { DIRECT_DERIVATIONS, type DirectImageDerivation } from "./image-derivation-actions";

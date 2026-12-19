@@ -18,6 +18,7 @@ mod local_gateway;
 mod local_resources;
 mod media;
 mod object_storage;
+mod platform_os;
 mod preferences;
 mod secrets;
 mod spaces;

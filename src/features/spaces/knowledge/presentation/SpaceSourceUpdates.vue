@@ -12,10 +12,10 @@ import {
   currentSourceRevision,
   type SpaceProvenance,
 } from "../../model/knowledge/provenance";
+import { reviewProvenance } from "../../session/knowledge/provenance-actions";
+import { useSpaceProvenanceQuery } from "../../session/knowledge/queries/use-space-provenance-query";
 import SpaceInspectorSection from "../../session/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../session/space-store";
-import { reviewProvenance } from "../provenance-actions";
-import { useSpaceProvenanceQuery } from "../queries/use-space-provenance-query";
 
 const props = defineProps<{ nodeId: string }>();
 const store = useSpaceStore();

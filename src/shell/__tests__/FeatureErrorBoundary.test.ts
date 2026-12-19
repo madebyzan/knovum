@@ -1,12 +1,15 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineAsyncComponent, defineComponent, h, onUpdated, onUnmounted, ref, watch } from "vue";
 import { createI18n } from "vue-i18n";
 
+import { logDesktopError } from "../../foundation/desktop/logger";
+import type { DesktopLogFn } from "../../foundation/desktop/testing";
 import FeatureErrorBoundary from "../FeatureErrorBoundary.vue";
 
-vi.mock("@tauri-apps/plugin-log", () => ({ error: vi.fn<typeof logError>().mockResolvedValue(undefined) }));
+vi.mock("../../foundation/desktop/logger", () => ({
+  logDesktopError: vi.fn<DesktopLogFn>().mockResolvedValue(undefined),
+}));
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -48,7 +51,7 @@ describe("FeatureErrorBoundary", () => {
       expect(wrapper.find("pre").exists()).toBe(false);
       expect(wrapper.text()).not.toContain(failure.message);
       expect(reportError).not.toHaveBeenCalled();
-      expect(logError).toHaveBeenCalledTimes(1);
+      expect(logDesktopError).toHaveBeenCalledTimes(1);
       wrapper.unmount();
     },
   );
@@ -82,7 +85,7 @@ describe("FeatureErrorBoundary", () => {
     expect(wrapper.get("input").element.value).toBe("unfinished work");
     expect(unmounted).not.toHaveBeenCalled();
     expect(reportError).toHaveBeenCalledWith(failure, expect.anything(), expect.any(String));
-    expect(logError).not.toHaveBeenCalled();
+    expect(logDesktopError).not.toHaveBeenCalled();
     wrapper.unmount();
   });
 
@@ -105,7 +108,7 @@ describe("FeatureErrorBoundary", () => {
 
     expect(wrapper.get("button").text()).toBe("Change 1");
     expect(reportError).toHaveBeenCalledTimes(2);
-    expect(logError).not.toHaveBeenCalled();
+    expect(logDesktopError).not.toHaveBeenCalled();
     wrapper.unmount();
   });
 

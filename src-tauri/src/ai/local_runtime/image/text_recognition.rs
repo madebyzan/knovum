@@ -9,8 +9,8 @@ use crate::{
         runtime::{RuntimeCapability, RuntimeModel},
     },
     local_resources::{
+        model_preparation::PreparedModels,
         models::catalog::{ImageModelCatalog, ImageModelVariant},
-        preparation::PreparedModels,
     },
 };
 use tauri::{AppHandle, Runtime};

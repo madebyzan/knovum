@@ -9,8 +9,6 @@ import { registerAppCommands } from "../../../../foundation/commands/run-app-com
 import type { AppCommand } from "../../../../shared/contracts/app-command";
 import { createCanvasTextExtensions } from "../tiptap-extensions";
 
-vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
-
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 afterEach(() => {

@@ -31,7 +31,7 @@ def test_bundled_skills_are_discovered_and_read_by_the_production_graph(
     async def run() -> None:
         directory = Path(__file__).resolve().parents[3] / "src-tauri/resources/agent-plugins"
         files = [
-            resource(f"/skills/{path.relative_to(package / 'skills').as_posix()}", path.read_bytes(), False)
+            resource(f"/skills/{path.relative_to(package / 'skills').as_posix()}", path.read_bytes())
             for package in sorted(directory.iterdir())
             for path in sorted((package / "skills").rglob("*"))
             if path.is_file()

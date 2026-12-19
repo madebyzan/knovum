@@ -3,12 +3,12 @@ import { useI18n } from "vue-i18n";
 import type { PluginComponent } from "../../shared/contracts/generated/extensions/PluginComponent";
 import type { PluginSource } from "../../shared/contracts/generated/extensions/PluginSource";
 
-export interface PluginLabel {
+interface PluginLabel {
   readonly name: string;
   readonly description: string | null | undefined;
 }
 
-export interface PluginComponentPresentation {
+interface PluginComponentPresentation {
   readonly kindLabel: string;
   readonly name: string;
   readonly description: string | null | undefined;

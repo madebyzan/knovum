@@ -1,18 +1,22 @@
 import { defineStore } from "pinia";
-import { readonly, shallowRef, watch } from "vue";
+import { computed, readonly, shallowRef, watch } from "vue";
 
 import { registerActiveNodeOperationProvider } from "../../canvas/host/use-node-operation-gate";
-import type { SpaceImageComment } from "../../model/nodes/node-payload";
+import {
+  useConversationHandoffStore,
+  type ImageCommentContext,
+} from "../../session/conversation-handoff-store";
 import { useSpaceStore } from "../../session/space-store";
 
 export type ImageCommentMode = "point" | "draw" | "region";
-export type ImageCommentContext = Pick<SpaceImageComment, "x" | "y" | "shape" | "text">;
+export type { ImageCommentContext };
 
 export const useImageCommentSessionStore = defineStore("spaces-image-comments", () => {
   const space = useSpaceStore();
+  const handoff = useConversationHandoffStore();
   const activeNodeId = shallowRef<string>();
   const mode = shallowRef<ImageCommentMode>("point");
-  const conversationDraft = shallowRef<{ nodeId: string; comment: ImageCommentContext }>();
+  const conversationDraft = computed(() => handoff.imageCommentDraft);
   function begin(nodeId: string) {
     activeNodeId.value = nodeId;
     mode.value = "point";
@@ -24,19 +28,15 @@ export const useImageCommentSessionStore = defineStore("spaces-image-comments", 
     mode.value = value;
   }
   function addToConversation(nodeId: string, comment: ImageCommentContext) {
-    const { x, y, shape, text } = comment;
-    conversationDraft.value = { nodeId, comment: { x, y, text, ...(shape ? { shape } : {}) } };
+    handoff.setImageCommentDraft(nodeId, comment);
   }
   function takeConversationDraft() {
-    const draft = conversationDraft.value;
-    conversationDraft.value = undefined;
-    return draft;
+    return handoff.takeImageCommentDraft();
   }
   watch(
     () => space.activeSpaceId,
     () => {
       cancel();
-      conversationDraft.value = undefined;
     },
     { flush: "sync" },
   );
@@ -45,8 +45,6 @@ export const useImageCommentSessionStore = defineStore("spaces-image-comments", 
     (nodes) => {
       const ids = new Set(nodes.map(({ id }) => id));
       if (activeNodeId.value && !ids.has(activeNodeId.value)) cancel();
-      if (conversationDraft.value && !ids.has(conversationDraft.value.nodeId))
-        conversationDraft.value = undefined;
     },
     { flush: "sync" },
   );
@@ -54,7 +52,7 @@ export const useImageCommentSessionStore = defineStore("spaces-image-comments", 
   return {
     activeNodeId: readonly(activeNodeId),
     mode: readonly(mode),
-    conversationDraft: readonly(conversationDraft),
+    conversationDraft,
     begin,
     cancel,
     setMode,

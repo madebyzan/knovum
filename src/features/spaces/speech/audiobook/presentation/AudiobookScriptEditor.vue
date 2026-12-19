@@ -12,11 +12,11 @@ import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type {
   SpeechEditorBusyEmits,
   SpeechEditorEmits,
-} from "../../shared/presentation/speech-editor-contract";
-import SpeechEditorPage from "../../shared/presentation/SpeechEditorPage.vue";
-import SpeechEditorTabs from "../../shared/presentation/SpeechEditorTabs.vue";
-import SpeechNarrationPrepareMenu from "../../shared/presentation/SpeechNarrationPrepareMenu.vue";
-import { formatEstimatedDuration } from "../../shared/spoken-duration";
+} from "../../studio/presentation/speech-editor-contract";
+import SpeechEditorPage from "../../studio/presentation/SpeechEditorPage.vue";
+import SpeechEditorTabs from "../../studio/presentation/SpeechEditorTabs.vue";
+import SpeechNarrationPrepareMenu from "../../studio/presentation/SpeechNarrationPrepareMenu.vue";
+import { formatEstimatedDuration } from "../../studio/spoken-duration";
 import { useAudiobookChapterPreparation } from "../use-audiobook-chapter-preparation";
 import { useAudiobookDraft } from "../use-audiobook-draft";
 import AudiobookChapterEditor from "./AudiobookChapterEditor.vue";
@@ -116,7 +116,7 @@ watchEffect(() =>
 <template>
   <SpeechEditorTabs
     v-model="page"
-    :items="pages"
+    :tabs="pages"
     :label="t('spaces.speech.project.editorSections')"
     :invalid-page="settingsInvalid ? 'settings' : undefined"
   >

@@ -15,9 +15,9 @@ import type * as speechIpc from "../../voice-ipc";
 export const voiceHost = {
   admitAiRequirements: vi.fn<typeof admission.admitAiRequirements>(() => Promise.resolve(true)),
   draftVoiceCandidate: vi.fn<typeof candidateIpc.draftVoiceCandidate>(),
-  getActiveVoiceCandidateRun: vi.fn<typeof candidateIpc.getActiveVoiceCandidateRun>(),
+  loadActiveVoiceCandidateRun: vi.fn<typeof candidateIpc.loadActiveVoiceCandidateRun>(),
   listVoiceCandidates: vi.fn<typeof candidateIpc.listVoiceCandidates>(),
-  getVoiceCandidate: vi.fn<typeof candidateIpc.getVoiceCandidate>(),
+  loadVoiceCandidate: vi.fn<typeof candidateIpc.loadVoiceCandidate>(),
   cancelSpeechGeneration: vi.fn<typeof speechIpc.cancelSpeechGeneration>(),
   observeResourceRun: vi.fn<typeof observation.observeResourceRun>(),
   cancelResourceRun: vi.fn<typeof observation.cancelResourceRun>(),

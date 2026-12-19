@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { classifySpaceUrl } from "../ingestion/urls/classify-url";
-import { importedMediaSchema, mediaImportProgressSchema } from "../media/import/schema/import";
+import { importedMediaSchema, mediaImportProgressSchema } from "../model/media/import";
 import { validateSpaceNodePayload } from "../model/nodes/node-validation";
 
 describe("Space media import contracts", () => {
@@ -31,7 +31,7 @@ describe("Space media import contracts", () => {
         },
         assetPath: "/spaces/assets/video.mp4",
         fileName: "video.mp4",
-        size: 1024,
+        sizeBytes: 1024,
         modifiedAt: 1,
         sourceRevision: "asset1",
       }),
@@ -48,7 +48,7 @@ describe("Space media import contracts", () => {
       intrinsicHeight: 1080,
       assetPath: "/spaces/assets/video.mp4",
       fileName: "video.mp4",
-      size: 1024,
+      sizeBytes: 1024,
       modifiedAt: 1,
       sourceRevision: "asset1",
       previewPath: null,

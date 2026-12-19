@@ -27,7 +27,7 @@ pub(super) fn validate_asset(object: &Map<String, Value>) -> Result<(), String> 
     required_string(object, "fileName", 1024)?;
     optional_string_allow_empty(object, "previewPath", 4096)?;
     optional_string_allow_empty(object, "previewText", MAX_PREVIEW_TEXT)?;
-    optional_safe_nonnegative_integer(object, "size")?;
+    optional_safe_nonnegative_integer(object, "sizeBytes")?;
     optional_safe_nonnegative_integer(object, "modifiedAt")?;
     if let Some(state) =
         super::super::scalars::optional_string(object, "processingState", 16, false)?
@@ -111,13 +111,13 @@ fn validate_entries(value: &Value) -> Result<(), String> {
         let entry = entry
             .as_object()
             .ok_or_else(|| "Resource entry must be an object".to_string())?;
-        reject_unknown(entry, ["path", "kind", "size"], "Resource entry")?;
+        reject_unknown(entry, ["path", "kind", "sizeBytes"], "Resource entry")?;
         required_string(entry, "path", 4096)?;
         let kind = required_string(entry, "kind", 16)?;
         if !matches!(kind, "file" | "folder") {
             return Err("Resource entry kind is invalid".into());
         }
-        optional_safe_nonnegative_integer(entry, "size")?;
+        optional_safe_nonnegative_integer(entry, "sizeBytes")?;
     }
     Ok(())
 }

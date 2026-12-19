@@ -15,7 +15,7 @@ use crate::{
         segmentation::{decode_png, encode_png, field},
         BackgroundRemovalOutput,
     },
-    local_resources::{models::catalog::SegmentationModel, preparation::PreparedModels},
+    local_resources::{model_preparation::PreparedModels, models::catalog::SegmentationModel},
 };
 
 /// How much of every source pixel belongs to the subject, in `[0, 1]`, row-major at the source's

@@ -4,7 +4,7 @@ import { clamp } from "es-toolkit";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { SpaceNodeAnnotation } from "../../../../knowledge/annotations/annotation-operations";
+import type { SpaceNodeAnnotation } from "../../../../canvas/host/annotations/annotation-operations";
 import type { PdfReaderSession } from "../pdf-editor-params";
 import SpacePdfHighlights from "./SpacePdfHighlights.vue";
 import SpacePdfThumbnails from "./SpacePdfThumbnails.vue";

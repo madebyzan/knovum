@@ -116,6 +116,117 @@ fn settings_validation_rejects_unknown_preferences() {
     assert!(settings::validate(&path).is_err());
 }
 
+#[test]
+fn settings_validation_accepts_object_storage_shortcuts_and_default_voice() {
+    let fixture = Fixture::new();
+    let path = fixture.paths.data.join("settings.json");
+    let valid = serde_json::json!({
+        "storage.objectStorage": {
+            "schemaVersion": 1,
+            "value": {
+                "endpoint": "https://s3.example.com",
+                "region": "us-east-1",
+                "bucket": "knovum-media",
+                "publicBaseUrl": "https://cdn.example.com"
+            }
+        },
+        "shortcuts": {
+            "schemaVersion": 1,
+            "value": {
+                "custom": {
+                    "dictation": "Mod+Shift+D"
+                }
+            }
+        },
+        "speech.defaultVoiceProfileId": {
+            "schemaVersion": 1,
+            "value": "voice-profile-1"
+        }
+    });
+    fs::write(&path, serde_json::to_vec(&valid).expect("serialize")).expect("settings file");
+    settings::validate(&path).expect("all active settings keys validate");
+
+    let null_voice = serde_json::json!({
+        "speech.defaultVoiceProfileId": {
+            "schemaVersion": 1,
+            "value": null
+        }
+    });
+    fs::write(&path, serde_json::to_vec(&null_voice).expect("serialize")).expect("settings file");
+    settings::validate(&path).expect("null default voice validates");
+
+    let bad_object_storage = serde_json::json!({
+        "storage.objectStorage": {
+            "schemaVersion": 1,
+            "value": {
+                "endpoint": "http://insecure.example.com",
+                "region": "us-east-1",
+                "bucket": "knovum-media",
+                "publicBaseUrl": null
+            }
+        }
+    });
+    fs::write(
+        &path,
+        serde_json::to_vec(&bad_object_storage).expect("serialize"),
+    )
+    .expect("settings file");
+    assert!(settings::validate(&path).is_err());
+
+    let bad_shortcuts = serde_json::json!({
+        "shortcuts": {
+            "schemaVersion": 1,
+            "value": {
+                "custom": { "dictation": 123 }
+            }
+        }
+    });
+    fs::write(
+        &path,
+        serde_json::to_vec(&bad_shortcuts).expect("serialize"),
+    )
+    .expect("settings file");
+    assert!(settings::validate(&path).is_err());
+
+    let bad_voice = serde_json::json!({
+        "speech.defaultVoiceProfileId": {
+            "schemaVersion": 1,
+            "value": 42
+        }
+    });
+    fs::write(&path, serde_json::to_vec(&bad_voice).expect("serialize")).expect("settings file");
+    assert!(settings::validate(&path).is_err());
+
+    let legacy_backup = serde_json::json!({
+        "preferences": {
+            "schemaVersion": 1,
+            "value": {
+                "theme": "system",
+                "density": "compact",
+                "textSize": "default",
+                "locale": "system",
+                "backgroundTaskNotifications": true,
+                "workbench": {
+                    "sidebarVisible": true,
+                    "sidebarWidth": 224,
+                    "rightSidebarVisible": false,
+                    "rightSidebarWidth": 380
+                }
+            }
+        },
+        "creation.library": {
+            "schemaVersion": 1,
+            "value": {}
+        }
+    });
+    fs::write(
+        &path,
+        serde_json::to_vec(&legacy_backup).expect("serialize"),
+    )
+    .expect("settings file");
+    settings::validate(&path).expect("v0.6.1 backup settings remain restorable");
+}
+
 /// A snapshot is produced by `VACUUM INTO`, which may renumber the rowids the search indexes are
 /// addressed by. The copy therefore has to carry a rebuilt index, and a copy whose index no longer
 /// answers for its own rows must not pass validation on the way back in.

@@ -21,6 +21,8 @@ mod progress;
 #[cfg(knovum_supported_desktop)]
 mod recorder;
 #[cfg(knovum_supported_desktop)]
+mod session;
+#[cfg(knovum_supported_desktop)]
 mod transcription;
 
 #[cfg(knovum_supported_desktop)]
@@ -30,9 +32,7 @@ mod runtime {
     use tauri::{plugin::TauriPlugin, AppHandle, Manager, State, Wry};
 
     use super::{
-        contracts::DictationSnapshot,
-        engine::{DictationAction, DictationEngine},
-        insertion,
+        contracts::DictationSnapshot, engine::DictationEngine, insertion, session::DictationAction,
     };
     use crate::foundation::app_error::{AppError, AppResult};
 

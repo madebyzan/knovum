@@ -2,27 +2,12 @@ use std::sync::{Arc, RwLock};
 
 use tauri::{AppHandle, Runtime};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender};
-use tokio_util::sync::CancellationToken;
 
 use super::{
-    completion, engine::DictationAction, insertion::InsertionTarget, lifecycle, recorder::Recorder,
+    completion, lifecycle,
+    session::{ActiveSession, DictationAction},
 };
 use crate::dictation::contracts::DictationSnapshot;
-
-pub(super) enum ActiveSession {
-    Idle,
-    Recording {
-        id: String,
-        target: InsertionTarget,
-        recorder: Box<Recorder>,
-        wav: std::path::PathBuf,
-        model: crate::local_resources::model_catalog::LocalModelId,
-    },
-    Transcribing {
-        id: String,
-        cancellation: CancellationToken,
-    },
-}
 
 pub(super) async fn run<R: Runtime>(
     app: AppHandle<R>,

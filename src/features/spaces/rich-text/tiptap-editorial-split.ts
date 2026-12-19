@@ -1,22 +1,23 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { mergeAttributes, Node } from "@tiptap/core";
 import { TextSelection } from "@tiptap/pm/state";
 import { VueNodeViewRenderer } from "@tiptap/vue-3";
 import type { Component } from "vue";
 
+import { toDesktopAssetUrl } from "../../../foundation/desktop/asset-url";
 import {
   DEFAULT_SPLIT_RATIO,
   normalizeSplitAlign,
   normalizeSplitRatio,
   normalizeSplitSide,
-} from "../../../shared/rich-content/editorial-split";
+} from "../../../shared/rich-content/markdown/editorial-split";
 import { editorialSplitMarkdownSpec } from "./tiptap-editorial-split-markdown";
 
 function isSplitControlTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && Boolean(target.closest("[data-split-control]"));
 }
 
-export function createEditorialSplitExtension(interactive: boolean, nodeView?: Component) {
+export function createEditorialSplitExtension(mode: "interactive" | "static", nodeView?: Component) {
+  const interactive = mode === "interactive";
   return Node.create({
     name: "editorialSplit",
     group: "block",
@@ -56,7 +57,7 @@ export function createEditorialSplitExtension(interactive: boolean, nodeView?: C
       const ratio = normalizeSplitRatio(node.attrs.ratio);
       const align = normalizeSplitAlign(node.attrs.align);
       const src = node.attrs.assetPath
-        ? convertFileSrc(String(node.attrs.assetPath))
+        ? toDesktopAssetUrl(String(node.attrs.assetPath))
         : String(node.attrs.src ?? "");
       const img = ["img", { src, alt: String(node.attrs.alt ?? "") }];
       return [

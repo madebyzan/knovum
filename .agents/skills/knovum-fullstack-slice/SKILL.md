@@ -12,7 +12,7 @@ Follow this exact touchpoint sequence to avoid multi-minute Cargo rebuild loops 
 1. **Choose the right tier** in the L0–L5 acyclic DAG (`src-tauri/src/architecture_tests.rs`) and register the module in `src-tauri/src/lib.rs`, state/plugin setup in `src-tauri/src/app/mod.rs`, and the tier allowlist.
 2. **Command handler**: keep `#[tauri::command]` ≤ 40 non-blank lines, `async` if touching windows, and never use bare `id:` params or `_and_` compound names.
 3. **Register & grant ACLs**:
-   - Declare command names in `src-tauri/src/foundation/tauri_commands.rs` (or `src-tauri/src/spaces/command_registry/declarations.rs` for Spaces).
+   - Declare command names in `src-tauri/src/app/tauri_commands.rs` (or `src-tauri/src/spaces/command_registry/declarations.rs` for Spaces).
    - Declare emitted events in `src-tauri/src/foundation/tauri_events.rs`.
    - Grant permissions in `src-tauri/capabilities/` and register new capability filenames in `src-tauri/tauri.conf.json`.
 

@@ -57,14 +57,6 @@ pub(super) enum Side {
 }
 
 impl Side {
-    pub fn of(redo: bool) -> Self {
-        if redo {
-            Self::After
-        } else {
-            Self::Before
-        }
-    }
-
     pub fn row<T>(self, change: &Change<T>) -> Option<&T> {
         match self {
             Self::Before => change.before.as_ref(),

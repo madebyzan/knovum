@@ -12,7 +12,7 @@ pub(super) fn remap(value: &mut Value, maps: &mut IdMaps, types: &[Value]) -> Re
                 .as_str()
                 .is_some_and(|text| text.contains(crate::spaces::assets::PACKAGE_ASSET_PREFIX));
         if !packaged_markdown {
-            crate::spaces::knowledge::model::revision::validate_declared(data)?;
+            crate::spaces::knowledge::revision::validate_declared(data)?;
         } else if data["knowledgeRevision"].as_str().is_none_or(|revision| {
             revision.strip_prefix("node1:").is_none_or(|digest| {
                 digest.len() != 16 || !digest.bytes().all(|b| b.is_ascii_hexdigit())
@@ -20,6 +20,7 @@ pub(super) fn remap(value: &mut Value, maps: &mut IdMaps, types: &[Value]) -> Re
         }) {
             return Err("Package Markdown node requires a Knowledge revision".into());
         }
+        normalize_legacy_node_fields(data);
         crate::spaces::assets::rewrite_node_asset_paths(data, |path| maps.asset(path))?;
         match data["kind"].as_str() {
             Some("object") => {
@@ -60,7 +61,7 @@ pub(super) fn remap(value: &mut Value, maps: &mut IdMaps, types: &[Value]) -> Re
             }
             _ => {}
         }
-        crate::spaces::knowledge::model::revision::apply(data)?;
+        crate::spaces::knowledge::revision::apply(data)?;
     }
     for row in array_mut(value, "structureNodes")? {
         maps.optional(row, "parentId", "structureNodes")?;
@@ -132,3 +133,76 @@ fn remap_tiptap_wikilinks(node: &mut Value, maps: &IdMaps) -> Result<(), String>
     }
     Ok(())
 }
+
+fn normalize_legacy_node_fields(data: &mut Value) {
+    let Some(object) = data.as_object_mut() else {
+        return;
+    };
+    let kind = object
+        .get("kind")
+        .and_then(Value::as_str)
+        .map(str::to_owned);
+    if matches!(
+        kind.as_deref(),
+        Some("image" | "video" | "audio" | "file" | "code")
+    ) {
+        if let Some(legacy_size) = object.remove("size") {
+            if legacy_size.is_number() && !object.get("sizeBytes").is_some_and(Value::is_number) {
+                object.insert("sizeBytes".to_owned(), legacy_size);
+            }
+        }
+    }
+    if kind.as_deref() == Some("file") {
+        if let Some(entries) = object.get_mut("entries").and_then(Value::as_array_mut) {
+            for entry in entries {
+                if let Some(entry_obj) = entry.as_object_mut() {
+                    if let Some(legacy_size) = entry_obj.remove("size") {
+                        if legacy_size.is_number()
+                            && !entry_obj.get("sizeBytes").is_some_and(Value::is_number)
+                        {
+                            entry_obj.insert("sizeBytes".to_owned(), legacy_size);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if kind.as_deref() == Some("video") {
+        if let Some(text_track) = object
+            .get_mut("videoEditProject")
+            .and_then(|v| v.get_mut("textTrack"))
+            .and_then(Value::as_object_mut)
+        {
+            if let Some(legacy_items) = text_track.remove("items") {
+                let has_non_empty_overlays = text_track
+                    .get("overlays")
+                    .and_then(Value::as_array)
+                    .is_some_and(|overlays| !overlays.is_empty());
+                if !has_non_empty_overlays {
+                    if legacy_items.is_array() {
+                        text_track.insert("overlays".to_owned(), legacy_items);
+                    } else if !text_track.get("overlays").is_some_and(Value::is_array) {
+                        text_track.insert("overlays".to_owned(), Value::Array(Vec::new()));
+                    }
+                }
+            }
+            if let Some(overlays) = text_track.get_mut("overlays").and_then(Value::as_array_mut) {
+                for overlay in overlays {
+                    if let Some(style) = overlay.get_mut("style").and_then(Value::as_object_mut) {
+                        if let Some(legacy_size) = style.remove("size") {
+                            if legacy_size.is_number()
+                                && !style.get("fontSizePx").is_some_and(Value::is_number)
+                            {
+                                style.insert("fontSizePx".to_owned(), legacy_size);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "tests/content.rs"]
+mod tests;

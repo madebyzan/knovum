@@ -5,9 +5,11 @@ use tokio::sync::{Mutex, OnceCell};
 
 use crate::{
     ai::{
-        capabilities::translation::{self, BatchLineInput},
-        contracts::ModelExecutionTarget,
-        tasks::{self, TaskExecutionTarget},
+        contracts::{ModelExecutionTarget, TaskExecutionTarget},
+        tasks::{
+            self,
+            translation::{self, BatchLineInput},
+        },
     },
     foundation::app_error::AppError,
     spaces::{
@@ -38,12 +40,12 @@ pub(crate) async fn get_batched_line(
     config: &TranslationStepConfiguration,
 ) -> Result<Option<String>, AppError> {
     COORDINATOR
-        .get_or_translate_line(app, pool, claim, target, config)
+        .resolve_batched_line(app, pool, claim, target, config)
         .await
 }
 
 impl BatchCoordinator {
-    async fn get_or_translate_line(
+    async fn resolve_batched_line(
         &self,
         app: &tauri::AppHandle,
         pool: &sqlx::SqlitePool,

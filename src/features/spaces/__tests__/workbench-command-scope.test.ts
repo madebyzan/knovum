@@ -16,7 +16,6 @@ import { useSpaceStore } from "../session/space-store";
 import { registerVideoSessionAdapter } from "../video-editing/video-session-store";
 import { openStoreSpaceTab } from "./support/session-context";
 
-vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
 vi.mock("../enrichment/use-enrichment-job-observation", () => ({ useEnrichmentJobObservation: () => {} }));
 
 it("routes commands and contextual panes to the active work surface", async () => {
@@ -54,7 +53,7 @@ it("routes commands and contextual panes to the active work surface", async () =
     {
       setup() {
         commands = useSpaceCommands({
-          sidebar: { pinned: ref(false), reveal: () => {}, collapse: () => {} },
+          sidebar: { pinned: ref(false), reveal: () => {}, collapse: () => {}, dismissPreview: () => {} },
           rightSidebar: { open: () => {}, close: () => {} },
         });
         return () => null;

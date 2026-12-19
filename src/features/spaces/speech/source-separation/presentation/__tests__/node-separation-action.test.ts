@@ -1,16 +1,19 @@
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
-import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { flushPromises, mount } from "@vue/test-utils";
 import { ToolbarRoot } from "reka-ui";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { defineComponent, h, shallowRef } from "vue";
 
 import { i18n } from "../../../../../../foundation/i18n/instance";
+import {
+  clearTauriIpcMocks as clearMocks,
+  mockTauriIpc as mockIPC,
+} from "../../../../../../foundation/ipc/testing";
 import type { RunObservation } from "../../../../../../shared/contracts/generated/spaces/RunObservation";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
-import type { NodeSpeechOperation } from "../../../shared/presentation/node-speech-operations";
-import SpaceNodeSpeechActions from "../../../shared/presentation/SpaceNodeSpeechActions.vue";
-import SpaceNodeSpeechControls from "../../../shared/presentation/SpaceNodeSpeechControls.vue";
+import type { NodeSpeechOperation } from "../../../studio/presentation/node-speech-operations";
+import SpaceNodeSpeechActions from "../../../studio/presentation/SpaceNodeSpeechActions.vue";
+import SpaceNodeSpeechControls from "../../../studio/presentation/SpaceNodeSpeechControls.vue";
 import type { useSourceSeparation } from "../../use-source-separation";
 import SpaceNodeSeparationBar from "../SpaceNodeSeparationBar.vue";
 import { useNodeSeparation } from "../use-node-separation";

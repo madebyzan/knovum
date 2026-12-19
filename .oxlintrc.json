@@ -66,7 +66,7 @@
     },
     {
       "files": ["src/**/*.{ts,vue}"],
-      "excludeFiles": ["src/foundation/ipc/invoke-command.ts", "src/**/__tests__/**"],
+      "excludeFiles": ["src/foundation/desktop/**", "src/foundation/ipc/**", "src/**/__tests__/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -81,9 +81,65 @@
                 "message": "Test code belongs in the owning __tests__ directory."
               },
               {
-                "name": "@tauri-apps/api/core",
-                "importNames": ["invoke"],
-                "message": "Application commands use foundation/ipc/invoke-command to preserve the error contract. Import official plugin APIs directly."
+                "name": "reka-ui",
+                "importNames": [
+                  "ContextMenuRoot",
+                  "ContextMenuTrigger",
+                  "ContextMenuContent",
+                  "ContextMenuPortal",
+                  "ContextMenuItem"
+                ],
+                "message": "Desktop context menus must use Tauri native Menu.popup() rather than HTML Reka ContextMenu."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@tauri-apps/*", "@tauri-apps/*/*", "tauri-plugin-*"],
+                "message": "Application, shell, feature, and non-facade foundation modules must use src/foundation/desktop/* or src/foundation/ipc/* instead of importing Tauri SDK or plugin packages directly."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**/__tests__/**/*.{ts,vue}"],
+      "excludeFiles": ["src/foundation/desktop/**/__tests__/**", "src/foundation/ipc/**/__tests__/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@tauri-apps/*", "@tauri-apps/*/*", "tauri-plugin-*"],
+                "message": "Unit tests outside src/foundation/desktop and src/foundation/ipc must use foundation facades or testing helpers instead of importing Tauri SDK packages directly."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/foundation/desktop/**/*.{ts,vue}", "src/foundation/ipc/**/*.{ts,vue}"],
+      "excludeFiles": [
+        "src/foundation/ipc/invoke-command.ts",
+        "src/foundation/ipc/listen-event.ts",
+        "src/foundation/ipc/channel.ts",
+        "src/foundation/ipc/testing.ts",
+        "src/**/__tests__/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "vitest",
+                "message": "Test code belongs in the owning __tests__ directory."
+              },
+              {
+                "name": "@vue/test-utils",
+                "message": "Test code belongs in the owning __tests__ directory."
               },
               {
                 "name": "reka-ui",
@@ -95,23 +151,15 @@
                   "ContextMenuItem"
                 ],
                 "message": "Desktop context menus must use Tauri native Menu.popup() rather than HTML Reka ContextMenu."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["src/**/*.{ts,vue}"],
-      "excludeFiles": ["src/foundation/ipc/listen-event.ts", "src/**/__tests__/**"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "paths": [
+              },
+              {
+                "name": "@tauri-apps/api/core",
+                "importNames": ["invoke", "Channel"],
+                "message": "Use foundation/ipc/invoke-command for invoke and foundation/ipc/channel for Channel."
+              },
               {
                 "name": "@tauri-apps/api/event",
-                "importNames": ["listen", "emit"],
+                "importNames": ["listen", "emit", "once", "emitTo"],
                 "message": "Use foundation/ipc/listen-event to preserve the typed TauriEventMap contract."
               }
             ]
@@ -120,16 +168,133 @@
       }
     },
     {
-      "files": ["src/**/*.vue", "src/**/presentation/**/*.ts"],
-      "excludeFiles": ["src/**/__tests__/**"],
+      "files": ["src/foundation/ipc/invoke-command.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "vitest",
+                "message": "Test code belongs in the owning __tests__ directory."
+              },
+              {
+                "name": "@vue/test-utils",
+                "message": "Test code belongs in the owning __tests__ directory."
+              },
+              {
+                "name": "reka-ui",
+                "importNames": [
+                  "ContextMenuRoot",
+                  "ContextMenuTrigger",
+                  "ContextMenuContent",
+                  "ContextMenuPortal",
+                  "ContextMenuItem"
+                ],
+                "message": "Desktop context menus must use Tauri native Menu.popup() rather than HTML Reka ContextMenu."
+              },
+              {
+                "name": "@tauri-apps/api/core",
+                "importNames": ["Channel"],
+                "message": "Use foundation/ipc/channel for Channel."
+              },
+              {
+                "name": "@tauri-apps/api/event",
+                "importNames": ["listen", "emit", "once", "emitTo"],
+                "message": "Use foundation/ipc/listen-event to preserve the typed TauriEventMap contract."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/foundation/ipc/listen-event.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "vitest",
+                "message": "Test code belongs in the owning __tests__ directory."
+              },
+              {
+                "name": "@vue/test-utils",
+                "message": "Test code belongs in the owning __tests__ directory."
+              },
+              {
+                "name": "reka-ui",
+                "importNames": [
+                  "ContextMenuRoot",
+                  "ContextMenuTrigger",
+                  "ContextMenuContent",
+                  "ContextMenuPortal",
+                  "ContextMenuItem"
+                ],
+                "message": "Desktop context menus must use Tauri native Menu.popup() rather than HTML Reka ContextMenu."
+              },
+              {
+                "name": "@tauri-apps/api/core",
+                "importNames": ["invoke", "Channel"],
+                "message": "Use foundation/ipc/invoke-command for invoke and foundation/ipc/channel for Channel."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/foundation/ipc/channel.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "vitest",
+                "message": "Test code belongs in the owning __tests__ directory."
+              },
+              {
+                "name": "@vue/test-utils",
+                "message": "Test code belongs in the owning __tests__ directory."
+              },
+              {
+                "name": "reka-ui",
+                "importNames": [
+                  "ContextMenuRoot",
+                  "ContextMenuTrigger",
+                  "ContextMenuContent",
+                  "ContextMenuPortal",
+                  "ContextMenuItem"
+                ],
+                "message": "Desktop context menus must use Tauri native Menu.popup() rather than HTML Reka ContextMenu."
+              },
+              {
+                "name": "@tauri-apps/api/core",
+                "importNames": ["invoke"],
+                "message": "Application commands must use foundation/ipc/invoke-command to preserve the error contract."
+              },
+              {
+                "name": "@tauri-apps/api/event",
+                "importNames": ["listen", "emit", "once", "emitTo"],
+                "message": "Use foundation/ipc/listen-event to preserve the typed TauriEventMap contract."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["tests/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": ["@tauri-apps/*", "@tauri-apps/*/*"],
-                "message": "Vue components and presentation modules must use src/foundation/desktop/* or src/foundation/ipc/* instead of importing @tauri-apps/* directly."
+                "group": ["@tauri-apps/*", "@tauri-apps/*/*", "tauri-plugin-*"],
+                "message": "E2E tests drive the running app rather than importing Tauri runtime packages."
               }
             ]
           }

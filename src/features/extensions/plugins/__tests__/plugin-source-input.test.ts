@@ -1,7 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const { open } = vi.hoisted(() => ({ open: vi.fn<() => Promise<string | null>>() }));
-vi.mock("@tauri-apps/plugin-dialog", () => ({ open }));
+vi.mock("../../../../foundation/desktop/dialogs", () => ({ openDesktopFileDialog: open }));
 import { i18n } from "../../../../foundation/i18n/instance";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import PluginSourceInput from "../presentation/PluginSourceInput.vue";

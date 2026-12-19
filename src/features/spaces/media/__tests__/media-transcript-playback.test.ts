@@ -4,9 +4,9 @@ import {
   claimActiveMediaPlayback,
   releaseActiveMediaPlayback,
 } from "../../../../foundation/media/active-media-playback";
-import { buildSpeakerMap } from "../speaker-display";
-import { formatTranscriptPlainText, formatTranscriptSrt } from "../transcript-export";
-import { buildTranscriptWordRuns } from "../transcript-word-runs";
+import { buildSpeakerMap } from "../../model/media/speaker-display";
+import { formatTranscriptPlainText, formatTranscriptSrt } from "../../model/media/transcript-export";
+import { buildTranscriptWordRuns } from "../../reading/transcript-word-runs";
 
 describe("active-media-playback", () => {
   it("pauses previous active player when another claims playback", () => {

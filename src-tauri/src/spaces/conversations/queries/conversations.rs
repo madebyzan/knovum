@@ -1,18 +1,29 @@
 use super::super::{repository, Conversation};
 use crate::foundation::app_error::AppError;
 
-#[tauri::command]
-pub async fn list_conversations(
-    app: tauri::AppHandle,
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ListConversationsRequest {
     space_id: String,
     query: Option<String>,
     archived: Option<bool>,
+}
+
+#[tauri::command]
+pub async fn list_conversations(
+    app: tauri::AppHandle,
+    request: ListConversationsRequest,
 ) -> Result<Vec<Conversation>, AppError> {
+    let scope = if request.archived.unwrap_or(false) {
+        repository::ConversationArchiveScope::Archived
+    } else {
+        repository::ConversationArchiveScope::Active
+    };
     Ok((repository::list_conversations(
         crate::spaces::db::pool(&app).await?,
-        &space_id,
-        query.as_deref(),
-        archived.unwrap_or(false),
+        &request.space_id,
+        request.query.as_deref(),
+        scope,
     )
     .await)?)
 }

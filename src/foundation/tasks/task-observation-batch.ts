@@ -12,7 +12,7 @@ export interface ObservedTaskBatchHandlers {
   dismissBatch?: BatchTaskAction;
 }
 
-export interface ProducerBatchDispatch {
+interface ProducerBatchDispatch {
   select: (task: AppTask) => boolean;
   handlerFor: (handlers: ObservedTaskBatchHandlers | undefined) => BatchTaskAction | undefined;
   fallbackSingle?: (taskId: string) => Promise<void>;

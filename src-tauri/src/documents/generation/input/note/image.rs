@@ -1,10 +1,10 @@
 use office_oxide::ir::{Element, Image, ImageFormat, Paragraph};
 
-use super::{inlines, model, Context};
-use model::Node;
+use super::{inlines, tiptap_ast, Context};
+use tiptap_ast::Node;
 
 pub(super) fn image(node: &Node, context: &Context<'_>) -> Result<Element, String> {
-    model::allowed_attrs(
+    tiptap_ast::allowed_attrs(
         &node.attrs,
         "image",
         &["src", "assetPath", "alt", "title", "width", "height"],
@@ -18,8 +18,8 @@ pub(super) fn image(node: &Node, context: &Context<'_>) -> Result<Element, Strin
         "assetPath",
         "Import document images into this Space before conversion",
     )?;
-    let alt = model::string_attr(&node.attrs, "alt")?.unwrap_or("");
-    let title = model::string_attr(&node.attrs, "title")?;
+    let alt = tiptap_ast::string_attr(&node.attrs, "alt")?.unwrap_or("");
+    let title = tiptap_ast::string_attr(&node.attrs, "title")?;
     if title.is_some_and(|title| !alt.is_empty() && title != alt) {
         return Err("Tiptap image title cannot be preserved separately from alt text".into());
     }
@@ -87,7 +87,7 @@ fn dimension(node: &Node, key: &str) -> Result<Option<u32>, String> {
 }
 
 fn required_string<'a>(node: &'a Node, key: &str, error: &str) -> Result<&'a str, String> {
-    model::string_attr(&node.attrs, key)?
+    tiptap_ast::string_attr(&node.attrs, key)?
         .filter(|value| !value.is_empty())
         .ok_or_else(|| error.into())
 }

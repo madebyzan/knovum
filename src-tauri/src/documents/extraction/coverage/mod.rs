@@ -1,4 +1,4 @@
-mod model;
+mod contract_validation;
 mod validation;
 
 use serde::{Deserialize, Serialize};

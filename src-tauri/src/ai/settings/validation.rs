@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use crate::ai::{contracts::RoutingPurpose, tasks::TaskTarget};
+use crate::ai::{contracts::RoutingPurpose, contracts::TaskTarget};
 use crate::foundation::app_error::{AppError, AppResult};
 
 use super::contracts::AiSettings;

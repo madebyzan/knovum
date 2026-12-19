@@ -16,8 +16,8 @@ fn absent_optional_preferences_preserve_saved_choices() {
             "backgroundTaskNotifications": true,
             "restorePreviousWorkspace": true,
             "workbench": {
-                "sidebarVisible": true, "sidebarWidth": 224,
-                "rightSidebarVisible": false, "rightSidebarWidth": 380
+                "sidebarVisible": true, "sidebarWidthPx": 224,
+                "rightSidebarVisible": false, "rightSidebarWidthPx": 380
             },
             "canvas": {
                 "backgroundPattern": "dots"
@@ -39,9 +39,9 @@ fn partial_layout_preserves_explicit_false_values() {
     assert!(!preferences.background_task_notifications);
     assert!(!preferences.restore_previous_workspace);
     assert!(!preferences.workbench.sidebar_visible);
-    assert_eq!(preferences.workbench.sidebar_width, 224);
+    assert_eq!(preferences.workbench.sidebar_width_px, 224);
     assert!(!preferences.workbench.right_sidebar_visible);
-    assert_eq!(preferences.workbench.right_sidebar_width, 380);
+    assert_eq!(preferences.workbench.right_sidebar_width_px, 380);
     assert_eq!(
         preferences.canvas.background_pattern,
         super::CanvasBackgroundPattern::None
@@ -59,9 +59,10 @@ fn invalid_preferences_remain_errors() {
         json!({ "restorePreviousWorkspace": null }),
         json!({ "restorePreviousWorkspace": "true" }),
         json!({ "workbench": null }),
+        json!({ "workbench": { "sidebarWidthPx": 199 } }),
+        json!({ "workbench": { "rightSidebarWidthPx": 481 } }),
+        json!({ "workbench": { "sidebarWidthPx": 224.5 } }),
         json!({ "workbench": { "sidebarWidth": 199 } }),
-        json!({ "workbench": { "rightSidebarWidth": 481 } }),
-        json!({ "workbench": { "sidebarWidth": 224.5 } }),
         json!({ "workbench": { "sidebarVisible": "false" } }),
         json!({ "workbench": { "unknown": true } }),
         json!({ "canvas": null }),

@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiCheckbox from "../../../../../shared/ui/UiCheckbox.vue";
-import SpeechSettingsDisclosure from "../../shared/presentation/SpeechSettingsDisclosure.vue";
+import SpeechSettingsDisclosure from "../../studio/presentation/SpeechSettingsDisclosure.vue";
 import { useVideoAudioTracks, useVideoDelivery } from "../use-video-delivery";
 
 const props = defineProps<{

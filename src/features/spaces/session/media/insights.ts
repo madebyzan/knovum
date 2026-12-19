@@ -1,5 +1,4 @@
-import { Channel } from "@tauri-apps/api/core";
-
+import { createIpcChannel } from "../../../../foundation/ipc/channel";
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
 import type { TaskTargetSelection } from "../../../../shared/contracts/generated/ai/TaskTargetSelection";
 import type { MediaTranscriptionProgress } from "../../../../shared/contracts/generated/spaces/MediaTranscriptionProgress";
@@ -17,9 +16,7 @@ export async function generateMediaInsights(
   input: MediaInsightsInput,
   progress: (value: MediaTranscriptionProgress) => void,
 ) {
-  const onProgress = new Channel<MediaTranscriptionProgress>();
-  // oxlint-disable-next-line unicorn/prefer-add-event-listener -- Tauri Channels use onmessage.
-  onProgress.onmessage = progress;
+  const onProgress = createIpcChannel<MediaTranscriptionProgress>(progress);
   return validateSpaceNodePayload(
     await invokeCommand<Record<string, unknown>>("plugin:spaces|generate_media_insights", {
       ...input,

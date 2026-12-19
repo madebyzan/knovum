@@ -1,3 +1,4 @@
+use crate::foundation::app_error::{AppError, AppResult};
 use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap,
@@ -109,13 +110,77 @@ pub(super) fn publish(directory: &Path, files: &PackageFiles) -> Result<(), Stri
 }
 
 fn verify(directory: &Path, files: &PackageFiles) -> Result<(), String> {
-    let actual = super::plugins::sources::directory_files(
-        directory,
-        &tokio_util::sync::CancellationToken::new(),
-    )
-    .map_err(|error| error.message)?;
+    let actual = directory_files(directory, &tokio_util::sync::CancellationToken::new())
+        .map_err(|error| error.message)?;
     if files_digest(&actual) != files_digest(files) {
         return Err("extension-content-corrupt".into());
     }
     Ok(())
+}
+
+pub(crate) fn directory_files(
+    root: &Path,
+    cancellation: &tokio_util::sync::CancellationToken,
+) -> AppResult<PackageFiles> {
+    if !std::fs::symlink_metadata(root)
+        .map_err(|error| error.to_string())?
+        .is_dir()
+    {
+        return Err("package-source-must-be-directory".into());
+    }
+    let mut files = PackageFiles::new();
+    let mut total = 0usize;
+    for entry in walkdir::WalkDir::new(root).follow_links(false) {
+        if cancellation.is_cancelled() {
+            return Err(AppError::cancelled("Plugin source reading was cancelled"));
+        }
+        let entry = entry.map_err(|error| error.to_string())?;
+        if entry.depth() == 0 || entry.file_type().is_dir() {
+            continue;
+        }
+        if !entry.file_type().is_file() {
+            return Err("package-special-file-not-supported".into());
+        }
+        let metadata = entry.metadata().map_err(|error| error.to_string())?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            if metadata.nlink() != 1 {
+                return Err("package-hardlink-not-supported".into());
+            }
+        }
+        if metadata.len() > MAX_FILE_BYTES as u64 {
+            return Err("package-file-size-limit".into());
+        }
+        let path = entry
+            .path()
+            .strip_prefix(root)
+            .map_err(|error| error.to_string())?
+            .to_str()
+            .ok_or("package-path-must-be-utf8")?
+            .replace(std::path::MAIN_SEPARATOR, "/");
+        validate_path(&path)?;
+        let bytes = read_bounded(entry.path(), MAX_FILE_BYTES)?;
+        total += bytes.len();
+        if total > MAX_PACKAGE_BYTES || files.len() >= MAX_FILES {
+            return Err("package-size-limit-exceeded".into());
+        }
+        files.insert(path, bytes);
+    }
+    validate_files(&files)?;
+    Ok(files)
+}
+
+fn read_bounded(path: &Path, limit: usize) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+    let file = std::fs::File::open(path).map_err(|error| error.to_string())?;
+    let mut bytes = Vec::new();
+    let mut reader = file.take(limit as u64 + 1);
+    reader
+        .read_to_end(&mut bytes)
+        .map_err(|error| error.to_string())?;
+    if bytes.len() > limit {
+        return Err(format!("package-file-size-limit: {}", path.display()));
+    }
+    Ok(bytes)
 }

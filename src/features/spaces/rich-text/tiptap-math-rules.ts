@@ -3,11 +3,11 @@ import type { NodeType } from "@tiptap/pm/model";
 import { NodeSelection } from "@tiptap/pm/state";
 import { renderToString } from "katex";
 
-export function validateKatexSyntax(latex: string, displayMode: boolean): string | null {
+export function validateKatexSyntax(latex: string, mode: "block" | "inline"): string | null {
   const source = latex.trim();
   if (!source) return null;
   try {
-    renderToString(source, { throwOnError: true, strict: false, displayMode });
+    renderToString(source, { throwOnError: true, strict: false, displayMode: mode === "block" });
     return null;
   } catch (caught) {
     return caught instanceof Error ? caught.message.replace(/^KaTeX parse error:\s*/u, "") : String(caught);

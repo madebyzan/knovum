@@ -2,16 +2,12 @@ use serde_json::{json, Value};
 use sqlx::{Row, Sqlite, Transaction};
 use uuid::Uuid;
 
-use super::validation;
+use super::command_contracts::{ProvenanceReviewDecision, ReviewProvenanceParameters};
+use super::{events, validation};
 use crate::{
     documents::locator,
     foundation::app_error::AppError,
-    spaces::{
-        actions::catalog::parameters::{ProvenanceReviewDecision, ReviewProvenanceParameters},
-        authorization::Principal,
-        db,
-        knowledge::events,
-    },
+    spaces::{authorization::Principal, db},
 };
 
 pub(crate) async fn review_in_transaction(

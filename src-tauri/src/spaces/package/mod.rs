@@ -6,6 +6,7 @@ mod remap;
 pub(crate) use import::reconcile;
 mod read;
 mod restore;
+mod snapshot;
 mod validation;
 mod write;
 
@@ -86,7 +87,7 @@ pub async fn export_space_package(
     let (cancellation, _lease) = control::begin(&operation_id)?;
     send_progress(&on_progress, "admitted", 0, 0)?;
     control::check(&cancellation)?;
-    let snapshot = crate::spaces::queries::package_snapshot::collect(&app, space_id).await?;
+    let snapshot = snapshot::collect(&app, space_id).await?;
     control::check(&cancellation)?;
     let manifest = serde_json::to_string(&snapshot.manifest).map_err(|e| e.to_string())?;
     crate::foundation::blocking::run(move || {

@@ -26,17 +26,17 @@ vi.mock(
   "../enrichment/enrichment-jobs-query",
   async () => (await import("./support/producer-cancellation")).enrichmentJobs,
 );
-vi.mock("../media/import/ipc", () => ({
+vi.mock("../assets/media-import-ipc", () => ({
   cancelMediaImport: media.cancel,
   requestMediaImport: media.request,
 }));
-vi.mock("@tauri-apps/plugin-log", () => ({ info: vi.fn<(message: string) => void>() }));
+vi.mock("../../../foundation/desktop/logger", () => ({ logDesktopInfo: vi.fn<(message: string) => void>() }));
 
 import { useTaskStore } from "../../../foundation/tasks/task-store";
 import { deferred } from "../../../shared/__tests__/support/deferred";
+import { commitManagedImport } from "../assets/import-transfer";
 import { scheduleSpaceAssetProcessing } from "../enrichment/processing-scheduler";
-import { commitManagedImport } from "../ingestion/files/import-transfer";
-import { acquireMediaSource } from "../media/import/acquisition";
+import { acquireMediaSource } from "../ingestion/urls/media-acquisition";
 
 beforeEach(() => {
   setActivePinia(createPinia());
@@ -79,7 +79,7 @@ describe("producer cancellation authority", () => {
         assets.cancelImport.mockRejectedValueOnce(new Error("cancel rejected"));
       assets.copy.mockReturnValueOnce(producer.promise);
       const pending = commitManagedImport(
-        imageImport(taskId, { size: 1, modifiedAt: 1, sourceRevision: "r" }),
+        imageImport(taskId, { sizeBytes: 1, modifiedAt: 1, sourceRevision: "r" }),
       );
       await tasks.cancel(taskId);
       expect(tasks.tasks[0]).toMatchObject(expectedCancellationState(cancellation));

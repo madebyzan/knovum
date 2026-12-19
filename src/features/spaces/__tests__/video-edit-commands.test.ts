@@ -23,7 +23,6 @@ vi.mock("../video-editing/use-video-project-save", () => ({
   useVideoProjectSave: () => ({ persist: context.persist, status: { value: "saved" } }),
 }));
 vi.mock("../video-editing/render", () => ({ renderVideoEdit: context.render }));
-vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
 vi.mock("vue-sonner", () => ({
   toast: { success: vi.fn<() => void>(), error: vi.fn<() => void>() },
 }));
@@ -145,7 +144,7 @@ it("selects the overlay it adds and reports what the palette may run", async () 
   await actions.addText();
   const selection = session.selection.value as VideoSelection;
   expect(selection).toMatchObject({ kind: "text" });
-  expect(session.project.value!.textTrack.items).toHaveLength(1);
+  expect(session.project.value!.textTrack.overlays).toHaveLength(1);
   expect(actions.canDelete.value).toBe(true);
   expect(actions.canSplit.value).toBe(true);
 });

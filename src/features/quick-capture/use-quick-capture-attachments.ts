@@ -16,8 +16,8 @@ function buildClipboardImageDraft(snapshot: SpaceClipboardContent): AttachedImag
     base64Data: snapshot.imageDataUrl,
     contentType: "image/png",
     fileName: `clipboard-${Date.now()}.png`,
-    width: typeof snapshot.imageWidth === "number" ? snapshot.imageWidth : undefined,
-    height: typeof snapshot.imageHeight === "number" ? snapshot.imageHeight : undefined,
+    widthPx: typeof snapshot.imageWidth === "number" ? snapshot.imageWidth : undefined,
+    heightPx: typeof snapshot.imageHeight === "number" ? snapshot.imageHeight : undefined,
   };
 }
 

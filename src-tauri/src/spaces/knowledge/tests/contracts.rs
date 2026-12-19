@@ -35,11 +35,11 @@ async fn semantic_view_excludes_credentials_and_projections() {
 
 #[test]
 fn change_temp_ids_are_globally_unique() {
-    let operations = serde_json::from_value::<Vec<super::super::change_commit::KnowledgeChange>>(serde_json::json!([
+    let operations = serde_json::from_value::<Vec<crate::spaces::action_execution::knowledge_commit::KnowledgeChange>>(serde_json::json!([
         {"op":"create-object","tempId":"same","objectTypeId":"system:claim","title":"Claim","status":"draft","properties":{"statement":"x"}},
         {"op":"create-relation","tempId":"same","sourceId":"same","targetId":"node","kind":"supports","rationale":""}
     ])).expect("knowledge changes");
-    let error = super::super::change_commit::validate_structure(&operations)
+    let error = crate::spaces::action_execution::knowledge_commit::validate_structure(&operations)
         .expect_err("duplicate temp id must fail");
     assert!(error.contains("unique"));
 }
@@ -53,7 +53,7 @@ async fn change_failure_rolls_back_objects_created_earlier_in_transaction() {
         .execute(&pool)
         .await
         .expect("edit state");
-    let mut existing = crate::spaces::nodes::contracts::InsertNode {
+    let mut existing = crate::spaces::nodes::InsertNode {
         id: "existing".into(),
         kind: "note".into(),
         initial_x: 0.0,
@@ -107,34 +107,36 @@ async fn change_failure_rolls_back_objects_created_earlier_in_transaction() {
     .await
     .expect("save existing structure");
     setup.commit().await.expect("commit canvas setup");
-    let operations = serde_json::from_value::<Vec<super::super::change_commit::KnowledgeChange>>(
-        serde_json::json!([
-            {
-                "op":"create-object",
-                "tempId":"claim",
-                "objectTypeId":"system:claim",
-                "title":"Claim",
-                "status":"draft",
-                "properties":{"statement":"A test claim"}
-            },
-            {
-                "op":"add-provenance",
-                "targetKind":"node",
-                "targetId":"claim",
-                "sourceNodeId":"missing-source",
-                "locator":{"sourceRevision":"rev","location":{"kind":"pdf","page":1}},
-                "sourceRevision":"rev",
-                "quote":"evidence"
-            }
-        ]),
-    )
+    let operations = serde_json::from_value::<
+        Vec<crate::spaces::action_execution::knowledge_commit::KnowledgeChange>,
+    >(serde_json::json!([
+        {
+            "op":"create-object",
+            "tempId":"claim",
+            "objectTypeId":"system:claim",
+            "title":"Claim",
+            "status":"draft",
+            "properties":{"statement":"A test claim"}
+        },
+        {
+            "op":"add-provenance",
+            "targetKind":"node",
+            "targetId":"claim",
+            "sourceNodeId":"missing-source",
+            "locator":{"sourceRevision":"rev","location":{"kind":"pdf","page":1}},
+            "sourceRevision":"rev",
+            "quote":"evidence"
+        }
+    ]))
     .expect("knowledge changes");
 
     let mut tx = pool.begin().await.expect("begin knowledge change");
     let actor = super::super::events::EventActor::new("external_agent", Some("agent"));
-    let error = super::super::change_commit::apply(&mut tx, "space", None, actor, operations, 20)
-        .await
-        .expect_err("invalid provenance source must fail");
+    let error = crate::spaces::action_execution::knowledge_commit::apply(
+        &mut tx, "space", None, actor, operations, 20,
+    )
+    .await
+    .expect_err("invalid provenance source must fail");
     assert!(error.message.contains("source") || error.message.contains("reference"));
     tx.rollback()
         .await
@@ -204,7 +206,7 @@ async fn change_commit_preserves_actor_identity_across_rows_and_events() {
     ]});
 
     let mut tx = pool.begin().await.expect("begin knowledge change");
-    let commit = super::super::action::commit_changes(
+    let commit = crate::spaces::action_execution::knowledge_commit::action::commit_changes(
         &mut tx,
         &crate::spaces::authorization::Principal {
             kind: crate::spaces::authorization::PrincipalKind::ExternalAgent,
@@ -347,7 +349,7 @@ async fn change_commit_resolves_cited_provenance_updates_relations_and_clusters_
     sqlx::query("INSERT INTO spaces_runs(id,scope_kind,home_space_id,principal_kind,principal_id,kind,state,policy_snapshot,input_snapshot,budget,created_at,updated_at) VALUES ('run-1','space','space','external_agent','agent-1','external_agent','running','{}','{}','{}',1,1)")
         .execute(&pool).await.expect("run");
 
-    let mut source_node = crate::spaces::nodes::contracts::InsertNode {
+    let mut source_node = crate::spaces::nodes::InsertNode {
         id: "source-doc".into(),
         kind: "note".into(),
         initial_x: 1000.0,
@@ -446,7 +448,7 @@ async fn change_commit_resolves_cited_provenance_updates_relations_and_clusters_
         }
     ]});
     let mut tx = pool.begin().await.expect("begin commit");
-    let commit = super::super::action::commit_changes(
+    let commit = crate::spaces::action_execution::knowledge_commit::action::commit_changes(
         &mut tx,
         &principal,
         Some("run-1"),
@@ -501,7 +503,7 @@ async fn change_commit_resolves_cited_provenance_updates_relations_and_clusters_
         }
     ]});
     let mut update_tx = pool.begin().await.expect("begin update relation");
-    super::super::action::commit_changes(
+    crate::spaces::action_execution::knowledge_commit::action::commit_changes(
         &mut update_tx,
         &principal,
         Some("run-1"),
@@ -537,7 +539,7 @@ async fn change_commit_resolves_cited_provenance_updates_relations_and_clusters_
         }
     ]});
     let mut invalidate_tx = pool.begin().await.expect("begin invalid relation update");
-    let invalid_error = super::super::action::commit_changes(
+    let invalid_error = crate::spaces::action_execution::knowledge_commit::action::commit_changes(
         &mut invalidate_tx,
         &principal,
         Some("run-1"),

@@ -1,7 +1,5 @@
 use super::{ImageModelFile as F, ImageModelPart, ImageModelVariant as V};
-use crate::local_resources::models::{
-    model_archive::ModelArchive, sources::huggingface_resolve_url,
-};
+use crate::local_resources::models::{archive::ModelArchive, sources::huggingface_resolve_url};
 
 const DEPTH_REPO: (&str, &str) = (
     "onnx-community/depth-anything-v2-small",

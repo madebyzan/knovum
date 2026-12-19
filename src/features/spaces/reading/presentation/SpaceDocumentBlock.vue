@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SpaceTextQuote from "../../knowledge/presentation/SpaceTextQuote.vue";
+import SpaceTextQuote from "../../canvas/host/citations/SpaceTextQuote.vue";
 import type { DocumentRenderBlock } from "../document-block-projection";
 
 defineProps<{

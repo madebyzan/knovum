@@ -1,6 +1,5 @@
-import { platform } from "@tauri-apps/plugin-os";
-
 import type { EditingCommand } from "../../shared/contracts/generated/core/EditingCommand";
+import { isMac } from "../desktop/host-platform";
 import { invokeCommand } from "../ipc/invoke-command";
 
 export const EDITING_COMMANDS: readonly EditingCommand[] = [
@@ -31,7 +30,7 @@ export const EDITING_CHORDS: Readonly<Record<string, EditingCommand>> = {
  * them; the platform acts only when AppKit sends the action to the first responder.
  */
 export function editingChordsReachWebView(): boolean {
-  return platform() !== "macos";
+  return !isMac();
 }
 
 export function performApplicationMenuEditing(command: EditingCommand): void | Promise<void> {

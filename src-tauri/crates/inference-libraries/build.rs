@@ -56,7 +56,7 @@ fn main() {
         .as_deref()
         .is_some_and(|dir| try_restore_cache(dir, &root, windows));
     if !restored {
-        prebuilt::download_and_extract(platform, &root);
+        prebuilt::install_prebuilt_archive(platform, &root);
         assert!(
             manifest_path.is_file(),
             "Prebuilt inference runtime must include inference-runtime-manifest.json"

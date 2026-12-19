@@ -5,9 +5,9 @@ import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
+import { useSpaceKnowledgeHistoryQuery } from "../../session/knowledge/queries/use-space-knowledge-history-query";
 import SpaceInspectorSection from "../../session/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../session/space-store";
-import { useSpaceKnowledgeHistoryQuery } from "../queries/use-space-knowledge-history-query";
 
 const props = defineProps<{ node: SpaceCanvasNode }>();
 const { d, t } = useI18n();

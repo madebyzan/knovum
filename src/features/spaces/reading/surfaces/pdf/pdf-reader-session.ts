@@ -58,12 +58,12 @@ export async function openPdfReader(opening: PdfReaderOpening): Promise<PdfReade
     scheduler = createPdfRenderScheduler(
       opening.container,
       viewer as unknown as Parameters<typeof createPdfRenderScheduler>[1],
-      initialActive,
+      initialActive ? "active" : "inactive",
     );
 
     const passage = opening.passage?.replace(/\s+/g, " ").trim();
     let anchor = passage ? pdfFindAnchor(passage) : undefined;
-    scale = createPdfScaleController(opening.container, viewer, initialActive);
+    scale = createPdfScaleController(opening.container, viewer, initialActive ? "active" : "inactive");
     const outlineAbort = new AbortController();
     let cancelIdleOutline: (() => void) | undefined;
     let outlineRequested = false;

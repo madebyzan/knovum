@@ -50,7 +50,7 @@ const extensionGroups = computed(() =>
     {
       kind: "pluginIds" as const,
       label: "plugins",
-      items:
+      extensions:
         props.availability?.plugins.map((plugin) => {
           const manifest = plugin.revision.manifest;
           const label = describePlugin(plugin.source, manifest.name, manifest.description);
@@ -71,7 +71,7 @@ const extensionGroups = computed(() =>
     {
       kind: "skillIds" as const,
       label: "skills",
-      items:
+      extensions:
         props.availability?.skills.map((skill) => ({
           id: skill.id,
           name: skill.name,
@@ -79,7 +79,7 @@ const extensionGroups = computed(() =>
           capabilities: [] as string[],
         })) ?? [],
     },
-  ].filter((group) => group.items.length),
+  ].filter((group) => group.extensions.length),
 );
 </script>
 
@@ -121,7 +121,7 @@ const extensionGroups = computed(() =>
             {{ $t(`extensions.overview.${group.label}`) }}
           </h3>
           <label
-            v-for="extension in group.items"
+            v-for="extension in group.extensions"
             :key="extension.id"
             class="flex cursor-default items-start gap-2.5 rounded-md p-2 hover:bg-surface-control-hover"
           >

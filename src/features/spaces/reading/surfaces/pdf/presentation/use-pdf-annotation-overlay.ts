@@ -1,12 +1,12 @@
 import { computed, toValue, watch, type MaybeRefOrGetter } from "vue";
 
-import type { SpaceNodeAnnotation } from "../../../../knowledge/annotations/annotation-operations";
+import type { SpaceNodeAnnotation } from "../../../../canvas/host/annotations/annotation-operations";
 import {
   DEFAULT_AREA_COLOR,
   DEFAULT_HIGHLIGHT_COLOR,
   DEFAULT_INK_COLOR,
   hexToRgba,
-} from "../../../../knowledge/annotations/annotation-palette";
+} from "../../../../canvas/host/annotations/annotation-palette";
 
 const LAYER_CLASS = "knovum-pdf-annotation-layer";
 const SVG_NS = "http://www.w3.org/2000/svg";

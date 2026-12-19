@@ -5,11 +5,14 @@ const bridge = vi.hoisted(() => ({
   receive: undefined as ((update: unknown) => void) | undefined,
 }));
 
-vi.mock("@tauri-apps/api/core", () => ({
-  invoke: bridge.invoke,
-  Channel: vi.fn<(receive: (update: unknown) => void) => void>(function channel(receive) {
+vi.mock("../../../../foundation/ipc/invoke-command", () => ({
+  invokeCommand: bridge.invoke,
+}));
+vi.mock("../../../../foundation/ipc/channel", () => ({
+  createIpcChannel: (receive?: (update: unknown) => void) => {
     bridge.receive = receive;
-  }),
+    return { onmessage: receive };
+  },
 }));
 
 import { startConversationTask } from "../conversation-ipc";

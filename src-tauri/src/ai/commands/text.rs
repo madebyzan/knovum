@@ -2,8 +2,7 @@ use tauri::ipc::Channel;
 use tokio_util::sync::CancellationToken;
 
 use crate::ai::{
-    capabilities,
-    contracts::ExecutionCapability,
+    contracts::{ExecutionCapability, TaskExecutionTarget, TaskTargetSelection},
     executions, settings,
     tasks::{
         self,
@@ -13,7 +12,6 @@ use crate::ai::{
             EditorTransformCommandRequest, NarrationPreparationCommandRequest,
             TranslationCommandRequest,
         },
-        TaskExecutionTarget, TaskTargetSelection,
     },
 };
 use crate::foundation::app_error::AppError;
@@ -44,11 +42,11 @@ pub async fn transform_editor_text_stream(
     let (cancellation, _lease) = executions::acquire(job_id).map_err(AppError::from)?;
     let is_model_target = matches!(request.target, TaskTargetSelection::Model { .. });
     let media_capabilities = if is_model_target {
-        capabilities::editor::media::EditorMediaCapabilities::detect(&app)
+        tasks::editor::media::EditorMediaCapabilities::detect(&app)
     } else {
-        capabilities::editor::media::EditorMediaCapabilities::default()
+        tasks::editor::media::EditorMediaCapabilities::default()
     };
-    let task_input = capabilities::editor::input(&request, media_capabilities)?;
+    let task_input = tasks::editor::input(&request, media_capabilities)?;
     let mut output = execute(
         &app,
         request.target,
@@ -58,7 +56,7 @@ pub async fn transform_editor_text_stream(
     )
     .await?;
     if media_capabilities.any() {
-        output.text = capabilities::editor::media::materialize_generated_media(
+        output.text = tasks::editor::media::materialize_generated_media(
             &app,
             &output.text,
             media_capabilities,
@@ -81,7 +79,7 @@ pub async fn translate_text_stream(
     execute(
         &app,
         request.execution_target,
-        capabilities::translation::input(request.text, request.target_language)?,
+        tasks::translation::input(request.text, request.target_language)?,
         on_event,
         cancellation,
     )
@@ -96,7 +94,7 @@ pub async fn prepare_narration_script_stream(
     on_event: Channel<TaskStreamEvent>,
 ) -> Result<TaskCompletionOutput, AppError> {
     let (cancellation, _lease) = executions::acquire(job_id).map_err(AppError::from)?;
-    let task_input = capabilities::narration::input(&request)?;
+    let task_input = tasks::narration::input(&request)?;
     execute(&app, request.target, task_input, on_event, cancellation).await
 }
 

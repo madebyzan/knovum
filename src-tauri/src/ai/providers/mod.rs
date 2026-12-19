@@ -18,6 +18,7 @@ pub mod reference_delivery;
 pub mod registry;
 pub mod siliconflow;
 pub mod together;
+pub mod video_materialize;
 pub mod zhipu;
 
 use dashscope::DashScopeProvider;

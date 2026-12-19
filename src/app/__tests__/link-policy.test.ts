@@ -4,11 +4,11 @@ const mocks = vi.hoisted(() => ({
   openUrl: vi.fn<(url: string) => Promise<void>>(),
   toastError: vi.fn<(message: string, options?: { description?: string }) => void>(),
 }));
-vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: mocks.openUrl }));
+vi.mock("../../foundation/desktop/opener", () => ({ openExternalUrl: mocks.openUrl }));
 vi.mock("vue-sonner", () => ({ toast: { error: mocks.toastError } }));
 
-import { createMarkdownRenderer } from "../../shared/rich-content/markdown-renderer";
-import { createMarkdownStream } from "../../shared/rich-content/markdown-stream";
+import { createMarkdownRenderer } from "../../shared/rich-content/markdown/renderer";
+import { createMarkdownStream } from "../../shared/rich-content/markdown/stream";
 import { installLinkPolicy } from "../link-policy";
 
 let dispose: () => void;

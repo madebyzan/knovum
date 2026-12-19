@@ -33,7 +33,7 @@ pub(crate) async fn export_json_canvas_file(
 #[tauri::command]
 pub(crate) async fn import_json_canvas_file(
     app: tauri::AppHandle,
-    request: file_import::ImportRequest,
+    request: contracts::ImportRequest,
     on_progress: tauri::ipc::Channel<crate::spaces::assets::import::commit::AssetImportProgress>,
 ) -> Result<import::JsonCanvasImportReceipt, AppError> {
     file_import::import(app, request, on_progress).await

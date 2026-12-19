@@ -1,7 +1,7 @@
 import type { CommandCategory } from "../../shared/contracts/app-command";
 import { isMac } from "../desktop/host-platform";
 
-export interface ShortcutItemDefinition {
+interface ShortcutDefinition {
   readonly id: string;
   readonly titleKey: string;
   readonly defaultShortcut: string;
@@ -16,18 +16,18 @@ function def(
   titleKey: string,
   defaultShortcut: string,
   category: CommandCategory,
-): ShortcutItemDefinition {
+): ShortcutDefinition {
   return { id, titleKey, defaultShortcut, category };
 }
 
 function withExtra(
-  item: ShortcutItemDefinition,
+  item: ShortcutDefinition,
   extra: { keybindings?: readonly string[]; isGlobal?: boolean; descriptionKey?: string },
-): ShortcutItemDefinition {
+): ShortcutDefinition {
   return { ...item, ...extra };
 }
 
-const GENERAL_SHORTCUTS: readonly ShortcutItemDefinition[] = [
+const GENERAL_SHORTCUTS: readonly ShortcutDefinition[] = [
   def("shell.command-palette", "shell.commands.title", "$mod+K", "general"),
   def("navigate.settings", "common.settings", "$mod+,", "general"),
   def("shell.shortcuts", "shell.shortcuts.title", "$mod+/", "general"),
@@ -41,7 +41,7 @@ const GENERAL_SHORTCUTS: readonly ShortcutItemDefinition[] = [
   }),
 ];
 
-const NAVIGATION_SHORTCUTS: readonly ShortcutItemDefinition[] = [
+const NAVIGATION_SHORTCUTS: readonly ShortcutDefinition[] = [
   def("view.toggle-sidebar", "shell.layout.toggleSidebar", "$mod+B", "navigation"),
   def("view.toggle-right-sidebar", "shell.layout.toggleRightSidebar", "$mod+Shift+B", "navigation"),
   def("spaces.new-space", "spaces.space.new", "$mod+T", "navigation"),
@@ -56,7 +56,7 @@ const NAVIGATION_SHORTCUTS: readonly ShortcutItemDefinition[] = [
   def("spaces.find-all", "spaces.search.allSpaces.title", "$mod+Shift+F", "navigation"),
 ];
 
-const CANVAS_SHORTCUTS: readonly ShortcutItemDefinition[] = [
+const CANVAS_SHORTCUTS: readonly ShortcutDefinition[] = [
   def("spaces.tool-select", "spaces.canvas.tools.select", "V", "canvas"),
   def("spaces.tool-pan", "spaces.canvas.shortcuts.panCanvas", "H", "canvas"),
   def("spaces.tool-note", "spaces.editor.note.new", "N", "canvas"),
@@ -81,7 +81,7 @@ const CANVAS_SHORTCUTS: readonly ShortcutItemDefinition[] = [
   def("spaces.select-all", "common.selectAll", "$mod+A", "canvas"),
 ];
 
-function getEditingShortcuts(): readonly ShortcutItemDefinition[] {
+function getEditingShortcuts(): readonly ShortcutDefinition[] {
   return [
     def("spaces.group-selection", "spaces.canvas.groups.create", "$mod+G", "editing"),
     def("spaces.dissolve-group", "spaces.canvas.groups.ungroup", "$mod+Shift+G", "editing"),
@@ -102,6 +102,6 @@ function getEditingShortcuts(): readonly ShortcutItemDefinition[] {
   ];
 }
 
-export function getProductShortcuts(): readonly ShortcutItemDefinition[] {
+export function getProductShortcuts(): readonly ShortcutDefinition[] {
   return [...GENERAL_SHORTCUTS, ...NAVIGATION_SHORTCUTS, ...CANVAS_SHORTCUTS, ...getEditingShortcuts()];
 }

@@ -55,11 +55,11 @@ export function computePdfAutoFitScale(params: {
 export function createPdfScaleController(
   container: HTMLElement,
   viewer: PdfScaleViewer,
-  initialActive = true,
+  initialState: "active" | "inactive" = "active",
 ) {
   let fitMode: PdfFitMode | undefined = "auto";
   let pagesReady = false;
-  let active = initialActive;
+  let active = initialState === "active";
   let pendingRefitOnActivate = false;
   let resizeTimer: ReturnType<typeof setTimeout> | undefined;
   let lastWidth = layoutWidth(container);

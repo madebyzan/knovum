@@ -3,4 +3,4 @@ import type { ArchiveMember } from "../core/ArchiveMember";
 import type { AssetKind } from "./AssetKind";
 import type { PreparedAssetState } from "./PreparedAssetState";
 
-export type PreparedAsset = { name: string, path?: string, kind: AssetKind, text?: string, previewText?: string, previewLanguage?: string, previewPath?: string, extractedText?: string, size?: number, modifiedAt?: number, sourceRevision?: string, processingState?: PreparedAssetState, intrinsicWidth?: number, intrinsicHeight?: number, entries?: Array<ArchiveMember>, };
+export type PreparedAsset = { name: string, path?: string, kind: AssetKind, text?: string, previewText?: string, previewLanguage?: string, previewPath?: string, extractedText?: string, sizeBytes?: number, modifiedAt?: number, sourceRevision?: string, processingState?: PreparedAssetState, intrinsicWidth?: number, intrinsicHeight?: number, entries?: Array<ArchiveMember>, };

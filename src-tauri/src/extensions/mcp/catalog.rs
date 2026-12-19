@@ -5,7 +5,7 @@ use super::{
 use rmcp::{service::RunningService, RoleClient};
 use serde_json::Value;
 
-pub(super) async fn read(
+pub(in crate::extensions) async fn read(
     service: &RunningService<RoleClient, ExtensionClient>,
 ) -> Result<McpConnectionCatalog, String> {
     let info = service

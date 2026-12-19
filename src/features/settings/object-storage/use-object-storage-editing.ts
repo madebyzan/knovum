@@ -9,14 +9,14 @@ import {
 } from "./store/object-storage-settings";
 import { objectStorageSettingsSchema } from "./store/schema/object-storage-settings";
 
-export interface ObjectStorageDraft {
+interface ObjectStorageDraft {
   endpoint: string;
   region: string;
   bucket: string;
   publicBaseUrl: string;
 }
 
-export type ObjectStorageField = keyof ObjectStorageDraft;
+type ObjectStorageField = keyof ObjectStorageDraft;
 
 const EMPTY_DRAFT: ObjectStorageDraft = {
   endpoint: "",

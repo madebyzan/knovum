@@ -13,7 +13,7 @@ const UNAVAILABLE_KEY_BY_SOURCE = {
   platform: "ai.readiness.platformUnavailable",
 } as const satisfies Record<Extract<AiReadiness, { state: "unavailable" }>["source"], string>;
 
-export interface AiReadinessPrompt {
+interface AiReadinessPrompt {
   /** Information never stops the feature; attention means it cannot run as things stand. */
   readonly tone: "information" | "attention";
   readonly message: string;

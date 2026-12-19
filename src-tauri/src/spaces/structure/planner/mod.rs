@@ -15,14 +15,14 @@ pub(super) mod tree_policy;
 use self::delete::Deletion;
 pub(super) use self::section::settle as settle_auto_layout_sections;
 use crate::spaces::structure::edit_contract::SpaceEditCommand;
-use crate::spaces::structure::repository::SpaceStructureSnapshot;
+use crate::spaces::structure::SpaceStructureSnapshot;
 
-pub(in crate::spaces::structure) struct StructureEditPlan {
+pub(in crate::spaces) struct StructureEditPlan {
     pub selection: Vec<String>,
     pub deletion: Option<Deletion>,
 }
 
-pub(in crate::spaces::structure) fn plan(
+pub(in crate::spaces) fn plan(
     command: &SpaceEditCommand,
     snapshot: &mut SpaceStructureSnapshot,
 ) -> Result<StructureEditPlan, String> {

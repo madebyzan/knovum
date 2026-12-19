@@ -9,7 +9,7 @@ import "konva/lib/shapes/Rect";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Transformer";
 
-import { canvasChromeMetrics, showsSelectionResizeHandles } from "../../core/canvas-chrome-metrics";
+import { canvasChromeMetrics, showsSelectionResizeHandles } from "../../core/canvas-chrome-layout";
 import { canvasFrameBounds } from "../../core/canvas-snap-geometry";
 import type { CanvasNodeFrame } from "../../core/schema/document";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
@@ -211,13 +211,13 @@ function beginTransform() {
 
 function updateTransform() {
   activeResizeAnchor ??= transformer.value?.getNode()?.getActiveAnchor() ?? undefined;
-  const proportionalAnchor = isProportionalResizeAnchor(props.policy.resizeMode, activeAnchorOrUndefined())
+  const proportionalAnchor = isProportionalResizeAnchor(props.policy.resizeMode, readActiveAnchor())
     ? activeResizeAnchor
     : undefined;
   emit("transform", proportionalAnchor);
 }
 
-function activeAnchorOrUndefined() {
+function readActiveAnchor() {
   return activeResizeAnchor;
 }
 

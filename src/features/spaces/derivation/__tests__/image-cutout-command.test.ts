@@ -1,6 +1,9 @@
-import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import {
+  clearTauriIpcMocks as clearMocks,
+  mockTauriIpc as mockIPC,
+} from "../../../../foundation/ipc/testing";
 import { deferred } from "../../../../shared/__tests__/support/deferred";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";
@@ -12,7 +15,7 @@ const calls = vi.hoisted(() => ({
 }));
 vi.mock("../../session/space-store", () => ({ useSpaceStore: () => calls.space }));
 vi.mock("../../../../foundation/ai/ai-readiness-admission", () => ({ admitAiRequirements: calls.admit }));
-vi.mock("../start-action", () => ({ startDerivationAction: calls.start }));
+vi.mock("../../actions/start-action", () => ({ startDerivationAction: calls.start }));
 vi.mock("../../../../foundation/i18n/instance", () => ({ i18n: { global: { t: (key: string) => key } } }));
 const source: SpaceCanvasNode<SpaceImagePayload> = {
   id: "source",

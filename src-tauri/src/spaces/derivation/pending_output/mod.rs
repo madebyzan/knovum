@@ -15,22 +15,20 @@ use serde_json::Value;
 use sqlx::{Sqlite, Transaction};
 use tauri::AppHandle;
 
-use super::action_execution::ExecutionAuthority;
 pub(crate) use super::placement::OutputPlacement;
 use super::placement::{self, DerivedCell};
 use super::relations;
 use crate::foundation::app_error::AppError;
+use crate::spaces::derivation::contracts::ExecutionAuthority;
 use crate::spaces::{
     db,
-    knowledge::{indexing::KnowledgeChunkInput, model::revision},
-    nodes::{self, contracts::InsertNode},
+    knowledge::{indexing::KnowledgeChunkInput, revision},
+    nodes::{self, InsertNode},
     structure::{self, Size},
 };
 
 pub(super) use settlement::validate_separate_asset;
-pub(crate) use settlement::{
-    settle_abandoned, settle_failed, stop_runs_owing, validate_unpublished_asset,
-};
+pub(crate) use settlement::{settle_abandoned, settle_failed, validate_unpublished_asset};
 
 /// What a Run is told when the node it owes content to has been removed by a person. Publishing
 /// would resurrect it, and reporting success would claim a result nobody can see.

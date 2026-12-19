@@ -3,7 +3,7 @@ import Konva from "konva";
 import { CANVAS_NODE_HEADER_HEIGHT, DEFAULT_CANVAS_TEXT_FONT_SIZE } from "../../core/node-size";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
-import { drawCardSkeleton, drawDivider } from "./node-primitives";
+import { drawNodeTextSkeleton, drawDivider } from "./node-primitives";
 
 interface FooterLabelSpec {
   width: number;
@@ -144,16 +144,17 @@ export function drawWebsiteHeroFooter(
   }
 }
 
-export function drawHeaderedCardBody(
+export function drawHeaderedNodeBody(
   group: Konva.Group,
   sceneNode: CanvasSceneNode,
   palette: CanvasPalette,
-  labelled: boolean,
+  options: { showLabel: boolean },
 ) {
+  const labelled = options.showLabel;
   const { frame } = sceneNode.layout;
   const { data } = sceneNode.node;
   if (!labelled) {
-    drawCardSkeleton(
+    drawNodeTextSkeleton(
       group,
       { width: frame.width, height: frame.height, startY: Math.max(10, frame.height * 0.12) },
       palette,
@@ -201,7 +202,7 @@ export function drawHeaderedCardBody(
     );
     return;
   }
-  drawCardSkeleton(group, { width: frame.width, height: frame.height, startY: bodyTop }, palette);
+  drawNodeTextSkeleton(group, { width: frame.width, height: frame.height, startY: bodyTop }, palette);
 }
 
 function websiteOverviewMeta(data: Extract<CanvasSceneNode["node"]["data"], { kind: "website" }>): string {

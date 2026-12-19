@@ -9,7 +9,7 @@ use crate::documents::extraction::coverage::{
 };
 use crate::documents::extraction::visual::{
     has_meaningful_raster_dimensions, is_meaningful_emu_size, is_meaningful_pixel_size,
-    is_repeated_watermark_or_template, DocumentImage,
+    is_repeated_boilerplate_visual, DocumentImage,
 };
 
 #[derive(Default)]
@@ -129,7 +129,7 @@ fn filter_repeated_visuals(entries: Vec<DocumentImage>) -> Vec<DocumentImage> {
             let repeated = digest.is_some_and(|key| {
                 let containers = containers_by_digest.get(&key).map_or(0, BTreeSet::len);
                 let max_in_one = max_by_digest.get(&key).copied().unwrap_or(0);
-                is_repeated_watermark_or_template(containers, max_in_one)
+                is_repeated_boilerplate_visual(containers, max_in_one)
             });
             (!repeated).then_some(entry)
         })

@@ -17,10 +17,7 @@ const controllerMocks = vi.hoisted(() => ({
 const inputDevices = ref<{ deviceId: string; label: string }[]>([]);
 const selectedDeviceId = ref("");
 
-vi.mock("@tauri-apps/plugin-log", () => ({
-  error: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
-}));
-vi.mock("../../use-audio-recorder-controller", () => ({
+vi.mock("../../audio-recording/use-recorder-controller", () => ({
   useAudioRecorderController: () => ({
     isRecording: ref(true),
     isPaused: ref(false),

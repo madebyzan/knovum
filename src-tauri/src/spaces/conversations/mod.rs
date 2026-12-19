@@ -1,14 +1,12 @@
-mod builtin_agent;
-pub(crate) mod commands;
-mod context;
-mod contracts;
+pub(crate) mod builtin_agent;
+pub(crate) mod context;
+pub(crate) mod contracts;
 mod execution;
 pub(in crate::spaces) mod extensions;
-mod external_agent;
 pub(crate) mod links;
 pub(crate) mod outputs;
 pub(crate) mod queries;
-mod repository;
+pub(crate) mod repository;
 mod shell;
 pub(crate) mod tool_operations;
 mod tools;
@@ -38,5 +36,7 @@ pub(crate) use repository::{
 #[cfg(test)]
 pub(crate) use tools::project as project_builtin_tools;
 
-pub(crate) use commands::cancel_task;
+pub(crate) fn cancel_task(run_id: &str) -> Result<(), String> {
+    builtin_agent::cancel(run_id)
+}
 pub(crate) mod prompt_policy;

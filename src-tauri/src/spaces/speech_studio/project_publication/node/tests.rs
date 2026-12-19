@@ -1,10 +1,9 @@
 use serde_json::json;
 
 use crate::spaces::{
-    db,
+    commands, db,
     derivation::pending_output::{self, PendingOutput},
     enrichment::jobs::revision::visual_revision,
-    nodes,
     previews::GeneratedPreview,
     speech_studio::{contracts::SpeechAudioOutput, tests::database},
     structure::{self, Size},
@@ -25,7 +24,7 @@ async fn fixture(
     sqlx::query("INSERT INTO spaces_runs(id,scope_kind,home_space_id,principal_kind,principal_id,kind,state,execution_epoch,policy_snapshot,input_snapshot,budget,created_at,updated_at) VALUES('run','space','space','user','local-user','workflow','running',0,'{}','{}','{}',1,1)")
         .execute(&mut *tx).await.unwrap();
     let kind = source["kind"].as_str().unwrap().to_owned();
-    nodes::tests::insert_source_in_transaction(&mut tx, "space", "source", &kind, source)
+    commands::nodes::tests::insert_source_in_transaction(&mut tx, "space", "source", &kind, source)
         .await
         .unwrap();
     sqlx::query("INSERT INTO spaces_speech_projects(id,space_id,source_node_id,project_type,title,created_at,updated_at) VALUES('project','space','source',?,'Narration',1,1)")
@@ -69,7 +68,7 @@ fn output() -> SpeechAudioOutput {
 async fn publication_settles_the_reserved_node_and_retries_are_idempotent() {
     let pool = fixture(
         "short_dubbing",
-        nodes::tests::source_note("Source"),
+        commands::nodes::tests::source_note("Source"),
         "audio",
     )
     .await;
@@ -167,7 +166,7 @@ async fn a_dubbed_video_gets_its_own_cover_and_keeps_only_what_the_new_voice_lea
 async fn publication_is_atomic_and_a_deleted_source_cannot_receive_outputs() {
     let pool = fixture(
         "short_dubbing",
-        nodes::tests::source_note("Source"),
+        commands::nodes::tests::source_note("Source"),
         "audio",
     )
     .await;
@@ -197,7 +196,7 @@ async fn publication_is_atomic_and_a_deleted_source_cannot_receive_outputs() {
 async fn an_output_whose_run_ended_without_publishing_stops_waiting() {
     let pool = fixture(
         "short_dubbing",
-        nodes::tests::source_note("Source"),
+        commands::nodes::tests::source_note("Source"),
         "audio",
     )
     .await;

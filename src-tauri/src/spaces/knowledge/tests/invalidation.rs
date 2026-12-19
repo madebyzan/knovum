@@ -17,16 +17,16 @@ async fn baseline_omits_removed_work_link_table() {
 
 #[test]
 fn removed_work_link_patch_operation_is_rejected() {
-    let decoded = serde_json::from_value::<Vec<super::super::change_commit::KnowledgeChange>>(
-        serde_json::json!([{
-            "op": "create-work-link",
-            "tempId": "link",
-            "nodeId": "node",
-            "workKind": "task",
-            "workId": "task",
-            "role": "context"
-        }]),
-    );
+    let decoded = serde_json::from_value::<
+        Vec<crate::spaces::action_execution::knowledge_commit::KnowledgeChange>,
+    >(serde_json::json!([{
+        "op": "create-work-link",
+        "tempId": "link",
+        "nodeId": "node",
+        "workKind": "task",
+        "workId": "task",
+        "role": "context"
+    }]));
     assert!(decoded.is_err());
 }
 

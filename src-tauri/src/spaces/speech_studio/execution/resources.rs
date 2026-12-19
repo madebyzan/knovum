@@ -3,8 +3,9 @@ use crate::{
         contracts::runtime::RuntimeDeviceProfile,
         local_runtime::{device_profiles, speech},
     },
-    local_resources::preparation::{
-        self, contracts::ResourcePreparationProgress, PreparedModels, PreparedVoiceModel,
+    local_resources::{
+        model_preparation::{self, PreparedModels, PreparedVoiceModel},
+        preparation_progress::ResourcePreparationProgress,
     },
 };
 use knovum_inference_contracts::speech_wire::SpeechSynthesizeParams;
@@ -13,7 +14,7 @@ use tokio_util::sync::CancellationToken;
 
 /// The model a voice revision speaks with, prepared for one job: MOSS-TTS-Nano on the CPU, or an
 /// audio.cpp voice model (VoxCPM2 or a cloning family) on its probed backend.
-pub(in crate::spaces::speech_studio) enum PreparedSynthesis {
+pub(crate) enum PreparedSynthesis {
     MossNano(PreparedModels),
     Voice {
         model: PreparedVoiceModel,
@@ -21,7 +22,7 @@ pub(in crate::spaces::speech_studio) enum PreparedSynthesis {
     },
 }
 
-pub(in crate::spaces::speech_studio) async fn prepare_synthesis(
+pub(crate) async fn prepare_synthesis(
     app: &AppHandle,
     engine: &str,
     model_spec_id: &str,
@@ -35,9 +36,9 @@ pub(in crate::spaces::speech_studio) async fn prepare_synthesis(
             return Err("runtime_mismatch: MOSS engine and model specification differ".into());
         }
         return Ok(PreparedSynthesis::MossNano(
-            preparation::prepare_models_for_job(
+            model_preparation::prepare_models_for_job(
                 app,
-                preparation::contracts::ResourcePreparationTarget::SpeechSynthesis,
+                crate::local_resources::preparation::ResourcePreparationTarget::SpeechSynthesis,
                 job_id,
                 title,
                 cancellation,
@@ -46,7 +47,7 @@ pub(in crate::spaces::speech_studio) async fn prepare_synthesis(
             .await?,
         ));
     }
-    let model = preparation::prepare_voice_for_job(
+    let model = model_preparation::prepare_voice_for_job(
         app,
         model_spec_id,
         job_id,
@@ -63,7 +64,7 @@ pub(in crate::spaces::speech_studio) async fn prepare_synthesis(
 }
 
 impl PreparedSynthesis {
-    pub(in crate::spaces::speech_studio) async fn synthesize(
+    pub(crate) async fn synthesize(
         &self,
         app: &AppHandle,
         params: SpeechSynthesizeParams,

@@ -12,7 +12,7 @@ use tokio::{net::TcpListener, task::JoinHandle};
 use tokio_util::sync::CancellationToken;
 
 use super::{
-    bridge_routes,
+    bridge,
     contracts::{
         LocalGatewayChangeEvent, LocalGatewayChangeKind, LocalGatewayStatus, BRIDGE_API_PREFIX,
     },
@@ -228,7 +228,7 @@ impl GatewayRuntime {
 }
 
 pub(super) fn build_router(state: Arc<GatewayHttpState>) -> Router {
-    bridge_routes::router()
+    bridge::routes::router()
         .merge(oauth::routes::router())
         .merge(oauth::handoff::router())
         .route(MCP_PATH, any(mcp_dispatch))

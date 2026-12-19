@@ -4,7 +4,7 @@ import { shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import { ANNOTATION_HIGHLIGHT_SWATCHES } from "../../knowledge/annotations/annotation-palette";
+import { ANNOTATION_HIGHLIGHT_SWATCHES } from "../../canvas/host/annotations/annotation-palette";
 
 const props = defineProps<{
   address: string;

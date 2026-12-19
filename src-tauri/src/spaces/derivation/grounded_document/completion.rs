@@ -10,14 +10,14 @@ use crate::spaces::actions::catalog::parameters::RenderDocumentFormat;
 use crate::spaces::derivation::{document_rendering, source_inputs, stage};
 use crate::spaces::{
     assets, db,
-    knowledge::{grounding, model::revision},
+    knowledge::{grounding, revision},
 };
 
 pub async fn complete(
     app: &AppHandle,
     request: &GenerateGroundedDocumentRequest,
     generated: GeneratedDocument,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
     stages: &Channel<String>,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<GroundedDocumentOutput, AppError> {
@@ -40,7 +40,7 @@ async fn complete_markdown(
     app: &AppHandle,
     request: &GenerateGroundedDocumentRequest,
     generated: GeneratedDocument,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<GroundedDocumentOutput, AppError> {
     let pool = db::pool(app).await?;
@@ -100,7 +100,7 @@ async fn complete_rendered(
     request: &GenerateGroundedDocumentRequest,
     generated: GeneratedDocument,
     format: RenderDocumentFormat,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
     stages: &Channel<String>,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<GroundedDocumentOutput, AppError> {
@@ -174,7 +174,7 @@ async fn settle_rendered(
     request: &GenerateGroundedDocumentRequest,
     generated: &GeneratedDocument,
     rendered: &document_rendering::RenderedDocumentAsset,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<Value, AppError> {
     let pool = db::pool(app).await?;

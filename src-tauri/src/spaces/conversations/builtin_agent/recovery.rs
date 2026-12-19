@@ -105,6 +105,9 @@ async fn recover_task(
             extensions: task.extensions,
             session,
             updates: None,
+            invoke_tool: |gateway, request| {
+                Box::pin(super::tool_execution::invoke(gateway, request))
+            },
             last_message: std::sync::Mutex::new(None),
             thinking: std::sync::Mutex::new(None),
         },

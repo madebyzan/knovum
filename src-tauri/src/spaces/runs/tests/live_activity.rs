@@ -10,7 +10,7 @@ fn tracks_updates_and_clears_run_activity_on_drop() {
             get(&run_id),
             Some(RunActivity::Stage {
                 stage: "generatingImage".into(),
-                progress: None,
+                progress_pct: None,
             })
         );
         set_message(&run_id, "  Generating   image with skill  ");
@@ -25,7 +25,7 @@ fn tracks_updates_and_clears_run_activity_on_drop() {
             get(&run_id),
             Some(RunActivity::Stage {
                 stage: "renderingSubtitles".into(),
-                progress: Some(100),
+                progress_pct: Some(100),
             })
         );
     }

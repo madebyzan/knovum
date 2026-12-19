@@ -1,11 +1,7 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import UiDropdownMenu from "../UiDropdownMenu.vue";
-
-vi.mock("@tauri-apps/plugin-os", () => ({
-  platform: () => "macos",
-}));
 
 describe("UiDropdownMenu", () => {
   it("renders trigger slot element", () => {

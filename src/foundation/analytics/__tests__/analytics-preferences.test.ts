@@ -12,7 +12,7 @@ const calls = vi.hoisted(() => ({
   stored: undefined as unknown,
 }));
 
-vi.mock("@tauri-apps/plugin-store", () => ({ load: calls.load }));
+vi.mock("../../desktop/key-value-store", () => ({ loadDesktopStore: calls.load }));
 vi.mock("../../ipc/invoke-command", () => ({ invokeCommand: calls.invoke }));
 
 const disk = { get: calls.get, set: calls.set, save: calls.save };

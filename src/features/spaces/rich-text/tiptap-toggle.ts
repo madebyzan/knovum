@@ -17,7 +17,8 @@ declare module "@tiptap/core" {
   }
 }
 
-export function createToggleBlockExtension(interactive: boolean, nodeView?: Component) {
+export function createToggleBlockExtension(mode: "interactive" | "static", nodeView?: Component) {
+  const interactive = mode === "interactive";
   return Node.create({
     name: "toggleBlock",
     group: "block",

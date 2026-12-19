@@ -6,13 +6,13 @@ mod image_protocol;
 mod video;
 mod video_protocol;
 
-use super::{endpoint, image_request::image_size};
+use super::{endpoint, image::request::image_size};
 use crate::ai::contracts::{
     ImageAspectRatio, ImageGenerationInput, MediaReference, VideoAspectRatio, VideoGenerationInput,
     VideoTaskInput,
 };
-use crate::ai::providers::dashscope::image_protocol::create_image_request;
-use crate::ai::providers::dashscope::image_request::ImageSubmission;
+use crate::ai::providers::dashscope::image::protocol::create_image_request;
+use crate::ai::providers::dashscope::image::request::ImageSubmission;
 use crate::ai::providers::dashscope::protocol::create_wan_request;
 use crate::foundation::app_error::AppError;
 

@@ -1,12 +1,9 @@
 mod desktop_tasks;
 mod execution;
+pub(crate) use crate::spaces::enrichment::{intent, job, recognition_source, revision};
 pub(crate) use desktop_tasks::snapshot as desktop_tasks;
-pub(crate) mod intent;
-pub(crate) mod job;
-mod persistence;
-pub(super) mod recognition_source;
+pub(crate) mod persistence;
 pub(crate) mod requests;
-pub(crate) mod revision;
 pub(crate) mod scheduler;
 
 #[cfg(test)]

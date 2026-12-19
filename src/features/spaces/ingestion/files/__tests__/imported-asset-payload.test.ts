@@ -118,7 +118,7 @@ describe("importedSpaceNodePayload", () => {
   it("preserves archive entries for imported file assets", () => {
     const entries = [
       { path: "src/", kind: "folder" as const },
-      { path: "src/index.ts", kind: "file" as const, size: 1024 },
+      { path: "src/index.ts", kind: "file" as const, sizeBytes: 1024 },
     ];
     expect(
       importedSpaceNodePayload({

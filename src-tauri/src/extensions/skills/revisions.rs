@@ -43,7 +43,7 @@ fn decode(document: &str, plugin: Option<&str>) -> Result<SkillRevision, String>
     Ok(skill)
 }
 
-pub(super) async fn set_enabled(
+pub(in crate::extensions) async fn set_enabled(
     pool: &SqlitePool,
     skill_id: &str,
     enabled: bool,
@@ -80,10 +80,7 @@ pub(crate) async fn files(app: &AppHandle, skill: &SkillRevision) -> Result<Pack
             .join(&skill.digest)
     };
     let files = crate::foundation::blocking::run(move || {
-        super::super::plugins::sources::directory_files(
-            &directory,
-            &tokio_util::sync::CancellationToken::new(),
-        )
+        content::directory_files(&directory, &tokio_util::sync::CancellationToken::new())
     })
     .await
     .map_err(|error| error.message)?;
@@ -93,7 +90,7 @@ pub(crate) async fn files(app: &AppHandle, skill: &SkillRevision) -> Result<Pack
     Ok(files)
 }
 
-pub(super) async fn publish(
+pub(in crate::extensions) async fn publish(
     app: &AppHandle,
     skill: &SkillRevision,
     files: PackageFiles,

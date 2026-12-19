@@ -8,7 +8,7 @@ use crate::{
         capabilities::embedding,
         contracts::embedding_wire::{EmbeddingExecutionIdentity, EmbeddingRole},
     },
-    local_resources::preparation,
+    local_resources::model_preparation,
     spaces::db,
 };
 
@@ -45,7 +45,7 @@ pub(super) struct GenerationBuild<'a> {
 pub(super) async fn run<R: Runtime>(
     app: AppHandle<R>,
     build: GenerationBuild<'_>,
-    resources: preparation::PreparedModels,
+    resources: model_preparation::PreparedModels,
     cancellation: &CancellationToken,
     progress: super::rebuild::ProgressSink<'_>,
 ) -> Result<usize, String> {

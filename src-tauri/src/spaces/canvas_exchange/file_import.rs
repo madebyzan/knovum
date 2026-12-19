@@ -1,26 +1,17 @@
 use std::path::PathBuf;
 
-use serde::{Deserialize, Serialize};
 use tauri::{ipc::Channel, AppHandle};
 
-use super::{contracts::JsonCanvasDocumentV1, import::JsonCanvasImportReceipt};
+use super::{
+    contracts::{ImportRequest, JsonCanvasDocumentV1},
+    import::JsonCanvasImportReceipt,
+};
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
     assets::import::commit::AssetImportProgress,
     db,
     structure::{receipts, repository},
 };
-
-#[derive(Deserialize, Serialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct ImportRequest {
-    pub(super) space_id: String,
-    pub(super) source_path: String,
-    pub(super) mutation_id: String,
-    pub(super) base_revision: i64,
-    pub(super) note_title: String,
-    pub(super) section_title: String,
-}
 
 pub(super) async fn import(
     app: AppHandle,

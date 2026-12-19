@@ -34,8 +34,13 @@ describe("canvas focus dimming and lifecycle", () => {
   it("keeps everything at full opacity when focus mode is inactive", () => {
     const empty = new Set<string>();
     expect(canvasFocusNodeOpacity("a", empty, empty)).toBe(1);
-    expect(canvasFocusRelationOpacity({ relations: [edge("a", "b")] }, empty, empty, false)).toBe(1);
-    expect(canvasFocusSectionOpacity("sec-1", false, empty)).toBe(1);
+    expect(
+      canvasFocusRelationOpacity(
+        { relations: [edge("a", "b")] },
+        { focusNodeIds: empty, highlightedNodeIds: empty, selected: false },
+      ),
+    ).toBe(1);
+    expect(canvasFocusSectionOpacity("sec-1", "idle", empty)).toBe(1);
   });
 
   it("dims unfocused nodes while keeping focused and selected nodes bright", () => {
@@ -50,18 +55,44 @@ describe("canvas focus dimming and lifecycle", () => {
   it("highlights direct edges for a single focused node and internal subgraph edges for multi-node focus", () => {
     const single = new Set(["a"]);
     const empty = new Set<string>();
-    expect(canvasFocusRelationOpacity({ relations: [edge("a", "b")] }, single, empty, false)).toBe(1);
-    expect(canvasFocusRelationOpacity({ relations: [edge("b", "c")] }, single, empty, false)).toBeLessThan(
-      0.25,
-    );
+    expect(
+      canvasFocusRelationOpacity(
+        { relations: [edge("a", "b")] },
+        { focusNodeIds: single, highlightedNodeIds: empty, selected: false },
+      ),
+    ).toBe(1);
+    expect(
+      canvasFocusRelationOpacity(
+        { relations: [edge("b", "c")] },
+        { focusNodeIds: single, highlightedNodeIds: empty, selected: false },
+      ),
+    ).toBeLessThan(0.25);
 
     const multi = new Set(["a", "b"]);
-    expect(canvasFocusRelationOpacity({ relations: [edge("a", "b")] }, multi, empty, false)).toBe(1);
-    expect(canvasFocusRelationOpacity({ relations: [edge("a", "c")] }, multi, empty, false)).toBeGreaterThan(
-      0.25,
-    );
-    expect(canvasFocusRelationOpacity({ relations: [edge("a", "c")] }, multi, empty, false)).toBeLessThan(1);
-    expect(canvasFocusRelationOpacity({ relations: [edge("c", "d")] }, multi, empty, true)).toBe(1);
+    expect(
+      canvasFocusRelationOpacity(
+        { relations: [edge("a", "b")] },
+        { focusNodeIds: multi, highlightedNodeIds: empty, selected: false },
+      ),
+    ).toBe(1);
+    expect(
+      canvasFocusRelationOpacity(
+        { relations: [edge("a", "c")] },
+        { focusNodeIds: multi, highlightedNodeIds: empty, selected: false },
+      ),
+    ).toBeGreaterThan(0.25);
+    expect(
+      canvasFocusRelationOpacity(
+        { relations: [edge("a", "c")] },
+        { focusNodeIds: multi, highlightedNodeIds: empty, selected: false },
+      ),
+    ).toBeLessThan(1);
+    expect(
+      canvasFocusRelationOpacity(
+        { relations: [edge("c", "d")] },
+        { focusNodeIds: multi, highlightedNodeIds: empty, selected: true },
+      ),
+    ).toBe(1);
   });
 
   it("dims sections that hold no focused or selected content", () => {
@@ -73,8 +104,8 @@ describe("canvas focus dimming and lifecycle", () => {
     ]);
     const lit = canvasFocusLitSectionIds(new Set(["a"]), new Set(), new Set(), index);
 
-    expect(canvasFocusSectionOpacity("sec-lit", true, lit)).toBe(1);
-    expect(canvasFocusSectionOpacity("sec-dim", true, lit)).toBe(CANVAS_FOCUS_DIMMED_SECTION_OPACITY);
+    expect(canvasFocusSectionOpacity("sec-lit", "focused", lit)).toBe(1);
+    expect(canvasFocusSectionOpacity("sec-dim", "focused", lit)).toBe(CANVAS_FOCUS_DIMMED_SECTION_OPACITY);
   });
 
   it("resolves focus targets consistently across isolated cards, connected cards, multi-select, and sections", () => {

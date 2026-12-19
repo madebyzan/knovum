@@ -6,11 +6,11 @@ import { useI18n } from "vue-i18n";
 
 const props = withDefaults(
   defineProps<{
-    maxHeight?: number;
+    maxHeightPx?: number;
     contentKey?: unknown;
   }>(),
   {
-    maxHeight: 128,
+    maxHeightPx: 128,
   },
 );
 
@@ -23,7 +23,7 @@ const clamped = computed(() => !expanded.value && overflowing.value);
 function measure() {
   const el = content.value;
   if (!el) return;
-  overflowing.value = el.scrollHeight > props.maxHeight + 4;
+  overflowing.value = el.scrollHeight > props.maxHeightPx + 4;
 }
 
 useResizeObserver(content, measure);
@@ -48,7 +48,7 @@ onMounted(async () => {
     <div
       class="min-w-0"
       :class="clamped && 'clamp-masked overflow-hidden'"
-      :style="clamped ? { maxHeight: `${maxHeight}px` } : undefined"
+      :style="clamped ? { maxHeight: `${maxHeightPx}px` } : undefined"
     >
       <div ref="content" class="min-w-0">
         <slot />

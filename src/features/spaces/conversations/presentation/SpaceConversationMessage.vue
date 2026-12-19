@@ -4,14 +4,14 @@ import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { ConversationMessage } from "../../../../shared/contracts/generated/spaces/ConversationMessage";
 import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiCollapsibleClamp from "../../../../shared/ui/UiCollapsibleClamp.vue";
-import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
-import SpaceCitationPreview from "../../knowledge/presentation/SpaceCitationPreview.vue";
-import { useCitationHover } from "../../knowledge/presentation/use-citation-hover";
+import SpaceCitationPreview from "../../canvas/host/citations/SpaceCitationPreview.vue";
+import { useCitationHover } from "../../canvas/host/citations/use-citation-hover";
 import { groundedCitationPeekTarget } from "../../model/knowledge/grounded-citation";
 import {
   groundedCitationSchema,
@@ -83,7 +83,7 @@ async function followLink(href: string) {
         v-if="messageText"
         class="shrink-0 pb-0.5 opacity-0 transition-opacity duration-120 will-change-[opacity] group-focus-within:opacity-100 group-hover:opacity-100"
       >
-        <UiCopyButton
+        <CopyButton
           :text="messageText"
           :label="t('spaces.conversation.messages.copy')"
           :copied-label="t('common.copied')"
@@ -95,7 +95,7 @@ async function followLink(href: string) {
         ref="body"
         class="w-fit max-w-[88%] min-w-0 rounded-panel bg-surface-control px-3.5 py-2.5 text-body leading-relaxed text-fg-primary ring-1 ring-stroke-divider/45 ring-inset"
       >
-        <UiCollapsibleClamp :max-height="128" :content-key="message.id">
+        <UiCollapsibleClamp :max-height-px="128" :content-key="message.id">
           <div class="space-y-2">
             <template v-for="(part, index) in message.content.parts" :key="index">
               <p

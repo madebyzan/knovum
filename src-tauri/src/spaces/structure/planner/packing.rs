@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use crate::spaces::structure::planner::bounds::Bounds;
 use crate::spaces::structure::planner::movement::{moved_layout, replace_layouts};
 use crate::spaces::structure::planner::tree_policy::Index;
-use crate::spaces::structure::repository::SpaceStructureSnapshot;
+use crate::spaces::structure::SpaceStructureSnapshot;
 
 /// Offsets below this are float noise from re-deriving a layout that is already in place;
 /// writing them would churn every row and history entry of a settled Section.

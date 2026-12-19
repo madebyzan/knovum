@@ -5,18 +5,18 @@ pub(crate) mod commands;
 pub(crate) mod external_open;
 pub(crate) mod files;
 pub(crate) mod image;
+pub(crate) mod image_tensors;
 pub(crate) mod import;
 pub(crate) mod kind;
 pub(crate) mod media_analysis;
-pub(crate) mod node_asset;
 pub(crate) mod node_payload;
+pub(crate) mod preview_paths;
 pub(crate) mod published_asset;
 pub(crate) mod reclamation;
-mod recovery;
 mod references;
-pub(crate) mod source_separation;
+pub(crate) mod resolved_node_asset;
 pub(crate) mod transcription;
-mod transfer;
+pub(crate) mod transfer;
 
 use std::path::Path;
 
@@ -52,7 +52,7 @@ pub struct PreparedAsset {
     pub(crate) extracted_text: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub(crate) size: Option<u64>,
+    pub(crate) size_bytes: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub(crate) modified_at: Option<u64>,
@@ -81,7 +81,7 @@ pub struct PreparedAsset {
 
 /// Shared post-acquisition mapping for imported copies, recordings and resource inspection.
 /// Audio analysis is a durable node job, not document/thumbnail enrichment.
-fn snapshot_to_imported(
+pub(crate) fn snapshot_to_imported(
     snapshot: InspectedFile,
     revision: String,
 ) -> Result<PreparedAsset, String> {
@@ -100,7 +100,7 @@ fn snapshot_to_imported(
         preview_language: snapshot.preview_language,
         preview_path: None,
         extracted_text: None,
-        size: Some(snapshot.size),
+        size_bytes: Some(snapshot.size_bytes),
         modified_at: Some(snapshot.modified_at),
         source_revision: Some(revision),
         processing_state: None,
@@ -127,8 +127,25 @@ pub(crate) use references::{
     PACKAGE_ASSET_PREFIX,
 };
 
-pub(crate) async fn reconcile_interrupted_work(app: &tauri::AppHandle) -> Result<(), String> {
-    recovery::reconcile(app)
-        .await
-        .map_err(|error| error.to_string())
+pub(crate) const ASSET_PROCESSING_CANCELLED: &str = "space-asset-processing-cancelled";
+
+pub(crate) fn ensure_active(
+    cancellation: &tokio_util::sync::CancellationToken,
+) -> Result<(), String> {
+    if cancellation.is_cancelled() {
+        Err(ASSET_PROCESSING_CANCELLED.to_owned())
+    } else {
+        Ok(())
+    }
+}
+
+pub(crate) fn processing_error(message: String) -> crate::foundation::app_error::AppError {
+    if message == ASSET_PROCESSING_CANCELLED {
+        crate::foundation::app_error::AppError::new(
+            crate::foundation::app_error::AppErrorCode::SpaceAssetProcessingCancelled,
+            "Asset processing cancelled",
+        )
+    } else {
+        message.into()
+    }
 }

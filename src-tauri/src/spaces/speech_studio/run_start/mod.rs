@@ -5,7 +5,7 @@ use sqlx::{sqlite::SqliteRow, Row, Sqlite, SqlitePool, Transaction};
 use super::contracts::GenerateSpeechProjectRequest;
 use crate::spaces::{authorization::RunScope, db, runs::RunObservation};
 
-pub(super) const WORKFLOW: &str = "speech_project_generation_v1";
+pub(super) use super::contracts::WORKFLOW;
 
 pub(super) async fn start(
     pool: &SqlitePool,

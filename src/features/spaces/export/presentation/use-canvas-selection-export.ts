@@ -1,5 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
+import type { ExportTarget } from "../../assets/export/target";
+import { useExportRun } from "../../assets/export/use-export-run";
 import type { CanvasSelectionProductState } from "../../canvas/host/presentation/selection/selection-product-state";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../session/space-store";
@@ -7,8 +9,6 @@ import { selectionExportTarget } from "../batch";
 import { SECTION_EXPORT_FORMATS, nodeExportFormats } from "../formats";
 import { exportSpaceNode } from "../node";
 import { exportSpaceSection } from "../section";
-import type { ExportTarget } from "../target";
-import { useExportRun } from "../use-export-run";
 
 /**
  * Exporting is two steps: the bar offers the formats the selection admits, then

@@ -193,7 +193,7 @@ export function drawMediaSkeleton(group: Konva.Group, spec: MediaSkeletonSpec, p
   );
 }
 
-export function drawCardSkeleton(group: Konva.Group, spec: CardSkeletonSpec, palette: CanvasPalette) {
+export function drawNodeTextSkeleton(group: Konva.Group, spec: CardSkeletonSpec, palette: CanvasPalette) {
   const { width, height, startY } = spec;
   const insetX = Math.max(10, width * 0.1);
   const usableWidth = Math.max(0, width - insetX * 2);

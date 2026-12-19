@@ -105,7 +105,7 @@ async fn import_media_from_url_impl(
 }
 
 fn media_preparation_error(error: String) -> AppError {
-    if error == crate::local_resources::preparation::RESOURCE_PREPARATION_CANCELLED {
+    if error == crate::local_resources::model_preparation::RESOURCE_PREPARATION_CANCELLED {
         return AppError::new(
             crate::foundation::app_error::AppErrorCode::MediaAcquisitionCancelled,
             format!(

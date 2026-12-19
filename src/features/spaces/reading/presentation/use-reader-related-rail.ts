@@ -2,10 +2,10 @@ import { storeToRefs } from "pinia";
 import { computed, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
 import { spaceAssetSource, spaceCanvasOverviewSource } from "../../assets/node-preview-source";
-import { useRelatedContent } from "../../knowledge/queries/use-related-content";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSpaceWebsitePayload } from "../../model/nodes/capabilities";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";
+import { useRelatedContent } from "../../session/knowledge/queries/use-related-content";
 import { buildDefaultSourceReaderRequest, classifyReadableSource } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
 import { projectRelatedNodePreview, type RelatedNodePreview } from "../related-node-preview-projection";
@@ -55,7 +55,7 @@ export function useReaderRelatedRail(nodeId: MaybeRefOrGetter<string | undefined
 
   const relatedNodes = computed<readonly RelatedNodePreview[]>(() => {
     const activeNodeId = resolvedNodeId.value;
-    const relatedMatches = query.data.value?.items;
+    const relatedMatches = query.data.value?.matches;
     if (!activeNodeId || !relatedMatches?.length) {
       previewCache.clear();
       return [];

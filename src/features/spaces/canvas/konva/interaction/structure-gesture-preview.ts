@@ -1,7 +1,7 @@
 import type { SpaceEditCommand } from "../../../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
 import type { StructureLayout, LocalTransform } from "../../../model/structure/schema/structure";
-import { atLeastSectionMinimum, sectionMinimumScale } from "../../../model/structure/section-metrics";
+import { atLeastSectionMinimum, sectionMinimumScale } from "../../../model/structure/section-dimensions";
 import { createStructureIndex } from "../../../model/structure/structure-index";
 import { relativeTransform, worldTransformFor } from "../../../model/structure/world-transform";
 import type { CanvasPoint, CanvasRect } from "../../core/contracts/canvas-editor-port";
@@ -123,8 +123,9 @@ export function resizedSectionFrame(
   frame: CanvasRect,
   corner: SectionResizeCorner,
   delta: CanvasPoint,
-  aspectLocked: boolean,
+  aspectMode: "locked" | "free",
 ): CanvasRect {
+  const aspectLocked = aspectMode === "locked";
   const west = corner.endsWith("west");
   const north = corner.startsWith("north");
   const dragged = {
@@ -139,7 +140,7 @@ export function resizedSectionFrame(
   );
   const { width, height } = aspectLocked
     ? { width: frame.width * scale, height: frame.height * scale }
-    : atLeastSectionMinimum(dragged, false);
+    : atLeastSectionMinimum(dragged, { lockAspectRatio: false });
   return {
     x: west ? frame.x + frame.width - width : frame.x,
     y: north ? frame.y + frame.height - height : frame.y,

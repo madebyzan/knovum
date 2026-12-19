@@ -2,18 +2,11 @@ use std::{collections::HashSet, time::Duration};
 
 use serde::{de::IntoDeserializer, Deserialize, Serialize};
 use tauri::{ipc::Channel, AppHandle, Emitter};
-use tokio::{
-    sync::{Notify, SemaphorePermit},
-    task::JoinSet,
-};
+use tokio::{sync::SemaphorePermit, task::JoinSet};
 
-static WAKE_SCHEDULER: Notify = Notify::const_new();
+pub(crate) use crate::spaces::enrichment::wake;
 
-pub(crate) fn wake() {
-    WAKE_SCHEDULER.notify_one();
-}
-
-use crate::{ai::tasks::TaskTargetSelection, foundation::app_error::AppError};
+use crate::{ai::contracts::TaskTargetSelection, foundation::app_error::AppError};
 
 use super::{
     execution::RunEnrichmentJobRequest,
@@ -68,7 +61,7 @@ async fn run(app: AppHandle) -> Result<(), String> {
                 active.remove(&node);
                 dispatch(&app, pool, &mut active, &mut workers).await?;
             }
-            _ = WAKE_SCHEDULER.notified() => dispatch(&app, pool, &mut active, &mut workers).await?,
+            _ = crate::spaces::enrichment::wake_signal().notified() => dispatch(&app, pool, &mut active, &mut workers).await?,
             _ = interval.tick() => dispatch(&app, pool, &mut active, &mut workers).await?,
         }
     }
@@ -207,7 +200,7 @@ async fn execute(
     app: &AppHandle,
     pool: &sqlx::SqlitePool,
     job: super::job::EnrichmentJobState,
-    target: Option<crate::ai::tasks::TaskTargetSelection>,
+    target: Option<crate::ai::contracts::TaskTargetSelection>,
     permit: SemaphorePermit<'static>,
 ) -> Result<(), String> {
     let update = EnrichmentJobUpdate {

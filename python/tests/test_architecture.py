@@ -13,13 +13,14 @@ from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 
 SOURCE = Path(__file__).resolve().parents[1] / "src"
+SUBPROCESS_CHECK_TIMEOUT_SECONDS = 20
 DEPENDENCIES: dict[str, dict[str, set[str]]] = {
     "knovum_agent_runtime": {
         "__init__": set(),
         "__main__": {"server"},
         "contracts": set(),
         "transport": {"contracts"},
-        "server": {"contracts", "execution", "projection", "retention", "transport"},
+        "server": {"contracts", "execution", "retention", "transport"},
         "retention": {"contracts"},
         "execution": {"composition", "contracts", "control", "inputs", "projection", "transport"},
         "composition": {"contracts", "control", "host_tools", "model_binding", "skills"},
@@ -155,7 +156,7 @@ import asyncio
 import io
 from contextlib import AsyncExitStack
 from knovum_agent_runtime.server import Server, AgentInitialize, GRAPH_VERSION, PROTOCOL_VERSION
-from knovum_agent_runtime.transport import Peer, HostRejected
+from knovum_agent_runtime.transport import Peer, HostRejectedError
 async def run():
     async with AsyncExitStack() as lifetime:
         server = Server(Peer(io.BytesIO(), io.BytesIO()), lifetime)
@@ -163,7 +164,7 @@ async def run():
             graph_version=GRAPH_VERSION, checkpoint_path=sys.argv[1]))
         try:
             await server.dispatch('agentRuntime.execute', {})
-        except HostRejected as error:
+        except HostRejectedError as error:
             assert error.code == -32602
         else:
             raise AssertionError('Malformed execution request was accepted')
@@ -173,7 +174,7 @@ asyncio.run(run())
         [sys.executable, "-I", "-B", "-c", script, str(tmp_path / "checkpoint.sqlite")],
         capture_output=True,
         text=True,
-        timeout=20,
+        timeout=SUBPROCESS_CHECK_TIMEOUT_SECONDS,
     )
     assert process.returncode == 0, process.stderr
 

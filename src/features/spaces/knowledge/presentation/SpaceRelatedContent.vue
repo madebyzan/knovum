@@ -9,9 +9,9 @@ import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
 import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";
+import { useRelatedContent } from "../../session/knowledge/queries/use-related-content";
 import SpaceInspectorSection from "../../session/presentation/SpaceInspectorSection.vue";
 import { useSpaceStore } from "../../session/space-store";
-import { useRelatedContent } from "../queries/use-related-content";
 
 const props = defineProps<{ nodeId: string }>();
 const { t } = useI18n();
@@ -22,7 +22,7 @@ const { query, indexStatus, preparing, prepare } = useRelatedContent(activeSpace
 const expanded = shallowRef(false);
 const currentNodes = computed(() => new Map(nodes.value.map((node) => [node.id, node])));
 const items = computed(() =>
-  (query.data.value?.items ?? []).flatMap((item) => {
+  (query.data.value?.matches ?? []).flatMap((item) => {
     const node = currentNodes.value.get(item.nodeId);
     if (!node) return [];
     const data = node.data;

@@ -5,7 +5,7 @@ import { effectScope, nextTick, ref, shallowRef } from "vue";
 import { createTestSpace } from "../../__tests__/support/session-context";
 import type { Space } from "../../model/space";
 import {
-  REFERENCE_PANEL_WIDTH_DEFAULT,
+  REFERENCE_READER_WIDTH_DEFAULT_PERCENT,
   SOURCE_READER_SPLIT_WIDTH_DEFAULT,
   SOURCE_READER_WIDTH_DEFAULT,
   type SourceReadingTarget,
@@ -61,7 +61,7 @@ describe("useWorkbenchSessionPersistence", () => {
       readingTarget: shallowRef<SourceReadingTarget | undefined>(),
       readerWidth: shallowRef(SOURCE_READER_WIDTH_DEFAULT),
       splitReaderWidth: shallowRef(SOURCE_READER_SPLIT_WIDTH_DEFAULT),
-      referenceWidth: shallowRef(REFERENCE_PANEL_WIDTH_DEFAULT),
+      referenceWidth: shallowRef(REFERENCE_READER_WIDTH_DEFAULT_PERCENT),
       readerFocusMode: shallowRef(false),
       backgroundPattern: shallowRef<"dots" | "grid" | "none" | undefined>(),
       runtime: { retained },

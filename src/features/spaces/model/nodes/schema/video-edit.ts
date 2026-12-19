@@ -28,7 +28,7 @@ export const videoEditProjectSchema = z
     videoTrack: z.object({ clips: z.array(videoClipSchema).min(1).max(500) }).strict(),
     transitions: z.array(videoTransitionSchema).max(499),
     audioTrack: z.object({ clips: z.array(videoAudioClipSchema).max(100) }).strict(),
-    textTrack: z.object({ items: z.array(videoTextOverlaySchema).max(500) }).strict(),
+    textTrack: z.object({ overlays: z.array(videoTextOverlaySchema).max(500) }).strict(),
   })
   .strict()
   .superRefine(validateVideoComposition);

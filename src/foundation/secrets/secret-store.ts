@@ -1,6 +1,6 @@
 import { invokeCommand } from "../ipc/invoke-command";
 
-export function getSecret(secretKey: string): Promise<string | null> {
+export function loadSecret(secretKey: string): Promise<string | null> {
   return invokeCommand<string | null>("plugin:secrets|get", { secretKey });
 }
 

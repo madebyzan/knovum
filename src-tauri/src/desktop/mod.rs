@@ -1,12 +1,11 @@
 use crate::foundation::app_error::AppError;
-pub(crate) mod associated_app;
 mod exit;
 pub(crate) mod file_drop;
 pub(crate) mod frontmost_app;
 pub(crate) mod global_shortcuts;
 pub(crate) mod quick_capture;
 #[cfg(any(test, feature = "contract-codegen"))]
-pub(crate) use exit::AppExitRequest;
+pub(crate) use exit::{AppExitDecision, AppExitRequest};
 mod analytics;
 mod editing;
 mod locale;
@@ -15,16 +14,18 @@ pub(crate) use editing::EditingCommand;
 #[cfg(target_os = "macos")]
 mod menu;
 mod navigation;
-pub(crate) use navigation::{READER_PREVIEW_SCHEME, SOURCE_READER_WEBVIEW_LABEL};
+mod os_chrome;
+pub(crate) use crate::foundation::reader_webview::READER_PREVIEW_SCHEME;
 pub(crate) use quick_capture::QUICK_CAPTURE_WINDOW_LABEL;
 mod startup;
-pub(crate) mod system_preview;
 pub(crate) mod tasks;
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 mod tray;
 pub(crate) mod updater;
 pub(crate) mod window;
 mod window_close;
+#[cfg(any(test, feature = "contract-codegen"))]
+pub(crate) use window_close::WindowCloseAction;
 
 #[cfg(target_os = "macos")]
 use tauri::menu::{Menu, MenuEvent};
@@ -49,18 +50,11 @@ pub fn set_locale<R: Runtime>(
 ) -> Result<(), AppError> {
     locale::labels(locale)?;
     tasks::set_locale(&app, locale)?;
-    #[cfg(target_os = "macos")]
-    menu::rebuild(&app, locale).map_err(|error| error.to_string())?;
-
-    #[cfg(any(target_os = "macos", target_os = "windows"))]
-    tray::rebuild(&app, locale).map_err(|error| error.to_string())?;
-
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    let _ = (&app, locale);
-
+    os_chrome::rebuild_locale_chrome(&app, locale)?;
     Ok(())
 }
 
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 #[derive(Clone, Copy, Debug, serde::Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct WorkspaceMenuState {
@@ -74,20 +68,11 @@ pub fn set_workspace_menu_state<R: Runtime>(
     app: AppHandle<R>,
     state: WorkspaceMenuState,
 ) -> Result<(), AppError> {
-    #[cfg(target_os = "macos")]
-    menu::set_workspace_state(&app, state).map_err(|error| error.to_string())?;
-
-    #[cfg(not(target_os = "macos"))]
-    let _ = (
-        app,
-        state.workspace_active,
-        state.can_close,
-        state.can_reopen,
-    );
-
+    os_chrome::set_workspace_menu_state(&app, state)?;
     Ok(())
 }
 
+#[cfg_attr(not(any(target_os = "macos", target_os = "windows")), allow(dead_code))]
 #[derive(Clone, Debug, serde::Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TrayRecentSpace {
@@ -100,12 +85,7 @@ pub fn set_tray_recent_spaces<R: Runtime>(
     app: AppHandle<R>,
     spaces: Vec<TrayRecentSpace>,
 ) -> Result<(), AppError> {
-    #[cfg(any(target_os = "macos", target_os = "windows"))]
-    tray::update_recent_spaces(&app, spaces).map_err(|error| error.to_string())?;
-
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    let _ = (app, spaces);
-
+    os_chrome::update_tray_recent_spaces(&app, spaces)?;
     Ok(())
 }
 
@@ -116,9 +96,7 @@ pub fn set_tray_recent_spaces<R: Runtime>(
 #[tauri::command]
 pub async fn open_main_window<R: Runtime>(app: AppHandle<R>) -> Result<(), AppError> {
     let reveal = || -> Result<(), String> {
-        #[cfg(any(target_os = "macos", target_os = "windows"))]
-        tray::ensure_installed(&app, crate::preferences::LocalePreference::English)
-            .map_err(|error| error.to_string())?;
+        os_chrome::ensure_tray_installed(&app, crate::preferences::LocalePreference::English)?;
         crate::desktop::window::focus_main(&app)
     };
     match reveal() {
@@ -146,7 +124,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
             set_workspace_menu_state,
             set_tray_recent_spaces,
             open_main_window,
-            analytics::send_analytics_event,
+            analytics::track_app_started,
             exit::mark_exit_coordinator_ready,
             exit::acknowledge_app_exit_request,
             exit::decide_app_exit_request,
@@ -185,15 +163,8 @@ pub fn handle_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) 
         return;
     }
 
-    #[cfg(any(target_os = "macos", target_os = "windows"))]
     if let WindowEvent::CloseRequested { api, .. } = event {
-        api.prevent_close();
-        window_close::request(window.app_handle());
-    }
-
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    if matches!(event, WindowEvent::CloseRequested { .. }) {
-        window.app_handle().exit(0);
+        os_chrome::handle_main_window_close_requested(window, api);
     }
 }
 
@@ -217,21 +188,7 @@ pub fn handle_run_event<R: Runtime>(app: &AppHandle<R>, event: &RunEvent) {
         return;
     }
 
-    #[cfg(target_os = "macos")]
-    if let RunEvent::Reopen {
-        has_visible_windows,
-        ..
-    } = event
-    {
-        if !has_visible_windows {
-            if let Err(error) = crate::desktop::window::focus_main(app) {
-                log::error!("failed to reopen main window from Dock: {error}");
-            }
-        }
-    }
-
-    #[cfg(not(target_os = "macos"))]
-    let _ = (app, event);
+    os_chrome::handle_reopen_event(app, event);
 }
 
 pub(crate) fn request_app_exit<R: Runtime>(app: &AppHandle<R>) {

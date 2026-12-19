@@ -19,11 +19,11 @@ use crate::{
     ai::local_runtime::separation::SeparationTargets,
     local_resources::model_catalog::LocalModelId,
     spaces::{
-        assets::source_separation::{
-            media::pcm_wav_metadata,
-            separate::{self, Requester, Separation},
-        },
         db,
+        speech_studio::source_separation::{
+            engine::{self, Requester, Separation},
+            media::pcm_wav_metadata,
+        },
     },
 };
 
@@ -129,7 +129,7 @@ async fn separate_into_cache<R: Runtime>(
     let vocals = ctx.work.join("auto-vocals.wav");
     let background = ctx.work.join("auto-background.wav");
     let request_id = uuid::Uuid::new_v4().to_string();
-    separate::separate(Separation {
+    engine::separate(Separation {
         app: ctx.app,
         model: ctx.model,
         path: ctx.video_path,

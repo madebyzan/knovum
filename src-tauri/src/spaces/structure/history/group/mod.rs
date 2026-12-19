@@ -54,7 +54,8 @@ pub(super) async fn apply(
     redo: bool,
 ) -> Result<i64, AppError> {
     let targets = load_targets(tx, group_id, requested_space, requested_revision, redo).await?;
-    replay::apply(tx, &targets, requested_space, Side::of(redo), redo).await
+    let side = if redo { Side::After } else { Side::Before };
+    replay::apply(tx, &targets, requested_space, side, redo).await
 }
 
 async fn load_targets(

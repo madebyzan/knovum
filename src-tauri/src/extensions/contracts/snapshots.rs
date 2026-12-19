@@ -96,8 +96,7 @@ pub enum AgentToolBinding {
     Command,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, TS)]
-#[ts(export_to = "extensions/")]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AgentExtensionTool {
     pub name: String,
@@ -108,8 +107,7 @@ pub struct AgentExtensionTool {
     pub policy: McpToolPolicy,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, TS)]
-#[ts(export_to = "extensions/")]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AgentExtensionSnapshot {
     pub plugins: Vec<super::PluginInstallation>,

@@ -75,7 +75,7 @@ describe("stage transitions", () => {
 
 describe("stage text", () => {
   it("keeps sizes 720p-relative and positions the anchor in output pixels", () => {
-    const config = textConfig(overlay({ size: 48 }), output);
+    const config = textConfig(overlay({ fontSizePx: 48 }), output);
     expect(config).toMatchObject({ fontSize: 48, x: 640, y: 576, align: "center" });
     expect(config.fontStyle).toBe("600");
     expect(config.fontFamily).toBe('"Inter", sans-serif');

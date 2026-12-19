@@ -39,7 +39,10 @@ pub(crate) async fn load(
         .ok_or_else(|| "connector-not-connected".into())
 }
 
-pub(super) async fn save(pool: &SqlitePool, account: &ConnectorAccount) -> Result<(), String> {
+pub(in crate::extensions) async fn save(
+    pool: &SqlitePool,
+    account: &ConnectorAccount,
+) -> Result<(), String> {
     sqlx::query("INSERT INTO connector_accounts(connector_id,document) VALUES($1,$2) ON CONFLICT(connector_id) DO UPDATE SET document=excluded.document")
         .bind(&account.connector_id).bind(sqlx::types::Json(account)).execute(pool).await.map_err(|error| error.to_string())?;
     Ok(())
@@ -47,7 +50,10 @@ pub(super) async fn save(pool: &SqlitePool, account: &ConnectorAccount) -> Resul
 
 /// Takes the account out of use. Re-enabling happens only through `commit_authorization`,
 /// which writes the whole reviewed authorization document.
-pub(super) async fn disable_account(pool: &SqlitePool, connector_id: &str) -> Result<(), String> {
+pub(in crate::extensions) async fn disable_account(
+    pool: &SqlitePool,
+    connector_id: &str,
+) -> Result<(), String> {
     apply(
         pool,
         "UPDATE connector_accounts SET document=json_set(document,'$.enabled',json('false')) WHERE connector_id=$1",
@@ -58,7 +64,7 @@ pub(super) async fn disable_account(pool: &SqlitePool, connector_id: &str) -> Re
 
 /// Records that credential and session cleanup is owed for this account. Dispatch refuses an
 /// account with pending cleanup even while it is still enabled.
-pub(super) async fn mark_cleanup_pending(
+pub(in crate::extensions) async fn mark_cleanup_pending(
     pool: &SqlitePool,
     connector_id: &str,
 ) -> Result<(), String> {
@@ -72,7 +78,7 @@ pub(super) async fn mark_cleanup_pending(
 
 /// Records that the owed cleanup has been performed; the account stays in the disabled state
 /// written before it.
-pub(super) async fn clear_cleanup_pending(
+pub(in crate::extensions) async fn clear_cleanup_pending(
     pool: &SqlitePool,
     connector_id: &str,
 ) -> Result<(), String> {
@@ -112,7 +118,7 @@ pub(super) async fn begin_authorization(
 
 /// Publishes a new authorization. The connector's connections lose their approved tools, because
 /// what the user approved was approved for the authorization that has just been replaced.
-pub(super) async fn commit_authorization(
+pub(in crate::extensions) async fn commit_authorization(
     pool: &SqlitePool,
     account: &ConnectorAccount,
     previous: &ConnectorAccount,
@@ -158,13 +164,13 @@ pub(in crate::extensions) fn validate_binding(
     Ok(())
 }
 
-pub(super) fn validate_identity(
+pub(in crate::extensions) fn validate_identity(
     connector: &super::super::contracts::ConnectorDefinition,
     account: &ConnectorAccount,
 ) -> Result<(), String> {
     if account.connector_id != connector.id
         || account.resource
-            != super::super::mcp::endpoint::resource(connector.configured_endpoint()?)
+            != super::super::mcp_protocol::endpoint::resource(connector.configured_endpoint()?)
         || account.authorization != connector.authorization
     {
         return Err("connector-account-binding-mismatch".into());

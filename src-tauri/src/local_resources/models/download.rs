@@ -4,8 +4,8 @@ use tokio::sync::Semaphore;
 use tokio_util::sync::CancellationToken;
 
 use super::snapshots::SnapshotKind;
-use crate::local_resources::preparation::{
-    contracts::ResourcePreparationProgress, RESOURCE_PREPARATION_CANCELLED,
+use crate::local_resources::{
+    preparation_progress::ResourcePreparationProgress, verification::RESOURCE_PREPARATION_CANCELLED,
 };
 
 static DOWNLOADS: Semaphore = Semaphore::const_new(2);

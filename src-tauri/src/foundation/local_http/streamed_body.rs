@@ -20,7 +20,7 @@ const COPY_BUFFER_BYTES: usize = 64 * 1024;
 pub(crate) struct StreamedBodyFile {
     temp_path: Option<PathBuf>,
     pub(crate) sha256: String,
-    pub(crate) size: u64,
+    pub(crate) size_bytes: u64,
     pub(crate) head_bytes: Vec<u8>,
 }
 
@@ -55,7 +55,7 @@ impl StreamedBodyFile {
         Ok(Self {
             temp_path: guard.0.take(),
             sha256: hex::encode(hasher.finalize()),
-            size: bytes.len() as u64,
+            size_bytes: bytes.len() as u64,
             head_bytes: bytes[..head_len].to_vec(),
         })
     }
@@ -110,7 +110,7 @@ impl StreamedBodyFile {
         Ok(Self {
             temp_path: guard.0.take(),
             sha256: hex::encode(hasher.finalize()),
-            size: total,
+            size_bytes: total,
             head_bytes,
         })
     }
@@ -194,7 +194,7 @@ pub(crate) async fn stream_body_to_temp_file(
     Ok(StreamedBodyFile {
         temp_path: guard.0.take(),
         sha256: hex::encode(hasher.finalize()),
-        size: total,
+        size_bytes: total,
         head_bytes,
     })
 }

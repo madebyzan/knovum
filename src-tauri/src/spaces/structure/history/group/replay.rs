@@ -6,7 +6,7 @@ use sqlx::{Sqlite, Transaction};
 use super::portal;
 use super::{Side, TargetState};
 use crate::spaces::{
-    db, derivation,
+    db,
     structure::{portal_integrity, repository, StructureNode},
 };
 
@@ -239,7 +239,7 @@ async fn follow_nodes(
         crate::spaces::knowledge::wikilinks::sync::restore_for_nodes(tx, &space_id, node_ids, now)
             .await?;
     }
-    derivation::ownership::follow_moved_nodes(tx, node_ids, now).await?;
+    crate::spaces::knowledge::derivation_ownership::follow_moved_nodes(tx, node_ids, now).await?;
     Ok(())
 }
 

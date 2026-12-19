@@ -1,5 +1,3 @@
-import { Channel } from "@tauri-apps/api/core";
-
 import type { ArchiveVoiceProfileRequest } from "../../shared/contracts/generated/spaces/ArchiveVoiceProfileRequest";
 import type { CreatePresetVoiceRequest } from "../../shared/contracts/generated/spaces/CreatePresetVoiceRequest";
 import type { DeleteVoiceProfileRequest } from "../../shared/contracts/generated/spaces/DeleteVoiceProfileRequest";
@@ -13,41 +11,35 @@ import type { SpeechPreviewAudioChunk } from "../../shared/contracts/generated/s
 import type { UnarchiveVoiceProfileRequest } from "../../shared/contracts/generated/spaces/UnarchiveVoiceProfileRequest";
 import type { VoiceLibraryRevision } from "../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import type { VoiceProfileHistory } from "../../shared/contracts/generated/spaces/VoiceProfileHistory";
+import { createIpcChannel } from "../ipc/channel";
 import { invokeCommand } from "../ipc/invoke-command";
 
 export function listVoiceRevisions() {
-  return invokeCommand<VoiceLibraryRevision[]>("plugin:voices|list_voice_revisions");
+  return invokeCommand<VoiceLibraryRevision[]>("plugin:voices|list_revisions");
 }
 
 export function listVoiceProfiles() {
-  return invokeCommand<VoiceProfileHistory[]>("plugin:voices|list_voice_profiles");
+  return invokeCommand<VoiceProfileHistory[]>("plugin:voices|list_profiles");
 }
 
 export function renameVoiceProfile(request: RenameVoiceProfileRequest) {
-  return invokeCommand<void>("plugin:voices|rename_voice_profile", { request });
+  return invokeCommand<void>("plugin:voices|rename_profile", { request });
 }
 
 export function reviseVoiceProfile(request: ReviseVoiceProfileRequest) {
-  return invokeCommand<void>("plugin:voices|revise_voice_profile", { request });
+  return invokeCommand<void>("plugin:voices|revise_profile", { request });
 }
 
 export function archiveVoiceProfile(request: ArchiveVoiceProfileRequest) {
-  return invokeCommand<void>("plugin:voices|archive_voice_profile", { request });
+  return invokeCommand<void>("plugin:voices|archive_profile", { request });
 }
 
 export function unarchiveVoiceProfile(request: UnarchiveVoiceProfileRequest) {
-  return invokeCommand<void>("plugin:voices|unarchive_voice_profile", { request });
+  return invokeCommand<void>("plugin:voices|unarchive_profile", { request });
 }
 
 export function deleteVoiceProfile(request: DeleteVoiceProfileRequest) {
-  return invokeCommand<void>("plugin:voices|delete_voice_profile", { request });
-}
-
-function progressChannel(progress: (value: SpeechGenerationProgress) => void) {
-  const channel = new Channel<SpeechGenerationProgress>();
-  // oxlint-disable-next-line unicorn/prefer-add-event-listener -- Tauri Channels use onmessage.
-  channel.onmessage = progress;
-  return channel;
+  return invokeCommand<void>("plugin:voices|delete_profile", { request });
 }
 
 export function previewVoice(
@@ -55,13 +47,10 @@ export function previewVoice(
   progress: (value: SpeechGenerationProgress) => void,
   audioChunk: (value: SpeechPreviewAudioChunk) => void,
 ) {
-  const onAudioChunk = new Channel<SpeechPreviewAudioChunk>();
-  // oxlint-disable-next-line unicorn/prefer-add-event-listener -- Tauri Channels use onmessage.
-  onAudioChunk.onmessage = audioChunk;
-  return invokeCommand<SpeechAudioOutput>("plugin:voices|preview_voice", {
+  return invokeCommand<SpeechAudioOutput>("plugin:voices|preview", {
     request,
-    onProgress: progressChannel(progress),
-    onAudioChunk,
+    onProgress: createIpcChannel<SpeechGenerationProgress>(progress),
+    onAudioChunk: createIpcChannel<SpeechPreviewAudioChunk>(audioChunk),
   });
 }
 
@@ -70,13 +59,13 @@ export function cancelSpeechGeneration(jobId: string) {
 }
 
 export function discardSpeechPreview(path: string) {
-  return invokeCommand<void>("plugin:voices|discard_voice_preview", { path });
+  return invokeCommand<void>("plugin:voices|discard_preview", { path });
 }
 
 export function createPresetVoice(request: CreatePresetVoiceRequest) {
-  return invokeCommand<VoiceLibraryRevision>("plugin:voices|create_preset_voice", { request });
+  return invokeCommand<VoiceLibraryRevision>("plugin:voices|create_preset", { request });
 }
 
 export function listPresetVoices() {
-  return invokeCommand<PresetVoice[]>("plugin:voices|list_preset_voices");
+  return invokeCommand<PresetVoice[]>("plugin:voices|list_presets");
 }

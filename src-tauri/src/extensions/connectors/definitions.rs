@@ -69,7 +69,7 @@ pub(in crate::extensions) async fn replace_on(
                 account.cleanup_pending = true;
                 account.revision = uuid::Uuid::new_v4().to_string();
                 if let Some(endpoint) = &definition.endpoint {
-                    account.resource = super::super::mcp::endpoint::resource(endpoint);
+                    account.resource = super::super::mcp_protocol::endpoint::resource(endpoint);
                 }
                 account.authorization = definition.authorization.clone();
                 account.issuer = None;

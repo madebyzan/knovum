@@ -9,10 +9,13 @@ mod tasks;
 pub use context::build as build_context;
 pub(in crate::spaces::conversations) use context::load_history_in_transaction;
 pub use conversations::{
-    archive, delete, ensure_branch_idle, ensure_conversation, list_conversations, rename, unarchive,
+    archive, delete, ensure_branch_idle, ensure_conversation, list_conversations, rename,
+    unarchive, ConversationArchiveScope,
 };
 pub use drafts::{load_draft, remove_draft, save_draft};
-pub use message_branches::{activate as activate_branch, branch, list as list_branches};
+pub use message_branches::{
+    activate as activate_branch, branch, list as list_branches, BranchBoundary,
+};
 pub use message_contract::{
     ConversationMessage, ConversationMessageAttachment, ConversationMessageContent,
     ConversationMessageOutput, ConversationMessageRole,

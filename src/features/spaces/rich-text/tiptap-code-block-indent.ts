@@ -34,7 +34,7 @@ function resolveSelectedLineSpan(blockText: string, startOffset: number, endOffs
   return { lineStart, lineEnd };
 }
 
-export function handleCodeBlockIndent(view: EditorView, outdent: boolean): boolean {
+function updateCodeBlockIndent(view: EditorView, outdent: boolean): boolean {
   const { state } = view;
   const { $from, $to, from, to, empty } = state.selection;
   if ($from.parent.type.name !== "codeBlock" || !$from.sameParent($to)) return false;
@@ -62,4 +62,12 @@ export function handleCodeBlockIndent(view: EditorView, outdent: boolean): boole
   tr.setSelection(TextSelection.create(tr.doc, nextFrom, nextTo));
   view.dispatch(tr.scrollIntoView());
   return true;
+}
+
+export function indentCodeBlock(view: EditorView): boolean {
+  return updateCodeBlockIndent(view, false);
+}
+
+export function outdentCodeBlock(view: EditorView): boolean {
+  return updateCodeBlockIndent(view, true);
 }

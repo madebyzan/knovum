@@ -21,7 +21,7 @@ const captions = useVideoCaptions(props.editor);
 const query = shallowRef("");
 const selectedRow = shallowRef<HTMLElement | null>(null);
 
-const allItems = computed(() => sortBy(project.value?.textTrack.items ?? [], [({ startMs }) => startMs]));
+const allItems = computed(() => sortBy(project.value?.textTrack.overlays ?? [], [({ startMs }) => startMs]));
 const items = computed(() => {
   const needle = query.value.trim();
   return needle

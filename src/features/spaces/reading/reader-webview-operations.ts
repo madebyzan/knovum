@@ -17,8 +17,10 @@ export function openReaderAssetPreview(spaceId: string, nodeId: string, bounds: 
   return invokeCommand<void>("plugin:spaces|open_reader_asset_preview", { spaceId, nodeId, bounds });
 }
 
-export function updateReaderWebviewBounds(bounds: ReaderWebviewBounds, visible: boolean) {
-  return invokeCommand<void>("plugin:spaces|update_reader_webview_bounds", { bounds, visible });
+export function updateReaderWebviewBounds(bounds: ReaderWebviewBounds, visibility: "visible" | "hidden") {
+  return invokeCommand<void>("plugin:spaces|update_reader_webview_bounds", {
+    request: { bounds, visible: visibility === "visible" },
+  });
 }
 
 export function navigateReaderWebview(action: ReaderWebviewNavigation) {

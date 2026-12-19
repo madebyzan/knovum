@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { describeSpaceNode } from "../../../model/nodes/node-description";
 import { spaceNodePayloadSchema } from "../../../model/nodes/schema/node-variants";
-import { spaceNodePreviewText } from "../../workbench/presentation/nodes/space-canvas-node-content";
+import { spaceNodePreviewText } from "../../../workbench/presentation/nodes/space-canvas-node-content";
 import { PREVIEW_POLICY_BY_LEVEL } from "../preview-policy";
 
 const context = { mode: "preview", viewport: PREVIEW_POLICY_BY_LEVEL.compact } as const;

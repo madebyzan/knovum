@@ -2,7 +2,10 @@ import { watchDebounced } from "@vueuse/core";
 import { computed, onBeforeUnmount, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
-import { highlightCodeLines, normalizeCodeLanguage } from "../../../../shared/rich-content/code-highlighter";
+import {
+  highlightCodeLines,
+  normalizeCodeLanguage,
+} from "../../../../shared/rich-content/code-highlighting/highlighter";
 import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceCodePayload } from "../../model/nodes/node-payload";
@@ -32,7 +35,7 @@ export function useCodeReader(options: {
   let highlightToken = 0;
   let highlightedText = "";
   let highlightedLang: string | undefined;
-  let highlightedDark: boolean | undefined;
+  let highlightedTheme: "light" | "dark" | undefined;
 
   const language = computed(() => {
     const node = toValue(options.node);
@@ -97,29 +100,29 @@ export function useCodeReader(options: {
     highlightedText = "";
   }
 
-  function isHighlightCurrent(text: string, lang: string | undefined, dark: boolean): boolean {
+  function isHighlightCurrent(text: string, lang: string | undefined, theme: "light" | "dark"): boolean {
     return Boolean(
       highlightedLines.value &&
       text === highlightedText &&
       lang === highlightedLang &&
-      dark === highlightedDark,
+      theme === highlightedTheme,
     );
   }
 
-  async function refreshHighlight(text: string, lang: string | undefined, dark: boolean) {
-    if (isHighlightCurrent(text, lang, dark)) return;
+  async function refreshHighlight(text: string, lang: string | undefined, theme: "light" | "dark") {
+    if (isHighlightCurrent(text, lang, theme)) return;
     const token = ++highlightToken;
     if (!text || text.length > MAX_SHIKI_BYTES || rawLines.value.length > MAX_SHIKI_LINES) {
       clearHighlight();
       return;
     }
     try {
-      const lines = await highlightCodeLines(text, lang, dark);
+      const lines = await highlightCodeLines(text, lang, theme);
       if (token !== highlightToken) return;
       highlightedLines.value = lines;
       highlightedText = lines ? text : "";
       highlightedLang = lang;
-      highlightedDark = dark;
+      highlightedTheme = theme;
     } catch {
       if (token === highlightToken) clearHighlight();
     }
@@ -141,7 +144,7 @@ export function useCodeReader(options: {
   watch(
     [sourceText, language, () => toValue(options.isDark), () => toValue(options.viewMode), loadingAsset],
     ([text, lang, dark, mode, isFetching]) => {
-      if (mode === "code" && !isFetching) void refreshHighlight(text, lang, dark);
+      if (mode === "code" && !isFetching) void refreshHighlight(text, lang, dark ? "dark" : "light");
     },
     { immediate: true },
   );

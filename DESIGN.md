@@ -200,7 +200,7 @@ Knovum uses native OS sans (`font-sans`) for chrome and prose, and native monosp
 - **Settings Navigation (5 Balanced Groups):** `general` (外观/通知/快捷键), `ai` (模型路由/AI 服务商/本地模型/音色管理), `integrations` (桌面 Agent/扩展/本地接入), `data` (备份/对象存储/已归档空间), `information` (AI 用量/关于).
 - **Content Measure & Rhythm:** Settings panes center inside `max-w-208` (`832px`) with `px-10 pt-10 pb-20` and `space-y-6` section rhythm; intro paragraphs cap at `max-w-2xl`.
 - **Density Tokens:** Always bind control heights and setting rows to `--knovum-control-height-sm`, `--knovum-control-height-md`, `--knovum-control-height-lg`, and `--knovum-setting-min-height` so compact/comfortable preferences stay synchronized.
-- **Progressive Disclosure:** Collapse secondary/advanced allowlists when empty and consolidate peer lists (such as Clients and Activity Logs) into Knovum's native `TabsList` bar instead of stacking tall empty cards.
+- **Progressive Disclosure:** Collapse secondary/advanced allowlists when empty and consolidate peer lists (such as Clients and Activity Logs) into `reka-ui`'s native `TabsList` bar instead of stacking tall empty cards.
 
 ## Elevation & Depth
 
@@ -227,7 +227,7 @@ Always compose from `src/shared/ui/` before creating bespoke markup:
 - **`UiSettingsSection.vue` + `PreferenceField.vue` + `UiSettingsHeaderActions.vue`:** Keep `PreferenceField` rows clean without left icons. Place live pane status or pane-level actions in `UiSettingsHeaderActions` aligned with `<h1>`. Use borderless `bg-surface-muted/60` inset strips (`divide-stroke-divider`) for live endpoints—never bordered cards nested inside a card.
 - **`UiSegmentedTabs.vue` vs `UiSelect.vue`:** Use `UiSegmentedTabs` for 2-option binary switches with a quiet 1-line hint below—never oversized blue-bordered radio cards. Use `UiSelect` (with built-in `option.description`) for 3+ options or labels that lengthen in European locales.
 - **`UiDropdownMenu.vue`:** Keep list rows to a crisp 2-line hierarchy with at most one primary inline action plus a `⋯` dropdown menu (`separator: true` before `destructive: true` items) instead of 4–5 adjacent icon buttons.
-- **Code & API Previews:** Anchor `UiCopyButton` inside the top-right corner of the code frame. Put parameter hints as inline `//` comments in the displayed preview while copying strict valid JSON/commands.
+- **Code & API Previews:** Anchor `CopyButton` (`src/foundation/desktop/CopyButton.vue`) inside the top-right corner of the code frame. Put parameter hints as inline `//` comments in the displayed preview while copying strict valid JSON/commands.
 
 ## Do's and Don'ts
 
@@ -236,4 +236,4 @@ Always compose from `src/shared/ui/` before creating bespoke markup:
 - **Do** style one-time reminders after a successful action with calm amber (`bg-surface-warning-subtle`) rather than red danger styling.
 - **Don't** invent non-existent Tailwind tokens (`bg-surface-subtle`, `text-fg-muted`, `rounded-control`, `--knovum-control-height`).
 - **Don't** add permanent disabled Save buttons next to inline settings inputs—commit on Enter/blur or reveal Save only when dirty.
-- **Don't** stack multiple tall empty-state boxes on one screen; use compact empty states (`py-9 px-6`) with direct CTA buttons or native `TabsList` views.
+- **Don't** stack multiple tall empty-state boxes on one screen; use compact empty states (`py-9 px-6`) with direct CTA buttons or `reka-ui`'s `TabsList` views.

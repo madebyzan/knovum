@@ -1,14 +1,14 @@
 import type { Ref } from "vue";
 
 import type { ImageExecutionTarget } from "../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
+import type { CreationIntentId } from "../../actions/catalog/creation-intent-definitions";
+import type { CreationSource } from "../../actions/catalog/creation-source";
+import { deriveImageSet } from "../../actions/image-sets";
 import type { CanvasRect } from "../../canvas/core/contracts/canvas-editor-port";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import type { CreationIntentId } from "../catalog/creation-intent-definitions";
-import type { CreationSource } from "../catalog/creation-source";
 import type { GeneratorKind } from "../generators/generator-kinds";
 import { useCanvasGeneratorStore } from "../generators/generator-store";
 import { createImageCutout } from "../image-cutout";
-import { deriveImageSet } from "../image-sets";
 import { addVideoSubtitles } from "../subtitled-video";
 
 interface DerivationActionsOptions {

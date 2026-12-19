@@ -23,8 +23,8 @@ const emit = defineEmits<{
         <div class="truncate text-caption font-medium text-fg-primary">
           {{ image.fileName }}
         </div>
-        <div v-if="image.width" class="text-caption-sm text-fg-tertiary">
-          {{ image.width }}×{{ image.height }}
+        <div v-if="image.widthPx" class="text-caption-sm text-fg-tertiary">
+          {{ image.widthPx }}×{{ image.heightPx }}
         </div>
       </div>
       <button

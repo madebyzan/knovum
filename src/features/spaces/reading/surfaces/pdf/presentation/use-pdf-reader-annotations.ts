@@ -1,7 +1,7 @@
 import { computed, shallowRef, toValue, type MaybeRefOrGetter, type Ref } from "vue";
 
 import type { InkStroke } from "../../../../../../shared/contracts/generated/spaces/InkStroke";
-import type { SpaceNodeAnnotation } from "../../../../knowledge/annotations/annotation-operations";
+import type { SpaceNodeAnnotation } from "../../../../canvas/host/annotations/annotation-operations";
 import type { KnowledgeLocation } from "../../../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import type { PdfNormalizedRect } from "../../../../model/reading/pdf-rect-geometry";

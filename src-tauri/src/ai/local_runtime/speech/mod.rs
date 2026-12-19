@@ -21,8 +21,8 @@ use super::admission::Priority;
 use crate::{
     ai::contracts::runtime::{RuntimeCapability, RuntimeDeviceProfile},
     local_resources::{
+        model_preparation::{PreparedModels, PreparedVoiceModel},
         models::catalog::{self, ModelKind},
-        preparation::{PreparedModels, PreparedVoiceModel},
     },
 };
 use knovum_inference_contracts::speech_wire::{

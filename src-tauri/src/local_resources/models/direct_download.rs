@@ -2,10 +2,8 @@ use super::{catalog, snapshots::SnapshotKind, sources};
 use crate::local_resources::models::catalog::ImageModelCatalog;
 use crate::local_resources::{
     download,
-    preparation::{
-        contracts::{ResourcePreparationProgress, ResourcePreparationStage},
-        RESOURCE_PREPARATION_CANCELLED,
-    },
+    preparation_progress::{ResourcePreparationProgress, ResourcePreparationStage},
+    verification::RESOURCE_PREPARATION_CANCELLED,
 };
 use std::path::Path;
 use tokio_util::sync::CancellationToken;

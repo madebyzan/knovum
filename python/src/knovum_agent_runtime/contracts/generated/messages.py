@@ -4,9 +4,8 @@
 from ._internal import (
     AgentContentDelta,
     AgentContentPart,
-    AgentContentPartVariant1,
-    AgentContentPartVariant2,
-    AgentContentPartVariant3,
+    AgentImageContentPart,
+    AgentImageLinkContentPart,
     AgentInputMessage,
     AgentInputRole,
     AgentPlanItem,
@@ -14,14 +13,14 @@ from ._internal import (
     AgentProjectedMessage,
     AgentProjection,
     AgentProjectionRequest,
+    AgentTextContentPart,
 )
 
 __all__ = [
     "AgentContentDelta",
     "AgentContentPart",
-    "AgentContentPartVariant1",
-    "AgentContentPartVariant2",
-    "AgentContentPartVariant3",
+    "AgentImageContentPart",
+    "AgentImageLinkContentPart",
     "AgentInputMessage",
     "AgentInputRole",
     "AgentPlanItem",
@@ -29,4 +28,5 @@ __all__ = [
     "AgentProjectedMessage",
     "AgentProjection",
     "AgentProjectionRequest",
+    "AgentTextContentPart",
 ]

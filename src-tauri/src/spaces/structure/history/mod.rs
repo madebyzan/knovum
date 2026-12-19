@@ -220,8 +220,7 @@ async fn fit_restored_content(
     node_ids: &[String],
 ) -> Result<(), AppError> {
     if node_ids.is_empty()
-        || !crate::spaces::nodes::fit_content_sizes_in_snapshot(tx, space_id, snapshot, node_ids)
-            .await?
+        || !super::content_size::fit_in_snapshot(tx, space_id, snapshot, node_ids).await?
     {
         return Ok(());
     }

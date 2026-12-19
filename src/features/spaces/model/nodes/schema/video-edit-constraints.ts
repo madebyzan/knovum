@@ -20,7 +20,7 @@ interface Composition {
   videoTrack: { clips: Clip[] };
   transitions: Transition[];
   audioTrack: { clips: AudioClip[] };
-  textTrack: { items: TextItem[] };
+  textTrack: { overlays: TextItem[] };
 }
 
 const MIN_CLIP_MS = 100;
@@ -42,7 +42,7 @@ export function validateVideoComposition(project: Composition, context: z.Refine
   for (const clip of project.audioTrack.clips)
     validateAudioClip(clip, assetByNodeId.get(clip.assetId), durationMs, issue);
   validateAudioLanes(project.audioTrack.clips, issue);
-  if (project.textTrack.items.some((item) => item.endMs > durationMs))
+  if (project.textTrack.overlays.some((item) => item.endMs > durationMs))
     issue("Timed text exceeds the project timeline");
 }
 
@@ -128,7 +128,7 @@ function validateIdentities(project: Composition, assetByNodeId: Map<string, Ass
     ...project.videoTrack.clips,
     ...project.audioTrack.clips,
     ...project.transitions,
-    ...project.textTrack.items,
+    ...project.textTrack.overlays,
   ].map(({ id }) => id);
   if (assetByNodeId.size !== project.assets.length || new Set(ids).size !== ids.length)
     issue("Video project identities must be unique");

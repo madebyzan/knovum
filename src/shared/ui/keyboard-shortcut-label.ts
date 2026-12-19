@@ -1,5 +1,3 @@
-import { platform } from "@tauri-apps/plugin-os";
-
 /**
  * Standard keyboard symbols aligned with Apple HIG, W3C, and Nuxt UI.
  */
@@ -49,22 +47,24 @@ const NON_MAC_LABEL_BY_TOKEN: Readonly<Record<string, string>> = {
   del: "Del",
 };
 
-export interface KbdKeyGroup {
+interface KbdKeyGroup {
   connector?: string | undefined;
   keys: string[];
 }
 
-function isMac(): boolean {
-  return platform() === "macos";
+function isMacPlatform(platform?: string): boolean {
+  const resolved = platform ?? globalThis.document?.documentElement.dataset.platform;
+  return resolved === "macos";
 }
 
-export function formatKey(key: string): string {
+export function formatKey(key: string, platform?: string): string {
   const normalized = key.trim().toLowerCase();
+  const mac = isMacPlatform(platform);
   if (normalized === "mod" || normalized === "$mod" || normalized === "commandorcontrol") {
-    return isMac() ? "⌘" : "Ctrl";
+    return mac ? "⌘" : "Ctrl";
   }
 
-  if (!isMac() && NON_MAC_LABEL_BY_TOKEN[normalized]) {
+  if (!mac && NON_MAC_LABEL_BY_TOKEN[normalized]) {
     return NON_MAC_LABEL_BY_TOKEN[normalized];
   }
 
@@ -76,7 +76,7 @@ export function formatKey(key: string): string {
   return key.length === 1 ? key.toUpperCase() : key;
 }
 
-export function parseShortcut(shortcut: string): KbdKeyGroup[] {
+export function parseShortcut(shortcut: string, platform?: string): KbdKeyGroup[] {
   if (!shortcut) return [];
   const segments = shortcut.split(/\s+(or|then)\s+/g);
   const groups: KbdKeyGroup[] = [];
@@ -89,17 +89,16 @@ export function parseShortcut(shortcut: string): KbdKeyGroup[] {
       .replaceAll("$mod", "mod")
       .replaceAll(/commandorcontrol/gi, "mod")
       .split("+")
-      .map(formatKey);
+      .map((key) => formatKey(key, platform));
     groups.push({ connector, keys });
   }
 
   return groups;
 }
 
-export function formatShortcutLabel(shortcut: string): string {
-  const groups = parseShortcut(shortcut);
+export function formatShortcutLabel(shortcut: string, platform?: string): string {
+  const groups = parseShortcut(shortcut, platform);
   if (!groups.length) return "";
-  return groups
-    .map((g) => `${g.connector ? ` ${g.connector} ` : ""}${g.keys.join(isMac() ? "" : "+")}`)
-    .join("");
+  const separator = isMacPlatform(platform) ? "" : "+";
+  return groups.map((g) => `${g.connector ? ` ${g.connector} ` : ""}${g.keys.join(separator)}`).join("");
 }

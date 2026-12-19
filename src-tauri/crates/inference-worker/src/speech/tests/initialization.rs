@@ -87,15 +87,18 @@ fn vox_rejects_unadmitted_profiles_before_loading_a_inference_library() {
 #[test]
 fn moss_rejects_a_wrong_profile_or_zero_threads_before_graph_loading() {
     let mut input = params("moss-tts-nano-100m-onnx-bundled-v2", &moss_nano(4));
-    assert_eq!(super::super::moss::admit(&input).unwrap(), "/not-loaded");
+    assert_eq!(
+        super::super::moss_tts::admit(&input).unwrap(),
+        "/not-loaded"
+    );
     input.device_profile.execution_profile_id = "obsolete-moss".into();
-    assert!(super::super::moss::admit(&input).is_err());
+    assert!(super::super::moss_tts::admit(&input).is_err());
     input.device_profile.execution_profile_id = moss_nano(4);
     input.device_profile.cpu_threads = 0;
-    assert!(super::super::moss::admit(&input).is_err());
+    assert!(super::super::moss_tts::admit(&input).is_err());
     input.device_profile.cpu_threads = 4;
     input.model = image_variant();
-    assert!(super::super::moss::admit(&input).is_err());
+    assert!(super::super::moss_tts::admit(&input).is_err());
 }
 
 #[test]

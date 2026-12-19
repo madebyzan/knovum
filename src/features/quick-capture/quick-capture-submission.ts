@@ -46,7 +46,7 @@ export interface CaptureReceipt {
   readonly undone: boolean;
 }
 
-export interface QuickCaptureSubmissionInput {
+interface QuickCaptureSubmissionInput {
   readonly inputText: string;
   readonly attachedImage: AttachedImageDraft | undefined;
   readonly attachedFiles: readonly AttachedFileDraft[];
@@ -101,6 +101,7 @@ export async function executeQuickCaptureSubmission(
       await captureQuickContent({
         spaceId,
         sectionId,
+        title: null,
         tags,
         deduplicate: true,
         idempotencyKey,

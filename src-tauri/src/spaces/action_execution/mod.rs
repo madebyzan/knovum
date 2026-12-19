@@ -1,5 +1,56 @@
+pub(crate) mod canvas;
+mod canvas_inputs;
+pub(crate) mod invocation;
+pub(crate) mod knowledge_commit;
+pub(crate) mod node_actions;
 mod read;
+pub(crate) mod structure_actions;
 mod write;
+
+pub(crate) use invocation::{
+    invoke_in_transaction, ActionInvocationOutcome, ActionInvocationRequest,
+};
+
+pub(crate) async fn invoke_with_app(
+    app: &AppHandle,
+    mut request: ActionInvocationRequest,
+) -> Result<ActionInvocationOutcome, AppError> {
+    resolve_target(app, &mut request)?;
+    invocation::invoke_with_app(app, crate::spaces::db::pool(app).await?, request).await
+}
+
+fn resolve_target(app: &AppHandle, request: &mut ActionInvocationRequest) -> Result<(), AppError> {
+    let definition = crate::spaces::actions::require(&request.action_id)?;
+    if let Some(purpose) = definition.routing_purpose {
+        let inputs = request
+            .input_snapshot
+            .as_object_mut()
+            .ok_or_else(|| AppError::action_input_invalid("inputSnapshot must be an object"))?;
+        let targets = inputs
+            .entry("targets")
+            .or_insert_with(|| serde_json::json!({}))
+            .as_object_mut()
+            .ok_or_else(|| AppError::action_input_invalid("targets must be an object"))?;
+        let target = match targets.get(definition.id) {
+            Some(value) => {
+                serde_json::from_value(value.clone()).map_err(crate::spaces::db::json_error)?
+            }
+            None => crate::ai::settings::default_selection(app, purpose)?,
+        };
+        crate::ai::settings::resolve_task(
+            app,
+            target.clone(),
+            definition
+                .execution_capability
+                .ok_or("action-target-invalid: execution capability missing")?,
+        )?;
+        targets.insert(
+            definition.id.into(),
+            serde_json::to_value(target).map_err(crate::spaces::db::json_error)?,
+        );
+    }
+    Ok(())
+}
 
 use serde_json::Value;
 use sqlx::{Sqlite, Transaction};
@@ -7,7 +58,7 @@ use tauri::AppHandle;
 
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
-    authorization::Principal, ingestion::payload::PreparedCapture, queries::knowledge_projection,
+    authorization::Principal, ingestion::contracts::PreparedCapture, queries::knowledge_projection,
 };
 
 #[derive(Default)]
@@ -61,8 +112,10 @@ pub(crate) async fn prepare_pre_transaction(
     match action_id {
         "create-node" => {
             let prepared_capture =
-                crate::spaces::nodes::actions::create::prepare_external_asset(app, parameters)
-                    .await?;
+                crate::spaces::action_execution::node_actions::create::prepare_external_asset(
+                    app, parameters,
+                )
+                .await?;
             Ok(PreTransactionResources {
                 prepared_capture,
                 search_vector: None,

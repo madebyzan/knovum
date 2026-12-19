@@ -3,10 +3,10 @@ use sqlx::SqlitePool;
 
 use super::resolve;
 use crate::spaces::{
+    commands::nodes::tests::insert_source_in_transaction,
     db,
     derivation::inputs::{self, DerivationInput, RevisionBasis},
-    knowledge::model::revision,
-    nodes::tests::insert_source_in_transaction,
+    knowledge::revision,
     structure::repository,
 };
 

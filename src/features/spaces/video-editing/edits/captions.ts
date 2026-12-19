@@ -1,6 +1,6 @@
 import { clamp, compact, sortBy, sumBy } from "es-toolkit";
 
-import type { SubtitleCue } from "../../media/subtitle-codec";
+import type { SubtitleCue } from "../../model/media/subtitle-codec";
 import type { VideoMaterialNode } from "../material";
 import {
   createTextOverlay,
@@ -18,7 +18,7 @@ const CJK_CHAR_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Scr
 const BREAK_CHARS = new Set(["。", "！", "？", "；", "，", "、", ".", "!", "?", ";", ",", " "]);
 
 export function defaultCaptionStyle(family: string): VideoTextStyle {
-  return { ...defaultTextStyle(family), size: 36, weight: 600, decorationStrength: 2, align: "center" };
+  return { ...defaultTextStyle(family), fontSizePx: 36, weight: 600, decorationStrength: 2, align: "center" };
 }
 
 function charBudget(text: string): number {
@@ -105,7 +105,7 @@ export function generateCaptionsFromTranscripts(
   );
   if (!generated.length) return { project, count: 0 };
   return {
-    project: commitProject({ ...project, textTrack: { items: generated } }),
+    project: commitProject({ ...project, textTrack: { overlays: generated } }),
     count: generated.length,
   };
 }
@@ -125,20 +125,20 @@ export function importSubtitlesIntoProject(
     items.push({ ...createTextOverlay(startMs, endMs, { ...style }, cue.text), x: 0.5, y: CAPTION_Y });
   }
   if (!items.length) return { project, count: 0 };
-  return { project: commitProject({ ...project, textTrack: { items } }), count: items.length };
+  return { project: commitProject({ ...project, textTrack: { overlays: items } }), count: items.length };
 }
 
 /** Applies the selected caption's typography, decoration, and vertical placement to all captions. */
 export function applyTextStyleToAll(project: VideoEditProject, sourceId: string): VideoEditProject {
-  const source = project.textTrack.items.find((item) => item.id === sourceId);
-  if (!source || project.textTrack.items.length < 2) return project;
-  const items = project.textTrack.items.map((item) => ({
+  const source = project.textTrack.overlays.find((item) => item.id === sourceId);
+  if (!source || project.textTrack.overlays.length < 2) return project;
+  const items = project.textTrack.overlays.map((item) => ({
     ...item,
     x: source.x,
     y: source.y,
     style: { ...source.style },
   }));
-  return commitProject({ ...project, textTrack: { items } });
+  return commitProject({ ...project, textTrack: { overlays: items } });
 }
 
 export function canSplitTextAt(item: VideoTextOverlay, atMs: number): boolean {
@@ -152,7 +152,7 @@ export function splitTextOverlayAt(
   overlayId: string,
   atMs: number,
 ): VideoEditProject {
-  const item = project.textTrack.items.find((candidate) => candidate.id === overlayId);
+  const item = project.textTrack.overlays.find((candidate) => candidate.id === overlayId);
   const at = Math.round(atMs);
   if (!item || !canSplitTextAt(item, at)) return project;
   const ratio = (at - item.startMs) / (item.endMs - item.startMs);
@@ -179,13 +179,13 @@ export function splitTextOverlayAt(
     text: secondText,
     style: { ...item.style },
   };
-  const items = project.textTrack.items.flatMap((c) => (c.id === overlayId ? [head, tail] : [c]));
-  return commitProject({ ...project, textTrack: { items } });
+  const items = project.textTrack.overlays.flatMap((c) => (c.id === overlayId ? [head, tail] : [c]));
+  return commitProject({ ...project, textTrack: { overlays: items } });
 }
 
 /** Merges the selected caption with the chronologically next caption on the track. */
 export function mergeTextOverlayWithNext(project: VideoEditProject, overlayId: string): VideoEditProject {
-  const ordered = sortBy(project.textTrack.items, [(item) => item.startMs, (item) => item.endMs]);
+  const ordered = sortBy(project.textTrack.overlays, [(item) => item.startMs, (item) => item.endMs]);
   const index = ordered.findIndex((item) => item.id === overlayId);
   if (index < 0 || index >= ordered.length - 1) return project;
   const current = ordered[index]!;
@@ -195,8 +195,8 @@ export function mergeTextOverlayWithNext(project: VideoEditProject, overlayId: s
     endMs: Math.max(current.endMs, next.endMs),
     text: `${current.text.trim()}\n${next.text.trim()}`,
   };
-  const items = project.textTrack.items
+  const items = project.textTrack.overlays
     .filter((item) => item.id !== next.id)
     .map((item) => (item.id === current.id ? merged : item));
-  return commitProject({ ...project, textTrack: { items } });
+  return commitProject({ ...project, textTrack: { overlays: items } });
 }

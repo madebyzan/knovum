@@ -13,8 +13,8 @@ import type { VideoDubbingOutputConfig } from "../../../../shared/contracts/gene
 import type { VideoTranslation } from "../../../../shared/contracts/generated/spaces/VideoTranslation";
 import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import type { SpaceMediaTranscript } from "../../model/media/transcript";
-import { usePronunciationLexicon } from "../shared/use-pronunciation-lexicon";
-import { useSpeechDraftChanges } from "../shared/use-speech-draft-changes";
+import { usePronunciationLexicon } from "../studio/use-pronunciation-lexicon";
+import { useSpeechDraftChanges } from "../studio/use-speech-draft-changes";
 import type { DubbingSubtitle } from "./dubbing-subtitles";
 import {
   applyDialogueIntervals,
@@ -100,12 +100,11 @@ export function useVideoDubbingDraft(
     if (config.value) config.value = applyDialogueIntervals(config.value, cues);
   }
   function bindSpeaker(speakerKey: string, voiceRevisionId: string) {
-    lines.value = bindVideoSpeaker(
-      lines.value,
+    lines.value = bindVideoSpeaker(lines.value, {
       speakerKey,
       voiceRevisionId,
-      voiceSupportsDeliveryInstruction(voices(), voiceRevisionId),
-    );
+      supportsDeliveryInstruction: voiceSupportsDeliveryInstruction(voices(), voiceRevisionId),
+    });
   }
   function applyVoiceToAll(voiceRevisionId: string) {
     for (const line of lines.value) line.voiceRevisionId = voiceRevisionId;

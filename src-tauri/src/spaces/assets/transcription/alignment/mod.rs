@@ -8,7 +8,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::{
     ai::local_runtime::{admission::Priority, device_profiles, speech},
-    local_resources::preparation,
+    local_resources::model_preparation,
     media::transcript::{MediaTranscript, TranscriptAlignmentProvenance},
     spaces::assets::media_analysis,
 };
@@ -57,7 +57,7 @@ pub(crate) async fn align_media(
         media_analysis::prepare(&app_for_audio, Path::new(&source_path), &revision, &token)
     })
     .await?;
-    let resources = preparation::prepare_models_for_job(
+    let resources = model_preparation::prepare_models_for_job(
         app,
         request.model.preparation(),
         &format!("resource:{job_id}"),
@@ -68,7 +68,7 @@ pub(crate) async fn align_media(
                 progress,
                 MediaTranscriptionProgress {
                     stage: "preparingResources".into(),
-                    progress: 8,
+                    progress_pct: 8,
                     partial: None,
                     resources: Some(resources),
                 },
@@ -77,7 +77,8 @@ pub(crate) async fn align_media(
     )
     .await
     .map_err(|error| {
-        if cancellation.is_cancelled() || error == preparation::RESOURCE_PREPARATION_CANCELLED {
+        if cancellation.is_cancelled() || error == model_preparation::RESOURCE_PREPARATION_CANCELLED
+        {
             "cancelled".to_owned()
         } else {
             format!("local-resource-unavailable: {error}")

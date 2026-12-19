@@ -14,8 +14,8 @@ import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
 import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
 import { isSpaceSemanticNode } from "../../model/knowledge/semantic-node";
 import type { SpaceKnowledgeObjectPropertyValue } from "../../model/nodes/node-payload";
+import { useSpaceObjectTypesQuery } from "../../session/knowledge/queries/use-space-object-types-query";
 import { useSpaceStore } from "../../session/space-store";
-import { useSpaceObjectTypesQuery } from "../queries/use-space-object-types-query";
 import SpaceKnowledgeFieldEditor from "./SpaceKnowledgeFieldEditor.vue";
 
 const open = defineModel<boolean>("open", { required: true });

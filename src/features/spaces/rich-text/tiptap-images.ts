@@ -1,9 +1,9 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
-import { open } from "@tauri-apps/plugin-dialog";
 import { Image } from "@tiptap/extension-image";
 import { VueNodeViewRenderer, type Editor } from "@tiptap/vue-3";
 import type { Component } from "vue";
 
+import { toDesktopAssetUrl } from "../../../foundation/desktop/asset-url";
+import { openDesktopFileDialog } from "../../../foundation/desktop/dialogs";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import { removeSpaceAssets } from "../assets/asset-operations";
 
@@ -13,7 +13,8 @@ function isImageNodeInteractiveTarget(target: EventTarget | null): boolean {
   );
 }
 
-export function createSpaceImageExtension(interactive: boolean, nodeView?: Component) {
+export function createSpaceImageExtension(mode: "interactive" | "static", nodeView?: Component) {
+  const interactive = mode === "interactive";
   return Image.extend({
     addAttributes() {
       return {
@@ -24,7 +25,7 @@ export function createSpaceImageExtension(interactive: boolean, nodeView?: Compo
         src: {
           default: null,
           renderHTML: (attributes) => ({
-            src: attributes.assetPath ? convertFileSrc(attributes.assetPath) : attributes.src,
+            src: attributes.assetPath ? toDesktopAssetUrl(attributes.assetPath) : attributes.src,
           }),
         },
       };
@@ -62,14 +63,14 @@ export async function chooseSpaceTiptapImages(
   editor: SpaceTiptapImageEditor,
   commit?: (items: readonly ImageContent[]) => boolean,
 ): Promise<boolean> {
-  const selected = await open({
+  const selected = await openDesktopFileDialog({
     multiple: true,
     directory: false,
     filters: [{ name: "Images", extensions: TIPTAP_IMAGE_DIALOG_EXTENSIONS }],
   });
   if (!selected || editor.isDestroyed) return false;
   const paths = Array.isArray(selected) ? selected : [selected];
-  await importAndCommitImages(editor, paths, (items) => {
+  await commitImportedImages(editor, paths, (items) => {
     if (!commit) {
       insertImages(editor, items);
       return;
@@ -79,7 +80,7 @@ export async function chooseSpaceTiptapImages(
   return paths.length > 0;
 }
 
-async function importAndCommitImages(
+async function commitImportedImages(
   editor: Pick<Editor, "isDestroyed">,
   paths: readonly string[],
   commit: (items: ImageContent[]) => void,
@@ -95,7 +96,7 @@ async function importAndCommitImages(
       assertEditorAlive(editor);
       content.push({
         type: "image",
-        attrs: { src: convertFileSrc(imported), alt: "", assetPath: imported },
+        attrs: { src: toDesktopAssetUrl(imported), alt: "", assetPath: imported },
       });
     }
     assertEditorAlive(editor);
@@ -119,7 +120,7 @@ export async function insertSpaceTiptapImagePaths(
   paths: readonly string[],
   position?: number,
 ) {
-  await importAndCommitImages(editor, paths, (content) => insertImages(editor, content, position));
+  await commitImportedImages(editor, paths, (content) => insertImages(editor, content, position));
 }
 
 export async function insertSpaceTiptapImages(
@@ -165,7 +166,7 @@ async function saveSpaceTiptapImage(file: File) {
     bytes: Array.from(new Uint8Array(await file.arrayBuffer())),
     mimeType: file.type,
   });
-  return { assetPath, src: convertFileSrc(assetPath) };
+  return { assetPath, src: toDesktopAssetUrl(assetPath) };
 }
 
 function insertImages(editor: SpaceTiptapImageEditor, content: ImageContent[], position?: number) {

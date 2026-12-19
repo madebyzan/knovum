@@ -145,7 +145,7 @@ export function useSourceReaderState(options: SourceReaderStateOptions) {
     store.focusPrimaryFromLoopCue();
   }
 
-  function closeReferenceAndFocus() {
+  function dismissReferenceDrawer() {
     store.closeReferencePanel();
     toValue(options.body)?.focus({ preventScroll: true });
   }
@@ -223,7 +223,7 @@ export function useSourceReaderState(options: SourceReaderStateOptions) {
     jumpDocumentHistory,
     promoteReference,
     focusPrimaryFromLoop,
-    closeReferenceAndFocus,
+    dismissReferenceDrawer,
     closeInspectorSheet,
   };
 }

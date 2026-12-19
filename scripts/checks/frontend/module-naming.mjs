@@ -1,4 +1,4 @@
-const JUNK_DRAWER_DIRS = new Set(["utils", "helpers", "common", "misc"]);
+const JUNK_DRAWER_DIRS = new Set(["utils", "helpers", "common", "misc", "info", "management", "data"]);
 const BANNED_LAYER_DIRS = new Set([
   "application",
   "domain",
@@ -17,9 +17,10 @@ const KEBAB_TS = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.(?:test|spec|d))?\.ts$/u;
 const KEBAB_OR_PASCAL_TSX = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|[A-Z][A-Za-z0-9]*)(?:\.(?:test|spec|d))?\.tsx$/u;
 const PASCAL_VUE = /^[A-Z][A-Za-z0-9]*\.vue$/u;
 const TEST_TS = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|[A-Z][A-Za-z0-9]*)(?:\.(?:test|spec))?\.tsx?$/u;
-const BANNED_VUE_SUFFIX = /(?:Card|Box|Widget|Manager|Details|Detail|List|Row|Entry|Record|Result)\.vue$/u;
+const BANNED_VUE_SUFFIX =
+  /(?:Card|Box|Widget|Manager|Details|Detail|List|Row|Entry|Record|Result|Panel|Info|Data|Items|Summary|Container|Wrapper|Helper|Utils|Common|Metadata|Meta)\.vue$/u;
 const BANNED_TS_NAME =
-  /(?:^|\/)(?:core-|base-|common-|native-|result\.)|-(?:database|service|native|result)\.ts$|detail/iu;
+  /(?:^|\/)(?:core-|base-|common-|native-|result\.)|-(?:database|service|native|result|summary|container|wrapper|helper|utils|common|metadata|items)(?:\.(?:test|spec))?\.ts$|detail/iu;
 const STEM_TOKEN_RE = /[A-Z]+(?=[A-Z][a-z]|\d|$)|[A-Z]?[a-z]+|\d+/gu;
 const RUNTIME_DECLARATION_RE =
   /(?:^|\n)[ \t]*(?:export[ \t]+(?:default[ \t]+)?(?:async[ \t]+)?)?(?:const|let|var|function|class|enum)\b|(?:^|\n)[ \t]*export[ \t]+default[ \t]+(?!interface\b|type\b)/u;
@@ -38,6 +39,9 @@ export function checkDirectoryName(entryName, rel, violations) {
   }
   if (entryName === "components" && rel.startsWith("src/features/")) {
     violations.push(`${rel}: forbidden generic "components/" inside feature; prefer "presentation/"`);
+  }
+  if (entryName === "shared" && rel !== "src/shared") {
+    violations.push(`${rel}: avoid nested "shared/" directory; name by domain responsibility`);
   }
   if (entryName === "core" && !ALLOWED_CORE_DIRS.has(rel)) {
     violations.push(`${rel}: unauthorized "core/" directory`);

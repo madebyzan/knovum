@@ -3,9 +3,10 @@ import { EditorContent } from "@tiptap/vue-3";
 import { provide, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { useCitationHover } from "../../knowledge/presentation/use-citation-hover";
+import { useCitationHover } from "../../canvas/host/citations/use-citation-hover";
 import type { MathEditTarget } from "../../rich-text/tiptap-math";
 import { convertSelectionToInlineMath } from "../../rich-text/tiptap-math-rules";
+import SpaceEditorProblem from "../../session/presentation/SpaceEditorProblem.vue";
 import { classifyReadableSource } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
 import type { SpaceEditorTab } from "../../session/workbench-tab";
@@ -22,7 +23,6 @@ import { useWikiLinkPopover } from "../use-wikilink-popover";
 import { WIKILINK_EDITOR_ACTIONS_KEY } from "../wikilink-editor-actions";
 import SpaceDocumentBacklinks from "./SpaceDocumentBacklinks.vue";
 import SpaceDocumentSource from "./SpaceDocumentSource.vue";
-import SpaceEditorProblem from "./SpaceEditorProblem.vue";
 import SpaceTiptapCalloutView from "./SpaceTiptapCalloutView.vue";
 import SpaceTiptapCodeBlockView from "./SpaceTiptapCodeBlockView.vue";
 import SpaceTiptapEditorialSplitView from "./SpaceTiptapEditorialSplitView.vue";
@@ -163,7 +163,7 @@ function handleScroll() {
       @toggle-full-width="fullWidth = !fullWidth"
       @toggle-source-mode="surface.toggleSourceMode"
       @export-markdown="surface.exportMarkdown"
-      @jump-to-backlinks="backlinksPanel?.expandAndScroll()"
+      @jump-to-backlinks="backlinksPanel?.revealBacklinks()"
     />
     <SpaceEditorProblem
       v-if="doc.error.value"

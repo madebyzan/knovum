@@ -41,7 +41,7 @@ async fn register(
         .clone()
 }
 
-pub(super) async fn with_inspection<T, F, Fut>(
+pub(in crate::extensions) async fn with_inspection<T, F, Fut>(
     app: &AppHandle,
     connection: &McpConnection,
     connector: &ConnectorDefinition,

@@ -33,18 +33,23 @@ fn concrete_resource_selection_uses_rfc6570_and_rejects_undeclared_variables() {
         .collect(),
     };
     assert_eq!(
-        super::resource_selection::expand(&catalog(), &selected).unwrap(),
+        crate::extensions::mcp_protocol::resource_selection::expand(&catalog(), &selected).unwrap(),
         "https://example.com/items/a%2Fb?tags=one&tags=two"
     );
     selected.parameters.insert(
         "undeclared".into(),
         McpResourceTemplateValue::String("value".into()),
     );
-    assert!(super::resource_selection::expand(&catalog(), &selected).is_err());
+    assert!(
+        crate::extensions::mcp_protocol::resource_selection::expand(&catalog(), &selected).is_err()
+    );
 }
 #[test]
 fn prompt_argument_authority_is_exact() {
-    let schema = super::resource_selection::prompt_schema(&catalog(), &["draft".into()]);
+    let schema = crate::extensions::mcp_protocol::resource_selection::prompt_schema(
+        &catalog(),
+        &["draft".into()],
+    );
     let validator = jsonschema::validator_for(&schema).unwrap();
     assert!(validator.is_valid(&json!({"name":"draft","arguments":{"subject":"topic"}})));
     for request in [
@@ -94,22 +99,35 @@ fn external_schema_references_do_not_open_files_or_network_endpoints() {
 fn runtime_resource_parameters_keep_template_identity_and_rfc6570_authority() {
     let catalog = catalog();
     let templates = vec![catalog.resource_templates[0].uri_template.clone()];
-    let schema = super::resource_selection::resource_schema(&[], &templates).unwrap();
+    let schema =
+        crate::extensions::mcp_protocol::resource_selection::resource_schema(&[], &templates)
+            .unwrap();
     let validator = jsonschema::validator_for(&schema).unwrap();
     let arguments =
         json!({"uriTemplate":templates[0],"parameters":{"id":"a/b","tags":["one","two"]}});
     assert!(validator.is_valid(&arguments));
     assert_eq!(
-        super::resource_selection::invocation_uri(&catalog, &[], &templates, arguments.clone())
-            .unwrap(),
+        crate::extensions::mcp_protocol::resource_selection::invocation_uri(
+            &catalog,
+            &[],
+            &templates,
+            arguments.clone()
+        )
+        .unwrap(),
         "https://example.com/items/a%2Fb?tags=one&tags=two"
     );
     assert_eq!(
-        super::resource_selection::invocation_uri(&catalog, &[], &[], arguments).unwrap_err(),
+        crate::extensions::mcp_protocol::resource_selection::invocation_uri(
+            &catalog,
+            &[],
+            &[],
+            arguments
+        )
+        .unwrap_err(),
         "mcp-resource-template-not-authorized"
     );
     assert_eq!(
-        super::resource_selection::invocation_uri(
+        crate::extensions::mcp_protocol::resource_selection::invocation_uri(
             &catalog,
             &[],
             &templates,
@@ -128,8 +146,13 @@ fn runtime_resource_parameters_keep_template_identity_and_rfc6570_authority() {
     }
     let over_budget = json!({"uriTemplate":templates[0],"parameters":{"id":"a".repeat(65536)}});
     assert_eq!(
-        super::resource_selection::invocation_uri(&catalog, &[], &templates, over_budget)
-            .unwrap_err(),
+        crate::extensions::mcp_protocol::resource_selection::invocation_uri(
+            &catalog,
+            &[],
+            &templates,
+            over_budget
+        )
+        .unwrap_err(),
         "mcp-resource-template-parameters-too-large"
     );
 }

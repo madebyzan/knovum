@@ -21,6 +21,14 @@ struct CloseRequest {
     showing_error: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize, ts_rs::TS)]
+#[ts(export_to = "core/")]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum WindowCloseAction {
+    Hide,
+    KeepOpen,
+}
+
 pub(crate) fn request<R: Runtime>(app: &AppHandle<R>) {
     let id = NEXT_REQUEST.fetch_add(1, Ordering::SeqCst);
     {
@@ -93,7 +101,7 @@ pub(crate) fn acknowledge_window_close(request_id: u64) -> Result<(), AppError> 
 pub(crate) async fn complete_window_close<R: Runtime>(
     app: AppHandle<R>,
     request_id: u64,
-    hide: bool,
+    action: WindowCloseAction,
 ) -> Result<(), AppError> {
     let mut pending = PENDING.lock().map_err(|_| state_unavailable())?;
     if pending
@@ -104,7 +112,7 @@ pub(crate) async fn complete_window_close<R: Runtime>(
     }
     *pending = None;
     drop(pending);
-    if !hide {
+    if !matches!(action, WindowCloseAction::Hide) {
         return Ok(());
     }
     let window = app.get_webview_window(MAIN_WINDOW_LABEL).ok_or_else(|| {

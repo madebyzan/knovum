@@ -2,8 +2,8 @@ use serde::Deserialize;
 
 use crate::{
     ai::{
+        contracts::TaskTarget,
         contracts::{ExecutionCapability, ProviderKind},
-        tasks::TaskTarget,
     },
     external_agents::ExternalAgentKind,
 };

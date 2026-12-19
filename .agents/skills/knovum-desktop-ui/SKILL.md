@@ -11,7 +11,7 @@ Read `DESIGN.md` first for Knovum's visual system, color/spacing tokens, dialog 
 
 1. **Composition API only**: `<script setup lang="ts">`, stay within the 280 non-blank line Vue budget, and keep templates declarative.
 2. **`exactOptionalPropertyTypes` hygiene**: when forwarding optional boolean props to Reka UI primitives (e.g., `TabsTrigger`, `SelectItem`), coerce `:disabled="item.disabled ?? false"`.
-3. **Never touch `@tauri-apps/*` in `.vue` or `presentation/`**: route desktop/IPC work through `src/foundation/ipc/invoke-command.ts` and `src/foundation/ipc/listen-event.ts`.
+3. **Never touch `@tauri-apps/*` anywhere under `src/` outside the desktop/IPC facades**: route desktop API calls through `src/foundation/desktop/*` and IPC calls through `src/foundation/ipc/invoke-command.ts`, `listen-event.ts`, and `channel.ts` (`presentation/` and `.vue` files must go through capability operations).
 4. **Testing Reka UI & Settings headers**:
    - Activate Reka UI `TabsTrigger` with `trigger("mousedown", { button: 0 })` (not `click`).
    - Stub `UiSettingsHeaderActions` in isolated unit mounts (`{ template: '<div><slot /></div>' }`) so teleported header pills/buttons render without `#settings-header-actions`.

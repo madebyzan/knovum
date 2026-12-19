@@ -7,8 +7,11 @@ export const shortcutHost = {
   platform: vi.fn<() => string>(() => "macos"),
   logError: vi.fn<(message: string) => Promise<void>>(),
 };
-export const osPlugin = { platform: shortcutHost.platform };
-export const logPlugin = { error: shortcutHost.logError };
+export const osPlugin = {
+  isMac: () => shortcutHost.platform() === "macos",
+  getHostPlatform: shortcutHost.platform,
+};
+export const logPlugin = { logDesktopError: shortcutHost.logError };
 
 export const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 

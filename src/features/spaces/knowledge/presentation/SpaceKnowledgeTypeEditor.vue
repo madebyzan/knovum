@@ -3,7 +3,7 @@ import { Plus, Trash2 } from "@lucide/vue";
 import { shallowRef, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { confirmAction } from "../../../../shared/ui/confirm-action";
+import { confirmAction } from "../../../../foundation/confirm-action/confirm-action";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDialog from "../../../../shared/ui/UiDialog.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";

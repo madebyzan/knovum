@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/vue-query";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
 import { useRecognizedText } from "../enrichment/use-recognized-text";
-import { listCurrentKnowledgeChunks } from "../knowledge/persistence/chunk-operations";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
+import { listCurrentKnowledgeChunks } from "../session/knowledge/persistence/chunk-operations";
 import type { SourceReaderKind } from "../session/source-reader-target";
 
 const CHUNK_READER_KINDS = new Set<SourceReaderKind>(["slides", "document", "code", "image"]);

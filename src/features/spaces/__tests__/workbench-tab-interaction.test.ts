@@ -24,7 +24,6 @@ vi.mock("../session/space-operations", () => ({
   markSpaceOpened: repository.markSpaceOpened,
   updateSpaceTitle: vi.fn<() => Promise<void>>(),
 }));
-vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
 vi.mock("../../../foundation/desktop/workspace-menu", () => ({
   syncWorkspaceMenuState: vi.fn<() => Promise<void>>(() => Promise.resolve()),
 }));

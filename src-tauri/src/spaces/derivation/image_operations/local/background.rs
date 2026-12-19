@@ -1,7 +1,7 @@
 use super::super::{output::CanonicalImage, source::SourceImage};
 use crate::{
     foundation::app_error::AppError,
-    local_resources::{model_catalog::LocalModelId, preparation},
+    local_resources::{model_catalog::LocalModelId, model_preparation},
     spaces::derivation::image_tensors,
 };
 use sha2::{Digest, Sha256};
@@ -15,7 +15,7 @@ pub(super) async fn execute(
     owner_id: &str,
     cancellation: &CancellationToken,
 ) -> Result<CanonicalImage, AppError> {
-    let resources = preparation::prepare_models_for_job(
+    let resources = model_preparation::prepare_models_for_job(
         app,
         model.preparation(),
         owner_id,

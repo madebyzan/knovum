@@ -10,14 +10,18 @@ use ts_rs::TS;
 const MAX_ACTIVITY_CHARS: usize = 96;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, TS)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
 #[ts(export_to = "spaces/RunActivity.ts")]
 pub enum RunActivity {
     Stage {
         stage: String,
         #[ts(optional)]
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        progress: Option<u8>,
+        progress_pct: Option<u8>,
     },
     Message {
         message: String,
@@ -47,7 +51,7 @@ pub(crate) fn get(run_id: &str) -> Option<RunActivity> {
     store().lock().ok().and_then(|map| map.get(run_id).cloned())
 }
 
-pub(crate) fn set_stage(run_id: &str, stage: &str, progress: Option<u8>) {
+pub(crate) fn set_stage(run_id: &str, stage: &str, progress_pct: Option<u8>) {
     let trimmed = stage.trim();
     if trimmed.is_empty() {
         return;
@@ -56,7 +60,7 @@ pub(crate) fn set_stage(run_id: &str, stage: &str, progress: Option<u8>) {
         run_id,
         RunActivity::Stage {
             stage: trimmed.to_owned(),
-            progress: progress.map(|value| value.min(100)),
+            progress_pct: progress_pct.map(|value| value.min(100)),
         },
     );
 }

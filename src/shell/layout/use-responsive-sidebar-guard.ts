@@ -3,12 +3,11 @@ import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue
 
 const MIN_MAIN_WORKSPACE_WIDTH = 480;
 
-export interface ResponsiveSidebarGuardOptions {
+interface ResponsiveSidebarGuardOptions {
   sidebarPinned: MaybeRefOrGetter<boolean>;
-  sidebarWidth: MaybeRefOrGetter<number>;
+  sidebarWidthPx: MaybeRefOrGetter<number>;
   rightSidebarOpen: MaybeRefOrGetter<boolean>;
-  rightSidebarWidth: MaybeRefOrGetter<number>;
-  closeSidebarPreview: () => void;
+  rightSidebarWidthPx: MaybeRefOrGetter<number>;
   closeRightSidebar: () => void;
 }
 
@@ -28,7 +27,7 @@ export function useResponsiveSidebarGuard(options: ResponsiveSidebarGuardOptions
     const viewportWidth = globalThis.innerWidth;
     if (!Number.isFinite(viewportWidth) || viewportWidth <= 0) return false;
     return (
-      viewportWidth - toValue(options.sidebarWidth) - toValue(options.rightSidebarWidth) <
+      viewportWidth - toValue(options.sidebarWidthPx) - toValue(options.rightSidebarWidthPx) <
       MIN_MAIN_WORKSPACE_WIDTH
     );
   }
@@ -39,10 +38,7 @@ export function useResponsiveSidebarGuard(options: ResponsiveSidebarGuardOptions
       return;
     }
     if (isBelowMainWorkspaceBudget()) {
-      if (!sidebarAutoCollapsed.value) {
-        sidebarAutoCollapsed.value = true;
-        options.closeSidebarPreview();
-      }
+      sidebarAutoCollapsed.value = true;
       return;
     }
     sidebarAutoCollapsed.value = false;

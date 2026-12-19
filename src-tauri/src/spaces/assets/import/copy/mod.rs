@@ -8,13 +8,13 @@ use sha2::{Digest, Sha256};
 use tokio_util::sync::CancellationToken;
 
 use crate::file_inspection::modified_millis;
-use crate::spaces::enrichment::ensure_active;
+use crate::spaces::assets::ensure_active;
 
 const BUFFER_BYTES: usize = 256 * 1024;
 
 pub struct CopiedResource {
     pub revision: String,
-    pub size: u64,
+    pub size_bytes: u64,
     pub modified_at: u64,
 }
 
@@ -26,10 +26,10 @@ pub fn copy_resource(
 ) -> Result<CopiedResource, String> {
     let metadata = fs::symlink_metadata(source).map_err(|error| error.to_string())?;
     reject_source(&metadata)?;
-    let (digest, size) = copy_file(source, target, cancellation, &mut on_bytes)?;
+    let (digest, size_bytes) = copy_file(source, target, cancellation, &mut on_bytes)?;
     Ok(CopiedResource {
         revision: format!("sha256:{digest}", digest = hex::encode(digest)),
-        size,
+        size_bytes,
         modified_at: modified_millis(&metadata)?,
     })
 }

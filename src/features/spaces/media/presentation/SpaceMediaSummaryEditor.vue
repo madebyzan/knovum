@@ -4,10 +4,10 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { ModelChoiceOption } from "../../../../foundation/ai/model-choice";
-import ModelChoiceTrigger from "../../../../foundation/ai/ModelChoiceTrigger.vue";
 import UiExpandableText from "../../../../shared/ui/UiExpandableText.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
+import ModelChoiceTrigger from "../../ai/presentation/ModelChoiceTrigger.vue";
 import { useNodeDraft } from "../../canvas/host/use-node-draft";
 
 const props = defineProps<{

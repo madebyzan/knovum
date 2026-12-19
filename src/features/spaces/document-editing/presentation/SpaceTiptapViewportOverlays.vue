@@ -4,8 +4,8 @@ import { computed, shallowRef, useTemplateRef } from "vue";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import SpaceCitationPreview from "../../knowledge/presentation/SpaceCitationPreview.vue";
-import type { useCitationHover } from "../../knowledge/presentation/use-citation-hover";
+import SpaceCitationPreview from "../../canvas/host/citations/SpaceCitationPreview.vue";
+import type { useCitationHover } from "../../canvas/host/citations/use-citation-hover";
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { formatWikiLinkDisplay, type WikiLinkAttrs } from "../../rich-text/tiptap-wikilink";

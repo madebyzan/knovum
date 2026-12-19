@@ -2,7 +2,7 @@ import { runCanvasSessionTransition } from "./canvas/editor-session";
 import { releaseEditorTabs } from "./editor-tab-lifecycle";
 import { removeWorkbenchNavigation } from "./navigation-history";
 import { prepareEditorSessionClose } from "./session-participants";
-import { releaseUnreferencedSpaces } from "./space-session-actions";
+import { releaseUnreferencedSpaces } from "./space-cache-reconciliation";
 import type { SpaceSessionContext } from "./space-session-context";
 import { enterWorkbenchTab } from "./workbench-navigation-actions";
 import {

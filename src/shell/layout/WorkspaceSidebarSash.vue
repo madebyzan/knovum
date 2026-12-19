@@ -5,8 +5,8 @@ const props = defineProps<{
   edge: "leading" | "trailing";
   controls: string;
   label: string;
-  width: number;
-  defaultWidth?: number;
+  widthPx: number;
+  defaultWidthPx?: number;
   geometry: { minWidthPx: number; maxWidthPx: number };
 }>();
 const emit = defineEmits<{
@@ -19,8 +19,8 @@ const emit = defineEmits<{
 const { begin, collapseArmed, dragging, end, keydown, move, reset } = useSidebarResize({
   edge: props.edge,
   geometry: props.geometry,
-  defaultWidthPx: props.defaultWidth,
-  width: () => props.width,
+  defaultWidthPx: props.defaultWidthPx,
+  width: () => props.widthPx,
   onResize: (value) => emit("resize", value),
   onCommit: () => emit("commit"),
   onCollapse: () => emit("collapse"),
@@ -42,7 +42,7 @@ const { begin, collapseArmed, dragging, end, keydown, move, reset } = useSidebar
     aria-orientation="vertical"
     :aria-controls="controls"
     :aria-label="label"
-    :aria-valuenow="width"
+    :aria-valuenow="widthPx"
     :aria-valuemin="geometry.minWidthPx"
     :aria-valuemax="geometry.maxWidthPx"
     :data-dragging="dragging || undefined"

@@ -15,9 +15,9 @@ use serde_json::Value;
 use tauri::{ipc::Channel, AppHandle};
 use tokio_util::sync::CancellationToken;
 
-use super::{action_execution::ExecutionAuthority, failure, source_inputs::SourceInput, stage};
+use super::{contracts::ExecutionAuthority, failure, source_inputs::SourceInput, stage};
 use crate::{
-    ai::{contracts::ExecutionCapability, settings, tasks::TaskTargetSelection},
+    ai::{contracts::ExecutionCapability, contracts::TaskTargetSelection, settings},
     foundation::app_error::AppError,
     spaces::{actions::catalog::parameters::RenderDocumentFormat, db},
 };

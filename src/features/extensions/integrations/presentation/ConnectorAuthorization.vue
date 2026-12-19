@@ -3,10 +3,10 @@ import { useQuery } from "@tanstack/vue-query";
 import { computed, onBeforeUnmount, onScopeDispose, reactive } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { confirmAction } from "../../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useSettingsLeaveContext } from "../../../../foundation/lifecycle/use-settings-leave-context";
 import type { ConnectorDefinition } from "../../../../shared/contracts/generated/extensions/ConnectorDefinition";
-import { confirmAction } from "../../../../shared/ui/confirm-action";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSecretInput from "../../../../shared/ui/UiSecretInput.vue";
 import { accountQuery } from "../../extension-queries";

@@ -3,8 +3,8 @@ import { Plus, X } from "@lucide/vue";
 import { nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { useNodeInlineTags } from "../../canvas/host/tags/use-node-inline-tags";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import { useNodeInlineTags } from "./use-node-inline-tags";
 
 const props = defineProps<{
   node: SpaceCanvasNode;

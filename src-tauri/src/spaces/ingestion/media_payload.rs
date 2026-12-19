@@ -5,7 +5,7 @@ use sha2::{Digest, Sha256};
 use tauri::AppHandle;
 use uuid::Uuid;
 
-use super::payload::{sanitize_tags, PreparedCapture, MAX_CODE_PREVIEW_BYTES};
+use super::contracts::{sanitize_tags, PreparedCapture, MAX_CODE_PREVIEW_BYTES};
 use crate::{
     file_inspection::{classify_file, inspect_file, ResourceClassification},
     foundation::{app_error::AppError, local_http::StreamedBodyFile},
@@ -101,7 +101,7 @@ fn finalize_streamed_capture_sync(
         .trim()
         .to_ascii_lowercase();
     let ext = infer_file_extension(&streamed.head_bytes, &mime, file_name.as_deref());
-    let size = streamed.size;
+    let size = streamed.size_bytes;
     let source_revision = format!("sha256:{}", streamed.sha256);
     let target = streamed
         .path()
@@ -109,7 +109,7 @@ fn finalize_streamed_capture_sync(
     streamed
         .persist_to(&target)
         .map_err(|error| error.to_string())?;
-    let result = classify_and_build_capture(
+    let result = build_capture_payload(
         &target,
         size,
         source_revision,
@@ -124,7 +124,7 @@ fn finalize_streamed_capture_sync(
     result
 }
 
-fn classify_and_build_capture(
+fn build_capture_payload(
     target: &Path,
     size_u64: u64,
     source_revision: String,
@@ -195,7 +195,7 @@ fn classify_and_build_capture(
             "assetPath": asset_path.clone(),
             "fileName": display_name,
             "previewLanguage": language,
-            "size": size,
+            "sizeBytes": size,
             "sourceRevision": source_revision,
         });
         if let Some(preview) = inspected.preview_text {
@@ -226,7 +226,7 @@ fn build_image_capture(
     title: String,
     asset_path: String,
     display_name: String,
-    size: i64,
+    size_bytes: i64,
     dims: Option<(i64, i64)>,
     source_revision: String,
 ) -> PreparedCapture {
@@ -235,7 +235,7 @@ fn build_image_capture(
         title,
         asset_path,
         display_name,
-        size,
+        size_bytes,
         source_revision,
         (320.0, 240.0),
     );
@@ -251,7 +251,7 @@ fn build_asset_capture(
     title: String,
     asset_path: String,
     display_name: String,
-    size: i64,
+    size_bytes: i64,
     source_revision: String,
     (width, height): (f64, f64),
 ) -> PreparedCapture {
@@ -265,7 +265,7 @@ fn build_asset_capture(
             "title": title,
             "assetPath": asset_path.clone(),
             "fileName": display_name,
-            "size": size,
+            "sizeBytes": size_bytes,
             "sourceRevision": source_revision,
         }),
         created_asset_path: Some(asset_path),

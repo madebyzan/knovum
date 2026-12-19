@@ -70,7 +70,7 @@ function onEmptyTrackClick(event: MouseEvent) {
           @click="onEmptyTrackClick"
         >
           <SpaceVideoTimelineText
-            v-for="item in project.textTrack.items"
+            v-for="item in project.textTrack.overlays"
             :key="item.id"
             :item="item"
             :editor="editor"

@@ -8,9 +8,9 @@ import {
   formatImagePlainCaption,
   isEditorialLayout,
   isRichCaptionLayout,
-  parseImageCardCaption,
+  parseImageGroupCaption,
   type ImageGroupLayout,
-} from "../../../../shared/rich-content/image-group-layout";
+} from "../../../../shared/rich-content/markdown/image-group-layout";
 
 const props = defineProps<{
   caption: string;
@@ -31,7 +31,7 @@ const descRef = useTemplateRef<HTMLTextAreaElement>("descRef");
 
 const isRich = computed(() => isRichCaptionLayout(props.layout));
 const isEditorial = computed(() => isEditorialLayout(props.layout));
-const parsed = computed(() => parseImageCardCaption(props.caption));
+const parsed = computed(() => parseImageGroupCaption(props.caption));
 const plain = computed(() => formatImagePlainCaption(props.caption));
 
 const focused = shallowRef(false);
@@ -65,7 +65,7 @@ function onFocusField() {
 }
 
 function commitRich(trimEdges: boolean) {
-  emit("updateAlt", formatImageCardCaption(draftTitle.value, draftDesc.value, trimEdges));
+  emit("updateAlt", formatImageCardCaption(draftTitle.value, draftDesc.value, { trimEdges }));
 }
 
 function onBlurRich() {

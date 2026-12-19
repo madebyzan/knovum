@@ -6,7 +6,7 @@ import { overlayScopeVisibleKey } from "../shared/contracts/overlay-scope-visibi
 import type { WorkspaceDefinition } from "../shared/contracts/workspace-definition";
 import { workspaceLayoutMotionKey } from "../shared/contracts/workspace-layout-motion";
 import FeatureErrorBoundary from "./FeatureErrorBoundary.vue";
-import type { WorkspaceEdges } from "./layout/use-workspace-edges";
+import type { WorkspaceEdges } from "./layout/workspace-edges";
 import WorkspaceLayout from "./layout/WorkspaceLayout.vue";
 import { useShellController } from "./use-shell-controller";
 
@@ -28,12 +28,12 @@ const {
   effectiveSidebarPinned,
   evaluateBudget,
   reclaimLeftSidebar,
-  sidebarWidth,
+  sidebarWidthPx,
   sidebarPreview,
   rightSidebarOpen,
   rightSidebarExpanded,
   rightSidebarContentMounted,
-  rightSidebarWidth,
+  rightSidebarWidthPx,
   commands,
   toggleSidebarFromControl,
   collapseSidebarFromSash,
@@ -43,11 +43,8 @@ const {
   setSidebarWidth,
   setRightSidebarWidth,
   persistLayout,
-  openSidebarPreview,
-  enterSidebarSurface,
-  leaveSidebarSurface,
-  armSidebarPreview,
-  scheduleSidebarPreviewClose,
+  enterSidebarPreviewZone,
+  leaveSidebarPreviewZone,
   closeSidebarPreview,
 } = useShellController(props.workspace, workspaceActive, (pane) => emit("openSettings", pane));
 function handleToggleSidebarFromControl() {
@@ -69,9 +66,9 @@ provide(
  * eliminating per-frame AppShell/WorkspaceLayout VNode diffs on heavy 100-1000+ node canvases.
  */
 const edges = computed<WorkspaceEdges>(() => ({
-  leading: effectiveSidebarPinned.value ? sidebarWidth.value : 0,
-  sidebar: effectiveSidebarPinned.value || sidebarPreview.value ? sidebarWidth.value : 0,
-  trailing: rightSidebarOpen.value ? rightSidebarWidth.value : 0,
+  leading: effectiveSidebarPinned.value ? sidebarWidthPx.value : 0,
+  sidebar: effectiveSidebarPinned.value || sidebarPreview.value ? sidebarWidthPx.value : 0,
+  trailing: rightSidebarOpen.value ? rightSidebarWidthPx.value : 0,
 }));
 provide(
   workspaceLayoutMotionKey,
@@ -82,7 +79,7 @@ provide(
 <template>
   <div
     v-if="!workspaceActive"
-    class="absolute inset-0 z-10 h-full min-h-0 w-full min-w-0 overflow-hidden bg-surface-canvas"
+    class="absolute inset-0 z-10 h-full min-h-0 w-full min-w-0 overflow-clip bg-surface-canvas"
   >
     <RouterView v-slot="{ Component }">
       <FeatureErrorBoundary :reset-key="route.fullPath">
@@ -94,7 +91,7 @@ provide(
   <div
     v-if="workspaceMounted"
     data-testid="workspace"
-    class="workspace absolute inset-0 flex h-full min-h-0 w-full min-w-0 overflow-hidden bg-surface-chrome transition-colors duration-220 ease-standard select-none"
+    class="workspace absolute inset-0 flex h-full min-h-0 w-full min-w-0 overflow-clip bg-surface-chrome transition-colors duration-220 ease-standard select-none"
     :class="{ 'opacity-0': !workspaceActive }"
     :aria-hidden="!workspaceActive"
     :inert="!workspaceActive"
@@ -102,12 +99,12 @@ provide(
     <WorkspaceLayout
       :workspace="workspace"
       :sidebar-pinned="effectiveSidebarPinned"
-      :sidebar-width="sidebarWidth"
+      :sidebar-width-px="sidebarWidthPx"
       :sidebar-preview="sidebarPreview"
       :right-sidebar-open="rightSidebarOpen"
       :right-sidebar-expanded="rightSidebarExpanded"
       :right-sidebar-content-mounted="rightSidebarContentMounted"
-      :right-sidebar-width="rightSidebarWidth"
+      :right-sidebar-width-px="rightSidebarWidthPx"
       :edges="edges"
       @toggle-sidebar="handleToggleSidebarFromControl"
       @collapse-sidebar="collapseSidebarFromSash"
@@ -118,11 +115,8 @@ provide(
       @set-right-sidebar-width="setRightSidebarWidth"
       @commit-layout="handleCommitLayout"
       @layout-motion-change="layoutMotionActive = $event"
-      @open-sidebar-preview="openSidebarPreview"
-      @enter-sidebar-surface="enterSidebarSurface"
-      @leave-sidebar-surface="leaveSidebarSurface"
-      @cancel-sidebar-preview="armSidebarPreview"
-      @schedule-sidebar-close="scheduleSidebarPreviewClose"
+      @enter-sidebar-preview-zone="enterSidebarPreviewZone"
+      @leave-sidebar-preview-zone="leaveSidebarPreviewZone"
       @close-sidebar-preview="closeSidebarPreview"
       @open-settings="(pane) => emit('openSettings', pane)"
     />

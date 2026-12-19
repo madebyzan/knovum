@@ -5,12 +5,12 @@ import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import type { SpaceNodeAnnotation } from "../../knowledge/annotations/annotation-operations";
+import type { SpaceNodeAnnotation } from "../../canvas/host/annotations/annotation-operations";
 import {
   ANNOTATION_HIGHLIGHT_SWATCHES,
   DEFAULT_COMMENT_COLOR,
-} from "../../knowledge/annotations/annotation-palette";
-import SpaceReadingAnnotation from "../../knowledge/annotations/SpaceReadingAnnotation.vue";
+} from "../../canvas/host/annotations/annotation-palette";
+import SpaceReadingAnnotation from "../../canvas/host/annotations/SpaceReadingAnnotation.vue";
 
 export interface SheetCommentDraft {
   sheet: string;

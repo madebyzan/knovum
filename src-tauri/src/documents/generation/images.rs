@@ -23,13 +23,10 @@ pub(super) struct Images(pub(super) BTreeMap<String, Image>, pub(super) Cell<usi
 
 impl Images {
     pub fn load(source: &DocumentSource) -> Result<Self, String> {
-        Self::from_sources_and_rendered(&source.images, &source.rendered_images)
+        Self::from_parts(&source.images, &source.rendered_images)
     }
 
-    pub fn from_sources_and_rendered(
-        sources: &[ImageSource],
-        rendered: &[RenderedImage],
-    ) -> Result<Self, String> {
+    pub fn from_parts(sources: &[ImageSource], rendered: &[RenderedImage]) -> Result<Self, String> {
         if sources.len().saturating_add(rendered.len()) > 2_000 {
             return Err("Document exceeds 2000 image resources".into());
         }

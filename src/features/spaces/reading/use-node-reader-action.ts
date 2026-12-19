@@ -1,7 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
-import { useSpaceProvenanceQuery } from "../knowledge/queries/use-space-provenance-query";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
+import { useSpaceProvenanceQuery } from "../session/knowledge/queries/use-space-provenance-query";
 import { isReadableSourceNode } from "../session/source-reader-target";
 import { useSpaceStore } from "../session/space-store";
 

@@ -3,6 +3,7 @@ import { cloneDeep, isEqual } from "es-toolkit";
 import { computed, onScopeDispose, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { confirmAction } from "../../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { updateMcpConnection } from "../../../../foundation/extensions/connection-operations";
 import { useSettingsLeaveContext } from "../../../../foundation/lifecycle/use-settings-leave-context";
@@ -10,7 +11,6 @@ import type { ConnectorDefinition } from "../../../../shared/contracts/generated
 import type { McpConnection } from "../../../../shared/contracts/generated/extensions/McpConnection";
 import type { McpConnectionCatalog } from "../../../../shared/contracts/generated/extensions/McpConnectionCatalog";
 import type { McpToolPermission } from "../../../../shared/contracts/generated/extensions/McpToolPermission";
-import { confirmAction } from "../../../../shared/ui/confirm-action";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import { useExtensionChanges } from "../../use-extension-changes";

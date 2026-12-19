@@ -8,9 +8,9 @@ import { formatBytes } from "../../../../shared/format/bytes";
 
 const SEPARATOR = " · ";
 
-export type ModelSpecLine = { key: string; label: string; value: string; icon?: Component | undefined };
+type ModelSpecLine = { key: string; label: string; value: string; icon?: Component | undefined };
 
-export type ModelSpecLabels = {
+type ModelSpecLabels = {
   referencesLabel: string;
   references: (count: number) => string;
   perImageSize: (size: string) => string;

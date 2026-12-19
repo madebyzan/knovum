@@ -1,14 +1,7 @@
 use crate::ai::contracts::ModelExecutionTarget;
 use crate::foundation::app_error::{AppError, AppResult};
 
-#[derive(Debug, Clone)]
-pub struct SecurityContext {
-    pub provider: String,
-    pub model: String,
-    pub endpoint: String,
-    pub api_key: Option<String>,
-    pub temperature: f64,
-}
+pub use crate::ai::contracts::SecurityContext;
 
 impl SecurityContext {
     pub async fn from_target(target: &ModelExecutionTarget) -> AppResult<Self> {

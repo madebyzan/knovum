@@ -13,19 +13,19 @@ const broken = node("broken", { kind: "image", processingState: "failed" });
 const emptyNote = node("note", { kind: "note", plainText: "  " });
 
 it("pins what can be read, waits for what is still arriving, and refuses what never will be", () => {
-  expect(readReference(photo, false)).toEqual({
+  expect(readReference(photo, "idle")).toEqual({
     state: "ready",
     source: { nodeId: "photo", title: "photo", sourceRevision: "asset:1", revisionBasis: "asset" },
   });
-  expect(readReference(arriving, false)).toEqual({ state: "preparing" });
-  expect(readReference(emptyNote, true)).toEqual({ state: "preparing" });
-  expect(readReference(broken, false)).toEqual({ state: "unreadable" });
-  expect(readReference(emptyNote, false)).toEqual({ state: "unreadable" });
+  expect(readReference(arriving, "idle")).toEqual({ state: "preparing" });
+  expect(readReference(emptyNote, "working")).toEqual({ state: "preparing" });
+  expect(readReference(broken, "idle")).toEqual({ state: "unreadable" });
+  expect(readReference(emptyNote, "idle")).toEqual({ state: "unreadable" });
 });
 
 it("pins every reference or none, so a Run never reads part of what was asked", () => {
-  const ready = readReference(photo, false);
+  const ready = readReference(photo, "idle");
   expect(pinnedReferences([ready])).toHaveLength(1);
   expect(pinnedReferences([])).toEqual([]);
-  expect(pinnedReferences([ready, readReference(arriving, false)])).toBeUndefined();
+  expect(pinnedReferences([ready, readReference(arriving, "idle")])).toBeUndefined();
 });

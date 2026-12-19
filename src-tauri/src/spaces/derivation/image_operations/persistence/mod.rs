@@ -8,14 +8,14 @@ use crate::foundation::app_error::AppError;
 use crate::spaces::{
     db,
     derivation::{inputs, pending_output, source_validation, CompletedDerivationOutput},
-    knowledge::model::revision,
+    knowledge::revision,
 };
 
 pub async fn start(
     app: &AppHandle,
     request: &DeriveImageRequest,
     engine: &str,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
 ) -> Result<(), AppError> {
     validation::request(request)?;
     let pool = db::pool(app).await?;
@@ -80,7 +80,7 @@ pub async fn complete(
     app: &AppHandle,
     request: &DeriveImageRequest,
     image: CanonicalImage,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<CompletedDerivationOutput, AppError> {
     let pool = db::pool(app).await?;
@@ -98,7 +98,7 @@ async fn complete_persistence(
     request: &DeriveImageRequest,
     image: &CanonicalImage,
     path: &Path,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<CompletedDerivationOutput, AppError> {
     let mut tx = db::begin_write(pool).await?;
@@ -158,7 +158,7 @@ async fn persist(
     crate::spaces::assets::published_asset::PublishedAsset {
         path: &asset_path,
         revision: image.digest.clone(),
-        size: Some(image.png.len() as u64),
+        size_bytes: Some(image.png.len() as u64),
         // An image is its own cover; the canvas renders the file itself.
         cover: None,
     }
@@ -178,11 +178,7 @@ async fn persist(
             serde_json::json!({"encoding":"relative-inverse-depth-u16-v1","modelSpecId":spec_id}),
         );
     }
-    request
-        .operation
-        .action()
-        .output()
-        .inherit(payload, source)?;
+    derived_output_for_action(request.operation.action()).inherit(payload, source)?;
     revision::apply(payload)?;
     crate::spaces::knowledge::validation::validate_node(tx, &request.space_id, "image", payload)
         .await?;
@@ -197,6 +193,21 @@ async fn persist(
         .await
         .map_err(db::sql_error)?;
     Ok(())
+}
+
+pub(crate) const fn derived_output_for_action(
+    action: super::contracts::ImageAction,
+) -> crate::spaces::derivation::inheritance::DerivedOutput {
+    use super::contracts::ImageAction;
+    use crate::spaces::derivation::inheritance::DerivedOutput;
+    match action {
+        ImageAction::Upscale => DerivedOutput::UpscaledImage,
+        ImageAction::RemoveBackground => DerivedOutput::BackgroundRemovedImage,
+        ImageAction::ExtractSelection => DerivedOutput::ExtractedObject,
+        ImageAction::GenerateDepth => DerivedOutput::DepthMap,
+        ImageAction::GenerateAngle => DerivedOutput::NewView,
+        ImageAction::RemoveObject => DerivedOutput::ObjectRemovedImage,
+    }
 }
 
 #[cfg(test)]

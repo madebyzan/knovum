@@ -3,10 +3,9 @@ use std::path::{Path, PathBuf};
 use sqlx::{Sqlite, Transaction};
 use tokio_util::sync::CancellationToken;
 
-use super::publication::dimensions;
 use crate::{
     external_agents::artifacts as agent_artifacts,
-    spaces::{assets, db, enrichment, nodes::contracts::InsertNode, structure},
+    spaces::{assets, db, enrichment, nodes::InsertNode, structure},
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -32,6 +31,17 @@ impl PathRole {
             "embedded" => Ok(Self::Embedded),
             _ => Err("Invalid staged Agent output path role".into()),
         }
+    }
+}
+
+fn dimensions(kind: &str) -> (f64, f64) {
+    match kind {
+        "image" => (256.0, 156.0),
+        "video" => (304.0, 170.0),
+        "audio" => (288.0, 80.0),
+        "markdown" => (260.0, 184.0),
+        "code" => (304.0, 224.0),
+        _ => (256.0, 192.0),
     }
 }
 

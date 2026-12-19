@@ -1,5 +1,5 @@
 pub(crate) mod concurrency;
-mod decisions;
+pub(crate) mod decisions;
 pub(crate) mod interactions;
 pub(crate) mod intervention;
 pub(crate) mod local_actions;

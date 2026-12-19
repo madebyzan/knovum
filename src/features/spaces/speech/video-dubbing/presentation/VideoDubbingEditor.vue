@@ -10,21 +10,21 @@ import {
 import type { SpeechProjectSnapshot } from "../../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type { VoiceLibraryRevision } from "../../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
-import type { SpeechSegmentedTabItem } from "../../../../../shared/ui/UiSegmentedTabs.vue";
+import type { UiSegmentedTabOption } from "../../../../../shared/ui/UiSegmentedTabs.vue";
 import {
   LABEL_KEY_BY_TRANSLATION_TARGET,
   TRANSLATION_TARGETS,
   type TranslationTarget,
 } from "../../../ai/translation";
-import PronunciationLexiconEditor from "../../shared/presentation/PronunciationLexiconEditor.vue";
+import PronunciationLexiconEditor from "../../studio/presentation/PronunciationLexiconEditor.vue";
 import type {
   SpeechEditorBusyEmits,
   SpeechEditorEmits,
-} from "../../shared/presentation/speech-editor-contract";
-import SpeechEditorPage from "../../shared/presentation/SpeechEditorPage.vue";
-import SpeechEditorTabs from "../../shared/presentation/SpeechEditorTabs.vue";
-import SpeechSettingsDisclosure from "../../shared/presentation/SpeechSettingsDisclosure.vue";
-import { useSpeechMediaSources } from "../../shared/use-speech-media-sources";
+} from "../../studio/presentation/speech-editor-contract";
+import SpeechEditorPage from "../../studio/presentation/SpeechEditorPage.vue";
+import SpeechEditorTabs from "../../studio/presentation/SpeechEditorTabs.vue";
+import SpeechSettingsDisclosure from "../../studio/presentation/SpeechSettingsDisclosure.vue";
+import { useSpeechMediaSources } from "../../studio/use-speech-media-sources";
 import { useVideoDubbingDraft } from "../use-video-dubbing-draft";
 import VideoDubbingLines from "./VideoDubbingLines.vue";
 import VideoDubbingMixSettings from "./VideoDubbingMixSettings.vue";
@@ -57,7 +57,7 @@ const draft = useVideoDubbingDraft(
   () => props.project,
   () => props.voices,
 );
-const pages = computed<SpeechSegmentedTabItem[]>(() => [
+const pages = computed<UiSegmentedTabOption[]>(() => [
   {
     value: "script",
     label: t("spaces.speech.project.script.label"),
@@ -119,7 +119,7 @@ function previewLine(text: string, voiceRevisionId: string, instruction?: string
 <template>
   <SpeechEditorTabs
     v-model="page"
-    :items="pages"
+    :tabs="pages"
     :label="t('spaces.speech.project.editorSections')"
     :invalid-page="!draft.lexicon.isValid.value ? 'mixing' : undefined"
   >

@@ -174,7 +174,7 @@ fn export_spaces_values(spaces_output: &Path) -> Result<(), String> {
             "tag": crate::spaces::knowledge::validation::visual::MAX_TAG,
         }),
         serde_json::to_value(
-            crate::spaces::nodes::CONTENT_FOOTPRINTS
+            crate::spaces::structure::content_size::FOOTPRINTS
                 .into_iter()
                 .collect::<std::collections::BTreeMap<_, _>>(),
         )

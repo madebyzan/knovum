@@ -52,7 +52,7 @@ describe("video edit project contract", () => {
       sourceWidth: 1280,
       sourceHeight: 720,
       videoTrack: { clips: [{ id: "clip", assetId: "source", startMs: 0, endMs: 1_000 }] },
-      textTrack: { items: [] },
+      textTrack: { overlays: [] },
       transform: { rotation: 0, flipHorizontal: false, flipVertical: false },
     };
     expect(videoEditProjectSchema.safeParse(legacy).success).toBe(false);
@@ -72,16 +72,16 @@ describe("video edit project contract", () => {
   it("clamps overlay text to the timeline and drops what no longer fits", () => {
     const style = defaultTextStyle("Arial");
     const project = addTextOverlay(source(), 9_500, style, "Closing");
-    expect(project.textTrack.items[0]).toMatchObject({ startMs: 9_500, endMs: 10_000 });
+    expect(project.textTrack.overlays[0]).toMatchObject({ startMs: 9_500, endMs: 10_000 });
     const shortened = structuredClone(project);
     shortened.videoTrack.clips[0]!.sourceOutMs = 9_550;
-    expect(commitProject(shortened).textTrack.items).toEqual([]);
+    expect(commitProject(shortened).textTrack.overlays).toEqual([]);
   });
 
   it("preserves overlay whitespace across the persistence boundary", () => {
     const text = "  Opening title\nSecond line  ";
     const project = addTextOverlay(source(), 0, defaultTextStyle("Arial"), text);
-    expect(videoEditProjectSchema.parse(project).textTrack.items[0]!.text).toBe(text);
+    expect(videoEditProjectSchema.parse(project).textTrack.overlays[0]!.text).toBe(text);
   });
 
   it("keeps the last clip so a project always has media to show", () => {

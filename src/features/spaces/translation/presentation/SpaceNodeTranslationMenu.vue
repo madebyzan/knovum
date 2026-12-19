@@ -54,7 +54,7 @@ const open = shallowRef(false);
     <template #trigger>
       <SpaceCanvasMenuTrigger :label="t('spaces.translation.action')">
         <Languages class="size-4 shrink-0" :stroke-width="1.6" />
-        <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(Boolean(compact))]">{{
+        <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]">{{
           t("spaces.translation.action")
         }}</span>
       </SpaceCanvasMenuTrigger>

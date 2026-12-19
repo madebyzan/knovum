@@ -210,15 +210,15 @@ fn a_background_removal_worker_reserves_its_own_models_peak() {
 #[test]
 fn a_background_removal_models_advertised_machine_admits_its_peak() {
     use crate::local_resources::{
-        model_catalog::MODELS,
-        model_metadata::{metadata, LocalModelMemory},
+        manifest::metadata_for,
+        model_catalog::{descriptors::LocalModelMemory, MODELS},
     };
     for model in MODELS {
         let Some(segmentation) = model.segmentation() else {
             continue;
         };
         let peak = segmentation.spec().peak_memory_gib * GIB;
-        let smallest = match metadata(*model).memory {
+        let smallest = match metadata_for(*model).memory {
             // `Any` promises the smallest machine Knovum supports.
             LocalModelMemory::Any => 8 * GIB,
             LocalModelMemory::QualifiedOnGib(gib) => gib * GIB,

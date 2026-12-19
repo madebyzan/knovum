@@ -135,13 +135,10 @@ def append_messages(
     for message in source:
         if isinstance(message, HumanMessage) and message.id and message.id.startswith("input:"):
             input_ids[message.id] = None
-        if (
-            isinstance(message, AIMessage)
-            and message.id
-            and not message.id.startswith("history:")
-            and visible_text(message)
-        ):
-            messages[message.id] = AgentProjectedMessage(message_id=message.id, text=visible_text(message))
+        if isinstance(message, AIMessage) and message.id and not message.id.startswith("history:"):
+            text = visible_text(message)
+            if text:
+                messages[message.id] = AgentProjectedMessage(message_id=message.id, text=text)
 
 
 class ProjectionPublisher:

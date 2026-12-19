@@ -2,101 +2,11 @@ use std::{fs, path::PathBuf};
 
 use super::{
     access::{asset_directory, authorize_spaces_asset},
-    snapshot_to_imported, PreparedAsset,
+    preview_paths,
 };
-use crate::{
-    file_inspection::{inspect_file, modified_millis},
-    foundation::file_revision::content_revision,
-    spaces::previews,
-};
-
-pub struct RefreshedAsset {
-    pub asset: Option<PreparedAsset>,
-    pub size: Option<u64>,
-    pub modified_at: Option<u64>,
-}
-
-pub struct RefreshAssetRequest {
-    pub source: PathBuf,
-    pub file_name: String,
-    pub known_revision: Option<String>,
-    pub known_size: Option<u64>,
-    pub known_modified_at: Option<u64>,
-}
-
-pub(crate) fn inspect_managed_asset(
-    app: &tauri::AppHandle,
-    source: &std::path::Path,
-    file_name: &str,
-    cancellation: &tokio_util::sync::CancellationToken,
-) -> Result<PreparedAsset, String> {
-    let canonical = authorize_spaces_asset(app, source)?;
-    let revision = content_revision(&canonical)?;
-    let mut asset = snapshot_to_imported(inspect_file(&canonical, file_name)?, revision.clone())?;
-    previews::enrich_visual(app, &canonical, &mut asset, cancellation)?;
-    crate::spaces::enrichment::content::extract(
-        app,
-        &canonical,
-        &revision,
-        &mut asset,
-        cancellation,
-    )?;
-    Ok(asset)
-}
-
-pub fn refresh_asset(
-    app: &tauri::AppHandle,
-    request: RefreshAssetRequest,
-) -> Result<RefreshedAsset, String> {
-    let canonical = authorize_spaces_asset(app, &request.source)?;
-    let metadata = file_metadata(&canonical)?;
-    if metadata == (request.known_size, request.known_modified_at) && canonical.is_file() {
-        return Ok(RefreshedAsset::unchanged(metadata));
-    }
-    let revision = content_revision(&canonical)?;
-    if request.known_revision.as_deref() == Some(revision.as_str()) {
-        return Ok(RefreshedAsset::unchanged(metadata));
-    }
-    let mut asset = snapshot_to_imported(
-        inspect_file(&canonical, &request.file_name)?,
-        revision.clone(),
-    )?;
-    let cancellation = tokio_util::sync::CancellationToken::new();
-    previews::enrich_visual(app, &canonical, &mut asset, &cancellation)?;
-    crate::spaces::enrichment::content::extract(
-        app,
-        &canonical,
-        &revision,
-        &mut asset,
-        &cancellation,
-    )?;
-    Ok(RefreshedAsset {
-        size: asset.size,
-        modified_at: asset.modified_at,
-        asset: Some(asset),
-    })
-}
-
-impl RefreshedAsset {
-    fn unchanged((size, modified_at): (Option<u64>, Option<u64>)) -> Self {
-        Self {
-            asset: None,
-            size,
-            modified_at,
-        }
-    }
-}
-
-fn file_metadata(source: &std::path::Path) -> Result<(Option<u64>, Option<u64>), String> {
-    if !source.is_file() {
-        return Ok((None, None));
-    }
-    let metadata = fs::metadata(source).map_err(|error| error.to_string())?;
-    Ok((Some(metadata.len()), Some(modified_millis(&metadata)?)))
-}
 
 pub fn open_asset(app: &tauri::AppHandle, source: PathBuf) -> Result<(), String> {
-    crate::desktop::associated_app::open(app, &authorize_spaces_asset(app, &source)?)
+    crate::platform_os::associated_app::open(app, &authorize_spaces_asset(app, &source)?)
 }
 
 /// Removes an asset and what was generated from it. An asset that is not there is already removed:
@@ -110,7 +20,7 @@ pub fn remove_asset(app: &tauri::AppHandle, source: PathBuf) -> Result<(), Strin
     }
     let canonical = authorize_spaces_asset(app, &source)?;
     let parent = canonical.parent().map(PathBuf::from);
-    previews::remove_generated(app, &canonical)?;
+    preview_paths::remove_generated_previews(app, &canonical)?;
     if canonical.is_dir() {
         fs::remove_dir_all(&canonical).map_err(|error| error.to_string())?;
     } else {

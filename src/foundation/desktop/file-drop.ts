@@ -1,11 +1,12 @@
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { error as logError } from "@tauri-apps/plugin-log";
-import { platform, type Platform } from "@tauri-apps/plugin-os";
 
 import { formatErrorDiagnostic } from "../errors/error-format";
+import type { UnlistenFn } from "../ipc/listen-event";
+import { getHostPlatform, type HostPlatform } from "./host-platform";
+import { logDesktopError } from "./logger";
 
-export interface DragDropPosition {
+interface DragDropPosition {
   x: number;
   y: number;
 }
@@ -23,7 +24,7 @@ export function isFileDropInside(
   );
 }
 
-export interface FileDropHandlers {
+interface FileDropHandlers {
   hover?(active: boolean, position?: DragDropPosition): void;
   drop(payload: FileDrop): void | Promise<void>;
 }
@@ -35,7 +36,7 @@ export interface FileDropHandlers {
  */
 export function normalizeDragPosition(
   position: DragDropPosition,
-  currentPlatform: Platform,
+  currentPlatform: HostPlatform,
   scaleFactor: number,
 ): DragDropPosition {
   if (currentPlatform !== "windows") return position;
@@ -48,9 +49,9 @@ const NOOP_DISPOSER = () => {};
  * Listens for Tauri Webview drag-and-drop events with viewport-normalized coordinates.
  * Automatically synchronizes display scale factor changes on Windows (WebView2).
  */
-export async function listenForFileDrops(handlers: FileDropHandlers): Promise<() => void> {
+export async function listenFileDrops(handlers: FileDropHandlers): Promise<UnlistenFn> {
   const window = getCurrentWindow();
-  const currentPlatform = platform();
+  const currentPlatform = getHostPlatform();
   let scaleFactor = 1;
   let unlistenScale = NOOP_DISPOSER;
 
@@ -71,7 +72,7 @@ export async function listenForFileDrops(handlers: FileDropHandlers): Promise<()
     };
     void Promise.resolve()
       .then(() => handlers.drop(drop))
-      .catch((err) => logError(`File drop handler failed: ${formatErrorDiagnostic(err)}`));
+      .catch((err) => logDesktopError(`File drop handler failed: ${formatErrorDiagnostic(err)}`));
   };
 
   const unlistenDrop = await getCurrentWebview().onDragDropEvent(({ payload }) => {

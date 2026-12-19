@@ -7,8 +7,8 @@ import type { SpeechSourceSeparationPublication } from "../../../../../shared/co
 import type { VideoDubbingOutputConfig } from "../../../../../shared/contracts/generated/spaces/VideoDubbingOutputConfig";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
-import { useSpeechMediaSources } from "../../shared/use-speech-media-sources";
 import { useSourceSeparationsQuery } from "../../source-separation/use-source-separations-query";
+import { useSpeechMediaSources } from "../../studio/use-speech-media-sources";
 import { usesAutoVideoBackground } from "../video-background-selection";
 
 const props = defineProps<{ spaceId: string; config: VideoDubbingOutputConfig; disabled: boolean }>();

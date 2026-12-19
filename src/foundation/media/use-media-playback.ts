@@ -118,12 +118,12 @@ export function useMediaPlayback(
     playing.value = !playing.value;
   }
 
-  async function seekTo(positionMs: number, autoplay = true) {
+  async function seekTo(positionMs: number, seekOptions?: { autoplay?: boolean }) {
     const element = await ensureReady();
     const maxSeconds =
       Number.isFinite(element.duration) && element.duration > 0 ? element.duration : Number.POSITIVE_INFINITY;
     element.currentTime = clamp(positionMs / 1000, 0, maxSeconds);
-    if (!autoplay) return;
+    if (seekOptions?.autoplay === false) return;
     if (playing.value) void element.play().catch(() => {});
     else playing.value = true;
   }

@@ -26,7 +26,7 @@ export const LOCAL_GATEWAY_QUERY_KEYS = {
   spaces: ["settings", "localGateway", "spaces"] as const,
 };
 
-export function getLocalGatewayStatus(): Promise<LocalGatewayStatus> {
+export function loadLocalGatewayStatus(): Promise<LocalGatewayStatus> {
   return invokeCommand<LocalGatewayStatus>("plugin:local-gateway|get_status");
 }
 
@@ -66,7 +66,7 @@ export function createGatewayPairingChallenge(
   });
 }
 
-export function getGatewayPairingChallenge(): Promise<PairingChallenge | null> {
+export function loadGatewayPairingChallenge(): Promise<PairingChallenge | null> {
   return invokeCommand<PairingChallenge | null>("plugin:local-gateway|get_pairing_challenge");
 }
 
@@ -75,14 +75,14 @@ export function cancelGatewayPairingChallenge(): Promise<void> {
 }
 
 export function listGatewayAuditLog(limit = 50): Promise<GatewayAuditEvent[]> {
-  return invokeCommand<GatewayAuditEvent[]>("plugin:local-gateway|list_audit_logs", { limit });
+  return invokeCommand<GatewayAuditEvent[]>("plugin:local-gateway|list_audit_events", { limit });
 }
 
 export function clearGatewayAuditLog(): Promise<void> {
   return invokeCommand<void>("plugin:local-gateway|clear_audit_log");
 }
 
-export function getPendingOAuthAuthorization(): Promise<PendingOAuthAuthorization | null> {
+export function loadPendingOAuthAuthorization(): Promise<PendingOAuthAuthorization | null> {
   return invokeCommand<PendingOAuthAuthorization | null>(
     "plugin:local-gateway|get_pending_oauth_authorization",
   );

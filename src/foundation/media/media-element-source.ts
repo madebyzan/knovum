@@ -1,9 +1,10 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { withQuery } from "ufo";
+
+import { toDesktopAssetUrl } from "../desktop/asset-url";
 
 export function versionedMediaSource(path?: string, version?: string | number) {
   if (!path) return undefined;
-  const source = convertFileSrc(path);
+  const source = toDesktopAssetUrl(path);
   return version ? withQuery(source, { v: String(version) }) : source;
 }
 

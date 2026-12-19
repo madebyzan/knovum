@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { isFileDropInside, listenForFileDrops } from "../../../../../foundation/desktop/file-drop";
+import { isFileDropInside, listenFileDrops } from "../../../../../foundation/desktop/file-drop";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import { createAsyncDisposer } from "../../../../../foundation/lifecycle/async-disposer";
 import type { SpaceImportSourceAccess } from "../../../assets/asset-operations";
@@ -15,14 +15,14 @@ import { pasteSpaceClipboard } from "../../../clipboard/paste";
 import { scheduleSpaceAssetProcessing } from "../../../enrichment/processing-scheduler";
 import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
 import { pasteSpaceClipboardAt } from "../../../session/canvas/selection-actions";
+import { importDroppedFiles } from "../../../session/import/drop";
+import { importSpaceBatch, type SpaceImportBatchOutcome } from "../../../session/import/import-batch";
+import { spaceImportContext } from "../../../session/import/import-context";
+import { noteFromPlainText } from "../../../session/import/text-import";
 import { useSpaceStore } from "../../../session/space-store";
 import { captureSpaceUrl } from "../../urls/capture-url";
 import { classifySpaceUrl } from "../../urls/classify-url";
 import { urlCaptureContext } from "../../urls/url-capture-context";
-import { importDroppedFiles } from "../drop";
-import { importSpaceBatch, type SpaceImportBatchOutcome } from "../import-batch";
-import { spaceImportContext } from "../import-context";
-import { noteFromPlainText } from "../text-import";
 
 export function useSpaceCanvasImports(dropTarget: MaybeRefOrGetter<HTMLElement | null>) {
   const store = useSpaceStore();
@@ -138,7 +138,7 @@ export function useSpaceCanvasImports(dropTarget: MaybeRefOrGetter<HTMLElement |
   onMounted(() => {
     void fileDropListener
       .attach(
-        listenForFileDrops({
+        listenFileDrops({
           hover(active, position) {
             fileHover.value =
               active && operations.allows("create") && isFileDropInside(toValue(dropTarget), position);

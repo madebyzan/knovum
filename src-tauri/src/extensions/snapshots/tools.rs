@@ -29,9 +29,11 @@ pub(super) fn project(
         CatalogSelection::Package => package_choices(connection, &catalog),
     };
     let mut tools = Vec::new();
-    let resource_uris = super::super::mcp::resource_selection::uris(&catalog, &selection)?;
-    let prompt_schema =
-        super::super::mcp::resource_selection::prompt_schema(&catalog, &selection.prompt_names);
+    let resource_uris = super::super::mcp_protocol::resource_selection::uris(&catalog, &selection)?;
+    let prompt_schema = super::super::mcp_protocol::resource_selection::prompt_schema(
+        &catalog,
+        &selection.prompt_names,
+    );
     if selection
         .tool_names
         .iter()
@@ -77,7 +79,7 @@ pub(super) fn project(
         });
     }
     if !resource_uris.is_empty() || !resource_templates.is_empty() {
-        let schema = super::super::mcp::resource_selection::resource_schema(
+        let schema = super::super::mcp_protocol::resource_selection::resource_schema(
             &resource_uris,
             &resource_templates,
         )?;

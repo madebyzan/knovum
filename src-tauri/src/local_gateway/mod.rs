@@ -1,8 +1,5 @@
 mod audit;
-mod bridge_capture;
-mod bridge_http;
-mod bridge_knowledge;
-mod bridge_routes;
+mod bridge;
 mod commands;
 pub(crate) mod contracts;
 mod credentials;
@@ -57,7 +54,7 @@ pub(crate) fn plugin() -> TauriPlugin<Wry> {
             commands::create_pairing_challenge,
             commands::get_pairing_challenge,
             commands::cancel_pairing_challenge,
-            commands::list_audit_logs,
+            commands::list_audit_events,
             commands::clear_audit_log,
             commands::get_pending_oauth_authorization,
             commands::decide_oauth_authorization,

@@ -8,6 +8,9 @@ mod staging;
 mod updates;
 
 pub(crate) use contracts::{ExternalAgentSessionBinding, StartExternalConversationRequest};
+pub(crate) use runtime::mcp_binding::{
+    register_starter as register_mcp_starter, BoxFuture as McpBoxFuture, ExternalAgentMcpBinding,
+};
 pub(crate) use runtime::AgentTurn;
 
 pub(crate) fn recover(app: tauri::AppHandle) {

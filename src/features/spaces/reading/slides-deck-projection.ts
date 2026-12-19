@@ -1,5 +1,4 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
-
+import { toDesktopAssetUrl } from "../../../foundation/desktop/asset-url";
 import type { KnowledgeChunk } from "../model/knowledge/schema/persisted-chunk";
 import type { SpaceFilePayload } from "../model/nodes/node-payload";
 
@@ -55,7 +54,7 @@ function collectSlideVisuals(
       slide.seenImageIds.add(resource.id);
       slide.images.push({
         id: resource.id,
-        src: convertFileSrc(resource.path),
+        src: toDesktopAssetUrl(resource.path),
         width: resource.width,
         height: resource.height,
       });

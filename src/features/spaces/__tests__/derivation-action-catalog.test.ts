@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { CREATION_INTENT_DEFINITIONS } from "../actions/catalog/creation-intent-definitions";
 import { createSpaceNode } from "../canvas/core/node";
-import { creationIntentCatalog } from "../derivation/catalog/creation-intent-catalog";
-import { CREATION_INTENT_DEFINITIONS } from "../derivation/catalog/creation-intent-definitions";
+import { creationIntentCatalog } from "../derivation/creation-intent-catalog";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
 import { transcriptFixture } from "./support/media-transcript-fixture";
 

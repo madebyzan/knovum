@@ -14,7 +14,7 @@ use crate::{
 
 pub(super) async fn generate(
     app: &AppHandle,
-    selection: ai::tasks::TaskTargetSelection,
+    selection: ai::contracts::TaskTargetSelection,
     knowledge: &Value,
     progress: &Channel<MediaTranscriptionProgress>,
     cancellation: &CancellationToken,
@@ -36,7 +36,7 @@ pub(super) async fn generate(
 
 pub(super) async fn generate_with(
     executor: &impl TaskExecutor,
-    target: ai::tasks::TaskExecutionTarget,
+    target: ai::contracts::TaskExecutionTarget,
     knowledge: &Value,
     progress: &Channel<MediaTranscriptionProgress>,
     cancellation: &CancellationToken,

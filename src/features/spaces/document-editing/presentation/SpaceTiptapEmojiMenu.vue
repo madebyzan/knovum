@@ -18,9 +18,9 @@ const { positionStyle, handleItemPointerMove } = useSuggestionMenuPosition({
   rect: () => state.value.rect,
   refreshPosition: () => props.controller.refreshPosition(),
   onSelectIndex: (index) => props.controller.selectIndex(index),
-  width: 288,
-  maxHeight: 280,
-  fallbackHeight: 240,
+  widthPx: 288,
+  maxHeightPx: 280,
+  fallbackHeightPx: 240,
   indexAttribute: "data-emoji-index",
 });
 </script>

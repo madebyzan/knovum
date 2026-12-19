@@ -1,13 +1,13 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { debounce } from "es-toolkit";
 import { onScopeDispose, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { logDesktopError } from "../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../foundation/errors/error-format";
 import { usePreferencesStore } from "../../foundation/preferences/preferences-store";
 import { preferenceDefaults } from "../../shared/contracts/generated/core/contract-values";
-import { PANEL_MOTION } from "./use-workspace-edges";
+import { PANEL_MOTION } from "./workspace-edges";
 
 const PERSIST_DEBOUNCE_MS = PANEL_MOTION.durationMs + 60;
 
@@ -18,23 +18,23 @@ export function useWorkbenchLayoutPreferences() {
   const sidebarPinned = shallowRef(
     restore ? preferences.workbench.sidebarVisible : preferenceDefaults.workbench.sidebarVisible,
   );
-  const sidebarWidth = shallowRef(preferences.workbench.sidebarWidth);
+  const sidebarWidthPx = shallowRef(preferences.workbench.sidebarWidthPx);
   const rightSidebarOpen = shallowRef(
     restore ? preferences.workbench.rightSidebarVisible : preferenceDefaults.workbench.rightSidebarVisible,
   );
-  const rightSidebarWidth = shallowRef(preferences.workbench.rightSidebarWidth);
+  const rightSidebarWidthPx = shallowRef(preferences.workbench.rightSidebarWidthPx);
 
   function commitPersist() {
     void preferences
       .setWorkbenchLayout({
         sidebarVisible: sidebarPinned.value,
-        sidebarWidth: sidebarWidth.value,
+        sidebarWidthPx: sidebarWidthPx.value,
         rightSidebarVisible: rightSidebarOpen.value,
-        rightSidebarWidth: rightSidebarWidth.value,
+        rightSidebarWidthPx: rightSidebarWidthPx.value,
       })
       .catch((error) => {
         toast.error(t("shell.layout.saveFailed"), { id: "workbench-layout-save-failed" });
-        return logError(`Failed to save workbench layout: ${formatErrorDiagnostic(error)}`);
+        return logDesktopError(`Failed to save workbench layout: ${formatErrorDiagnostic(error)}`);
       });
   }
 
@@ -44,5 +44,5 @@ export function useWorkbenchLayoutPreferences() {
 
   onScopeDispose(() => schedulePersist.flush());
 
-  return { sidebarPinned, sidebarWidth, rightSidebarOpen, rightSidebarWidth, persist };
+  return { sidebarPinned, sidebarWidthPx, rightSidebarOpen, rightSidebarWidthPx, persist };
 }

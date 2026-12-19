@@ -1,5 +1,4 @@
-import { Channel } from "@tauri-apps/api/core";
-
+import { createIpcChannel } from "../../../../foundation/ipc/channel";
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
 import type { ReadVideoEditAudioRequest } from "../../../../shared/contracts/generated/spaces/ReadVideoEditAudioRequest";
 import type { StreamVideoEditWaveformRequest } from "../../../../shared/contracts/generated/spaces/StreamVideoEditWaveformRequest";
@@ -30,6 +29,6 @@ export function streamSourceWaveform(
 ): Promise<void> {
   return invokeCommand<void>("plugin:spaces|read_video_edit_waveform_stream", {
     request: { source } satisfies StreamVideoEditWaveformRequest,
-    onPeaks: new Channel<VideoEditWaveformChunk>(onChunk),
+    onPeaks: createIpcChannel<VideoEditWaveformChunk>(onChunk),
   });
 }

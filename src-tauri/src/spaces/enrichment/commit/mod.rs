@@ -5,8 +5,8 @@ use tauri::AppHandle;
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
     db,
-    knowledge::{chunk_store, indexing::KnowledgeChunkInput, model::revision},
-    nodes::{self, contracts::NodeContentChange},
+    knowledge::{chunk_store, indexing::KnowledgeChunkInput, revision},
+    structure::node_updates::{self, NodeContentChange},
 };
 
 pub(in crate::spaces) struct PublicationGuard<'a> {
@@ -66,6 +66,18 @@ pub(in crate::spaces) async fn publish_text_recognition(
     Ok(current)
 }
 
+pub(in crate::spaces::enrichment) fn validate_media_knowledge_input(
+    current: &Value,
+    expected: &Value,
+) -> Result<(), String> {
+    if current != expected {
+        return Err(
+            "Media knowledge changed while processing; the generated result was not saved".into(),
+        );
+    }
+    Ok(())
+}
+
 pub(in crate::spaces) async fn publish_in_transaction(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
     (space_id, node_id): (&str, &str),
@@ -98,12 +110,12 @@ pub(in crate::spaces) async fn publish_in_transaction(
     let mut current: Value = serde_json::from_str(&raw).map_err(db::json_error)?;
     let expected_payload = current.clone();
     if let Some(expected) = media_knowledge {
-        super::media_knowledge::validate_input(&current["mediaKnowledge"], expected)?;
+        validate_media_knowledge_input(&current["mediaKnowledge"], expected)?;
     }
     let current_revision = if job_id.is_some() && fields.contains_key("visualKnowledge") {
-        super::jobs::revision::visual_revision(&current)?
+        super::revision::visual_revision(&current)?
     } else if fields.contains_key("textRecognition") {
-        super::jobs::revision::recognition_revision(&current)?
+        super::revision::recognition_revision(&current)?
     } else {
         current
             .get("sourceRevision")
@@ -141,7 +153,7 @@ pub(in crate::spaces) async fn publish_in_transaction(
     }
     revision::apply(&mut current)?;
     let now = crate::foundation::clock::unix_time_millis()?;
-    nodes::update_many_in_transaction(
+    node_updates::update_many_in_transaction(
         tx,
         space_id,
         &[NodeContentChange {

@@ -85,7 +85,7 @@ def test_tool_intent_is_durable_before_side_effect_and_interrupt_replays_identit
 
 def test_admission_denial_prevents_model_execution() -> None:
     async def run() -> None:
-        recorder = AdmissionRecorder(deny=True)
+        recorder = AdmissionRecorder(allow=False)
         model = scripted_model([answer("must not run", message_id="unused")], recorder)
         graph = create_deep_agent(model=model)
         with pytest.raises(PermissionError, match="admission denied"):

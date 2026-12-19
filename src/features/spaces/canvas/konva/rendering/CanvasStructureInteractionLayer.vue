@@ -135,7 +135,9 @@ onScopeDispose(() => {
         :interactive="interactive"
         :palette="palette"
         :section="section"
-        :opacity="canvasFocusSectionOpacity(section.section.id, focusActive, litSectionIds)"
+        :opacity="
+          canvasFocusSectionOpacity(section.section.id, focusActive ? 'focused' : 'idle', litSectionIds)
+        "
         :selected="selectionChromeVisible && selectedIds.has(section.section.id)"
         :drop-action="dropPreview?.sectionId === section.section.id ? dropPreview.kind : undefined"
         :zoom="zoom"

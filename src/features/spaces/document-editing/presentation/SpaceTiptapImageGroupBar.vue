@@ -17,7 +17,7 @@ import {
   supportsImageGroupFit,
   type ImageGroupFit,
   type ImageGroupLayout,
-} from "../../../../shared/rich-content/image-group-layout";
+} from "../../../../shared/rich-content/markdown/image-group-layout";
 import SpaceTiptapImageLayoutIcon from "./SpaceTiptapImageLayoutIcon.vue";
 
 const props = defineProps<{

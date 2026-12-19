@@ -62,7 +62,7 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
     return persisted ? cached : { known: true as const, view: null };
   }
 
-  async function resolveAndCommitView(id: string, persisted: boolean, currentGeneration: number) {
+  async function commitResolvedView(id: string, persisted: boolean, currentGeneration: number) {
     const cached = peekKnownView(id, persisted);
     if (cached.known) {
       commitDocument(id, cached.view);
@@ -92,12 +92,12 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
     // Skip duplicate `load_canvas_view_state` IPC while the Space projection is loading; the
     // projection response carries `canvasViewState` and `completeDeferredStart()` commits once.
     if (options.loading?.()) return;
-    await resolveAndCommitView(id, persisted, currentGeneration);
+    await commitResolvedView(id, persisted, currentGeneration);
   }
 
   async function completeDeferredStart() {
     if (viewReadyForSpaceId === activeSpaceId || options.loading?.()) return;
-    await resolveAndCommitView(activeSpaceId, activePersisted, generation);
+    await commitResolvedView(activeSpaceId, activePersisted, generation);
   }
 
   function seedInitialViewState(spaceId: string, viewport: CanvasViewport | null | undefined) {

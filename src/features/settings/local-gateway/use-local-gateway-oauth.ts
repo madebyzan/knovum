@@ -9,7 +9,7 @@ import type { PendingOAuthAuthorization } from "../../../shared/contracts/genera
 import {
   decideOAuthAuthorization,
   type GatewaySpaceOption,
-  getPendingOAuthAuthorization,
+  loadPendingOAuthAuthorization,
   listSelectableGatewaySpaces,
 } from "./local-gateway-operations";
 
@@ -28,7 +28,7 @@ export function useLocalGatewayOAuth() {
 
   async function refreshPending() {
     try {
-      const next = await getPendingOAuthAuthorization();
+      const next = await loadPendingOAuthAuthorization();
       if (disposed) return;
       if (next) {
         const list = await listSelectableGatewaySpaces().catch(() => spaces.value);

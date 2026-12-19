@@ -15,7 +15,8 @@ fn catalog_packages_have_supported_components_and_progressive_resources() {
         let files =
             super::super::sources::directory_files(&directory, &CancellationToken::new()).unwrap();
         let inspected =
-            super::super::packages::inspect(&files, content::files_digest(&files)).unwrap();
+            super::super::super::plugin_packages::inspect(&files, content::files_digest(&files))
+                .unwrap();
         assert_eq!(inspected.inspection.manifest.name, package.name);
         assert!(
             !inspected.skills.is_empty(),

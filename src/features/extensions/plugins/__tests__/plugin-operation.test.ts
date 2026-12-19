@@ -9,9 +9,10 @@ const mocks = vi.hoisted(() => ({
   progress: undefined as ((stage: string) => void) | undefined,
 }));
 vi.mock("../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: mocks.invoke }));
-vi.mock("@tauri-apps/api/core", () => ({
-  Channel: function (listener: (stage: string) => void) {
+vi.mock("../../../../foundation/ipc/channel", () => ({
+  createIpcChannel: (listener?: (stage: string) => void) => {
     mocks.progress = listener;
+    return { onmessage: listener };
   },
 }));
 

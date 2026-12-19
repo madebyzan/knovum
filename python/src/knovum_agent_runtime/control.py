@@ -34,16 +34,16 @@ class ExecutionContext:
     peer: Peer
     graph: CompiledStateGraph[Any, Any, Any, Any]
     projection: ProjectionPublisher
-    paused: bool = False
-    cancelled: bool = False
+    is_paused: bool = False
+    is_cancelled: bool = False
     admitted_requests: dict[str, str] = field(default_factory=dict)
     completed_requests: dict[str, list[str]] = field(default_factory=dict)
     research_slots: asyncio.Semaphore = field(default_factory=lambda: asyncio.Semaphore(2))
 
-    def boundary(self) -> None:
-        if self.cancelled:
+    def check_control_point(self) -> None:
+        if self.is_cancelled:
             raise asyncio.CancelledError("agent-runtime-cancelled")
-        if self.paused:
+        if self.is_paused:
             interrupt({"type": "pause", "runId": self.identity.run_id})
 
     async def checkpoint_id(self) -> str | None:
@@ -52,6 +52,10 @@ class ExecutionContext:
 
 class CheckpointState(AgentState):
     model_receipts: Annotated[list[str], add]
+
+
+def checkpoint_root_namespace(raw_namespace: str) -> str:
+    return raw_namespace.rpartition("|")[0]
 
 
 class ControlMiddleware(AgentMiddleware[CheckpointState, ExecutionContext]):
@@ -74,15 +78,15 @@ class ControlMiddleware(AgentMiddleware[CheckpointState, ExecutionContext]):
             request = request.override(tools=tools)
         response = await handler(request)
         # Persist the result and its admission receipts in the same model-node checkpoint.
-        return ExtendedModelResponse(response, Command(update=self.receipts(request.runtime.context)))
+        return ExtendedModelResponse(response, Command(update=self.drain_model_receipts(request.runtime.context)))
 
     async def abefore_model(self, state: CheckpointState, runtime: Runtime[ExecutionContext]) -> dict[str, Any]:
-        runtime.context.boundary()
-        return self.receipts(runtime.context)
+        runtime.context.check_control_point()
+        return self.drain_model_receipts(runtime.context)
 
     @staticmethod
-    def receipts(context: ExecutionContext) -> dict[str, Any]:
-        namespace = get_config()["configurable"].get("checkpoint_ns", "").rpartition("|")[0]
+    def drain_model_receipts(context: ExecutionContext) -> dict[str, Any]:
+        namespace = checkpoint_root_namespace(get_config()["configurable"].get("checkpoint_ns", ""))
         return {"model_receipts": context.completed_requests.pop(namespace, [])}
 
     async def awrap_tool_call(
@@ -91,7 +95,7 @@ class ControlMiddleware(AgentMiddleware[CheckpointState, ExecutionContext]):
         handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command[Any]]],
     ) -> ToolMessage | Command[Any]:
         context = cast(ExecutionContext, request.runtime.context)
-        context.boundary()
+        context.check_control_point()
         message = next(message for message in reversed(request.state["messages"]) if isinstance(message, AIMessage))
         if message.id is None or request.tool_call["id"] is None:
             raise RuntimeError("agent-runtime-tool-intent-not-durable")
@@ -108,6 +112,6 @@ class ControlMiddleware(AgentMiddleware[CheckpointState, ExecutionContext]):
         )
         if request.tool_call["name"] == "task":
             async with context.research_slots:
-                context.boundary()
+                context.check_control_point()
                 return await handler(request)
         return await handler(request)

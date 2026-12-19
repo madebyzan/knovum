@@ -72,9 +72,9 @@ watch(
   },
 );
 
-async function seekTo(startMs: number, autoplay = true) {
+async function seekTo(startMs: number, options?: { autoplay?: boolean }) {
   try {
-    await rawSeekTo(startMs, autoplay);
+    await rawSeekTo(startMs, options);
   } catch {
     toast.error(t("spaces.media.player.playbackFailed"));
   }

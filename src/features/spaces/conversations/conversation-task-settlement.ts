@@ -1,7 +1,7 @@
 import { normalizeError } from "../../../foundation/errors/app-error";
 import type { ConversationTaskAccepted } from "../../../shared/contracts/generated/spaces/ConversationTaskAccepted";
 import type { ConversationTaskUpdate } from "../../../shared/contracts/generated/spaces/ConversationTaskUpdate";
-import { getConversationTaskError } from "./conversation-ipc";
+import { loadConversationTaskError } from "./conversation-ipc";
 
 type FinishedUpdate = Extract<ConversationTaskUpdate, { type: "finished" }>;
 
@@ -34,7 +34,7 @@ export async function settleConversationTask(input: ConversationTaskSettlementIn
   }
   let reason: string | null;
   try {
-    reason = await getConversationTaskError(input.accepted.runId);
+    reason = await loadConversationTaskError(input.accepted.runId);
   } catch (error) {
     fail(normalizeError(error));
   }

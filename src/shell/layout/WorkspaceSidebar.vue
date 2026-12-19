@@ -7,7 +7,7 @@ defineProps<{
 </script>
 
 <template>
-  <aside class="flex h-full min-w-0 flex-col overflow-hidden material-navigation">
+  <aside class="flex h-full min-w-0 flex-col overflow-clip material-navigation">
     <!--
       Pure titlebar drag spacer: window navigation controls live in a single window-pinned
       cluster in WorkspaceLayout so icons never slide across macOS traffic lights.

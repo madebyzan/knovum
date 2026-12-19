@@ -1,9 +1,9 @@
-import { Channel } from "@tauri-apps/api/core";
-import { open } from "@tauri-apps/plugin-dialog";
-import { error as logError } from "@tauri-apps/plugin-log";
 import { isString, uniq } from "es-toolkit";
 
+import { openDesktopFileDialog } from "../../../foundation/desktop/dialogs";
+import { logDesktopError } from "../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
+import { createIpcChannel } from "../../../foundation/ipc/channel";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { PreparedAsset as ImportedSpaceAsset } from "../../../shared/contracts/generated/spaces/PreparedAsset";
 import type { PreparedSpaceImport } from "../../../shared/contracts/generated/spaces/PreparedSpaceImport";
@@ -13,7 +13,7 @@ import type { SpaceNodePayload } from "../model/nodes/node-payload";
 const refreshByNodeId = new Map<string, Promise<SpaceNodePayload | undefined>>();
 
 export async function chooseSpaceSourcePath(): Promise<string | undefined> {
-  const source = await open({ multiple: false, directory: false });
+  const source = await openDesktopFileDialog({ multiple: false, directory: false });
   return isString(source) ? source : undefined;
 }
 
@@ -36,9 +36,7 @@ export function copyStagedSpaceAsset(
   jobId: string,
   onProgress: (progress: SpaceAssetImportProgress) => void,
 ): Promise<ImportedSpaceAsset> {
-  const channel = new Channel<SpaceAssetImportProgress>();
-  // oxlint-disable-next-line unicorn/prefer-add-event-listener -- Tauri Channel exposes progress through onmessage, not EventTarget.
-  channel.onmessage = onProgress;
+  const channel = createIpcChannel<SpaceAssetImportProgress>(onProgress);
   return invokeCommand("plugin:spaces|commit_asset_import", { jobId, onProgress: channel });
 }
 
@@ -59,9 +57,7 @@ export function deriveSpaceAssetContent({
   jobId,
   onPayload,
 }: DeriveSpaceAssetContentInput): Promise<SpaceNodePayload> {
-  const channel = new Channel<SpaceNodePayload>();
-  // oxlint-disable-next-line unicorn/prefer-add-event-listener -- Tauri Channel exposes progress through onmessage, not EventTarget.
-  channel.onmessage = onPayload;
+  const channel = createIpcChannel<SpaceNodePayload>(onPayload);
   return invokeCommand<SpaceNodePayload>("plugin:spaces|enrich_asset", {
     spaceId,
     nodeId,
@@ -122,7 +118,7 @@ export async function cleanupDeletedSpaceAssets(paths: readonly string[]): Promi
   try {
     await removeSpaceAssets(paths);
   } catch (error) {
-    void logError(
+    void logDesktopError(
       `Space data change committed, but local asset cleanup failed: ${formatErrorDiagnostic(error)}`,
     );
   }

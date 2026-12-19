@@ -1,11 +1,11 @@
 import { mount } from "@vue/test-utils";
 import { beforeEach, onTestFinished, vi } from "vitest";
 
+import type { confirmAction } from "../../../../../../foundation/confirm-action/confirm-action";
 import type { startResourcePreparation } from "../../../../../../foundation/runtime/resource-preparation";
 import type * as ResourcePreparation from "../../../../../../foundation/runtime/resource-preparation";
 import type { LocalModelAvailability } from "../../../../../../shared/contracts/generated/ai/LocalModelAvailability";
 import type { LocalModelId } from "../../../../../../shared/contracts/generated/ai/LocalModelId";
-import type { confirmAction } from "../../../../../../shared/ui/confirm-action";
 import LocalModelConfiguration from "../../presentation/LocalModelConfiguration.vue";
 
 const mocks = vi.hoisted(() => ({
@@ -27,7 +27,9 @@ vi.mock("../../../../../../foundation/runtime/local-resources", () => ({
 vi.mock("../../../../../../foundation/runtime/local-resources-query", () => ({
   invalidateLocalResources: mocks.invalidate,
 }));
-vi.mock("../../../../../../shared/ui/confirm-action", () => ({ confirmAction: mocks.confirm }));
+vi.mock("../../../../../../foundation/confirm-action/confirm-action", () => ({
+  confirmAction: mocks.confirm,
+}));
 vi.mock("../../../../../../foundation/i18n/instance", () => ({
   i18n: { global: { t: (key: string) => key } },
 }));

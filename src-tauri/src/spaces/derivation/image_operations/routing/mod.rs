@@ -1,6 +1,5 @@
 mod target;
 use crate::ai::{capabilities::image, contracts::ModelExecutionTarget};
-pub(super) use target::local_capability;
 pub(super) use target::{resolve, ResolvedImageTarget};
 
 /// A remote image operation hands the model an image and an instruction, so the

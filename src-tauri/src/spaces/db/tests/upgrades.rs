@@ -892,3 +892,306 @@ async fn upgrading_0_6_1_cleans_node_tag_chunks() {
     assert!(inserted.contains("alpha beta"), "{inserted}");
     assert!(!inserted.contains("[\""), "{inserted}");
 }
+
+#[tokio::test]
+async fn upgrading_0_6_2_renames_asset_and_video_edit_size_fields() {
+    let pool = shipped(16).await;
+    sqlx::query(
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s','space','S',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .expect("space");
+
+    let image_with_size = json!({
+        "kind": "image",
+        "title": "Photo",
+        "assetPath": "/assets/photo.png",
+        "fileName": "photo.png",
+        "size": 1024
+    });
+    let image_with_null_size = json!({
+        "kind": "image",
+        "title": "Null Size Photo",
+        "assetPath": "/assets/null.png",
+        "fileName": "null.png",
+        "size": Value::Null
+    });
+    let file_with_entries = json!({
+        "kind": "file",
+        "title": "Archive",
+        "assetPath": "/assets/archive.zip",
+        "fileName": "archive.zip",
+        "size": 2048,
+        "entries": [
+            { "path": "a.txt", "kind": "file", "size": 512 },
+            { "path": "b.txt", "kind": "file", "size": Value::Null }
+        ]
+    });
+    let file_with_dirty_entries = json!({
+        "kind": "file",
+        "title": "Dirty Archive",
+        "assetPath": "/assets/dirty.zip",
+        "fileName": "dirty.zip",
+        "entries": [
+            "raw-string-entry",
+            { "path": "c.txt", "size": 256 }
+        ]
+    });
+    let video_empty_overlays_with_items = json!({
+        "kind": "video",
+        "title": "Edited Video",
+        "assetPath": "/assets/clip.mp4",
+        "fileName": "clip.mp4",
+        "sourceRevision": "rev-1",
+        "size": 4096,
+        "videoEditProject": {
+            "version": 1,
+            "sourceRevision": "rev-1",
+            "assets": [{
+                "nodeId": "source",
+                "sourceRevision": "rev-1",
+                "kind": "video",
+                "durationMs": 8000,
+                "width": 1080,
+                "height": 1920
+            }],
+            "output": {
+                "width": 1080,
+                "height": 1920,
+                "frameRate": 30,
+                "background": "#000000"
+            },
+            "videoTrack": {
+                "clips": [{
+                    "id": "d51a4384-70ab-4b44-90cc-3bfcf0f5342f",
+                    "assetId": "source",
+                    "sourceInMs": 1000,
+                    "sourceOutMs": 3000,
+                    "timelineStartMs": 0,
+                    "volume": 1,
+                    "fadeInMs": 0,
+                    "fadeOutMs": 0,
+                    "transform": {
+                        "x": 0,
+                        "y": 0,
+                        "scale": 1,
+                        "rotation": 0,
+                        "opacity": 1,
+                        "fit": "contain",
+                        "flipHorizontal": false,
+                        "flipVertical": false
+                    }
+                }]
+            },
+            "transitions": [],
+            "audioTrack": { "clips": [] },
+            "textTrack": {
+                "overlays": [],
+                "items": [{
+                    "id": "d51a4384-70ab-4b44-90cc-3bfcf0f5341f",
+                    "startMs": 0,
+                    "endMs": 2000,
+                    "text": "Title",
+                    "x": 0.5,
+                    "y": 0.5,
+                    "style": {
+                        "family": "sans",
+                        "weight": 600,
+                        "italic": false,
+                        "size": 48,
+                        "color": "#ffffff",
+                        "align": "center",
+                        "decoration": "plain",
+                        "decorationStrength": 0,
+                        "decorationColor": "#000000"
+                    }
+                }]
+            }
+        }
+    });
+    let video_null_style_size = json!({
+        "kind": "video",
+        "title": "Null Style Size",
+        "assetPath": "/assets/null-style.mp4",
+        "fileName": "null-style.mp4",
+        "videoEditProject": {
+            "textTrack": {
+                "overlays": [{
+                    "id": "o1",
+                    "style": { "size": Value::Null }
+                }]
+            }
+        }
+    });
+    let video_dirty_track = json!({
+        "kind": "video",
+        "title": "Dirty Track",
+        "assetPath": "/assets/dirty.mp4",
+        "fileName": "dirty.mp4",
+        "videoEditProject": {
+            "textTrack": {
+                "overlays": "not-an-array",
+                "items": 123
+            }
+        }
+    });
+    let video_string_overlay = json!({
+        "kind": "video",
+        "title": "String Overlay",
+        "assetPath": "/assets/string-overlay.mp4",
+        "fileName": "string-overlay.mp4",
+        "videoEditProject": {
+            "textTrack": {
+                "items": ["raw-overlay", { "id": "o2", "style": { "size": 32 } }]
+            }
+        }
+    });
+
+    for (id, kind, data) in [
+        ("img-sized", "image", &image_with_size),
+        ("img-null", "image", &image_with_null_size),
+        ("file-entries", "file", &file_with_entries),
+        ("file-dirty", "file", &file_with_dirty_entries),
+        ("vid-items", "video", &video_empty_overlays_with_items),
+        ("vid-null-style", "video", &video_null_style_size),
+        ("vid-dirty-scalar", "video", &video_dirty_track),
+        ("vid-dirty-str", "video", &video_string_overlay),
+    ] {
+        sqlx::query(
+            "INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) \
+             VALUES($1,'s',$2,0,0,$3,1,1)",
+        )
+        .bind(id)
+        .bind(kind)
+        .bind(serde_json::to_string(data).expect("serialize node"))
+        .execute(&pool)
+        .await
+        .expect("insert node");
+    }
+
+    sqlx::query(
+        "INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at,deleted_at) \
+         VALUES('img-trashed','s','image',0,0,$1,1,1,1)",
+    )
+    .bind(serde_json::to_string(&image_with_size).expect("serialize trashed node"))
+    .execute(&pool)
+    .await
+    .expect("insert trashed node");
+
+    // History patches only store node presence and structure layout (never node payload JSON),
+    // so migration 0017 must preserve spaces_edit_history to keep soft-deleted nodes restorable.
+    sqlx::query(
+        r#"INSERT INTO spaces_edit_history(space_id,patch,history_group_id,undone,created_at)
+           VALUES('s','{"nodes":[{"id":"img-trashed","before":true,"after":false}]}',NULL,0,1)"#,
+    )
+    .execute(&pool)
+    .await
+    .expect("edit history");
+
+    super::super::migrate(&pool).await.expect("upgrade");
+
+    assert_eq!(schema(&pool).await, schema(&super::migrated().await).await);
+
+    let history_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM spaces_edit_history")
+        .fetch_one(&pool)
+        .await
+        .expect("history count");
+    assert_eq!(history_count, 1);
+
+    let trashed_data: Value = serde_json::from_str(
+        &sqlx::query_scalar::<_, String>("SELECT data FROM spaces_nodes WHERE id = 'img-trashed'")
+            .fetch_one(&pool)
+            .await
+            .expect("trashed node survives"),
+    )
+    .expect("parse trashed node json");
+    assert_eq!(trashed_data.get("size"), None);
+    assert_eq!(trashed_data.get("sizeBytes"), Some(&json!(1024)));
+
+    let load_data = |id: &'static str| {
+        let pool = pool.clone();
+        async move {
+            let raw: String = sqlx::query_scalar("SELECT data FROM spaces_nodes WHERE id = $1")
+                .bind(id)
+                .fetch_one(&pool)
+                .await
+                .expect("load node");
+            serde_json::from_str::<Value>(&raw).expect("parse node json")
+        }
+    };
+
+    let img_sized = load_data("img-sized").await;
+    assert_eq!(img_sized.get("size"), None);
+    assert_eq!(img_sized.get("sizeBytes"), Some(&json!(1024)));
+
+    let img_null = load_data("img-null").await;
+    assert_eq!(img_null.get("size"), None);
+    assert_eq!(img_null.get("sizeBytes"), None);
+
+    let file_entries = load_data("file-entries").await;
+    assert_eq!(file_entries.get("size"), None);
+    assert_eq!(file_entries.get("sizeBytes"), Some(&json!(2048)));
+    assert_eq!(file_entries["entries"][0].get("size"), None);
+    assert_eq!(
+        file_entries["entries"][0].get("sizeBytes"),
+        Some(&json!(512))
+    );
+    assert_eq!(file_entries["entries"][1].get("size"), None);
+    assert_eq!(file_entries["entries"][1].get("sizeBytes"), None);
+
+    let file_dirty = load_data("file-dirty").await;
+    assert_eq!(file_dirty["entries"][0], json!("raw-string-entry"));
+    assert_eq!(file_dirty["entries"][1].get("sizeBytes"), Some(&json!(256)));
+
+    let vid_items = load_data("vid-items").await;
+    assert_eq!(vid_items.get("size"), None);
+    assert_eq!(vid_items.get("sizeBytes"), Some(&json!(4096)));
+    let text_track = &vid_items["videoEditProject"]["textTrack"];
+    assert_eq!(text_track.get("items"), None);
+    assert_eq!(text_track["overlays"].as_array().map(Vec::len), Some(1));
+    assert_eq!(text_track["overlays"][0]["style"].get("size"), None);
+    assert_eq!(
+        text_track["overlays"][0]["style"].get("fontSizePx"),
+        Some(&json!(48))
+    );
+
+    let vid_null_style = load_data("vid-null-style").await;
+    let null_style = &vid_null_style["videoEditProject"]["textTrack"]["overlays"][0]["style"];
+    assert_eq!(null_style.get("size"), None);
+    assert_eq!(null_style.get("fontSizePx"), None);
+
+    let vid_dirty_scalar = load_data("vid-dirty-scalar").await;
+    assert_eq!(
+        vid_dirty_scalar["videoEditProject"]["textTrack"].get("items"),
+        None
+    );
+    assert_eq!(
+        vid_dirty_scalar["videoEditProject"]["textTrack"]["overlays"],
+        json!([])
+    );
+
+    let vid_dirty_str = load_data("vid-dirty-str").await;
+    assert_eq!(
+        vid_dirty_str["videoEditProject"]["textTrack"]["overlays"][0],
+        json!("raw-overlay")
+    );
+    assert_eq!(
+        vid_dirty_str["videoEditProject"]["textTrack"]["overlays"][1]["style"]["fontSizePx"],
+        json!(32)
+    );
+
+    let mut tx = pool.begin().await.expect("tx");
+    for (kind, data) in [
+        ("image", &img_sized),
+        ("image", &img_null),
+        ("file", &file_entries),
+        ("video", &vid_items),
+    ] {
+        let mut candidate = data.clone();
+        crate::spaces::knowledge::validation::normalize_node(&mut tx, "s", kind, &mut candidate)
+            .await
+            .expect("upgraded node passes validation");
+    }
+    tx.rollback().await.expect("rollback");
+}

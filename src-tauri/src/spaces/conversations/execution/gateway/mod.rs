@@ -27,7 +27,7 @@ use crate::{
     ai::contracts::ModelExecutionTarget,
     spaces::{
         conversations::{
-            builtin_agent::identity::TaskIds, tools::ToolCatalog, ConversationTaskUpdate,
+            contracts::TaskIds, tools::ToolCatalog, ConversationTaskUpdate,
             StartBuiltinAgentTaskRequest,
         },
         db,
@@ -46,6 +46,8 @@ pub(in crate::spaces::conversations) struct Gateway {
         crate::extensions::contracts::AgentExtensionSnapshot,
     pub(in crate::spaces::conversations) session: Session,
     pub(in crate::spaces::conversations) updates: Option<Channel<ConversationTaskUpdate>>,
+    pub(in crate::spaces::conversations) invoke_tool:
+        for<'a> fn(&'a Gateway, AgentToolInvocation) -> BoxFuture<'a, Result<Value, String>>,
     pub(in crate::spaces::conversations) last_message: Mutex<Option<String>>,
     pub(in crate::spaces::conversations) thinking: Mutex<Option<PendingThinking>>,
 }
@@ -81,10 +83,7 @@ impl Host for Gateway {
                     self.require_identity(&request.identity).await?;
                     self.flush_thinking().await?;
                     self.announce_tool(&request.tool_call_id);
-                    crate::spaces::conversations::builtin_agent::tool_execution::invoke(
-                        self, request,
-                    )
-                    .await
+                    (self.invoke_tool)(self, request).await
                 }
                 "agentRuntime.commitProjection" => {
                     let request: AgentProjection = decode(params)?;

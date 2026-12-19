@@ -6,7 +6,7 @@ fn media_cancellation_has_an_explicit_command_code() {
         crate::media::acquisition::yt_dlp::ACQUISITION_CANCELLED.to_owned(),
     );
     let preparation = media_preparation_error(
-        crate::local_resources::preparation::RESOURCE_PREPARATION_CANCELLED.to_owned(),
+        crate::local_resources::model_preparation::RESOURCE_PREPARATION_CANCELLED.to_owned(),
     );
     assert_eq!(
         acquisition.code,

@@ -39,7 +39,7 @@ impl Reader<'_> {
                     content: self.inlines(TagEnd::Heading(level), depth + 1)?,
                 },
                 Event::Start(Tag::BlockQuote(kind)) => {
-                    quote_or_callout(self.blocks(Some(TagEnd::BlockQuote(kind)), depth + 1)?)
+                    parse_blockquote(self.blocks(Some(TagEnd::BlockQuote(kind)), depth + 1)?)
                 }
                 Event::Start(Tag::CodeBlock(kind)) => self.code_block(kind)?,
                 Event::Start(Tag::List(start)) => self.list(start, depth + 1)?,
@@ -127,7 +127,7 @@ impl Reader<'_> {
     }
 }
 
-fn quote_or_callout(mut blocks: Vec<Block>) -> Block {
+fn parse_blockquote(mut blocks: Vec<Block>) -> Block {
     let Some(Block::Paragraph(first_inlines)) = blocks.first_mut() else {
         return Block::Quote(blocks);
     };

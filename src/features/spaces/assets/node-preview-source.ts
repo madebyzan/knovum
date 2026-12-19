@@ -1,6 +1,6 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { withQuery } from "ufo";
 
+import { toDesktopAssetUrl } from "../../../foundation/desktop/asset-url";
 import type { SpaceNodePayload } from "../model/nodes/node-payload";
 
 export function spaceNodePreviewSource(data: SpaceNodePayload) {
@@ -36,6 +36,6 @@ export function spaceCanvasOverviewSource(data: SpaceNodePayload) {
 }
 
 export function spaceAssetSource(path: string, revision?: string) {
-  const source = convertFileSrc(path);
+  const source = toDesktopAssetUrl(path);
   return revision ? withQuery(source, { v: revision }) : source;
 }

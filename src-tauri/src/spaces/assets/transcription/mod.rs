@@ -7,7 +7,7 @@ use tokio_util::sync::CancellationToken;
 use crate::{
     foundation::blocking,
     local_resources::model_catalog::LocalModelId,
-    local_resources::preparation,
+    local_resources::model_preparation,
     media::transcript::{MediaTranscript, TranscriptSegment},
     spaces::assets::{authorize_spaces_asset, media_analysis},
 };
@@ -46,22 +46,22 @@ pub(in crate::spaces) async fn resolve_model(
 #[serde(rename_all = "camelCase")]
 pub struct MediaTranscriptionProgress {
     stage: String,
-    progress: u8,
+    progress_pct: u8,
     #[serde(skip_serializing_if = "Option::is_none")]
     partial: Option<MediaTranscriptionPartial>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    resources: Option<preparation::contracts::ResourcePreparationProgress>,
+    resources: Option<crate::local_resources::preparation_progress::ResourcePreparationProgress>,
 }
 
 impl MediaTranscriptionProgress {
     pub(in crate::spaces) fn progress(&self) -> u8 {
-        self.progress
+        self.progress_pct
     }
 
-    pub(crate) fn stage(stage: &str, progress: u8) -> Self {
+    pub(crate) fn stage(stage: &str, progress_pct: u8) -> Self {
         Self {
             stage: stage.into(),
-            progress,
+            progress_pct,
             partial: None,
             resources: None,
         }
@@ -115,9 +115,9 @@ pub(in crate::spaces) async fn transcribe_media(
         crate::foundation::file_revision::verify_content_revision(&inspected, &expected)
     })
     .await?;
-    let prepared = preparation::prepare_models_for_job(
+    let prepared = model_preparation::prepare_models_for_job(
         &app,
-        preparation::contracts::ResourcePreparationTarget::Model { model },
+        crate::local_resources::preparation::ResourcePreparationTarget::Model { model },
         &format!("resource:{job_id}"),
         "Preparing speech recognition",
         &cancellation,
@@ -126,7 +126,7 @@ pub(in crate::spaces) async fn transcribe_media(
                 &on_progress,
                 MediaTranscriptionProgress {
                     stage: "preparingResources".into(),
-                    progress: 0,
+                    progress_pct: 0,
                     partial: None,
                     resources: Some(resources),
                 },
@@ -135,7 +135,8 @@ pub(in crate::spaces) async fn transcribe_media(
     )
     .await
     .map_err(|error| {
-        if cancellation.is_cancelled() || error == preparation::RESOURCE_PREPARATION_CANCELLED {
+        if cancellation.is_cancelled() || error == model_preparation::RESOURCE_PREPARATION_CANCELLED
+        {
             crate::media::TRANSCRIPTION_CANCELLED.into()
         } else {
             format!("local-resource-unavailable: {error}")
@@ -161,7 +162,7 @@ async fn transcribe(
     revision: &str,
     progress: &Channel<MediaTranscriptionProgress>,
     cancellation: &CancellationToken,
-    resources: &preparation::PreparedModels,
+    resources: &model_preparation::PreparedModels,
 ) -> Result<MediaTranscript, String> {
     if cancellation.is_cancelled() {
         return Err(crate::media::TRANSCRIPTION_CANCELLED.into());
@@ -243,7 +244,7 @@ pub(crate) fn send_partial_progress(
         channel,
         MediaTranscriptionProgress {
             stage: "transcribing".to_owned(),
-            progress,
+            progress_pct: progress,
             resources: None,
             partial: Some(MediaTranscriptionPartial {
                 language: language.to_owned(),

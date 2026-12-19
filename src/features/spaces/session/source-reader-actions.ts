@@ -10,7 +10,7 @@ import {
 import { createReferenceReaderActions } from "./reference-reader-actions";
 import type { SpaceState } from "./session-state";
 import {
-  clampReferencePanelWidth,
+  clampReferenceReaderWidth,
   clampSourceReaderWidth,
   clampSplitReaderWidth,
   classifyReadableSource,
@@ -132,7 +132,7 @@ export function createSourceReaderActions(state: SpaceState) {
   }
 
   function setReferenceWidth(size: number) {
-    const clamped = clampReferencePanelWidth(size);
+    const clamped = clampReferenceReaderWidth(size);
     if (clamped !== undefined) state.referenceWidth.value = clamped;
   }
 

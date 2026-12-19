@@ -1,12 +1,12 @@
 import { VueQueryPlugin } from "@tanstack/vue-query";
-import { error as logError } from "@tauri-apps/plugin-log";
-import { platform } from "@tauri-apps/plugin-os";
 import { createPinia } from "pinia";
 import { createApp } from "vue";
 
 import { installContextMenuPolicy } from "./app/context-menu-policy";
 import { installLinkPolicy } from "./app/link-policy";
 import { installNavigationPolicy } from "./app/navigation-policy";
+import { getHostPlatform } from "./foundation/desktop/host-platform";
+import { logDesktopError } from "./foundation/desktop/logger";
 import { formatErrorDiagnostic } from "./foundation/errors/error-format";
 import { i18n } from "./foundation/i18n/instance";
 import { invokeCommand } from "./foundation/ipc/invoke-command";
@@ -18,7 +18,7 @@ async function start(): Promise<void> {
   installContextMenuPolicy();
   installLinkPolicy({
     onNodeLink: async (nodeId) => {
-      const { navigateToSpaceNode } = await import("./features/spaces/navigate-node");
+      const { navigateToSpaceNode } = await import("./features/spaces/space-startup");
       const navigated = await navigateToSpaceNode(nodeId);
       if (!navigated) {
         const { toast } = await import("vue-sonner");
@@ -27,7 +27,7 @@ async function start(): Promise<void> {
     },
   });
   installNavigationPolicy();
-  document.documentElement.dataset.platform = platform();
+  document.documentElement.dataset.platform = getHostPlatform();
   if (globalThis.matchMedia?.("(prefers-color-scheme: dark)").matches) {
     document.documentElement.dataset.theme = "dark";
   }
@@ -57,7 +57,7 @@ async function start(): Promise<void> {
   document.documentElement.dataset.surface = "app";
   const app = createApp(App);
   app.config.errorHandler = (err, _instance, info) => {
-    void logError(`Uncaught Vue application error (${info}): ${formatErrorDiagnostic(err)}`);
+    void logDesktopError(`Uncaught Vue application error (${info}): ${formatErrorDiagnostic(err)}`);
   };
   app.use(pinia);
   app.use(i18n);
@@ -71,6 +71,6 @@ void start().catch(async (reason: unknown) => {
   const diagnostic = formatErrorDiagnostic(reason);
   await Promise.allSettled([
     invokeCommand("plugin:desktop|fail_startup", { reason: diagnostic.slice(0, 4096) }),
-    logError(`Application entry failed: ${diagnostic}`),
+    logDesktopError(`Application entry failed: ${diagnostic}`),
   ]);
 });

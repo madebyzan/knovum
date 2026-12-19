@@ -69,7 +69,7 @@ fn extract_blocking(
 
 fn require_active(cancellation: &CancellationToken) -> Result<(), String> {
     if cancellation.is_cancelled() {
-        Err(super::super::preparation::RESOURCE_PREPARATION_CANCELLED.to_string())
+        Err(super::super::verification::RESOURCE_PREPARATION_CANCELLED.to_string())
     } else {
         Ok(())
     }

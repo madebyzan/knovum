@@ -31,7 +31,7 @@ vi.mock("../../../../../../foundation/i18n/instance", () => ({
   i18n: { global: { t: (key: string) => key } },
 }));
 vi.mock("../../../source-separation/source-separation-ipc", () => ({ listSourceSeparations: mocks.list }));
-vi.mock("../../../shared/use-speech-media-sources", () => ({
+vi.mock("../../../studio/use-speech-media-sources", () => ({
   useSpeechMediaSources: () => ({ backgrounds: shallowRef([]) }),
 }));
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));

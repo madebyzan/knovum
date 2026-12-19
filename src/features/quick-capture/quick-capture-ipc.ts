@@ -1,9 +1,10 @@
-import { getCurrentWindow } from "@tauri-apps/api/window";
-import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
-
+import { startCurrentWindowDragging } from "../../foundation/desktop/current-window";
+import { openDesktopFileDialog } from "../../foundation/desktop/dialogs";
 import { invokeCommand } from "../../foundation/ipc/invoke-command";
 import { listenEvent } from "../../foundation/ipc/listen-event";
+import type { BlurGuardState } from "../../shared/contracts/generated/core/BlurGuardState";
 import type { EditingCommand } from "../../shared/contracts/generated/core/EditingCommand";
+import type { QuickCaptureHideFocus } from "../../shared/contracts/generated/core/QuickCaptureHideFocus";
 import type { QuickCaptureOpenedPayload } from "../../shared/contracts/generated/core/QuickCaptureOpenedPayload";
 import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
 import type { CaptureOutcome } from "../../shared/contracts/generated/spaces/CaptureOutcome";
@@ -63,17 +64,17 @@ export async function undoQuickCapture(spaceId: string, expectedEditRevision: nu
   });
 }
 
-export async function hideQuickCaptureWindow(options?: { restoreFocus?: boolean }): Promise<void> {
+export async function hideQuickCaptureWindow(options?: { focus?: QuickCaptureHideFocus }): Promise<void> {
   await invokeCommand("plugin:desktop|hide_quick_capture", {
-    restoreFocus: options?.restoreFocus ?? true,
+    focus: options?.focus ?? "restore",
   });
 }
 
-export async function resizeQuickCaptureWindow(height: number): Promise<void> {
-  const rounded = Math.ceil(height);
+export async function resizeQuickCaptureWindow(heightPx: number): Promise<void> {
+  const rounded = Math.ceil(heightPx);
   if (!Number.isFinite(rounded) || rounded <= 0 || rounded === lastRequestedHeight) return;
   lastRequestedHeight = rounded;
-  await invokeCommand("plugin:desktop|resize_quick_capture", { height: rounded }).catch(() => undefined);
+  await invokeCommand("plugin:desktop|resize_quick_capture", { heightPx: rounded }).catch(() => undefined);
 }
 
 export function resolveEditingMenuCommand(commandId: string): EditingCommand | undefined {
@@ -84,8 +85,8 @@ export async function executeQuickCaptureEditingCommand(command: EditingCommand)
   await invokeCommand("plugin:desktop|execute_editing_command", { command }).catch(() => undefined);
 }
 
-async function setQuickCaptureBlurGuard(active: boolean): Promise<void> {
-  await invokeCommand("plugin:desktop|set_quick_capture_blur_guard", { active });
+async function setQuickCaptureBlurGuard(blurGuard: BlurGuardState): Promise<void> {
+  await invokeCommand("plugin:desktop|set_quick_capture_blur_guard", { blurGuard });
 }
 
 export async function openCapturedNodeInMain(spaceId: string, nodeId?: string): Promise<void> {
@@ -95,10 +96,8 @@ export async function openCapturedNodeInMain(spaceId: string, nodeId?: string): 
   });
 }
 
-export function startPanelDragging(): void {
-  void getCurrentWindow()
-    .startDragging()
-    .catch(() => undefined);
+export function startQuickCaptureWindowDragging(): void {
+  void startCurrentWindowDragging().catch(() => undefined);
 }
 
 export function listenQuickCaptureOpened(
@@ -112,12 +111,12 @@ export function listenQuickCaptureMenuCommand(handler: (commandId: string) => vo
 }
 
 export async function pickLocalFiles(): Promise<string[]> {
-  await setQuickCaptureBlurGuard(true);
+  await setQuickCaptureBlurGuard("active");
   try {
-    const selected = await openFileDialog({ multiple: true, directory: false });
+    const selected = await openDesktopFileDialog({ multiple: true, directory: false });
     if (!selected) return [];
     return Array.isArray(selected) ? selected : [selected];
   } finally {
-    await setQuickCaptureBlurGuard(false).catch(() => undefined);
+    await setQuickCaptureBlurGuard("inactive").catch(() => undefined);
   }
 }

@@ -3,16 +3,9 @@ use sqlx::{Sqlite, Transaction};
 
 use crate::spaces::db;
 
-mod separation;
+pub use super::media_source::SpeechMediaSource;
 
-#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize, ts_rs::TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "spaces/")]
-pub struct SpeechMediaSource {
-    pub asset_path: String,
-    pub source_revision: String,
-    pub duration_ms: u64,
-}
+mod separation;
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -104,7 +97,7 @@ pub(crate) fn validate(config: &VideoDubbingOutputConfig) -> Result<(), String> 
         })?;
     separation::validate(config)?;
     if let Some(translation) = &config.translation {
-        crate::ai::capabilities::translation::validate_target(&translation.target_language)
+        crate::ai::tasks::translation::validate_target(&translation.target_language)
             .map_err(|error| error.to_string())?;
         if !canonical_uuid(&translation.run_id)
             || translation.provider.trim().is_empty()

@@ -1,8 +1,8 @@
 use office_oxide::ir::{ParagraphAlignment, TableCell};
 use serde_json::Value;
 
-use super::{blocks, colors, model, Context};
-use model::Node;
+use super::{blocks, colors, tiptap_ast, Context};
+use tiptap_ast::Node;
 
 pub(super) struct ParsedCell {
     pub cell: TableCell,
@@ -17,7 +17,7 @@ pub(super) fn parse(
     if !matches!(node.kind.as_str(), "tableCell" | "tableHeader") {
         return Err("Tiptap table rows may contain only cells".into());
     }
-    model::allowed_attrs(
+    tiptap_ast::allowed_attrs(
         &node.attrs,
         &node.kind,
         &[
@@ -30,8 +30,8 @@ pub(super) fn parse(
             "backgroundColor",
         ],
     )?;
-    let col_span = model::u32_attr(&node.attrs, "colspan", 1)?;
-    let row_span = model::u32_attr(&node.attrs, "rowspan", 1)?;
+    let col_span = tiptap_ast::u32_attr(&node.attrs, "colspan", 1)?;
+    let row_span = tiptap_ast::u32_attr(&node.attrs, "rowspan", 1)?;
     if col_span == 0 || col_span > 64 || row_span == 0 || row_span > 10_000 {
         return Err("Tiptap table cell span is outside the supported range".into());
     }
@@ -81,8 +81,8 @@ fn column_widths(node: &Node, span: u32) -> Result<Vec<Option<u32>>, String> {
 }
 
 fn paired_string<'a>(node: &'a Node, first: &str, second: &str) -> Result<Option<&'a str>, String> {
-    let a = model::string_attr(&node.attrs, first)?;
-    let b = model::string_attr(&node.attrs, second)?;
+    let a = tiptap_ast::string_attr(&node.attrs, first)?;
+    let b = tiptap_ast::string_attr(&node.attrs, second)?;
     if a.is_some() && b.is_some() && a != b {
         return Err(format!("Tiptap cell has conflicting {first} and {second}"));
     }

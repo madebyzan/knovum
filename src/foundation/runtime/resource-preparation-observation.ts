@@ -1,7 +1,7 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import { promiseTimeout } from "@vueuse/core";
 
 import type { ResourcePreparationSnapshot } from "../../shared/contracts/generated/ai/ResourcePreparationSnapshot";
+import { logDesktopError } from "../desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../errors/error-format";
 import type { useTaskStore } from "../tasks/task-store";
 import { cancelResourcePreparation, listResourcePreparations } from "./local-resources";
@@ -44,7 +44,7 @@ async function observeRunning(tasks: ReturnType<typeof useTaskStore>, jobId: str
           () => observeRunning(tasks, jobId),
         );
         await Promise.resolve(
-          logError(`Unable to observe resource preparation ${jobId}: ${formatErrorDiagnostic(error)}`),
+          logDesktopError(`Unable to observe resource preparation ${jobId}: ${formatErrorDiagnostic(error)}`),
         ).catch(() => undefined);
         return;
       }

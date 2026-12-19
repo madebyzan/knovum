@@ -96,10 +96,10 @@ describe("video-editing studio fixes", () => {
   it("duplicates audio clips and text overlays cleanly", () => {
     const base = sampleProject();
     const withText = addTextOverlay(base, 1_000, defaultTextStyle("Inter"), "Hello");
-    const textId = withText.textTrack.items[0]!.id;
+    const textId = withText.textTrack.overlays[0]!.id;
     const dupText = duplicateTextOverlay(withText, textId);
-    expect(dupText.textTrack.items).toHaveLength(2);
-    expect(dupText.textTrack.items[1]!.startMs).toBe(4_000);
+    expect(dupText.textTrack.overlays).toHaveLength(2);
+    expect(dupText.textTrack.overlays[1]!.startMs).toBe(4_000);
 
     const audioId = crypto.randomUUID();
     const withAudio = commitProject({

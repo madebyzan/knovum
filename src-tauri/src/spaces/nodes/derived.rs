@@ -2,7 +2,7 @@ use serde_json::Value;
 
 use crate::spaces::knowledge::indexing::{media as media_knowledge, node as node_knowledge};
 
-pub(super) fn generated_chunks(
+pub(crate) fn generated_chunks(
     data: &Value,
 ) -> Result<Vec<crate::spaces::knowledge::indexing::KnowledgeChunkInput>, String> {
     Ok(node_knowledge::derived_chunks(data)?
@@ -11,7 +11,7 @@ pub(super) fn generated_chunks(
         .collect())
 }
 
-pub(super) fn media_chunks(
+pub(crate) fn media_chunks(
     data: &Value,
 ) -> Result<Vec<crate::spaces::knowledge::indexing::KnowledgeChunkInput>, String> {
     Ok(media_knowledge::chunks(data)?
@@ -20,7 +20,7 @@ pub(super) fn media_chunks(
         .collect())
 }
 
-pub(super) fn changed_top_level_fields(before: &Value, after: &Value) -> Vec<String> {
+pub(crate) fn changed_top_level_fields(before: &Value, after: &Value) -> Vec<String> {
     let before = before.as_object();
     let after = after.as_object();
     let mut keys = std::collections::BTreeSet::new();
@@ -37,6 +37,6 @@ pub(super) fn changed_top_level_fields(before: &Value, after: &Value) -> Vec<Str
         .collect()
 }
 
-pub(super) fn field_changed(before: &Value, after: &Value, field: &str) -> bool {
+pub(crate) fn field_changed(before: &Value, after: &Value, field: &str) -> bool {
     before.get(field) != after.get(field)
 }

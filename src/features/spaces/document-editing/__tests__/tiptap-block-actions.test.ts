@@ -20,7 +20,7 @@ import { createEditorErgonomicsExtension } from "../tiptap-editor-ergonomics";
 
 function createEditor(html: string) {
   return new Editor({
-    extensions: [StarterKit, createCalloutExtension(false), BlockKeyboardReorder],
+    extensions: [StarterKit, createCalloutExtension("static"), BlockKeyboardReorder],
     content: html,
   });
 }
@@ -107,7 +107,7 @@ describe("top-level block actions, pointer drag geometry, and slash command sear
     const editor = new Editor({
       extensions: [
         StarterKit,
-        createCalloutExtension(false),
+        createCalloutExtension("static"),
         createEditorErgonomicsExtension(undefined, onFocusTitle),
       ],
       content: sample,

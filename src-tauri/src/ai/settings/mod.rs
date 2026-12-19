@@ -11,10 +11,9 @@ pub(crate) use builtin_agent::resolve as resolve_builtin_agent;
 pub use contracts::AiSettings;
 use contracts::Envelope;
 
-use super::{
-    contracts::ExecutionCapability,
-    contracts::{ModelExecutionTarget, ModelTargetSelection},
-    tasks::{TaskExecutionTarget, TaskTargetSelection},
+use super::contracts::{
+    ExecutionCapability, ModelExecutionTarget, ModelTargetSelection, TaskExecutionTarget,
+    TaskTargetSelection,
 };
 use crate::foundation::app_error::{AppError, AppResult};
 

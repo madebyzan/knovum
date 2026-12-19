@@ -8,9 +8,9 @@ import type {
   SubmenuOptions,
 } from "@tauri-apps/api/menu";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { error as logError } from "@tauri-apps/plugin-log";
 
 import { formatErrorDiagnostic } from "../../errors/error-format";
+import { logDesktopError } from "../logger";
 import { createMenuResources } from "./menu-resources";
 
 export type ContextMenuItem =
@@ -20,7 +20,7 @@ export type ContextMenuItem =
   | PredefinedMenuItemOptions
   | SubmenuOptions;
 
-export type ContextMenuGroup = readonly ContextMenuItem[];
+type ContextMenuGroup = readonly ContextMenuItem[];
 
 type PopupMenuPosition = Parameters<typeof Menu.prototype.popup>[0] | { x: number; y: number } | undefined;
 
@@ -61,12 +61,19 @@ export function normalizeAccelerator(shortcut?: string | undefined): string | un
     .join("+");
 }
 
+const wrappedActions = new WeakSet<(menuItemId: string) => void>();
+
 function wrapAction(scope: string, action: (menuItemId: string) => void | Promise<void>) {
-  return (menuItemId: string) => {
+  if (wrappedActions.has(action)) return action;
+  const wrapped = (menuItemId: string) => {
     void Promise.resolve()
       .then(() => action(menuItemId))
-      .catch((err) => logError(`[${scope}] application menu action failed: ${formatErrorDiagnostic(err)}`));
+      .catch((err) =>
+        logDesktopError(`[${scope}] application menu action failed: ${formatErrorDiagnostic(err)}`),
+      );
   };
+  wrappedActions.add(wrapped);
+  return wrapped;
 }
 
 function prepareMenuItem(item: ContextMenuItem, scope: string): ContextMenuItem {
@@ -130,7 +137,7 @@ export async function popupContextMenu(
     activePopup = popup;
     await previous
       ?.close()
-      .catch((err) => logError(`[${scope}] menu close failed: ${formatErrorDiagnostic(err)}`));
+      .catch((err) => logDesktopError(`[${scope}] menu close failed: ${formatErrorDiagnostic(err)}`));
     // popup resolves on display; keep resources until the next popup replaces them.
     await popup.menu.popup(popupPos, options.window ?? getCurrentWindow());
   } catch (err) {
@@ -138,9 +145,9 @@ export async function popupContextMenu(
       if (activePopup === popup) activePopup = undefined;
       await popup
         .close()
-        .catch((cause) => logError(`[${scope}] menu close failed: ${formatErrorDiagnostic(cause)}`));
+        .catch((cause) => logDesktopError(`[${scope}] menu close failed: ${formatErrorDiagnostic(cause)}`));
     }
-    void logError(`[${scope}] menu popup failed: ${formatErrorDiagnostic(err)}`);
+    void logDesktopError(`[${scope}] menu popup failed: ${formatErrorDiagnostic(err)}`);
   }
 }
 
@@ -152,7 +159,7 @@ export function menuItem(
   const item: MenuItemOptions = {
     text,
     enabled: options.enabled ?? true,
-    action: wrapAction(options.scope ?? "MenuItem", action),
+    action: options.scope ? wrapAction(options.scope, action) : action,
   };
   if (options.accelerator) {
     const norm = normalizeAccelerator(options.accelerator);
@@ -163,14 +170,13 @@ export function menuItem(
 
 export function checkMenuItem(
   text: string,
-  checked: boolean,
   action: () => void | Promise<void>,
-  options: { enabled?: boolean; scope?: string } = {},
+  options: { checked: boolean; enabled?: boolean; scope?: string },
 ): CheckMenuItemOptions {
   return {
     text,
-    checked,
+    checked: options.checked,
     enabled: options.enabled ?? true,
-    action: wrapAction(options.scope ?? "CheckMenuItem", action),
+    action: options.scope ? wrapAction(options.scope, action) : action,
   };
 }

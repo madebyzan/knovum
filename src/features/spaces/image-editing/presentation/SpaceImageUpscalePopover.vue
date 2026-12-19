@@ -64,7 +64,7 @@ const UPSCALE_SIZES = [2048, 4096, 8192] as const;
           :title="compact ? t('spaces.media.imageEditor.upscale.action') : undefined"
         >
           <Maximize2 class="size-4.5" :stroke-width="1.6" />
-          <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(Boolean(compact))]">{{
+          <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]">{{
             t("spaces.media.imageEditor.upscale.action")
           }}</span>
         </button>

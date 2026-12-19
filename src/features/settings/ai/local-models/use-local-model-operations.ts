@@ -1,6 +1,7 @@
 import { computed, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { confirmAction } from "../../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { removeLocalModel, selectLocalModel } from "../../../../foundation/runtime/local-resources";
 import { invalidateLocalResources } from "../../../../foundation/runtime/local-resources-query";
@@ -10,7 +11,6 @@ import {
 } from "../../../../foundation/runtime/resource-preparation";
 import type { LocalModelAvailability } from "../../../../shared/contracts/generated/ai/LocalModelAvailability";
 import type { ResourcePreparationProgress } from "../../../../shared/contracts/generated/ai/ResourcePreparationProgress";
-import { confirmAction } from "../../../../shared/ui/confirm-action";
 
 export function useLocalModelOperations(model: MaybeRefOrGetter<LocalModelAvailability>) {
   const { t } = useI18n();

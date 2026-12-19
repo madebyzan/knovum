@@ -8,9 +8,9 @@ import {
 import type { SpeechProjectSnapshot } from "../../../../shared/contracts/generated/spaces/SpeechProjectSnapshot";
 import type { VoiceLibraryRevision } from "../../../../shared/contracts/generated/spaces/VoiceLibraryRevision";
 import type { WavPrecision } from "../../../../shared/contracts/generated/spaces/WavPrecision";
-import { usePronunciationLexicon } from "../shared/use-pronunciation-lexicon";
-import { useSpeechDraftChanges } from "../shared/use-speech-draft-changes";
-import type { SpeechRevisionInput } from "../shared/use-speech-project-revision";
+import { usePronunciationLexicon } from "../studio/use-pronunciation-lexicon";
+import { useSpeechDraftChanges } from "../studio/use-speech-draft-changes";
+import type { SpeechRevisionInput } from "../studio/use-speech-project-revision";
 
 export function useShortDubbingDraft(
   project: () => DeepReadonly<SpeechProjectSnapshot>,

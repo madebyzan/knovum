@@ -1,15 +1,10 @@
-pub(super) mod accounts;
-pub(super) mod authorization;
-mod authorization_admission;
+pub(in crate::extensions) mod accounts;
+pub(in crate::extensions) mod authorization;
+pub(in crate::extensions) mod authorization_admission;
 pub(crate) mod cleanup;
-pub(super) mod commands;
-mod credential_store;
-pub(super) mod definition_commands;
+pub(in crate::extensions) mod credential_store;
 pub(crate) mod definitions;
 mod oauth_http;
-pub(super) mod plugin_configuration;
-pub(crate) mod requirements;
-pub(super) mod server_creation;
 pub(crate) use credential_store::credentials;
 
 #[cfg(test)]

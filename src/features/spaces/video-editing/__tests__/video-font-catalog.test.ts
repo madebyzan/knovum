@@ -2,17 +2,21 @@ import { QueryClient } from "@tanstack/vue-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ZodError } from "zod";
 
+import { clearTauriIpcMocks, mockTauriInvoke } from "../../../../foundation/ipc/testing";
 import { videoFontCatalogQuery } from "../font-catalog";
 
 const mocks = vi.hoisted(() => ({ invoke: vi.fn<(...args: unknown[]) => Promise<unknown>>() }));
-vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.invoke }));
 
 let client: QueryClient;
 beforeEach(() => {
   mocks.invoke.mockReset();
+  mockTauriInvoke(mocks.invoke);
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 });
-afterEach(() => client.clear());
+afterEach(() => {
+  client.clear();
+  clearTauriIpcMocks();
+});
 
 describe("installed video font catalog", () => {
   it("validates the system font catalog and shares the cached result", async () => {

@@ -3,7 +3,7 @@ import type Konva from "konva";
 import { onScopeDispose, useTemplateRef, watch } from "vue";
 import { Group as KonvaGroup, Rect as KonvaRect, type VueKonvaRef } from "vue-konva/core";
 
-import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
+import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-dimensions";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasDragChannel, CanvasDragTranslation } from "../interaction/drag-translation";
@@ -102,7 +102,9 @@ onScopeDispose(() => {
               ? SECTION_HEADER_HEIGHT
               : section.bounds.bottom - section.bounds.top,
           fill: fill(section),
-          opacity: 0.22 * canvasFocusSectionOpacity(section.section.id, focusActive, litSectionIds),
+          opacity:
+            0.22 *
+            canvasFocusSectionOpacity(section.section.id, focusActive ? 'focused' : 'idle', litSectionIds),
           cornerRadius: 12,
           listening: false,
           perfectDrawEnabled: false,

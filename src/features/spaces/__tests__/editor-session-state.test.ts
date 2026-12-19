@@ -71,7 +71,7 @@ it("retains independent video drafts, histories and positions", () => {
   const session = store.sessions.get("a")!;
   session.history.commit({
     ...session.project.value!,
-    textTrack: { items: [] },
+    textTrack: { overlays: [] },
     videoTrack: { clips: [{ ...saved.videoTrack.clips[0]!, volume: 0 }] },
   });
   session.timelineMs.value = 420;

@@ -118,7 +118,7 @@ async fn a_replay_writes_the_named_rows_and_leaves_the_rest_untouched() {
 async fn undo_keeps_a_size_the_edit_never_changed() {
     let pool = database().await;
     let mut tx = db::begin_write(&pool).await.unwrap();
-    crate::spaces::nodes::tests::insert_many_in_transaction(
+    crate::spaces::commands::nodes::tests::insert_many_in_transaction(
         &mut tx,
         serde_json::from_value(json!({
             "spaceId":"space","mutationId":"create","targetParentId":null,

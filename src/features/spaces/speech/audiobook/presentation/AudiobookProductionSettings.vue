@@ -2,11 +2,11 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import PronunciationLexiconEditor from "../../shared/presentation/PronunciationLexiconEditor.vue";
-import SpeechSettingsDisclosure from "../../shared/presentation/SpeechSettingsDisclosure.vue";
+import PronunciationLexiconEditor from "../../studio/presentation/PronunciationLexiconEditor.vue";
+import SpeechSettingsDisclosure from "../../studio/presentation/SpeechSettingsDisclosure.vue";
 import type { useAudiobookDraft } from "../use-audiobook-draft";
-import AudiobookMetadataEditor from "./AudiobookMetadataEditor.vue";
 import AudiobookOutputSettings from "./AudiobookOutputSettings.vue";
+import AudiobookPublishFieldsEditor from "./AudiobookPublishFieldsEditor.vue";
 
 const props = defineProps<{
   draft: ReturnType<typeof useAudiobookDraft>;
@@ -27,7 +27,7 @@ const coverInvalid = computed(
 
 <template>
   <SpeechSettingsDisclosure :title="t('spaces.speech.audiobook.metadataSettings')" :is-expanded="true">
-    <AudiobookMetadataEditor v-model="draft.output.metadata.value" :disabled="disabled" />
+    <AudiobookPublishFieldsEditor v-model="draft.output.metadata.value" :disabled="disabled" />
   </SpeechSettingsDisclosure>
   <SpeechSettingsDisclosure
     :title="t('spaces.speech.audiobook.outputSettings')"

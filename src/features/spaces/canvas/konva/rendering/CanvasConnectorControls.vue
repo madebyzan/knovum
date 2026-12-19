@@ -7,7 +7,7 @@ import "konva/lib/shapes/Arrow";
 // oxlint-disable-next-line import/no-unassigned-import
 import "konva/lib/shapes/Circle";
 
-import { canvasChromeMetrics, showsConnectorControls } from "../../core/canvas-chrome-metrics";
+import { canvasChromeMetrics, showsConnectorControls } from "../../core/canvas-chrome-layout";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
 import { connectorControlCenter, type CanvasConnectorSide } from "../scene/connector-geometry";

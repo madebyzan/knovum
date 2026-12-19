@@ -18,12 +18,12 @@ MAX_TIMEOUT_SECONDS = 3600
 _SHARED_HTTP_CLIENTS: dict[int, httpx.AsyncClient] = {}
 
 
-def _shared_async_client(timeout: int) -> httpx.AsyncClient:
+def _shared_http_client(timeout_seconds: int) -> httpx.AsyncClient:
     """Reuses keep-alive TCP/TLS connection pools across turns for the same timeout bucket."""
-    client = _SHARED_HTTP_CLIENTS.get(timeout)
+    client = _SHARED_HTTP_CLIENTS.get(timeout_seconds)
     if client is None or client.is_closed:
-        client = httpx.AsyncClient(timeout=timeout)
-        _SHARED_HTTP_CLIENTS[timeout] = client
+        client = httpx.AsyncClient(timeout=timeout_seconds)
+        _SHARED_HTTP_CLIENTS[timeout_seconds] = client
     return client
 
 
@@ -84,7 +84,7 @@ def create_model(binding: AgentModelBinding, purpose: AgentModelPurpose) -> Base
         raise ValueError("agent-runtime-model-protocol-unsupported")
     if not binding.model:
         raise ValueError("agent-runtime-model-missing")
-    timeout = request_timeout_seconds(binding.protocol, binding.request_timeout_seconds)
+    timeout_seconds = request_timeout_seconds(binding.protocol, binding.request_timeout_seconds)
     parameters: dict[str, Any] = {
         "temperature": binding.temperature,
         "callbacks": [ModelBudget(purpose)],
@@ -96,19 +96,19 @@ def create_model(binding: AgentModelBinding, purpose: AgentModelPurpose) -> Base
         parameters[OUTPUT_LIMIT_PARAMETER[binding.protocol]] = binding.max_output_tokens
     if binding.protocol == ChatModelProtocol.ollama:
         parameters["client_kwargs"] = {
-            "timeout": timeout,
+            "timeout": timeout_seconds,
             **({"headers": {"Authorization": f"Bearer {binding.api_key}"}} if binding.api_key else {}),
         }
     else:
         parameters["api_key"] = SecretStr(binding.api_key) if binding.api_key is not None else None
-        parameters["timeout"] = timeout
+        parameters["timeout"] = timeout_seconds
         if binding.protocol == ChatModelProtocol.gemini:
             parameters["api_version"] = binding.api_version
             # Google counts the initial request in attempts; zero enables defaults.
             parameters["max_retries"] = 1
             parameters["vertexai"] = False
         else:
-            parameters["http_async_client"] = _shared_async_client(timeout)
+            parameters["http_async_client"] = _shared_http_client(timeout_seconds)
             parameters["max_retries"] = 0
             if binding.protocol in (ChatModelProtocol.open_ai_chat, ChatModelProtocol.open_ai_responses):
                 responses = binding.protocol == ChatModelProtocol.open_ai_responses

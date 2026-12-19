@@ -3,7 +3,7 @@ import { onScopeDispose, type Ref, type ShallowRef } from "vue";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
-import { getConversationTaskError, listActiveConversationRuns } from "./conversation-ipc";
+import { loadConversationTaskError, listActiveConversationRuns } from "./conversation-ipc";
 import { observeConversationRun } from "./conversation-run-observation";
 import type { ConversationSelectionOptions } from "./conversation-selection";
 
@@ -93,7 +93,7 @@ export function useConversationRunRestoration(state: ConversationRunRestorationS
         stopObserving?.();
         stopObserving = undefined;
         if (run.state === "failed" || run.state === "completed_with_errors") {
-          void getConversationTaskError(run.id)
+          void loadConversationTaskError(run.id)
             .then((reason) => {
               if (!isCurrentRun(currentRevision, run.id)) return;
               state.error.value = reason ?? `Conversation task ended as ${run.state}`;

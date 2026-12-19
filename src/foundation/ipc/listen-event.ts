@@ -1,14 +1,28 @@
 import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
 
 import type { TauriEventMap } from "../../shared/contracts/generated/core/tauri-events";
+import { normalizeError } from "../errors/app-error";
 
-export function listenEvent<K extends keyof TauriEventMap>(
+export type { UnlistenFn };
+
+export async function listenEvent<K extends keyof TauriEventMap>(
   event: K,
   handler: (payload: TauriEventMap[K]) => void,
 ): Promise<UnlistenFn> {
-  return listen<TauriEventMap[K]>(event, ({ payload }) => handler(payload));
+  try {
+    return await listen<TauriEventMap[K]>(event, ({ payload }) => handler(payload));
+  } catch (cause) {
+    throw normalizeError(cause);
+  }
 }
 
-export function emitEvent<K extends keyof TauriEventMap>(event: K, payload: TauriEventMap[K]): Promise<void> {
-  return emit(event, payload);
+export async function emitEvent<K extends keyof TauriEventMap>(
+  event: K,
+  payload: TauriEventMap[K],
+): Promise<void> {
+  try {
+    await emit(event, payload);
+  } catch (cause) {
+    throw normalizeError(cause);
+  }
 }

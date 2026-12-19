@@ -1,7 +1,7 @@
 import { inject, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import type { CanvasPoint, CanvasViewport } from "../../../canvas/core/contracts/canvas-editor-port";
-import { canvasOverlayCameraKey } from "../../../canvas/konva/canvas-overlay-camera";
+import { canvasOverlayCameraKey } from "../../../canvas/host/canvas-overlay-camera";
 import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
 
 /**

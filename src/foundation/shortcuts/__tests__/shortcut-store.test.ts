@@ -13,12 +13,13 @@ const mockStore = vi.hoisted(() => ({
 
 const mockInvoke = vi.hoisted(() => vi.fn<(cmd: string, args?: unknown) => Promise<unknown>>());
 
-vi.mock("@tauri-apps/plugin-store", () => ({
-  LazyStore: class {
-    get = mockStore.get;
-    set = mockStore.set;
-    save = mockStore.save;
-  },
+vi.mock("../../desktop/key-value-store", () => ({
+  createDesktopStore: () =>
+    new (class {
+      get = mockStore.get;
+      set = mockStore.set;
+      save = mockStore.save;
+    })(),
 }));
 
 vi.mock("../../ipc/invoke-command", () => ({

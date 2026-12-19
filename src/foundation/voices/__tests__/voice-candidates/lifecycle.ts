@@ -31,7 +31,7 @@ export function lifecycleScenarios() {
 
     beforeEach(() => {
       vi.resetAllMocks();
-      voiceHost.getActiveVoiceCandidateRun.mockResolvedValue(running);
+      voiceHost.loadActiveVoiceCandidateRun.mockResolvedValue(running);
       voiceHost.listVoiceCandidates.mockResolvedValue([]);
       voiceHost.observeResourceRun.mockReturnValue(vi.fn());
     });
@@ -39,7 +39,7 @@ export function lifecycleScenarios() {
     it("restores the application candidate run independently of a Space", async () => {
       const { candidates } = setup();
       await flushPromises();
-      expect(voiceHost.getActiveVoiceCandidateRun).toHaveBeenCalledOnce();
+      expect(voiceHost.loadActiveVoiceCandidateRun).toHaveBeenCalledOnce();
       expect(voiceHost.listVoiceCandidates).toHaveBeenCalledOnce();
       expect(candidates.activeRunId.value).toBe(running.id);
     });
@@ -51,7 +51,7 @@ export function lifecycleScenarios() {
       expect(candidates.activeRunId.value).toBeUndefined();
       expect(candidates.busy.value).toBe(false);
       expect(candidates.errors.value).toEqual([]);
-      expect(voiceHost.getVoiceCandidate).not.toHaveBeenCalled();
+      expect(voiceHost.loadVoiceCandidate).not.toHaveBeenCalled();
     });
 
     it.each(["failed", "completed_with_errors"] as const)(

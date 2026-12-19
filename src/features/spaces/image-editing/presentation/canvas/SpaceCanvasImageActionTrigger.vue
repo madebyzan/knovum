@@ -55,7 +55,7 @@ const { t } = useI18n();
           @click="emit('begin')"
         >
           <component :is="icon" class="size-4.5" :stroke-width="1.6" />
-          <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(Boolean(compact))]">{{
+          <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]">{{
             t(labelKey)
           }}</span>
         </button>

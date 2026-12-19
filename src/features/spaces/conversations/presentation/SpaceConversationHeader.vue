@@ -6,6 +6,7 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { scrollChildIntoHorizontalView } from "../../../../shared/dom/scrollable-target";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
@@ -87,9 +88,10 @@ watch(selectedConversation, (conversation) => {
 watch([selectedConversationId, () => visibleConversationTabs.value.length], async ([conversationId]) => {
   await nextTick();
   if (conversationId) {
-    tabsViewport.value
-      ?.querySelector<HTMLElement>(`[data-conversation-tab-id="${CSS.escape(conversationId)}"]`)
-      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const activeTab = tabsViewport.value?.querySelector<HTMLElement>(
+      `[data-conversation-tab-id="${CSS.escape(conversationId)}"]`,
+    );
+    scrollChildIntoHorizontalView(tabsViewport.value, activeTab);
   }
   syncTabScrollEdges();
 });
@@ -120,7 +122,7 @@ async function saveTitle() {
             ref="tabsViewport"
             role="tablist"
             :aria-label="t('spaces.conversation.title')"
-            class="flex min-w-0 scrollbar-none items-center gap-1 overflow-x-auto py-1 [&::-webkit-scrollbar]:hidden"
+            class="pointer-events-auto flex min-w-0 scrollbar-none items-center gap-1 overflow-x-auto py-1 [&::-webkit-scrollbar]:hidden"
             :style="tabEdgeMaskStyle"
             @scroll.passive="syncTabScrollEdges"
           >

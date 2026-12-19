@@ -1,6 +1,8 @@
 mod drafts;
 
-use super::{archive, ensure_conversation, list_conversations, unarchive};
+use super::{
+    archive, ensure_conversation, list_conversations, unarchive, ConversationArchiveScope,
+};
 
 #[tokio::test]
 async fn archive_and_unarchive_preserve_conversation_identity_and_content() {
@@ -19,11 +21,13 @@ async fn archive_and_unarchive_preserve_conversation_identity_and_content() {
     tx.commit().await.expect("commit");
 
     archive(&pool, "conversation").await.expect("archive");
-    assert!(list_conversations(&pool, "space", None, false)
-        .await
-        .expect("active")
-        .is_empty());
-    let archived = list_conversations(&pool, "space", None, true)
+    assert!(
+        list_conversations(&pool, "space", None, ConversationArchiveScope::Active)
+            .await
+            .expect("active")
+            .is_empty()
+    );
+    let archived = list_conversations(&pool, "space", None, ConversationArchiveScope::Archived)
         .await
         .expect("archived");
     assert_eq!(archived.len(), 1);
@@ -31,11 +35,13 @@ async fn archive_and_unarchive_preserve_conversation_identity_and_content() {
     assert_eq!(archived[0].branch_id.as_deref(), Some("conversation"));
 
     unarchive(&pool, "conversation").await.expect("unarchive");
-    assert!(list_conversations(&pool, "space", None, true)
-        .await
-        .expect("archived")
-        .is_empty());
-    let active = list_conversations(&pool, "space", None, false)
+    assert!(
+        list_conversations(&pool, "space", None, ConversationArchiveScope::Archived)
+            .await
+            .expect("archived")
+            .is_empty()
+    );
+    let active = list_conversations(&pool, "space", None, ConversationArchiveScope::Active)
         .await
         .expect("active");
     assert_eq!(active[0].id, "conversation");

@@ -1,5 +1,6 @@
 use crate::extensions::{
-    connectors::{accounts, definitions, requirements},
+    connector_requirements as requirements,
+    connectors::{accounts, definitions},
     contracts::{
         ConnectorAccount, ConnectorAuthorization, ConnectorDefinition, McpConnection, McpEndpoint,
         McpToolPermission, McpToolPolicy,
@@ -140,7 +141,9 @@ async fn endpoint_or_authorization_changes_revoke_all_shared_instances_atomicall
         assert!(account.cleanup_pending);
         assert_eq!(
             account.resource,
-            crate::extensions::mcp::endpoint::resource(updated.configured_endpoint().unwrap())
+            crate::extensions::mcp_protocol::endpoint::resource(
+                updated.configured_endpoint().unwrap(),
+            )
         );
         assert_eq!(account.authorization, updated.authorization);
         assert_ne!(account.revision, frozen_account.revision);

@@ -1,10 +1,10 @@
 use office_oxide::ir::{Element, Table, TableRow};
 
-use super::{model, table_cells, Context};
-use model::Node;
+use super::{table_cells, tiptap_ast, Context};
+use tiptap_ast::Node;
 
 pub(super) fn parse(node: &Node, context: &Context<'_>, depth: usize) -> Result<Element, String> {
-    model::no_attrs(&node.attrs, "table")?;
+    tiptap_ast::no_attrs(&node.attrs, "table")?;
     if node.content.is_empty() {
         return Err("Tiptap tables require at least one row".into());
     }
@@ -62,7 +62,7 @@ fn row(
     if node.kind != "tableRow" {
         return Err("Tiptap tables may contain only table rows".into());
     }
-    model::no_attrs(&node.attrs, "tableRow")?;
+    tiptap_ast::no_attrs(&node.attrs, "tableRow")?;
     if node.content.is_empty() {
         return Err("Tiptap table rows require at least one cell".into());
     }

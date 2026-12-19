@@ -15,7 +15,7 @@ pub(super) fn imported_resource_name(source: &Path) -> Result<String, String> {
     })
 }
 
-pub(super) fn remove_path(path: &Path) -> Result<(), String> {
+pub(crate) fn remove_path(path: &Path) -> Result<(), String> {
     let removed = if path.is_dir() {
         fs::remove_dir_all(path)
     } else {

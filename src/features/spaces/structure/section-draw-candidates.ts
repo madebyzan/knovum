@@ -1,7 +1,7 @@
 import type { SpacePoint } from "../../../shared/contracts/generated/spaces/SpacePoint";
 import type { SpaceRect } from "../../../shared/contracts/generated/spaces/SpaceRect";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
-import { SECTION_DEFAULT_SIZE, SECTION_MINIMUM_SIZE } from "../model/structure/section-metrics";
+import { SECTION_DEFAULT_SIZE, SECTION_MINIMUM_SIZE } from "../model/structure/section-dimensions";
 import { createStructureIndex } from "../model/structure/structure-index";
 import { boundsForOperationRoots } from "../model/structure/world-bounds";
 

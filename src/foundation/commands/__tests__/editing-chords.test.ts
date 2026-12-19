@@ -15,8 +15,8 @@ import {
 } from "./support/editing-fixtures";
 
 // Windows and Linux: the WebView receives the editing chords, so the shortcut layer resolves them.
-vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "windows" }));
-vi.mock("@tauri-apps/plugin-log", () => ({ error: vi.fn<(message: string) => Promise<void>>() }));
+vi.mock("../../desktop/host-platform", () => ({ isMac: () => false, getHostPlatform: () => "windows" }));
+vi.mock("../../desktop/logger", () => ({ logDesktopError: vi.fn<(message: string) => Promise<void>>() }));
 
 const macLike = /Mac|iPod|iPhone|iPad/.test(navigator.platform);
 

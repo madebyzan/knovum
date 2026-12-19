@@ -16,7 +16,7 @@ pub(super) async fn start(
     mut request: DraftVoiceCandidateRequest,
 ) -> Result<RunObservation, String> {
     super::require_uuid(&request.request_id, "Voice candidate request identity")?;
-    validate_and_normalize_request(&mut request)?;
+    prepare_request(&mut request)?;
     let (cancellation, _lease) = super::super::cancellation::acquire(&request.request_id)?;
     let incoming_digest = crate::spaces::structure::receipts::digest(&request)?;
     let pool = db::pool(app).await?;
@@ -201,10 +201,10 @@ pub(super) fn normalize_design_prompt(prompt: &str) -> Result<String, String> {
 #[cfg(test)]
 pub(super) fn validate_request(request: &DraftVoiceCandidateRequest) -> Result<(), String> {
     let mut cloned = request.clone();
-    validate_and_normalize_request(&mut cloned)
+    prepare_request(&mut cloned)
 }
 
-fn validate_and_normalize_request(request: &mut DraftVoiceCandidateRequest) -> Result<(), String> {
+fn prepare_request(request: &mut DraftVoiceCandidateRequest) -> Result<(), String> {
     if !matches!(request.language.as_str(), "zh-CN" | "en")
         || request.text.trim().is_empty()
         || request.text.chars().count() > 500

@@ -1,6 +1,5 @@
-import { info as logInfo } from "@tauri-apps/plugin-log";
-import { platform } from "@tauri-apps/plugin-os";
-
+import { isMac } from "../../../foundation/desktop/host-platform";
+import { logDesktopInfo } from "../../../foundation/desktop/logger";
 import { availableWhen } from "../../../shared/contracts/action-availability";
 import type { AppCommand } from "../../../shared/contracts/app-command";
 import type { CanvasEditorPort } from "../canvas/core/contracts/canvas-editor-port";
@@ -85,10 +84,10 @@ export function createCanvasEditingCommands(options: CanvasEditingCommandOptions
       category: "editing",
       run: async () => {
         const canvasEditor = editor();
-        await logInfo(`[spaces.paste] command invoked; editor=${canvasEditor ? "active" : "missing"}`);
+        await logDesktopInfo(`[spaces.paste] command invoked; editor=${canvasEditor ? "active" : "missing"}`);
         if (!canvasEditor) return;
         const pasted = await canvasEditor.pasteSelection();
-        await logInfo(`[spaces.paste] command completed; pasted=${pasted}`);
+        await logDesktopInfo(`[spaces.paste] command completed; pasted=${pasted}`);
       },
     },
     {
@@ -102,7 +101,7 @@ export function createCanvasEditingCommands(options: CanvasEditingCommandOptions
     {
       id: "spaces.delete-selection",
       title: options.labels.deleteSelection,
-      shortcut: platform() === "macos" ? "Backspace" : "Delete",
+      shortcut: isMac() ? "Backspace" : "Delete",
       keybindings: ["Backspace", "Delete"],
       category: "editing",
       availability: () => availableWhen(options.hasSelection(), "no_selection"),

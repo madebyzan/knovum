@@ -158,9 +158,9 @@ async fn existing_agent_created_node_is_attached_without_duplicate_import() {
 async fn a_deliverable_derives_from_the_nodes_its_turn_was_given() {
     let pool = fixture().await;
     let mut tx = db::begin_write(&pool).await.unwrap();
-    nodes::tests::insert_many_in_transaction(
+    crate::spaces::commands::nodes::tests::insert_many_in_transaction(
         &mut tx,
-        nodes::contracts::InsertNodesRequest {
+        crate::spaces::commands::nodes::contracts::InsertNodesRequest {
             space_id: "space".into(),
             mutation_id: "source-create".into(),
             target_parent_id: None,
@@ -202,9 +202,9 @@ async fn a_deliverable_derives_from_the_nodes_its_turn_was_given() {
 async fn a_deliverable_derives_from_sources_cited_by_the_turn_even_without_attachments() {
     let pool = fixture().await;
     let mut tx = db::begin_write(&pool).await.unwrap();
-    nodes::tests::insert_many_in_transaction(
+    crate::spaces::commands::nodes::tests::insert_many_in_transaction(
         &mut tx,
-        nodes::contracts::InsertNodesRequest {
+        crate::spaces::commands::nodes::contracts::InsertNodesRequest {
             space_id: "space".into(),
             mutation_id: "sources-create".into(),
             target_parent_id: None,

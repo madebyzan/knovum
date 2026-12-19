@@ -11,9 +11,9 @@ const current = {
   restorePreviousWorkspace: true,
   workbench: {
     sidebarVisible: true,
-    sidebarWidth: 224,
+    sidebarWidthPx: 224,
     rightSidebarVisible: false,
-    rightSidebarWidth: 380,
+    rightSidebarWidthPx: 380,
   },
   canvas: {
     backgroundPattern: "dots",
@@ -111,9 +111,10 @@ describe("preferences schema", () => {
     { restorePreviousWorkspace: null },
     { restorePreviousWorkspace: "true" },
     { workbench: null },
+    { workbench: { sidebarWidthPx: 199 } },
+    { workbench: { rightSidebarWidthPx: 481 } },
+    { workbench: { sidebarWidthPx: 224.5 } },
     { workbench: { sidebarWidth: 199 } },
-    { workbench: { rightSidebarWidth: 481 } },
-    { workbench: { sidebarWidth: 224.5 } },
     { workbench: { sidebarVisible: "false" } },
     { workbench: { unknown: true } },
     { canvas: null },
@@ -131,5 +132,38 @@ describe("preferences schema", () => {
     expect(() => decodePreferences({ schemaVersion: 1, value: { ...current, legacyTheme: "dark" } })).toThrow(
       "Persisted preferences use an unsupported or invalid schema.",
     );
+  });
+
+  it("drops legacy width fields even when pixel width fields already coexist", () => {
+    const decoded = decodePreferences({
+      schemaVersion: 1,
+      value: {
+        ...current,
+        workbench: {
+          ...current.workbench,
+          sidebarWidth: 200,
+          rightSidebarWidth: 360,
+        },
+      },
+    });
+    expect(decoded.workbench).toEqual(current.workbench);
+  });
+
+  it("recovers legacy width fields when pixel width fields are null", () => {
+    const decoded = decodePreferences({
+      schemaVersion: 1,
+      value: {
+        ...current,
+        workbench: {
+          ...current.workbench,
+          sidebarWidth: 200,
+          sidebarWidthPx: null,
+          rightSidebarWidth: 360,
+          rightSidebarWidthPx: null,
+        },
+      },
+    });
+    expect(decoded.workbench.sidebarWidthPx).toBe(200);
+    expect(decoded.workbench.rightSidebarWidthPx).toBe(360);
   });
 });

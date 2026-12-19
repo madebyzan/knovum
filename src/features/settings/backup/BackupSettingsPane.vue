@@ -8,7 +8,7 @@ import { isApplicationLeaveCancelled } from "../../../shared/contracts/applicati
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
 import PreferenceField from "../presentation/PreferenceField.vue";
-import { LOCALE_KEYS_BY_DATA_MAINTENANCE_OPERATION } from "./data-maintenance-locale";
+import { LOCALE_KEYS_BY_DATA_MAINTENANCE_OPERATION } from "./maintenance-locale";
 import { useBackupOperations } from "./use-backup-operations";
 
 const { t } = useI18n();

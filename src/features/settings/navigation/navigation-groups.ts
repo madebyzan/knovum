@@ -18,7 +18,7 @@ interface SettingsNavItem {
   readonly searchText: string;
 }
 
-export interface SettingsNavGroup {
+interface SettingsNavGroup {
   readonly id: string;
   readonly label: string;
   readonly settings: readonly SettingsNavItem[];

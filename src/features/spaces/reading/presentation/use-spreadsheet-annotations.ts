@@ -1,6 +1,6 @@
 import { computed, nextTick, shallowRef, type ComputedRef, type Ref } from "vue";
 
-import type { SpaceNodeAnnotation } from "../../knowledge/annotations/annotation-operations";
+import type { SpaceNodeAnnotation } from "../../canvas/host/annotations/annotation-operations";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { indexSheetAnnotations, parseSpreadsheetRange } from "../spreadsheet-annotations";
 import type { SpreadsheetSheetView } from "../spreadsheet-sheet-projection";

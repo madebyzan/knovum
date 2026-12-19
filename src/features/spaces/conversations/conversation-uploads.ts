@@ -1,5 +1,4 @@
-import { open } from "@tauri-apps/plugin-dialog";
-
+import { openDesktopFileDialog } from "../../../foundation/desktop/dialogs";
 import { inspectConversationUpload } from "./conversation-ipc";
 
 export function inspectConversationUploads(paths: readonly string[]) {
@@ -7,7 +6,7 @@ export function inspectConversationUploads(paths: readonly string[]) {
 }
 
 export async function chooseConversationUploads() {
-  const selected = await open({
+  const selected = await openDesktopFileDialog({
     directory: false,
     multiple: true,
     filters: [

@@ -5,14 +5,14 @@ import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasSceneNode } from "../scene/canvas-scene";
 import {
   drawFooterLabel,
-  drawHeaderedCardBody,
+  drawHeaderedNodeBody,
   drawNoteLabel,
   drawTextNode,
   drawWebsiteHeroFooter,
 } from "./node-labels";
 import {
   drawAudioWave,
-  drawCardSkeleton,
+  drawNodeTextSkeleton,
   drawClippedPreviewImage,
   drawDivider,
   drawMediaSkeleton,
@@ -63,7 +63,7 @@ export function createCanvasOverviewNode(options: CanvasOverviewNodeOptions) {
     if (data.kind === "image" || data.kind === "video") {
       drawMediaSkeleton(group, { width: frame.width, height: frame.height, cornerRadius }, palette);
     } else {
-      drawCardSkeleton(
+      drawNodeTextSkeleton(
         group,
         { width: frame.width, height: frame.height, startY: Math.max(12, frame.height * 0.14) },
         palette,
@@ -129,14 +129,14 @@ function drawOverviewBody(
   if (data.kind === "note") {
     if (labelled) drawNoteLabel(group, sceneNode, palette);
     else
-      drawCardSkeleton(
+      drawNodeTextSkeleton(
         group,
         { width: frame.width, height: frame.height, startY: Math.max(10, frame.height * 0.12) },
         palette,
       );
     return;
   }
-  drawHeaderedCardBody(group, sceneNode, palette, labelled);
+  drawHeaderedNodeBody(group, sceneNode, palette, { showLabel: labelled });
 }
 
 function drawPicturedFooter(group: Konva.Group, options: CanvasOverviewNodeOptions, imageHeight: number) {
@@ -144,7 +144,11 @@ function drawPicturedFooter(group: Konva.Group, options: CanvasOverviewNodeOptio
   const { frame } = sceneNode.layout;
   const { data } = sceneNode.node;
   if (!labelled) {
-    drawCardSkeleton(group, { width: frame.width, height: frame.height, startY: imageHeight + 8 }, palette);
+    drawNodeTextSkeleton(
+      group,
+      { width: frame.width, height: frame.height, startY: imageHeight + 8 },
+      palette,
+    );
     return;
   }
   if (data.kind === "website") {

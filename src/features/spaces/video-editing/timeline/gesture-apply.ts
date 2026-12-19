@@ -56,7 +56,7 @@ const MOVE_LANES: Record<MoveGestureKind, MovableLane> = {
     moveTo: moveAudioClip,
   },
   "text-move": {
-    span: (project, id) => project.textTrack.items.find((candidate) => candidate.id === id),
+    span: (project, id) => project.textTrack.overlays.find((candidate) => candidate.id === id),
     moveTo: moveTextOverlay,
   },
 };
@@ -103,7 +103,7 @@ function applyTrimGesture(
       snapper.snapPoint(pointerMs, event, { exclude }).timeMs,
     );
   }
-  const item = project.textTrack.items.find((c) => c.id === gesture.id);
+  const item = project.textTrack.overlays.find((c) => c.id === gesture.id);
   const exclude = item ? [gesture.edge === "start" ? item.startMs : item.endMs] : [];
   return trimText(project, gesture.id, gesture.edge, snapper.snapPoint(pointerMs, event, { exclude }).timeMs);
 }
@@ -125,7 +125,7 @@ function trimText(
   edge: TrimEdge,
   timelineMs: number,
 ): VideoEditProject {
-  const item = project.textTrack.items.find((candidate) => candidate.id === id);
+  const item = project.textTrack.overlays.find((candidate) => candidate.id === id);
   if (!item) return project;
   return edge === "start"
     ? updateTextOverlay(project, id, { startMs: Math.min(timelineMs, item.endMs - 100) })

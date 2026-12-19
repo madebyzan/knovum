@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h } from "vue";
 
 import { i18n } from "../../../../../../foundation/i18n/instance";
+import type { CreationIntentDecisions } from "../../../../actions/catalog/creation-intent-definitions";
 import { createSpaceNode } from "../../../../canvas/core/node";
-import { creationIntentCatalog } from "../../../catalog/creation-intent-catalog";
-import type { CreationIntentDecisions } from "../../../catalog/creation-intent-definitions";
+import { creationIntentCatalog } from "../../../creation-intent-catalog";
 import { hasVisibleCreationActions, visibleCreationActions } from "../../visible-derivation-actions";
 import SpaceCanvasCreationMenu from "../SpaceCanvasCreationMenu.vue";
 

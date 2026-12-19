@@ -1,8 +1,8 @@
-import { error as logError } from "@tauri-apps/plugin-log";
 import type { Pinia } from "pinia";
 import { watch } from "vue";
 
 import type { DesktopTask } from "../../shared/contracts/generated/core/DesktopTask";
+import { logDesktopError } from "../desktop/logger";
 import { formatErrorDiagnostic } from "../errors/error-format";
 import { invokeCommand } from "../ipc/invoke-command";
 import { useTaskStore } from "./task-store";
@@ -23,7 +23,9 @@ export function installSessionTaskProjection(pinia: Pinia): void {
     (tasks) => {
       publication = publication
         .then(() => invokeCommand<void>("plugin:desktop|set_session_tasks", { tasks }))
-        .catch((reason) => logError(`Desktop task projection failed: ${formatErrorDiagnostic(reason)}`));
+        .catch((reason) =>
+          logDesktopError(`Desktop task projection failed: ${formatErrorDiagnostic(reason)}`),
+        );
     },
     { deep: true, immediate: true },
   );

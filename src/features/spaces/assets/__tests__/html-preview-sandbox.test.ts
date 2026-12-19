@@ -4,7 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { i18n } from "../../../../foundation/i18n/instance";
 import SpaceHtmlPreview from "../presentation/previews/SpaceHtmlPreview.vue";
 
-vi.mock("@tauri-apps/api/core", () => ({ convertFileSrc: (path: string) => `asset:${path}` }));
+vi.mock("../../../../foundation/desktop/asset-url", () => ({
+  toDesktopAssetUrl: (path: string) => `asset:${path}`,
+}));
 
 describe("imported HTML preview", () => {
   it("shows the imported page in an iframe without granting script execution", () => {

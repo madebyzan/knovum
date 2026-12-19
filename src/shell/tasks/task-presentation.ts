@@ -100,7 +100,7 @@ export function taskStatusMessage(
   return message;
 }
 
-export interface TaskActivityPresentation {
+interface TaskActivityPresentation {
   task: AppTask;
   badge: string;
   subtitle: string | undefined;

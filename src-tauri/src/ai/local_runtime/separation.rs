@@ -16,7 +16,7 @@ use super::{
 };
 use crate::{
     ai::contracts::runtime::RuntimeDeviceProfile,
-    local_resources::{model_catalog::LocalModelId, preparation::PreparedModels},
+    local_resources::{model_catalog::LocalModelId, model_preparation::PreparedModels},
 };
 use knovum_inference_contracts::speech_wire::{
     InferenceRequestIdentity, SpeechSeparateParams, SpeechSeparation,

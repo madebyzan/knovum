@@ -7,7 +7,7 @@ use crate::spaces::structure::planner::section::require_freely_arranged;
 use crate::spaces::structure::planner::tree_policy::{
     apply_sequences, effective_roots, require_editable, Index,
 };
-use crate::spaces::structure::repository::SpaceStructureSnapshot;
+use crate::spaces::structure::SpaceStructureSnapshot;
 
 pub(in crate::spaces::structure) fn reorder(
     snapshot: &mut SpaceStructureSnapshot,

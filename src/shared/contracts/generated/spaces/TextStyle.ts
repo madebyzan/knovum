@@ -2,4 +2,4 @@
 import type { TextAlign } from "./TextAlign";
 import type { TextDecoration } from "./TextDecoration";
 
-export type TextStyle = { family: string, weight: number, italic: boolean, size: number, color: string, align: TextAlign, decoration: TextDecoration, decorationStrength: number, decorationColor: string, };
+export type TextStyle = { family: string, weight: number, italic: boolean, fontSizePx: number, color: string, align: TextAlign, decoration: TextDecoration, decorationStrength: number, decorationColor: string, };

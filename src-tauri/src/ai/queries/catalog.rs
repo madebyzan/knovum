@@ -92,7 +92,7 @@ pub fn list_provider_descriptors() -> Vec<providers::registry::ProviderDescripto
 /// lengths that model has instead of discovering a limit through a failed
 /// request. Read-only: the catalog is static data.
 #[tauri::command]
-pub fn describe_model_spec(
+pub fn get_model_spec(
     provider: contracts::ProviderKind,
     model: String,
 ) -> crate::ai::models::spec::ModelSpec {

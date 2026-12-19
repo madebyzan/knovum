@@ -4,7 +4,7 @@ import type { LocalResourcesStatus } from "../../../shared/contracts/generated/a
 import { textEmbeddingReady } from "../local-resources";
 
 function resources(): LocalResourcesStatus {
-  const model = { installed: true, verified: true, path: "/model", size: 1, downloadSize: 1 };
+  const model = { installed: true, verified: true, path: "/model", sizeBytes: 1, downloadSizeBytes: 1 };
   const tool = { available: false, path: null };
   return {
     platform: "macos-x64",

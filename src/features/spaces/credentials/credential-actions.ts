@@ -3,7 +3,7 @@ import { deleteSpaceCredential, loadSpaceCredential, saveSpaceCredential } from 
 
 export type SpaceCredentialField = "api-key" | "username" | "password";
 
-export async function readSpaceCredentialField(
+export async function loadSpaceCredentialField(
   nodeId: string,
   field: SpaceCredentialField,
 ): Promise<string | undefined> {

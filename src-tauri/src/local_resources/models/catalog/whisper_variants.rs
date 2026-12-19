@@ -2,18 +2,8 @@ use super::{ModelKind, WhisperVariant};
 use crate::local_resources::models::{snapshots::SnapshotKind, ModelDescriptor};
 
 #[derive(
-    Clone,
-    Copy,
-    serde::Deserialize,
-    serde::Serialize,
-    PartialEq,
-    Eq,
-    PartialOrd,
-    Ord,
-    Hash,
-    ts_rs::TS,
+    Clone, Copy, serde::Deserialize, serde::Serialize, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
-#[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub enum WhisperPart {
     TinyWeights,

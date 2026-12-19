@@ -14,7 +14,7 @@ struct AnalyticsEvent {
 }
 
 #[tauri::command]
-pub async fn send_analytics_event(installation_id: String) -> Result<String, String> {
+pub async fn track_app_started(installation_id: String) -> Result<String, String> {
     let endpoint = match option_env!("KNOVUM_ANALYTICS_ENDPOINT") {
         Some(endpoint) if !endpoint.trim().is_empty() => endpoint,
         _ => return Ok("not_configured".into()),

@@ -2,10 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
-import { canvasNode, exportHost } from "./support/export-host";
+import { canvasNode, exportHost, useExportHostIpc } from "./support/export-host";
 
-vi.mock("@tauri-apps/api/core", async () => (await import("./support/export-host")).tauriCore);
-vi.mock("@tauri-apps/plugin-dialog", async () => (await import("./support/export-host")).tauriDialog);
+useExportHostIpc();
+vi.mock(
+  "../../../foundation/desktop/dialogs",
+  async () => (await import("./support/export-host")).tauriDialogs,
+);
 
 import { exportSpaceSection } from "../export/section";
 

@@ -1,7 +1,7 @@
 import type * as katexModule from "katex";
 
-import { renderMermaidDiagram } from "./mermaid-renderer";
-import { createMermaidStage, type MermaidStageHandle } from "./mermaid-stage";
+import { renderMermaidDiagram } from "./mermaid/renderer";
+import { createMermaidStage, type MermaidStageHandle } from "./mermaid/stage";
 import { hydrateContainerImageGroups } from "./rich-image-group-hydrator";
 
 const KATEX_OPTIONS = { throwOnError: false, strict: false } as const;
@@ -54,7 +54,7 @@ function removeMermaidHost(host: HTMLElement | null) {
 function attachMermaidHost(
   pre: HTMLElement,
   svgMarkup: string,
-  meta: { readonly dark: boolean; readonly themeKey: string; readonly source: string },
+  renderContext: { readonly theme: "light" | "dark"; readonly source: string },
 ) {
   const currentHost = findMermaidHost(pre);
   const host = currentHost ?? document.createElement("div");
@@ -66,42 +66,42 @@ function attachMermaidHost(
     stage = createMermaidStage(host, { compact });
     mermaidStages.set(host, stage);
   }
-  if (!stage.update(svgMarkup, meta.dark)) return;
+  if (!stage.update(svgMarkup, renderContext.theme)) return;
   if (!currentHost) pre.after(host);
   pre.hidden = true;
-  pre.dataset.mermaidTheme = meta.themeKey;
-  pre.dataset.mermaidSource = meta.source;
+  pre.dataset.mermaidTheme = renderContext.theme;
+  pre.dataset.mermaidSource = renderContext.source;
 }
 
-function isMermaidUpToDate(pre: HTMLElement, themeKey: string, source: string): boolean {
+function isMermaidUpToDate(pre: HTMLElement, theme: "light" | "dark", source: string): boolean {
   if (
-    pre.dataset.mermaidTheme === themeKey &&
+    pre.dataset.mermaidTheme === theme &&
     pre.dataset.mermaidSource === source &&
     Boolean(findMermaidHost(pre))
   ) {
     return true;
   }
-  return pre.dataset.mermaidFailedTheme === themeKey && pre.dataset.mermaidFailedSource === source;
+  return pre.dataset.mermaidFailedTheme === theme && pre.dataset.mermaidFailedSource === source;
 }
 
-async function hydrateMermaidCodeBlock(codeElement: HTMLElement, dark: boolean, themeKey: string) {
+async function hydrateMermaidCodeBlock(codeElement: HTMLElement, theme: "light" | "dark") {
   const pre = codeElement.parentElement;
   if (!pre?.isConnected) return;
   const source = (codeElement.dataset.rawCode ?? codeElement.textContent ?? "").trim();
   codeElement.dataset.rawCode = source;
-  if (!source || isMermaidUpToDate(pre, themeKey, source)) return;
-  const rendered = await renderMermaidDiagram(source, dark);
+  if (!source || isMermaidUpToDate(pre, theme, source)) return;
+  const rendered = await renderMermaidDiagram(source, theme);
   if (!pre.isConnected) return;
   if (!rendered.ok) {
     pre.hidden = false;
-    pre.dataset.mermaidFailedTheme = themeKey;
+    pre.dataset.mermaidFailedTheme = theme;
     pre.dataset.mermaidFailedSource = source;
     removeMermaidHost(findMermaidHost(pre));
     return;
   }
   delete pre.dataset.mermaidFailedTheme;
   delete pre.dataset.mermaidFailedSource;
-  attachMermaidHost(pre, rendered.svg, { dark, themeKey, source });
+  attachMermaidHost(pre, rendered.svg, { theme, source });
 }
 
 /** Destroys mounted Mermaid stage observers and listeners before a container clears or unmounts. */
@@ -115,7 +115,7 @@ export function cleanupRichPreviewContainer(container: HTMLElement): void {
 /** Lazily renders `pre > code.language-mermaid` blocks inside a static preview/reading container. */
 async function renderContainerMermaidDiagrams(
   container: HTMLElement,
-  dark: boolean,
+  theme: "light" | "dark",
   skipMermaidNodes?: ReadonlySet<Node>,
 ): Promise<void> {
   for (const orphan of container.querySelectorAll<HTMLElement>('[data-mermaid-host="true"]')) {
@@ -125,19 +125,18 @@ async function renderContainerMermaidDiagrams(
     (codeElement) => !codeElement.parentElement || !skipMermaidNodes?.has(codeElement.parentElement),
   );
   if (codeBlocks.length === 0) return;
-  const themeKey = dark ? "dark" : "light";
-  await Promise.all(codeBlocks.map((codeElement) => hydrateMermaidCodeBlock(codeElement, dark, themeKey)));
+  await Promise.all(codeBlocks.map((codeElement) => hydrateMermaidCodeBlock(codeElement, theme)));
 }
 
 /** Hydrates KaTeX math and lazily renders Mermaid diagrams, loading each engine only when present. */
 export async function hydrateRichPreviewContainer(
   container: HTMLElement,
-  dark = isDarkDocumentTheme(),
+  theme: "light" | "dark" = isDarkDocumentTheme() ? "dark" : "light",
   skipMermaidNodes?: ReadonlySet<Node>,
 ): Promise<void> {
   hydrateContainerImageGroups(container);
   await Promise.all([
     hydrateContainerMath(container),
-    renderContainerMermaidDiagrams(container, dark, skipMermaidNodes),
+    renderContainerMermaidDiagrams(container, theme, skipMermaidNodes),
   ]);
 }

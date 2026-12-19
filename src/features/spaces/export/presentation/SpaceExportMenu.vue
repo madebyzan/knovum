@@ -4,8 +4,8 @@ import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
-import { exportFormatLabel } from "../naming";
-import type { ExportTarget } from "../target";
+import { exportFormatLabel } from "../../assets/export/naming";
+import type { ExportTarget } from "../../assets/export/target";
 import { useExportFormats } from "../use-export-formats";
 
 const props = defineProps<{

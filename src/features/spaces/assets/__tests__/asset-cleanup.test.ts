@@ -1,17 +1,20 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { clearTauriIpcMocks, mockTauriInvoke } from "../../../../foundation/ipc/testing";
 
 const bridge = vi.hoisted(() => ({ invoke: vi.fn<(...args: unknown[]) => Promise<void>>() }));
 const logs = vi.hoisted(() => ({ error: vi.fn<(message: string) => Promise<void>>() }));
-vi.mock("@tauri-apps/api/core", () => ({ invoke: bridge.invoke, Channel: vi.fn<() => void>() }));
-vi.mock("@tauri-apps/plugin-log", () => ({ error: logs.error }));
+vi.mock("../../../../foundation/desktop/logger", () => ({ logDesktopError: logs.error }));
 import { cleanupDeletedSpaceAssets, removeSpaceAsset, removeSpaceAssets } from "../asset-operations";
 
 beforeEach(() => {
   bridge.invoke.mockReset();
   bridge.invoke.mockResolvedValue(undefined);
+  mockTauriInvoke(bridge.invoke);
   logs.error.mockReset();
   logs.error.mockResolvedValue(undefined);
 });
+afterEach(() => clearTauriIpcMocks());
 
 describe("batch asset cleanup", () => {
   it("deduplicates candidates into one IPC request", async () => {

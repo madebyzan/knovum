@@ -79,15 +79,15 @@ export function createSpaceSlashCallbacks(
 
 export function filterSlashCommands(
   query: string,
-  items: readonly SlashCommandItem[] = SLASH_COMMANDS,
+  commands: readonly SlashCommandItem[] = SLASH_COMMANDS,
 ): readonly SlashCommandItem[] {
   const normalized = query.trim();
-  if (!normalized) return items;
-  return search(normalized, [...items], {
-    keySelector: (item) => [
-      i18n.global.t(item.labelKey),
-      ...item.keywords,
-      i18n.global.t(item.descriptionKey),
+  if (!normalized) return commands;
+  return search(normalized, [...commands], {
+    keySelector: (command) => [
+      i18n.global.t(command.labelKey),
+      ...command.keywords,
+      i18n.global.t(command.descriptionKey),
     ],
     threshold: 0.6,
   });

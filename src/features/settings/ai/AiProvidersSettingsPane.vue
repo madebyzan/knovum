@@ -6,8 +6,8 @@ import { useI18n } from "vue-i18n";
 
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
 import { resetAiSettings } from "../../../foundation/ai/settings-mutations";
+import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import { confirmAction } from "../../../shared/ui/confirm-action";
 import UiSpinner from "../../../shared/ui/UiSpinner.vue";
 import SettingsLoadFailure from "../presentation/SettingsLoadFailure.vue";
 import AiConnectionsSettings from "./connections/presentation/AiConnectionsSettings.vue";

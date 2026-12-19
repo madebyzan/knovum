@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
 import type { ConversationTaskUpdate } from "../../../shared/contracts/generated/spaces/ConversationTaskUpdate";
 import type { RunEvent } from "../../../shared/contracts/generated/spaces/RunEvent";
-import { toolCallIdOf } from "./conversation-activity-items";
+import { toolCallIdOf } from "./conversation-activity-projection";
 import {
   appendLiveThinking,
   finishPendingThinking,
@@ -56,7 +56,7 @@ export function recordLiveUpdate(transcript: LiveTranscript, update: Conversatio
       return last?.kind === "text" && last.text.trim() ? [...settled, { kind: "text", text: "" }] : settled;
     }
     case "tool_started":
-      return appendTool(finishPendingThinking(transcript), update.tool_call_id);
+      return appendTool(finishPendingThinking(transcript), update.toolCallId);
     case "finished":
       return finishPendingThinking(transcript);
   }

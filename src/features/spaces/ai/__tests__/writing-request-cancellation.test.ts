@@ -14,11 +14,6 @@ vi.mock("../../../../foundation/ai/ai-execution", async (original) => ({
   loadAiExecutionTarget: requests.target,
 }));
 vi.mock("../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: requests.invoke }));
-vi.mock("@tauri-apps/api/core", () => ({
-  Channel: class {
-    onmessage: ((event: unknown) => void) | undefined;
-  },
-}));
 beforeEach(() => {
   requests.invoke.mockReset().mockResolvedValue({ text: "generated" });
   requests.target.mockReset();

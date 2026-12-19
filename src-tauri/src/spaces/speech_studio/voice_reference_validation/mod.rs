@@ -6,7 +6,7 @@ use crate::{
         contracts::runtime::RuntimeDeviceProfile,
         local_runtime::{admission::Priority, compute_budget::ComputeBudget, speech},
     },
-    local_resources::preparation,
+    local_resources::model_preparation,
 };
 use knovum_inference_contracts::speech_wire::{
     AsrProfile, AudioFileReference, InferenceRequestIdentity, LanguagePolicy,
@@ -33,12 +33,14 @@ pub(crate) async fn validate<R: Runtime>(
     let reader = hound::WavReader::open(&reference.path).map_err(|error| error.to_string())?;
     let expected_duration_ms = u64::from(reader.duration()) * 1_000 / 16_000;
     drop(reader);
-    let resources =
-        preparation::prepare_models(app, model.transcription_models(), cancellation, &mut |_| {})
-            .await
-            .map_err(|error| {
-                format!("Voice reference speech recognition is unavailable: {error}")
-            })?;
+    let resources = model_preparation::prepare_models(
+        app,
+        model.transcription_models(),
+        cancellation,
+        &mut |_| {},
+    )
+    .await
+    .map_err(|error| format!("Voice reference speech recognition is unavailable: {error}"))?;
     let request_id = uuid::Uuid::new_v4().to_string();
     let artifact = speech::transcribe(
         app,

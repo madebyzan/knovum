@@ -1,9 +1,9 @@
-import { platform } from "@tauri-apps/plugin-os";
 import { tinykeys } from "tinykeys";
 
 import type { AppCommand } from "../../shared/contracts/app-command";
 import { isEditableTarget } from "../../shared/dom/editable-target";
 import { isBareKeyConsumedByTarget } from "../../shared/dom/interactive-target";
+import { isMac } from "../desktop/host-platform";
 import { handleEditingChord } from "./editing-responder";
 import { runAppCommand } from "./run-app-command";
 import { EDITING_CHORDS, editingChordsReachWebView } from "./text-editing";
@@ -64,12 +64,11 @@ function registerCommandHandlers(
 function shouldSkipCommandBinding(
   command: AppCommand,
   effective: string | undefined,
-  isCustomized: boolean,
-  appMenuOwnsShortcut: boolean,
+  options: { isCustomized: boolean; appMenuOwnsShortcut: boolean },
 ): boolean {
   if (!effective) return true;
-  if (command.editingIntent && !isCustomized) return true;
-  if (appMenuOwnsShortcut && command.appMenuShortcut && !isCustomized) return true;
+  if (command.editingIntent && !options.isCustomized) return true;
+  if (options.appMenuOwnsShortcut && command.appMenuShortcut && !options.isCustomized) return true;
   return false;
 }
 
@@ -78,12 +77,12 @@ export function commandShortcutSignature(
   commands: readonly AppCommand[],
   resolveShortcut?: (commandId: string, defaultShortcut?: string) => string | undefined,
 ): string {
-  const appMenuOwnsShortcut = platform() === "macos";
+  const appMenuOwnsShortcut = isMac();
   const parts: string[] = [];
   for (const command of commands) {
     const effective = resolveShortcut?.(command.id, command.shortcut) ?? command.shortcut;
     const isCustomized = Boolean(resolveShortcut && effective !== command.shortcut);
-    if (shouldSkipCommandBinding(command, effective, isCustomized, appMenuOwnsShortcut)) {
+    if (shouldSkipCommandBinding(command, effective, { isCustomized, appMenuOwnsShortcut })) {
       if (command.editingIntent) parts.push(`${command.id}=intent:${command.editingIntent}`);
       continue;
     }
@@ -102,7 +101,7 @@ export function bindCommandShortcuts(
   const commands = getCommands();
   assertEditingChordsUnclaimed(commands, resolveShortcut);
   const handlerByShortcut: Record<string, (event: KeyboardEvent) => void> = {};
-  const appMenuOwnsShortcut = platform() === "macos";
+  const appMenuOwnsShortcut = isMac();
   const resolveCommand = (id: string) => getCommands().find((candidate) => candidate.id === id);
 
   if (editingChordsReachWebView()) {
@@ -113,7 +112,7 @@ export function bindCommandShortcuts(
   for (const command of commands) {
     const effective = resolveShortcut?.(command.id, command.shortcut) ?? command.shortcut;
     const isCustomized = Boolean(resolveShortcut && effective !== command.shortcut);
-    if (shouldSkipCommandBinding(command, effective, isCustomized, appMenuOwnsShortcut)) {
+    if (shouldSkipCommandBinding(command, effective, { isCustomized, appMenuOwnsShortcut })) {
       continue;
     }
     registerCommandHandlers(command, effective!, handlerByShortcut, resolveCommand);

@@ -1,7 +1,7 @@
 import { sumBy } from "es-toolkit";
 
 import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
-import { isRunning, isUnfinished, type ActivityItem } from "./conversation-activity-items";
+import { isRunning, isUnfinished, type ActivityItem } from "./conversation-activity-projection";
 import type { TranscriptStep } from "./conversation-transcript";
 
 /**
@@ -73,7 +73,10 @@ export interface PartitionedTurn {
  * Separates intermediate reasoning, tool calls, and narration from the turn's final answer so
  * multi-step execution traces fold cleanly into one collapsible pill once the answer arrives.
  */
-export function partitionTurnTimeline(blocks: readonly TimelineBlock[], active: boolean): PartitionedTurn {
+export function partitionTurnTimeline(
+  blocks: readonly TimelineBlock[],
+  runState: "active" | "settled",
+): PartitionedTurn {
   const hasProcess = blocks.some((block) => block.kind === "thinking" || block.kind === "tools");
   if (!hasProcess) {
     return { process: [], finalBlocks: blocks, hasFinalAnswer: blocks.length > 0 };
@@ -87,7 +90,7 @@ export function partitionTurnTimeline(blocks: readonly TimelineBlock[], active: 
     };
   }
   const last = blocks.at(-1);
-  if (active && last?.kind === "text") {
+  if (runState === "active" && last?.kind === "text") {
     return {
       process: blocks.slice(0, -1),
       finalBlocks: [last],
@@ -108,15 +111,15 @@ export interface ProcessTimelineSnapshot {
 
 export function summarizeProcessBlocks(
   blocks: readonly TimelineBlock[],
-  active: boolean,
+  runState: "active" | "settled",
 ): ProcessTimelineSnapshot {
   const thoughts = blocks.filter(
     (b): b is Extract<TimelineBlock, { kind: "thinking" }> => b.kind === "thinking",
   );
   const allTools = blocks.flatMap((b) => (b.kind === "tools" ? b.items : []));
   const totalThinkingMs = sumBy(thoughts, (b) => b.durationMs ?? 0);
-  const hasUnfinished = allTools.some((item) => isUnfinished(item, active));
-  const runningTool = active ? allTools.findLast((item) => isRunning(item)) : undefined;
+  const hasUnfinished = allTools.some((item) => isUnfinished(item, runState));
+  const runningTool = runState === "active" ? allTools.findLast((item) => isRunning(item)) : undefined;
   const tail = blocks.at(-1);
   return {
     thinkingCount: thoughts.length,
@@ -124,6 +127,6 @@ export function summarizeProcessBlocks(
     toolCount: allTools.length,
     hasUnfinished,
     runningTool,
-    isThinkingNow: active && tail?.kind === "thinking",
+    isThinkingNow: runState === "active" && tail?.kind === "thinking",
   };
 }

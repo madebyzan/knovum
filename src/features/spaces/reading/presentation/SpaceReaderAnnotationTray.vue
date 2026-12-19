@@ -7,7 +7,7 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import {
   ANNOTATION_HIGHLIGHT_SWATCHES,
   DEFAULT_COMMENT_COLOR,
-} from "../../knowledge/annotations/annotation-palette";
+} from "../../canvas/host/annotations/annotation-palette";
 
 const props = defineProps<{ mode: "highlight" | "comment" }>();
 const emit = defineEmits<{

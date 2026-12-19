@@ -7,7 +7,7 @@ const videoTextStyleSchema = z
     family: z.string().min(1).max(128),
     weight: z.number().int().min(100).max(900),
     italic: z.boolean(),
-    size: z.number().int().min(12).max(200),
+    fontSizePx: z.number().int().min(12).max(200),
     color: hexColor,
     align: z.enum(["left", "center", "right"]),
     decoration: z.enum(["plain", "outline", "shadow", "box"]),

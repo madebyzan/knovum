@@ -3,5 +3,20 @@
   "identifier": "local-gateway",
   "description": "Local Bridge HTTP API and External MCP gateway management commands.",
   "webviews": ["main"],
-  "permissions": ["local-gateway:default"]
+  "permissions": [
+    "local-gateway:allow-get-status",
+    "local-gateway:allow-update-settings",
+    "local-gateway:allow-list-clients",
+    "local-gateway:allow-create-client",
+    "local-gateway:allow-update-client",
+    "local-gateway:allow-rotate-client-token",
+    "local-gateway:allow-revoke-client",
+    "local-gateway:allow-create-pairing-challenge",
+    "local-gateway:allow-get-pairing-challenge",
+    "local-gateway:allow-cancel-pairing-challenge",
+    "local-gateway:allow-list-audit-events",
+    "local-gateway:allow-clear-audit-log",
+    "local-gateway:allow-get-pending-oauth-authorization",
+    "local-gateway:allow-decide-oauth-authorization"
+  ]
 }

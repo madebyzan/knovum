@@ -1,13 +1,12 @@
-import { open } from "@tauri-apps/plugin-dialog";
-
+import { openDesktopFileDialog } from "../../../foundation/desktop/dialogs";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
+import { safeExportFileName } from "../assets/export/naming";
+import type { ExportTarget } from "../assets/export/target";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { renderNodeMermaidDiagrams } from "./diagrams";
 import { nodeExportFormats } from "./formats";
-import { safeExportFileName } from "./naming";
 import { serializePayloadExport } from "./payloads";
 import { DEFAULT_EXPORT_FORMAT, selectionExportFormats } from "./selection-formats";
-import type { ExportTarget } from "./target";
 
 export function selectionExportTarget(spaceId: string, nodes: readonly SpaceCanvasNode[]): ExportTarget {
   const snapshot = [...nodes];
@@ -40,7 +39,7 @@ export function selectionExportTarget(spaceId: string, nodes: readonly SpaceCanv
           };
         }),
       );
-      const directoryPath = await open({ directory: true, multiple: false });
+      const directoryPath = await openDesktopFileDialog({ directory: true, multiple: false });
       if (!directoryPath) return false;
       const jobId = crypto.randomUUID();
       onStart(jobId);

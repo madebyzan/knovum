@@ -28,9 +28,10 @@ impl ConnectorOAuthHttp {
         let mut url = url::Url::parse(&parts.uri.to_string())?;
         let origin = url.origin();
         for redirects in 0..=5 {
-            let client = super::super::mcp::endpoint::http_client(url.as_str(), self.allow_local)
-                .await
-                .map_err(std::io::Error::other)?;
+            let client =
+                super::super::mcp_protocol::endpoint::http_client(url.as_str(), self.allow_local)
+                    .await
+                    .map_err(std::io::Error::other)?;
             let response = client
                 .request(parts.method.clone(), url.as_str())
                 .headers(parts.headers.clone())

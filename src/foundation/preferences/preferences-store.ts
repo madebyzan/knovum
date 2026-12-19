@@ -1,6 +1,3 @@
-import { getCurrentWindow, type Theme } from "@tauri-apps/api/window";
-import { locale as getOsLocale } from "@tauri-apps/plugin-os";
-import { load } from "@tauri-apps/plugin-store";
 import { isNil, pick } from "es-toolkit";
 import pLimit from "p-limit";
 import { defineStore } from "pinia";
@@ -10,6 +7,14 @@ import {
   preferenceDefaults,
   preferencesSchemaVersion,
 } from "../../shared/contracts/generated/core/contract-values";
+import {
+  loadCurrentWindowTheme,
+  listenCurrentWindowThemeChanged,
+  setCurrentWindowTheme,
+  type DesktopWindowTheme,
+} from "../desktop/current-window";
+import { loadHostLocale } from "../desktop/host-platform";
+import { loadDesktopStore } from "../desktop/key-value-store";
 import { ensureLocaleLoaded, i18n, systemLocale, type AppLocale } from "../i18n/instance";
 import { invokeCommand } from "../ipc/invoke-command";
 import { isApplicationTransitioning } from "../lifecycle/application-transition";
@@ -26,14 +31,9 @@ import {
 
 const SETTINGS_FILE = "settings.json";
 const SETTINGS_KEY = "preferences";
-let cachedWindow: ReturnType<typeof getCurrentWindow> | undefined;
-let systemTheme: Theme = "light";
+let systemTheme: DesktopWindowTheme = "light";
 let osLocale: AppLocale = "en";
 let stopThemeListener: (() => void) | undefined;
-
-function currentWindow() {
-  return (cachedWindow ??= getCurrentWindow());
-}
 
 function snapshot(state: Preferences): Preferences {
   return {
@@ -50,7 +50,7 @@ function snapshot(state: Preferences): Preferences {
   };
 }
 
-function activeTheme(theme: ThemePreference): Theme {
+function activeTheme(theme: ThemePreference): DesktopWindowTheme {
   return theme === "system" ? systemTheme : theme;
 }
 
@@ -59,7 +59,7 @@ function activeLocale(locale: LocalePreference): AppLocale {
 }
 
 async function persist(state: Preferences): Promise<void> {
-  const store = await load(SETTINGS_FILE, { autoSave: false });
+  const store = await loadDesktopStore(SETTINGS_FILE, { autoSave: false });
   await store.set(SETTINGS_KEY, { schemaVersion: preferencesSchemaVersion, value: state });
   await store.save();
 }
@@ -88,11 +88,10 @@ export const usePreferencesStore = defineStore("preferences", () => {
   function loadPreferences() {
     return serialize(async () => {
       loaded = false;
-      const store = await load(SETTINGS_FILE, { autoSave: false });
-      const window = currentWindow();
+      const store = await loadDesktopStore(SETTINGS_FILE, { autoSave: false });
       const [theme, locale, raw] = await Promise.all([
-        window.theme(),
-        getOsLocale(),
+        loadCurrentWindowTheme(),
+        loadHostLocale(),
         store.get<unknown>(SETTINGS_KEY),
       ]);
 
@@ -104,7 +103,7 @@ export const usePreferencesStore = defineStore("preferences", () => {
       }
 
       await Promise.all([
-        window.setTheme(preferences.theme === "system" ? null : preferences.theme),
+        setCurrentWindowTheme(preferences.theme === "system" ? null : preferences.theme),
         syncSystemLocale(preferences.locale),
         syncTaskNotifications(preferences.backgroundTaskNotifications),
         ensureLocaleLoaded(activeLocale(preferences.locale)),
@@ -112,8 +111,8 @@ export const usePreferencesStore = defineStore("preferences", () => {
       applyPreferences(snapshot(preferences));
 
       if (!stopThemeListener) {
-        stopThemeListener = await window.onThemeChanged(({ payload }) => {
-          systemTheme = payload;
+        stopThemeListener = await listenCurrentWindowThemeChanged((nextTheme) => {
+          systemTheme = nextTheme;
           if (preferences.theme === "system") applyPreferences(snapshot(preferences));
         });
       }
@@ -144,7 +143,7 @@ export const usePreferencesStore = defineStore("preferences", () => {
 
   function setTheme(theme: ThemePreference) {
     return mutate(async () => {
-      await currentWindow().setTheme(theme === "system" ? null : theme);
+      await setCurrentWindowTheme(theme === "system" ? null : theme);
       preferences.theme = theme;
     });
   }

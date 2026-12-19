@@ -7,12 +7,12 @@ import { useI18n } from "vue-i18n";
 
 import {
   formatImagePlainCaption,
-  type LightboxImageItem,
-} from "../../../../shared/rich-content/image-group-layout";
+  type LightboxImage,
+} from "../../../../shared/rich-content/markdown/image-group-layout";
 
 defineProps<{
-  before: LightboxImageItem;
-  after: LightboxImageItem;
+  before: LightboxImage;
+  after: LightboxImage;
 }>();
 
 const emit = defineEmits<{ preview: [index: number] }>();

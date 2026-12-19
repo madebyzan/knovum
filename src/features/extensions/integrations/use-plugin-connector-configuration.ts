@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/vue-query";
-import { open } from "@tauri-apps/plugin-dialog";
 import { computed, onScopeDispose, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
+import { openDesktopFileDialog } from "../../../foundation/desktop/dialogs";
 import { useSettingsLeaveContext } from "../../../foundation/lifecycle/use-settings-leave-context";
 import type { ConnectorDefinition } from "../../../shared/contracts/generated/extensions/ConnectorDefinition";
 import type { PluginConnectorConfiguration } from "../../../shared/contracts/generated/extensions/PluginConnectorConfiguration";
-import { confirmAction } from "../../../shared/ui/confirm-action";
 import { pluginQuery } from "../extension-queries";
 import { useExtensionChanges } from "../use-extension-changes";
 import { configurePluginConnector } from "./connector-operations";
@@ -74,7 +74,7 @@ export function usePluginConnectorConfiguration(connector: () => ConnectorDefini
   function chooseExecutable() {
     const definition = connector();
     return changes.run(async () => {
-      const path = await open({ directory: false, multiple: false });
+      const path = await openDesktopFileDialog({ directory: false, multiple: false });
       if (typeof path === "string")
         return configurePluginConnector(definition, { type: "stdio", executable: path });
     });

@@ -1,7 +1,7 @@
-import { Channel } from "@tauri-apps/api/core";
-import { open, save } from "@tauri-apps/plugin-dialog";
 import { isString } from "es-toolkit";
 
+import { openDesktopFileDialog, saveDesktopFileDialog } from "../../../foundation/desktop/dialogs";
+import { createIpcChannel } from "../../../foundation/ipc/channel";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { SpacePackageProgress } from "../../../shared/contracts/generated/spaces/SpacePackageProgress";
 import type { Space } from "../model/space";
@@ -24,7 +24,7 @@ export interface SpacePackageTransfer {
 }
 
 export async function chooseSpacePackageExportDestination(title: string) {
-  const destination = await save({
+  const destination = await saveDesktopFileDialog({
     defaultPath: `${fileName(title)}.knovumspace`,
     filters: [{ name: "Knovum Space", extensions: ["knovumspace"] }],
   });
@@ -58,7 +58,7 @@ export function exportSpacePackage(
 }
 
 export async function chooseSpacePackageImportSource() {
-  const source = await open({
+  const source = await openDesktopFileDialog({
     multiple: false,
     directory: false,
     filters: [{ name: "Knovum Space", extensions: ["knovumspace"] }],
@@ -100,7 +100,6 @@ export function cancelSpacePackageTransfer(operationId: string) {
 }
 
 function admissionChannel(listener?: ProgressListener) {
-  const channel = new Channel<SpacePackageProgress>();
   let admitted = false;
   let resolveAdmission!: () => void;
   let rejectAdmission!: (error: unknown) => void;
@@ -109,15 +108,14 @@ function admissionChannel(listener?: ProgressListener) {
     rejectAdmission = reject;
   });
   void promise.catch(() => undefined);
-  // oxlint-disable-next-line unicorn/prefer-add-event-listener -- Tauri Channel exposes progress through onmessage, not EventTarget.
-  channel.onmessage = (progress) => {
+  const channel = createIpcChannel<SpacePackageProgress>((progress) => {
     if (progress.stage === "admitted") {
       admitted = true;
       resolveAdmission();
       return;
     }
     listener?.(progress);
-  };
+  });
   return {
     channel,
     promise,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, toRef, useTemplateRef } from "vue";
 
-import AiExecutionTargetField from "../../../../foundation/ai/AiExecutionTargetField.vue";
+import AiExecutionTargetField from "../../ai/presentation/AiExecutionTargetField.vue";
 import { imageEditOf } from "../../model/media/image-edit";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../model/nodes/node-payload";

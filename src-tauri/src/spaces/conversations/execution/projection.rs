@@ -5,7 +5,7 @@ use super::gateway::RecordedThinking;
 use crate::{
     agent_runtime::protocol::messages::AgentProjection,
     spaces::{
-        conversations::{builtin_agent::identity::TaskIds, repository},
+        conversations::{contracts::TaskIds, repository},
         db,
     },
 };
@@ -35,16 +35,16 @@ pub(in crate::spaces::conversations) async fn commit(
         )
         .await?;
     }
-    let plan = json!({"items":projection.plan});
+    let plan = json!({"steps": projection.plan});
     let previous_plan: Option<String> = sqlx::query_scalar("SELECT payload FROM spaces_run_events WHERE run_id=$1 AND kind='builtin_agent_plan_updated' ORDER BY sequence DESC LIMIT 1")
         .bind(&task_ids.run_id).fetch_optional(&mut *tx).await.map_err(db::sql_error)?;
-    let changed = previous_plan
+    let previous_steps = previous_plan
         .as_deref()
         .map(serde_json::from_str::<Value>)
         .transpose()
         .map_err(db::json_error)?
-        .as_ref()
-        != Some(&plan);
+        .and_then(|value| value.get("steps").or_else(|| value.get("items")).cloned());
+    let changed = previous_steps.as_ref() != plan.get("steps");
     if changed && (!projection.plan.is_empty() || previous_plan.is_some()) {
         crate::spaces::runs::append_event(
             &mut tx,

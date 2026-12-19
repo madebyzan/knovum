@@ -15,12 +15,13 @@ const mockStore = vi.hoisted(() => ({
   stored: undefined as unknown,
 }));
 
-vi.mock("@tauri-apps/plugin-store", () => ({
-  LazyStore: class {
-    get = mockStore.get;
-    set = mockStore.set;
-    save = mockStore.save;
-  },
+vi.mock("../../desktop/key-value-store", () => ({
+  createDesktopStore: () =>
+    new (class {
+      get = mockStore.get;
+      set = mockStore.set;
+      save = mockStore.save;
+    })(),
 }));
 
 const mockVoices: VoiceLibraryRevision[] = [

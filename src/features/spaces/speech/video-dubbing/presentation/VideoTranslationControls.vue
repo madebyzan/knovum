@@ -18,6 +18,7 @@ import {
   TRANSLATION_TARGETS,
   type TranslationTarget,
 } from "../../../ai/translation";
+import { readPreservedTerms, writePreservedTerms } from "../preserved-terms-storage";
 import { useVideoTranslationRun } from "../use-video-translation-run";
 import {
   parseTranslationTerms,
@@ -41,12 +42,11 @@ const { settings, ready } = storeToRefs(store);
 const target = shallowRef<TranslationModelTarget>();
 const targetLanguage = shallowRef<TranslationTarget>("en");
 const saving = shallowRef(false);
-const termsKey = computed(() => `knovum:speech:terms:${props.projectId}`);
-const preservedTerms = shallowRef(localStorage.getItem(termsKey.value) ?? "");
-watch(preservedTerms, (val) => localStorage.setItem(termsKey.value, val));
+const preservedTerms = shallowRef(readPreservedTerms(props.projectId));
+watch(preservedTerms, (val) => writePreservedTerms(props.projectId, val));
 watch(
   () => props.projectId,
-  () => (preservedTerms.value = localStorage.getItem(termsKey.value) ?? ""),
+  (projectId) => (preservedTerms.value = readPreservedTerms(projectId)),
 );
 const { activeRunId, submitting, cancelling, error, restore, start, cancel } = useVideoTranslationRun(
   (translation) => emit("translated", translation),

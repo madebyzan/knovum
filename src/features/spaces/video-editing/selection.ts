@@ -15,7 +15,7 @@ export function retainSelection(
   if (!selection) return undefined;
   const exists = {
     clip: () => project.videoTrack.clips.some(({ id }) => id === selection.id),
-    text: () => project.textTrack.items.some(({ id }) => id === selection.id),
+    text: () => project.textTrack.overlays.some(({ id }) => id === selection.id),
     audio: () => project.audioTrack.clips.some(({ id }) => id === selection.id),
     transition: () => project.transitions.some(({ id }) => id === selection.id),
   };
@@ -30,7 +30,7 @@ export function selectedClip(project: VideoEditProject, selection: VideoSelectio
 
 export function selectedText(project: VideoEditProject, selection: VideoSelection | undefined) {
   return selection?.kind === "text"
-    ? project.textTrack.items.find(({ id }) => id === selection.id)
+    ? project.textTrack.overlays.find(({ id }) => id === selection.id)
     : undefined;
 }
 

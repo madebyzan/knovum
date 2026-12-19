@@ -3,11 +3,11 @@ import { ArrowUp, Square, X } from "@lucide/vue";
 import { useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import AiExecutionTargetField from "../../../../foundation/ai/AiExecutionTargetField.vue";
 import type { EditorContextReference } from "../../../../shared/contracts/generated/ai/EditorContextReference";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
+import AiExecutionTargetField from "../../ai/presentation/AiExecutionTargetField.vue";
 import type { SpaceAiReferenceCandidate } from "../tiptap-space-references";
 import SpaceTiptapAiSourcePicker from "./SpaceTiptapAiSourcePicker.vue";
 

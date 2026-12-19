@@ -37,11 +37,11 @@ pub(super) fn ensure_window<R: Runtime>(app: &AppHandle<R>) -> Result<WebviewWin
     Ok(window)
 }
 
-pub(super) fn resize<R: Runtime>(window: &WebviewWindow<R>, height: f64) -> Result<(), String> {
-    if !height.is_finite() {
+pub(super) fn resize<R: Runtime>(window: &WebviewWindow<R>, height_px: f64) -> Result<(), String> {
+    if !height_px.is_finite() {
         return Ok(());
     }
-    let clamped = height.round().clamp(PANEL_MIN_HEIGHT, PANEL_MAX_HEIGHT);
+    let clamped = height_px.round().clamp(PANEL_MIN_HEIGHT, PANEL_MAX_HEIGHT);
     window
         .set_size(LogicalSize::new(PANEL_WIDTH, clamped))
         .map_err(|error| error.to_string())?;

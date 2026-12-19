@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { creationSources } from "../actions/catalog/creation-source";
 import { createSpaceNode } from "../canvas/core/node";
-import { creationSources } from "../derivation/catalog/creation-source";
 import { selectedCanvasNodesInOrder } from "../session/canvas/editor-session";
 
 describe("canvas selection projection", () => {

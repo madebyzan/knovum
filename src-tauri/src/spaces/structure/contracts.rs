@@ -118,13 +118,7 @@ pub(crate) struct Size {
     pub height: f64,
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize, ts_rs::TS)]
-#[serde(rename_all = "lowercase")]
-#[ts(export_to = "spaces/")]
-pub(crate) enum SizingMode {
-    Content,
-    Frame,
-}
+pub(crate) use crate::spaces::nodes::SizingMode;
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize, ts_rs::TS)]
 #[ts(export_to = "spaces/")]
@@ -190,4 +184,15 @@ impl StructureLayout {
             Self::Section { .. } => "section",
         }
     }
+}
+
+/// Internal transaction snapshot of Space structure state. Accepts historical `snake_case`
+/// `relation_styles` via serde alias when replaying legacy payloads.
+#[derive(Clone, serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SpaceStructureSnapshot {
+    pub structure: Vec<StructureNode>,
+    pub layouts: Vec<StructureLayout>,
+    #[serde(alias = "relation_styles")]
+    pub relation_styles: Vec<RelationStyle>,
 }

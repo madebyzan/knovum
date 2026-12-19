@@ -10,7 +10,7 @@ use std::{
 };
 use tauri::AppHandle;
 
-pub(super) fn endpoint(
+pub(in crate::extensions) fn endpoint(
     root: &Path,
     data_directory: &Path,
     server: &Value,
@@ -90,7 +90,7 @@ pub(in crate::extensions) fn configure_endpoint(
     if matches!(endpoint, McpEndpoint::Stdio { .. }) {
         std::fs::create_dir_all(data).map_err(|error| error.to_string())?;
     }
-    super::super::connectors::requirements::validate_access(&endpoint, &declaration.authorization)?;
+    super::super::connector_requirements::validate_access(&endpoint, &declaration.authorization)?;
     Ok(endpoint)
 }
 
@@ -124,7 +124,7 @@ pub(crate) async fn environment(
     .collect())
 }
 
-pub(super) fn paths(
+pub(in crate::extensions) fn paths(
     app: &AppHandle,
     plugin_id: &str,
     digest: &str,

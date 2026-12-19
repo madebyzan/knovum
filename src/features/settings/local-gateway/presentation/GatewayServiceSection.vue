@@ -3,14 +3,14 @@ import { AlertCircle, Check, Copy, RotateCcw } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
+import { useClipboardCopy } from "../../../../foundation/desktop/use-clipboard-copy";
 import type { LocalGatewayStatus } from "../../../../shared/contracts/generated/settings/LocalGatewayStatus";
 import type { UpdateGatewaySettingsRequest } from "../../../../shared/contracts/generated/settings/UpdateGatewaySettingsRequest";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiSettingsSection from "../../../../shared/ui/UiSettingsSection.vue";
 import UiSwitch from "../../../../shared/ui/UiSwitch.vue";
-import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 import PreferenceField from "../../presentation/PreferenceField.vue";
 import { buildMcpOAuthJsonConfig } from "../gateway-connection-guide";
 import { validateGatewayPort } from "../local-gateway-validation";
@@ -157,7 +157,7 @@ function removeExtensionId(target: string) {
           >
             {{ endpoint.url }}
           </code>
-          <UiCopyButton :text="endpoint.url" />
+          <CopyButton :text="endpoint.url" />
         </div>
       </div>
       <div v-if="status.mcpUrl" class="flex items-center justify-between gap-4 px-4 py-2">

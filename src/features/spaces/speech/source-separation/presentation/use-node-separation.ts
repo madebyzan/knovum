@@ -4,7 +4,7 @@ import { admitAiRequirements } from "../../../../../foundation/ai/ai-readiness-a
 import type { LocalModelId } from "../../../../../shared/contracts/generated/ai/LocalModelId";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import { useSpaceStore } from "../../../session/space-store";
-import { useSpeechMediaSources } from "../../shared/use-speech-media-sources";
+import { useSpeechMediaSources } from "../../studio/use-speech-media-sources";
 import { useSourceSeparation } from "../use-source-separation";
 
 /** The longest media source separation accepts (`speech_wire::SEPARATION_MAX_DURATION_MS`). */

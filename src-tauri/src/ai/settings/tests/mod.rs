@@ -22,7 +22,7 @@ fn explicit_override_precedes_the_default_execution_method() {
         settings
             .defaults
             .target(crate::ai::contracts::RoutingPurpose::Agent),
-        Some(crate::ai::tasks::TaskTarget::Agent {
+        Some(crate::ai::contracts::TaskTarget::Agent {
             runtime_kind: crate::external_agents::ExternalAgentKind::QoderCli
         })
     );
@@ -30,7 +30,7 @@ fn explicit_override_precedes_the_default_execution_method() {
         settings
             .defaults
             .target(crate::ai::contracts::RoutingPurpose::Writing),
-        Some(crate::ai::tasks::TaskTarget::Agent {
+        Some(crate::ai::contracts::TaskTarget::Agent {
             runtime_kind: crate::external_agents::ExternalAgentKind::Codex
         })
     );

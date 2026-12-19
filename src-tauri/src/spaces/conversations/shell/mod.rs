@@ -32,7 +32,7 @@ pub(super) fn definition() -> ModelToolDefinition {
             "type": "object",
             "properties": {
                 "command": {"type": "string", "minLength": 1, "description": "The command line to run."},
-                "timeout": {
+                "timeoutSeconds": {
                     "type": "integer", "minimum": 1, "maximum": MAX_TIMEOUT_SECONDS,
                     "description": format!("Seconds to wait before the command is stopped; {DEFAULT_TIMEOUT_SECONDS} when omitted.")
                 }
@@ -84,10 +84,10 @@ impl SandboxBoundaries {
 }
 
 #[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct CommandArguments {
     command: String,
-    timeout: Option<u64>,
+    timeout_seconds: Option<u64>,
 }
 
 pub(crate) struct PreparedCommand {
@@ -112,7 +112,7 @@ pub(crate) fn prepare(
         workspace,
         boundaries,
         command: arguments.command,
-        timeout: Duration::from_secs(arguments.timeout.unwrap_or(DEFAULT_TIMEOUT_SECONDS)),
+        timeout: Duration::from_secs(arguments.timeout_seconds.unwrap_or(DEFAULT_TIMEOUT_SECONDS)),
     })
 }
 

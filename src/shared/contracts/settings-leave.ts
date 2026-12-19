@@ -14,7 +14,7 @@ export const settingsLeaveCoordinatorKey: InjectionKey<SettingsLeaveCoordinator>
   "settings-leave-coordinator",
 );
 
-export interface SettingsLeaveFlow {
+interface SettingsLeaveFlow {
   prepare(): Promise<boolean>;
   finalize(): void;
 }

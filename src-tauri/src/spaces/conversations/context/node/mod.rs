@@ -52,7 +52,7 @@ pub(super) async fn resolve(
         .as_str()
         .filter(|_| target == ContextTarget::ExternalAgent || kind == "image");
     let asset = if let Some(revision) = asset_revision {
-        Some(crate::spaces::assets::node_asset::resolve(app, &node, revision).await?)
+        Some(crate::spaces::assets::resolved_node_asset::resolve(app, &node, revision).await?)
     } else {
         None
     };
@@ -69,10 +69,10 @@ pub(super) async fn resolve(
     let agent_path = if target == ContextTarget::ExternalAgent {
         asset.map(|asset| {
             let origin = match asset.representation {
-                crate::spaces::assets::node_asset::AssetRepresentation::Original => {
+                crate::spaces::assets::resolved_node_asset::AssetRepresentation::Original => {
                     AgentPathOrigin::SpaceAsset
                 }
-                crate::spaces::assets::node_asset::AssetRepresentation::Rendered => {
+                crate::spaces::assets::resolved_node_asset::AssetRepresentation::Rendered => {
                     AgentPathOrigin::RenderedImage
                 }
             };

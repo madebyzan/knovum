@@ -8,7 +8,7 @@ use crate::{
     spaces::{
         db,
         derivation::{pending_output, source_inputs},
-        knowledge::model::revision,
+        knowledge::revision,
     },
 };
 
@@ -17,7 +17,7 @@ pub async fn complete(
     request: &GenerateVideoRequest,
     expected_path: &str,
     generated: VideoContent,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<VideoOutput, AppError> {
     let pool = db::pool(app).await?;
@@ -53,7 +53,7 @@ pub async fn complete(
     crate::spaces::assets::published_asset::PublishedAsset {
         path: expected_path,
         revision: format!("sha256:{}", hex::encode(Sha256::digest(&generated.bytes))),
-        size: Some(generated.bytes.len() as u64),
+        size_bytes: Some(generated.bytes.len() as u64),
         cover: cover.as_ref(),
     }
     .settle_onto(object, now)?;

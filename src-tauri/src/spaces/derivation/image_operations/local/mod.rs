@@ -8,7 +8,9 @@ use crate::{
         self, ImageComputeRequest, ImageTensor, ImageTensorOperation,
     },
     foundation::app_error::AppError,
-    local_resources::{model_catalog::LocalModelId, models::snapshots::SnapshotKind, preparation},
+    local_resources::{
+        model_catalog::LocalModelId, model_preparation, models::snapshots::SnapshotKind,
+    },
 };
 pub(super) use selection::preview;
 use sha2::Digest;
@@ -107,7 +109,7 @@ async fn infer(
     let Some(SnapshotKind::Image(variant)) = model.snapshot() else {
         return Err("Image operation requires a complete image snapshot".into());
     };
-    let prepared = preparation::prepare_models_for_job(
+    let prepared = model_preparation::prepare_models_for_job(
         app,
         model.preparation(),
         owner_id,

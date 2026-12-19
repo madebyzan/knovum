@@ -15,8 +15,7 @@ use serde_json::Value;
 pub(super) use image_transforms::image_transform;
 pub(crate) use knowledge::{
     AiModelsParameters, KnowledgeEventsParameters, KnowledgeHealthParameters, ProvenanceParameters,
-    ProvenanceReviewDecision, RelationPathParameters, RelationsParameters,
-    ReviewProvenanceParameters,
+    RelationPathParameters, RelationsParameters, ReviewProvenanceParameters,
 };
 pub(super) use media::{image, video};
 pub(crate) use nodes::{
@@ -149,7 +148,7 @@ pub(super) struct EmptyParameters {}
 pub(super) struct ImageLayersParameters {
     #[schemars(length(min = 1, max = 512))]
     title: String,
-    models: crate::spaces::derivation::image_layers::ImageLayersModels,
+    models: crate::spaces::actions::image_contracts::layers::ImageLayersModels,
 }
 
 #[derive(Deserialize, JsonSchema)]

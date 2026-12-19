@@ -13,9 +13,11 @@ use super::source_inputs::SourceInput;
 use super::stage;
 use crate::ai::{
     capabilities::image,
-    contracts::{ExecutionCapability, GeneratedImage, ImageAspectRatio},
+    contracts::{
+        ExecutionCapability, ExecutionSource, GeneratedImage, ImageAspectRatio,
+        TaskExecutionTarget, TaskTargetSelection,
+    },
     settings,
-    tasks::{ExecutionSource, TaskExecutionTarget, TaskTargetSelection},
 };
 
 #[derive(Deserialize)]
@@ -38,7 +40,7 @@ pub struct VisualizationOutput {
 }
 
 pub(super) async fn generate_for_action(
-    authority: super::action_execution::ExecutionAuthority,
+    authority: crate::spaces::derivation::contracts::ExecutionAuthority,
     app: AppHandle,
     request: GenerateVisualizationRequest,
     stages: Channel<String>,

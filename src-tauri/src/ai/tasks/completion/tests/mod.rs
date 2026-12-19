@@ -1,6 +1,6 @@
 use super::*;
 use crate::{
-    ai::{contracts::ExecutionCapability, settings, tasks::TaskTargetSelection},
+    ai::{contracts::ExecutionCapability, contracts::TaskTargetSelection, settings},
     external_agents::ExternalAgentKind,
 };
 use serde_json::json;

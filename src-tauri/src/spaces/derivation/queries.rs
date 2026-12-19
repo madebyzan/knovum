@@ -19,7 +19,7 @@ pub struct DerivationFailure {
 pub async fn get_grounded_document_metadata(
     app: AppHandle,
     node_id: String,
-) -> Result<Option<grounded_document::metadata::GroundedDocumentMetadata>, AppError> {
+) -> Result<Option<grounded_document::metadata::GroundedDocumentProvenance>, AppError> {
     Ok((grounded_document::metadata::get(&app, &node_id).await)?)
 }
 
@@ -27,7 +27,7 @@ pub async fn get_grounded_document_metadata(
 pub async fn get_visualization_metadata(
     app: AppHandle,
     node_id: String,
-) -> Result<Option<visualization::metadata::VisualizationMetadata>, AppError> {
+) -> Result<Option<visualization::metadata::VisualizationProvenance>, AppError> {
     Ok((visualization::metadata::get(&app, &node_id).await)?)
 }
 
@@ -35,7 +35,7 @@ pub async fn get_visualization_metadata(
 pub async fn get_generated_video_metadata(
     app: AppHandle,
     node_id: String,
-) -> Result<Option<video_generation::metadata::GeneratedVideoMetadata>, AppError> {
+) -> Result<Option<video_generation::metadata::GeneratedVideoProvenance>, AppError> {
     Ok((video_generation::metadata::get(&app, &node_id).await)?)
 }
 

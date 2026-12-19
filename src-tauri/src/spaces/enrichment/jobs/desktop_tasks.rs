@@ -1,5 +1,5 @@
 use crate::{
-    desktop::tasks::contracts::{DesktopTask, DesktopTaskState},
+    foundation::desktop_tasks::{DesktopTask, DesktopTaskState},
     spaces::db,
 };
 use sqlx::{Row, SqlitePool};

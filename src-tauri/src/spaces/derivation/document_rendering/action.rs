@@ -13,7 +13,7 @@ use crate::{
         actions::catalog::parameters::RenderDocumentFormat,
         assets, db,
         derivation::{
-            action_execution::ExecutionAuthority,
+            contracts::ExecutionAuthority,
             failure, inputs as derivation_inputs,
             source_inputs::{self, SourceInput},
             stage,

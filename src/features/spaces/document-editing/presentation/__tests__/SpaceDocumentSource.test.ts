@@ -7,8 +7,10 @@ import { h } from "vue";
 import { i18n } from "../../../../../foundation/i18n/instance";
 import { workspaceRightSidebarKey } from "../../../../../shared/contracts/workspace-right-sidebar";
 import { createSpaceNode } from "../../../canvas/core/node";
+import { SPACE_CAPABILITY_COMPONENTS_KEY } from "../../../canvas/host/presentation/space-capability-components";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import { createSpaceNotePayload } from "../../../model/tiptap-content";
+import SpaceSourceReader from "../../../reading/presentation/SpaceSourceReader.vue";
 import type { SourceReadingTarget } from "../../../session/source-reader-target";
 import SpaceDocumentSource from "../SpaceDocumentSource.vue";
 
@@ -69,7 +71,10 @@ describe("SpaceDocumentSource", () => {
             { queryClient: new QueryClient({ defaultOptions: { queries: { retry: false } } }) },
           ],
         ],
-        provide: { [workspaceRightSidebarKey as symbol]: { open: () => {}, close: () => {} } },
+        provide: {
+          [workspaceRightSidebarKey as symbol]: { open: () => {}, close: () => {} },
+          [SPACE_CAPABILITY_COMPONENTS_KEY as symbol]: { SourceReader: SpaceSourceReader },
+        },
       },
     });
     onTestFinished(() => wrapper.unmount());

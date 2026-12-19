@@ -4,13 +4,16 @@ use sqlx::{Row, Sqlite, SqlitePool, Transaction};
 use tauri::{AppHandle, Emitter};
 use uuid::Uuid;
 
-use super::{contracts::CaptureOutcome, payload::PreparedCapture, url_normalize::normalize_url};
+use super::{
+    contracts::{CaptureOutcome, PreparedCapture},
+    url_normalize::normalize_url,
+};
 use crate::{
     foundation::app_error::AppError,
     spaces::{
         db,
         knowledge::events::EventActor,
-        nodes::{self, contracts::InsertNode},
+        nodes::{self, InsertNode},
         structure::{self, SizingMode},
     },
 };
@@ -184,7 +187,7 @@ async fn commit_prepared(
     if let Some(source_url) = params.source_website_url {
         if let Some(website) = find_duplicate_website_in_tx(tx, params.space_id, source_url).await?
         {
-            crate::spaces::derivation::relations::derives_from(
+            crate::spaces::knowledge::relations::store::derives_from(
                 tx,
                 params.space_id,
                 &node_id,

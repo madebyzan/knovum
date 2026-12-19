@@ -5,7 +5,7 @@ import {
   highlightCodeLines,
   highlightContainerCodeBlocks,
   normalizeCodeLanguage,
-} from "../../../../shared/rich-content/code-highlighter";
+} from "../../../../shared/rich-content/code-highlighting/highlighter";
 import { canvasTextHtml } from "../../rich-text/canvas-text-html";
 import { resolveCodePreviewKind } from "../code-preview";
 import { extractMarkdownHeadings, extractTiptapHeadings } from "../outline-headings";
@@ -49,7 +49,7 @@ describe("editorial reading helpers", () => {
     expect(normalizeCodeLanguage("language-ts")).toBe("typescript");
     expect(normalizeCodeLanguage(undefined, "main.rs")).toBe("rust");
 
-    const lines = await highlightCodeLines("const x = 1;\nexport default x;", "ts", false);
+    const lines = await highlightCodeLines("const x = 1;\nexport default x;", "ts", "light");
     expect(lines).toHaveLength(2);
     expect(lines?.[0]).toContain("<span");
     expect(lines?.[0]).toContain("const");
@@ -58,7 +58,7 @@ describe("editorial reading helpers", () => {
     host.innerHTML = '<pre><code class="language-ts">const y = 2;</code></pre>';
     document.body.append(host);
     try {
-      await highlightContainerCodeBlocks(host, true);
+      await highlightContainerCodeBlocks(host, "dark");
       const code = host.querySelector("code")!;
       expect(code.dataset.shikiTheme).toBe("dark");
       expect(code.innerHTML).toContain("<span");

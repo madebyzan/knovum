@@ -4,7 +4,7 @@ import { computed, useTemplateRef, type CSSProperties } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
-import SpaceTextQuote from "../../knowledge/presentation/SpaceTextQuote.vue";
+import SpaceTextQuote from "../../canvas/host/citations/SpaceTextQuote.vue";
 import type { SpaceWebsitePayload } from "../../model/nodes/node-payload";
 
 const props = defineProps<{

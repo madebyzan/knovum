@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { conversationToolItems } from "../conversation-activity-items";
+import { conversationToolItems } from "../conversation-activity-projection";
 import { conversationTimeline } from "../conversation-timeline";
 import { recordLiveUpdate, recordedTranscript, type LiveTranscript } from "../conversation-transcript";
 import {
@@ -17,15 +17,15 @@ function stream(...updates: Parameters<typeof recordLiveUpdate>[1][]): LiveTrans
 }
 
 function thinking(text: string) {
-  return { type: "thinking_delta", task_id: "task", text } as const;
+  return { type: "thinking_delta", taskId: "task", text } as const;
 }
 
 function delta(text: string) {
-  return { type: "content_delta", task_id: "task", text } as const;
+  return { type: "content_delta", taskId: "task", text } as const;
 }
 
 function tool(id: string) {
-  return { type: "tool_started", tool_call_id: id } as const;
+  return { type: "tool_started", toolCallId: id } as const;
 }
 
 function contents(blocks: ReturnType<typeof conversationTimeline>) {

@@ -64,9 +64,9 @@ function reclaimOffscreenPageView(
 export function createPdfRenderScheduler(
   container: HTMLElement,
   viewer: SchedulablePdfViewer,
-  initialActive: boolean,
+  initialState: "active" | "inactive",
 ) {
-  let active = initialActive;
+  let active = initialState === "active";
   let fastScrolling = false;
   let disposed = false;
   let lastScrollTop = container.scrollTop;

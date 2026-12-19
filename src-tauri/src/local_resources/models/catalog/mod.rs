@@ -34,10 +34,7 @@ mod embedding;
 mod whisper_variants;
 pub use whisper_variants::WhisperPart;
 
-#[derive(
-    Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, ts_rs::TS,
-)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 #[serde(rename_all = "camelCase")]
 pub enum WhisperVariant {
     Tiny,
@@ -53,8 +50,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{snapshots::SnapshotKind, ModelDescriptor};
 
-#[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash, ts_rs::TS)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Copy, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "camelCase")]
 pub enum ModelKind {
     ImagePart(ImageModelPart),

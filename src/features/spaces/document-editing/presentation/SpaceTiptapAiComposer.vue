@@ -71,7 +71,7 @@ watch(
   { flush: "post" },
 );
 
-function dismissAndRefocus() {
+function dismissComposer() {
   props.writing.discard();
   props.editor.commands.focus();
 }
@@ -100,7 +100,7 @@ function handleInputKeydown(event: KeyboardEvent) {
   if (event.key === "Escape") {
     event.preventDefault();
     if (isStreaming.value) void props.writing.cancel();
-    else dismissAndRefocus();
+    else dismissComposer();
     return;
   }
   if (showCommands.value && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
@@ -154,7 +154,7 @@ function handleInputKeydown(event: KeyboardEvent) {
         @toggle-reference="toggleReference"
         @cancel="writing.cancel"
         @submit="writing.submitPrompt"
-        @close="dismissAndRefocus"
+        @close="dismissComposer"
       />
       <SpaceTiptapAiReferenceSuggestions
         v-if="showMentionList"
@@ -181,7 +181,7 @@ function handleInputKeydown(event: KeyboardEvent) {
         :show-compare="showCompare"
         @retry="writing.retry"
         @toggle-compare="showCompare = !showCompare"
-        @discard="dismissAndRefocus"
+        @discard="dismissComposer"
         @insert-below="writing.acceptInsertBelow"
         @accept="writing.acceptReplace"
       />

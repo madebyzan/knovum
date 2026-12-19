@@ -108,101 +108,170 @@ fn strip_comments_and_strings(src: &str) -> String {
     out
 }
 
-fn extract_crate_deps(src: &str, top_mods: &BTreeSet<String>, owner: &str) -> BTreeSet<String> {
+fn collect_brace_group_mods(
+    inner: &str,
+    mods: &BTreeSet<String>,
+    owner: &str,
+    deps: &mut BTreeSet<String>,
+) {
+    // Collect top-level items inside `{ a::b, c::{d, e} }` at brace depth 0.
+    let mut cur = String::new();
+    let mut sub_depth = 0usize;
+    for ch in inner.chars() {
+        match ch {
+            '{' => sub_depth += 1,
+            '}' => sub_depth = sub_depth.saturating_sub(1),
+            ',' if sub_depth == 0 => {
+                let tok = cur.trim().split("::").next().unwrap_or("").trim();
+                if mods.contains(tok) && tok != owner {
+                    deps.insert(tok.to_owned());
+                }
+                cur.clear();
+            }
+            _ if sub_depth == 0 => cur.push(ch),
+            _ => {}
+        }
+    }
+    let tok = cur.trim().split("::").next().unwrap_or("").trim();
+    if mods.contains(tok) && tok != owner {
+        deps.insert(tok.to_owned());
+    }
+}
+
+fn find_matching_brace(bytes: &[u8], open_brace_idx: usize) -> usize {
+    let mut j = open_brace_idx + 1;
+    let mut depth = 1usize;
+    while j < bytes.len() && depth > 0 {
+        match bytes[j] {
+            b'{' => depth += 1,
+            b'}' => depth -= 1,
+            _ => {}
+        }
+        j += 1;
+    }
+    j
+}
+
+fn extract_top_level_items(inner: &str) -> Vec<String> {
+    let mut items = Vec::new();
+    let mut cur = String::new();
+    let mut depth = 0usize;
+    for ch in inner.chars() {
+        match ch {
+            '{' => {
+                depth += 1;
+                cur.push(ch);
+            }
+            '}' => {
+                depth = depth.saturating_sub(1);
+                cur.push(ch);
+            }
+            ',' if depth == 0 => {
+                items.push(std::mem::take(&mut cur));
+            }
+            _ => cur.push(ch),
+        }
+    }
+    if !cur.trim().is_empty() {
+        items.push(cur);
+    }
+    items
+}
+
+fn collect_nested_segment_deps(
+    item: &str,
+    sub_prefix: &str,
+    mods: &BTreeSet<String>,
+    owner: &str,
+    deps: &mut BTreeSet<String>,
+) {
+    let trimmed = item.trim();
+    if let Some(rest) = trimmed.strip_prefix(sub_prefix) {
+        let rest = rest.trim_start();
+        if let Some(inner) = rest.strip_prefix('{') {
+            if let Some(close_rel) = inner.rfind('}') {
+                collect_brace_group_mods(&inner[..close_rel], mods, owner, deps);
+            }
+        } else {
+            let tok = rest
+                .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+                .next()
+                .unwrap_or("");
+            if mods.contains(tok) && tok != owner {
+                deps.insert(tok.to_owned());
+            }
+        }
+    }
+}
+
+fn extract_prefixed_deps(
+    src: &str,
+    prefix: &str,
+    mods: &BTreeSet<String>,
+    owner: &str,
+) -> BTreeSet<String> {
     let cleaned = strip_comments_and_strings(src);
     let mut deps = BTreeSet::new();
     let bytes = cleaned.as_bytes();
-    let needle = b"crate::";
+    let needle = prefix.as_bytes();
     let mut i = 0;
     while i + needle.len() < bytes.len() {
         if &bytes[i..i + needle.len()] == needle
             && (i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'_'))
         {
-            let mut j = i + needle.len();
+            let j = i + needle.len();
             if j < bytes.len() && bytes[j] == b'{' {
-                let start = j + 1;
-                let mut depth = 1usize;
-                j += 1;
-                while j < bytes.len() && depth > 0 {
-                    match bytes[j] {
-                        b'{' => depth += 1,
-                        b'}' => depth -= 1,
-                        _ => {}
-                    }
-                    j += 1;
-                }
-                let inner = &cleaned[start..j.saturating_sub(1)];
-                // Collect top-level items inside `{ a::b, c::{d, e} }` at brace depth 0.
-                let mut cur = String::new();
-                let mut sub_depth = 0usize;
-                for ch in inner.chars() {
-                    match ch {
-                        '{' => sub_depth += 1,
-                        '}' => sub_depth = sub_depth.saturating_sub(1),
-                        ',' if sub_depth == 0 => {
-                            let tok = cur.trim().split("::").next().unwrap_or("").trim();
-                            if top_mods.contains(tok) && tok != owner {
-                                deps.insert(tok.to_owned());
-                            }
-                            cur.clear();
-                        }
-                        _ if sub_depth == 0 => cur.push(ch),
-                        _ => {}
-                    }
-                }
-                let tok = cur.trim().split("::").next().unwrap_or("").trim();
-                if top_mods.contains(tok) && tok != owner {
-                    deps.insert(tok.to_owned());
-                }
+                let end = find_matching_brace(bytes, j);
+                let inner = &cleaned[j + 1..end.saturating_sub(1)];
+                collect_brace_group_mods(inner, mods, owner, &mut deps);
+                i = end;
             } else {
-                let start = j;
-                while j < bytes.len() && (bytes[j].is_ascii_alphanumeric() || bytes[j] == b'_') {
-                    j += 1;
+                let mut end = j;
+                while end < bytes.len()
+                    && (bytes[end].is_ascii_alphanumeric() || bytes[end] == b'_')
+                {
+                    end += 1;
                 }
-                let tok = &cleaned[start..j];
-                if top_mods.contains(tok) && tok != owner {
+                let tok = &cleaned[j..end];
+                if mods.contains(tok) && tok != owner {
                     deps.insert(tok.to_owned());
                 }
+                i = end;
             }
-            i = j;
         } else {
             i += 1;
+        }
+    }
+    if let Some(sub_prefix) = prefix.strip_prefix("crate::") {
+        let crate_needle = b"crate::{";
+        let mut k = 0;
+        while k + crate_needle.len() <= bytes.len() {
+            if &bytes[k..k + crate_needle.len()] == crate_needle
+                && (k == 0 || !(bytes[k - 1].is_ascii_alphanumeric() || bytes[k - 1] == b'_'))
+            {
+                let brace_idx = k + crate_needle.len() - 1;
+                let end = find_matching_brace(bytes, brace_idx);
+                let inner = &cleaned[brace_idx + 1..end.saturating_sub(1)];
+                for item in extract_top_level_items(inner) {
+                    collect_nested_segment_deps(&item, sub_prefix, mods, owner, &mut deps);
+                }
+                k = end;
+            } else {
+                k += 1;
+            }
         }
     }
     deps
 }
 
-fn build_top_level_graph() -> (BTreeSet<String>, BTreeMap<String, BTreeSet<String>>) {
-    let root = src_root();
-    let mods = top_level_modules(&root);
-    let mut graph: BTreeMap<String, BTreeSet<String>> =
-        mods.iter().map(|m| (m.clone(), BTreeSet::new())).collect();
-    let mut files = Vec::new();
-    collect_rs_files(&root, &mut files);
-    for file in files {
-        let rel = file.strip_prefix(&root).expect("relative to src");
-        let first = rel
-            .components()
-            .next()
-            .expect("component")
-            .as_os_str()
-            .to_string_lossy();
-        let owner = first.strip_suffix(".rs").unwrap_or(&first);
-        if !mods.contains(owner) {
-            continue;
-        }
-        let Ok(content) = fs::read_to_string(&file) else {
-            continue;
-        };
-        let deps = extract_crate_deps(&content, &mods, owner);
-        graph.entry(owner.to_owned()).or_default().extend(deps);
-    }
-    (mods, graph)
+fn extract_crate_deps(src: &str, top_mods: &BTreeSet<String>, owner: &str) -> BTreeSet<String> {
+    extract_prefixed_deps(src, "crate::", top_mods, owner)
 }
 
-#[test]
-fn top_level_rust_modules_are_strictly_acyclic() {
-    let (mods, graph) = build_top_level_graph();
+fn find_sccs(
+    mods: &BTreeSet<String>,
+    graph: &BTreeMap<String, BTreeSet<String>>,
+) -> Vec<Vec<String>> {
     let mut index = 0usize;
     let mut stack = Vec::new();
     let mut on_stack = BTreeSet::new();
@@ -256,11 +325,11 @@ fn top_level_rust_modules_are_strictly_acyclic() {
         }
     }
 
-    for m in &mods {
+    for m in mods {
         if !indices.contains_key(m) {
             strongconnect(
                 m,
-                &graph,
+                graph,
                 &mut index,
                 &mut stack,
                 &mut on_stack,
@@ -270,9 +339,151 @@ fn top_level_rust_modules_are_strictly_acyclic() {
             );
         }
     }
+    sccs
+}
+
+fn build_submodule_graph(
+    dir: &Path,
+    prefix: &str,
+) -> (BTreeSet<String>, BTreeMap<String, BTreeSet<String>>) {
+    let mut mods = BTreeSet::new();
+    for entry in fs::read_dir(dir).expect("read module dir").flatten() {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if name == "mod.rs" || name == "tests" || name == "tests.rs" {
+            continue;
+        }
+        if path.is_dir() {
+            mods.insert(name);
+        } else if let Some(stem) = name.strip_suffix(".rs") {
+            mods.insert(stem.to_owned());
+        }
+    }
+    let mut graph: BTreeMap<String, BTreeSet<String>> =
+        mods.iter().map(|m| (m.clone(), BTreeSet::new())).collect();
+    let mut files = Vec::new();
+    collect_rs_files(dir, &mut files);
+    for file in files {
+        let rel = file.strip_prefix(dir).expect("relative to module dir");
+        let rel_posix = posix_rel(&file, dir);
+        if rel_posix.contains("/tests/")
+            || rel_posix.ends_with("/tests.rs")
+            || rel_posix == "tests.rs"
+        {
+            continue;
+        }
+        let first = rel
+            .components()
+            .next()
+            .expect("component")
+            .as_os_str()
+            .to_string_lossy();
+        let owner = first.strip_suffix(".rs").unwrap_or(&first);
+        if !mods.contains(owner) {
+            continue;
+        }
+        let Ok(content) = fs::read_to_string(&file) else {
+            continue;
+        };
+        let deps = extract_prefixed_deps(&content, prefix, &mods, owner);
+        graph.entry(owner.to_owned()).or_default().extend(deps);
+    }
+    (mods, graph)
+}
+
+fn build_top_level_graph() -> (BTreeSet<String>, BTreeMap<String, BTreeSet<String>>) {
+    let root = src_root();
+    let mods = top_level_modules(&root);
+    let mut graph: BTreeMap<String, BTreeSet<String>> =
+        mods.iter().map(|m| (m.clone(), BTreeSet::new())).collect();
+    let mut files = Vec::new();
+    collect_rs_files(&root, &mut files);
+    for file in files {
+        let rel = file.strip_prefix(&root).expect("relative to src");
+        let first = rel
+            .components()
+            .next()
+            .expect("component")
+            .as_os_str()
+            .to_string_lossy();
+        let owner = first.strip_suffix(".rs").unwrap_or(&first);
+        if !mods.contains(owner) {
+            continue;
+        }
+        let Ok(content) = fs::read_to_string(&file) else {
+            continue;
+        };
+        let deps = extract_crate_deps(&content, &mods, owner);
+        graph.entry(owner.to_owned()).or_default().extend(deps);
+    }
+    (mods, graph)
+}
+
+#[test]
+fn top_level_rust_modules_are_strictly_acyclic() {
+    let (mods, graph) = build_top_level_graph();
+    let sccs = find_sccs(&mods, &graph);
     assert!(
         sccs.is_empty(),
         "Top-level Rust module cycles detected: {sccs:?}"
+    );
+}
+
+#[test]
+fn ai_submodules_are_strictly_acyclic() {
+    let (mods, graph) = build_submodule_graph(&src_root().join("ai"), "crate::ai::");
+    let sccs = find_sccs(&mods, &graph);
+    assert!(sccs.is_empty(), "ai submodule cycles detected: {sccs:?}");
+}
+
+#[test]
+fn intra_spaces_top_level_modules_are_strictly_acyclic() {
+    let (mods, graph) = build_submodule_graph(&src_root().join("spaces"), "crate::spaces::");
+    let sccs = find_sccs(&mods, &graph);
+    assert!(
+        sccs.is_empty(),
+        "spaces top-level submodule cycles detected: {sccs:?}"
+    );
+}
+
+#[test]
+fn all_rust_module_and_spaces_subtrees_are_strictly_acyclic() {
+    let root = src_root();
+    let mut parents: Vec<(PathBuf, String)> = Vec::new();
+    for entry in fs::read_dir(&root).expect("read src root").flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if name != "spaces" {
+                parents.push((path, format!("crate::{name}::")));
+            }
+        }
+    }
+    let spaces_root = root.join("spaces");
+    for entry in fs::read_dir(&spaces_root)
+        .expect("read spaces root")
+        .flatten()
+    {
+        let path = entry.path();
+        if path.is_dir() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if name != "tests" {
+                parents.push((path, format!("crate::spaces::{name}::")));
+            }
+        }
+    }
+    let mut violations = Vec::new();
+    for (dir, prefix) in parents {
+        let (mods, graph) = build_submodule_graph(&dir, &prefix);
+        let sccs = find_sccs(&mods, &graph);
+        if !sccs.is_empty() {
+            violations.push(format!("{prefix}: {sccs:?}"));
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "Rust submodule cycles detected:\n{}",
+        violations.join("\n")
     );
 }
 
@@ -291,6 +502,7 @@ fn top_level_rust_tier_boundaries_hold() {
         "file_inspection",
         "local_resources",
         "object_storage",
+        "platform_os",
         "media",
         "images",
         "documents",
@@ -320,10 +532,38 @@ fn top_level_rust_tier_boundaries_hold() {
         }
     }
     if let Some(spaces_deps) = graph.get("spaces") {
-        for forbidden in ["voices", "backup", "local_gateway", "app"] {
+        for forbidden in ["desktop", "voices", "backup", "local_gateway", "app"] {
             assert!(
                 !spaces_deps.contains(forbidden),
                 "spaces must not depend on `{forbidden}`"
+            );
+        }
+    }
+    if let Some(desktop_deps) = graph.get("desktop") {
+        for forbidden in ["spaces", "voices", "backup", "local_gateway", "app"] {
+            assert!(
+                !desktop_deps.contains(forbidden),
+                "desktop must not depend on `{forbidden}`"
+            );
+        }
+    }
+    if let Some(backup_deps) = graph.get("backup") {
+        assert!(
+            !backup_deps.contains("desktop"),
+            "backup (L4) must not depend on `desktop`"
+        );
+    }
+    if let Some(voices_deps) = graph.get("voices") {
+        assert!(
+            !voices_deps.contains("spaces"),
+            "voices (L4) must not depend on `spaces`"
+        );
+    }
+    if let Some(platform_deps) = graph.get("platform_os") {
+        for forbidden in ["documents", "preferences"] {
+            assert!(
+                !platform_deps.contains(forbidden),
+                "platform_os (L2) must not depend on `{forbidden}`"
             );
         }
     }
@@ -334,6 +574,42 @@ fn top_level_rust_tier_boundaries_hold() {
                 "local_gateway (L4) must not depend on `{forbidden}`"
             );
         }
+    }
+}
+
+#[test]
+fn capabilities_forbid_default_wildcards() {
+    let cap_dir = src_root().parent().expect("src-tauri").join("capabilities");
+    for entry in fs::read_dir(&cap_dir).expect("read capabilities").flatten() {
+        let path = entry.path();
+        if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
+            continue;
+        }
+        let raw = fs::read_to_string(&path).expect("read capability file");
+        assert!(
+            !raw.contains(":default\""),
+            "{}: wildcard `:default` permissions are forbidden",
+            path.display()
+        );
+    }
+}
+
+#[test]
+fn dictation_unsupported_matches_supported_commands() {
+    let supported = fs::read_to_string(src_root().join("dictation/mod.rs")).expect("dictation mod");
+    let unsupported =
+        fs::read_to_string(src_root().join("dictation/unsupported.rs")).expect("dictation stub");
+    for cmd in [
+        "get_state",
+        "cancel",
+        "dismiss_transcription",
+        "copy_transcription",
+    ] {
+        assert!(supported.contains(cmd), "dictation/mod.rs missing `{cmd}`");
+        assert!(
+            unsupported.contains(cmd),
+            "dictation/unsupported.rs missing `{cmd}`"
+        );
     }
 }
 
@@ -458,7 +734,9 @@ fn rust_non_test_file_size_within_limit() {
     let roots = [
         manifest_dir.join("src"),
         manifest_dir.join("crates/inference-contracts/src"),
+        manifest_dir.join("crates/inference-libraries/src"),
         manifest_dir.join("crates/inference-worker/src"),
+        manifest_dir.join("crates/media-libraries/src"),
     ];
     let mut violations = Vec::new();
     for root in roots {
@@ -514,30 +792,99 @@ fn all_registered_tauri_commands_granted_in_capabilities() {
         }
     }
     let mut missing = Vec::new();
-    for plugin in crate::foundation::tauri_commands::NON_SPACES_PLUGINS {
+    let mut expected_allow_perms = BTreeSet::new();
+    let mut first_party_plugins = BTreeSet::new();
+    first_party_plugins.insert("spaces");
+    for plugin in crate::app::tauri_commands::NON_SPACES_PLUGINS {
+        first_party_plugins.insert(plugin.name);
         let default_perm = format!("{}:default", plugin.name);
-        if plugin.allow_all_default && granted.contains(&default_perm) {
-            continue;
-        }
+        assert!(
+            !granted.contains(&default_perm),
+            "First-party plugin must not use wildcard default capability: {default_perm}"
+        );
         for cmd in plugin.commands {
             let allow_perm = format!("{}:allow-{}", plugin.name, cmd.replace('_', "-"));
+            expected_allow_perms.insert(allow_perm.clone());
             if !granted.contains(&allow_perm) {
                 missing.push(format!("plugin:{}|{cmd} (need {allow_perm})", plugin.name));
             }
         }
     }
-    if !granted.contains("spaces:default") {
-        for cmd in crate::spaces::command_registry::all_command_names() {
-            let allow_perm = format!("spaces:allow-{}", cmd.replace('_', "-"));
-            if !granted.contains(&allow_perm) {
-                missing.push(format!("plugin:spaces|{cmd} (need {allow_perm})"));
-            }
+    assert!(
+        !granted.contains("spaces:default"),
+        "First-party plugin must not use wildcard default capability: spaces:default"
+    );
+    for cmd in crate::spaces::command_registry::all_command_names() {
+        let allow_perm = format!("spaces:allow-{}", cmd.replace('_', "-"));
+        expected_allow_perms.insert(allow_perm.clone());
+        if !granted.contains(&allow_perm) {
+            missing.push(format!("plugin:spaces|{cmd} (need {allow_perm})"));
         }
     }
     assert!(
         missing.is_empty(),
         "Registered Tauri commands missing capability grants: {missing:?}"
     );
+    let orphan_grants: Vec<&String> = granted
+        .iter()
+        .filter(|perm| {
+            let Some((plugin, rest)) = perm.split_once(':') else {
+                return false;
+            };
+            first_party_plugins.contains(plugin)
+                && rest.starts_with("allow-")
+                && !expected_allow_perms.contains(*perm)
+        })
+        .collect();
+    assert!(
+        orphan_grants.is_empty(),
+        "Capabilities grant unregistered first-party Tauri commands: {orphan_grants:?}"
+    );
+
+    let plugin_handler_files: &[(&str, &str)] = &[
+        ("desktop", "desktop/mod.rs"),
+        ("backup", "backup/mod.rs"),
+        ("dictation", "dictation/mod.rs"),
+        ("local-resources", "app/resources.rs"),
+        ("secrets", "secrets/mod.rs"),
+        ("object-storage", "object_storage/mod.rs"),
+        ("ai", "ai/mod.rs"),
+        ("extensions", "extensions/mod.rs"),
+        ("local-gateway", "local_gateway/mod.rs"),
+        ("voices", "voices/mod.rs"),
+    ];
+    let spec_by_name: BTreeMap<&str, BTreeSet<String>> =
+        crate::app::tauri_commands::NON_SPACES_PLUGINS
+            .iter()
+            .map(|p| (p.name, p.commands.iter().map(|c| (*c).to_owned()).collect()))
+            .collect();
+    assert_eq!(
+        spec_by_name.len(),
+        plugin_handler_files.len(),
+        "plugin_handler_files must cover every entry in NON_SPACES_PLUGINS"
+    );
+    for (plugin_name, rel_path) in plugin_handler_files {
+        let src = fs::read_to_string(src_root().join(rel_path)).expect("read plugin file");
+        let cleaned = strip_comments_and_strings(&src);
+        let start = cleaned
+            .find("generate_handler![")
+            .unwrap_or_else(|| panic!("{rel_path} missing generate_handler![...]"))
+            + "generate_handler![".len();
+        let end = cleaned[start..]
+            .find(']')
+            .unwrap_or_else(|| panic!("{rel_path} unclosed generate_handler![...]"));
+        let registered: BTreeSet<String> = cleaned[start..start + end]
+            .split(',')
+            .map(str::trim)
+            .filter(|entry| !entry.is_empty())
+            .map(|entry| entry.rsplit("::").next().unwrap_or(entry).trim().to_owned())
+            .collect();
+        assert_eq!(
+            &registered,
+            &spec_by_name[plugin_name],
+            "NON_SPACES_PLUGINS entry for `{plugin_name}` drifted from generate_handler! in {rel_path}"
+        );
+    }
 }
 
 #[test]
@@ -677,10 +1024,15 @@ const WINDOW_MUTATING_CALLS: &[&str] = &[
     ".show()",
     ".hide()",
     ".set_focus()",
+    ".set_size(",
     "webview.close()",
     "webview.eval(",
     "focus_main(",
-    "open_or_navigate_child_webview(",
+    "show_child_webview(",
+    "show(&app)",
+    "hide(&app",
+    "navigate_main(",
+    "window::resize(",
 ];
 
 fn extract_tauri_command_fn_name(sig: &str) -> Option<&str> {
@@ -696,7 +1048,7 @@ fn extract_tauri_command_fn_name(sig: &str) -> Option<&str> {
 fn tauri_command_names_and_params_follow_hygiene() {
     let mut violations = Vec::new();
     let mut registered_names: BTreeSet<&str> = BTreeSet::new();
-    for plugin in crate::foundation::tauri_commands::NON_SPACES_PLUGINS {
+    for plugin in crate::app::tauri_commands::NON_SPACES_PLUGINS {
         let prefix = format!("{}_", plugin.name);
         for cmd in plugin.commands {
             registered_names.insert(cmd);
@@ -794,11 +1146,24 @@ fn tauri_command_names_and_params_follow_hygiene() {
                 if let Some(close) = sig[open..].find(')') {
                     let params = &sig[open + 1..open + close];
                     for param in params.split(',') {
-                        let name = param.split(':').next().unwrap_or("").trim();
+                        let mut parts = param.splitn(2, ':');
+                        let name = parts.next().unwrap_or("").trim();
+                        let ty = parts.next().unwrap_or("").trim();
                         let ident = name.strip_prefix("mut ").unwrap_or(name).trim();
                         if ident == "id" {
                             violations.push(format!(
                                 "{rel}:{}: bare `id:` parameter on #[tauri::command]",
+                                i + 1
+                            ));
+                        }
+                        if matches!(
+                            ty.trim_start_matches("Option<")
+                                .trim_end_matches('>')
+                                .trim(),
+                            "bool"
+                        ) {
+                            violations.push(format!(
+                                "{rel}:{}: positional boolean parameter `{ident}` on #[tauri::command]",
                                 i + 1
                             ));
                         }
@@ -1035,7 +1400,9 @@ fn rust_no_inline_tests_in_production_files() {
     let roots = [
         manifest_dir.join("src"),
         manifest_dir.join("crates/inference-contracts/src"),
+        manifest_dir.join("crates/inference-libraries/src"),
         manifest_dir.join("crates/inference-worker/src"),
+        manifest_dir.join("crates/media-libraries/src"),
     ];
     let mut violations = Vec::new();
     for root in roots {

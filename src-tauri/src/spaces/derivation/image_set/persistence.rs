@@ -7,10 +7,9 @@ use crate::foundation::app_error::AppError;
 use crate::spaces::{
     db,
     derivation::{
-        action_execution::ExecutionAuthority, failure, inputs, pending_output,
-        CompletedDerivationOutput,
+        contracts::ExecutionAuthority, failure, inputs, pending_output, CompletedDerivationOutput,
     },
-    knowledge::model::revision,
+    knowledge::revision,
 };
 
 /// Node titles are validated in UTF-16 code units, which is the budget a member title shares with
@@ -197,7 +196,7 @@ fn apply_member_content(
         member.path.to_string_lossy().into_owned().into(),
     );
     object.insert("sourceRevision".into(), member.digest.clone().into());
-    object.insert("size".into(), (member.size as u64).into());
+    object.insert("sizeBytes".into(), (member.size_bytes as u64).into());
     object.insert("modifiedAt".into(), now.into());
     object.insert("intrinsicWidth".into(), member.width.into());
     object.insert("intrinsicHeight".into(), member.height.into());

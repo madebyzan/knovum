@@ -12,10 +12,6 @@ use crate::ai::{
 };
 use crate::foundation::app_error::{AppError, AppResult};
 
-pub mod materialize;
-mod output;
-pub use materialize::materialize;
-
 #[derive(Debug)]
 pub struct VideoGenerationRequest {
     pub target: ModelExecutionTarget,

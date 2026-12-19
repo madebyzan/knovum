@@ -3,7 +3,7 @@ import type Konva from "konva";
 import { computed, shallowRef } from "vue";
 import { Group as KonvaGroup, Line as KonvaLine, Rect as KonvaRect, Text as KonvaText } from "vue-konva/core";
 
-import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
+import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-dimensions";
 import type { SectionDropPreview } from "../../../structure/section-drop-reparent";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 import type { CanvasPalette } from "../../host/use-canvas-palette";

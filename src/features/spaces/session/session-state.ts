@@ -22,7 +22,7 @@ export function createSpaceState() {
     ...workbench,
     ...ui,
     workbench: computed(() =>
-      spaceWorkbenchCapabilities(workbench.surface.value, Boolean(workbench.activeSpaceId.value)),
+      spaceWorkbenchCapabilities(workbench.surface.value, workbench.activeSpaceId.value ? "loaded" : "none"),
     ),
     ...playback,
     ...createSpaceHistoryState(),

@@ -21,7 +21,7 @@ pub(crate) trait McpInteraction: Send + Sync {
 }
 
 #[derive(Clone)]
-pub(super) struct ExtensionClient {
+pub(in crate::extensions) struct ExtensionClient {
     interaction: Option<Arc<dyn McpInteraction>>,
 }
 
@@ -52,7 +52,10 @@ impl ClientHandler for ExtensionClient {
             let fields = schema["properties"].as_object().ok_or_else(|| {
                 rmcp::ErrorData::invalid_params("elicitation properties required", None)
             })?;
-            if fields.keys().any(|name| super::endpoint::secret_name(name)) {
+            if fields
+                .keys()
+                .any(|name| crate::extensions::mcp_protocol::endpoint::secret_name(name))
+            {
                 return Ok(ElicitResult::new(rmcp::model::ElicitationAction::Decline));
             }
         }
@@ -79,7 +82,7 @@ impl ClientHandler for ExtensionClient {
 }
 
 pub(crate) struct McpSession {
-    pub(super) service: RunningService<RoleClient, ExtensionClient>,
+    pub(in crate::extensions) service: RunningService<RoleClient, ExtensionClient>,
     process: Option<super::stdio::StdioSession>,
 }
 
@@ -113,7 +116,7 @@ pub(super) async fn connect(
     let pool = super::super::database::pool(app).await?;
     connectors::definitions::require_current(&pool, connector).await?;
     let endpoint = connector.configured_endpoint()?;
-    connectors::requirements::validate_access(endpoint, &connector.authorization)?;
+    super::super::connector_requirements::validate_access(endpoint, &connector.authorization)?;
     if let Some(id) = &connector.plugin_id {
         if !super::super::plugins::load(&pool, id).await?.enabled {
             return Err("mcp-plugin-disabled".into());
@@ -139,8 +142,9 @@ pub(super) async fn connect(
                 streamable_http_client::StreamableHttpClientTransportConfig,
                 StreamableHttpClientTransport,
             };
-            let client = super::http_client::BoundedHttpClient(
-                super::endpoint::http_client(url, *allow_local_network).await?,
+            let client = crate::extensions::mcp_protocol::http_client::BoundedHttpClient(
+                crate::extensions::mcp_protocol::endpoint::http_client(url, *allow_local_network)
+                    .await?,
             );
             let mut config = StreamableHttpClientTransportConfig::with_uri(url.as_str())
                 .reinit_on_expired_session(false)
@@ -181,7 +185,7 @@ pub(super) async fn connect(
                     for (name, value) in
                         connectors::credentials(app, &account.connector_id, url).await?
                     {
-                        if super::endpoint::reserved_header(&name) {
+                        if crate::extensions::mcp_protocol::endpoint::reserved_header(&name) {
                             return Err("connector-cannot-override-mcp-transport-header".into());
                         }
                         let name = reqwest::header::HeaderName::from_bytes(name.as_bytes())
@@ -219,7 +223,7 @@ pub(super) async fn connect(
                     connectors::credentials(
                         app,
                         &account.connector_id,
-                        &super::endpoint::resource(endpoint),
+                        &crate::extensions::mcp_protocol::endpoint::resource(endpoint),
                     )
                     .await?
                 }

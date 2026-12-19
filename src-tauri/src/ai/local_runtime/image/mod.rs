@@ -18,7 +18,7 @@ use crate::{
         },
         runtime::{RuntimeCapability, RuntimeModel},
     },
-    local_resources::{models::catalog::SegmentationModel, preparation::PreparedModels},
+    local_resources::{model_preparation::PreparedModels, models::catalog::SegmentationModel},
 };
 
 pub(crate) async fn segment_image<R: Runtime>(

@@ -5,7 +5,7 @@ import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
-import { isVideoMediaUrl } from "../../../../shared/rich-content/markdown-media";
+import { isVideoMediaUrl } from "../../../../shared/rich-content/markdown/media";
 import { chooseSpaceTiptapImages } from "../../rich-text/tiptap-images";
 import {
   appendImagesBesideSingleImage,

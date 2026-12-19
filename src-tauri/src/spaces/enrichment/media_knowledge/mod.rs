@@ -6,14 +6,8 @@ use tauri::{ipc::Channel, AppHandle};
 use crate::foundation::app_error::AppError;
 use crate::spaces::assets::transcription::MediaTranscriptionProgress;
 
-pub(crate) fn validate_input(current: &Value, expected: &Value) -> Result<(), String> {
-    if current != expected {
-        return Err(
-            "Media knowledge changed while processing; the generated result was not saved".into(),
-        );
-    }
-    Ok(())
-}
+#[cfg(test)]
+pub(in crate::spaces::enrichment) use super::commit::validate_media_knowledge_input as validate_input;
 
 #[tauri::command]
 pub async fn generate_media_insights(
@@ -23,7 +17,7 @@ pub async fn generate_media_insights(
     job_id: String,
     expected_revision: String,
     on_progress: Channel<MediaTranscriptionProgress>,
-    target: crate::ai::tasks::TaskTargetSelection,
+    target: crate::ai::contracts::TaskTargetSelection,
 ) -> Result<Value, AppError> {
     generate_media_insights_impl(
         app,
@@ -44,7 +38,7 @@ async fn generate_media_insights_impl(
     job_id: String,
     expected_revision: String,
     on_progress: Channel<MediaTranscriptionProgress>,
-    target: crate::ai::tasks::TaskTargetSelection,
+    target: crate::ai::contracts::TaskTargetSelection,
 ) -> Result<Value, AppError> {
     let (cancellation, _lease) = crate::ai::executions::acquire(job_id)?;
     let data = super::node_payload::load_node_content(&app, &space_id, &node_id).await?;

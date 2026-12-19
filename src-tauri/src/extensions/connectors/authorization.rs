@@ -56,7 +56,7 @@ fn callback_page(denial: Option<String>) -> axum::response::Html<String> {
     ))
 }
 
-pub(super) async fn account_lock(
+pub(in crate::extensions) async fn account_lock(
     app: &AppHandle,
     connector_id: &str,
 ) -> Arc<tokio::sync::Mutex<()>> {
@@ -96,7 +96,7 @@ pub(super) async fn create_authorization_manager(
 /// The token registered here means one thing only: the user asked to stop. The flow never cancels
 /// it, so an authorization that finishes is never mistaken for one that was cancelled, and a
 /// cancel can only stop the attempt it was asked for.
-pub(super) async fn authorize(
+pub(in crate::extensions) async fn authorize(
     app: &AppHandle,
     account: &mut ConnectorAccount,
     allow_local: bool,
@@ -256,10 +256,12 @@ fn error_category(error: &rmcp::transport::auth::AuthError) -> &'static str {
 pub(crate) async fn oauth_client(
     app: &AppHandle,
     account: &ConnectorAccount,
-    client: crate::extensions::mcp::http_client::BoundedHttpClient,
+    client: crate::extensions::mcp_protocol::http_client::BoundedHttpClient,
     allow_local: bool,
 ) -> Result<
-    rmcp::transport::auth::AuthClient<crate::extensions::mcp::http_client::BoundedHttpClient>,
+    rmcp::transport::auth::AuthClient<
+        crate::extensions::mcp_protocol::http_client::BoundedHttpClient,
+    >,
     String,
 > {
     let lock = account_lock(app, &account.connector_id).await;

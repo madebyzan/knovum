@@ -4,8 +4,8 @@
 import DOMPurify from "dompurify";
 import { describe, expect, it, vi } from "vitest";
 
-import { createMarkdownRenderer } from "../markdown-renderer";
-import { createMarkdownStream } from "../markdown-stream";
+import { createMarkdownRenderer } from "../markdown/renderer";
+import { createMarkdownStream } from "../markdown/stream";
 
 // Every construct whose block structure depends on the lines after it: setext headings and
 // tables reshape the paragraph above them, lists absorb indented and blank-separated items,

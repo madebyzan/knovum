@@ -2,7 +2,7 @@ import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodeKind } from "../../model/nodes/node-payload";
 import type { SpaceRelation } from "../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
-import { SECTION_HEADER_HEIGHT } from "../../model/structure/section-metrics";
+import { SECTION_HEADER_HEIGHT } from "../../model/structure/section-dimensions";
 import { mergeWorldBounds, type WorldBounds } from "../../model/structure/world-bounds";
 import type { CanvasPoint } from "../core/contracts/canvas-editor-port";
 import type { ProjectedContent, ProjectedRelation, ProjectedSection } from "../core/document/structure-scene";

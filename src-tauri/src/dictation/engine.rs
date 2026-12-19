@@ -3,29 +3,8 @@ use std::sync::{Arc, RwLock};
 use tauri::{AppHandle, Runtime};
 use tokio::sync::mpsc::{self, UnboundedSender};
 
-use super::{actor, insertion::InsertionTarget, transcription::TranscriptionOutcome};
-use crate::dictation::contracts::{DictationFailure, DictationSnapshot};
-
-pub(crate) enum DictationAction {
-    Press,
-    Release,
-    Cancel,
-    Dismiss,
-    Shutdown,
-    DeviceFailed {
-        session_id: String,
-        failure: DictationFailure,
-    },
-    PreparationProgress {
-        session_id: String,
-        progress: crate::local_resources::preparation::contracts::ResourcePreparationProgress,
-    },
-    Finished {
-        session_id: String,
-        target: InsertionTarget,
-        transcription: Result<TranscriptionOutcome, DictationFailure>,
-    },
-}
+use super::{actor, session::DictationAction};
+use crate::dictation::contracts::DictationSnapshot;
 
 pub(crate) struct DictationEngine {
     actions: UnboundedSender<DictationAction>,

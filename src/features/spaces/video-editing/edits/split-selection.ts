@@ -34,7 +34,7 @@ export function splitTargetAt(
   const text = selectedText(project, selection);
   if (text && canSplitTextAt(text, at)) {
     const next = splitTextOverlayAt(project, text.id, at);
-    const tail = next.textTrack.items.find((c) => c.startMs === at && c.id !== text.id);
+    const tail = next.textTrack.overlays.find((c) => c.startMs === at && c.id !== text.id);
     return { project: next, ...(tail ? { nextSelection: { kind: "text", id: tail.id } } : {}) };
   }
   const next = splitClip(project, at);

@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::ai::{contracts::ModelTargetSelection, tasks::TaskTargetSelection};
+use crate::ai::{contracts::ModelTargetSelection, contracts::TaskTargetSelection};
 
 #[derive(Clone, Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -107,7 +107,11 @@ pub struct ConversationTaskAccepted {
 
 #[derive(Clone, Debug, Serialize, TS)]
 #[ts(export_to = "spaces/ConversationTaskUpdate.ts")]
-#[serde(tag = "type", rename_all = "snake_case")]
+#[serde(
+    tag = "type",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase"
+)]
 pub enum ConversationTaskUpdate {
     ThinkingDelta {
         task_id: String,
@@ -153,6 +157,37 @@ pub struct Conversation {
     pub branch_id: Option<String>,
     pub title: String,
     pub updated_at: i64,
+}
+
+#[derive(Clone)]
+pub(in crate::spaces::conversations) struct TaskIds {
+    pub task_id: String,
+    pub run_id: String,
+    pub conversation_id: String,
+    pub branch_id: String,
+    pub grant_id: String,
+}
+
+impl TaskIds {
+    pub(in crate::spaces::conversations) fn input_id(&self) -> String {
+        format!("input:{}", self.task_id)
+    }
+
+    pub fn new(request: &StartBuiltinAgentTaskRequest) -> Self {
+        Self {
+            task_id: uuid::Uuid::new_v4().to_string(),
+            run_id: uuid::Uuid::new_v4().to_string(),
+            conversation_id: request
+                .conversation_id
+                .clone()
+                .unwrap_or_else(|| uuid::Uuid::new_v4().to_string()),
+            branch_id: request
+                .branch_id
+                .clone()
+                .unwrap_or_else(|| uuid::Uuid::new_v4().to_string()),
+            grant_id: uuid::Uuid::new_v4().to_string(),
+        }
+    }
 }
 
 #[cfg(test)]

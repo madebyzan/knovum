@@ -2,13 +2,13 @@ import { useQuery, useMutation } from "@tanstack/vue-query";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import { usePluginLabels } from "../../../foundation/extensions/plugin-labels";
 import type { PluginInspection } from "../../../shared/contracts/generated/extensions/PluginInspection";
 import type { PluginInstallation } from "../../../shared/contracts/generated/extensions/PluginInstallation";
 import type { PluginPublication } from "../../../shared/contracts/generated/extensions/PluginPublication";
 import type { PluginSource } from "../../../shared/contracts/generated/extensions/PluginSource";
 import type { StrictOmit } from "../../../shared/contracts/strict-omit";
-import { confirmAction } from "../../../shared/ui/confirm-action";
 import { pluginQuery } from "../extension-queries";
 import { useExtensionChanges } from "../use-extension-changes";
 import {

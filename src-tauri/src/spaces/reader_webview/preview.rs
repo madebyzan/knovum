@@ -7,8 +7,8 @@ use tauri::{
 };
 use uuid::Uuid;
 
-use crate::desktop::{READER_PREVIEW_SCHEME, SOURCE_READER_WEBVIEW_LABEL};
 use crate::foundation::app_error::AppError;
+use crate::foundation::reader_webview::{READER_PREVIEW_SCHEME, SOURCE_READER_WEBVIEW_LABEL};
 
 pub(super) const MAX_PREVIEW_ASSET_BYTES: usize = 16 * 1024 * 1024;
 

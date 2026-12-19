@@ -17,8 +17,8 @@ const mocks = vi.hoisted(() => ({
   catalog: vi.fn<() => Promise<unknown[]>>(),
 }));
 
-vi.mock("../../../../derivation/image-operation", () => ({
-  getImageOperationCapabilities: mocks.capabilities,
+vi.mock("../../../../actions/image-operation", () => ({
+  loadImageOperationCapabilities: mocks.capabilities,
 }));
 vi.mock("../../../../../../foundation/ipc/invoke-command", () => ({
   invokeCommand: (cmd: string) =>

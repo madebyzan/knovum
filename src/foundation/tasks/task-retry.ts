@@ -11,7 +11,7 @@ import {
 } from "./task-model";
 
 export type RetryTask = () => Promise<void>;
-export interface RestoreFailedOptions {
+interface RestoreFailedOptions {
   settlement?: "automatic" | "external";
 }
 

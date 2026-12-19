@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   createPresetVoice: vi.fn<typeof ipc.createPresetVoice>(),
   listVoiceRevisions: vi.fn<typeof ipc.listVoiceRevisions>(),
 }));
-vi.mock("../../../../shared/ui/confirm-action", () => ({ confirmAction: mocks.confirm }));
+vi.mock("../../../../foundation/confirm-action/confirm-action", () => ({ confirmAction: mocks.confirm }));
 vi.mock("../../../../foundation/voices/voice-ipc", () => ({
   createPresetVoice: mocks.createPresetVoice,
   listVoiceRevisions: mocks.listVoiceRevisions,

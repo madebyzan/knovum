@@ -21,7 +21,8 @@ pub const MAX_TOTAL_BYTES: u64 = 64 * 1024 * 1024 * 1024;
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ArchiveFile {
     pub path: String,
-    pub size: u64,
+    #[serde(alias = "size")]
+    pub size_bytes: u64,
     pub sha256: String,
 }
 
@@ -96,6 +97,39 @@ impl MaintenanceReceipt {
             message,
             credentials_reconfiguration_required: false,
             cleanup_warning: None,
+        }
+    }
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Journal {
+    pub phase: JournalPhase,
+    pub entries: Vec<PublicationTarget>,
+}
+
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum JournalPhase {
+    Prepared,
+    Committed,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PublicationTarget {
+    pub live: std::path::PathBuf,
+    pub staged: Option<std::path::PathBuf>,
+    pub rollback: std::path::PathBuf,
+    pub had_original: bool,
+    pub present: bool,
+}
+
+impl Journal {
+    pub fn prepared(entries: Vec<PublicationTarget>) -> Self {
+        Self {
+            phase: JournalPhase::Prepared,
+            entries,
         }
     }
 }

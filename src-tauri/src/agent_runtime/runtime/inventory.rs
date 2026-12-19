@@ -9,10 +9,11 @@ struct Manifest {
     files: Vec<ManifestFile>,
 }
 #[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct ManifestFile {
     path: String,
-    size: Option<u64>,
+    #[serde(alias = "size")]
+    size_bytes: Option<u64>,
     sha256: Option<String>,
     link: Option<String>,
 }
@@ -52,13 +53,13 @@ pub(super) fn verify(root: &Path, trusted: &[u8]) -> Result<(), String> {
         if let Some(link) = &file.link {
             if !metadata.is_symlink()
                 || file.sha256.is_some()
-                || file.size.is_some()
+                || file.size_bytes.is_some()
                 || fs::read_link(&path).map_err(|e| e.to_string())?.to_str() != Some(link.as_str())
             {
                 return Err("agent-runtime-link-differs".into());
             }
         } else {
-            if !metadata.is_file() || Some(metadata.len()) != file.size {
+            if !metadata.is_file() || Some(metadata.len()) != file.size_bytes {
                 return Err("agent-runtime-resource-differs".into());
             }
             let bytes = fs::read(&path).map_err(|e| e.to_string())?;

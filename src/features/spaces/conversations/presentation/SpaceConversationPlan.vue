@@ -8,15 +8,20 @@ import type { RunEvent } from "../../../../shared/contracts/generated/spaces/Run
 import SpaceConversationShimmerText from "./SpaceConversationShimmerText.vue";
 
 const props = defineProps<{ events: readonly RunEvent[]; active?: boolean }>();
-const planPayload = z.strictObject({
-  items: z.array(
-    z.strictObject({ content: z.string(), state: z.enum(["pending", "in_progress", "completed"]) }),
-  ),
+const planStepSchema = z.strictObject({
+  content: z.string(),
+  state: z.enum(["pending", "in_progress", "completed"]),
 });
+const planPayload = z.union([
+  z.strictObject({ steps: z.array(planStepSchema) }),
+  // Legacy persisted spaces_run_events rows used `items` prior to Wave 4.
+  z.strictObject({ items: z.array(planStepSchema) }),
+]);
 const plan = computed<AgentPlanItem[]>(() => {
   const event = props.events.findLast(({ kind }) => kind === "builtin_agent_plan_updated");
   if (!event) return [];
-  return planPayload.parse(event.payload).items;
+  const parsed = planPayload.parse(event.payload);
+  return "steps" in parsed ? parsed.steps : parsed.items;
 });
 </script>
 

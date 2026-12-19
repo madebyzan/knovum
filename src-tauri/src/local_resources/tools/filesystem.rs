@@ -56,7 +56,7 @@ pub(super) async fn record_file_verification(
             &path,
             &expected_sha256,
             &cancellation,
-            super::super::preparation::RESOURCE_PREPARATION_CANCELLED,
+            super::super::verification::RESOURCE_PREPARATION_CANCELLED,
         )
     })
     .await

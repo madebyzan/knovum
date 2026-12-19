@@ -103,8 +103,8 @@ export function updateCanvasViewportProjection(value: CanvasViewport) {
   notifyViewportFrame(value);
 }
 
-export function updateCanvasDirectManipulationProjection(active: boolean) {
-  directManipulation.value = active;
+export function updateCanvasDirectManipulationProjection(mode: "active" | "idle") {
+  directManipulation.value = mode === "active";
 }
 
 export function activateCanvasTextEditor(nodeId: string) {

@@ -8,14 +8,14 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { openExternalUrl as openUrl } from "../../../../foundation/desktop/opener";
+import { useClipboardCopy } from "../../../../foundation/desktop/use-clipboard-copy";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { parseKnovumNodeHref } from "../../../../shared/contracts/link-destination";
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
-import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
-import { navigateToSpaceNode } from "../../navigate-node";
+import { navigateToSpaceNode } from "../../session/node-navigation";
 import { useSpaceStore } from "../../session/space-store";
 import { normalizeUrl } from "../url-validation";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";

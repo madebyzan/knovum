@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref, shallowRef, type Ref } from "vue";
 
 type TaskUpdate =
-  | { type: "content_delta"; task_id: string; text: string }
+  | { type: "content_delta"; taskId: string; text: string }
   | { type: "content_boundary" }
-  | { type: "tool_started"; tool_call_id: string };
+  | { type: "tool_started"; toolCallId: string };
 
 const ipc = vi.hoisted(() => ({
-  getConversationTaskError: vi.fn<(runId: string) => Promise<string | null>>(),
+  loadConversationTaskError: vi.fn<(runId: string) => Promise<string | null>>(),
   startConversationTask: vi.fn<
     (
       request: unknown,
@@ -57,13 +57,13 @@ describe("conversation task settlement", () => {
     expect(state.error.value).toContain("final state could not be read");
     expect(state.loading.value).toBe(false);
     expect(state.activeRunId.value).toBeUndefined();
-    expect(ipc.getConversationTaskError).not.toHaveBeenCalled();
+    expect(ipc.loadConversationTaskError).not.toHaveBeenCalled();
     expect(restoreDraft).not.toHaveBeenCalled();
   });
 
   it("keeps the live transcript on screen until the stored answer and the ledger have been loaded", async () => {
     ipc.startConversationTask.mockImplementation(async (_request, onUpdate) => {
-      onUpdate({ type: "content_delta", task_id: "task", text: "**Done**" });
+      onUpdate({ type: "content_delta", taskId: "task", text: "**Done**" });
       return { accepted, settled: Promise.resolve({ type: "finished", state: "succeeded" }) };
     });
     const shownWhileLoading: unknown[] = [];
@@ -90,14 +90,14 @@ describe("conversation task settlement", () => {
     // a turn that lists every call first moved its text down each time another call began.
     let shown: unknown;
     ipc.startConversationTask.mockImplementation(async (_request, onUpdate) => {
-      onUpdate({ type: "content_delta", task_id: "task", text: "Looking at the Space." });
-      onUpdate({ type: "tool_started", tool_call_id: "search" });
-      onUpdate({ type: "tool_started", tool_call_id: "search" });
+      onUpdate({ type: "content_delta", taskId: "task", text: "Looking at the Space." });
+      onUpdate({ type: "tool_started", toolCallId: "search" });
+      onUpdate({ type: "tool_started", toolCallId: "search" });
       onUpdate({ type: "content_boundary" });
-      onUpdate({ type: "content_delta", task_id: "task", text: "Three notes " });
-      onUpdate({ type: "content_delta", task_id: "task", text: "disagree." });
+      onUpdate({ type: "content_delta", taskId: "task", text: "Three notes " });
+      onUpdate({ type: "content_delta", taskId: "task", text: "disagree." });
       onUpdate({ type: "content_boundary" });
-      onUpdate({ type: "content_delta", task_id: "task", text: "Next message." });
+      onUpdate({ type: "content_delta", taskId: "task", text: "Next message." });
       return { accepted, settled: Promise.resolve({ type: "finished", state: "succeeded" }) };
     });
     const { state, submission } = createSubmission({

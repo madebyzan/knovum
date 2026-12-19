@@ -50,7 +50,7 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
     }
     return false;
   };
-  const cancelCanvasOrReaderInteraction = () => {
+  const cancelActiveInteraction = () => {
     if (tools.tool !== "select") {
       tools.resetTool();
       return;
@@ -81,7 +81,7 @@ export function useCanvasNavigationCommands(rightSidebar: WorkspaceRightSidebarC
     ),
     command("spaces.cancel-canvas-interaction", t("spaces.canvas.cancelInteraction"), {
       shortcut: SPACE_COMMAND_SHORTCUTS.cancelInteraction,
-      run: cancelCanvasOrReaderInteraction,
+      run: cancelActiveInteraction,
     }),
     command("spaces.zoom-in", t("spaces.canvas.zoom.in"), {
       shortcut: SPACE_COMMAND_SHORTCUTS.zoomIn,

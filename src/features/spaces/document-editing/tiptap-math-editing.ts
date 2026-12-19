@@ -39,7 +39,13 @@ export function measureMathPopoverPosition(
   return { left: Math.round(left), top: Math.round(top) };
 }
 
-export function applyMathNodeMarkup(editor: Editor, pos: number, nextLatex: string, recordHistory: boolean) {
+export function applyMathNodeMarkup(
+  editor: Editor,
+  pos: number,
+  nextLatex: string,
+  options: { recordHistory: boolean },
+) {
+  const { recordHistory } = options;
   const { state, view } = editor;
   const node = state.doc.nodeAt(pos);
   if (!node) return;
@@ -60,8 +66,8 @@ export function finalizeMathNodeEdit(
     return;
   }
   if (trimmedLatex !== initialLatex) {
-    applyMathNodeMarkup(editor, pos, initialLatex, false);
-    applyMathNodeMarkup(editor, pos, trimmedLatex, true);
+    applyMathNodeMarkup(editor, pos, initialLatex, { recordHistory: false });
+    applyMathNodeMarkup(editor, pos, trimmedLatex, { recordHistory: true });
   }
 }
 

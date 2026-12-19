@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use ts_rs::TS;
 
-use crate::ai::transport::SecurityContext;
+use super::SecurityContext;
 use crate::foundation::app_error::AppResult;
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
@@ -14,8 +14,7 @@ pub enum ModelBinarySource {
     Url { url: String },
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, TS)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ModelRole {
     System,
@@ -55,8 +54,7 @@ pub enum ModelContentPart {
     },
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, TS)]
-#[ts(export_to = "ai/")]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelMessage {
     pub role: ModelRole,
@@ -83,7 +81,7 @@ pub enum ModelToolChoice {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModelTurnRequest {
-    pub purpose: crate::ai::usage::UsagePurpose,
+    pub purpose: super::UsagePurpose,
     pub system: Option<String>,
     pub messages: Vec<ModelMessage>,
     pub tools: Vec<ModelToolDefinition>,

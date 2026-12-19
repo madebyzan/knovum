@@ -15,7 +15,7 @@ import { useI18n } from "vue-i18n";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { nodeIcon } from "../../canvas/host/presentation/node-icon";
-import SpaceReaderInfoSurface from "./SpaceReaderInfoSurface.vue";
+import SpaceReaderInspectionSurface from "./SpaceReaderInspectionSurface.vue";
 import SpaceReferenceBreadcrumb from "./SpaceReferenceBreadcrumb.vue";
 import SpaceSourceReaderSurface from "./SpaceSourceReaderSurface.vue";
 import { useReaderSurfaceSuspension } from "./use-reader-surface-suspension";
@@ -222,7 +222,7 @@ const { surfaceMounted } = useReaderSurfaceSuspension({
         :active="active"
         :visible="active"
       />
-      <SpaceReaderInfoSurface
+      <SpaceReaderInspectionSurface
         v-else-if="reference.sourceNode.value && !reference.readerKind.value"
         :node="reference.sourceNode.value"
       />

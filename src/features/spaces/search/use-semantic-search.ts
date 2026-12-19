@@ -1,14 +1,14 @@
-import { LazyStore } from "@tauri-apps/plugin-store";
 import { defineStore } from "pinia";
 import { computed, shallowRef, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { createDesktopStore } from "../../../foundation/desktop/key-value-store";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { textEmbeddingReady } from "../../../foundation/runtime/local-resources";
 import { useLocalResourcesQuery } from "../../../foundation/runtime/use-local-resources-query";
-import { prepareTextEmbedding } from "../knowledge/indexing/prepare-text-embedding";
-import { startKnowledgeIndexing } from "../knowledge/indexing/start-indexing";
+import { prepareTextEmbedding } from "../session/knowledge/indexing/prepare-text-embedding";
+import { startKnowledgeIndexing } from "../session/knowledge/indexing/start-indexing";
 import { useSpaceStore } from "../session/space-store";
 import { isKnowledgeIndexingCancelled } from "../structure/indexing/indexing-outcome";
 import type { SearchScope } from "./search-match";
@@ -18,7 +18,7 @@ export type SemanticEngineStatus = "ready" | "preparing" | "indexing" | "unavail
 const PREFERENCE_STORE_FILE = "search-preferences.json";
 const SEMANTIC_PREFERRED_KEY = "semanticPreferred";
 
-const preferenceStore = new LazyStore(PREFERENCE_STORE_FILE);
+const preferenceStore = createDesktopStore(PREFERENCE_STORE_FILE);
 
 const useSemanticSearchPreferenceStore = defineStore("spaces-semantic-search-preference", () => {
   const preferred = shallowRef(true);

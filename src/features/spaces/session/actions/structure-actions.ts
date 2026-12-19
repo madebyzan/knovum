@@ -16,8 +16,8 @@ import {
 import { spaceEditOperations } from "../../structure/space-edit-operations";
 import { invalidateSpaceWikiLinks } from "../../structure/wikilinks-query";
 import { assertEditorResourcesRemovable, editorResources } from "../editor-resource-protection";
+import { reconcileById } from "../space-cache-reconciliation";
 import { loadSpaceSessionProjection } from "../space-projection";
-import { reconcileById } from "../space-session-actions";
 import type { SpaceEditorTab } from "../workbench-tab";
 
 interface StructureActionContext {

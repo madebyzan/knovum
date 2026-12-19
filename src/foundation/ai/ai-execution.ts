@@ -17,7 +17,7 @@ const DEFAULT_TARGET_FIELD_BY_PURPOSE: Record<RoutingPurpose, keyof AiModelSetti
   "video-generation": "videoGeneration",
 };
 
-export interface ExecutionTargetOption {
+interface ExecutionTargetOption {
   value: string;
   label: string;
   target: TaskTarget;

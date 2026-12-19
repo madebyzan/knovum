@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { openMermaidLightbox } from "../mermaid-lightbox";
-import { createMermaidStage } from "../mermaid-stage";
+import { openMermaidLightbox } from "../mermaid/lightbox";
+import { createMermaidStage } from "../mermaid/stage";
 import {
   computeInlineMermaidScale,
   computeLightboxFitScale,
   MERMAID_MIN_INLINE_SCALE,
   parseSvgDimensions,
   zoomAroundAnchor,
-} from "../mermaid-viewport";
+} from "../mermaid/viewport";
 
 const WIDE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 600" width="1400" height="600"><rect width="1400" height="600"/></svg>`;
 const TALL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 960" width="360" height="960"><rect width="360" height="960"/></svg>`;
@@ -21,18 +21,18 @@ afterEach(() => {
 describe("mermaid viewport geometry", () => {
   it("extracts intrinsic dimensions from viewBox before width/height attributes", () => {
     const doc = new DOMParser().parseFromString(WIDE_SVG, "image/svg+xml");
-    expect(parseSvgDimensions(doc.documentElement)).toEqual({ width: 1400, height: 600 });
+    expect(parseSvgDimensions(doc.documentElement)).toEqual({ widthPx: 1400, heightPx: 600 });
   });
 
   it("keeps narrow diagrams at 100%, fits medium ones, and enforces a readable floor on wide diagrams", () => {
-    expect(computeInlineMermaidScale({ width: 320, height: 180 }, 700)).toBe(1);
-    expect(computeInlineMermaidScale({ width: 800, height: 400 }, 700)).toBe(0.88);
-    expect(computeInlineMermaidScale({ width: 1400, height: 600 }, 700)).toBe(MERMAID_MIN_INLINE_SCALE);
-    expect(computeInlineMermaidScale({ width: 360, height: 960 }, 700)).toBe(1);
+    expect(computeInlineMermaidScale({ widthPx: 320, heightPx: 180 }, 700)).toBe(1);
+    expect(computeInlineMermaidScale({ widthPx: 800, heightPx: 400 }, 700)).toBe(0.88);
+    expect(computeInlineMermaidScale({ widthPx: 1400, heightPx: 600 }, 700)).toBe(MERMAID_MIN_INLINE_SCALE);
+    expect(computeInlineMermaidScale({ widthPx: 360, heightPx: 960 }, 700)).toBe(1);
   });
 
   it("frames lightbox fit scale inside viewport and keeps zoom anchor stationary", () => {
-    const fit = computeLightboxFitScale({ width: 1400, height: 600 }, { width: 1200, height: 800 });
+    const fit = computeLightboxFitScale({ widthPx: 1400, heightPx: 600 }, { widthPx: 1200, heightPx: 800 });
     expect(fit).toBeCloseTo(0.78, 2);
 
     const next = zoomAroundAnchor({ scale: 1, x: 0, y: 0 }, 2, { x: 100, y: -50 });
@@ -47,7 +47,7 @@ describe("mermaid inline stage & unified fullscreen lightbox", () => {
     document.body.append(host);
 
     const stage = createMermaidStage(host);
-    expect(stage.update(WIDE_SVG, false)).toBe(true);
+    expect(stage.update(WIDE_SVG, "light")).toBe(true);
     expect(host.querySelector(".ui-mermaid-viewport")?.getAttribute("data-pannable")).toBe("true");
     expect(host.querySelectorAll("button")).toHaveLength(1);
 
@@ -72,7 +72,7 @@ describe("mermaid inline stage & unified fullscreen lightbox", () => {
     document.body.append(host);
 
     const stage = createMermaidStage(host, { showExpandButton: false });
-    expect(stage.update(TALL_SVG, false)).toBe(true);
+    expect(stage.update(TALL_SVG, "light")).toBe(true);
     expect(host.querySelector(".ui-mermaid-viewport")?.getAttribute("data-pannable")).toBe("true");
     expect(host.querySelector(".ui-mermaid-expand-pill")).toBeNull();
 
@@ -89,10 +89,10 @@ describe("mermaid inline stage & unified fullscreen lightbox", () => {
     document.body.append(host);
 
     const stage = createMermaidStage(host);
-    expect(stage.update(COMPACT_SVG, true)).toBe(true);
+    expect(stage.update(COMPACT_SVG, "dark")).toBe(true);
     expect(host.querySelector(".ui-mermaid-viewport")?.getAttribute("data-pannable")).toBe("false");
 
-    const close = openMermaidLightbox({ svg: COMPACT_SVG, dark: true });
+    const close = openMermaidLightbox({ svg: COMPACT_SVG, theme: "dark" });
     expect(
       document.querySelector<HTMLElement>('[data-testid="mermaid-lightbox"]')?.dataset.surfaceTheme,
     ).toBe("dark");

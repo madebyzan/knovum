@@ -12,7 +12,7 @@ use crate::spaces::{assets::transcription, db};
 pub async fn start(
     pool: &SqlitePool,
     request: &RenderSubtitledVideoRequest,
-    authority: &super::super::action_execution::ExecutionAuthority,
+    authority: &crate::spaces::derivation::contracts::ExecutionAuthority,
 ) -> Result<SubtitleVideoSource, String> {
     validate_derivation_id(&request.id)?;
     let mut tx = db::begin_write(pool).await?;

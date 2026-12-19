@@ -4,11 +4,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{AppHandle, Runtime};
 
-use crate::{
-    ai::capabilities::embedding,
-    spaces::{db, queries::knowledge},
-};
+use crate::{ai::capabilities::embedding, spaces::db};
 
+use super::lexical;
 use super::search::{embed_query, search_semantic_vector};
 use super::{global_search, lancedb_store::connect_retrieval_db};
 
@@ -54,9 +52,9 @@ pub async fn search<R: Runtime>(
     let lexical_future = async {
         match request.space_id.as_deref() {
             Some(space_id) => {
-                knowledge::search_space(app, space_id, query, request.node_ids.clone()).await
+                lexical::search_space_query(app, space_id, query, request.node_ids.clone()).await
             }
-            None => knowledge::search_global(app, query).await,
+            None => lexical::search_global_query(app, query).await,
         }
     };
     if !request.semantic {

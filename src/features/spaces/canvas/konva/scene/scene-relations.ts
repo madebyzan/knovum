@@ -1,10 +1,10 @@
 import { groupBy } from "es-toolkit";
 
 import type { StrictOmit } from "../../../../../shared/contracts/strict-omit";
-import { isLineageRelation } from "../../../model/relations/lineage";
 import { canonicalRelationEndpoints, type SpaceRelation } from "../../../model/relations/relation";
 import type { CanvasNodeLayoutV1, CanvasRelationColor } from "../../core/schema/document";
 import type { CanvasSceneRelation } from "./canvas-scene";
+import { isLineageRelation } from "./relation-lineage";
 import { relationGeometry } from "./relation-path";
 
 /** Where a relation attaches: the frame drawn for a visible structure node. */

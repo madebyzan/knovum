@@ -2,8 +2,8 @@
 import { computed, inject, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { useClipboardCopy } from "../../../../foundation/desktop/use-clipboard-copy";
 import UiFindBar from "../../../../shared/ui/UiFindBar.vue";
-import { useClipboardCopy } from "../../../../shared/ui/use-clipboard-copy";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { KnowledgeChunk } from "../../model/knowledge/schema/persisted-chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";

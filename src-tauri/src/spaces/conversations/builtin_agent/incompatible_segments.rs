@@ -1,6 +1,6 @@
 use tauri::AppHandle;
 
-use crate::spaces::{conversations::tools, db, run_control};
+use crate::spaces::{conversations::tools, db, runs};
 
 pub(super) async fn retire(app: &AppHandle, pool: &sqlx::SqlitePool) -> Result<(), String> {
     let records: Vec<String> = sqlx::query_scalar("SELECT r.id FROM spaces_builtin_agent_tasks t JOIN spaces_runs r ON r.id=t.run_id
@@ -39,7 +39,7 @@ pub(super) async fn retire(app: &AppHandle, pool: &sqlx::SqlitePool) -> Result<(
 }
 
 async fn cancel(
-    app: &AppHandle,
+    _app: &AppHandle,
     pool: &sqlx::SqlitePool,
     run_id: &str,
     error: &str,
@@ -51,11 +51,12 @@ async fn cancel(
         .execute(pool)
         .await
         .map_err(db::sql_error)?;
-    let receipt = run_control::cancel_run(app.clone(), run_id.into())
-        .await
-        .map_err(|error| error.to_string())?;
-    for error in receipt.interruption_errors {
-        log::warn!("Retired Built-in Agent Run with pending interruption: {error}");
+    runs::request_cancellation(pool, run_id).await?;
+    if let Err(err) = runs::cancel_active_attempts(pool, run_id).await {
+        log::warn!("Retired Built-in Agent Run with pending attempt interruption: {err}");
+    }
+    if let Err(err) = super::cancel(run_id) {
+        log::warn!("Retired Built-in Agent Run with pending task interruption: {err}");
     }
     Ok(())
 }

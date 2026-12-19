@@ -115,7 +115,7 @@ export function compositionAt(project: VideoEditProject, timeMs: number): Active
 }
 
 export function textItemsAt(project: VideoEditProject, timeMs: number) {
-  return project.textTrack.items.filter(
+  return project.textTrack.overlays.filter(
     (item: VideoTextOverlay) => timeMs >= item.startMs && timeMs < item.endMs,
   );
 }

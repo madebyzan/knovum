@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  sourceUpdateCounts,
+  type SpaceKnowledgeHealthIssue,
+} from "../../../session/knowledge/knowledge-health";
 import type { SpaceNodePayload } from "../../nodes/node-payload";
-import { sourceUpdateCounts, type SpaceKnowledgeHealthIssue } from "../health";
 import { currentSourceRevision, sourceHasRevision } from "../provenance";
 
 const file = { sourceRevision: "bytes-1", knowledgeRevision: "node1:a" };

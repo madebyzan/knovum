@@ -5,8 +5,8 @@ import { useI18n } from "vue-i18n";
 
 import { formatDurationMs } from "../../../../foundation/media/format-duration";
 import type { UiOutlineItem } from "../../../../shared/ui/UiOutlineRail.vue";
-import { buildSpeakerMap } from "../../media/speaker-display";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
+import { buildSpeakerMap } from "../../model/media/speaker-display";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceAudioPayload, SpaceVideoPayload } from "../../model/nodes/node-payload";
 import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
@@ -19,7 +19,7 @@ export interface TranscriptReadingOptions {
   getViewState?: () => Extract<ReaderViewState, { kind: "media" }> | undefined;
   shouldAutoplay?: () => boolean;
   scroller: MaybeRefOrGetter<HTMLDivElement | null>;
-  seekPlayer: (startMs: number, autoplay: boolean) => void;
+  seekPlayer: (startMs: number, options?: { autoplay?: boolean }) => void;
 }
 
 /** Projects transcript segments, chapters, search filter, highlights, and scroll sync for media reading. */
@@ -43,7 +43,7 @@ export function useTranscriptReading(options: TranscriptReadingOptions) {
     chapters.value.map((chapter) => ({
       id: String(chapter.startMs),
       label: chapter.title,
-      meta: formatDurationMs(chapter.startMs),
+      secondaryLabel: formatDurationMs(chapter.startMs),
       level: 1,
     })),
   );
@@ -88,15 +88,15 @@ export function useTranscriptReading(options: TranscriptReadingOptions) {
     if (matched) virtualizer.scrollToSegment(matched.startMs, "center");
   }
 
-  function seekTo(startMs: number, autoplay = true) {
+  function seekTo(startMs: number, seekOptions?: { autoplay?: boolean }) {
     updateActiveSegment(startMs);
-    options.seekPlayer(startMs, autoplay);
+    options.seekPlayer(startMs, seekOptions);
   }
 
   function jumpToChapter(id: string) {
     const startMs = Number(id);
     if (!Number.isFinite(startMs)) return;
-    seekTo(startMs, true);
+    seekTo(startMs, { autoplay: true });
     const target = visibleSegments.value.find((segment) => segment.endMs > startMs);
     if (target) virtualizer.scrollToSegment(target.startMs, "start");
   }
@@ -105,12 +105,12 @@ export function useTranscriptReading(options: TranscriptReadingOptions) {
     const viewState = options.getViewState?.();
     if (viewState) {
       if (viewState.autoFollow !== undefined) autoFollow.value = viewState.autoFollow;
-      seekTo(viewState.currentMs, false);
+      seekTo(viewState.currentMs, { autoplay: false });
       return;
     }
     const locator = options.getLocator();
     if (locator?.location.kind === "media") {
-      seekTo(locator.location.startMs, options.shouldAutoplay?.() ?? false);
+      seekTo(locator.location.startMs, { autoplay: options.shouldAutoplay?.() ?? false });
     }
     if (locator || options.getQuote()) scrollToHighlighted();
   }

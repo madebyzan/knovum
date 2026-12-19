@@ -127,9 +127,11 @@ pub(crate) async fn import<R: Runtime>(
         persistence::insert_relations(&mut tx, &request.space_id, &imported.relations, now).await?;
     let imported_node_ids: Vec<&str> = imported.nodes.iter().map(|n| n.id.as_str()).collect();
     if !imported_node_ids.is_empty() {
-        let derived =
-            crate::spaces::queries::relations::list_in_transaction(&mut tx, &request.space_id)
-                .await?;
+        let derived = crate::spaces::knowledge::relations::store::list_in_transaction(
+            &mut tx,
+            &request.space_id,
+        )
+        .await?;
         for rel in derived {
             if rel.origin == crate::spaces::knowledge::contracts::RelationOrigin::Wikilink
                 && imported_node_ids.contains(&rel.source_id.as_str())

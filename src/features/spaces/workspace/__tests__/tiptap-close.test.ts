@@ -4,10 +4,6 @@ import { activateTestEditor, createTestSessionContext } from "../../__tests__/su
 import { registerSpaceSessionParticipant } from "../../session/session-participants";
 import { openSpaceCanvas } from "../../session/workbench-navigation-actions";
 
-vi.mock("@tauri-apps/plugin-log", () => ({
-  error: vi.fn<(message: string) => Promise<void>>().mockResolvedValue(),
-}));
-
 it.each(["saved", "failed"])(
   "returns to canvas immediately on Frame 0 while flushing its session in the background (%s)",
   async (outcome) => {

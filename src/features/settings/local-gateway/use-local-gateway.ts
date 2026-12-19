@@ -12,8 +12,8 @@ import {
   clearGatewayAuditLog,
   createGatewayClient,
   createGatewayPairingChallenge,
-  getGatewayPairingChallenge,
-  getLocalGatewayStatus,
+  loadGatewayPairingChallenge,
+  loadLocalGatewayStatus,
   listGatewayAuditLog,
   listGatewayClients,
   listSelectableGatewaySpaces,
@@ -30,7 +30,7 @@ export function useLocalGateway() {
 
   const statusQuery = useQuery({
     queryKey: LOCAL_GATEWAY_QUERY_KEYS.status,
-    queryFn: getLocalGatewayStatus,
+    queryFn: loadLocalGatewayStatus,
   });
 
   const clientsQuery = useQuery({
@@ -40,7 +40,7 @@ export function useLocalGateway() {
 
   const pairingQuery = useQuery({
     queryKey: LOCAL_GATEWAY_QUERY_KEYS.pairing,
-    queryFn: getGatewayPairingChallenge,
+    queryFn: loadGatewayPairingChallenge,
   });
 
   const auditLogQuery = useQuery({

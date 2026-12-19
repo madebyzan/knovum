@@ -11,7 +11,7 @@ use crate::spaces::db;
 async fn deleted_photo() -> SqlitePool {
     let pool = database().await;
     let mut tx = db::begin_write(&pool).await.unwrap();
-    crate::spaces::nodes::tests::insert_many_in_transaction(
+    crate::spaces::commands::nodes::tests::insert_many_in_transaction(
         &mut tx,
         serde_json::from_value(json!({
             "spaceId":"space","mutationId":"create","targetParentId":null,

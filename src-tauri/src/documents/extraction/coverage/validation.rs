@@ -6,7 +6,7 @@ use super::{
 };
 
 pub(super) fn validate(report: &DocumentCoverage) -> Result<(), String> {
-    super::model::validate(report)?;
+    super::contract_validation::validate(report)?;
     let mut resource_ids = BTreeSet::new();
     let mut bytes = 0_u64;
     for resource in &report.resources {

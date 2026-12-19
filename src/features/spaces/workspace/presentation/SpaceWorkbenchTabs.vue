@@ -12,6 +12,7 @@ import { logDesktopError as logError } from "../../../../foundation/desktop/logg
 import { syncWorkspaceMenuState } from "../../../../foundation/desktop/workspace-menu";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../../foundation/errors/error-format";
 import { isApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";
+import { scrollChildIntoHorizontalView } from "../../../../shared/dom/scrollable-target";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { useHorizontalEdgeFade } from "../../../../shared/ui/use-horizontal-edge-fade";
@@ -79,12 +80,19 @@ function reportTabFailure(error: unknown) {
   void logError(`Workbench tab action failed: ${formatErrorDiagnostic(error)}`);
 }
 
+function handleTabsWheel(event: WheelEvent) {
+  const viewport = tabsViewport.value;
+  if (!viewport || viewport.scrollWidth <= viewport.clientWidth) return;
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  event.preventDefault();
+  viewport.scrollLeft += event.deltaY;
+}
+
 watch([activeTabId, () => tabViews.value.length], async ([tabId]) => {
   await nextTick();
   if (tabId) {
-    tabsViewport.value
-      ?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(tabId)}"]`)
-      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const activeTab = tabsViewport.value?.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(tabId)}"]`);
+    scrollChildIntoHorizontalView(tabsViewport.value, activeTab);
   }
   syncTabScrollEdges();
 });
@@ -113,9 +121,10 @@ watchEffect(() => {
     >
       <div
         ref="tabsViewport"
-        class="flex max-w-full min-w-0 scrollbar-none items-center overflow-x-auto py-1 [&::-webkit-scrollbar]:hidden"
+        class="pointer-events-auto flex max-w-full min-w-0 scrollbar-none items-center overflow-x-auto py-1 [&::-webkit-scrollbar]:hidden"
         :style="tabEdgeMaskStyle"
         @scroll.passive="syncTabScrollEdges"
+        @wheel="handleTabsWheel"
       >
         <TabsList :aria-label="t('spaces.space.tabs.label')" class="flex min-w-0 items-center gap-1">
           <SpaceWorkbenchTab

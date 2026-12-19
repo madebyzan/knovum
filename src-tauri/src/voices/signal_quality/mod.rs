@@ -10,12 +10,10 @@ use std::{
 use serde::Serialize;
 use tauri::{ipc::Channel, AppHandle};
 
-use crate::spaces::speech_studio::{cancellation, publication::hash_file};
 use crate::{
-    foundation::app_error::AppError,
-    foundation::subprocess,
+    foundation::{app_error::AppError, file_revision::file_hex_digest, subprocess},
     local_resources::tools,
-    spaces::{assets, db},
+    media::speech_jobs,
 };
 
 #[derive(Clone, Copy, Serialize, PartialEq, Eq, ts_rs::TS)]
@@ -56,21 +54,20 @@ pub async fn inspect_audio_signal(
     job_id: String,
     on_progress: Channel<u64>,
 ) -> Result<SpeechSignalReport, AppError> {
-    let (cancellation, _lease) = cancellation::acquire(&job_id)?;
-    let (source, sha256): (String, String) = sqlx::query_as("SELECT r.output_asset_path,r.output_sha256 FROM spaces_speech_project_revisions r JOIN spaces_speech_projects p ON p.id=r.project_id WHERE p.id=? AND r.id=? AND r.output_asset_path IS NOT NULL")
-        .bind(project_id).bind(revision_id).fetch_optional(db::pool(&app).await?).await.map_err(db::sql_error)?
-        .ok_or("Generate a complete project output before checking its audio")?;
-    let source = assets::authorize_spaces_asset(&app, Path::new(&source))?;
+    let (cancellation, _lease) = speech_jobs::acquire(&job_id)?;
+    let (source, sha256) = crate::voices::host::get(&app)?
+        .authorize_speech_output_asset(app.clone(), project_id, revision_id)
+        .await?;
     let ffmpeg = tools::resolve_ffmpeg(&app)?.ok_or("Bundled FFmpeg is unavailable")?;
     Ok(
         crate::foundation::blocking::run(move || -> Result<_, String> {
-            if hash_file(&source)? != sha256 {
+            if file_hex_digest(&source)? != sha256 {
                 return Err("Speech output changed before signal inspection".into());
             }
             let report = inspect_file(&ffmpeg, &source, &cancellation, |milliseconds| {
                 let _ = on_progress.send(milliseconds);
             })?;
-            if hash_file(&source)? != sha256 {
+            if file_hex_digest(&source)? != sha256 {
                 return Err("Speech output changed during signal inspection".into());
             }
             Ok(report)

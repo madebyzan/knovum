@@ -108,7 +108,7 @@ describe("observeResourceRun", () => {
     observer.update(
       makeRun({
         stateVersion: 1,
-        activity: { kind: "stage", stage: "renderingSubtitles", progress: 42 },
+        activity: { kind: "stage", stage: "renderingSubtitles", progressPct: 42 },
       }),
     );
     expect(task.statusMessage).toBe("Rendering subtitles into the video…");

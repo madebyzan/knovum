@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::super::image_layers::ImageLayersModels;
+use crate::spaces::actions::image_contracts::layers::ImageLayersModels;
 
 /// A derivation that publishes a set of images whose size the source decides: the layers a picture
 /// separates into, the stickers a sheet carries. Everything that differs between such sets is

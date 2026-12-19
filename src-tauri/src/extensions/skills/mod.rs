@@ -1,15 +1,14 @@
-pub(super) mod commands;
-mod metadata;
-mod revisions;
+mod frontmatter;
+pub(crate) mod revisions;
 use super::{
     content::{self, PackageFiles},
     contracts::SkillRevision,
 };
 pub(crate) use revisions::{files, list, load};
 
-pub(super) fn review(files: &PackageFiles, name: &str) -> Result<SkillRevision, String> {
+pub(crate) fn review(files: &PackageFiles, name: &str) -> Result<SkillRevision, String> {
     content::validate_files(files)?;
-    let metadata = metadata::parse(
+    let metadata = frontmatter::parse(
         files.get("SKILL.md").ok_or("skill-markdown-required")?,
         name,
     )?;

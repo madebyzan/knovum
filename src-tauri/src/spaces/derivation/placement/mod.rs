@@ -19,9 +19,10 @@ use sqlx::{Sqlite, Transaction};
 
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
-    db, nodes,
+    db,
     structure::{
-        self, DerivedBlock, Size, SizingMode, StructureLayout, StructureNode, CONTENT_GAP,
+        self, content_size, DerivedBlock, Size, SizingMode, StructureLayout, StructureNode,
+        CONTENT_GAP,
     },
 };
 
@@ -156,7 +157,7 @@ impl SetMember {
         Self {
             size: fitted(data, requested, sizing_mode),
             sizing_mode,
-            pictured: nodes::is_pictured(data),
+            pictured: content_size::is_pictured(data),
         }
     }
 
@@ -223,7 +224,7 @@ pub(crate) async fn plan(
 
 /// The size the canvas gives this content, so the plan and the published node agree on one size.
 fn fitted(data: &Value, requested: &Size, sizing_mode: SizingMode) -> Size {
-    nodes::fitted_content_size(data, requested, sizing_mode).unwrap_or_else(|| requested.clone())
+    content_size::fitted_size(data, requested, sizing_mode).unwrap_or_else(|| requested.clone())
 }
 
 /// How many derived outputs the sources already carry. Outputs of this set are left out: they are

@@ -63,8 +63,8 @@ export function createSpaceMediaActions(context: SpaceMediaActionsContext) {
       const executionTarget = await loadAiExecutionTarget("agent", selectedTarget);
       const mediaPayload = await generateInsights(
         { spaceId, nodeId, jobId, expectedRevision, target: aiExecutionTargetPayload(executionTarget) },
-        ({ stage, progress, resources }) =>
-          tasks.progress(jobId, progress, formatInsightsStage(labels, stage, resources)),
+        ({ stage, progressPct, resources }) =>
+          tasks.progress(jobId, progressPct, formatInsightsStage(labels, stage, resources)),
       );
       context.applyNodeContentForSpace(spaceId, nodeId, mediaPayload);
       if (!taskId) tasks.succeed(jobId);

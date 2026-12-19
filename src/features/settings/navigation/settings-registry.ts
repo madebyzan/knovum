@@ -19,9 +19,9 @@ import { LOCAL_GATEWAY_SETTINGS_DEFINITION } from "../local-gateway/settings-def
 import { OBJECT_STORAGE_SETTINGS_DEFINITION } from "../object-storage/settings-definition";
 import type { SettingsPaneId } from "./settings-pane";
 
-export type SettingsGroupId = "general" | "ai" | "integrations" | "data" | "information";
+type SettingsGroupId = "general" | "ai" | "integrations" | "data" | "information";
 
-export interface SettingsDefinition {
+interface SettingsDefinition {
   id: SettingsPaneId;
   group: SettingsGroupId;
   titleKey: string;

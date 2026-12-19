@@ -3,7 +3,7 @@ import { compact, sortBy } from "es-toolkit";
 import type { StrictOmit } from "../../../../../shared/contracts/strict-omit";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceRelation } from "../../../model/relations/relation";
-import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-metrics";
+import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-dimensions";
 import type { WorldBounds } from "../../../model/structure/world-bounds";
 import { canvasNodeInteraction } from "../../core/canvas-node-interaction";
 import type { StructureScene } from "../../core/document/structure-scene";

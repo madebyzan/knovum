@@ -1,11 +1,8 @@
-mod bundled;
-pub(super) mod commands;
-mod connectors;
-mod installation;
+pub(in crate::extensions) mod bundled;
 pub(in crate::extensions) mod marketplaces;
 pub(in crate::extensions) mod operations;
-mod packages;
 pub(crate) mod process_configuration;
+mod repository;
 pub(crate) mod sources;
-pub(crate) use bundled::reconcile_bundled_plugins;
-pub(crate) use installation::{list, load};
+
+pub(crate) use repository::{list, load};

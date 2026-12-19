@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { clearTauriIpcMocks, mockTauriInvoke } from "../../../foundation/ipc/testing";
 
 const bridge = vi.hoisted(() => ({
   invoke: vi.fn<(command: string, args?: unknown) => Promise<unknown>>(),
@@ -7,7 +9,6 @@ const notifications = vi.hoisted(() => ({
   warning: vi.fn<(message: string) => void>(),
 }));
 
-vi.mock("@tauri-apps/api/core", () => ({ invoke: bridge.invoke }));
 vi.mock("vue-sonner", () => ({ toast: { warning: notifications.warning } }));
 
 import { cancelResourceRun } from "../../../foundation/runs/resource-run-observation";
@@ -16,7 +17,9 @@ import { cancelConversationTask, pauseConversationTask } from "../conversations/
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mockTauriInvoke(bridge.invoke);
 });
+afterEach(() => clearTauriIpcMocks());
 
 describe("run control receipts", () => {
   it("resolves an accepted request and reports every interruption warning", async () => {

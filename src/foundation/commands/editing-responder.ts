@@ -9,7 +9,7 @@ import { performApplicationMenuEditing } from "./text-editing";
 // responder chain from the first responder outwards: the focused text, then the selected text, then
 // the active surface. The macOS Application Menu and the keyboard elsewhere ask the same chain.
 
-export interface EditorHistory {
+interface EditorHistory {
   undo(): void;
   redo(): void;
 }

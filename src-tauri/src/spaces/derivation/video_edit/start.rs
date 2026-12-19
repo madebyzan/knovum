@@ -101,7 +101,7 @@ fn validate_request(request: &RenderVideoEditRequest) -> Result<(), String> {
     if let Some(item) = request
         .project
         .text_track
-        .items
+        .overlays
         .iter()
         .find(|item| !fonts::is_available(&item.style.family, item.style.weight))
     {

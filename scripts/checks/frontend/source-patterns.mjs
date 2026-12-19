@@ -1,12 +1,7 @@
 const SCRIPT_TAG = /<script\b([^>]*)>/gu;
 const SCOPED_STYLE_TAG = /<style\b[^>]*\bscoped\b[^>]*>([\s\S]*?)<\/style>/gu;
 
-const LOCAL_STORAGE_ALLOWLIST = new Set([
-  "src/app/workspace-session.ts",
-  "src/features/spaces/session/workbench-session.ts",
-  "src/features/spaces/document-editing/presentation/use-space-tiptap-surface.ts",
-  "src/features/spaces/speech/video-dubbing/presentation/VideoTranslationControls.vue",
-]);
+const LOCAL_STORAGE_ALLOWLIST = new Set(["src/foundation/storage/local-storage.ts"]);
 
 const BOUNDARY_RULES = [
   {
@@ -37,7 +32,7 @@ const BOUNDARY_RULES = [
   },
   {
     regex: /\b(?:material-overlay|shadow-popover|shadow-dialog)\b/u,
-    includePrefix: "src/features/spaces/canvas/workbench/presentation/nodes/",
+    includePrefix: "src/features/spaces/workbench/presentation/nodes/",
     excludePattern: /Bar\.vue$/u,
     extensions: [".vue"],
     message: "canvas node surfaces must not use floating popover/dialog elevation",

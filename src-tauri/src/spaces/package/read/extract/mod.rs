@@ -56,7 +56,7 @@ pub(super) fn extract_assets(
     match extracted {
         Ok(assets) => Ok(assets),
         Err(cause) => Err(
-            match super::super::import::remove_staging_namespace(&namespace) {
+            match super::super::control::remove_staging_namespace(&namespace) {
                 Ok(()) => cause,
                 Err(error) => super::super::control::with_cleanup_error(
                     cause,

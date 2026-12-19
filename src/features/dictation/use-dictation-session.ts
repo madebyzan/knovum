@@ -1,8 +1,7 @@
-import type { UnlistenFn } from "@tauri-apps/api/event";
 import { readonly, shallowRef } from "vue";
 
 import { invokeCommand } from "../../foundation/ipc/invoke-command";
-import { listenEvent } from "../../foundation/ipc/listen-event";
+import { listenEvent, type UnlistenFn } from "../../foundation/ipc/listen-event";
 import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
 import type { DictationSnapshot } from "../../shared/contracts/generated/dictation/DictationSnapshot";
 

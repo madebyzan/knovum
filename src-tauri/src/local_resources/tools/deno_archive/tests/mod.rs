@@ -83,7 +83,7 @@ fn cancellation_does_not_create_output() {
 
     assert_eq!(
         error,
-        super::super::super::preparation::RESOURCE_PREPARATION_CANCELLED
+        super::super::super::verification::RESOURCE_PREPARATION_CANCELLED
     );
     assert!(!binary.exists());
 }

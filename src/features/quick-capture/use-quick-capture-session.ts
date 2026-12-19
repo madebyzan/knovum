@@ -13,7 +13,7 @@ import {
   openCapturedNodeInMain,
   resizeQuickCaptureWindow,
   resolveEditingMenuCommand,
-  startPanelDragging,
+  startQuickCaptureWindowDragging,
 } from "./quick-capture-ipc";
 import {
   canUndoCaptureReceipt,
@@ -54,11 +54,9 @@ export function useQuickCaptureSession(focusInput: () => void) {
     selectedDestination,
     destinationPinned,
   });
-  const autoHide = useTimeoutFn(
-    () => void hideQuickCaptureWindow({ restoreFocus: true }),
-    AUTO_HIDE_DELAY_MS,
-    { immediate: false },
-  );
+  const autoHide = useTimeoutFn(() => void hideQuickCaptureWindow({ focus: "restore" }), AUTO_HIDE_DELAY_MS, {
+    immediate: false,
+  });
   const clearDestFlash = useTimeoutFn(() => (destinationHighlighted.value = false), DESTINATION_FLASH_MS, {
     immediate: false,
   });
@@ -212,7 +210,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
       return;
     }
     autoHide.stop();
-    await hideQuickCaptureWindow({ restoreFocus: true });
+    await hideQuickCaptureWindow({ focus: "restore" });
   }
 
   onMounted(async () => {
@@ -255,6 +253,6 @@ export function useQuickCaptureSession(focusInput: () => void) {
     dismissPanel,
     pauseAutoHide: autoHide.stop,
     resizeWindow: resizeQuickCaptureWindow,
-    startDragging: startPanelDragging,
+    startDragging: startQuickCaptureWindowDragging,
   };
 }

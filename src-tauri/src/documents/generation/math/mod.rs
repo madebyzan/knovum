@@ -6,14 +6,20 @@ use office_oxide::ir::{InlineContent, TextSpan, VerticalAlign};
 
 pub(crate) use emit::{MathRun, MathScript};
 
-pub(crate) fn to_mathml(latex: &str, display: bool) -> String {
-    let nodes = parser::parse(latex.trim());
-    emit::to_mathml(&nodes, display)
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum MathDisplayMode {
+    Inline,
+    Block,
 }
 
-pub(crate) fn to_typst(latex: &str, display: bool) -> String {
+pub(crate) fn to_mathml(latex: &str, mode: MathDisplayMode) -> String {
     let nodes = parser::parse(latex.trim());
-    emit::to_typst(&nodes, display)
+    emit::to_mathml(&nodes, matches!(mode, MathDisplayMode::Block))
+}
+
+pub(crate) fn to_typst(latex: &str, mode: MathDisplayMode) -> String {
+    let nodes = parser::parse(latex.trim());
+    emit::to_typst(&nodes, matches!(mode, MathDisplayMode::Block))
 }
 
 pub(crate) fn to_runs(latex: &str) -> Vec<MathRun> {

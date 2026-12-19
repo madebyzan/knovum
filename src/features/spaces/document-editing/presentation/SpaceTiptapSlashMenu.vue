@@ -25,9 +25,9 @@ const { positionStyle, handleItemPointerMove } = useSuggestionMenuPosition({
   rect: () => state.value.rect,
   refreshPosition: () => props.controller.refreshPosition(),
   onSelectIndex: (index) => props.controller.selectIndex(index),
-  width: 304,
-  maxHeight: 336,
-  fallbackHeight: 260,
+  widthPx: 304,
+  maxHeightPx: 336,
+  fallbackHeightPx: 260,
   indexAttribute: "data-slash-index",
 });
 

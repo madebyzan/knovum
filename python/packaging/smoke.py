@@ -15,13 +15,17 @@ from distribution import MANIFEST, verify
 from knovum_agent_runtime.contracts.generated.control import AgentExecute, AgentExecutionIdentity, AgentInitialize
 from knovum_agent_runtime.contracts.generated.messages import (
     AgentContentPart,
-    AgentContentPartVariant1,
     AgentInputMessage,
     AgentInputRole,
+    AgentTextContentPart,
 )
 from knovum_agent_runtime.contracts.generated.models import AgentModelBinding, ChatModelProtocol
 from knovum_agent_runtime.contracts.values import GRAPH_VERSION, PROTOCOL_VERSION
-from knovum_agent_runtime.transport import HostRejected, Peer
+from knovum_agent_runtime.transport import HostRejectedError, Peer
+
+INITIALIZE_TIMEOUT_SECONDS = 20
+EXECUTION_TIMEOUT_SECONDS = 60
+SHUTDOWN_TIMEOUT_SECONDS = 10
 
 
 def execution_request(workspace: Path) -> AgentExecute:
@@ -44,7 +48,7 @@ def execution_request(workspace: Path) -> AgentExecute:
             AgentInputMessage(
                 id="input:1",
                 role=AgentInputRole.user,
-                content=[AgentContentPart(AgentContentPartVariant1(text="hello", type="text"))],
+                content=[AgentContentPart(AgentTextContentPart(text="hello", type="text"))],
             )
         ],
         input_id="input:1",
@@ -54,16 +58,16 @@ def execution_request(workspace: Path) -> AgentExecute:
     )
 
 
-async def qualify(process: subprocess.Popen[bytes], checkpoint: Path, workspace: Path) -> None:
+async def qualify_bundle(process: subprocess.Popen[bytes], checkpoint: Path, workspace: Path) -> None:
     assert process.stdin is not None and process.stdout is not None
     peer = Peer(process.stdout, process.stdin)
-    recovered = False
+    was_recovery_requested = False
 
     async def deny_execution(method: str, _value: Any) -> Any:
-        nonlocal recovered
+        nonlocal was_recovery_requested
         assert method == "agentRuntime.requireRecovery", method
-        recovered = True
-        raise HostRejected(-32000, "packaging-smoke-denied")
+        was_recovery_requested = True
+        raise HostRejectedError(-32000, "packaging-smoke-denied")
 
     listener = asyncio.create_task(peer.run(deny_execution))
     try:
@@ -76,16 +80,19 @@ async def qualify(process: subprocess.Popen[bytes], checkpoint: Path, workspace:
                     checkpoint_path=str(checkpoint),
                 ),
             ),
-            20,
+            INITIALIZE_TIMEOUT_SECONDS,
         )
         assert ready == {"protocolVersion": PROTOCOL_VERSION, "graphVersion": GRAPH_VERSION}, ready
         assert checkpoint.is_file()
         # Graph construction has no product handshake deadline. Bound build qualification
         # separately, and deny the first host admission before any model/provider call.
         try:
-            await asyncio.wait_for(peer.request("agentRuntime.execute", execution_request(workspace)), 60)
-        except HostRejected as error:
-            assert recovered and error.code == -32000 and str(error) == "packaging-smoke-denied", error
+            await asyncio.wait_for(
+                peer.request("agentRuntime.execute", execution_request(workspace)),
+                EXECUTION_TIMEOUT_SECONDS,
+            )
+        except HostRejectedError as error:
+            assert was_recovery_requested and error.code == -32000 and str(error) == "packaging-smoke-denied", error
         else:
             raise AssertionError("Execution passed the denied host admission")
     finally:
@@ -93,7 +100,7 @@ async def qualify(process: subprocess.Popen[bytes], checkpoint: Path, workspace:
         await listener
 
 
-def smoke(executable: Path) -> None:
+def run_smoke_test(executable: Path) -> None:
     with tempfile.TemporaryDirectory(prefix="knovum-agent-知识空间-") as temporary:
         relocated = Path(temporary) / "已安装 Agent"
         shutil.copytree(executable.resolve().parent, relocated, symlinks=True)
@@ -112,13 +119,13 @@ def smoke(executable: Path) -> None:
             creationflags=0x08000000 if os.name == "nt" else 0,
         ) as process:
             try:
-                asyncio.run(qualify(process, Path(temporary) / "检查点.sqlite", workspace))
+                asyncio.run(qualify_bundle(process, Path(temporary) / "检查点.sqlite", workspace))
                 assert process.stdin is not None
                 process.stdin.close()
-                assert process.wait(timeout=10) == 0
+                assert process.wait(timeout=SHUTDOWN_TIMEOUT_SECONDS) == 0
             except BaseException:
                 process.kill()
-                process.wait(timeout=10)
+                process.wait(timeout=SHUTDOWN_TIMEOUT_SECONDS)
                 assert process.stderr is not None
                 print(process.stderr.read().decode(errors="replace"))
                 raise
@@ -127,4 +134,4 @@ def smoke(executable: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("executable", type=Path)
-    smoke(parser.parse_args().executable)
+    run_smoke_test(parser.parse_args().executable)

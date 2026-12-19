@@ -2,8 +2,8 @@ use office_oxide::ir::{
     CodeBlock, Element, Heading, InlineContent, Paragraph, ParagraphAlignment, TextBox, TextSpan,
 };
 
-use super::{image, inlines, lists, model, tables, Context};
-use model::Node;
+use super::{image, inlines, lists, tables, tiptap_ast, Context};
+use tiptap_ast::Node;
 
 pub(super) fn parse(
     nodes: &[Node],
@@ -53,24 +53,24 @@ fn block(node: &Node, context: &Context<'_>, depth: usize) -> Result<Element, St
 }
 
 pub(super) fn paragraph(node: &Node) -> Result<Element, String> {
-    model::allowed_attrs(&node.attrs, "paragraph", &["textAlign"])?;
+    tiptap_ast::allowed_attrs(&node.attrs, "paragraph", &["textAlign"])?;
     Ok(Element::Paragraph(Paragraph {
         content: inlines::parse(&node.content)?,
-        alignment: alignment(model::string_attr(&node.attrs, "textAlign")?)?,
+        alignment: alignment(tiptap_ast::string_attr(&node.attrs, "textAlign")?)?,
         ..Default::default()
     }))
 }
 
 fn heading(node: &Node) -> Result<Element, String> {
-    model::allowed_attrs(&node.attrs, "heading", &["level", "textAlign"])?;
-    let level = model::u32_attr(&node.attrs, "level", 1)?;
+    tiptap_ast::allowed_attrs(&node.attrs, "heading", &["level", "textAlign"])?;
+    let level = tiptap_ast::u32_attr(&node.attrs, "level", 1)?;
     if !(1..=6).contains(&level) {
         return Err("Tiptap heading levels must be between 1 and 6".into());
     }
     Ok(Element::Heading(Heading {
         level: level as u8,
         content: inlines::parse(&node.content)?,
-        alignment: alignment(model::string_attr(&node.attrs, "textAlign")?)?,
+        alignment: alignment(tiptap_ast::string_attr(&node.attrs, "textAlign")?)?,
         ..Default::default()
     }))
 }
@@ -90,8 +90,8 @@ fn callout(node: &Node, context: &Context<'_>, depth: usize) -> Result<Element, 
 }
 
 fn image_group_content(node: &Node, context: &Context<'_>) -> Result<Vec<Element>, String> {
-    model::allowed_attrs(&node.attrs, "imageGroup", &["layout"])?;
-    if let Some(layout) = model::string_attr(&node.attrs, "layout")? {
+    tiptap_ast::allowed_attrs(&node.attrs, "imageGroup", &["layout"])?;
+    if let Some(layout) = tiptap_ast::string_attr(&node.attrs, "layout")? {
         if !matches!(
             layout,
             "auto" | "gallery" | "compare" | "masonry" | "cards" | "stack"
@@ -129,8 +129,8 @@ fn callout_content(
     context: &Context<'_>,
     depth: usize,
 ) -> Result<Vec<Element>, String> {
-    model::allowed_attrs(&node.attrs, "callout", &["kind"])?;
-    let label = callout_label(model::string_attr(&node.attrs, "kind")?)?;
+    tiptap_ast::allowed_attrs(&node.attrs, "callout", &["kind"])?;
+    let label = callout_label(tiptap_ast::string_attr(&node.attrs, "kind")?)?;
     if node.content.is_empty() {
         return Err("Tiptap callouts require content".into());
     }
@@ -150,7 +150,7 @@ fn callout_content(
 }
 
 fn quote_content(node: &Node, context: &Context<'_>, depth: usize) -> Result<Vec<Element>, String> {
-    model::no_attrs(&node.attrs, "blockquote")?;
+    tiptap_ast::no_attrs(&node.attrs, "blockquote")?;
     if node.content.is_empty() {
         return Err("Tiptap blockquotes require content".into());
     }
@@ -173,7 +173,7 @@ fn indent_blocks(mut content: Vec<Element>) -> Vec<Element> {
 }
 
 fn code(node: &Node, context: &Context<'_>) -> Result<Element, String> {
-    model::allowed_attrs(&node.attrs, "codeBlock", &["language"])?;
+    tiptap_ast::allowed_attrs(&node.attrs, "codeBlock", &["language"])?;
     let mut text = String::new();
     for child in &node.content {
         if child.kind != "text"
@@ -186,7 +186,7 @@ fn code(node: &Node, context: &Context<'_>) -> Result<Element, String> {
         }
         text.push_str(child.text.as_deref().unwrap_or_default());
     }
-    let language = model::string_attr(&node.attrs, "language")?.map(str::to_owned);
+    let language = tiptap_ast::string_attr(&node.attrs, "language")?.map(str::to_owned);
     if language
         .as_deref()
         .is_some_and(|lang| lang.eq_ignore_ascii_case("mermaid"))
@@ -215,11 +215,11 @@ fn code(node: &Node, context: &Context<'_>) -> Result<Element, String> {
 }
 
 fn block_math(node: &Node) -> Result<Element, String> {
-    model::allowed_attrs(&node.attrs, "blockMath", &["latex"])?;
+    tiptap_ast::allowed_attrs(&node.attrs, "blockMath", &["latex"])?;
     if !node.content.is_empty() {
         return Err("Tiptap block math nodes must be empty".into());
     }
-    let latex = model::string_attr(&node.attrs, "latex")?.unwrap_or_default();
+    let latex = tiptap_ast::string_attr(&node.attrs, "latex")?.unwrap_or_default();
     Ok(Element::Paragraph(Paragraph {
         content: super::super::super::math::to_ir_spans(latex, &TextSpan::default()),
         alignment: Some(ParagraphAlignment::Center),
@@ -240,7 +240,7 @@ fn alignment(value: Option<&str>) -> Result<Option<ParagraphAlignment>, String> 
 }
 
 fn empty_block(node: &Node, element: Element) -> Result<Element, String> {
-    model::no_attrs(&node.attrs, &node.kind)?;
+    tiptap_ast::no_attrs(&node.attrs, &node.kind)?;
     if !node.content.is_empty() {
         return Err(format!("Tiptap {} must be empty", node.kind));
     }

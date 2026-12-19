@@ -8,13 +8,28 @@ use std::path::Path;
 
 use serde_json::{Map, Value};
 
-use crate::spaces::previews::GeneratedPreview;
+/// The cover of a managed asset, as the canvas shows it. Its own geometry stands in for the
+/// geometry a media file does not report, which is how an imported video gets its aspect ratio.
+pub(crate) struct GeneratedPreview {
+    pub path: String,
+    pub width: u32,
+    pub height: u32,
+}
+
+impl GeneratedPreview {
+    /// Makes this the cover of the visual node `object` describes.
+    pub(crate) fn settle_onto(&self, object: &mut Map<String, Value>) {
+        object.insert("previewPath".into(), self.path.clone().into());
+        object.insert("intrinsicWidth".into(), self.width.into());
+        object.insert("intrinsicHeight".into(), self.height.into());
+    }
+}
 
 pub(crate) struct PublishedAsset<'a> {
     pub path: &'a str,
     pub revision: String,
     /// The file's byte size, when its publisher measured it.
-    pub size: Option<u64>,
+    pub size_bytes: Option<u64>,
     /// The cover the canvas shows, made from this file. Audio has none.
     pub cover: Option<&'a GeneratedPreview>,
 }
@@ -34,8 +49,8 @@ impl PublishedAsset<'_> {
         fields.insert("assetPath".into(), self.path.into());
         fields.insert("fileName".into(), file_name.into());
         fields.insert("sourceRevision".into(), self.revision.clone().into());
-        if let Some(size) = self.size {
-            fields.insert("size".into(), size.into());
+        if let Some(size_bytes) = self.size_bytes {
+            fields.insert("sizeBytes".into(), size_bytes.into());
         }
         fields.insert("modifiedAt".into(), now.into());
         fields.remove("processingState");

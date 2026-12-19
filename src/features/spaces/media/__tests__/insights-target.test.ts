@@ -31,11 +31,6 @@ vi.mock("../../../../foundation/ai/integration-settings", () => ({
   resetAiModelSettings: vi.fn<() => Promise<void>>(),
 }));
 vi.mock("../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: mocks.invoke }));
-vi.mock("@tauri-apps/api/core", () => ({
-  Channel: class {
-    onmessage: unknown;
-  },
-}));
 
 const TARGET_A: TaskTarget = { type: "model", connectionId: "connection-1", modelId: "model-a" };
 const TARGET_B: TaskTarget = { type: "model", connectionId: "connection-1", modelId: "model-b" };

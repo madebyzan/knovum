@@ -8,14 +8,14 @@ import { defineComponent, nextTick, shallowRef } from "vue";
 import { i18n } from "../../../foundation/i18n/instance";
 import type { EnrichmentJobProjection } from "../../../shared/contracts/generated/spaces/EnrichmentJobProjection";
 import { PREVIEW_POLICY_BY_LEVEL } from "../canvas/core/preview-policy";
-import SpaceCanvasMedia from "../canvas/workbench/presentation/nodes/SpaceCanvasMedia.vue";
-import SpaceCanvasNodeStatus from "../canvas/workbench/presentation/nodes/SpaceCanvasNodeStatus.vue";
-import SpaceCanvasNote from "../canvas/workbench/presentation/nodes/SpaceCanvasNote.vue";
 import { enrichmentProjectionKey } from "../enrichment/enrichment-projection-key";
 import type { SpaceCanvasTextPayload } from "../model/nodes/capabilities";
 import type { SpaceVideoPayload } from "../model/nodes/node-payload";
 import { createSpaceNotePayload } from "../model/tiptap-content";
 import { useSpaceStore } from "../session/space-store";
+import SpaceCanvasMedia from "../workbench/presentation/nodes/SpaceCanvasMedia.vue";
+import SpaceCanvasNodeStatus from "../workbench/presentation/nodes/SpaceCanvasNodeStatus.vue";
+import SpaceCanvasNote from "../workbench/presentation/nodes/SpaceCanvasNote.vue";
 import { openStoreSpaceTab } from "./support/session-context";
 
 describe("Konva rich node interactions", () => {
@@ -36,7 +36,7 @@ describe("Konva rich node interactions", () => {
           viewport: PREVIEW_POLICY_BY_LEVEL.full,
           mode: "preview",
         },
-        fontSize: 16,
+        fontSizePx: 16,
         interactive: false,
         persist,
         textAlign: "left",

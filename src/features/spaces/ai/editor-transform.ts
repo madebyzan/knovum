@@ -1,6 +1,5 @@
-import { Channel } from "@tauri-apps/api/core";
-
 import { aiExecutionTargetPayload, loadAiExecutionTarget } from "../../../foundation/ai/ai-execution";
+import { createIpcChannel } from "../../../foundation/ipc/channel";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { EditorDocumentContext } from "../../../shared/contracts/generated/ai/EditorDocumentContext";
 import type { EditorTransformAction } from "../../../shared/contracts/generated/ai/EditorTransformAction";
@@ -35,9 +34,7 @@ export async function transformEditorTextStream({
   signal.throwIfAborted();
   const resolved = await loadAiExecutionTarget("writing", target);
   signal.throwIfAborted();
-  const channel = new Channel<TaskStreamEvent>();
-  // oxlint-disable-next-line unicorn/prefer-add-event-listener -- Tauri Channel exposes events through onmessage.
-  channel.onmessage = onEvent;
+  const channel = createIpcChannel<TaskStreamEvent>(onEvent);
   const request: EditorTransformCommandRequest = {
     target: aiExecutionTargetPayload(resolved),
     action,

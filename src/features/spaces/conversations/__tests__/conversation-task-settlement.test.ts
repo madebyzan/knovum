@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const ipc = vi.hoisted(() => ({
-  getConversationTaskError: vi.fn<(runId: string) => Promise<string | null>>(),
+  loadConversationTaskError: vi.fn<(runId: string) => Promise<string | null>>(),
 }));
 vi.mock("../conversation-ipc", () => ipc);
 
@@ -40,11 +40,11 @@ describe("conversation task result settlement", () => {
       expect.objectContaining({ message: "final state could not be read" }),
       projectionError,
     ]);
-    expect(ipc.getConversationTaskError).not.toHaveBeenCalled();
+    expect(ipc.loadConversationTaskError).not.toHaveBeenCalled();
   });
 
   it("uses the persisted diagnostic for an ordinary failed run", async () => {
-    ipc.getConversationTaskError.mockResolvedValue("provider rejected request");
+    ipc.loadConversationTaskError.mockResolvedValue("provider rejected request");
 
     await expect(
       settleConversationTask({
@@ -58,7 +58,7 @@ describe("conversation task result settlement", () => {
 
   it("preserves the persisted terminal failure when projection also fails", async () => {
     const projectionError = new Error("projection unavailable");
-    ipc.getConversationTaskError.mockResolvedValue("provider rejected request");
+    ipc.loadConversationTaskError.mockResolvedValue("provider rejected request");
 
     const error = await settleConversationTask({
       accepted,
@@ -78,7 +78,7 @@ describe("conversation task result settlement", () => {
   it("preserves diagnostic lookup and projection failures", async () => {
     const diagnosticError = new Error("diagnostic database unavailable");
     const projectionError = new Error("projection unavailable");
-    ipc.getConversationTaskError.mockRejectedValue(diagnosticError);
+    ipc.loadConversationTaskError.mockRejectedValue(diagnosticError);
 
     const error = await settleConversationTask({
       accepted,

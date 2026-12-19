@@ -1,9 +1,9 @@
-import { error as logError } from "@tauri-apps/plugin-log";
-import { LazyStore } from "@tauri-apps/plugin-store";
 import { cloneDeep, isNil } from "es-toolkit";
 import pLimit from "p-limit";
 import { z } from "zod";
 
+import { createDesktopStore } from "../desktop/key-value-store";
+import { logDesktopError } from "../desktop/logger";
 import { formatErrorDiagnostic } from "../errors/error-format";
 import { invokeCommand } from "../ipc/invoke-command";
 import {
@@ -15,7 +15,7 @@ import {
 const SETTINGS_FILE = "settings.json";
 const SETTING_KEYS = { aiModels: "ai.models" } as const;
 const SETTINGS_SCHEMA_VERSION = 1;
-const settingsStore = new LazyStore(SETTINGS_FILE, { autoSave: false });
+const settingsStore = createDesktopStore(SETTINGS_FILE, { autoSave: false });
 
 const serialize = pLimit(1);
 
@@ -40,7 +40,7 @@ function persistSetting<T>(key: string, value: T): Promise<void> {
     await settingsStore.set(key, { schemaVersion: SETTINGS_SCHEMA_VERSION, value });
     await settingsStore.save();
   }).catch((error) => {
-    void logError(`Integration settings mutation failed: ${formatErrorDiagnostic(error)}`);
+    void logDesktopError(`Integration settings mutation failed: ${formatErrorDiagnostic(error)}`);
     throw error;
   });
 }

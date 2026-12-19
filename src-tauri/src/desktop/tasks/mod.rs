@@ -1,8 +1,7 @@
-pub(crate) mod contracts;
 mod presentation;
 
 use crate::{
-    desktop::tasks::contracts::DesktopTask, foundation::app_error::AppError,
+    foundation::{app_error::AppError, desktop_tasks::DesktopTask},
     preferences::LocalePreference,
 };
 use std::collections::{BTreeMap, HashMap};
@@ -15,7 +14,6 @@ use tauri::{AppHandle, Manager, Runtime};
 pub(crate) struct TaskHub {
     groups: Mutex<HashMap<&'static str, BTreeMap<String, DesktopTask>>>,
     notifications: AtomicBool,
-    locale: Mutex<LocalePreference>,
 }
 
 impl Default for TaskHub {
@@ -23,12 +21,12 @@ impl Default for TaskHub {
         Self {
             groups: Mutex::default(),
             notifications: AtomicBool::new(false),
-            locale: Mutex::new(LocalePreference::English),
         }
     }
 }
 
 pub(crate) fn install(app: &AppHandle) {
+    crate::preferences::active_locale::install(app);
     app.manage(TaskHub::default());
 }
 
@@ -36,17 +34,7 @@ pub(crate) fn set_locale<R: Runtime>(
     app: &AppHandle<R>,
     locale: LocalePreference,
 ) -> Result<(), String> {
-    *app.state::<TaskHub>()
-        .locale
-        .lock()
-        .map_err(|_| "Desktop task language is unavailable")? = locale;
-    Ok(())
-}
-
-pub(crate) fn current_locale<R: Runtime>(app: &AppHandle<R>) -> LocalePreference {
-    app.try_state::<TaskHub>()
-        .and_then(|hub| hub.locale.lock().ok().map(|guard| *guard))
-        .unwrap_or(LocalePreference::System)
+    crate::preferences::active_locale::set_locale(app, locale)
 }
 
 #[tauri::command]
@@ -125,8 +113,8 @@ pub(crate) fn publish<R: Runtime>(
         merged.values().filter(|task| {
             matches!(
                 task.state,
-                crate::desktop::tasks::contracts::DesktopTaskState::Queued
-                    | crate::desktop::tasks::contracts::DesktopTaskState::Running
+                crate::foundation::desktop_tasks::DesktopTaskState::Queued
+                    | crate::foundation::desktop_tasks::DesktopTaskState::Running
             )
         }),
     )
@@ -150,9 +138,9 @@ pub(crate) fn maintenance<R: Runtime>(
         None => crate::foundation::clock::unix_time_millis()?,
     };
     let state = match outcome {
-        None => crate::desktop::tasks::contracts::DesktopTaskState::Running,
-        Some(true) => crate::desktop::tasks::contracts::DesktopTaskState::Succeeded,
-        Some(false) => crate::desktop::tasks::contracts::DesktopTaskState::Failed,
+        None => crate::foundation::desktop_tasks::DesktopTaskState::Running,
+        Some(true) => crate::foundation::desktop_tasks::DesktopTaskState::Succeeded,
+        Some(false) => crate::foundation::desktop_tasks::DesktopTaskState::Failed,
     };
     publish(
         app,

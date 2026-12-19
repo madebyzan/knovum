@@ -1,4 +1,4 @@
-use std::sync::LazyLock;
+use std::{fs, path::Path, sync::LazyLock};
 
 use tokio_util::sync::CancellationToken;
 
@@ -67,6 +67,28 @@ pub(super) fn with_cleanup_error(
 ) -> AppError {
     primary.message = format!("{}; {context}: {cleanup}", primary.message);
     primary
+}
+
+pub(super) fn remove_staging_namespace(path: &Path) -> Result<(), String> {
+    validate_staging_namespace(path)?;
+    fs::remove_dir_all(path).map_err(|error| error.to_string())
+}
+
+pub(super) fn validate_staging_namespace(path: &Path) -> Result<(), String> {
+    let id = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .and_then(|name| name.strip_prefix("package-import-"))
+        .ok_or("Package import namespace is invalid")?;
+    let parsed = uuid::Uuid::parse_str(id).map_err(|_| "Package import namespace is invalid")?;
+    if parsed.to_string() != id {
+        return Err("Package import namespace UUID is not canonical".into());
+    }
+    let metadata = fs::symlink_metadata(path).map_err(|error| error.to_string())?;
+    if metadata.file_type().is_symlink() || !metadata.is_dir() {
+        return Err("Package import namespace must be a real directory".into());
+    }
+    Ok(())
 }
 
 #[cfg(test)]

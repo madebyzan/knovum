@@ -6,6 +6,7 @@ use super::{repository, StartExternalConversationRequest};
 use crate::{extensions::contracts::AgentExtensionSnapshot, spaces::db};
 
 pub(super) mod lifecycle;
+pub(crate) mod mcp_binding;
 pub(super) mod pool;
 
 use lifecycle::mark_disconnected;

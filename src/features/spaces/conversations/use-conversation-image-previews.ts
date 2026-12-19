@@ -1,6 +1,6 @@
-import { readFile } from "@tauri-apps/plugin-fs";
 import { shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
+import { readDesktopFile } from "../../../foundation/desktop/file-system";
 import type { ConversationAttachment } from "../../../shared/contracts/generated/spaces/ConversationAttachment";
 
 type FileAttachment = Extract<ConversationAttachment, { kind: "file" }>;
@@ -13,9 +13,9 @@ function previewKey({ path, sourceRevision }: FileAttachment) {
 }
 
 async function createPreview(path: string) {
-  const bytes = await readFile(path);
+  const bytes = await readDesktopFile(path);
   const type = /\.png$/i.test(path) ? "image/png" : /\.webp$/i.test(path) ? "image/webp" : "image/jpeg";
-  const source = URL.createObjectURL(new Blob([bytes], { type }));
+  const source = URL.createObjectURL(new Blob([bytes.slice()], { type }));
   try {
     const image = new Image();
     image.src = source;

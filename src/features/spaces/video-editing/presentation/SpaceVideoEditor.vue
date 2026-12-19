@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { toRef, useTemplateRef } from "vue";
 
-import SpaceEditorProblem from "../../document-editing/presentation/SpaceEditorProblem.vue";
+import SpaceEditorProblem from "../../session/presentation/SpaceEditorProblem.vue";
 import { useSpaceStore } from "../../session/space-store";
 import type { SpaceEditorTab } from "../../session/workbench-tab";
 import SpaceVideoEditorFallback from "./SpaceVideoEditorFallback.vue";

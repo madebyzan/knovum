@@ -1,8 +1,8 @@
 use sqlx::{Sqlite, Transaction};
 
-use super::contracts::{
-    SpeechProjectOverview, SpeechProjectRevision, SpeechProjectSnapshot, SpeechSegment,
-    VoiceLibraryRevision,
+use super::{
+    contracts::{SpeechProjectOverview, SpeechSegment, VoiceLibraryRevision},
+    project_snapshot::{SpeechProjectRevision, SpeechProjectSnapshot},
 };
 use crate::spaces::db;
 

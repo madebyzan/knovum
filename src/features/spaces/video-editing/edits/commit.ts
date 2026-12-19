@@ -18,7 +18,7 @@ export function commitProject(project: VideoEditProject): VideoEditProject {
     pruneAssets({
       ...normalized,
       audioTrack: { clips: normalizeAudio(normalized.audioTrack.clips, durationMs) },
-      textTrack: { items: clampText(normalized.textTrack.items, durationMs) },
+      textTrack: { overlays: clampText(normalized.textTrack.overlays, durationMs) },
     }),
   );
 }
@@ -45,8 +45,8 @@ function normalizeAudio(clips: VideoEditProject["audioTrack"]["clips"], duration
   return kept;
 }
 
-function clampText(items: VideoEditProject["textTrack"]["items"], durationMs: number) {
-  const kept: VideoEditProject["textTrack"]["items"] = [];
+function clampText(items: VideoEditProject["textTrack"]["overlays"], durationMs: number) {
+  const kept: VideoEditProject["textTrack"]["overlays"] = [];
   for (const item of items) {
     const endMs = Math.min(item.endMs, durationMs);
     if (endMs - item.startMs >= 100) kept.push({ ...item, endMs });
@@ -91,7 +91,7 @@ export function shiftAfter(project: VideoEditProject, atMs: number, deltaMs: num
       })),
     },
     textTrack: {
-      items: project.textTrack.items.map((item) =>
+      overlays: project.textTrack.overlays.map((item) =>
         item.startMs >= atMs
           ? { ...item, startMs: shift(item.startMs), endMs: Math.max(100, item.endMs + deltaMs) }
           : item,
@@ -111,7 +111,7 @@ export function editPoints(project: VideoEditProject) {
     points.add(clip.timelineStartMs);
     points.add(clipEndMs(clip));
   }
-  for (const item of project.textTrack.items) {
+  for (const item of project.textTrack.overlays) {
     points.add(item.startMs);
     points.add(item.endMs);
   }

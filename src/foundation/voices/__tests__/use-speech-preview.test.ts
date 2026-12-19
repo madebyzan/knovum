@@ -1,17 +1,17 @@
-import type { error as logError } from "@tauri-apps/plugin-log";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { DesktopLogFn } from "../../desktop/testing";
 import type * as ipc from "../voice-ipc";
 
 const mocks = vi.hoisted(() => ({
   cancelSpeechGeneration: vi.fn<(jobId: string) => Promise<boolean>>(),
   discardSpeechPreview: vi.fn<(path: string) => Promise<void>>(),
-  logError: vi.fn<typeof logError>(),
+  logError: vi.fn<DesktopLogFn>(),
   previewVoice: vi.fn<typeof ipc.previewVoice>(),
 }));
 
-vi.mock("@tauri-apps/api/core", () => ({ convertFileSrc: (path: string) => `asset:${path}` }));
-vi.mock("@tauri-apps/plugin-log", () => ({ error: mocks.logError }));
+vi.mock("../../desktop/asset-url", () => ({ toDesktopAssetUrl: (path: string) => `asset:${path}` }));
+vi.mock("../../desktop/logger", () => ({ logDesktopError: mocks.logError }));
 vi.mock("../voice-ipc", () => ({
   cancelSpeechGeneration: mocks.cancelSpeechGeneration,
   discardSpeechPreview: mocks.discardSpeechPreview,

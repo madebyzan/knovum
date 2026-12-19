@@ -5,7 +5,7 @@ use tauri::ipc::Channel;
 use ts_rs::TS;
 
 use super::{
-    load_run, run_rows, subscribe_to_changes, RunEventKind, RunObservation, StepState, WaitReason,
+    load_run, rows, subscribe_to_changes, RunEventKind, RunObservation, StepState, WaitReason,
 };
 use crate::{foundation::app_error::AppError, spaces::db};
 
@@ -26,7 +26,7 @@ pub(super) async fn active_resource_runs(pool: &SqlitePool) -> Result<Vec<RunObs
     .await
     .map_err(db::sql_error)?;
     rows.iter()
-        .map(run_rows::parse_observation)
+        .map(rows::parse_observation)
         .collect::<Result<_, _>>()
 }
 

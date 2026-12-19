@@ -78,7 +78,7 @@ pub(crate) fn extract_from_payload(
     let mut warnings = Vec::new();
     let markdown = match kind {
         "markdown" => extract_markdown(payload)?,
-        "note" | "text" => extract_tiptap_or_plain(payload)?,
+        "note" | "text" => extract_note_text(payload)?,
         "website" => extract_website(payload)?,
         "file" => extract_file(payload, recognized_readings, source_chunks, &mut warnings)?,
         "object" => extract_object(payload)?,
@@ -159,7 +159,7 @@ fn extract_markdown(payload: &Value) -> Result<String, AppError> {
     Ok(text.to_owned())
 }
 
-fn extract_tiptap_or_plain(payload: &Value) -> Result<String, AppError> {
+fn extract_note_text(payload: &Value) -> Result<String, AppError> {
     if let Some(doc) = payload.get("tiptapContent") {
         let rendered = tiptap_doc_to_markdown(doc);
         if !rendered.trim().is_empty() {

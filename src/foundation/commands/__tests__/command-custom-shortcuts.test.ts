@@ -4,8 +4,8 @@ import { bindCommandShortcuts } from "../command-shortcuts";
 import { command, mounted, press, settle, shortcutHost } from "./support/shortcut-harness";
 
 const harness = vi.hoisted(() => () => import("./support/shortcut-harness"));
-vi.mock("@tauri-apps/plugin-os", async () => (await harness()).osPlugin);
-vi.mock("@tauri-apps/plugin-log", async () => (await harness()).logPlugin);
+vi.mock("../../desktop/host-platform", async () => (await harness()).osPlugin);
+vi.mock("../../desktop/logger", async () => (await harness()).logPlugin);
 
 function resolveSelectTool(id: string, defaultShortcut?: string): string | undefined {
   return id === "spaces.tool-select" ? "1" : defaultShortcut;

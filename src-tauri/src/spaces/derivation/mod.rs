@@ -11,13 +11,12 @@ pub(crate) mod grounded_document;
 pub(crate) mod image_layers;
 pub(crate) mod image_operations;
 mod image_set;
-pub(crate) mod image_tensors;
+pub(crate) use crate::spaces::assets::image_tensors;
 pub(crate) mod inheritance;
-pub(crate) mod input_revision;
+pub(crate) use crate::spaces::knowledge::input_revision;
 pub(crate) mod inputs;
 pub(crate) mod metadata_sources;
 pub(crate) mod output_paths;
-pub(crate) mod ownership;
 pub(crate) mod pending_output;
 pub(super) mod placement;
 pub(crate) mod queries;
@@ -36,8 +35,9 @@ pub(crate) mod visualization;
 use tauri::AppHandle;
 
 use crate::foundation::app_error::AppError;
-pub(crate) use action_execution::{execute as execute_action, ExecutionAuthority};
+pub(crate) use action_execution::execute as execute_action;
 pub use contracts::CompletedDerivationOutput;
+pub(crate) use contracts::ExecutionAuthority;
 
 pub(crate) async fn reconcile_interrupted(app: &AppHandle) -> Result<(), String> {
     failure::reconcile_interrupted(app).await
@@ -88,8 +88,12 @@ pub(crate) async fn persist_output_node(
     if !matches!(payload["kind"].as_str(), Some("image" | "video" | "file")) {
         return Ok(());
     }
-    crate::spaces::nodes::sync_content_sizes_in_transaction(tx, &space_id, &[node_id.to_owned()])
-        .await?;
+    crate::spaces::structure::content_size::sync_node_ids_in_transaction(
+        tx,
+        &space_id,
+        &[node_id.to_owned()],
+    )
+    .await?;
     Ok(())
 }
 

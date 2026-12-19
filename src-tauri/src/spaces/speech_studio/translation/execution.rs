@@ -1,13 +1,12 @@
 use crate::{
     ai::{
-        capabilities::{
+        contracts::{ExecutionCapability, ModelExecutionTarget, TaskExecutionTarget},
+        settings,
+        tasks::{
             self,
+            completion::TaskInput,
             translation::speech_rate::{estimate_duration_ms, requires_reduction},
         },
-        contracts::ExecutionCapability,
-        contracts::ModelExecutionTarget,
-        settings,
-        tasks::{self, completion::TaskInput, TaskExecutionTarget},
     },
     foundation::app_error::AppError,
     spaces::{
@@ -60,7 +59,7 @@ pub(crate) async fn execute(
                 claim,
                 &target,
                 &config,
-                capabilities::translation::dubbing_input(
+                tasks::translation::dubbing_input(
                     config.segment.text.clone(),
                     config.target_language.clone(),
                     config.segment.target_duration_ms,
@@ -113,7 +112,7 @@ async fn reduce_to_fit(
         claim,
         target,
         config,
-        capabilities::translation::dubbing_reduction_input(
+        tasks::translation::dubbing_reduction_input(
             config.segment.text.clone(),
             config.target_language.clone(),
             window_ms,
@@ -148,7 +147,7 @@ async fn complete_once(
     )
     .await?;
     match &output.execution_source {
-        tasks::ExecutionSource::Model { provider, model }
+        crate::ai::contracts::ExecutionSource::Model { provider, model }
             if provider == &config.provider && model == &config.model => {}
         _ => return Err("invalid_output: video translation execution source differs".into()),
     }

@@ -1,4 +1,4 @@
-mod settings;
+pub(crate) mod settings;
 mod transfer;
 
 use std::sync::OnceLock;

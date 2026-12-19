@@ -5,19 +5,19 @@ import type { CanvasBackgroundPattern } from "../../../shared/contracts/generate
 import { canvasBackgroundPatterns } from "../../../shared/contracts/generated/core/contract-values";
 import type { RelationKind } from "../../../shared/contracts/generated/spaces/RelationKind";
 import type { RelationStatus } from "../../../shared/contracts/generated/spaces/RelationStatus";
-import { snapshotSpaceQueryFilter } from "../model/knowledge/query-filter";
 import type { SpaceSavedViewFilter } from "../model/knowledge/saved-view-filter";
 import { savedReaderSnapshotSchema } from "../model/reading/reader-navigation-snapshot";
 import type { SpaceScene } from "../model/scenes/scene";
+import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
+import { createStructureIndex, type StructureIndex } from "../model/structure/structure-index";
+import { reconcileGroupScopePath, sameGroupScopePath } from "../model/structure/structure-queries";
+import { snapshotSpaceQueryFilter } from "./query-filter";
 import {
   applySceneProjection,
   buildSceneViewProjection,
   type SceneProjectionContent,
   type SceneProjectionRefs,
-} from "../model/scenes/scene-view-projection";
-import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
-import { createStructureIndex, type StructureIndex } from "../model/structure/structure-index";
-import { reconcileGroupScopePath, sameGroupScopePath } from "../model/structure/structure-queries";
+} from "./scenes/scene-view-projection";
 import {
   applySourceReaderSession,
   captureSourceReaderSession,
@@ -27,8 +27,8 @@ import {
   type SourceReaderSession,
 } from "./source-reader-session";
 import {
-  REFERENCE_PANEL_WIDTH_MAX,
-  REFERENCE_PANEL_WIDTH_MIN,
+  REFERENCE_READER_WIDTH_MAX_PERCENT,
+  REFERENCE_READER_WIDTH_MIN_PERCENT,
   SOURCE_READER_SPLIT_WIDTH_MAX,
   SOURCE_READER_SPLIT_WIDTH_MIN,
   SOURCE_READER_WIDTH_MAX,
@@ -50,7 +50,11 @@ export const savedSpaceViewSchema = z
       .min(SOURCE_READER_SPLIT_WIDTH_MIN)
       .max(SOURCE_READER_SPLIT_WIDTH_MAX)
       .optional(),
-    referenceWidth: z.number().min(REFERENCE_PANEL_WIDTH_MIN).max(REFERENCE_PANEL_WIDTH_MAX).optional(),
+    referenceWidth: z
+      .number()
+      .min(REFERENCE_READER_WIDTH_MIN_PERCENT)
+      .max(REFERENCE_READER_WIDTH_MAX_PERCENT)
+      .optional(),
     readerFocusMode: z.boolean().optional(),
     backgroundPattern: z.enum(canvasBackgroundPatterns).optional(),
   })

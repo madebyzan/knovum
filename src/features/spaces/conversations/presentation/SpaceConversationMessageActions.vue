@@ -2,7 +2,7 @@
 import { GitBranch, RefreshCw, SquarePlus } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
-import UiCopyButton from "../../../../shared/ui/UiCopyButton.vue";
+import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 
 /** What can be done with a finished answer: keep it, branch from it or ask for it again. */
@@ -15,7 +15,7 @@ const { t } = useI18n();
   <div
     class="message-actions -ml-1 flex items-center gap-0.5 opacity-0 transition-opacity duration-120 group-focus-within:opacity-100 group-hover:opacity-100"
   >
-    <UiCopyButton
+    <CopyButton
       :text="text"
       :label="t('spaces.conversation.messages.copy')"
       :copied-label="t('common.copied')"

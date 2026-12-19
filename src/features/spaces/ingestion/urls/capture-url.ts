@@ -1,17 +1,17 @@
-import { info as logInfo, warn as logWarn } from "@tauri-apps/plugin-log";
 import { basename } from "pathe";
 
+import { logDesktopInfo, logDesktopWarn } from "../../../../foundation/desktop/logger";
 import { decodeAppError } from "../../../../foundation/errors/app-error";
 import { formatErrorDiagnostic } from "../../../../foundation/errors/error-format";
-import { acquireMediaSource } from "../../media/import/acquisition";
-import { allocateMediaImportAsset } from "../../media/import/ipc";
+import type { PendingContentContext } from "../../assets/import-contract";
+import { allocateMediaImportAsset } from "../../assets/media-import-ipc";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceMediaPayload } from "../../model/nodes/capabilities";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
 import type { NodePayloadChangeInput } from "../../structure/nodes/node-operations";
-import type { PendingContentContext } from "../files/import-contract";
 import { addSavedWebsite } from "../websites/capture";
 import { normalizeSpaceUrl } from "../websites/url";
+import { acquireMediaSource } from "./media-acquisition";
 import { mediaPlatformAllowsWebsiteFallback } from "./media-platform-url";
 import { classifyUrlSource } from "./url-source-kind";
 
@@ -41,7 +41,7 @@ export async function captureSpaceUrl(
   if (!normalized) throw new Error("The URL must be HTTP or HTTPS");
   const target = position ?? { x: 0, y: 0 };
   const sourceKind = classifyUrlSource(new URL(normalized));
-  void logInfo(`[spaces.url-capture] route=${sourceKind}`);
+  void logDesktopInfo(`[spaces.url-capture] route=${sourceKind}`);
   if (sourceKind === "website") {
     return addSavedWebsite({ ...context, activeSpaceId: spaceId }, normalized, target);
   }
@@ -85,10 +85,10 @@ async function importMediaSource(context: UrlCaptureContext, input: MediaSourceI
     await discard(context, input.spaceId, node);
     if (decodeAppError(error)?.code === "media_acquisition_cancelled") return undefined;
     if (mediaPlatformAllowsWebsiteFallback(new URL(input.url))) {
-      void logInfo(`[spaces.url-capture] Media import fell back to website for ${input.url}`);
+      void logDesktopInfo(`[spaces.url-capture] Media import fell back to website for ${input.url}`);
       return await addSavedWebsite({ ...context, activeSpaceId: input.spaceId }, input.url, input.target);
     }
-    void logWarn(`Media import failed for ${input.url}: ${formatErrorDiagnostic(error)}`);
+    void logDesktopWarn(`Media import failed for ${input.url}: ${formatErrorDiagnostic(error)}`);
     throw error;
   }
 }
@@ -129,7 +129,7 @@ async function settle(
   });
   node.data = payload;
   context.finalizePendingContent(spaceId, [node], { reveal: context.getActiveSpaceId() === spaceId });
-  void logInfo("[spaces.url-capture] media node settled");
+  void logDesktopInfo("[spaces.url-capture] media node settled");
   return node;
 }
 
@@ -142,7 +142,7 @@ async function discard(context: UrlCaptureContext, spaceId: string, node: SpaceC
   try {
     await context.discardPendingContent(spaceId, node.id);
   } catch (error) {
-    void logWarn(
+    void logDesktopWarn(
       `Arriving media could not be removed after a failed import: ${formatErrorDiagnostic(error)}`,
     );
   }

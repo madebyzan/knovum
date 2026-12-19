@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+import {
+  readStorageItem,
+  removeStorageItem,
+  writeStorageItem,
+} from "../../../foundation/storage/local-storage";
 import { savedSpaceViewSchema, type SavedSpaceViewSession } from "./space-view-session";
 import { isSpaceEditorTab, type SpaceWorkbenchTab } from "./workbench-tab";
 
@@ -46,9 +51,9 @@ export interface SaveWorkbenchSessionInput {
  * cannot fail again on the next attempt; the restored workbench saves itself once it is ready.
  */
 export function takeWorkbenchSession(): WorkbenchSession | undefined {
-  const value = globalThis.localStorage.getItem(WORKBENCH_SESSION_KEY);
+  const value = readStorageItem(WORKBENCH_SESSION_KEY);
   if (value === null) return undefined;
-  globalThis.localStorage.removeItem(WORKBENCH_SESSION_KEY);
+  removeStorageItem(WORKBENCH_SESSION_KEY);
   try {
     const parsed = workbenchSessionSchema.safeParse(JSON.parse(value));
     return parsed.success ? parsed.data : undefined;
@@ -71,7 +76,7 @@ export function saveWorkbenchSession(input: SaveWorkbenchSessionInput): void {
     activeIndex: activeIndex < 0 ? null : activeIndex,
     spaceViews,
   };
-  globalThis.localStorage.setItem(WORKBENCH_SESSION_KEY, JSON.stringify(session));
+  writeStorageItem(WORKBENCH_SESSION_KEY, JSON.stringify(session));
 }
 
 function savedTab(tab: SpaceWorkbenchTab): SavedWorkbenchTab {
