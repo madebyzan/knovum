@@ -35,9 +35,10 @@ pub async fn detect_external_agent_installations() -> AppResult<Vec<ExternalAgen
     let path = system_path().await?;
     tokio::task::spawn_blocking(move || -> AppResult<Vec<ExternalAgentInstallation>> {
         let installed_clients = os::detect_installed_clients()?;
-        Ok(super::registry::descriptors()
-            .into_iter()
-            .map(|descriptor| {
+        Ok(super::catalog::AGENTS
+            .iter()
+            .map(|agent| {
+                let descriptor = &agent.descriptor;
                 let executable_path = descriptor
                     .executable_names
                     .iter()

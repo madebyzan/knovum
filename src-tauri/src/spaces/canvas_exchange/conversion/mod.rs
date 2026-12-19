@@ -4,8 +4,7 @@ use serde_json::{json, Value};
 
 use super::acquisition::ImportResources;
 use super::{
-    contracts::{JsonCanvasDocumentV1, JsonCanvasNodeV1, NodeFrameV1},
-    file_import::ImportRequest,
+    contracts::{ImportRequest, JsonCanvasDocumentV1, JsonCanvasNodeV1, NodeFrameV1},
     import::{ImportJsonCanvasNodesRequest, JsonCanvasNodeImport},
 };
 use crate::foundation::app_error::AppError;

@@ -168,3 +168,14 @@ impl JsonCanvasNodeV1 {
         self.frame().color.as_deref()
     }
 }
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct ImportRequest {
+    pub(super) space_id: String,
+    pub(super) source_path: String,
+    pub(super) mutation_id: String,
+    pub(super) base_revision: i64,
+    pub(super) note_title: String,
+    pub(super) section_title: String,
+}
