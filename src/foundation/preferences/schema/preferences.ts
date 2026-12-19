@@ -18,11 +18,15 @@ function normalizeLegacyWorkbench(raw: unknown): unknown {
   if (!("sidebarWidth" in candidate) && !("rightSidebarWidth" in candidate)) return raw;
   const next = { ...candidate };
   if ("sidebarWidth" in next) {
-    if (!("sidebarWidthPx" in next)) next.sidebarWidthPx = next.sidebarWidth;
+    if (next.sidebarWidthPx == null && typeof next.sidebarWidth === "number") {
+      next.sidebarWidthPx = next.sidebarWidth;
+    }
     delete next.sidebarWidth;
   }
   if ("rightSidebarWidth" in next) {
-    if (!("rightSidebarWidthPx" in next)) next.rightSidebarWidthPx = next.rightSidebarWidth;
+    if (next.rightSidebarWidthPx == null && typeof next.rightSidebarWidth === "number") {
+      next.rightSidebarWidthPx = next.rightSidebarWidth;
+    }
     delete next.rightSidebarWidth;
   }
   return next;

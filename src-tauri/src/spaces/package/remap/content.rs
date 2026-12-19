@@ -147,11 +147,7 @@ fn normalize_legacy_node_fields(data: &mut Value) {
         Some("image" | "video" | "audio" | "file" | "code")
     ) {
         if let Some(legacy_size) = object.remove("size") {
-            if legacy_size.is_number()
-                && !object
-                    .get("sizeBytes")
-                    .is_some_and(|value| !value.is_null())
-            {
+            if legacy_size.is_number() && !object.get("sizeBytes").is_some_and(Value::is_number) {
                 object.insert("sizeBytes".to_owned(), legacy_size);
             }
         }
@@ -162,9 +158,7 @@ fn normalize_legacy_node_fields(data: &mut Value) {
                 if let Some(entry_obj) = entry.as_object_mut() {
                     if let Some(legacy_size) = entry_obj.remove("size") {
                         if legacy_size.is_number()
-                            && !entry_obj
-                                .get("sizeBytes")
-                                .is_some_and(|value| !value.is_null())
+                            && !entry_obj.get("sizeBytes").is_some_and(Value::is_number)
                         {
                             entry_obj.insert("sizeBytes".to_owned(), legacy_size);
                         }
@@ -197,9 +191,7 @@ fn normalize_legacy_node_fields(data: &mut Value) {
                     if let Some(style) = overlay.get_mut("style").and_then(Value::as_object_mut) {
                         if let Some(legacy_size) = style.remove("size") {
                             if legacy_size.is_number()
-                                && !style
-                                    .get("fontSizePx")
-                                    .is_some_and(|value| !value.is_null())
+                                && !style.get("fontSizePx").is_some_and(Value::is_number)
                             {
                                 style.insert("fontSizePx".to_owned(), legacy_size);
                             }

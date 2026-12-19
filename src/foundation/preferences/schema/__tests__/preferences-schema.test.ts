@@ -148,4 +148,22 @@ describe("preferences schema", () => {
     });
     expect(decoded.workbench).toEqual(current.workbench);
   });
+
+  it("recovers legacy width fields when pixel width fields are null", () => {
+    const decoded = decodePreferences({
+      schemaVersion: 1,
+      value: {
+        ...current,
+        workbench: {
+          ...current.workbench,
+          sidebarWidth: 200,
+          sidebarWidthPx: null,
+          rightSidebarWidth: 360,
+          rightSidebarWidthPx: null,
+        },
+      },
+    });
+    expect(decoded.workbench.sidebarWidthPx).toBe(200);
+    expect(decoded.workbench.rightSidebarWidthPx).toBe(360);
+  });
 });
