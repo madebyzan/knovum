@@ -11,9 +11,8 @@ use crate::{
         authorization::Principal,
         db,
         ingestion::{
-            capture::find_duplicate_website_in_tx,
-            payload::{prepare_webpage, sanitize_tags},
-            url_normalize::normalize_url,
+            capture::find_duplicate_website_in_tx, contracts::sanitize_tags,
+            payload::prepare_webpage, url_normalize::normalize_url,
         },
         knowledge::events::EventActor,
         nodes::{self, InsertNode},

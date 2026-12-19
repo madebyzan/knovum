@@ -5,7 +5,10 @@ use super::super::{arguments::SearchNodesArgs, json_text, mcp_error, SpaceMcpSer
 use super::{acquire_reader, number_if_present};
 use crate::spaces::{
     db,
-    ingestion::knowledge_match::{authorized_spaces, enrich_search_response, AuthorizedSpace},
+    ingestion::{
+        contracts::AuthorizedSpace,
+        knowledge_match::{authorized_spaces, enrich_search_response},
+    },
     knowledge::grounding::Reading,
     queries::knowledge_projection::{self, SearchFilter, SearchOutputMode},
 };

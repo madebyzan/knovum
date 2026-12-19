@@ -6,6 +6,8 @@ use super::paths;
 const KEYS: &[&str] = &[
     "preferences",
     "ai.models",
+    // Legacy key retained so backups created on v0.6.1 restore cleanly.
+    "creation.library",
     "storage.objectStorage",
     "shortcuts",
     "speech.defaultVoiceProfileId",

@@ -961,7 +961,7 @@ async fn create_node_normalizes_knovum_node_links_populates_wikilinks_and_suppor
     let doc_id = created["nodeId"].as_str().unwrap().to_owned();
 
     // Also create a code node inside the same section using a pre-prepared capture.
-    let prepared_code = crate::spaces::ingestion::payload::PreparedCapture {
+    let prepared_code = crate::spaces::ingestion::contracts::PreparedCapture {
         kind: "code",
         title: "Runner".into(),
         data: json!({

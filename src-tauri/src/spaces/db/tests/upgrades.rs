@@ -1071,12 +1071,23 @@ async fn upgrading_0_6_2_renames_asset_and_video_edit_size_fields() {
     }
 
     sqlx::query(
+        "INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at,deleted_at) \
+         VALUES('img-trashed','s','image',0,0,$1,1,1,1)",
+    )
+    .bind(serde_json::to_string(&image_with_size).expect("serialize trashed node"))
+    .execute(&pool)
+    .await
+    .expect("insert trashed node");
+
+    // History patches only store node presence and structure layout (never node payload JSON),
+    // so migration 0017 must preserve spaces_edit_history to keep soft-deleted nodes restorable.
+    sqlx::query(
         r#"INSERT INTO spaces_edit_history(space_id,patch,history_group_id,undone,created_at)
-           VALUES('s','{"nodes":[{"before":{"size":1024},"after":{"size":2048}}]}',NULL,0,1)"#,
+           VALUES('s','{"nodes":[{"id":"img-trashed","before":true,"after":false}]}',NULL,0,1)"#,
     )
     .execute(&pool)
     .await
-    .expect("legacy history");
+    .expect("edit history");
 
     super::super::migrate(&pool).await.expect("upgrade");
 
@@ -1086,7 +1097,17 @@ async fn upgrading_0_6_2_renames_asset_and_video_edit_size_fields() {
         .fetch_one(&pool)
         .await
         .expect("history count");
-    assert_eq!(history_count, 0);
+    assert_eq!(history_count, 1);
+
+    let trashed_data: Value = serde_json::from_str(
+        &sqlx::query_scalar::<_, String>("SELECT data FROM spaces_nodes WHERE id = 'img-trashed'")
+            .fetch_one(&pool)
+            .await
+            .expect("trashed node survives"),
+    )
+    .expect("parse trashed node json");
+    assert_eq!(trashed_data.get("size"), None);
+    assert_eq!(trashed_data.get("sizeBytes"), Some(&json!(1024)));
 
     let load_data = |id: &'static str| {
         let pool = pool.clone();

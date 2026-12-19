@@ -12,7 +12,7 @@ use crate::{
         actions::catalog::parameters::UpdateNodeParameters,
         authorization::Principal,
         db,
-        ingestion::payload::sanitize_tags,
+        ingestion::contracts::sanitize_tags,
         knowledge::events::EventActor,
         nodes,
         queries::knowledge_projection::load_single_node_membership,

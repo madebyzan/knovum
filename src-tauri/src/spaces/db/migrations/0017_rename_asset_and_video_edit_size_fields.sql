@@ -146,6 +146,3 @@ WHERE kind = 'video'
       WHERE type = 'object' AND json_type(value, '$.style.size') IS NOT NULL
     )
   );
-
--- Clear transient undo history so post-upgrade Undo cannot replay legacy `size`/`items` patches.
-DELETE FROM spaces_edit_history;

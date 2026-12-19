@@ -19,8 +19,9 @@ use crate::{
             placement::{self, DerivedOutputs, SetMember},
         },
         ingestion::{
+            contracts::{sanitize_tags, PreparedCapture},
             media_payload::prepare_image_from_url,
-            payload::{prepare_code, sanitize_tags, PreparedCapture},
+            payload::prepare_code,
         },
         nodes::{self, InsertNode},
         structure::{self, repository::SpaceStructureSnapshot, Size, SizingMode},

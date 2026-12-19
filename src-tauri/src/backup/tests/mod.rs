@@ -196,6 +196,35 @@ fn settings_validation_accepts_object_storage_shortcuts_and_default_voice() {
     });
     fs::write(&path, serde_json::to_vec(&bad_voice).expect("serialize")).expect("settings file");
     assert!(settings::validate(&path).is_err());
+
+    let legacy_backup = serde_json::json!({
+        "preferences": {
+            "schemaVersion": 1,
+            "value": {
+                "theme": "system",
+                "density": "compact",
+                "textSize": "default",
+                "locale": "system",
+                "backgroundTaskNotifications": true,
+                "workbench": {
+                    "sidebarVisible": true,
+                    "sidebarWidth": 224,
+                    "rightSidebarVisible": false,
+                    "rightSidebarWidth": 380
+                }
+            }
+        },
+        "creation.library": {
+            "schemaVersion": 1,
+            "value": {}
+        }
+    });
+    fs::write(
+        &path,
+        serde_json::to_vec(&legacy_backup).expect("serialize"),
+    )
+    .expect("settings file");
+    settings::validate(&path).expect("v0.6.1 backup settings remain restorable");
 }
 
 /// A snapshot is produced by `VACUUM INTO`, which may renumber the rowids the search indexes are

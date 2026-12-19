@@ -58,7 +58,7 @@ use tauri::AppHandle;
 
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
-    authorization::Principal, ingestion::payload::PreparedCapture, queries::knowledge_projection,
+    authorization::Principal, ingestion::contracts::PreparedCapture, queries::knowledge_projection,
 };
 
 #[derive(Default)]
