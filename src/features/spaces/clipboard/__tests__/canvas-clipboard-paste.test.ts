@@ -11,9 +11,9 @@ const clipboard = vi.hoisted(() => ({
   logWarn: vi.fn<(message: string) => Promise<void>>().mockResolvedValue(undefined),
 }));
 
-vi.mock("tauri-plugin-clipboard-api", () => ({
-  hasFiles: clipboard.hasFiles,
-  readFiles: clipboard.readFiles,
+vi.mock("../../../../foundation/desktop/clipboard", () => ({
+  hasDesktopClipboardFiles: clipboard.hasFiles,
+  readDesktopClipboardFiles: clipboard.readFiles,
 }));
 vi.mock("../image-import", () => ({ importSpaceClipboardImage: clipboard.importImage }));
 vi.mock("../../../../foundation/desktop/logger", () => ({

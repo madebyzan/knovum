@@ -7,7 +7,7 @@ import SpeechSegmentedTabs, { type UiSegmentedTabOption } from "../../../../../s
 const page = defineModel<string>({ required: true });
 const props = defineProps<{
   label: string;
-  items: readonly UiSegmentedTabOption[];
+  tabs: readonly UiSegmentedTabOption[];
   invalidPage?: string | undefined;
 }>();
 watch(
@@ -24,7 +24,7 @@ watch(
     <div
       class="sticky top-0 z-10 -mx-3 -mt-3 border-b border-stroke-divider bg-surface-overlay/90 px-3 py-1.5 backdrop-blur-md"
     >
-      <SpeechSegmentedTabs :label="label" :items="items" />
+      <SpeechSegmentedTabs :label="label" :items="tabs" />
     </div>
     <slot />
   </TabsRoot>

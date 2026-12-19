@@ -6,8 +6,8 @@ import { readSpaceClipboardHtml, writeSpaceClipboardDirect } from "../transfer";
 
 const clipboard = vi.hoisted(() => ({ writes: [] as string[] }));
 
-vi.mock("tauri-plugin-clipboard-api", () => ({
-  writeHtmlAndText: (html: string) => {
+vi.mock("../../../../foundation/desktop/clipboard", () => ({
+  writeDesktopClipboardHtml: (html: string) => {
     clipboard.writes.push(html);
     return Promise.resolve();
   },

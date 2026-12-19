@@ -16,7 +16,7 @@ it("retains script drafts across pages and hides inactive audition scopes", asyn
   const Host = defineComponent({
     components: { SpeechEditorTabs, SpeechEditorPage, Draft },
     setup: () => ({ page: shallowRef("script") }),
-    template: `<SpeechEditorTabs v-model="page" :items="[{ value: 'script', label: 'Script' }, { value: 'settings', label: 'Settings' }]" label="Editor">
+    template: `<SpeechEditorTabs v-model="page" :tabs="[{ value: 'script', label: 'Script' }, { value: 'settings', label: 'Settings' }]" label="Editor">
       <SpeechEditorPage value="script" :active="page"><Draft /></SpeechEditorPage>
       <SpeechEditorPage value="settings" :active="page"><p>Settings</p></SpeechEditorPage>
     </SpeechEditorTabs>`,
@@ -49,7 +49,7 @@ it("reveals the page containing invalid configuration", async () => {
     props: {
       modelValue: "script",
       label: "Editor",
-      items: [
+      tabs: [
         { value: "script", label: "Script" },
         { value: "settings", label: "Settings" },
       ],

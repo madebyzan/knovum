@@ -8,9 +8,9 @@ const mocks = vi.hoisted(() => ({
   invoke: vi.fn<() => Promise<{ path: string; sourceRevision: string }>>(),
 }));
 
-vi.mock("tauri-plugin-clipboard-api", () => ({
-  hasImage: mocks.hasImage,
-  readImageBinary: mocks.readImageBinary,
+vi.mock("../../../../foundation/desktop/clipboard", () => ({
+  hasDesktopClipboardImage: mocks.hasImage,
+  readDesktopClipboardImageBinary: mocks.readImageBinary,
 }));
 
 import { importSpaceClipboardImage } from "../image-import";
@@ -35,7 +35,7 @@ describe("clipboard image import", () => {
       path: "/spaces/assets/screenshot.png",
       sourceRevision: "sha256:image",
     });
-    expect(mocks.readImageBinary).toHaveBeenCalledWith("Uint8Array");
+    expect(mocks.readImageBinary).toHaveBeenCalledOnce();
     expect(mocks.invoke).toHaveBeenCalledWith("plugin:spaces|save_clipboard_image", {
       bytes: [137, 80, 78, 71],
     });

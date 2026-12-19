@@ -116,7 +116,7 @@ watchEffect(() =>
 <template>
   <SpeechEditorTabs
     v-model="page"
-    :items="pages"
+    :tabs="pages"
     :label="t('spaces.speech.project.editorSections')"
     :invalid-page="settingsInvalid ? 'settings' : undefined"
   >

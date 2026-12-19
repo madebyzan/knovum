@@ -19,8 +19,8 @@ const appendTarget = shallowRef<{ id: string; title: string }>();
 vi.mock("../../use-answer-capture", () => ({
   useAnswerCapture: () => ({ ...capture, canSave: computed(() => true), appendTarget }),
 }));
-vi.mock("tauri-plugin-clipboard-api", () => ({
-  writeText: vi.fn<(text: string) => Promise<void>>(() => Promise.resolve()),
+vi.mock("../../../../../foundation/desktop/clipboard", () => ({
+  writeDesktopClipboardText: vi.fn<(text: string) => Promise<void>>(() => Promise.resolve()),
 }));
 
 const ANSWER = "Revenue grew 12% in Q3 [C1].\n\nCosts were flat.";
