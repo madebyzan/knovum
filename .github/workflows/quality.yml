@@ -189,7 +189,7 @@ jobs:
     name: Linux AppImage launch smoke test
     needs: changes
     if: needs.changes.outputs.rust == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 180
     # The upstream v0.0.2 release predates the Linux archive. Use the verified repair
     # release for this PR's Linux validation while the runtime PR is being reviewed.

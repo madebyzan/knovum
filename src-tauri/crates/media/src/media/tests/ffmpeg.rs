@@ -1,4 +1,10 @@
-use super::stream_codec;
+use super::{platform_h264_encoder, stream_codec};
+
+#[cfg(target_os = "linux")]
+#[test]
+fn linux_uses_the_pinned_h264_encoder() {
+    assert_eq!(platform_h264_encoder(), Ok("libx264"));
+}
 
 #[test]
 fn a_stream_summary_names_its_codec() {

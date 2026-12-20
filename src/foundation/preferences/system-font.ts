@@ -6,6 +6,8 @@ export function systemSansFamily(): string {
       return "PingFang SC";
     case "windows":
       return "Microsoft YaHei UI";
+    case "linux":
+      return "Noto Sans";
     default:
       throw new Error("System font selection is unsupported on this platform");
   }

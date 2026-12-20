@@ -26,6 +26,23 @@ runs:
       with:
         install: "true"
         cache: ${{ inputs.cache }}
+    - name: Install Linux desktop build dependencies
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install --no-install-recommends --yes \
+          build-essential \
+          file \
+          libasound2-dev \
+          libayatana-appindicator3-dev \
+          libfuse2 \
+          libgtk-3-dev \
+          libssl-dev \
+          libwebkit2gtk-4.1-dev \
+          libxdo-dev \
+          librsvg2-dev \
+          patchelf
     # Out-of-tree Cargo builds (such as uv/maturin compiling Python extensions in a temporary cache
     # directory) cannot see rust-toolchain.toml. Align the runner default and export RUSTUP_TOOLCHAIN
     # once so every in-tree and out-of-tree build uses the exact pinned channel and its targets.

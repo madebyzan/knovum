@@ -51,7 +51,17 @@ pub(super) const VOICE_BRIDGE_ABI: i32 = 4;
 /// Library naming belongs here; inventory membership belongs to [`VerifiedRuntime`], which holds
 /// the manifest this process hashed. Nothing re-reads the manifest from disk after verification.
 pub(super) fn library(runtime: &VerifiedRuntime, name: &str) -> Result<PathBuf, String> {
-    let extension = if cfg!(windows) { "dll" } else { "dylib" };
+    let extension = if cfg!(windows) {
+        "dll"
+    } else if cfg!(target_os = "macos") {
+        "dylib"
+    } else if cfg!(target_os = "linux") {
+        "so"
+    } else {
+        return Err(format!(
+            "runtime_mismatch: unsupported library platform for {name}"
+        ));
+    };
     let relative = if name == "whisper" {
         format!(
             "compiled-libraries/whisper/{}{extension}",
