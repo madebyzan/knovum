@@ -115,7 +115,7 @@ runs:
       if: inputs.cache == 'true'
       with:
         path: ${{ steps.inference-cache.outputs.path }}
-        key: inference-runtime-${{ steps.inference-cache.outputs.target }}-${{ hashFiles('src-tauri/crates/inference-libraries/build.rs', 'src-tauri/crates/inference-libraries/build_support/**', 'src-tauri/build_support/artifact_fetch.rs') }}
+        key: inference-runtime-${{ steps.inference-cache.outputs.target }}-${{ hashFiles('src-tauri/crates/inference-runtime/build.rs', 'src-tauri/crates/inference-runtime/build_support/**', 'src-tauri/build_support/artifact_fetch.rs') }}
     # The desktop graph is 1300 crates including C/C++ suppliers (Protobuf, bindgen, Lance), which
     # costs 35-45 minutes per compile from cold. Only `Cargo.lock` changes that, so the dependency
     # artifacts are cached per platform and a failed job still publishes them.

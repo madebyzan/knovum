@@ -217,7 +217,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52d9 # v6.1.0
         with:
           path: ${{ runner.temp }}/knovum-media-cache/linux-x64
-          key: media-runtime-linux-x64-${{ hashFiles('src-tauri/crates/media-libraries/build.rs', 'src-tauri/crates/media-libraries/build_support/**', 'src-tauri/build_support/artifact_fetch.rs') }}
+          key: media-runtime-linux-x64-${{ hashFiles('src-tauri/crates/media-runtime/build.rs', 'src-tauri/crates/media-runtime/build_support/**', 'src-tauri/build_support/artifact_fetch.rs') }}
       - name: Remove stale AppImage bundle
         run: rm -rf src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/appimage
       - name: Build Linux AppImage
@@ -234,7 +234,7 @@ jobs:
 
   rust:
     name: Rust quality
-    needs: [changes, rust-static, rust-check]
+    needs: [changes, rust-static, rust-check, linux-appimage]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -244,12 +244,13 @@ jobs:
           RUST_CHANGED: ${{ needs.changes.outputs.rust }}
           STATIC_RESULT: ${{ needs.rust-static.result }}
           CHECK_RESULT: ${{ needs.rust-check.result }}
+          LINUX_RESULT: ${{ needs.linux-appimage.result }}
         run: |
           if [ "$RUST_CHANGED" != "true" ]; then
             echo "No Rust or desktop build inputs changed; Rust gates skipped."
             exit 0
           fi
-          if [ "$STATIC_RESULT" != "success" ] || [ "$CHECK_RESULT" != "success" ]; then
-            echo "::error::Required Rust gates did not succeed (rust-static=${STATIC_RESULT}, rust-check=${CHECK_RESULT})."
+          if [ "$STATIC_RESULT" != "success" ] || [ "$CHECK_RESULT" != "success" ] || [ "$LINUX_RESULT" != "success" ]; then
+            echo "::error::Required Rust gates did not succeed (rust-static=${STATIC_RESULT}, rust-check=${CHECK_RESULT}, linux-appimage=${LINUX_RESULT})."
             exit 1
           fi
