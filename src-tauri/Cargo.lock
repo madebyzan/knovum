@@ -6804,8 +6804,9 @@ dependencies = [
  "knovum-local-http",
  "knovum-local-resources",
  "knovum-media",
+ "knovum-spaces-db",
+ "knovum-spaces-knowledge",
  "knovum-sqlite",
- "knovum-vector-index",
  "libc",
  "log",
  "mime",
@@ -7143,6 +7144,48 @@ dependencies = [
 [[package]]
 name = "knovum-media-libraries"
 version = "0.1.0"
+
+[[package]]
+name = "knovum-spaces-db"
+version = "0.6.1"
+dependencies = [
+ "knovum-foundation-core",
+ "knovum-local-resources",
+ "knovum-sqlite",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "ts-rs",
+]
+
+[[package]]
+name = "knovum-spaces-knowledge"
+version = "0.6.1"
+dependencies = [
+ "fnv",
+ "hex",
+ "knovum-ai",
+ "knovum-documents",
+ "knovum-foundation-core",
+ "knovum-inference-contracts",
+ "knovum-local-resources",
+ "knovum-media",
+ "knovum-spaces-db",
+ "knovum-vector-index",
+ "log",
+ "pulldown-cmark",
+ "schemars 1.2.2",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "tokio",
+ "tokio-util",
+ "ts-rs",
+ "url",
+ "uuid",
+]
 
 [[package]]
 name = "knovum-sqlite"

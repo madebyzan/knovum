@@ -45,7 +45,7 @@ async fn reclaim(app: &AppHandle) -> Result<(), String> {
     let mut tx = db::begin_write(pool).await?;
     let asset_candidates = reclaim_in_transaction(&mut tx).await?;
     tx.commit().await.map_err(db::sql_error)?;
-    knowledge::retrieval::invalidation_outbox::settle(app, pool).await;
+    knowledge::retrieval::invalidation_outbox::settle(&knowledge::runtime(app), pool).await;
     let removable = assets::unreferenced_paths(pool, asset_candidates).await?;
     assets::commands::remove_assets(app.clone(), removable)
         .await

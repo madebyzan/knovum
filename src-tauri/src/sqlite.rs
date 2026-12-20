@@ -1,7 +1,7 @@
 use sqlx::SqlitePool;
 use tauri::{AppHandle, Runtime};
 
-pub use knovum_sqlite::{optimize, row_to_json, rows_to_json};
+pub use knovum_sqlite::{row_to_json, rows_to_json};
 
 use crate::foundation::tauri_paths::{TauriAppPaths, TauriMaintenanceGate};
 

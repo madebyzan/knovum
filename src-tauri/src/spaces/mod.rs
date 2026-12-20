@@ -11,12 +11,27 @@ pub(crate) mod command_registry;
 pub(crate) mod commands;
 pub(crate) mod conversations;
 pub(crate) mod db;
+#[cfg(test)]
+#[path = "tests/db_upgrades.rs"]
+mod db_upgrades_tests;
 pub(crate) mod derivation;
 pub(crate) mod enrichment;
 pub(crate) mod export;
 pub(crate) mod external_conversations;
 pub(crate) mod ingestion;
 pub(crate) mod knowledge;
+#[cfg(test)]
+#[path = "tests/knowledge_enrichment_persistence.rs"]
+mod knowledge_enrichment_persistence_tests;
+#[cfg(test)]
+#[path = "tests/knowledge_evidence.rs"]
+mod knowledge_evidence_tests;
+#[cfg(test)]
+#[path = "tests/knowledge/mod.rs"]
+mod knowledge_integration_tests;
+#[cfg(test)]
+#[path = "tests/knowledge_wikilinks.rs"]
+mod knowledge_wikilinks_tests;
 pub(crate) mod nodes;
 pub(crate) mod package;
 mod previews;
@@ -29,7 +44,7 @@ pub(crate) mod speech_studio;
 pub(crate) mod structure;
 #[cfg(test)]
 pub(crate) mod test_fixtures;
-pub(crate) mod video_edit_model;
+pub(crate) use knovum_spaces_knowledge::video_edit_model;
 pub(crate) mod voice_library;
 
 pub(crate) use recovery::ready as await_runtime;

@@ -6,8 +6,6 @@ use sqlx::{
 };
 use std::{collections::BTreeMap, path::Path};
 
-static SPACES: Migrator = sqlx::migrate!("src/spaces/db/migrations");
-
 pub const DATABASES: &[(&str, &str)] = &[
     ("spaces.db", "data/config/spaces.db"),
     ("extensions.db", "data/config/extensions.db"),
@@ -16,7 +14,7 @@ pub const DATABASES: &[(&str, &str)] = &[
 
 pub(super) fn migrator(name: &str) -> &'static Migrator {
     match name {
-        "spaces.db" => &SPACES,
+        "spaces.db" => knovum_spaces_db::migrator(),
         "extensions.db" => knovum_extensions::migrator(),
         "ai-usage.db" => knovum_ai::usage_migrator(),
         _ => unreachable!("database names are static"),

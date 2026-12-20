@@ -18,7 +18,8 @@ pub async fn get_knowledge_index_state<R: Runtime>(
     app: AppHandle<R>,
     space_id: String,
 ) -> Result<KnowledgeIndexState, AppError> {
-    Ok(retrieval::index_state::read(&app, &space_id).await?)
+    let runtime = crate::spaces::knowledge::runtime(&app);
+    Ok(retrieval::index_state::read(&runtime, &space_id).await?)
 }
 
 /// Indexing a Space is long Rust work and a Space has one pass at a time, so the Space names it:
@@ -30,7 +31,8 @@ pub async fn index_knowledge<R: Runtime>(
     node_ids: Option<Vec<String>>,
     on_progress: Channel<KnowledgeIndexingProgress>,
 ) -> Result<KnowledgeRetrievalIndexOutput, AppError> {
-    match retrieval::index_space(app, space_id, node_ids, &mut |progress| {
+    let runtime = crate::spaces::knowledge::runtime(&app);
+    match retrieval::index_space(runtime, space_id, node_ids, &mut |progress| {
         let _ = on_progress.send(progress);
     })
     .await

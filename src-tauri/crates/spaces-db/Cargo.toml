@@ -1,0 +1,22 @@
+[package]
+name = "knovum-spaces-db"
+version = "0.6.1"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+knovum-foundation-core = { workspace = true }
+knovum-sqlite = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sqlx = { workspace = true }
+tokio = { workspace = true }
+ts-rs = { workspace = true }
+
+[dev-dependencies]
+knovum-local-resources = { workspace = true }
+
+[lints]
+workspace = true

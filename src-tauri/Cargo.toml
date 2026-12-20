@@ -11,6 +11,8 @@ members = [
   "crates/vector-index",
   "crates/extensions",
   "crates/ai",
+  "crates/spaces-db",
+  "crates/spaces-knowledge",
   "crates/inference-contracts",
   "crates/inference-worker",
   "crates/inference-libraries",
@@ -40,6 +42,8 @@ knovum-sqlite = { path = "crates/sqlite" }
 knovum-vector-index = { path = "crates/vector-index" }
 knovum-extensions = { path = "crates/extensions" }
 knovum-ai = { path = "crates/ai" }
+knovum-spaces-db = { path = "crates/spaces-db" }
+knovum-spaces-knowledge = { path = "crates/spaces-knowledge" }
 knovum-media-libraries = { path = "crates/media-libraries" }
 knovum-inference-libraries = { path = "crates/inference-libraries" }
 knovum-inference-contracts = { path = "crates/inference-contracts" }
@@ -151,9 +155,10 @@ knovum-external-agents = { workspace = true }
 knovum-local-resources = { workspace = true }
 knovum-media = { workspace = true }
 knovum-sqlite = { workspace = true }
-knovum-vector-index = { workspace = true }
 knovum-extensions = { workspace = true }
 knovum-ai = { workspace = true }
+knovum-spaces-db = { workspace = true }
+knovum-spaces-knowledge = { workspace = true }
 dunce = { workspace = true }
 knovum-inference-contracts = { workspace = true }
 tauri = { version = "~2.12.7", features = ["protocol-asset", "tray-icon", "unstable"] }

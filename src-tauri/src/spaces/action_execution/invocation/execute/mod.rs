@@ -82,8 +82,11 @@ pub(crate) async fn invoke_with_app(
                     crate::spaces::runs::announce_change();
                 }
                 if settles_retrieval {
-                    crate::spaces::knowledge::retrieval::invalidation_outbox::settle(app, pool)
-                        .await;
+                    crate::spaces::knowledge::retrieval::invalidation_outbox::settle(
+                        &crate::spaces::knowledge::runtime(app),
+                        pool,
+                    )
+                    .await;
                 }
             }
             Ok(outcome)

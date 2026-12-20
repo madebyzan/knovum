@@ -152,8 +152,9 @@ async fn retrieve(
     request: &GenerateGroundedDocumentRequest,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<Vec<Value>, AppError> {
+    let runtime = crate::spaces::knowledge::runtime(app);
     crate::spaces::knowledge::retrieval::rebuild::prepare_space_index(
-        app,
+        &runtime,
         &request.space_id,
         Some(source_inputs::node_ids(&request.inputs)),
         &request.id,
@@ -161,7 +162,7 @@ async fn retrieve(
     )
     .await?;
     let retrieval = hybrid::search(
-        app,
+        &runtime,
         HybridSearchRequest {
             semantic: true,
             space_id: Some(request.space_id.clone()),

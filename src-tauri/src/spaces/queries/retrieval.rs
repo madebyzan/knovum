@@ -10,10 +10,11 @@ pub async fn search_knowledge_hybrid<R: Runtime>(
     request: retrieval::hybrid::HybridSearchRequest,
 ) -> Result<retrieval::hybrid::HybridSearchResponse, AppError> {
     let (cancellation, _lease) = retrieval::search_control::acquire(job_id)?;
+    let runtime = crate::spaces::knowledge::runtime(&app);
     Ok(tokio::select! {
         biased;
         _ = cancellation.cancelled() => Err("knowledge-search-cancelled".to_owned()),
-        retrieved_chunks = retrieval::hybrid::search(&app, request, &cancellation) => retrieved_chunks,
+        retrieved_chunks = retrieval::hybrid::search(&runtime, request, &cancellation) => retrieved_chunks,
     }?)
 }
 
@@ -23,5 +24,6 @@ pub async fn list_related_content<R: Runtime>(
     space_id: String,
     node_id: String,
 ) -> Result<retrieval::related::RelatedContentResponse, AppError> {
-    Ok((retrieval::related::list(&app, &space_id, &node_id).await)?)
+    let runtime = crate::spaces::knowledge::runtime(&app);
+    Ok((retrieval::related::list(&runtime, &space_id, &node_id).await)?)
 }

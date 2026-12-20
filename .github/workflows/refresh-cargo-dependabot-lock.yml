@@ -33,7 +33,7 @@ jobs:
       - name: Verify only the lockfile changed
         run: |
           git diff --check
-          git diff --exit-code -- src-tauri/Cargo.toml src-tauri/crates/inference-worker/Cargo.toml
+          git diff --exit-code -- src-tauri/Cargo.toml 'src-tauri/crates/*/Cargo.toml' 'src-tauri/tools/*/Cargo.toml'
       - name: Commit lockfile when it changed
         run: |
           if git diff --quiet -- src-tauri/Cargo.lock; then

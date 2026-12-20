@@ -26,7 +26,7 @@ Follow this exact touchpoint sequence to avoid multi-minute Cargo rebuild loops 
 
 ## 3. SQLite Database Lifecycle
 
-- **Shipped databases** (e.g., `src-tauri/src/spaces/db/migrations/`): strictly append-only; never edit, rename, or delete a shipped `.sql` file, and add upgrade coverage in `src-tauri/src/spaces/db/tests/upgrades.rs`.
+- **Shipped databases** (e.g., `src-tauri/src/spaces/db/migrations/`): strictly append-only; never edit, rename, or delete a shipped `.sql` file, and add upgrade coverage in `src-tauri/src/spaces/tests/db_upgrades.rs`.
 - **Unreleased brand-new feature DBs** (not yet shipped to users): keep a single clean `0001_<feature>.sql` schema while iterating locally; delete only the local dev DB file if its schema changes pre-release.
 
 ## 4. Settings Pane Registration

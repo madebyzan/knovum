@@ -1381,6 +1381,31 @@ fn cargo_dependency_boundaries_hold() {
         &["tauri", "lancedb", "genai"],
     );
     assert_crate_forbids("crates/ai/Cargo.toml", &["tauri", "lancedb", "gix"]);
+    assert_crate_forbids(
+        "crates/spaces-db/Cargo.toml",
+        &[
+            "tauri",
+            "knovum-local-http",
+            "knovum-vector-index",
+            "knovum-ai",
+            "knovum-extensions",
+            "lancedb",
+            "genai",
+            "gix",
+        ],
+    );
+    assert_crate_forbids(
+        "crates/spaces-knowledge/Cargo.toml",
+        &[
+            "tauri",
+            "knovum-extensions",
+            "lancedb",
+            "arrow-array",
+            "arrow-schema",
+            "gix",
+            "genai",
+        ],
+    );
 
     let host_toml =
         fs::read_to_string(manifest_dir.join("Cargo.toml")).expect("read host Cargo.toml");
@@ -1415,6 +1440,7 @@ fn cargo_dependency_boundaries_hold() {
                     | "lancedb"
                     | "arrow-array"
                     | "arrow-schema"
+                    | "knovum-vector-index"
                     | "gix"
                     | "sse-stream"
                     | "yaml-rust2"

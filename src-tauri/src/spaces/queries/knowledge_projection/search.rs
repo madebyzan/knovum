@@ -66,7 +66,8 @@ pub(crate) async fn embed_search_query(
     }
     let first_indexed = active_space?;
     let cancel = tokio_util::sync::CancellationToken::new();
-    match retrieval::search::embed_query(app, trimmed, first_indexed, &cancel).await {
+    let runtime = crate::spaces::knowledge::runtime(app);
+    match retrieval::search::embed_query(&runtime, trimmed, first_indexed, &cancel).await {
         Ok(vector) => Some(vector),
         Err(error) => {
             log::warn!(
@@ -118,13 +119,14 @@ pub(crate) async fn search_knowledge_hybrid_with_vector(
     if active_generation.is_none() {
         return Ok(finalize_search_output(lexical, limit as usize, filter.mode));
     }
+    let runtime = crate::spaces::knowledge::runtime(app);
     let owned_vector;
     let vector = if let Some(shared) = precomputed_vector {
         shared
     } else {
         let cancel = tokio_util::sync::CancellationToken::new();
         owned_vector = match retrieval::search::embed_query(
-            app,
+            &runtime,
             filter.query.trim(),
             space_id,
             &cancel,
@@ -143,7 +145,7 @@ pub(crate) async fn search_knowledge_hybrid_with_vector(
     };
     let node_ids = non_empty(resolved_node_ids.as_deref());
     let semantic_raw = match retrieval::search::search_semantic_vector(
-        app,
+        &runtime,
         space_id,
         vector,
         node_ids,

@@ -135,7 +135,11 @@ pub(crate) async fn discard_pending_content<R: Runtime>(
     )
     .await?;
     tx.commit().await.map_err(db::sql_error)?;
-    crate::spaces::knowledge::retrieval::invalidation_outbox::settle(app, pool).await;
+    crate::spaces::knowledge::retrieval::invalidation_outbox::settle(
+        &crate::spaces::knowledge::runtime(app),
+        pool,
+    )
+    .await;
     Ok(response)
 }
 

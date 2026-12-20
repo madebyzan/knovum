@@ -16,7 +16,9 @@ pub(super) fn start(app: AppHandle) {
         match ready(&app).await {
             Ok(()) => {
                 super::runs::start_scheduler(app.clone(), dispatch::hooks());
-                super::knowledge::retrieval::retired_generations::start(app.clone());
+                super::knowledge::retrieval::retired_generations::start(super::knowledge::runtime(
+                    &app,
+                ));
                 super::enrichment::jobs::scheduler::start(app.clone());
                 super::structure::reclamation::start(app.clone());
                 super::conversations::recover_tasks(app.clone());
@@ -51,7 +53,8 @@ async fn recover(app: &AppHandle) -> Result<(), String> {
         super::db::pool(app),
     )?;
     super::derivation::image_operations::discard_interrupted(app)?;
-    super::knowledge::retrieval::invalidation_outbox::drain(app, pool).await?;
+    super::knowledge::retrieval::invalidation_outbox::drain(&super::knowledge::runtime(app), pool)
+        .await?;
     super::enrichment::recovery::reconcile_interrupted_work(app).await?;
     super::assets::import::mcp_resource::discard_interrupted(app)?;
     super::speech_studio::reconcile_interrupted(app).await?;

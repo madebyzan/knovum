@@ -1,0 +1,36 @@
+[package]
+name = "knovum-spaces-knowledge"
+version = "0.6.1"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+fnv = { workspace = true }
+hex = { workspace = true }
+knovum-ai = { workspace = true }
+knovum-documents = { workspace = true }
+knovum-foundation-core = { workspace = true }
+knovum-local-resources = { workspace = true }
+knovum-media = { workspace = true }
+knovum-spaces-db = { workspace = true }
+knovum-vector-index = { workspace = true }
+log = { workspace = true }
+pulldown-cmark = { workspace = true }
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+sqlx = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+ts-rs = { workspace = true }
+url = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+knovum-inference-contracts = { workspace = true }
+
+[lints]
+workspace = true
