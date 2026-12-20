@@ -36,6 +36,7 @@ fn main() {
     println!("cargo:rerun-if-changed=build_support");
     println!("cargo:rerun-if-changed=../../build_support/artifact_fetch.rs");
     println!("cargo:rerun-if-env-changed=KNOVUM_INFERENCE_CACHE_DIR");
+    println!("cargo:rerun-if-env-changed=KNOVUM_INFERENCE_RUNTIME_BASE_URL");
     let target = std::env::var("TARGET").unwrap();
     let platform = match target.as_str() {
         "aarch64-apple-darwin" => "macos-arm64",

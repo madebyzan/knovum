@@ -5,7 +5,7 @@ use crate::artifact_fetch;
 
 pub const VERSION: &str = "v0.0.2";
 
-const BASE_URL: &str =
+const DEFAULT_BASE_URL: &str =
     "https://github.com/madebyzan/knovum-inference-runtime/releases/download/v0.0.2";
 
 pub struct Asset {
@@ -29,7 +29,7 @@ pub fn asset(platform: &str) -> Asset {
         },
         "linux-x64" => Asset {
             filename: "knovum-inference-runtime-v0.0.2-linux-x64.tar.gz",
-            sha256: "93433c12b863fa49b3f9f2f2f88193fa3f635ce36bb5cb01199670650777afa2",
+            sha256: "4478a7b090e50415f1a52a0caac6a7e71c07545a390ff4d38b078ab08e95e8dd",
         },
         _ => panic!("Unsupported prebuilt inference platform: {platform}"),
     }
@@ -37,7 +37,9 @@ pub fn asset(platform: &str) -> Asset {
 
 pub fn install_prebuilt_archive(platform: &str, root: &Path) {
     let asset = asset(platform);
-    let url = format!("{BASE_URL}/{}", asset.filename);
+    let base_url = std::env::var("KNOVUM_INFERENCE_RUNTIME_BASE_URL")
+        .unwrap_or_else(|_| DEFAULT_BASE_URL.to_owned());
+    let url = format!("{base_url}/{}", asset.filename);
     let archive = root
         .parent()
         .expect("OUT_DIR owns the runtime install tree")
