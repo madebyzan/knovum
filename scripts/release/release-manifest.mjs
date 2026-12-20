@@ -88,20 +88,13 @@ function stagePlatformAssets(spec, context) {
   }
 
   if (spec.updaterKind === "linux-appimage") {
-    const archive = findSingleFile(
-      files,
-      (file) => /\.AppImage\.tar\.gz$/i.test(file),
-      `${spec.platform} updater archive`,
-    );
     const sig = findSingleFile(
       files,
-      (file) => /\.AppImage\.tar\.gz\.sig$/i.test(file),
+      (file) => basename(file) === `${installerName}.sig`,
       `${spec.platform} updater signature`,
     );
-    const archiveName = `${PRODUCT_NAME}_${context.version}_${spec.archSuffix}.AppImage.tar.gz`;
-    copyFileSync(archive, join(context.outputDir, archiveName));
-    copyFileSync(sig, join(context.outputDir, `${archiveName}.sig`));
-    return { updaterAsset: archiveName, signature: readFileSync(sig, "utf8").trim() };
+    copyFileSync(sig, join(context.outputDir, `${installerName}.sig`));
+    return { updaterAsset: installerName, signature: readFileSync(sig, "utf8").trim() };
   }
 
   const sig = findSingleFile(

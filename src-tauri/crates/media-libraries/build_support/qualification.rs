@@ -2,8 +2,6 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
-use crate::supplier;
-
 const REQUIRED_FILTERS: &[&str] = &[
     "subtitles",
     "astats",
@@ -199,12 +197,12 @@ fn verify_platform_dependencies(executable: &Path) {
     );
 }
 
-pub fn verify(root: &Path, executable: &Path, windows: bool) {
+pub fn verify(root: &Path, executable: &Path, windows: bool, version_prefix: &str) {
     verify_platform_dependencies(executable);
     let exe = executable.to_str().expect("FFmpeg path must be UTF-8");
     let version = run_capture(exe, &["-version"]);
     assert!(
-        version.contains(&format!("ffmpeg version {}", supplier::VERSION)),
+        version.contains(&format!("ffmpeg version {version_prefix}")),
         "FFmpeg version differs from its source record"
     );
     let buildconf = run_capture(exe, &["-hide_banner", "-buildconf"]);

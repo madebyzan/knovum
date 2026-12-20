@@ -88,13 +88,14 @@ fn install_media(out_dir: &Path, root: &Path, platform: &str, windows: bool) {
         .expect("Extracted FFmpeg notice must be copyable");
     }
 
-    qualification::verify(root, &executable, windows);
+    qualification::verify(root, &executable, windows, spec.version_prefix);
     let _ = fs::remove_file(&archive);
     let _ = fs::remove_dir_all(&staging);
 }
 
 fn main() {
-    println!("cargo:rerun-if-changed=build_support");
+    println!("cargo:rerun-if-changed=build_support/qualification.rs");
+    println!("cargo:rerun-if-changed=build_support/supplier.rs");
     println!("cargo:rerun-if-changed=../../build_support/artifact_fetch.rs");
     println!("cargo:rerun-if-changed=../../build_support/windows-system-libraries.json");
     println!("cargo:rerun-if-env-changed=KNOVUM_MEDIA_CACHE_DIR");

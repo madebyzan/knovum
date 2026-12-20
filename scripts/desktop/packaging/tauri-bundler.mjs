@@ -123,6 +123,8 @@ function verifyLinuxBundles(repository, bundleDirectory, context) {
       const fileType = execFileSync("file", ["--brief", path], { encoding: "utf8" });
       if (!fileType.includes("ELF") && !fileType.includes("AppImage"))
         throw new Error(`${name} is not an ELF AppImage: ${fileType.trim()}`);
+      if (context.production && !readdirSync(join(bundleDirectory, format)).includes(`${name}.sig`))
+        throw new Error(`No updater signature was produced for ${name}`);
     }
   }
 }

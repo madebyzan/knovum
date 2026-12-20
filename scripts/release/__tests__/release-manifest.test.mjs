@@ -36,8 +36,7 @@ test("stageReleaseAssets normalizes macOS archives, builds latest.json, and writ
     writeFileSync(join(inputDir, "release-windows-x86_64/nsis/Knovum_1.2.3_x64-setup.exe.sig"), "win-sig\n");
     mkdirSync(join(inputDir, "release-linux-x86_64/appimage"), { recursive: true });
     writeFileSync(join(inputDir, "release-linux-x86_64/appimage/Knovum_1.2.3_amd64.AppImage"), "linux-appimage");
-    writeFileSync(join(inputDir, "release-linux-x86_64/appimage/Knovum_1.2.3_amd64.AppImage.tar.gz"), "linux-tar");
-    writeFileSync(join(inputDir, "release-linux-x86_64/appimage/Knovum_1.2.3_amd64.AppImage.tar.gz.sig"), "linux-sig\n");
+    writeFileSync(join(inputDir, "release-linux-x86_64/appimage/Knovum_1.2.3_amd64.AppImage.sig"), "linux-sig\n");
 
     const staged = stageReleaseAssets({
       root,
@@ -71,14 +70,14 @@ test("stageReleaseAssets normalizes macOS archives, builds latest.json, and writ
     );
     assert.equal(
       staged.manifest.platforms["linux-x86_64"].url,
-      "https://github.com/madebyzan/knovum/releases/download/v1.2.3/Knovum_1.2.3_amd64.AppImage.tar.gz",
+      "https://github.com/madebyzan/knovum/releases/download/v1.2.3/Knovum_1.2.3_amd64.AppImage",
     );
 
     const checksums = readFileSync(join(outputDir, "SHA256SUMS.txt"), "utf8");
     assert.match(checksums, /Knovum_1\.2\.3_aarch64\.app\.tar\.gz/u);
     assert.match(checksums, /Knovum_1\.2\.3_x64\.app\.tar\.gz/u);
     assert.match(checksums, /Knovum_1\.2\.3_x64-setup\.exe/u);
-    assert.match(checksums, /Knovum_1\.2\.3_amd64\.AppImage\.tar\.gz/u);
+    assert.match(checksums, /Knovum_1\.2\.3_amd64\.AppImage/u);
     assert.match(checksums, /latest\.json/u);
   } finally {
     rmSync(root, { recursive: true, force: true });
