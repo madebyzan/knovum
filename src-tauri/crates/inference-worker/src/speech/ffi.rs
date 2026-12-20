@@ -78,6 +78,10 @@ pub(super) fn library(runtime: &VerifiedRuntime, name: &str) -> Result<PathBuf, 
 }
 
 pub(super) fn ggml_library(runtime: &VerifiedRuntime) -> Result<PathBuf, String> {
+    runtime.member(&format!("compiled-libraries/whisper/{}", ggml_name()?))
+}
+
+fn ggml_name() -> Result<&'static str, String> {
     let name = if cfg!(windows) {
         "ggml.dll"
     } else if cfg!(target_os = "macos") {
@@ -87,7 +91,7 @@ pub(super) fn ggml_library(runtime: &VerifiedRuntime) -> Result<PathBuf, String>
     } else {
         return Err("runtime_mismatch: unsupported library platform for ggml".into());
     };
-    runtime.member(&format!("compiled-libraries/whisper/{name}"))
+    Ok(name)
 }
 
 /// Loads the pinned Sherpa C API from the verified runtime and establishes its supplier version.
@@ -123,6 +127,15 @@ pub(super) fn load(path: &std::path::Path) -> Result<libloading::Library, String
 
 pub(super) fn string(value: &str) -> Result<CString, String> {
     CString::new(value).map_err(|_| "invalid_input: C string contains a zero byte".into())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn linux_ggml_uses_the_shared_object_name() {
+        assert_eq!(super::ggml_name().unwrap(), "libggml.so");
+    }
 }
 
 #[cfg(windows)]
