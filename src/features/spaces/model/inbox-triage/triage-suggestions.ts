@@ -1,0 +1,186 @@
+import type { KnowledgeMatchResponse } from "../../../../shared/contracts/generated/spaces/KnowledgeMatchResponse";
+import type { KnowledgeObjectMatch } from "../../../../shared/contracts/generated/spaces/KnowledgeObjectMatch";
+import type { QuickCaptureDestination } from "../../../../shared/contracts/generated/spaces/QuickCaptureDestination";
+import type { QuickCaptureSection } from "../../../../shared/contracts/generated/spaces/QuickCaptureSection";
+import type { RelationKind } from "../../../../shared/contracts/generated/spaces/RelationKind";
+import { SYSTEM_OBJECT_TYPE_IDS } from "../knowledge/object-types";
+import type { SpaceCanvasNode } from "../nodes/canvas-node";
+
+interface InboxTriageCandidateRelation {
+  readonly targetNodeId: string;
+  readonly targetTitle: string;
+  readonly objectTypeId: string;
+  readonly relationKind: RelationKind;
+}
+
+export interface InboxTriageSuggestion {
+  readonly nodeId: string;
+  readonly nodeTitle: string;
+  readonly nodeKind: SpaceCanvasNode["data"]["kind"];
+  readonly targetSpaceId: string;
+  readonly targetSpaceTitle: string;
+  readonly targetSectionId?: string | undefined;
+  readonly availableSections: readonly QuickCaptureSection[];
+  readonly confidenceScore: number;
+  readonly matchedEvidenceTitle?: string | undefined;
+  readonly candidateRelation?: InboxTriageCandidateRelation | undefined;
+  readonly attachRelation: boolean;
+  readonly selected: boolean;
+}
+
+const OBJECT_MATCH_SPACE_BOOST = 0.65;
+
+export function extractInboxNodeQueryText(node: SpaceCanvasNode): {
+  readonly title: string;
+  readonly text: string;
+  readonly url?: string | undefined;
+} {
+  const data = node.data;
+  const title = data.title.trim();
+  if (data.kind === "markdown") return { title, text: data.text.trim().slice(0, 600) };
+  if (data.kind === "note") return { title, text: data.plainText.trim().slice(0, 600) };
+  if (data.kind === "website") {
+    return {
+      title,
+      text: (data.description ?? data.contentPreview ?? "").trim().slice(0, 600),
+      url: data.url,
+    };
+  }
+  if (data.kind === "object") {
+    const values = Object.values(data.properties)
+      .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
+      .join(" ");
+    return { title, text: values.slice(0, 600) };
+  }
+  return { title, text: title };
+}
+
+export function suggestedRelationKindForObject(objectTypeId: string): RelationKind {
+  if (objectTypeId === SYSTEM_OBJECT_TYPE_IDS.question) return "answers";
+  if (objectTypeId === SYSTEM_OBJECT_TYPE_IDS.claim || objectTypeId === SYSTEM_OBJECT_TYPE_IDS.decision) {
+    return "supports";
+  }
+  return "related";
+}
+
+function pickCandidateRelationForSpace(
+  spaceId: string,
+  objects: readonly KnowledgeObjectMatch[],
+): InboxTriageCandidateRelation | undefined {
+  const match = objects.find((item) => item.spaceId === spaceId);
+  if (!match) return undefined;
+  return {
+    targetNodeId: match.nodeId,
+    targetTitle: match.title,
+    objectTypeId: match.objectTypeId,
+    relationKind: suggestedRelationKindForObject(match.objectTypeId),
+  };
+}
+
+interface SpaceScoreAccumulator {
+  readonly scores: Map<string, number>;
+  readonly topMatchTitleBySpace: Map<string, string>;
+}
+
+function accumulateSpaceMatch(
+  acc: SpaceScoreAccumulator,
+  spaceId: string,
+  title: string,
+  weight: number,
+): void {
+  acc.scores.set(spaceId, (acc.scores.get(spaceId) ?? 0) + weight);
+  if (!acc.topMatchTitleBySpace.has(spaceId)) {
+    acc.topMatchTitleBySpace.set(spaceId, title);
+  }
+}
+
+function scoreDestinationSpaces(
+  matchResponse: KnowledgeMatchResponse,
+  candidateSpaceIds: ReadonlySet<string>,
+): SpaceScoreAccumulator {
+  const acc: SpaceScoreAccumulator = {
+    scores: new Map<string, number>(),
+    topMatchTitleBySpace: new Map<string, string>(),
+  };
+
+  for (const related of matchResponse.related) {
+    if (!candidateSpaceIds.has(related.spaceId)) continue;
+    const weight = Number.isFinite(related.score) && related.score > 0 ? related.score : 0.35;
+    accumulateSpaceMatch(acc, related.spaceId, related.title, weight);
+  }
+
+  for (const obj of matchResponse.objects) {
+    if (!candidateSpaceIds.has(obj.spaceId)) continue;
+    accumulateSpaceMatch(acc, obj.spaceId, obj.title, OBJECT_MATCH_SPACE_BOOST);
+  }
+
+  return acc;
+}
+
+export interface BuildInboxTriageSuggestionInput {
+  readonly node: SpaceCanvasNode;
+  readonly matchResponse: KnowledgeMatchResponse;
+  readonly destinations: readonly QuickCaptureDestination[];
+  readonly inboxSpaceId: string;
+}
+
+export function buildInboxTriageSuggestion(
+  input: BuildInboxTriageSuggestionInput,
+): InboxTriageSuggestion | undefined {
+  const targetDestinations = input.destinations.filter(
+    (destination) => destination.kind !== "inbox" && destination.spaceId !== input.inboxSpaceId,
+  );
+  if (!targetDestinations.length) return undefined;
+
+  const destinationIds = new Set(targetDestinations.map((item) => item.spaceId));
+  const { scores, topMatchTitleBySpace } = scoreDestinationSpaces(input.matchResponse, destinationIds);
+
+  let best = targetDestinations[0]!;
+  let bestScore = scores.get(best.spaceId) ?? 0;
+  for (const candidate of targetDestinations.slice(1)) {
+    const score = scores.get(candidate.spaceId) ?? 0;
+    if (score > bestScore) {
+      best = candidate;
+      bestScore = score;
+    }
+  }
+
+  const candidateRelation = pickCandidateRelationForSpace(best.spaceId, input.matchResponse.objects);
+  return {
+    nodeId: input.node.id,
+    nodeTitle: input.node.data.title.trim() || input.node.id,
+    nodeKind: input.node.data.kind,
+    targetSpaceId: best.spaceId,
+    targetSpaceTitle: best.title,
+    targetSectionId: undefined,
+    availableSections: best.sections,
+    confidenceScore: Math.round(bestScore * 100) / 100,
+    matchedEvidenceTitle: topMatchTitleBySpace.get(best.spaceId),
+    candidateRelation,
+    attachRelation: Boolean(candidateRelation),
+    selected: bestScore > 0,
+  };
+}
+
+export function retargetInboxTriageSuggestion(
+  suggestion: InboxTriageSuggestion,
+  nextSpaceId: string,
+  destinations: readonly QuickCaptureDestination[],
+  matchResponse?: KnowledgeMatchResponse,
+): InboxTriageSuggestion {
+  const destination = destinations.find((item) => item.spaceId === nextSpaceId);
+  if (!destination) return suggestion;
+  const candidateRelation = matchResponse
+    ? pickCandidateRelationForSpace(destination.spaceId, matchResponse.objects)
+    : undefined;
+  return {
+    ...suggestion,
+    targetSpaceId: destination.spaceId,
+    targetSpaceTitle: destination.title,
+    targetSectionId: undefined,
+    availableSections: destination.sections,
+    candidateRelation,
+    attachRelation: Boolean(candidateRelation),
+    selected: true,
+  };
+}

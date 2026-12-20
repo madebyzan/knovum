@@ -28,5 +28,9 @@
   "quickCapture": {
     "label": "Schnellerfassung",
     "description": "Öffnet das schwebende Schnellerfassungsfenster aus jeder App."
+  },
+  "voiceToInbox": {
+    "label": "Sprache an Posteingang",
+    "description": "Globales Push-to-Talk: zum Aufnehmen halten, beim Loslassen lokal transkribieren und direkt im Posteingang speichern."
   }
 }

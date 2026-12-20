@@ -16,7 +16,8 @@
     "localResourceUnavailable": "The local transcription model could not be prepared, so recording did not start. Check the dictation resources and try again.",
     "audioCaptureFailed": "Audio capture failed while recording. Check the selected microphone and try again.",
     "dictationTargetUnavailable": "The application to dictate into is no longer available. Focus the target window and try again.",
-    "dictationAudioCacheFailed": "The recorded audio could not be cached on disk, so nothing was transcribed. Check the available disk space and try again."
+    "dictationAudioCacheFailed": "The recorded audio could not be cached on disk, so nothing was transcribed. Check the available disk space and try again.",
+    "inboxCaptureFailed": "Could not save the voice note to Inbox. The recognized text is preserved below."
   },
   "result": {
     "title": "Dictation result",
@@ -25,5 +26,7 @@
     "copy": "Copy text",
     "copied": "Dictation copied"
   },
-  "preparingResources": "Preparing local resources for dictation…"
+  "preparingResources": "Preparing local resources for dictation…",
+  "recordingToInbox": "Recording voice note to Inbox… release to save",
+  "savedToInbox": "Voice note saved to Inbox"
 }

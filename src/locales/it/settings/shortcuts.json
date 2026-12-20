@@ -28,5 +28,9 @@
   "quickCapture": {
     "label": "Acquisizione rapida",
     "description": "Apri la finestra mobile di acquisizione rapida da qualsiasi app."
+  },
+  "voiceToInbox": {
+    "label": "Voce nella Posta in arrivo",
+    "description": "Premi per parlare ovunque: rilascia per trascrivere in locale e salvare silenziosamente nella Posta in arrivo."
   }
 }

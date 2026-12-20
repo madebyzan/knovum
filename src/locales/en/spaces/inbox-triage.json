@@ -1,0 +1,17 @@
+{
+  "suggestButton": "Suggest destinations",
+  "title": "Assisted Inbox triage",
+  "description": "Review locally suggested target Spaces and candidate relations before filing items out of Inbox.",
+  "analyzing": "Matching Inbox items against your Spaces…",
+  "noSpaces": "Create another Space first to file items out of Inbox.",
+  "empty": "No pending items in Inbox to triage.",
+  "matchedHint": "Similar to: {title}",
+  "fileOne": "File",
+  "candidateRelation": "Link ({kind}) to {title}",
+  "selectedCount": "{count} item selected | {count} items selected",
+  "refresh": "Re-suggest",
+  "fileSelected": "File {count} item | File {count} items",
+  "filedCount": "Filed {count} item from Inbox | Filed {count} items from Inbox",
+  "loadFailed": "Could not generate Inbox triage suggestions",
+  "fileFailed": "Could not file selected Inbox items"
+}

@@ -28,5 +28,9 @@
   "quickCapture": {
     "label": "Captura rápida",
     "description": "Abre a janela flutuante de captura rápida de qualquer aplicativo."
+  },
+  "voiceToInbox": {
+    "label": "Voz para Caixa de entrada",
+    "description": "Pressione para falar global: segure para gravar e salve silenciosamente na Caixa de entrada sem colar."
   }
 }

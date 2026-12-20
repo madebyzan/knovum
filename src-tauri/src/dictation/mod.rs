@@ -3,6 +3,13 @@ pub(crate) mod contracts;
 pub(crate) struct WindowFocusHook<R: tauri::Runtime>(
     pub(crate) fn(&tauri::AppHandle<R>) -> Result<(), String>,
 );
+#[cfg(knovum_supported_desktop)]
+pub(crate) type InboxCaptureFuture =
+    std::pin::Pin<Box<dyn std::future::Future<Output = Result<String, String>> + Send>>;
+#[cfg(knovum_supported_desktop)]
+pub(crate) struct InboxCaptureHook<R: tauri::Runtime>(
+    pub(crate) fn(tauri::AppHandle<R>, contracts::InboxCapturePayload) -> InboxCaptureFuture,
+);
 #[cfg(not(knovum_supported_desktop))]
 pub(crate) mod unsupported;
 
@@ -32,13 +39,20 @@ mod runtime {
     use tauri::{plugin::TauriPlugin, AppHandle, Manager, State, Wry};
 
     use super::{
-        contracts::DictationSnapshot, engine::DictationEngine, insertion, session::DictationAction,
+        contracts::{DictationDeliveryMode, DictationSnapshot},
+        engine::DictationEngine,
+        insertion,
+        session::DictationAction,
     };
     use crate::foundation::app_error::{AppError, AppResult};
 
-    pub(crate) fn dispatch_shortcut(app: &AppHandle<Wry>, pressed: bool) {
+    pub(crate) fn dispatch_shortcut(
+        app: &AppHandle<Wry>,
+        mode: DictationDeliveryMode,
+        pressed: bool,
+    ) {
         let action = if pressed {
-            DictationAction::Press
+            DictationAction::Press(mode)
         } else {
             DictationAction::Release
         };

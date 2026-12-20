@@ -28,5 +28,9 @@
   "quickCapture": {
     "label": "快速擷取",
     "description": "在任意應用程式中叫出全域快速擷取浮窗。"
+  },
+  "voiceToInbox": {
+    "label": "語音直存收集箱",
+    "description": "全域按住說話：放開後本機轉寫並靜默存入收集箱，無需切換視窗或模擬貼上。"
   }
 }

@@ -13,6 +13,7 @@ vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 it("shows resource preparation and cancellation, then switches to transcription after preparation", async () => {
   const state = shallowRef<DictationSnapshot>({
     phase: "preparing_resources",
+    deliveryMode: "insert_at_cursor",
     resources: { stage: "downloading", downloaded: 1024, total: 2048, percent: 50 },
     sessionId: "recording",
     startedAt: 1,
@@ -20,6 +21,7 @@ it("shows resource preparation and cancellation, then switches to transcription 
     text: null,
     language: null,
     insertion: null,
+    capturedNodeId: null,
     errorCode: null,
     errorMessage: null,
   });
@@ -44,4 +46,43 @@ it("shows resource preparation and cancellation, then switches to transcription 
   await flushPromises();
   expect(wrapper.get('[role="status"]').text()).toContain("dictation.transcribing");
   expect(wrapper.find('[data-testid="dictation-resource-progress"]').exists()).toBe(false);
+});
+
+it("shows inbox recording status and stays silent when voice note saves to inbox", async () => {
+  const state = shallowRef<DictationSnapshot>({
+    phase: "recording",
+    deliveryMode: "capture_to_inbox",
+    resources: null,
+    sessionId: "voice-inbox-1",
+    startedAt: 1,
+    targetApplicationName: "Safari",
+    text: null,
+    language: null,
+    insertion: null,
+    capturedNodeId: null,
+    errorCode: null,
+    errorMessage: null,
+  });
+  type Session = ReturnType<typeof useDictationSession>;
+  mocks.session.mockReturnValue({
+    state: readonly(state),
+    start: vi.fn<Session["start"]>().mockResolvedValue(undefined),
+    stop: vi.fn<Session["stop"]>(),
+    cancel: vi.fn<Session["cancel"]>().mockResolvedValue(undefined),
+    dismiss: vi.fn<Session["dismiss"]>(),
+    copy: vi.fn<Session["copy"]>(),
+  });
+  const wrapper = mount(DictationOverlay, { global: { stubs: { UiDialog: true } } });
+  onTestFinished(() => wrapper.unmount());
+  await flushPromises();
+  expect(wrapper.get('[role="status"]').text()).toContain("dictation.recordingToInbox");
+  state.value = {
+    ...state.value,
+    phase: "result",
+    text: "Voice note text",
+    insertion: "saved_to_inbox",
+    capturedNodeId: "node-1",
+  };
+  await flushPromises();
+  expect(wrapper.find('[role="status"]').exists()).toBe(false);
 });

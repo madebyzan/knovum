@@ -16,7 +16,8 @@
     "localResourceUnavailable": "로컬 전사 모델을 준비할 수 없어 녹음이 시작되지 않았습니다. 받아쓰기 리소스를 확인하고 다시 시도하세요.",
     "audioCaptureFailed": "녹음 중 오디오 캡처에 실패했습니다. 선택한 마이크를 확인하고 다시 시도하세요.",
     "dictationTargetUnavailable": "받아쓰기 대상 애플리케이션을 더 이상 사용할 수 없습니다. 대상 창에 포커스한 후 다시 시도하세요.",
-    "dictationAudioCacheFailed": "녹음한 오디오를 디스크에 캐시할 수 없어 전사되지 않았습니다. 여유 디스크 공간을 확인하고 다시 시도하세요."
+    "dictationAudioCacheFailed": "녹음한 오디오를 디스크에 캐시할 수 없어 전사되지 않았습니다. 여유 디스크 공간을 확인하고 다시 시도하세요.",
+    "inboxCaptureFailed": "음성 메모를 받은편지함에 저장하지 못했습니다. 인식된 텍스트는 아래에 보존됩니다."
   },
   "result": {
     "title": "받아쓰기 결과",
@@ -25,5 +26,7 @@
     "copy": "텍스트 복사",
     "copied": "받아쓰기 복사됨"
   },
-  "preparingResources": "받아쓰기를 위한 로컬 리소스 준비 중…"
+  "preparingResources": "받아쓰기를 위한 로컬 리소스 준비 중…",
+  "recordingToInbox": "받은편지함으로 음성 메모 녹음 중… 단축키를 놓아 저장",
+  "savedToInbox": "음성 메모를 받은편지함에 저장했습니다"
 }

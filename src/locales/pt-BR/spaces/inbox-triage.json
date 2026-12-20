@@ -1,0 +1,17 @@
+{
+  "suggestButton": "Sugerir destinos",
+  "title": "Triagem assistida da Caixa de entrada",
+  "description": "Revise os espaços sugeridos localmente e as relações candidatas antes de arquivar os itens.",
+  "analyzing": "Comparando itens da Caixa de entrada com seus espaços…",
+  "noSpaces": "Crie outro espaço primeiro para mover itens da Caixa de entrada.",
+  "empty": "Não há itens pendentes na Caixa de entrada.",
+  "matchedHint": "Semelhante a: {title}",
+  "fileOne": "Arquivar",
+  "candidateRelation": "Vincular ({kind}) a {title}",
+  "selectedCount": "{count} item selecionado | {count} itens selecionados",
+  "refresh": "Sugerir novamente",
+  "fileSelected": "Arquivar {count} item | Arquivar {count} itens",
+  "filedCount": "{count} item arquivado | {count} itens arquivados",
+  "loadFailed": "Não foi possível gerar sugestões de triagem",
+  "fileFailed": "Não foi possível arquivar os itens selecionados"
+}

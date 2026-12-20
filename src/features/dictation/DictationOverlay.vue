@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { AudioLines, Mic, Square } from "@lucide/vue";
-import { computed, onMounted, onScopeDispose } from "vue";
+import { computed, onMounted, onScopeDispose, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -28,6 +28,7 @@ const MESSAGE_KEY_BY_ERROR_CODE: Record<string, string> = {
   dictation_permission_denied: "dictation.errors.dictationPermissionDenied",
   dictation_empty_result: "dictation.errors.dictationEmptyResult",
   dictation_insertion_failed: "dictation.errors.dictationInsertionFailed",
+  dictation_inbox_capture_failed: "dictation.errors.inboxCaptureFailed",
   dictation_failed: "dictation.errors.dictationFailed",
   transcription_failed: "dictation.errors.dictationFailed",
 };
@@ -37,20 +38,34 @@ const busy = computed(() =>
 const isTranscriptDialogOpen = computed({
   get: () =>
     session.state.value.phase === "failed" ||
-    (session.state.value.phase === "result" && session.state.value.insertion !== "inserted"),
+    (session.state.value.phase === "result" &&
+      session.state.value.insertion !== "inserted" &&
+      session.state.value.insertion !== "saved_to_inbox"),
   set: (open) => {
     if (!open) void dismiss();
   },
 });
+let lastNotifiedInboxSessionId: string | undefined;
+watch(
+  () => session.state.value,
+  (snapshot) => {
+    if (
+      snapshot.phase === "result" &&
+      snapshot.insertion === "saved_to_inbox" &&
+      snapshot.sessionId &&
+      snapshot.sessionId !== lastNotifiedInboxSessionId
+    ) {
+      lastNotifiedInboxSessionId = snapshot.sessionId;
+      toast.success(t("dictation.savedToInbox"));
+    }
+  },
+);
 const status = computed(() => {
-  const phase = session.state.value.phase;
-  return t(
-    phase === "recording"
-      ? "dictation.recording"
-      : phase === "preparing_resources"
-        ? "dictation.preparingResources"
-        : "dictation.transcribing",
-  );
+  const { phase, deliveryMode } = session.state.value;
+  if (phase === "recording") {
+    return t(deliveryMode === "capture_to_inbox" ? "dictation.recordingToInbox" : "dictation.recording");
+  }
+  return t(phase === "preparing_resources" ? "dictation.preparingResources" : "dictation.transcribing");
 });
 const resourceProgress = computed(() =>
   session.state.value.resources ? formatResourceProgressMessage(session.state.value.resources) : "",

@@ -7,6 +7,7 @@ import type { DictationSnapshot } from "../../shared/contracts/generated/dictati
 
 const IDLE_DICTATION_SNAPSHOT: DictationSnapshot = {
   phase: "idle",
+  deliveryMode: "insert_at_cursor",
   resources: null,
   sessionId: null,
   startedAt: null,
@@ -14,6 +15,7 @@ const IDLE_DICTATION_SNAPSHOT: DictationSnapshot = {
   text: null,
   language: null,
   insertion: null,
+  capturedNodeId: null,
   errorCode: null,
   errorMessage: null,
 };

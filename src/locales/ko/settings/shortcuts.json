@@ -28,5 +28,9 @@
   "quickCapture": {
     "label": "빠른 캡처",
     "description": "어느 앱에서나 플로팅 빠른 캡처 창을 엽니다."
+  },
+  "voiceToInbox": {
+    "label": "음성으로 받은편지함 저장",
+    "description": "전역 누르고 말하기: 키를 놓으면 로컬에서 전사해 붙여넣기 없이 받은편지함에 조용히 저장합니다."
   }
 }

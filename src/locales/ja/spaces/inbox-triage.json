@@ -1,0 +1,17 @@
+{
+  "suggestButton": "移動先を提案",
+  "title": "受信箱の仕分けアシスト",
+  "description": "ローカル検索と知識オブジェクト照合による移動先候補を確認してから、スペースへ移動します。",
+  "analyzing": "受信箱の項目をスペースと照合中…",
+  "noSpaces": "受信箱から移動するには、先に別のスペースを作成してください。",
+  "empty": "受信箱に仕分け対象の項目はありません。",
+  "matchedHint": "類似: {title}",
+  "fileOne": "移動",
+  "candidateRelation": "関連付け（{kind}）→ {title}",
+  "selectedCount": "{count}件を選択中",
+  "refresh": "再提案",
+  "fileSelected": "{count}件を移動",
+  "filedCount": "受信箱から{count}件を移動しました",
+  "loadFailed": "仕分け候補の取得に失敗しました",
+  "fileFailed": "選択した項目の移動に失敗しました"
+}

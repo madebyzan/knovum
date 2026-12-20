@@ -29,7 +29,7 @@ interface EditableShortcutBinding {
 }
 
 function isGlobalShortcutAction(value: string): value is GlobalShortcutAction {
-  return value === "dictation" || value === "quick-capture";
+  return value === "dictation" || value === "voice-to-inbox" || value === "quick-capture";
 }
 
 export function useShortcutsEditor() {

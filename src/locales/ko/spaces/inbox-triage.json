@@ -1,0 +1,17 @@
+{
+  "suggestButton": "이동 대상 추천",
+  "title": "받은편지함 분류 도우미",
+  "description": "로컬 검색과 지식 객체 매칭으로 추천된 대상 스페이스와 관계를 검토한 뒤 이동하세요.",
+  "analyzing": "받은편지함 항목을 스페이스와 매칭하는 중…",
+  "noSpaces": "받은편지함 항목을 이동하려면 먼저 다른 스페이스를 만드세요.",
+  "empty": "받은편지함에 분류할 항목이 없습니다.",
+  "matchedHint": "유사 항목: {title}",
+  "fileOne": "이동",
+  "candidateRelation": "관계 연결({kind}) → {title}",
+  "selectedCount": "{count}개 선택됨",
+  "refresh": "다시 추천",
+  "fileSelected": "{count}개 이동",
+  "filedCount": "받은편지함에서 {count}개 항목을 이동했습니다",
+  "loadFailed": "분류 추천을 생성하지 못했습니다",
+  "fileFailed": "선택한 항목을 이동하지 못했습니다"
+}

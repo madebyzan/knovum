@@ -1,3 +1,5 @@
+mod voice_capture;
+
 use super::url_normalize::normalize_url;
 
 #[test]

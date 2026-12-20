@@ -35,6 +35,10 @@ const GENERAL_SHORTCUTS: readonly ShortcutDefinition[] = [
     isGlobal: true,
     descriptionKey: "settings.shortcuts.dictation.description",
   }),
+  withExtra(def("voice-to-inbox", "settings.shortcuts.voiceToInbox.label", "$mod+Shift+I", "general"), {
+    isGlobal: true,
+    descriptionKey: "settings.shortcuts.voiceToInbox.description",
+  }),
   withExtra(def("quick-capture", "settings.shortcuts.quickCapture.label", "$mod+Shift+K", "general"), {
     isGlobal: true,
     descriptionKey: "settings.shortcuts.quickCapture.description",

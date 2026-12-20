@@ -28,5 +28,9 @@
   "quickCapture": {
     "label": "Quick Capture",
     "description": "Open the floating Quick Capture window from any app."
+  },
+  "voiceToInbox": {
+    "label": "Voice to Inbox",
+    "description": "Global push-to-talk: hold to record speech and save silently into Knovum Inbox without pasting."
   }
 }

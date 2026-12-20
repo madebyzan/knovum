@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Star } from "@lucide/vue";
+import { Sparkles, Star } from "@lucide/vue";
 import { computed, defineAsyncComponent, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { useCanvasToolStore } from "../../canvas/host/canvas-tool-store";
 import { selectedContentNodes } from "../../canvas/host/presentation/selection/selection-product-state";
@@ -44,6 +45,11 @@ const store = useSpaceStore();
 const tools = useCanvasToolStore();
 const SpaceSearchWorkbench = defineAsyncComponent(
   () => import("../../search/presentation/SpaceSearchWorkbench.vue"),
+);
+const SpaceInboxTriageDialog = defineAsyncComponent(() => import("./SpaceInboxTriageDialog.vue"));
+const triageOpen = shallowRef(false);
+const showInboxTriage = computed(
+  () => store.activeSpace?.kind === "inbox" && store.nodes.length > 0 && !store.loading,
 );
 
 const { t } = useI18n();
@@ -108,7 +114,20 @@ const selectionBarGap = computed(() => {
 <template>
   <div ref="chromeRoot" class="pointer-events-none absolute inset-0 z-30 overflow-hidden">
     <div ref="topChrome" class="pointer-events-auto absolute top-4 -translate-x-1/2" :style="topChromeStyle">
-      <SpaceCanvasToolbar :navigation-enabled="navigationEnabled" />
+      <div class="flex items-center gap-2">
+        <SpaceCanvasToolbar :navigation-enabled="navigationEnabled" />
+        <UiButton
+          v-if="showInboxTriage"
+          size="sm"
+          variant="secondary"
+          data-testid="inbox-triage-trigger"
+          class="shadow-panel"
+          @click="triageOpen = true"
+        >
+          <Sparkles class="size-3.5 text-fg-accent" />
+          {{ t("spaces.inboxTriage.suggestButton") }}
+        </UiButton>
+      </div>
     </div>
     <div
       v-if="store.canvasFocusIds.length"
@@ -209,5 +228,6 @@ const selectionBarGap = computed(() => {
       @dismiss-error="emit('dismissError')"
     />
     <SpaceSearchWorkbench v-if="store.findOpen" v-model:open="store.findOpen" initial-scope="space" />
+    <SpaceInboxTriageDialog v-if="triageOpen" v-model:open="triageOpen" />
   </div>
 </template>

@@ -1,0 +1,17 @@
+{
+  "suggestButton": "Suggérer des destinations",
+  "title": "Tri assisté de la boîte de réception",
+  "description": "Vérifiez les espaces suggérés localement et les relations proposées avant de classer les éléments.",
+  "analyzing": "Analyse des éléments par rapport à vos espaces…",
+  "noSpaces": "Créez d’abord un autre espace pour classer les éléments de la boîte de réception.",
+  "empty": "Aucun élément en attente dans la boîte de réception.",
+  "matchedHint": "Similaire à : {title}",
+  "fileOne": "Classer",
+  "candidateRelation": "Lier ({kind}) à {title}",
+  "selectedCount": "{count} élément sélectionné | {count} éléments sélectionnés",
+  "refresh": "Actualiser",
+  "fileSelected": "Classer {count} élément | Classer {count} éléments",
+  "filedCount": "{count} élément classé | {count} éléments classés",
+  "loadFailed": "Impossible de générer les suggestions de tri",
+  "fileFailed": "Impossible de classer les éléments sélectionnés"
+}

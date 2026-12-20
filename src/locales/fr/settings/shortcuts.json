@@ -28,5 +28,9 @@
   "quickCapture": {
     "label": "Capture rapide",
     "description": "Ouvrir la fenêtre flottante de capture rapide depuis n’importe quelle application."
+  },
+  "voiceToInbox": {
+    "label": "Voix vers la boîte de réception",
+    "description": "Appuyer pour parler partout : relâchez pour transcrire localement et enregistrer silencieusement dans la boîte de réception."
   }
 }

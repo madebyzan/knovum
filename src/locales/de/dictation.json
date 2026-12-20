@@ -16,7 +16,8 @@
     "localResourceUnavailable": "Das lokale Transkriptionsmodell konnte nicht vorbereitet werden; die Aufnahme wurde nicht gestartet. Prüfen Sie die Diktat-Ressourcen und versuchen Sie es erneut.",
     "audioCaptureFailed": "Die Audioaufnahme war während der Aufnahme fehlerhaft. Prüfen Sie das ausgewählte Mikrofon und versuchen Sie es erneut.",
     "dictationTargetUnavailable": "Die Anwendung für das Diktat ist nicht mehr verfügbar. Fokussieren Sie das Zielfenster und versuchen Sie es erneut.",
-    "dictationAudioCacheFailed": "Das aufgenommene Audio konnte nicht auf dem Datenträger zwischengespeichert werden; nichts wurde transkribiert. Prüfen Sie den freien Speicherplatz und versuchen Sie es erneut."
+    "dictationAudioCacheFailed": "Das aufgenommene Audio konnte nicht auf dem Datenträger zwischengespeichert werden; nichts wurde transkribiert. Prüfen Sie den freien Speicherplatz und versuchen Sie es erneut.",
+    "inboxCaptureFailed": "Sprachnotiz konnte nicht im Posteingang gespeichert werden. Der erkannte Text bleibt unten erhalten."
   },
   "result": {
     "title": "Diktierergebnis",
@@ -25,5 +26,7 @@
     "copy": "Text kopieren",
     "copied": "Diktat kopiert"
   },
-  "preparingResources": "Vorbereiten lokaler Ressourcen für das Diktat…"
+  "preparingResources": "Vorbereiten lokaler Ressourcen für das Diktat…",
+  "recordingToInbox": "Sprachnotiz für den Posteingang wird aufgenommen… zum Speichern loslassen",
+  "savedToInbox": "Sprachnotiz im Posteingang gespeichert"
 }

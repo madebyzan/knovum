@@ -1,0 +1,17 @@
+{
+  "suggestButton": "Sugerir destinos",
+  "title": "Clasificación asistida de Bandeja de entrada",
+  "description": "Revisa los espacios sugeridos localmente y las relaciones candidatas antes de archivar.",
+  "analyzing": "Buscando coincidencias con tus espacios…",
+  "noSpaces": "Crea primero otro espacio para mover elementos desde la Bandeja de entrada.",
+  "empty": "No hay elementos pendientes en la Bandeja de entrada.",
+  "matchedHint": "Similar a: {title}",
+  "fileOne": "Archivar",
+  "candidateRelation": "Vincular ({kind}) con {title}",
+  "selectedCount": "{count} elemento seleccionado | {count} elementos seleccionados",
+  "refresh": "Volver a sugerir",
+  "fileSelected": "Archivar {count} elemento | Archivar {count} elementos",
+  "filedCount": "{count} elemento archivado | {count} elementos archivados",
+  "loadFailed": "No se pudieron generar sugerencias de clasificación",
+  "fileFailed": "No se pudieron archivar los elementos seleccionados"
+}

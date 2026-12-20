@@ -28,5 +28,9 @@
   "quickCapture": {
     "label": "快速捕获",
     "description": "在任意应用中呼出全局快速捕获浮窗。"
+  },
+  "voiceToInbox": {
+    "label": "语音直存收集箱",
+    "description": "全局按住说话：松开后本地转写并静默存入收集箱，无需切换窗口或模拟粘贴。"
   }
 }

@@ -16,7 +16,8 @@
     "localResourceUnavailable": "無法準備本機轉錄模型，錄音未開始。請檢查聽寫資源後重試。",
     "audioCaptureFailed": "錄音期間音訊擷取失敗。請檢查所選麥克風後重試。",
     "dictationTargetUnavailable": "聽寫目標應用程式已不可用。請聚焦目標視窗後重試。",
-    "dictationAudioCacheFailed": "無法將錄音快取至磁碟，未進行轉錄。請檢查可用磁碟空間後重試。"
+    "dictationAudioCacheFailed": "無法將錄音快取至磁碟，未進行轉錄。請檢查可用磁碟空間後重試。",
+    "inboxCaptureFailed": "無法將語音筆記儲存至收集箱，辨識文字已保留在下方。"
   },
   "result": {
     "title": "聽寫結果",
@@ -25,5 +26,7 @@
     "copy": "複製文字",
     "copied": "已複製聽寫結果"
   },
-  "preparingResources": "首次使用正在下載本機資源…"
+  "preparingResources": "首次使用正在下載本機資源…",
+  "recordingToInbox": "正在錄音並儲存至收集箱…放開快捷鍵即可儲存",
+  "savedToInbox": "語音筆記已儲存至收集箱"
 }
