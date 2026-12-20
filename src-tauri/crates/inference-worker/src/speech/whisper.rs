@@ -72,11 +72,7 @@ impl Whisper {
                 .ok_or("model_corrupt: VAD path is invalid")?,
         )?;
         let library = ffi::library(runtime, "whisper")?;
-        let ggml_library = library.with_file_name(if cfg!(windows) {
-            "ggml.dll"
-        } else {
-            "libggml.0.dylib"
-        });
+        let ggml_library = ffi::ggml_library_path(&library)?;
         let ggml = unsafe { GgmlApi::from_library(ffi::load(&ggml_library)?) }
             .map_err(|error| format!("runtime_mismatch: {error}"))?;
         let backends = ffi::string(
