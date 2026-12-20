@@ -4,7 +4,7 @@ use tokio::sync::OnceCell;
 use crate::AiRuntime;
 
 static DATABASE: OnceCell<SqlitePool> = OnceCell::const_new();
-static MIGRATOR: Migrator = sqlx::migrate!("../../src/ai/usage/migrations");
+static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 
 pub(crate) fn migrator() -> &'static Migrator {
     &MIGRATOR

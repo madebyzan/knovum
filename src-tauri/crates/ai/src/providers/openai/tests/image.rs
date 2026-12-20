@@ -74,7 +74,7 @@ fn a_prompt_without_a_frame_is_refused() {
         .expect_err("words alone have to carry the frame");
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidRequest
+        knovum_foundation::app_error::AppErrorCode::InvalidRequest
     );
     assert_eq!(
         error.message,

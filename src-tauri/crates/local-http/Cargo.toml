@@ -10,7 +10,6 @@ rust-version.workspace = true
 axum = { workspace = true }
 futures = { workspace = true }
 hex = { workspace = true }
-reqwest = { workspace = true }
 ring = { workspace = true }
 rmcp = { workspace = true }
 sha2 = { workspace = true }
@@ -18,6 +17,12 @@ tokio = { workspace = true }
 tokio-util = { workspace = true }
 url = { workspace = true }
 uuid = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }
+
+[dev-dependencies]
+reqwest = { workspace = true }
 
 [lints]
 workspace = true

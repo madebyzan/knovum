@@ -43,6 +43,8 @@ dependencies:
           - "pnpm-lock.yaml"
           - "pnpm-workspace.yaml"
           - "src-tauri/Cargo.toml"
+          - "src-tauri/crates/*/Cargo.toml"
+          - "src-tauri/tools/*/Cargo.toml"
           - "src-tauri/Cargo.lock"
           - "python/pyproject.toml"
           - "python/uv.lock"

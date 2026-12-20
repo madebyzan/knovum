@@ -17,7 +17,7 @@ use crate::{
     },
     transport::{http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub struct GeminiImageAdapter;
 
@@ -92,7 +92,7 @@ impl ImageGenerationCapability for GeminiImageAdapter {
                 .encoded_image()
                 .ok_or_else(|| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::EmptyResponse,
+                        knovum_foundation::app_error::AppErrorCode::EmptyResponse,
                         "Gemini returned no image",
                     )
                 })?;
@@ -148,7 +148,7 @@ async fn check_status<T: serde::de::DeserializeOwned>(response: reqwest::Respons
     if !status.is_success() {
         let text = response::read_text(response).await?;
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+            knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
             text,
         ));
     }

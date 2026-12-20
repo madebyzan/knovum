@@ -7,7 +7,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 const MANIFEST_NAME: &str = ".agent-output-projection.json";
 const MANIFEST_VERSION: u32 = 2;

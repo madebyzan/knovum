@@ -7,7 +7,7 @@ import { canvasViewStateOperations } from "../../canvas/konva/persistence/canvas
 const ipc = vi.hoisted(() => ({ invoke: vi.fn<(command: string, args: unknown) => Promise<unknown>>() }));
 vi.mock("../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: ipc.invoke }));
 
-const LOAD = "plugin:spaces|load_canvas_view_state";
+const LOAD = "plugin:spaces|get_canvas_view_state";
 const SAVE = "plugin:spaces|save_canvas_view_state";
 const EMPTY_SNAPSHOT = { editRevision: 0, structure: [], layouts: [], relationStyles: [] };
 

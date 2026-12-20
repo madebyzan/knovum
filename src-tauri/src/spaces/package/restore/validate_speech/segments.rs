@@ -49,9 +49,9 @@ pub(super) fn validate(
         let supported = delivery_by_revision_id
             .get(row.voice_revision_id.as_str())
             .ok_or("Package speech voice revision is unavailable")?;
-        let delivery = crate::spaces::speech_studio::delivery_instruction::validate(
+        let delivery = knovum_media::speech_voice::validate_delivery_instruction(
             row.delivery_instruction.as_deref(),
-            *supported,
+            knovum_media::speech_voice::DeliveryInstructionSupport::from_supported(*supported),
         )?;
         if delivery != row.delivery_instruction.as_deref() {
             return Err("Package delivery instruction is not canonical".into());

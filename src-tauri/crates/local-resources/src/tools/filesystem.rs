@@ -4,7 +4,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::app_paths::AppPaths;
 use tokio_util::sync::CancellationToken;
 
 use super::catalog::ToolDescriptor;
@@ -48,7 +48,7 @@ pub(super) async fn record_file_verification(
     expected_sha256: String,
     cancellation: CancellationToken,
 ) -> Result<bool, String> {
-    knovum_foundation_core::blocking::run(move || {
+    knovum_foundation::blocking::run(move || {
         super::super::verification::record_verification(
             &path,
             &expected_sha256,
@@ -67,7 +67,7 @@ pub(super) async fn finalize_executable(
     if !verify_file(path.clone(), expected_sha256, cancellation).await? {
         return Ok(false);
     }
-    knovum_foundation_core::blocking::run(move || {
+    knovum_foundation::blocking::run(move || {
         make_executable(&path)?;
         fs::File::open(path)
             .and_then(|file| file.sync_all())

@@ -1,9 +1,9 @@
 use std::sync::{Arc, OnceLock};
 
-use knovum_foundation_core::{
+use knovum_foundation::{
     app_error::{AppError, AppResult},
     app_paths::AppPaths,
-    host_services::{MaintenanceGate, SecretStore},
+    host_ports::{MaintenanceGate, ReadinessGate, SecretStore},
     settings_store::SettingsStore,
 };
 
@@ -32,7 +32,9 @@ pub struct AiHostHooks {
 static HOST_HOOKS: OnceLock<AiHostHooks> = OnceLock::new();
 
 pub fn configure_host(hooks: AiHostHooks) {
-    let _ = HOST_HOOKS.set(hooks);
+    if HOST_HOOKS.set(hooks).is_err() {
+        log::warn!("AI host services were already configured; ignoring duplicate registration");
+    }
 }
 
 pub(crate) fn host_hooks() -> Result<&'static AiHostHooks, String> {
@@ -72,11 +74,11 @@ pub(crate) async fn capture_image_bounded(
 pub struct AiRuntime(Arc<AiRuntimeInner>);
 
 struct AiRuntimeInner {
-    initialization: tokio::sync::OnceCell<Result<(), String>>,
+    initialization: tokio::sync::OnceCell<()>,
     paths: Arc<dyn AppPaths>,
     settings: Arc<dyn SettingsStore>,
     maintenance_gate: Arc<dyn MaintenanceGate>,
-    external_agent_gate: Arc<dyn MaintenanceGate>,
+    external_agent_gate: Arc<dyn ReadinessGate>,
 }
 
 impl AiRuntime {
@@ -84,7 +86,7 @@ impl AiRuntime {
         paths: Arc<dyn AppPaths>,
         settings: Arc<dyn SettingsStore>,
         maintenance_gate: Arc<dyn MaintenanceGate>,
-        external_agent_gate: Arc<dyn MaintenanceGate>,
+        external_agent_gate: Arc<dyn ReadinessGate>,
     ) -> Self {
         Self(Arc::new(AiRuntimeInner {
             initialization: tokio::sync::OnceCell::new(),
@@ -118,11 +120,11 @@ impl AiRuntime {
     pub async fn await_runtime(&self) -> Result<(), String> {
         self.0
             .initialization
-            .get_or_init(|| async {
+            .get_or_try_init(|| async {
                 self.0.maintenance_gate.ready().await?;
                 crate::usage::initialize(self).await
             })
             .await
-            .clone()
+            .copied()
     }
 }

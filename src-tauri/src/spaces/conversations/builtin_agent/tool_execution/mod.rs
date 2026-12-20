@@ -1,8 +1,8 @@
 use serde_json::{json, Value};
 
+mod action_dispatch;
 pub(in crate::spaces::conversations) mod child;
 mod image;
-mod meta;
 mod recorded;
 mod routing;
 
@@ -43,14 +43,14 @@ pub(in crate::spaces::conversations) async fn invoke(
             execute_space_action(context, call, definition, arguments, None, None).await
         }
         AgentToolBinding::ListActions => {
-            let value = match meta::list_actions(&context.app, call.arguments) {
+            let value = match action_dispatch::list_actions(&context.app, call.arguments) {
                 Ok(result) => json!({ "result": result }),
                 Err(error) => tool_error_value(&error),
             };
             completed_outcome(value)
         }
         AgentToolBinding::QueryAction => {
-            match meta::resolve_query(&context.app, call.arguments.clone()) {
+            match action_dispatch::resolve_query(&context.app, call.arguments.clone()) {
                 Ok((definition, arguments)) => {
                     execute_space_action(context, call, definition, arguments, None, None).await
                 }
@@ -58,7 +58,7 @@ pub(in crate::spaces::conversations) async fn invoke(
             }
         }
         AgentToolBinding::RunAction => {
-            match meta::resolve_invocation(&context.app, call.arguments.clone()) {
+            match action_dispatch::resolve_invocation(&context.app, call.arguments.clone()) {
                 Ok(resolved) => {
                     execute_space_action(
                         context,

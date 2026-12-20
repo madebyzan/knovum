@@ -19,7 +19,7 @@ use knovum_ai::{
     },
 };
 use knovum_external_agents::{ExternalAgentDescriptor, ExternalAgentInstallation};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 use tauri::{ipc::Channel, AppHandle};
 
 use super::{channel_sink, runtime};

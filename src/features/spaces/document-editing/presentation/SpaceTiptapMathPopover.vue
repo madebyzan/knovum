@@ -8,7 +8,8 @@ import { useI18n } from "vue-i18n";
 import { isComposing } from "../../../../shared/dom/composition";
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import { setMathEditingPos, validateKatexSyntax, type MathEditTarget } from "../../rich-text/tiptap-math";
+import { setMathEditingPos } from "../../rich-text/tiptap-math";
+import { validateKatexSyntax, type MathEditTarget } from "../../rich-text/tiptap-math-rules";
 import {
   applyMathNodeMarkup,
   finalizeMathNodeEdit,

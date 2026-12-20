@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use crate::{contracts::RoutingPurpose, contracts::TaskTarget};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 use super::contracts::AiSettings;
 

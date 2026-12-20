@@ -6,7 +6,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::{requests, serve, ConversationSession, ServeContext};
 use crate::ExternalAgentKind;
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub async fn start(
     runtime_id: String,
@@ -33,7 +33,7 @@ pub async fn start(
         };
         let outcome = serve(context, receiver, cancellation, ready_tx).await;
         if let Err(error) = &outcome {
-            if error.code == knovum_foundation_core::app_error::AppErrorCode::Cancelled {
+            if error.code == knovum_foundation::app_error::AppErrorCode::Cancelled {
                 log::debug!("External Agent conversation cancelled: {error}");
             } else {
                 log::error!("External Agent conversation ended: {error}");

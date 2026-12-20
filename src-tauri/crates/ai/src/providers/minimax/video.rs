@@ -2,7 +2,7 @@ use futures::future::BoxFuture;
 use serde_json::Value;
 use tokio_util::sync::CancellationToken;
 
-use super::{base_resp, endpoint, file_api, video_task};
+use super::{endpoint, file_api, response_status, video_task};
 use crate::{
     contracts::{
         GeneratedVideo, MediaForm, VideoGenerationCapability, VideoGenerationInput,
@@ -10,7 +10,7 @@ use crate::{
     },
     transport::{http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// MiniMax Hailuo video: one path per task, polled by task id, with the finished
 /// clip fetched through the file API.
@@ -45,7 +45,7 @@ impl VideoGenerationCapability for MiniMaxVideoAdapter {
             if !submission_response.status().is_success() {
                 let error_text = response::read_text(submission_response).await?;
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     error_text,
                 ));
             }
@@ -53,12 +53,12 @@ impl VideoGenerationCapability for MiniMaxVideoAdapter {
             let submission: Value =
                 response::read_json(submission_response, response::MAX_CONTROL_JSON_BYTES).await?;
             if let Some(rejection) =
-                base_resp::rejection(&submission, "MiniMax video submission failed")
+                response_status::rejection(&submission, "MiniMax video submission failed")
             {
                 return Err(rejection);
             }
             let task_id = submission["task_id"].as_str().ok_or_else(|| {
-                base_resp::unexpected("Missing task_id in MiniMax video response")
+                response_status::unexpected("Missing task_id in MiniMax video response")
             })?;
 
             Ok(VideoGenerationSubmission {
@@ -89,7 +89,7 @@ impl VideoGenerationCapability for MiniMaxVideoAdapter {
             if !query_response.status().is_success() {
                 let error_text = response::read_text(query_response).await?;
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     error_text,
                 ));
             }
@@ -101,7 +101,7 @@ impl VideoGenerationCapability for MiniMaxVideoAdapter {
                     // A finished task hands back a file id, and only the file API
                     // turns that into a URL that can be downloaded.
                     let file_id = job["file_id"].as_str().ok_or_else(|| {
-                        base_resp::unexpected("Missing file_id in a succeeded MiniMax task")
+                        response_status::unexpected("Missing file_id in a succeeded MiniMax task")
                     })?;
                     Ok(VideoGenerationStatus::Succeeded {
                         video_url: file_api::download_url(ctx, api_key, file_id).await?,
@@ -153,7 +153,7 @@ fn parse_status(status: &str) -> AppResult<MiniMaxTaskStatus> {
         "Processing" => Ok(MiniMaxTaskStatus::Processing),
         "Preparing" | "Queueing" => Ok(MiniMaxTaskStatus::Pending),
         _ => Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             "MiniMax returned an unknown video task status",
         )),
     }

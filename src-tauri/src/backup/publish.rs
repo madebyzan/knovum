@@ -4,10 +4,8 @@ use std::{
 };
 
 use super::{
-    contracts::Manifest,
-    database, file_publication,
-    journal::{self, Journal, PublicationTarget},
-    journal_validation,
+    contracts::{Journal, Manifest, PublicationTarget},
+    database, file_publication, journal, journal_validation,
     paths::AppPaths,
     settings,
 };
@@ -100,10 +98,12 @@ fn targets(
         Some(data_directory.join("agent-extensions")),
         root(manifest, "data/assets/extensions")?,
     ));
-    let secrets = paths.config.join("secrets.db");
-    targets.push(target(secrets.clone(), None, false));
-    targets.push(target(append(&secrets, "-wal"), None, false));
-    targets.push(target(append(&secrets, "-shm"), None, false));
+    for excluded_db in ["secrets.db", "local_gateway.db"] {
+        let excluded = paths.config.join(excluded_db);
+        targets.push(target(excluded.clone(), None, false));
+        targets.push(target(append(&excluded, "-wal"), None, false));
+        targets.push(target(append(&excluded, "-shm"), None, false));
+    }
     // Clear derived/ephemeral local runtime state so restore never leaves stale LanceDB vectors
     // or Builtin Agent checkpoints from before the restored snapshot.
     targets.push(target(

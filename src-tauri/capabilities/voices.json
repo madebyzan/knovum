@@ -7,7 +7,7 @@
     "voices:allow-list-revisions",
     "voices:allow-create-preset",
     "voices:allow-list-presets",
-    "voices:allow-preview",
+    "voices:allow-preview-voice",
     "voices:allow-discard-preview",
     "voices:allow-draft-candidate",
     "voices:allow-get-candidate",

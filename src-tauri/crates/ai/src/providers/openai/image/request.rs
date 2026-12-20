@@ -10,7 +10,7 @@
 use serde_json::{json, Value};
 
 use crate::contracts::{ImageAspectRatio, ImageGenerationInput};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub fn generation_payload(
     provider: &str,
@@ -22,7 +22,7 @@ pub fn generation_payload(
         // Words alone decide the picture, so the words have to carry its frame.
         None => {
             return Err(AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::InvalidRequest,
+                knovum_foundation::app_error::AppErrorCode::InvalidRequest,
                 "A text-to-image request needs an aspect ratio",
             ));
         }

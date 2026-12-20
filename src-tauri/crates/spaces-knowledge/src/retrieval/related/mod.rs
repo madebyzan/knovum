@@ -97,7 +97,8 @@ pub async fn list(
             ))
         })
         .collect::<Result<HashMap<_, _>, String>>()?;
-    let index = KnowledgeVectorIndex::connect_cached(runtime.paths()).await?;
+    let index =
+        KnowledgeVectorIndex::connect_cached(runtime.paths(), runtime.maintenance_gate()).await?;
     let table = index.open_knowledge_table().await?;
     let id_filter = chunk_revisions
         .keys()

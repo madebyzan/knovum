@@ -2,7 +2,7 @@ use serde_json::json;
 
 use super::{
     finalize_citations, format_location, format_sources, retain_valid_citations,
-    strip_citation_markers,
+    strip_citation_markers, SourcePromptScope,
 };
 
 #[test]
@@ -33,7 +33,7 @@ fn formats_sources_with_structured_metadata_and_location() {
             "locator": {"location": {"kind": "media", "startMs": 98_000, "endMs": 105_000}},
             "text": "There is so much merchandise."
         })],
-        false,
+        SourcePromptScope::SingleSpace,
     )
     .unwrap();
     assert_eq!(

@@ -1,5 +1,5 @@
-pub(super) use metadata::write_chapter_metadata;
-mod metadata;
+pub(super) use ffmetadata::write_chapter_metadata;
+mod ffmetadata;
 pub(super) use sources::{
     normalize_sources, wav_sample_count, write_concat_file, NormalizedSource,
 };
@@ -13,8 +13,8 @@ use tokio_util::sync::CancellationToken;
 
 use super::super::project_config::AudiobookOutputConfig;
 use crate::foundation::subprocess;
-pub(super) use knovum_media::media::loudness::LoudnessMeasurement;
-use knovum_media::media::loudness::{self, LoudnessInput, LoudnessTarget};
+pub(super) use knovum_media::loudness::LoudnessMeasurement;
+use knovum_media::loudness::{self, LoudnessInput, LoudnessTarget};
 
 pub(super) fn audiobook_target(config: &AudiobookOutputConfig) -> LoudnessTarget {
     LoudnessTarget {

@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use knovum_foundation_core::{app_paths::AppPaths, settings_store::SettingsStore};
+use knovum_foundation::{app_paths::AppPaths, settings_store::SettingsStore};
 use serde::{Deserialize, Serialize};
 
 use super::model_catalog::{LocalModelCapability, LocalModelId};
-use knovum_foundation_core::app_error::AppError;
+use knovum_foundation::app_error::AppError;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Group {
@@ -228,7 +228,7 @@ pub async fn select_local_model(
     )?
     .read_owned()
     .await;
-    knovum_foundation_core::blocking::run(move || {
+    knovum_foundation::blocking::run(move || {
         let snapshot = model
             .snapshot()
             .ok_or("Local model is unavailable on this platform")?;

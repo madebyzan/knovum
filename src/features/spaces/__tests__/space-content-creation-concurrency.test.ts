@@ -14,7 +14,7 @@ const invoke = vi.hoisted(() =>
 vi.mock("../../../foundation/ipc/invoke-command", () => ({ invokeCommand: invoke }));
 
 const CREATE_NODES = "plugin:spaces|create_nodes";
-const EDIT_SNAPSHOT = "plugin:spaces|load_space_edit_snapshot";
+const EDIT_SNAPSHOT = "plugin:spaces|get_space_edit_snapshot";
 /** `InsertNodesRequest` denies unknown fields; content creation carries no caller revision. */
 const CREATE_NODES_FIELDS = "mutationId,nodes,spaceId,targetParentId";
 

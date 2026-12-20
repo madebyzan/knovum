@@ -18,7 +18,7 @@ pub(crate) async fn collect(app: &ExtensionRuntime) -> Result<(), String> {
         })
     {
         let cleanup = async {
-            super::super::connector_lifecycle::account_commands::disconnect_account(
+            super::super::connector_lifecycle::accounts::disconnect_account(
                 app.clone(),
                 account.connector_id.clone(),
             )

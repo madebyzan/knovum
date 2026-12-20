@@ -44,7 +44,10 @@ pub fn request(
             GROUNDED,
             format!(
                 "SOURCES:\n{}",
-                grounding_prompt::format_sources(sources, false)?
+                grounding_prompt::format_sources(
+                    sources,
+                    grounding_prompt::SourcePromptScope::SingleSpace,
+                )?
             ),
         )
     };

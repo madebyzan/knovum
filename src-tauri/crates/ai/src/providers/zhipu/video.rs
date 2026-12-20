@@ -9,7 +9,7 @@ use crate::{
     },
     transport::{endpoint_with_suffix, http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub struct ZhipuVideoAdapter;
 
@@ -36,7 +36,7 @@ impl VideoGenerationCapability for ZhipuVideoAdapter {
                 .await
                 .map_err(|e| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                         e.to_string(),
                     )
                 })?;
@@ -44,7 +44,7 @@ impl VideoGenerationCapability for ZhipuVideoAdapter {
             if !submission_response.status().is_success() {
                 let error_text = response::read_text(submission_response).await?;
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     error_text,
                 ));
             }
@@ -56,7 +56,7 @@ impl VideoGenerationCapability for ZhipuVideoAdapter {
                 .as_str()
                 .ok_or_else(|| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                         "Missing Zhipu task ID",
                     )
                 })?
@@ -88,7 +88,7 @@ impl VideoGenerationCapability for ZhipuVideoAdapter {
                 .await
                 .map_err(|e| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                         e.to_string(),
                     )
                 })?;
@@ -96,7 +96,7 @@ impl VideoGenerationCapability for ZhipuVideoAdapter {
             if !query_response.status().is_success() {
                 let error_text = response::read_text(query_response).await?;
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     error_text,
                 ));
             }
@@ -171,7 +171,7 @@ fn parse_status(status: &str, payload: &serde_json::Value) -> AppResult<VideoGen
                 .as_str()
                 .ok_or_else(|| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                         "Missing video URL",
                     )
                 })?
@@ -183,7 +183,7 @@ fn parse_status(status: &str, payload: &serde_json::Value) -> AppResult<VideoGen
         }),
         "PROCESSING" => Ok(VideoGenerationStatus::Processing { progress_pct: None }),
         _ => Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             "Zhipu returned an unknown video task status",
         )),
     }

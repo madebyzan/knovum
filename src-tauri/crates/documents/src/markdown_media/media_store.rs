@@ -4,7 +4,7 @@ use std::{
 };
 
 use image::{GenericImageView, ImageFormat};
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::app_paths::AppPaths;
 use percent_encoding::{utf8_percent_encode, AsciiSet, NON_ALPHANUMERIC};
 use uuid::Uuid;
 

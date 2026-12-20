@@ -29,11 +29,11 @@ pub fn plugin() -> TauriPlugin<Wry> {
         .invoke_handler(tauri::generate_handler![
             get_status,
             list_models,
-            crate::local_resources::model_commands::remove_model,
+            crate::local_resources::commands::models::delete_model,
             select_model,
-            crate::local_resources::preparation_commands::prepare,
-            crate::local_resources::preparation_commands::cancel_preparation,
-            crate::local_resources::preparation_commands::list_preparations,
+            crate::local_resources::commands::preparation::prepare_resource,
+            crate::local_resources::commands::preparation::cancel_preparation,
+            crate::local_resources::commands::preparation::list_preparations,
         ])
         .build()
 }

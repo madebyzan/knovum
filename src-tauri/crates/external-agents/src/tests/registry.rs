@@ -5,7 +5,7 @@ fn node_adapter_fails_when_npx_is_missing() {
     let err = node_adapter("any-package", "").expect_err("should fail when npx not found");
     assert_eq!(
         err.code,
-        knovum_foundation_core::app_error::AppErrorCode::AgentUnavailable
+        knovum_foundation::app_error::AppErrorCode::AgentUnavailable
     );
     assert!(err
         .message

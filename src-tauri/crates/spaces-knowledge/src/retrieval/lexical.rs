@@ -160,17 +160,23 @@ async fn search_substring(
         .collect()
 }
 
+#[derive(Clone, Copy)]
+enum LexicalSearchScope {
+    SingleSpace,
+    CrossSpace,
+}
+
 fn decode_global_search_projection(row: sqlx::sqlite::SqliteRow) -> Result<Value, String> {
-    decode_search_projection(row, true)
+    decode_hybrid_search_hit(row, LexicalSearchScope::CrossSpace)
 }
 
 fn decode_space_search_projection(row: sqlx::sqlite::SqliteRow) -> Result<Value, String> {
-    decode_search_projection(row, false)
+    decode_hybrid_search_hit(row, LexicalSearchScope::SingleSpace)
 }
 
-fn decode_search_projection(
+fn decode_hybrid_search_hit(
     row: sqlx::sqlite::SqliteRow,
-    include_space_metadata: bool,
+    scope: LexicalSearchScope,
 ) -> Result<Value, String> {
     let locator: String = row.try_get("locator").map_err(db::sql_error)?;
     let metadata: String = row.try_get("metadata").map_err(db::sql_error)?;
@@ -192,7 +198,7 @@ fn decode_search_projection(
         "text": row.try_get::<String, _>("text").map_err(db::sql_error)?,
         "score": -rank,
     });
-    if include_space_metadata {
+    if matches!(scope, LexicalSearchScope::CrossSpace) {
         let object = value
             .as_object_mut()
             .expect("search result must be an object");

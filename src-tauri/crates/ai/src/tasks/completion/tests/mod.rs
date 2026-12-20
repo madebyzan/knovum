@@ -98,11 +98,11 @@ pub(crate) fn input() -> TaskInput {
 #[tokio::test]
 async fn agent_failure_never_enters_credentials_or_provider_transport() {
     for code in [
-        knovum_foundation_core::app_error::AppErrorCode::AgentUnavailable,
-        knovum_foundation_core::app_error::AppErrorCode::AuthenticationFailed,
-        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
-        knovum_foundation_core::app_error::AppErrorCode::Cancelled,
+        knovum_foundation::app_error::AppErrorCode::AgentUnavailable,
+        knovum_foundation::app_error::AppErrorCode::AuthenticationFailed,
+        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
+        knovum_foundation::app_error::AppErrorCode::Cancelled,
     ] {
         let spy = ExecutorSpy::new(
             Err(AppError::new(
@@ -138,7 +138,7 @@ async fn cancellation_invalidates_an_otherwise_valid_late_response() {
     .unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::Cancelled
+        knovum_foundation::app_error::AppErrorCode::Cancelled
     );
     spy.assert_agent_only();
 }
@@ -158,7 +158,7 @@ async fn pre_cancelled_task_does_not_start_an_executor() {
         .await
         .unwrap_err()
         .code,
-        knovum_foundation_core::app_error::AppErrorCode::Cancelled
+        knovum_foundation::app_error::AppErrorCode::Cancelled
     );
     assert_eq!(spy.agent_calls.load(Ordering::SeqCst), 0);
 }

@@ -5,7 +5,7 @@ mod publish;
 
 use crate::foundation::app_error::AppError;
 pub(crate) use contracts::ImportedMedia;
-use knovum_media::media::acquisition::contracts::{AcquisitionProgress, MediaKind};
+use knovum_media::acquisition::contracts::{AcquisitionProgress, MediaKind};
 
 pub(crate) fn cleanup_stale_workspaces(app: &tauri::AppHandle) -> Result<(), String> {
     acquisition::cleanup_stale(app)
@@ -58,7 +58,7 @@ async fn import_media_from_url_impl(
     let execution_id = acquisition::parse_job_id(&job_id)?;
     let (cancellation, _lease) = jobs::acquire(job_id.clone())?;
     let resource_job_id = format!("resource:{job_id}");
-    let tools = knovum_media::media::acquisition::tools::prepare_required_for_job(
+    let tools = knovum_media::acquisition::tools::prepare_required_for_job(
         crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(&app),
         &resource_job_id,
         &resource_title,
@@ -110,7 +110,7 @@ fn media_preparation_error(error: String) -> AppError {
             crate::foundation::app_error::AppErrorCode::MediaAcquisitionCancelled,
             format!(
                 "{}: Media import was cancelled",
-                knovum_media::media::acquisition::yt_dlp::ACQUISITION_CANCELLED
+                knovum_media::acquisition::yt_dlp::ACQUISITION_CANCELLED
             ),
         );
     }
@@ -118,7 +118,7 @@ fn media_preparation_error(error: String) -> AppError {
 }
 
 fn media_acquisition_error(error: String) -> AppError {
-    if error == knovum_media::media::acquisition::yt_dlp::ACQUISITION_CANCELLED {
+    if error == knovum_media::acquisition::yt_dlp::ACQUISITION_CANCELLED {
         AppError::new(
             crate::foundation::app_error::AppErrorCode::MediaAcquisitionCancelled,
             error,

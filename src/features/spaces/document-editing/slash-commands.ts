@@ -3,7 +3,7 @@ import type { Editor } from "@tiptap/core";
 import { search } from "fast-fuzzy";
 
 import { i18n } from "../../../foundation/i18n/instance";
-import { insertMathNode, type MathEditTarget } from "../rich-text/tiptap-math";
+import { insertMathNode, type MathEditTarget } from "../rich-text/tiptap-math-rules";
 import { ContinueTextIcon, PolishTextIcon } from "./editor-icons";
 import {
   buildSlashCommands,

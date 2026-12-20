@@ -3,8 +3,6 @@ import type { ExportFormats } from "../assets/export/target";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { payloadExports } from "./payloads";
 
-export type { ExportFormats };
-
 /**
  * The formats one resource admits, its own format first.
  *

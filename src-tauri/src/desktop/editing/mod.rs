@@ -26,9 +26,9 @@ pub(crate) enum EditingCommand {
 }
 
 #[tauri::command]
-pub(crate) async fn execute_editing_command<R: Runtime>(
+pub(crate) async fn execute_editing_action<R: Runtime>(
     app: AppHandle<R>,
     command: EditingCommand,
 ) -> Result<bool, AppError> {
-    os::execute_editing_command(app, command).await
+    os::execute_editing_action(app, command).await
 }

@@ -33,7 +33,7 @@ export async function loadSpaceSessionProjection(
   knownRevision?: string,
 ): Promise<SpaceSessionContent | undefined> {
   const outcome = await invokeCommand<SpaceSessionProjectionOutcome>(
-    "plugin:spaces|load_space_session_projection",
+    "plugin:spaces|get_space_session_projection",
     knownRevision ? { spaceId, knownRevision } : { spaceId },
   );
   if (outcome.status === "unchanged") return undefined;

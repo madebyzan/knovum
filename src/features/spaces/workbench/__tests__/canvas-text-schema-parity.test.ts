@@ -5,11 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   createCanvasTextExtensions,
-  createCanvasTextSchema,
   createSpaceTiptapExtensions,
 } from "../../document-editing/tiptap-extensions";
 import { tiptapContentSchema } from "../../model/nodes/schema/content";
 import { canvasTextHtml } from "../../rich-text/canvas-text-html";
+import { createCanvasTextSchema } from "../../rich-text/tiptap-schema";
 import SpaceCanvasRichText from "../presentation/nodes/SpaceCanvasRichText.vue";
 
 vi.mock("../../../../foundation/desktop/asset-url", () => ({

@@ -16,43 +16,9 @@ use std::{sync::Arc, time::Duration};
 /// before the browser is even open.
 const AUTHORIZATION_DEADLINE: Duration = Duration::from_secs(600);
 
-/// Why the provider turned the authorization down, if it did. OAuth reports a refusal by
-/// redirecting back with an `error` parameter rather than a code.
-fn denial(query: &str) -> Option<String> {
-    let parameters = url::form_urlencoded::parse(query.as_bytes())
-        .into_owned()
-        .collect::<Vec<_>>();
-    let reported = |name: &str| {
-        parameters
-            .iter()
-            .find(|(key, _)| key == name)
-            .map(|(_, value)| value.clone())
-    };
-    let error = reported("error")?;
-    Some(reported("error_description").unwrap_or(error))
-}
-
-/// What the browser shows when it comes back. The page states the outcome, tells the user the app
-/// has it from here, and closes itself when the browser allows it.
-fn callback_page(denial: Option<String>) -> axum::response::Html<String> {
-    let (title, explanation) = match &denial {
-        Some(reason) => ("Authorization was declined", reason.as_str()),
-        None => (
-            "Authorization complete",
-            "Knovum is finishing the connection.",
-        ),
-    };
-    axum::response::Html(format!(
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\
-         <title>Knovum</title><style>body{{font:15px -apple-system,BlinkMacSystemFont,\
-         'Segoe UI',system-ui,sans-serif;color:#1c1c1e;background:#fff;margin:0;display:flex;\
-         min-height:100vh;align-items:center;justify-content:center}}main{{text-align:center;\
-         padding:24px}}h1{{font-size:17px;font-weight:600;margin:0 0 8px}}p{{margin:0;color:#6b6b70}}\
-         </style></head><body><main><h1>{title}</h1><p>{explanation}</p>\
-         <p>You can close this tab and return to Knovum.</p></main>\
-         <script>setTimeout(function(){{window.close()}},1200)</script></body></html>"
-    ))
-}
+use super::authorization_callback::{
+    callback_page, denial, invalid_request_page, is_valid_request, query_parameter,
+};
 
 pub(crate) async fn account_lock(
     runtime: &ExtensionRuntime,
@@ -191,6 +157,12 @@ async fn authorize_flow(
         .get_authorization_url()
         .await
         .map_err(|_| "connector-oauth-url-unavailable")?;
+    let expected_state = url::Url::parse(&url)
+        .ok()
+        .and_then(|parsed| parsed.query().and_then(|q| query_parameter(q, "state")));
+    let expected_host = url::Url::parse(&callback)
+        .ok()
+        .and_then(|parsed| Some(format!("{}:{}", parsed.host_str()?, parsed.port()?)));
     let (send, receive) = tokio::sync::oneshot::channel::<String>();
     let sender = Arc::new(std::sync::Mutex::new(Some(send)));
     let router = axum::Router::new().route(
@@ -198,11 +170,21 @@ async fn authorize_flow(
         axum::routing::get({
             let sender = sender.clone();
             let callback = callback.clone();
-            move |uri: axum::http::Uri| {
+            move |headers: axum::http::HeaderMap, uri: axum::http::Uri| {
                 let sender = sender.clone();
                 let callback = callback.clone();
+                let expected_state = expected_state.clone();
+                let expected_host = expected_host.clone();
                 async move {
                     let query = uri.query().unwrap_or("").to_owned();
+                    if !is_valid_request(
+                        &headers,
+                        &query,
+                        expected_host.as_deref(),
+                        expected_state.as_deref(),
+                    ) {
+                        return invalid_request_page();
+                    }
                     let denial = denial(&query);
                     if let Ok(mut sender) = sender.lock() {
                         if let Some(sender) = sender.take() {

@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
 
 use crate::tasks::completion::TaskInput;
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -71,8 +71,8 @@ pub fn dubbing_batch_input(
          Do NOT include markdown code fences, preambles, or commentary. Return only the JSON array."
     );
     let text = serde_json::to_string(lines).map_err(|error| {
-        knovum_foundation_core::app_error::AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::JsonError,
+        knovum_foundation::app_error::AppError::new(
+            knovum_foundation::app_error::AppErrorCode::JsonError,
             error.to_string(),
         )
     })?;

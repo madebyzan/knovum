@@ -51,7 +51,7 @@ async fn cancellation_reaps_blocked_worker_before_return_and_capacity_release() 
         .unwrap();
     assert_eq!(
         processing.unwrap_err().code,
-        knovum_foundation_core::app_error::AppErrorCode::Cancelled
+        knovum_foundation::app_error::AppErrorCode::Cancelled
     );
     assert!(
         !is_alive(pid),
@@ -76,7 +76,7 @@ async fn malformed_response_terminates_worker_and_never_falls_back_to_rendering(
     .unwrap();
     assert_eq!(
         processing.unwrap_err().code,
-        knovum_foundation_core::app_error::AppErrorCode::DocumentWorkerFailed
+        knovum_foundation::app_error::AppErrorCode::DocumentWorkerFailed
     );
     assert!(!is_alive(wait_pid(&path).await));
     std::fs::remove_file(path).unwrap();
@@ -92,6 +92,6 @@ async fn worker_crash_is_an_explicit_failure() {
     .await;
     assert_eq!(
         processing.unwrap_err().code,
-        knovum_foundation_core::app_error::AppErrorCode::DocumentWorkerFailed
+        knovum_foundation::app_error::AppErrorCode::DocumentWorkerFailed
     );
 }

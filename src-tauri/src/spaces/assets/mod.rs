@@ -123,8 +123,7 @@ pub(crate) use reclamation::{
     unreferenced_paths_in_transaction,
 };
 pub(crate) use references::{
-    rewrite_node_asset_paths, to_webview_url, visit_asset_references, AssetReference,
-    PACKAGE_ASSET_PREFIX,
+    rewrite_node_asset_paths, visit_asset_references, AssetReference, PACKAGE_ASSET_PREFIX,
 };
 
 pub(crate) const ASSET_PROCESSING_CANCELLED: &str = "space-asset-processing-cancelled";

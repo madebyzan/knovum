@@ -4,13 +4,13 @@ pub async fn ready(runtime: &ExtensionRuntime) -> Result<(), String> {
     let state = runtime.state();
     state
         .recovery
-        .get_or_init(|| async {
+        .get_or_try_init(|| async {
             runtime.maintenance_gate().ready().await?;
             let _guard = state.content_lock.lock().await;
             connectors::cleanup::collect(runtime).await
         })
         .await
-        .clone()
+        .copied()
 }
 
 pub async fn reconcile_snapshots(

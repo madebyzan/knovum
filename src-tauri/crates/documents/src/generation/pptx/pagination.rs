@@ -5,6 +5,12 @@ use office_oxide::ir::{
 pub(super) const BODY_LINES: usize = 10;
 pub(super) const LINE_WIDTH: usize = 40;
 
+#[derive(Clone, Copy)]
+pub(super) enum FlushMode {
+    IfNonEmpty,
+    Always,
+}
+
 pub(super) struct Paginator {
     pub slides: Vec<Section>,
     pub current: Section,
@@ -32,7 +38,7 @@ pub(super) fn paginate(ir: &DocumentIR) -> Result<DocumentIR, String> {
                 None,
             )?;
         }
-        paginator.flush(true)?;
+        paginator.flush(FlushMode::Always)?;
     }
     for (index, section) in ir.sections.iter().enumerate() {
         let start = usize::from(index == 0 && !title.is_empty() && section.elements.first().is_some_and(|element| {
@@ -40,9 +46,9 @@ pub(super) fn paginate(ir: &DocumentIR) -> Result<DocumentIR, String> {
         }));
         paginator.elements(&section.elements[start..], 0)?;
     }
-    paginator.flush(false)?;
+    paginator.flush(FlushMode::IfNonEmpty)?;
     if paginator.slides.is_empty() {
-        paginator.flush(true)?;
+        paginator.flush(FlushMode::Always)?;
     }
     let mut metadata = ir.metadata.clone();
     metadata.format = office_oxide::DocumentFormat::Pptx;
@@ -53,8 +59,8 @@ pub(super) fn paginate(ir: &DocumentIR) -> Result<DocumentIR, String> {
 }
 
 impl Paginator {
-    pub fn flush(&mut self, force: bool) -> Result<(), String> {
-        if !force && self.current.elements.is_empty() {
+    pub fn flush(&mut self, mode: FlushMode) -> Result<(), String> {
+        if matches!(mode, FlushMode::IfNonEmpty) && self.current.elements.is_empty() {
             return Ok(());
         }
         if self.slides.len() >= 100 {
@@ -76,7 +82,7 @@ impl Paginator {
         for element in elements {
             match element {
                 Element::Heading(value) => {
-                    self.flush(false)?;
+                    self.flush(FlushMode::IfNonEmpty)?;
                     let full_title = super::paragraphs::plain(&value.content);
                     let (title, overflow) = super::titles::split(&full_title);
                     self.current.title = Some(title.clone());
@@ -112,7 +118,7 @@ impl Paginator {
                         .iter()
                         .any(|element| !matches!(element, Element::Heading(_)))
                     {
-                        self.flush(false)?;
+                        self.flush(FlushMode::IfNonEmpty)?;
                     } else {
                         self.current.elements.clear();
                     }
@@ -140,13 +146,13 @@ impl Paginator {
                     image.data = Some(bytes);
                     image.format = Some(office_oxide::ir::ImageFormat::Png);
                     self.current.elements.push(Element::Image(image));
-                    self.flush(false)?;
+                    self.flush(FlushMode::IfNonEmpty)?;
                 }
                 Element::TextBox(value) => self.elements(&value.content, level)?,
                 Element::Footnote(value) | Element::Endnote(value) => {
                     self.elements(&value.content, level)?
                 }
-                Element::PageBreak | Element::ColumnBreak => self.flush(false)?,
+                Element::PageBreak | Element::ColumnBreak => self.flush(FlushMode::IfNonEmpty)?,
                 Element::ThematicBreak => {
                     self.reserve(1)?;
                     self.current.elements.push(element.clone());
@@ -207,7 +213,7 @@ impl Paginator {
 
     pub fn reserve(&mut self, lines: usize) -> Result<(), String> {
         if self.used + lines > BODY_LINES {
-            self.flush(false)?;
+            self.flush(FlushMode::IfNonEmpty)?;
         }
         Ok(())
     }

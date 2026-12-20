@@ -1,6 +1,6 @@
 use super::{contracts::AgentExtensionAvailability, database};
 use crate::ExtensionRuntime;
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 pub async fn get_availability(app: ExtensionRuntime) -> AppResult<AgentExtensionAvailability> {
     get_agent_extension_availability_impl(app).await
 }

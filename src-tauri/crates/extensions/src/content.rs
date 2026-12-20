@@ -1,5 +1,5 @@
 use super::ExtensionRuntime;
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap,
@@ -28,7 +28,7 @@ pub(super) fn files_digest(files: &PackageFiles) -> String {
 }
 
 pub(super) fn validate_path(path: &str) -> Result<(), String> {
-    if knovum_foundation_core::archive_path::rejection(path).is_some() {
+    if knovum_foundation::archive_path::rejection(path).is_some() {
         Err(format!("package-path-invalid: {path}"))
     } else {
         Ok(())

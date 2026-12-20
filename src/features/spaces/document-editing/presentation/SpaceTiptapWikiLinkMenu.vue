@@ -5,7 +5,8 @@ import { useI18n } from "vue-i18n";
 
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
 import { nodeIcon } from "../../canvas/host/presentation/node-icon";
-import type { WikiLinkSuggestionController, WikiLinkSuggestionItem } from "../tiptap-wikilink-suggestion";
+import type { WikiLinkSuggestionController } from "../tiptap-wikilink-suggestion";
+import type { WikiLinkSuggestionItem } from "../wikilink-suggestion-options";
 import { useSuggestionMenuPosition } from "./use-suggestion-menu";
 
 const props = defineProps<{ controller: WikiLinkSuggestionController }>();

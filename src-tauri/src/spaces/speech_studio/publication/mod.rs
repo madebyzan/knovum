@@ -168,7 +168,7 @@ pub(crate) fn hash_file(path: &Path) -> Result<String, String> {
 fn validate_audio_payload(
     audio: &knovum_ai::local_runtime::speech::SynthesizedAudio,
 ) -> Result<(), String> {
-    let metadata = knovum_media::media::wav::inspect(std::io::Cursor::new(&audio.bytes))
+    let metadata = knovum_media::wav::inspect(std::io::Cursor::new(&audio.bytes))
         .map_err(|cause| format!("invalid_output: {cause}"))?;
     let expected = super::audio_format::WavPrecision::Float32.spec(audio.sample_rate, 1);
     if audio.sample_count == 0

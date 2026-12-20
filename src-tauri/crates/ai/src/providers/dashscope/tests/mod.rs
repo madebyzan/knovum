@@ -14,7 +14,7 @@ use crate::contracts::{
 use crate::providers::dashscope::image::protocol::create_image_request;
 use crate::providers::dashscope::image::request::ImageSubmission;
 use crate::providers::dashscope::protocol::create_wan_request;
-use knovum_foundation_core::app_error::AppError;
+use knovum_foundation::app_error::AppError;
 
 const PROMPT: &str = "a lantern drifting over still water";
 const PUBLIC_FRAME: &str = "https://cdn.example/first.png";

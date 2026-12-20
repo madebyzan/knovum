@@ -30,7 +30,7 @@ impl Picture {
             Self::CopyTagged(tag) => vec!["-c:v", "copy", "-tag:v", tag],
             Self::Encode => vec![
                 "-c:v",
-                knovum_media::media::ffmpeg::platform_h264_encoder()?,
+                knovum_media::ffmpeg::platform_h264_encoder()?,
                 "-b:v",
                 "8M",
                 "-maxrate",
@@ -65,7 +65,7 @@ pub(super) fn mux_video(
     } else {
         dubbed
     };
-    let picture = Picture::of(&knovum_media::media::ffmpeg::video_codec(
+    let picture = Picture::of(&knovum_media::ffmpeg::video_codec(
         ffmpeg,
         video,
         cancellation,
@@ -112,7 +112,7 @@ pub(super) fn mux_video(
         ]);
     }
     command.arg(output);
-    knovum_media::media::ffmpeg::run(
+    knovum_media::ffmpeg::run(
         &mut command,
         cancellation,
         "FFmpeg could not publish the dubbed video",

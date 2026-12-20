@@ -23,8 +23,8 @@ use crate::{
     },
     transport::{http_client, response, validate_endpoint, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
-use knovum_local_http::public_network::same_origin;
+use knovum_foundation::app_error::{AppError, AppResult};
+use knovum_outbound_http::public_network::same_origin;
 
 pub(super) mod interaction;
 pub(super) mod request;
@@ -155,7 +155,7 @@ pub(super) fn interaction_url(endpoint: &str, id: &str) -> AppResult<reqwest::Ur
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
     {
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             "Gemini returned an invalid interaction id",
         ));
     }
@@ -171,7 +171,7 @@ pub(super) fn interaction_url(endpoint: &str, id: &str) -> AppResult<reqwest::Ur
     ))
     .map_err(|error| {
         AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             error.to_string(),
         )
     })

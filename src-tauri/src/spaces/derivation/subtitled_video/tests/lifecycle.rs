@@ -27,7 +27,7 @@ async fn fixture(with_transcript: bool) -> (SqlitePool, RenderSubtitledVideoRequ
     if with_transcript {
         source["mediaKnowledge"] = crate::spaces::test_fixtures::media_knowledge_fixture(
             "asset:1",
-            vec![knovum_media::media::transcript::TranscriptSegment {
+            vec![knovum_media::transcript::TranscriptSegment {
                 start_ms: 0,
                 end_ms: 1000,
                 text: "Hello".into(),

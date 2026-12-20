@@ -1,5 +1,5 @@
 use crate::foundation::app_error::AppError;
-use knovum_media::media::{
+use knovum_media::{
     speech_voice::VoiceLibraryRevision, voice_contracts::CreateCandidateVoiceRequest,
 };
 

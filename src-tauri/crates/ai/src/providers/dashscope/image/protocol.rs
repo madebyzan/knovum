@@ -16,7 +16,7 @@
 
 use super::request::{self, ImageSubmission};
 use crate::contracts::{ImageGenerationInput, ImageInputMode};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// The synchronous read a prompt, and most of the catalogue's edits, takes.
 const MULTIMODAL_GENERATION_PATH: &str = "services/aigc/multimodal-generation/generation";
@@ -150,7 +150,7 @@ pub fn create_image_request(model: &str, req: &ImageGenerationInput) -> AppResul
 /// Words alone decide a picture, so the words have to carry its frame.
 fn missing_frame() -> AppError {
     AppError::new(
-        knovum_foundation_core::app_error::AppErrorCode::InvalidRequest,
+        knovum_foundation::app_error::AppErrorCode::InvalidRequest,
         "A text-to-image request needs an aspect ratio",
     )
 }

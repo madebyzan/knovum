@@ -61,8 +61,6 @@ pub(crate) struct KnowledgeHealthParameters {
     pub(crate) kind: Option<String>,
 }
 
-pub(crate) use crate::spaces::knowledge::provenance::ReviewProvenanceParameters;
-
 #[derive(Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct AiModelsParameters {

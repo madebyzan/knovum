@@ -5,7 +5,7 @@ use tauri::{AppHandle, Manager};
 use tokio::sync::OnceCell;
 
 #[derive(Default)]
-pub(super) struct SpaceRuntimeInitialization(OnceCell<Result<(), String>>);
+pub(super) struct SpaceRuntimeInitialization(OnceCell<()>);
 
 pub(super) fn start(app: AppHandle) {
     app.manage(SpaceRuntimeInitialization::default());
@@ -31,13 +31,13 @@ pub(super) fn start(app: AppHandle) {
 }
 
 #[tauri::command]
-pub async fn await_space_runtime(app: AppHandle) -> Result<(), AppError> {
+pub async fn await_recovery(app: AppHandle) -> Result<(), AppError> {
     Ok(ready(&app).await?)
 }
 
 pub(crate) async fn ready(app: &AppHandle) -> Result<(), String> {
     let state = app.state::<SpaceRuntimeInitialization>();
-    state.0.get_or_init(|| recover(app)).await.clone()
+    state.0.get_or_try_init(|| recover(app)).await.copied()
 }
 
 async fn recover(app: &AppHandle) -> Result<(), String> {

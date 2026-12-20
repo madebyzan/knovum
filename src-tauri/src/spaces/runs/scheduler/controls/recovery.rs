@@ -12,7 +12,7 @@ pub(crate) type OnLocalAttemptExpired =
         i64,
     ) -> Pin<Box<dyn Future<Output = Result<(), String>> + Send + 'a>>;
 
-pub(in crate::spaces::runs::scheduler) async fn recover_expired_leases(
+pub(crate) async fn recover_expired_leases(
     pool: &SqlitePool,
     on_local_attempt_expired: Option<OnLocalAttemptExpired>,
 ) -> Result<bool, String> {

@@ -10,7 +10,7 @@
 use serde_json::{json, Value};
 
 use crate::contracts::{MediaReference, VideoGenerationInput, VideoTaskInput};
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 /// `frame_images[].frame_type` is a closed pair, and each end may be pinned once.
 const FIRST_FRAME: &str = "first_frame";

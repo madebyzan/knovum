@@ -57,7 +57,7 @@ impl ModelArchive {
         .map_err(|error| error.message())?;
         let target = directory.to_owned();
         let token = cancellation.clone();
-        knovum_foundation_core::blocking::run(move || {
+        knovum_foundation::blocking::run(move || {
             self.extract(&path, &target, snapshot.models(), &token)
         })
         .await

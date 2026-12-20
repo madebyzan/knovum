@@ -5,8 +5,8 @@ use super::resolve;
 use crate::spaces::{
     commands::nodes::tests::insert_source_in_transaction,
     db,
-    derivation::inputs::{self, DerivationInput, RevisionBasis},
-    knowledge::revision,
+    derivation::inputs::{self, DerivationInput},
+    knowledge::{input_revision::RevisionBasis, revision},
     structure::repository,
 };
 

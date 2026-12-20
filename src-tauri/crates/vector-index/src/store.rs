@@ -5,7 +5,7 @@ use std::{
 
 use arrow_array::{RecordBatch, RecordBatchIterator};
 use futures::TryStreamExt;
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::{app_paths::AppPaths, host_ports::MaintenanceGate};
 use lancedb::{
     connect,
     index::Index,
@@ -29,15 +29,25 @@ pub struct KnowledgeVectorIndex {
     connection: Connection,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CompactionMode {
+    Incremental,
+    MaterializeAllDeletions,
+}
+
 #[derive(Clone)]
 pub struct KnowledgeVectorTable {
     table: Table,
 }
 
 impl KnowledgeVectorIndex {
-    pub async fn connect_cached(paths: &dyn AppPaths) -> Result<Self, String> {
+    pub async fn connect_cached(
+        paths: &dyn AppPaths,
+        maintenance_gate: &dyn MaintenanceGate,
+    ) -> Result<Self, String> {
         let connection = RETRIEVAL_DATABASE
             .get_or_try_init(|| async {
+                maintenance_gate.ready().await?;
                 let path = Self::retrieval_dir(paths)?;
                 tokio::fs::create_dir_all(&path).await.map_err(|error| {
                     format!("Failed to create retrieval index directory: {error}")
@@ -212,14 +222,13 @@ impl KnowledgeVectorTable {
             .map_err(|error| format!("{error_context}: {error}"))
     }
 
-    pub async fn compact(&self, materialize_all_deletions: bool) -> Result<(), String> {
-        let options = if materialize_all_deletions {
-            CompactionOptions {
+    pub async fn compact(&self, mode: CompactionMode) -> Result<(), String> {
+        let options = match mode {
+            CompactionMode::MaterializeAllDeletions => CompactionOptions {
                 materialize_deletions_threshold: 0.0,
                 ..Default::default()
-            }
-        } else {
-            CompactionOptions::default()
+            },
+            CompactionMode::Incremental => CompactionOptions::default(),
         };
         self.table
             .optimize(OptimizeAction::Compact {

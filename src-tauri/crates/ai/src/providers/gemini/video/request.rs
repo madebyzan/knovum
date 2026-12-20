@@ -17,7 +17,7 @@ use serde_json::{json, Value};
 use crate::contracts::{
     MediaReference, VideoAspectRatio, VideoGenerationInput, VideoInputMode, VideoTaskInput,
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// A Space renders its references as PNG, and every picture block says so.
 const PIXELS_MIME_TYPE: &str = "image/png";

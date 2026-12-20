@@ -85,7 +85,9 @@ pub async fn search(
         }
         None => {
             let pool = runtime.pool().await?;
-            let index = KnowledgeVectorIndex::connect_cached(runtime.paths()).await?;
+            let index =
+                KnowledgeVectorIndex::connect_cached(runtime.paths(), runtime.maintenance_gate())
+                    .await?;
             global_search::search(
                 pool,
                 &index,

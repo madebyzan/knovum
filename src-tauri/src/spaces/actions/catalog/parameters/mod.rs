@@ -12,10 +12,11 @@ use schemars::{schema_for, JsonSchema};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+pub(crate) use crate::spaces::knowledge::provenance::ReviewProvenanceParameters;
 pub(super) use image_transforms::image_transform;
 pub(crate) use knowledge::{
     AiModelsParameters, KnowledgeEventsParameters, KnowledgeHealthParameters, ProvenanceParameters,
-    RelationPathParameters, RelationsParameters, ReviewProvenanceParameters,
+    RelationPathParameters, RelationsParameters,
 };
 pub(super) use media::{image, video};
 pub(crate) use nodes::{

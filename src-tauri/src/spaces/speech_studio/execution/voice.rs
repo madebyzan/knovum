@@ -41,7 +41,7 @@ pub(in crate::spaces::speech_studio) fn admit(voice: &VoiceExecution) -> Result<
     let recorded = voice.reference_asset_id.is_some() && voice.reference_source_revision.is_some();
     match (voice.engine_id.as_str(), voice.source_kind.as_str()) {
         ("moss_nano", "preset") if voice.model_spec_id == MOSS_NANO_MODEL_SPEC_ID => {
-            crate::spaces::speech_studio::preset_voices::require(
+            knovum_media::preset_voices::require(
                 voice
                     .preset_voice_id
                     .as_deref()

@@ -5,9 +5,9 @@
 
 use serde_json::Value;
 
-use super::base_resp;
+use super::response_status;
 use crate::transport::{http_client, response, SecurityContext};
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 pub(super) async fn download_url(
     ctx: &SecurityContext,
@@ -23,11 +23,15 @@ pub(super) async fn download_url(
         .map_err(response::provider_error)?;
     let file_response: Value =
         response::read_json(retrieval_response, response::MAX_CONTROL_JSON_BYTES).await?;
-    if let Some(rejection) = base_resp::rejection(&file_response, "MiniMax file retrieval failed") {
+    if let Some(rejection) =
+        response_status::rejection(&file_response, "MiniMax file retrieval failed")
+    {
         return Err(rejection);
     }
     file_response["file"]["download_url"]
         .as_str()
         .map(ToString::to_string)
-        .ok_or_else(|| base_resp::unexpected("Missing download_url in MiniMax file retrieval"))
+        .ok_or_else(|| {
+            response_status::unexpected("Missing download_url in MiniMax file retrieval")
+        })
 }

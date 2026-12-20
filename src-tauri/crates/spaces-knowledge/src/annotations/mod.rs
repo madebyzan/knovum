@@ -12,7 +12,7 @@ pub use contracts::{
 use sqlx::{Row, Sqlite, SqliteConnection, SqlitePool, Transaction};
 
 use super::semantic_nodes;
-use knovum_foundation_core::app_error::AppError;
+use knovum_foundation::app_error::AppError;
 use knovum_spaces_db as db;
 
 pub async fn list_for_node(
@@ -169,7 +169,7 @@ pub async fn create_node_annotation(
     pool: &SqlitePool,
     request: CreateNodeAnnotationRequest,
 ) -> Result<NodeAnnotation, AppError> {
-    let now = knovum_foundation_core::clock::unix_time_millis()?;
+    let now = knovum_foundation::clock::unix_time_millis()?;
     let mut tx = db::begin_write(pool).await?;
     let created = create_in_transaction(&mut tx, &request, now).await?;
     tx.commit().await.map_err(db::sql_error)?;
@@ -180,7 +180,7 @@ pub async fn update_node_annotation(
     pool: &SqlitePool,
     request: UpdateNodeAnnotationRequest,
 ) -> Result<NodeAnnotation, AppError> {
-    let now = knovum_foundation_core::clock::unix_time_millis()?;
+    let now = knovum_foundation::clock::unix_time_millis()?;
     let mut tx = db::begin_write(pool).await?;
     let updated = update_in_transaction(&mut tx, &request, now).await?;
     tx.commit().await.map_err(db::sql_error)?;

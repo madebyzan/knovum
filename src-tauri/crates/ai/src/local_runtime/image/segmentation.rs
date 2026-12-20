@@ -29,7 +29,7 @@ pub async fn subject_coverage(
 ) -> Result<Vec<f32>, String> {
     let spec = SegmentationModel::from_spec_id(identity.model_spec_id)?.spec();
     let dimensions = source.dimensions();
-    let input = knovum_foundation_core::blocking::run(move || {
+    let input = knovum_foundation::blocking::run(move || {
         Ok::<_, String>(field::model_input(spec, &source))
     })
     .await?;
@@ -37,7 +37,7 @@ pub async fn subject_coverage(
     if cancellation.is_cancelled() {
         return Err("cancelled".into());
     }
-    knovum_foundation_core::blocking::run(move || field::coverage(spec, &output, dimensions)).await
+    knovum_foundation::blocking::run(move || field::coverage(spec, &output, dimensions)).await
 }
 
 /// The subject of a rendered PNG cut out of its backdrop, as a PNG of the same size.
@@ -48,8 +48,8 @@ pub async fn remove_background(
     resources: &PreparedModels,
     cancellation: &CancellationToken,
 ) -> Result<BackgroundRemovalOutput, String> {
-    let image = Arc::new(knovum_foundation_core::blocking::run(move || decode_png(&source)).await?);
+    let image = Arc::new(knovum_foundation::blocking::run(move || decode_png(&source)).await?);
     let coverage =
         subject_coverage(app, Arc::clone(&image), identity, resources, cancellation).await?;
-    knovum_foundation_core::blocking::run(move || encode_png(&cut_out(&image, &coverage))).await
+    knovum_foundation::blocking::run(move || encode_png(&cut_out(&image, &coverage))).await
 }

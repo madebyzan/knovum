@@ -49,7 +49,7 @@ fn disabled_agent_is_unavailable_and_local_model_capabilities_remain_enforced() 
     .unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::AgentUnavailable
+        knovum_foundation::app_error::AppErrorCode::AgentUnavailable
     );
     let mut value = configured();
     value["connections"] = json!([{"id":"byok","name":"User","provider":"openai","baseUrl":"https://api.openai.com/v1","models":[{"id":"text","name":"Text","model":"text","capabilities":["text-generation"],"builtinAgent":false}]}]);
@@ -73,7 +73,7 @@ fn disabled_agent_is_unavailable_and_local_model_capabilities_remain_enforced() 
     .unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
 }
 
@@ -88,7 +88,7 @@ fn settings_reject_url_credentials_without_reflecting_them() {
     let error = super::validation::validate(&settings).unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidRequest
+        knovum_foundation::app_error::AppErrorCode::InvalidRequest
     );
     assert_eq!(error.message, "AI provider Base URL is invalid");
     assert!(!error.message.contains("secret"));

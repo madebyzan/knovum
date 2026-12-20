@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::app_paths::AppPaths;
 
 use crate::models::{
     self,

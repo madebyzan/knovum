@@ -143,10 +143,10 @@ fn schedule<R: Runtime>(app: &AppHandle<R>, operation: PendingOperation) -> Resu
                 .into(),
         );
     }
-    paths::write_pending(&paths, &operation)?;
     let hook = app
         .try_state::<MaintenanceShellHook<R>>()
         .ok_or_else(|| "Maintenance shell restart hook is unavailable".to_owned())?;
+    paths::write_pending(&paths, &operation)?;
     (hook.restart_for_maintenance)(app)
 }
 

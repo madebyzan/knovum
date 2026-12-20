@@ -15,7 +15,7 @@ pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
             commands::list_revisions,
             commands::create_preset,
             commands::list_presets,
-            preview::preview,
+            preview::preview_voice,
             preview::discard_preview,
             candidates::draft_candidate,
             candidates::get_candidate,

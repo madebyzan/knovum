@@ -73,7 +73,7 @@ fn a_model_that_documents_no_last_frame_refuses_one() {
     let error = refused("wan2.7-r2v", two_frames());
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
     assert!(error.message.contains("a first and a last frame"));
 }
@@ -83,7 +83,7 @@ fn a_legacy_first_frame_model_refuses_a_reference_list() {
     let error = refused("wan2.6-i2v", two_references());
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
     assert!(error.message.contains("reference images"));
 }
@@ -93,7 +93,7 @@ fn a_legacy_prompt_only_model_refuses_a_frame() {
     let error = refused("wan2.6-t2v", one_frame());
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
     assert!(error.message.contains("a first frame"));
 }
@@ -103,7 +103,7 @@ fn a_keyframe_model_refuses_a_reference_list() {
     let error = refused("wan2.2-kf2v-flash", two_references());
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
     assert!(error.message.contains("reference images"));
 }
@@ -162,7 +162,7 @@ fn vace_refuses_a_prompt_it_has_no_picture_to_work_on() {
     let error = refused("wanx2.1-vace-plus", VideoTaskInput::TextToVideo);
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
     assert!(error.message.contains("from a prompt"));
 }

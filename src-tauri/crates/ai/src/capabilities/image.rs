@@ -9,7 +9,7 @@ use crate::{
     providers::{reference_delivery, resolve_provider},
     transport::SecurityContext,
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 #[derive(Debug)]
 pub struct ImageGenerationRequest {
@@ -77,7 +77,7 @@ pub async fn generate(
 fn validate(request: &ImageGenerationRequest, spec: &ImageModelSpec) -> AppResult<ImageInputMode> {
     if request.prompt.trim().is_empty() {
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidRequest,
+            knovum_foundation::app_error::AppErrorCode::InvalidRequest,
             "Image prompt is required",
         ));
     }
@@ -96,7 +96,7 @@ fn validate(request: &ImageGenerationRequest, spec: &ImageModelSpec) -> AppResul
         // Words alone decide the picture, so the words have to carry its frame.
         None if mode == ImageInputMode::TextToImage => {
             return Err(AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::InvalidRequest,
+                knovum_foundation::app_error::AppErrorCode::InvalidRequest,
                 "A text-to-image request needs an aspect ratio",
             ))
         }

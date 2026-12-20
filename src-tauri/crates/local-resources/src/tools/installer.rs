@@ -1,6 +1,6 @@
 use std::{fs, path::Path};
 
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::app_paths::AppPaths;
 use tokio_util::sync::CancellationToken;
 
 use super::{
@@ -59,7 +59,7 @@ pub(super) async fn install_tool(
     // Replacing an installed tool deletes and moves tens to hundreds of megabytes, so it stays
     // off the async runtime.
     let installed = destination.clone();
-    knovum_foundation_core::blocking::run(move || {
+    knovum_foundation::blocking::run(move || {
         if installed.exists() {
             fs::remove_dir_all(&installed).map_err(|error| error.to_string())?;
         }

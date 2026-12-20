@@ -13,7 +13,7 @@ use tokio_util::sync::CancellationToken;
 use super::api_root;
 use crate::providers::dashscope::image::request::ImageSubmission;
 use crate::transport::{http_client, response, SecurityContext};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 const IMAGE_TASK_TIMEOUT: Duration = Duration::from_secs(300);
 const INITIAL_POLL_INTERVAL: Duration = Duration::from_millis(1500);
@@ -85,7 +85,7 @@ pub(super) async fn execute_submission(
     }
     let task_id = output.task_id.ok_or_else(|| {
         AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             "Qianwen AI image response contained neither an image URL nor a task ID",
         )
     })?;
@@ -103,7 +103,7 @@ async fn poll_image_task(
     loop {
         if Instant::now() >= deadline {
             return Err(AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 "Qianwen AI image generation timed out",
             ));
         }
@@ -131,7 +131,7 @@ async fn poll_image_task(
             Some("SUCCEEDED") => {
                 let (url, revised_prompt) = extract_generated_image(&output).ok_or_else(|| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                         "Qianwen AI image task succeeded without an image URL",
                     )
                 })?;
@@ -162,7 +162,7 @@ async fn send_cancellable(
     tokio::select! {
         biased;
         _ = cancellation.cancelled() => Err(AppError::cancelled("Image generation was cancelled")),
-        outcome = future => outcome.map_err(|e| AppError::new(knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed, e.to_string())),
+        outcome = future => outcome.map_err(|e| AppError::new(knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed, e.to_string())),
     }
 }
 
@@ -192,7 +192,7 @@ fn api_error(code: Option<String>, message: Option<String>) -> AppError {
     let code = code.as_deref().unwrap_or("unknown");
     let message = message.as_deref().unwrap_or("request failed");
     AppError::new(
-        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
         format!("Qianwen AI image generation failed: {code} - {message}"),
     )
 }

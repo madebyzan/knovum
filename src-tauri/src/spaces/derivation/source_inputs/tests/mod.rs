@@ -1,7 +1,7 @@
 use serde_json::json;
 
 use super::{node_ids, records, require_led, SourceInput};
-use crate::spaces::derivation::inputs::RevisionBasis;
+use crate::spaces::knowledge::input_revision::RevisionBasis;
 
 fn input(node_id: &str, role: &str, basis: RevisionBasis) -> SourceInput {
     SourceInput {

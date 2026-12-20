@@ -15,7 +15,7 @@ use windows as os;
 use std::path::PathBuf;
 
 use crate::ExternalAgentInstallation;
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub use os::system_path;
 

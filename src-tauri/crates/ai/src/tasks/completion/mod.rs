@@ -10,7 +10,7 @@ use crate::{
     contracts::{CompletionOutput, CompletionRequest, ImageAnalysisRequest, ModelExecutionTarget},
     usage::UsagePurpose,
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub fn parse_json_object<T: serde::de::DeserializeOwned>(
     raw: &str,

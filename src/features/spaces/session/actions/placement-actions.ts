@@ -13,8 +13,6 @@ export interface AddSpaceContentOptions {
   sourceChunks?: readonly KnowledgeChunkSeed[];
 }
 
-export type { FinalizePendingContentOptions };
-
 export function createPlacementActions(
   mutations: SpaceMutations,
   placement: SpacePlacement,

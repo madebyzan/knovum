@@ -49,7 +49,7 @@ export async function startDerivationAction({
     outputFrame: outputFrame ?? null,
   };
   try {
-    const run = await invokeCommand<RunObservation>("plugin:spaces|start_space_action", { request });
+    const run = await invokeCommand<RunObservation>("plugin:spaces|start_action", { request });
     observeResourceRun(run, title, onUpdate);
     return run;
   } catch (error) {

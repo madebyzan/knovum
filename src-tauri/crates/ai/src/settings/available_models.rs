@@ -7,7 +7,7 @@ use crate::{
     contracts::{ExecutionCapability, ProviderKind, RoutingPurpose},
     models::spec::{self, ImageModelSpec, ModelSpecProvenance, VideoModelSpec},
 };
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 const ALL_PURPOSES: [RoutingPurpose; 6] = [
     RoutingPurpose::Writing,
@@ -45,9 +45,7 @@ pub fn list_available_models(
 ) -> AppResult<Vec<AvailableAiModel>> {
     match super::load(app) {
         Ok(settings) => Ok(project(&settings, capability)),
-        Err(error)
-            if error.code == knovum_foundation_core::app_error::AppErrorCode::NotConfigured =>
-        {
+        Err(error) if error.code == knovum_foundation::app_error::AppErrorCode::NotConfigured => {
             Ok(Vec::new())
         }
         Err(error) => Err(error),

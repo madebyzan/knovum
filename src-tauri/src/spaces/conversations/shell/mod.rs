@@ -19,7 +19,7 @@ use knovum_ai::contracts::ModelToolDefinition;
 use knovum_extensions::contracts::McpToolPolicy;
 
 mod output;
-mod platform;
+mod sandbox;
 
 pub(crate) const TOOL_NAME: &str = "run_command";
 const DEFAULT_TIMEOUT_SECONDS: u64 = 120;
@@ -47,7 +47,7 @@ pub(super) fn definition() -> ModelToolDefinition {
 /// A confined command can only change the working directory, so it runs as asked; any other runs
 /// with the user's permissions, which only the user can lend.
 pub(crate) fn policy() -> McpToolPolicy {
-    if platform::CONFINED {
+    if sandbox::CONFINED {
         McpToolPolicy::Allow
     } else {
         McpToolPolicy::Confirm
@@ -56,15 +56,15 @@ pub(crate) fn policy() -> McpToolPolicy {
 
 /// What the built-in Agent is told about its working directory and the shell.
 pub(super) fn instructions() -> String {
-    let confinement = if platform::CONFINED {
+    let confinement = if sandbox::CONFINED {
         "Commands run in a sandbox: they may read system files and the working directory, cannot read Knovum's internal databases, other Spaces, or personal credential directories, may write only inside the working directory and temporary directories, and have no network access, so downloads and package installs fail."
     } else {
         "Commands run with the user's own permissions, so the user approves each one before it runs: run only what the task needs, and prefer the file tools for reading and writing files."
     };
     format!(
         "## Working directory\n\nYour file tools and {TOOL_NAME} share one working directory that belongs to this conversation and keeps its files across turns. The file tools address it as `/`, for example `/data/report.csv`; commands run inside it, so give them relative paths such as `data/report.csv`. Only you can see it: the user cannot open its files, so never link to them — put results in your answer or publish them through Knovum Actions. The computer runs {}, and {TOOL_NAME} uses {}. {confinement}",
-        platform::SYSTEM,
-        platform::SHELL,
+        sandbox::SYSTEM,
+        sandbox::SHELL,
     )
 }
 
@@ -123,7 +123,7 @@ impl PreparedCommand {
     pub(crate) async fn execute(self, remaining: Duration) -> Result<Value, String> {
         let timeout = self.timeout.min(remaining);
         let finished =
-            platform::run(&self.workspace, &self.boundaries, &self.command, timeout).await?;
+            sandbox::run(&self.workspace, &self.boundaries, &self.command, timeout).await?;
         Ok(output::tool_response(&finished, timeout))
     }
 }

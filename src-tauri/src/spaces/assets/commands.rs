@@ -48,7 +48,7 @@ pub async fn open_asset_at_location(
 }
 
 #[tauri::command]
-pub async fn remove_assets(
+pub async fn delete_assets(
     app: tauri::AppHandle,
     source_paths: Vec<String>,
 ) -> Result<(), AppError> {

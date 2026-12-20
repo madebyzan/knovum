@@ -1,4 +1,4 @@
-use knovum_foundation_core::app_error::{AppError, AppErrorCode};
+use knovum_foundation::app_error::{AppError, AppErrorCode};
 
 pub(super) fn map_acp_error(error: agent_client_protocol::Error) -> AppError {
     use agent_client_protocol::ErrorCode;

@@ -14,7 +14,7 @@ use super::contracts::{
     ExecutionCapability, ModelExecutionTarget, ModelTargetSelection, TaskExecutionTarget,
     TaskTargetSelection,
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 const AI_SETTINGS_KEY: &str = "ai.models";
 const SETTINGS_SCHEMA_VERSION: u8 = 1;
@@ -122,7 +122,7 @@ fn ensure_enabled(
         .then_some(())
         .ok_or_else(|| {
             AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::AgentUnavailable,
+                knovum_foundation::app_error::AppErrorCode::AgentUnavailable,
                 "Desktop Agent is not enabled",
             )
         })

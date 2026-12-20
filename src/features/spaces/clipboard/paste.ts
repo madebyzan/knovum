@@ -17,7 +17,7 @@ export async function pasteSpaceClipboard(handlers: SpaceClipboardPasteHandlers)
   try {
     await logDesktopInfo("[spaces.paste] reading clipboard content");
     const content = await invokeCommand<{ html: string | null; text: string | null }>(
-      "plugin:spaces|read_space_clipboard_content",
+      "plugin:spaces|read_clipboard_content",
     );
     await logDesktopInfo(
       `[spaces.paste] content read; htmlLength=${content.html?.length ?? 0}; textLength=${content.text?.length ?? 0}`,

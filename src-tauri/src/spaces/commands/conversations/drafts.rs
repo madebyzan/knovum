@@ -7,7 +7,7 @@ use crate::{
 };
 
 #[tauri::command]
-pub async fn load_conversation_draft(
+pub async fn get_conversation_draft(
     app: tauri::AppHandle,
     space_id: String,
     conversation_id: String,

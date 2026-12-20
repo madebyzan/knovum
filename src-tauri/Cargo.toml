@@ -1,7 +1,8 @@
 [workspace]
 members = [
   ".",
-  "crates/foundation-core",
+  "crates/foundation",
+  "crates/outbound-http",
   "crates/local-http",
   "crates/documents",
   "crates/external-agents",
@@ -15,8 +16,8 @@ members = [
   "crates/spaces-knowledge",
   "crates/inference-contracts",
   "crates/inference-worker",
-  "crates/inference-libraries",
-  "crates/media-libraries",
+  "crates/inference-runtime",
+  "crates/media-runtime",
   "tools/contract-exporter",
 ]
 default-members = ["."]
@@ -32,7 +33,8 @@ rust-version = "1.94"
 linker_messages = "allow"
 
 [workspace.dependencies]
-knovum-foundation-core = { path = "crates/foundation-core" }
+knovum-foundation = { path = "crates/foundation" }
+knovum-outbound-http = { path = "crates/outbound-http" }
 knovum-local-http = { path = "crates/local-http" }
 knovum-documents = { path = "crates/documents" }
 knovum-external-agents = { path = "crates/external-agents" }
@@ -44,8 +46,8 @@ knovum-extensions = { path = "crates/extensions" }
 knovum-ai = { path = "crates/ai" }
 knovum-spaces-db = { path = "crates/spaces-db" }
 knovum-spaces-knowledge = { path = "crates/spaces-knowledge" }
-knovum-media-libraries = { path = "crates/media-libraries" }
-knovum-inference-libraries = { path = "crates/inference-libraries" }
+knovum-media-runtime = { path = "crates/media-runtime" }
+knovum-inference-runtime = { path = "crates/inference-runtime" }
 knovum-inference-contracts = { path = "crates/inference-contracts" }
 agent-client-protocol = { version = "=3.6.0", features = ["process"] }
 arrow-array = "59.3.3"
@@ -78,7 +80,10 @@ log = "0.4.34"
 mime = "0.3.17"
 mime_guess = { version = "2.0.5", features = ["rev-mappings"] }
 oauth2 = "=5.0.0"
+objc2 = "0.6.5"
+objc2-app-kit = { version = "0.3.2", default-features = false }
 objc2-foundation = { version = "0.3.2", default-features = false }
+object_store = { version = "=0.14.2", default-features = false, features = ["aws"] }
 percent-encoding = "=2.3.2"
 pulldown-cmark = "=0.13.6"
 reqwest = { version = "0.13.5", default-features = false, features = [
@@ -148,7 +153,8 @@ default = []
 e2e = ["dep:tauri-plugin-wdio", "dep:tauri-plugin-wdio-webdriver"]
 
 [dependencies]
-knovum-foundation-core = { workspace = true }
+knovum-foundation = { workspace = true }
+knovum-outbound-http = { workspace = true }
 knovum-local-http = { workspace = true }
 knovum-documents = { workspace = true }
 knovum-external-agents = { workspace = true }
@@ -198,15 +204,11 @@ sha2 = { workspace = true }
 hex = { workspace = true }
 tokio = { workspace = true }
 uuid = { workspace = true }
-fnv = { workspace = true }
-object_store = { version = "=0.14.2", default-features = false, features = ["aws"] }
+object_store = { workspace = true }
 
 # Spaces knowledge server
 rmcp = { workspace = true }
 async-trait = { workspace = true }
-oauth2 = { workspace = true }
-unicode-segmentation = { workspace = true }
-unicode-width = { workspace = true }
 url = { workspace = true }
 percent-encoding = { workspace = true }
 axum = { workspace = true }
@@ -225,7 +227,7 @@ tauri-plugin-notification = "=2.8.1"
 [target.'cfg(target_os = "macos")'.dependencies]
 libc = { workspace = true }
 block2 = "0.6.2"
-objc2 = "0.6.5"
+objc2 = { workspace = true }
 objc2-core-graphics = { version = "=0.3.2", default-features = false, features = [
   "std",
   "CGBitmapContext",
@@ -289,7 +291,7 @@ windows = { workspace = true, features = [
 
 [target.'cfg(all(target_os = "macos", any(target_arch = "aarch64", target_arch = "x86_64")))'.dependencies]
 core-graphics = "0.25.0"
-objc2-app-kit = { version = "0.3.2", default-features = false, features = [
+objc2-app-kit = { workspace = true, features = [
   "libc",
   "NSApplication",
   "NSResponder",
@@ -300,6 +302,9 @@ objc2-app-kit = { version = "0.3.2", default-features = false, features = [
 [target.'cfg(any(all(target_os = "macos", any(target_arch = "aarch64", target_arch = "x86_64")), all(target_os = "windows", target_arch = "x86_64")))'.dependencies]
 cpal = "0.18.2"
 tauri-plugin-global-shortcut = "=2.4.1"
+
+[dev-dependencies]
+oauth2 = { workspace = true }
 
 [profile.dev]
 opt-level = 0

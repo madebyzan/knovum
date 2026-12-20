@@ -10,7 +10,7 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use tokio_util::sync::CancellationToken;
 
 use crate::contracts::{ImageReference, MediaForm, MediaReference, VideoTaskInput};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// Inline pixels inflate a request body by about a third, so the total is
 /// capped well below the providers' own request limits.
@@ -85,7 +85,7 @@ async fn resolve(forms: &[MediaForm]) -> AppResult<MediaForm> {
     }
     if forms.is_empty() {
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported,
+            knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported,
             "This provider's API takes no reference media",
         ));
     }

@@ -158,7 +158,7 @@ fn a_prompt_only_model_refuses_a_picture_its_protocol_has_no_field_for() {
     let error = image_refused("wan2.2-t2i-plus", FRAME, vec![published(PUBLIC_FRAME)]);
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
     assert!(error.message.contains("one reference image"));
 }
@@ -168,14 +168,14 @@ fn a_legacy_editor_refuses_a_prompt_and_a_second_picture() {
     let prompt_only = image_refused("wan2.5-i2i-preview", FRAME, Vec::new());
     assert_eq!(
         prompt_only.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
     assert!(prompt_only.message.contains("from a prompt"));
 
     let crowded = image_refused("wanx2.1-imageedit", FRAME, two_pictures());
     assert_eq!(
         crowded.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
     assert!(crowded.message.contains("several reference images"));
 }
@@ -185,7 +185,7 @@ fn a_prompt_carries_a_frame_or_is_refused_before_the_request_is_built() {
     let frameless = image_refused("wan2.5-t2i-preview", None, Vec::new());
     assert_eq!(
         frameless.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidRequest
+        knovum_foundation::app_error::AppErrorCode::InvalidRequest
     );
     let _ = frameless.message;
 

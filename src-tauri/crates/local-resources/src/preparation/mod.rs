@@ -17,7 +17,7 @@ use super::{
     },
     verification::RESOURCE_PREPARATION_CANCELLED,
 };
-use knovum_foundation_core::app_error::AppError;
+use knovum_foundation::app_error::AppError;
 
 const COMPLETED_LIMIT: usize = 32;
 const COMPLETED_TTL_MS: u64 = 10 * 60 * 1_000;

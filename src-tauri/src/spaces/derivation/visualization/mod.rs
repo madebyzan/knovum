@@ -1,7 +1,7 @@
 use crate::foundation::app_error::AppError;
-pub(crate) mod metadata;
 mod persistence;
 mod prompt;
+pub(crate) mod provenance;
 mod sources;
 mod validation;
 

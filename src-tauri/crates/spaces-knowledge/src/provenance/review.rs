@@ -5,7 +5,7 @@ use uuid::Uuid;
 use super::command_contracts::{ProvenanceReviewDecision, ReviewProvenanceParameters};
 use super::{events, validation};
 use knovum_documents::locator;
-use knovum_foundation_core::app_error::AppError;
+use knovum_foundation::app_error::AppError;
 use knovum_spaces_db::{self as db, authorization::Principal};
 
 pub async fn review_in_transaction(

@@ -22,8 +22,6 @@ import { useImageLayersChoice } from "./use-image-layers-choice";
 
 type ImagePopover = "upscale";
 
-export type { DirectImageDerivation } from "./image-derivation-actions";
-
 export function useImageNodeBarState(
   node: MaybeRefOrGetter<SpaceCanvasNode<SpaceImagePayload>>,
   derivations: MaybeRefOrGetter<CreationIntentDecisions>,

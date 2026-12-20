@@ -12,9 +12,9 @@ export function buildRustSidecars(repository, options) {
     "-p",
     "knovum-inference-worker",
     "-p",
-    "knovum-inference-libraries",
+    "knovum-inference-runtime",
     "-p",
-    "knovum-media-libraries",
+    "knovum-media-runtime",
     "--message-format=json-render-diagnostics",
   ];
   if (options.profile !== "dev") args.push("--profile", options.profile);
@@ -40,18 +40,18 @@ export function extractSidecarArtifacts(events) {
   for (const event of events) {
     if (event.reason === "compiler-artifact" && event.target?.name === "knovum-inference-worker")
       output.worker = event.executable;
-    if (event.reason === "build-script-executed") Object.assign(output, extractLibraryDirectories(event.env));
+    if (event.reason === "build-script-executed") Object.assign(output, extractRuntimeDirectories(event.env));
   }
   if (!output.worker || !output.inference || !output.media)
     throw new Error("Cargo did not produce the required desktop dependency artifacts");
   return output;
 }
 
-function extractLibraryDirectories(environment) {
+function extractRuntimeDirectories(environment) {
   const output = {};
   for (const [key, value] of environment ?? []) {
-    if (key === "KNOVUM_INFERENCE_LIBRARIES_DIRECTORY") output.inference = value;
-    if (key === "KNOVUM_MEDIA_LIBRARIES_DIRECTORY") output.media = value;
+    if (key === "KNOVUM_INFERENCE_RUNTIME_DIRECTORY") output.inference = value;
+    if (key === "KNOVUM_MEDIA_RUNTIME_DIRECTORY") output.media = value;
   }
   return output;
 }

@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 
+import type { FinalizePendingContentOptions } from "../../assets/import-contract";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceMediaPayload } from "../../model/nodes/capabilities";
 import type { SpaceNodePayload } from "../../model/nodes/node-payload";
-import type { FinalizePendingContentOptions } from "../../session/actions/placement-actions";
 import type { NodePayloadChangeInput } from "../../structure/nodes/node-operations";
 
 type Point = { x: number; y: number };

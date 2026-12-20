@@ -93,6 +93,6 @@ fn the_mirror_sends_a_legacy_editor_to_the_image_to_image_task() {
         .expect_err("the editor mirrors no prompt-only call");
     assert_eq!(
         prompt_only.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
 }

@@ -5,7 +5,7 @@ use std::collections::HashSet;
 
 use serde_json::{Map, Value};
 
-use knovum_media::media::transcript::{MediaTranscript, SubtitleCue, TranscriptUnit};
+use knovum_media::transcript::{MediaTranscript, SubtitleCue, TranscriptUnit};
 
 const MAX_TEXT: usize = 4 * 1024 * 1024;
 const MAX_SEGMENTS: usize = 100_000;

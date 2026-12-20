@@ -4,8 +4,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
-pub use super::contracts::{Journal, JournalPhase, PublicationTarget};
 use super::{
+    contracts::{Journal, JournalPhase},
     file_publication, journal_validation,
     paths::{self, AppPaths},
 };

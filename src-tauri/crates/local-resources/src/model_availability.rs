@@ -1,4 +1,4 @@
-use knovum_foundation_core::{app_paths::AppPaths, settings_store::SettingsStore};
+use knovum_foundation::{app_paths::AppPaths, settings_store::SettingsStore};
 
 use super::{
     manifest,

@@ -1,5 +1,5 @@
 use crate::contracts::ModelExecutionTarget;
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub use crate::contracts::SecurityContext;
 
@@ -31,7 +31,7 @@ impl SecurityContext {
     pub fn require_api_key(&self) -> AppResult<&str> {
         self.api_key.as_deref().ok_or_else(|| {
             AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::NotConfigured,
+                knovum_foundation::app_error::AppErrorCode::NotConfigured,
                 format!("API key is missing for provider '{}'.", self.provider),
             )
         })
@@ -80,7 +80,7 @@ async fn resolve_secret(provider: &str, secret_key: &str) -> AppResult<Option<St
     }
     let secret = crate::host::read_secret(key_name).await.map_err(|err| {
         AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+            knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
             err.to_string(),
         )
     })?;

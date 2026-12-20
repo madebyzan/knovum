@@ -38,7 +38,7 @@ pub async fn start(
         node_id: &request.source_node_id,
         role: "primary",
         source_revision: &request.knowledge_revision,
-        revision_basis: inputs::RevisionBasis::Knowledge,
+        revision_basis: crate::spaces::knowledge::input_revision::RevisionBasis::Knowledge,
     }];
     let engine = match &subtitles {
         PreparedSubtitles::Ready(_) => "ffmpeg:libass+platform-h264".to_owned(),
@@ -81,7 +81,7 @@ fn video_frame_size(video: &Value) -> Option<(u32, u32)> {
     Some((u32::try_from(w).ok()?, u32::try_from(h).ok()?))
 }
 
-fn has_glued_latin_words(cues: &[knovum_media::media::transcript::SubtitleCue]) -> bool {
+fn has_glued_latin_words(cues: &[knovum_media::transcript::SubtitleCue]) -> bool {
     cues.iter().any(|cue| {
         let mut run = 0usize;
         for ch in cue.text.chars() {
@@ -116,7 +116,7 @@ pub(super) fn automatic_subtitles(
                 .pointer("/transcript/durationMs")
                 .and_then(Value::as_u64)
                 .ok_or("Video transcript duration is unavailable")?;
-            let mut cues: Vec<knovum_media::media::transcript::SubtitleCue> =
+            let mut cues: Vec<knovum_media::transcript::SubtitleCue> =
                 serde_json::from_value(cues_value.clone())
                     .map_err(|error| format!("Subtitle cues are invalid: {error}"))?;
             // Repair cues stored before word-spacing preservation by rebuilding them directly from
@@ -124,11 +124,10 @@ pub(super) fn automatic_subtitles(
             if has_glued_latin_words(&cues) {
                 if let Some(segments_value) = knowledge.pointer("/transcript/segments") {
                     if let Ok(segments) = serde_json::from_value::<
-                        Vec<knovum_media::media::transcript::NormalizedTranscriptSegment>,
+                        Vec<knovum_media::transcript::NormalizedTranscriptSegment>,
                     >(segments_value.clone())
                     {
-                        let rebuilt =
-                            knovum_media::media::transcript::cues_from_segments(&segments);
+                        let rebuilt = knovum_media::transcript::cues_from_segments(&segments);
                         if !rebuilt.is_empty() {
                             cues = rebuilt;
                         }

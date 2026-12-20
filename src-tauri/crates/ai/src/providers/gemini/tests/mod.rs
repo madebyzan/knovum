@@ -12,7 +12,7 @@ use super::video::request::submission_payload;
 use crate::contracts::{
     MediaReference, VideoAspectRatio, VideoGenerationInput, VideoGenerationStatus, VideoTaskInput,
 };
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 const MODEL: &str = "gemini-omni-1.2-flash";
 

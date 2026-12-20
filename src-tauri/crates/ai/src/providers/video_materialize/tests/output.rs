@@ -51,6 +51,6 @@ async fn cancelled_download_never_resolves_or_decodes_its_source() {
             .await
             .unwrap_err()
             .code,
-        knovum_foundation_core::app_error::AppErrorCode::Cancelled
+        knovum_foundation::app_error::AppErrorCode::Cancelled
     );
 }

@@ -100,11 +100,8 @@ impl Recorder {
                 "The captured audio buffer is unavailable",
             )
         })?);
-        let mono_16k = knovum_media::media::wav::resample::to_16k_mono(
-            &samples,
-            self.channels,
-            self.sample_rate,
-        );
+        let mono_16k =
+            knovum_media::wav::resample::to_16k_mono(&samples, self.channels, self.sample_rate);
         if mono_16k.is_empty() {
             return Err(DictationFailure::classified(
                 "audio_capture_empty",
@@ -112,8 +109,8 @@ impl Recorder {
             ));
         }
         let spec = hound::WavSpec {
-            channels: knovum_media::media::wav::resample::TARGET_CHANNELS,
-            sample_rate: knovum_media::media::wav::resample::TARGET_SAMPLE_RATE,
+            channels: knovum_media::wav::resample::TARGET_CHANNELS,
+            sample_rate: knovum_media::wav::resample::TARGET_SAMPLE_RATE,
             bits_per_sample: 16,
             sample_format: hound::SampleFormat::Int,
         };
@@ -129,8 +126,8 @@ impl Recorder {
             DictationFailure::classified("audio_capture_failed", error.to_string())
         })?;
         Ok(RecordedAudio {
-            sample_rate: knovum_media::media::wav::resample::TARGET_SAMPLE_RATE,
-            channels: knovum_media::media::wav::resample::TARGET_CHANNELS,
+            sample_rate: knovum_media::wav::resample::TARGET_SAMPLE_RATE,
+            channels: knovum_media::wav::resample::TARGET_CHANNELS,
         })
     }
 }

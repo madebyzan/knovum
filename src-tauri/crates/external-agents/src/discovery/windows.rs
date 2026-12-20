@@ -1,7 +1,7 @@
 use std::{collections::HashSet, path::Path};
 
 use crate::ExternalAgentKind;
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub(super) const EXE_EXTENSIONS: &[&str] = &["", ".exe", ".cmd", ".bat"];
 

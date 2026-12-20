@@ -10,7 +10,7 @@ pub use video::KlingVideoAdapter;
 use crate::contracts::{
     AiProvider, ImageGenerationCapability, MediaReference, VideoGenerationCapability,
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub struct KlingProvider {
     image: KlingImageAdapter,

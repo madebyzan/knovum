@@ -6,7 +6,7 @@ pub(crate) fn plugin() -> TauriPlugin<Wry> {
     tauri::plugin::Builder::new("dictation")
         .invoke_handler(tauri::generate_handler![
             get_state,
-            cancel,
+            cancel_session,
             dismiss_transcription,
             copy_transcription
         ])
@@ -19,7 +19,7 @@ fn get_state() -> AppResult<()> {
 }
 
 #[tauri::command]
-fn cancel() -> AppResult<()> {
+fn cancel_session() -> AppResult<()> {
     Err(unsupported())
 }
 

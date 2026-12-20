@@ -3,7 +3,7 @@ use serde_json::Value;
 use sqlx::{Row, SqlitePool};
 
 use super::{events, validation as node_validation};
-use knovum_foundation_core::app_error::AppError;
+use knovum_foundation::app_error::AppError;
 use knovum_spaces_db as db;
 
 #[derive(Debug, Deserialize)]
@@ -33,7 +33,7 @@ pub async fn list_object_types(
 
 pub async fn create_object_type(pool: &SqlitePool, input: ObjectTypeInput) -> Result<(), AppError> {
     validate_input(&input)?;
-    let now = knovum_foundation_core::clock::unix_time_millis()?;
+    let now = knovum_foundation::clock::unix_time_millis()?;
     let mut tx = db::begin_write(pool).await?;
     sqlx::query(
         "INSERT INTO spaces_object_types(id,space_id,name,icon,description,fields,system,created_at,updated_at) \
@@ -58,7 +58,7 @@ pub async fn create_object_type(pool: &SqlitePool, input: ObjectTypeInput) -> Re
 
 pub async fn update_object_type(pool: &SqlitePool, input: ObjectTypeInput) -> Result<(), AppError> {
     validate_input(&input)?;
-    let now = knovum_foundation_core::clock::unix_time_millis()?;
+    let now = knovum_foundation::clock::unix_time_millis()?;
     let mut tx = db::begin_write(pool).await?;
     let executed = sqlx::query(
         "UPDATE spaces_object_types SET name=$1,icon=$2,description=$3,fields=$4,updated_at=$5 \

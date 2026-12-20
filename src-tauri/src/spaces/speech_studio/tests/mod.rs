@@ -257,12 +257,12 @@ async fn voice_catalog_retains_distinct_historical_and_archived_revisions() {
 
 #[test]
 fn pinned_preset_catalog_rejects_unknown_and_noncanonical_speakers() {
-    assert!(super::preset_voices::require("9", "en").is_ok());
-    assert!(super::preset_voices::require("10", "en").is_err());
-    assert!(super::preset_voices::require("0", "en").is_err());
-    assert!(super::preset_voices::require("0", "zh-CN").is_ok());
-    assert!(super::preset_voices::require("00", "en").is_err());
-    assert!(super::preset_voices::require("0", "ja").is_err());
+    assert!(knovum_media::preset_voices::require("9", "en").is_ok());
+    assert!(knovum_media::preset_voices::require("10", "en").is_err());
+    assert!(knovum_media::preset_voices::require("0", "en").is_err());
+    assert!(knovum_media::preset_voices::require("0", "zh-CN").is_ok());
+    assert!(knovum_media::preset_voices::require("00", "en").is_err());
+    assert!(knovum_media::preset_voices::require("0", "ja").is_err());
 }
 
 #[test]

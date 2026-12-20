@@ -28,7 +28,7 @@ fn a_second_picture_is_refused_rather_than_dropped() {
         .expect_err("generations publishes one picture field");
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
 }
 

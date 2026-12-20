@@ -2,7 +2,7 @@ mod archive;
 mod delete;
 mod repository;
 use crate::{foundation::app_error::AppError, spaces::db};
-use knovum_media::media::{
+use knovum_media::{
     preset_voices,
     speech_voice::{parse_synthesis_config, VoiceSynthesisConfig},
     voice_contracts::{

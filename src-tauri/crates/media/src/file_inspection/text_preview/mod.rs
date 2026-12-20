@@ -55,7 +55,7 @@ pub fn read_html_preview(path: &Path) -> Result<String, String> {
     } else {
         ""
     };
-    Ok(knovum_foundation_core::utf16::truncate_with_suffix(
+    Ok(knovum_foundation::utf16::truncate_with_suffix(
         &preview,
         MAX_HTML_PREVIEW_UTF16,
         suffix,

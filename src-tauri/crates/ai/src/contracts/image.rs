@@ -6,7 +6,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::reference::{MediaForm, MediaReference};
 use super::SecurityContext;
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 /// The frame a generated image is asked for. Owned here because it is part of
 /// what a model contract says, and every product surface offers the same five.

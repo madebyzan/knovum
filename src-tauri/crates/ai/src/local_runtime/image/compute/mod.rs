@@ -139,7 +139,7 @@ pub async fn execute(
         }
         let path = work.join(&response.tensor_ref.file_name);
         let reference = response.tensor_ref;
-        knovum_foundation_core::blocking::run(move || read_output(&path, reference)).await
+        knovum_foundation::blocking::run(move || read_output(&path, reference)).await
     }
     .await;
     let _ = tokio::fs::remove_file(work.join(format!("image-{request_id}.tensor"))).await;

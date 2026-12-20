@@ -51,7 +51,7 @@ fn a_mode_the_model_does_not_publish_is_refused_before_anything_is_uploaded() {
     let error = validate(&request(10, keyframed), &spec).unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
     assert!(
         error
@@ -71,7 +71,7 @@ fn a_length_outside_what_the_model_publishes_is_refused() {
     let error = validate(&request(20, VideoTaskInput::TextToVideo), &spanned).unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidRequest
+        knovum_foundation::app_error::AppErrorCode::InvalidRequest
     );
     assert!(
         error.message.contains("5 or 10 or 15 seconds, not 20"),
@@ -150,7 +150,7 @@ fn a_request_without_words_is_refused() {
     let error = validate(&request, &every_mode_spec()).unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidRequest
+        knovum_foundation::app_error::AppErrorCode::InvalidRequest
     );
     assert_eq!(error.message, "Video prompt is required");
 }
@@ -179,7 +179,7 @@ fn a_model_that_generates_no_video_has_no_video_spec() {
     let error = model_spec(&target("qwen-image-3.0")).unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
 }
 

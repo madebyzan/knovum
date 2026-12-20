@@ -36,7 +36,7 @@ fn succeeded_without_a_video_is_a_protocol_error() {
     let error = parse_status(job(json!({ "status": "succeeded" }))).unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse
     );
 }
 
@@ -67,7 +67,7 @@ fn unknown_status_is_a_protocol_error() {
     let error = parse_status(job(json!({ "status": "cancelled" }))).unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse
     );
 }
 
@@ -83,7 +83,7 @@ fn a_rejected_submission_reports_the_error_envelope() {
     let error = job_error(submission.error.expect("error"));
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed
+        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed
     );
     assert_eq!(error.message, "Trigger the platform strategy");
 }

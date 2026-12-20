@@ -8,7 +8,7 @@ use reviewed::reviewed_revisions;
 
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
-    actions::input_selection::source_node_ids, db, derivation::inputs::RevisionBasis,
+    actions::input_selection::source_node_ids, db, knowledge::input_revision::RevisionBasis,
 };
 
 pub(super) struct ResolvedInputs {

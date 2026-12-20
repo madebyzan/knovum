@@ -4,7 +4,7 @@ mod media;
 
 pub use self::media::{artifact, ArtifactFormat};
 
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::app_paths::AppPaths;
 use std::{
     path::PathBuf,
     sync::{Arc, Mutex},
@@ -17,7 +17,7 @@ use super::{
     artifacts as agent_artifacts, prompt::AgentPrompt, updates::AgentSessionUpdate,
     ExternalAgentKind,
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub struct ExternalAgentTaskInput {
     pub system_prompt: String,
@@ -95,7 +95,7 @@ async fn run_agent_session(run: AgentSessionRun) -> AppResult<()> {
     let reason = outcome?;
     if reason != agent_client_protocol::schema::v1::StopReason::EndTurn {
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             format!("Desktop Agent did not complete its task: {reason:?}"),
         ));
     }
@@ -148,7 +148,7 @@ pub async fn complete(
         .clone();
     if text.trim().is_empty() {
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             "Desktop Agent result contains no content",
         ));
     }
@@ -203,12 +203,12 @@ pub async fn complete_stream(
         .clone();
     if output.trim().is_empty() {
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             "Desktop Agent result contains no content",
         ));
     }
     let workspace_dir = workspace.0.clone();
-    let materialized = knovum_foundation_core::blocking::run(move || {
+    let materialized = knovum_foundation::blocking::run(move || {
         knovum_documents::markdown_media::materialize_local_media(
             paths.as_ref(),
             &output,
@@ -226,7 +226,7 @@ fn prepare_read_only_sources(sources: Vec<PathBuf>) -> AppResult<(Vec<PathBuf>, 
     let revisions = sources
         .iter()
         .map(|path| {
-            knovum_foundation_core::file_revision::content_revision(path).map_err(AppError::invalid)
+            knovum_foundation::file_revision::content_revision(path).map_err(AppError::invalid)
         })
         .collect::<AppResult<Vec<_>>>()?;
     let canonical = sources
@@ -238,7 +238,7 @@ fn prepare_read_only_sources(sources: Vec<PathBuf>) -> AppResult<(Vec<PathBuf>, 
 
 fn verify_sources_unchanged(sources: &[PathBuf], revisions: Vec<String>) -> AppResult<()> {
     for (path, revision) in sources.iter().zip(revisions) {
-        knovum_foundation_core::file_revision::verify_content_revision(path, &revision)
+        knovum_foundation::file_revision::verify_content_revision(path, &revision)
             .map_err(AppError::invalid)?;
     }
     Ok(())

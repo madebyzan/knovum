@@ -171,7 +171,7 @@ async fn user_edits_receive_a_rust_owned_revision() {
 #[tokio::test]
 async fn resetting_image_edits_replaces_every_reading_of_the_picture_through_the_node_update_pipeline(
 ) {
-    use crate::spaces::{commands::nodes::contracts::NodeContentChange, enrichment::jobs};
+    use crate::spaces::{enrichment::jobs, structure::node_updates::NodeContentChange};
     let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
     crate::spaces::db::migrate(&pool).await.unwrap();
     let mut before = json!({
@@ -227,7 +227,7 @@ async fn resetting_image_edits_replaces_every_reading_of_the_picture_through_the
 
 #[tokio::test]
 async fn optimistic_lock_matches_float_and_integer_json_numbers_after_js_roundtrip() {
-    use crate::spaces::commands::nodes::contracts::NodeContentChange;
+    use crate::spaces::structure::node_updates::NodeContentChange;
     let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
     crate::spaces::db::migrate(&pool).await.unwrap();
     let mut stored = json!({

@@ -9,7 +9,7 @@ use crate::{
     },
     transport::{endpoint_with_suffix, http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub struct DoubaoVideoAdapter;
 
@@ -64,14 +64,14 @@ impl VideoGenerationCapability for DoubaoVideoAdapter {
                     .message
                     .unwrap_or_else(|| "Task submission failed".to_string());
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     msg,
                 ));
             }
 
             let task_id = submission_response.id.ok_or_else(|| {
                 AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                    knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                     "Doubao returned no task ID",
                 )
             })?;
@@ -120,7 +120,7 @@ impl VideoGenerationCapability for DoubaoVideoAdapter {
                         .and_then(|c| c.video_url)
                         .ok_or_else(|| {
                             AppError::new(
-                                knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                                knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                                 "Doubao task succeeded but returned no video URL",
                             )
                         })?;

@@ -155,7 +155,7 @@ static LOADED: Mutex<Loaded> = Mutex::const_new(Loaded {
 /// from `models.dev` in the background once a day, so chat sends never block on external network
 /// latency.
 pub(super) async fn current(app: &AiRuntime) -> Result<Arc<Catalog>, String> {
-    let now = knovum_foundation_core::clock::unix_time_millis()?;
+    let now = knovum_foundation::clock::unix_time_millis()?;
     let path = app.paths().app_cache_dir()?.join(CACHE_FILE);
     let mut loaded = LOADED.lock().await;
     if loaded.catalog.is_none() {
@@ -176,7 +176,7 @@ pub(super) async fn current(app: &AiRuntime) -> Result<Arc<Catalog>, String> {
 }
 
 async fn refresh_in_background(path: std::path::PathBuf) {
-    let now = match knovum_foundation_core::clock::unix_time_millis() {
+    let now = match knovum_foundation::clock::unix_time_millis() {
         Ok(value) => value,
         Err(_) => {
             LOADED.lock().await.refreshing = false;
@@ -204,7 +204,7 @@ async fn refresh_in_background(path: std::path::PathBuf) {
 
 fn client() -> &'static reqwest::Client {
     static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
-        knovum_local_http::http::client_builder()
+        knovum_outbound_http::client::client_builder()
             .timeout(Duration::from_secs(20))
             .build()
             .expect("the static model catalog HTTP client configuration must be valid")

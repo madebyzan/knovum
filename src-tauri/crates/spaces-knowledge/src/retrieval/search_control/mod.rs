@@ -1,4 +1,4 @@
-use knovum_foundation_core::job_registry::{JobLease, JobRegistry};
+use knovum_foundation::job_registry::{JobLease, JobRegistry};
 use tokio_util::sync::CancellationToken;
 
 fn searches() -> &'static JobRegistry {

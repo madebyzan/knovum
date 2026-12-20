@@ -22,7 +22,7 @@ pub async fn retry_enrichment_job(
     retry_enrichment_job_in_tx(&mut tx, &job_id, target, now).await?;
     tx.commit().await.map_err(db::sql_error)?;
     crate::spaces::runs::announce_change();
-    super::scheduler::wake();
+    crate::spaces::enrichment::wake();
     Ok(())
 }
 
@@ -50,7 +50,7 @@ pub async fn retry_enrichment_jobs(
     tx.commit().await.map_err(db::sql_error)?;
     if retried > 0 {
         crate::spaces::runs::announce_change();
-        super::scheduler::wake();
+        crate::spaces::enrichment::wake();
     }
     Ok(retried)
 }

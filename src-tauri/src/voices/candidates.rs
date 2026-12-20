@@ -1,5 +1,5 @@
 use crate::foundation::app_error::AppError;
-use knovum_media::media::voice_contracts::{DraftVoiceCandidateRequest, VoiceCandidate};
+use knovum_media::voice_contracts::{DraftVoiceCandidateRequest, VoiceCandidate};
 
 #[tauri::command]
 pub async fn draft_candidate(

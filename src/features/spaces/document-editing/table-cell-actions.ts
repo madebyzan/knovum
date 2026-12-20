@@ -1,7 +1,10 @@
 import type { Editor } from "@tiptap/core";
 import { CellSelection } from "@tiptap/pm/tables";
 
-import type { TableCellAlignment, TableCellTone } from "../rich-text/tiptap-table-schema";
+import type {
+  TableCellAlignment,
+  TableCellTone,
+} from "../../../shared/rich-content/markdown/table-cell-attributes";
 
 export interface SelectedCellStyle {
   readonly tone: TableCellTone | null;

@@ -9,7 +9,7 @@ use crate::{
     spaces::assets::{authorize_spaces_asset, media_analysis},
 };
 use knovum_local_resources::{model_catalog::LocalModelId, model_preparation};
-use knovum_media::media::transcript::{MediaTranscript, TranscriptSegment};
+use knovum_media::transcript::{MediaTranscript, TranscriptSegment};
 use pipeline::TranscriptionPipeline;
 
 pub(crate) mod alignment;
@@ -138,7 +138,7 @@ pub(in crate::spaces) async fn transcribe_media(
     .map_err(|error| {
         if cancellation.is_cancelled() || error == model_preparation::RESOURCE_PREPARATION_CANCELLED
         {
-            knovum_media::media::TRANSCRIPTION_CANCELLED.into()
+            knovum_media::TRANSCRIPTION_CANCELLED.into()
         } else {
             format!("local-resource-unavailable: {error}")
         }
@@ -166,7 +166,7 @@ async fn transcribe(
     resources: &model_preparation::PreparedModels,
 ) -> Result<MediaTranscript, String> {
     if cancellation.is_cancelled() {
-        return Err(knovum_media::media::TRANSCRIPTION_CANCELLED.into());
+        return Err(knovum_media::TRANSCRIPTION_CANCELLED.into());
     }
     let started = Instant::now();
     log::info!("media_transcription job={job_id} event=started");
@@ -196,7 +196,7 @@ async fn transcribe(
     match transcribed {
         Ok(transcript) => {
             if cancellation.is_cancelled() {
-                return Err(knovum_media::media::TRANSCRIPTION_CANCELLED.into());
+                return Err(knovum_media::TRANSCRIPTION_CANCELLED.into());
             }
             let verified_source = source.to_path_buf();
             let verified_revision = revision.to_owned();

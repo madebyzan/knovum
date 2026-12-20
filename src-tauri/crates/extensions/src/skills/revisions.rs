@@ -82,7 +82,7 @@ pub(crate) async fn files(
             .join("revisions")
             .join(&skill.digest)
     };
-    let files = knovum_foundation_core::blocking::run(move || {
+    let files = knovum_foundation::blocking::run(move || {
         content::directory_files(&directory, &tokio_util::sync::CancellationToken::new())
     })
     .await
@@ -103,7 +103,7 @@ pub(crate) async fn publish(
         .join(&skill.id)
         .join("revisions")
         .join(&skill.digest);
-    knovum_foundation_core::blocking::run(move || content::publish(&directory, &files)).await?;
+    knovum_foundation::blocking::run(move || content::publish(&directory, &files)).await?;
     save(&database::pool(app).await?, skill).await
 }
 

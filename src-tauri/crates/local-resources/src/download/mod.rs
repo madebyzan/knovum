@@ -26,7 +26,7 @@ impl DownloadError {
 }
 
 pub(crate) fn client() -> Result<reqwest::Client, String> {
-    knovum_local_http::http::client_builder()
+    knovum_outbound_http::client::client_builder()
         .https_only(true)
         .connect_timeout(Duration::from_secs(10))
         .read_timeout(Duration::from_secs(30))

@@ -8,7 +8,7 @@ use crate::{
         text::{EditorDocumentContext, EditorTransformCommandRequest},
     },
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 const EDITOR_SYSTEM: &str = "You are Knovum's Markdown writing engine. Follow the requested transformation or instruction exactly. Write clean, well-structured GitHub Flavored Markdown: use headings (`#`, `##`), bullet/numbered/task lists, tables, callouts (`> [!NOTE]`), KaTeX math (`$...$` / `$$...$$`), and fenced code blocks (including ```mermaid for flowcharts/diagrams and language-tagged fences for code) whenever structure, code, or diagrams fit the request or match the surrounding document. Preserve factual meaning, grounded citations like [C1], links, code spans, and proper nouns unless the request explicitly asks to change them. Return only the resulting Markdown content without preamble, labels, surrounding quotes, or an outer ```markdown wrapper around the entire reply.";
 

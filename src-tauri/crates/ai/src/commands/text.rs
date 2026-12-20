@@ -14,7 +14,7 @@ use crate::{
         },
     },
 };
-use knovum_foundation_core::app_error::AppError;
+use knovum_foundation::app_error::AppError;
 
 async fn execute(
     app: &crate::AiRuntime,

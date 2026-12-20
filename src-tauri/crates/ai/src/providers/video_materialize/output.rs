@@ -4,8 +4,8 @@ use crate::{
     contracts::VideoGenerationCapability,
     transport::{response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
-use knovum_local_http::public_network::resource_response;
+use knovum_foundation::app_error::{AppError, AppResult};
+use knovum_outbound_http::public_network::resource_response;
 
 const MAX_VIDEO_BYTES: usize = 512 * 1024 * 1024;
 
@@ -23,7 +23,7 @@ pub(super) async fn materialize(
     }
     let url = reqwest::Url::parse(source).map_err(|error| {
         AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             error.to_string(),
         )
     })?;
@@ -31,7 +31,7 @@ pub(super) async fn materialize(
     let download = async {
         let output = resource_response(url, headers).await.map_err(|error| {
             AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 error,
             )
         })?;

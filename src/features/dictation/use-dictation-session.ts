@@ -19,7 +19,7 @@ const IDLE_DICTATION_SNAPSHOT: DictationSnapshot = {
 };
 
 async function cancel() {
-  await invokeCommand("plugin:dictation|cancel");
+  await invokeCommand("plugin:dictation|cancel_session");
 }
 
 async function dismiss() {

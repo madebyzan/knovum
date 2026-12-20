@@ -47,7 +47,7 @@ export function previewVoice(
   progress: (value: SpeechGenerationProgress) => void,
   audioChunk: (value: SpeechPreviewAudioChunk) => void,
 ) {
-  return invokeCommand<SpeechAudioOutput>("plugin:voices|preview", {
+  return invokeCommand<SpeechAudioOutput>("plugin:voices|preview_voice", {
     request,
     onProgress: createIpcChannel<SpeechGenerationProgress>(progress),
     onAudioChunk: createIpcChannel<SpeechPreviewAudioChunk>(audioChunk),

@@ -198,7 +198,7 @@ fn mux_tracks(
         ])
         .args(["-t", &format!("{:.3}", duration_ms as f64 / 1000.0)])
         .arg(output);
-    knovum_media::media::ffmpeg::run(
+    knovum_media::ffmpeg::run(
         &mut command,
         cancellation,
         "Could not export video audio tracks",

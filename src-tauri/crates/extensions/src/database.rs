@@ -2,7 +2,7 @@ use sqlx::{migrate::Migrator, SqlitePool};
 
 use super::ExtensionRuntime;
 
-static MIGRATOR: Migrator = sqlx::migrate!("../../src/extensions/migrations");
+static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 
 pub(crate) fn migrator() -> &'static Migrator {
     &MIGRATOR

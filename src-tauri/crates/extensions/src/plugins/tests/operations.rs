@@ -1,5 +1,5 @@
 use super::*;
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 fn operation() -> (String, PluginOperation) {
@@ -24,13 +24,13 @@ async fn cancellation_prevents_source_admission_and_commit() {
     let error = operation_outcome.unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::Cancelled
+        knovum_foundation::app_error::AppErrorCode::Cancelled
     );
     assert_eq!(error.message, "Plugin operation was cancelled");
     assert!(!read.load(Ordering::SeqCst));
     assert_eq!(
         operation.commit().unwrap_err().code,
-        knovum_foundation_core::app_error::AppErrorCode::Cancelled
+        knovum_foundation::app_error::AppErrorCode::Cancelled
     );
 }
 
@@ -40,7 +40,7 @@ fn commit_admission_rejects_late_cancellation() {
     operation.commit().unwrap();
     assert_eq!(
         cancel_plugin_operation(id).unwrap_err().code,
-        knovum_foundation_core::app_error::AppErrorCode::PluginOperationCommitting
+        knovum_foundation::app_error::AppErrorCode::PluginOperationCommitting
     );
     assert!(!operation.cancellation().is_cancelled());
 }
@@ -70,10 +70,10 @@ async fn owner_shutdown_cancels_pending_reading_and_prevents_commit() {
             .await
             .unwrap_err()
             .code,
-        knovum_foundation_core::app_error::AppErrorCode::Cancelled
+        knovum_foundation::app_error::AppErrorCode::Cancelled
     );
     assert_eq!(
         operation.commit().unwrap_err().code,
-        knovum_foundation_core::app_error::AppErrorCode::Cancelled
+        knovum_foundation::app_error::AppErrorCode::Cancelled
     );
 }

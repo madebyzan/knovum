@@ -11,10 +11,10 @@ import SpaceCanvasActionTrigger from "../../../canvas/host/presentation/SpaceCan
 import SpaceCanvasSelectionAiActions from "../../../derivation/presentation/canvas/SpaceCanvasSelectionAiActions.vue";
 import type { ImageEditTool } from "../../../image-editing/image-edit-session-store";
 import type { ImageActionAvailability } from "../../../image-editing/presentation/canvas/image-action-availability";
+import type { DirectImageDerivation } from "../../../image-editing/presentation/canvas/image-derivation-actions";
 import SpaceCanvasImageAngleTrigger from "../../../image-editing/presentation/canvas/SpaceCanvasImageAngleTrigger.vue";
 import SpaceCanvasImageDerivationActions from "../../../image-editing/presentation/canvas/SpaceCanvasImageDerivationActions.vue";
 import SpaceCanvasImageOverflowActions from "../../../image-editing/presentation/canvas/SpaceCanvasImageOverflowActions.vue";
-import type { DirectImageDerivation } from "../../../image-editing/presentation/canvas/use-image-node-bar-state";
 import SpaceImageDepthAction from "../../../image-editing/presentation/SpaceImageDepthAction.vue";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceImagePayload } from "../../../model/nodes/node-payload";

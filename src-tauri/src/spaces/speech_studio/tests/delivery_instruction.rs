@@ -1,44 +1,42 @@
-use crate::spaces::speech_studio::delivery_instruction;
+use knovum_media::speech_voice::{
+    supports_delivery_instruction, validate_delivery_instruction, DeliveryInstructionSupport,
+};
 
 #[test]
 fn delivery_is_available_only_for_instruction_capable_reference_voices() {
-    assert!(delivery_instruction::supports("voxcpm2", "reference", None));
+    assert!(supports_delivery_instruction("voxcpm2", "reference", None));
     // IndexTTS2 takes an emotion text and CosyVoice3 an instruction, with or without a transcript.
-    assert!(delivery_instruction::supports(
+    assert!(supports_delivery_instruction(
         "index_tts2",
         "reference",
         None
     ));
-    assert!(delivery_instruction::supports(
+    assert!(supports_delivery_instruction(
         "cosyvoice3",
         "reference",
         Some("Sample")
     ));
-    assert!(!delivery_instruction::supports(
+    assert!(!supports_delivery_instruction(
         "qwen3_tts",
         "reference",
         None
     ));
-    assert!(!delivery_instruction::supports(
-        "unknown",
-        "reference",
-        None
-    ));
+    assert!(!supports_delivery_instruction("unknown", "reference", None));
     for (engine, source, transcript) in [
         ("moss_nano", "reference", None),
         ("voxcpm2", "designed", Some("Sample")),
         ("voxcpm2", "reference", Some("Sample")),
         ("moss_nano", "preset", None),
     ] {
-        assert!(!delivery_instruction::supports(engine, source, transcript));
-        assert!(delivery_instruction::validate(
+        assert!(!supports_delivery_instruction(engine, source, transcript));
+        assert!(validate_delivery_instruction(
             Some("calm"),
-            delivery_instruction::supports(engine, source, transcript)
+            DeliveryInstructionSupport::from_voice(engine, source, transcript)
         )
         .is_err());
-        assert!(delivery_instruction::validate(
+        assert!(validate_delivery_instruction(
             None,
-            delivery_instruction::supports(engine, source, transcript)
+            DeliveryInstructionSupport::from_voice(engine, source, transcript)
         )
         .is_ok());
     }
@@ -47,13 +45,21 @@ fn delivery_is_available_only_for_instruction_capable_reference_voices() {
 #[test]
 fn delivery_has_a_bounded_nonempty_canonical_input() {
     assert_eq!(
-        delivery_instruction::validate(Some("  calm  "), true).unwrap(),
+        validate_delivery_instruction(Some("  calm  "), DeliveryInstructionSupport::Supported,)
+            .unwrap(),
         Some("calm")
     );
     for input in [" ".to_owned(), "语".repeat(501)] {
-        assert!(delivery_instruction::validate(Some(&input), true).is_err());
+        assert!(
+            validate_delivery_instruction(Some(&input), DeliveryInstructionSupport::Supported,)
+                .is_err()
+        );
     }
-    assert!(delivery_instruction::validate(Some(&"语".repeat(500)), true).is_ok());
+    assert!(validate_delivery_instruction(
+        Some(&"语".repeat(500)),
+        DeliveryInstructionSupport::Supported,
+    )
+    .is_ok());
 }
 
 #[tokio::test]

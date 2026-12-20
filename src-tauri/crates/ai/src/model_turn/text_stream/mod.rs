@@ -8,7 +8,7 @@ use crate::{
     transport::{response, SecurityContext},
     usage::UsagePurpose,
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub(super) async fn stream_text(
     adapter: AdapterKind,
@@ -18,7 +18,7 @@ pub(super) async fn stream_text(
 ) -> AppResult<StreamFrameStream> {
     if !request.tools.is_empty() {
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidRequest,
+            knovum_foundation::app_error::AppErrorCode::InvalidRequest,
             "Text streaming does not accept tool definitions.",
         ));
     }
@@ -66,7 +66,7 @@ fn text_frames(
                 let Some(event) = event else {
                     return Some((
                         Err(AppError::new(
-                            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                             "Model stream ended without a terminal response",
                         )),
                         None,

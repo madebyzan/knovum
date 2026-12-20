@@ -44,7 +44,7 @@ pub(super) fn assembly_digest(
 }
 
 pub(super) fn wav_sample_count(path: &Path, channels: u16) -> Result<u64, String> {
-    let metadata = knovum_media::media::wav::metadata(path)?;
+    let metadata = knovum_media::wav::metadata(path)?;
     let expected =
         super::super::audio_format::WavPrecision::Float32.spec(super::SAMPLE_RATE, channels);
     if metadata.spec != expected {
@@ -60,7 +60,7 @@ pub(in crate::spaces::speech_studio) fn verified_duration_us(
     expected_ms: u64,
     cancellation: &CancellationToken,
 ) -> Result<u64, String> {
-    let actual_us = knovum_media::media::ffmpeg::duration_us(ffmpeg, source, stream, cancellation)?;
+    let actual_us = knovum_media::ffmpeg::duration_us(ffmpeg, source, stream, cancellation)?;
     let expected_us = expected_ms
         .checked_mul(1_000)
         .ok_or("Media duration overflow")?;

@@ -21,7 +21,7 @@ use knovum_documents::markdown_media::{
     persist_detected_image_bytes as persist_detected_bytes, persist_detected_video_bytes,
     to_webview_url,
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub(super) struct ResolvedMediaTargets {
     image: Option<TaskExecutionTarget>,
@@ -102,7 +102,7 @@ pub(super) async fn generate_media_asset(
         }
     };
     let paths = app.shared_paths();
-    let managed = knovum_foundation_core::blocking::run(move || match kind {
+    let managed = knovum_foundation::blocking::run(move || match kind {
         EditorMediaKind::Image => persist_detected_bytes(paths.as_ref(), bytes),
         EditorMediaKind::Video => persist_detected_video_bytes(paths.as_ref(), bytes),
     })

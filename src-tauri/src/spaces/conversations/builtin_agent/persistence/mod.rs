@@ -7,14 +7,14 @@ mod tests;
 use super::{identity, NewBuiltinAgentTask, BUILTIN_AGENT_PROFILE_VERSION};
 use crate::spaces::{
     authorization::{create_grant, AuthorizationContext},
-    conversations::{repository, tools, StartBuiltinAgentTaskRequest},
+    conversations::{contracts::TaskIds, repository, tools, StartBuiltinAgentTaskRequest},
     db,
     runs::{create_run_in_transaction, NewRun, RunKind},
 };
 
 pub(super) struct NewBuiltinAgentTaskState<'a> {
     pub request: &'a StartBuiltinAgentTaskRequest,
-    pub ids: &'a identity::TaskIds,
+    pub ids: &'a TaskIds,
     pub grant: &'a AuthorizationContext,
     pub catalog: &'a tools::ToolCatalog,
     pub extensions: &'a knovum_extensions::contracts::AgentExtensionSnapshot,

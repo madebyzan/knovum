@@ -4,15 +4,14 @@ use sqlx::SqlitePool;
 
 use crate::spaces::db;
 
-pub(super) use recovery::recover_expired_leases;
-pub(crate) use recovery::OnLocalAttemptExpired;
+pub(crate) use recovery::{recover_expired_leases, OnLocalAttemptExpired};
 
 const CANCELLATION_TREE: &str = "WITH RECURSIVE cancelled_tree(id) AS (
     SELECT id FROM spaces_runs WHERE cancel_requested_at IS NOT NULL
     UNION SELECT child.id FROM spaces_runs child JOIN cancelled_tree parent ON child.parent_run_id=parent.id
 )";
 
-pub(super) async fn apply(pool: &SqlitePool) -> Result<bool, String> {
+pub(crate) async fn apply(pool: &SqlitePool) -> Result<bool, String> {
     let now = crate::foundation::clock::unix_time_millis()?;
     let pending: bool = sqlx::QueryBuilder::<sqlx::Sqlite>::new(CANCELLATION_TREE).push(
         " SELECT EXISTS(SELECT 1 FROM spaces_runs WHERE completed_at IS NULL

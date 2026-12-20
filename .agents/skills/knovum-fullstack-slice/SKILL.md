@@ -13,7 +13,7 @@ Follow this exact touchpoint sequence to avoid multi-minute Cargo rebuild loops 
 2. **Command handler**: keep `#[tauri::command]` ≤ 40 non-blank lines, `async` if touching windows, and never use bare `id:` params or `_and_` compound names.
 3. **Register & grant ACLs**:
    - Declare command names in `src-tauri/src/app/tauri_commands.rs` (or `src-tauri/src/spaces/command_registry/declarations.rs` for Spaces).
-   - Declare emitted events in `src-tauri/crates/foundation-core/src/tauri_events.rs`.
+   - Declare emitted events in `src-tauri/src/foundation/tauri_events.rs`.
    - Grant permissions in `src-tauri/capabilities/` and register new capability filenames in `src-tauri/tauri.conf.json`.
 
 ## 2. Single-Source Cross-Language Contracts
@@ -26,7 +26,7 @@ Follow this exact touchpoint sequence to avoid multi-minute Cargo rebuild loops 
 
 ## 3. SQLite Database Lifecycle
 
-- **Shipped databases** (e.g., `src-tauri/src/spaces/db/migrations/`): strictly append-only; never edit, rename, or delete a shipped `.sql` file, and add upgrade coverage in `src-tauri/src/spaces/tests/db_upgrades.rs`.
+- **Shipped databases** (e.g., `src-tauri/crates/spaces-db/migrations/`): strictly append-only; never edit, rename, or delete a shipped `.sql` file, and add upgrade coverage in `src-tauri/src/spaces/tests/db_upgrades.rs`.
 - **Unreleased brand-new feature DBs** (not yet shipped to users): keep a single clean `0001_<feature>.sql` schema while iterating locally; delete only the local dev DB file if its schema changes pre-release.
 
 ## 4. Settings Pane Registration

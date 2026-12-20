@@ -14,7 +14,7 @@ use crate::{
     providers::dashscope::image::protocol as image_protocol,
     transport::SecurityContext,
 };
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 pub struct QianwenAiImageAdapter;
 

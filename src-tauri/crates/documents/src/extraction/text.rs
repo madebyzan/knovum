@@ -10,11 +10,10 @@ pub fn bounded_extracted(text: &str) -> Option<String> {
 }
 
 pub fn bounded_utf16_text(value: &str, limit: usize) -> String {
-    knovum_foundation_core::utf16::truncate_with_suffix(value, limit, "")
+    knovum_foundation::utf16::truncate_with_suffix(value, limit, "")
 }
 
 fn bounded_utf16(text: &str, limit: usize) -> Option<String> {
     let text = text.trim();
-    (!text.is_empty())
-        .then(|| knovum_foundation_core::utf16::truncate_with_suffix(text, limit, "…"))
+    (!text.is_empty()).then(|| knovum_foundation::utf16::truncate_with_suffix(text, limit, "…"))
 }

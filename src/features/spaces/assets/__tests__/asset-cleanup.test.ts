@@ -20,7 +20,7 @@ describe("batch asset cleanup", () => {
   it("deduplicates candidates into one IPC request", async () => {
     await removeSpaceAssets(["/assets/a", "/assets/b", "/assets/a"]);
     expect(bridge.invoke).toHaveBeenCalledOnce();
-    expect(bridge.invoke).toHaveBeenCalledWith("plugin:spaces|remove_assets", {
+    expect(bridge.invoke).toHaveBeenCalledWith("plugin:spaces|delete_assets", {
       sourcePaths: ["/assets/a", "/assets/b"],
     });
   });
@@ -32,7 +32,7 @@ describe("batch asset cleanup", () => {
     const failure = new Error("asset is referenced");
     bridge.invoke.mockRejectedValue(failure);
     await expect(removeSpaceAsset("/assets/a")).rejects.toBe(failure);
-    expect(bridge.invoke).toHaveBeenCalledWith("plugin:spaces|remove_assets", { sourcePaths: ["/assets/a"] });
+    expect(bridge.invoke).toHaveBeenCalledWith("plugin:spaces|delete_assets", { sourcePaths: ["/assets/a"] });
   });
 
   it("reports post-commit cleanup failures without replacing the committed result", async () => {

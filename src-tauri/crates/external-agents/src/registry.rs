@@ -1,7 +1,7 @@
 use agent_client_protocol::{AcpAgent, AcpAgentConfig};
 
 use super::{ExternalAgentDescriptor, ExternalAgentKind};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 use super::{
     catalog::{AcpLaunch, RegisteredAgent, AGENTS, CLAUDE_ADAPTER, CODEX_ADAPTER},
@@ -38,7 +38,7 @@ pub(super) fn runtime(
         .iter()
         .find_map(|name| discovery::find_executable(name, path))
         .ok_or_else(|| {
-            AppError::new(knovum_foundation_core::app_error::AppErrorCode::AgentUnavailable,
+            AppError::new(knovum_foundation::app_error::AppErrorCode::AgentUnavailable,
                 format!("{} execution entry was not found in PATH ({}). A desktop application installation does not provide this entry automatically.",
                     agent.descriptor.display_name, agent.descriptor.executable_names.join(", ")),
             )
@@ -64,7 +64,7 @@ pub(super) fn runtime(
 
 fn node_adapter(package: &str, path: &str) -> AppResult<AcpAgentConfig> {
     let npx = discovery::find_executable("npx", path).ok_or_else(|| {
-        AppError::new(knovum_foundation_core::app_error::AppErrorCode::AgentUnavailable,
+        AppError::new(knovum_foundation::app_error::AppErrorCode::AgentUnavailable,
             "Node.js package runner (npx) was not found in PATH. Install Node.js to use this Agent.",
         )
     })?;

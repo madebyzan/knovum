@@ -81,7 +81,7 @@ pub(super) fn render(
         ]
         .map(str::to_owned),
     );
-    let encoder = knovum_media::media::ffmpeg::platform_h264_encoder()?;
+    let encoder = knovum_media::ffmpeg::platform_h264_encoder()?;
     args.extend(
         [
             "-c:v",

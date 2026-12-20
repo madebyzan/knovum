@@ -42,7 +42,7 @@ fn a_succeeded_task_without_a_video_url_is_an_empty_response() {
     let error = parse_video_status(task_output("SUCCEEDED", None)).unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::EmptyResponse
+        knovum_foundation::app_error::AppErrorCode::EmptyResponse
     );
 }
 

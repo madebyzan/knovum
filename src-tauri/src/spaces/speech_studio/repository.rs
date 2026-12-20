@@ -107,9 +107,9 @@ pub async fn require_voice(
             .map(Into::into)
             .ok_or("A compatible voice revision is required")?;
     super::execution::admit(&voice).map_err(|_| "A compatible voice revision is required")?;
-    super::delivery_instruction::validate(
+    knovum_media::speech_voice::validate_delivery_instruction(
         delivery_instruction,
-        super::delivery_instruction::supports(
+        knovum_media::speech_voice::DeliveryInstructionSupport::from_voice(
             &voice.engine_id,
             &voice.source_kind,
             voice.reference_text.as_deref(),

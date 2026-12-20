@@ -1,4 +1,4 @@
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::app_paths::AppPaths;
 use knovum_inference_contracts::runtime_manifest::{RuntimeFile, RuntimeManifest};
 use sha2::{Digest, Sha256};
 use std::{
@@ -48,7 +48,7 @@ pub fn resolve(paths: &dyn AppPaths) -> Result<InferenceRuntimePaths, String> {
     #[cfg(debug_assertions)]
     let (directory, executable) = {
         let _ = paths;
-        let directory = PathBuf::from(knovum_inference_libraries::RUNTIME_DIRECTORY);
+        let directory = PathBuf::from(knovum_inference_runtime::RUNTIME_DIRECTORY);
         let executable = std::env::current_exe()
             .map_err(|error| error.to_string())?
             .parent()

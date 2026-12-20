@@ -7,7 +7,7 @@ use tokio::sync::{mpsc, oneshot};
 use tokio_util::sync::CancellationToken;
 
 use crate::session::AgentUpdateHandler;
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// One prompt and what belongs to that turn alone: where its updates go and what stops it.
 pub(super) struct TurnRequest {

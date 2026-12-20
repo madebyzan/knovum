@@ -3,10 +3,7 @@ mod commands;
 use std::sync::Arc;
 
 use knovum_ai::{AiHostHooks, AiRuntime, BoundedImageFetcher, EventSink, PublicMediaHost};
-use knovum_foundation_core::{
-    app_error::{AppError, AppResult},
-    host_services::MaintenanceGate,
-};
+use knovum_foundation::app_error::{AppError, AppResult};
 use tauri::{ipc::Channel, plugin::TauriPlugin, AppHandle, Manager, Runtime, Wry};
 
 use crate::foundation::tauri_paths::{
@@ -14,10 +11,10 @@ use crate::foundation::tauri_paths::{
 };
 use crate::secrets::HostSecretStore;
 
-struct HostMediaService;
+struct HostPublicMedia;
 
 #[async_trait::async_trait]
-impl PublicMediaHost for HostMediaService {
+impl PublicMediaHost for HostPublicMedia {
     async fn available(&self) -> bool {
         crate::object_storage::available().await
     }
@@ -43,10 +40,10 @@ impl BoundedImageFetcher for HostImageFetcher {
     }
 }
 
-struct HostExternalAgentGate(AppHandle);
+struct HostExternalAgentGate<R: Runtime = Wry>(AppHandle<R>);
 
 #[async_trait::async_trait]
-impl MaintenanceGate for HostExternalAgentGate {
+impl<R: Runtime> knovum_foundation::host_ports::ReadinessGate for HostExternalAgentGate<R> {
     async fn ready(&self) -> Result<(), String> {
         crate::external_agents::ready(&self.0).await
     }
@@ -60,7 +57,7 @@ pub(crate) fn runtime<R: Runtime>(app: &AppHandle<R>) -> AiRuntime {
         OwnedTauriAppPaths::shared(app),
         OwnedTauriSettingsStore::settings(app),
         OwnedTauriMaintenanceGate::shared(app),
-        OwnedTauriMaintenanceGate::shared(app),
+        Arc::new(HostExternalAgentGate(app.clone())),
     )
 }
 
@@ -83,7 +80,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
         .setup(|app, _api| {
             knovum_ai::configure_host(AiHostHooks {
                 secrets: HostSecretStore::shared(),
-                media_host: Arc::new(HostMediaService),
+                media_host: Arc::new(HostPublicMedia),
                 image_fetcher: Arc::new(HostImageFetcher),
             });
             app.manage(AiRuntime::new(

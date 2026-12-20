@@ -177,12 +177,12 @@ fn a_completed_job_without_a_url_and_an_unlisted_status_are_protocol_errors() {
     let error = parse_status(job(json!({ "status": "completed" }))).expect_err("no url");
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse
     );
 
     let error = parse_status(job(json!({ "status": "expired" }))).expect_err("unlisted");
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse
     );
 }

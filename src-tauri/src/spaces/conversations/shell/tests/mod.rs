@@ -103,7 +103,7 @@ fn only_a_confined_command_runs_without_the_users_approval() {
     assert_eq!(super::policy(), expected);
     let instructions = super::instructions();
     assert!(instructions.contains(super::TOOL_NAME));
-    assert!(instructions.contains(super::platform::SYSTEM));
+    assert!(instructions.contains(super::sandbox::SYSTEM));
 }
 
 #[test]

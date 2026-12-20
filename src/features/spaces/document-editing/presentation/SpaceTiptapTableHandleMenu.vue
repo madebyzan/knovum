@@ -15,17 +15,17 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import {
+  TABLE_CELL_ALIGNMENTS,
+  TABLE_CELL_TONES,
+  type TableCellAlignment,
+  type TableCellTone,
+} from "../../../../shared/rich-content/markdown/table-cell-attributes";
+import {
   MENU_ITEM_BASE_CLASSES,
   POPOVER_SURFACE_CLASSES,
   POPUP_ANIMATE_CLASSES,
 } from "../../../../shared/ui/ui-classes";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
-import {
-  TABLE_CELL_ALIGNMENTS,
-  TABLE_CELL_TONES,
-  type TableCellAlignment,
-  type TableCellTone,
-} from "../../rich-text/tiptap-table-schema";
 import type { SelectedCellStyle } from "../table-cell-actions";
 import type { SortDirection } from "../table-operations";
 import type { TableControlGeometry } from "./table-geometry";

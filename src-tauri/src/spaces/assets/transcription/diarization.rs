@@ -21,7 +21,7 @@ use knovum_local_resources::{
     model_preparation::{self, PreparedDiarizationModel},
     preparation::ResourcePreparationTarget,
 };
-use knovum_media::media::transcript::{
+use knovum_media::transcript::{
     MediaTranscript, SpeakerTrack as TranscriptSpeakerTrack, SpeakerTurn as TranscriptSpeakerTurn,
     TranscriptDiarizationProvenance,
 };

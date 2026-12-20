@@ -1,5 +1,4 @@
-pub use knovum_media::media::voice_contracts::VoiceRevision;
-pub use knovum_media::media::voice_contracts::{
+use knovum_media::voice_contracts::{
     ArchiveVoiceProfileRequest, DeleteVoiceProfileRequest, RenameVoiceProfileRequest,
     ReviseVoiceProfileRequest, UnarchiveVoiceProfileRequest, VoiceProfileHistory,
 };

@@ -4,7 +4,7 @@ use crate::{
     contracts::{ExecutionCapability, ProviderKind},
     contracts::{ModelExecutionTarget, ModelTargetSelection},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub fn resolve(
     app: &AiRuntime,

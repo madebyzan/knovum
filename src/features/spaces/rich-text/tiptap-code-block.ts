@@ -5,10 +5,8 @@ import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { VueNodeViewRenderer } from "@tiptap/vue-3";
 import type { Component } from "vue";
 
-import {
-  highlightCodeSpans,
-  type CodeTokenSpan,
-} from "../../../shared/rich-content/code-highlighting/highlighter";
+import type { CodeTokenSpan } from "../../../shared/rich-content/code-highlighting/engine";
+import { highlightCodeSpans } from "../../../shared/rich-content/code-highlighting/highlighter";
 import { indentCodeBlock, outdentCodeBlock } from "./tiptap-code-block-indent";
 
 const SHIKI_PLUGIN_KEY = new PluginKey<DecorationSet>("codeBlockShiki");

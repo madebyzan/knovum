@@ -2,9 +2,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::spaces::knowledge::relations::store::SpaceRelationProjection;
-pub use crate::spaces::nodes::InsertNode;
-pub use crate::spaces::structure::node_updates::NodeContentChange;
-use crate::spaces::structure::SpaceEditSnapshotResponse;
+use crate::spaces::nodes::InsertNode;
+use crate::spaces::structure::{node_updates::NodeContentChange, SpaceEditSnapshotResponse};
 
 /// Content creation appends to the Space; it carries no caller revision because the base
 /// structure is the one loaded inside its own write transaction.

@@ -6,7 +6,7 @@ use super::super::{
     },
 };
 use crate::ExtensionRuntime;
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 use tokio_util::sync::CancellationToken;
 
 pub(super) const MARKETPLACE_ID: &str = "knovum-bundled";
@@ -85,7 +85,7 @@ pub(crate) async fn read(
     #[cfg(debug_assertions)]
     let _ = runtime;
     let cancellation = cancellation.clone();
-    let files = knovum_foundation_core::blocking::run(move || {
+    let files = knovum_foundation::blocking::run(move || {
         content::directory_files(&directory, &cancellation)
     })
     .await?;

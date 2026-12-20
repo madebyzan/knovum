@@ -1,0 +1,14 @@
+[package]
+name = "knovum-outbound-http"
+version.workspace = true
+publish = false
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+reqwest = { workspace = true }
+tokio = { workspace = true }
+
+[lints]
+workspace = true

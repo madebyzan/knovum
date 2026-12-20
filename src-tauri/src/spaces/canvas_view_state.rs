@@ -51,7 +51,7 @@ where
 }
 
 #[tauri::command]
-pub(crate) async fn load_canvas_view_state<R: Runtime>(
+pub(crate) async fn get_canvas_view_state<R: Runtime>(
     app: AppHandle<R>,
     space_id: String,
 ) -> Result<Option<CanvasViewState>, AppError> {

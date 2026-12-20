@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]

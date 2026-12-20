@@ -7,7 +7,7 @@ use crate::{
     },
     contracts::{CompletionRequest, ModelExecutionTarget},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub(super) fn prepare(request: CompletionRequest) -> (ModelExecutionTarget, ChatRequest) {
     let chat_request = ChatRequest {
@@ -39,7 +39,7 @@ pub async fn complete_target(
         .join("\n");
     if text.trim().is_empty() {
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::EmptyResponse,
+            knovum_foundation::app_error::AppErrorCode::EmptyResponse,
             "AI provider returned no text.",
         ));
     }

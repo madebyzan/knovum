@@ -1,4 +1,4 @@
-use knovum_media::media::acquisition::contracts::MediaKind;
+use knovum_media::acquisition::contracts::MediaKind;
 use serde::Serialize;
 
 #[derive(Debug, Serialize)]

@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use tokio_util::sync::CancellationToken;
 
-use knovum_foundation_core::job_registry::{JobLease, JobRegistry};
+use knovum_foundation::job_registry::{JobLease, JobRegistry};
 
 fn registry() -> &'static JobRegistry {
     static REGISTRY: LazyLock<JobRegistry> = LazyLock::new(|| JobRegistry::new("AI execution"));

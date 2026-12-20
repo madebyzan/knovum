@@ -16,7 +16,7 @@ use crate::{
     providers::image_references::{self, ReferenceApi},
     transport::{http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub struct OpenRouterImageAdapter;
 
@@ -58,7 +58,7 @@ impl ImageGenerationCapability for OpenRouterImageAdapter {
                 .await
                 .map_err(|error| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                         error,
                     )
                 })?;
@@ -81,11 +81,11 @@ impl ImageGenerationCapability for OpenRouterImageAdapter {
                     return Err(AppError::cancelled("Image generation was cancelled"))
                 }
                 response = send => response
-                    .map_err(|error| AppError::new(knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed, error.to_string()))?,
+                    .map_err(|error| AppError::new(knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed, error.to_string()))?,
             };
             if !generation_response.status().is_success() {
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     response::read_text(generation_response).await?,
                 ));
             }
@@ -93,7 +93,7 @@ impl ImageGenerationCapability for OpenRouterImageAdapter {
                 response::read_json(generation_response, response::MAX_IMAGE_JSON_BYTES).await?;
             let item = body.data.into_iter().next().ok_or_else(|| {
                 AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::EmptyResponse,
+                    knovum_foundation::app_error::AppErrorCode::EmptyResponse,
                     "AI image provider returned no image",
                 )
             })?;
@@ -117,7 +117,7 @@ pub(super) fn text_to_image_payload(model: &str, req: &ImageGenerationInput) -> 
         // Words alone decide the picture, so the words have to carry its frame.
         None => {
             return Err(AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::InvalidRequest,
+                knovum_foundation::app_error::AppErrorCode::InvalidRequest,
                 "A text-to-image request needs an aspect ratio",
             ));
         }

@@ -77,9 +77,7 @@ const RUST_ENTRIES = [
 const INFERENCE_ENTRIES = [
   "src-tauri/crates/inference-worker",
   "src-tauri/crates/inference-contracts",
-  "src-tauri/crates/inference-libraries",
-  "src-tauri/Cargo.toml",
-  "src-tauri/Cargo.lock",
+  "src-tauri/crates/inference-runtime",
   "rust-toolchain.toml",
   "deny.toml",
   ".github/actions/setup-rust-build",

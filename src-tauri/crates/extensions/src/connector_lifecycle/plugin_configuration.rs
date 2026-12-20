@@ -4,7 +4,7 @@ use super::super::{
     database, mcp, plugins,
 };
 use crate::ExtensionRuntime;
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 pub async fn configure_plugin_connector(
     app: ExtensionRuntime,
     connector_id: String,

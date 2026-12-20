@@ -537,7 +537,7 @@ async fn space_foreign_keys_cascade_on_delete() {
 #[test]
 fn every_post_baseline_migration_has_upgrade_coverage() {
     let manifest_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let migrations_dir = manifest_dir.join("../../src/spaces/db/migrations");
+    let migrations_dir = manifest_dir.join("migrations");
     let upgrades_src =
         std::fs::read_to_string(manifest_dir.join("../../src/spaces/tests/db_upgrades.rs"))
             .expect("read db_upgrades.rs");

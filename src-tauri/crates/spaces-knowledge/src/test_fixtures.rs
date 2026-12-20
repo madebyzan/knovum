@@ -1,5 +1,5 @@
 use knovum_inference_contracts::speech_wire::{SpeechTranscriptArtifact, SpeechTranscriptSegment};
-use knovum_media::media::transcript::{self, TranscriptProvenance, TranscriptSegment};
+use knovum_media::transcript::{self, TranscriptProvenance, TranscriptSegment};
 use serde_json::{json, Value};
 
 /// A valid edit that changes the picture: a quarter turn, everything else left alone.

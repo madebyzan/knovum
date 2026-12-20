@@ -72,8 +72,7 @@ fn push_section(
             location["heading"] = Value::String(heading.to_owned());
             metadata["heading"] = Value::String(heading.to_owned());
         }
-        let indexed_text =
-            knovum_foundation_core::markdown_syntax::strip_wikilinks_plain(&passage.text);
+        let indexed_text = knovum_foundation::markdown_syntax::strip_wikilinks_plain(&passage.text);
         output.push(KnowledgeChunkSeed {
             kind: if heading.is_some() { "heading" } else { "text" },
             locator: indexing::locator(revision, location, &indexed_text),

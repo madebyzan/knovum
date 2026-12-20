@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use agent_client_protocol::schema::v1::{ContentBlock, ResourceLink, TextContent};
 
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 mod attachments;
 

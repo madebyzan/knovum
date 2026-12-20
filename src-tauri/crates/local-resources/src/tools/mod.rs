@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::app_paths::AppPaths;
 
 mod catalog;
 mod coordinator;
@@ -27,7 +27,7 @@ pub struct PreparedMediaImportTools {
 
 #[cfg(debug_assertions)]
 fn bundled_runtime_dir(_: &dyn AppPaths) -> Result<PathBuf, String> {
-    Ok(PathBuf::from(knovum_media_libraries::RUNTIME_DIRECTORY))
+    Ok(PathBuf::from(knovum_media_runtime::RUNTIME_DIRECTORY))
 }
 
 #[cfg(not(debug_assertions))]
@@ -43,7 +43,7 @@ pub fn resolve_ffmpeg(paths: &dyn AppPaths) -> Result<Option<PathBuf>, String> {
     let candidate = directory.join(ffmpeg_name());
     #[cfg(not(debug_assertions))]
     let candidate = directory
-        .join(knovum_foundation_core::platform_dir::platform_directory())
+        .join(knovum_foundation::platform_dir::platform_directory())
         .join(ffmpeg_name());
     Ok(candidate.is_file().then_some(candidate))
 }

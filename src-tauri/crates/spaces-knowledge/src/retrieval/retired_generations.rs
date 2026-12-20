@@ -1,4 +1,4 @@
-use knovum_vector_index::{KnowledgeVectorIndex, KnowledgeVectorTable};
+use knovum_vector_index::{CompactionMode, KnowledgeVectorIndex, KnowledgeVectorTable};
 use sqlx::{FromRow, SqlitePool};
 
 use super::{invalidation_outbox, predicates::escape_sql_literal};
@@ -43,13 +43,9 @@ pub(super) fn notify_pending() {
 }
 
 pub async fn drain(runtime: &KnowledgeRuntime, pool: &SqlitePool) -> Result<(), String> {
-    let index = KnowledgeVectorIndex::connect_cached(runtime.paths()).await?;
-    drain_with_connection(
-        &index,
-        pool,
-        knovum_foundation_core::clock::unix_time_millis()?,
-    )
-    .await
+    let index =
+        KnowledgeVectorIndex::connect_cached(runtime.paths(), runtime.maintenance_gate()).await?;
+    drain_with_connection(&index, pool, knovum_foundation::clock::unix_time_millis()?).await
 }
 
 pub(super) async fn drain_with_connection(
@@ -96,12 +92,14 @@ pub(super) async fn drain_with_connection(
     if let Some(table) = &table {
         let _lance_guard = invalidation_outbox::acquire_lance_write_lock().await;
         // Materialize every deletion; keep the documented seven-day snapshot safety window.
-        table.compact(true).await?;
+        table
+            .compact(CompactionMode::MaterializeAllDeletions)
+            .await?;
         table.prune_history().await?;
         table.ensure_indices(VECTOR_INDEX_MIN_ROWS).await;
     }
     // Retention starts after physical compaction, including a long maintenance pass.
-    let completed_at = knovum_foundation_core::clock::unix_time_millis()?.max(now);
+    let completed_at = knovum_foundation::clock::unix_time_millis()?.max(now);
     for generation in retired {
         if generation.cleanup_started_at.is_some() {
             sqlx::query(
@@ -131,7 +129,7 @@ pub(super) async fn drain_with_connection(
 /// scalar/vector indices on the active table even when no generation has been retired.
 async fn maintain_active_table(table: &KnowledgeVectorTable) {
     let _lance_guard = invalidation_outbox::acquire_lance_write_lock().await;
-    if let Err(error) = table.compact(false).await {
+    if let Err(error) = table.compact(CompactionMode::Incremental).await {
         log::warn!("Incremental LanceDB compaction skipped: {error}");
     }
     if let Err(error) = table.prune_history().await {

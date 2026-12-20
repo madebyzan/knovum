@@ -5,7 +5,7 @@ use super::super::{
     models::catalog::{self, ModelKind},
     preparation_progress::{ResourcePreparationProgress, ResourcePreparationState},
 };
-use knovum_foundation_core::app_error::AppError;
+use knovum_foundation::app_error::AppError;
 
 #[derive(Clone, Deserialize, Serialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]

@@ -8,12 +8,12 @@ use uuid::Uuid;
 
 use super::contracts::{ImportedMedia, MediaOrigin};
 use crate::foundation::file_revision::content_revision;
-use knovum_media::file_inspection::modified_millis;
-use knovum_media::media::acquisition::{
+use knovum_media::acquisition::{
     contracts::{AcquisitionProgress, MediaKind},
     output, playable_asset,
     probe::YtDlpMetadata,
 };
+use knovum_media::file_inspection::modified_millis;
 
 /// Where a downloaded media asset lives. The container follows the kind the link asked for, so the
 /// path the canvas reserved when the link was dropped is the path the import publishes into.

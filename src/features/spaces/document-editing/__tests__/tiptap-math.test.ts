@@ -1,8 +1,12 @@
 import { Editor } from "@tiptap/core";
 import { describe, expect, it, vi } from "vitest";
 
-import { insertMathNode, validateKatexSyntax, type MathEditTarget } from "../../rich-text/tiptap-math";
-import { convertSelectionToInlineMath } from "../../rich-text/tiptap-math-rules";
+import {
+  convertSelectionToInlineMath,
+  insertMathNode,
+  validateKatexSyntax,
+  type MathEditTarget,
+} from "../../rich-text/tiptap-math-rules";
 import { createSpaceTiptapExtensions } from "../tiptap-extensions";
 
 function createEditor(content: string, onEditMath?: (target: MathEditTarget) => void) {

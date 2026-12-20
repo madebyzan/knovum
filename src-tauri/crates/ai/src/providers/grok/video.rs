@@ -11,7 +11,7 @@ use crate::{
     },
     transport::{http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub struct GrokVideoAdapter;
 
@@ -113,7 +113,7 @@ fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationStatus> {
         "done" => {
             let video = job.video.ok_or_else(|| {
                 AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                    knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                     "Grok video job finished without a URL",
                 )
             })?;
@@ -129,7 +129,7 @@ fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationStatus> {
             Ok(VideoGenerationStatus::Failed { error_message })
         }
         other => Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             format!("Grok returned an unknown video status: {other}"),
         )),
     }

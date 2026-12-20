@@ -12,7 +12,7 @@ use crate::{
     contracts::{ModelTurnCapability, ModelTurnRequest, ModelTurnResponse},
     transport::SecurityContext,
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub use request::{to_genai_options, to_genai_request};
 
@@ -54,7 +54,7 @@ impl ModelTurnCapability for GenAiModelTurnAdapter {
                 .await
                 .map_err(|error| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                         error.to_string(),
                     )
                 })?;

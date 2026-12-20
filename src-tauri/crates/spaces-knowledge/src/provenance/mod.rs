@@ -2,7 +2,7 @@ use serde_json::Value;
 use sqlx::{Row, SqlitePool};
 
 use super::{events, semantic_nodes};
-use knovum_foundation_core::app_error::AppError;
+use knovum_foundation::app_error::AppError;
 use knovum_spaces_db as db;
 
 mod command_contracts;
@@ -65,7 +65,7 @@ pub async fn list_knowledge_events(
 
 pub async fn create_provenance(pool: &SqlitePool, input: ProvenanceInput) -> Result<(), AppError> {
     validate_input(&input)?;
-    let now = knovum_foundation_core::clock::unix_time_millis()?;
+    let now = knovum_foundation::clock::unix_time_millis()?;
     let mut tx = db::begin_write(pool).await?;
     ensure_target(&mut tx, &input).await?;
     let superseded = sqlx::query(
@@ -115,7 +115,7 @@ pub async fn create_provenance(pool: &SqlitePool, input: ProvenanceInput) -> Res
 }
 
 pub async fn revoke_provenance(pool: &SqlitePool, provenance_id: String) -> Result<(), AppError> {
-    let now = knovum_foundation_core::clock::unix_time_millis()?;
+    let now = knovum_foundation::clock::unix_time_millis()?;
     let mut tx = db::begin_write(pool).await?;
     let row = sqlx::query(
         "SELECT space_id FROM spaces_provenance WHERE id=$1 AND status <> 'invalidated'",

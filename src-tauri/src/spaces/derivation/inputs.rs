@@ -3,8 +3,7 @@ use sqlx::{Sqlite, Transaction};
 
 use crate::spaces::db;
 
-use super::input_revision;
-pub use super::input_revision::RevisionBasis;
+use super::input_revision::{self, RevisionBasis};
 
 pub struct DerivationInput<'a> {
     pub node_id: &'a str,

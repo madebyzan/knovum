@@ -4,7 +4,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::foundation::file_revision::verify_content_revision;
 use knovum_local_resources::tools;
-use knovum_media::media::{
+use knovum_media::{
     prepared_audio, prepared_audio::PreparedMediaAudio, workspace::analysis_directory,
 };
 

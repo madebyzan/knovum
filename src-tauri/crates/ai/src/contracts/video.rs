@@ -7,7 +7,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::reference::{MediaForm, MediaReference};
 use super::SecurityContext;
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 /// The frame a generated video is asked for. A narrower vocabulary than an
 /// image's, because a video is played: the three frames a player fills.

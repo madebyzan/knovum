@@ -2,7 +2,7 @@ use sqlx::Row;
 use tauri::AppHandle;
 
 use crate::{foundation::app_error::AppError, spaces::db};
-use knovum_media::media::transcript::MediaTranscript;
+use knovum_media::transcript::MediaTranscript;
 
 use super::super::job::EnrichmentJobType;
 

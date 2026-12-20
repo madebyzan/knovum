@@ -7,7 +7,7 @@ use crate::{
     contracts::{ModelTurnCapability, ModelTurnRequest, ModelTurnResponse, ProviderKind},
     transport::SecurityContext,
 };
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 use std::sync::LazyLock;
 
@@ -52,7 +52,7 @@ pub async fn execute(
     let capability = adapter(target.model_provider_kind()?)?;
     let response = tokio::select! {
         biased;
-        _ = cancellation.cancelled() => return Err(knovum_foundation_core::app_error::AppError::cancelled("Model task was cancelled")),
+        _ = cancellation.cancelled() => return Err(knovum_foundation::app_error::AppError::cancelled("Model task was cancelled")),
         turn = capability.execute_turn(&context, request) => turn?,
     };
     crate::usage::record_turn(request.purpose, &response).await?;
@@ -79,7 +79,7 @@ fn adapter(provider: ProviderKind) -> AppResult<&'static dyn ModelTurnCapability
         AdapterKind::Groq => &GROQ,
         AdapterKind::Ollama => &OLLAMA,
         _ => {
-            return Err(knovum_foundation_core::app_error::AppError::unsupported(
+            return Err(knovum_foundation::app_error::AppError::unsupported(
                 "Unsupported ModelTurn adapter",
             ))
         }
@@ -126,7 +126,7 @@ pub fn genai_adapter(provider: ProviderKind) -> Option<AdapterKind> {
 
 fn adapter_kind(provider: ProviderKind) -> AppResult<AdapterKind> {
     genai_adapter(provider).ok_or_else(|| {
-        knovum_foundation_core::app_error::AppError::unsupported(format!(
+        knovum_foundation::app_error::AppError::unsupported(format!(
             "{provider} does not provide the ModelTurn text protocol"
         ))
     })

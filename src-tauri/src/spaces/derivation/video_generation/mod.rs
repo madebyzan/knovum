@@ -1,8 +1,8 @@
 use crate::foundation::app_error::AppError;
 mod completion;
-pub(crate) mod metadata;
 mod preparation;
 mod prompt;
+pub(crate) mod provenance;
 #[cfg(test)]
 mod tests;
 mod validation;

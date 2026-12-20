@@ -1,12 +1,12 @@
 use tauri::ipc::Channel;
 
 use crate::foundation::app_error::AppError;
-use knovum_media::media::speech_voice::{
+use knovum_media::speech_voice::{
     PreviewVoiceRequest, SpeechAudioOutput, SpeechGenerationProgress, SpeechPreviewAudioChunk,
 };
 
 #[tauri::command]
-pub async fn preview(
+pub async fn preview_voice(
     app: tauri::AppHandle,
     request: PreviewVoiceRequest,
     on_progress: Channel<SpeechGenerationProgress>,

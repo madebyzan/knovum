@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use knovum_foundation_core::{app_paths::AppPaths, host_services::MaintenanceGate};
+use knovum_foundation::{app_paths::AppPaths, host_ports::MaintenanceGate};
 use serde_json::{Map, Value};
 use sqlx::{
     sqlite::{

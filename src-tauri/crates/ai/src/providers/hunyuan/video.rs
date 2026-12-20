@@ -12,7 +12,7 @@ use crate::{
     },
     transport::{http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// Hy-Video on TokenHub: an async task that answers with a temporary signed
 /// COS URL, so the result needs no extra download headers.
@@ -153,7 +153,7 @@ fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationStatus> {
                 .and_then(|mut videos| videos.pop())
                 .ok_or_else(|| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                         "TokenHub video job finished without a URL",
                     )
                 })?;
@@ -169,7 +169,7 @@ fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationStatus> {
             Ok(VideoGenerationStatus::Failed { error_message })
         }
         other => Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             format!("TokenHub returned an unknown video status: {other}"),
         )),
     }
@@ -177,7 +177,7 @@ fn parse_status(job: JobStatusResponse) -> AppResult<VideoGenerationStatus> {
 
 fn job_error(error: JobError) -> AppError {
     AppError::new(
-        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
         error
             .message
             .unwrap_or_else(|| "TokenHub video submission failed".to_string()),
@@ -186,7 +186,7 @@ fn job_error(error: JobError) -> AppError {
 
 fn parse_err(message: impl Into<String>) -> AppError {
     AppError::new(
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
         message,
     )
 }

@@ -4,8 +4,6 @@ use serde::{de::IntoDeserializer, Deserialize, Serialize};
 use tauri::{ipc::Channel, AppHandle, Emitter};
 use tokio::{sync::SemaphorePermit, task::JoinSet};
 
-pub(crate) use crate::spaces::enrichment::wake;
-
 use crate::foundation::app_error::AppError;
 use knovum_ai::contracts::TaskTargetSelection;
 

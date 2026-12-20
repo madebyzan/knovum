@@ -1,7 +1,7 @@
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use ring::hmac;
 
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// Kling's API authenticates either with a single API key sent as the bearer
 /// token, or with a legacy access/secret key pair stored as `ak.sk` that signs
@@ -24,7 +24,7 @@ fn access_key_pair_token(access_key: &str, signing_key: &str) -> AppResult<Strin
         .duration_since(std::time::UNIX_EPOCH)
         .map_err(|error| {
             AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 error.to_string(),
             )
         })?

@@ -7,8 +7,9 @@ use std::{
 use sqlx::{sqlite::SqliteConnectOptions, Connection, SqliteConnection};
 
 use super::{
+    contracts::{Journal, JournalPhase, PublicationTarget},
     database,
-    journal::{self, Journal, JournalPhase, PublicationTarget, ReconcileOutcome},
+    journal::{self, ReconcileOutcome},
     paths::AppPaths,
     settings, staging,
 };
@@ -446,12 +447,14 @@ fn journal_with(
             append(&database, "-shm"),
         ]);
     }
-    let secrets = paths.config.join("secrets.db");
-    live.extend([
-        secrets.clone(),
-        append(&secrets, "-wal"),
-        append(&secrets, "-shm"),
-    ]);
+    for excluded_db in ["secrets.db", "local_gateway.db"] {
+        let excluded = paths.config.join(excluded_db);
+        live.extend([
+            excluded.clone(),
+            append(&excluded, "-wal"),
+            append(&excluded, "-shm"),
+        ]);
+    }
     let checkpoints = paths.data.join("agent-runtime/checkpoints.sqlite");
     live.extend([
         paths.data.join("settings.json"),
@@ -489,4 +492,62 @@ fn append(path: &Path, suffix: &str) -> PathBuf {
 
 fn preferences_with_unknown_field() -> &'static [u8] {
     br#"{"preferences":{"schemaVersion":1,"value":{"theme":"system","density":"compact","textSize":"default","locale":"system","backgroundTaskNotifications":true,"workbench":{"sidebarVisible":true,"sidebarWidth":224,"rightSidebarVisible":false,"rightSidebarWidth":380},"unknown":true}}}"#
+}
+
+#[tokio::test]
+async fn restore_clears_local_gateway_database_and_sidecars_alongside_secrets() {
+    let fixture = Fixture::new();
+    for file in [
+        "secrets.db",
+        "secrets.db-wal",
+        "secrets.db-shm",
+        "local_gateway.db",
+        "local_gateway.db-wal",
+        "local_gateway.db-shm",
+    ] {
+        fs::write(fixture.paths.config.join(file), b"live-token-state").unwrap();
+    }
+    let token = uuid::Uuid::new_v4();
+    let config_stage = fixture
+        .paths
+        .config
+        .join(format!(".restore-stage-{token}-config"));
+    let data_stage = fixture
+        .paths
+        .data
+        .join(format!(".restore-stage-{token}-data"));
+    fs::create_dir_all(&config_stage).unwrap();
+    fs::create_dir_all(&data_stage).unwrap();
+    let manifest = super::contracts::Manifest {
+        schema_version: super::contracts::ARCHIVE_SCHEMA,
+        application_id: super::contracts::APPLICATION_ID.into(),
+        source_config_root: fixture.paths.config.to_string_lossy().into_owned(),
+        source_data_root: fixture.paths.data.to_string_lossy().into_owned(),
+        baselines: database::baselines(),
+        roots: std::collections::BTreeMap::from([
+            ("data/config/spaces.db".into(), false),
+            ("data/config/extensions.db".into(), false),
+            ("data/config/ai-usage.db".into(), false),
+            ("data/store/settings.json".into(), false),
+            ("data/assets/spaces".into(), false),
+            ("data/assets/extensions".into(), false),
+        ]),
+        files: Vec::new(),
+    };
+    super::publish::publish(&fixture.paths, &manifest, &config_stage, &data_stage)
+        .await
+        .expect("restore publish");
+    for file in [
+        "secrets.db",
+        "secrets.db-wal",
+        "secrets.db-shm",
+        "local_gateway.db",
+        "local_gateway.db-wal",
+        "local_gateway.db-shm",
+    ] {
+        assert!(
+            !fixture.paths.config.join(file).exists(),
+            "{file} must be cleared during backup restore"
+        );
+    }
 }

@@ -177,8 +177,12 @@ jobs:
           cache-save: ${{ github.ref == 'refs/heads/main' }}
       - name: Run native Rust gates
         run: node scripts/checks/run.mjs ${{ needs.changes.outputs.inference == 'true' && 'rust-native-all' || 'rust-native' }}
-      - name: Compile desktop application
+      - name: Compile desktop application (with runtime sidecars)
+        if: ${{ needs.changes.outputs.inference == 'true' }}
         run: pnpm package --no-bundle --debug
+      - name: Compile desktop binary
+        if: ${{ needs.changes.outputs.inference != 'true' }}
+        run: cargo build --locked --manifest-path src-tauri/Cargo.toml --bin knovum
       - name: Verify generated Rust, TypeScript and Python contracts
         if: ${{ !cancelled() && matrix.os == 'macos-15' }}
         run: pnpm check:contracts

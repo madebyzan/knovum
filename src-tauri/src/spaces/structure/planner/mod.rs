@@ -5,8 +5,8 @@ pub(super) mod clone;
 pub(super) mod delete;
 mod group;
 mod hierarchy;
-mod metadata;
 mod movement;
+mod node_mutations;
 mod packing;
 pub(super) mod section;
 pub(super) mod spatial;
@@ -32,7 +32,7 @@ pub(in crate::spaces) fn plan(
             title,
             frame,
             root_order,
-        } => self::metadata::create_empty(snapshot, section_id, title, frame, *root_order),
+        } => self::node_mutations::create_empty(snapshot, section_id, title, frame, *root_order),
         SpaceEditCommand::SectionDraw {
             section_id,
             title,
@@ -54,7 +54,7 @@ pub(in crate::spaces) fn plan(
         SpaceEditCommand::SectionSetCollapsed {
             structure_node_id,
             collapsed,
-        } => self::metadata::collapse(snapshot, structure_node_id, *collapsed),
+        } => self::node_mutations::collapse(snapshot, structure_node_id, *collapsed),
         SpaceEditCommand::SectionDissolve { structure_node_id } => {
             self::section::dissolve(snapshot, std::slice::from_ref(structure_node_id))
         }
@@ -63,10 +63,10 @@ pub(in crate::spaces) fn plan(
             auto_layout,
             aspect_locked,
             appearance,
-        } => self::metadata::update_section(
+        } => self::node_mutations::update_section(
             snapshot,
             structure_node_id,
-            self::metadata::SectionLayoutUpdate {
+            self::node_mutations::SectionLayoutUpdate {
                 auto_layout: *auto_layout,
                 aspect_locked: *aspect_locked,
                 appearance,
@@ -93,7 +93,7 @@ pub(in crate::spaces) fn plan(
             }
             self::movement::move_structure(snapshot, root_ids, delta)?;
             if let Some(section_id) = expand_section_id {
-                self::metadata::collapse(snapshot, section_id, false)?;
+                self::node_mutations::collapse(snapshot, section_id, false)?;
             }
             self::hierarchy::reparent(snapshot, root_ids, parent_id.as_deref(), *order)
         }
@@ -142,12 +142,12 @@ pub(in crate::spaces) fn plan(
             });
         }
         SpaceEditCommand::StructureSetLock { root_ids, locked } => {
-            self::metadata::set_lock(snapshot, root_ids, *locked)
+            self::node_mutations::set_lock(snapshot, root_ids, *locked)
         }
         SpaceEditCommand::ContainerRename {
             structure_node_id,
             title,
-        } => self::metadata::rename(snapshot, structure_node_id, title),
+        } => self::node_mutations::rename(snapshot, structure_node_id, title),
         SpaceEditCommand::ContentUpdateLayout {
             structure_node_id,
             transform,
@@ -155,7 +155,7 @@ pub(in crate::spaces) fn plan(
             sizing_mode,
             appearance,
             file_subpath,
-        } => self::metadata::update_content(
+        } => self::node_mutations::update_content(
             snapshot,
             structure_node_id,
             transform,
@@ -165,10 +165,10 @@ pub(in crate::spaces) fn plan(
             file_subpath,
         ),
         SpaceEditCommand::ContentUpdateHeights { updates } => {
-            self::metadata::update_content_heights(snapshot, updates)
+            self::node_mutations::update_content_heights(snapshot, updates)
         }
         SpaceEditCommand::RelationSetStyle { relation_id, color } => {
-            self::metadata::relation_style(snapshot, relation_id, color.as_ref())
+            self::node_mutations::relation_style(snapshot, relation_id, color.as_ref())
         }
     }?;
     Ok(StructureEditPlan {

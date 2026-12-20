@@ -9,7 +9,7 @@ use serde::Deserialize;
 
 use crate::contracts::VideoGenerationStatus;
 use crate::transport::response;
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// The prefix `providers::video_materialize` recognises as pixels, and the media
 /// type §6.10 names for the clip it returns.
@@ -56,7 +56,7 @@ impl InteractionResource {
     pub async fn read(reply: reqwest::Response, limit: usize) -> AppResult<Self> {
         if !reply.status().is_success() {
             return Err(AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 response::read_text(reply).await?,
             ));
         }
@@ -67,7 +67,7 @@ impl InteractionResource {
     pub fn handle(self) -> AppResult<String> {
         self.id.ok_or_else(|| {
             AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                 "Gemini returned an interaction with no id",
             )
         })
@@ -89,7 +89,7 @@ impl InteractionResource {
         if self.status.as_deref() == Some("completed") {
             let video_url = self.clip().ok_or_else(|| {
                 AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                    knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                     "Gemini interaction completed with no video step",
                 )
             })?;

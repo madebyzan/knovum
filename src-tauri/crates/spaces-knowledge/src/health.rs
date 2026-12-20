@@ -1,4 +1,4 @@
-use knovum_foundation_core::app_error::AppError;
+use knovum_foundation::app_error::AppError;
 use knovum_spaces_db as db;
 use serde_json::Value;
 use sqlx::{Row, SqliteConnection, SqlitePool};
