@@ -78,5 +78,6 @@ test("shared composite action and workflow edits fan out to every consumer", () 
     python: false,
     web: false,
     rust: true,
+    inference: false,
   });
 });
