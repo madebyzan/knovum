@@ -77,7 +77,7 @@ pub(super) fn library(runtime: &VerifiedRuntime, name: &str) -> Result<PathBuf, 
     runtime.member(&relative)
 }
 
-pub(super) fn ggml_library_path(whisper_library: &std::path::Path) -> Result<PathBuf, String> {
+pub(super) fn ggml_library(runtime: &VerifiedRuntime) -> Result<PathBuf, String> {
     let name = if cfg!(windows) {
         "ggml.dll"
     } else if cfg!(target_os = "macos") {
@@ -87,7 +87,7 @@ pub(super) fn ggml_library_path(whisper_library: &std::path::Path) -> Result<Pat
     } else {
         return Err("runtime_mismatch: unsupported library platform for ggml".into());
     };
-    Ok(whisper_library.with_file_name(name))
+    runtime.member(&format!("compiled-libraries/whisper/{name}"))
 }
 
 /// Loads the pinned Sherpa C API from the verified runtime and establishes its supplier version.
