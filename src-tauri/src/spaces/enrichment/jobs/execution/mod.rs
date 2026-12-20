@@ -11,9 +11,8 @@ use tauri::{ipc::Channel, AppHandle};
 use tokio::sync::{Semaphore, SemaphorePermit};
 
 use crate::foundation::app_error::AppError;
-use crate::{
-    ai::contracts::TaskTargetSelection, spaces::assets::transcription::MediaTranscriptionProgress,
-};
+use crate::spaces::assets::transcription::MediaTranscriptionProgress;
+use knovum_ai::contracts::TaskTargetSelection;
 
 use super::{job::EnrichmentJobType, EnqueueEnrichmentJobRequest};
 
@@ -55,7 +54,7 @@ pub async fn execute_job(
         ));
     }
     let job_id = request.job_id.clone();
-    let (cancellation, _lease) = match crate::ai::executions::acquire(job_id.clone()) {
+    let (cancellation, _lease) = match knovum_ai::executions::acquire(job_id.clone()) {
         Ok(execution) => execution,
         Err(error) => {
             super::mark_failed(&app, &job_id, error.clone()).await?;
@@ -111,10 +110,10 @@ async fn execute(
             let target = request.vision_target.take().ok_or_else(|| {
                 AppError::not_configured("Visual analysis requires an execution choice")
             })?;
-            let target = crate::ai::settings::resolve_task(
-                app,
+            let target = knovum_ai::settings::resolve_task(
+                &crate::ai::runtime(app),
                 target,
-                crate::ai::contracts::ExecutionCapability::VisionUnderstanding,
+                knovum_ai::contracts::ExecutionCapability::VisionUnderstanding,
             )?;
             visual::analyze(app, &request, &mut data, target, cancellation).await?;
         }

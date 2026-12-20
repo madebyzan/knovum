@@ -2,7 +2,8 @@ use sqlx::{Row, Sqlite, Transaction};
 
 use crate::spaces::db;
 
-use super::{index_writer::PublishError, schema::IndexedKnowledgeChunk};
+use super::index_writer::PublishError;
+use knovum_vector_index::IndexedKnowledgeChunk;
 
 #[derive(Debug)]
 pub(super) struct EmbeddingSource {

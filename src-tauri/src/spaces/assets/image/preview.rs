@@ -44,7 +44,7 @@ pub(in crate::spaces::assets) fn prepare(
     if path.is_file() {
         return Ok(path);
     }
-    let rendered = crate::images::render_source_png(&source, &document.edit)?;
+    let rendered = knovum_media::images::render_source_png(&source, &document.edit)?;
     crate::foundation::file_revision::verify_content_revision(&source, &document.source_revision)?;
     let temporary = directory.join(format!("{}.partial", uuid::Uuid::new_v4()));
     fs::write(&temporary, rendered.png).map_err(|error| error.to_string())?;

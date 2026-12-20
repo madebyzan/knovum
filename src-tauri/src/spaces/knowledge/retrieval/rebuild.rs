@@ -1,14 +1,13 @@
 use serde::Serialize;
 use tauri::{AppHandle, Runtime};
 
-use crate::{
-    ai::capabilities::embedding,
-    local_resources::{model_preparation, models::catalog},
-    spaces::db,
-};
+use crate::spaces::db;
+use knovum_ai::capabilities::embedding;
+use knovum_local_resources::{model_preparation, models::catalog};
 use tokio_util::sync::CancellationToken;
 
-use super::{generation, generation_build, indexing_control, lancedb_store};
+use super::{generation, generation_build, indexing_control};
+use knovum_vector_index::KnowledgeVectorIndex;
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -57,7 +56,7 @@ pub(crate) async fn index_space<R: Runtime>(
     )
     .await?;
     let resources = model_preparation::acquire_verified_models(
-        &app,
+        &crate::foundation::tauri_paths::TauriAppPaths(&app),
         catalog::TEXT_EMBEDDING_MODELS,
         pass.cancellation(),
     )
@@ -84,8 +83,8 @@ pub(crate) async fn prepare_space_index<R: Runtime>(
         return Err("Knowledge retrieval indexing requires a space id".to_owned());
     }
     let resources = model_preparation::prepare_models_for_job(
-        app,
-        crate::local_resources::preparation::ResourcePreparationTarget::TextEmbedding,
+        crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(app),
+        knovum_local_resources::preparation::ResourcePreparationTarget::TextEmbedding,
         &format!("resource:{job_id}"),
         "Preparing semantic search",
         cancellation,
@@ -160,8 +159,8 @@ async fn index_with_generation<R: Runtime>(
 /// LanceDB. A lost table therefore leaves markers that claim a complete index no incremental pass
 /// would ever fill — the same condition `search` reports as a required rebuild.
 pub(super) async fn index_is_materialised<R: Runtime>(app: &AppHandle<R>) -> Result<bool, String> {
-    let index = lancedb_store::connect_retrieval_db(app).await?;
-    Ok(lancedb_store::open_knowledge_table_if_exists(&index)
-        .await?
-        .is_some())
+    let index =
+        KnowledgeVectorIndex::connect_cached(&crate::foundation::tauri_paths::TauriAppPaths(app))
+            .await?;
+    Ok(index.open_knowledge_table_if_exists().await?.is_some())
 }

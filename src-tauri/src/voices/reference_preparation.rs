@@ -1,4 +1,6 @@
-pub use crate::media::voice_contracts::{PrepareVoiceReferenceRequest, PreparedVoiceReference};
+pub use knovum_media::media::voice_contracts::{
+    PrepareVoiceReferenceRequest, PreparedVoiceReference,
+};
 
 use tauri::AppHandle;
 

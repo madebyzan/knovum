@@ -3,12 +3,12 @@ use sqlx::{Row, Sqlite, SqlitePool, Transaction};
 
 use crate::{
     agent_runtime::protocol::messages::AgentInputMessage,
-    ai::contracts::{ModelExecutionTarget, ModelTargetSelection},
     spaces::{
         conversations::{builtin_agent::NewBuiltinAgentTask, execution::session::Session},
         db,
     },
 };
+use knovum_ai::contracts::{ModelExecutionTarget, ModelTargetSelection};
 
 pub(in crate::spaces::conversations) struct RecoverableTask {
     pub task_id: String,
@@ -21,11 +21,11 @@ pub(in crate::spaces::conversations) struct RecoverableTask {
     pub prompt: String,
     pub model_binding: ModelTargetSelection,
     pub frozen_target: ModelExecutionTarget,
-    pub model_profile: crate::ai::models::profile::ModelProfile,
+    pub model_profile: knovum_ai::models::profile::ModelProfile,
     pub catalog_digest: String,
     pub session: Session,
     pub messages: Vec<AgentInputMessage>,
-    pub extensions: crate::extensions::contracts::AgentExtensionSnapshot,
+    pub extensions: knovum_extensions::contracts::AgentExtensionSnapshot,
     pub max_turns: u16,
     pub max_tool_calls: u16,
     pub max_duration_seconds: u32,

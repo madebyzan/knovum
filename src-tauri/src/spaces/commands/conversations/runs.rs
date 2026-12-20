@@ -1,9 +1,9 @@
 use super::external_agent;
-use crate::ai::contracts::TaskTargetSelection;
 use crate::foundation::app_error::AppError;
 use crate::spaces::conversations::{
     builtin_agent, ConversationTaskAccepted, ConversationTaskUpdate, SubmitConversationTaskRequest,
 };
+use knovum_ai::contracts::TaskTargetSelection;
 
 #[tauri::command]
 pub async fn start_conversation_task(
@@ -19,7 +19,7 @@ pub async fn start_conversation_task(
         } => {
             builtin_agent::start(
                 app,
-                request.into_model(crate::ai::contracts::ModelTargetSelection::Model {
+                request.into_model(knovum_ai::contracts::ModelTargetSelection::Model {
                     connection_id,
                     model_id,
                     temperature,

@@ -11,7 +11,7 @@ pub(crate) struct RunMcpInteraction {
     pub run_id: String,
 }
 
-impl crate::extensions::mcp::McpInteraction for RunMcpInteraction {
+impl knovum_extensions::mcp::McpInteraction for RunMcpInteraction {
     fn elicit(
         &self,
         request: ElicitRequestParams,

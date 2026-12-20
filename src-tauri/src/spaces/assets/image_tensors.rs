@@ -2,20 +2,18 @@
 //! the models themselves, so both the single-output image operations and layer splitting read
 //! them from here instead of restating them per feature.
 
-use crate::{
-    ai::{
-        contracts::{
-            image_spec::DEPTH_ANYTHING_V2_INPUT,
-            image_wire::{ImageSegmentationExecutionIdentity, TensorDataType},
-        },
-        local_runtime::image::compute::ImageTensor,
-    },
-    local_resources::model_catalog::LocalModelId,
-};
 use image::{
     imageops::{self, FilterType},
     ImageFormat, ImageReader, Limits, RgbaImage,
 };
+use knovum_ai::{
+    contracts::{
+        image_spec::DEPTH_ANYTHING_V2_INPUT,
+        image_wire::{ImageSegmentationExecutionIdentity, TensorDataType},
+    },
+    local_runtime::image::compute::ImageTensor,
+};
+use knovum_local_resources::model_catalog::LocalModelId;
 use std::io::Cursor;
 
 /// One segmentation pass over a fixed-resolution tensor. Loading the model is bounded by the

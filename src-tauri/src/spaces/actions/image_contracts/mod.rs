@@ -30,7 +30,7 @@ pub enum ImageOperation {
     RemoveSelectedObject {
         selection: ImageSelection,
         #[serde(rename = "selectionModel")]
-        selection_model: crate::local_resources::model_catalog::LocalModelId,
+        selection_model: knovum_local_resources::model_catalog::LocalModelId,
         #[serde(rename = "selectionSpecId")]
         selection_spec_id: String,
     },
@@ -79,7 +79,7 @@ impl ImageOperation {
         } = self
         {
             if selection_model.capability()
-                != crate::local_resources::model_catalog::LocalModelCapability::ImageSelection
+                != knovum_local_resources::model_catalog::LocalModelCapability::ImageSelection
                 || selection_model.image_spec()? != *selection_spec_id
             {
                 return Err("Invalid selection model identity".into());

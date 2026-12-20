@@ -1,15 +1,15 @@
 use super::super::{contracts::ImageSelection, source::SourceImage};
 use crate::{
-    ai::{
-        contracts::image_wire::TensorDataType,
-        local_runtime::image::compute::{ImageTensor, ImageTensorOperation},
-    },
     foundation::app_error::AppError,
-    local_resources::model_catalog::{LocalModelCapability, LocalModelId},
     spaces::derivation::{image_tensors, regions},
 };
 use base64::{engine::general_purpose::STANDARD, Engine};
 use image::{imageops::FilterType, DynamicImage, ImageFormat, RgbaImage};
+use knovum_ai::{
+    contracts::image_wire::TensorDataType,
+    local_runtime::image::compute::{ImageTensor, ImageTensorOperation},
+};
+use knovum_local_resources::model_catalog::{LocalModelCapability, LocalModelId};
 use std::io::Cursor;
 use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;

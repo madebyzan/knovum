@@ -29,7 +29,7 @@ pub(super) async fn complete_in_transaction(
     let run_id: String = row.try_get("run_id").map_err(db::sql_error)?;
     let call_id: String = row.try_get("provider_call_id").map_err(db::sql_error)?;
     let wire_name: String = row.try_get("wire_name").map_err(db::sql_error)?;
-    let source: crate::extensions::contracts::AgentToolBinding =
+    let source: knovum_extensions::contracts::AgentToolBinding =
         serde_json::from_str(&row.try_get::<String, _>("source").map_err(db::sql_error)?)
             .map_err(db::json_error)?;
     let location: (String, String) = sqlx::query_as("SELECT conversation_id,branch_id FROM spaces_builtin_agent_tasks WHERE run_id=$1 UNION ALL SELECT conversation_id,branch_id FROM spaces_external_agent_conversations WHERE run_id=$1")
@@ -38,7 +38,7 @@ pub(super) async fn complete_in_transaction(
         super::super::repository::ConversationMessageRole::Tool,
         &json!({"parts":[{"type":"tool_result","callId":call_id,"name":wire_name,"result":value}],"runId":run_id}), now).await?;
     let finished_event = match source {
-        crate::extensions::contracts::AgentToolBinding::SpaceAction { action_id, .. } => {
+        knovum_extensions::contracts::AgentToolBinding::SpaceAction { action_id, .. } => {
             json!({"toolCallId": call_id, "actionId": action_id, "status": state})
         }
         _ => json!({"toolCallId": call_id, "title": wire_name, "status": state}),

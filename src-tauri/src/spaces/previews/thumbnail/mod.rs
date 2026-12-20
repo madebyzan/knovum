@@ -37,7 +37,7 @@ pub(super) fn reserve_with_suffix(
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 fn render_pdf_cover(source: &Path) -> Result<Vec<u8>, String> {
-    let renderer = crate::documents::rendering::PdfRenderer::open(source)?;
+    let renderer = knovum_documents::rendering::PdfRenderer::open(source)?;
     Ok(renderer.render_cover_page(1)?.bytes)
 }
 

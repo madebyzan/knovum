@@ -24,7 +24,6 @@ use crate::{
             tools::{AgentToolAdmission, AgentToolInvocation},
         },
     },
-    ai::contracts::ModelExecutionTarget,
     spaces::{
         conversations::{
             contracts::TaskIds, tools::ToolCatalog, ConversationTaskUpdate,
@@ -33,17 +32,18 @@ use crate::{
         db,
     },
 };
+use knovum_ai::contracts::ModelExecutionTarget;
 
 pub(in crate::spaces::conversations) struct Gateway {
     pub(in crate::spaces::conversations) app: tauri::AppHandle,
     pub(in crate::spaces::conversations) pool: SqlitePool,
     pub(in crate::spaces::conversations) target: ModelExecutionTarget,
-    pub(in crate::spaces::conversations) profile: crate::ai::models::profile::ModelProfile,
+    pub(in crate::spaces::conversations) profile: knovum_ai::models::profile::ModelProfile,
     pub(in crate::spaces::conversations) request: StartBuiltinAgentTaskRequest,
     pub(in crate::spaces::conversations) ids: TaskIds,
     pub(in crate::spaces::conversations) catalog: ToolCatalog,
     pub(in crate::spaces::conversations) extensions:
-        crate::extensions::contracts::AgentExtensionSnapshot,
+        knovum_extensions::contracts::AgentExtensionSnapshot,
     pub(in crate::spaces::conversations) session: Session,
     pub(in crate::spaces::conversations) updates: Option<Channel<ConversationTaskUpdate>>,
     pub(in crate::spaces::conversations) invoke_tool:
@@ -136,7 +136,11 @@ impl Gateway {
 
     async fn admit_tool(&self, request: AgentToolAdmission) -> Result<Value, String> {
         self.require_identity(&request.identity).await?;
-        crate::extensions::snapshots::require_current(&self.app, &self.extensions).await?;
+        knovum_extensions::snapshots::require_current(
+            &crate::extensions::runtime(&self.app),
+            &self.extensions,
+        )
+        .await?;
         require_tool(&self.catalog, &request.name, &request.graph_namespace)?;
         if request.sibling_tools.iter().any(|name| name == "task")
             && self

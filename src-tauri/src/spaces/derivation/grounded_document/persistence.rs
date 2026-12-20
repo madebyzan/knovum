@@ -6,7 +6,6 @@ use tauri::AppHandle;
 
 use super::GenerateGroundedDocumentRequest;
 use crate::{
-    ai::{contracts::ExecutionSource, contracts::ModelExecutionTarget},
     external_agents::ExternalAgentKind,
     spaces::{
         db,
@@ -17,6 +16,7 @@ use crate::{
         knowledge::grounding,
     },
 };
+use knovum_ai::{contracts::ExecutionSource, contracts::ModelExecutionTarget};
 
 const GROUNDED_DOCUMENT_ACTION: &str = "generate-document";
 

@@ -3,10 +3,8 @@ use std::path::Path;
 use sqlx::{Row, SqlitePool};
 
 use super::{contracts::SpeechSourceSeparationPublication, SeparationConfiguration};
-use crate::{
-    ai::local_runtime::separation,
-    spaces::{db, runs::AttemptClaim, speech_studio::video_config::SpeechMediaSource},
-};
+use crate::spaces::{db, runs::AttemptClaim, speech_studio::video_config::SpeechMediaSource};
+use knovum_ai::local_runtime::separation;
 
 pub(super) async fn load_publication(
     pool: &SqlitePool,

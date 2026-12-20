@@ -15,17 +15,15 @@ use tauri::{AppHandle, Manager, Runtime};
 use tokio_util::sync::CancellationToken;
 
 use super::{super::video_config::SpeechMediaSource, policy};
-use crate::{
-    ai::local_runtime::separation::SeparationTargets,
-    local_resources::model_catalog::LocalModelId,
-    spaces::{
-        db,
-        speech_studio::source_separation::{
-            engine::{self, Requester, Separation},
-            media::pcm_wav_metadata,
-        },
+use crate::spaces::{
+    db,
+    speech_studio::source_separation::{
+        engine::{self, Requester, Separation},
+        media::pcm_wav_metadata,
     },
 };
+use knovum_ai::local_runtime::separation::SeparationTargets;
+use knovum_local_resources::model_catalog::LocalModelId;
 
 pub(in crate::spaces::speech_studio) struct AutoBackgroundContext<'a, R: Runtime> {
     pub app: &'a AppHandle<R>,
@@ -117,7 +115,7 @@ async fn has_audio<R: Runtime>(ctx: &AutoBackgroundContext<'_, R>) -> Result<boo
     let video = ctx.video_path.to_owned();
     let cancellation = ctx.cancellation.clone();
     crate::foundation::blocking::run(move || {
-        crate::media::ffmpeg::has_audio(&ffmpeg, &video, &cancellation, "cancelled")
+        knovum_media::media::ffmpeg::has_audio(&ffmpeg, &video, &cancellation, "cancelled")
     })
     .await
 }

@@ -17,11 +17,9 @@ mod passes;
 mod seeds;
 
 use super::ImageLayersModels;
-use crate::{
-    ai::contracts::image_compute::MAX_DISCOVERED_LAYERS, foundation::app_error::AppError,
-    spaces::derivation::image_tensors,
-};
+use crate::{foundation::app_error::AppError, spaces::derivation::image_tensors};
 use image::RgbaImage;
+use knovum_ai::contracts::image_compute::MAX_DISCOVERED_LAYERS;
 use sha2::{Digest, Sha256};
 use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;

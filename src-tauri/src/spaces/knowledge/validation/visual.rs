@@ -39,7 +39,7 @@ pub(crate) fn validate(value: Option<&Value>) -> Result<(), String> {
     }
     optional_string_array(object, "tags", MAX_TAGS, MAX_TAG)?;
     required_safe_nonnegative_integer(object, "generatedAt")?;
-    let source: crate::ai::contracts::ExecutionSource = serde_json::from_value(
+    let source: knovum_ai::contracts::ExecutionSource = serde_json::from_value(
         object
             .get("executionSource")
             .ok_or("Visual execution source is required")?

@@ -75,16 +75,16 @@ fn validate_value(key: &str, value: &Value) -> Result<(), String> {
         return preferences.validate();
     }
     if key.starts_with("localResources.") {
-        return crate::local_resources::model_selection::validate_persisted_value(
+        return knovum_local_resources::model_selection::validate_persisted_value(
             key,
             value.clone(),
         )
         .map_err(|error| format!("{key} contains an invalid model identifier: {error}"));
     }
     if key == "ai.models" {
-        let settings = serde_json::from_value::<crate::ai::settings::AiSettings>(value.clone())
+        let settings = serde_json::from_value::<knovum_ai::settings::AiSettings>(value.clone())
             .map_err(|error| format!("AI model settings are invalid: {error}"))?;
-        crate::ai::settings::validate_model_settings(settings).map_err(|error| error.message)?;
+        knovum_ai::settings::validate_model_settings(settings).map_err(|error| error.message)?;
     }
     if key == "storage.objectStorage" {
         let settings = serde_json::from_value::<

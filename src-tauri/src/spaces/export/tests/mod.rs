@@ -3,7 +3,7 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::targets::{self, Export, Managed};
-use crate::documents::generation::DocumentFormat;
+use knovum_documents::generation::DocumentFormat;
 
 fn offered(payload: &Value) -> Vec<String> {
     targets::of(payload).unwrap().formats

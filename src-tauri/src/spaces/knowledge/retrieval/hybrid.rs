@@ -4,11 +4,13 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{AppHandle, Runtime};
 
-use crate::{ai::capabilities::embedding, spaces::db};
+use crate::spaces::db;
+use knovum_ai::capabilities::embedding;
 
+use super::global_search;
 use super::lexical;
 use super::search::{embed_query, search_semantic_vector};
-use super::{global_search, lancedb_store::connect_retrieval_db};
+use knovum_vector_index::KnowledgeVectorIndex;
 
 const MATCH_LIMIT: usize = 80;
 const RRF_K: f64 = 61.0;
@@ -83,7 +85,10 @@ pub async fn search<R: Runtime>(
         }
         None => {
             let pool = db::pool(app).await?;
-            let index = connect_retrieval_db(app).await?;
+            let index = KnowledgeVectorIndex::connect_cached(
+                &crate::foundation::tauri_paths::TauriAppPaths(app),
+            )
+            .await?;
             global_search::search(
                 pool,
                 &index,

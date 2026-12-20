@@ -212,7 +212,7 @@ async fn isolate(
             attempt_epoch: 0,
         },
         workspace,
-        targets: crate::ai::local_runtime::separation::SeparationTargets {
+        targets: knovum_ai::local_runtime::separation::SeparationTargets {
             vocals: &vocals,
             background: &background,
         },

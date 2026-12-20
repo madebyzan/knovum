@@ -1,23 +1,19 @@
 use std::collections::HashMap;
 
-use arrow_array::RecordBatch;
-use futures::TryStreamExt;
-use lancedb::query::{ExecutableQuery, QueryBase, Select};
+use knovum_vector_index::KnowledgeVectorIndex;
 use serde::Serialize;
 use sqlx::Row;
 use tauri::{AppHandle, Runtime};
 
-use crate::{ai::capabilities::embedding, spaces::db};
+use crate::{foundation::tauri_paths::TauriAppPaths, spaces::db};
+use knovum_ai::capabilities::embedding;
 
-use super::{
-    generation, lancedb_store::open_knowledge_table, predicates::escape_sql_literal,
-    search::search_semantic_vector,
-};
+use super::{generation, predicates::escape_sql_literal, search::search_semantic_vector};
 
 mod ranking;
 mod source;
 use ranking::{collect_match, RelatedContentItem};
-use source::{centroid, source_vectors};
+use source::centroid;
 
 const SOURCE_LIMIT: usize = 4;
 const CANDIDATE_LIMIT: i64 = 120;
@@ -101,7 +97,8 @@ pub async fn list<R: Runtime>(
             ))
         })
         .collect::<Result<HashMap<_, _>, String>>()?;
-    let table = open_knowledge_table(app).await?;
+    let index = KnowledgeVectorIndex::connect_cached(&TauriAppPaths(app)).await?;
+    let table = index.open_knowledge_table().await?;
     let id_filter = chunk_revisions
         .keys()
         .map(|id| format!("'{}'", escape_sql_literal(id)))
@@ -115,18 +112,9 @@ pub async fn list<R: Runtime>(
         escape_sql_literal(&generation.id),
         escape_sql_literal(&generation.embedding_spec_id),
     );
-    let batches = table
-        .query()
-        .select(Select::columns(&["chunk_id", "source_revision", "vector"]))
-        .only_if(filter)
-        .limit(SOURCE_LIMIT)
-        .execute()
-        .await
-        .map_err(|error| format!("Failed to read source embeddings: {error}"))?
-        .try_collect::<Vec<RecordBatch>>()
-        .await
-        .map_err(|error| format!("Failed to collect source embeddings: {error}"))?;
-    let vectors = source_vectors(&batches, &chunk_revisions)?;
+    let vectors = table
+        .load_source_vectors(filter, SOURCE_LIMIT, &chunk_revisions)
+        .await?;
     if vectors.is_empty() {
         return Err("Current source embeddings are missing from the retrieval index".to_owned());
     }

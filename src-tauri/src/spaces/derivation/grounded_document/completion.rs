@@ -4,7 +4,6 @@ use serde_json::Value;
 use tauri::{ipc::Channel, AppHandle};
 
 use super::{GenerateGroundedDocumentRequest, GeneratedDocument, GroundedDocumentOutput};
-use crate::documents::generation::{document::DocumentSource, input::DocumentInput};
 use crate::foundation::app_error::AppError;
 use crate::spaces::actions::catalog::parameters::RenderDocumentFormat;
 use crate::spaces::derivation::{document_rendering, source_inputs, stage};
@@ -12,6 +11,7 @@ use crate::spaces::{
     assets, db,
     knowledge::{grounding, revision},
 };
+use knovum_documents::generation::{document::DocumentSource, input::DocumentInput};
 
 pub async fn complete(
     app: &AppHandle,

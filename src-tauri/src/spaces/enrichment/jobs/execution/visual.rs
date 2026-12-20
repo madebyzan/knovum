@@ -3,13 +3,10 @@ use serde_json::Value;
 use tauri::AppHandle;
 
 use crate::foundation::app_error::AppError;
-use crate::{
-    ai::{
-        contracts::TaskExecutionTarget,
-        tasks::completion::{self, TaskInput},
-    },
-    preferences::LocalePreference,
-    spaces::knowledge::validation::visual,
+use crate::{preferences::LocalePreference, spaces::knowledge::validation::visual};
+use knovum_ai::{
+    contracts::TaskExecutionTarget,
+    tasks::completion::{self, TaskInput},
 };
 
 use super::{picture, RunEnrichmentJobRequest};
@@ -32,7 +29,7 @@ pub(super) async fn analyze(
     let source = picture::shown(app, payload).await?;
     let locale = crate::preferences::active_locale::current_locale(app);
     let completion = interpret(
-        &completion::ProductExecutor(app),
+        &completion::ProductExecutor(&crate::ai::runtime(app)),
         target,
         source,
         cancellation.clone(),
@@ -75,7 +72,7 @@ async fn interpret(
 ) -> Result<Value, AppError> {
     let language = language_directive(locale);
     let input = TaskInput {
-        purpose: crate::ai::usage::UsagePurpose::VisualAnalysis,
+        purpose: knovum_ai::usage::UsagePurpose::VisualAnalysis,
         text: String::new(),
         image: Some(image),
         system_prompt: concat!(

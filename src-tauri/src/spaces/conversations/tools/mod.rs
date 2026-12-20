@@ -3,11 +3,9 @@ use std::collections::{BTreeSet, HashMap};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
-use crate::{
-    ai::contracts::ModelToolDefinition,
-    extensions::contracts::AgentToolBinding,
-    spaces::actions::{self, discovery, SpaceActionDefinition},
-};
+use crate::spaces::actions::{self, discovery, SpaceActionDefinition};
+use knovum_ai::contracts::ModelToolDefinition;
+use knovum_extensions::contracts::AgentToolBinding;
 
 pub struct CatalogToolBinding {
     pub source: AgentToolBinding,
@@ -126,7 +124,7 @@ fn register_tool(
 impl ToolCatalog {
     pub fn extend(
         &mut self,
-        snapshot: &crate::extensions::contracts::AgentExtensionSnapshot,
+        snapshot: &knovum_extensions::contracts::AgentExtensionSnapshot,
     ) -> Result<(), String> {
         for tool in &snapshot.tools {
             if self.binding_by_wire_name.contains_key(&tool.name) {

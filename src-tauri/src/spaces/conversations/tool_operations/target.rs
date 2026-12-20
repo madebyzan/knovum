@@ -8,12 +8,10 @@ use serde_json::Value;
 use sqlx::SqlitePool;
 use tauri::AppHandle;
 
-use crate::{
-    extensions::{
-        contracts::{AgentExtensionSnapshot, AgentExtensionTool, AgentToolBinding, McpToolPolicy},
-        mcp_invocation::{InvocationObservation, PreparedInvocation},
-    },
-    spaces::conversations::shell,
+use crate::spaces::conversations::shell;
+use knovum_extensions::{
+    contracts::{AgentExtensionSnapshot, AgentExtensionTool, AgentToolBinding, McpToolPolicy},
+    mcp_invocation::{InvocationObservation, PreparedInvocation},
 };
 
 /// How long an MCP server may take to answer once a call is dispatched.
@@ -67,7 +65,11 @@ impl ToolTarget<'_> {
     pub(super) async fn require_current(&self, app: &AppHandle) -> Result<(), String> {
         match self {
             Self::Mcp { snapshot, .. } => {
-                crate::extensions::snapshots::require_current(app, snapshot).await
+                knovum_extensions::snapshots::require_current(
+                    &crate::extensions::runtime(app),
+                    snapshot,
+                )
+                .await
             }
             Self::Command { .. } => Ok(()),
         }
@@ -86,8 +88,8 @@ impl ToolTarget<'_> {
                     pool: pool.clone(),
                     run_id: run_id.into(),
                 });
-                crate::extensions::mcp_invocation::prepare(
-                    app,
+                knovum_extensions::mcp_invocation::prepare(
+                    &crate::extensions::runtime(app),
                     snapshot,
                     tool,
                     arguments,

@@ -1,10 +1,8 @@
 use tauri::ipc::Channel;
 
-use crate::{
-    foundation::app_error::AppError,
-    media::speech_voice::{
-        PreviewVoiceRequest, SpeechAudioOutput, SpeechGenerationProgress, SpeechPreviewAudioChunk,
-    },
+use crate::foundation::app_error::AppError;
+use knovum_media::media::speech_voice::{
+    PreviewVoiceRequest, SpeechAudioOutput, SpeechGenerationProgress, SpeechPreviewAudioChunk,
 };
 
 #[tauri::command]

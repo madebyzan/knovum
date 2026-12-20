@@ -9,7 +9,6 @@ pub(crate) mod scheduler;
 #[cfg(test)]
 mod tests;
 
-#[cfg(any(test, feature = "contract-codegen"))]
 pub use job::EnrichmentJobState;
 pub use job::{EnqueueEnrichmentJobRequest, EnrichmentJobProjection};
 
@@ -58,7 +57,7 @@ pub async fn cancel_enrichment_jobs<R: Runtime>(
 }
 
 fn signal_job_cancellation(job_id: &str) -> Result<(), AppError> {
-    crate::ai::executions::cancel(job_id)?;
+    knovum_ai::executions::cancel(job_id)?;
     crate::spaces::assets::transcription::cancel_transcription(job_id)?;
     Ok(())
 }

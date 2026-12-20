@@ -1,10 +1,10 @@
 use super::*;
-use crate::ai::contracts::ImageInputMode;
-use crate::ai::models::spec::catalog;
+use knovum_ai::contracts::ImageInputMode;
+use knovum_ai::models::spec::catalog;
 
 fn target(provider: &str, model: &str) -> ModelExecutionTarget {
     ModelExecutionTarget {
-        capabilities: vec![crate::ai::contracts::ExecutionCapability::TextGeneration],
+        capabilities: vec![knovum_ai::contracts::ExecutionCapability::TextGeneration],
         provider: provider.into(),
         model: model.into(),
         base_url: String::new(),

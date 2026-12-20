@@ -1,7 +1,5 @@
-use crate::{
-    extensions::{contracts::McpToolPolicy, mcp_invocation::InvocationObservation},
-    spaces::{db, runs},
-};
+use crate::spaces::{db, runs};
+use knovum_extensions::{contracts::McpToolPolicy, mcp_invocation::InvocationObservation};
 use serde_json::Value;
 use sqlx::{Row, SqlitePool};
 use tauri::AppHandle;

@@ -13,7 +13,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{ipc::Channel, AppHandle};
 
-use crate::ai::{
+use crate::spaces::derivation::source_inputs::SourceInput;
+use knovum_ai::{
     capabilities::video::{self, VideoGenerationRequest},
     contracts::{
         ExecutionCapability, ExecutionSource, GeneratedVideo, TaskExecutionTarget,
@@ -21,7 +22,6 @@ use crate::ai::{
     },
     settings,
 };
-use crate::spaces::derivation::source_inputs::SourceInput;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -57,7 +57,7 @@ pub(super) async fn generate_for_action(
         .require_active(crate::spaces::db::pool(&app).await?)
         .await?;
     match settings::resolve_task(
-        &app,
+        &crate::ai::runtime(&app),
         request.target.clone(),
         ExecutionCapability::VideoGeneration,
     ) {

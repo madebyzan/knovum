@@ -78,7 +78,7 @@ pub(in crate::spaces::speech_studio::project_publication) fn wav_sample_count(
     expected_rate: u32,
     precision: crate::spaces::speech_studio::audio_format::WavPrecision,
 ) -> Result<u64, String> {
-    let metadata = crate::media::wav::metadata(path)?;
+    let metadata = knovum_media::media::wav::metadata(path)?;
     if metadata.spec != precision.spec(expected_rate, 1) {
         return Err("Speech WAV does not match the declared mono precision and sample rate".into());
     }

@@ -1,19 +1,17 @@
 use super::*;
-use crate::ai::{
-    contracts::ExecutionCapability,
-    tasks::completion::tests::{agent_target, ExecutorSpy},
-};
+use crate::spaces::test_fixtures::{agent_target, ExecutorSpy};
+use knovum_ai::contracts::ExecutionCapability;
 #[tokio::test]
 async fn agent_only_chapters_preserve_transcript_and_domain_timestamps() {
-    let knowledge = crate::media::transcript::tests::knowledge_fixture(
+    let knowledge = crate::spaces::test_fixtures::media_knowledge_fixture(
         "source",
         vec![
-            crate::media::transcript::TranscriptSegment {
+            knovum_media::media::transcript::TranscriptSegment {
                 start_ms: 0,
                 end_ms: 2000,
                 text: "First".into(),
             },
-            crate::media::transcript::TranscriptSegment {
+            knovum_media::media::transcript::TranscriptSegment {
                 start_ms: 2000,
                 end_ms: 4000,
                 text: "Second".into(),

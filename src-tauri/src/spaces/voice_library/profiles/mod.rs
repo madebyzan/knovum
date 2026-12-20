@@ -1,17 +1,14 @@
 mod archive;
 mod delete;
 mod repository;
-use crate::{
-    foundation::app_error::AppError,
-    media::{
-        preset_voices,
-        speech_voice::{parse_synthesis_config, VoiceSynthesisConfig},
-        voice_contracts::{
-            ArchiveVoiceProfileRequest, DeleteVoiceProfileRequest, RenameVoiceProfileRequest,
-            ReviseVoiceProfileRequest, UnarchiveVoiceProfileRequest, VoiceProfileHistory,
-        },
+use crate::{foundation::app_error::AppError, spaces::db};
+use knovum_media::media::{
+    preset_voices,
+    speech_voice::{parse_synthesis_config, VoiceSynthesisConfig},
+    voice_contracts::{
+        ArchiveVoiceProfileRequest, DeleteVoiceProfileRequest, RenameVoiceProfileRequest,
+        ReviseVoiceProfileRequest, UnarchiveVoiceProfileRequest, VoiceProfileHistory,
     },
-    spaces::db,
 };
 
 fn validate_name(name: &str) -> Result<(), String> {

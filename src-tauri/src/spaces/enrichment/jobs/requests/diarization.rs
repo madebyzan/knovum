@@ -1,7 +1,8 @@
 use sqlx::Row;
 use tauri::AppHandle;
 
-use crate::{foundation::app_error::AppError, media::transcript::MediaTranscript, spaces::db};
+use crate::{foundation::app_error::AppError, spaces::db};
+use knovum_media::media::transcript::MediaTranscript;
 
 use super::super::job::EnrichmentJobType;
 
@@ -12,7 +13,7 @@ pub async fn request_media_diarization(
     node_id: String,
     expected_revision: u32,
     num_speakers: Option<u16>,
-    model: crate::local_resources::model_catalog::LocalModelId,
+    model: knovum_local_resources::model_catalog::LocalModelId,
 ) -> Result<String, AppError> {
     request_media_diarization_impl(
         app,
@@ -31,7 +32,7 @@ async fn request_media_diarization_impl(
     node_id: String,
     expected_revision: u32,
     num_speakers: Option<u16>,
-    model: crate::local_resources::model_catalog::LocalModelId,
+    model: knovum_local_resources::model_catalog::LocalModelId,
 ) -> Result<String, AppError> {
     validate_bounds(expected_revision, num_speakers, num_speakers)?;
     let minimum_speakers = num_speakers;

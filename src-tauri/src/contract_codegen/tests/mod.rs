@@ -1,6 +1,6 @@
 #[test]
 fn provider_identity_round_trips() {
-    use crate::ai::contracts::ProviderKind;
+    use knovum_ai::contracts::ProviderKind;
     let schema = schemars::schema_for!(ProviderKind);
     let values = schema.get("enum").unwrap().as_array().unwrap();
     assert!(!values.is_empty());
@@ -136,7 +136,7 @@ fn exported_read_model_files_match_their_type_identity() {
 
 #[test]
 fn action_schema_graph_shares_types_and_resolves_nested_references() {
-    use crate::local_resources::model_catalog::LocalModelId;
+    use knovum_local_resources::model_catalog::LocalModelId;
     use serde_json::json;
     let schema = super::action_schemas::export().unwrap();
     let reference = json!({"$ref":"#/$defs/ImageTransformParameters"});

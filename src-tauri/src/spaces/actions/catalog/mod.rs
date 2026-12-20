@@ -1,7 +1,7 @@
 mod definition;
 pub(crate) mod parameters;
 
-use crate::ai::contracts::{ExecutionCapability, RoutingPurpose};
+use knovum_ai::contracts::{ExecutionCapability, RoutingPurpose};
 
 use super::{
     SpaceActionCategory as Cat, SpaceActionCollectionInput, SpaceActionDefinition,

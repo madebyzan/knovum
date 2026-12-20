@@ -2,11 +2,9 @@ use std::{path::Path, process::Command};
 
 use tokio_util::sync::CancellationToken;
 
-use crate::{
-    foundation::{file_revision::verify_content_revision, scratch_file::ScratchFile},
-    local_resources::tools,
-    media::ffmpeg,
-};
+use crate::foundation::{file_revision::verify_content_revision, scratch_file::ScratchFile};
+use knovum_local_resources::tools;
+use knovum_media::media::ffmpeg;
 
 /// One encoding the bundled FFmpeg is qualified to produce. A row is the whole definition of a
 /// target: what to encode with, and what its container asks for on top of that.
@@ -93,7 +91,8 @@ pub(super) fn transcode(
     destination: &Path,
     cancellation: &CancellationToken,
 ) -> Result<(), String> {
-    let executable = tools::resolve_ffmpeg(app)?.ok_or("Bundled FFmpeg is unavailable")?;
+    let executable = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(app))?
+        .ok_or("Bundled FFmpeg is unavailable")?;
     crate::spaces::assets::authorize_destination(app, destination)?;
     verify_content_revision(source, source_revision)?;
     let file = ScratchFile::new(destination.to_owned());

@@ -90,7 +90,7 @@ pub(super) fn validate_file(object: &Map<String, Value>) -> Result<(), String> {
         validate_entries(entries)?;
     }
     if let Some(coverage) = object.get("documentCoverage") {
-        let report = crate::documents::extraction::coverage::DocumentCoverage::decode(coverage)?;
+        let report = knovum_documents::extraction::coverage::DocumentCoverage::decode(coverage)?;
         if object.get("sourceRevision").and_then(Value::as_str)
             != Some(report.source_revision.as_str())
         {

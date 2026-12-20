@@ -4,12 +4,10 @@ pub(crate) mod file_drop;
 pub(crate) mod frontmost_app;
 pub(crate) mod global_shortcuts;
 pub(crate) mod quick_capture;
-#[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) use exit::{AppExitDecision, AppExitRequest};
 mod analytics;
 mod editing;
 mod locale;
-#[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) use editing::EditingCommand;
 #[cfg(target_os = "macos")]
 mod menu;
@@ -24,7 +22,6 @@ mod tray;
 pub(crate) mod updater;
 pub(crate) mod window;
 mod window_close;
-#[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) use window_close::WindowCloseAction;
 
 #[cfg(target_os = "macos")]

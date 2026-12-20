@@ -1,4 +1,4 @@
-use crate::extensions::contracts::{
+use knovum_extensions::contracts::{
     AgentExtensionSnapshot, AgentExtensionTool, AgentToolBinding, McpConnectionCatalog,
     McpToolPolicy,
 };

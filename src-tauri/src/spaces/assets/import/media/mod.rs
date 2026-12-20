@@ -4,8 +4,8 @@ mod jobs;
 mod publish;
 
 use crate::foundation::app_error::AppError;
-use crate::media::acquisition::contracts::{AcquisitionProgress, MediaKind};
 pub(crate) use contracts::ImportedMedia;
+use knovum_media::media::acquisition::contracts::{AcquisitionProgress, MediaKind};
 
 pub(crate) fn cleanup_stale_workspaces(app: &tauri::AppHandle) -> Result<(), String> {
     acquisition::cleanup_stale(app)
@@ -58,8 +58,8 @@ async fn import_media_from_url_impl(
     let execution_id = acquisition::parse_job_id(&job_id)?;
     let (cancellation, _lease) = jobs::acquire(job_id.clone())?;
     let resource_job_id = format!("resource:{job_id}");
-    let tools = crate::media::acquisition::tools::prepare_required_for_job(
-        &app,
+    let tools = knovum_media::media::acquisition::tools::prepare_required_for_job(
+        crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(&app),
         &resource_job_id,
         &resource_title,
         &cancellation,
@@ -105,12 +105,12 @@ async fn import_media_from_url_impl(
 }
 
 fn media_preparation_error(error: String) -> AppError {
-    if error == crate::local_resources::model_preparation::RESOURCE_PREPARATION_CANCELLED {
+    if error == knovum_local_resources::model_preparation::RESOURCE_PREPARATION_CANCELLED {
         return AppError::new(
             crate::foundation::app_error::AppErrorCode::MediaAcquisitionCancelled,
             format!(
                 "{}: Media import was cancelled",
-                crate::media::acquisition::yt_dlp::ACQUISITION_CANCELLED
+                knovum_media::media::acquisition::yt_dlp::ACQUISITION_CANCELLED
             ),
         );
     }
@@ -118,7 +118,7 @@ fn media_preparation_error(error: String) -> AppError {
 }
 
 fn media_acquisition_error(error: String) -> AppError {
-    if error == crate::media::acquisition::yt_dlp::ACQUISITION_CANCELLED {
+    if error == knovum_media::media::acquisition::yt_dlp::ACQUISITION_CANCELLED {
         AppError::new(
             crate::foundation::app_error::AppErrorCode::MediaAcquisitionCancelled,
             error,

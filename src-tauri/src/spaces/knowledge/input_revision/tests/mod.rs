@@ -13,7 +13,7 @@ fn rendered_revision_tracks_image_edits_but_not_annotations() {
         original
     );
 
-    image["imageEdit"] = crate::images::quarter_turn_edit();
+    image["imageEdit"] = crate::spaces::test_fixtures::quarter_turn_image_edit();
     assert_ne!(
         resolve("image", &image, RevisionBasis::Rendered).unwrap().0,
         original.0

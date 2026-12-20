@@ -1,7 +1,10 @@
 use sqlx::{Sqlite, Transaction};
 
 use super::{
-    contracts::{SpeechProjectOverview, SpeechSegment, VoiceLibraryRevision},
+    contracts::{
+        SpeechProjectOverview, SpeechSegment, VoiceExecution, VoiceExecutionRow,
+        VoiceLibraryRevision, VoiceLibraryRevisionRow,
+    },
     project_snapshot::{SpeechProjectRevision, SpeechProjectSnapshot},
 };
 use crate::spaces::db;
@@ -16,7 +19,11 @@ pub async fn list_voices(pool: &sqlx::SqlitePool) -> Result<Vec<VoiceLibraryRevi
     )
     .fetch_all(pool)
     .await
-    .map(|rows: Vec<VoiceLibraryRevision>| rows.into_iter().map(VoiceLibraryRevision::read).collect())
+    .map(|rows: Vec<VoiceLibraryRevisionRow>| {
+        rows.into_iter()
+            .map(VoiceLibraryRevisionRow::into_revision)
+            .collect()
+    })
     .map_err(db::sql_error)
 }
 
@@ -91,12 +98,14 @@ pub async fn require_voice(
     voice_revision_id: &str,
     delivery_instruction: Option<&str>,
 ) -> Result<String, String> {
-    let voice: super::contracts::VoiceExecution = sqlx::query_as(super::execution::VOICE_QUERY)
-        .bind(voice_revision_id)
-        .fetch_optional(&mut **tx)
-        .await
-        .map_err(db::sql_error)?
-        .ok_or("A compatible voice revision is required")?;
+    let voice: VoiceExecution =
+        sqlx::query_as::<_, VoiceExecutionRow>(super::execution::VOICE_QUERY)
+            .bind(voice_revision_id)
+            .fetch_optional(&mut **tx)
+            .await
+            .map_err(db::sql_error)?
+            .map(Into::into)
+            .ok_or("A compatible voice revision is required")?;
     super::execution::admit(&voice).map_err(|_| "A compatible voice revision is required")?;
     super::delivery_instruction::validate(
         delivery_instruction,

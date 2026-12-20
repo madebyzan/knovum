@@ -1,13 +1,14 @@
+use knovum_local_resources::{
+    self, model_availability,
+    model_catalog::{LocalModelAvailability, LocalModelId},
+    ModelStatuses, ToolStatus,
+};
 use serde::Serialize;
 use tauri::{plugin::TauriPlugin, AppHandle, Wry};
 
-use crate::{
-    foundation::app_error::AppError,
-    local_resources::{
-        self, model_availability,
-        model_catalog::{LocalModelAvailability, LocalModelId},
-        ModelStatuses, ToolStatus,
-    },
+use crate::foundation::{
+    app_error::AppError,
+    tauri_paths::{OwnedTauriAppPaths, OwnedTauriSettingsStore, TauriAppPaths, TauriSettingsStore},
 };
 
 #[derive(Serialize, ts_rs::TS)]
@@ -40,7 +41,10 @@ pub fn plugin() -> TauriPlugin<Wry> {
 #[tauri::command]
 async fn get_status(app: AppHandle) -> Result<LocalResourcesStatus, AppError> {
     Ok(crate::foundation::blocking::run(move || {
-        let inventory = local_resources::inventory(&app)?;
+        let inventory = knovum_local_resources::inventory(
+            &TauriAppPaths(&app),
+            &TauriSettingsStore::settings(&app),
+        )?;
         Ok::<_, String>(LocalResourcesStatus {
             platform: inventory.platform,
             ffmpeg: inventory.ffmpeg,
@@ -56,10 +60,18 @@ async fn get_status(app: AppHandle) -> Result<LocalResourcesStatus, AppError> {
 
 #[tauri::command]
 async fn list_models(app: AppHandle) -> Result<Vec<LocalModelAvailability>, AppError> {
-    Ok(crate::foundation::blocking::run(move || model_availability::list(&app)).await?)
+    Ok(crate::foundation::blocking::run(move || {
+        model_availability::list(&TauriAppPaths(&app), &TauriSettingsStore::settings(&app))
+    })
+    .await?)
 }
 
 #[tauri::command]
 async fn select_model(app: AppHandle, model: LocalModelId) -> Result<(), AppError> {
-    crate::local_resources::model_selection::select_local_model(app, model).await
+    knovum_local_resources::model_selection::select_local_model(
+        OwnedTauriAppPaths::shared(&app),
+        OwnedTauriSettingsStore::settings(&app),
+        model,
+    )
+    .await
 }

@@ -14,7 +14,7 @@ use crate::spaces::{
 async fn derived(action: &str) -> SqlitePool {
     let pool = crate::spaces::derivation::tests::running_action_pool("job").await;
     let mut source = json!({"kind":"image","title":"Source","fileName":"source.png",
-        "assetPath":"/owned/source.png","sourceRevision":"asset:1","imageEdit":crate::images::quarter_turn_edit()});
+        "assetPath":"/owned/source.png","sourceRevision":"asset:1","imageEdit":crate::spaces::test_fixtures::quarter_turn_image_edit()});
     revision::apply(&mut source).unwrap();
     let mut output = json!({"kind":"image","title":"Output","fileName":"output.png",
         "assetPath":"/owned/output.png","sourceRevision":"asset:2"});

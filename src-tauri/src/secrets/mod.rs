@@ -1,7 +1,9 @@
 use crate::foundation::app_error::AppError;
 mod store;
 
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
+
+use knovum_foundation_core::host_services::SecretStore;
 
 use sqlx::SqlitePool;
 use tauri::{plugin::TauriPlugin, AppHandle, Wry};
@@ -49,6 +51,11 @@ pub(crate) async fn read_secret(secret_key: &str) -> Result<Option<String>, Stri
     store::get(database().await?, secret_key).await
 }
 
+pub(crate) async fn is_secret_configured(secret_key: &str) -> Result<bool, String> {
+    validate_key(secret_key)?;
+    store::is_configured(database().await?, secret_key).await
+}
+
 pub(crate) async fn write_secret(secret_key: &str, secret: &str) -> Result<(), String> {
     validate_key(secret_key)?;
     store::set(database().await?, secret_key, secret).await
@@ -57,6 +64,33 @@ pub(crate) async fn write_secret(secret_key: &str, secret: &str) -> Result<(), S
 pub(crate) async fn remove_secret(secret_key: &str) -> Result<(), String> {
     validate_key(secret_key)?;
     store::delete(database().await?, secret_key).await
+}
+
+pub(crate) struct HostSecretStore;
+
+impl HostSecretStore {
+    pub(crate) fn shared() -> Arc<dyn SecretStore> {
+        Arc::new(Self)
+    }
+}
+
+#[async_trait::async_trait]
+impl SecretStore for HostSecretStore {
+    async fn read_secret(&self, key: &str) -> Result<Option<String>, String> {
+        read_secret(key).await
+    }
+
+    async fn is_secret_configured(&self, key: &str) -> Result<bool, String> {
+        is_secret_configured(key).await
+    }
+
+    async fn write_secret(&self, key: &str, value: &str) -> Result<(), String> {
+        write_secret(key, value).await
+    }
+
+    async fn remove_secret(&self, key: &str) -> Result<(), String> {
+        remove_secret(key).await
+    }
 }
 
 #[tauri::command]
@@ -72,8 +106,7 @@ pub async fn get(secret_key: String) -> Result<Option<String>, AppError> {
 
 #[tauri::command]
 pub async fn inspect(secret_key: String) -> Result<bool, AppError> {
-    validate_key(&secret_key)?;
-    Ok(store::is_configured(database().await?, &secret_key).await?)
+    Ok(is_secret_configured(&secret_key).await?)
 }
 
 #[tauri::command]

@@ -1,4 +1,4 @@
-use crate::extensions::contracts::{AgentExtensionSnapshot, SkillRevision};
+use knovum_extensions::contracts::{AgentExtensionSnapshot, SkillRevision};
 use serde_json::json;
 
 #[test]

@@ -12,18 +12,18 @@ use tokio_util::sync::CancellationToken;
 
 use super::media::{budget_ms, extract_audio, hash_file, pcm_wav_metadata, SAMPLE_RATE};
 use crate::{
-    ai::local_runtime::{
-        admission::Priority,
-        device_profiles,
-        separation::{self, SeparatedAudio, SeparationTargets},
-    },
     foundation::file_revision::verify_content_revision,
-    local_resources::{model_catalog::LocalModelId, model_preparation, runtimes, tools},
     spaces::speech_studio::video_config::SpeechMediaSource,
+};
+use knovum_ai::local_runtime::{
+    admission::Priority,
+    device_profiles,
+    separation::{self, SeparatedAudio, SeparationTargets},
 };
 use knovum_inference_contracts::speech_wire::{
     AudioFileReference, InferenceRequestIdentity, SpeechSeparateParams,
 };
+use knovum_local_resources::{model_catalog::LocalModelId, model_preparation, runtimes, tools};
 
 /// Who asked for a separation, as its inference request records it.
 pub(in crate::spaces) struct Requester<'a> {
@@ -50,7 +50,8 @@ pub(in crate::spaces) struct Separation<'a, R: Runtime> {
 pub(in crate::spaces) async fn separate<R: Runtime>(
     job: Separation<'_, R>,
 ) -> Result<SeparatedAudio, String> {
-    let ffmpeg = tools::resolve_ffmpeg(job.app)?.ok_or("FFmpeg runtime is unavailable")?;
+    let ffmpeg = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(job.app))?
+        .ok_or("FFmpeg runtime is unavailable")?;
     let decoded = job.workspace.join("separation-source.wav");
     let (byte_length, sample_count, sha256) = crate::foundation::blocking::run({
         let (path, decoded) = (job.path.to_owned(), decoded.clone());
@@ -71,7 +72,7 @@ pub(in crate::spaces) async fn separate<R: Runtime>(
     })
     .await?;
     let models = model_preparation::prepare_models_for_job(
-        job.app,
+        crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(job.app),
         job.model.preparation(),
         job.requester.attempt_id,
         "Preparing source separation",
@@ -81,13 +82,13 @@ pub(in crate::spaces) async fn separate<R: Runtime>(
     .await?;
     let runtime = crate::foundation::blocking::run({
         let app = job.app.clone();
-        move || runtimes::inference::resolve(&app)
+        move || runtimes::inference::resolve(&crate::foundation::tauri_paths::TauriAppPaths(&app))
     })
     .await?;
     let device_profile =
         device_profiles::separation::profile(&runtime, job.model, job.cancellation).await?;
     let separated = separation::separate_to_paths(
-        job.app,
+        &crate::ai::runtime(job.app),
         &models,
         device_profile,
         SpeechSeparateParams {

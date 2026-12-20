@@ -1,6 +1,7 @@
 use serde_json::Value;
 
-use crate::{documents::locator, spaces::knowledge::indexing::MAX_KNOWLEDGE_PASSAGE_BYTES};
+use crate::spaces::knowledge::indexing::MAX_KNOWLEDGE_PASSAGE_BYTES;
+use knovum_documents::locator;
 
 pub(in crate::spaces) fn validate_values(
     origin: &str,

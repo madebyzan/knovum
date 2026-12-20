@@ -13,12 +13,12 @@ use super::{progress, SubtitledVideoProgress, CANCELLED};
 use crate::{
     foundation::scratch_file::ScratchFile,
     foundation::subprocess,
-    local_resources::tools,
     spaces::{
         assets::asset_directory,
         derivation::video_output::{self, RenderedVideo},
     },
 };
+use knovum_local_resources::tools;
 
 pub fn render(
     app: &tauri::AppHandle,
@@ -74,8 +74,8 @@ fn run_ffmpeg(
     channel: &Channel<SubtitledVideoProgress>,
     cancellation: &CancellationToken,
 ) -> Result<(), String> {
-    let ffmpeg =
-        tools::resolve_ffmpeg(app)?.ok_or("FFmpeg is required to create a subtitled video")?;
+    let ffmpeg = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(app))?
+        .ok_or("FFmpeg is required to create a subtitled video")?;
     progress(channel, "renderingSubtitles", 68)?;
     let subtitle_name = subtitle
         .file_name()
@@ -121,7 +121,7 @@ pub(super) fn ffmpeg_arguments(source: &str, subtitle_name: &str) -> Result<Vec<
         "-map".into(),
         "0:a?".into(),
         "-c:v".into(),
-        crate::media::ffmpeg::platform_h264_encoder()?.into(),
+        knovum_media::media::ffmpeg::platform_h264_encoder()?.into(),
         "-b:v".into(),
         "8M".into(),
         "-maxrate".into(),

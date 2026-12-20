@@ -5,10 +5,10 @@ use uuid::Uuid;
 use super::command_contracts::{ProvenanceReviewDecision, ReviewProvenanceParameters};
 use super::{events, validation};
 use crate::{
-    documents::locator,
     foundation::app_error::AppError,
     spaces::{authorization::Principal, db},
 };
+use knovum_documents::locator;
 
 pub(crate) async fn review_in_transaction(
     tx: &mut Transaction<'_, Sqlite>,

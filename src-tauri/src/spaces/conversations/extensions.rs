@@ -13,7 +13,8 @@ pub(in crate::spaces) async fn release_run(
     .await
     .map_err(db::sql_error)?;
     if let Some(snapshot) = snapshot {
-        crate::extensions::reclamation::release(app, &snapshot).await?;
+        knovum_extensions::reclamation::release(&crate::extensions::runtime(app), &snapshot)
+            .await?;
     }
     Ok(())
 }

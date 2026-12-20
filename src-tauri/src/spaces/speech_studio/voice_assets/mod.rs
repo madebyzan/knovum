@@ -3,12 +3,13 @@ use std::{fs, path::Path};
 use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
-use crate::{local_resources::tools, spaces::assets};
+use crate::spaces::assets;
 use knovum_inference_contracts::speech_wire::{
     voice_reference_sample_bounds, AudioFileReference, DESIGNED_VOICE_REFERENCE_MIN_DURATION_MS,
     MOSS_NANO_MAX_REFERENCE_DURATION_MS, VOICE_REFERENCE_MIN_DURATION_MS,
     VOICE_REFERENCE_SAMPLE_RATE, VOXCPM2_MAX_REFERENCE_DURATION_MS,
 };
+use knovum_local_resources::tools;
 
 mod conversion;
 mod persistence;
@@ -128,7 +129,8 @@ fn decode_reference(
     let source = require_source(source, expected_byte_length)?;
     authorize_managed_output(app, output)?;
     let digest = hash_exact(&source, expected_byte_length, Some(cancellation))?;
-    let ffmpeg = tools::resolve_ffmpeg(app)?.ok_or("The bundled FFmpeg tool is unavailable")?;
+    let ffmpeg = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(app))?
+        .ok_or("The bundled FFmpeg tool is unavailable")?;
     let parent = output
         .parent()
         .ok_or("Voice reference output has no parent directory")?;

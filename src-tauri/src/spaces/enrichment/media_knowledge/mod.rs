@@ -17,7 +17,7 @@ pub async fn generate_media_insights(
     job_id: String,
     expected_revision: String,
     on_progress: Channel<MediaTranscriptionProgress>,
-    target: crate::ai::contracts::TaskTargetSelection,
+    target: knovum_ai::contracts::TaskTargetSelection,
 ) -> Result<Value, AppError> {
     generate_media_insights_impl(
         app,
@@ -38,9 +38,9 @@ async fn generate_media_insights_impl(
     job_id: String,
     expected_revision: String,
     on_progress: Channel<MediaTranscriptionProgress>,
-    target: crate::ai::contracts::TaskTargetSelection,
+    target: knovum_ai::contracts::TaskTargetSelection,
 ) -> Result<Value, AppError> {
-    let (cancellation, _lease) = crate::ai::executions::acquire(job_id)?;
+    let (cancellation, _lease) = knovum_ai::executions::acquire(job_id)?;
     let data = super::node_payload::load_node_content(&app, &space_id, &node_id).await?;
     if data["knowledgeRevision"].as_str() != Some(&expected_revision) {
         return Err("Media knowledge changed before processing began".into());

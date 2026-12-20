@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use super::{files, ManagedSource};
 use crate::foundation::file_revision::verify_content_revision;
-use crate::images::Encoding;
+use knovum_media::images::Encoding;
 
 /// Writes the picture as it is currently seen: the asset with its pending edit
 /// applied, in the encoding the destination asked for. The revision is checked
@@ -18,7 +18,7 @@ pub(super) fn write(
     destination: &Path,
 ) -> Result<(), String> {
     verify_content_revision(&source.path, &source.revision)?;
-    let bytes = crate::images::render_source_as(&source.path, edit, encoding)?;
+    let bytes = knovum_media::images::render_source_as(&source.path, edit, encoding)?;
     verify_content_revision(&source.path, &source.revision)?;
     files::write(app, destination, &bytes)
 }

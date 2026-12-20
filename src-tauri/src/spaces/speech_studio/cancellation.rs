@@ -3,11 +3,11 @@ use tokio_util::sync::CancellationToken;
 use crate::foundation::job_registry::JobLease;
 
 pub fn acquire(job_id: &str) -> Result<(CancellationToken, JobLease<CancellationToken>), String> {
-    crate::media::speech_jobs::acquire(job_id)
+    knovum_media::media::speech_jobs::acquire(job_id)
 }
 
 pub fn cancel(job_id: &str) -> Result<bool, String> {
-    crate::media::speech_jobs::cancel(job_id)
+    knovum_media::media::speech_jobs::cancel(job_id)
 }
 
 pub(super) async fn cancel_project_run(

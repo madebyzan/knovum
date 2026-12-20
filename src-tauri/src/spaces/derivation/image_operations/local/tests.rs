@@ -1,9 +1,9 @@
 use super::super::contracts::ImageOperation;
 use super::raster;
-use crate::ai::{
+use image::{DynamicImage, Rgba, RgbaImage};
+use knovum_ai::{
     contracts::image_wire::TensorDataType, local_runtime::image::compute::ImageTensor,
 };
-use image::{DynamicImage, Rgba, RgbaImage};
 use tokio_util::sync::CancellationToken;
 
 #[test]

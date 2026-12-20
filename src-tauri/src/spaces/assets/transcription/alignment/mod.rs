@@ -6,15 +6,13 @@ use std::{
 use tauri::{ipc::Channel, AppHandle};
 use tokio_util::sync::CancellationToken;
 
-use crate::{
-    ai::local_runtime::{admission::Priority, device_profiles, speech},
-    local_resources::model_preparation,
-    media::transcript::{MediaTranscript, TranscriptAlignmentProvenance},
-    spaces::assets::media_analysis,
-};
+use crate::spaces::assets::media_analysis;
+use knovum_ai::local_runtime::{admission::Priority, device_profiles, speech};
 use knovum_inference_contracts::speech_wire::{
     AlignmentProfile, InferenceRequestIdentity, SpeechAlignParams,
 };
+use knovum_local_resources::model_preparation;
+use knovum_media::media::transcript::{MediaTranscript, TranscriptAlignmentProvenance};
 
 use super::{pipeline::audio_reference, MediaTranscriptionProgress};
 
@@ -58,7 +56,7 @@ pub(crate) async fn align_media(
     })
     .await?;
     let resources = model_preparation::prepare_models_for_job(
-        app,
+        crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(app),
         request.model.preparation(),
         &format!("resource:{job_id}"),
         "Preparing forced alignment",
@@ -92,7 +90,9 @@ pub(crate) async fn align_media(
     let budget_ms = profile::budget_ms(total_duration);
     let handle = app.clone();
     let runtime = crate::foundation::blocking::run(move || {
-        crate::local_resources::runtimes::inference::resolve(&handle)
+        knovum_local_resources::runtimes::inference::resolve(
+            &crate::foundation::tauri_paths::TauriAppPaths(&handle),
+        )
     })
     .await?;
     let device = device_profiles::alignment::profile(&runtime, request.model, cancellation).await?;
@@ -100,7 +100,7 @@ pub(crate) async fn align_media(
     let execution_device = device.device.clone();
     let request_id = uuid::Uuid::new_v4().to_string();
     let alignment = speech::align(
-        app,
+        &crate::ai::runtime(app),
         &resources,
         device,
         SpeechAlignParams {

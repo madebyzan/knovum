@@ -3,7 +3,8 @@ use std::sync::Arc;
 use tauri::AppHandle;
 
 use super::{repository, StartExternalConversationRequest};
-use crate::{extensions::contracts::AgentExtensionSnapshot, spaces::db};
+use crate::spaces::db;
+use knovum_extensions::contracts::AgentExtensionSnapshot;
 
 pub(super) mod lifecycle;
 pub(crate) mod mcp_binding;
@@ -33,7 +34,7 @@ pub async fn start(
     updates: tauri::ipc::Channel<crate::spaces::conversations::ConversationTaskUpdate>,
 ) -> Result<AgentTurn, String> {
     lifecycle::validate(&request)?;
-    crate::ai::settings::ensure_agent_enabled(&app, request.runtime_kind)
+    knovum_ai::settings::ensure_agent_enabled(&crate::ai::runtime(&app), request.runtime_kind)
         .map_err(|error| error.to_string())?;
     let extensions: Arc<AgentExtensionSnapshot> = Arc::new(
         serde_json::from_value(request.input_snapshot["extensions"].clone())

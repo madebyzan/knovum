@@ -7,7 +7,6 @@ use serde_json::Value;
 use sqlx::{Row, Sqlite, Transaction};
 
 use crate::{
-    documents::markdown_media,
     foundation::app_error::AppError,
     spaces::{
         assets::{node_payload, to_webview_url},
@@ -15,6 +14,7 @@ use crate::{
         knowledge::{grounding, wikilinks},
     },
 };
+use knovum_documents::markdown_media;
 
 pub(crate) const KNOVUM_NODE_PREFIX: &str = "knovum-node://";
 

@@ -1,6 +1,7 @@
 use serde_json::{json, Value};
 
-use crate::media::transcript::{tests::knowledge_fixture, TranscriptSegment};
+use crate::spaces::test_fixtures::media_knowledge_fixture as knowledge_fixture;
+use knovum_media::media::transcript::TranscriptSegment;
 
 fn valid_media_knowledge() -> Value {
     knowledge_fixture(

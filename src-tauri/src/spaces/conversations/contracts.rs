@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::ai::{contracts::ModelTargetSelection, contracts::TaskTargetSelection};
+use knovum_ai::{contracts::ModelTargetSelection, contracts::TaskTargetSelection};
 
 #[derive(Clone, Debug, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -15,7 +15,7 @@ pub struct SubmitConversationTaskRequest {
     pub target: TaskTargetSelection,
     #[serde(default)]
     pub attachments: Vec<ConversationAttachment>,
-    pub extensions: crate::extensions::contracts::AgentExtensionSelection,
+    pub extensions: knovum_extensions::contracts::AgentExtensionSelection,
 }
 
 #[derive(Clone, Debug)]
@@ -29,7 +29,7 @@ pub struct StartBuiltinAgentTaskRequest {
     pub max_tool_calls: u16,
     pub max_duration_seconds: u32,
     pub attachments: Vec<ConversationAttachment>,
-    pub extensions: crate::extensions::contracts::AgentExtensionSelection,
+    pub extensions: knovum_extensions::contracts::AgentExtensionSelection,
 }
 
 impl SubmitConversationTaskRequest {
@@ -79,7 +79,7 @@ pub struct ConversationDraft {
     pub conversation_id: String,
     pub prompt: String,
     pub attachments: Vec<ConversationAttachment>,
-    pub extensions: crate::extensions::contracts::AgentExtensionSelection,
+    pub extensions: knovum_extensions::contracts::AgentExtensionSelection,
     pub reacquire_file_names: Vec<String>,
 }
 
@@ -91,7 +91,7 @@ pub struct SaveConversationDraftRequest {
     pub conversation_id: String,
     pub prompt: String,
     pub attachments: Vec<ConversationAttachment>,
-    pub extensions: crate::extensions::contracts::AgentExtensionSelection,
+    pub extensions: knovum_extensions::contracts::AgentExtensionSelection,
     pub reacquire_file_names: Vec<String>,
 }
 

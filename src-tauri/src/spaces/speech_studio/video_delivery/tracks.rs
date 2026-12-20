@@ -2,9 +2,9 @@ use super::super::{cancellation, publication::hash_file, video_publication::poli
 use super::{contracts::ExportVideoAudioTracksRequest, files, repository};
 use crate::{
     foundation::{app_error::AppError, file_revision::verify_content_revision},
-    local_resources::tools,
     spaces::{assets, db},
 };
+use knovum_local_resources::tools;
 use std::{
     collections::HashSet,
     path::{Path, PathBuf},
@@ -77,7 +77,9 @@ async fn export_video_audio_tracks_impl(
                 for track in &tracks {
                     verify_track(track)?;
                 }
-                let ffmpeg = tools::resolve_ffmpeg(&app)?.ok_or("Bundled FFmpeg is unavailable")?;
+                let ffmpeg =
+                    tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(&app))?
+                        .ok_or("Bundled FFmpeg is unavailable")?;
                 let output = work.join("tracks.mp4");
                 mux_tracks(
                     TrackMuxRequest {
@@ -196,7 +198,7 @@ fn mux_tracks(
         ])
         .args(["-t", &format!("{:.3}", duration_ms as f64 / 1000.0)])
         .arg(output);
-    crate::media::ffmpeg::run(
+    knovum_media::media::ffmpeg::run(
         &mut command,
         cancellation,
         "Could not export video audio tracks",

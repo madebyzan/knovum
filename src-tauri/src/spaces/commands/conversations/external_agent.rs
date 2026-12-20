@@ -52,8 +52,8 @@ pub async fn start(
         context::ContextTarget::ExternalAgent,
     )
     .await?;
-    let extensions = crate::extensions::snapshots::prepare(
-        &app,
+    let extensions = knovum_extensions::snapshots::prepare(
+        &crate::extensions::runtime(&app),
         &request.extensions,
         &crate::spaces::agent_mcp_server::local_tool_names(),
         None,
@@ -76,7 +76,7 @@ pub async fn start(
     {
         Ok(turn) => turn,
         Err(error) => {
-            crate::extensions::reclamation::release(&app, &snapshot_id).await?;
+            knovum_extensions::reclamation::release(&crate::extensions::runtime(&app), &snapshot_id).await?;
             return Err(error);
         }
     };
@@ -112,7 +112,11 @@ pub async fn start(
                 log::error!("Agent task settlement failed: {settlement}");
             }
             drop(turn);
-            crate::extensions::reclamation::release(&app, &snapshot_id).await?;
+            knovum_extensions::reclamation::release(
+                &crate::extensions::runtime(&app),
+                &snapshot_id,
+            )
+            .await?;
             return Err(error);
         }
     };
@@ -225,7 +229,10 @@ pub async fn start(
                 )
             }
         };
-        if let Err(error) = crate::extensions::reclamation::release(&app, &snapshot_id).await {
+        if let Err(error) =
+            knovum_extensions::reclamation::release(&crate::extensions::runtime(&app), &snapshot_id)
+                .await
+        {
             log::error!("Agent extension release failed: {error}");
         }
         let _ = updates.send(ConversationTaskUpdate::Finished {

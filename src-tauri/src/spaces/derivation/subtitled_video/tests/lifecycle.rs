@@ -25,9 +25,9 @@ async fn fixture(with_transcript: bool) -> (SqlitePool, RenderSubtitledVideoRequ
         "tags":[],"generatedAt":1,"executionSource":{"type":"model","provider":"openai","model":"vision"}
     });
     if with_transcript {
-        source["mediaKnowledge"] = crate::media::transcript::tests::knowledge_fixture(
+        source["mediaKnowledge"] = crate::spaces::test_fixtures::media_knowledge_fixture(
             "asset:1",
-            vec![crate::media::transcript::TranscriptSegment {
+            vec![knovum_media::media::transcript::TranscriptSegment {
                 start_ms: 0,
                 end_ms: 1000,
                 text: "Hello".into(),
@@ -44,7 +44,7 @@ async fn fixture(with_transcript: bool) -> (SqlitePool, RenderSubtitledVideoRequ
         output_node_id: "output".into(),
         source_revision: "asset:1".into(),
         knowledge_revision: source["knowledgeRevision"].as_str().unwrap().into(),
-        transcription_model: crate::local_resources::model_catalog::LocalModelId::WhisperSmall,
+        transcription_model: knovum_local_resources::model_catalog::LocalModelId::WhisperSmall,
     };
     let mut tx = db::begin_write(&pool).await.unwrap();
     repository::initialize_empty_in_transaction(&mut tx, "space")

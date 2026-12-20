@@ -18,7 +18,7 @@ pub struct ConversationMessage {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(export_to = "spaces/")]
 pub struct ConversationMessageContent {
-    pub parts: Vec<crate::ai::contracts::ModelContentPart>,
+    pub parts: Vec<knovum_ai::contracts::ModelContentPart>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub run_id: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

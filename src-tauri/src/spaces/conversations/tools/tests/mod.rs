@@ -1,9 +1,7 @@
 use serde_json::json;
 
-use crate::{
-    extensions::contracts::AgentToolBinding,
-    spaces::actions::{self, discovery},
-};
+use crate::spaces::actions::{self, discovery};
+use knovum_extensions::contracts::AgentToolBinding;
 
 #[test]
 fn tier_one_core_tools_are_aligned_with_mcp_and_do_not_require_preselected_resource_ids() {

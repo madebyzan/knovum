@@ -2,15 +2,7 @@ use sha2::{Digest, Sha256};
 use tauri::ipc::Channel;
 
 use crate::{
-    ai::local_runtime::{admission::Priority, speech},
     foundation::app_error::AppError,
-    media::{
-        preset_voices, speech_jobs,
-        speech_voice::{
-            PreviewVoiceRequest, SpeechAudioOutput, SpeechGenerationProgress,
-            SpeechPreviewAudioChunk, VoiceExecution, VoicePreviewSource, MOSS_NANO_MODEL_SPEC_ID,
-        },
-    },
     spaces::{
         db,
         speech_studio::{
@@ -21,6 +13,14 @@ use crate::{
             },
             publication, text,
         },
+    },
+};
+use knovum_ai::local_runtime::{admission::Priority, speech};
+use knovum_media::media::{
+    preset_voices, speech_jobs,
+    speech_voice::{
+        PreviewVoiceRequest, SpeechAudioOutput, SpeechGenerationProgress, SpeechPreviewAudioChunk,
+        VoiceExecution, VoicePreviewSource, MOSS_NANO_MODEL_SPEC_ID,
     },
 };
 
@@ -168,7 +168,7 @@ fn send(
     stage: &str,
     completed: u32,
     total: u32,
-    resources: Option<crate::local_resources::preparation_progress::ResourcePreparationProgress>,
+    resources: Option<knovum_local_resources::preparation_progress::ResourcePreparationProgress>,
 ) {
     let _ = channel.send(SpeechGenerationProgress {
         stage: stage.into(),

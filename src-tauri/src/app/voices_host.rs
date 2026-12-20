@@ -4,20 +4,20 @@ use tauri::{ipc::Channel, AppHandle};
 
 use crate::{
     foundation::app_error::AppError,
-    media::{
-        speech_voice::{
-            CreatePresetVoiceRequest, PreviewVoiceRequest, SpeechAudioOutput,
-            SpeechGenerationProgress, SpeechPreviewAudioChunk, VoiceLibraryRevision,
-        },
-        voice_contracts::{
-            ArchiveVoiceProfileRequest, CreateCandidateVoiceRequest, DeleteVoiceProfileRequest,
-            DraftVoiceCandidateRequest, PrepareVoiceReferenceRequest, PreparedVoiceReference,
-            RenameVoiceProfileRequest, ReviseVoiceProfileRequest, UnarchiveVoiceProfileRequest,
-            VoiceCandidate, VoiceProfileHistory,
-        },
-    },
     spaces::{speech_studio::voice_candidates::commands as candidate_commands, voice_library},
     voices::host::{BoxFuture, VoicesHost},
+};
+use knovum_media::media::{
+    speech_voice::{
+        CreatePresetVoiceRequest, PreviewVoiceRequest, SpeechAudioOutput, SpeechGenerationProgress,
+        SpeechPreviewAudioChunk, VoiceLibraryRevision,
+    },
+    voice_contracts::{
+        ArchiveVoiceProfileRequest, CreateCandidateVoiceRequest, DeleteVoiceProfileRequest,
+        DraftVoiceCandidateRequest, PrepareVoiceReferenceRequest, PreparedVoiceReference,
+        RenameVoiceProfileRequest, ReviseVoiceProfileRequest, UnarchiveVoiceProfileRequest,
+        VoiceCandidate, VoiceProfileHistory,
+    },
 };
 
 pub(super) struct AppVoicesHost;

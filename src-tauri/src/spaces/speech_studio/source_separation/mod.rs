@@ -9,7 +9,6 @@ mod repository;
 #[cfg(test)]
 mod tests;
 
-#[cfg(any(test, feature = "contract-codegen"))]
 pub use contracts::{SpeechSourceSeparationPublication, StartSpeechSourceSeparationRequest};
 pub(crate) use execution::execute;
 pub(crate) use media::cleanup_stale_workspaces;
@@ -23,7 +22,7 @@ pub(super) struct SeparationConfiguration {
     vocals_label: String,
     background_label: String,
     source: crate::spaces::speech_studio::video_config::SpeechMediaSource,
-    model: crate::local_resources::model_catalog::LocalModelId,
+    model: knovum_local_resources::model_catalog::LocalModelId,
 }
 
 impl SeparationConfiguration {

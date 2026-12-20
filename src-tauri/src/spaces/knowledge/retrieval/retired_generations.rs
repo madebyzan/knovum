@@ -1,9 +1,9 @@
-use lancedb::{index::Index, table::OptimizeAction, Connection, Table};
+use knovum_vector_index::{KnowledgeVectorIndex, KnowledgeVectorTable};
 use sqlx::{FromRow, SqlitePool};
 use tauri::{AppHandle, Runtime};
 
-use super::{invalidation_outbox, lancedb_store, predicates::escape_sql_literal};
-use crate::spaces::db;
+use super::{invalidation_outbox, predicates::escape_sql_literal};
+use crate::{foundation::tauri_paths::TauriAppPaths, spaces::db};
 
 static CLEANUP: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 static PENDING: tokio::sync::Notify = tokio::sync::Notify::const_new();
@@ -43,12 +43,12 @@ pub(super) fn notify_pending() {
 }
 
 pub(crate) async fn drain<R: Runtime>(app: &AppHandle<R>, pool: &SqlitePool) -> Result<(), String> {
-    let index = lancedb_store::connect_retrieval_db(app).await?;
+    let index = KnowledgeVectorIndex::connect_cached(&TauriAppPaths(app)).await?;
     drain_with_connection(&index, pool, crate::foundation::clock::unix_time_millis()?).await
 }
 
 pub(super) async fn drain_with_connection(
-    index: &Connection,
+    index: &KnowledgeVectorIndex,
     pool: &SqlitePool,
     now: i64,
 ) -> Result<(), String> {
@@ -61,7 +61,7 @@ pub(super) async fn drain_with_connection(
          AND EXISTS(SELECT 1 FROM spaces_retrieval_generations a WHERE a.space_id=g.space_id AND a.status='active') \
          ORDER BY g.created_at,g.id",
     ).bind(now.saturating_sub(HISTORY_RETENTION_MS)).fetch_all(pool).await.map_err(db::sql_error)?;
-    let table = lancedb_store::open_knowledge_table_if_exists(index).await?;
+    let table = index.open_knowledge_table_if_exists().await?;
     if retired.is_empty() {
         if let Some(table) = &table {
             maintain_active_table(table).await;
@@ -78,9 +78,8 @@ pub(super) async fn drain_with_connection(
                     escape_sql_literal(&generation.id)
                 );
                 table
-                    .delete(&predicate)
-                    .await
-                    .map_err(|error| format!("Failed to retire generation vectors: {error}"))?;
+                    .delete_where(&predicate, "Failed to retire generation vectors")
+                    .await?;
             }
             sqlx::query("DELETE FROM spaces_chunk_embeddings WHERE generation_id=$1")
                 .bind(&generation.id)
@@ -92,25 +91,9 @@ pub(super) async fn drain_with_connection(
     if let Some(table) = &table {
         let _lance_guard = invalidation_outbox::acquire_lance_write_lock().await;
         // Materialize every deletion; keep the documented seven-day snapshot safety window.
-        table
-            .optimize(OptimizeAction::Compact {
-                options: lancedb::table::CompactionOptions {
-                    materialize_deletions_threshold: 0.0,
-                    ..Default::default()
-                },
-                remap_options: None,
-            })
-            .await
-            .map_err(|error| format!("Failed to compact retired generation data: {error}"))?;
-        table
-            .optimize(OptimizeAction::Prune {
-                older_than: None,
-                delete_unverified: Some(false),
-                error_if_tagged_old_versions: Some(true),
-            })
-            .await
-            .map_err(|error| format!("Failed to prune retired generation history: {error}"))?;
-        ensure_table_indices(table).await;
+        table.compact(true).await?;
+        table.prune_history().await?;
+        table.ensure_indices(VECTOR_INDEX_MIN_ROWS).await;
     }
     // Retention starts after physical compaction, including a long maintenance pass.
     let completed_at = crate::foundation::clock::unix_time_millis()?.max(now);
@@ -141,58 +124,13 @@ pub(super) async fn drain_with_connection(
 
 /// Periodically compacts incremental LanceDB writes, prunes expired history, and maintains
 /// scalar/vector indices on the active table even when no generation has been retired.
-async fn maintain_active_table(table: &Table) {
+async fn maintain_active_table(table: &KnowledgeVectorTable) {
     let _lance_guard = invalidation_outbox::acquire_lance_write_lock().await;
-    if let Err(error) = table
-        .optimize(OptimizeAction::Compact {
-            options: Default::default(),
-            remap_options: None,
-        })
-        .await
-    {
+    if let Err(error) = table.compact(false).await {
         log::warn!("Incremental LanceDB compaction skipped: {error}");
     }
-    if let Err(error) = table
-        .optimize(OptimizeAction::Prune {
-            older_than: None,
-            delete_unverified: Some(false),
-            error_if_tagged_old_versions: Some(true),
-        })
-        .await
-    {
+    if let Err(error) = table.prune_history().await {
         log::warn!("Incremental LanceDB prune skipped: {error}");
     }
-    ensure_table_indices(table).await;
-}
-
-async fn ensure_table_indices(table: &Table) {
-    let Ok(rows) = table.count_rows(None).await else {
-        return;
-    };
-    if rows == 0 {
-        return;
-    }
-    let Ok(indices) = table.list_indices().await else {
-        return;
-    };
-    let has_space_index = indices
-        .iter()
-        .any(|index| index.columns.iter().any(|column| column == "space_id"));
-    if !has_space_index {
-        if let Err(error) = table
-            .create_index(&["space_id"], Index::BTree(Default::default()))
-            .execute()
-            .await
-        {
-            log::warn!("Failed to build LanceDB space_id BTree index: {error}");
-        }
-    }
-    let has_vector_index = indices
-        .iter()
-        .any(|index| index.columns.iter().any(|column| column == "vector"));
-    if !has_vector_index && rows >= VECTOR_INDEX_MIN_ROWS {
-        if let Err(error) = table.create_index(&["vector"], Index::Auto).execute().await {
-            log::warn!("Failed to build LanceDB vector index: {error}");
-        }
-    }
+    table.ensure_indices(VECTOR_INDEX_MIN_ROWS).await;
 }

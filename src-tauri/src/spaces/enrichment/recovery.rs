@@ -51,7 +51,9 @@ pub async fn reconcile(app: &tauri::AppHandle) -> Result<(), AppError> {
         }
     }
     audio::cleanup_stale(app)?;
-    crate::media::workspace::cleanup_stale(app)?;
+    knovum_media::media::workspace::cleanup_stale(&crate::foundation::tauri_paths::TauriAppPaths(
+        app,
+    ))?;
     cleanup_stale_workspaces(app)?;
     Ok(())
 }

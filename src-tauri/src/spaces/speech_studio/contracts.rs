@@ -2,10 +2,82 @@ use serde::{Deserialize, Serialize};
 
 pub(super) const WORKFLOW: &str = "speech_project_generation_v1";
 
-pub(crate) use crate::media::speech_voice::{
+pub(crate) use knovum_media::media::speech_voice::{
     parse_synthesis_config, VoiceExecution, VoiceSynthesisConfig,
 };
-pub use crate::media::speech_voice::{SpeechAudioOutput, VoiceLibraryRevision};
+pub use knovum_media::media::speech_voice::{SpeechAudioOutput, VoiceLibraryRevision};
+
+#[derive(Debug, sqlx::FromRow)]
+pub(crate) struct VoiceLibraryRevisionRow {
+    profile_id: String,
+    name: String,
+    source_kind: String,
+    revision_id: String,
+    revision: i64,
+    is_active: bool,
+    reference_text: Option<String>,
+    engine_id: String,
+    model_spec_id: String,
+    language: String,
+    preset_voice_id: Option<String>,
+    archived_at: Option<i64>,
+    updated_at: i64,
+}
+
+impl VoiceLibraryRevisionRow {
+    pub(crate) fn into_revision(self) -> VoiceLibraryRevision {
+        VoiceLibraryRevision {
+            profile_id: self.profile_id,
+            name: self.name,
+            source_kind: self.source_kind,
+            revision_id: self.revision_id,
+            revision: self.revision,
+            is_active: self.is_active,
+            supports_delivery_instruction: false,
+            reference_text: self.reference_text,
+            engine_id: self.engine_id,
+            model_spec_id: self.model_spec_id,
+            language: self.language,
+            preset_voice_id: self.preset_voice_id,
+            archived_at: self.archived_at,
+            updated_at: self.updated_at,
+        }
+        .read()
+    }
+}
+
+#[derive(Debug, sqlx::FromRow)]
+pub(crate) struct VoiceExecutionRow {
+    revision_id: String,
+    source_kind: String,
+    engine_id: String,
+    model_spec_id: String,
+    language: String,
+    preset_voice_id: Option<String>,
+    reference_asset_id: Option<String>,
+    reference_source_revision: Option<String>,
+    reference_text: Option<String>,
+    design_description: Option<String>,
+    synthesis_config: String,
+}
+
+impl From<VoiceExecutionRow> for VoiceExecution {
+    fn from(row: VoiceExecutionRow) -> Self {
+        Self {
+            revision_id: row.revision_id,
+            source_kind: row.source_kind,
+            engine_id: row.engine_id,
+            model_spec_id: row.model_spec_id,
+            language: row.language,
+            preset_voice_id: row.preset_voice_id,
+            reference_asset_id: row.reference_asset_id,
+            reference_source_revision: row.reference_source_revision,
+            reference_text: row.reference_text,
+            design_description: row.design_description,
+            synthesis_config: row.synthesis_config,
+        }
+    }
+}
 
 #[derive(Clone, Copy)]
 pub(super) struct ProjectRevisionIdentity<'a> {

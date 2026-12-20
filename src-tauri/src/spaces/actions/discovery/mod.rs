@@ -14,7 +14,7 @@ use super::{
     SpaceActionCategory, SpaceActionDefinition, SpaceActionImpact, SpaceActionScope,
     SpaceActionTier,
 };
-use crate::ai::contracts::{ExecutionCapability, RoutingPurpose};
+use knovum_ai::contracts::{ExecutionCapability, RoutingPurpose};
 
 /// Which cloud media generation modalities are configured in Knovum AI settings.
 /// Shared across Built-in Agent, Desktop ACP MCP, and External MCP so unconfigured
@@ -27,7 +27,8 @@ pub(crate) struct ConfiguredMedia {
 
 impl ConfiguredMedia {
     pub(crate) fn from_app(app: &AppHandle) -> Self {
-        let Ok(models) = crate::ai::settings::list_available_models(app, None) else {
+        let Ok(models) = knovum_ai::settings::list_available_models(&crate::ai::runtime(app), None)
+        else {
             return Self::default();
         };
         Self {

@@ -27,21 +27,31 @@ test("isolated subsystem edits only activate their owning gates", () => {
     python: false,
     web: true,
     rust: false,
+    inference: false,
   });
   assert.deepEqual(classifyChangedFiles(["python/src/knovum_agent_runtime/main.py"]), {
     python: true,
     web: false,
     rust: false,
+    inference: false,
   });
   assert.deepEqual(classifyChangedFiles(["src-tauri/src/main.rs"]), {
     python: false,
     web: false,
     rust: true,
+    inference: false,
+  });
+  assert.deepEqual(classifyChangedFiles(["src-tauri/crates/inference-worker/src/main.rs"]), {
+    python: false,
+    web: false,
+    rust: true,
+    inference: true,
   });
   assert.deepEqual(classifyChangedFiles(["website/index.html"]), {
     python: false,
     web: false,
     rust: false,
+    inference: false,
   });
 });
 
@@ -50,15 +60,18 @@ test("shared composite action and workflow edits fan out to every consumer", () 
     python: true,
     web: true,
     rust: true,
+    inference: false,
   });
   assert.deepEqual(classifyChangedFiles([".github/actions/setup-uv/action.yml"]), {
     python: true,
     web: false,
     rust: true,
+    inference: false,
   });
   assert.deepEqual(classifyChangedFiles([".github/actions/run-cargo-deny/action.yml"]), {
     python: false,
     web: false,
     rust: true,
+    inference: false,
   });
 });

@@ -1,5 +1,5 @@
 use super::*;
-use crate::local_resources::model_catalog::LocalModelId;
+use knovum_local_resources::model_catalog::LocalModelId;
 
 #[test]
 fn dubbing_keeps_separations_by_any_model_including_retired_ones_and_rejects_foreign_provenance() {
@@ -28,7 +28,7 @@ fn dubbing_keeps_separations_by_any_model_including_retired_ones_and_rejects_for
         source_dialogue_intervals: Vec::new(),
         retain_original_track: true,
         auto_background_separation_model:
-            crate::local_resources::model_catalog::LocalModelId::HtDemucs,
+            knovum_local_resources::model_catalog::LocalModelId::HtDemucs,
     };
     assert!(
         validate(&config).is_err(),
@@ -75,7 +75,7 @@ fn auto_video_background_allows_preserving_original_outside_dialogue_without_man
         }],
         retain_original_track: true,
         auto_background_separation_model:
-            crate::local_resources::model_catalog::LocalModelId::HtDemucs,
+            knovum_local_resources::model_catalog::LocalModelId::HtDemucs,
     };
     assert!(config.uses_auto_video_background());
     assert!(validate(&config).is_ok());

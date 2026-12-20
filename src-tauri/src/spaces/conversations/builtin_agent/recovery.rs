@@ -45,7 +45,11 @@ async fn recover_task(
     if task.profile_version != super::BUILTIN_AGENT_PROFILE_VERSION {
         return Err("builtin-agent-profile-changed: start a new execution segment".into());
     }
-    crate::extensions::snapshots::require_current(app, &task.extensions).await?;
+    knovum_extensions::snapshots::require_current(
+        &crate::extensions::runtime(app),
+        &task.extensions,
+    )
+    .await?;
     let mut catalog = tools::project()?;
     catalog.extend(&task.extensions)?;
     if catalog.digest != task.catalog_digest {

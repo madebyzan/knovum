@@ -148,10 +148,10 @@ fn resource_references(message: super::ConversationMessageContent) -> String {
     )
 }
 
-fn context_part(part: &crate::ai::contracts::ModelContentPart) -> Option<String> {
+fn context_part(part: &knovum_ai::contracts::ModelContentPart) -> Option<String> {
     match part {
-        crate::ai::contracts::ModelContentPart::Text { text } => Some(text.clone()),
-        crate::ai::contracts::ModelContentPart::ToolResult { name, .. } => {
+        knovum_ai::contracts::ModelContentPart::Text { text } => Some(text.clone()),
+        knovum_ai::contracts::ModelContentPart::ToolResult { name, .. } => {
             Some(format!("[tool {name} completed]"))
         }
         _ => None,

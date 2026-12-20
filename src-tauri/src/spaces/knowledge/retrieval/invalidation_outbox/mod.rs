@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use lancedb::Connection;
+use knovum_vector_index::KnowledgeVectorIndex;
 use sqlx::{FromRow, Sqlite, Transaction};
 use tauri::{AppHandle, Runtime};
 use tokio::sync::{Mutex, MutexGuard};
@@ -8,8 +8,7 @@ use tokio::sync::{Mutex, MutexGuard};
 mod settlement;
 const INVALIDATION_BATCH_SIZE: usize = 128;
 
-use super::lancedb_store::{connect_retrieval_db, open_knowledge_table_if_exists};
-use crate::spaces::db;
+use crate::{foundation::tauri_paths::TauriAppPaths, spaces::db};
 
 static LANCE_WRITE_LOCK: Mutex<()> = Mutex::const_new(());
 
@@ -75,19 +74,19 @@ pub(crate) async fn drain<R: Runtime>(
     app: &AppHandle<R>,
     pool: &sqlx::SqlitePool,
 ) -> Result<(), String> {
-    let index = connect_retrieval_db(app).await?;
+    let index = KnowledgeVectorIndex::connect_cached(&TauriAppPaths(app)).await?;
     drain_with_connection(&index, pool).await
 }
 
 pub(super) async fn drain_with_connection(
-    index: &Connection,
+    index: &KnowledgeVectorIndex,
     pool: &sqlx::SqlitePool,
 ) -> Result<(), String> {
     drain_scoped(index, pool, None).await
 }
 
 pub(super) async fn drain_space_with_connection(
-    index: &Connection,
+    index: &KnowledgeVectorIndex,
     pool: &sqlx::SqlitePool,
     space_id: &str,
 ) -> Result<(), String> {
@@ -95,7 +94,7 @@ pub(super) async fn drain_space_with_connection(
 }
 
 async fn drain_scoped(
-    index: &Connection,
+    index: &KnowledgeVectorIndex,
     pool: &sqlx::SqlitePool,
     space_id: Option<&str>,
 ) -> Result<(), String> {
@@ -112,7 +111,7 @@ async fn drain_scoped(
 /// so concurrent drains or embedding publishes cannot interleave, while keeping every SQLite
 /// transaction short and never holding SQLite during LanceDB I/O.
 async fn drain_batch(
-    index: &Connection,
+    index: &KnowledgeVectorIndex,
     pool: &sqlx::SqlitePool,
     space_id: Option<&str>,
 ) -> Result<usize, String> {
@@ -139,7 +138,7 @@ async fn drain_batch(
     }
     let mut settled = Vec::new();
     let mut failed = Vec::new();
-    let table = open_knowledge_table_if_exists(index).await;
+    let table = index.open_knowledge_table_if_exists().await;
     for (space, invalidations) in invalidations_by_space_id {
         let outcome = match &table {
             Ok(table) => settlement::apply(table.as_ref(), &space, &invalidations).await,

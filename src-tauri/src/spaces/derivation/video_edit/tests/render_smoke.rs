@@ -95,14 +95,14 @@ fn renders_transitions_holes_images_and_audio_with_the_production_graph() {
         &ffmpeg,
         &["-i", &video, "-map", "0:v", "-c:v", "copy", "-an", &silent],
     );
-    assert!(!crate::media::ffmpeg::has_audio(
+    assert!(!knovum_media::media::ffmpeg::has_audio(
         &ffmpeg,
         std::path::Path::new(&silent),
         &CancellationToken::new(),
         super::super::CANCELLED
     )
     .unwrap());
-    let encoder = crate::media::ffmpeg::platform_h264_encoder().unwrap();
+    let encoder = knovum_media::media::ffmpeg::platform_h264_encoder().unwrap();
     for kind in [
         VideoTransitionKind::Dissolve,
         VideoTransitionKind::WipeLeft,

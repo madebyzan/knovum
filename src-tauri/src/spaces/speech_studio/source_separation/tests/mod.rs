@@ -59,7 +59,7 @@ fn existing_run_idempotence_requires_the_exact_workflow_space_and_source() {
         vocals_label: "Vocals".into(),
         background_label: "Background".into(),
         source: source(),
-        model: crate::local_resources::model_catalog::LocalModelId::HtDemucs,
+        model: knovum_local_resources::model_catalog::LocalModelId::HtDemucs,
     };
     let input =
         json!({"workflow":WORKFLOW,"sourceNodeId":request.source_node_id,"vocalsLabel":request.vocals_label,"backgroundLabel":request.background_label,"source":request.source.clone(),"model":"htDemucs"})

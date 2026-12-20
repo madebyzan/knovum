@@ -1,4 +1,4 @@
-use crate::local_resources::model_catalog::LocalModelId;
+use knovum_local_resources::model_catalog::LocalModelId;
 use serde_json::json;
 
 #[test]

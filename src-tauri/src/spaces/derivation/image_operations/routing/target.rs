@@ -1,9 +1,7 @@
 use super::super::contracts::{ImageExecutionTarget, ImageOperation};
-use crate::{
-    ai::{contracts::ExecutionCapability, contracts::TaskExecutionTarget, settings},
-    foundation::app_error::AppError,
-    local_resources::model_catalog::LocalModelId,
-};
+use crate::foundation::app_error::AppError;
+use knovum_ai::{contracts::ExecutionCapability, contracts::TaskExecutionTarget, settings};
+use knovum_local_resources::model_catalog::LocalModelId;
 use tauri::AppHandle;
 
 pub(crate) enum ResolvedImageTarget {
@@ -22,7 +20,7 @@ pub(crate) fn resolve(
         ImageExecutionTarget::Local { model, .. } => Ok(ResolvedImageTarget::Local(*model)),
         ImageExecutionTarget::Remote { target } => {
             let target = settings::resolve_task(
-                app,
+                &crate::ai::runtime(app),
                 target.clone().with_temperature(0.2),
                 ExecutionCapability::ImageGeneration,
             )?;

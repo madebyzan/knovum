@@ -35,10 +35,10 @@ fn resolve_target(app: &AppHandle, request: &mut ActionInvocationRequest) -> Res
             Some(value) => {
                 serde_json::from_value(value.clone()).map_err(crate::spaces::db::json_error)?
             }
-            None => crate::ai::settings::default_selection(app, purpose)?,
+            None => knovum_ai::settings::default_selection(&crate::ai::runtime(app), purpose)?,
         };
-        crate::ai::settings::resolve_task(
-            app,
+        knovum_ai::settings::resolve_task(
+            &crate::ai::runtime(app),
             target.clone(),
             definition
                 .execution_capability

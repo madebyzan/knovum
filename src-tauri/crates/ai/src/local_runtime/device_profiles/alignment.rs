@@ -1,0 +1,43 @@
+use crate::contracts::runtime::RuntimeDeviceProfile;
+use knovum_local_resources::{
+    model_catalog::LocalModelId, runtimes::inference::InferenceRuntimePaths,
+};
+use serde::Deserialize;
+use tokio_util::sync::CancellationToken;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Backend {
+    device: String,
+}
+
+pub fn execution_id(model: LocalModelId, device: &str) -> Result<String, String> {
+    crate::contracts::execution_profile::alignment(model.alignment_spec()?, device)
+        .ok_or_else(|| "unsupported_device: forced alignment backend is unsupported".into())
+}
+
+pub async fn profile(
+    runtime: &InferenceRuntimePaths,
+    model: LocalModelId,
+    cancellation: &CancellationToken,
+) -> Result<RuntimeDeviceProfile, String> {
+    if !matches!(
+        model,
+        LocalModelId::Qwen3Aligner | LocalModelId::Qwen3AlignerQ8
+    ) {
+        return Err("Model does not support forced alignment".into());
+    }
+    let report: Backend = super::backend_probe::report(
+        runtime,
+        super::backend_probe::Probe::CompiledLibrary(6 * super::GIB),
+        cancellation,
+        cancellation,
+    )
+    .await?;
+    let device = report.device;
+    Ok(RuntimeDeviceProfile {
+        execution_profile_id: execution_id(model, &device)?,
+        device,
+        cpu_threads: super::super::compute_budget::ComputeBudget::detect()?.model_threads,
+    })
+}

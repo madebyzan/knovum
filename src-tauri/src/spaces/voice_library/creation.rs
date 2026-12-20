@@ -2,14 +2,14 @@ use knovum_inference_contracts::speech_wire::AudioFileReference;
 
 use crate::{
     foundation::{app_error::AppError, file_revision::file_hex_digest},
-    media::{
-        speech_voice::VoiceLibraryRevision,
-        voice_contracts::{CreateCandidateVoiceRequest, VoiceCandidateStatus},
-    },
     spaces::{
         assets, db,
         speech_studio::{asset_publication, voice_assets, voice_candidates},
     },
+};
+use knovum_media::media::{
+    speech_voice::VoiceLibraryRevision,
+    voice_contracts::{CreateCandidateVoiceRequest, VoiceCandidateStatus},
 };
 
 pub(crate) async fn create_profile_from_candidate(
@@ -103,7 +103,7 @@ async fn load_selected(
     pool: &sqlx::SqlitePool,
     request: &CreateCandidateVoiceRequest,
 ) -> Result<VoiceLibraryRevision, String> {
-    sqlx::query_as::<_, VoiceLibraryRevision>(
+    sqlx::query_as::<_, crate::spaces::speech_studio::contracts::VoiceLibraryRevisionRow>(
         "SELECT p.id AS profile_id,p.name,p.source_kind,r.id AS revision_id,r.revision,(r.id=p.active_revision_id) AS is_active,r.engine_id,r.model_spec_id, \
          r.language,r.preset_voice_id, \
          r.reference_text, \
@@ -116,6 +116,6 @@ async fn load_selected(
     .fetch_optional(pool)
     .await
     .map_err(db::sql_error)?
-    .map(VoiceLibraryRevision::read)
+    .map(crate::spaces::speech_studio::contracts::VoiceLibraryRevisionRow::into_revision)
     .ok_or("Selected voice candidate has no matching voice revision".into())
 }

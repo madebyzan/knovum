@@ -5,12 +5,12 @@ use serde_json::Value;
 use tauri::AppHandle;
 
 use super::CitationMode;
-use crate::documents::generation::{
+use crate::foundation::app_error::AppError;
+use knovum_documents::generation::{
     document::{DocumentSource, NoteSource, RenderedImage},
     input::{DocumentFileSource, DocumentInput, PdfSource},
     DocumentFormat,
 };
-use crate::foundation::app_error::AppError;
 
 /// Reads one resource as the document engine expects it: authorized files and
 /// revision-pinned images, respecting the `Workspace` vs `Standalone` citation boundary.
@@ -78,9 +78,9 @@ async fn listing(
     let file = load_managed_file(app, payload, String::new()).await?;
     let language = language(payload);
     let text = crate::foundation::blocking::run(move || {
-        let bytes = crate::documents::generation::input::file::read_snapshot(
+        let bytes = knovum_documents::generation::input::file::read_snapshot(
             &file,
-            crate::documents::generation::MAX_AUTHORING_BYTES as u64,
+            knovum_documents::generation::MAX_AUTHORING_BYTES as u64,
         )?;
         String::from_utf8(bytes).map_err(|_| "This resource is not text".to_owned())
     })
@@ -197,7 +197,7 @@ fn decode_rendered_diagrams(
             .decode(encoded.as_bytes())
             .map_err(|_| "Rendered diagram image encoding is invalid")?;
         if bytes.is_empty()
-            || bytes.len() as u64 > crate::documents::generation::images::MAX_IMAGE_BYTES
+            || bytes.len() as u64 > knovum_documents::generation::images::MAX_IMAGE_BYTES
         {
             return Err("Rendered diagram image size is outside the supported range".into());
         }

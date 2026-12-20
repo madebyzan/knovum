@@ -23,8 +23,8 @@ use std::path::Path;
 use serde::Serialize;
 
 use super::knowledge::indexing::KnowledgeChunkSeed;
-use crate::file_inspection::InspectedFile;
 use kind::{AssetKind, PreparedAssetState};
+use knovum_media::file_inspection::InspectedFile;
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
@@ -76,7 +76,7 @@ pub struct PreparedAsset {
     pub(crate) document_coverage: Option<serde_json::Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
-    pub(crate) entries: Option<Vec<crate::file_inspection::ArchiveMember>>,
+    pub(crate) entries: Option<Vec<knovum_media::file_inspection::ArchiveMember>>,
 }
 
 /// Shared post-acquisition mapping for imported copies, recordings and resource inspection.

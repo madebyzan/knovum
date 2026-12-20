@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use rmcp::ErrorData as McpError;
 
-use crate::extensions::contracts::AgentExtensionSnapshot;
+use knovum_extensions::contracts::AgentExtensionSnapshot;
 
 /// What one turn of a desktop Agent acts for: the grant its calls are checked against, the Run
 /// they are recorded under, and the extensions selected for it.

@@ -5,7 +5,8 @@ mod validation;
 use validation::{validate_event_entity, validate_provenance_target, validate_relation_lifecycle};
 
 use super::contracts::RestorePackageRequest;
-use crate::{documents::locator, spaces::db};
+use crate::spaces::db;
+use knovum_documents::locator;
 
 pub(super) async fn insert_relations(
     tx: &mut Transaction<'_, Sqlite>,

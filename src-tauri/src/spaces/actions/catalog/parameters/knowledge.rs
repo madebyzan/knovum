@@ -67,7 +67,7 @@ pub(crate) use crate::spaces::knowledge::provenance::ReviewProvenanceParameters;
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct AiModelsParameters {
     #[serde(default)]
-    pub(crate) capability: Option<crate::ai::contracts::ExecutionCapability>,
+    pub(crate) capability: Option<knovum_ai::contracts::ExecutionCapability>,
 }
 
 fn default_relation_limit() -> u8 {

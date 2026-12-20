@@ -13,7 +13,7 @@ pub struct ConversationToolOperation {
     pub id: String,
     pub run_id: String,
     pub name: String,
-    pub source: crate::extensions::contracts::AgentToolBinding,
+    pub source: knovum_extensions::contracts::AgentToolBinding,
     pub context: Value,
     pub state: String,
     pub approval: Option<String>,

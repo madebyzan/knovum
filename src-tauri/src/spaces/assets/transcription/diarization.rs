@@ -1,4 +1,4 @@
-use crate::ai::local_runtime::compute_budget::ComputeBudget;
+use knovum_ai::local_runtime::compute_budget::ComputeBudget;
 use std::{
     collections::{BTreeMap, HashMap},
     path::Path,
@@ -8,24 +8,22 @@ use sqlx::Row;
 use tauri::{ipc::Channel, AppHandle};
 use tokio_util::sync::CancellationToken;
 
-use crate::{
-    ai::{
-        contracts::runtime::RuntimeDeviceProfile,
-        local_runtime::{admission::Priority, speech},
-    },
-    local_resources::{
-        model_catalog::LocalModelId,
-        model_preparation::{self, PreparedDiarizationModel},
-        preparation::ResourcePreparationTarget,
-    },
-    media::transcript::{
-        MediaTranscript, SpeakerTrack as TranscriptSpeakerTrack,
-        SpeakerTurn as TranscriptSpeakerTurn, TranscriptDiarizationProvenance,
-    },
-    spaces::{assets::media_analysis, db},
+use crate::spaces::{assets::media_analysis, db};
+use knovum_ai::{
+    contracts::runtime::RuntimeDeviceProfile,
+    local_runtime::{admission::Priority, speech},
 };
 use knovum_inference_contracts::speech_wire::{
     InferenceRequestIdentity, SpeakerCountBounds, SpeakerTurn, SpeechDiarizeParams,
+};
+use knovum_local_resources::{
+    model_catalog::LocalModelId,
+    model_preparation::{self, PreparedDiarizationModel},
+    preparation::ResourcePreparationTarget,
+};
+use knovum_media::media::transcript::{
+    MediaTranscript, SpeakerTrack as TranscriptSpeakerTrack, SpeakerTurn as TranscriptSpeakerTurn,
+    TranscriptDiarizationProvenance,
 };
 
 use super::{pipeline::audio_reference, MediaTranscriptionProgress};
@@ -69,7 +67,7 @@ pub(crate) async fn diarize_media(
     .await?;
     let variant = request.model.diarization_variant()?;
     let models = model_preparation::prepare_models_for_job(
-        app,
+        crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(app),
         ResourcePreparationTarget::Model {
             model: request.model,
         },
@@ -95,7 +93,7 @@ pub(crate) async fn diarize_media(
     .await?;
     let request_id = uuid::Uuid::new_v4().to_string();
     let diarization = speech::diarize(
-        app,
+        &crate::ai::runtime(app),
         &model,
         RuntimeDeviceProfile {
             device: "cpu".into(),
@@ -135,7 +133,7 @@ pub(crate) async fn diarize_media(
 fn publish(
     mut transcript: MediaTranscript,
     turns: Vec<SpeakerTurn>,
-    variant: crate::local_resources::models::catalog::DiarizationVariant,
+    variant: knovum_local_resources::models::catalog::DiarizationVariant,
     payload: &mut serde_json::Value,
 ) -> Result<(), String> {
     let mut tracks = BTreeMap::<String, Vec<&SpeakerTurn>>::new();

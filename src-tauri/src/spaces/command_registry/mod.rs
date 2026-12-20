@@ -46,7 +46,6 @@ pub(super) fn handler() -> impl Fn(Invoke<tauri::Wry>) -> bool + Send + Sync + '
     }
 }
 
-#[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) fn all_command_names() -> Vec<&'static str> {
     let workspace: &[&str] = knovum_workspace_commands!(command_names);
     let knowledge: &[&str] = knovum_knowledge_commands!(command_names);

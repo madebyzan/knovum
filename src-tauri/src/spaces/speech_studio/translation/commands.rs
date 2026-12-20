@@ -6,7 +6,6 @@ use super::{
     repository, WORKFLOW,
 };
 use crate::{
-    ai::{contracts::ExecutionCapability, settings},
     foundation::app_error::AppError,
     spaces::{
         authorization::{create_grant, local_user_grant, RunScope},
@@ -14,6 +13,7 @@ use crate::{
         runs::{create_run_in_transaction, NewRun, RunKind, RunObservation},
     },
 };
+use knovum_ai::{contracts::ExecutionCapability, settings};
 
 #[tauri::command]
 pub async fn translate_video_dubbing(
@@ -29,7 +29,7 @@ async fn translate_video_dubbing_impl(
 ) -> Result<RunObservation, AppError> {
     repository::validate_request(&request)?;
     let mut target = settings::resolve(
-        &app,
+        &crate::ai::runtime(&app),
         request.execution_target.clone(),
         ExecutionCapability::TextGeneration,
     )?;

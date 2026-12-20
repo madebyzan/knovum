@@ -7,9 +7,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::{node::required_string, picture, RunEnrichmentJobRequest};
 use crate::{
-    ai::local_runtime::image::{compute::ImageTensor, text_recognition},
     foundation::{app_error::AppError, blocking},
-    local_resources::{model_catalog::LocalModelId, model_preparation},
     spaces::{
         assets::image_tensors,
         assets::{
@@ -24,6 +22,8 @@ use crate::{
         knowledge::indexing::{self, KnowledgeChunkInput},
     },
 };
+use knovum_ai::local_runtime::image::{compute::ImageTensor, text_recognition};
+use knovum_local_resources::{model_catalog::LocalModelId, model_preparation};
 
 /// Past this a source is shrunk rather than refused: no text worth reading needs more pixels, and
 /// the bound keeps every tensor inside what the worker admits.
@@ -39,8 +39,8 @@ pub(super) async fn run(
     let revision = request.source_revision.as_str();
     let job_id = request.job_id.as_str();
     let prepared = model_preparation::prepare_models_for_job(
-        app,
-        crate::local_resources::preparation::ResourcePreparationTarget::Model {
+        crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(app),
+        knovum_local_resources::preparation::ResourcePreparationTarget::Model {
             model: LocalModelId::PpOcrV6Small,
         },
         &format!("resource:{job_id}"),
@@ -62,9 +62,15 @@ pub(super) async fn run(
             Picture::Resource { path, .. } => authorize_spaces_asset(app, Path::new(path))?,
         };
         let tensor = blocking::run(move || read_source(&path)).await?;
-        let lines =
-            text_recognition::recognize(app, job_id, revision, tensor, &prepared, cancellation)
-                .await?;
+        let lines = text_recognition::recognize(
+            &crate::ai::runtime(app),
+            job_id,
+            revision,
+            tensor,
+            &prepared,
+            cancellation,
+        )
+        .await?;
         chunks.extend(passages(
             source,
             &super::recognition_reading::text(&lines),

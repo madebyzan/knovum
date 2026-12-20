@@ -130,7 +130,7 @@ pub(super) fn render(
     let filter = format!(
         "aresample={SAMPLE_RATE},{tempo}apad,atrim=end_sample={samples},afade=t=out:st={fade_start:.9}:d={fade:.9},aformat=sample_fmts=flt:channel_layouts=mono"
     );
-    crate::media::ffmpeg::run(
+    knovum_media::media::ffmpeg::run(
         Command::new(ffmpeg)
             .args(["-hide_banner", "-loglevel", "error", "-nostdin", "-n", "-i"])
             .arg(source)

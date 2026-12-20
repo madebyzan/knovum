@@ -1,8 +1,6 @@
 use super::*;
-use crate::ai::{
-    contracts::ExecutionCapability,
-    tasks::completion::tests::{agent_target, ExecutorSpy},
-};
+use crate::spaces::test_fixtures::{agent_target, ExecutorSpy};
+use knovum_ai::contracts::ExecutionCapability;
 #[tokio::test]
 async fn agent_only_visual_uses_prepared_input_without_model_transport() {
     let data = serde_json::json!({"kind":"image","title":"Picture","fileName":"picture.png","assetPath":"/assets/picture.png","sourceRevision":"original-source"});

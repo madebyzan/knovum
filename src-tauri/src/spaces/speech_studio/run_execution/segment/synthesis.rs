@@ -1,16 +1,13 @@
-use crate::{
-    ai::local_runtime::{admission::Priority, speech},
-    spaces::{
-        runs::AttemptClaim,
-        speech_studio::{
-            contracts::{SpeechSegmentExecution, VoiceExecution},
-            execution::{
-                parse_config, synthesis_params, DurationFit, PreparedSynthesis, SynthesisAttempt,
-                Take,
-            },
+use crate::spaces::{
+    runs::AttemptClaim,
+    speech_studio::{
+        contracts::{SpeechSegmentExecution, VoiceExecution},
+        execution::{
+            parse_config, synthesis_params, DurationFit, PreparedSynthesis, SynthesisAttempt, Take,
         },
     },
 };
+use knovum_ai::local_runtime::{admission::Priority, speech};
 use knovum_inference_contracts::speech_wire::MIN_DURATION_SCALE;
 
 /// Synthesizes one line. A line without a physical video window renders once at the voice

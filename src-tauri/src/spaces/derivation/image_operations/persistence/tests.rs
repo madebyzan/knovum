@@ -8,14 +8,11 @@ use super::super::{
     contracts::{DeriveImageRequest, ImageExecutionTarget, ImageOperation},
     output::CanonicalImage,
 };
-use crate::{
-    local_resources::model_catalog::LocalModelId,
-    spaces::{
-        commands::nodes::contracts::InsertNodesRequest, db,
-        derivation::contracts::ExecutionAuthority, enrichment::jobs::revision::visual_revision,
-        knowledge::revision, structure::repository,
-    },
+use crate::spaces::{
+    commands::nodes::contracts::InsertNodesRequest, db, derivation::contracts::ExecutionAuthority,
+    enrichment::jobs::revision::visual_revision, knowledge::revision, structure::repository,
 };
+use knovum_local_resources::model_catalog::LocalModelId;
 
 async fn fixture() -> (SqlitePool, DeriveImageRequest, Value) {
     let pool = crate::spaces::derivation::tests::running_action_pool("job").await;
@@ -152,7 +149,7 @@ async fn selection_extraction_publishes_a_photo_without_depth_metadata() {
     let model = LocalModelId::MobileSam;
     request.operation = ImageOperation::ExtractSelection {
         selection: super::super::contracts::ImageSelection {
-            points: vec![crate::ai::contracts::image_compute::ImageSelectionPoint {
+            points: vec![knovum_ai::contracts::image_compute::ImageSelectionPoint {
                 x: 0.5,
                 y: 0.5,
                 foreground: true,

@@ -1,5 +1,6 @@
 use super::{ImageOperation, ImageOperationCapability};
-use crate::{ai::contracts::TaskTarget, local_resources::model_catalog::LocalModelId};
+use knovum_ai::contracts::TaskTarget;
+use knovum_local_resources::model_catalog::LocalModelId;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -27,7 +28,7 @@ pub enum ImageExecutionTarget {
 pub struct ImageOperationTargetOption {
     pub execution: ImageExecutionTarget,
     pub label: String,
-    pub capability: crate::local_resources::model_catalog::LocalModelCapability,
+    pub capability: knovum_local_resources::model_catalog::LocalModelCapability,
     pub availability: ImageOperationCapability,
     pub selected: bool,
     pub maximum_side: Option<u32>,
@@ -47,8 +48,8 @@ pub struct ImageTransformParameters {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(export_to = "spaces/")]
 pub struct ImageSelection {
-    pub points: Vec<crate::ai::contracts::image_compute::ImageSelectionPoint>,
-    pub box_rect: Option<crate::ai::contracts::image_compute::ImageSelectionRect>,
+    pub points: Vec<knovum_ai::contracts::image_compute::ImageSelectionPoint>,
+    pub box_rect: Option<knovum_ai::contracts::image_compute::ImageSelectionRect>,
     pub strokes: Vec<super::MaskStroke>,
 }
 
@@ -96,8 +97,8 @@ impl ImageSelection {
 
 pub(crate) fn local_capability(
     operation: &ImageOperation,
-) -> Option<crate::local_resources::model_catalog::LocalModelCapability> {
-    use crate::local_resources::model_catalog::LocalModelCapability as C;
+) -> Option<knovum_local_resources::model_catalog::LocalModelCapability> {
+    use knovum_local_resources::model_catalog::LocalModelCapability as C;
     match operation {
         ImageOperation::Upscale { .. } => Some(C::ImageUpscaling),
         ImageOperation::RemoveObject { .. } | ImageOperation::RemoveSelectedObject { .. } => {

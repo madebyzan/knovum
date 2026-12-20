@@ -15,7 +15,7 @@ async fn frozen_execution_preserves_image_input_and_space_snapshot() {
         conversation_id: None,
         branch_id: None,
         prompt: "Describe this image".into(),
-        target: crate::ai::contracts::ModelTargetSelection::Model {
+        target: knovum_ai::contracts::ModelTargetSelection::Model {
             connection_id: "connection".into(),
             model_id: "vision-model".into(),
             temperature: 0.0,
@@ -52,15 +52,15 @@ async fn frozen_execution_preserves_image_input_and_space_snapshot() {
             },
         ],
     }];
-    let target = crate::ai::contracts::ModelExecutionTarget {
+    let target = knovum_ai::contracts::ModelExecutionTarget {
         provider: "openai".into(),
         model: "frozen-vision-model".into(),
         base_url: "https://api.example/v1".into(),
         temperature: 0.0,
         secret_key: "credential-reference".into(),
-        capabilities: vec![crate::ai::contracts::ExecutionCapability::VisionUnderstanding],
+        capabilities: vec![knovum_ai::contracts::ExecutionCapability::VisionUnderstanding],
     };
-    let profile = crate::ai::models::profile::ModelProfile {
+    let profile = knovum_ai::models::profile::ModelProfile {
         max_input_tokens: Some(65_536),
         max_output_tokens: Some(4096),
     };

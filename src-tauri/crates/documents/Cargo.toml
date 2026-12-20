@@ -1,0 +1,68 @@
+[package]
+name = "knovum-documents"
+version = "0.1.0"
+publish = false
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+knovum-foundation-core = { workspace = true }
+base64 = { workspace = true }
+docx-rs = { version = "=0.4.22", default-features = false, features = ["image"] }
+fontdb = { workspace = true }
+hex = { workspace = true }
+image = { workspace = true, features = ["png", "jpeg", "bmp", "tiff", "webp"] }
+infer = { workspace = true }
+log = { workspace = true }
+office_oxide = { version = "=0.1.16", default-features = false }
+pdf-inspector = { version = "=1.27.2", default-features = false }
+percent-encoding = { workspace = true }
+pulldown-cmark = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+typst-as-lib = { version = "=0.17.0", default-features = false, features = ["typst-kit-fonts"] }
+typst-layout = "=0.15.1"
+typst-pdf = "=0.15.1"
+unicode-segmentation = { workspace = true }
+unicode-width = { workspace = true }
+uuid = { workspace = true }
+zip = { workspace = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = [
+  "std",
+  "CFCGTypes",
+  "CFData",
+  "CFString",
+  "CFURL",
+  "objc2",
+] }
+objc2-core-graphics = { version = "=0.3.2", default-features = false, features = [
+  "std",
+  "CGBitmapContext",
+  "CGColorSpace",
+  "CGContext",
+  "CGDataProvider",
+  "CGImage",
+  "CGPDFDocument",
+  "CGPDFPage",
+  "CGAffineTransform",
+] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+dunce = { workspace = true }
+windows = { version = "0.62.2", features = [
+  "Data_Pdf",
+  "Foundation",
+  "Storage",
+  "Storage_Streams",
+  "Graphics_Imaging",
+  "Win32_System_WinRT",
+] }
+
+[lints]
+workspace = true

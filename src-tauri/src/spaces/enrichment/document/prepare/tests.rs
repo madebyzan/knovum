@@ -1,6 +1,6 @@
 use super::covered;
-use crate::documents::extraction::coverage::{MAX_COVERED_PAGES, MAX_COVERED_VISUALS};
-use crate::documents::{
+use knovum_documents::extraction::coverage::{MAX_COVERED_PAGES, MAX_COVERED_VISUALS};
+use knovum_documents::{
     extraction::{pdf::PdfDocumentContent, pdf_visuals::PdfVisual},
     pdf_input::{PdfInput, PdfRecognitionReason, PdfRegion},
 };

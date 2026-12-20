@@ -21,7 +21,7 @@ pub struct VideoDubbingOutputConfig {
     pub preserve_original_outside_dialogue: bool,
     pub source_dialogue_intervals: Vec<SourceDialogueInterval>,
     pub retain_original_track: bool,
-    pub auto_background_separation_model: crate::local_resources::model_catalog::LocalModelId,
+    pub auto_background_separation_model: knovum_local_resources::model_catalog::LocalModelId,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
@@ -97,7 +97,7 @@ pub(crate) fn validate(config: &VideoDubbingOutputConfig) -> Result<(), String> 
         })?;
     separation::validate(config)?;
     if let Some(translation) = &config.translation {
-        crate::ai::tasks::translation::validate_target(&translation.target_language)
+        knovum_ai::tasks::translation::validate_target(&translation.target_language)
             .map_err(|error| error.to_string())?;
         if !canonical_uuid(&translation.run_id)
             || translation.provider.trim().is_empty()

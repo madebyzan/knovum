@@ -4,17 +4,17 @@ use std::time::Duration;
 use tokio::sync::{Mutex, OnceCell};
 
 use crate::{
-    ai::{
-        contracts::{ModelExecutionTarget, TaskExecutionTarget},
-        tasks::{
-            self,
-            translation::{self, BatchLineInput},
-        },
-    },
     foundation::app_error::AppError,
     spaces::{
         db,
         runs::{record_usage, AttemptClaim},
+    },
+};
+use knovum_ai::{
+    contracts::{ModelExecutionTarget, TaskExecutionTarget},
+    tasks::{
+        self,
+        translation::{self, BatchLineInput},
     },
 };
 
@@ -116,7 +116,7 @@ impl BatchCoordinator {
         .map_err(|e| e.to_string())?;
 
         let output = tasks::completion::complete(
-            app,
+            &crate::ai::runtime(app),
             TaskExecutionTarget::Model(target.clone()),
             task_input,
             claim.cancellation.clone(),

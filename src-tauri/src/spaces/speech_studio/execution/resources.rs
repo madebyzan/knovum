@@ -1,14 +1,12 @@
-use crate::{
-    ai::{
-        contracts::runtime::RuntimeDeviceProfile,
-        local_runtime::{device_profiles, speech},
-    },
-    local_resources::{
-        model_preparation::{self, PreparedModels, PreparedVoiceModel},
-        preparation_progress::ResourcePreparationProgress,
-    },
+use knovum_ai::{
+    contracts::runtime::RuntimeDeviceProfile,
+    local_runtime::{device_profiles, speech},
 };
 use knovum_inference_contracts::speech_wire::SpeechSynthesizeParams;
+use knovum_local_resources::{
+    model_preparation::{self, PreparedModels, PreparedVoiceModel},
+    preparation_progress::ResourcePreparationProgress,
+};
 use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
@@ -37,8 +35,8 @@ pub(crate) async fn prepare_synthesis(
         }
         return Ok(PreparedSynthesis::MossNano(
             model_preparation::prepare_models_for_job(
-                app,
-                crate::local_resources::preparation::ResourcePreparationTarget::SpeechSynthesis,
+                crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(app),
+                knovum_local_resources::preparation::ResourcePreparationTarget::SpeechSynthesis,
                 job_id,
                 title,
                 cancellation,
@@ -48,7 +46,7 @@ pub(crate) async fn prepare_synthesis(
         ));
     }
     let model = model_preparation::prepare_voice_for_job(
-        app,
+        crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(app),
         model_spec_id,
         job_id,
         title,
@@ -73,7 +71,7 @@ impl PreparedSynthesis {
         match self {
             Self::MossNano(model) => {
                 speech::synthesize(
-                    app,
+                    &crate::ai::runtime(app),
                     model,
                     super::moss_nano_device_profile(),
                     params,
@@ -82,7 +80,14 @@ impl PreparedSynthesis {
                 .await
             }
             Self::Voice { model, profile } => {
-                speech::synthesize_voice(app, model, profile.clone(), params, execution).await
+                speech::synthesize_voice(
+                    &crate::ai::runtime(app),
+                    model,
+                    profile.clone(),
+                    params,
+                    execution,
+                )
+                .await
             }
         }
     }
@@ -100,7 +105,9 @@ pub(in crate::spaces::speech_studio) async fn synthesis_device_profile(
         }
         "moss_nano" => Err("runtime_mismatch: MOSS engine and model specification differ".into()),
         _ => {
-            let runtime = crate::local_resources::runtimes::inference::resolve(app)?;
+            let runtime = knovum_local_resources::runtimes::inference::resolve(
+                &crate::foundation::tauri_paths::TauriAppPaths(app),
+            )?;
             device_profiles::voice::profile(&runtime, model_spec_id, cancellation).await
         }
     }

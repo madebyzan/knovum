@@ -11,12 +11,12 @@ use super::{ass, filter_graph, report, start::VideoEditSource, VideoEditProgress
 use crate::{
     foundation::scratch_file::ScratchFile,
     foundation::subprocess,
-    local_resources::tools,
     spaces::{
         assets::asset_directory,
         derivation::video_output::{self, RenderedVideo},
     },
 };
+use knovum_local_resources::tools;
 
 pub(super) fn render(
     app: &tauri::AppHandle,
@@ -25,7 +25,8 @@ pub(super) fn render(
     cancellation: &CancellationToken,
 ) -> Result<RenderedVideo, String> {
     report(progress, "preparingVideoEdit", 8)?;
-    let ffmpeg = tools::resolve_ffmpeg(app)?.ok_or("FFmpeg is required to render a video edit")?;
+    let ffmpeg = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(app))?
+        .ok_or("FFmpeg is required to render a video edit")?;
     let directory = asset_directory(app)?;
     let output = ScratchFile::new(directory.join(format!("edited-{}.mp4", Uuid::new_v4())));
     let project = &source.project;
@@ -80,7 +81,7 @@ pub(super) fn render(
         ]
         .map(str::to_owned),
     );
-    let encoder = crate::media::ffmpeg::platform_h264_encoder()?;
+    let encoder = knovum_media::media::ffmpeg::platform_h264_encoder()?;
     args.extend(
         [
             "-c:v",

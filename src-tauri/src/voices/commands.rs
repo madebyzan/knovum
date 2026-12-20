@@ -1,9 +1,7 @@
-use crate::{
-    foundation::app_error::AppError,
-    media::{
-        preset_voices::{self, PresetVoice},
-        speech_voice::{CreatePresetVoiceRequest, VoiceLibraryRevision},
-    },
+use crate::foundation::app_error::AppError;
+use knovum_media::media::{
+    preset_voices::{self, PresetVoice},
+    speech_voice::{CreatePresetVoiceRequest, VoiceLibraryRevision},
 };
 
 #[tauri::command]

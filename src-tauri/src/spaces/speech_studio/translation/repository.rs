@@ -22,7 +22,7 @@ pub(super) struct ActiveProject {
 pub(super) fn validate_request(request: &TranslateVideoDubbingRequest) -> Result<(), String> {
     require_canonical_uuid(&request.job_id, "Video translation request identity")?;
     require_canonical_uuid(&request.project_id, "Speech project identity")?;
-    crate::ai::tasks::translation::validate_target(&request.target_language)
+    knovum_ai::tasks::translation::validate_target(&request.target_language)
         .map_err(|error| error.to_string())?;
     if request.expected_revision < 1 {
         return Err("Video translation requires a current project revision".into());

@@ -2,10 +2,8 @@ use std::{path::PathBuf, sync::LazyLock};
 
 use tokio_util::sync::CancellationToken;
 
-use crate::{
-    file_inspection::ResourceClassification,
-    foundation::job_registry::{JobAdmissionReservation, JobRegistry},
-};
+use crate::foundation::job_registry::{JobAdmissionReservation, JobRegistry};
+use knovum_media::file_inspection::ResourceClassification;
 
 #[derive(Clone)]
 pub struct PendingImport {

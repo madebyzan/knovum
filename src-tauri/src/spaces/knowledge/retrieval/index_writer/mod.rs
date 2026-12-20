@@ -1,20 +1,16 @@
 use std::fmt;
 
-use arrow_array::RecordBatchIterator;
-use lancedb::Connection;
+use knovum_vector_index::{IndexedKnowledgeChunk, KnowledgeVectorIndex};
 use serde::Deserialize;
 use sqlx::SqlitePool;
 use tauri::{AppHandle, Runtime};
 
-use crate::spaces::db;
+use crate::{foundation::tauri_paths::TauriAppPaths, spaces::db};
 
 use super::{
-    arrow_batch::records_to_batch,
     chunk_loader::{load_indexed_chunks, write_index_markers, EmbeddingSource},
     generation::{self, IndexGeneration},
     invalidation_outbox,
-    lancedb_store::connect_retrieval_db,
-    schema::TABLE_KNOWLEDGE_CHUNKS,
 };
 
 const MAX_EMBEDDING_BATCH: usize = 64;
@@ -55,13 +51,13 @@ pub(crate) async fn upsert_embeddings<R: Runtime>(
     embeddings: Vec<KnowledgeEmbeddingInput>,
 ) -> Result<usize, PublishError> {
     let pool = db::pool(&app).await?;
-    let index = connect_retrieval_db(&app).await?;
+    let index = KnowledgeVectorIndex::connect_cached(&TauriAppPaths(&app)).await?;
     publish_embeddings(pool, &index, embeddings).await
 }
 
 pub(super) async fn publish_embeddings(
     pool: &SqlitePool,
-    index: &Connection,
+    index: &KnowledgeVectorIndex,
     embeddings: Vec<KnowledgeEmbeddingInput>,
 ) -> Result<usize, PublishError> {
     validate_batch(&embeddings)?;
@@ -86,36 +82,8 @@ pub(super) async fn publish_embeddings(
     // SQLite is never held across LanceDB I/O.
     let written = chunks.len();
     let dimensions = chunks[0].dimensions;
-    let batch = records_to_batch(&chunks, dimensions)?;
     let _lance_guard = invalidation_outbox::acquire_lance_write_lock().await;
-    let existing = index
-        .table_names()
-        .execute()
-        .await
-        .map_err(|error| format!("Failed to inspect LanceDB retrieval tables: {error}"))?;
-    if existing.iter().any(|name| name == TABLE_KNOWLEDGE_CHUNKS) {
-        let table = index
-            .open_table(TABLE_KNOWLEDGE_CHUNKS)
-            .execute()
-            .await
-            .map_err(|error| format!("Failed to open LanceDB knowledge index: {error}"))?;
-        let schema = batch.schema();
-        let data = RecordBatchIterator::new(vec![Ok(batch)], schema);
-        let mut upsert = table.merge_insert(&["generation_id", "chunk_id"]);
-        upsert
-            .when_matched_update_all(None)
-            .when_not_matched_insert_all();
-        upsert
-            .execute(Box::new(data))
-            .await
-            .map_err(|error| format!("Failed to upsert LanceDB knowledge index rows: {error}"))?;
-    } else {
-        index
-            .create_table(TABLE_KNOWLEDGE_CHUNKS, batch)
-            .execute()
-            .await
-            .map_err(|error| format!("Failed to create LanceDB knowledge table: {error}"))?;
-    }
+    index.upsert_chunks(&chunks, dimensions).await?;
     let mut tx = db::begin_write(pool).await?;
     generation::require_writable(&mut tx, &generation).await?;
     if let Err(stale) = verify_chunks_still_current(&mut tx, &chunks).await {
@@ -141,7 +109,7 @@ pub(super) async fn publish_embeddings(
 
 async fn verify_chunks_still_current(
     tx: &mut sqlx::Transaction<'_, sqlx::Sqlite>,
-    chunks: &[super::schema::IndexedKnowledgeChunk],
+    chunks: &[IndexedKnowledgeChunk],
 ) -> Result<(), PublishError> {
     let chunk_ids: Vec<&str> = chunks.iter().map(|chunk| chunk.chunk_id.as_str()).collect();
     let rows: Vec<(String, String)> = sqlx::query_as(

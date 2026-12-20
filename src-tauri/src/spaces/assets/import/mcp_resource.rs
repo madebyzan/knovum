@@ -1,9 +1,7 @@
 use crate::foundation::app_error::{AppError, AppResult};
-use crate::{
-    extensions::{contracts::McpResourceSelection, mcp::browsing},
-    spaces::knowledge::contracts::ExternalContentSource,
-};
+use crate::spaces::knowledge::contracts::ExternalContentSource;
 use base64::Engine;
+use knovum_extensions::{contracts::McpResourceSelection, mcp::browsing};
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
 
@@ -47,9 +45,14 @@ async fn stage_mcp_resource_import_impl(
     content_digest: String,
     content_index: usize,
 ) -> AppResult<PreparedMcpResourceImport> {
-    let read =
-        browsing::read_resource(&app, &connection_id, &revision, &catalog_digest, &selection)
-            .await?;
+    let read = browsing::read_resource(
+        &crate::extensions::runtime(&app),
+        &connection_id,
+        &revision,
+        &catalog_digest,
+        &selection,
+    )
+    .await?;
     if read.digest != content_digest {
         return Err(AppError::invalid(
             "mcp-resource-content-changed-review-before-import",

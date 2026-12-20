@@ -17,7 +17,7 @@ use crate::spaces::assets;
 pub fn write_preview<R: Runtime>(
     app: &AppHandle<R>,
     job_id: &str,
-    audio: crate::ai::local_runtime::speech::SynthesizedAudio,
+    audio: knovum_ai::local_runtime::speech::SynthesizedAudio,
 ) -> Result<SpeechAudioOutput, String> {
     validate_audio_payload(&audio)?;
     let directory = app
@@ -64,7 +64,7 @@ pub fn segment_path<R: Runtime>(
 
 pub fn publish_segment(
     path: &Path,
-    audio: &crate::ai::local_runtime::speech::SynthesizedAudio,
+    audio: &knovum_ai::local_runtime::speech::SynthesizedAudio,
 ) -> Result<PathBuf, String> {
     validate_audio_payload(audio)?;
     let directory = path
@@ -83,7 +83,7 @@ pub fn publish_segment(
 }
 
 pub(super) fn validate_synthesized_audio(
-    audio: &crate::ai::local_runtime::speech::SynthesizedAudio,
+    audio: &knovum_ai::local_runtime::speech::SynthesizedAudio,
 ) -> Result<(), String> {
     validate_audio_payload(audio)
 }
@@ -166,9 +166,9 @@ pub(crate) fn hash_file(path: &Path) -> Result<String, String> {
 }
 
 fn validate_audio_payload(
-    audio: &crate::ai::local_runtime::speech::SynthesizedAudio,
+    audio: &knovum_ai::local_runtime::speech::SynthesizedAudio,
 ) -> Result<(), String> {
-    let metadata = crate::media::wav::inspect(std::io::Cursor::new(&audio.bytes))
+    let metadata = knovum_media::media::wav::inspect(std::io::Cursor::new(&audio.bytes))
         .map_err(|cause| format!("invalid_output: {cause}"))?;
     let expected = super::audio_format::WavPrecision::Float32.spec(audio.sample_rate, 1);
     if audio.sample_count == 0

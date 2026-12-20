@@ -1,7 +1,6 @@
 use super::{contracts::ImageSelection, local, source};
-use crate::{
-    foundation::app_error::AppError, local_resources::model_catalog::LocalModelId, spaces::db,
-};
+use crate::{foundation::app_error::AppError, spaces::db};
+use knovum_local_resources::model_catalog::LocalModelId;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::AppHandle;
@@ -44,7 +43,7 @@ async fn preview_image_selection_impl(
     if request.model.image_spec()? != request.spec_id {
         return Err("Selection model specification changed".into());
     }
-    let (cancellation, _lease) = crate::ai::executions::acquire(request.id.clone())?;
+    let (cancellation, _lease) = knovum_ai::executions::acquire(request.id.clone())?;
     let path = source_path(&app, &request).await?;
     let rendered = crate::foundation::blocking::run({
         let app = app.clone();
@@ -54,7 +53,7 @@ async fn preview_image_selection_impl(
             let path =
                 crate::spaces::assets::authorize_spaces_asset(&app, std::path::Path::new(&path))?;
             crate::foundation::file_revision::verify_content_revision(&path, &revision)?;
-            let rendered = crate::images::render_source_png(&path, &edit)?;
+            let rendered = knovum_media::images::render_source_png(&path, &edit)?;
             crate::foundation::file_revision::verify_content_revision(&path, &revision)?;
             Ok::<_, String>(rendered)
         }

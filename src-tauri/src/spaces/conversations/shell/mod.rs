@@ -15,7 +15,8 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Manager};
 
-use crate::{ai::contracts::ModelToolDefinition, extensions::contracts::McpToolPolicy};
+use knovum_ai::contracts::ModelToolDefinition;
+use knovum_extensions::contracts::McpToolPolicy;
 
 mod output;
 mod platform;

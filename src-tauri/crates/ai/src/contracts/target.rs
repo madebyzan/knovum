@@ -1,0 +1,54 @@
+//! The resolved target an execution runs against: which provider, model and
+//! credentials, already filled in so an execution never resolves them again.
+
+use serde::{Deserialize, Serialize};
+
+use crate::contracts::ProviderKind;
+use knovum_foundation_core::app_error::{AppError, AppResult};
+
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, ts_rs::TS)]
+#[ts(export_to = "ai/")]
+#[serde(
+    tag = "type",
+    rename_all = "snake_case",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+pub enum ModelTargetSelection {
+    Model {
+        connection_id: String,
+        model_id: String,
+        temperature: f64,
+    },
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ModelExecutionTarget {
+    pub provider: String,
+    pub model: String,
+    pub base_url: String,
+    pub temperature: f64,
+    pub secret_key: String,
+    pub capabilities: Vec<crate::contracts::ExecutionCapability>,
+}
+
+impl ModelExecutionTarget {
+    pub fn model_provider_kind(&self) -> AppResult<ProviderKind> {
+        ProviderKind::parse(&self.provider).ok_or_else(|| {
+            AppError::unsupported(format!("Unsupported AI provider: {}", self.provider))
+        })
+    }
+
+    pub fn provider(&self) -> &str {
+        &self.provider
+    }
+
+    pub fn model(&self) -> &str {
+        &self.model
+    }
+
+    pub fn temperature(&self) -> Option<f64> {
+        Some(self.temperature)
+    }
+}

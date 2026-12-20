@@ -27,7 +27,7 @@ pub(super) struct NewBuiltinAgentTask<'a> {
     pub conversation_id: &'a str,
     pub branch_id: &'a str,
     pub grant_id: &'a str,
-    pub model_binding: &'a crate::ai::contracts::ModelTargetSelection,
+    pub model_binding: &'a knovum_ai::contracts::ModelTargetSelection,
     pub catalog_digest: &'a str,
     pub session: &'a crate::spaces::conversations::execution::session::Session,
 }
@@ -48,14 +48,15 @@ pub async fn start(
     )
     .await?;
     let capability = if context.requires_vision() {
-        crate::ai::contracts::ExecutionCapability::VisionUnderstanding
+        knovum_ai::contracts::ExecutionCapability::VisionUnderstanding
     } else {
-        crate::ai::contracts::ExecutionCapability::TextGeneration
+        knovum_ai::contracts::ExecutionCapability::TextGeneration
     };
+    let ai_rt = crate::ai::runtime(&app);
     let target =
-        crate::ai::settings::resolve_builtin_agent(&app, request.target.clone(), capability)?;
+        knovum_ai::settings::resolve_builtin_agent(&ai_rt, request.target.clone(), capability)?;
     let profile =
-        crate::ai::models::profile::resolve(&app, target.model_provider_kind()?, &target.model)
+        knovum_ai::models::profile::resolve(&ai_rt, target.model_provider_kind()?, &target.model)
             .await;
     let mut catalog = tools::project()?;
     let local_tools = catalog
@@ -63,9 +64,13 @@ pub async fn start(
         .iter()
         .map(|tool| tool.name.clone())
         .collect::<Vec<_>>();
-    let extensions =
-        crate::extensions::snapshots::prepare(&app, &request.extensions, &local_tools, None)
-            .await?;
+    let extensions = knovum_extensions::snapshots::prepare(
+        &crate::extensions::runtime(&app),
+        &request.extensions,
+        &local_tools,
+        None,
+    )
+    .await?;
     let snapshot_id = extensions.id.clone();
     let started = async {
         catalog.extend(&extensions)?;
@@ -137,7 +142,8 @@ pub async fn start(
     }
     .await;
     if started.is_err() {
-        crate::extensions::reclamation::release(&app, &snapshot_id).await?;
+        knovum_extensions::reclamation::release(&crate::extensions::runtime(&app), &snapshot_id)
+            .await?;
     }
     started.map_err(AppError::from)
 }

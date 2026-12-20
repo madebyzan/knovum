@@ -10,7 +10,8 @@ use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
 use super::{media_source, PrepareVideoEditProxyRequest};
-use crate::{foundation::blocking, foundation::subprocess, local_resources::tools};
+use crate::{foundation::blocking, foundation::subprocess};
+use knovum_local_resources::tools;
 
 const CANCELLED: &str = "VIDEO_EDIT_PREPARATION_CANCELLED";
 /// Identity of the proxy recipe below; changing the recipe invalidates previously cached proxies.
@@ -57,8 +58,8 @@ fn generate(
     if output.metadata().is_ok_and(|metadata| metadata.len() > 0) {
         return Ok(output.to_string_lossy().into_owned());
     }
-    let ffmpeg =
-        tools::resolve_ffmpeg(app)?.ok_or("FFmpeg is required to prepare video editing")?;
+    let ffmpeg = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(app))?
+        .ok_or("FFmpeg is required to prepare video editing")?;
     let temporary = output.with_extension(format!("{}.tmp.mp4", Uuid::new_v4()));
     if let Err(error) = encode_proxy(&ffmpeg, source, &temporary, cancellation) {
         let _ = fs::remove_file(&temporary);

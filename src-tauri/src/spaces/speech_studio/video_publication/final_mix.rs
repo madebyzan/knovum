@@ -123,7 +123,7 @@ pub(super) fn mix_final(
         .arg(filter)
         .args(["-map", "[out]", "-c:a", "pcm_f32le", "-f", "wav"])
         .arg(output);
-    crate::media::ffmpeg::run(
+    knovum_media::media::ffmpeg::run(
         &mut command,
         cancellation,
         "FFmpeg could not mix video dubbing audio",

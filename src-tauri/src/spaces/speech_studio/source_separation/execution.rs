@@ -14,13 +14,13 @@ use crate::spaces::speech_studio::{
     asset_publication, run_execution, video_config::SpeechMediaSource,
 };
 use crate::{
-    ai::local_runtime::separation::{SeparatedAudio, SeparationTargets},
     foundation::app_error::AppError,
     spaces::{
         db,
         runs::{AttemptClaim, StepOutcome},
     },
 };
+use knovum_ai::local_runtime::separation::{SeparatedAudio, SeparationTargets};
 
 pub(crate) async fn execute(
     app: &tauri::AppHandle,

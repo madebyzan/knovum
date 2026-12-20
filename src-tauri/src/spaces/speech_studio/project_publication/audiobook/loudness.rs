@@ -8,10 +8,8 @@ use super::super::encoding::{
 };
 use super::{chapter_digest, cleanup, AudiobookInput, LoudnessCheckpoint};
 use crate::spaces::speech_studio::{project_config, publication::hash_file};
-use crate::{
-    local_resources::tools,
-    spaces::{assets, db, runs::AttemptClaim},
-};
+use crate::spaces::{assets, db, runs::AttemptClaim};
+use knovum_local_resources::tools;
 
 pub(in crate::spaces::speech_studio) async fn measure_audiobook<R: Runtime>(
     app: &AppHandle<R>,
@@ -87,7 +85,7 @@ pub(in crate::spaces::speech_studio) async fn measure_audiobook<R: Runtime>(
     fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
     let normalization: Result<LoudnessCheckpoint, String> = async {
         let concat = write_concat_file(&directory, &normalized)?;
-        let ffmpeg = tools::resolve_ffmpeg(app)?
+        let ffmpeg = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(app))?
             .ok_or("The bundled FFmpeg tool is unavailable")?;
         let measure_cancellation = cancellation.clone();
         let measurement = crate::foundation::blocking::run(move || {

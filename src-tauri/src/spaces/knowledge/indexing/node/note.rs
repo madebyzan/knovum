@@ -45,7 +45,7 @@ pub(super) fn note_chunks(
             .cloned()
             .collect::<Vec<_>>()
             .join(" / ");
-        let heading = crate::documents::extraction::text::bounded_utf16_text(&heading, 512);
+        let heading = knovum_documents::extraction::text::bounded_utf16_text(&heading, 512);
         for (part, passage) in indexing::split_passages_with_offsets(&text)
             .into_iter()
             .enumerate()

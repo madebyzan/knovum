@@ -3,14 +3,12 @@ mod raster;
 mod selection;
 
 use super::{contracts::ImageOperation, output::CanonicalImage, source::SourceImage};
-use crate::{
-    ai::local_runtime::image::compute::{
-        self, ImageComputeRequest, ImageTensor, ImageTensorOperation,
-    },
-    foundation::app_error::AppError,
-    local_resources::{
-        model_catalog::LocalModelId, model_preparation, models::snapshots::SnapshotKind,
-    },
+use crate::foundation::app_error::AppError;
+use knovum_ai::local_runtime::image::compute::{
+    self, ImageComputeRequest, ImageTensor, ImageTensorOperation,
+};
+use knovum_local_resources::{
+    model_catalog::LocalModelId, model_preparation, models::snapshots::SnapshotKind,
 };
 pub(super) use selection::preview;
 use sha2::Digest;
@@ -110,7 +108,7 @@ async fn infer(
         return Err("Image operation requires a complete image snapshot".into());
     };
     let prepared = model_preparation::prepare_models_for_job(
-        app,
+        crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(app),
         model.preparation(),
         owner_id,
         "Image processing",
@@ -119,7 +117,7 @@ async fn infer(
     )
     .await?;
     Ok(compute::execute(
-        app,
+        &crate::ai::runtime(app),
         ImageComputeRequest {
             model: variant,
             owner_id: owner_id.into(),

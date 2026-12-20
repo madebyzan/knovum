@@ -39,8 +39,14 @@ pub(super) fn launch(
             ConversationTaskFinishedState::Paused | ConversationTaskFinishedState::Waiting
         );
         if resumable {
-            crate::extensions::mcp::sessions::release(&app, &snapshot_id).await;
-        } else if let Err(error) = crate::extensions::reclamation::release(&app, &snapshot_id).await
+            knovum_extensions::mcp::sessions::release(
+                &crate::extensions::runtime(&app),
+                &snapshot_id,
+            )
+            .await;
+        } else if let Err(error) =
+            knovum_extensions::reclamation::release(&crate::extensions::runtime(&app), &snapshot_id)
+                .await
         {
             log::error!("Agent extension release failed: {error}");
         }

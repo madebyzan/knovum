@@ -1,7 +1,7 @@
 use super::transcript::{
     require_bounded_text, require_safe_timestamp, MAX_SPEAKER_TRACKS, MAX_SPEAKER_TURNS,
 };
-use crate::media::transcript::{MediaTranscript, SpeakerTrack, TranscriptProvenance};
+use knovum_media::media::transcript::{MediaTranscript, SpeakerTrack, TranscriptProvenance};
 use std::collections::HashSet;
 
 pub(super) fn validate_speaker_tracks(

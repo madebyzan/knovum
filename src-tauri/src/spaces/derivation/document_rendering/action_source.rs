@@ -3,10 +3,10 @@ use tauri::AppHandle;
 
 use super::action::RenderDocumentRequest;
 use crate::{
-    documents::generation::{document::DocumentSource, input::DocumentInput},
     foundation::app_error::AppError,
     spaces::{db, knowledge::grounding},
 };
+use knovum_documents::generation::{document::DocumentSource, input::DocumentInput};
 
 pub(super) struct CarriedGroundedDocument {
     pub(super) citations: Value,
@@ -30,7 +30,7 @@ pub(super) async fn load_source(
         let doc_format = request.format.document_format();
         let images = if matches!(
             doc_format,
-            crate::documents::generation::DocumentFormat::Text
+            knovum_documents::generation::DocumentFormat::Text
         ) {
             vec![]
         } else {

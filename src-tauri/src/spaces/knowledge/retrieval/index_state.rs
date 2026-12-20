@@ -2,7 +2,8 @@ use serde::Serialize;
 use sqlx::SqlitePool;
 use tauri::{AppHandle, Runtime};
 
-use crate::{ai::capabilities::embedding, spaces::db};
+use crate::spaces::db;
+use knovum_ai::capabilities::embedding;
 
 use super::{generation, indexing_control, rebuild};
 

@@ -1,82 +1,71 @@
-pub(crate) mod availability;
-mod connector_lifecycle;
-mod connector_requirements;
-mod connectors;
-mod content;
-pub(crate) mod contracts;
-mod database;
-pub(crate) mod mcp;
+mod connector_commands;
 mod mcp_commands;
-pub(crate) mod mcp_invocation;
-mod mcp_protocol;
-mod plugin_lifecycle;
-mod plugin_packages;
-mod plugins;
-pub(crate) mod reclamation;
-pub(crate) mod recovery;
+mod plugin_commands;
 mod skill_commands;
-mod skills;
-pub(crate) mod snapshots;
 
-use sqlx::SqlitePool;
-use std::{collections::HashMap, sync::Arc};
-use tauri::{plugin::TauriPlugin, Manager, Wry};
-use tokio::sync::{Mutex, OnceCell};
+use std::sync::Arc;
 
-#[derive(Default)]
-pub(crate) struct ExtensionState {
-    shutdown: tokio_util::sync::CancellationToken,
-    database: OnceCell<SqlitePool>,
-    recovery: OnceCell<Result<(), String>>,
-    content_lock: Mutex<()>,
-    sessions: Mutex<mcp::sessions::Sessions>,
-    credential_locks: Mutex<HashMap<String, Arc<Mutex<()>>>>,
-    account_locks: Mutex<HashMap<String, Arc<Mutex<()>>>>,
-    /// The authorization attempt in flight per account, as `(attempt id, the user's cancel)`.
-    authorizations: Mutex<HashMap<String, (String, tokio_util::sync::CancellationToken)>>,
-    oauth_clients: Mutex<
-        HashMap<
-            String,
-            rmcp::transport::auth::AuthClient<
-                crate::extensions::mcp_protocol::http_client::BoundedHttpClient,
-            >,
-        >,
-    >,
+use knovum_extensions::{
+    contracts::PluginOperationStage, plugins::operations::PluginStageObserver, ExtensionRuntime,
+};
+use tauri::{ipc::Channel, plugin::TauriPlugin, AppHandle, Manager, Wry};
+
+use crate::foundation::tauri_paths::{
+    OwnedTauriAppPaths, OwnedTauriMaintenanceGate, OwnedTauriOpener,
+};
+use crate::secrets::HostSecretStore;
+
+pub(crate) fn runtime(app: &AppHandle) -> ExtensionRuntime {
+    app.state::<ExtensionRuntime>().inner().clone()
+}
+
+pub(crate) fn stage_observer(channel: Channel<PluginOperationStage>) -> PluginStageObserver {
+    Arc::new(move |stage| {
+        if let Err(error) = channel.send(stage) {
+            log::debug!("plugin operation observer disconnected: {error}");
+        }
+    })
 }
 
 pub(crate) fn plugin() -> TauriPlugin<Wry> {
     tauri::plugin::Builder::new("extensions")
         .setup(|app, _| {
-            app.manage(ExtensionState::default());
+            app.manage(ExtensionRuntime::new(
+                OwnedTauriAppPaths::shared(app),
+                HostSecretStore::shared(),
+                OwnedTauriOpener::shared(app),
+                OwnedTauriMaintenanceGate::shared(app),
+            ));
             Ok(())
         })
         .on_event(|app, event| {
             if matches!(event, tauri::RunEvent::Ready) {
-                let app = app.clone();
+                let runtime = runtime(app);
                 tauri::async_runtime::spawn(async move {
-                    if let Err(error) = recovery::ready(&app).await {
+                    if let Err(error) = knovum_extensions::recovery::ready(&runtime).await {
                         log::error!("Extension runtime initialization failed: {error}");
                     }
                 });
             }
             if matches!(event, tauri::RunEvent::Exit) {
-                tauri::async_runtime::block_on(shutdown(app));
+                let runtime = runtime(app);
+                tauri::async_runtime::block_on(runtime.shutdown());
             }
         })
         .invoke_handler(tauri::generate_handler![
-            plugins::operations::cancel_plugin_operation,
-            plugin_lifecycle::commands::inspect_plugin_source,
-            plugin_lifecycle::commands::inspect_plugin_update,
-            plugin_lifecycle::commands::install_plugin,
-            plugin_lifecycle::commands::update_plugin,
-            plugin_lifecycle::commands::list_plugin_installations,
-            plugin_lifecycle::commands::enable_plugin,
-            plugin_lifecycle::commands::disable_plugin,
-            plugin_lifecycle::commands::uninstall_plugin,
-            plugins::marketplaces::create_plugin_marketplace,
-            plugins::marketplaces::refresh_plugin_marketplace,
-            plugins::marketplaces::delete_plugin_marketplace,
-            plugins::marketplaces::search_plugins,
+            plugin_commands::cancel_plugin_operation,
+            plugin_commands::inspect_plugin_source,
+            plugin_commands::inspect_plugin_update,
+            plugin_commands::install_plugin,
+            plugin_commands::update_plugin,
+            plugin_commands::list_plugin_installations,
+            plugin_commands::enable_plugin,
+            plugin_commands::disable_plugin,
+            plugin_commands::uninstall_plugin,
+            plugin_commands::create_plugin_marketplace,
+            plugin_commands::refresh_plugin_marketplace,
+            plugin_commands::delete_plugin_marketplace,
+            plugin_commands::search_plugins,
             skill_commands::list_skills,
             skill_commands::read_skill,
             skill_commands::read_skill_file,
@@ -88,38 +77,23 @@ pub(crate) fn plugin() -> TauriPlugin<Wry> {
             skill_commands::enable_skill,
             skill_commands::disable_skill,
             skill_commands::delete_skill,
-            mcp::browsing::read_mcp_resource,
-            mcp::browsing::get_mcp_prompt,
-            connector_lifecycle::server_creation::create_mcp_server,
+            mcp_commands::read_mcp_resource,
+            mcp_commands::get_mcp_prompt,
+            connector_commands::create_mcp_server,
             mcp_commands::create_mcp_connection,
             mcp_commands::update_mcp_connection,
             mcp_commands::list_mcp_connections,
             mcp_commands::check_mcp_connection,
             mcp_commands::delete_mcp_connection,
-            connector_lifecycle::account_commands::list_connector_accounts,
-            connector_lifecycle::definition_commands::list_connector_definitions,
-            connector_lifecycle::definition_commands::update_connector_definition,
-            connector_lifecycle::definition_commands::delete_connector_definition,
-            connector_lifecycle::plugin_configuration::configure_plugin_connector,
-            connector_lifecycle::account_commands::connect_account,
-            connector_lifecycle::account_commands::cancel_connector_authorization,
-            connector_lifecycle::account_commands::disconnect_account,
-            availability::get_availability,
+            connector_commands::list_connector_accounts,
+            connector_commands::list_connector_definitions,
+            connector_commands::update_connector_definition,
+            connector_commands::delete_connector_definition,
+            connector_commands::configure_plugin_connector,
+            connector_commands::connect_account,
+            connector_commands::cancel_connector_authorization,
+            connector_commands::disconnect_account,
+            mcp_commands::get_availability,
         ])
         .build()
 }
-
-pub(crate) fn reserve_plugin_operations_for_maintenance(
-) -> Result<crate::foundation::job_registry::JobAdmissionReservation, String> {
-    plugins::operations::reserve_maintenance()
-}
-
-async fn shutdown(app: &tauri::AppHandle) {
-    let state = app.state::<ExtensionState>();
-    state.shutdown.cancel();
-    mcp::sessions::shutdown(app).await;
-    state.oauth_clients.lock().await.clear();
-}
-
-#[cfg(test)]
-mod tests;

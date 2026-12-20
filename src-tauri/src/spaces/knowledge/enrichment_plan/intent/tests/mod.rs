@@ -116,7 +116,7 @@ fn an_image_is_read_again_when_an_edit_changes_what_it_shows() {
     data["textRecognition"] = json!({ "sourceRevision": shown });
     data["visualKnowledge"] = json!({ "sourceRevision": shown, "description": "A receipt" });
     assert!(owed(&data).is_empty());
-    data["imageEdit"] = crate::images::quarter_turn_edit();
+    data["imageEdit"] = crate::spaces::test_fixtures::quarter_turn_image_edit();
     let edited = visual_revision(&data).unwrap().unwrap();
     assert_ne!(edited, shown, "the rendered picture changed");
     assert_eq!(

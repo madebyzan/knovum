@@ -13,12 +13,12 @@ use super::{
     run_start,
 };
 use crate::{
-    ai::contracts::{execution_profile, runtime::RuntimeDeviceProfile},
     foundation::app_error::AppError,
     spaces::{db, runs::RunObservation},
 };
+use knovum_ai::contracts::{execution_profile, runtime::RuntimeDeviceProfile};
 
-pub(crate) use crate::media::speech_voice::MOSS_NANO_MODEL_SPEC_ID;
+pub(crate) use knovum_media::media::speech_voice::MOSS_NANO_MODEL_SPEC_ID;
 
 #[tauri::command]
 pub async fn generate_speech_project(

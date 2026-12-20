@@ -2,7 +2,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::ImageExecutionTarget;
-use crate::local_resources::model_catalog::{LocalModelCapability, LocalModelId};
+use knovum_local_resources::model_catalog::{LocalModelCapability, LocalModelId};
 
 /// The frozen model each layer pass runs on. The canvas chooses these before the Run starts, so a
 /// split never mixes two choices of one capability and a retry replays the same models.

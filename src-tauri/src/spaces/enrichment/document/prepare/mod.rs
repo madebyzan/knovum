@@ -4,11 +4,11 @@ use std::path::Path;
 use tauri::AppHandle;
 
 use super::resource;
-use crate::documents::extraction::coverage::{
+use knovum_documents::extraction::coverage::{
     DocumentCoverage, DocumentOccurrence, DocumentParser, MAX_COVERED_PAGES, MAX_COVERED_VISUALS,
     MAX_TOTAL_RESOURCE_BYTES,
 };
-use crate::documents::{
+use knovum_documents::{
     extraction::{pdf::PdfDocumentContent, pdf_visuals::PdfVisual, visual::DocumentImage},
     pdf_input::PdfInput,
 };

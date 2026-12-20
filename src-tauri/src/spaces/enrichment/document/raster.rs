@@ -2,7 +2,7 @@ use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
 use super::resource;
-use crate::documents::extraction::coverage::{
+use knovum_documents::extraction::coverage::{
     DocumentCoverage, DocumentResource, MAX_TOTAL_RESOURCE_BYTES,
 };
 
@@ -20,7 +20,7 @@ pub(super) fn materialize_all(
     {
         return Ok(());
     }
-    let renderer = crate::documents::rendering::PdfRenderer::open(source)?;
+    let renderer = knovum_documents::rendering::PdfRenderer::open(source)?;
     for index in 0..report.occurrences.len() {
         crate::spaces::enrichment::ensure_active(cancellation)?;
         if report.occurrences[index].resource_id.is_some() {

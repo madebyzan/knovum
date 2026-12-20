@@ -8,7 +8,7 @@ pub(in crate::spaces::speech_studio) async fn commit_render(
     render_id: &str,
     segment_id: &str,
     path: &Path,
-    audio: &crate::ai::local_runtime::speech::SynthesizedAudio,
+    audio: &knovum_ai::local_runtime::speech::SynthesizedAudio,
 ) -> Result<(), String> {
     let crate::spaces::speech_studio::contracts::ProjectRevisionIdentity {
         project_id,

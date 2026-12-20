@@ -187,8 +187,8 @@ pub async fn export_text(
 
 fn document_format_for_destination(
     destination: &Path,
-) -> Option<crate::documents::generation::DocumentFormat> {
-    use crate::documents::generation::DocumentFormat;
+) -> Option<knovum_documents::generation::DocumentFormat> {
+    use knovum_documents::generation::DocumentFormat;
     let ext = destination.extension()?.to_str()?;
     if ext.eq_ignore_ascii_case("pdf") {
         Some(DocumentFormat::Pdf)

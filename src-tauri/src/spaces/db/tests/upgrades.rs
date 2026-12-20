@@ -420,7 +420,7 @@ async fn upgrading_0_3_x_admits_six_hour_source_separations() {
 /// work was started with instead of silently following a later Settings change.
 #[tokio::test]
 async fn upgrading_0_6_x_freezes_user_model_choices() {
-    use crate::local_resources::model_catalog::LocalModelId;
+    use knovum_local_resources::model_catalog::LocalModelId;
     let pool = shipped(6).await;
     for statement in [
         "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s','space','S',1,1)",

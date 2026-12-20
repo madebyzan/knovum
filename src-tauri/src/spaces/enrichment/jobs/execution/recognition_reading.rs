@@ -1,4 +1,4 @@
-use crate::ai::contracts::image_compute::RecognizedTextLine;
+use knovum_ai::contracts::image_compute::RecognizedTextLine;
 
 /// Below this the recognizer is guessing at marks that are not text.
 const MIN_CONFIDENCE: f32 = 0.5;

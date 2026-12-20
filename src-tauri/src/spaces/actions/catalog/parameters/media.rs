@@ -10,7 +10,7 @@ use schemars::{schema_for, JsonSchema};
 use serde::Deserialize;
 use serde_json::Value;
 
-use crate::ai::contracts::{ImageAspectRatio, VideoAspectRatio, VideoInputMode};
+use knovum_ai::contracts::{ImageAspectRatio, VideoAspectRatio, VideoInputMode};
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

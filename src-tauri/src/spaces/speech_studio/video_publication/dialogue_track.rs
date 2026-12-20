@@ -31,15 +31,15 @@ pub(super) fn write(
         .map_err(|error| error.to_string())?;
     let mut cursor = 0_u64;
     for (placement, line) in placements.iter().zip(fitted) {
-        crate::media::wav::write_silence(
+        knovum_media::media::wav::write_silence(
             &mut writer,
             placement.start_sample - cursor,
             cancellation,
         )?;
-        crate::media::wav::copy_float_samples(line, &mut writer, cancellation)?;
+        knovum_media::media::wav::copy_float_samples(line, &mut writer, cancellation)?;
         cursor = placement.end_sample();
     }
-    crate::media::wav::write_silence(&mut writer, video_samples - cursor, cancellation)?;
+    knovum_media::media::wav::write_silence(&mut writer, video_samples - cursor, cancellation)?;
     writer.finalize().map_err(|error| error.to_string())?;
     output.sync_all().map_err(|error| error.to_string())?;
     fs::rename(&part, path).map_err(|error| error.to_string())

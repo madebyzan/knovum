@@ -1,8 +1,8 @@
 use tokio_util::sync::CancellationToken;
 
 use super::{contracts::ImageOperation, source::SourceImage};
-use crate::ai::{capabilities::image, contracts::ImageReference, contracts::ModelExecutionTarget};
 use crate::foundation::app_error::AppError;
+use knovum_ai::{capabilities::image, contracts::ImageReference, contracts::ModelExecutionTarget};
 
 /// Every remote image operation is one request: these pixels, this instruction.
 /// The shared image capability owns the budget and the transport, so there is

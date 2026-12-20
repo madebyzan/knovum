@@ -1,13 +1,13 @@
 use crate::{
     foundation::app_error::AppError,
-    media::{
-        preset_voices,
-        speech_voice::{
-            parse_synthesis_config, CreatePresetVoiceRequest, VoiceLibraryRevision,
-            MOSS_NANO_MODEL_SPEC_ID,
-        },
-    },
     spaces::{db, speech_studio::repository},
+};
+use knovum_media::media::{
+    preset_voices,
+    speech_voice::{
+        parse_synthesis_config, CreatePresetVoiceRequest, VoiceLibraryRevision,
+        MOSS_NANO_MODEL_SPEC_ID,
+    },
 };
 
 fn required(value: &str, field: &str, max: usize) -> Result<(), String> {

@@ -26,9 +26,10 @@ use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
 use crate::{
-    extensions::contracts::AgentExtensionSnapshot, external_agents::ExternalAgentKind,
+    external_agents::ExternalAgentKind,
     spaces::external_conversations::runtime::mcp_binding::ExternalAgentMcpBinding,
 };
+use knovum_extensions::contracts::AgentExtensionSnapshot;
 
 const IDLE_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 

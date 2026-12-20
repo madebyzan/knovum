@@ -1,0 +1,43 @@
+[package]
+name = "knovum-local-resources"
+publish = false
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[build-dependencies]
+serde_json = { workspace = true }
+
+[dependencies]
+knovum-foundation-core = { workspace = true }
+knovum-local-http = { workspace = true }
+knovum-inference-contracts = { workspace = true }
+knovum-inference-libraries = { workspace = true }
+knovum-media-libraries = { workspace = true }
+hex = { workspace = true }
+log = { workspace = true }
+reqwest = { workspace = true }
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+ts-rs = { workspace = true }
+uuid = { workspace = true }
+walkdir = { workspace = true }
+zip = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-foundation = { workspace = true, features = ["std", "NSProcessInfo"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-version = { workspace = true }
+windows = { workspace = true, features = ["Win32_Storage_FileSystem", "Win32_System_SystemInformation"] }

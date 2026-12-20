@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use crate::file_inspection::{classify_file, is_sensitive_file, ResourceClassification};
+use knovum_media::file_inspection::{classify_file, is_sensitive_file, ResourceClassification};
 
 /// Quick Look and Windows Shell choose a renderer from the real file name and extension.
 pub(crate) fn supports(source: &Path) -> bool {

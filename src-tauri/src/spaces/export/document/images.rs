@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use pulldown_cmark::{Event, Parser, Tag};
 use serde_json::Value;
 
-use crate::documents::generation::{document::ImageSource, input::DocumentFileSource};
+use knovum_documents::generation::{document::ImageSource, input::DocumentFileSource};
 
 pub(super) fn load(
     app: &tauri::AppHandle,
@@ -44,7 +44,7 @@ pub(super) fn load(
 /// held, and the document model reads such a reference as its alt text.
 fn held(app: &tauri::AppHandle, destination: String, path: &str) -> Option<ImageSource> {
     let canonical = super::super::markdown_file::resolve_managed_asset_url(app, path)?;
-    if crate::documents::markdown_media::is_video_path(&canonical) {
+    if knovum_documents::markdown_media::is_video_path(&canonical) {
         return None;
     }
     Some(ImageSource {

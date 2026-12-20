@@ -23,7 +23,7 @@ struct SeparationRunInput {
     background_label: String,
     workflow: String,
     source: SpeechMediaSource,
-    model: crate::local_resources::model_catalog::LocalModelId,
+    model: knovum_local_resources::model_catalog::LocalModelId,
 }
 
 #[tauri::command]

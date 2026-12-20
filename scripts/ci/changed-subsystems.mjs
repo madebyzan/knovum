@@ -74,18 +74,31 @@ const RUST_ENTRIES = [
   ...generatedContractOutputs,
 ];
 
+const INFERENCE_ENTRIES = [
+  "src-tauri/crates/inference-worker",
+  "src-tauri/crates/inference-contracts",
+  "src-tauri/crates/inference-libraries",
+  "src-tauri/Cargo.toml",
+  "src-tauri/Cargo.lock",
+  "rust-toolchain.toml",
+  "deny.toml",
+  ".github/actions/setup-rust-build",
+  SHARED_QUALITY_WORKFLOW,
+];
+
 function matchesWebConfig(filePath) {
   return /^tsconfig[^/]*\.json$/u.test(filePath) || /^README(?:\.[^/]+)?\.md$/u.test(filePath);
 }
 
 export function classifyChangedFiles(files) {
-  const result = { python: false, web: false, rust: false };
+  const result = { python: false, web: false, rust: false, inference: false };
   for (const rawPath of files) {
     const filePath = normalizePath(rawPath);
     if (!filePath) continue;
     if (matchesAny(filePath, PYTHON_ENTRIES)) result.python = true;
     if (matchesAny(filePath, WEB_ENTRIES) || matchesWebConfig(filePath)) result.web = true;
     if (matchesAny(filePath, RUST_ENTRIES)) result.rust = true;
+    if (matchesAny(filePath, INFERENCE_ENTRIES)) result.inference = true;
   }
   return result;
 }
@@ -103,7 +116,12 @@ function readChangedFilesFromGit(repositoryRoot, baseSha, headSha) {
 }
 
 function writeOutputs(result, githubOutputPath) {
-  const lines = [`python=${result.python}`, `web=${result.web}`, `rust=${result.rust}`];
+  const lines = [
+    `python=${result.python}`,
+    `web=${result.web}`,
+    `rust=${result.rust}`,
+    `inference=${result.inference}`,
+  ];
   if (githubOutputPath) {
     appendFileSync(githubOutputPath, `${lines.join("\n")}\n`, "utf8");
   }
@@ -122,7 +140,7 @@ function runCli() {
   });
   const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
   if (values.all) {
-    writeOutputs({ python: true, web: true, rust: true }, values["github-output"]);
+    writeOutputs({ python: true, web: true, rust: true, inference: true }, values["github-output"]);
     return;
   }
   if (!values.base || !values.head) {

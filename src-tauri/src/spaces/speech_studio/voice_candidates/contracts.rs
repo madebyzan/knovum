@@ -1,4 +1,4 @@
-pub use crate::media::voice_contracts::{
+pub use knovum_media::media::voice_contracts::{
     DraftVoiceCandidateRequest, VoiceCandidate, VoiceCandidateSource, VoiceCandidateStatus,
     VoiceModel,
 };

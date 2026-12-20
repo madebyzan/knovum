@@ -3,10 +3,10 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::{capture, media, ExportFormats};
-use crate::documents::generation::input::{admits, AuthoringContent};
-use crate::documents::generation::DocumentFormat::{self, Docx, Html, Pdf, Pptx, Text};
-use crate::documents::generation::MAX_AUTHORING_BYTES;
-use crate::images::Encoding;
+use knovum_documents::generation::input::{admits, AuthoringContent};
+use knovum_documents::generation::DocumentFormat::{self, Docx, Html, Pdf, Pptx, Text};
+use knovum_documents::generation::MAX_AUTHORING_BYTES;
+use knovum_media::images::Encoding;
 
 /// What an export produces. The requested file extension selects exactly one of
 /// these, so choosing a format never needs a second instruction.

@@ -13,7 +13,7 @@ Follow this exact touchpoint sequence to avoid multi-minute Cargo rebuild loops 
 2. **Command handler**: keep `#[tauri::command]` ≤ 40 non-blank lines, `async` if touching windows, and never use bare `id:` params or `_and_` compound names.
 3. **Register & grant ACLs**:
    - Declare command names in `src-tauri/src/app/tauri_commands.rs` (or `src-tauri/src/spaces/command_registry/declarations.rs` for Spaces).
-   - Declare emitted events in `src-tauri/src/foundation/tauri_events.rs`.
+   - Declare emitted events in `src-tauri/crates/foundation-core/src/tauri_events.rs`.
    - Grant permissions in `src-tauri/capabilities/` and register new capability filenames in `src-tauri/tauri.conf.json`.
 
 ## 2. Single-Source Cross-Language Contracts

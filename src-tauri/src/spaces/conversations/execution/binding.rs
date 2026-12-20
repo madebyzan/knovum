@@ -1,19 +1,17 @@
-use crate::{
-    agent_runtime::protocol::models::AgentModelBinding,
-    ai::{contracts::ChatModelProtocol, contracts::ModelExecutionTarget},
-};
+use crate::agent_runtime::protocol::models::AgentModelBinding;
+use knovum_ai::{contracts::ChatModelProtocol, contracts::ModelExecutionTarget};
 
 pub(in crate::spaces::conversations) async fn resolve(
     target: &ModelExecutionTarget,
-    profile: &crate::ai::models::profile::ModelProfile,
+    profile: &knovum_ai::models::profile::ModelProfile,
 ) -> Result<AgentModelBinding, String> {
-    let protocol = crate::ai::providers::registry::builtin_agent_protocol(
+    let protocol = knovum_ai::providers::registry::builtin_agent_protocol(
         target
             .model_provider_kind()
             .map_err(|error| error.to_string())?,
     )
     .ok_or("builtin-agent-provider-unsupported")?;
-    let security = crate::ai::transport::SecurityContext::from_target(target)
+    let security = knovum_ai::transport::SecurityContext::from_target(target)
         .await
         .map_err(|error| error.to_string())?;
     let mut base_url = security.endpoint;

@@ -5,7 +5,7 @@ use super::{
     kind::{AssetKind, PreparedAssetState},
     PreparedAsset,
 };
-use crate::file_inspection::ArchiveMember;
+use knovum_media::file_inspection::ArchiveMember;
 
 /// The node a Markdown import becomes: a Knovum document, not a file.
 #[derive(Serialize)]

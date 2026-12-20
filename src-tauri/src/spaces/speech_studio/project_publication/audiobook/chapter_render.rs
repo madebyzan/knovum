@@ -5,10 +5,8 @@ use tokio_util::sync::CancellationToken;
 
 use super::super::encoding::{encode, normalize_sources, write_concat_file, EncodeRequest};
 use super::ChapterPublicationRequest;
-use crate::{
-    local_resources::tools,
-    spaces::{assets, speech_studio::publication::hash_file},
-};
+use crate::spaces::{assets, speech_studio::publication::hash_file};
+use knovum_local_resources::tools;
 
 pub(super) struct RenderedChapter {
     pub output: PathBuf,
@@ -36,7 +34,8 @@ pub(super) async fn render<R: Runtime>(
             Ok(path)
         })
         .collect::<Result<Vec<_>, String>>()?;
-    let ffmpeg = tools::resolve_ffmpeg(app)?.ok_or("The bundled FFmpeg tool is unavailable")?;
+    let ffmpeg = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(app))?
+        .ok_or("The bundled FFmpeg tool is unavailable")?;
     let mut normalized = crate::foundation::blocking::run({
         let ffmpeg = ffmpeg.clone();
         let sources = sources.clone();

@@ -7,10 +7,10 @@ use tauri::AppHandle;
 use super::{validation, GenerateVisualizationRequest, VisualizationContent, VisualizationOutput};
 use crate::spaces::derivation::{inputs, pending_output, source_inputs};
 use crate::{
-    ai::contracts::TaskExecutionTarget,
     foundation::app_error::AppError,
     spaces::{assets::asset_directory, db, knowledge::revision},
 };
+use knovum_ai::contracts::TaskExecutionTarget;
 
 pub async fn start(
     app: &AppHandle,

@@ -6777,8 +6777,6 @@ name = "knovum"
 version = "0.6.1"
 dependencies = [
  "agent-client-protocol",
- "arrow-array",
- "arrow-schema",
  "async-trait",
  "axum",
  "base64 0.23.1",
@@ -6787,25 +6785,27 @@ dependencies = [
  "clipboard-rs 0.3.5",
  "core-graphics",
  "cpal",
- "docx-rs",
  "dunce",
  "encoding_rs 0.8.44",
- "flate2",
  "fnv",
  "fontdb 0.24.0",
  "futures",
- "genai",
- "gix",
  "hex",
  "hound",
  "image",
  "infer 0.22.0",
- "iri-string",
  "jsonschema",
+ "knovum-ai",
+ "knovum-documents",
+ "knovum-extensions",
+ "knovum-external-agents",
+ "knovum-foundation-core",
  "knovum-inference-contracts",
- "knovum-inference-libraries",
- "knovum-media-libraries",
- "lancedb",
+ "knovum-local-http",
+ "knovum-local-resources",
+ "knovum-media",
+ "knovum-sqlite",
+ "knovum-vector-index",
  "libc",
  "log",
  "mime",
@@ -6819,8 +6819,6 @@ dependencies = [
  "objc2-image-io",
  "objc2-quick-look-thumbnailing",
  "object_store 0.14.2",
- "office_oxide",
- "pdf-inspector",
  "percent-encoding",
  "pulldown-cmark",
  "quicklook",
@@ -6832,8 +6830,6 @@ dependencies = [
  "serde_json",
  "sha2 0.11.3",
  "sqlx",
- "sse-stream",
- "tar",
  "tauri",
  "tauri-build",
  "tauri-plugin-clipboard",
@@ -6853,10 +6849,6 @@ dependencies = [
  "tokio",
  "tokio-util",
  "ts-rs",
- "typst-as-lib",
- "typst-layout",
- "typst-pdf",
- "unicode-normalization",
  "unicode-segmentation",
  "unicode-width",
  "url",
@@ -6864,8 +6856,42 @@ dependencies = [
  "walkdir",
  "windows 0.62.2",
  "windows-version 0.100.0",
- "yaml-rust2",
  "zip 9.3.0",
+]
+
+[[package]]
+name = "knovum-ai"
+version = "0.6.1"
+dependencies = [
+ "async-trait",
+ "base64 0.23.1",
+ "chrono",
+ "futures",
+ "genai",
+ "hex",
+ "image",
+ "knovum-documents",
+ "knovum-external-agents",
+ "knovum-foundation-core",
+ "knovum-inference-contracts",
+ "knovum-local-http",
+ "knovum-local-resources",
+ "knovum-media",
+ "knovum-sqlite",
+ "log",
+ "mime_guess",
+ "reqwest 0.13.5",
+ "ring",
+ "schemars 1.2.2",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "tokio",
+ "tokio-util",
+ "ts-rs",
+ "url",
+ "uuid",
 ]
 
 [[package]]
@@ -6873,6 +6899,128 @@ name = "knovum-contract-exporter"
 version = "0.1.0"
 dependencies = [
  "knovum",
+]
+
+[[package]]
+name = "knovum-documents"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "docx-rs",
+ "dunce",
+ "fontdb 0.24.0",
+ "hex",
+ "image",
+ "infer 0.22.0",
+ "knovum-foundation-core",
+ "log",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "office_oxide",
+ "pdf-inspector",
+ "percent-encoding",
+ "pulldown-cmark",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "tokio",
+ "tokio-util",
+ "typst-as-lib",
+ "typst-layout",
+ "typst-pdf",
+ "unicode-segmentation",
+ "unicode-width",
+ "uuid",
+ "windows 0.62.2",
+ "zip 9.3.0",
+]
+
+[[package]]
+name = "knovum-extensions"
+version = "0.6.1"
+dependencies = [
+ "async-trait",
+ "axum",
+ "base64 0.23.1",
+ "dunce",
+ "futures",
+ "gix",
+ "hex",
+ "iri-string",
+ "jsonschema",
+ "knovum-foundation-core",
+ "knovum-local-http",
+ "knovum-sqlite",
+ "log",
+ "oauth2",
+ "reqwest 0.13.5",
+ "rmcp",
+ "schemars 1.2.2",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "sqlx",
+ "sse-stream",
+ "tokio",
+ "tokio-util",
+ "ts-rs",
+ "unicode-normalization",
+ "url",
+ "uuid",
+ "walkdir",
+ "yaml-rust2",
+ "zip 9.3.0",
+]
+
+[[package]]
+name = "knovum-external-agents"
+version = "0.1.0"
+dependencies = [
+ "agent-client-protocol",
+ "base64 0.23.1",
+ "dunce",
+ "futures",
+ "hex",
+ "knovum-documents",
+ "knovum-foundation-core",
+ "knovum-local-http",
+ "log",
+ "mime",
+ "mime_guess",
+ "objc2",
+ "objc2-foundation",
+ "percent-encoding",
+ "reqwest 0.13.5",
+ "schemars 1.2.2",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "tokio",
+ "tokio-util",
+ "ts-rs",
+ "url",
+ "uuid",
+ "walkdir",
+ "windows 0.62.2",
+]
+
+[[package]]
+name = "knovum-foundation-core"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "hex",
+ "libc",
+ "log",
+ "schemars 1.2.2",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "tokio",
+ "tokio-util",
+ "ts-rs",
+ "uuid",
+ "windows 0.62.2",
 ]
 
 [[package]]
@@ -6922,8 +7070,104 @@ dependencies = [
 ]
 
 [[package]]
+name = "knovum-local-http"
+version = "0.6.1"
+dependencies = [
+ "axum",
+ "futures",
+ "hex",
+ "reqwest 0.13.5",
+ "ring",
+ "rmcp",
+ "sha2 0.11.3",
+ "tokio",
+ "tokio-util",
+ "url",
+ "uuid",
+]
+
+[[package]]
+name = "knovum-local-resources"
+version = "0.6.1"
+dependencies = [
+ "hex",
+ "knovum-foundation-core",
+ "knovum-inference-contracts",
+ "knovum-inference-libraries",
+ "knovum-local-http",
+ "knovum-media-libraries",
+ "libc",
+ "log",
+ "objc2-foundation",
+ "reqwest 0.13.5",
+ "schemars 1.2.2",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "tokio",
+ "tokio-util",
+ "ts-rs",
+ "uuid",
+ "walkdir",
+ "windows 0.62.2",
+ "windows-version 0.100.0",
+ "zip 9.3.0",
+]
+
+[[package]]
+name = "knovum-media"
+version = "0.6.1"
+dependencies = [
+ "encoding_rs 0.8.44",
+ "flate2",
+ "hex",
+ "hound",
+ "image",
+ "knovum-foundation-core",
+ "knovum-inference-contracts",
+ "knovum-local-resources",
+ "log",
+ "mime",
+ "mime_guess",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "tar",
+ "tokio-util",
+ "ts-rs",
+ "url",
+ "uuid",
+ "zip 9.3.0",
+]
+
+[[package]]
 name = "knovum-media-libraries"
 version = "0.1.0"
+
+[[package]]
+name = "knovum-sqlite"
+version = "0.6.1"
+dependencies = [
+ "knovum-foundation-core",
+ "log",
+ "serde_json",
+ "sqlx",
+ "tokio",
+]
+
+[[package]]
+name = "knovum-vector-index"
+version = "0.6.1"
+dependencies = [
+ "arrow-array",
+ "arrow-schema",
+ "futures",
+ "knovum-foundation-core",
+ "lancedb",
+ "log",
+ "serde_json",
+ "tokio",
+]
 
 [[package]]
 name = "krilla"

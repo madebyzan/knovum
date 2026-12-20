@@ -1,13 +1,13 @@
 use std::{path::PathBuf, time::Duration};
 
-use lancedb::Connection;
+use knovum_vector_index::KnowledgeVectorIndex;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
 use super::super::KnowledgeEmbeddingInput;
 
 pub(in crate::spaces::knowledge::retrieval) struct Fixture {
     pub pool: sqlx::SqlitePool,
-    pub index: Connection,
+    pub index: KnowledgeVectorIndex,
     // Declared last: Windows refuses to remove files whose handles are still open, and fields
     // drop in declaration order, so pool and index close before the directory is removed.
     #[allow(dead_code)] // Never read; its drop after pool and index is the cleanup.
@@ -54,9 +54,7 @@ impl Fixture {
         sqlx::query("INSERT INTO spaces_knowledge_chunks(id,space_id,node_id,origin,kind,source_revision,text,locator,created_at,updated_at) \
             VALUES ('c1','space','node','source','image_description','r1','Description','{}',1,1)")
             .execute(&pool).await.expect("chunk");
-        let index = lancedb::connect(dir.join("vectors").to_str().expect("path"))
-            .manifest_enabled(false)
-            .execute()
+        let index = KnowledgeVectorIndex::open_at(&dir.join("vectors"))
             .await
             .expect("lancedb");
         Self {
@@ -79,11 +77,10 @@ impl Fixture {
 
     pub async fn rows(&self) -> usize {
         self.index
-            .open_table(crate::spaces::knowledge::retrieval::schema::TABLE_KNOWLEDGE_CHUNKS)
-            .execute()
+            .open_knowledge_table()
             .await
             .expect("table")
-            .count_rows(None)
+            .count_rows()
             .await
             .expect("vector count")
     }

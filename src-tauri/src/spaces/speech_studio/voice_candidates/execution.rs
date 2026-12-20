@@ -5,13 +5,13 @@ use sqlx::SqlitePool;
 
 use super::{artifacts, repository, VoiceCandidateSource, VoiceCandidateStepConfiguration};
 use crate::{
-    ai::local_runtime::{admission::Priority, speech},
     foundation::app_error::AppError,
     spaces::{
         db,
         runs::{AttemptClaim, StepOutcome},
     },
 };
+use knovum_ai::local_runtime::{admission::Priority, speech};
 use knovum_inference_contracts::speech_wire::{
     AudioFileReference, InferenceRequestIdentity, SpeechSynthesizeParams, SynthesisProfile,
     VoiceRevisionReference, VoiceSourceKind,

@@ -6,10 +6,10 @@ use std::{
 
 use sha2::{Digest, Sha256};
 
-use crate::documents::extraction::coverage::{
+use crate::spaces::assets::{asset_directory, authorize_spaces_asset};
+use knovum_documents::extraction::coverage::{
     DocumentResource, MAX_RESOURCE_BYTES, MAX_RESOURCE_DIMENSION, MAX_RESOURCE_PIXELS,
 };
-use crate::spaces::assets::{asset_directory, authorize_spaces_asset};
 
 pub(super) enum ResourceError {
     Unsupported(String),
@@ -142,8 +142,8 @@ fn read_bounded(path: &Path) -> Result<Vec<u8>, String> {
 pub(super) fn save_render(
     app: &tauri::AppHandle,
     source: &Path,
-    renderer: &crate::documents::rendering::PdfRenderer,
-    input: &crate::documents::pdf_input::PdfInput,
+    renderer: &knovum_documents::rendering::PdfRenderer,
+    input: &knovum_documents::pdf_input::PdfInput,
     claim_managed_path: &mut dyn FnMut(&Path) -> Result<(), String>,
 ) -> Result<DocumentResource, String> {
     let raster = renderer.render(input)?;

@@ -65,10 +65,10 @@ pub(crate) async fn derive_for_action(
             }
             routing::ResolvedImageTarget::Remote(target) => {
                 let bytes = match target {
-                    crate::ai::contracts::TaskExecutionTarget::Model(model) => {
+                    knovum_ai::contracts::TaskExecutionTarget::Model(model) => {
                         provider::execute(model, &request.operation, &source, cancellation).await?
                     }
-                    crate::ai::contracts::TaskExecutionTarget::Agent { runtime_kind } => {
+                    knovum_ai::contracts::TaskExecutionTarget::Agent { runtime_kind } => {
                         agent::execute(
                             &app,
                             *runtime_kind,

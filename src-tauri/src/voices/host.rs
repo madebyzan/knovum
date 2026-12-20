@@ -2,19 +2,17 @@ use std::{future::Future, path::PathBuf, pin::Pin, sync::Arc};
 
 use tauri::{ipc::Channel, AppHandle, Manager};
 
-use crate::{
-    foundation::app_error::AppError,
-    media::{
-        speech_voice::{
-            CreatePresetVoiceRequest, PreviewVoiceRequest, SpeechAudioOutput,
-            SpeechGenerationProgress, SpeechPreviewAudioChunk, VoiceLibraryRevision,
-        },
-        voice_contracts::{
-            ArchiveVoiceProfileRequest, CreateCandidateVoiceRequest, DeleteVoiceProfileRequest,
-            DraftVoiceCandidateRequest, PrepareVoiceReferenceRequest, PreparedVoiceReference,
-            RenameVoiceProfileRequest, ReviseVoiceProfileRequest, UnarchiveVoiceProfileRequest,
-            VoiceCandidate, VoiceProfileHistory,
-        },
+use crate::foundation::app_error::AppError;
+use knovum_media::media::{
+    speech_voice::{
+        CreatePresetVoiceRequest, PreviewVoiceRequest, SpeechAudioOutput, SpeechGenerationProgress,
+        SpeechPreviewAudioChunk, VoiceLibraryRevision,
+    },
+    voice_contracts::{
+        ArchiveVoiceProfileRequest, CreateCandidateVoiceRequest, DeleteVoiceProfileRequest,
+        DraftVoiceCandidateRequest, PrepareVoiceReferenceRequest, PreparedVoiceReference,
+        RenameVoiceProfileRequest, ReviseVoiceProfileRequest, UnarchiveVoiceProfileRequest,
+        VoiceCandidate, VoiceProfileHistory,
     },
 };
 

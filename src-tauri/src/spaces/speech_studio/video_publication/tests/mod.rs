@@ -81,18 +81,18 @@ fn source(path: &Path) -> SpeechMediaSource {
 fn reference_linear(
     tool: &Path,
     path: &Path,
-    reference: &crate::media::loudness::LoudnessTarget,
+    reference: &knovum_media::media::loudness::LoudnessTarget,
     cancel: &CancellationToken,
 ) -> f32 {
-    let measured = crate::media::loudness::measure(
+    let measured = knovum_media::media::loudness::measure(
         tool,
-        crate::media::loudness::LoudnessInput::File(path),
+        knovum_media::media::loudness::LoudnessInput::File(path),
         SAMPLE_RATE,
         reference,
         cancel,
     )
     .unwrap();
-    10f32.powf(crate::media::loudness::static_gain_db(&measured, reference) as f32 / 20.0)
+    10f32.powf(knovum_media::media::loudness::static_gain_db(&measured, reference) as f32 / 20.0)
 }
 
 #[test]
@@ -120,7 +120,7 @@ fn stems_preserve_stereo_original_outside_source_dialogue_and_timed_voice() {
         }],
         retain_original_track: true,
         auto_background_separation_model:
-            crate::local_resources::model_catalog::LocalModelId::HtDemucs,
+            knovum_local_resources::model_catalog::LocalModelId::HtDemucs,
     };
     let cancel = CancellationToken::new();
     let tool = ffmpeg();
@@ -252,13 +252,22 @@ fn mux_retains_original_track_without_shortening_video() {
         2 * u64::from(SAMPLE_RATE),
     )
     .unwrap();
-    let duration =
-        crate::media::ffmpeg::duration_us(&tool, &output, "0:v:0", &CancellationToken::new())
-            .unwrap();
+    let duration = knovum_media::media::ffmpeg::duration_us(
+        &tool,
+        &output,
+        "0:v:0",
+        &CancellationToken::new(),
+    )
+    .unwrap();
     assert!(duration >= 1_900_000);
     assert!(
-        crate::media::ffmpeg::duration_us(&tool, &output, "0:a:1", &CancellationToken::new())
-            .unwrap()
+        knovum_media::media::ffmpeg::duration_us(
+            &tool,
+            &output,
+            "0:a:1",
+            &CancellationToken::new()
+        )
+        .unwrap()
             >= 1_900_000
     );
 }
@@ -286,7 +295,7 @@ fn combined_mix_is_mastered_to_the_program_reference() {
         source_dialogue_intervals: vec![],
         retain_original_track: false,
         auto_background_separation_model:
-            crate::local_resources::model_catalog::LocalModelId::HtDemucs,
+            knovum_local_resources::model_catalog::LocalModelId::HtDemucs,
     };
     let render = SpeechSegmentRenderOutput {
         segment_id: "segment".into(),
@@ -309,9 +318,9 @@ fn combined_mix_is_mastered_to_the_program_reference() {
         &CancellationToken::new(),
     )
     .unwrap();
-    let measured = crate::media::loudness::measure(
+    let measured = knovum_media::media::loudness::measure(
         &tool,
-        crate::media::loudness::LoudnessInput::File(&mixed),
+        knovum_media::media::loudness::LoudnessInput::File(&mixed),
         SAMPLE_RATE,
         &super::mastering::PROGRAM_MASTER,
         &CancellationToken::new(),

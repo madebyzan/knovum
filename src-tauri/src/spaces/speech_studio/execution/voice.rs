@@ -1,7 +1,9 @@
 use super::{parse_config, MOSS_NANO_MODEL_SPEC_ID};
 use crate::spaces::{
     db,
-    speech_studio::contracts::{SpeechSegmentExecution, VoiceExecution, VoiceSynthesisConfig},
+    speech_studio::contracts::{
+        SpeechSegmentExecution, VoiceExecution, VoiceExecutionRow, VoiceSynthesisConfig,
+    },
 };
 use sha2::{Digest, Sha256};
 
@@ -16,11 +18,12 @@ pub(crate) async fn load_voice(
     pool: &sqlx::SqlitePool,
     revision_id: &str,
 ) -> Result<VoiceExecution, String> {
-    let voice: VoiceExecution = sqlx::query_as(VOICE_QUERY)
+    let voice: VoiceExecution = sqlx::query_as::<_, VoiceExecutionRow>(VOICE_QUERY)
         .bind(revision_id)
         .fetch_optional(pool)
         .await
         .map_err(db::sql_error)?
+        .map(Into::into)
         .ok_or("Voice revision is unavailable")?;
     admit(&voice)?;
     Ok(voice)
@@ -31,7 +34,7 @@ pub(crate) async fn load_voice(
 pub(in crate::spaces::speech_studio) fn admit(voice: &VoiceExecution) -> Result<(), String> {
     // The engine the stored model speaks with must be the engine the revision names.
     let model_engine =
-        crate::local_resources::model_catalog::LocalModelId::from_voice_spec(&voice.model_spec_id)
+        knovum_local_resources::model_catalog::LocalModelId::from_voice_spec(&voice.model_spec_id)
             .ok()
             .and_then(|model| model.voice_engine())
             .map(|engine| engine.id());

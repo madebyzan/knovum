@@ -1,0 +1,41 @@
+[package]
+name = "knovum-ai"
+publish = false
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+knovum-foundation-core = { workspace = true }
+knovum-local-http = { workspace = true }
+knovum-sqlite = { workspace = true }
+knovum-documents = { workspace = true }
+knovum-external-agents = { workspace = true }
+knovum-inference-contracts = { workspace = true }
+knovum-local-resources = { workspace = true }
+knovum-media = { workspace = true }
+async-trait = { workspace = true }
+base64 = { workspace = true }
+chrono = { workspace = true }
+futures = { workspace = true }
+genai = { workspace = true }
+hex = { workspace = true }
+image = { workspace = true, features = ["png", "jpeg", "bmp", "tiff", "webp"] }
+log = { workspace = true }
+mime_guess = { workspace = true }
+reqwest = { workspace = true }
+ring = { workspace = true }
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+sqlx = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+ts-rs = { workspace = true }
+url = { workspace = true }
+uuid = { workspace = true }

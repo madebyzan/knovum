@@ -1,6 +1,5 @@
 use std::collections::BTreeSet;
 
-use crate::ai::contracts::RoutingPurpose;
 use crate::spaces::actions::{
     self,
     discovery::{
@@ -9,6 +8,7 @@ use crate::spaces::actions::{
     },
     SpaceActionCategory, SpaceActionImpact,
 };
+use knovum_ai::contracts::RoutingPurpose;
 
 fn external_policy(
     access_level: ExternalMcpAccessLevel,

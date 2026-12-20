@@ -32,15 +32,15 @@ pub(super) async fn resolve(
     for engine in engines {
         let target = match engine.as_str() {
             "moss_nano" => {
-                crate::local_resources::preparation::ResourcePreparationTarget::SpeechSynthesis
+                knovum_local_resources::preparation::ResourcePreparationTarget::SpeechSynthesis
             }
             "voxcpm2" => {
-                crate::local_resources::preparation::ResourcePreparationTarget::VoiceDesign
+                knovum_local_resources::preparation::ResourcePreparationTarget::VoiceDesign
             }
             _ => return Err("runtime_mismatch: speech engine has no resource profile".into()),
         };
-        crate::local_resources::model_preparation::prepare_models_for_job(
-            app,
+        knovum_local_resources::model_preparation::prepare_models_for_job(
+            crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(app),
             target,
             &format!("{job_id}:resources:{engine}"),
             "Preparing speech resources",
@@ -51,7 +51,10 @@ pub(super) async fn resolve(
         let profile = profile_for_engine(&engine)?;
         digests.insert(
             profile,
-            crate::local_resources::runtimes::inference::resolve(app)?.digest,
+            knovum_local_resources::runtimes::inference::resolve(
+                &crate::foundation::tauri_paths::TauriAppPaths(app),
+            )?
+            .digest,
         );
     }
     validate(&digests)?;

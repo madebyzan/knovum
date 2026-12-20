@@ -7,8 +7,8 @@ use std::{
 use sha2::{Digest, Sha256};
 use tokio_util::sync::CancellationToken;
 
-use crate::file_inspection::modified_millis;
 use crate::spaces::assets::ensure_active;
+use knovum_media::file_inspection::modified_millis;
 
 const BUFFER_BYTES: usize = 256 * 1024;
 

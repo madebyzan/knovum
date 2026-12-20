@@ -25,7 +25,7 @@ fn prompt_removal_rejects_missing_and_oversized_descriptions() {
 #[test]
 fn normalized_selection_prompts_have_a_fixed_budget() {
     use super::ImageSelection;
-    use crate::ai::contracts::image_compute::{ImageSelectionPoint, ImageSelectionRect};
+    use knovum_ai::contracts::image_compute::{ImageSelectionPoint, ImageSelectionRect};
     let mut selection = ImageSelection {
         points: vec![ImageSelectionPoint {
             x: 0.5,
@@ -60,7 +60,8 @@ fn normalized_selection_prompts_have_a_fixed_budget() {
 #[test]
 fn local_operations_reject_provider_and_agent_execution_targets() {
     use super::ImageExecutionTarget;
-    use crate::{ai::contracts::TaskTarget, external_agents::ExternalAgentKind};
+    use crate::external_agents::ExternalAgentKind;
+    use knovum_ai::contracts::TaskTarget;
     for target in [
         TaskTarget::Model {
             connection_id: "connection".into(),

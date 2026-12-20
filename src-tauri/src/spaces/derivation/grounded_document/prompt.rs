@@ -1,10 +1,10 @@
 use serde_json::Value;
 
-use crate::ai::tasks::completion::TaskInput;
 use crate::spaces::{
     actions::catalog::parameters::DocumentOutputFormat,
     knowledge::grounding::prompt as grounding_prompt,
 };
+use knovum_ai::tasks::completion::TaskInput;
 
 const GROUNDED: &str = "Write a polished, self-contained Markdown document fulfilling the stated purpose, grounded strictly in the supplied <source> passages. Match the language of the document purpose unless asked otherwise.
 
@@ -54,7 +54,7 @@ pub fn request(
         base_prompt.to_owned()
     };
     Ok(TaskInput {
-        purpose: crate::ai::usage::UsagePurpose::Knowledge,
+        purpose: knovum_ai::usage::UsagePurpose::Knowledge,
         system_prompt,
         instruction: format!("Document purpose:\n{}", purpose.trim()),
         text,

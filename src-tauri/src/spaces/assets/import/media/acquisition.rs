@@ -4,13 +4,13 @@ use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
 use super::{contracts::ImportedMedia, publish};
-use crate::media::acquisition::{
+use crate::spaces::assets::asset_directory;
+use knovum_media::media::acquisition::{
     contracts::{AcquisitionProgress, MediaKind},
     probe::is_http_url,
     tools::AcquisitionTools,
     yt_dlp::{self, AcquisitionError},
 };
-use crate::spaces::assets::asset_directory;
 
 pub(super) fn run(
     app: &tauri::AppHandle,
@@ -62,7 +62,7 @@ fn execute(
         &source_url,
         kind,
         workspace,
-        progress,
+        &|update| progress.send(update).map_err(|error| error.to_string()),
         cancellation,
     ) {
         Ok(()) => {}

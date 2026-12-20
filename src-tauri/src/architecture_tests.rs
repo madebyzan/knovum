@@ -22,6 +22,21 @@ fn src_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("src")
 }
 
+fn workspace_rust_source_roots(manifest_dir: &Path) -> Vec<PathBuf> {
+    let mut roots = vec![manifest_dir.join("src")];
+    let crates_dir = manifest_dir.join("crates");
+    if let Ok(entries) = fs::read_dir(&crates_dir) {
+        let mut crate_srcs: Vec<PathBuf> = entries
+            .flatten()
+            .map(|entry| entry.path().join("src"))
+            .filter(|path| path.is_dir())
+            .collect();
+        crate_srcs.sort();
+        roots.extend(crate_srcs);
+    }
+    roots
+}
+
 fn collect_rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
     out.extend(
         walkdir::WalkDir::new(dir)
@@ -431,7 +446,8 @@ fn top_level_rust_modules_are_strictly_acyclic() {
 
 #[test]
 fn ai_submodules_are_strictly_acyclic() {
-    let (mods, graph) = build_submodule_graph(&src_root().join("ai"), "crate::ai::");
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let (mods, graph) = build_submodule_graph(&manifest_dir.join("crates/ai/src"), "crate::");
     let sccs = find_sccs(&mods, &graph);
     assert!(sccs.is_empty(), "ai submodule cycles detected: {sccs:?}");
 }
@@ -472,12 +488,39 @@ fn all_rust_module_and_spaces_subtrees_are_strictly_acyclic() {
             }
         }
     }
+    let crates_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("crates");
+    let mut crate_parents: Vec<(String, PathBuf, String)> = Vec::new();
+    for crate_entry in fs::read_dir(&crates_root)
+        .expect("read crates root")
+        .flatten()
+    {
+        let crate_src = crate_entry.path().join("src");
+        if !crate_src.is_dir() {
+            continue;
+        }
+        let crate_name = crate_entry.file_name().to_string_lossy().into_owned();
+        if crate_name == "inference-worker" {
+            continue;
+        }
+        crate_parents.push((
+            format!("crates/{crate_name}::"),
+            crate_src,
+            "crate::".to_owned(),
+        ));
+    }
     let mut violations = Vec::new();
     for (dir, prefix) in parents {
         let (mods, graph) = build_submodule_graph(&dir, &prefix);
         let sccs = find_sccs(&mods, &graph);
         if !sccs.is_empty() {
             violations.push(format!("{prefix}: {sccs:?}"));
+        }
+    }
+    for (label, dir, prefix) in crate_parents {
+        let (mods, graph) = build_submodule_graph(&dir, &prefix);
+        let sccs = find_sccs(&mods, &graph);
+        if !sccs.is_empty() {
+            violations.push(format!("{label}: {sccs:?}"));
         }
     }
     assert!(
@@ -731,13 +774,7 @@ fn rust_non_test_nesting_depth_within_limit() {
 #[test]
 fn rust_non_test_file_size_within_limit() {
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let roots = [
-        manifest_dir.join("src"),
-        manifest_dir.join("crates/inference-contracts/src"),
-        manifest_dir.join("crates/inference-libraries/src"),
-        manifest_dir.join("crates/inference-worker/src"),
-        manifest_dir.join("crates/media-libraries/src"),
-    ];
+    let roots = workspace_rust_source_roots(manifest_dir);
     let mut violations = Vec::new();
     for root in roots {
         let mut files = Vec::new();
@@ -1195,41 +1232,46 @@ fn no_legacy_permissions_dir_or_root_invoke_handler() {
 
 #[test]
 fn documents_ai_providers_memory_and_sql_safety_invariants_hold() {
-    let root = src_root();
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut violations = Vec::new();
-    let mut files = Vec::new();
-    collect_rs_files(&root, &mut files);
-    for file in files {
-        let rel = posix_rel(&file, &root);
-        if rel == "architecture_tests.rs" {
-            continue;
-        }
-        let is_test = rel.contains("/tests/") || rel.ends_with("tests.rs");
-        let Ok(content) = fs::read_to_string(&file) else {
-            continue;
-        };
-        let cleaned = strip_comments_and_strings(&content);
-        if cleaned.contains("GetPhysicallyInstalledSystemMemory") {
-            violations.push(format!(
-                "{rel}: GetPhysicallyInstalledSystemMemory is forbidden"
-            ));
-        }
-        if !is_test && !rel.contains("/migrations/") && cleaned.contains("sqlx::raw_sql") {
-            violations.push(format!("{rel}: non-test sqlx::raw_sql is forbidden"));
-        }
-        if !is_test && rel.starts_with("documents/") && cleaned.contains("Options::all()") {
-            violations.push(format!(
-                "{rel}: pulldown_cmark::Options::all() is forbidden"
-            ));
-        }
-        if !is_test
-            && rel.starts_with("ai/providers/")
-            && rel != "ai/providers/reference_delivery.rs"
-            && (cleaned.contains("crate::object_storage") || cleaned.contains("base64::Engine"))
-        {
-            violations.push(format!(
-                "{rel}: media delivery belongs to ai/providers/reference_delivery.rs"
-            ));
+    for root in workspace_rust_source_roots(manifest_dir) {
+        let mut files = Vec::new();
+        collect_rs_files(&root, &mut files);
+        for file in files {
+            let rel = posix_rel(&file, manifest_dir);
+            if rel == "src/architecture_tests.rs" {
+                continue;
+            }
+            let is_test = rel.contains("/tests/") || rel.ends_with("tests.rs");
+            let Ok(content) = fs::read_to_string(&file) else {
+                continue;
+            };
+            let cleaned = strip_comments_and_strings(&content);
+            if cleaned.contains("GetPhysicallyInstalledSystemMemory") {
+                violations.push(format!(
+                    "{rel}: GetPhysicallyInstalledSystemMemory is forbidden"
+                ));
+            }
+            if !is_test && !rel.contains("/migrations/") && cleaned.contains("sqlx::raw_sql") {
+                violations.push(format!("{rel}: non-test sqlx::raw_sql is forbidden"));
+            }
+            if !is_test
+                && (rel.starts_with("src/documents/") || rel.starts_with("crates/documents/"))
+                && cleaned.contains("Options::all()")
+            {
+                violations.push(format!(
+                    "{rel}: pulldown_cmark::Options::all() is forbidden"
+                ));
+            }
+            if !is_test
+                && rel.starts_with("src/ai/providers/")
+                && rel != "src/ai/providers/reference_delivery.rs"
+                && (cleaned.contains("crate::object_storage") || cleaned.contains("base64::Engine"))
+            {
+                violations.push(format!(
+                    "{rel}: media delivery belongs to ai/providers/reference_delivery.rs"
+                ));
+            }
         }
     }
     assert!(
@@ -1241,16 +1283,104 @@ fn documents_ai_providers_memory_and_sql_safety_invariants_hold() {
 #[test]
 fn cargo_dependency_boundaries_hold() {
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let worker_toml = fs::read_to_string(manifest_dir.join("crates/inference-worker/Cargo.toml"))
-        .expect("read inference-worker Cargo.toml");
-    assert!(
-        !worker_toml.contains("sqlx"),
-        "inference-worker must not depend on sqlx"
+    let parse_dep_names = |content: &str| -> BTreeSet<String> {
+        let mut in_deps = false;
+        let mut names = BTreeSet::new();
+        for line in content.lines() {
+            let trimmed = line.trim();
+            if trimmed.starts_with('[') {
+                in_deps = trimmed == "[dependencies]"
+                    || trimmed == "[dev-dependencies]"
+                    || trimmed == "[build-dependencies]"
+                    || trimmed.ends_with(".dependencies]");
+                continue;
+            }
+            if !in_deps || trimmed.is_empty() || trimmed.starts_with('#') {
+                continue;
+            }
+            if let Some((key, _)) = trimmed.split_once('=') {
+                names.insert(key.trim().to_owned());
+            }
+        }
+        names
+    };
+    let assert_crate_forbids = |rel_toml: &str, forbidden: &[&str]| {
+        let content = fs::read_to_string(manifest_dir.join(rel_toml))
+            .unwrap_or_else(|error| panic!("read {rel_toml}: {error}"));
+        let deps = parse_dep_names(&content);
+        for dep in forbidden {
+            assert!(
+                !deps.contains(*dep),
+                "{rel_toml} must not depend on `{dep}`"
+            );
+        }
+    };
+    assert_crate_forbids("crates/inference-worker/Cargo.toml", &["sqlx", "lancedb"]);
+    assert_crate_forbids(
+        "crates/foundation-core/Cargo.toml",
+        &[
+            "tauri", "axum", "ring", "rmcp", "reqwest", "sqlx", "lancedb",
+        ],
     );
-    assert!(
-        !worker_toml.contains("lancedb"),
-        "inference-worker must not depend on lancedb"
+    assert_crate_forbids(
+        "crates/local-http/Cargo.toml",
+        &["tauri", "sqlx", "lancedb"],
     );
+    assert_crate_forbids(
+        "crates/documents/Cargo.toml",
+        &[
+            "tauri",
+            "knovum-local-http",
+            "axum",
+            "ring",
+            "rmcp",
+            "reqwest",
+            "sqlx",
+            "lancedb",
+        ],
+    );
+    assert_crate_forbids(
+        "crates/external-agents/Cargo.toml",
+        &["tauri", "axum", "ring", "rmcp", "sqlx", "lancedb"],
+    );
+    assert_crate_forbids(
+        "crates/local-resources/Cargo.toml",
+        &["tauri", "sqlx", "lancedb"],
+    );
+    assert_crate_forbids(
+        "crates/media/Cargo.toml",
+        &[
+            "tauri",
+            "knovum-local-http",
+            "axum",
+            "ring",
+            "rmcp",
+            "reqwest",
+            "sqlx",
+            "lancedb",
+        ],
+    );
+    assert_crate_forbids(
+        "crates/sqlite/Cargo.toml",
+        &[
+            "tauri",
+            "knovum-local-http",
+            "axum",
+            "ring",
+            "rmcp",
+            "reqwest",
+            "lancedb",
+        ],
+    );
+    assert_crate_forbids(
+        "crates/vector-index/Cargo.toml",
+        &["tauri", "knovum-local-http", "axum", "ring", "rmcp", "sqlx"],
+    );
+    assert_crate_forbids(
+        "crates/extensions/Cargo.toml",
+        &["tauri", "lancedb", "genai"],
+    );
+    assert_crate_forbids("crates/ai/Cargo.toml", &["tauri", "lancedb", "gix"]);
 
     let host_toml =
         fs::read_to_string(manifest_dir.join("Cargo.toml")).expect("read host Cargo.toml");
@@ -1267,14 +1397,38 @@ fn cargo_dependency_boundaries_hold() {
         }
         let crate_name = trimmed.split('=').next().unwrap_or("").trim();
         if crate_name.starts_with("objc2")
-            || matches!(crate_name, "windows" | "windows-sys" | "core-graphics")
+            || matches!(
+                crate_name,
+                "windows"
+                    | "windows-sys"
+                    | "core-graphics"
+                    | "docx-rs"
+                    | "typst-as-lib"
+                    | "typst-layout"
+                    | "typst-pdf"
+                    | "office_oxide"
+                    | "pdf-inspector"
+                    | "tar"
+                    | "flate2"
+                    | "knovum-inference-libraries"
+                    | "knovum-media-libraries"
+                    | "lancedb"
+                    | "arrow-array"
+                    | "arrow-schema"
+                    | "gix"
+                    | "sse-stream"
+                    | "yaml-rust2"
+                    | "iri-string"
+                    | "unicode-normalization"
+                    | "genai"
+            )
         {
             violations.push(crate_name.to_owned());
         }
     }
     assert!(
         violations.is_empty(),
-        "OS-specific crates must be target-gated, not in [dependencies]: {violations:?}"
+        "Host [dependencies] contains target-gated or extracted-crate-only dependencies: {violations:?}"
     );
 }
 
@@ -1397,13 +1551,7 @@ fn async_tauri_commands_justify_async_keyword() {
 #[test]
 fn rust_no_inline_tests_in_production_files() {
     let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let roots = [
-        manifest_dir.join("src"),
-        manifest_dir.join("crates/inference-contracts/src"),
-        manifest_dir.join("crates/inference-libraries/src"),
-        manifest_dir.join("crates/inference-worker/src"),
-        manifest_dir.join("crates/media-libraries/src"),
-    ];
+    let roots = workspace_rust_source_roots(manifest_dir);
     let mut violations = Vec::new();
     for root in roots {
         let mut files = Vec::new();

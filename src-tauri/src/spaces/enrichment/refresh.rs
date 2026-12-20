@@ -9,7 +9,6 @@ use super::{
     persistence::{persist_processing_state, take_chunks},
 };
 use crate::{
-    file_inspection::{inspect_file, modified_millis},
     foundation::{app_error::AppError, file_revision::content_revision},
     spaces::{
         assets::{access::authorize_spaces_asset, snapshot_to_imported, PreparedAsset},
@@ -17,6 +16,7 @@ use crate::{
         previews,
     },
 };
+use knovum_media::file_inspection::{inspect_file, modified_millis};
 
 pub(crate) struct RefreshedAsset {
     pub asset: Option<PreparedAsset>,

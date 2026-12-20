@@ -6,10 +6,8 @@ use tokio_util::sync::CancellationToken;
 use agent_client_protocol::schema::v1::{HttpHeader, McpServer, McpServerHttp};
 
 use super::agent_turn::{AgentTurn, AgentTurns};
-use crate::{
-    extensions::contracts::AgentExtensionSnapshot,
-    spaces::external_conversations::{ExternalAgentMcpBinding, McpBoxFuture},
-};
+use crate::spaces::external_conversations::{ExternalAgentMcpBinding, McpBoxFuture};
+use knovum_extensions::contracts::AgentExtensionSnapshot;
 
 /// The Knovum MCP server one desktop Agent runtime is given. It is announced to the Agent once,
 /// when its session is created, and serves every turn of that runtime; each turn binds the

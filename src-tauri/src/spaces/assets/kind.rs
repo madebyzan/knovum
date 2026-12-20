@@ -1,6 +1,6 @@
 use serde::Serialize;
 
-use crate::file_inspection::ResourceClassification;
+use knovum_media::file_inspection::ResourceClassification;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]

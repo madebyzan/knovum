@@ -79,6 +79,41 @@ const rustNativePhases = [
       runStage(
         "cargo clippy + test",
         [
+          [
+            cargo(
+              "clippy",
+              "--workspace",
+              "--exclude",
+              "knovum-inference-worker",
+              "--all-targets",
+              "--",
+              "-D",
+              "warnings",
+            ),
+          ],
+          [
+            cargo(
+              "test",
+              "--workspace",
+              "--exclude",
+              "knovum-inference-worker",
+              "--lib",
+              "--bins",
+              "--tests",
+            ),
+          ],
+        ],
+        { failFast: true },
+      ),
+  ],
+];
+
+const rustNativeAllPhases = [
+  [
+    () =>
+      runStage(
+        "cargo clippy + test (full workspace)",
+        [
           [cargo("clippy", "--workspace", "--all-targets", "--", "-D", "warnings")],
           [cargo("test", "--workspace", "--lib", "--bins", "--tests")],
         ],
@@ -87,8 +122,27 @@ const rustNativePhases = [
   ],
 ];
 
+const rustInferencePhases = [
+  [
+    () =>
+      runStage(
+        "cargo clippy + test (inference-worker)",
+        [
+          [cargo("clippy", "-p", "knovum-inference-worker", "--all-targets", "--", "-D", "warnings")],
+          [cargo("test", "-p", "knovum-inference-worker", "--lib", "--bins", "--tests")],
+        ],
+        { failFast: true },
+      ),
+  ],
+];
+
 const rustTestPhases = [
-  [() => runStage("cargo test", [[cargo("test", "--workspace", "--lib", "--bins", "--tests")]])],
+  [
+    () =>
+      runStage("cargo test", [
+        [cargo("test", "--workspace", "--exclude", "knovum-inference-worker", "--lib", "--bins", "--tests")],
+      ]),
+  ],
 ];
 
 const rustPhases = [...rustStaticPhases, ...rustNativePhases];
@@ -141,6 +195,8 @@ const targets = {
   rust: rustPhases,
   "rust-static": rustStaticPhases,
   "rust-native": rustNativePhases,
+  "rust-native-all": rustNativeAllPhases,
+  "rust-inference": rustInferencePhases,
   "rust-test": rustTestPhases,
   python: pythonPhases,
   typecheck: [[typecheckStage]],
@@ -153,7 +209,7 @@ const targetName = process.argv.slice(2).find((arg) => !arg.startsWith("-"));
 const phases = targets[targetName];
 if (!phases) {
   console.error(
-    "Usage: node scripts/checks/run.mjs <all|fast|web|rust|rust-static|rust-native|rust-test|python|typecheck|e2e-build|e2e> [--changed]",
+    "Usage: node scripts/checks/run.mjs <all|fast|web|rust|rust-static|rust-native|rust-native-all|rust-inference|rust-test|python|typecheck|e2e-build|e2e> [--changed]",
   );
   process.exit(2);
 }

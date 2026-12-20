@@ -4,10 +4,6 @@ use tauri::{AppHandle, Manager};
 
 use crate::{
     foundation::app_error::AppError,
-    media::{
-        speech_jobs,
-        voice_contracts::{PrepareVoiceReferenceRequest, PreparedVoiceReference},
-    },
     spaces::{
         assets,
         authorization::RunScope,
@@ -17,6 +13,10 @@ use crate::{
             voice_assets, voice_reference_validation,
         },
     },
+};
+use knovum_media::media::{
+    speech_jobs,
+    voice_contracts::{PrepareVoiceReferenceRequest, PreparedVoiceReference},
 };
 
 pub(crate) async fn prepare_reference(

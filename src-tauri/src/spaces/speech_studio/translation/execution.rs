@@ -1,17 +1,17 @@
 use crate::{
-    ai::{
-        contracts::{ExecutionCapability, ModelExecutionTarget, TaskExecutionTarget},
-        settings,
-        tasks::{
-            self,
-            completion::TaskInput,
-            translation::speech_rate::{estimate_duration_ms, requires_reduction},
-        },
-    },
     foundation::app_error::AppError,
     spaces::{
         db,
         runs::{AttemptClaim, StepOutcome},
+    },
+};
+use knovum_ai::{
+    contracts::{ExecutionCapability, ModelExecutionTarget, TaskExecutionTarget},
+    settings,
+    tasks::{
+        self,
+        completion::TaskInput,
+        translation::speech_rate::{estimate_duration_ms, requires_reduction},
     },
 };
 
@@ -38,7 +38,7 @@ pub(crate) async fn execute(
     }
     tx.rollback().await.map_err(db::sql_error)?;
     let mut target = settings::resolve(
-        app,
+        &crate::ai::runtime(app),
         config.execution_target.clone(),
         ExecutionCapability::TextGeneration,
     )?;
@@ -140,14 +140,14 @@ async fn complete_once(
     input: TaskInput,
 ) -> Result<String, AppError> {
     let output = tasks::completion::complete(
-        app,
+        &crate::ai::runtime(app),
         TaskExecutionTarget::Model(target.clone()),
         input,
         claim.cancellation.clone(),
     )
     .await?;
     match &output.execution_source {
-        crate::ai::contracts::ExecutionSource::Model { provider, model }
+        knovum_ai::contracts::ExecutionSource::Model { provider, model }
             if provider == &config.provider && model == &config.model => {}
         _ => return Err("invalid_output: video translation execution source differs".into()),
     }

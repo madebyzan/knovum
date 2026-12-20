@@ -2,7 +2,8 @@ use super::{
     AnnotationKind, AnnotationStyle, CreateNodeAnnotationRequest, InkStroke,
     UpdateNodeAnnotationRequest,
 };
-use crate::{documents::locator, spaces::knowledge::provenance};
+use crate::spaces::knowledge::provenance;
+use knovum_documents::locator;
 
 const MAX_BODY_CHARS: usize = 64_000;
 const MAX_INK_STROKES: usize = 256;

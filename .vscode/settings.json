@@ -10,6 +10,9 @@
   "oxc.lint.run": "onType",
   "typescript.tsdk": "node_modules/typescript/lib",
   "vue.server.hybridMode": true,
+  "rust-analyzer.cargo.targetDir": true,
+  "rust-analyzer.check.workspace": true,
+  "rust-analyzer.check.extraArgs": ["--exclude", "knovum-inference-worker"],
   "rust-analyzer.check.extraEnv": {
     "CARGO_BUILD_JOBS": "4"
   },

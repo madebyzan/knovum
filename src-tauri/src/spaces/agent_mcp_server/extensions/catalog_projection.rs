@@ -1,4 +1,4 @@
-use crate::extensions::contracts::{AgentExtensionSnapshot, AgentExtensionTool, AgentToolBinding};
+use knovum_extensions::contracts::{AgentExtensionSnapshot, AgentExtensionTool, AgentToolBinding};
 use rmcp::model::{Prompt, Resource};
 
 pub(in crate::spaces::agent_mcp_server) struct ResourceBinding<'a> {

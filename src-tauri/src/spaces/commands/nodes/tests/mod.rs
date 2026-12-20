@@ -177,7 +177,7 @@ async fn resetting_image_edits_replaces_every_reading_of_the_picture_through_the
     let mut before = json!({
         "kind":"image", "title":"Picture", "sourceRevision":"asset-1",
         "assetPath":"/assets/picture.png", "fileName":"picture.png",
-        "imageEdit":crate::images::quarter_turn_edit()
+        "imageEdit":crate::spaces::test_fixtures::quarter_turn_image_edit()
     });
     crate::spaces::knowledge::revision::apply(&mut before).unwrap();
     sqlx::query("INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('space','space','Space',1,1)")

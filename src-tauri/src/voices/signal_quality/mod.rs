@@ -10,11 +10,9 @@ use std::{
 use serde::Serialize;
 use tauri::{ipc::Channel, AppHandle};
 
-use crate::{
-    foundation::{app_error::AppError, file_revision::file_hex_digest, subprocess},
-    local_resources::tools,
-    media::speech_jobs,
-};
+use crate::foundation::{app_error::AppError, file_revision::file_hex_digest, subprocess};
+use knovum_local_resources::tools;
+use knovum_media::media::speech_jobs;
 
 #[derive(Clone, Copy, Serialize, PartialEq, Eq, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
@@ -58,7 +56,8 @@ pub async fn inspect_audio_signal(
     let (source, sha256) = crate::voices::host::get(&app)?
         .authorize_speech_output_asset(app.clone(), project_id, revision_id)
         .await?;
-    let ffmpeg = tools::resolve_ffmpeg(&app)?.ok_or("Bundled FFmpeg is unavailable")?;
+    let ffmpeg = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(&app))?
+        .ok_or("Bundled FFmpeg is unavailable")?;
     Ok(
         crate::foundation::blocking::run(move || -> Result<_, String> {
             if file_hex_digest(&source)? != sha256 {

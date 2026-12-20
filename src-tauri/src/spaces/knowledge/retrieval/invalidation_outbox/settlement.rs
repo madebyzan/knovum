@@ -1,4 +1,4 @@
-use lancedb::Table;
+use knovum_vector_index::KnowledgeVectorTable;
 use sqlx::{Sqlite, Transaction};
 
 use super::PendingInvalidation;
@@ -8,7 +8,7 @@ use crate::spaces::{
 };
 
 pub(super) async fn apply(
-    table: Option<&Table>,
+    table: Option<&KnowledgeVectorTable>,
     space_id: &str,
     pending: &[PendingInvalidation],
 ) -> Result<(), String> {
@@ -25,9 +25,8 @@ pub(super) async fn apply(
         build_delete_node_predicate(space_id, &nodes)
     };
     table
-        .delete(&predicate)
-        .await
-        .map_err(|error| format!("Failed to delete LanceDB knowledge index rows: {error}"))?;
+        .delete_where(&predicate, "Failed to delete LanceDB knowledge index rows")
+        .await?;
     Ok(())
 }
 

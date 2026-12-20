@@ -9,7 +9,7 @@ use crate::spaces::db;
 #[serde(rename_all = "camelCase")]
 #[ts(export_to = "spaces/")]
 pub struct GeneratedVideoProvenance {
-    execution_source: crate::ai::contracts::ExecutionSource,
+    execution_source: knovum_ai::contracts::ExecutionSource,
     prompt: String,
     aspect_ratio: String,
     duration_seconds: i64,

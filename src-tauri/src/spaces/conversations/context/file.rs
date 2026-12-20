@@ -100,10 +100,10 @@ fn extract_text(path: &Path, kind: UploadKind) -> Result<String, String> {
             upload::read_bounded(path, 20 * 1024 * 1024).map_err(|error| error.to_string())?,
         )
         .map_err(|error| format!("conversation-upload-invalid: text is not UTF-8: {error}"))?,
-        UploadKind::Pdf => crate::documents::extraction::pdf::extract(path, &cancellation)?
+        UploadKind::Pdf => knovum_documents::extraction::pdf::extract(path, &cancellation)?
             .extracted_text
             .ok_or("conversation-upload-empty: PDF has no extractable text")?,
-        UploadKind::Office => crate::documents::extraction::office::extract(path, &cancellation)?
+        UploadKind::Office => knovum_documents::extraction::office::extract(path, &cancellation)?
             .extracted_text
             .ok_or("conversation-upload-empty: document has no extractable text")?,
         UploadKind::Image(_) => {

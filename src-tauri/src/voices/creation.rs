@@ -1,6 +1,6 @@
-use crate::{
-    foundation::app_error::AppError,
-    media::{speech_voice::VoiceLibraryRevision, voice_contracts::CreateCandidateVoiceRequest},
+use crate::foundation::app_error::AppError;
+use knovum_media::media::{
+    speech_voice::VoiceLibraryRevision, voice_contracts::CreateCandidateVoiceRequest,
 };
 
 #[tauri::command]

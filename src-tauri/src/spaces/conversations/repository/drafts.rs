@@ -224,7 +224,7 @@ pub(super) fn validate_attachment(attachment: &ConversationAttachment) -> Result
                 && valid_text(role, MAX_ATTACHMENT_ROLE_CHARS);
             fields_valid
                 && locator.as_ref().is_none_or(|value| {
-                    crate::documents::locator::validate(value, Some(source_revision)).is_ok()
+                    knovum_documents::locator::validate(value, Some(source_revision)).is_ok()
                 })
         }
         ConversationAttachment::File {

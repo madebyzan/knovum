@@ -33,7 +33,7 @@ pub(super) fn markdown_chunks(text: &str, revision: &str) -> Vec<KnowledgeChunkS
             }
             section_start = index;
             heading = next_heading
-                .map(|value| crate::documents::extraction::text::bounded_utf16_text(&value, 512));
+                .map(|value| knovum_documents::extraction::text::bounded_utf16_text(&value, 512));
         }
     }
     if sections.is_empty() {

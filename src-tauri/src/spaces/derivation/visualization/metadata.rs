@@ -9,7 +9,7 @@ use crate::spaces::db;
 #[serde(rename_all = "camelCase")]
 #[ts(export_to = "spaces/")]
 pub struct VisualizationProvenance {
-    execution_source: crate::ai::contracts::ExecutionSource,
+    execution_source: knovum_ai::contracts::ExecutionSource,
     intent: String,
     aspect_ratio: String,
     revised_prompt: Option<String>,

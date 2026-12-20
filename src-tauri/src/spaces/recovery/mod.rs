@@ -21,7 +21,7 @@ pub(super) fn start(app: AppHandle) {
                 super::structure::reclamation::start(app.clone());
                 super::conversations::recover_tasks(app.clone());
                 super::external_conversations::recover(app.clone());
-                crate::ai::models::profile::prepare(app);
+                knovum_ai::models::profile::prepare(crate::ai::runtime(&app));
             }
             Err(error) => log::error!("Space runtime initialization failed: {error}"),
         }
@@ -40,13 +40,14 @@ pub(crate) async fn ready(app: &AppHandle) -> Result<(), String> {
 
 async fn recover(app: &AppHandle) -> Result<(), String> {
     crate::foundation::maintenance_gate::ready(app).await?;
+    let extensions_runtime = crate::extensions::runtime(app);
     let ((), (), pool) = tokio::try_join!(
         async {
             crate::ai::await_runtime(app)
                 .await
                 .map_err(|error| error.to_string())
         },
-        crate::extensions::recovery::ready(app),
+        knovum_extensions::recovery::ready(&extensions_runtime),
         super::db::pool(app),
     )?;
     super::derivation::image_operations::discard_interrupted(app)?;
@@ -60,6 +61,7 @@ async fn recover(app: &AppHandle) -> Result<(), String> {
     super::conversations::tool_operations::recover(pool).await?;
     let retained: Vec<String> = sqlx::query_scalar("SELECT json_extract(input_snapshot,'$.extensions.id') FROM spaces_runs WHERE completed_at IS NULL AND json_extract(input_snapshot,'$.extensions.id') IS NOT NULL")
         .fetch_all(pool).await.map_err(super::db::sql_error)?;
-    crate::extensions::recovery::reconcile_snapshots(app, &retained).await?;
+    knovum_extensions::recovery::reconcile_snapshots(&crate::extensions::runtime(app), &retained)
+        .await?;
     Ok(())
 }

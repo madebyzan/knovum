@@ -11,8 +11,8 @@ use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
 
 use super::{targets, ExportFormats, ManagedSource};
-use crate::documents::extraction::coverage::DocumentCoverage;
 use crate::foundation::app_error::AppError;
+use knovum_documents::extraction::coverage::DocumentCoverage;
 
 /// Lists the formats a document's picture can be saved as, its own format first.
 #[tauri::command]

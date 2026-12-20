@@ -2,10 +2,10 @@ pub(crate) mod alignment;
 pub(crate) mod diarization;
 
 use super::job::EnrichmentJobType;
-use crate::ai::contracts::TaskTargetSelection;
 use crate::foundation::app_error::AppError;
-use crate::local_resources::model_catalog::LocalModelId;
 use crate::spaces::db;
+use knovum_ai::contracts::TaskTargetSelection;
+use knovum_local_resources::model_catalog::LocalModelId;
 use serde::{de::IntoDeserializer, Deserialize};
 use sqlx::Row;
 use tauri::AppHandle;
@@ -223,7 +223,7 @@ async fn enqueue_manual_job(
     node_id: &str,
     job_type: EnrichmentJobType,
     revision: &str,
-    target: Option<crate::ai::contracts::TaskTargetSelection>,
+    target: Option<knovum_ai::contracts::TaskTargetSelection>,
 ) -> Result<String, AppError> {
     let now = crate::foundation::clock::unix_time_millis()?;
     let id = uuid::Uuid::new_v4().to_string();

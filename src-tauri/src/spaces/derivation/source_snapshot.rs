@@ -37,7 +37,7 @@ pub(super) async fn render_pinned_png(
     asset_path: &str,
     source_revision: &str,
     edit: &Value,
-) -> Result<crate::images::EditedImageOutput, String> {
+) -> Result<knovum_media::images::EditedImageOutput, String> {
     let app = app.clone();
     let asset_path = asset_path.to_owned();
     let source_revision = source_revision.to_owned();
@@ -46,7 +46,7 @@ pub(super) async fn render_pinned_png(
         let source =
             crate::spaces::assets::authorize_spaces_asset(&app, std::path::Path::new(&asset_path))?;
         crate::foundation::file_revision::verify_content_revision(&source, &source_revision)?;
-        let rendered = crate::images::render_source_png(&source, &edit)?;
+        let rendered = knovum_media::images::render_source_png(&source, &edit)?;
         crate::foundation::file_revision::verify_content_revision(&source, &source_revision)?;
         Ok::<_, String>(rendered)
     })

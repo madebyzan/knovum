@@ -3,9 +3,9 @@ use sqlx::{Row, Sqlite, Transaction};
 
 use crate::{
     agent_runtime::protocol::{self, control::AgentExecutionIdentity},
-    ai::contracts::{ModelExecutionTarget, ModelTargetSelection},
     spaces::{conversations::contracts::TaskIds, db},
 };
+use knovum_ai::contracts::{ModelExecutionTarget, ModelTargetSelection};
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -35,7 +35,7 @@ pub(in crate::spaces::conversations) async fn select(
     tx: &mut Transaction<'_, Sqlite>,
     task_ids: &TaskIds,
     target: &ModelExecutionTarget,
-    profile: &crate::ai::models::profile::ModelProfile,
+    profile: &knovum_ai::models::profile::ModelProfile,
     selection: &ModelTargetSelection,
     catalog_digest: &str,
     now: i64,
@@ -59,7 +59,7 @@ pub(in crate::spaces::conversations) async fn select(
                 .0
                 == *target
             && row
-                .try_get::<sqlx::types::Json<crate::ai::models::profile::ModelProfile>, _>(
+                .try_get::<sqlx::types::Json<knovum_ai::models::profile::ModelProfile>, _>(
                     "model_profile",
                 )
                 .map_err(db::sql_error)?

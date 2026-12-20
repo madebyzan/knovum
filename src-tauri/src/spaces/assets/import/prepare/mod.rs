@@ -15,7 +15,7 @@ use super::super::{
 };
 use super::markdown::{import_markdown, is_markdown};
 use super::registry::{self, PendingImport};
-use crate::file_inspection::{classify_file, modified_millis, ResourceClassification};
+use knovum_media::file_inspection::{classify_file, modified_millis, ResourceClassification};
 
 #[derive(Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
@@ -121,8 +121,8 @@ fn prepared_asset(
         None
     };
     let (preview_text, entries) = if classification == ResourceClassification::Archive {
-        let entries = crate::file_inspection::archive_entries(source, &name)?;
-        let text = crate::file_inspection::entry_search_text(&entries);
+        let entries = knovum_media::file_inspection::archive_entries(source, &name)?;
+        let text = knovum_media::file_inspection::entry_search_text(&entries);
         (Some(text), Some(entries))
     } else {
         (None, None)

@@ -3,22 +3,17 @@
 //! failing, not as a half-built stack.
 
 use super::super::ImageLayersModels;
-use crate::{
-    ai::{
-        contracts::{image_compute::ImageSelectionPoint, image_wire::TensorDataType},
-        local_runtime::image::compute::{
-            self, ImageComputeRequest, ImageTensor, ImageTensorOperation,
-        },
-    },
-    foundation::app_error::AppError,
-    local_resources::{
-        model_catalog::LocalModelId, model_preparation, models::snapshots::SnapshotKind,
-    },
-    spaces::derivation::image_tensors,
-};
+use crate::{foundation::app_error::AppError, spaces::derivation::image_tensors};
 use image::{
     imageops::{self, FilterType},
     GrayImage, Rgba, RgbaImage,
+};
+use knovum_ai::{
+    contracts::{image_compute::ImageSelectionPoint, image_wire::TensorDataType},
+    local_runtime::image::compute::{self, ImageComputeRequest, ImageTensor, ImageTensorOperation},
+};
+use knovum_local_resources::{
+    model_catalog::LocalModelId, model_preparation, models::snapshots::SnapshotKind,
 };
 use std::sync::Arc;
 use tauri::AppHandle;
@@ -72,8 +67,8 @@ impl Pass<'_> {
         let resources = self.prepare(model).await?;
         let identity =
             image_tensors::segmentation_identity(model, self.owner_id, self.revision.into())?;
-        let coverage = crate::ai::local_runtime::image::segmentation::subject_coverage(
-            self.app,
+        let coverage = knovum_ai::local_runtime::image::segmentation::subject_coverage(
+            &crate::ai::runtime(self.app),
             Arc::new(source.clone()),
             &identity,
             &resources,
@@ -173,7 +168,7 @@ impl Pass<'_> {
         model: LocalModelId,
     ) -> Result<model_preparation::PreparedModels, AppError> {
         model_preparation::prepare_models_for_job(
-            self.app,
+            crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(self.app),
             model.preparation(),
             self.owner_id,
             "Split image layers",
@@ -195,7 +190,7 @@ impl Pass<'_> {
         };
         let resources = self.prepare(model).await?;
         Ok(compute::execute(
-            self.app,
+            &crate::ai::runtime(self.app),
             ImageComputeRequest {
                 model: variant,
                 owner_id: self.owner_id.into(),

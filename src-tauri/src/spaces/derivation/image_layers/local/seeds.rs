@@ -12,10 +12,8 @@
 //!   area filters reject the prompts that land on flat sky or wall, so exploring costs decoder
 //!   passes rather than quality.
 
-use crate::{
-    ai::contracts::image_compute::{ImageSelectionPoint, MAX_DISCOVERY_SEEDS},
-    spaces::derivation::regions,
-};
+use crate::spaces::derivation::regions;
+use knovum_ai::contracts::image_compute::{ImageSelectionPoint, MAX_DISCOVERY_SEEDS};
 
 /// Saliency a pixel must reach to belong to a subject component. A cell whose peak stays below it
 /// is what exploration is for.

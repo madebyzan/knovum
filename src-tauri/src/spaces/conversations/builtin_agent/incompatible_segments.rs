@@ -21,7 +21,7 @@ pub(super) async fn retire(app: &AppHandle, pool: &sqlx::SqlitePool) -> Result<(
         .fetch_all(pool).await.map_err(db::sql_error)?;
     for (run_id, input, expected) in records {
         let input: serde_json::Value = serde_json::from_str(&input).map_err(db::json_error)?;
-        let snapshot: crate::extensions::contracts::AgentExtensionSnapshot =
+        let snapshot: knovum_extensions::contracts::AgentExtensionSnapshot =
             serde_json::from_value(input["extensions"].clone()).map_err(db::json_error)?;
         let mut catalog = tools::project()?;
         catalog.extend(&snapshot)?;

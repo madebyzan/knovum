@@ -121,7 +121,7 @@ pub fn finish(session_id: &str) -> Result<PreparedAsset, String> {
         return Err("Audio recording is empty".into());
     }
     validate_container(&staged.0, &mime_type)?;
-    let mut snapshot = crate::file_inspection::inspect_file(&staged.0, &name)?;
+    let mut snapshot = knovum_media::file_inspection::inspect_file(&staged.0, &name)?;
     if snapshot.kind != "audio" || snapshot.size_bytes != bytes_written {
         return Err("Recorded asset does not satisfy the audio publication contract".into());
     }

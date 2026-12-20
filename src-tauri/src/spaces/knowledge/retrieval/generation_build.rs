@@ -3,14 +3,12 @@ use sqlx::{Row, SqlitePool};
 use tauri::{AppHandle, Runtime};
 use tokio_util::sync::CancellationToken;
 
-use crate::{
-    ai::{
-        capabilities::embedding,
-        contracts::embedding_wire::{EmbeddingExecutionIdentity, EmbeddingRole},
-    },
-    local_resources::model_preparation,
-    spaces::db,
+use crate::spaces::db;
+use knovum_ai::{
+    capabilities::embedding,
+    contracts::embedding_wire::{EmbeddingExecutionIdentity, EmbeddingRole},
 };
+use knovum_local_resources::model_preparation;
 
 use super::{
     generation::{self, IndexGeneration},
@@ -110,7 +108,7 @@ pub(super) async fn run<R: Runtime>(
             budget_ms: BATCH_ENCODE_BUDGET_MS,
         };
         let response = embedding::embed(
-            &app,
+            &crate::ai::runtime(&app),
             texts,
             EmbeddingRole::Document,
             &identity,

@@ -10,10 +10,10 @@ use super::{
 };
 use crate::{
     foundation::{app_error::AppError, file_revision::verify_content_revision},
-    local_resources::tools,
     spaces::db,
 };
 use contracts::{ExportVideoDubbingAssetRequest, VideoAudioTrack, VideoDeliveryAsset};
+use knovum_local_resources::tools;
 use std::{fs, path::Path};
 use tauri::AppHandle;
 
@@ -79,7 +79,8 @@ async fn export_video_dubbing_asset_impl(
         && matches!(request.asset, VideoDeliveryAsset::BackgroundWav)
         && config.uses_auto_video_background()
     {
-        let ffmpeg = tools::resolve_ffmpeg(&app)?.ok_or("Bundled FFmpeg is unavailable")?;
+        let ffmpeg = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(&app))?
+            .ok_or("Bundled FFmpeg is unavailable")?;
         let video = policy::verified_source(
             &app,
             &config.video.asset_path,
@@ -114,8 +115,10 @@ async fn export_video_dubbing_asset_impl(
                     fs::write(&path, subtitle).map_err(|error| error.to_string())?;
                     path
                 } else {
-                    let ffmpeg =
-                        tools::resolve_ffmpeg(&app)?.ok_or("Bundled FFmpeg is unavailable")?;
+                    let ffmpeg = tools::resolve_ffmpeg(
+                        &crate::foundation::tauri_paths::TauriAppPaths(&app),
+                    )?
+                    .ok_or("Bundled FFmpeg is unavailable")?;
                     let video = policy::verified_source(
                         &app,
                         &config.video.asset_path,

@@ -1,7 +1,8 @@
 use super::{apply, authoritative, validate_declared};
 use serde_json::json;
 
-use crate::media::transcript::{tests::knowledge_fixture, TranscriptSegment};
+use crate::spaces::test_fixtures::media_knowledge_fixture as knowledge_fixture;
+use knovum_media::media::transcript::TranscriptSegment;
 
 #[test]
 fn integer_and_decimal_json_numbers_share_the_webview_representation() {

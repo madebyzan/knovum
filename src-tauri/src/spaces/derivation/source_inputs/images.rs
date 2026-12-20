@@ -95,7 +95,7 @@ async fn render(
     let source = path.to_owned();
     let edit = data.get("imageEdit").cloned().unwrap_or(Value::Null);
     let output = crate::foundation::blocking::run(move || {
-        crate::images::render_source_png_within(&source, &edit, max_bytes)
+        knovum_media::images::render_source_png_within(&source, &edit, max_bytes)
     })
     .await?;
     crate::foundation::file_revision::verify_content_revision(path, revision)?;

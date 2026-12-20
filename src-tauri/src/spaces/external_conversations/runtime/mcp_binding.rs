@@ -7,7 +7,7 @@ use std::{
 use agent_client_protocol::schema::v1::McpServer;
 use tauri::AppHandle;
 
-use crate::extensions::contracts::AgentExtensionSnapshot;
+use knovum_extensions::contracts::AgentExtensionSnapshot;
 
 pub(crate) type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 

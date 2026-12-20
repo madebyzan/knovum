@@ -3,13 +3,11 @@ use std::path::Path;
 use tokio_util::sync::CancellationToken;
 
 use super::{ensure_active, text_chunks};
-use crate::{
-    documents::extraction::{office, pdf, DocumentSegment},
-    spaces::{
-        assets::PreparedAsset,
-        knowledge::indexing::{chunks, KnowledgeChunkSeed},
-    },
+use crate::spaces::{
+    assets::PreparedAsset,
+    knowledge::indexing::{chunks, KnowledgeChunkSeed},
 };
+use knovum_documents::extraction::{office, pdf, DocumentSegment};
 
 /// Publishes parsed source text separately from the canvas's visual thumbnail.
 pub(crate) fn extract(
@@ -72,12 +70,12 @@ pub(crate) fn extract_owned(
         asset.knowledge_chunks = Some(source_chunks(document.segments, revision));
         asset.document_coverage =
             Some(serde_json::to_value(coverage).map_err(|error| error.to_string())?);
-    } else if crate::file_inspection::classify_file(source)
-        == crate::file_inspection::ResourceClassification::Archive
+    } else if knovum_media::file_inspection::classify_file(source)
+        == knovum_media::file_inspection::ResourceClassification::Archive
     {
         if asset.entries.is_none() {
-            let entries = crate::file_inspection::archive_entries(source, &asset.name)?;
-            asset.preview_text = Some(crate::file_inspection::entry_search_text(&entries));
+            let entries = knovum_media::file_inspection::archive_entries(source, &asset.name)?;
+            asset.preview_text = Some(knovum_media::file_inspection::entry_search_text(&entries));
             asset.entries = Some(entries);
         }
     } else {

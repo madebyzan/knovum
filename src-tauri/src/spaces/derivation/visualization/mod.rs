@@ -11,7 +11,7 @@ use tauri::{ipc::Channel, AppHandle};
 
 use super::source_inputs::SourceInput;
 use super::stage;
-use crate::ai::{
+use knovum_ai::{
     capabilities::image,
     contracts::{
         ExecutionCapability, ExecutionSource, GeneratedImage, ImageAspectRatio,
@@ -47,7 +47,7 @@ pub(super) async fn generate_for_action(
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<VisualizationOutput, AppError> {
     let target = settings::resolve_task(
-        &app,
+        &crate::ai::runtime(&app),
         request.target.clone(),
         ExecutionCapability::ImageGeneration,
     )?;

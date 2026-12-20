@@ -54,8 +54,8 @@ pub(crate) enum RenderDocumentFormat {
 }
 
 impl RenderDocumentFormat {
-    pub(crate) const fn document_format(self) -> crate::documents::generation::DocumentFormat {
-        use crate::documents::generation::DocumentFormat;
+    pub(crate) const fn document_format(self) -> knovum_documents::generation::DocumentFormat {
+        use knovum_documents::generation::DocumentFormat;
         match self {
             Self::Pdf => DocumentFormat::Pdf,
             Self::Docx => DocumentFormat::Docx,
@@ -154,7 +154,7 @@ pub(super) struct ImageLayersParameters {
 #[derive(Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct SubtitleParameters {
-    transcription_model: crate::local_resources::model_catalog::LocalModelId,
+    transcription_model: knovum_local_resources::model_catalog::LocalModelId,
 }
 
 schema!(purpose, PurposeParameters);

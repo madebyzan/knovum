@@ -3,6 +3,9 @@ name = "knovum-media-libraries"
 version = "0.1.0"
 publish = false
 license.workspace = true
-edition = "2021"
-rust-version = "1.94"
+edition.workspace = true
+rust-version.workspace = true
 links = "knovum_media_libraries"
+
+[lints]
+workspace = true

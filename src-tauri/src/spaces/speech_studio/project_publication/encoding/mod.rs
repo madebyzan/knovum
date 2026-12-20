@@ -12,11 +12,9 @@ use std::{
 use tokio_util::sync::CancellationToken;
 
 use super::super::project_config::AudiobookOutputConfig;
-pub(super) use crate::media::loudness::LoudnessMeasurement;
-use crate::{
-    foundation::subprocess,
-    media::loudness::{self, LoudnessInput, LoudnessTarget},
-};
+use crate::foundation::subprocess;
+pub(super) use knovum_media::media::loudness::LoudnessMeasurement;
+use knovum_media::media::loudness::{self, LoudnessInput, LoudnessTarget};
 
 pub(super) fn audiobook_target(config: &AudiobookOutputConfig) -> LoudnessTarget {
     LoudnessTarget {

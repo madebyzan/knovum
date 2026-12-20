@@ -1,10 +1,8 @@
 use std::collections::HashSet;
 
 use super::super::contracts::KnowledgeChange;
-use crate::{
-    documents::locator,
-    spaces::knowledge::{grounding, provenance, relations, validation},
-};
+use crate::spaces::knowledge::{grounding, provenance, relations, validation};
+use knovum_documents::locator;
 
 const MAX_CHANGE_SET_OPERATIONS: usize = 512;
 

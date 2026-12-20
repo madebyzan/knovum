@@ -14,13 +14,13 @@ pub(crate) use action::render_for_action;
 pub(crate) use action::RenderDocumentRequest;
 
 use crate::{
-    documents::generation::{input::DocumentInput, worker},
     foundation::{app_error::AppError, scratch_file::ScratchFile},
     spaces::{
         actions::catalog::parameters::RenderDocumentFormat, assets::PreparedAsset,
         knowledge::revision,
     },
 };
+use knovum_documents::generation::{input::DocumentInput, worker};
 
 pub(crate) struct RenderedDocumentAsset {
     pub(crate) asset_path: PathBuf,

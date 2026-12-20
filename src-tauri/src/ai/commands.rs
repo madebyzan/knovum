@@ -1,0 +1,113 @@
+use knovum_ai::{
+    commands::text,
+    contracts::ProviderKind,
+    models::spec::ModelSpec,
+    providers::registry::ProviderDescriptor,
+    queries::{catalog, models},
+    settings::{self, AiSettings},
+    tasks::{
+        completion::TaskCompletionOutput,
+        stream::TaskStreamEvent,
+        text::{
+            EditorTransformCommandRequest, NarrationPreparationCommandRequest,
+            TranslationCommandRequest,
+        },
+    },
+    usage::{
+        self,
+        contracts::{UsageReport, UsageReportRequest},
+    },
+};
+use knovum_external_agents::{ExternalAgentDescriptor, ExternalAgentInstallation};
+use knovum_foundation_core::app_error::{AppError, AppResult};
+use tauri::{ipc::Channel, AppHandle};
+
+use super::{channel_sink, runtime};
+
+#[tauri::command]
+pub(super) async fn await_runtime(app: AppHandle) -> Result<(), AppError> {
+    Ok(runtime(&app).await_runtime().await?)
+}
+
+#[tauri::command]
+pub(super) fn cancel_job(job_id: String) -> Result<(), AppError> {
+    text::cancel_job(job_id)
+}
+
+#[tauri::command]
+pub(super) async fn detect_external_agent_installations(
+) -> Result<Vec<ExternalAgentInstallation>, AppError> {
+    catalog::detect_external_agent_installations().await
+}
+
+#[tauri::command]
+pub(super) async fn detect_local_ollama_models() -> Result<Vec<String>, AppError> {
+    catalog::detect_local_ollama_models().await
+}
+
+#[tauri::command]
+pub(super) fn list_external_agent_descriptors() -> Vec<ExternalAgentDescriptor> {
+    catalog::list_external_agent_descriptors()
+}
+
+#[tauri::command]
+pub(super) fn list_provider_descriptors() -> Vec<ProviderDescriptor> {
+    catalog::list_provider_descriptors()
+}
+
+#[tauri::command]
+pub(super) fn get_model_spec(provider: ProviderKind, model: String) -> ModelSpec {
+    catalog::get_model_spec(provider, model)
+}
+
+#[tauri::command]
+pub(super) async fn fetch_provider_models(
+    app: AppHandle,
+    connection_id: String,
+) -> Result<Vec<models::ProviderModelOption>, AppError> {
+    models::fetch_provider_models(runtime(&app), connection_id).await
+}
+
+#[tauri::command]
+pub(super) async fn transform_editor_text_stream(
+    app: AppHandle,
+    request: EditorTransformCommandRequest,
+    job_id: String,
+    on_event: Channel<TaskStreamEvent>,
+) -> Result<TaskCompletionOutput, AppError> {
+    text::transform_editor_text_stream(runtime(&app), request, job_id, channel_sink(on_event)).await
+}
+
+#[tauri::command]
+pub(super) async fn translate_text_stream(
+    app: AppHandle,
+    request: TranslationCommandRequest,
+    job_id: String,
+    on_event: Channel<TaskStreamEvent>,
+) -> Result<TaskCompletionOutput, AppError> {
+    text::translate_text_stream(runtime(&app), request, job_id, channel_sink(on_event)).await
+}
+
+#[tauri::command]
+pub(super) async fn prepare_narration_script_stream(
+    app: AppHandle,
+    request: NarrationPreparationCommandRequest,
+    job_id: String,
+    on_event: Channel<TaskStreamEvent>,
+) -> Result<TaskCompletionOutput, AppError> {
+    text::prepare_narration_script_stream(runtime(&app), request, job_id, channel_sink(on_event))
+        .await
+}
+
+#[tauri::command]
+pub(super) fn validate_model_settings(settings: AiSettings) -> AppResult<()> {
+    settings::validate_model_settings(settings)
+}
+
+#[tauri::command]
+pub(super) async fn get_token_usage_report(
+    app: AppHandle,
+    request: UsageReportRequest,
+) -> Result<UsageReport, AppError> {
+    usage::get_token_usage_report(runtime(&app), request).await
+}

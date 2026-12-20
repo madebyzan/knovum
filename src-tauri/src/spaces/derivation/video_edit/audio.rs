@@ -21,10 +21,8 @@ use super::{
     waveform_peaks::{PeakReducer, PEAKS_PER_SECOND, SAMPLE_RATE},
     ReadVideoEditAudioRequest, StreamVideoEditWaveformRequest, VideoEditWaveformChunk,
 };
-use crate::{
-    foundation::{blocking, subprocess},
-    local_resources::tools,
-};
+use crate::foundation::{blocking, subprocess};
+use knovum_local_resources::tools;
 
 const AUDIO_KINDS: &[&str] = &["video", "audio"];
 /// Longest stretch one read decodes; the preview asks for pieces this long or shorter.
@@ -46,7 +44,8 @@ pub async fn read(app: AppHandle, request: ReadVideoEditAudioRequest) -> Result<
         return Err("Audio sample rate is invalid".into());
     }
     let source = media_source::resolve(&app, &request.source, AUDIO_KINDS).await?;
-    let ffmpeg = tools::resolve_ffmpeg(&app)?.ok_or("FFmpeg is required to play source audio")?;
+    let ffmpeg = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(&app))?
+        .ok_or("FFmpeg is required to play source audio")?;
     let pcm = blocking::run(move || decode_pcm(&ffmpeg, &source, &request)).await?;
     Ok(Response::new(pcm))
 }
@@ -66,7 +65,8 @@ pub async fn stream_waveform(
         &request.source.source_revision,
         WAVEFORM_RECIPE,
     )?;
-    let ffmpeg = tools::resolve_ffmpeg(&app)?.ok_or("FFmpeg is required to draw waveforms")?;
+    let ffmpeg = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(&app))?
+        .ok_or("FFmpeg is required to draw waveforms")?;
     blocking::run(move || {
         if let Some(cached) = fs::read(&cache).ok().filter(|cached| !cached.is_empty()) {
             return deliver(&peaks, 0, &cached);

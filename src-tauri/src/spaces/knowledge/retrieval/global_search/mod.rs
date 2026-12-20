@@ -1,4 +1,4 @@
-use lancedb::Connection;
+use knovum_vector_index::KnowledgeVectorIndex;
 use serde_json::Value;
 use sqlx::{Row, SqlitePool};
 use std::collections::HashMap;
@@ -6,7 +6,6 @@ use std::collections::HashMap;
 use super::{
     current_chunks,
     generation::{IndexGeneration, REBUILD_REQUIRED},
-    lancedb_store::open_knowledge_table_if_exists,
     predicates::escape_sql_literal,
     search::query_vectors,
 };
@@ -20,7 +19,7 @@ struct SearchSpace {
 
 pub(super) async fn search(
     pool: &SqlitePool,
-    index: &Connection,
+    index: &KnowledgeVectorIndex,
     query: &[f32],
     embedding_spec_id: &str,
     limit: i64,
@@ -29,7 +28,8 @@ pub(super) async fn search(
     if spaces.is_empty() {
         return Ok(Vec::new());
     }
-    let table = open_knowledge_table_if_exists(index)
+    let table = index
+        .open_knowledge_table_if_exists()
         .await?
         .ok_or(REBUILD_REQUIRED)?;
     let generation_ids = spaces

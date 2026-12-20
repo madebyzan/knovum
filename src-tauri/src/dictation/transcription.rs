@@ -6,17 +6,15 @@ use std::{
 use tauri::{AppHandle, Runtime};
 use tokio_util::sync::CancellationToken;
 
-use crate::{
-    ai::{
-        contracts::runtime::RuntimeDeviceProfile,
-        local_runtime::{admission::Priority, compute_budget::ComputeBudget, speech},
-    },
-    local_resources::model_preparation,
+use knovum_ai::{
+    contracts::runtime::RuntimeDeviceProfile,
+    local_runtime::{admission::Priority, compute_budget::ComputeBudget, speech},
 };
 use knovum_inference_contracts::speech_wire::{
     AsrProfile, AudioFileReference, InferenceRequestIdentity, LanguagePolicy,
     SpeechTranscribeParams,
 };
+use knovum_local_resources::model_preparation;
 
 use crate::dictation::contracts::{DictationFailure, RecordedAudio, TranscriptionOutcome};
 
@@ -25,14 +23,14 @@ pub(crate) async fn transcribe<R: Runtime>(
     session_id: &str,
     wav: PathBuf,
     recording: RecordedAudio,
-    model: crate::local_resources::model_catalog::LocalModelId,
+    model: knovum_local_resources::model_catalog::LocalModelId,
     cancellation: &CancellationToken,
-    progress: &mut (impl FnMut(crate::local_resources::preparation_progress::ResourcePreparationProgress)
+    progress: &mut (impl FnMut(knovum_local_resources::preparation_progress::ResourcePreparationProgress)
               + Send),
 ) -> Result<TranscriptionOutcome, DictationFailure> {
     let resources = model_preparation::prepare_models_for_job(
-        app,
-        crate::local_resources::preparation::ResourcePreparationTarget::Model { model },
+        crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(app),
+        knovum_local_resources::preparation::ResourcePreparationTarget::Model { model },
         &format!("dictation-resource:{session_id}"),
         "Preparing dictation resources",
         cancellation,
@@ -54,7 +52,8 @@ pub(crate) async fn transcribe<R: Runtime>(
     let allowance = speech::transcription_budget_ms(model, pcm_duration_ms)
         .map_err(|error| DictationFailure::classified("transcription_failed", error))?;
     let attempt_epoch = attempt_epoch()?;
-    let profile = speech::transcription_execution_profile(app, model, cancellation)
+    let ai_rt = crate::ai::runtime(app);
+    let profile = speech::transcription_execution_profile(&ai_rt, model, cancellation)
         .await
         .map_err(|error| transcription_failure(cancellation, error))?;
     let request_id = uuid::Uuid::new_v4().to_string();
@@ -69,7 +68,7 @@ pub(crate) async fn transcribe<R: Runtime>(
         budget_ms: allowance,
     };
     let artifact = speech::transcribe(
-        app,
+        &ai_rt,
         &resources,
         RuntimeDeviceProfile {
             device: profile.device.into(),

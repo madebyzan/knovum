@@ -57,7 +57,7 @@ pub(crate) enum InsertionOutcome {
 pub(crate) struct DictationSnapshot {
     pub(crate) phase: DictationPhase,
     pub(crate) resources:
-        Option<crate::local_resources::preparation_progress::ResourcePreparationProgress>,
+        Option<knovum_local_resources::preparation_progress::ResourcePreparationProgress>,
     pub(crate) session_id: Option<String>,
     pub(crate) started_at: Option<u64>,
     pub(crate) target_application_name: Option<String>,

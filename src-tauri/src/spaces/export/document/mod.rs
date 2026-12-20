@@ -8,8 +8,8 @@ use serde_json::Value;
 use tokio_util::sync::CancellationToken;
 
 use super::files;
-use crate::documents::generation::{worker, DocumentFormat};
 use crate::foundation::app_error::AppError;
+use knovum_documents::generation::{worker, DocumentFormat};
 
 /// Controls whether workspace citation pills are embedded when rendering a document.
 ///
@@ -29,7 +29,7 @@ pub(crate) async fn load_workspace_input(
     node_id: &str,
     payload: &Value,
     format: DocumentFormat,
-) -> Result<crate::documents::generation::input::DocumentInput, AppError> {
+) -> Result<knovum_documents::generation::input::DocumentInput, AppError> {
     source::load(
         app,
         node_id,
@@ -53,7 +53,7 @@ pub(crate) fn load_images(
     app: &tauri::AppHandle,
     content: &Value,
     markdown: Option<&str>,
-) -> Result<Vec<crate::documents::generation::document::ImageSource>, String> {
+) -> Result<Vec<knovum_documents::generation::document::ImageSource>, String> {
     images::load(app, content, markdown)
 }
 
@@ -94,7 +94,7 @@ pub(super) async fn write_standalone_markdown(
 
 async fn write_input(
     app: &tauri::AppHandle,
-    input: crate::documents::generation::input::DocumentInput,
+    input: knovum_documents::generation::input::DocumentInput,
     format: DocumentFormat,
     destination: &Path,
     cancellation: &CancellationToken,

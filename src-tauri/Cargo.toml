@@ -1,46 +1,161 @@
 [workspace]
 members = [
   ".",
+  "crates/foundation-core",
+  "crates/local-http",
+  "crates/documents",
+  "crates/external-agents",
+  "crates/local-resources",
+  "crates/media",
+  "crates/sqlite",
+  "crates/vector-index",
+  "crates/extensions",
+  "crates/ai",
   "crates/inference-contracts",
   "crates/inference-worker",
   "crates/inference-libraries",
   "crates/media-libraries",
   "tools/contract-exporter",
 ]
+default-members = ["."]
 resolver = "2"
 
 [workspace.package]
+version = "0.6.1"
 license = "MIT"
+edition = "2021"
+rust-version = "1.94"
+
+[workspace.lints.rust]
+linker_messages = "allow"
+
+[workspace.dependencies]
+knovum-foundation-core = { path = "crates/foundation-core" }
+knovum-local-http = { path = "crates/local-http" }
+knovum-documents = { path = "crates/documents" }
+knovum-external-agents = { path = "crates/external-agents" }
+knovum-local-resources = { path = "crates/local-resources" }
+knovum-media = { path = "crates/media" }
+knovum-sqlite = { path = "crates/sqlite" }
+knovum-vector-index = { path = "crates/vector-index" }
+knovum-extensions = { path = "crates/extensions" }
+knovum-ai = { path = "crates/ai" }
+knovum-media-libraries = { path = "crates/media-libraries" }
+knovum-inference-libraries = { path = "crates/inference-libraries" }
+knovum-inference-contracts = { path = "crates/inference-contracts" }
+agent-client-protocol = { version = "=3.6.0", features = ["process"] }
+arrow-array = "59.3.3"
+arrow-schema = "59.3.3"
+async-trait = "=0.1.92"
+axum = "=0.8.9"
+base64 = "0.23.1"
+chrono = { version = "=0.4.45", default-features = false, features = ["clock", "serde"] }
+dunce = "1.0.5"
+encoding_rs = "0.8.42"
+flate2 = "1.1.10"
+fnv = "1.0.7"
+fontdb = "=0.24.0"
+futures = "0.3.34"
+genai = "=0.6.5"
+gix = { version = "=0.90.0", default-features = false, features = [
+  "blocking-network-client",
+  "blocking-http-transport-reqwest-rust-tls",
+  "sha1",
+] }
+hex = "0.4.3"
+hound = "3.5.1"
+image = { version = "0.25.10", default-features = false }
+infer = "0.22.0"
+iri-string = "=0.7.14"
+jsonschema = { version = "=0.58.6", default-features = false }
+lancedb = "=0.42.1"
+libc = "0.2"
+log = "0.4.34"
+mime = "0.3.17"
+mime_guess = { version = "2.0.5", features = ["rev-mappings"] }
+oauth2 = "=5.0.0"
+objc2-foundation = { version = "0.3.2", default-features = false }
+percent-encoding = "=2.3.2"
+pulldown-cmark = "=0.13.6"
+reqwest = { version = "0.13.5", default-features = false, features = [
+  "rustls",
+  "json",
+  "query",
+  "blocking",
+  "multipart",
+  "stream",
+] }
+ring = "0.17.14"
+rmcp = { version = "=3.9.0", features = [
+  "client",
+  "auth",
+  "elicitation",
+  "reqwest",
+  "transport-streamable-http-server",
+  "transport-streamable-http-client-reqwest",
+] }
+schemars = "=1.2.2"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "=0.11.3"
+sqlx = { version = "0.9.1", default-features = false, features = [
+  "json",
+  "macros",
+  "migrate",
+  "sqlite",
+  "runtime-tokio",
+] }
+sse-stream = "=0.2.6"
+tar = "0.4.46"
+tokio = { version = "1.53.2", features = ["process", "io-util", "fs", "sync", "time", "rt", "macros", "net"] }
+tokio-util = { version = "=0.7.19", features = ["codec"] }
+ts-rs = { version = "=12.0.1", features = ["no-serde-warnings", "serde-compat", "serde-json-impl"] }
+unicode-normalization = "=0.1.26"
+unicode-segmentation = "=1.13.3"
+unicode-width = "=0.2.2"
+url = "=2.5.9"
+uuid = { version = "1.27.0", features = ["v4"] }
+walkdir = "2.5.0"
+windows = "0.62.2"
+windows-version = "=0.100.0"
+yaml-rust2 = "=0.13.0"
+zip = { version = "9.3.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [package]
 name = "knovum"
 publish = false
 default-run = "knovum"
-version = "0.6.1"
+version.workspace = true
 description = "A local-first AI knowledge workspace"
 authors = ["Zan"]
 license.workspace = true
-edition = "2021"
-rust-version = "1.94"
+edition.workspace = true
+rust-version.workspace = true
 
 [lib]
 name = "knovum_lib"
 crate-type = ["rlib"]
 
 [build-dependencies]
-serde_json = "1.0.157"
 tauri-build = { version = "~2.7.6", features = [] }
 
 [features]
 default = []
-contract-codegen = []
 e2e = ["dep:tauri-plugin-wdio", "dep:tauri-plugin-wdio-webdriver"]
 
 [dependencies]
-dunce = "1.0.5"
-knovum-media-libraries = { path = "crates/media-libraries" }
-knovum-inference-libraries = { path = "crates/inference-libraries" }
-knovum-inference-contracts = { path = "crates/inference-contracts" }
+knovum-foundation-core = { workspace = true }
+knovum-local-http = { workspace = true }
+knovum-documents = { workspace = true }
+knovum-external-agents = { workspace = true }
+knovum-local-resources = { workspace = true }
+knovum-media = { workspace = true }
+knovum-sqlite = { workspace = true }
+knovum-vector-index = { workspace = true }
+knovum-extensions = { workspace = true }
+knovum-ai = { workspace = true }
+dunce = { workspace = true }
+knovum-inference-contracts = { workspace = true }
 tauri = { version = "~2.12.7", features = ["protocol-asset", "tray-icon", "unstable"] }
 tauri-plugin-clipboard = "2.1.11"
 clipboard-rs = "0.3.5"
@@ -53,98 +168,57 @@ tauri-plugin-os = "2.4.0"
 tauri-plugin-single-instance = "2.5.5"
 tauri-plugin-store = "2.5.1"
 tauri-plugin-window-state = "=2.5.0"
-serde = { version = "1.0.229", features = ["derive"] }
-log = "0.4.34"
-base64 = "0.23.1"
-ring = "0.17.14"
-infer = "0.22.0"
-mime = "0.3.17"
-mime_guess = { version = "2.0.5", features = ["rev-mappings"] }
-hound = "3.5.1"
+serde = { workspace = true }
+log = { workspace = true }
+base64 = { workspace = true }
+ring = { workspace = true }
+infer = { workspace = true }
+mime = { workspace = true }
+mime_guess = { workspace = true }
+hound = { workspace = true }
 tauri-plugin-wdio = { version = "1.5.1", optional = true }
 tauri-plugin-wdio-webdriver = { version = "1.5.1", optional = true }
 
-image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "bmp", "tiff", "webp"] }
-reqwest = { version = "0.13.5", default-features = false, features = [
-  "rustls",
-  "json",
-  "query",
-  "blocking",
-  "multipart",
-  "stream",
-] }
-zip = { version = "9.3.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
-tar = "0.4.46"
-flate2 = "1.1.10"
-encoding_rs = "0.8.42"
-genai = "=0.6.5"
-docx-rs = { version = "=0.4.22", default-features = false, features = ["image"] }
-pulldown-cmark = "=0.13.6"
-typst-as-lib = { version = "=0.17.0", default-features = false, features = ["typst-kit-fonts"] }
-typst-layout = "=0.15.1"
-typst-pdf = "=0.15.1"
-fontdb = "=0.24.0"
-futures = "0.3.34"
-office_oxide = { version = "=0.1.16", default-features = false }
-pdf-inspector = { version = "=1.27.2", default-features = false }
+image = { workspace = true, features = ["png", "jpeg", "bmp", "tiff", "webp"] }
+reqwest = { workspace = true }
+zip = { workspace = true }
+encoding_rs = { workspace = true }
+pulldown-cmark = { workspace = true }
+fontdb = { workspace = true }
+futures = { workspace = true }
 
-serde_json = "1.0.157"
-sqlx = { version = "0.9.1", default-features = false, features = [
-  "json",
-  "macros",
-  "migrate",
-  "sqlite",
-  "runtime-tokio",
-] }
-sha2 = "=0.11.3"
-hex = "0.4.3"
-tokio = { version = "1.53.2", features = ["process", "io-util", "fs", "sync", "time", "rt", "macros", "net"] }
-uuid = { version = "1.27.0", features = ["v4"] }
-fnv = "1.0.7"
-lancedb = "=0.42.1"
-arrow-array = "59.3.3"
-arrow-schema = "59.3.3"
+serde_json = { workspace = true }
+sqlx = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+tokio = { workspace = true }
+uuid = { workspace = true }
+fnv = { workspace = true }
 object_store = { version = "=0.14.2", default-features = false, features = ["aws"] }
 
 # Spaces knowledge server
-rmcp = { version = "=3.9.0", features = [
-  "client",
-  "auth",
-  "elicitation",
-  "reqwest",
-  "transport-streamable-http-server",
-  "transport-streamable-http-client-reqwest",
-] }
-async-trait = "=0.1.92"
-oauth2 = "=5.0.0"
-sse-stream = "=0.2.6"
-yaml-rust2 = "=0.13.0"
-iri-string = "=0.7.14"
-unicode-normalization = "=0.1.26"
-unicode-segmentation = "=1.13.3"
-unicode-width = "=0.2.2"
-gix = { version = "=0.90.0", default-features = false, features = [
-  "blocking-network-client",
-  "blocking-http-transport-reqwest-rust-tls",
-  "sha1",
-] }
-url = "=2.5.9"
-percent-encoding = "=2.3.2"
-axum = "=0.8.9"
-tokio-util = { version = "=0.7.19", features = ["codec"] }
-walkdir = "2.5.0"
-agent-client-protocol = { version = "=3.6.0", features = ["process"] }
-chrono = { version = "=0.4.45", default-features = false, features = ["clock", "serde"] }
-schemars = "=1.2.2"
-ts-rs = { version = "=12.0.1", features = ["no-serde-warnings", "serde-compat", "serde-json-impl"] }
-jsonschema = { version = "=0.58.6", default-features = false }
+rmcp = { workspace = true }
+async-trait = { workspace = true }
+oauth2 = { workspace = true }
+unicode-segmentation = { workspace = true }
+unicode-width = { workspace = true }
+url = { workspace = true }
+percent-encoding = { workspace = true }
+axum = { workspace = true }
+tokio-util = { workspace = true }
+walkdir = { workspace = true }
+agent-client-protocol = { workspace = true }
+chrono = { workspace = true }
+schemars = { workspace = true }
+ts-rs = { workspace = true }
+jsonschema = { workspace = true }
 tauri-plugin-notification = "=2.8.1"
 
 # Quick Look: document thumbnails for imported files, and the system preview panel. The objc2
 # framework crates default to every class they bind, which would pull UIKit and AppKit image
 # bindings into a macOS-only thumbnail path, so the ones Knovum adds enable only the classes it names.
 [target.'cfg(target_os = "macos")'.dependencies]
-libc = "0.2"
+libc = { workspace = true }
 block2 = "0.6.2"
 objc2 = "0.6.5"
 objc2-core-graphics = { version = "=0.3.2", default-features = false, features = [
@@ -166,13 +240,7 @@ objc2-core-foundation = { version = "0.3.2", default-features = false, features 
   "CFURL",
   "objc2",
 ] }
-objc2-foundation = { version = "0.3.2", default-features = false, features = [
-  "std",
-  "NSError",
-  "NSString",
-  "NSURL",
-  "NSProcessInfo",
-] }
+objc2-foundation = { workspace = true, features = ["std", "NSError", "NSString", "NSURL"] }
 objc2-image-io = { version = "0.3.2", default-features = false, features = [
   "std",
   "CGImageDestination",
@@ -192,8 +260,8 @@ quicklook = "0.2.2"
 
 # Windows Shell owns document thumbnails. Opening content to look at uses the associated app.
 [target.'cfg(target_os = "windows")'.dependencies]
-windows-version = "=0.100.0"
-windows = { version = "0.62.2", features = [
+windows-version = { workspace = true }
+windows = { workspace = true, features = [
   "Data_Pdf",
   "Foundation",
   "Storage",
@@ -296,8 +364,8 @@ debug = 2
 [profile.debugging.package."*"]
 debug = 2
 
-[lints.rust]
-linker_messages = "allow"
+[lints]
+workspace = true
 
 # Upstream security fix; remove after a compatible crates.io release includes it.
 # https://github.com/typst/citationberg/pull/44

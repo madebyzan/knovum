@@ -8,7 +8,6 @@ mod routing;
 
 use crate::{
     agent_runtime::protocol::tools::{AgentToolInvocation, AgentToolOutcome},
-    extensions::contracts::AgentToolBinding,
     spaces::{
         action_execution::{ActionInvocationOutcome, ActionInvocationRequest},
         actions::{RequestedModelTarget, SpaceActionDefinition},
@@ -19,6 +18,7 @@ use crate::{
         db,
     },
 };
+use knovum_extensions::contracts::AgentToolBinding;
 
 pub(in crate::spaces::conversations) async fn invoke(
     context: &Gateway,

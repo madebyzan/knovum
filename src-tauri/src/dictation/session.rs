@@ -18,7 +18,7 @@ pub(crate) enum DictationAction {
     },
     PreparationProgress {
         session_id: String,
-        progress: crate::local_resources::preparation_progress::ResourcePreparationProgress,
+        progress: knovum_local_resources::preparation_progress::ResourcePreparationProgress,
     },
     Finished {
         session_id: String,
@@ -34,7 +34,7 @@ pub(super) enum ActiveSession {
         target: InsertionTarget,
         recorder: Box<Recorder>,
         wav: std::path::PathBuf,
-        model: crate::local_resources::model_catalog::LocalModelId,
+        model: knovum_local_resources::model_catalog::LocalModelId,
     },
     Transcribing {
         id: String,

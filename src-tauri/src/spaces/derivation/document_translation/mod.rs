@@ -17,10 +17,10 @@ use tokio_util::sync::CancellationToken;
 
 use super::{contracts::ExecutionAuthority, failure, source_inputs::SourceInput, stage};
 use crate::{
-    ai::{contracts::ExecutionCapability, contracts::TaskTargetSelection, settings},
     foundation::app_error::AppError,
     spaces::{actions::catalog::parameters::RenderDocumentFormat, db},
 };
+use knovum_ai::{contracts::ExecutionCapability, contracts::TaskTargetSelection, settings};
 
 /// Resolves the translated output's rendered file format directly from the source node so every
 /// translation preserves its original document format (`.pdf` -> PDF, `.docx` -> DOCX, `.pptx` ->
@@ -83,7 +83,7 @@ pub(super) async fn translate_for_action(
     cancellation: &CancellationToken,
 ) -> Result<TranslatedDocumentOutput, AppError> {
     let execution_target = settings::resolve_task(
-        &app,
+        &crate::ai::runtime(&app),
         request.target.clone(),
         ExecutionCapability::TextGeneration,
     )?;

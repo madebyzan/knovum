@@ -1,4 +1,4 @@
-use crate::ai::contracts::{ExecutionCapability, RoutingPurpose};
+use knovum_ai::contracts::{ExecutionCapability, RoutingPurpose};
 
 use super::super::{
     ParameterSchemaFactory, SpaceActionCategory, SpaceActionDefinition, SpaceActionExecutionMode,

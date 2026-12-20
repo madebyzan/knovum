@@ -24,6 +24,7 @@ jobs:
       python: ${{ steps.filter.outputs.python }}
       web: ${{ steps.filter.outputs.web }}
       rust: ${{ steps.filter.outputs.rust }}
+      inference: ${{ steps.filter.outputs.inference }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'pull_request'
@@ -44,6 +45,7 @@ jobs:
               echo "python=true"
               echo "web=true"
               echo "rust=true"
+              echo "inference=true"
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -174,14 +176,14 @@ jobs:
         with:
           cache-save: ${{ github.ref == 'refs/heads/main' }}
       - name: Run native Rust gates
-        run: node scripts/checks/run.mjs rust-native
+        run: node scripts/checks/run.mjs ${{ needs.changes.outputs.inference == 'true' && 'rust-native-all' || 'rust-native' }}
       - name: Compile desktop application
         run: pnpm package --no-bundle --debug
       - name: Verify generated Rust, TypeScript and Python contracts
         if: ${{ !cancelled() && matrix.os == 'macos-15' }}
         run: pnpm check:contracts
       - name: Verify dependency inputs were not rewritten
-        run: git diff --exit-code -- src-tauri/Cargo.toml src-tauri/Cargo.lock
+        run: git diff --exit-code -- src-tauri/Cargo.toml 'src-tauri/crates/*/Cargo.toml' 'src-tauri/tools/*/Cargo.toml' src-tauri/Cargo.lock
 
   rust:
     name: Rust quality

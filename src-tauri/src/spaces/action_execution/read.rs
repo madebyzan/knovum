@@ -162,7 +162,10 @@ pub(super) async fn execute(
         "list-ai-models" => {
             let app = app.ok_or("action-executor-unavailable: app context is required")?;
             let input: AiModelsParameters = parse(parameters)?;
-            let models = crate::ai::settings::list_available_models(app, input.capability)?;
+            let models = knovum_ai::settings::list_available_models(
+                &crate::ai::runtime(app),
+                input.capability,
+            )?;
             Ok(json!({ "models": models }))
         }
         _ => Err("action-executor-unavailable: immediate Action has no registered handler".into()),

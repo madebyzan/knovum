@@ -12,11 +12,11 @@ pub(super) fn validate(value: Option<&Value>) -> Result<(), String> {
         return Err("Image depth encoding is invalid".into());
     }
     let spec = super::super::scalars::required_string(object, "modelSpecId", 256)?;
-    if !crate::local_resources::model_catalog::MODELS
+    if !knovum_local_resources::model_catalog::MODELS
         .iter()
         .any(|model| {
             model.capability()
-                == crate::local_resources::model_catalog::LocalModelCapability::ImageDepth
+                == knovum_local_resources::model_catalog::LocalModelCapability::ImageDepth
                 && model.image_spec().is_ok_and(|expected| expected == spec)
         })
     {

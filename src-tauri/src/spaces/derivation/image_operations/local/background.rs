@@ -1,9 +1,6 @@
 use super::super::{output::CanonicalImage, source::SourceImage};
-use crate::{
-    foundation::app_error::AppError,
-    local_resources::{model_catalog::LocalModelId, model_preparation},
-    spaces::derivation::image_tensors,
-};
+use crate::{foundation::app_error::AppError, spaces::derivation::image_tensors};
+use knovum_local_resources::{model_catalog::LocalModelId, model_preparation};
 use sha2::{Digest, Sha256};
 use tauri::AppHandle;
 use tokio_util::sync::CancellationToken;
@@ -16,7 +13,7 @@ pub(super) async fn execute(
     cancellation: &CancellationToken,
 ) -> Result<CanonicalImage, AppError> {
     let resources = model_preparation::prepare_models_for_job(
-        app,
+        crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(app),
         model.preparation(),
         owner_id,
         "Remove image background",
@@ -29,8 +26,8 @@ pub(super) async fn execute(
         owner_id,
         format!("sha256:{}", hex::encode(Sha256::digest(&source.bytes))),
     )?;
-    let image = crate::ai::local_runtime::image::segmentation::remove_background(
-        app,
+    let image = knovum_ai::local_runtime::image::segmentation::remove_background(
+        &crate::ai::runtime(app),
         source.bytes.clone(),
         &identity,
         &resources,

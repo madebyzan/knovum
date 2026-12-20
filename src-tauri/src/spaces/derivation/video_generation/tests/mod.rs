@@ -3,7 +3,7 @@ use serde_json::{json, Map, Value};
 use super::preparation::task_from_selection;
 use super::prompt::assemble;
 use super::GenerateVideoRequest;
-use crate::ai::contracts::{VideoAspectRatio, VideoInputMode, VideoTaskInput};
+use knovum_ai::contracts::{VideoAspectRatio, VideoInputMode, VideoTaskInput};
 
 #[test]
 fn prompt_keeps_source_knowledge_and_direction_separate() {

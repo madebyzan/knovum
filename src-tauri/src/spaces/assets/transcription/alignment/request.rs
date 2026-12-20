@@ -3,11 +3,12 @@ use std::collections::HashSet;
 use sqlx::Row;
 use tauri::AppHandle;
 
-use crate::{media::transcript::MediaTranscript, spaces::db};
+use crate::spaces::db;
 use knovum_inference_contracts::speech_wire::AlignmentTextSegment;
+use knovum_media::media::transcript::MediaTranscript;
 
 pub(super) struct AlignmentRequest {
-    pub(super) model: crate::local_resources::model_catalog::LocalModelId,
+    pub(super) model: knovum_local_resources::model_catalog::LocalModelId,
     pub(super) expected_revision: u32,
     pub(super) segment_ids: Vec<String>,
 }
@@ -27,7 +28,7 @@ pub(super) async fn load(app: &AppHandle, job_id: &str) -> Result<AlignmentReque
     let raw: String = row.try_get("segment_ids").map_err(db::sql_error)?;
     let segment_ids: Vec<String> = serde_json::from_str(&raw).map_err(db::json_error)?;
     Ok(AlignmentRequest {
-        model: crate::local_resources::model_catalog::LocalModelId::from_alignment_spec(
+        model: knovum_local_resources::model_catalog::LocalModelId::from_alignment_spec(
             &row.try_get::<String, _>("model_spec_id")
                 .map_err(db::sql_error)?,
         )?,

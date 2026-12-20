@@ -8,12 +8,10 @@ use super::{
     source_extraction::ExtractedTranslationSource,
     syntax_protection::{protect_markdown_segment, restore_protected_segment},
 };
-use crate::{
-    ai::{
-        contracts::{ExecutionSource, TaskExecutionTarget, TokenUsage},
-        tasks::{completion as task_completion, translation},
-    },
-    foundation::app_error::{AppError, AppErrorCode},
+use crate::foundation::app_error::{AppError, AppErrorCode};
+use knovum_ai::{
+    contracts::{ExecutionSource, TaskExecutionTarget, TokenUsage},
+    tasks::{completion as task_completion, translation},
 };
 
 const MAX_CONCURRENT_SEGMENTS: usize = 3;
@@ -237,7 +235,7 @@ async fn translate_segment_with_verification(
             execution.explicit_source,
         )?;
         let completion = task_completion::complete_with_progress(
-            execution.app,
+            &crate::ai::runtime(execution.app),
             execution.execution_target.clone(),
             input,
             execution.cancellation.clone(),
@@ -271,7 +269,7 @@ async fn translate_title(
         explicit_source,
     )?;
     let completion = task_completion::complete_with_progress(
-        app,
+        &crate::ai::runtime(app),
         execution_target.clone(),
         input,
         cancellation.clone(),

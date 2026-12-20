@@ -4,10 +4,8 @@ use super::super::{
     repository::{commit_publication, list_publications_for_source, load_publication},
 };
 use super::{database, source};
-use crate::{
-    ai::local_runtime::separation::{SeparatedAudio, SeparatedAudioMetadata},
-    spaces::runs::AttemptClaim,
-};
+use crate::spaces::runs::AttemptClaim;
+use knovum_ai::local_runtime::separation::{SeparatedAudio, SeparatedAudioMetadata};
 use serde_json::json;
 use std::path::Path;
 use tokio_util::sync::CancellationToken;
@@ -350,7 +348,7 @@ async fn publication_commit_requires_a_live_attempt_and_publishes_two_related_no
     ));
     let mut full_publication = publication;
     full_publication.model_spec_id =
-        crate::local_resources::model_catalog::LocalModelId::HtDemucsF16
+        knovum_local_resources::model_catalog::LocalModelId::HtDemucsF16
             .separation_spec()
             .unwrap()
             .into();

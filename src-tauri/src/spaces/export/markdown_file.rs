@@ -8,7 +8,7 @@ use percent_encoding::{percent_decode_str, utf8_percent_encode, AsciiSet, CONTRO
 use tauri::AppHandle;
 
 use super::files;
-use crate::documents::markdown_media;
+use knovum_documents::markdown_media;
 
 const URL_SEGMENT_ENCODE: &AsciiSet = &CONTROLS
     .add(b' ')
@@ -55,7 +55,7 @@ pub(super) fn resolve_managed_asset_url<R: tauri::Runtime>(
     let limit = if markdown_media::is_video_path(&canonical) {
         markdown_media::MAX_EDITOR_VIDEO_BYTES as u64
     } else {
-        crate::documents::generation::images::MAX_IMAGE_BYTES
+        knovum_documents::generation::images::MAX_IMAGE_BYTES
     };
     if !metadata.is_file() || metadata.len() > limit {
         return None;

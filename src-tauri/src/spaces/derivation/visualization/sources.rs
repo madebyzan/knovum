@@ -4,17 +4,17 @@ use serde_json::Value;
 use tauri::AppHandle;
 
 use super::GenerateVisualizationRequest;
-use crate::ai::capabilities::image;
-use crate::ai::contracts::ModelExecutionTarget;
-use crate::ai::contracts::TaskExecutionTarget;
-use crate::ai::contracts::{ImageInputMode, ImageReference};
-use crate::ai::models::spec::ImageModelSpec;
 use crate::external_agents::ExternalAgentKind;
 use crate::foundation::app_error::{AppError, AppResult};
 use crate::foundation::scratch_file::ScratchFile;
 use crate::spaces::derivation::source_inputs::{self, RenderedImage};
 use crate::spaces::knowledge::retrieval::hybrid::{self, HybridSearchRequest};
 use crate::spaces::{assets::asset_directory, db};
+use knovum_ai::capabilities::image;
+use knovum_ai::contracts::ModelExecutionTarget;
+use knovum_ai::contracts::TaskExecutionTarget;
+use knovum_ai::contracts::{ImageInputMode, ImageReference};
+use knovum_ai::models::spec::ImageModelSpec;
 
 /// What the selected resources turn into for one image generation: the pixels,
 /// delivered the way this executor reads them, plus the text for the prompt.
@@ -101,7 +101,9 @@ async fn render(
             None => return Ok(Vec::new()),
         },
         // An Agent reads files from disk: the renderer's own ceiling is the limit.
-        TaskExecutionTarget::Agent { .. } => (request.inputs.len(), crate::images::MAX_PNG_BYTES),
+        TaskExecutionTarget::Agent { .. } => {
+            (request.inputs.len(), knovum_media::images::MAX_PNG_BYTES)
+        }
     };
     let rendered = source_inputs::render_images(
         db::pool(app).await?,

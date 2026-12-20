@@ -17,8 +17,8 @@ fn request() -> DraftVoiceCandidateRequest {
             design_prompt: None,
             isolate_voice: false,
             reference_validation_model:
-                crate::local_resources::model_catalog::LocalModelId::WhisperSmall,
-            isolation_model: crate::local_resources::model_catalog::LocalModelId::HtDemucs,
+                knovum_local_resources::model_catalog::LocalModelId::WhisperSmall,
+            isolation_model: knovum_local_resources::model_catalog::LocalModelId::HtDemucs,
         },
     }
 }
@@ -109,7 +109,7 @@ fn reference_validation_and_isolation_models_must_match_their_capability() {
         ..
     } = &mut value.source
     {
-        *reference_validation_model = crate::local_resources::model_catalog::LocalModelId::HtDemucs;
+        *reference_validation_model = knovum_local_resources::model_catalog::LocalModelId::HtDemucs;
     }
     assert!(validate_request(&value).is_err());
 
@@ -118,7 +118,7 @@ fn reference_validation_and_isolation_models_must_match_their_capability() {
         isolation_model, ..
     } = &mut value.source
     {
-        *isolation_model = crate::local_resources::model_catalog::LocalModelId::WhisperSmall;
+        *isolation_model = knovum_local_resources::model_catalog::LocalModelId::WhisperSmall;
     }
     assert!(validate_request(&value).is_err());
 }

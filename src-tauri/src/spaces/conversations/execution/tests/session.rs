@@ -1,8 +1,8 @@
 use super::fixture;
-use crate::{
-    ai::contracts::{ModelExecutionTarget, ModelTargetSelection},
-    ai::models::profile::ModelProfile,
-    spaces::conversations::execution::session,
+use crate::spaces::conversations::execution::session;
+use knovum_ai::{
+    contracts::{ModelExecutionTarget, ModelTargetSelection},
+    models::profile::ModelProfile,
 };
 
 #[tokio::test]

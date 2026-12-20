@@ -179,13 +179,13 @@ async fn create_node_markdown_with_run_citations_records_grounded_document_and_l
     .unwrap();
     init_tx.commit().await.unwrap();
 
-    let frozen_target = serde_json::to_string(&crate::ai::contracts::ModelExecutionTarget {
+    let frozen_target = serde_json::to_string(&knovum_ai::contracts::ModelExecutionTarget {
         provider: "openai".into(),
         model: "gpt-5".into(),
         base_url: "https://api.openai.com/v1".into(),
         temperature: 0.2,
         secret_key: "cred".into(),
-        capabilities: vec![crate::ai::contracts::ExecutionCapability::TextGeneration],
+        capabilities: vec![knovum_ai::contracts::ExecutionCapability::TextGeneration],
     })
     .unwrap();
     sqlx::raw_sql(
@@ -390,13 +390,13 @@ async fn update_node_enforces_optimistic_lock_preserves_or_regrounds_citations_a
     .unwrap();
     init_tx.commit().await.unwrap();
 
-    let frozen_target = serde_json::to_string(&crate::ai::contracts::ModelExecutionTarget {
+    let frozen_target = serde_json::to_string(&knovum_ai::contracts::ModelExecutionTarget {
         provider: "openai".into(),
         model: "gpt-5".into(),
         base_url: "https://api.openai.com/v1".into(),
         temperature: 0.2,
         secret_key: "cred".into(),
-        capabilities: vec![crate::ai::contracts::ExecutionCapability::TextGeneration],
+        capabilities: vec![knovum_ai::contracts::ExecutionCapability::TextGeneration],
     })
     .unwrap();
     sqlx::raw_sql(

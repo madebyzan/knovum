@@ -7,8 +7,6 @@ use tokio_util::sync::CancellationToken;
 
 use super::{engine, TranslateDocumentRequest, TranslatedDocumentOutput};
 use crate::{
-    ai::contracts::ExecutionSource,
-    documents::generation::{document::DocumentSource, input::DocumentInput},
     foundation::app_error::AppError,
     spaces::{
         actions::catalog::parameters::RenderDocumentFormat,
@@ -20,6 +18,8 @@ use crate::{
         knowledge::{grounding, revision, validation},
     },
 };
+use knovum_ai::contracts::ExecutionSource;
+use knovum_documents::generation::{document::DocumentSource, input::DocumentInput};
 
 pub(super) struct CompletionContext<'a> {
     pub(super) app: &'a AppHandle,

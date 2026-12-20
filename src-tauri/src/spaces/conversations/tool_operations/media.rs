@@ -1,8 +1,6 @@
-use crate::{
-    agent_runtime::protocol::messages::AgentContentPart,
-    ai::{contracts::ExecutionCapability, contracts::ModelExecutionTarget},
-};
+use crate::agent_runtime::protocol::messages::AgentContentPart;
 use base64::Engine;
+use knovum_ai::{contracts::ExecutionCapability, contracts::ModelExecutionTarget};
 use serde_json::{json, Value};
 
 pub(in crate::spaces::conversations) async fn project(

@@ -10,10 +10,8 @@ use super::search_lexical::{
     search_lexical_passages_scoped,
 };
 pub(crate) use crate::spaces::knowledge::search_plan::SearchOutputMode;
-use crate::{
-    ai::capabilities::embedding,
-    spaces::{db, knowledge::retrieval},
-};
+use crate::spaces::{db, knowledge::retrieval};
+use knovum_ai::capabilities::embedding;
 
 pub(super) const MAX_EXCERPT_CHARS: usize = 280;
 

@@ -1,13 +1,11 @@
 use serde_json::Value;
 use sqlx::{Sqlite, Transaction};
 
-use crate::{
-    documents::locator,
-    spaces::{
-        db,
-        knowledge::{events, relations, semantic_nodes},
-    },
+use crate::spaces::{
+    db,
+    knowledge::{events, relations, semantic_nodes},
 };
+use knovum_documents::locator;
 
 pub(in crate::spaces::action_execution::knowledge_commit) struct ProvenanceInsert<'a> {
     pub space_id: &'a str,

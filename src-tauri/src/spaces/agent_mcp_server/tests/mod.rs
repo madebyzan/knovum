@@ -4,7 +4,7 @@ fn every_listed_tool_schema_is_mcp_conformant() {
     // leaves a desktop Agent with no Knovum tool at all.
     for tool in super::SpaceMcpServer::tool_router().list_all() {
         let mut schema = (*tool.input_schema).clone();
-        crate::extensions::mcp::tool_schema::conform(&mut schema);
+        knovum_extensions::mcp::tool_schema::conform(&mut schema);
         assert_eq!(
             schema, *tool.input_schema,
             "{} declares a boolean property schema",

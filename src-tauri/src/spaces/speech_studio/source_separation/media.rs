@@ -99,7 +99,7 @@ pub(super) fn workspace(app: &tauri::AppHandle, attempt_id: &str) -> Result<Path
 }
 
 pub(in crate::spaces) fn pcm_wav_metadata(path: &Path) -> Result<(u64, u64), String> {
-    let metadata = crate::media::wav::metadata(path)?;
+    let metadata = knovum_media::media::wav::metadata(path)?;
     let expected =
         crate::spaces::speech_studio::audio_format::WavPrecision::Pcm16.spec(SAMPLE_RATE, 2);
     if metadata.spec != expected {

@@ -4,12 +4,10 @@ use tauri::{ipc::Channel, AppHandle};
 use tokio_util::sync::CancellationToken;
 
 use crate::foundation::app_error::AppError;
-use crate::{
-    ai::{
-        self,
-        tasks::completion::{execute, ProductExecutor, TaskExecutor, TaskInput},
-    },
-    spaces::assets::transcription::{self, MediaTranscriptionProgress},
+use crate::spaces::assets::transcription::{self, MediaTranscriptionProgress};
+use knovum_ai::{
+    self as ai,
+    tasks::completion::{execute, ProductExecutor, TaskExecutor, TaskInput},
 };
 
 pub(super) async fn generate(
@@ -19,13 +17,14 @@ pub(super) async fn generate(
     progress: &Channel<MediaTranscriptionProgress>,
     cancellation: &CancellationToken,
 ) -> Result<Value, AppError> {
+    let ai_runtime = crate::ai::runtime(app);
     let target = ai::settings::resolve_task(
-        app,
+        &ai_runtime,
         selection,
         ai::contracts::ExecutionCapability::TextGeneration,
     )?;
     generate_with(
-        &ProductExecutor(app),
+        &ProductExecutor(&ai_runtime),
         target,
         knowledge,
         progress,

@@ -27,12 +27,13 @@ use super::{
     contracts::{SpeechAudioOutput, SpeechSegmentRenderOutput},
     publication::hash_file,
 };
-use crate::{local_resources::tools, spaces::runs::AttemptClaim};
+use crate::spaces::runs::AttemptClaim;
 pub(super) use audiobook::{
     cleanup_audiobook_checkpoints, measure_audiobook, publish_audiobook,
     publish_chapter_checkpoint, AudiobookInput, ChapterCheckpoint, ChapterPublicationRequest,
     LoudnessCheckpoint,
 };
+use knovum_local_resources::tools;
 
 pub(in crate::spaces::speech_studio) struct ProjectOutputRequest<'a> {
     pub project_id: &'a str,
@@ -93,7 +94,8 @@ async fn publish_project_with_measurement<R: Runtime>(
     }
     let output_path = directory.join(format!("full-{digest}-{}.{format}", claim.attempt_id));
     let sources = inputs::authorize_sources(app, renders, cancellation)?;
-    let ffmpeg = tools::resolve_ffmpeg(app)?.ok_or("The bundled FFmpeg tool is unavailable")?;
+    let ffmpeg = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(app))?
+        .ok_or("The bundled FFmpeg tool is unavailable")?;
     let work_directory = directory.join(format!("assembly-{}", claim.attempt_id));
     if work_directory.exists() {
         fs::remove_dir_all(&work_directory).map_err(|error| error.to_string())?;

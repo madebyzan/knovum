@@ -20,7 +20,7 @@ use super::{
 use crate::foundation::app_error::AppError;
 
 /// Layers a split may publish: the subjects discovery can rank, and the backdrop beneath them.
-const MAX_LAYERS: usize = crate::ai::contracts::image_compute::MAX_DISCOVERED_LAYERS as usize + 1;
+const MAX_LAYERS: usize = knovum_ai::contracts::image_compute::MAX_DISCOVERED_LAYERS as usize + 1;
 
 pub(crate) static SET: ImageSet = ImageSet {
     action_kind: "split-image-layers",

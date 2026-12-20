@@ -20,9 +20,9 @@ use tokio_util::sync::CancellationToken;
 use super::contracts::{SpeechAudioOutput, SpeechSegmentRenderOutput};
 use crate::{
     foundation::file_revision::verify_content_revision,
-    local_resources::tools,
     spaces::{assets, runs::AttemptClaim},
 };
+use knovum_local_resources::tools;
 
 const SAMPLE_RATE: u32 = 48_000;
 /// AAC codes 1024 samples at a time, so a published track can only end on one of its own frame
@@ -91,7 +91,8 @@ pub(super) async fn publish_video<R: Runtime>(
     let postcheck_background = background.clone();
     let video_revision = config.video.source_revision.clone();
     let background_revision = explicit_background.map(|source| source.source_revision.clone());
-    let ffmpeg = tools::resolve_ffmpeg(app)?.ok_or("The bundled FFmpeg tool is unavailable")?;
+    let ffmpeg = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(app))?
+        .ok_or("The bundled FFmpeg tool is unavailable")?;
     let inspect_ffmpeg = ffmpeg.clone();
     let inspect_video = video.clone();
     let expected_video_ms = config.video.duration_ms;

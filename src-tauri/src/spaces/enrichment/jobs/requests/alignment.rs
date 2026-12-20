@@ -14,7 +14,7 @@ pub async fn request_media_alignment(
     node_id: String,
     expected_revision: u32,
     segment_ids: Vec<String>,
-    model: crate::local_resources::model_catalog::LocalModelId,
+    model: knovum_local_resources::model_catalog::LocalModelId,
 ) -> Result<String, AppError> {
     request_media_alignment_impl(
         app,
@@ -33,7 +33,7 @@ async fn request_media_alignment_impl(
     node_id: String,
     expected_revision: u32,
     mut segment_ids: Vec<String>,
-    model: crate::local_resources::model_catalog::LocalModelId,
+    model: knovum_local_resources::model_catalog::LocalModelId,
 ) -> Result<String, AppError> {
     if expected_revision == 0 || segment_ids.is_empty() || segment_ids.len() > 8 {
         return Err(AppError::invalid(
@@ -72,7 +72,7 @@ async fn request_media_alignment_impl(
     let revision =
         super::super::revision::expected_revision(&data, EnrichmentJobType::AlignMediaTranscript)?
             .ok_or("Media source is not ready for alignment")?;
-    let transcript: crate::media::transcript::MediaTranscript =
+    let transcript: knovum_media::media::transcript::MediaTranscript =
         serde_json::from_value(data["mediaKnowledge"]["transcript"].clone())
             .map_err(|error| AppError::invalid(format!("Media transcript is invalid: {error}")))?;
     if transcript.revision != expected_revision || transcript.source_revision != revision {

@@ -1,17 +1,15 @@
 use tauri::Runtime;
 use tokio_util::sync::CancellationToken;
 
-use crate::{
-    ai::{
-        contracts::runtime::RuntimeDeviceProfile,
-        local_runtime::{admission::Priority, compute_budget::ComputeBudget, speech},
-    },
-    local_resources::model_preparation,
+use knovum_ai::{
+    contracts::runtime::RuntimeDeviceProfile,
+    local_runtime::{admission::Priority, compute_budget::ComputeBudget, speech},
 };
 use knovum_inference_contracts::speech_wire::{
     AsrProfile, AudioFileReference, InferenceRequestIdentity, LanguagePolicy,
     SpeechTranscribeParams, SpeechTranscriptArtifact,
 };
+use knovum_local_resources::model_preparation;
 
 const MIN_SPEECH_PERCENT: u64 = 60;
 const MAX_TEXT_DISTANCE_PERCENT: usize = 20;
@@ -26,15 +24,16 @@ pub(crate) async fn validate<R: Runtime>(
     language: &str,
     reference: AudioFileReference,
     confirmed_text: Option<&str>,
-    model: crate::local_resources::model_catalog::LocalModelId,
+    model: knovum_local_resources::model_catalog::LocalModelId,
     cancellation: &CancellationToken,
 ) -> Result<String, String> {
-    let profile = speech::transcription_execution_profile(app, model, cancellation).await?;
+    let ai_rt = crate::ai::runtime(app);
+    let profile = speech::transcription_execution_profile(&ai_rt, model, cancellation).await?;
     let reader = hound::WavReader::open(&reference.path).map_err(|error| error.to_string())?;
     let expected_duration_ms = u64::from(reader.duration()) * 1_000 / 16_000;
     drop(reader);
     let resources = model_preparation::prepare_models(
-        app,
+        crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(app),
         model.transcription_models(),
         cancellation,
         &mut |_| {},
@@ -43,7 +42,7 @@ pub(crate) async fn validate<R: Runtime>(
     .map_err(|error| format!("Voice reference speech recognition is unavailable: {error}"))?;
     let request_id = uuid::Uuid::new_v4().to_string();
     let artifact = speech::transcribe(
-        app,
+        &ai_rt,
         &resources,
         RuntimeDeviceProfile {
             device: profile.device.into(),

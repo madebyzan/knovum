@@ -15,7 +15,6 @@ fn main() {
     ] {
         println!("cargo:rerun-if-changed={source}");
     }
-    println!("cargo:rerun-if-changed=../package.json");
     println!("cargo:rerun-if-env-changed=KNOVUM_ANALYTICS_ENDPOINT");
     println!("cargo:rustc-check-cfg=cfg(knovum_supported_desktop)");
     let os = std::env::var("CARGO_CFG_TARGET_OS").expect("Cargo target OS");
@@ -26,9 +25,7 @@ fn main() {
     ) {
         println!("cargo:rustc-cfg=knovum_supported_desktop");
     }
-    build_support::media::configure();
     build_support::python_runtime::embed_manifest();
-    build_support::inference_runtime::embed_manifest();
     let spaces_commands = build_support::spaces::commands();
     let mut attributes = tauri_build::Attributes::new();
     for spec in tauri_commands::NON_SPACES_PLUGINS {

@@ -203,39 +203,39 @@ fn export_runtime_values(output: &Path) -> Result<(), String> {
         ),
         (
             "usagePurposes",
-            schema_for!(crate::ai::usage::contracts::UsagePurpose),
+            schema_for!(knovum_ai::usage::contracts::UsagePurpose),
         ),
         (
             "providerKinds",
-            schema_for!(crate::ai::contracts::ProviderKind),
+            schema_for!(knovum_ai::contracts::ProviderKind),
         ),
         (
             "executionCapabilities",
-            schema_for!(crate::ai::contracts::ExecutionCapability),
+            schema_for!(knovum_ai::contracts::ExecutionCapability),
         ),
         (
             "modelSpecProvenances",
-            schema_for!(crate::ai::models::spec::ModelSpecProvenance),
+            schema_for!(knovum_ai::models::spec::ModelSpecProvenance),
         ),
         (
             "imageInputModes",
-            schema_for!(crate::ai::contracts::ImageInputMode),
+            schema_for!(knovum_ai::contracts::ImageInputMode),
         ),
         (
             "videoInputModes",
-            schema_for!(crate::ai::contracts::VideoInputMode),
+            schema_for!(knovum_ai::contracts::VideoInputMode),
         ),
         (
             "imageAspectRatios",
-            schema_for!(crate::ai::contracts::ImageAspectRatio),
+            schema_for!(knovum_ai::contracts::ImageAspectRatio),
         ),
         (
             "videoAspectRatios",
-            schema_for!(crate::ai::contracts::VideoAspectRatio),
+            schema_for!(knovum_ai::contracts::VideoAspectRatio),
         ),
         (
             "chatModelProtocols",
-            schema_for!(crate::ai::contracts::ChatModelProtocol),
+            schema_for!(knovum_ai::contracts::ChatModelProtocol),
         ),
         (
             "externalAgentKinds",
@@ -263,14 +263,14 @@ fn export_runtime_values(output: &Path) -> Result<(), String> {
         ),
     ];
     let mut source = enum_values_source(&enums)?;
-    let purposes = schema_for!(crate::ai::contracts::RoutingPurpose);
+    let purposes = schema_for!(knovum_ai::contracts::RoutingPurpose);
     let mut policies = serde_json::Map::new();
     for value in purposes
         .get("enum")
         .and_then(serde_json::Value::as_array)
         .ok_or("Routing purposes must be an enum")?
     {
-        let purpose: crate::ai::contracts::RoutingPurpose =
+        let purpose: knovum_ai::contracts::RoutingPurpose =
             serde_json::from_value(value.clone()).map_err(|e| e.to_string())?;
         policies.insert(
             value

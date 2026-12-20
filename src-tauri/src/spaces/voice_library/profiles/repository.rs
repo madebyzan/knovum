@@ -2,12 +2,10 @@ use std::collections::HashMap;
 
 use sqlx::Row;
 
-use crate::{
-    media::{
-        speech_voice::parse_synthesis_config,
-        voice_contracts::{VoiceProfileHistory, VoiceRevision},
-    },
-    spaces::db,
+use crate::spaces::db;
+use knovum_media::media::{
+    speech_voice::parse_synthesis_config,
+    voice_contracts::{VoiceProfileHistory, VoiceRevision},
 };
 
 pub(super) async fn list(pool: &sqlx::SqlitePool) -> Result<Vec<VoiceProfileHistory>, String> {

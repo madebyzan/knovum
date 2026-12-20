@@ -7,9 +7,9 @@ use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
 use super::contracts::{ImportedMedia, MediaOrigin};
-use crate::file_inspection::modified_millis;
 use crate::foundation::file_revision::content_revision;
-use crate::media::acquisition::{
+use knovum_media::file_inspection::modified_millis;
+use knovum_media::media::acquisition::{
     contracts::{AcquisitionProgress, MediaKind},
     output, playable_asset,
     probe::YtDlpMetadata,
@@ -46,7 +46,7 @@ pub(super) fn commit(
         metadata: &metadata,
         kind,
         extension: &downloaded_extension,
-        progress,
+        progress: &|update| progress.send(update).map_err(|error| error.to_string()),
         cancellation,
     })?;
     let target = reserved_asset(assets, job_id, kind);

@@ -3,7 +3,6 @@ mod contracts;
 mod tests;
 mod validation;
 
-#[cfg(any(test, feature = "contract-codegen"))]
 pub use contracts::InkPoint;
 pub use contracts::{
     AnnotationKind, AnnotationStyle, CreateNodeAnnotationRequest, DeleteNodeAnnotationRequest,

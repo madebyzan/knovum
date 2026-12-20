@@ -4,10 +4,6 @@ use serde_json::Value;
 use tauri::AppHandle;
 
 use super::GenerateVideoRequest;
-use crate::ai::capabilities::video;
-use crate::ai::contracts::ModelExecutionTarget;
-use crate::ai::contracts::TaskExecutionTarget;
-use crate::ai::contracts::{ImageReference, VideoInputMode, VideoTaskInput};
 use crate::external_agents::ExternalAgentKind;
 use crate::foundation::scratch_file::ScratchFile;
 use crate::spaces::derivation::{
@@ -15,6 +11,10 @@ use crate::spaces::derivation::{
     source_inputs::{self, RenderedImage},
 };
 use crate::spaces::{assets::asset_directory, db};
+use knovum_ai::capabilities::video;
+use knovum_ai::contracts::ModelExecutionTarget;
+use knovum_ai::contracts::TaskExecutionTarget;
+use knovum_ai::contracts::{ImageReference, VideoInputMode, VideoTaskInput};
 
 /// An external Agent reads frames from disk and has no model spec to ask, so
 /// these are its bounds. A model's own bounds come from `video::model_spec`.

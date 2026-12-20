@@ -1,14 +1,12 @@
 use super::super::{contracts::ImageOperation, output::CanonicalImage};
-use crate::{
-    ai::{
-        contracts::image_wire::TensorDataType,
-        local_runtime::image::compute::{ImageTensor, ImageTensorOperation},
-    },
-    spaces::derivation::image_tensors,
-};
+use crate::spaces::derivation::image_tensors;
 use image::{
     imageops::{self, FilterType},
     DynamicImage, ImageFormat, RgbaImage,
+};
+use knovum_ai::{
+    contracts::image_wire::TensorDataType,
+    local_runtime::image::compute::{ImageTensor, ImageTensorOperation},
 };
 use sha2::{Digest, Sha256};
 use std::io::Cursor;
@@ -103,7 +101,7 @@ pub(super) fn materialize(
                 .iter()
                 .map(|value| f32::from(*value) / 255.0)
                 .collect::<Vec<_>>();
-            DynamicImage::ImageRgba8(crate::images::cut_out(&source, &coverage))
+            DynamicImage::ImageRgba8(knovum_media::images::cut_out(&source, &coverage))
         }
         ImageOperation::Upscale { .. }
         | ImageOperation::RemoveObject { .. }

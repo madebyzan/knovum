@@ -13,21 +13,17 @@ use super::stage;
 use crate::foundation::app_error::AppError;
 use crate::spaces::actions::catalog::parameters::DocumentOutputFormat;
 use crate::spaces::derivation::source_inputs::{self, SourceInput};
-use crate::{
-    ai::{
-        contracts::{
-            ExecutionCapability, ExecutionSource, TaskExecutionTarget, TaskTargetSelection,
-        },
-        settings,
-        tasks::completion as task_completion,
+use crate::spaces::{
+    db,
+    knowledge::{
+        grounding,
+        retrieval::hybrid::{self, HybridSearchRequest},
     },
-    spaces::{
-        db,
-        knowledge::{
-            grounding,
-            retrieval::hybrid::{self, HybridSearchRequest},
-        },
-    },
+};
+use knovum_ai::{
+    contracts::{ExecutionCapability, ExecutionSource, TaskExecutionTarget, TaskTargetSelection},
+    settings,
+    tasks::completion as task_completion,
 };
 
 #[derive(Deserialize)]
@@ -58,7 +54,7 @@ pub(super) async fn generate_for_action(
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<GroundedDocumentOutput, AppError> {
     let target = settings::resolve_task(
-        &app,
+        &crate::ai::runtime(&app),
         request.target.clone(),
         ExecutionCapability::TextGeneration,
     )?;
@@ -111,7 +107,7 @@ async fn execute(
     };
     stage(stages, "generating")?;
     let completion = task_completion::complete_with_progress(
-        app,
+        &crate::ai::runtime(app),
         target.clone(),
         prompt::request(&request.purpose, &sources, request.output_format)?,
         cancellation,
@@ -182,6 +178,6 @@ struct GeneratedDocument {
     title: Option<String>,
     text: String,
     execution_source: ExecutionSource,
-    usage: Option<crate::ai::contracts::TokenUsage>,
+    usage: Option<knovum_ai::contracts::TokenUsage>,
     citations: Value,
 }

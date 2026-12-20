@@ -25,10 +25,8 @@ pub use contracts::{
     Conversation, ConversationTaskAccepted, ConversationTaskUpdate, StartBuiltinAgentTaskRequest,
     SubmitConversationTaskRequest,
 };
-#[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) use contracts::{ConversationDraft, SaveConversationDraftRequest};
 pub(crate) use repository::ensure_branch_idle;
-#[cfg(any(test, feature = "contract-codegen"))]
 pub(crate) use repository::ConversationMessage;
 pub(crate) use repository::{
     ConversationMessageAttachment, ConversationMessageContent, ConversationMessageOutput,

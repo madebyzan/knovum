@@ -1,4 +1,4 @@
-use crate::ai::local_runtime::compute_budget::ComputeBudget;
+use knovum_ai::local_runtime::compute_budget::ComputeBudget;
 use std::{
     path::Path,
     time::{SystemTime, UNIX_EPOCH},
@@ -8,21 +8,19 @@ use tauri::ipc::Channel;
 use tokio_util::sync::CancellationToken;
 
 use super::{send_partial_progress, send_progress, MediaTranscriptionProgress};
-use crate::{
-    ai::{
-        contracts::runtime::RuntimeDeviceProfile,
-        local_runtime::{admission::Priority, speech},
-    },
-    foundation::{blocking, file_revision},
-    local_resources::model_preparation::PreparedModels,
-    media::{
-        prepared_audio::PreparedMediaAudio,
-        transcript::{from_speech, MediaTranscript, TranscriptProvenance},
-    },
+use crate::foundation::{blocking, file_revision};
+use knovum_ai::{
+    contracts::runtime::RuntimeDeviceProfile,
+    local_runtime::{admission::Priority, speech},
 };
 use knovum_inference_contracts::speech_wire::{
     AsrProfile, AudioFileReference, InferenceRequestIdentity, LanguagePolicy,
     SpeechTranscribeParams,
+};
+use knovum_local_resources::model_preparation::PreparedModels;
+use knovum_media::media::{
+    prepared_audio::PreparedMediaAudio,
+    transcript::{from_speech, MediaTranscript, TranscriptProvenance},
 };
 
 pub struct TranscriptionPipeline<'a> {
@@ -39,8 +37,9 @@ impl TranscriptionPipeline<'_> {
         let model = self.resources.transcription_model()?;
         let budget_ms = speech::transcription_budget_ms(model, audio.analysis.duration_ms)?;
         let attempt_epoch = attempt_epoch()?;
+        let ai_rt = crate::ai::runtime(self.app);
         let profile =
-            speech::transcription_execution_profile(self.app, model, self.cancellation).await?;
+            speech::transcription_execution_profile(&ai_rt, model, self.cancellation).await?;
         let engine = profile.engine;
         let device = profile.device;
         let compute_type = profile.compute_type;
@@ -49,7 +48,7 @@ impl TranscriptionPipeline<'_> {
         let provenance = TranscriptProvenance {
             engine_id: engine.id().into(),
             model_spec_id: profile_id.clone(),
-            model_revision: crate::local_resources::models::catalog::descriptor(model_kind)
+            model_revision: knovum_local_resources::models::catalog::descriptor(model_kind)
                 .snapshot
                 .digest(),
             timing: String::new(),
@@ -84,7 +83,7 @@ impl TranscriptionPipeline<'_> {
         };
         send_progress(self.progress, "transcribing", 18);
         let transcription = speech::transcribe(
-            self.app,
+            &ai_rt,
             self.resources,
             RuntimeDeviceProfile {
                 device: device.into(),
@@ -101,7 +100,7 @@ impl TranscriptionPipeline<'_> {
                         self.progress,
                         progress,
                         event.language.as_deref().unwrap_or("unknown"),
-                        vec![crate::media::transcript::TranscriptSegment {
+                        vec![knovum_media::media::transcript::TranscriptSegment {
                             start_ms: segment.start_ms,
                             end_ms: segment.end_ms,
                             text: segment.text,

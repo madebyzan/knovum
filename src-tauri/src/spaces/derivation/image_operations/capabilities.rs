@@ -5,18 +5,15 @@ use super::{
     },
     routing,
 };
-use crate::{
-    ai::{
-        contracts::{
-            ExecutionCapability, RoutingPurpose, TaskExecutionTarget, TaskTarget,
-            TaskTargetSelection,
-        },
-        settings,
+use knovum_ai::{
+    contracts::{
+        ExecutionCapability, RoutingPurpose, TaskExecutionTarget, TaskTarget, TaskTargetSelection,
     },
-    local_resources::{
-        model_catalog::{LocalModelCapability as C, MODELS},
-        model_selection,
-    },
+    settings,
+};
+use knovum_local_resources::{
+    model_catalog::{LocalModelCapability as C, MODELS},
+    model_selection,
 };
 use tauri::AppHandle;
 
@@ -32,7 +29,10 @@ pub async fn capabilities(app: &AppHandle) -> ImageOperationCapabilities {
                 | C::ImageSegmentation
         )
     }) {
-        let selected = model_selection::is_selected(app, *model);
+        let selected = model_selection::is_selected(
+            &crate::foundation::tauri_paths::TauriSettingsStore::settings(app),
+            *model,
+        );
         let spec_id = model
             .image_spec()
             .expect("Image capability models require a complete snapshot");
@@ -71,7 +71,9 @@ pub async fn capabilities(app: &AppHandle) -> ImageOperationCapabilities {
         depth: selected_availability(&targets, C::ImageDepth),
         targets,
     };
-    let Ok(selection) = settings::default_selection(app, RoutingPurpose::ImageGeneration) else {
+    let Ok(selection) =
+        settings::default_selection(&crate::ai::runtime(app), RoutingPurpose::ImageGeneration)
+    else {
         return capabilities;
     };
     let reference = match &selection {
@@ -87,8 +89,11 @@ pub async fn capabilities(app: &AppHandle) -> ImageOperationCapabilities {
             runtime_kind: *runtime_kind,
         },
     };
-    let Ok(target) = settings::resolve_task(app, selection, ExecutionCapability::ImageGeneration)
-    else {
+    let Ok(target) = settings::resolve_task(
+        &crate::ai::runtime(app),
+        selection,
+        ExecutionCapability::ImageGeneration,
+    ) else {
         return capabilities;
     };
     match &target {
@@ -97,7 +102,7 @@ pub async fn capabilities(app: &AppHandle) -> ImageOperationCapabilities {
             capabilities.prompt_removal = Capability::Unverified;
         }
         TaskExecutionTarget::Model(model) => {
-            let available = match crate::ai::transport::SecurityContext::from_target(model).await {
+            let available = match knovum_ai::transport::SecurityContext::from_target(model).await {
                 Ok(_) => Capability::Ready,
                 Err(error) if error.is_not_configured() => blocked(Reason::ConfigurationIncomplete),
                 Err(_) => blocked(Reason::CredentialUnavailable),

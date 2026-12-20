@@ -96,9 +96,9 @@ fn a_command_needs_a_command_line_and_a_bounded_timeout() {
 #[test]
 fn only_a_confined_command_runs_without_the_users_approval() {
     let expected = if cfg!(target_os = "macos") {
-        crate::extensions::contracts::McpToolPolicy::Allow
+        knovum_extensions::contracts::McpToolPolicy::Allow
     } else {
-        crate::extensions::contracts::McpToolPolicy::Confirm
+        knovum_extensions::contracts::McpToolPolicy::Confirm
     };
     assert_eq!(super::policy(), expected);
     let instructions = super::instructions();

@@ -36,8 +36,10 @@ pub(super) fn start<R: Runtime>(
     }
     let id = uuid::Uuid::new_v4().to_string();
     let capture = (|| {
-        let model = crate::local_resources::model_selection::transcription(app)
-            .map_err(|error| DictationFailure::classified("local_resource_unavailable", error))?;
+        let model = knovum_local_resources::model_selection::transcription(
+            &crate::foundation::tauri_paths::TauriSettingsStore::settings(app),
+        )
+        .map_err(|error| DictationFailure::classified("local_resource_unavailable", error))?;
         let target = insertion::capture_target()
             .map_err(|error| DictationFailure::classified("dictation_target_unavailable", error))?;
         let directory = app
@@ -148,7 +150,7 @@ struct TranscriptionJob {
     target: insertion::InsertionTarget,
     wav: std::path::PathBuf,
     recording: RecordedAudio,
-    model: crate::local_resources::model_catalog::LocalModelId,
+    model: knovum_local_resources::model_catalog::LocalModelId,
     cancellation: CancellationToken,
 }
 

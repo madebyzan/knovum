@@ -1,68 +1,126 @@
-pub mod capabilities;
-mod channel;
 mod commands;
-pub mod contracts;
-pub mod executions;
-pub(crate) mod local_runtime;
-pub mod model_turn;
-pub mod models;
-pub mod providers;
-pub(crate) mod queries;
-pub mod settings;
-pub mod tasks;
-pub mod transport;
-pub mod usage;
 
-use tauri::{plugin::TauriPlugin, AppHandle, Manager, Wry};
+use std::sync::Arc;
 
-#[derive(Default)]
-struct AiInitialization(tokio::sync::OnceCell<Result<(), String>>);
+use knovum_ai::{AiHostHooks, AiRuntime, BoundedImageFetcher, EventSink, PublicMediaHost};
+use knovum_foundation_core::{
+    app_error::{AppError, AppResult},
+    host_services::MaintenanceGate,
+};
+use tauri::{ipc::Channel, plugin::TauriPlugin, AppHandle, Manager, Runtime, Wry};
+
+use crate::foundation::tauri_paths::{
+    OwnedTauriAppPaths, OwnedTauriMaintenanceGate, OwnedTauriSettingsStore,
+};
+use crate::secrets::HostSecretStore;
+
+struct HostMediaService;
+
+#[async_trait::async_trait]
+impl PublicMediaHost for HostMediaService {
+    async fn available(&self) -> bool {
+        crate::object_storage::available().await
+    }
+
+    async fn upload_media(&self, bytes: Vec<u8>, content_type: &str) -> AppResult<String> {
+        crate::object_storage::upload_media(bytes, content_type).await
+    }
+}
+
+struct HostImageFetcher;
+
+#[async_trait::async_trait]
+impl BoundedImageFetcher for HostImageFetcher {
+    async fn capture_image_bounded(
+        &self,
+        url: &str,
+        max_bytes: usize,
+        allowed_host_suffix: &'static str,
+    ) -> Result<(String, String, Vec<u8>), String> {
+        crate::web_capture::capture_image_bounded(url, max_bytes, allowed_host_suffix)
+            .await
+            .map(|(final_url, mime, bytes)| (final_url.to_string(), mime.to_string(), bytes))
+    }
+}
+
+struct HostExternalAgentGate(AppHandle);
+
+#[async_trait::async_trait]
+impl MaintenanceGate for HostExternalAgentGate {
+    async fn ready(&self) -> Result<(), String> {
+        crate::external_agents::ready(&self.0).await
+    }
+}
+
+pub(crate) fn runtime<R: Runtime>(app: &AppHandle<R>) -> AiRuntime {
+    if let Some(managed) = app.try_state::<AiRuntime>() {
+        return managed.inner().clone();
+    }
+    AiRuntime::new(
+        OwnedTauriAppPaths::shared(app),
+        OwnedTauriSettingsStore::settings(app),
+        OwnedTauriMaintenanceGate::shared(app),
+        OwnedTauriMaintenanceGate::shared(app),
+    )
+}
+
+pub(crate) fn channel_sink<T: serde::Serialize + Send + Sync + 'static>(
+    channel: Channel<T>,
+) -> EventSink<T> {
+    Arc::new(move |event| {
+        channel
+            .send(event)
+            .map_err(|error| AppError::internal(error.to_string()))
+    })
+}
 
 pub(crate) async fn await_runtime(app: &AppHandle) -> Result<(), String> {
-    let state = app.state::<AiInitialization>();
-    state
-        .0
-        .get_or_init(|| async {
-            crate::foundation::maintenance_gate::ready(app).await?;
-            usage::initialize(app).await
-        })
-        .await
-        .clone()
+    runtime(app).await_runtime().await
 }
 
 pub fn plugin() -> TauriPlugin<Wry> {
     tauri::plugin::Builder::new("ai")
         .setup(|app, _api| {
-            app.manage(AiInitialization::default());
+            knovum_ai::configure_host(AiHostHooks {
+                secrets: HostSecretStore::shared(),
+                media_host: Arc::new(HostMediaService),
+                image_fetcher: Arc::new(HostImageFetcher),
+            });
+            app.manage(AiRuntime::new(
+                OwnedTauriAppPaths::shared(app),
+                OwnedTauriSettingsStore::settings(app),
+                OwnedTauriMaintenanceGate::shared(app),
+                Arc::new(HostExternalAgentGate(app.clone())),
+            ));
             Ok(())
         })
         .on_event(|app, event| {
             if matches!(event, tauri::RunEvent::Ready) {
-                let app = app.clone();
+                let rt = runtime(app);
                 tauri::async_runtime::spawn(async move {
-                    if let Err(error) = await_runtime(&app).await {
+                    if let Err(error) = rt.await_runtime().await {
                         log::error!("AI runtime initialization failed: {error}");
                     }
                 });
             }
             if matches!(event, tauri::RunEvent::Exit) {
-                tauri::async_runtime::block_on(local_runtime::shutdown());
+                tauri::async_runtime::block_on(knovum_ai::local_runtime::shutdown());
             }
         })
         .invoke_handler(tauri::generate_handler![
-            crate::ai::commands::await_runtime,
-            crate::ai::commands::text::cancel_job,
-            crate::ai::queries::catalog::detect_external_agent_installations,
-            crate::ai::queries::catalog::detect_local_ollama_models,
-            crate::ai::queries::catalog::list_external_agent_descriptors,
-            crate::ai::queries::catalog::get_model_spec,
-            crate::ai::queries::catalog::list_provider_descriptors,
-            crate::ai::queries::models::fetch_provider_models,
-            crate::ai::commands::text::prepare_narration_script_stream,
-            crate::ai::commands::text::transform_editor_text_stream,
-            crate::ai::commands::text::translate_text_stream,
-            crate::ai::settings::validate_model_settings,
-            crate::ai::usage::get_token_usage_report,
+            commands::await_runtime,
+            commands::cancel_job,
+            commands::detect_external_agent_installations,
+            commands::detect_local_ollama_models,
+            commands::list_external_agent_descriptors,
+            commands::get_model_spec,
+            commands::list_provider_descriptors,
+            commands::fetch_provider_models,
+            commands::prepare_narration_script_stream,
+            commands::transform_editor_text_stream,
+            commands::translate_text_stream,
+            commands::validate_model_settings,
+            commands::get_token_usage_report,
         ])
         .build()
 }

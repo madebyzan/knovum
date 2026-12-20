@@ -94,7 +94,7 @@ pub(super) async fn publish<R: Runtime>(
         ) {
             verify_content_revision(path, revision)?;
         }
-        let final_video_us = crate::media::ffmpeg::duration_us(
+        let final_video_us = knovum_media::media::ffmpeg::duration_us(
             &verify_ffmpeg,
             &verify_part,
             "0:v:0",
@@ -103,7 +103,7 @@ pub(super) async fn publish<R: Runtime>(
         if final_video_us.abs_diff(video_duration_us) > 2_000 {
             return Err("Published video does not preserve the verified source EOF".into());
         }
-        let final_audio_us = crate::media::ffmpeg::duration_us(
+        let final_audio_us = knovum_media::media::ffmpeg::duration_us(
             &verify_ffmpeg,
             &verify_part,
             "0:a:0",

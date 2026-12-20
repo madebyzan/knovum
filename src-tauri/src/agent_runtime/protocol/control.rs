@@ -38,7 +38,7 @@ pub(crate) struct AgentExecute {
     pub(crate) input_id: String,
     pub(crate) after_checkpoint_id: Option<String>,
     pub(crate) resume: Option<Value>,
-    pub(crate) skills: Vec<crate::extensions::contracts::AgentSkillFile>,
+    pub(crate) skills: Vec<knovum_extensions::contracts::AgentSkillFile>,
     pub(crate) skill_tool_bindings: std::collections::BTreeMap<String, Vec<String>>,
     // The conversation's working directory: the root the file tools address as `/`.
     pub(crate) workspace: String,

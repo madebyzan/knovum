@@ -1,28 +1,16 @@
-use arrow_array::RecordBatch;
-use futures::TryStreamExt;
-use lancedb::{
-    query::{ExecutableQuery, QueryBase, Select},
-    Table,
-};
+use knovum_vector_index::{KnowledgeVectorIndex, KnowledgeVectorTable};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Runtime};
 
-use crate::{
-    ai::{
-        capabilities::embedding,
-        contracts::embedding_wire::{EmbeddingExecutionIdentity, EmbeddingRole},
-    },
-    spaces::db,
+use crate::{foundation::tauri_paths::TauriAppPaths, spaces::db};
+use knovum_ai::{
+    capabilities::embedding,
+    contracts::embedding_wire::{EmbeddingExecutionIdentity, EmbeddingRole},
 };
 
 use super::{
-    current_chunks, generation,
-    lancedb_store::{connect_retrieval_db, open_knowledge_table_if_exists},
-    predicates::escape_sql_literal,
-    schema::VECTOR_COLUMN,
-    search_projection::project_search_matches,
-    validation::validate_query_vector,
+    current_chunks, generation, predicates::escape_sql_literal, validation::validate_query_vector,
 };
 
 /// A search query waits for a person, so its encode budget is short: one short text through a
@@ -39,9 +27,9 @@ pub(crate) async fn embed_query<R: Runtime>(
     if query.is_empty() {
         return Err("Semantic search query is required".to_owned());
     }
-    let resources = crate::local_resources::model_preparation::acquire_verified_models(
-        app,
-        crate::local_resources::models::catalog::TEXT_EMBEDDING_MODELS,
+    let resources = knovum_local_resources::model_preparation::acquire_verified_models(
+        &crate::foundation::tauri_paths::TauriAppPaths(app),
+        knovum_local_resources::models::catalog::TEXT_EMBEDDING_MODELS,
         cancellation,
     )
     .await?;
@@ -54,7 +42,7 @@ pub(crate) async fn embed_query<R: Runtime>(
         budget_ms: QUERY_ENCODE_BUDGET_MS,
     };
     let response = embedding::embed(
-        app,
+        &crate::ai::runtime(app),
         vec![query.to_owned()],
         EmbeddingRole::Query,
         &identity,
@@ -79,8 +67,8 @@ pub(crate) async fn search_semantic_vector<R: Runtime>(
 ) -> Result<Vec<Value>, String> {
     let pool = db::pool(app).await?;
     let generation = generation::active(pool, space_id, embedding::EMBEDDING_SPEC_ID).await?;
-    let index = connect_retrieval_db(app).await?;
-    let Some(table) = open_knowledge_table_if_exists(&index).await? else {
+    let index = KnowledgeVectorIndex::connect_cached(&TauriAppPaths(app)).await?;
+    let Some(table) = index.open_knowledge_table_if_exists().await? else {
         return Err(generation::REBUILD_REQUIRED.to_owned());
     };
     let filter = build_filter(
@@ -99,38 +87,13 @@ pub(crate) async fn search_semantic_vector<R: Runtime>(
 }
 
 pub(super) async fn query_vectors(
-    table: &Table,
+    table: &KnowledgeVectorTable,
     query: &[f32],
     filter: String,
     limit: i64,
 ) -> Result<Vec<Value>, String> {
     validate_query_vector(query, limit)?;
-    let batches = table
-        .vector_search(query.to_vec())
-        .map_err(|error| format!("Failed to prepare LanceDB vector search: {error}"))?
-        .column(VECTOR_COLUMN)
-        .only_if(filter)
-        .select(Select::columns(&[
-            "space_id",
-            "chunk_id",
-            "node_id",
-            "node_kind",
-            "node_title",
-            "chunk_kind",
-            "source_revision",
-            "locator",
-            "text",
-            "metadata",
-            "_distance",
-        ]))
-        .limit(limit as usize)
-        .execute()
-        .await
-        .map_err(|error| format!("Failed to execute LanceDB vector search: {error}"))?
-        .try_collect::<Vec<RecordBatch>>()
-        .await
-        .map_err(|error| format!("Failed to read LanceDB vector search results: {error}"))?;
-    project_search_matches(&batches)
+    table.vector_search(query, filter, limit as usize).await
 }
 
 fn build_filter(

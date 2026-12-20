@@ -1,5 +1,5 @@
 use crate::dictation::contracts::{DictationPhase, DictationSnapshot};
-use crate::local_resources::preparation_progress::{
+use knovum_local_resources::preparation_progress::{
     ResourcePreparationProgress, ResourcePreparationStage,
 };
 

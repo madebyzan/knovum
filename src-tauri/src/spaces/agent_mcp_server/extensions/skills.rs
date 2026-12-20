@@ -14,7 +14,7 @@ struct SelectedSkill<'a> {
 }
 
 fn selected_skills(
-    snapshot: &crate::extensions::contracts::AgentExtensionSnapshot,
+    snapshot: &knovum_extensions::contracts::AgentExtensionSnapshot,
 ) -> Result<Vec<SelectedSkill<'_>>, ErrorData> {
     snapshot
         .skills
@@ -70,9 +70,12 @@ impl SpaceMcpServer {
     )]
     async fn list_skills(&self) -> Result<String, ErrorData> {
         let snapshot = self.mode.require_turn()?.extensions.clone();
-        crate::extensions::snapshots::require_current(&self.app, &snapshot)
-            .await
-            .map_err(mcp_error)?;
+        knovum_extensions::snapshots::require_current(
+            &crate::extensions::runtime(&self.app),
+            &snapshot,
+        )
+        .await
+        .map_err(mcp_error)?;
         json_text(selected_skills(&snapshot)?)
     }
     #[tool(
@@ -88,9 +91,12 @@ impl SpaceMcpServer {
         Parameters(args): Parameters<ReadExtensionSkill>,
     ) -> Result<String, ErrorData> {
         let snapshot = self.mode.require_turn()?.extensions.clone();
-        crate::extensions::snapshots::require_current(&self.app, &snapshot)
-            .await
-            .map_err(mcp_error)?;
+        knovum_extensions::snapshots::require_current(
+            &crate::extensions::runtime(&self.app),
+            &snapshot,
+        )
+        .await
+        .map_err(mcp_error)?;
         let file = snapshot
             .files
             .iter()

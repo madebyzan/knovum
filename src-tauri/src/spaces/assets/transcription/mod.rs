@@ -6,18 +6,17 @@ use tokio_util::sync::CancellationToken;
 
 use crate::{
     foundation::blocking,
-    local_resources::model_catalog::LocalModelId,
-    local_resources::model_preparation,
-    media::transcript::{MediaTranscript, TranscriptSegment},
     spaces::assets::{authorize_spaces_asset, media_analysis},
 };
+use knovum_local_resources::{model_catalog::LocalModelId, model_preparation};
+use knovum_media::media::transcript::{MediaTranscript, TranscriptSegment};
 use pipeline::TranscriptionPipeline;
 
 pub(crate) mod alignment;
 pub(crate) mod diarization;
 
 pub(crate) fn engine_id(model: LocalModelId) -> Result<&'static str, String> {
-    crate::ai::local_runtime::speech::transcription_profile(model)
+    knovum_ai::local_runtime::speech::transcription_profile(model)
         .map(|profile| profile.engine.id())
 }
 
@@ -37,7 +36,9 @@ pub(in crate::spaces) async fn resolve_model(
     match raw {
         Some(raw) => serde_json::from_str(&raw)
             .map_err(|error| format!("Transcription model is invalid: {error}")),
-        None => crate::local_resources::model_selection::transcription(app),
+        None => knovum_local_resources::model_selection::transcription(
+            &crate::foundation::tauri_paths::TauriSettingsStore::settings(app),
+        ),
     }
 }
 
@@ -50,7 +51,7 @@ pub struct MediaTranscriptionProgress {
     #[serde(skip_serializing_if = "Option::is_none")]
     partial: Option<MediaTranscriptionPartial>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    resources: Option<crate::local_resources::preparation_progress::ResourcePreparationProgress>,
+    resources: Option<knovum_local_resources::preparation_progress::ResourcePreparationProgress>,
 }
 
 impl MediaTranscriptionProgress {
@@ -106,7 +107,7 @@ pub(in crate::spaces) async fn transcribe_media(
     on_progress: Channel<MediaTranscriptionProgress>,
     cancellation: CancellationToken,
 ) -> Result<MediaTranscript, String> {
-    crate::ai::local_runtime::speech::transcription_profile(model)?;
+    knovum_ai::local_runtime::speech::transcription_profile(model)?;
     let source = authorize_spaces_asset(&app, Path::new(&source_path))?;
     let inspected = source.clone();
     let revision = source_revision;
@@ -116,8 +117,8 @@ pub(in crate::spaces) async fn transcribe_media(
     })
     .await?;
     let prepared = model_preparation::prepare_models_for_job(
-        &app,
-        crate::local_resources::preparation::ResourcePreparationTarget::Model { model },
+        crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(&app),
+        knovum_local_resources::preparation::ResourcePreparationTarget::Model { model },
         &format!("resource:{job_id}"),
         "Preparing speech recognition",
         &cancellation,
@@ -137,7 +138,7 @@ pub(in crate::spaces) async fn transcribe_media(
     .map_err(|error| {
         if cancellation.is_cancelled() || error == model_preparation::RESOURCE_PREPARATION_CANCELLED
         {
-            crate::media::TRANSCRIPTION_CANCELLED.into()
+            knovum_media::media::TRANSCRIPTION_CANCELLED.into()
         } else {
             format!("local-resource-unavailable: {error}")
         }
@@ -165,7 +166,7 @@ async fn transcribe(
     resources: &model_preparation::PreparedModels,
 ) -> Result<MediaTranscript, String> {
     if cancellation.is_cancelled() {
-        return Err(crate::media::TRANSCRIPTION_CANCELLED.into());
+        return Err(knovum_media::media::TRANSCRIPTION_CANCELLED.into());
     }
     let started = Instant::now();
     log::info!("media_transcription job={job_id} event=started");
@@ -195,7 +196,7 @@ async fn transcribe(
     match transcribed {
         Ok(transcript) => {
             if cancellation.is_cancelled() {
-                return Err(crate::media::TRANSCRIPTION_CANCELLED.into());
+                return Err(knovum_media::media::TRANSCRIPTION_CANCELLED.into());
             }
             let verified_source = source.to_path_buf();
             let verified_revision = revision.to_owned();

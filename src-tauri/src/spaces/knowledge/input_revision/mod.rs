@@ -83,7 +83,7 @@ pub fn from_snapshot(
             }) =>
         {
             if kind == "image" {
-                crate::images::validate_edit(&snapshot["imageEdit"])?;
+                knovum_media::images::validate_edit(&snapshot["imageEdit"])?;
             } else {
                 let project: crate::spaces::video_edit_model::VideoEditProject =
                     serde_json::from_value(snapshot["videoEditProject"].clone())

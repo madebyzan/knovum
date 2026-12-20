@@ -3,7 +3,6 @@ use serde_json::{json, Value};
 use sqlx::SqlitePool;
 
 use super::{ActionInvocationOutcome, ActionInvocationRequest};
-use crate::ai::contracts::TaskTarget;
 use crate::foundation::app_error::AppError;
 use crate::spaces::{
     actions::{self, SpaceActionDefinition, SpaceActionExecutionMode, SpaceActionImpact},
@@ -11,6 +10,7 @@ use crate::spaces::{
     db,
     runs::{load_run, RunObservation},
 };
+use knovum_ai::contracts::TaskTarget;
 
 #[derive(Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

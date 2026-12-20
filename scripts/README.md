@@ -4,7 +4,7 @@ Scripts are organized by single responsibility across four domains plus one cros
 
 - `scripts/checks/` — read-only quality gates shared between local dev and CI:
   - `stage-runner.mjs`: cross-platform process execution, phased fail-fast scheduler, and Node test discovery.
-  - `run.mjs`: declarative target registry (`all`, `fast`, `web`, `rust`, `rust-static`, `rust-native`, `rust-test`, `python`, `typecheck`, `e2e-build`, `e2e`) with `--changed` support.
+  - `run.mjs`: declarative target registry (`all`, `fast`, `web`, `rust`, `rust-static`, `rust-native`, `rust-native-all`, `rust-inference`, `rust-test`, `python`, `typecheck`, `e2e-build`, `e2e`) with `--changed` support.
   - `line-budget.mjs`: single source of truth for cross-language non-blank line budgets (`.vue`, `.ts`, `.rs`, `.py`).
   - `frontend-audit.mjs` + `frontend/`: single-pass Knovum frontend static audit (`frontend/module-naming.mjs`, `frontend/source-patterns.mjs`, `frontend/design-tokens.mjs`) with `--changed` git filtering.
   - `docs-integrity.mjs`: Markdown relative link, backtick source path, and retired-term checker covering repo docs, `DESIGN.md`, and `.agents/skills/`.

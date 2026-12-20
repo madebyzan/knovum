@@ -1,6 +1,6 @@
 const ASSET_URL_PREFIXES: [&str; 3] = ["asset://localhost/", "http://asset.localhost/", "asset://"];
 
-pub(crate) use crate::documents::markdown_media::to_webview_url;
+pub(crate) use knovum_documents::markdown_media::to_webview_url;
 
 pub(super) fn managed_path(destination: &str) -> Option<String> {
     if ASSET_URL_PREFIXES

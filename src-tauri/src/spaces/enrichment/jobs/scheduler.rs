@@ -6,7 +6,8 @@ use tokio::{sync::SemaphorePermit, task::JoinSet};
 
 pub(crate) use crate::spaces::enrichment::wake;
 
-use crate::{ai::contracts::TaskTargetSelection, foundation::app_error::AppError};
+use crate::foundation::app_error::AppError;
+use knovum_ai::contracts::TaskTargetSelection;
 
 use super::{
     execution::RunEnrichmentJobRequest,
@@ -161,9 +162,9 @@ async fn execution_choice(
     }
     let selection = match &job.execution_target {
         Some(target) => target.clone(),
-        None => crate::ai::settings::default_selection(
-            app,
-            crate::ai::contracts::RoutingPurpose::VisualUnderstanding,
+        None => knovum_ai::settings::default_selection(
+            &crate::ai::runtime(app),
+            knovum_ai::contracts::RoutingPurpose::VisualUnderstanding,
         )?,
     };
     readiness.prove(app, &selection).await?;
@@ -184,10 +185,10 @@ impl VisionReadiness {
         if let Some((_, known)) = self.0.iter().find(|(proven, _)| proven == selection) {
             return known.clone();
         }
-        let known = crate::ai::settings::ready_task(
-            app,
+        let known = knovum_ai::settings::ready_task(
+            &crate::ai::runtime(app),
             selection.clone(),
-            crate::ai::contracts::ExecutionCapability::VisionUnderstanding,
+            knovum_ai::contracts::ExecutionCapability::VisionUnderstanding,
         )
         .await
         .map(|_| ());
@@ -200,7 +201,7 @@ async fn execute(
     app: &AppHandle,
     pool: &sqlx::SqlitePool,
     job: super::job::EnrichmentJobState,
-    target: Option<crate::ai::contracts::TaskTargetSelection>,
+    target: Option<knovum_ai::contracts::TaskTargetSelection>,
     permit: SemaphorePermit<'static>,
 ) -> Result<(), String> {
     let update = EnrichmentJobUpdate {

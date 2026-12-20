@@ -5,10 +5,10 @@ use tauri::AppHandle;
 
 use super::cancellation;
 use crate::{
-    documents::extraction,
     foundation::{app_error::AppError, file_revision},
     spaces::assets,
 };
+use knovum_documents::extraction;
 
 const MAX_SOURCE_BYTES: u64 = 128 * 1024 * 1024;
 const MAX_TEXT_BYTES: usize = 16 * 1024 * 1024;

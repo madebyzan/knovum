@@ -11,7 +11,7 @@ use crate::spaces::db;
 #[ts(export_to = "spaces/")]
 pub struct GroundedDocumentProvenance {
     action_kind: String,
-    execution_source: crate::ai::contracts::ExecutionSource,
+    execution_source: knovum_ai::contracts::ExecutionSource,
     created_at: i64,
     citations: Value,
     sources: Vec<DerivationSource>,

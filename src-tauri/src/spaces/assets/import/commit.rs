@@ -13,7 +13,7 @@ use super::{
     copy::{copy_resource, CopiedResource},
     registry::{self, PendingImport},
 };
-use crate::file_inspection::{
+use knovum_media::file_inspection::{
     read_html_preview, read_text_preview, InspectedFile, ResourceClassification,
 };
 
@@ -148,7 +148,7 @@ fn copied_asset(job: &PendingImport, resource: CopiedResource) -> Result<Prepare
 struct CopiedPreview {
     text: Option<String>,
     language: Option<String>,
-    entries: Option<Vec<crate::file_inspection::ArchiveMember>>,
+    entries: Option<Vec<knovum_media::file_inspection::ArchiveMember>>,
 }
 
 fn copied_preview(job: &PendingImport) -> Result<CopiedPreview, String> {
@@ -172,8 +172,8 @@ fn copied_preview(job: &PendingImport) -> Result<CopiedPreview, String> {
         });
     }
     if job.classification == ResourceClassification::Archive {
-        let entries = crate::file_inspection::archive_entries(&job.target, &job.name)?;
-        let text = crate::file_inspection::entry_search_text(&entries);
+        let entries = knovum_media::file_inspection::archive_entries(&job.target, &job.name)?;
+        let text = knovum_media::file_inspection::entry_search_text(&entries);
         return Ok(CopiedPreview {
             text: Some(text),
             language: None,

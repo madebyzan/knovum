@@ -341,7 +341,7 @@ async fn diarization_requests_require_and_preserve_their_frozen_model() {
     sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES('audio','space','audio',0,0,'{\"kind\":\"audio\",\"title\":\"Audio\"}',1,1)").execute(&pool).await.unwrap();
     sqlx::query("INSERT INTO spaces_enrichment_jobs(id,space_id,node_id,job_type,status,source_revision,created_at,updated_at) VALUES('job','space','audio','diarize_media_transcript','pending','revision',1,1)").execute(&pool).await.unwrap();
     assert!(sqlx::query("INSERT INTO spaces_media_diarization_requests(job_id,expected_transcript_revision) VALUES('job',1)").execute(&pool).await.is_err());
-    let model = crate::local_resources::model_catalog::LocalModelId::SherpaDiarizationFull;
+    let model = knovum_local_resources::model_catalog::LocalModelId::SherpaDiarizationFull;
     let spec = model.diarization_variant().unwrap().spec_id();
     sqlx::query("INSERT INTO spaces_media_diarization_requests(job_id,model_spec_id,expected_transcript_revision) VALUES('job',$1,1)").bind(spec).execute(&pool).await.unwrap();
     sqlx::query("UPDATE spaces_enrichment_jobs SET attempts=2,status='running' WHERE id='job'")
@@ -355,7 +355,7 @@ async fn diarization_requests_require_and_preserve_their_frozen_model() {
     .await
     .unwrap();
     assert_eq!(
-        crate::local_resources::model_catalog::LocalModelId::from_diarization_spec(&stored)
+        knovum_local_resources::model_catalog::LocalModelId::from_diarization_spec(&stored)
             .unwrap(),
         model
     );
@@ -368,7 +368,7 @@ async fn alignment_requests_require_the_model_before_scheduling() {
     sqlx::query("INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at) VALUES('audio','space','audio',0,0,'{\"kind\":\"audio\",\"title\":\"Audio\"}',1,1)").execute(&pool).await.unwrap();
     sqlx::query("INSERT INTO spaces_enrichment_jobs(id,space_id,node_id,job_type,status,source_revision,created_at,updated_at) VALUES('job','space','audio','align_media_transcript','pending','revision',1,1)").execute(&pool).await.unwrap();
     assert!(sqlx::query("INSERT INTO spaces_media_alignment_requests(job_id,expected_transcript_revision,segment_ids) VALUES('job',1,'[\"segment\"]')").execute(&pool).await.is_err());
-    let model = crate::local_resources::model_catalog::LocalModelId::Qwen3AlignerQ8;
+    let model = knovum_local_resources::model_catalog::LocalModelId::Qwen3AlignerQ8;
     sqlx::query("INSERT INTO spaces_media_alignment_requests(job_id,model_spec_id,expected_transcript_revision,segment_ids) VALUES('job',$1,1,'[\"segment\"]')")
         .bind(model.alignment_spec().unwrap()).execute(&pool).await.unwrap();
     let spec: String = sqlx::query_scalar(
@@ -378,7 +378,7 @@ async fn alignment_requests_require_the_model_before_scheduling() {
     .await
     .unwrap();
     assert_eq!(
-        crate::local_resources::model_catalog::LocalModelId::from_alignment_spec(&spec).unwrap(),
+        knovum_local_resources::model_catalog::LocalModelId::from_alignment_spec(&spec).unwrap(),
         model
     );
 }

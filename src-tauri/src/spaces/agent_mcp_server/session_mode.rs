@@ -3,10 +3,8 @@ use std::sync::Arc;
 use rmcp::ErrorData as McpError;
 
 use super::agent_turn::{AgentTurn, AgentTurns};
-use crate::{
-    extensions::contracts::AgentExtensionSnapshot,
-    spaces::actions::discovery::{self, AgentSurface},
-};
+use crate::spaces::actions::discovery::{self, AgentSurface};
+use knovum_extensions::contracts::AgentExtensionSnapshot;
 
 pub(crate) use discovery::{ExternalMcpAccessLevel, ExternalMcpPolicy};
 

@@ -53,7 +53,7 @@ async fn cancel_run_impl(
         match crate::spaces::external_conversations::cancel_by_run(&app, &run_id).await {
             Ok(true) => {}
             Ok(false) => {
-                if let Err(error) = crate::ai::executions::cancel(&run_id) {
+                if let Err(error) = knovum_ai::executions::cancel(&run_id) {
                     receipt.interrupted(
                         AppErrorCode::RunControlAiInterruptFailed,
                         "AI execution",
