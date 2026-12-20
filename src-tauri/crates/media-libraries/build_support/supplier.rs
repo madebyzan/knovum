@@ -46,6 +46,11 @@ const WINDOWS_X64_ARCHIVE_NOTICES: &[ArchiveNotice] = &[
     },
 ];
 
+const LINUX_X64_ARCHIVE_NOTICES: &[ArchiveNotice] = &[ArchiveNotice {
+    filename: "supplier-build.txt",
+    entry: "ffmpeg-n9.0.2-39-g7adfbe40dc-linux64-gpl-9.0/LICENSE.txt",
+}];
+
 pub fn supplier(platform: &str) -> MediaSupplier {
     match platform {
         "macos-arm64" => MediaSupplier {
@@ -68,6 +73,13 @@ pub fn supplier(platform: &str) -> MediaSupplier {
             entry: "ffmpeg-9.0.2-essentials_build/bin/ffmpeg.exe",
             remote_notices: &[],
             archive_notices: WINDOWS_X64_ARCHIVE_NOTICES,
+        },
+        "linux-x64" => MediaSupplier {
+            url: "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/ffmpeg-n9.0.2-39-g7adfbe40dc-linux64-gpl-9.0.tar.xz",
+            sha256: "73e29a56974ae5a651133a04584c7483b21afe941e17dc91d79814a758b608d3",
+            entry: "ffmpeg-n9.0.2-39-g7adfbe40dc-linux64-gpl-9.0/bin/ffmpeg",
+            remote_notices: &[],
+            archive_notices: LINUX_X64_ARCHIVE_NOTICES,
         },
         _ => panic!("Unsupported media platform: {platform}"),
     }

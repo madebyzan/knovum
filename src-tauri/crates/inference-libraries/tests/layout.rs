@@ -27,9 +27,12 @@ fn fixture(name: &str) -> PathBuf {
 fn incomplete_and_linked_layouts_fail_before_sealing() {
     let root = fixture("inventory");
     let files = layout::inventory(&root).unwrap();
-    layout::require_libraries(&files, false).unwrap();
+    layout::require_libraries(&files, "x86_64-apple-darwin").unwrap();
     fs::remove_file(root.join("compiled-libraries/knovum_voice.dylib")).unwrap();
-    assert!(layout::require_libraries(&layout::inventory(&root).unwrap(), false).is_err());
+    assert!(
+        layout::require_libraries(&layout::inventory(&root).unwrap(), "x86_64-apple-darwin")
+            .is_err()
+    );
     #[cfg(unix)]
     {
         std::os::unix::fs::symlink("/etc/passwd", root.join("escaped.dylib")).unwrap();

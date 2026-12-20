@@ -95,6 +95,7 @@ export async function bundleDesktop({ repository, options, sidecars, configurati
 function verifyProducedBundles(repository, sidecars, context) {
   const bundleDirectory = join(dirname(sidecars.worker), "bundle");
   if (context.runtimePlatform === "windows-x64") verifyWindowsBundles(repository, bundleDirectory, context);
+  else if (context.runtimePlatform === "linux-x64") verifyLinuxBundles(repository, bundleDirectory, context);
   else verifyMacBundle(repository, bundleDirectory, context);
 }
 
@@ -107,6 +108,21 @@ function verifyWindowsBundles(repository, bundleDirectory, context) {
     if (!packages.length) throw new Error(`No final ${format} package was produced`);
     for (const name of packages) {
       verifyWindowsApplicationPackage(join(bundleDirectory, format, name), { ...context, repository });
+    }
+  }
+}
+
+function verifyLinuxBundles(repository, bundleDirectory, context) {
+  const formats = context.bundles ?? ["appimage"];
+  for (const format of formats) {
+    if (format !== "appimage") throw new Error(`Unsupported Linux package format: ${format}`);
+    const packages = readdirSync(join(bundleDirectory, format)).filter((name) => name.endsWith(".AppImage"));
+    if (!packages.length) throw new Error("No final appimage package was produced");
+    for (const name of packages) {
+      const path = join(bundleDirectory, format, name);
+      const fileType = execFileSync("file", ["--brief", path], { encoding: "utf8" });
+      if (!fileType.includes("ELF") && !fileType.includes("AppImage"))
+        throw new Error(`${name} is not an ELF AppImage: ${fileType.trim()}`);
     }
   }
 }

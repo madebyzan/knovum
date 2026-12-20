@@ -219,6 +219,10 @@ ts-rs = { workspace = true }
 jsonschema = { workspace = true }
 tauri-plugin-notification = "=2.8.1"
 
+# Unix file-transfer flags are used by the download implementation on macOS and Linux.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 # Quick Look: document thumbnails for imported files, and the system preview panel. The objc2
 # framework crates default to every class they bind, which would pull UIKit and AppKit image
 # bindings into a macOS-only thumbnail path, so the ones Knovum adds enable only the classes it names.

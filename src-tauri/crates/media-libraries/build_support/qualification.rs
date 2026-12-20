@@ -58,7 +58,7 @@ fn run_capture(program: &str, args: &[&str]) -> String {
     combined
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 fn verify_platform_dependencies(executable: &Path) {
     let output = Command::new("otool")
         .args(["-L"])
@@ -86,6 +86,24 @@ fn verify_platform_dependencies(executable: &Path) {
             .expect("codesign is required on macOS")
             .success(),
         "FFmpeg ad-hoc signing failed"
+    );
+}
+
+#[cfg(target_os = "linux")]
+fn verify_platform_dependencies(executable: &Path) {
+    let output = Command::new("ldd")
+        .arg(executable)
+        .output()
+        .expect("ldd is required on Linux to inspect media executable dependencies");
+    assert!(output.status.success(), "ldd failed");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        !stdout.trim().is_empty(),
+        "Media executable has no system dependency inventory"
+    );
+    assert!(
+        !stdout.contains("not found"),
+        "FFmpeg requires an unavailable library: {stdout}"
     );
 }
 
@@ -209,8 +227,10 @@ pub fn verify(root: &Path, executable: &Path, windows: bool) {
     let encoders = run_capture(exe, &["-hide_banner", "-encoders"]);
     let hw_encoder = if windows {
         "h264_mf"
-    } else {
+    } else if cfg!(target_os = "macos") {
         "h264_videotoolbox"
+    } else {
+        "libx264"
     };
     assert!(
         encoders.contains(&format!(" {hw_encoder} ")),

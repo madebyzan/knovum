@@ -27,6 +27,10 @@ pub fn asset(platform: &str) -> Asset {
             filename: "knovum-inference-runtime-v0.0.2-windows-x64.zip",
             sha256: "0f1d32792216adb91872cb78842a63eda4984048abb73a719c4745b4ae45ac77",
         },
+        "linux-x64" => Asset {
+            filename: "knovum-inference-runtime-v0.0.2-linux-x64.tar.gz",
+            sha256: "93433c12b863fa49b3f9f2f2f88193fa3f635ce36bb5cb01199670650777afa2",
+        },
         _ => panic!("Unsupported prebuilt inference platform: {platform}"),
     }
 }

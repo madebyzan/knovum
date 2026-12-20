@@ -105,7 +105,7 @@ test("production packaging requires an explicit platform signing policy", () => 
   assert.deepEqual(platformSigningConfiguration("macos-arm64"), { macOS: { signingIdentity: "-" } });
   assert.deepEqual(platformSigningConfiguration("macos-x64"), { macOS: { signingIdentity: "-" } });
   assert.deepEqual(platformSigningConfiguration("windows-x64"), {});
-  assert.throws(() => platformSigningConfiguration("linux-x64"), /Unsupported/);
+  assert.deepEqual(platformSigningConfiguration("linux-x64"), {});
   assert.throws(() => platformSigningConfiguration("windows-arm64"), /Unsupported/);
 });
 

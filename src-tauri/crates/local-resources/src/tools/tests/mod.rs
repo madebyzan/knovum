@@ -5,7 +5,7 @@ use knovum_foundation_core::platform_dir::platform_directory;
 fn unsupported_media_tools_are_a_status_but_preparation_still_requires_a_descriptor() {
     let supported = matches!(
         platform_directory(),
-        "macos-arm64" | "macos-x64" | "windows-x64"
+        "macos-arm64" | "macos-x64" | "windows-x64" | "linux-x64"
     );
     for kind in [
         catalog::MediaImportToolKind::YtDlp,

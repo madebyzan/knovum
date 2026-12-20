@@ -4,6 +4,7 @@ export const RUNTIME_PLATFORMS = {
   "x86_64-apple-darwin": "macos-x64",
   "aarch64-apple-darwin": "macos-arm64",
   "x86_64-pc-windows-msvc": "windows-x64",
+  "x86_64-unknown-linux-gnu": "linux-x64",
 };
 
 function resolveHostTriple() {
@@ -12,6 +13,7 @@ function resolveHostTriple() {
     "darwin-x64": "x86_64-apple-darwin",
     "darwin-arm64": "aarch64-apple-darwin",
     "win32-x64": "x86_64-pc-windows-msvc",
+    "linux-x64": "x86_64-unknown-linux-gnu",
   }[pair];
   if (!triple) throw new Error(`Unsupported desktop host: ${pair}`);
   return triple;

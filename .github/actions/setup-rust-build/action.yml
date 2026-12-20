@@ -84,6 +84,8 @@ runs:
           target_key="x86_64-apple-darwin"
         elif [ "$RUNNER_OS_INPUT" = "Windows" ]; then
           target_key="x86_64-pc-windows-msvc"
+        elif [ "$RUNNER_OS_INPUT" = "Linux" ] && [ "$RUNNER_ARCH_INPUT" = "X64" ]; then
+          target_key="x86_64-unknown-linux-gnu"
         else
           target_key="${RUNNER_OS_INPUT}-${RUNNER_ARCH_INPUT}"
         fi

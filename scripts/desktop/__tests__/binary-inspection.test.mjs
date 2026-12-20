@@ -20,6 +20,19 @@ test("Windows runtime packaging uses unsigned binaries without requiring Authent
   }
 });
 
+test("Linux runtime packaging discovers ELF binaries without platform signing", () => {
+  const directory = mkdtempSync(join(tmpdir(), "knovum-linux-signing-test-"));
+  try {
+    writeFileSync(join(directory, "knovum-inference-worker"), Buffer.from("7f454c46", "hex"));
+    writeFileSync(join(directory, "README.txt"), "runtime");
+    const signing = signCompiledFiles(directory, "linux-x64");
+    assert.equal(signing.identity, "unsigned");
+    assert.equal(signing.compiledBinaryCount, 1);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test("macOS signing uses ad-hoc codesign on compiled binaries", () => {
   const root = mkdtempSync(join(tmpdir(), "knovum-mac-signing-"));
   const calls = [];

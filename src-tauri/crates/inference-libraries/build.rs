@@ -8,14 +8,14 @@ mod prebuilt;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-fn try_restore_cache(cache_dir: &Path, root: &Path, windows: bool) -> bool {
+fn try_restore_cache(cache_dir: &Path, root: &Path, target: &str) -> bool {
     if !cache_dir.join("inference-runtime-manifest.json").is_file() {
         return false;
     }
     let Ok(files) = layout::inventory(cache_dir) else {
         return false;
     };
-    if layout::require_libraries(&files, windows).is_err() {
+    if layout::require_libraries(&files, target).is_err() {
         return false;
     }
     if root.exists() {
@@ -41,6 +41,7 @@ fn main() {
         "aarch64-apple-darwin" => "macos-arm64",
         "x86_64-apple-darwin" => "macos-x64",
         "x86_64-pc-windows-msvc" => "windows-x64",
+        "x86_64-unknown-linux-gnu" => "linux-x64",
         _ => panic!("Unsupported inference target: {target}"),
     };
     let root = PathBuf::from(std::env::var_os("OUT_DIR").unwrap()).join("runtime");
@@ -51,10 +52,9 @@ fn main() {
         .or_else(|| {
             artifact_fetch::default_cache_dir("inference-runtime", prebuilt::VERSION, platform)
         });
-    let windows = target.contains("windows");
     let restored = cache_dir
         .as_deref()
-        .is_some_and(|dir| try_restore_cache(dir, &root, windows));
+        .is_some_and(|dir| try_restore_cache(dir, &root, &target));
     if !restored {
         prebuilt::install_prebuilt_archive(platform, &root);
         assert!(
@@ -63,7 +63,7 @@ fn main() {
         );
         let files =
             layout::inventory(&root).expect("Prebuilt install must contain bounded regular files");
-        layout::require_libraries(&files, windows)
+        layout::require_libraries(&files, &target)
             .expect("Prebuilt supplier inventory must be complete");
         if let Some(dir) = cache_dir.as_deref() {
             save_cache(&root, dir);

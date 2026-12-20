@@ -19,7 +19,7 @@ const MACH_O_MAGIC_HEADERS = new Set([
 ]);
 
 function compiledFiles(directory, runtimePlatform) {
-  return regularFiles(directory, { allowLinks: runtimePlatform.startsWith("macos-") })
+  return regularFiles(directory, { allowLinks: !runtimePlatform.startsWith("windows-") })
     .filter((name) => {
       const fd = openSync(join(directory, name), "r");
       const header = Buffer.alloc(4);
@@ -28,9 +28,9 @@ function compiledFiles(directory, runtimePlatform) {
       } finally {
         closeSync(fd);
       }
-      return runtimePlatform.startsWith("macos-")
-        ? MACH_O_MAGIC_HEADERS.has(header.toString("hex"))
-        : header.subarray(0, 2).toString() === "MZ";
+      if (runtimePlatform.startsWith("macos-")) return MACH_O_MAGIC_HEADERS.has(header.toString("hex"));
+      if (runtimePlatform.startsWith("windows-")) return header.subarray(0, 2).toString() === "MZ";
+      return header.toString("hex") === "7f454c46";
     })
     .map((name) => join(directory, name));
 }
@@ -83,7 +83,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       list: { type: "boolean" },
     },
   });
-  if (!values.directory || !["macos-arm64", "macos-x64", "windows-x64"].includes(values.target))
+  if (!values.directory || !["macos-arm64", "macos-x64", "windows-x64", "linux-x64"].includes(values.target))
     throw new Error("Compiled resource inspection requires a directory and supported target");
   const compiledFileReport = values.list
     ? compiledFiles(values.directory, values.target).map((file) =>

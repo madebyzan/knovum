@@ -34,6 +34,14 @@ export const RELEASE_PLATFORMS = [
     installerPattern: /_x64-setup\.exe$/i,
     updaterKind: "windows-nsis",
   },
+  {
+    platform: "linux-x86_64",
+    triple: "x86_64-unknown-linux-gnu",
+    runtimeTarget: RUNTIME_PLATFORMS["x86_64-unknown-linux-gnu"],
+    archSuffix: "amd64",
+    installerPattern: /_(amd64|x64)\.AppImage$/i,
+    updaterKind: "linux-appimage",
+  },
 ];
 
 function collectFiles(directory) {
@@ -74,6 +82,23 @@ function stagePlatformAssets(spec, context) {
       `${spec.platform} updater signature`,
     );
     const archiveName = `${PRODUCT_NAME}_${context.version}_${spec.archSuffix}.app.tar.gz`;
+    copyFileSync(archive, join(context.outputDir, archiveName));
+    copyFileSync(sig, join(context.outputDir, `${archiveName}.sig`));
+    return { updaterAsset: archiveName, signature: readFileSync(sig, "utf8").trim() };
+  }
+
+  if (spec.updaterKind === "linux-appimage") {
+    const archive = findSingleFile(
+      files,
+      (file) => /\.AppImage\.tar\.gz$/i.test(file),
+      `${spec.platform} updater archive`,
+    );
+    const sig = findSingleFile(
+      files,
+      (file) => /\.AppImage\.tar\.gz\.sig$/i.test(file),
+      `${spec.platform} updater signature`,
+    );
+    const archiveName = `${PRODUCT_NAME}_${context.version}_${spec.archSuffix}.AppImage.tar.gz`;
     copyFileSync(archive, join(context.outputDir, archiveName));
     copyFileSync(sig, join(context.outputDir, `${archiveName}.sig`));
     return { updaterAsset: archiveName, signature: readFileSync(sig, "utf8").trim() };

@@ -42,7 +42,11 @@ fn save_cache(root: &Path, cache_dir: &Path) {
 
 fn install_media(out_dir: &Path, root: &Path, platform: &str, windows: bool) {
     let spec = supplier::supplier(platform);
-    let archive = out_dir.join("ffmpeg.zip");
+    let archive = out_dir.join(if platform == "linux-x64" {
+        "ffmpeg.tar.xz"
+    } else {
+        "ffmpeg.zip"
+    });
     let staging = out_dir.join("supplier");
     artifact_fetch::download_verified(spec.url, spec.sha256, &archive);
     artifact_fetch::extract_archive(&archive, &staging);
@@ -99,6 +103,7 @@ fn main() {
         "aarch64-apple-darwin" => "macos-arm64",
         "x86_64-apple-darwin" => "macos-x64",
         "x86_64-pc-windows-msvc" => "windows-x64",
+        "x86_64-unknown-linux-gnu" => "linux-x64",
         other => panic!("Unsupported media target: {other}"),
     };
     let out_dir = PathBuf::from(std::env::var_os("OUT_DIR").unwrap());

@@ -67,7 +67,16 @@ pub fn extract_archive(archive: &Path, destination: &Path) {
     let is_zip = archive
         .extension()
         .is_some_and(|ext| ext.eq_ignore_ascii_case("zip"));
-    let tar_flag = if is_zip { "-xf" } else { "-xzf" };
+    let is_xz = archive
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("xz"));
+    let tar_flag = if is_zip {
+        "-xf"
+    } else if is_xz {
+        "-xJf"
+    } else {
+        "-xzf"
+    };
     assert!(
         Command::new("tar")
             .arg(tar_flag)

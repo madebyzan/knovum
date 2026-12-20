@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { parseDesktopOptions } from "../cli-options.mjs";
 
 const parseOnMacIntel = (args, command) => parseDesktopOptions(args, command, "x86_64-apple-darwin");
+const parseOnLinux = (args, command) => parseDesktopOptions(args, command, "x86_64-unknown-linux-gnu");
 
 test("Cargo profile follows Tauri debug and custom profile options", () => {
   assert.equal(parseOnMacIntel(["--debug"], "build").profile, "dev");
@@ -45,4 +46,12 @@ test("vendor target and debug aliases keep the Cargo and Tauri profiles aligned"
     () => parseDesktopOptions(["-t", "aarch64-apple-darwin"], "build", "x86_64-apple-darwin"),
     /native target host/,
   );
+});
+
+test("Linux hosts resolve to the Linux runtime and preserve AppImage bundle selection", () => {
+  const options = parseOnLinux(["--release", "--bundles", "appimage"], "build");
+  assert.equal(options.targetTriple, "x86_64-unknown-linux-gnu");
+  assert.equal(options.runtimePlatform, "linux-x64");
+  assert.deepEqual(options.bundles, ["appimage"]);
+  assert.equal(options.production, true);
 });

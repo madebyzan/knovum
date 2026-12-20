@@ -32,13 +32,27 @@ pub fn inventory(root: &Path) -> io::Result<Vec<String>> {
     }
     Ok(files)
 }
-pub fn require_libraries(files: &[String], windows: bool) -> io::Result<()> {
-    let extension = if windows { "dll" } else { "dylib" };
-    let mut required = vec![if windows {
-        "onnxruntime.dll".to_owned()
+pub fn require_libraries(files: &[String], target: &str) -> io::Result<()> {
+    let windows = target.contains("windows");
+    let extension = if windows {
+        "dll"
+    } else if target.contains("apple") {
+        "dylib"
     } else {
-        "libonnxruntime.1.22.1.dylib".to_owned()
-    }];
+        "so"
+    };
+    let onnx = if windows {
+        "onnxruntime.dll"
+    } else if target.contains("apple") {
+        "libonnxruntime.1.22.1.dylib"
+    } else {
+        "libonnxruntime.so.1.22.1"
+    };
+    let mut required = vec![onnx.to_owned()];
+    if target.contains("linux") {
+        required.push("libonnxruntime.so.1".to_owned());
+        required.push("libonnxruntime_providers_shared.so".to_owned());
+    }
     for name in ["audiocpp", "knovum_voice", "sherpa-onnx-c-api"] {
         required.push(format!("compiled-libraries/{name}.{extension}"));
     }
