@@ -35,8 +35,14 @@ test("stageReleaseAssets normalizes macOS archives, builds latest.json, and writ
     writeFileSync(join(inputDir, "release-windows-x86_64/nsis/Knovum_1.2.3_x64-setup.exe"), "win-exe");
     writeFileSync(join(inputDir, "release-windows-x86_64/nsis/Knovum_1.2.3_x64-setup.exe.sig"), "win-sig\n");
     mkdirSync(join(inputDir, "release-linux-x86_64/appimage"), { recursive: true });
-    writeFileSync(join(inputDir, "release-linux-x86_64/appimage/Knovum_1.2.3_amd64.AppImage"), "linux-appimage");
-    writeFileSync(join(inputDir, "release-linux-x86_64/appimage/Knovum_1.2.3_amd64.AppImage.sig"), "linux-sig\n");
+    writeFileSync(
+      join(inputDir, "release-linux-x86_64/appimage/Knovum_1.2.3_amd64.AppImage"),
+      "linux-appimage",
+    );
+    writeFileSync(
+      join(inputDir, "release-linux-x86_64/appimage/Knovum_1.2.3_amd64.AppImage.sig"),
+      "linux-sig\n",
+    );
 
     const staged = stageReleaseAssets({
       root,

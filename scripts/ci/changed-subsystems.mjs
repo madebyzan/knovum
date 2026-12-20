@@ -8,6 +8,7 @@ import { KNOVUM_DOCS_CONFIG } from "../checks/docs-integrity.mjs";
 import { generatedContractOutputs } from "../contracts.mjs";
 
 const SHARED_QUALITY_WORKFLOW = ".github/workflows/quality.yml";
+const DESKTOP_RELEASE_WORKFLOW = ".github/workflows/release.yml";
 
 function normalizePath(filePath) {
   return filePath.replaceAll("\\", "/").replace(/^\.\//u, "").replace(/\/+$/u, "");
@@ -71,6 +72,7 @@ const RUST_ENTRIES = [
   ".github/actions/setup-uv",
   ".github/actions/run-cargo-deny",
   SHARED_QUALITY_WORKFLOW,
+  DESKTOP_RELEASE_WORKFLOW,
   ...generatedContractOutputs,
 ];
 

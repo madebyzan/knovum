@@ -74,4 +74,9 @@ test("shared composite action and workflow edits fan out to every consumer", () 
     rust: true,
     inference: false,
   });
+  assert.deepEqual(classifyChangedFiles([".github/workflows/release.yml"]), {
+    python: false,
+    web: false,
+    rust: true,
+  });
 });

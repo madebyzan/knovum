@@ -185,6 +185,45 @@ jobs:
       - name: Verify dependency inputs were not rewritten
         run: git diff --exit-code -- src-tauri/Cargo.toml 'src-tauri/crates/*/Cargo.toml' 'src-tauri/tools/*/Cargo.toml' src-tauri/Cargo.lock
 
+  linux-appimage:
+    name: Linux AppImage launch smoke test
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust-build
+        with:
+          target: x86_64-unknown-linux-gnu
+      - name: Install Linux window smoke-test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes xauth xdotool xvfb
+      - name: Configure media runtime cache
+        shell: bash
+        run: echo "KNOVUM_MEDIA_CACHE_DIR=$RUNNER_TEMP/knovum-media-cache/linux-x64" >> "$GITHUB_ENV"
+      - name: Restore media runtime cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52d9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/knovum-media-cache/linux-x64
+          key: media-runtime-linux-x64-${{ hashFiles('src-tauri/crates/media-libraries/build.rs', 'src-tauri/crates/media-libraries/build_support/**', 'src-tauri/build_support/artifact_fetch.rs') }}
+      - name: Remove stale AppImage bundle
+        run: rm -rf src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/appimage
+      - name: Build Linux AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          TARGET: x86_64-unknown-linux-gnu
+        run: pnpm package --target "$TARGET" --bundles appimage
+      - name: Launch Linux AppImage and require a visible window
+        run: |
+          mapfile -t appimages < <(find src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/appimage -maxdepth 1 -type f -name '*.AppImage' -print)
+          test "${#appimages[@]}" -eq 1
+          xvfb-run --auto-servernum --server-args="-screen 0 1280x900x24" \
+            node scripts/desktop/linux-appimage-smoke.mjs --app "${appimages[0]}"
+
   rust:
     name: Rust quality
     needs: [changes, rust-static, rust-check]

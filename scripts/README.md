@@ -13,7 +13,7 @@ Scripts are organized by single responsibility across four domains plus one cros
   - `changed-subsystems.mjs`: PR subsystem classifier driven directly by `docs-integrity.mjs` and `contracts.mjs`.
   - `refresh-dependabot-lock.mjs`: Cargo lockfile refresher deriving exact-pinned crates from `src-tauri/crates/inference-worker/Cargo.toml`.
 - `scripts/desktop/` — layered desktop Tauri CLI, builders, and packaging verification:
-  - `cli.mjs`, `cli-options.mjs`, `toolchain-env.mjs`: single desktop CLI entrypoint (`dev`/`build`, `--skip-deps`), target/platform option parsing, and shared Cargo/`uv` toolchain environment.
+  - `cli.mjs`, `cli-options.mjs`, `toolchain-env.mjs`, `linux-appimage-smoke.mjs`: single desktop CLI entrypoint (`dev`/`build`, `--skip-deps`), target/platform option parsing, shared Cargo/`uv` toolchain environment, and Linux AppImage window-launch verification.
   - `builders/`: `rust-sidecars.mjs` (Cargo JSON artifact extraction) and `python-agent.mjs` (`uv` sync, PyInstaller build, smoke and distribution verification).
   - `packaging/`: `release-policy.mjs`, `resource-manifest.mjs`, `binary-inspection.mjs`, `stage-runtime.mjs`, `tauri-bundler.mjs`, and `windows-installer-verify.mjs`, plus 1:1 unit tests in `__tests__/`.
 - `scripts/release/` — release notes and publication assembly (GitHub Releases is the single source of truth):
