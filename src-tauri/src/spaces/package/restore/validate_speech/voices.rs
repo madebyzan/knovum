@@ -71,7 +71,7 @@ pub(super) fn validate(
                     "Package preset voice does not match the supported MossNano contract".into(),
                 );
             }
-            crate::spaces::speech_studio::preset_voices::require(
+            knovum_media::preset_voices::require(
                 row.preset_voice_id
                     .as_deref()
                     .ok_or("Package preset speaker is unavailable")?,

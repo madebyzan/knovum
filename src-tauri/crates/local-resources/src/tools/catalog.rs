@@ -62,7 +62,7 @@ pub(super) fn find_descriptor(kind: MediaImportToolKind) -> Result<Option<ToolDe
     let manifest = manifest();
     let Some(target) = manifest
         .targets
-        .get(knovum_foundation_core::platform_dir::platform_directory())
+        .get(knovum_foundation::platform_dir::platform_directory())
     else {
         return Ok(None);
     };

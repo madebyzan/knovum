@@ -6,23 +6,23 @@ mod content;
 pub mod contracts;
 mod database;
 pub mod mcp;
-pub mod mcp_commands;
 pub mod mcp_invocation;
+pub mod mcp_operations;
 mod mcp_protocol;
 pub mod plugin_lifecycle;
 mod plugin_packages;
 pub mod plugins;
 pub mod reclamation;
 pub mod recovery;
-pub mod skill_commands;
+pub mod skill_operations;
 mod skills;
 pub mod snapshots;
 
 use std::{collections::HashMap, sync::Arc};
 
-use knovum_foundation_core::{
+use knovum_foundation::{
     app_paths::AppPaths,
-    host_services::{ExternalOpener, MaintenanceGate, SecretStore},
+    host_ports::{ExternalOpener, MaintenanceGate, SecretStore},
     job_registry::JobAdmissionReservation,
 };
 use sqlx::{migrate::Migrator, SqlitePool};
@@ -86,7 +86,7 @@ impl ExtensionRuntime {
 pub(crate) struct ExtensionState {
     shutdown: tokio_util::sync::CancellationToken,
     database: OnceCell<SqlitePool>,
-    recovery: OnceCell<Result<(), String>>,
+    recovery: OnceCell<()>,
     content_lock: Mutex<()>,
     sessions: Mutex<mcp::sessions::Sessions>,
     credential_locks: Mutex<HashMap<String, Arc<Mutex<()>>>>,

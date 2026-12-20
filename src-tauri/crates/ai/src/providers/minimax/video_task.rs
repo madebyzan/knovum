@@ -10,7 +10,7 @@
 use serde_json::{json, Value};
 
 use crate::contracts::{VideoGenerationInput, VideoTaskInput};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub(super) fn create(model: &str, request: &VideoGenerationInput) -> AppResult<Value> {
     let mut body = json!({

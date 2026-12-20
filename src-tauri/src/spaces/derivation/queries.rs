@@ -16,27 +16,27 @@ pub struct DerivationFailure {
 }
 
 #[tauri::command]
-pub async fn get_grounded_document_metadata(
+pub async fn get_grounded_document_provenance(
     app: AppHandle,
     node_id: String,
-) -> Result<Option<grounded_document::metadata::GroundedDocumentProvenance>, AppError> {
-    Ok((grounded_document::metadata::get(&app, &node_id).await)?)
+) -> Result<Option<grounded_document::provenance::GroundedDocumentProvenance>, AppError> {
+    Ok((grounded_document::provenance::get(&app, &node_id).await)?)
 }
 
 #[tauri::command]
-pub async fn get_visualization_metadata(
+pub async fn get_visualization_provenance(
     app: AppHandle,
     node_id: String,
-) -> Result<Option<visualization::metadata::VisualizationProvenance>, AppError> {
-    Ok((visualization::metadata::get(&app, &node_id).await)?)
+) -> Result<Option<visualization::provenance::VisualizationProvenance>, AppError> {
+    Ok((visualization::provenance::get(&app, &node_id).await)?)
 }
 
 #[tauri::command]
-pub async fn get_generated_video_metadata(
+pub async fn get_generated_video_provenance(
     app: AppHandle,
     node_id: String,
-) -> Result<Option<video_generation::metadata::GeneratedVideoProvenance>, AppError> {
-    Ok((video_generation::metadata::get(&app, &node_id).await)?)
+) -> Result<Option<video_generation::provenance::GeneratedVideoProvenance>, AppError> {
+    Ok((video_generation::provenance::get(&app, &node_id).await)?)
 }
 
 #[tauri::command]

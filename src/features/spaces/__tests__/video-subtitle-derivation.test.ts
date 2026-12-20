@@ -60,7 +60,7 @@ it("starts one local video Action, with no Workflow, transcript resource or mode
   await addVideoSubtitles(source);
   expect(calls.map(([command]) => command)).toEqual([
     "plugin:local-resources|list_models",
-    "plugin:spaces|start_space_action",
+    "plugin:spaces|start_action",
   ]);
   expect(calls[1]![1]).toMatchObject({
     request: {
@@ -107,7 +107,7 @@ it("freezes an explicitly chosen transcription model without reading the catalog
     return { id: "run", scope: { kind: "space", spaceId: "space" } };
   });
   await addVideoSubtitles(video(), "whisperLargeV3Turbo");
-  expect(calls.map(([command]) => command)).toEqual(["plugin:spaces|start_space_action"]);
+  expect(calls.map(([command]) => command)).toEqual(["plugin:spaces|start_action"]);
   expect(calls[0]![1]).toMatchObject({
     request: { parameters: { transcriptionModel: "whisperLargeV3Turbo" } },
   });

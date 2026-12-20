@@ -44,7 +44,7 @@
     "desktop:allow-set-session-tasks",
     "desktop:allow-enable-task-notifications",
     "desktop:allow-disable-task-notifications",
-    "desktop:allow-execute-editing-command",
+    "desktop:allow-execute-editing-action",
     "desktop:allow-start-window-close",
     "desktop:allow-acknowledge-window-close",
     "desktop:allow-complete-window-close",

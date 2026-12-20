@@ -3,7 +3,7 @@ mod lifecycle;
 use super::render::ffmpeg_arguments;
 use crate::spaces::derivation::ass_format::timestamp as ass_timestamp;
 
-fn cues(value: serde_json::Value) -> Vec<knovum_media::media::transcript::SubtitleCue> {
+fn cues(value: serde_json::Value) -> Vec<knovum_media::transcript::SubtitleCue> {
     serde_json::from_value(value).unwrap()
 }
 
@@ -100,7 +100,7 @@ fn repairs_legacy_glued_latin_subtitle_cues_from_spaced_segments() {
         "intrinsicHeight": 1080,
         "mediaKnowledge": crate::spaces::test_fixtures::media_knowledge_fixture(
             "rev-1",
-            vec![knovum_media::media::transcript::TranscriptSegment {
+            vec![knovum_media::transcript::TranscriptSegment {
                 start_ms: 0,
                 end_ms: 4000,
                 text: "I auditioned when I was nine and started filming".into(),

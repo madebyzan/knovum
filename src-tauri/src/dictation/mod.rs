@@ -62,7 +62,7 @@ mod runtime {
             })
             .invoke_handler(tauri::generate_handler![
                 get_state,
-                cancel,
+                cancel_session,
                 dismiss_transcription,
                 copy_transcription
             ])
@@ -75,7 +75,7 @@ mod runtime {
     }
 
     #[tauri::command]
-    fn cancel(engine: State<'_, Arc<DictationEngine>>) {
+    fn cancel_session(engine: State<'_, Arc<DictationEngine>>) {
         engine.dispatch(DictationAction::Cancel);
     }
 

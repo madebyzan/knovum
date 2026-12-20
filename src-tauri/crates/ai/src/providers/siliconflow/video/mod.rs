@@ -12,7 +12,7 @@ use crate::{
     },
     transport::{http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub(super) mod request;
 
@@ -71,7 +71,7 @@ impl VideoGenerationCapability for SiliconFlowVideoAdapter {
             // A 200 with no `requestId` carries the platform's own reason.
             let task_id = submission_response.request_id.ok_or_else(|| {
                 AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                    knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                     submission_response
                         .message
                         .unwrap_or_else(|| "SiliconFlow returned no requestId".to_string()),
@@ -137,7 +137,7 @@ pub(super) fn parse_status(job: StatusResponse) -> AppResult<VideoGenerationStat
                 .map(|video| video.url)
                 .ok_or_else(|| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                         "SiliconFlow returned no video url",
                     )
                 })?;
@@ -151,7 +151,7 @@ pub(super) fn parse_status(job: StatusResponse) -> AppResult<VideoGenerationStat
                 .unwrap_or_else(|| "SiliconFlow video task failed".to_string()),
         }),
         unknown => Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             format!("SiliconFlow returned an unknown video status: {unknown}"),
         )),
     }

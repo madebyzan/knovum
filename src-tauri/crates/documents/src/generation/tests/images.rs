@@ -32,7 +32,7 @@ impl ImageFixture {
                 destination: "figure.png".into(),
                 file: DocumentFileSource {
                     title: String::new(),
-                    source_revision: knovum_foundation_core::file_revision::content_revision(&path)
+                    source_revision: knovum_foundation::file_revision::content_revision(&path)
                         .unwrap(),
                     path,
                 },

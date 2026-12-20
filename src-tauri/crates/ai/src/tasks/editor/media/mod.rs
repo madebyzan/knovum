@@ -18,7 +18,7 @@ use crate::{
     tasks::stream::TaskStreamEvent,
 };
 use knovum_documents::markdown_media;
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 const MAX_CONCURRENT_MEDIA_JOBS: usize = 3;
 

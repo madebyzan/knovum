@@ -14,7 +14,7 @@ pub(super) async fn extract(
     binary_name: String,
     cancellation: CancellationToken,
 ) -> Result<(), String> {
-    knovum_foundation_core::blocking::run(move || {
+    knovum_foundation::blocking::run(move || {
         extract_blocking(&archive_path, &binary, &binary_name, &cancellation)
     })
     .await

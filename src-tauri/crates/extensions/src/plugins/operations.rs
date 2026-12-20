@@ -3,7 +3,7 @@ use std::{
     sync::{Arc, LazyLock, Mutex},
 };
 
-use knovum_foundation_core::{
+use knovum_foundation::{
     app_error::{AppError, AppErrorCode, AppResult},
     job_registry::{JobAdmissionReservation, JobLease, JobRegistry},
 };

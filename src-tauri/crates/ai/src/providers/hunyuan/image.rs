@@ -11,7 +11,7 @@ use crate::{
     },
     transport::{http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// Hy-Image-3.0 on TokenHub: synchronous text-to-image, optionally seeded with
 /// up to three reference images.
@@ -54,13 +54,13 @@ impl ImageGenerationCapability for HunyuanImageAdapter {
                 response::read_json(generated, response::MAX_CONTROL_JSON_BYTES).await?;
             let item = parsed.data.into_iter().next().ok_or_else(|| {
                 AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                    knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                     "TokenHub returned no image URL",
                 )
             })?;
             let url = item.url.ok_or_else(|| {
                 AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                    knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                     "TokenHub returned no image URL",
                 )
             })?;
@@ -90,7 +90,7 @@ fn build_request(
 ) -> AppResult<(&'static str, serde_json::Value)> {
     if req.references.is_empty() && req.aspect_ratio.is_none() {
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidRequest,
+            knovum_foundation::app_error::AppErrorCode::InvalidRequest,
             "A text-to-image request needs an aspect ratio",
         ));
     }

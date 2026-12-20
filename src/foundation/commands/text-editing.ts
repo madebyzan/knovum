@@ -35,5 +35,5 @@ export function editingChordsReachWebView(): boolean {
 
 export function performApplicationMenuEditing(command: EditingCommand): void | Promise<void> {
   if (editingChordsReachWebView()) return;
-  return invokeCommand<boolean>("plugin:desktop|execute_editing_command", { command }).then(() => undefined);
+  return invokeCommand<boolean>("plugin:desktop|execute_editing_action", { command }).then(() => undefined);
 }

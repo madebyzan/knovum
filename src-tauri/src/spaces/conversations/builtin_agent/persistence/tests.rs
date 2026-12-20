@@ -27,7 +27,7 @@ async fn frozen_execution_preserves_image_input_and_space_snapshot() {
         extensions: Default::default(),
     };
     let catalog = crate::spaces::conversations::tools::project().unwrap();
-    let ids = super::identity::TaskIds::new(&request);
+    let ids = crate::spaces::conversations::contracts::TaskIds::new(&request);
     let grant = super::identity::grant(&request, &ids, 1);
     assert!(grant.require_action("space", "create-node", 1).is_ok());
     assert!(grant

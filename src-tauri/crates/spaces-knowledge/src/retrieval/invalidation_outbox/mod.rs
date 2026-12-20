@@ -71,7 +71,8 @@ pub async fn enqueue_space(
 }
 
 pub async fn drain(runtime: &KnowledgeRuntime, pool: &sqlx::SqlitePool) -> Result<(), String> {
-    let index = KnowledgeVectorIndex::connect_cached(runtime.paths()).await?;
+    let index =
+        KnowledgeVectorIndex::connect_cached(runtime.paths(), runtime.maintenance_gate()).await?;
     drain_with_connection(&index, pool).await
 }
 

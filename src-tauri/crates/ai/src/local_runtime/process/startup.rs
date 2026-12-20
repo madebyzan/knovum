@@ -179,6 +179,5 @@ async fn settle(mut child: tokio::process::Child, mut process_tree: ProcessTree)
 /// the weights as well as the libraries.
 async fn snapshot_bytes(model_path: &Path) -> Result<u64, String> {
     let path = model_path.to_owned();
-    knovum_foundation_core::blocking::run(move || knovum_local_resources::installed_bytes(&path))
-        .await
+    knovum_foundation::blocking::run(move || knovum_local_resources::installed_bytes(&path)).await
 }

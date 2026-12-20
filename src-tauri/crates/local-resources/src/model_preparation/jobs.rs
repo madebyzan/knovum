@@ -6,7 +6,7 @@ use crate::{
 };
 use std::sync::Arc;
 
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::app_paths::AppPaths;
 use tokio_util::sync::CancellationToken;
 
 pub async fn prepare_models_for_job(

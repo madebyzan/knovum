@@ -1,4 +1,4 @@
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::app_paths::AppPaths;
 use std::{
     path::PathBuf,
     sync::{Arc, Mutex},
@@ -12,7 +12,7 @@ use super::{
     ProgressCallback,
 };
 use crate::{updates::AgentSessionUpdate, ExternalAgentKind};
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 /// Matches `http_client`'s 3-minute single-call timeout for image tools, with a 10-minute ceiling.
 const IMAGE_ARTIFACT_BUDGET: TimeoutBudget = TimeoutBudget {

@@ -173,6 +173,6 @@ fn unknown_status_is_a_protocol_error() {
     let error = parse_status(job(json!({ "status": "expired" }))).expect_err("unknown status");
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse
     );
 }

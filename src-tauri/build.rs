@@ -5,10 +5,7 @@ mod tauri_commands;
 
 fn main() {
     for source in [
-        "src/spaces/db/migrations",
-        "src/extensions/migrations",
         "src/local_gateway/migrations",
-        "src/ai/usage/migrations",
         "src/secrets/migrations",
         "src/app/tauri_commands.rs",
         "src/spaces/command_registry/declarations.rs",

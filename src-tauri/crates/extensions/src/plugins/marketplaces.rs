@@ -6,7 +6,7 @@ use super::super::{
 };
 use super::operations::PluginOperation;
 use crate::{plugins::operations::PluginStageObserver, ExtensionRuntime};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
@@ -30,7 +30,7 @@ async fn read(
         }
         MarketplaceSource::Directory { path } => {
             let path = std::path::PathBuf::from(path).join("marketplace.json");
-            knovum_foundation_core::blocking::run(move || {
+            knovum_foundation::blocking::run(move || {
                 super::sources::read_bounded(&path, 4 * 1024 * 1024)
             })
             .await?

@@ -4,7 +4,7 @@ use super::super::{
     database,
 };
 use crate::ExtensionRuntime;
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 use rmcp::model::{GetPromptRequestParams, ReadResourceRequestParams};
 use serde_json::Value;
 

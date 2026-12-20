@@ -11,7 +11,7 @@ use crate::{
     contracts::StreamFrame,
     contracts::{CompletionOutput, CompletionRequest, CompletionStreamEvent},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub use request::stream_target;
 
@@ -91,7 +91,7 @@ pub async fn complete_stream(
 
     if full_text.trim().is_empty() {
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::EmptyResponse,
+            knovum_foundation::app_error::AppErrorCode::EmptyResponse,
             "AI provider returned no text.",
         ));
     }
@@ -111,7 +111,7 @@ pub async fn complete_stream(
 fn require_execution_metadata(metadata: Option<(String, String)>) -> AppResult<(String, String)> {
     metadata.ok_or_else(|| {
         AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             "AI execution stream did not identify its provider and model.",
         )
     })

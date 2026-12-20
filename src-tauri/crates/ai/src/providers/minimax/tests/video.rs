@@ -11,7 +11,7 @@ fn recognizes_documented_waiting_states_and_rejects_unknown_status() {
     let error = parse_status("WaitingForever").unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse
     );
 }
 
@@ -81,7 +81,7 @@ fn a_second_subject_is_refused_rather_than_dropped() {
     .expect_err("the API documents one subject holding one picture");
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
 }
 

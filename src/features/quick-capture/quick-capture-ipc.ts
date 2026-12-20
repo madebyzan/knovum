@@ -28,7 +28,7 @@ const EDITING_MENU_COMMANDS: Readonly<Record<string, EditingCommand>> = {
 let lastRequestedHeight = 0;
 
 export async function readClipboardSnapshot(): Promise<SpaceClipboardContent> {
-  return invokeCommand<SpaceClipboardContent>("plugin:spaces|read_space_clipboard_content");
+  return invokeCommand<SpaceClipboardContent>("plugin:spaces|read_clipboard_content");
 }
 
 export async function listDestinations(): Promise<QuickCaptureDestination[]> {
@@ -82,7 +82,7 @@ export function resolveEditingMenuCommand(commandId: string): EditingCommand | u
 }
 
 export async function executeQuickCaptureEditingCommand(command: EditingCommand): Promise<void> {
-  await invokeCommand("plugin:desktop|execute_editing_command", { command }).catch(() => undefined);
+  await invokeCommand("plugin:desktop|execute_editing_action", { command }).catch(() => undefined);
 }
 
 async function setQuickCaptureBlurGuard(blurGuard: BlurGuardState): Promise<void> {

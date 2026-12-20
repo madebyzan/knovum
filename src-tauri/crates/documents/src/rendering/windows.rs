@@ -8,13 +8,33 @@ use windows::{
         StorageFile,
         Streams::{DataReader, DataWriter, InMemoryRandomAccessStream},
     },
-    Win32::System::WinRT::{RoInitialize, RoUninitialize, RO_INIT_MULTITHREADED},
+    Win32::{
+        Foundation::RPC_E_CHANGED_MODE,
+        System::WinRT::{RoInitialize, RoUninitialize, RO_INIT_MULTITHREADED},
+    },
 };
 
-struct Apartment;
+struct Apartment {
+    uninitialize: bool,
+}
+
+impl Apartment {
+    fn enter() -> Result<Self, windows::core::Error> {
+        match unsafe { RoInitialize(RO_INIT_MULTITHREADED) } {
+            Ok(()) => Ok(Self { uninitialize: true }),
+            Err(error) if error.code() == RPC_E_CHANGED_MODE => Ok(Self {
+                uninitialize: false,
+            }),
+            Err(error) => Err(error),
+        }
+    }
+}
+
 impl Drop for Apartment {
     fn drop(&mut self) {
-        unsafe { RoUninitialize() };
+        if self.uninitialize {
+            unsafe { RoUninitialize() };
+        }
     }
 }
 
@@ -36,10 +56,7 @@ pub(super) struct Renderer {
 
 impl Renderer {
     pub(super) fn open(source: &Path) -> Result<Self, Box<dyn std::error::Error>> {
-        unsafe {
-            RoInitialize(RO_INIT_MULTITHREADED)?;
-        }
-        let apartment = Apartment;
+        let apartment = Apartment::enter()?;
         let path = dunce::simplified(source);
         let path = HSTRING::from(path.as_os_str());
         let file = StorageFile::GetFileFromPathAsync(&path)?.join()?;
@@ -52,10 +69,7 @@ impl Renderer {
     }
 
     pub(super) fn from_bytes(bytes: &[u8]) -> Result<Self, Box<dyn std::error::Error>> {
-        unsafe {
-            RoInitialize(RO_INIT_MULTITHREADED)?;
-        }
-        let apartment = Apartment;
+        let apartment = Apartment::enter()?;
         let stream = InMemoryRandomAccessStream::new()?;
         let held_stream = CloseOnDrop(stream.cast()?);
         let writer = DataWriter::CreateDataWriter(&stream.GetOutputStreamAt(0)?)?;

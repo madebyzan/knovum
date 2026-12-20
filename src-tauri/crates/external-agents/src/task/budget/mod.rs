@@ -7,7 +7,7 @@ use std::{
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 
-use knovum_foundation_core::app_error::AppError;
+use knovum_foundation::app_error::AppError;
 
 const CANCEL_SETTLE_TIMEOUT: Duration = Duration::from_secs(15);
 
@@ -53,14 +53,14 @@ impl BudgetExceeded {
     pub(super) fn into_error(self) -> AppError {
         match self {
             Self::Idle(duration) => AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 format!(
                     "Desktop Agent stopped responding for {}",
                     format_minutes(duration)
                 ),
             ),
             Self::Total(duration) => AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 format!(
                     "Desktop Agent task exceeded its {} maximum time budget",
                     format_minutes(duration)

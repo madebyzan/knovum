@@ -4,8 +4,9 @@ use sqlx::{Sqlite, Transaction};
 mod images;
 pub use images::{render_images, write_png_files, RenderedImage};
 
-use super::inputs::{DerivationInput, RevisionBasis};
+use super::inputs::DerivationInput;
 use super::source_validation;
+use crate::spaces::knowledge::input_revision::RevisionBasis;
 
 /// One resource a creation Run was accepted with, pinned to the revision the
 /// user saw. The basis travels with the input because it is decided once, when

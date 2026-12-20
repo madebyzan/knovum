@@ -1,7 +1,7 @@
 import type { StrictOmit } from "../../../../shared/contracts/strict-omit";
 import { truncateUtf16 } from "../../model/text";
-import type { SpaceWebsiteMetadata } from "./metadata";
 import { websiteDefaultTitle } from "./url";
+import type { SpaceWebsiteMetadata } from "./website-preview";
 
 interface ReadablePageMetadata {
   title?: string;

@@ -102,7 +102,7 @@ fn a_square_frame_is_refused_because_the_api_publishes_two() {
     .expect_err("a 1:1 clip is not something this API answers");
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
     assert!(error.message.contains("1:1"), "{error:?}");
 }
@@ -113,7 +113,7 @@ fn a_long_interpolation_is_refused_rather_than_shortened() {
         .expect_err("interpolation runs 3-10 s");
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
     assert!(
         error

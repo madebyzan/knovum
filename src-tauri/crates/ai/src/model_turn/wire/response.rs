@@ -7,7 +7,7 @@ use crate::{
     },
     transport::SecurityContext,
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub(super) fn from_genai_response(
     context: &SecurityContext,
@@ -71,7 +71,7 @@ fn from_part(part: ContentPart) -> AppResult<ModelContentPart> {
 
 fn unsupported(kind: &str) -> AppError {
     AppError::new(
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
         format!("ModelTurn cannot preserve {kind}; this provider response is unsupported."),
     )
 }

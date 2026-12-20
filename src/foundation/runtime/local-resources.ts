@@ -20,7 +20,7 @@ interface ResourcePreparationInput {
 
 export function prepareResources({ target, jobId, title, onProgress }: ResourcePreparationInput) {
   const channel = createIpcChannel<ResourcePreparationProgress>(onProgress);
-  return invokeCommand<void>("plugin:local-resources|prepare", {
+  return invokeCommand<void>("plugin:local-resources|prepare_resource", {
     target,
     jobId,
     title,
@@ -52,7 +52,7 @@ export function loadLocalModelCatalog(): Promise<LocalModelAvailability[]> {
   return invokeCommand("plugin:local-resources|list_models");
 }
 export function removeLocalModel(model: LocalModelId): Promise<void> {
-  return invokeCommand("plugin:local-resources|remove_model", { model });
+  return invokeCommand("plugin:local-resources|delete_model", { model });
 }
 
 export function selectLocalModel(model: LocalModelId): Promise<void> {

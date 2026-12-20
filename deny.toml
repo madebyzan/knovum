@@ -7,15 +7,14 @@ targets = ["aarch64-apple-darwin", "x86_64-pc-windows-msvc", "x86_64-apple-darwi
 
 [advisories]
 unmaintained = "none"
-# zstd reaches this build only transitively, through the exact-pinned lancedb =0.37.1, whose
-# arrow-ipc 58 and lance-encoding 10 still require zstd ^0.13. The patched zstd 0.14.3 and
-# zstd-safe 8.2.0 are therefore unreachable without upgrading the vector store, so each entry
-# below records why the affected API is not reached meanwhile. Upgrading lancedb and arrow
-# retires all three; adding another ignored advisory here does not.
+# zstd reaches this build transitively through lancedb =0.42.1 (arrow-ipc 59.3.3 /
+# lance-encoding 15.0.0 still include zstd ^0.13 alongside zstd 0.14.5). Each entry below
+# records why the affected API is not reached meanwhile. Removing zstd ^0.13 upstream retires
+# these entries; adding another ignored advisory here does not.
 ignore = [
-  { id = "RUSTSEC-2026-0367", reason = "transitively required by lancedb =0.37.1 via zstd ^0.13; affected decompression path is not reached by arrow-ipc/lance-encoding" },
-  { id = "RUSTSEC-2026-0368", reason = "transitively required by lancedb =0.37.1 via zstd ^0.13; affected API is not reached by arrow-ipc/lance-encoding" },
-  { id = "RUSTSEC-2026-0369", reason = "transitively required by lancedb =0.37.1 via zstd ^0.13; affected API is not reached by arrow-ipc/lance-encoding" },
+  { id = "RUSTSEC-2026-0367", reason = "transitively required by lancedb =0.42.1 via zstd ^0.13; affected decompression path is not reached by arrow-ipc/lance-encoding" },
+  { id = "RUSTSEC-2026-0368", reason = "transitively required by lancedb =0.42.1 via zstd ^0.13; affected API is not reached by arrow-ipc/lance-encoding" },
+  { id = "RUSTSEC-2026-0369", reason = "transitively required by lancedb =0.42.1 via zstd ^0.13; affected API is not reached by arrow-ipc/lance-encoding" },
   { id = "RUSTSEC-2026-0391", reason = "affects stream::raw::{Encoder,Decoder}::with_context, which neither arrow-ipc nor lance-encoding calls" },
   { id = "RUSTSEC-2026-0398", reason = "affects seekable::Seekable::decompress, and the seekable feature is not enabled; enabled are arrays, legacy, std, zdict_builder" },
   { id = "RUSTSEC-2026-0403", reason = "affects stream::write::Decoder; dependents use only zstd::bulk and stream::copy_decode, which the advisory lists as unaffected" },
@@ -32,22 +31,19 @@ ignore = [
   { id = "RUSTSEC-2026-0546", reason = "affects ZipArchive::extract()/extract_unwrapped_root_dir(); docx-rs only packs generated DOCX output and never calls extract" },
   { id = "RUSTSEC-2026-0547", reason = "affects legacy-zip decoders (Shrink/Reduce/Implode); legacy-zip is not enabled on zip 8.6.0 and docx-rs only generates DOCX output" },
   { id = "RUSTSEC-2026-0548", reason = "affects ZipStreamReader extraction mismatches; docx-rs only packs generated DOCX output and never uses ZipStreamReader" },
-  # libsqlite3-sys 0.37.0 bundles SQLite 3.51.3 and reaches this build only through sqlx 0.9.0, the
-  # newest published sqlx, whose sqlx-sqlite requires libsqlite3-sys >=0.30.1, <0.38.0. The patched
-  # 0.39 is unreachable until sqlx publishes a release that admits it. The advisory needs a database
+  # libsqlite3-sys 0.37.0 bundles SQLite 3.51.3 and reaches this build only through sqlx 0.9.1,
+  # whose sqlx-sqlite requires libsqlite3-sys >=0.30.1, <0.38.0. The patched 0.39 is unreachable until sqlx publishes a release that admits it. The advisory needs a database
   # opened beside a foreign -wal whose page size differs from the database's. Knovum opens databases
   # only under its managed roots, backup restore admits the three exact database paths in
   # backup::contracts::ROOTS and rejects every sidecar before staging, and its own snapshots are
   # VACUUM INTO copies that carry no WAL. Upgrading sqlx past that bound retires this entry; adding
   # another ignored advisory here does not.
   { id = "RUSTSEC-2026-0459", reason = "needs a foreign sibling -wal with a mismatched page size; restore stages only the exact ROOTS database paths and no sidecar, and live WAL files are written by Knovum itself" },
-  # quick-xml 0.39.4 reaches this build only through object_store =0.13.2, exact-pinned here and
-  # shared with the lancedb =0.37.1 / arrow 58 graph, which requires quick-xml ^0.39. The patched
-  # 0.41 is therefore unreachable without upgrading object_store and the vector store. object_store
-  # parses object-storage XML with the quick-xml serde deserializer and Writer, never NsReader, and
-  # its S3 client (the only enabled cloud feature) talks HTTPS to the user's own configured endpoint.
-  # Upgrading object_store past quick-xml 0.41 retires both entries; adding another ignored advisory
-  # here does not.
+  # quick-xml 0.39.4 reaches this build transitively through object_store 0.13.2 in the
+  # lancedb =0.42.1 / lance 15.0.0 graph, while Knovum's own S3 client uses object_store =0.14.2.
+  # object_store parses object-storage XML with the quick-xml serde deserializer and Writer, never
+  # NsReader, and talks HTTPS to the user's own configured endpoint. Upgrading lance past
+  # object_store 0.13 retires both entries; adding another ignored advisory here does not.
   { id = "RUSTSEC-2026-0194", reason = "the quadratic duplicate-attribute check is reached only deserializing well-formed object-storage API responses from the user's own configured HTTPS endpoint, which never carry duplicate attribute names" },
   { id = "RUSTSEC-2026-0195", reason = "affects NsReader namespace resolution; object_store uses the quick-xml serde deserializer and Writer, never NsReader" },
 ]

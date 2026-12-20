@@ -9,7 +9,7 @@ use std::{
 };
 use tokio_util::sync::CancellationToken;
 
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 const INTERRUPT_NONE: u8 = 0;
 const INTERRUPT_CANCELLED: u8 = 1;
@@ -67,11 +67,11 @@ pub(super) fn read(
     match interrupt_reason.load(Ordering::Relaxed) {
         INTERRUPT_CANCELLED => Err(AppError::cancelled("Plugin source reading was cancelled")),
         INTERRUPT_TIMEOUT => Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::RequestTimeout,
+            knovum_foundation::app_error::AppErrorCode::RequestTimeout,
             "Plugin Git source reading timed out",
         )),
         INTERRUPT_SIZE_LIMIT => Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidRequest,
+            knovum_foundation::app_error::AppErrorCode::InvalidRequest,
             "Plugin Git source exceeded the staging size limit",
         )),
         _ => object_read,

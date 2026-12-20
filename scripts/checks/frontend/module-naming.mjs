@@ -20,7 +20,7 @@ const TEST_TS = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*|[A-Z][A-Za-z0-9]*)(?:\.(?:test|spe
 const BANNED_VUE_SUFFIX =
   /(?:Card|Box|Widget|Manager|Details|Detail|List|Row|Entry|Record|Result|Panel|Info|Data|Items|Summary|Container|Wrapper|Helper|Utils|Common|Metadata|Meta)\.vue$/u;
 const BANNED_TS_NAME =
-  /(?:^|\/)(?:core-|base-|common-|native-|result\.)|-(?:database|service|native|result|summary|container|wrapper|helper|utils|common|metadata|items)(?:\.(?:test|spec))?\.ts$|detail/iu;
+  /(?:^|\/)(?:core-|base-|common-|native-|(?:result|metadata|meta|service|services|helper|helpers|util|utils|common|summary|wrapper|container|items|manager|managers|info|data)\.)|-(?:database|service|services|native|result|summary|container|containers|wrapper|wrappers|helper|helpers|util|utils|common|metadata|meta|items|manager|managers)(?:\.(?:test|spec))?\.ts$|detail/iu;
 const STEM_TOKEN_RE = /[A-Z]+(?=[A-Z][a-z]|\d|$)|[A-Z]?[a-z]+|\d+/gu;
 const RUNTIME_DECLARATION_RE =
   /(?:^|\n)[ \t]*(?:export[ \t]+(?:default[ \t]+)?(?:async[ \t]+)?)?(?:const|let|var|function|class|enum)\b|(?:^|\n)[ \t]*export[ \t]+default[ \t]+(?!interface\b|type\b)/u;

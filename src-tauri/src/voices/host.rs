@@ -3,7 +3,7 @@ use std::{future::Future, path::PathBuf, pin::Pin, sync::Arc};
 use tauri::{ipc::Channel, AppHandle, Manager};
 
 use crate::foundation::app_error::AppError;
-use knovum_media::media::{
+use knovum_media::{
     speech_voice::{
         CreatePresetVoiceRequest, PreviewVoiceRequest, SpeechAudioOutput, SpeechGenerationProgress,
         SpeechPreviewAudioChunk, VoiceLibraryRevision,

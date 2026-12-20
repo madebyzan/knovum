@@ -115,7 +115,7 @@ async fn has_audio<R: Runtime>(ctx: &AutoBackgroundContext<'_, R>) -> Result<boo
     let video = ctx.video_path.to_owned();
     let cancellation = ctx.cancellation.clone();
     crate::foundation::blocking::run(move || {
-        knovum_media::media::ffmpeg::has_audio(&ffmpeg, &video, &cancellation, "cancelled")
+        knovum_media::ffmpeg::has_audio(&ffmpeg, &video, &cancellation, "cancelled")
     })
     .await
 }

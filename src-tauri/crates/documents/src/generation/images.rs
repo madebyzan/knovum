@@ -36,7 +36,7 @@ impl Images {
             if image_by_destination.contains_key(&source.destination) {
                 return Err("Document contains duplicate image resource identities".into());
             }
-            let bytes = super::input::file::read_snapshot(&source.file, MAX_IMAGE_BYTES)?;
+            let bytes = super::document::read_snapshot(&source.file, MAX_IMAGE_BYTES)?;
             total = total.saturating_add(bytes.len());
             let image = decode(&bytes)?;
             total = total.saturating_add(image.bytes.len());

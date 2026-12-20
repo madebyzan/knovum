@@ -6,14 +6,10 @@ import {
   normalizeTableCellAlignment,
   normalizeTableCellTone,
   parseTableCellAttributePrefix,
-  TABLE_CELL_ALIGNMENTS,
-  TABLE_CELL_TONES,
   type TableCellAlignment,
   type TableCellTone,
 } from "../../../shared/rich-content/markdown/table-cell-attributes";
 import { TableCellClickGuard, TableResizeGuard } from "./tiptap-table-click-guard";
-
-export { TABLE_CELL_ALIGNMENTS, TABLE_CELL_TONES, type TableCellAlignment, type TableCellTone };
 
 interface MarkedTableCellToken {
   readonly text?: string;

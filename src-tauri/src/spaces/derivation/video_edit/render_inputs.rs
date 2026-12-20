@@ -36,7 +36,7 @@ pub(super) fn prepare(
             match inspection_by_path.get(path) {
                 Some(value) => *value,
                 None => {
-                    let value = knovum_media::media::ffmpeg::has_audio(
+                    let value = knovum_media::ffmpeg::has_audio(
                         ffmpeg,
                         Path::new(path),
                         cancellation,

@@ -1,4 +1,4 @@
-use knovum_foundation_core::subprocess::process_tree::ProcessTree;
+use knovum_foundation::subprocess::process_tree::ProcessTree;
 use std::{collections::BTreeMap, process::Stdio};
 use tokio::{
     process::{Child, Command},
@@ -38,7 +38,7 @@ pub(super) fn start(
     }
     command.envs(environment).envs(secrets);
     #[cfg(windows)]
-    let job = knovum_foundation_core::subprocess::windows_job::WindowsJob::new()?;
+    let job = knovum_foundation::subprocess::windows_job::WindowsJob::new()?;
     let mut child = command.spawn().map_err(|_| "mcp-process-start-failed")?;
     let tree = ProcessTree::new(
         &child,

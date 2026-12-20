@@ -137,16 +137,20 @@ pub(crate) async fn http_client(value: &str, allow_local: bool) -> Result<reqwes
     .await
     .map_err(|error| error.to_string())?
     .collect::<Vec<_>>();
-    let private = addresses
+    let has_private = addresses
         .iter()
-        .any(|address| !knovum_local_http::public_network::public_address(address.ip()));
+        .any(|address| !knovum_outbound_http::public_network::public_address(address.ip()));
+    let all_private = !addresses.is_empty()
+        && addresses
+            .iter()
+            .all(|address| !knovum_outbound_http::public_network::public_address(address.ip()));
     if addresses.is_empty()
-        || (private && !allow_local)
-        || (url.scheme() != "https" && !(url.scheme() == "http" && allow_local && private))
+        || (has_private && !allow_local)
+        || (url.scheme() != "https" && !(url.scheme() == "http" && allow_local && all_private))
     {
         return Err("mcp-endpoint-requires-https-or-explicit-local-network-access".into());
     }
-    knovum_local_http::http::client_builder()
+    knovum_outbound_http::client::client_builder()
         .no_proxy()
         .redirect(reqwest::redirect::Policy::none())
         .resolve_to_addrs(host, &addresses)

@@ -12,7 +12,7 @@ use knovum_inference_contracts::speech_wire::{
     AlignmentProfile, InferenceRequestIdentity, SpeechAlignParams,
 };
 use knovum_local_resources::model_preparation;
-use knovum_media::media::transcript::{MediaTranscript, TranscriptAlignmentProvenance};
+use knovum_media::transcript::{MediaTranscript, TranscriptAlignmentProvenance};
 
 use super::{pipeline::audio_reference, MediaTranscriptionProgress};
 

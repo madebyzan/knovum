@@ -10,20 +10,20 @@ import {
 export async function loadGroundedDocumentProvenance(
   nodeId: string,
 ): Promise<GroundedDocumentProvenance | null> {
-  const value = await invokeCommand<WireProvenance | null>("plugin:spaces|get_grounded_document_metadata", {
+  const value = await invokeCommand<WireProvenance | null>("plugin:spaces|get_grounded_document_provenance", {
     nodeId,
   });
   return parseGroundedDocumentProvenance(value);
 }
 
 export function loadVisualizationProvenance(nodeId: string) {
-  return invokeCommand<VisualizationProvenance | null>("plugin:spaces|get_visualization_metadata", {
+  return invokeCommand<VisualizationProvenance | null>("plugin:spaces|get_visualization_provenance", {
     nodeId,
   });
 }
 
 export function loadGeneratedVideoProvenance(nodeId: string) {
-  return invokeCommand<GeneratedVideoProvenance | null>("plugin:spaces|get_generated_video_metadata", {
+  return invokeCommand<GeneratedVideoProvenance | null>("plugin:spaces|get_generated_video_provenance", {
     nodeId,
   });
 }

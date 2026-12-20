@@ -1,4 +1,4 @@
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::app_paths::AppPaths;
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -18,7 +18,7 @@ pub(crate) async fn verify_file(
     expected_sha256: String,
     cancellation: CancellationToken,
 ) -> Result<bool, String> {
-    knovum_foundation_core::blocking::run(move || {
+    knovum_foundation::blocking::run(move || {
         super::verification::verify_cancellable(
             &path,
             &expected_sha256,

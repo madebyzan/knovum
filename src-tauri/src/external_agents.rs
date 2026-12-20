@@ -2,12 +2,12 @@ pub use knovum_external_agents::{
     artifacts, contracts, conversation, discovery, prompt, session, ExternalAgentKind,
 };
 
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Runtime};
 
 use crate::foundation::tauri_paths::TauriAppPaths;
 
 #[derive(Default)]
-struct ExternalAgentInitialization(tokio::sync::OnceCell<Result<(), String>>);
+struct ExternalAgentInitialization(tokio::sync::OnceCell<()>);
 
 pub(crate) fn install(app: &AppHandle) {
     app.manage(ExternalAgentInitialization::default());
@@ -19,17 +19,21 @@ pub(crate) fn install(app: &AppHandle) {
     });
 }
 
-pub(crate) async fn ready(app: &AppHandle) -> Result<(), String> {
-    let state = app.state::<ExternalAgentInitialization>();
-    state
-        .0
-        .get_or_init(|| async {
-            crate::foundation::maintenance_gate::ready(app).await?;
-            knovum_external_agents::task::discard_interrupted(&TauriAppPaths(app))
-                .map_err(|error| error.to_string())
-        })
-        .await
-        .clone()
+pub(crate) async fn ready<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
+    if let Some(state) = app.try_state::<ExternalAgentInitialization>() {
+        return state
+            .0
+            .get_or_try_init(|| async {
+                crate::foundation::maintenance_gate::ready(app).await?;
+                knovum_external_agents::task::discard_interrupted(&TauriAppPaths(app))
+                    .map_err(|error| error.to_string())
+            })
+            .await
+            .copied();
+    }
+    crate::foundation::maintenance_gate::ready(app).await?;
+    knovum_external_agents::task::discard_interrupted(&TauriAppPaths(app))
+        .map_err(|error| error.to_string())
 }
 
 pub(crate) mod task {

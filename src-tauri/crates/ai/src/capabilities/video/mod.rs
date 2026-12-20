@@ -10,7 +10,7 @@ use crate::{
     providers::{reference_delivery, resolve_provider},
     transport::SecurityContext,
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 #[derive(Debug)]
 pub struct VideoGenerationRequest {
@@ -69,7 +69,7 @@ pub async fn generate(
 fn validate(request: &VideoGenerationRequest, spec: &VideoModelSpec) -> AppResult<VideoInputMode> {
     if request.prompt.trim().is_empty() {
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidRequest,
+            knovum_foundation::app_error::AppErrorCode::InvalidRequest,
             "Video prompt is required",
         ));
     }

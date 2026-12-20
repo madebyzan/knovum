@@ -66,7 +66,8 @@ pub async fn search_semantic_vector(
 ) -> Result<Vec<Value>, String> {
     let pool = runtime.pool().await?;
     let generation = generation::active(pool, space_id, embedding::EMBEDDING_SPEC_ID).await?;
-    let index = KnowledgeVectorIndex::connect_cached(runtime.paths()).await?;
+    let index =
+        KnowledgeVectorIndex::connect_cached(runtime.paths(), runtime.maintenance_gate()).await?;
     let Some(table) = index.open_knowledge_table_if_exists().await? else {
         return Err(generation::REBUILD_REQUIRED.to_owned());
     };

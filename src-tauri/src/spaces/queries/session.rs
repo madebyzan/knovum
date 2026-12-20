@@ -4,8 +4,8 @@ use sqlx::{Sqlite, Transaction};
 use tauri::{AppHandle, Runtime};
 use ts_rs::TS;
 
-use super::{nodes, relations, scenes};
-use crate::spaces::{canvas_view_state, db, structure};
+use super::{nodes, scenes};
+use crate::spaces::{canvas_view_state, db, knowledge::relations::store as relations, structure};
 
 #[derive(Serialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -113,7 +113,7 @@ pub(crate) async fn load_session_projection_in_transaction(
 }
 
 #[tauri::command]
-pub(crate) async fn load_space_session_projection<R: Runtime>(
+pub(crate) async fn get_space_session_projection<R: Runtime>(
     app: AppHandle<R>,
     space_id: String,
     known_revision: Option<String>,

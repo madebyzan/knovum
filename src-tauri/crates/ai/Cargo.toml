@@ -10,8 +10,8 @@ rust-version.workspace = true
 workspace = true
 
 [dependencies]
-knovum-foundation-core = { workspace = true }
-knovum-local-http = { workspace = true }
+knovum-foundation = { workspace = true }
+knovum-outbound-http = { workspace = true }
 knovum-sqlite = { workspace = true }
 knovum-documents = { workspace = true }
 knovum-external-agents = { workspace = true }

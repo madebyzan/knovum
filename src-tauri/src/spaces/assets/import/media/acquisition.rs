@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 use super::{contracts::ImportedMedia, publish};
 use crate::spaces::assets::asset_directory;
-use knovum_media::media::acquisition::{
+use knovum_media::acquisition::{
     contracts::{AcquisitionProgress, MediaKind},
     probe::is_http_url,
     tools::AcquisitionTools,

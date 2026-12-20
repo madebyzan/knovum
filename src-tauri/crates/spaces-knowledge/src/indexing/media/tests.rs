@@ -1,7 +1,7 @@
 use serde_json::json;
 
 use crate::test_fixtures::media_knowledge_fixture as knowledge_fixture;
-use knovum_media::media::transcript::TranscriptSegment;
+use knovum_media::transcript::TranscriptSegment;
 
 #[test]
 fn media_passages_are_generated_in_rust_with_bounded_metadata() {

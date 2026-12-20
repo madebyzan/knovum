@@ -12,9 +12,6 @@ import {
 } from "./tiptap-math-rules";
 import { createLiveMathNodeView, KATEX_OPTIONS } from "./tiptap-math-view";
 
-export type { MathEditTarget } from "./tiptap-math-rules";
-export { insertMathNode, validateKatexSyntax } from "./tiptap-math-rules";
-
 const MATH_EDITING_KEY = new PluginKey<number | null>("spaceMathEditing");
 
 export function setMathEditingPos(view: EditorView, pos: number | null) {

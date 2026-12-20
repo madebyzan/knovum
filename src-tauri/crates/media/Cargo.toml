@@ -10,7 +10,7 @@ rust-version.workspace = true
 workspace = true
 
 [dependencies]
-knovum-foundation-core = { workspace = true }
+knovum-foundation = { workspace = true }
 knovum-inference-contracts = { workspace = true }
 knovum-local-resources = { workspace = true }
 encoding_rs = { workspace = true }

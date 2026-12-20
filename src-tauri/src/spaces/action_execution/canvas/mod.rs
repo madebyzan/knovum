@@ -28,7 +28,7 @@ pub(crate) struct StartSpaceActionRequest {
 }
 
 #[tauri::command]
-pub(crate) async fn start_space_action(
+pub(crate) async fn start_action(
     app: tauri::AppHandle,
     request: StartSpaceActionRequest,
 ) -> Result<RunObservation, AppError> {

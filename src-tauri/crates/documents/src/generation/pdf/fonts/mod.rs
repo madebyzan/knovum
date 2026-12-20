@@ -130,7 +130,7 @@ fn is_known_family(family: &str, bundle: &VerifiedFonts) -> bool {
 }
 
 pub(super) fn typst_font_preamble(bundle: &VerifiedFonts) -> String {
-    let mut sans = vec![knovum_foundation_core::system_font::SYSTEM_SANS_FAMILY.to_owned()];
+    let mut sans = vec![knovum_foundation::system_font::SYSTEM_SANS_FAMILY.to_owned()];
     extend_unique(&mut sans, bundle.sans_families.clone());
     extend_unique(
         &mut sans,

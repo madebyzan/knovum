@@ -5,7 +5,7 @@ use std::{
 
 use walkdir::WalkDir;
 
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 mod output_projection;
 

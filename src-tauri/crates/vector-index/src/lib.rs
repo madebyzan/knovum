@@ -4,4 +4,4 @@ pub mod schema;
 mod store;
 
 pub use schema::{IndexedKnowledgeChunk, TABLE_KNOWLEDGE_CHUNKS, VECTOR_COLUMN};
-pub use store::{KnowledgeVectorIndex, KnowledgeVectorTable};
+pub use store::{CompactionMode, KnowledgeVectorIndex, KnowledgeVectorTable};

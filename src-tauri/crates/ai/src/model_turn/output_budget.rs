@@ -1,6 +1,6 @@
 use genai::chat::ChatStreamEvent;
 
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 // A turn is persisted and may also retain failed partial output. Bound both copies.
 pub(super) const MAX_OUTPUT_BYTES: usize = 8 * 1024 * 1024;
@@ -18,7 +18,7 @@ pub(super) fn account(total: &mut usize, event: &ChatStreamEvent) -> AppResult<(
     *total = total.saturating_add(bytes);
     if *total > MAX_OUTPUT_BYTES {
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             "Model turn output exceeded the 8 MiB resource limit",
         ));
     }

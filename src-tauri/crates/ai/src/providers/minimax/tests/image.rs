@@ -29,7 +29,7 @@ fn a_second_reference_is_refused_rather_than_dropped() {
         .expect_err("the API documents one subject holding one picture");
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
 }
 

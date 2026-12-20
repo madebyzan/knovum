@@ -9,7 +9,7 @@ use serde::Serialize;
 
 use super::protocol::VideoProtocol;
 use crate::contracts::{MediaReference, VideoGenerationInput, VideoInputMode, VideoTaskInput};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// The reference function `wanx2.1-vace-plus` needs named beside its pictures.
 const VACE_REFERENCE_FUNCTION: &str = "image_reference";

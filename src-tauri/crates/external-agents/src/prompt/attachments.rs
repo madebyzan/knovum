@@ -1,6 +1,6 @@
 use std::{fs, path::PathBuf};
 
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub(super) struct AgentAttachments(Vec<PathBuf>);
 

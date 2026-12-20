@@ -207,7 +207,7 @@ async fn insert_outputs(
         )
         .await?;
         for source in &resolved.sources {
-            crate::spaces::derivation::relations::derives_from(
+            crate::spaces::knowledge::relations::store::derives_from(
                 tx,
                 space_id,
                 &node.id,

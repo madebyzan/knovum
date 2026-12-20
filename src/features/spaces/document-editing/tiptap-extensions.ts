@@ -9,12 +9,8 @@ import {
   TIPTAP_IMAGE_MIME_TYPES,
   type SpaceTiptapImageEditor,
 } from "../rich-text/tiptap-images";
-import type { MathEditTarget } from "../rich-text/tiptap-math";
-import {
-  createCanvasTextSchema,
-  createRichTextSchemaExtensions,
-  type SpaceTiptapNodeViews,
-} from "../rich-text/tiptap-schema";
+import type { MathEditTarget } from "../rich-text/tiptap-math-rules";
+import { createRichTextSchemaExtensions, type SpaceTiptapNodeViews } from "../rich-text/tiptap-schema";
 import type { WikiLinkSchemaResolvers } from "../rich-text/tiptap-wikilink";
 import { BlockKeyboardReorder } from "./tiptap-block-actions";
 import { BlockMenuHighlight } from "./tiptap-block-highlight";
@@ -25,8 +21,6 @@ import { MarkdownPaste } from "./tiptap-markdown-paste";
 import { ReasoningTrace } from "./tiptap-reasoning-trace";
 
 type ImageErrorHandler = (error: unknown) => void;
-
-export { createCanvasTextSchema, type SpaceTiptapNodeViews };
 
 export interface SpaceTiptapExtensionExtras {
   readonly nodeViews?: SpaceTiptapNodeViews;

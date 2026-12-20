@@ -8,7 +8,7 @@ use crate::{
     contracts::{CompletionOutput, ImageAnalysisRequest},
     transport::SecurityContext,
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub async fn analyze_image(
     _app: &AiRuntime,
@@ -24,7 +24,7 @@ pub async fn analyze_image(
     // The image is read once, off the async runtime. `genai::Binary::from_file` reported an
     // unreadable file through its own message, so the same text is kept here.
     let source = request.source.clone();
-    let bytes = knovum_foundation_core::blocking::run(move || {
+    let bytes = knovum_foundation::blocking::run(move || {
         std::fs::read(&source).map_err(|error| {
             AppError::invalid(
                 genai::Error::Internal(format!(
@@ -101,7 +101,7 @@ pub async fn analyze_image(
     }
     .map_err(|e| {
         AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+            knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
             e.to_string(),
         )
     })?;
@@ -112,7 +112,7 @@ pub async fn analyze_image(
         .filter(|v| !v.is_empty())
         .ok_or_else(|| {
             AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::EmptyResponse,
+                knovum_foundation::app_error::AppErrorCode::EmptyResponse,
                 "AI provider returned no text.",
             )
         })?;

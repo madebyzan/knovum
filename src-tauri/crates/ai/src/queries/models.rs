@@ -7,7 +7,7 @@ use crate::{
     contracts::ProviderKind,
     transport::{http_client, response, validate_endpoint},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 const MODEL_LIST_TIMEOUT: Duration = Duration::from_secs(15);
 const MAX_MODEL_LIST_BYTES: usize = 4 * 1024 * 1024;
@@ -82,7 +82,7 @@ pub async fn fetch_provider_models(
     request = apply_auth(request, connection.provider, api_key.as_deref());
     let raw = request.send().await.map_err(|error| {
         AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+            knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
             format_transport_error(connection.provider, error),
         )
     })?;
@@ -90,7 +90,7 @@ pub async fn fetch_provider_models(
     let bytes = response::read_bytes(raw, MAX_MODEL_LIST_BYTES).await?;
     if !status.is_success() {
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+            knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
             format_http_error(status.as_u16(), &bytes),
         ));
     }
@@ -145,7 +145,7 @@ async fn resolve_listing_key(
         .await
         .map_err(|error| {
             AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 error.to_string(),
             )
         })?;
@@ -201,7 +201,7 @@ fn parse_models(provider: ProviderKind, bytes: &[u8]) -> AppResult<Vec<ProviderM
             let envelope: GeminiModelsEnvelope =
                 serde_json::from_slice(bytes).map_err(|error| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                         error.to_string(),
                     )
                 })?;
@@ -224,7 +224,7 @@ fn parse_models(provider: ProviderKind, bytes: &[u8]) -> AppResult<Vec<ProviderM
         ProviderKind::Ollama => {
             let envelope: OllamaTagsEnvelope = serde_json::from_slice(bytes).map_err(|error| {
                 AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                    knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                     error.to_string(),
                 )
             })?;
@@ -241,7 +241,7 @@ fn parse_models(provider: ProviderKind, bytes: &[u8]) -> AppResult<Vec<ProviderM
             let envelope: OpenAiModelsEnvelope =
                 serde_json::from_slice(bytes).map_err(|error| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                         error.to_string(),
                     )
                 })?;

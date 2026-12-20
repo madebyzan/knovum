@@ -6,8 +6,6 @@ import type { AppTask, TaskAction } from "./task-model";
 import { dispatchObservedBatch, type ObservedTaskBatchHandlers } from "./task-observation-batch";
 import type { RetryTask } from "./task-retry";
 
-export type { ObservedTaskBatchHandlers } from "./task-observation-batch";
-
 export interface ObservedTask {
   task: AppTask;
   cancel?: TaskAction;

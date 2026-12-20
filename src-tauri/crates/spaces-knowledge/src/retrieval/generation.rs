@@ -113,7 +113,7 @@ pub(super) async fn begin_rebuild(
         id: uuid::Uuid::new_v4().to_string(),
         embedding_spec_id: embedding_spec_id.to_owned(),
     };
-    let now = knovum_foundation_core::clock::unix_time_millis()?;
+    let now = knovum_foundation::clock::unix_time_millis()?;
     sqlx::query(
         "INSERT INTO spaces_retrieval_generations(\
            id,space_id,embedding_spec_id,status,created_at\
@@ -154,7 +154,7 @@ pub(super) async fn activate(
             "Knowledge index generation is incomplete: {missing} chunks are missing"
         ));
     }
-    let now = knovum_foundation_core::clock::unix_time_millis()?;
+    let now = knovum_foundation::clock::unix_time_millis()?;
     // The swap is the only moment a Space has no working index, and it is one statement wide.
     sqlx::query(
         "UPDATE spaces_retrieval_generations SET status='retired',activated_at=NULL \

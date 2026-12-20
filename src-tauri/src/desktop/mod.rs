@@ -129,7 +129,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
             tasks::set_session_tasks,
             tasks::enable_task_notifications,
             tasks::disable_task_notifications,
-            editing::execute_editing_command,
+            editing::execute_editing_action,
             window_close::start_window_close,
             window_close::acknowledge_window_close,
             window_close::complete_window_close,

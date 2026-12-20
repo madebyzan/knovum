@@ -39,7 +39,7 @@ pub(super) async fn commit(
         .join(plugin_id)
         .join("revisions")
         .join(&installation.revision.digest);
-    knovum_foundation_core::blocking::run(move || content::publish(&directory, &files)).await?;
+    knovum_foundation::blocking::run(move || content::publish(&directory, &files)).await?;
     let components = super::connectors::resolve(
         app,
         &installation,

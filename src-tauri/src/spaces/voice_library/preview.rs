@@ -6,7 +6,6 @@ use crate::{
     spaces::{
         db,
         speech_studio::{
-            delivery_instruction,
             execution::{
                 command_error, load_voice, parse_config, prepare_synthesis, synthesis_params,
                 SynthesisAttempt, Take,
@@ -16,7 +15,7 @@ use crate::{
     },
 };
 use knovum_ai::local_runtime::{admission::Priority, speech};
-use knovum_media::media::{
+use knovum_media::{
     preset_voices, speech_jobs,
     speech_voice::{
         PreviewVoiceRequest, SpeechAudioOutput, SpeechGenerationProgress, SpeechPreviewAudioChunk,
@@ -71,9 +70,9 @@ pub(crate) async fn preview(
     if normalized.chars().count() > 500 {
         return Err("Pronunciation substitutions exceed the preview limit".into());
     }
-    let delivery = delivery_instruction::validate(
+    let delivery = knovum_media::speech_voice::validate_delivery_instruction(
         request.delivery_instruction.as_deref(),
-        delivery_instruction::supports(
+        knovum_media::speech_voice::DeliveryInstructionSupport::from_voice(
             &voice.engine_id,
             &voice.source_kind,
             voice.reference_text.as_deref(),

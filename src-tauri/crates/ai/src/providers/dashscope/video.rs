@@ -9,7 +9,7 @@ use crate::{
     },
     transport::{http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub struct DashScopeVideoAdapter;
 
@@ -84,7 +84,7 @@ impl VideoGenerationCapability for DashScopeVideoAdapter {
                 "SUCCEEDED" => {
                     let video_url = output.video_url.ok_or_else(|| {
                         AppError::new(
-                            knovum_foundation_core::app_error::AppErrorCode::EmptyResponse,
+                            knovum_foundation::app_error::AppErrorCode::EmptyResponse,
                             "Wan returned no video URL",
                         )
                     })?;
@@ -120,7 +120,7 @@ fn response_error(code: Option<String>, message: Option<String>) -> AppError {
     let code = code.as_deref().unwrap_or("unknown");
     let message = message.as_deref().unwrap_or("request failed");
     AppError::new(
-        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
         format!("{code}: {message}"),
     )
 }

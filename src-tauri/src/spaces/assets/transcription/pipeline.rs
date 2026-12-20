@@ -18,7 +18,7 @@ use knovum_inference_contracts::speech_wire::{
     SpeechTranscribeParams,
 };
 use knovum_local_resources::model_preparation::PreparedModels;
-use knovum_media::media::{
+use knovum_media::{
     prepared_audio::PreparedMediaAudio,
     transcript::{from_speech, MediaTranscript, TranscriptProvenance},
 };
@@ -100,7 +100,7 @@ impl TranscriptionPipeline<'_> {
                         self.progress,
                         progress,
                         event.language.as_deref().unwrap_or("unknown"),
-                        vec![knovum_media::media::transcript::TranscriptSegment {
+                        vec![knovum_media::transcript::TranscriptSegment {
                             start_ms: segment.start_ms,
                             end_ms: segment.end_ms,
                             text: segment.text,

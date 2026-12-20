@@ -10,7 +10,7 @@ use chrono::NaiveDate;
 pub use contracts::UsagePurpose;
 
 use crate::contracts::{ModelTurnResponse, TokenUsage};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub(crate) fn migrator() -> &'static sqlx::migrate::Migrator {
     db::migrator()

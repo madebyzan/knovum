@@ -18,7 +18,7 @@ use crate::{
 };
 use knovum_ai::contracts::{execution_profile, runtime::RuntimeDeviceProfile};
 
-pub(crate) use knovum_media::media::speech_voice::MOSS_NANO_MODEL_SPEC_ID;
+pub(crate) use knovum_media::speech_voice::MOSS_NANO_MODEL_SPEC_ID;
 
 #[tauri::command]
 pub async fn generate_speech_project(

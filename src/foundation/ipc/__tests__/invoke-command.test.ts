@@ -47,7 +47,7 @@ describe("application IPC error boundary", () => {
   });
   it("reports Tauri argument/permission rejections as visible errors", async () => {
     mocks.invoke.mockRejectedValue("Command not permitted");
-    await expect(invokeCommand("plugin:spaces|remove_assets")).rejects.toThrow("Command not permitted");
+    await expect(invokeCommand("plugin:spaces|delete_assets")).rejects.toThrow("Command not permitted");
   });
   it.each([
     { code: "", message: "Invalid code" },

@@ -3,7 +3,7 @@ use std::{
     sync::Arc,
 };
 
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::app_paths::AppPaths;
 use tokio_util::sync::CancellationToken;
 
 use super::models::catalog::ModelKind;
@@ -37,7 +37,7 @@ pub async fn prepare_models(
     }
     let inspect_paths = Arc::clone(&paths);
     let requested = kinds.to_vec();
-    let plan = knovum_foundation_core::blocking::run(move || {
+    let plan = knovum_foundation::blocking::run(move || {
         model_plan::inspect(inspect_paths.as_ref(), &requested)
     })
     .await?;

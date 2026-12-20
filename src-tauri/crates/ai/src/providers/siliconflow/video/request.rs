@@ -7,7 +7,7 @@
 use serde_json::{json, Value};
 
 use crate::contracts::{MediaReference, VideoGenerationInput, VideoTaskInput};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// `images[].role` is a closed pair of clip ends.
 const FIRST_FRAME: &str = "first_frame";

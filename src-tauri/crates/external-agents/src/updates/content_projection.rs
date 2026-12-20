@@ -76,7 +76,7 @@ pub(super) async fn persist_content(
     }
 }
 
-pub(super) fn projection_error(error: knovum_foundation_core::app_error::AppError) -> Error {
+pub(super) fn projection_error(error: knovum_foundation::app_error::AppError) -> Error {
     Error::invalid_request().data(error.to_string())
 }
 

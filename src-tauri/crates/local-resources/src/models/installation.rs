@@ -1,6 +1,6 @@
 use std::{fs, path::Path};
 
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::app_paths::AppPaths;
 use tokio_util::sync::CancellationToken;
 
 use super::{catalog, download, installation_path, snapshot_directory, snapshots::SnapshotKind};
@@ -53,7 +53,7 @@ pub(crate) async fn install(
     progress(update(snapshot, ResourcePreparationStage::Verifying));
     let verify_path = staging.clone();
     let verify_cancellation = cancellation.clone();
-    knovum_foundation_core::blocking::run(move || {
+    knovum_foundation::blocking::run(move || {
         record_verification(&verify_path, &snapshot.files(), &verify_cancellation)
     })
     .await?;
@@ -65,7 +65,7 @@ pub(crate) async fn install(
     let install_target = target.clone();
     let install_parent = parent.to_path_buf();
     let backup_name = format!(".{}.previous", snapshot.digest());
-    knovum_foundation_core::blocking::run(move || {
+    knovum_foundation::blocking::run(move || {
         swap_directory(
             &install_staging,
             &install_target,

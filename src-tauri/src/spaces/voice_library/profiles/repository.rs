@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use sqlx::Row;
 
 use crate::spaces::db;
-use knovum_media::media::{
+use knovum_media::{
     speech_voice::parse_synthesis_config,
     voice_contracts::{VoiceProfileHistory, VoiceRevision},
 };

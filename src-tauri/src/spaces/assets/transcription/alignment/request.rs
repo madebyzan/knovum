@@ -5,7 +5,7 @@ use tauri::AppHandle;
 
 use crate::spaces::db;
 use knovum_inference_contracts::speech_wire::AlignmentTextSegment;
-use knovum_media::media::transcript::MediaTranscript;
+use knovum_media::transcript::MediaTranscript;
 
 pub(super) struct AlignmentRequest {
     pub(super) model: knovum_local_resources::model_catalog::LocalModelId,

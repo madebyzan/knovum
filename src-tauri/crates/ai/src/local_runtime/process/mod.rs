@@ -5,7 +5,7 @@ pub(super) use environment::isolate_environment;
 pub(in crate::local_runtime) use package::WorkerPackage;
 mod request;
 mod startup;
-use knovum_foundation_core::subprocess::process_tree::{KillHandle, ProcessTree};
+use knovum_foundation::subprocess::process_tree::{KillHandle, ProcessTree};
 use std::{
     path::{Path, PathBuf},
     sync::Mutex,
@@ -21,7 +21,7 @@ use crate::contracts::runtime::{
 };
 
 #[cfg(windows)]
-use knovum_foundation_core::subprocess::windows_job;
+use knovum_foundation::subprocess::windows_job;
 
 /// What a capability decides about the worker it needs.
 ///

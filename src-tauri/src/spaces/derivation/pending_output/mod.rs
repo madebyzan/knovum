@@ -17,12 +17,11 @@ use tauri::AppHandle;
 
 pub(crate) use super::placement::OutputPlacement;
 use super::placement::{self, DerivedCell};
-use super::relations;
 use crate::foundation::app_error::AppError;
 use crate::spaces::derivation::contracts::ExecutionAuthority;
 use crate::spaces::{
     db,
-    knowledge::{indexing::KnowledgeChunkInput, revision},
+    knowledge::{indexing::KnowledgeChunkInput, relations::store as relations, revision},
     nodes::{self, InsertNode},
     structure::{self, Size},
 };

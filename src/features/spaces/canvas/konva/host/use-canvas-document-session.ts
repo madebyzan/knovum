@@ -89,7 +89,7 @@ export function useCanvasDocumentSession(options: CanvasDocumentSessionOptions) 
       commitDocument(id, cached.view);
       return;
     }
-    // Skip duplicate `load_canvas_view_state` IPC while the Space projection is loading; the
+    // Skip duplicate `get_canvas_view_state` IPC while the Space projection is loading; the
     // projection response carries `canvasViewState` and `completeDeferredStart()` commits once.
     if (options.loading?.()) return;
     await commitResolvedView(id, persisted, currentGeneration);

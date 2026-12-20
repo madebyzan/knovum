@@ -4,7 +4,7 @@ use serde::Deserialize;
 
 use crate::{contracts, providers};
 use knovum_external_agents as external_agents;
-use knovum_foundation_core::app_error::AppError;
+use knovum_foundation::app_error::AppError;
 
 const OLLAMA_TAGS_URL: &str = "http://127.0.0.1:11434/api/tags";
 const OLLAMA_PROBE_TIMEOUT: Duration = Duration::from_millis(1_500);

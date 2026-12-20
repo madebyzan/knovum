@@ -7,7 +7,7 @@
 
 use agent_client_protocol::schema::v1::McpServer;
 
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// Agents read either spelling (undici and Go read both, curl only the lowercase one), so both
 /// carry the same list.

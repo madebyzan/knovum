@@ -2,7 +2,7 @@ import { TextSelection } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/vue-3";
 import { clamp } from "es-toolkit";
 
-import type { MathEditTarget } from "../rich-text/tiptap-math";
+import type { MathEditTarget } from "../rich-text/tiptap-math-rules";
 
 export interface MathPopoverPosition {
   readonly left: number;

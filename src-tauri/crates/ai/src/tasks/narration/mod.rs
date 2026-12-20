@@ -5,7 +5,7 @@ use crate::tasks::{
     completion::TaskInput,
     text::{NarrationPreparationCommandRequest, NarrationPreparationMode},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 const MAX_NARRATION_INPUT_CHARS: usize = 32_000;
 

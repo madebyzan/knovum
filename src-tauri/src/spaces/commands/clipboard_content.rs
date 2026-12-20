@@ -24,7 +24,7 @@ pub(crate) struct SpaceClipboardContent {
 }
 
 #[tauri::command]
-pub(crate) async fn read_space_clipboard_content(
+pub(crate) async fn read_clipboard_content(
     webview: Webview,
 ) -> Result<SpaceClipboardContent, AppError> {
     let content = crate::foundation::blocking::run(read_content).await?;

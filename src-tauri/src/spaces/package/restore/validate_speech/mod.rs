@@ -102,7 +102,7 @@ impl<'a> SpeechIndex<'a> {
                     .ok_or("Package voice profile is unavailable")?;
                 Ok((
                     row.id.as_str(),
-                    crate::spaces::speech_studio::delivery_instruction::supports(
+                    knovum_media::speech_voice::supports_delivery_instruction(
                         &row.engine_id,
                         source,
                         row.reference_text.as_deref(),

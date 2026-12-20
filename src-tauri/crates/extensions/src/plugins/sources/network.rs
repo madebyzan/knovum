@@ -21,7 +21,7 @@ pub(super) async fn resolve_url(value: &str) -> Result<(Url, Vec<std::net::Socke
     if addresses.is_empty()
         || addresses
             .iter()
-            .any(|address| !knovum_local_http::public_network::public_address(address.ip()))
+            .any(|address| !knovum_outbound_http::public_network::public_address(address.ip()))
     {
         return Err("package-source-requires-public-address".into());
     }
@@ -34,7 +34,7 @@ pub(super) async fn download(value: &str, limit: usize) -> Result<Vec<u8>, Strin
         .host_str()
         .ok_or("package-source-host-required")?
         .trim_matches(['[', ']']);
-    let client = knovum_local_http::http::client_builder()
+    let client = knovum_outbound_http::client::client_builder()
         .no_proxy()
         .redirect(reqwest::redirect::Policy::none())
         .resolve_to_addrs(host, &addresses)

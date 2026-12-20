@@ -15,7 +15,7 @@ use serde::Deserialize;
 
 use super::video_request::{self, CreateWanRequest, VideoSubmission, WanParameters};
 use crate::contracts::{VideoAspectRatio, VideoGenerationInput};
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 /// The path every video model posts to, except the keyframe ones.
 const VIDEO_SYNTHESIS_PATH: &str = "services/aigc/video-generation/video-synthesis";

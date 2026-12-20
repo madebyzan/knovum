@@ -110,7 +110,7 @@ export function removeSpaceAsset(sourcePath: string): Promise<void> {
 export function removeSpaceAssets(paths: readonly string[]): Promise<void> {
   const sourcePaths = uniq(paths);
   if (!sourcePaths.length) return Promise.resolve();
-  return invokeCommand("plugin:spaces|remove_assets", { sourcePaths });
+  return invokeCommand("plugin:spaces|delete_assets", { sourcePaths });
 }
 
 export async function cleanupDeletedSpaceAssets(paths: readonly string[]): Promise<void> {

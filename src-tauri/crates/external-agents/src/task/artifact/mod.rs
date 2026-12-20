@@ -3,13 +3,13 @@ use std::{fs, io::Read, path::Path, time::SystemTime};
 use sha2::{Digest, Sha256};
 
 use crate::artifacts;
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 #[cfg(test)]
 pub(super) fn read(root: &Path, name: &str, limit: u64) -> AppResult<Vec<u8>> {
     let invalid = |message| {
         AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             message,
         )
     };
@@ -64,7 +64,7 @@ pub(super) fn read_media(
     }
 
     let Some((_, _, path)) = best else {
-        return Err(AppError::new(knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+        return Err(AppError::new(knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             format!(
                 "Desktop Agent did not produce a valid deliverable ({preferred_name}) in its task workspace"
             ),
@@ -87,7 +87,7 @@ fn has_allowed_extension(relative_path: &str, allowed_extensions: &[&str]) -> bo
 fn read_verified_file(path: &Path, limit: u64) -> AppResult<Vec<u8>> {
     let invalid = |message| {
         AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             message,
         )
     };
@@ -99,8 +99,7 @@ fn read_verified_file(path: &Path, limit: u64) -> AppResult<Vec<u8>> {
                 .into(),
         ));
     }
-    let revision =
-        knovum_foundation_core::file_revision::content_revision(path).map_err(&invalid)?;
+    let revision = knovum_foundation::file_revision::content_revision(path).map_err(&invalid)?;
     let mut bytes = Vec::new();
     file.take(limit + 1)
         .read_to_end(&mut bytes)
@@ -122,8 +121,7 @@ fn read_verified_file(path: &Path, limit: u64) -> AppResult<Vec<u8>> {
             "Desktop Agent result size changed while reading".into(),
         ));
     }
-    knovum_foundation_core::file_revision::verify_content_revision(path, &revision)
-        .map_err(invalid)?;
+    knovum_foundation::file_revision::verify_content_revision(path, &revision).map_err(invalid)?;
     Ok(bytes)
 }
 

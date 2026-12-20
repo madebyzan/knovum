@@ -4,7 +4,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::foundation::{file_revision::verify_content_revision, scratch_file::ScratchFile};
 use knovum_local_resources::tools;
-use knovum_media::media::ffmpeg;
+use knovum_media::ffmpeg;
 
 /// One encoding the bundled FFmpeg is qualified to produce. A row is the whole definition of a
 /// target: what to encode with, and what its container asks for on top of that.

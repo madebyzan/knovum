@@ -1,4 +1,4 @@
-import type { ExportFormats } from "./formats";
+import type { ExportFormats } from "../assets/export/target";
 
 export const DEFAULT_EXPORT_FORMAT = "default";
 

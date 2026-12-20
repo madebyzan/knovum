@@ -1,5 +1,5 @@
 use super::catalog;
-use knovum_foundation_core::platform_dir::platform_directory;
+use knovum_foundation::platform_dir::platform_directory;
 
 #[test]
 fn unsupported_media_tools_are_a_status_but_preparation_still_requires_a_descriptor() {

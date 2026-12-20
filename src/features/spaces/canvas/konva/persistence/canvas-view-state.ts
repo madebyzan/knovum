@@ -35,7 +35,7 @@ export const canvasViewStateOperations = {
   },
   async load(spaceId: string): Promise<CanvasViewport | null> {
     if (views.has(spaceId)) return views.get(spaceId)!;
-    const source = await invokeCommand<CanvasViewport | null>("plugin:spaces|load_canvas_view_state", {
+    const source = await invokeCommand<CanvasViewport | null>("plugin:spaces|get_canvas_view_state", {
       spaceId,
     });
     // A camera written while this read was in flight is newer than what the read returned.

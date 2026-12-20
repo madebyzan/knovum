@@ -6,7 +6,7 @@ fn unknown_status_is_an_invalid_response() {
     let error = parse_status("QUEUED", &serde_json::json!({})).unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse
     );
 }
 

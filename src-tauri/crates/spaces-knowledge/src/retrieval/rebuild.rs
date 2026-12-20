@@ -158,6 +158,7 @@ async fn index_with_generation(
 /// LanceDB. A lost table therefore leaves markers that claim a complete index no incremental pass
 /// would ever fill — the same condition `search` reports as a required rebuild.
 pub(super) async fn index_is_materialised(runtime: &KnowledgeRuntime) -> Result<bool, String> {
-    let index = KnowledgeVectorIndex::connect_cached(runtime.paths()).await?;
+    let index =
+        KnowledgeVectorIndex::connect_cached(runtime.paths(), runtime.maintenance_gate()).await?;
     Ok(index.open_knowledge_table_if_exists().await?.is_some())
 }

@@ -36,7 +36,7 @@ export async function bootstrap(pinia: Pinia, router: Router): Promise<void> {
     const analytics = useAnalyticsPreferencesStore(pinia);
     await Promise.all([
       invokeCommand("plugin:ai|await_runtime"),
-      invokeCommand("plugin:spaces|await_space_runtime"),
+      invokeCommand("plugin:spaces|await_recovery"),
       initializeExitCoordination(),
       preferences.load(),
       useShortcutsStore(pinia).load(),

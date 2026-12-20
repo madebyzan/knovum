@@ -7,6 +7,12 @@ use crate::{
     rendering::PdfRenderer,
 };
 
+#[derive(Clone, Copy)]
+pub(super) enum PdfPageMode {
+    TextAndFigures,
+    ScannedFullPage,
+}
+
 pub(super) struct Visuals {
     renderer: PdfRenderer,
     regions_by_page: BTreeMap<u32, Vec<PdfRegion>>,
@@ -35,18 +41,17 @@ impl Visuals {
         })
     }
 
-    pub fn page(&mut self, page: u32, scanned: bool) -> Result<Vec<Element>, String> {
+    pub fn page(&mut self, page: u32, mode: PdfPageMode) -> Result<Vec<Element>, String> {
         let regions = self.regions_by_page.remove(&page).unwrap_or_default();
-        let inputs = if scanned {
-            vec![PdfInput::Page {
+        let inputs = match mode {
+            PdfPageMode::ScannedFullPage => vec![PdfInput::Page {
                 page,
                 reason: PdfRecognitionReason::Scanned,
-            }]
-        } else {
-            regions
+            }],
+            PdfPageMode::TextAndFigures => regions
                 .into_iter()
                 .map(|rect| PdfInput::Image { page, rect })
-                .collect()
+                .collect(),
         };
         let mut elements = Vec::new();
         for input in inputs {

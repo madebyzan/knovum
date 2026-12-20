@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use crate::spaces::db;
-use knovum_media::media::voice_contracts::DeleteVoiceProfileRequest;
+use knovum_media::voice_contracts::DeleteVoiceProfileRequest;
 
 pub(super) async fn execute(
     app: &tauri::AppHandle,

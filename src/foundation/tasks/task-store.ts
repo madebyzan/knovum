@@ -13,7 +13,8 @@ import {
   type NonRunningTaskStatus,
   type TaskAction,
 } from "./task-model";
-import { createTaskObservation, type ObservedTask, type ObservedTaskBatchHandlers } from "./task-observation";
+import { createTaskObservation, type ObservedTask } from "./task-observation";
+import type { ObservedTaskBatchHandlers } from "./task-observation-batch";
 import { createTaskProgress } from "./task-progress";
 import { createTaskRetryController } from "./task-retry";
 

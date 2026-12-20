@@ -27,7 +27,7 @@ pub(super) async fn collect(runtime: &ExtensionRuntime) -> Result<(), String> {
     for lease in leases {
         retained_revision_paths.extend(database::decode::<Vec<String>>(&lease)?);
     }
-    knovum_foundation_core::blocking::run(move || {
+    knovum_foundation::blocking::run(move || {
         collect_content(&root, &retained_revision_paths, retained_plugin_ids)
     })
     .await

@@ -41,6 +41,12 @@ test("isolated subsystem edits only activate their owning gates", () => {
     rust: true,
     inference: false,
   });
+  assert.deepEqual(classifyChangedFiles(["src-tauri/Cargo.toml", "src-tauri/Cargo.lock"]), {
+    python: false,
+    web: false,
+    rust: true,
+    inference: false,
+  });
   assert.deepEqual(classifyChangedFiles(["src-tauri/crates/inference-worker/src/main.rs"]), {
     python: false,
     web: false,

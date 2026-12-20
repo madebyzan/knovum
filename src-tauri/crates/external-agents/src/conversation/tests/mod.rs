@@ -172,7 +172,7 @@ async fn a_released_runtime_and_a_closed_one_keep_their_distinct_outcomes() {
             if cancel {
                 assert_eq!(
                     outcome.unwrap_err().code,
-                    knovum_foundation_core::app_error::AppErrorCode::Cancelled
+                    knovum_foundation::app_error::AppErrorCode::Cancelled
                 );
             } else {
                 outcome.unwrap();
@@ -285,7 +285,7 @@ async fn a_cancelled_turn_stops_the_agent_and_leaves_the_session_for_the_next() 
         answer(&mut peer, &prompt, json!({"stopReason":"cancelled"}));
         assert_eq!(
             outcome.await.unwrap().unwrap_err().code,
-            knovum_foundation_core::app_error::AppErrorCode::Cancelled
+            knovum_foundation::app_error::AppErrorCode::Cancelled
         );
 
         let outcome = turn(&requests, CancellationToken::new());

@@ -32,7 +32,7 @@ In **Settings → Rules → Rulesets** (or **Settings → Branches** for the exi
 - Apply the rule to administrators too; do not add a routine bypass.
 - Keep the required approval count at zero while the project has one maintainer. A maintainer cannot approve their own PR; increasing this to one without adding another reviewer would create a deadlock. `CODEOWNERS` still requests the maintainer's review on contributor PRs.
 
-The `Rust quality` job is the aggregate gate for both the platform-independent Rust static checks (dependency licenses, crate bans, formatting, and duplicate detection) and the three-platform Rust compile/test matrix. Requiring it avoids duplicating matrix checks in the branch rule.
+The `Rust quality` job is the aggregate gate for both the platform-independent Rust static checks (dependency licenses, crate bans, formatting, and duplicate detection) and the two-platform Rust compile/test matrix (`macos-15` and `windows-2025`). Requiring it avoids duplicating matrix checks in the branch rule.
 
 ## Merge behavior
 

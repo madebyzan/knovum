@@ -1,11 +1,14 @@
 use serde_json::json;
 
 use super::identity;
-use crate::spaces::{conversations::repository, db};
+use crate::spaces::{
+    conversations::{contracts::TaskIds, repository},
+    db,
+};
 
 pub(super) async fn complete(
     pool: &sqlx::SqlitePool,
-    task_ids: &identity::TaskIds,
+    task_ids: &TaskIds,
 ) -> Result<super::super::ConversationTaskFinishedState, String> {
     identity::ensure_active(pool, &task_ids.run_id).await?;
     let run = crate::spaces::runs::load_run(pool, &task_ids.run_id).await?;

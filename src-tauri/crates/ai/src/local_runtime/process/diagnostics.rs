@@ -4,8 +4,7 @@ use crate::contracts::diagnostics::RuntimeDiagnostic;
 
 pub(super) async fn observe(stream: impl AsyncRead + Unpin) {
     if let Err(error) =
-        knovum_foundation_core::subprocess::diagnostic_lines::consume(stream, 16 * 1024, report)
-            .await
+        knovum_foundation::subprocess::diagnostic_lines::consume(stream, 16 * 1024, report).await
     {
         log::warn!("local inference diagnostic stream failed: {error}");
     }

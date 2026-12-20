@@ -1,10 +1,9 @@
 use sqlx::SqlitePool;
 
-pub(in crate::spaces::conversations) use crate::spaces::conversations::contracts::TaskIds;
 use crate::spaces::{
     actions,
     authorization::{AuthorizationContext, Principal, PrincipalKind, RunScope},
-    conversations::StartBuiltinAgentTaskRequest,
+    conversations::{contracts::TaskIds, StartBuiltinAgentTaskRequest},
     db,
 };
 

@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { extractSidecarArtifacts } from "../builders/rust-sidecars.mjs";
 
-test("extractSidecarArtifacts resolves worker binary and native library directories from Cargo JSON", () => {
+test("extractSidecarArtifacts resolves worker binary and native runtime directories from Cargo JSON", () => {
   const artifacts = extractSidecarArtifacts([
     {
       reason: "compiler-artifact",
@@ -12,11 +12,11 @@ test("extractSidecarArtifacts resolves worker binary and native library director
     },
     {
       reason: "build-script-executed",
-      env: [["KNOVUM_INFERENCE_LIBRARIES_DIRECTORY", "/tmp/out/inference/runtime"]],
+      env: [["KNOVUM_INFERENCE_RUNTIME_DIRECTORY", "/tmp/out/inference/runtime"]],
     },
     {
       reason: "build-script-executed",
-      env: [["KNOVUM_MEDIA_LIBRARIES_DIRECTORY", "/tmp/out/media/runtime"]],
+      env: [["KNOVUM_MEDIA_RUNTIME_DIRECTORY", "/tmp/out/media/runtime"]],
     },
   ]);
   assert.deepEqual(artifacts, {

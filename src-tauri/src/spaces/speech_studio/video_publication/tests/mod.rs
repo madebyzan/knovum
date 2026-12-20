@@ -81,18 +81,18 @@ fn source(path: &Path) -> SpeechMediaSource {
 fn reference_linear(
     tool: &Path,
     path: &Path,
-    reference: &knovum_media::media::loudness::LoudnessTarget,
+    reference: &knovum_media::loudness::LoudnessTarget,
     cancel: &CancellationToken,
 ) -> f32 {
-    let measured = knovum_media::media::loudness::measure(
+    let measured = knovum_media::loudness::measure(
         tool,
-        knovum_media::media::loudness::LoudnessInput::File(path),
+        knovum_media::loudness::LoudnessInput::File(path),
         SAMPLE_RATE,
         reference,
         cancel,
     )
     .unwrap();
-    10f32.powf(knovum_media::media::loudness::static_gain_db(&measured, reference) as f32 / 20.0)
+    10f32.powf(knovum_media::loudness::static_gain_db(&measured, reference) as f32 / 20.0)
 }
 
 #[test]
@@ -252,22 +252,13 @@ fn mux_retains_original_track_without_shortening_video() {
         2 * u64::from(SAMPLE_RATE),
     )
     .unwrap();
-    let duration = knovum_media::media::ffmpeg::duration_us(
-        &tool,
-        &output,
-        "0:v:0",
-        &CancellationToken::new(),
-    )
-    .unwrap();
+    let duration =
+        knovum_media::ffmpeg::duration_us(&tool, &output, "0:v:0", &CancellationToken::new())
+            .unwrap();
     assert!(duration >= 1_900_000);
     assert!(
-        knovum_media::media::ffmpeg::duration_us(
-            &tool,
-            &output,
-            "0:a:1",
-            &CancellationToken::new()
-        )
-        .unwrap()
+        knovum_media::ffmpeg::duration_us(&tool, &output, "0:a:1", &CancellationToken::new())
+            .unwrap()
             >= 1_900_000
     );
 }
@@ -318,9 +309,9 @@ fn combined_mix_is_mastered_to_the_program_reference() {
         &CancellationToken::new(),
     )
     .unwrap();
-    let measured = knovum_media::media::loudness::measure(
+    let measured = knovum_media::loudness::measure(
         &tool,
-        knovum_media::media::loudness::LoudnessInput::File(&mixed),
+        knovum_media::loudness::LoudnessInput::File(&mixed),
         SAMPLE_RATE,
         &super::mastering::PROGRAM_MASTER,
         &CancellationToken::new(),

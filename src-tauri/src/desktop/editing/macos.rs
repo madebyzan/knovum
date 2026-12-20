@@ -5,7 +5,7 @@ use tauri::{AppHandle, Runtime};
 use super::EditingCommand;
 use crate::foundation::app_error::{AppError, AppErrorCode};
 
-pub(super) async fn execute_editing_command<R: Runtime>(
+pub(super) async fn execute_editing_action<R: Runtime>(
     app: AppHandle<R>,
     command: EditingCommand,
 ) -> Result<bool, AppError> {

@@ -1,6 +1,6 @@
 use serde_json::Value;
 
-use knovum_foundation_core::markdown_syntax::{
+use knovum_foundation::markdown_syntax::{
     is_closing_fence, parse_opening_fence, parse_wikilink_at, strip_wikilinks_on_line,
 };
 

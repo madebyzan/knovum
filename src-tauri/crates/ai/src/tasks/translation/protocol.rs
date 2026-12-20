@@ -1,4 +1,4 @@
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub fn language_name(target: &str) -> AppResult<&'static str> {
     match target {

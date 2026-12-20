@@ -18,7 +18,7 @@ use crate::{
     providers::image_references::{self, ReferenceApi},
     transport::{endpoint_with_suffix, http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub mod request;
 
@@ -83,7 +83,7 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
                 .await
                 .map_err(|error| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                         error,
                     )
                 })?;
@@ -109,13 +109,13 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
                 .await
                 .map_err(|error| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                         error.to_string(),
                     )
                 })?;
             if !response.status().is_success() {
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     response::read_text(response).await?,
                 ));
             }
@@ -129,7 +129,7 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
                 .next()
                 .ok_or_else(|| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::EmptyResponse,
+                        knovum_foundation::app_error::AppErrorCode::EmptyResponse,
                         "AI image provider returned no image",
                     )
                 })?;
@@ -140,7 +140,7 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
                 (None, Some(image_url)) => response::download_image(&image_url).await?,
                 (None, None) => {
                     return Err(AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                         "Image response contained neither b64_json nor url",
                     ));
                 }

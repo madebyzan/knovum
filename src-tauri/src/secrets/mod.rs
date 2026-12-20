@@ -3,7 +3,7 @@ mod store;
 
 use std::sync::{Arc, OnceLock};
 
-use knovum_foundation_core::host_services::SecretStore;
+use knovum_foundation::host_ports::SecretStore;
 
 use sqlx::SqlitePool;
 use tauri::{plugin::TauriPlugin, AppHandle, Wry};

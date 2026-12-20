@@ -44,7 +44,7 @@ pub async fn start(
         &request.space_id,
         &request.source_node_id,
         &request.source_revision,
-        inputs::RevisionBasis::Asset,
+        crate::spaces::knowledge::input_revision::RevisionBasis::Asset,
     )
     .await?;
     let source_path = validation::source_edit(&mut tx, request).await?;
@@ -66,7 +66,7 @@ pub async fn start(
             node_id: &request.source_node_id,
             role: "primary",
             source_revision: &request.source_revision,
-            revision_basis: inputs::RevisionBasis::Rendered,
+            revision_basis: crate::spaces::knowledge::input_revision::RevisionBasis::Rendered,
         }],
     )
     .await?;
@@ -108,7 +108,7 @@ async fn complete_persistence(
         &request.space_id,
         &request.source_node_id,
         &request.source_revision,
-        inputs::RevisionBasis::Asset,
+        crate::spaces::knowledge::input_revision::RevisionBasis::Asset,
     )
     .await?;
     validation::source_edit(&mut tx, request).await?;

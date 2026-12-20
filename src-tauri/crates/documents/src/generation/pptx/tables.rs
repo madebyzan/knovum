@@ -1,5 +1,5 @@
 use super::{
-    pagination::{Paginator, BODY_LINES, LINE_WIDTH},
+    pagination::{FlushMode, Paginator, BODY_LINES, LINE_WIDTH},
     paragraphs::{self, Chunk},
 };
 use office_oxide::ir::{Element, InlineContent, Paragraph, Table, TableCell, TableRow};
@@ -12,7 +12,7 @@ impl Paginator {
             .iter()
             .any(|element| !matches!(element, Element::Heading(_)))
         {
-            self.flush(false)?;
+            self.flush(FlushMode::IfNonEmpty)?;
         } else {
             self.current.elements.clear();
         }
@@ -54,7 +54,7 @@ impl Paginator {
                     + 1;
                 if lines + height > BODY_LINES && !chunk.rows.is_empty() {
                     self.current.elements.push(Element::Table(chunk.clone()));
-                    self.flush(false)?;
+                    self.flush(FlushMode::IfNonEmpty)?;
                     chunk.rows =
                         if repeat_headers && pieces == 1 && header_lines + height <= BODY_LINES {
                             headers.clone()
@@ -98,7 +98,7 @@ impl Paginator {
         }
         if !chunk.rows.is_empty() {
             self.current.elements.push(Element::Table(chunk));
-            self.flush(false)?;
+            self.flush(FlushMode::IfNonEmpty)?;
         }
         Ok(())
     }

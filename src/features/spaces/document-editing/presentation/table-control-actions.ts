@@ -1,6 +1,9 @@
 import type { Editor } from "@tiptap/vue-3";
 
-import type { TableCellAlignment, TableCellTone } from "../../rich-text/tiptap-table-schema";
+import type {
+  TableCellAlignment,
+  TableCellTone,
+} from "../../../../shared/rich-content/markdown/table-cell-attributes";
 import { applyTableCellAlignment, applyTableCellTone, clearTableCells } from "../table-cell-actions";
 import {
   duplicateTableColumn,

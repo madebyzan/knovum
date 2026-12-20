@@ -8,7 +8,7 @@ pub mod discovery;
 mod error;
 mod help;
 mod installed_clients;
-pub mod permissions;
+mod permissions;
 pub mod prompt;
 mod protocol;
 pub mod registry;

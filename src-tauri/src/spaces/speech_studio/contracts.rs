@@ -2,10 +2,10 @@ use serde::{Deserialize, Serialize};
 
 pub(super) const WORKFLOW: &str = "speech_project_generation_v1";
 
-pub(crate) use knovum_media::media::speech_voice::{
+pub(crate) use knovum_media::speech_voice::{
     parse_synthesis_config, VoiceExecution, VoiceSynthesisConfig,
 };
-pub use knovum_media::media::speech_voice::{SpeechAudioOutput, VoiceLibraryRevision};
+pub use knovum_media::speech_voice::{SpeechAudioOutput, VoiceLibraryRevision};
 
 #[derive(Debug, sqlx::FromRow)]
 pub(crate) struct VoiceLibraryRevisionRow {

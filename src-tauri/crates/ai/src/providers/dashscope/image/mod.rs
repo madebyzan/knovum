@@ -21,7 +21,7 @@ use crate::contracts::{
     GeneratedImage, ImageGenerationCapability, ImageGenerationInput, MediaForm,
 };
 use crate::transport::{http_client, response, SecurityContext};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub struct DashScopeImageAdapter;
 
@@ -95,14 +95,14 @@ async fn synchronous_read(
 
 fn no_picture() -> AppError {
     AppError::new(
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
         "DashScope image response did not contain an image URL",
     )
 }
 
 fn provider_failure(message: String) -> AppError {
     AppError::new(
-        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
         message,
     )
 }

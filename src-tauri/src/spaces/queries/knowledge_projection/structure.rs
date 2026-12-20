@@ -3,9 +3,6 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use serde::Serialize;
 use sqlx::SqliteConnection;
 
-pub(crate) use super::structure_membership::{
-    load_single_node_membership, section_descendant_node_ids,
-};
 use crate::spaces::{
     db,
     structure::{

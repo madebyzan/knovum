@@ -10,10 +10,10 @@ use crate::{
     spaces::{
         db,
         derivation::{
-            inputs::{self, DerivationInput, RevisionBasis},
+            inputs::{self, DerivationInput},
             source_inputs,
         },
-        knowledge::grounding,
+        knowledge::{grounding, input_revision::RevisionBasis},
     },
 };
 use knovum_ai::{contracts::ExecutionSource, contracts::ModelExecutionTarget};

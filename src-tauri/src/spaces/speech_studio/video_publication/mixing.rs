@@ -7,7 +7,7 @@ use super::{
     final_mix::{mix_final, FinalMixSpec, MixOutput},
     fitting, mastering, SAMPLE_RATE,
 };
-use knovum_media::media::loudness::{self, LoudnessInput, LoudnessTarget};
+use knovum_media::loudness::{self, LoudnessInput, LoudnessTarget};
 
 /// A line and the time the subtitles gave it. How long it is actually heard for is decided when
 /// the mix is planned, because the window is a target rather than a contract.

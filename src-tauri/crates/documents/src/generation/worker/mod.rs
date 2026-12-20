@@ -6,7 +6,7 @@ use std::io::{Read, Write};
 use tokio_util::sync::CancellationToken;
 
 use super::{input::DocumentInput, DocumentFormat};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub async fn render(
     format: DocumentFormat,
@@ -16,7 +16,7 @@ pub async fn render(
     let request = protocol::encode_request(format, source).map_err(AppError::invalid)?;
     let executable = std::env::current_exe().map_err(|_| {
         AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::DocumentWorkerFailed,
+            knovum_foundation::app_error::AppErrorCode::DocumentWorkerFailed,
             "Application executable is unavailable",
         )
     })?;

@@ -4,9 +4,9 @@ import { Eraser, Layers3, MousePointer2, ScanLine, Sticker } from "@lucide/vue";
 import type { ImageExecutionTarget } from "../../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
 import type { ImageActionAvailability } from "./image-action-availability";
 import { DERIVATION_LABEL_KEY } from "./image-derivation-actions";
+import type { DirectImageDerivation } from "./image-derivation-actions";
 import SpaceCanvasImageActionTrigger from "./SpaceCanvasImageActionTrigger.vue";
 import SpaceImageDirectAction from "./SpaceImageDirectAction.vue";
-import type { DirectImageDerivation } from "./use-image-node-bar-state";
 
 /**
  * Image AI utilities split by frequency: remove-background and object-removal stay on the primary

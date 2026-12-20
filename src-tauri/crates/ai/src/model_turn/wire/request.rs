@@ -6,7 +6,7 @@ use genai::chat::{
 use crate::contracts::{
     ModelBinarySource, ModelContentPart, ModelMessage, ModelRole, ModelToolChoice, ModelTurnRequest,
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub fn to_genai_request(request: &ModelTurnRequest) -> AppResult<ChatRequest> {
     let messages = request
@@ -83,7 +83,7 @@ fn to_part(part: &ModelContentPart) -> AppResult<ContentPart> {
             fn_name: Some(name.clone()),
             content: serde_json::to_string(tool_reply).map_err(|error| {
                 AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::InvalidRequest,
+                    knovum_foundation::app_error::AppErrorCode::InvalidRequest,
                     error.to_string(),
                 )
             })?,

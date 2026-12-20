@@ -18,8 +18,6 @@ import {
   type WikiLinkSuggestionItem,
 } from "./wikilink-suggestion-options";
 
-export { buildWikiLinkSuggestionItems, parseWikiLinkSuggestionQuery, type WikiLinkSuggestionItem };
-
 const WIKILINK_PLUGIN_KEY = new PluginKey("spaceWikiLinkSuggestion");
 
 interface WikiLinkMenuRect {

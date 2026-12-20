@@ -1,45 +1,38 @@
 # Knovum Agent Contract
 
-Local-first desktop AI knowledge workbench: Vue 3 + TypeScript (`src/`), Tauri 2 + Rust (`src-tauri/`), Python Deep Agent runtime (`python/`).
+Local-first desktop AI knowledge workbench built with Vue 3 + TypeScript (`src/`), Tauri 2 + Rust (`src-tauri/`), and a Python agent runtime (`python/`).
 
-## Commands
+## Verification
 
 Run the narrowest check while iterating; widen before merge:
 
-- **Fast inner loop**: `node scripts/checks/run.mjs fast --changed`
-- **Targeted tests**:
-  - Web: `pnpm exec vitest run <test-file>`
-  - Rust: `cargo test --manifest-path src-tauri/Cargo.toml --lib -- <module> architecture_tests`
-  - Python: `uv run --project python --locked pytest <test-file>`
-- **Per-stack gates**: `pnpm check:web`, `pnpm check:design`, `pnpm check:rust`, `pnpm check:python`
-- **Wire contracts**: `pnpm contracts:generate` after editing Rust DTOs/events/errors; verify with `pnpm check:contracts`
-- **Full pre-merge**: `pnpm check`
+- Fast inner loop: `node scripts/checks/run.mjs fast --changed`
+- Targeted tests: `pnpm exec vitest run <file>` · `cargo test --manifest-path src-tauri/Cargo.toml --lib -- <filter>` · `uv run --project python --locked pytest <file>`
+- Per-stack gates: `pnpm check:web` · `pnpm check:design` · `pnpm check:rust` · `pnpm check:python`
+- Wire contracts: `pnpm contracts:generate` after changing Rust contracts; verify with `pnpm check:contracts`
+- Full pre-merge: `pnpm check`
 
-## Key References (Read Only When Relevant)
+## Authoritative Guardrails (Read Only When Relevant)
 
-- **UI & visual system**: `DESIGN.md` (linted via `pnpm check:design`; runtime tokens in `src/styles/tokens.css`).
-- **Architecture & budget truth**: `.dependency-cruiser.cjs` (frontend), `src-tauri/src/architecture_tests.rs` (Rust L0–L5 DAG & command limits), `scripts/checks/line-budget.mjs` (line caps), `python/tests/test_architecture.py` (Python).
-- **Extension registries** (extend these instead of cross-layer `switch`/`match`/`v-if` trees): `src-tauri/crates/local-resources/src/manifest/mod.rs`, `src-tauri/crates/ai/src/providers/descriptors.rs`, `src/features/spaces/model/content-kind-registry.ts`, `src/features/spaces/canvas/host/canvas-node-renderer-registry.ts`.
+Let the automated checks stay the single source of truth for exact rules, line caps, and registries:
 
-## Boundaries
+- UI & design tokens: `DESIGN.md`
+- Frontend boundaries & naming: `.dependency-cruiser.cjs`, `scripts/checks/frontend/module-naming.mjs`
+- Rust layering, crate isolation & naming: `src-tauri/src/architecture_tests.rs`
+- Python boundaries: `python/tests/test_architecture.py`
 
-### Always
+## Engineering Principles
 
-- **Single source of truth**: every rule, limit, token, and wire contract has one owner; import or generate everywhere else.
-- **Root cause over shims**: fix underlying mismatches or declare an explicit tested exception—never add forwarding wrappers or compat flags to appease a gate.
-- **OSS-first**: reuse mature dependencies already in the repo before building custom subsystems.
-- **Serialize Cargo builds**: run one Cargo command at a time on default profiles and `src-tauri/target/`.
+- **Strict acyclic boundaries**: keep dependencies strictly directional with zero cycles across crates, modules, and layers. Keep the desktop shell thin and isolate pure domain logic and heavy external dependencies in framework-free modules.
+- **Flat, domain-driven organization**: organize directories, files, and APIs by domain responsibility rather than generic technical buckets or nested self-named folders; separate platform-specific code cleanly by OS.
+- **Direct ownership, zero shims**: every rule, token, and contract has one canonical owner. Import owners directly instead of adding pass-through forwarding files or re-export hops, and fix root causes rather than working around gates.
+- **Clear, resilient APIs**: prefer self-describing domain types over ambiguous boolean flags, keep queries side-effect-free, and avoid poisoning lazy initialization on transient failures.
+- **Reuse before building**: prefer mature libraries already in the repository over custom subsystems or competing toolchains.
 
-### Never
+## Hard Boundaries
 
-- **Never edit, rename, or delete shipped SQLite migrations** (`src-tauri/src/spaces/db/migrations/*.sql` is append-only; never ask users to delete `spaces.db`). Unreleased brand-new feature DBs keep a single `0001_*.sql` until shipped.
-- **Never expose secrets** to renderer state, Pinia, `localStorage`, logs, or backups (`secrets.db` stays `DELETE`-mode `0600`; renderer access goes solely through `src/foundation/secrets/secret-store.ts`).
-- **Never hand-edit generated wire contracts** (`src/shared/contracts/generated/`, `python/schemas/`).
-- **Never import `@tauri-apps/*` in `.vue` or `presentation/`**; route OS/IPC through `src/foundation/ipc/invoke-command.ts` and `src/foundation/ipc/listen-event.ts`.
-- **Never add competing toolchains or forbidden shortcuts**: Oxlint/Oxfmt only (no ESLint/Prettier), `sqlx` only (no `rusqlite` or `tauri-plugin-sql`), pointer drag only (no HTML5 `draggable="true"` / `@drop`), and never locate UI elements in tests by translated text.
-- **Never use vague bucket names** (`utils`, `helpers`, `common`, `result`, `data`, `detail`, `*Card.vue`, `*Manager.vue`) or leak single-feature code into `foundation/`/`shared/` (requires 2+ isolated consumers or a sole OS/IPC boundary).
-
-### Ask First
-
-- Adding external dependencies (`package.json`, `src-tauri/Cargo.toml`, `python/pyproject.toml`).
-- Pushing commits, rewriting git history, or making breaking wire/storage changes.
+- **Never** modify, rename, or delete shipped SQLite migrations (migrations are append-only).
+- **Never** expose secrets to renderer state, browser storage, logs, or backups.
+- **Never** hand-edit generated cross-language contracts.
+- **Always** run Cargo commands serially against the shared workspace target directory.
+- **Ask first** before adding external dependencies, pushing commits, rewriting git history, or making breaking wire/storage changes.

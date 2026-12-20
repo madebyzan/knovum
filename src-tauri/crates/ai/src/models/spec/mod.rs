@@ -20,7 +20,7 @@ pub use video::{VideoDuration, VideoModelSpec};
 use serde::Serialize;
 
 use crate::contracts::{ExecutionCapability, ModelExecutionTarget, ProviderKind};
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 /// Where a model's spec came from: `Catalog` is verified against the vendor's
 /// published API documentation, while `Protocol` means the model is not in the

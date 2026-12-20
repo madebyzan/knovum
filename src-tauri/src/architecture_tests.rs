@@ -508,6 +508,11 @@ fn all_rust_module_and_spaces_subtrees_are_strictly_acyclic() {
             "crate::".to_owned(),
         ));
     }
+    crate_parents.push((
+        "crates/documents::generation::".to_owned(),
+        crates_root.join("documents/src/generation"),
+        "crate::generation::".to_owned(),
+    ));
     let mut violations = Vec::new();
     for (dir, prefix) in parents {
         let (mods, graph) = build_submodule_graph(&dir, &prefix);
@@ -644,7 +649,7 @@ fn dictation_unsupported_matches_supported_commands() {
         fs::read_to_string(src_root().join("dictation/unsupported.rs")).expect("dictation stub");
     for cmd in [
         "get_state",
-        "cancel",
+        "cancel_session",
         "dismiss_transcription",
         "copy_transcription",
     ] {
@@ -751,18 +756,25 @@ fn tauri_commands_stay_within_thin_line_budget() {
 
 #[test]
 fn rust_non_test_nesting_depth_within_limit() {
-    let root = src_root();
-    let mut files = Vec::new();
-    collect_rs_files(&root, &mut files);
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let roots = workspace_rust_source_roots(manifest_dir);
     let mut violations = Vec::new();
-    for file in files {
-        let rel = posix_rel(&file, &root);
-        if rel.contains("/migrations/") || rel.contains("/tests/") || rel.ends_with("tests.rs") {
-            continue;
-        }
-        let depth = rel.split('/').count();
-        if depth > 5 {
-            violations.push(format!("{rel} (depth {depth})"));
+    for root in roots {
+        let mut files = Vec::new();
+        collect_rs_files(&root, &mut files);
+        for file in files {
+            let rel = posix_rel(&file, &root);
+            if rel.contains("/migrations/") || rel.contains("/tests/") || rel.ends_with("tests.rs")
+            {
+                continue;
+            }
+            let depth = rel.split('/').count();
+            if depth > 5 {
+                violations.push(format!(
+                    "{} (depth {depth})",
+                    posix_rel(&file, manifest_dir)
+                ));
+            }
         }
     }
     assert!(
@@ -965,10 +977,17 @@ fn rust_no_sibling_file_and_directory_or_single_file_mod_dirs() {
             walk_dirs(&path, root, sibling_violations, single_mod);
         }
     }
-    let root = src_root();
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut sibling_violations = Vec::new();
     let mut single_mod = Vec::new();
-    walk_dirs(&root, &root, &mut sibling_violations, &mut single_mod);
+    for root in workspace_rust_source_roots(manifest_dir) {
+        walk_dirs(
+            &root,
+            manifest_dir,
+            &mut sibling_violations,
+            &mut single_mod,
+        );
+    }
     assert!(
         sibling_violations.is_empty(),
         "Sibling <name>.rs and <name>/ directories are forbidden: {sibling_violations:?}"
@@ -981,31 +1000,33 @@ fn rust_no_sibling_file_and_directory_or_single_file_mod_dirs() {
 
 #[test]
 fn rust_no_non_test_path_indirection() {
-    let root = src_root();
-    let mut files = Vec::new();
-    collect_rs_files(&root, &mut files);
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut violations = Vec::new();
-    for file in files {
-        let rel = posix_rel(&file, &root);
-        if rel.contains("/tests/") || rel.ends_with("tests.rs") {
-            continue;
-        }
-        let Ok(content) = fs::read_to_string(&file) else {
-            continue;
-        };
-        let lines: Vec<&str> = content.lines().collect();
-        let is_cfg_test = |l: &str| {
-            let trimmed = l.trim();
-            trimmed.starts_with("#[cfg(test") || trimmed.starts_with("#[cfg(all(test,")
-        };
-        for (i, line) in lines.iter().enumerate() {
-            if !line.trim().starts_with("#[path") {
+    for root in workspace_rust_source_roots(manifest_dir) {
+        let mut files = Vec::new();
+        collect_rs_files(&root, &mut files);
+        for file in files {
+            let rel = posix_rel(&file, manifest_dir);
+            if rel.contains("/tests/") || rel.ends_with("tests.rs") {
                 continue;
             }
-            let prev_is_cfg_test = i > 0 && is_cfg_test(lines[i - 1]);
-            let next_is_cfg_test = i + 1 < lines.len() && is_cfg_test(lines[i + 1]);
-            if !prev_is_cfg_test && !next_is_cfg_test {
-                violations.push(format!("{rel}:{} ({})", i + 1, line.trim()));
+            let Ok(content) = fs::read_to_string(&file) else {
+                continue;
+            };
+            let lines: Vec<&str> = content.lines().collect();
+            let is_cfg_test = |l: &str| {
+                let trimmed = l.trim();
+                trimmed.starts_with("#[cfg(test") || trimmed.starts_with("#[cfg(all(test,")
+            };
+            for (i, line) in lines.iter().enumerate() {
+                if !line.trim().starts_with("#[path") {
+                    continue;
+                }
+                let prev_is_cfg_test = i > 0 && is_cfg_test(lines[i - 1]);
+                let next_is_cfg_test = i + 1 < lines.len() && is_cfg_test(lines[i + 1]);
+                if !prev_is_cfg_test && !next_is_cfg_test {
+                    violations.push(format!("{rel}:{} ({})", i + 1, line.trim()));
+                }
             }
         }
     }
@@ -1085,58 +1106,73 @@ fn extract_tauri_command_fn_name(sig: &str) -> Option<&str> {
 fn tauri_command_names_and_params_follow_hygiene() {
     let mut violations = Vec::new();
     let mut registered_names: BTreeSet<&str> = BTreeSet::new();
-    for plugin in crate::app::tauri_commands::NON_SPACES_PLUGINS {
-        let prefix = format!("{}_", plugin.name);
-        for cmd in plugin.commands {
-            registered_names.insert(cmd);
-            if cmd.contains("_and_") {
-                violations.push(format!(
-                    "plugin:{}|{cmd}: avoid compound _and_ command names",
-                    plugin.name
-                ));
-            }
-            if cmd.starts_with(&prefix) {
-                violations.push(format!(
-                    "plugin:{}|{cmd}: redundant plugin prefix `{prefix}`",
-                    plugin.name
-                ));
-            }
-            if cmd.ends_with("_async") {
-                violations.push(format!(
-                    "plugin:{}|{cmd}: avoid `_async` suffix on Rust commands",
-                    plugin.name
-                ));
-            }
-            if cmd.starts_with("stream_") {
-                violations.push(format!(
-                    "plugin:{}|{cmd}: use `_stream` suffix instead of `stream_` prefix",
-                    plugin.name
-                ));
-            }
-        }
-    }
-    for cmd in crate::spaces::command_registry::all_command_names() {
-        registered_names.insert(cmd);
+    let check_cmd = |plugin_name: &str, cmd: &str, prefix: &str, violations: &mut Vec<String>| {
         if cmd.contains("_and_") {
             violations.push(format!(
-                "plugin:spaces|{cmd}: avoid compound _and_ command names"
+                "plugin:{plugin_name}|{cmd}: avoid compound _and_ command names"
             ));
         }
-        if cmd.starts_with("spaces_") {
+        if cmd.starts_with(prefix) {
             violations.push(format!(
-                "plugin:spaces|{cmd}: redundant plugin prefix `spaces_`"
+                "plugin:{plugin_name}|{cmd}: redundant plugin prefix `{prefix}`"
             ));
         }
         if cmd.ends_with("_async") {
             violations.push(format!(
-                "plugin:spaces|{cmd}: avoid `_async` suffix on Rust commands"
+                "plugin:{plugin_name}|{cmd}: avoid `_async` suffix on Rust commands"
             ));
         }
         if cmd.starts_with("stream_") {
             violations.push(format!(
-                "plugin:spaces|{cmd}: use `_stream` suffix instead of `stream_` prefix"
+                "plugin:{plugin_name}|{cmd}: use `_stream` suffix instead of `stream_` prefix"
             ));
         }
+        if plugin_name != "secrets" && !cmd.contains('_') {
+            violations.push(format!(
+                "plugin:{plugin_name}|{cmd}: use explicit `verb_object` command names"
+            ));
+        }
+        if cmd.starts_with("load_") {
+            violations.push(format!(
+                "plugin:{plugin_name}|{cmd}: use `get_*`, `list_*`, or `read_*` instead of `load_*`"
+            ));
+        }
+        if cmd.starts_with("remove_") {
+            violations.push(format!(
+                "plugin:{plugin_name}|{cmd}: use `delete_*` or `clear_*` instead of `remove_*`"
+            ));
+        }
+        for suffix in [
+            "_metadata",
+            "_meta",
+            "_info",
+            "_data",
+            "_wrapper",
+            "_manager",
+            "_helper",
+            "_detail",
+            "_details",
+            "_result",
+            "_summary",
+            "_command",
+        ] {
+            if cmd.ends_with(suffix) {
+                violations.push(format!(
+                    "plugin:{plugin_name}|{cmd}: avoid generic `{suffix}` suffix on command names"
+                ));
+            }
+        }
+    };
+    for plugin in crate::app::tauri_commands::NON_SPACES_PLUGINS {
+        let prefix = format!("{}_", plugin.name);
+        for cmd in plugin.commands {
+            registered_names.insert(cmd);
+            check_cmd(plugin.name, cmd, &prefix, &mut violations);
+        }
+    }
+    for cmd in crate::spaces::command_registry::all_command_names() {
+        registered_names.insert(cmd);
+        check_cmd("spaces", cmd, "spaces_", &mut violations);
     }
     let root = src_root();
     let mut files = Vec::new();
@@ -1264,12 +1300,14 @@ fn documents_ai_providers_memory_and_sql_safety_invariants_hold() {
                 ));
             }
             if !is_test
-                && rel.starts_with("src/ai/providers/")
-                && rel != "src/ai/providers/reference_delivery.rs"
-                && (cleaned.contains("crate::object_storage") || cleaned.contains("base64::Engine"))
+                && rel.starts_with("crates/ai/src/providers/")
+                && rel != "crates/ai/src/providers/reference_delivery.rs"
+                && (cleaned.contains("upload_public_media")
+                    || cleaned.contains("crate::object_storage")
+                    || cleaned.contains("base64::Engine"))
             {
                 violations.push(format!(
-                    "{rel}: media delivery belongs to ai/providers/reference_delivery.rs"
+                    "{rel}: media delivery belongs to crates/ai/src/providers/reference_delivery.rs"
                 ));
             }
         }
@@ -1315,12 +1353,73 @@ fn cargo_dependency_boundaries_hold() {
             );
         }
     };
+    // Dynamic workspace-wide invariants across every crate under src-tauri/crates/*/
+    let crates_root = manifest_dir.join("crates");
+    for entry in fs::read_dir(&crates_root)
+        .expect("read crates dir")
+        .flatten()
+    {
+        let crate_dir = entry.path();
+        let toml_path = crate_dir.join("Cargo.toml");
+        if !toml_path.is_file() {
+            continue;
+        }
+        let rel_toml = posix_rel(&toml_path, manifest_dir);
+        let content = fs::read_to_string(&toml_path)
+            .unwrap_or_else(|error| panic!("read {rel_toml}: {error}"));
+        let deps = parse_dep_names(&content);
+        assert!(
+            !deps.contains("tauri"),
+            "{rel_toml} must never depend on `tauri` (keep Tauri confined to host shell)"
+        );
+        for required in [
+            "version.workspace = true",
+            "edition.workspace = true",
+            "rust-version.workspace = true",
+            "workspace = true",
+        ] {
+            assert!(
+                content.contains(required),
+                "{rel_toml} must inherit workspace metadata (`{required}`)"
+            );
+        }
+        let build_rs = crate_dir.join("build.rs");
+        if build_rs.is_file() {
+            let build_content = fs::read_to_string(&build_rs).unwrap_or_default();
+            assert!(
+                !build_content.contains("../../src/"),
+                "{} must not reverse-reference host `../../src/`",
+                posix_rel(&build_rs, manifest_dir)
+            );
+        }
+        let crate_src = crate_dir.join("src");
+        if crate_src.is_dir() {
+            let mut crate_files = Vec::new();
+            collect_rs_files(&crate_src, &mut crate_files);
+            for file in crate_files {
+                let rel = posix_rel(&file, manifest_dir);
+                if rel.contains("/tests/") || rel.ends_with("tests.rs") {
+                    continue;
+                }
+                let src_content = fs::read_to_string(&file).unwrap_or_default();
+                assert!(
+                    !src_content.contains("../../src/"),
+                    "{rel} must not reverse-reference host `../../src/`"
+                );
+            }
+        }
+    }
+
     assert_crate_forbids("crates/inference-worker/Cargo.toml", &["sqlx", "lancedb"]);
     assert_crate_forbids(
-        "crates/foundation-core/Cargo.toml",
+        "crates/foundation/Cargo.toml",
         &[
             "tauri", "axum", "ring", "rmcp", "reqwest", "sqlx", "lancedb",
         ],
+    );
+    assert_crate_forbids(
+        "crates/outbound-http/Cargo.toml",
+        &["tauri", "axum", "ring", "rmcp", "sqlx", "lancedb"],
     );
     assert_crate_forbids(
         "crates/local-http/Cargo.toml",
@@ -1330,6 +1429,7 @@ fn cargo_dependency_boundaries_hold() {
         "crates/documents/Cargo.toml",
         &[
             "tauri",
+            "knovum-outbound-http",
             "knovum-local-http",
             "axum",
             "ring",
@@ -1341,16 +1441,32 @@ fn cargo_dependency_boundaries_hold() {
     );
     assert_crate_forbids(
         "crates/external-agents/Cargo.toml",
-        &["tauri", "axum", "ring", "rmcp", "sqlx", "lancedb"],
+        &[
+            "tauri",
+            "knovum-local-http",
+            "axum",
+            "ring",
+            "rmcp",
+            "sqlx",
+            "lancedb",
+        ],
     );
     assert_crate_forbids(
         "crates/local-resources/Cargo.toml",
-        &["tauri", "sqlx", "lancedb"],
+        &[
+            "tauri",
+            "knovum-local-http",
+            "axum",
+            "rmcp",
+            "sqlx",
+            "lancedb",
+        ],
     );
     assert_crate_forbids(
         "crates/media/Cargo.toml",
         &[
             "tauri",
+            "knovum-outbound-http",
             "knovum-local-http",
             "axum",
             "ring",
@@ -1364,6 +1480,7 @@ fn cargo_dependency_boundaries_hold() {
         "crates/sqlite/Cargo.toml",
         &[
             "tauri",
+            "knovum-outbound-http",
             "knovum-local-http",
             "axum",
             "ring",
@@ -1374,17 +1491,36 @@ fn cargo_dependency_boundaries_hold() {
     );
     assert_crate_forbids(
         "crates/vector-index/Cargo.toml",
-        &["tauri", "knovum-local-http", "axum", "ring", "rmcp", "sqlx"],
+        &[
+            "tauri",
+            "knovum-outbound-http",
+            "knovum-local-http",
+            "axum",
+            "ring",
+            "rmcp",
+            "sqlx",
+        ],
     );
     assert_crate_forbids(
         "crates/extensions/Cargo.toml",
-        &["tauri", "lancedb", "genai"],
+        &["tauri", "knovum-local-http", "lancedb", "genai"],
     );
-    assert_crate_forbids("crates/ai/Cargo.toml", &["tauri", "lancedb", "gix"]);
+    assert_crate_forbids(
+        "crates/ai/Cargo.toml",
+        &[
+            "tauri",
+            "knovum-local-http",
+            "axum",
+            "rmcp",
+            "lancedb",
+            "gix",
+        ],
+    );
     assert_crate_forbids(
         "crates/spaces-db/Cargo.toml",
         &[
             "tauri",
+            "knovum-outbound-http",
             "knovum-local-http",
             "knovum-vector-index",
             "knovum-ai",
@@ -1398,6 +1534,7 @@ fn cargo_dependency_boundaries_hold() {
         "crates/spaces-knowledge/Cargo.toml",
         &[
             "tauri",
+            "knovum-local-http",
             "knovum-extensions",
             "lancedb",
             "arrow-array",
@@ -1435,8 +1572,8 @@ fn cargo_dependency_boundaries_hold() {
                     | "pdf-inspector"
                     | "tar"
                     | "flate2"
-                    | "knovum-inference-libraries"
-                    | "knovum-media-libraries"
+                    | "knovum-inference-runtime"
+                    | "knovum-media-runtime"
                     | "lancedb"
                     | "arrow-array"
                     | "arrow-schema"
@@ -1849,5 +1986,106 @@ fn space_actions_and_mcp_tools_enforce_naming_casing_schema_and_one_canonical_wa
     assert!(
         violations.is_empty(),
         "SpaceAction / MCP contract violations: {violations:?}"
+    );
+}
+
+#[test]
+fn rust_module_and_file_names_follow_domain_naming() {
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let roots = workspace_rust_source_roots(manifest_dir);
+    const BANNED_DIRS: &[&str] = &[
+        "utils",
+        "util",
+        "helpers",
+        "helper",
+        "common",
+        "misc",
+        "info",
+        "management",
+        "data",
+        "service",
+        "services",
+        "platform",
+        "application",
+        "domain",
+        "infrastructure",
+        "types",
+        "core",
+        "shared",
+        "metadata",
+        "meta",
+        "wrapper",
+        "container",
+    ];
+    const BANNED_EXACT_STEMS: &[&str] = &[
+        "utils", "util", "helpers", "helper", "common", "misc", "info", "data", "meta", "metadata",
+        "service", "services", "manager", "managers", "wrapper", "wrappers", "detail", "details",
+        "items", "summary", "result",
+    ];
+    const BANNED_SUFFIXES: &[&str] = &[
+        "_service",
+        "_services",
+        "_helper",
+        "_helpers",
+        "_util",
+        "_utils",
+        "_manager",
+        "_managers",
+        "_wrapper",
+        "_wrappers",
+        "_common",
+        "_misc",
+        "_info",
+        "_data",
+        "_meta",
+        "_metadata",
+        "_detail",
+        "_details",
+        "_items",
+        "_summary",
+    ];
+    const BANNED_PREFIXES: &[&str] = &["metadata_", "common_", "base_", "core_"];
+
+    let mut violations = Vec::new();
+    for root in roots {
+        for entry in walkdir::WalkDir::new(&root)
+            .into_iter()
+            .filter_map(Result::ok)
+        {
+            let path = entry.path();
+            let rel = posix_rel(path, manifest_dir);
+            if rel.contains("/migrations/")
+                || rel.contains("/tests/")
+                || rel.ends_with("/tests")
+                || rel.ends_with("tests.rs")
+                || rel.ends_with("architecture_tests.rs")
+                || rel == "crates/inference-worker/src/speech/moss_tts/metadata.rs"
+            {
+                continue;
+            }
+            if entry.file_type().is_dir() {
+                if let Some(name) = path.file_name().and_then(|s| s.to_str()) {
+                    if BANNED_DIRS.contains(&name) {
+                        violations.push(format!("{rel}: forbidden generic directory '{name}'"));
+                    }
+                }
+            } else if path.extension().and_then(|e| e.to_str()) == Some("rs") {
+                if let Some(stem) = path.file_stem().and_then(|s| s.to_str()) {
+                    if matches!(stem, "mod" | "lib" | "main") {
+                        continue;
+                    }
+                    if BANNED_EXACT_STEMS.contains(&stem)
+                        || BANNED_SUFFIXES.iter().any(|s| stem.ends_with(s))
+                        || BANNED_PREFIXES.iter().any(|p| stem.starts_with(p))
+                    {
+                        violations.push(format!("{rel}: forbidden generic module name '{stem}'"));
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "Rust directory/file naming violations: {violations:?}"
     );
 }

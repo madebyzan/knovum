@@ -1,11 +1,11 @@
 pub mod capabilities;
-pub mod channel;
+mod channel;
 pub mod commands;
 pub mod contracts;
 pub mod executions;
-pub mod host;
+mod host;
 pub mod local_runtime;
-pub mod model_turn;
+mod model_turn;
 pub mod models;
 pub mod providers;
 pub mod queries;

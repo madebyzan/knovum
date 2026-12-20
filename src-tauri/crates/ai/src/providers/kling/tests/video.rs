@@ -9,7 +9,7 @@ fn recognizes_processing_and_rejects_unknown_status() {
     let error = parse_status("paused", &serde_json::json!({})).unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse
     );
 }
 
@@ -67,7 +67,7 @@ fn classic_models_refuse_a_reference_list_instead_of_dropping_it() {
     .expect_err("text2video and image2video publish no reference-list field");
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::CapabilityNotSupported
+        knovum_foundation::app_error::AppErrorCode::CapabilityNotSupported
     );
 }
 

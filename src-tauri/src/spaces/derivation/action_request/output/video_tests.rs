@@ -1,7 +1,7 @@
 use super::*;
 use crate::spaces::derivation::action_request::inputs::PinnedRevision;
-use crate::spaces::derivation::inputs::RevisionBasis;
 use crate::spaces::derivation::subtitled_video::RenderSubtitledVideoRequest;
+use crate::spaces::knowledge::input_revision::RevisionBasis;
 
 #[test]
 fn automatic_action_projects_one_video_with_distinct_asset_and_knowledge_revisions() {

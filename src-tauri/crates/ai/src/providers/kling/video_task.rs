@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 
 use super::{omni_family, picture_value};
 use crate::contracts::{MediaReference, VideoGenerationInput, VideoTaskInput};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// The path under `/v1/videos` that creates the task, and its body. The path
 /// belongs in the operation id because Kling queries each path on its own.
@@ -116,7 +116,7 @@ fn task_body(model: &str, request: &VideoGenerationInput) -> Value {
 pub(super) fn created_task_id(submission: &Value) -> AppResult<String> {
     if submission["code"].as_i64().unwrap_or_default() != 0 {
         return Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+            knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
             submission["message"]
                 .as_str()
                 .unwrap_or("Kling video submission failed"),
@@ -127,7 +127,7 @@ pub(super) fn created_task_id(submission: &Value) -> AppResult<String> {
         .map(ToString::to_string)
         .ok_or_else(|| {
             AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                 "Missing Kling task_id",
             )
         })

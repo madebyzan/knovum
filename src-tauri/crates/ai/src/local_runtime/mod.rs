@@ -1,12 +1,12 @@
 use std::{
     sync::{
         atomic::{AtomicBool, Ordering},
-        Arc, LazyLock, OnceLock,
+        Arc, LazyLock,
     },
     time::Duration,
 };
 
-use tokio::sync::{watch, Mutex};
+use tokio::sync::Mutex;
 use tokio_util::sync::CancellationToken;
 
 pub mod admission;
@@ -24,8 +24,7 @@ mod supervisor;
 static EXIT: LazyLock<CancellationToken> = LazyLock::new(CancellationToken::new);
 type WorkerSlot = Arc<Mutex<Option<process::Worker>>>;
 static WORKER: LazyLock<WorkerSlot> = LazyLock::new(|| Arc::new(Mutex::new(None)));
-static INFERENCE_ROOT_READY: OnceLock<watch::Receiver<Option<Result<(), String>>>> =
-    OnceLock::new();
+static INFERENCE_ROOT_READY: tokio::sync::OnceCell<()> = tokio::sync::OnceCell::const_new();
 const IDLE_TTL: Duration = Duration::from_secs(60);
 
 /// The private root that holds one work directory per worker session.
@@ -45,24 +44,14 @@ async fn prepare_inference_root(work_directory: &std::path::Path) -> Result<(), 
     if uuid::Uuid::parse_str(name).is_err() {
         return Err("invalid_output: inference session name is not a UUID".into());
     }
-    let mut receiver = INFERENCE_ROOT_READY
-        .get_or_init(|| {
-            let (sender, receiver) = watch::channel(None);
-            tokio::task::spawn_blocking(move || {
-                sender.send_replace(Some(clean_stale_inference_sessions(&root)));
-            });
-            receiver
+    INFERENCE_ROOT_READY
+        .get_or_try_init(|| async move {
+            tokio::task::spawn_blocking(move || clean_stale_inference_sessions(&root))
+                .await
+                .map_err(|_| "invalid_output: inference cleanup stopped".to_string())?
         })
-        .clone();
-    loop {
-        if let Some(cleanup_outcome) = receiver.borrow_and_update().clone() {
-            return cleanup_outcome;
-        }
-        receiver
-            .changed()
-            .await
-            .map_err(|_| "invalid_output: inference cleanup stopped".to_string())?;
-    }
+        .await
+        .copied()
 }
 
 fn clean_stale_inference_sessions(root: &std::path::Path) -> Result<(), String> {

@@ -1,6 +1,6 @@
 use std::{fs, path::PathBuf};
 
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::app_paths::AppPaths;
 
 pub mod archive;
 pub mod catalog;

@@ -3,7 +3,7 @@ use sqlx::{Row, SqlitePool};
 
 use crate::spaces::db;
 
-pub(super) async fn resume(pool: &SqlitePool) -> Result<(), String> {
+pub(crate) async fn resume(pool: &SqlitePool) -> Result<(), String> {
     let rows = sqlx::query("SELECT s.id,s.run_id,s.output,s.wait_reason FROM spaces_run_steps s JOIN spaces_runs r ON r.id=s.run_id WHERE s.state='waiting' AND r.state IN ('queued','running','waiting') AND r.cancel_requested_at IS NULL AND r.pause_requested_at IS NULL AND r.completed_at IS NULL")
         .fetch_all(pool).await.map_err(db::sql_error)?;
     for row in rows {

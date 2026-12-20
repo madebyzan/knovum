@@ -14,7 +14,7 @@ use crate::{
         },
     },
 };
-use knovum_media::media::{
+use knovum_media::{
     speech_jobs,
     voice_contracts::{PrepareVoiceReferenceRequest, PreparedVoiceReference},
 };

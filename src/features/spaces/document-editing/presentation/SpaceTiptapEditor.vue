@@ -4,7 +4,7 @@ import { provide, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useCitationHover } from "../../canvas/host/citations/use-citation-hover";
-import type { MathEditTarget } from "../../rich-text/tiptap-math";
+import type { MathEditTarget } from "../../rich-text/tiptap-math-rules";
 import { convertSelectionToInlineMath } from "../../rich-text/tiptap-math-rules";
 import SpaceEditorProblem from "../../session/presentation/SpaceEditorProblem.vue";
 import { classifyReadableSource } from "../../session/source-reader-target";

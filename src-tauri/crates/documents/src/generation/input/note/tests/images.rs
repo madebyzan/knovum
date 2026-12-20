@@ -130,8 +130,7 @@ impl ImageFixture {
         Self {
             source: DocumentFileSource {
                 title: String::new(),
-                source_revision: knovum_foundation_core::file_revision::content_revision(&path)
-                    .unwrap(),
+                source_revision: knovum_foundation::file_revision::content_revision(&path).unwrap(),
                 path,
             },
         }

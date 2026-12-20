@@ -89,7 +89,12 @@ pub(super) fn render(source: &PdfSource, format: DocumentFormat) -> Result<Vec<u
             return Err("PDF conversion text exceeds 4 MiB".into());
         }
         if let Some(visuals) = &mut visuals {
-            elements.extend(visuals.page(number, scanned)?);
+            let mode = if scanned {
+                visuals::PdfPageMode::ScannedFullPage
+            } else {
+                visuals::PdfPageMode::TextAndFigures
+            };
+            elements.extend(visuals.page(number, mode)?);
         }
         ir.sections.push(Section {
             elements,

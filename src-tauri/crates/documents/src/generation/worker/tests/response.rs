@@ -22,7 +22,7 @@ async fn accepts_exact_binary_content_and_requires_eof() {
     trailing.push(0);
     assert_eq!(
         read_response(trailing.as_slice()).await.unwrap_err().code,
-        knovum_foundation_core::app_error::AppErrorCode::DocumentWorkerFailed
+        knovum_foundation::app_error::AppErrorCode::DocumentWorkerFailed
     );
 }
 
@@ -39,7 +39,7 @@ async fn rejects_unknown_fields_versions_and_oversized_output_before_reading_it(
                 .await
                 .unwrap_err()
                 .code,
-            knovum_foundation_core::app_error::AppErrorCode::DocumentWorkerFailed
+            knovum_foundation::app_error::AppErrorCode::DocumentWorkerFailed
         );
     }
 }
@@ -63,7 +63,7 @@ async fn rendering_failure_remains_distinct_from_protocol_failure() {
         .unwrap_err();
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::DocumentRenderFailed
+        knovum_foundation::app_error::AppErrorCode::DocumentRenderFailed
     );
     assert_eq!(error.message, "Unsupported document content");
 }

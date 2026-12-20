@@ -1,7 +1,7 @@
 mod grant;
 mod scope;
 
-use knovum_foundation_core::clock;
+use knovum_foundation::clock;
 use sqlx::SqlitePool;
 
 pub use grant::{create_grant, delete_unreferenced_application_grants, load_grant};

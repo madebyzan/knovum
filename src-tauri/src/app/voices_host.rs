@@ -7,7 +7,7 @@ use crate::{
     spaces::{speech_studio::voice_candidates::commands as candidate_commands, voice_library},
     voices::host::{BoxFuture, VoicesHost},
 };
-use knovum_media::media::{
+use knovum_media::{
     speech_voice::{
         CreatePresetVoiceRequest, PreviewVoiceRequest, SpeechAudioOutput, SpeechGenerationProgress,
         SpeechPreviewAudioChunk, VoiceLibraryRevision,

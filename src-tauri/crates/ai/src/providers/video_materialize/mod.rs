@@ -10,7 +10,7 @@ use crate::{
     },
     transport::SecurityContext,
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub async fn materialize(
     adapter: &dyn VideoGenerationCapability,
@@ -39,7 +39,7 @@ pub async fn materialize(
         }
         if started_at.elapsed() >= max_duration {
             return Err(AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 format!("Video generation timed out after 60 minutes (operation: {operation_id})"),
             ));
         }
@@ -77,7 +77,7 @@ pub async fn materialize(
             }
             VideoGenerationStatus::Failed { error_message } => {
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     error_message,
                 ));
             }

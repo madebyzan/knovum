@@ -3,8 +3,7 @@ pub(super) mod note;
 pub(super) mod office;
 mod pdf;
 
-use std::path::PathBuf;
-
+pub use super::document::DocumentFileSource;
 use super::{document::DocumentSource, DocumentFormat};
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -19,14 +18,6 @@ pub enum DocumentInput {
     Note(super::document::NoteSource),
     File(DocumentFileSource),
     Pdf(pdf::PdfSource),
-}
-
-#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct DocumentFileSource {
-    pub title: String,
-    pub path: PathBuf,
-    pub source_revision: String,
 }
 
 impl DocumentInput {

@@ -4,7 +4,7 @@ use super::super::{
     database, mcp,
 };
 use crate::ExtensionRuntime;
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 use sqlx::SqlitePool;
 pub async fn create_mcp_server(
     app: ExtensionRuntime,
@@ -20,8 +20,8 @@ async fn create(
     pool: &SqlitePool,
     mut definition: ConnectorDefinition,
 ) -> Result<McpConnection, String> {
-    super::definition_commands::validate(&definition)?;
-    super::definition_commands::initialize(&mut definition);
+    super::definitions::validate(&definition)?;
+    super::definitions::initialize(&mut definition);
     let mut tx = pool.begin().await.map_err(|error| error.to_string())?;
     definitions::replace_on(&mut tx, &definition, None).await?;
     let connection = mcp::connections::create_on(&mut tx, definition.id, definition.name).await?;

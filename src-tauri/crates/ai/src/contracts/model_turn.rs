@@ -4,7 +4,7 @@ use serde_json::Value;
 use ts_rs::TS;
 
 use super::SecurityContext;
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
 #[ts(export_to = "ai/")]

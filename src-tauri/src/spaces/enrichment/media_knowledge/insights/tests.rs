@@ -6,12 +6,12 @@ async fn agent_only_chapters_preserve_transcript_and_domain_timestamps() {
     let knowledge = crate::spaces::test_fixtures::media_knowledge_fixture(
         "source",
         vec![
-            knovum_media::media::transcript::TranscriptSegment {
+            knovum_media::transcript::TranscriptSegment {
                 start_ms: 0,
                 end_ms: 2000,
                 text: "First".into(),
             },
-            knovum_media::media::transcript::TranscriptSegment {
+            knovum_media::transcript::TranscriptSegment {
                 start_ms: 2000,
                 end_ms: 4000,
                 text: "Second".into(),

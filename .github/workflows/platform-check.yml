@@ -15,7 +15,6 @@ on:
         options:
           - windows-2025
           - macos-15
-          - macos-15-intel
       gates:
         description: Desktop gates to run
         type: choice

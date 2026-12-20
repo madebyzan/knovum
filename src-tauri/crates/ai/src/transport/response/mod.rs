@@ -1,6 +1,6 @@
 use serde::de::DeserializeOwned;
 
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub const MAX_IMAGE_BYTES: usize = 64 * 1024 * 1024;
 pub const MAX_IMAGE_JSON_BYTES: usize = 96 * 1024 * 1024;
@@ -30,7 +30,7 @@ pub async fn read_json<T: DeserializeOwned>(
     let bytes = read_bytes(response, limit).await?;
     serde_json::from_slice(&bytes).map_err(|error| {
         AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             error.to_string(),
         )
     })
@@ -52,13 +52,13 @@ pub fn provider_error(error: reqwest::Error) -> AppError {
 /// the transport message and exposes no redaction hook, so its own rendering is all that remains.
 pub fn provider_failure(error: impl std::fmt::Display) -> AppError {
     AppError::new(
-        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
         error.to_string(),
     )
 }
 fn limit_error() -> AppError {
     AppError::new(
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
         "Provider response exceeded its resource limit",
     )
 }
@@ -70,7 +70,7 @@ pub async fn read_text(response: reqwest::Response) -> AppResult<String> {
     let bytes = read_bytes(response, MAX_CONTROL_JSON_BYTES).await?;
     String::from_utf8(bytes).map_err(|error| {
         AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             error.to_string(),
         )
     })
@@ -89,7 +89,7 @@ pub fn decode_base64(encoded: &str, limit: usize) -> AppResult<Vec<u8>> {
         .decode(encoded)
         .map_err(|error| {
             AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                 error.to_string(),
             )
         })?;
@@ -102,18 +102,18 @@ pub fn decode_base64(encoded: &str, limit: usize) -> AppResult<Vec<u8>> {
 pub async fn download_image(url: &str) -> AppResult<Vec<u8>> {
     let url = reqwest::Url::parse(url).map_err(|error| {
         AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             error.to_string(),
         )
     })?;
-    let response = knovum_local_http::public_network::resource_response(
+    let response = knovum_outbound_http::public_network::resource_response(
         url,
         reqwest::header::HeaderMap::new(),
     )
     .await
     .map_err(|error| {
         AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+            knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
             error,
         )
     })?;

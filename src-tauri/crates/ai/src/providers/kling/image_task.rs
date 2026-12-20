@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use crate::transport::{http_client, response, SecurityContext};
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub(super) async fn poll(
     ctx: &SecurityContext,
@@ -18,7 +18,7 @@ pub(super) async fn poll(
     loop {
         if started_at.elapsed() >= Duration::from_secs(180) {
             return Err(AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 format!("Kling image task timed out (task_id: {task_id})"),
             ));
         }
@@ -34,7 +34,7 @@ pub(super) async fn poll(
             .map_err(response::provider_error)?;
         if !image_download.status().is_success() {
             return Err(AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 response::read_text(image_download).await?,
             ));
         }
@@ -42,7 +42,7 @@ pub(super) async fn poll(
             response::read_json(image_download, response::MAX_CONTROL_JSON_BYTES).await?;
         if body["code"].as_i64().is_some_and(|code| code != 0) {
             return Err(AppError::new(
-                knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                 body["message"]
                     .as_str()
                     .unwrap_or("Kling image task failed"),
@@ -54,7 +54,7 @@ pub(super) async fn poll(
                     .as_str()
                     .ok_or_else(|| {
                         AppError::new(
-                            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                             "Kling returned no image URL",
                         )
                     })?;
@@ -62,7 +62,7 @@ pub(super) async fn poll(
             }
             Some("failed") => {
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     body["data"]["task_status_msg"]
                         .as_str()
                         .unwrap_or("Kling image task failed"),
@@ -71,7 +71,7 @@ pub(super) async fn poll(
             Some("submitted" | "processing") => {}
             _ => {
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                    knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                     "Kling returned an unknown image task status",
                 ));
             }

@@ -1,8 +1,8 @@
 use std::{path::PathBuf, sync::Arc};
 
-use knovum_foundation_core::{
+use knovum_foundation::{
     app_paths::AppPaths,
-    host_services::{ExternalOpener, MaintenanceGate},
+    host_ports::{ExternalOpener, MaintenanceGate},
     settings_store::SettingsStore,
 };
 use tauri::{AppHandle, Manager, Runtime, Wry};

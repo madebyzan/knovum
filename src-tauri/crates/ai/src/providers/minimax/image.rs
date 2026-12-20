@@ -2,14 +2,14 @@ use futures::future::BoxFuture;
 use serde_json::{json, Value};
 use tokio_util::sync::CancellationToken;
 
-use super::{base_resp, endpoint};
+use super::{endpoint, response_status};
 use crate::{
     contracts::{
         GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageInputMode, MediaForm,
     },
     transport::{http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// MiniMax `image-01` and `image-01-live`: a synchronous generation that answers
 /// with a URL to download.
@@ -47,7 +47,7 @@ impl ImageGenerationCapability for MiniMaxImageAdapter {
             let generation: Value =
                 response::read_json(generation_response, response::MAX_CONTROL_JSON_BYTES).await?;
             if let Some(rejection) =
-                base_resp::rejection(&generation, "MiniMax image generation failed")
+                response_status::rejection(&generation, "MiniMax image generation failed")
             {
                 return Err(rejection);
             }
@@ -58,7 +58,7 @@ impl ImageGenerationCapability for MiniMaxImageAdapter {
                 .as_array()
                 .and_then(|image_urls| image_urls.last())
                 .and_then(Value::as_str)
-                .ok_or_else(|| base_resp::unexpected("MiniMax returned no image URL"))?;
+                .ok_or_else(|| response_status::unexpected("MiniMax returned no image URL"))?;
 
             let image_bytes = response::download_image(image_url).await?;
             Ok(GeneratedImage {

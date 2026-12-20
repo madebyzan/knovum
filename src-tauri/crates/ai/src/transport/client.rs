@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 use std::time::Duration;
 
 fn base_builder() -> reqwest::ClientBuilder {
-    knovum_local_http::http::client_builder()
+    knovum_outbound_http::client::client_builder()
         .pool_max_idle_per_host(10)
         .pool_idle_timeout(Duration::from_secs(60))
         .tcp_keepalive(Duration::from_secs(30))
@@ -11,7 +11,7 @@ fn base_builder() -> reqwest::ClientBuilder {
             if attempt.previous().len() >= 5 {
                 attempt.error("AI endpoint exceeded the redirect limit")
             } else if attempt.previous().first().is_some_and(|origin| {
-                knovum_local_http::public_network::same_origin(origin, attempt.url())
+                knovum_outbound_http::public_network::same_origin(origin, attempt.url())
             }) {
                 attempt.follow()
             } else {

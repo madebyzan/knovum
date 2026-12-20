@@ -74,7 +74,7 @@ pub async fn start(
     let snapshot_id = extensions.id.clone();
     let started = async {
         catalog.extend(&extensions)?;
-        let ids = identity::TaskIds::new(&request);
+        let ids = crate::spaces::conversations::contracts::TaskIds::new(&request);
         let now = crate::foundation::clock::unix_time_millis()?;
         let grant = identity::grant(&request, &ids, now);
         let messages = vec![

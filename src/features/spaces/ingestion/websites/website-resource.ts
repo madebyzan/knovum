@@ -5,8 +5,8 @@ import { z } from "zod";
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
 import { truncateUtf16 } from "../../model/text";
 import { htmlHeadMetadata } from "./html-head-tags";
-import type { SpaceWebsiteMetadata, SpaceWebsiteSection } from "./metadata";
 import { normalizeSpaceUrl, websiteDefaultTitle } from "./url";
+import type { SpaceWebsiteMetadata, SpaceWebsiteSection } from "./website-preview";
 
 const WEB_DOCUMENT_KINDS = ["html", "json", "xml", "text"] as const;
 type WebDocumentKind = (typeof WEB_DOCUMENT_KINDS)[number];

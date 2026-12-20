@@ -76,7 +76,7 @@ pub async fn transcription_execution_profile(
         return Err("cancelled".into());
     }
     if let Some(variant) = model.qwen3_asr_variant() {
-        let runtime = knovum_foundation_core::blocking::run({
+        let runtime = knovum_foundation::blocking::run({
             let app = app.clone();
             move || knovum_local_resources::runtimes::inference::resolve(app.paths())
         })

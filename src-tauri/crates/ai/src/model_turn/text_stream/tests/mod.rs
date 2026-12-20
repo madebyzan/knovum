@@ -43,7 +43,7 @@ async fn partial_text_then_eof_is_not_success() {
         .expect_err("unexpected EOF");
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse
     );
     assert!(frames.next().await.is_none());
 }
@@ -76,7 +76,7 @@ async fn partial_text_then_cancel_is_not_success() {
         .expect_err("cancelled");
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::Cancelled
+        knovum_foundation::app_error::AppErrorCode::Cancelled
     );
     assert!(frames.next().await.is_none());
 }
@@ -127,7 +127,7 @@ async fn oversized_output_fails_without_publishing_the_oversized_chunk() {
         .expect_err("oversized output");
     assert_eq!(
         error.code,
-        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse
+        knovum_foundation::app_error::AppErrorCode::InvalidResponse
     );
     assert!(error.message.contains("8 MiB"));
     assert!(frames.next().await.is_none());

@@ -11,7 +11,7 @@ fn main() {
         println!("cargo:rustc-cfg=knovum_supported_desktop");
     }
 
-    std::env::var_os("DEP_KNOVUM_MEDIA_LIBRARIES_DIRECTORY")
+    std::env::var_os("DEP_KNOVUM_MEDIA_RUNTIME_DIRECTORY")
         .expect("Cargo must prepare qualified FFmpeg");
 
     embed_inference_manifest();
@@ -19,7 +19,7 @@ fn main() {
 
 fn embed_inference_manifest() {
     let directory = PathBuf::from(
-        std::env::var_os("DEP_KNOVUM_INFERENCE_LIBRARIES_DIRECTORY")
+        std::env::var_os("DEP_KNOVUM_INFERENCE_RUNTIME_DIRECTORY")
             .expect("Cargo must build the compiled inference dependency"),
     );
     let path = if std::env::var_os("CARGO_CFG_DEBUG_ASSERTIONS").is_some() {

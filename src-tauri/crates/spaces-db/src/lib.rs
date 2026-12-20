@@ -1,11 +1,11 @@
 pub mod authorization;
 
-use knovum_foundation_core::{app_paths::AppPaths, host_services::MaintenanceGate};
+use knovum_foundation::{app_paths::AppPaths, host_ports::MaintenanceGate};
 use sqlx::{Sqlite, SqlitePool, Transaction};
 use tokio::sync::OnceCell;
 
 static SPACE_DATABASE: OnceCell<SqlitePool> = OnceCell::const_new();
-static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!("../../src/spaces/db/migrations");
+static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!("./migrations");
 
 pub fn migrator() -> &'static sqlx::migrate::Migrator {
     &MIGRATOR

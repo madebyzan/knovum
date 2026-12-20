@@ -31,7 +31,7 @@ pub(super) fn render(
     format: DocumentFormat,
     title: &str,
 ) -> Result<Vec<u8>, String> {
-    super::input::office::validation::validate(&ir, format)?;
+    super::ir_validation::validate(&ir, format)?;
     xml::reset_truncated_subtrees();
     let output = match format {
         DocumentFormat::Docx => {

@@ -7,7 +7,7 @@ use super::super::{
     contracts::PluginSource,
 };
 pub(super) use archive::read_bounded;
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 use std::path::Path;
 use tokio_util::sync::CancellationToken;
 
@@ -21,7 +21,7 @@ pub(crate) async fn read(
         PluginSource::Directory { path } => {
             let path = path.clone();
             let cancellation = cancellation.clone();
-            let files = knovum_foundation_core::blocking::run(move || {
+            let files = knovum_foundation::blocking::run(move || {
                 directory_files(Path::new(&path), &cancellation)
             })
             .await?;
@@ -31,7 +31,7 @@ pub(crate) async fn read(
         PluginSource::Zip { path } => {
             let path = path.clone();
             let cancellation = cancellation.clone();
-            knovum_foundation_core::blocking::run(move || {
+            knovum_foundation::blocking::run(move || {
                 archive::read_file(Path::new(&path), &cancellation)
             })
             .await
@@ -43,10 +43,9 @@ pub(crate) async fn read(
                 return Err("package-download-digest-mismatch".into());
             }
             let cancellation = cancellation.clone();
-            let files = knovum_foundation_core::blocking::run(move || {
-                archive::extract(bytes, &cancellation)
-            })
-            .await?;
+            let files =
+                knovum_foundation::blocking::run(move || archive::extract(bytes, &cancellation))
+                    .await?;
             Ok((files, digest))
         }
         PluginSource::Git {
@@ -58,7 +57,7 @@ pub(crate) async fn read(
             let (url, reference, subdirectory) =
                 (parsed.to_string(), reference.clone(), subdirectory.clone());
             let cancellation = cancellation.clone();
-            knovum_foundation_core::blocking::run(move || {
+            knovum_foundation::blocking::run(move || {
                 git::read(&url, &reference, &subdirectory, addresses, cancellation)
             })
             .await

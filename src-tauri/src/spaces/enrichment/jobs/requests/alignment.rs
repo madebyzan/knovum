@@ -72,7 +72,7 @@ async fn request_media_alignment_impl(
     let revision =
         super::super::revision::expected_revision(&data, EnrichmentJobType::AlignMediaTranscript)?
             .ok_or("Media source is not ready for alignment")?;
-    let transcript: knovum_media::media::transcript::MediaTranscript =
+    let transcript: knovum_media::transcript::MediaTranscript =
         serde_json::from_value(data["mediaKnowledge"]["transcript"].clone())
             .map_err(|error| AppError::invalid(format!("Media transcript is invalid: {error}")))?;
     if transcript.revision != expected_revision || transcript.source_revision != revision {

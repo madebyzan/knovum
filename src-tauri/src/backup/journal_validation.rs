@@ -27,6 +27,8 @@ pub fn validate(paths: &AppPaths, journal: &Journal) -> Result<(), String> {
             .to_string_lossy();
         let excluded = name == "secrets.db"
             || name.starts_with("secrets.db-")
+            || name == "local_gateway.db"
+            || name.starts_with("local_gateway.db-")
             || name == "knowledge-retrieval.lance"
             || name == "checkpoints.sqlite"
             || name.starts_with("checkpoints.sqlite-")
@@ -47,7 +49,13 @@ pub fn validate(paths: &AppPaths, journal: &Journal) -> Result<(), String> {
 
 fn allowed_targets(paths: &AppPaths) -> HashSet<PathBuf> {
     let mut allowed = HashSet::new();
-    for name in ["spaces.db", "extensions.db", "ai-usage.db", "secrets.db"] {
+    for name in [
+        "spaces.db",
+        "extensions.db",
+        "ai-usage.db",
+        "secrets.db",
+        "local_gateway.db",
+    ] {
         let database = paths.config.join(name);
         allowed.extend([
             database.clone(),

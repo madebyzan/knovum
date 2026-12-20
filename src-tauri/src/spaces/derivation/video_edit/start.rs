@@ -4,7 +4,8 @@ use tauri::AppHandle;
 use super::{fonts, validate_project, RenderVideoEditRequest, VideoEditProject};
 use crate::spaces::{
     db,
-    derivation::{inputs, pending_output, relations},
+    derivation::{inputs, pending_output},
+    knowledge::relations::store as relations,
 };
 
 pub(super) struct VideoEditSource {
@@ -65,9 +66,9 @@ pub(super) async fn start(
             },
             source_revision: &asset.source_revision,
             revision_basis: if asset.node_id == request.source_node_id {
-                inputs::RevisionBasis::Rendered
+                crate::spaces::knowledge::input_revision::RevisionBasis::Rendered
             } else {
-                inputs::RevisionBasis::Asset
+                crate::spaces::knowledge::input_revision::RevisionBasis::Asset
             },
         })
         .collect::<Vec<_>>();

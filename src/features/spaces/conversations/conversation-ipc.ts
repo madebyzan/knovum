@@ -18,7 +18,7 @@ export function loadConversationDraft(
   spaceId: string,
   conversationId: string,
 ): Promise<ConversationDraft | null> {
-  return invokeCommand("plugin:spaces|load_conversation_draft", { spaceId, conversationId });
+  return invokeCommand("plugin:spaces|get_conversation_draft", { spaceId, conversationId });
 }
 
 export function saveConversationDraft(request: SaveConversationDraftRequest): Promise<ConversationDraft> {

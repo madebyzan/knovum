@@ -42,7 +42,7 @@ pub enum AgentSessionUpdate {
 }
 
 pub type AgentUpdateHandler = std::sync::Arc<
-    dyn Fn(AgentSessionUpdate) -> knovum_foundation_core::app_error::AppResult<()> + Send + Sync,
+    dyn Fn(AgentSessionUpdate) -> knovum_foundation::app_error::AppResult<()> + Send + Sync,
 >;
 
 pub(super) async fn receive_message(

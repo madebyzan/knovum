@@ -72,7 +72,7 @@ pub(super) async fn link_derives_from(
     let mut linked: HashSet<String> = existing.into_iter().collect();
     for source_id in embedded_node_ids {
         if source_id != node_id && linked.insert(source_id.clone()) {
-            crate::spaces::derivation::relations::derives_from(
+            crate::spaces::knowledge::relations::store::derives_from(
                 tx,
                 space_id,
                 node_id,
@@ -85,7 +85,7 @@ pub(super) async fn link_derives_from(
     }
     for source_id in cited_node_ids {
         if source_id != node_id && linked.insert(source_id.clone()) {
-            crate::spaces::derivation::relations::derives_from(
+            crate::spaces::knowledge::relations::store::derives_from(
                 tx,
                 space_id,
                 node_id,

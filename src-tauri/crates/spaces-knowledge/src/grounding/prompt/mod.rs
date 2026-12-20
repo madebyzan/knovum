@@ -23,16 +23,22 @@ pub fn select_sources(candidates: Vec<Value>) -> Result<Vec<Value>, String> {
     Ok(candidates)
 }
 
-pub fn format_sources(sources: &[Value], include_space: bool) -> Result<String, String> {
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SourcePromptScope {
+    SingleSpace,
+    MultiSpace,
+}
+
+pub fn format_sources(sources: &[Value], scope: SourcePromptScope) -> Result<String, String> {
     sources
         .iter()
         .enumerate()
-        .map(|(index, source)| format_source(index + 1, source, include_space))
+        .map(|(index, source)| format_source(index + 1, source, scope))
         .collect::<Result<Vec<_>, String>>()
         .map(|items| items.join("\n\n"))
 }
 
-fn format_source(index: usize, source: &Value, include_space: bool) -> Result<String, String> {
+fn format_source(index: usize, source: &Value, scope: SourcePromptScope) -> Result<String, String> {
     let text = source
         .get("text")
         .and_then(Value::as_str)
@@ -42,7 +48,7 @@ fn format_source(index: usize, source: &Value, include_space: bool) -> Result<St
     let _ = write!(attrs, "cite=\"C{index}\" title=\"");
     push_xml_attr(&mut attrs, title);
     attrs.push('"');
-    if include_space {
+    if matches!(scope, SourcePromptScope::MultiSpace) {
         if let Some(space) = non_empty_str(source, "spaceTitle") {
             append_xml_attr(&mut attrs, "space", space);
         }

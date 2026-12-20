@@ -16,7 +16,7 @@ use crate::{
     providers::dashscope::protocol::{self, WanOutput},
     transport::{http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub struct QianwenAiVideoAdapter;
 
@@ -103,7 +103,7 @@ fn parse_video_status(output: WanOutput) -> AppResult<VideoGenerationStatus> {
         "SUCCEEDED" => {
             let video_url = output.video_url.ok_or_else(|| {
                 AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::EmptyResponse,
+                    knovum_foundation::app_error::AppErrorCode::EmptyResponse,
                     "Qianwen AI video task succeeded without a video URL",
                 )
             })?;
@@ -121,14 +121,14 @@ fn video_api_error(code: Option<String>, message: Option<String>) -> AppError {
     let code = code.as_deref().unwrap_or("unknown");
     let message = message.as_deref().unwrap_or("request failed");
     AppError::new(
-        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
         format!("Qianwen AI video generation failed: {code} - {message}"),
     )
 }
 
 fn transport_error(error: impl std::fmt::Display) -> AppError {
     AppError::new(
-        knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
         error.to_string(),
     )
 }

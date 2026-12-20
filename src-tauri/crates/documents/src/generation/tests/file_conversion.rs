@@ -23,8 +23,7 @@ impl DocumentFileFixture {
         std::fs::write(&path, bytes).unwrap();
         Self(DocumentFileSource {
             title: "Report <&>".into(),
-            source_revision: knovum_foundation_core::file_revision::content_revision(&path)
-                .unwrap(),
+            source_revision: knovum_foundation::file_revision::content_revision(&path).unwrap(),
             path,
         })
     }

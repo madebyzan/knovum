@@ -51,7 +51,8 @@ pub(crate) async fn upsert_embeddings(
     embeddings: Vec<KnowledgeEmbeddingInput>,
 ) -> Result<usize, PublishError> {
     let pool = runtime.pool().await?;
-    let index = KnowledgeVectorIndex::connect_cached(runtime.paths()).await?;
+    let index =
+        KnowledgeVectorIndex::connect_cached(runtime.paths(), runtime.maintenance_gate()).await?;
     publish_embeddings(pool, &index, embeddings).await
 }
 
@@ -87,7 +88,7 @@ pub(super) async fn publish_embeddings(
     let mut tx = db::begin_write(pool).await?;
     generation::require_writable(&mut tx, &generation).await?;
     if let Err(stale) = verify_chunks_still_current(&mut tx, &chunks).await {
-        let now = knovum_foundation_core::clock::unix_time_millis()?;
+        let now = knovum_foundation::clock::unix_time_millis()?;
         let mut nodes_by_space: std::collections::BTreeMap<&str, Vec<String>> =
             std::collections::BTreeMap::new();
         for chunk in &chunks {

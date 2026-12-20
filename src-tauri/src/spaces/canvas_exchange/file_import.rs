@@ -101,7 +101,7 @@ pub(super) async fn import(
     match outcome {
         Ok(import_receipt) => Ok(import_receipt),
         Err(cause) => {
-            crate::spaces::assets::commands::remove_assets(app, acquired)
+            crate::spaces::assets::commands::delete_assets(app, acquired)
                 .await
                 .map_err(|error| {
                     format!("JSON Canvas import failed: {cause}; asset cleanup failed: {error}")

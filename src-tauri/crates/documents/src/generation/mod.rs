@@ -3,6 +3,7 @@ pub(crate) mod docx;
 mod html;
 pub mod images;
 pub mod input;
+mod ir_validation;
 mod links;
 mod markdown;
 pub(crate) mod math;

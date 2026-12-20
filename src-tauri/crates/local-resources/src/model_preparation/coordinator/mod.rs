@@ -6,7 +6,7 @@ use std::{
     },
 };
 
-use knovum_foundation_core::app_paths::AppPaths;
+use knovum_foundation::app_paths::AppPaths;
 use tokio::sync::watch;
 use tokio_util::sync::CancellationToken;
 

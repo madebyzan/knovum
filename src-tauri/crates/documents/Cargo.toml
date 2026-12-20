@@ -1,13 +1,13 @@
 [package]
 name = "knovum-documents"
-version = "0.1.0"
+version.workspace = true
 publish = false
 license.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-knovum-foundation-core = { workspace = true }
+knovum-foundation = { workspace = true }
 base64 = { workspace = true }
 docx-rs = { version = "=0.4.22", default-features = false, features = ["image"] }
 fontdb = { workspace = true }
@@ -55,7 +55,7 @@ objc2-core-graphics = { version = "=0.3.2", default-features = false, features =
 
 [target.'cfg(target_os = "windows")'.dependencies]
 dunce = { workspace = true }
-windows = { version = "0.62.2", features = [
+windows = { workspace = true, features = [
   "Data_Pdf",
   "Foundation",
   "Storage",

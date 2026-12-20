@@ -12,9 +12,9 @@ use knovum_ai::{
     tasks::completion::{TaskCompletionOutput, TaskExecutor, TaskInput},
 };
 use knovum_external_agents::ExternalAgentKind;
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 use knovum_inference_contracts::speech_wire::{SpeechTranscriptArtifact, SpeechTranscriptSegment};
-use knovum_media::media::transcript::{self, TranscriptProvenance, TranscriptSegment};
+use knovum_media::transcript::{self, TranscriptProvenance, TranscriptSegment};
 use serde_json::{json, Value};
 use tokio_util::sync::CancellationToken;
 

@@ -1,6 +1,6 @@
 use docx_rs::{Docx, RunFonts, Style, StyleType};
 
-use knovum_foundation_core::system_font::SYSTEM_SANS_FAMILY;
+use knovum_foundation::system_font::SYSTEM_SANS_FAMILY;
 
 pub(super) fn document() -> Docx {
     let normal = Style::new("KnovumBody", StyleType::Paragraph)

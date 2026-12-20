@@ -6,7 +6,7 @@ use std::{
 use tokio::sync::{Mutex as AsyncMutex, OwnedMutexGuard};
 use tokio_util::sync::CancellationToken;
 
-use knovum_foundation_core::job_registry::{JobLease, JobRegistry};
+use knovum_foundation::job_registry::{JobLease, JobRegistry};
 
 /// Indexing a Space is identified by the Space, not by the press that asked for it.
 ///

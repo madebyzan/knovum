@@ -7,7 +7,7 @@ use crate::{
         speech_studio::{asset_publication, voice_assets, voice_candidates},
     },
 };
-use knovum_media::media::{
+use knovum_media::{
     speech_voice::VoiceLibraryRevision,
     voice_contracts::{CreateCandidateVoiceRequest, VoiceCandidateStatus},
 };

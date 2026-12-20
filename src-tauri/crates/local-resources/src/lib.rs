@@ -3,11 +3,11 @@ use std::{path::PathBuf, sync::Arc, time::Duration};
 // Release builds consume these supplier crates via `build.rs` Cargo `links` metadata
 // (`DEP_KNOVUM_*_DIRECTORY`) without embedding build-host paths into the binary.
 #[cfg(not(debug_assertions))]
-use knovum_inference_libraries as _;
+use knovum_inference_runtime as _;
 #[cfg(not(debug_assertions))]
-use knovum_media_libraries as _;
+use knovum_media_runtime as _;
 
-use knovum_foundation_core::{
+use knovum_foundation::{
     app_error::{AppError, AppErrorCode},
     app_paths::AppPaths,
     settings_store::SettingsStore,
@@ -81,7 +81,7 @@ pub fn inventory(
 ) -> Result<LocalResourceInventory, String> {
     runtimes::inference::resolve(paths)?;
     Ok(LocalResourceInventory {
-        platform: knovum_foundation_core::platform_dir::platform_directory(),
+        platform: knovum_foundation::platform_dir::platform_directory(),
         ffmpeg: tool_status_from_path(tools::resolve_ffmpeg(paths)?),
         yt_dlp: tool_status_from_path(tools::resolve_yt_dlp(paths)?),
         deno: tool_status_from_path(tools::resolve_deno(paths)?),
@@ -194,7 +194,7 @@ pub async fn remove_model(
             "Select another transcription model before removing the active model",
         ));
     }
-    knovum_foundation_core::blocking::run(move || remove_snapshot(paths.as_ref(), model)).await?;
+    knovum_foundation::blocking::run(move || remove_snapshot(paths.as_ref(), model)).await?;
     drop(usage);
     Ok(())
 }

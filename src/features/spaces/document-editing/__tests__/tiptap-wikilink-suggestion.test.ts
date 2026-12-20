@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildUniqueWikiLinkTitleIndex } from "../../model/knowledge/wikilink-target";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
-import { buildWikiLinkSuggestionItems, parseWikiLinkSuggestionQuery } from "../tiptap-wikilink-suggestion";
+import { buildWikiLinkSuggestionItems, parseWikiLinkSuggestionQuery } from "../wikilink-suggestion-options";
 
 function markdownNode(id: string, title: string): SpaceCanvasNode {
   return {

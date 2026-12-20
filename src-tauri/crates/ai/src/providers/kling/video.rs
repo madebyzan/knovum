@@ -10,7 +10,7 @@ use crate::{
     },
     transport::{http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// Kling's `/v1/videos` tasks. The adapter names no limits: a task arrives
 /// already checked against the model's spec, with its pictures delivered in the
@@ -42,7 +42,7 @@ impl VideoGenerationCapability for KlingVideoAdapter {
                 .map_err(response::provider_error)?;
             if !submission_response.status().is_success() {
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     response::read_text(submission_response).await?,
                 ));
             }
@@ -83,7 +83,7 @@ impl VideoGenerationCapability for KlingVideoAdapter {
                 .map_err(response::provider_error)?;
             if !query_response.status().is_success() {
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     response::read_text(query_response).await?,
                 ));
             }
@@ -92,7 +92,7 @@ impl VideoGenerationCapability for KlingVideoAdapter {
                 response::read_json(query_response, response::MAX_CONTROL_JSON_BYTES).await?;
             if payload["code"].as_i64().unwrap_or_default() != 0 {
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     payload["message"]
                         .as_str()
                         .unwrap_or("Kling video task query failed"),
@@ -127,7 +127,7 @@ fn parse_status(status: &str, payload: &Value) -> AppResult<VideoGenerationStatu
                 .as_str()
                 .ok_or_else(|| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                         "No video URL in Kling response",
                     )
                 })?
@@ -143,7 +143,7 @@ fn parse_status(status: &str, payload: &Value) -> AppResult<VideoGenerationStatu
         "submitted" => Ok(VideoGenerationStatus::Pending { progress_pct: None }),
         "processing" => Ok(VideoGenerationStatus::Processing { progress_pct: None }),
         _ => Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             "Kling returned an unknown video task status",
         )),
     }

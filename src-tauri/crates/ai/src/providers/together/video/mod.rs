@@ -12,7 +12,7 @@ use crate::{
     },
     transport::{http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub(super) mod request;
 
@@ -65,13 +65,13 @@ impl VideoGenerationCapability for TogetherVideoAdapter {
             // code (`unsupportedParameter` among them) names what was refused.
             if let Some(error) = job.error {
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     error.message.unwrap_or_else(|| "Submit failed".to_string()),
                 ));
             }
             let task_id = job.id.ok_or_else(|| {
                 AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                    knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                     "Together returned no task ID",
                 )
             })?;
@@ -132,7 +132,7 @@ pub(super) fn parse_status(job: TogetherVideoJob) -> AppResult<VideoGenerationSt
                 .and_then(|outputs| outputs.video_url)
                 .ok_or_else(|| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                         "Together completed with no video URL",
                     )
                 })?;
@@ -147,7 +147,7 @@ pub(super) fn parse_status(job: TogetherVideoJob) -> AppResult<VideoGenerationSt
                 .unwrap_or_else(|| format!("Together video task {status} ended without a video")),
         }),
         unknown => Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
             format!("Together returned an unknown video task status: {unknown}"),
         )),
     }

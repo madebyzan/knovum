@@ -67,7 +67,7 @@ async fn recover_task(
         attachments: Vec::new(),
         extensions: Default::default(),
     };
-    let ids = super::identity::TaskIds {
+    let ids = crate::spaces::conversations::contracts::TaskIds {
         task_id: task.task_id,
         run_id: task.run_id,
         conversation_id: task.conversation_id,

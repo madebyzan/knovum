@@ -113,7 +113,7 @@ async fn wikilink_sync_preserves_asserted_edges_handles_promotion_restore_and_ba
     tx.commit().await.unwrap();
 
     // Derived wikilink relations exist for n-a -> n-b and n-a -> n-c.
-    let relations = crate::spaces::queries::relations::list_in_transaction(
+    let relations = crate::spaces::knowledge::relations::store::list_in_transaction(
         &mut pool.begin().await.unwrap(),
         "s1",
     )
@@ -168,7 +168,7 @@ async fn wikilink_sync_preserves_asserted_edges_handles_promotion_restore_and_ba
         .unwrap();
     tx.commit().await.unwrap();
 
-    let after_edit = crate::spaces::queries::relations::list_in_transaction(
+    let after_edit = crate::spaces::knowledge::relations::store::list_in_transaction(
         &mut pool.begin().await.unwrap(),
         "s1",
     )
@@ -190,7 +190,7 @@ async fn wikilink_sync_preserves_asserted_edges_handles_promotion_restore_and_ba
     );
     tx.commit().await.unwrap();
 
-    let reprojected = crate::spaces::queries::relations::list_in_transaction(
+    let reprojected = crate::spaces::knowledge::relations::store::list_in_transaction(
         &mut pool.begin().await.unwrap(),
         "s1",
     )

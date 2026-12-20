@@ -12,7 +12,7 @@ use tauri::{ipc::Channel, AppHandle};
 
 use crate::foundation::{app_error::AppError, file_revision::file_hex_digest, subprocess};
 use knovum_local_resources::tools;
-use knovum_media::media::speech_jobs;
+use knovum_media::speech_jobs;
 
 #[derive(Clone, Copy, Serialize, PartialEq, Eq, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]

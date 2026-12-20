@@ -3,8 +3,6 @@ import { extname } from "pathe";
 import { createLruCache } from "../lru-cache";
 import type { CodeTokenSpan } from "./engine";
 
-export type { CodeTokenSpan };
-
 const LANGUAGE_ALIASES: Record<string, string> = {
   js: "javascript",
   mjs: "javascript",

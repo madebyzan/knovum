@@ -2,7 +2,7 @@ use crate::{
     foundation::app_error::AppError,
     spaces::{db, speech_studio::repository},
 };
-use knovum_media::media::{
+use knovum_media::{
     preset_voices,
     speech_voice::{
         parse_synthesis_config, CreatePresetVoiceRequest, VoiceLibraryRevision,

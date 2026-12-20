@@ -105,8 +105,7 @@ pub async fn segment_image(
     let mask_sha256 = output.mask_ref.sha256;
     let reading = {
         let path = mask_path.clone();
-        knovum_foundation_core::blocking::run(move || read_mask(&path, mask_bytes, &mask_sha256))
-            .await
+        knovum_foundation::blocking::run(move || read_mask(&path, mask_bytes, &mask_sha256)).await
     };
     let _ = tokio::fs::remove_file(&mask_path).await;
     match reading {

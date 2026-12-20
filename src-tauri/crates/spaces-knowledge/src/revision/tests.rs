@@ -2,7 +2,7 @@ use super::{apply, authoritative, validate_declared};
 use serde_json::json;
 
 use crate::test_fixtures::media_knowledge_fixture as knowledge_fixture;
-use knovum_media::media::transcript::TranscriptSegment;
+use knovum_media::transcript::TranscriptSegment;
 
 #[test]
 fn integer_and_decimal_json_numbers_share_the_webview_representation() {

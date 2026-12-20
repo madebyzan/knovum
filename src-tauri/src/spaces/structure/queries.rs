@@ -5,7 +5,7 @@ use crate::spaces::db;
 use tauri::{AppHandle, Runtime};
 
 #[tauri::command]
-pub(crate) async fn load_space_edit_snapshot<R: Runtime>(
+pub(crate) async fn get_space_edit_snapshot<R: Runtime>(
     app: AppHandle<R>,
     space_id: String,
 ) -> Result<SpaceEditSnapshotResponse, AppError> {

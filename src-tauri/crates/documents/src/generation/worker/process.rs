@@ -7,7 +7,7 @@ use tokio::{
 use tokio_util::sync::CancellationToken;
 
 use super::protocol;
-use knovum_foundation_core::{
+use knovum_foundation::{
     app_error::{AppError, AppResult},
     subprocess::process_tree::ProcessTree,
 };
@@ -39,7 +39,7 @@ pub(super) async fn run(
     }
     #[cfg(windows)]
     let job =
-        knovum_foundation_core::subprocess::windows_job::WindowsJob::new().map_err(worker_error)?;
+        knovum_foundation::subprocess::windows_job::WindowsJob::new().map_err(worker_error)?;
     let mut child = command.spawn().map_err(worker_error)?;
     let mut tree = match ProcessTree::new(
         &child,
@@ -131,7 +131,7 @@ async fn read_response(mut stream: impl AsyncRead + Unpin) -> AppResult<AppResul
             return Err(worker_error("Document worker output exceeds 64 MiB"))
         }
         protocol::Outcome::Failed { message } => Err(AppError::new(
-            knovum_foundation_core::app_error::AppErrorCode::DocumentRenderFailed,
+            knovum_foundation::app_error::AppErrorCode::DocumentRenderFailed,
             message,
         )),
     };
@@ -144,7 +144,7 @@ async fn read_response(mut stream: impl AsyncRead + Unpin) -> AppResult<AppResul
 
 fn worker_error(error: impl std::fmt::Display) -> AppError {
     AppError::new(
-        knovum_foundation_core::app_error::AppErrorCode::DocumentWorkerFailed,
+        knovum_foundation::app_error::AppErrorCode::DocumentWorkerFailed,
         format!("Document worker failed: {error}"),
     )
 }

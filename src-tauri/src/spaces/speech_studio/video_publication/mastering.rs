@@ -4,13 +4,13 @@
 //! program at about −17 LUFS with beds 6 dB underneath, the conventional dialogue/music balance
 //! for delivered video. The summed premaster is then mastered to the streaming delivery standard:
 //! −16 LUFS integrated with −1.5 dB true-peak headroom for lossy encoding. Both stages use
-//! measured static gains (see [`knovum_media::media::loudness`]) so the mix stays sample-exact.
+//! measured static gains (see [`knovum_media::loudness`]) so the mix stays sample-exact.
 
 use std::{path::Path, process::Command};
 
 use tokio_util::sync::CancellationToken;
 
-use knovum_media::media::loudness::LoudnessTarget;
+use knovum_media::loudness::LoudnessTarget;
 
 /// The synthesized dialogue bus: the program anchor every other element is balanced against.
 pub(super) const DIALOGUE_REFERENCE: LoudnessTarget = LoudnessTarget {
@@ -63,7 +63,7 @@ pub(super) fn master(
     let filter = format!(
         "[0:a:0]volume={gain_db:.6}dB,alimiter=limit={limit:.9}:level=false:latency=true,atrim=end_sample={sample_count},aformat=sample_fmts=flt:channel_layouts={layout}[out]"
     );
-    knovum_media::media::ffmpeg::run(
+    knovum_media::ffmpeg::run(
         Command::new(ffmpeg)
             .args(["-hide_banner", "-loglevel", "error", "-nostdin", "-n", "-i"])
             .arg(premaster)

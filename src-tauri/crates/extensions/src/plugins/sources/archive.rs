@@ -5,7 +5,7 @@ use std::{
 };
 use tokio_util::sync::CancellationToken;
 
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 pub(in crate::plugins) fn read_bounded(path: &Path, limit: usize) -> Result<Vec<u8>, String> {
     let file = std::fs::File::open(path).map_err(|error| error.to_string())?;

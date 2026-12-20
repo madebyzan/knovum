@@ -1,6 +1,6 @@
-mod base_resp;
 mod file_api;
 mod image;
+mod response_status;
 #[cfg(test)]
 mod tests;
 mod video;

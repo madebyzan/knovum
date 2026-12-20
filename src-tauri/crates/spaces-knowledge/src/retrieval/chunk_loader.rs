@@ -25,7 +25,7 @@ pub(super) async fn load_indexed_chunks(
     if embeddings.is_empty() {
         return Ok(Vec::new());
     }
-    let now = knovum_foundation_core::clock::unix_time_millis()?;
+    let now = knovum_foundation::clock::unix_time_millis()?;
 
     let chunk_ids: Vec<&str> = embeddings.iter().map(|e| e.chunk_id.as_str()).collect();
     let rows = sqlx::query(

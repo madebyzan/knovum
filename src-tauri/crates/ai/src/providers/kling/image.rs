@@ -9,7 +9,7 @@ use crate::{
     },
     transport::{http_client, response, SecurityContext},
 };
-use knovum_foundation_core::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppResult};
 
 /// Kling's `/v1/images` tasks, which are asynchronous: a create returns a task id
 /// that `image_task` polls on the same path.
@@ -47,7 +47,7 @@ impl ImageGenerationCapability for KlingImageAdapter {
             if !submission_response.status().is_success() {
                 let error_text = response::read_text(submission_response).await?;
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     error_text,
                 ));
             }
@@ -56,7 +56,7 @@ impl ImageGenerationCapability for KlingImageAdapter {
                 response::read_json(submission_response, response::MAX_CONTROL_JSON_BYTES).await?;
             if submission["code"].as_i64().unwrap_or_default() != 0 {
                 return Err(AppError::new(
-                    knovum_foundation_core::app_error::AppErrorCode::ProviderRequestFailed,
+                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
                     submission["message"]
                         .as_str()
                         .unwrap_or("Kling image submission failed"),
@@ -66,7 +66,7 @@ impl ImageGenerationCapability for KlingImageAdapter {
                 .as_str()
                 .ok_or_else(|| {
                     AppError::new(
-                        knovum_foundation_core::app_error::AppErrorCode::InvalidResponse,
+                        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
                         "Missing task_id in Kling image generation response",
                     )
                 })?

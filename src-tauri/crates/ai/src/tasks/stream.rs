@@ -9,7 +9,7 @@ use crate::{
     contracts::{CompletionRequest, CompletionStreamEvent, ExecutionSource, TaskExecutionTarget},
     AiRuntime,
 };
-use knovum_foundation_core::app_error::AppResult;
+use knovum_foundation::app_error::AppResult;
 
 #[derive(Debug, Serialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]

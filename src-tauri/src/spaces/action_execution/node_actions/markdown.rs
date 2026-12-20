@@ -9,7 +9,7 @@ use sqlx::{Row, Sqlite, Transaction};
 use crate::{
     foundation::app_error::AppError,
     spaces::{
-        assets::{node_payload, to_webview_url},
+        assets::node_payload,
         db,
         knowledge::{grounding, wikilinks},
     },
@@ -125,7 +125,8 @@ pub(super) async fn resolve_embedded_media(
                 "{action} referenced media node {media_node_id} was not found in this Space"
             ))
         })?;
-        let url = to_webview_url(Path::new(asset_path)).map_err(AppError::internal)?;
+        let url =
+            markdown_media::to_webview_url(Path::new(asset_path)).map_err(AppError::internal)?;
         urls.insert(media_node_id.clone(), url);
         embedded_ids.push(media_node_id);
     }

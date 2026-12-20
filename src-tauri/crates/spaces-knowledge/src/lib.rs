@@ -11,6 +11,7 @@ pub mod input_revision;
 pub mod invalidation;
 pub mod object_references;
 pub mod object_types;
+pub mod projection;
 pub mod provenance;
 pub mod relations;
 pub mod retrieval;
@@ -27,7 +28,7 @@ pub(crate) mod test_fixtures;
 use std::sync::Arc;
 
 use knovum_ai::AiRuntime;
-use knovum_foundation_core::{app_paths::AppPaths, host_services::MaintenanceGate};
+use knovum_foundation::{app_paths::AppPaths, host_ports::MaintenanceGate};
 use sqlx::SqlitePool;
 
 #[derive(Clone)]
@@ -62,6 +63,10 @@ impl KnowledgeRuntime {
 
     pub fn ai(&self) -> &AiRuntime {
         &self.0.ai
+    }
+
+    pub fn maintenance_gate(&self) -> &dyn MaintenanceGate {
+        self.0.maintenance_gate.as_ref()
     }
 
     pub async fn pool(&self) -> Result<&'static SqlitePool, String> {
