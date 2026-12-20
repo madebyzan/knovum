@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import {
   Copy,
+  CornerDownRight,
+  FileText,
   Focus,
+  GitBranch,
   Group,
   LockKeyhole,
   MoreHorizontal,
+  Network,
   SquareDashed,
   Trash2,
   Ungroup,
@@ -67,6 +71,22 @@ const deleteShortcut = platform() === "macos" ? "Backspace" : "Delete";
       <UiDropdownMenuItem v-if="actions.state.value.canCreateSection" @select="actions.createSection">
         <SquareDashed class="size-3.5" />{{ t("spaces.canvas.sections.create") }}
       </UiDropdownMenuItem>
+      <template v-if="actions.selectedNodes.value.length === 1 && !actions.state.value.section">
+        <UiDropdownMenuItem data-testid="canvas-branch-child" @select="actions.addBranch('child')">
+          <CornerDownRight class="size-3.5" />{{ t("spaces.treeProjection.canvas.addChildBranch") }}
+          <UiKbd shortcut="Tab" class="ml-auto" />
+        </UiDropdownMenuItem>
+        <UiDropdownMenuItem data-testid="canvas-branch-sibling" @select="actions.addBranch('sibling')">
+          <GitBranch class="size-3.5" />{{ t("spaces.treeProjection.canvas.addSiblingBranch") }}
+          <UiKbd shortcut="Shift+Enter" class="ml-auto" />
+        </UiDropdownMenuItem>
+        <UiDropdownMenuItem data-testid="canvas-inspect-lineage" @select="actions.openLineage">
+          <Network class="size-3.5" />{{ t("spaces.treeProjection.lineage.inspect") }}
+        </UiDropdownMenuItem>
+        <UiDropdownMenuItem data-testid="canvas-weave-markdown" @select="actions.weaveToMarkdown">
+          <FileText class="size-3.5" />{{ t("spaces.treeProjection.canvas.weaveToMarkdown") }}
+        </UiDropdownMenuItem>
+      </template>
       <UiSeparator class="my-1" />
     </template>
     <template v-if="actions.state.value.structureNodeIds.length">

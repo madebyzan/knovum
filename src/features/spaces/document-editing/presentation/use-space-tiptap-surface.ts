@@ -78,9 +78,30 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
   const initialPrefs = readViewPreferences();
   const showToolbar = shallowRef(initialPrefs.showToolbar);
   const fullWidth = shallowRef(initialPrefs.fullWidth);
+  const viewMode = shallowRef<"document" | "mind-map">("document");
+  const radialMapOpen = shallowRef(false);
   const sourceMode = shallowRef(false);
   const sourceDraft = shallowRef("");
   let sourceSnapshot = "";
+
+  function setViewMode(nextMode: "document" | "mind-map") {
+    if (viewMode.value === nextMode) return;
+    if (nextMode === "mind-map") {
+      if (sourceMode.value) {
+        syncSourceDebounced.cancel();
+        syncSourceToEditor();
+        sourceMode.value = false;
+      }
+      options.writing.discard();
+    }
+    viewMode.value = nextMode;
+  }
+
+  function readLiveMarkdown(): string {
+    const instance = toValue(doc.editor);
+    if (!instance || instance.isDestroyed) return "";
+    return cleanSerializedMarkdown(unescapeCitationMarkers(instance.getMarkdown()));
+  }
 
   watch([showToolbar, fullWidth], ([toolbar, wide]) => {
     writeViewPreferences({ showToolbar: toolbar, fullWidth: wide });
@@ -197,10 +218,14 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
   return {
     showToolbar,
     fullWidth,
+    viewMode,
+    radialMapOpen,
     sourceMode,
     sourceDraft,
     readOnly,
     titlePlaceholder,
+    setViewMode,
+    readLiveMarkdown,
     toggleSourceMode,
     persistDocument,
     askInChat,

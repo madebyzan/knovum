@@ -1,0 +1,45 @@
+{
+  "viewToggle": {
+    "label": "Editor view mode",
+    "document": "Document",
+    "mindMap": "Mind Map"
+  },
+  "badges": {
+    "citations": "{count} citation | {count} citations",
+    "stale": "{count} stale | {count} stale",
+    "uncited": "Uncited",
+    "contested": "Contested"
+  },
+  "mindMap": {
+    "addChild": "Add child",
+    "addSibling": "Add sibling",
+    "openInDocument": "Open in document",
+    "explodeToCanvas": "Explode to canvas",
+    "explodedToCanvas": "Document tree created on canvas",
+    "explodeFailed": "Could not explode document to canvas",
+    "newBranchTitle": "New branch",
+    "empty": "Add a heading or child branch to start mapping this document."
+  },
+  "radial": {
+    "title": "Local link map",
+    "description": "Incoming backlinks and supporting relations on the left; outgoing links and derivations on the right.",
+    "empty": "No backlinks, outgoing links, or relations connected to this note yet.",
+    "incomingEdge": "backlink",
+    "outgoingEdge": "link",
+    "unresolvedBadge": "Uncreated"
+  },
+  "lineage": {
+    "title": "Lineage projection",
+    "description": "Read-only upstream dependencies and evidence on the left; downstream decisions and derivations on the right.",
+    "inspect": "Inspect lineage tree",
+    "empty": "No upstream or downstream relations connected to this node yet."
+  },
+  "canvas": {
+    "addChildBranch": "Add child branch",
+    "addSiblingBranch": "Add sibling branch",
+    "newBranchTitle": "New branch",
+    "weaveToMarkdown": "Weave tree to Markdown",
+    "wovenToMarkdown": "Canvas tree woven into Markdown note",
+    "weaveFailed": "Could not weave tree into Markdown"
+  }
+}

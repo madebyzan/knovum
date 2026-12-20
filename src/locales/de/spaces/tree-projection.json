@@ -1,0 +1,45 @@
+{
+  "viewToggle": {
+    "label": "Editor-Ansichtsmodus",
+    "document": "Dokument",
+    "mindMap": "Mindmap"
+  },
+  "badges": {
+    "citations": "{count} Zitat | {count} Zitate",
+    "stale": "{count} veraltet | {count} veraltet",
+    "uncited": "Unbelegt",
+    "contested": "Umstritten"
+  },
+  "mindMap": {
+    "addChild": "Unterzweig hinzufügen",
+    "addSibling": "Geschwisterzweig hinzufügen",
+    "openInDocument": "Im Dokument öffnen",
+    "explodeToCanvas": "Auf Canvas entfalten",
+    "explodedToCanvas": "Dokumentbaum auf dem Canvas erstellt",
+    "explodeFailed": "Dokument konnte nicht auf den Canvas entfaltet werden",
+    "newBranchTitle": "Neuer Zweig",
+    "empty": "Füge eine Überschrift oder einen Unterzweig hinzu, um die Mindmap zu starten."
+  },
+  "radial": {
+    "title": "Lokale Link-Karte",
+    "description": "Eingehende Backlinks und Stützungen links; ausgehende Links und Ableitungen rechts.",
+    "empty": "Noch keine Backlinks, ausgehenden Links oder Relationen mit dieser Notiz verbunden.",
+    "incomingEdge": "Backlink",
+    "outgoingEdge": "Link",
+    "unresolvedBadge": "Offen"
+  },
+  "lineage": {
+    "title": "Abstammungsprojektion",
+    "description": "Schreibgeschützte Sicht: vorgelagerte Belege links, nachgelagerte Entscheidungen rechts.",
+    "inspect": "Abstammungsbaum prüfen",
+    "empty": "Noch keine vor- oder nachgelagerten Relationen für diesen Knoten."
+  },
+  "canvas": {
+    "addChildBranch": "Unterzweig hinzufügen",
+    "addSiblingBranch": "Geschwisterzweig hinzufügen",
+    "newBranchTitle": "Neuer Zweig",
+    "weaveToMarkdown": "Baum zu Markdown verweben",
+    "wovenToMarkdown": "Canvas-Baum als Markdown-Notiz erstellt",
+    "weaveFailed": "Baum konnte nicht zu Markdown verwoben werden"
+  }
+}

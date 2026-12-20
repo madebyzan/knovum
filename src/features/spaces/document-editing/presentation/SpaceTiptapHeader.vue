@@ -1,5 +1,16 @@
 <script setup lang="ts">
-import { Check, Code2, Download, Eye, Link2, MessageSquareQuote, MoreHorizontal } from "@lucide/vue";
+import {
+  Check,
+  Code2,
+  Download,
+  Eye,
+  FileText,
+  GitBranch,
+  Link2,
+  MessageSquareQuote,
+  MoreHorizontal,
+  Network,
+} from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
 import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
@@ -21,6 +32,7 @@ const props = defineProps<{
   readOnly: boolean;
   showToolbar: boolean;
   fullWidth: boolean;
+  viewMode: "document" | "mind-map";
   sourceMode: boolean;
   scrolled: boolean;
   wordCount: number;
@@ -33,6 +45,8 @@ const emit = defineEmits<{
   askInChat: [];
   toggleToolbar: [];
   toggleFullWidth: [];
+  setViewMode: [mode: "document" | "mind-map"];
+  openRadialMap: [];
   toggleSourceMode: [];
   exportMarkdown: [];
   jumpToBacklinks: [];
@@ -44,7 +58,13 @@ const readingMinutes = computed(() =>
   props.wordCount > 0 ? Math.max(1, Math.ceil(props.wordCount / 220)) : 0,
 );
 const showInlineToolbar = computed(() =>
-  Boolean(props.editor && !props.readOnly && props.showToolbar && !props.sourceMode),
+  Boolean(
+    props.editor &&
+    !props.readOnly &&
+    props.showToolbar &&
+    !props.sourceMode &&
+    props.viewMode === "document",
+  ),
 );
 
 defineExpose({
@@ -62,6 +82,44 @@ defineExpose({
     </div>
 
     <div class="flex shrink-0 items-center gap-2">
+      <div
+        role="tablist"
+        :aria-label="t('spaces.treeProjection.viewToggle.label')"
+        class="inline-flex h-6 items-center rounded-md bg-surface-control p-0.5"
+      >
+        <button
+          type="button"
+          role="tab"
+          data-testid="editor-view-document"
+          :aria-selected="viewMode === 'document'"
+          class="inline-flex h-5 items-center gap-1 rounded px-2 text-caption-sm font-medium transition-colors duration-100 ease-standard"
+          :class="
+            viewMode === 'document'
+              ? 'bg-surface-raised text-fg-primary shadow-control'
+              : 'text-fg-secondary hover:text-fg-primary'
+          "
+          @click="emit('setViewMode', 'document')"
+        >
+          <FileText class="size-3" :stroke-width="1.6" />
+          <span>{{ t("spaces.treeProjection.viewToggle.document") }}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-testid="editor-view-mind-map"
+          :aria-selected="viewMode === 'mind-map'"
+          class="inline-flex h-5 items-center gap-1 rounded px-2 text-caption-sm font-medium transition-colors duration-100 ease-standard"
+          :class="
+            viewMode === 'mind-map'
+              ? 'bg-surface-raised text-fg-primary shadow-control'
+              : 'text-fg-secondary hover:text-fg-primary'
+          "
+          @click="emit('setViewMode', 'mind-map')"
+        >
+          <GitBranch class="size-3" :stroke-width="1.6" />
+          <span>{{ t("spaces.treeProjection.viewToggle.mindMap") }}</span>
+        </button>
+      </div>
       <button
         v-if="backlinkCount"
         type="button"
@@ -119,6 +177,10 @@ defineExpose({
           <span class="min-w-0 flex-1">{{
             sourceMode ? t("spaces.richtext.modes.rich") : t("spaces.richtext.modes.source")
           }}</span>
+        </UiDropdownMenuItem>
+        <UiDropdownMenuItem @select="emit('openRadialMap')">
+          <Network class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
+          <span class="min-w-0 flex-1">{{ t("spaces.treeProjection.radial.title") }}</span>
         </UiDropdownMenuItem>
         <UiSeparator class="my-1" />
         <UiDropdownMenuItem @select="emit('exportMarkdown')">

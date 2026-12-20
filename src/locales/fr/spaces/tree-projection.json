@@ -1,0 +1,45 @@
+{
+  "viewToggle": {
+    "label": "Mode de vue éditeur",
+    "document": "Document",
+    "mindMap": "Carte mentale"
+  },
+  "badges": {
+    "citations": "{count} citation | {count} citations",
+    "stale": "{count} obsolète | {count} obsolètes",
+    "uncited": "Sans citation",
+    "contested": "Contesté"
+  },
+  "mindMap": {
+    "addChild": "Ajouter un enfant",
+    "addSibling": "Ajouter un voisin",
+    "openInDocument": "Ouvrir dans le document",
+    "explodeToCanvas": "Déplier sur le canevas",
+    "explodedToCanvas": "Arbre du document créé sur le canevas",
+    "explodeFailed": "Impossible de déplier le document sur le canevas",
+    "newBranchTitle": "Nouvelle branche",
+    "empty": "Ajoutez un titre ou une branche pour commencer la carte mentale."
+  },
+  "radial": {
+    "title": "Carte des liens locaux",
+    "description": "Liens entrants et appuis à gauche ; liens sortants et dérivations à droite.",
+    "empty": "Aucun lien entrant, sortant ou relation connecté à cette note.",
+    "incomingEdge": "rétrolien",
+    "outgoingEdge": "lien",
+    "unresolvedBadge": "Non créé"
+  },
+  "lineage": {
+    "title": "Projection de lignée",
+    "description": "Vue en lecture seule : dépendances en amont à gauche, décisions et dérivations en aval à droite.",
+    "inspect": "Inspecter la lignée",
+    "empty": "Aucune relation amont ou aval connectée à ce nœud."
+  },
+  "canvas": {
+    "addChildBranch": "Ajouter une branche enfant",
+    "addSiblingBranch": "Ajouter une branche sœur",
+    "newBranchTitle": "Nouvelle branche",
+    "weaveToMarkdown": "Tisser en Markdown",
+    "wovenToMarkdown": "Arbre du canevas tissé en note Markdown",
+    "weaveFailed": "Impossible de tisser l’arbre en Markdown"
+  }
+}

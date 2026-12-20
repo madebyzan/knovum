@@ -1,0 +1,45 @@
+{
+  "viewToggle": {
+    "label": "编辑器视图模式",
+    "document": "文档",
+    "mindMap": "思维导图"
+  },
+  "badges": {
+    "citations": "{count} 处引用",
+    "stale": "{count} 处过期",
+    "uncited": "无引用",
+    "contested": "存在争议"
+  },
+  "mindMap": {
+    "addChild": "添加子分支",
+    "addSibling": "添加同级分支",
+    "openInDocument": "在文档中打开",
+    "explodeToCanvas": "展开到画布",
+    "explodedToCanvas": "已将文档结构展开为画布知识树",
+    "explodeFailed": "无法将文档展开到画布",
+    "newBranchTitle": "新分支",
+    "empty": "添加标题或子分支即可开始构建思维导图。"
+  },
+  "radial": {
+    "title": "局部关联图",
+    "description": "左侧显示反向链接与支持/反驳关系，右侧显示出站链接与派生内容。",
+    "empty": "当前笔记暂无反向链接、出站链接或知识关系。",
+    "incomingEdge": "反链",
+    "outgoingEdge": "链接",
+    "unresolvedBadge": "未创建"
+  },
+  "lineage": {
+    "title": "谱系投影视图",
+    "description": "只读视图：左侧为上游依赖与证据，右侧为下游决策与派生内容，不影响主画布布局。",
+    "inspect": "查看谱系树",
+    "empty": "当前节点暂无上下游关联关系。"
+  },
+  "canvas": {
+    "addChildBranch": "添加子分支",
+    "addSiblingBranch": "添加同级分支",
+    "newBranchTitle": "新分支",
+    "weaveToMarkdown": "编织为 Markdown 文档",
+    "wovenToMarkdown": "已将画布知识树编织为 Markdown 文档",
+    "weaveFailed": "无法将知识树编织为 Markdown 文档"
+  }
+}

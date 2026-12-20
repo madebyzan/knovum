@@ -1,5 +1,8 @@
-import { computed } from "vue";
+import { computed, shallowRef } from "vue";
+import { useI18n } from "vue-i18n";
+import { toast } from "vue-sonner";
 
+import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { AutoLayoutFlow } from "../../../../../shared/contracts/generated/spaces/AutoLayoutFlow";
 import type {
   CanvasAlignMode,
@@ -16,6 +19,7 @@ import { resolveSelectionFocusTarget } from "../../../model/scenes/focus-target"
 import { getCanvasEditorSession } from "../../../session/canvas/editor-session";
 import { openSpaceNode } from "../../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../../session/space-store";
+import { branchCanvasNode, weaveCanvasTreeToMarkdown } from "../../canvas-tree-actions";
 import { useCanvasEditorProtection } from "../use-canvas-editor-protection";
 import { useCanvasOperationRunner } from "../use-canvas-operation-runner";
 import { createCanvasStructureSelectionActions } from "./canvas-structure-selection-actions";
@@ -23,7 +27,10 @@ import { useCanvasReparentActions } from "./use-canvas-reparent-actions";
 import { useCanvasSelectedMedia } from "./use-canvas-selected-media";
 
 export function useCanvasSelectionActions() {
+  const { t } = useI18n();
   const store = useSpaceStore();
+  const lineageNodeId = shallowRef<string | undefined>(undefined);
+  const lineageOpen = shallowRef(false);
   const dock = useContextDock();
   const editorSession = getCanvasEditorSession();
   const { allows, run: runNodeOperation } = useCanvasOperationRunner();
@@ -150,12 +157,53 @@ export function useCanvasSelectionActions() {
     runSelectionMutation(() => store.moveStructureNodes(state.value.structureNodeIds, spaceId));
   }
 
+  function openLineage() {
+    const node = selectedNodes.value[0];
+    if (!node || !isSpaceSemanticNode(node)) return;
+    lineageNodeId.value = node.id;
+    lineageOpen.value = true;
+  }
+
+  function focusLineageNode(nodeId: string) {
+    editorSession.selectNodes([nodeId]);
+    store.canvasFocusIds = [nodeId];
+    requestAnimationFrame(() => editorSession.activeEditor.value?.focus());
+  }
+
+  function addBranch(mode: "child" | "sibling") {
+    const node = selectedNodes.value[0];
+    if (!node || !isSpaceSemanticNode(node)) return;
+    runSelectionMutation(async () => {
+      const created = await branchCanvasNode(store, node, {
+        mode,
+        defaultTitle: t("spaces.treeProjection.canvas.newBranchTitle"),
+      });
+      if (created) editorSession.selectNodes([created.id]);
+    });
+  }
+
+  function weaveToMarkdown() {
+    const node = selectedNodes.value[0];
+    if (!node || !isSpaceSemanticNode(node)) return;
+    runNodeOperation("edit", async () => {
+      try {
+        await weaveCanvasTreeToMarkdown(store, node);
+        toast.success(t("spaces.treeProjection.canvas.wovenToMarkdown"));
+      } catch (caught) {
+        toast.error(t("spaces.treeProjection.canvas.weaveFailed"), {
+          description: getErrorMessage(caught),
+        });
+      }
+    });
+  }
+
   function remove() {
     const editor = editorSession.activeEditor.value;
     if (editor) runSelectionMutation(() => editor.deleteSelection());
   }
   return {
     align,
+    addBranch,
     autoLayout,
     ask,
     connect,
@@ -169,8 +217,13 @@ export function useCanvasSelectionActions() {
     duplicate,
     focus,
     focusIntent,
+    focusLineageNode,
     fitSection: structureActions.fitSection,
     inspect,
+    lineageNodeId,
+    lineageOpen,
+    openLineage,
+    weaveToMarkdown,
     editVideo,
     editorProtection,
     moveToSpace,

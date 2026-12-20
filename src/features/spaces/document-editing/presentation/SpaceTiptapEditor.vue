@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { EditorContent } from "@tiptap/vue-3";
-import { provide, shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { shallowRef, toRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { useCitationHover } from "../../canvas/host/citations/use-citation-hover";
 import type { MathEditTarget } from "../../rich-text/tiptap-math-rules";
 import { convertSelectionToInlineMath } from "../../rich-text/tiptap-math-rules";
 import SpaceEditorProblem from "../../session/presentation/SpaceEditorProblem.vue";
-import { classifyReadableSource } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
 import type { SpaceEditorTab } from "../../session/workbench-tab";
 import { createSpaceSlashCallbacks } from "../slash-commands";
@@ -19,24 +17,18 @@ import { useNodeWikiLinks } from "../use-node-wikilinks";
 import { useSpaceTiptapEditor } from "../use-space-tiptap-editor";
 import { useSpaceTiptapImageDrop } from "../use-space-tiptap-image-drop";
 import { useSpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
-import { useWikiLinkPopover } from "../use-wikilink-popover";
-import { WIKILINK_EDITOR_ACTIONS_KEY } from "../wikilink-editor-actions";
 import SpaceDocumentBacklinks from "./SpaceDocumentBacklinks.vue";
+import SpaceDocumentMindMap from "./SpaceDocumentMindMap.vue";
+import SpaceDocumentRadialMap from "./SpaceDocumentRadialMap.vue";
 import SpaceDocumentSource from "./SpaceDocumentSource.vue";
-import SpaceTiptapCalloutView from "./SpaceTiptapCalloutView.vue";
-import SpaceTiptapCodeBlockView from "./SpaceTiptapCodeBlockView.vue";
-import SpaceTiptapEditorialSplitView from "./SpaceTiptapEditorialSplitView.vue";
 import SpaceTiptapHeader from "./SpaceTiptapHeader.vue";
-import SpaceTiptapImageGroupView from "./SpaceTiptapImageGroupView.vue";
-import SpaceTiptapImageView from "./SpaceTiptapImageView.vue";
 import SpaceTiptapOverlays from "./SpaceTiptapOverlays.vue";
 import SpaceTiptapSourceEditor from "./SpaceTiptapSourceEditor.vue";
 import SpaceTiptapTagBar from "./SpaceTiptapTagBar.vue";
 import SpaceTiptapTitle from "./SpaceTiptapTitle.vue";
-import SpaceTiptapTocView from "./SpaceTiptapTocView.vue";
-import SpaceTiptapToggleView from "./SpaceTiptapToggleView.vue";
 import SpaceTiptapViewportOverlays from "./SpaceTiptapViewportOverlays.vue";
-import SpaceTiptapWikiLinkView from "./SpaceTiptapWikiLinkView.vue";
+import { SPACE_TIPTAP_NODE_VIEWS } from "./tiptap-node-views";
+import { useSpaceTiptapHoverPopovers } from "./use-space-tiptap-hover";
 import { useSpaceTiptapSurface } from "./use-space-tiptap-surface";
 
 const props = defineProps<{ tab: SpaceEditorTab; active: boolean }>();
@@ -58,16 +50,7 @@ const wikilinkController = createWikiLinkSuggestionController();
 const openMath = (target: MathEditTarget) => (mathTarget.value = target);
 
 const doc = useSpaceTiptapEditor(props.tab, isActive, scrollRoot, {
-  nodeViews: {
-    codeBlock: SpaceTiptapCodeBlockView,
-    callout: SpaceTiptapCalloutView,
-    editorialSplit: SpaceTiptapEditorialSplitView,
-    image: SpaceTiptapImageView,
-    imageGroup: SpaceTiptapImageGroupView,
-    tableOfContents: SpaceTiptapTocView,
-    toggleBlock: SpaceTiptapToggleView,
-    wikiLink: SpaceTiptapWikiLinkView,
-  },
+  nodeViews: SPACE_TIPTAP_NODE_VIEWS,
   slashExtension: slashController.createExtension(),
   emojiExtension: emojiController.createExtension(),
   wikilinkExtension: wikilinkController.createExtension(),
@@ -93,7 +76,16 @@ const surface = useSpaceTiptapSurface({
   onFind: () => header.value?.showSearch(),
   onFocusOutline: () => viewportOverlays.value?.focusOutline(),
 });
-const { showToolbar, fullWidth, sourceMode, sourceDraft, readOnly, titlePlaceholder } = surface;
+const {
+  showToolbar,
+  fullWidth,
+  viewMode,
+  radialMapOpen,
+  sourceMode,
+  sourceDraft,
+  readOnly,
+  titlePlaceholder,
+} = surface;
 slashController.attachCallbacks(createSpaceSlashCallbacks(() => doc.editor.value, writing, openMath));
 wikilinkController.attachCallbacks({
   getNodes: () => store.nodes,
@@ -101,45 +93,29 @@ wikilinkController.attachCallbacks({
   createMarkdownNode: async (title) =>
     (await store.addContent({ kind: "markdown", title, text: "" }, undefined, { reveal: false }))[0],
 });
-const citationHover = useCitationHover(doc.groundedCitations);
-const wikilinkPopover = useWikiLinkPopover();
 const nodeWikiLinks = useNodeWikiLinks(
   () => store.activeSpaceId,
   () => doc.editorNode.value.id,
   isActive,
 );
-watch([isActive, sourceMode], ([visible, inSource]) => {
-  if (!visible || inSource) {
-    citationHover.dismiss();
-    wikilinkPopover.dismiss();
-  }
-});
-function openWikiLinkPeek(nodeId: string) {
-  const target = store.nodeById.get(nodeId);
-  const pane = target && classifyReadableSource(target.data) ? "read" : "info";
-  doc.openWikiLinkSource(nodeId, pane);
-}
-provide(WIKILINK_EDITOR_ACTIONS_KEY, {
-  openSourcePeek: openWikiLinkPeek,
-  dismissPopover: wikilinkPopover.dismiss,
-  pinPopover: wikilinkPopover.pinForElement,
-});
+const { citationHover, wikilinkPopover, openWikiLinkPeek, onPointerOver, onPointerOut } =
+  useSpaceTiptapHoverPopovers({
+    active: isActive,
+    sourceMode,
+    viewMode,
+    groundedCitations: doc.groundedCitations,
+    openWikiLinkSource: doc.openWikiLinkSource,
+  });
 const imageDrop = useSpaceTiptapImageDrop(doc.editor, scrollRoot, proseHost, isActive);
-
-function handleEditorPointerOver(event: PointerEvent) {
-  citationHover.onBodyPointerOver(event);
-  wikilinkPopover.onBodyPointerOver(event);
-}
-
-function handleEditorPointerOut(event: PointerEvent) {
-  citationHover.onBodyPointerOut(event);
-  wikilinkPopover.onBodyPointerOut(event);
-}
-
-function handleScroll() {
+const handleScroll = () => {
   scrolled.value = (scrollRoot.value?.scrollTop ?? 0) > 8;
   doc.syncActiveHeading();
-}
+};
+const switchToDocument = (index?: number) => {
+  surface.setViewMode("document");
+  const heading = index === undefined ? undefined : doc.headings.value[index];
+  if (heading) doc.revealHeading(heading.position);
+};
 </script>
 
 <template>
@@ -152,6 +128,7 @@ function handleScroll() {
       :read-only="readOnly"
       :show-toolbar="showToolbar"
       :full-width="fullWidth"
+      :view-mode="viewMode"
       :source-mode="sourceMode"
       :scrolled="scrolled"
       :word-count="doc.wordCount.value"
@@ -161,6 +138,8 @@ function handleScroll() {
       @ask-in-chat="surface.askInChat()"
       @toggle-toolbar="showToolbar = !showToolbar"
       @toggle-full-width="fullWidth = !fullWidth"
+      @set-view-mode="surface.setViewMode"
+      @open-radial-map="radialMapOpen = true"
       @toggle-source-mode="surface.toggleSourceMode"
       @export-markdown="surface.exportMarkdown"
       @jump-to-backlinks="backlinksPanel?.revealBacklinks()"
@@ -182,7 +161,19 @@ function handleScroll() {
       @jump-history="doc.jumpSourceHistory"
       @capture-view-state="doc.updateSourceViewState"
     >
+      <SpaceDocumentMindMap
+        v-if="viewMode === 'mind-map'"
+        :editor="doc.editor.value"
+        :title="doc.title.value"
+        :node-id="doc.editorNode.value.id"
+        :read-only="readOnly"
+        :citations="doc.groundedCitations.value ?? []"
+        @switch-to-document="switchToDocument"
+        @open-radial-map="radialMapOpen = true"
+        @persist="void surface.persistDocument()"
+      />
       <div
+        v-else
         ref="scrollRoot"
         class="relative isolate z-0 min-h-0 flex-1 overflow-auto"
         @scroll.passive="handleScroll"
@@ -216,8 +207,8 @@ function handleScroll() {
           <div v-else-if="doc.editor.value" ref="proseHost" class="relative mt-6">
             <EditorContent
               :editor="doc.editor.value"
-              @pointerover="handleEditorPointerOver"
-              @pointerout="handleEditorPointerOut"
+              @pointerover="onPointerOver"
+              @pointerout="onPointerOut"
             />
             <SpaceTiptapOverlays
               :editor="doc.editor.value"
@@ -241,6 +232,7 @@ function handleScroll() {
         </article>
       </div>
       <SpaceTiptapViewportOverlays
+        v-if="viewMode === 'document'"
         ref="viewportOverlays"
         :editor="doc.editor.value"
         :node-id="doc.editorNode.value.id"
@@ -261,6 +253,15 @@ function handleScroll() {
         @reveal-heading="doc.revealHeading"
       />
     </SpaceDocumentSource>
+    <SpaceDocumentRadialMap
+      v-if="radialMapOpen"
+      v-model:open="radialMapOpen"
+      :node="doc.editorNode.value"
+      :markdown="surface.readLiveMarkdown()"
+      :backlinks="nodeWikiLinks.backlinks.value"
+      :unresolved-backlinks="nodeWikiLinks.unresolvedBacklinks.value"
+      @navigate="openWikiLinkPeek"
+    />
   </section>
 </template>
 

@@ -1,0 +1,45 @@
+{
+  "viewToggle": {
+    "label": "Modo de visualização do editor",
+    "document": "Documento",
+    "mindMap": "Mapa mental"
+  },
+  "badges": {
+    "citations": "{count} citação | {count} citações",
+    "stale": "{count} desatualizada | {count} desatualizadas",
+    "uncited": "Sem citação",
+    "contested": "Contestado"
+  },
+  "mindMap": {
+    "addChild": "Adicionar subramo",
+    "addSibling": "Adicionar ramo irmão",
+    "openInDocument": "Abrir no documento",
+    "explodeToCanvas": "Expandir para a tela",
+    "explodedToCanvas": "Árvore do documento criada na tela",
+    "explodeFailed": "Não foi possível expandir o documento para a tela",
+    "newBranchTitle": "Novo ramo",
+    "empty": "Adicione um título ou subramo para começar o mapa mental."
+  },
+  "radial": {
+    "title": "Mapa local de links",
+    "description": "Backlinks e apoios à esquerda; links de saída e derivações à direita.",
+    "empty": "Ainda não há backlinks, links de saída ou relações conectadas a esta nota.",
+    "incomingEdge": "backlink",
+    "outgoingEdge": "link",
+    "unresolvedBadge": "Não criado"
+  },
+  "lineage": {
+    "title": "Projeção de linhagem",
+    "description": "Somente leitura: dependências e evidências anteriores à esquerda; decisões e derivações à direita.",
+    "inspect": "Inspecionar árvore de linhagem",
+    "empty": "Ainda não há relações anteriores ou posteriores conectadas a este nó."
+  },
+  "canvas": {
+    "addChildBranch": "Adicionar subramo",
+    "addSiblingBranch": "Adicionar ramo irmão",
+    "newBranchTitle": "Novo ramo",
+    "weaveToMarkdown": "Tecer árvore em Markdown",
+    "wovenToMarkdown": "Árvore da tela tecida em nota Markdown",
+    "weaveFailed": "Não foi possível tecer a árvore em Markdown"
+  }
+}
