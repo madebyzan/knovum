@@ -8,7 +8,7 @@ mod unsupported;
 mod windows;
 
 #[cfg(target_os = "linux")]
-pub(crate) use linux::{physical_memory, snapshot};
+pub use linux::{physical_memory, snapshot};
 #[cfg(target_os = "macos")]
 pub use macos::{physical_memory, snapshot};
 #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]

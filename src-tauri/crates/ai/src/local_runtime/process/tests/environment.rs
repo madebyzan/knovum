@@ -1,5 +1,5 @@
-use super::isolate_environment;
-use std::{ffi::OsStr, process::Command};
+use super::{isolate_environment, set_runtime_library_path};
+use std::{ffi::OsStr, path::Path, process::Command};
 
 #[test]
 fn inference_environment_removes_private_python_and_provider_credentials() {
@@ -53,4 +53,21 @@ fn inference_environment_rejects_loader_and_backend_overrides_beyond_known_names
             "Shared-library loader override survived: {name}"
         );
     }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn inference_environment_restores_only_the_packaged_runtime_library_path() {
+    let mut command = Command::new("unused-test-command");
+    command.env("LD_LIBRARY_PATH", "/untrusted");
+    isolate_environment(&mut command);
+    set_runtime_library_path(&mut command, Path::new("/opt/knovum/runtime"));
+    let value = command
+        .get_envs()
+        .find(|(key, _)| *key == OsStr::new("LD_LIBRARY_PATH"))
+        .and_then(|(_, value)| value)
+        .expect("packaged loader path");
+    let paths = std::env::split_paths(value).collect::<Vec<_>>();
+    assert_eq!(paths[0], Path::new("/opt/knovum/runtime/bin"));
+    assert_eq!(paths[1], Path::new("/opt/knovum/runtime"));
 }

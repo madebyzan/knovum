@@ -18,7 +18,7 @@ fn main() {
     let arch = std::env::var("CARGO_CFG_TARGET_ARCH").expect("Cargo target architecture");
     if matches!(
         (os.as_str(), arch.as_str()),
-        ("macos", "aarch64" | "x86_64") | ("windows", "x86_64")
+        ("macos", "aarch64" | "x86_64") | ("windows", "x86_64") | ("linux", "x86_64")
     ) {
         println!("cargo:rustc-cfg=knovum_supported_desktop");
     }

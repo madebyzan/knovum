@@ -66,6 +66,11 @@ impl WorkerPackage {
             .stderr(Stdio::piped())
             .kill_on_drop(true);
         super::isolate_environment(command.as_std_mut());
+        #[cfg(target_os = "linux")]
+        super::environment::set_runtime_library_path(
+            command.as_std_mut(),
+            self.manifest_path().parent().unwrap(),
+        );
         for name in [
             "OMP_NUM_THREADS",
             "MKL_NUM_THREADS",

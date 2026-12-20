@@ -1,5 +1,7 @@
 import { clamp } from "es-toolkit";
 
+import { getHostPlatform } from "../../../../foundation/desktop/host-platform";
+
 /** Large jump/cut threshold where hardware playback snaps immediately to the new position. */
 const HARD_SYNC_DRIFT_S = 0.5;
 /** Smooth phase-lock band corrected by subtle playbackRate nudging with zero seek hiccup. */
@@ -8,6 +10,22 @@ const SOFT_SYNC_DRIFT_S = 0.06;
 const SEEK_COOLDOWN_MS = 500;
 /** Seek tolerance while paused so identical frames do not re-trigger hardware seeks. */
 const PAUSED_SEEK_EPSILON_S = 0.012;
+
+function isAssetUrl(url: string): boolean {
+  return (
+    url.startsWith("asset://") ||
+    url.startsWith("http://asset.localhost/") ||
+    url.startsWith("https://asset.localhost/")
+  );
+}
+
+function isLinuxHost(): boolean {
+  try {
+    return getHostPlatform() === "linux";
+  } catch {
+    return false;
+  }
+}
 
 export interface FrameFeedEvents {
   onDecoded: () => void;
@@ -35,6 +53,9 @@ export function createFrameFeed(
 
   let disposed = false;
   let failed = false;
+  let fallbackAttempted = false;
+  let fallbackInFlight = false;
+  let fallbackObjectUrl: string | undefined;
   let playInFlight = false;
   let lastSeekAtMs = 0;
   let pendingSeekS: number | undefined;
@@ -82,8 +103,41 @@ export function createFrameFeed(
     events.onDecoded();
   }
 
+  async function recoverAssetWithBufferedFetch(): Promise<boolean> {
+    if (!isLinuxHost() || !isAssetUrl(url) || fallbackAttempted || fallbackInFlight) return false;
+    fallbackAttempted = true;
+    fallbackInFlight = true;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const blob = await response.blob();
+      fallbackObjectUrl = URL.createObjectURL(blob);
+      video.src = fallbackObjectUrl;
+      video.load();
+      failed = false;
+      return true;
+    } catch {
+      return false;
+    } finally {
+      fallbackInFlight = false;
+    }
+  }
+
   function onError() {
     if (disposed || failed) return;
+    const canTryBufferedFallback = isLinuxHost() && isAssetUrl(url);
+    if (canTryBufferedFallback && !fallbackAttempted && !fallbackInFlight) {
+      void recoverAssetWithBufferedFetch().then((recovered) => {
+        if (!recovered && !disposed && !failed) {
+          failed = true;
+          playInFlight = false;
+          events.onFailed(new Error(video.error?.message || "Video playback failed"));
+        }
+        return recovered;
+      });
+      return;
+    }
+    if (fallbackInFlight) return;
     failed = true;
     playInFlight = false;
     events.onFailed(new Error(video.error?.message || "Video playback failed"));
@@ -170,6 +224,10 @@ export function createFrameFeed(
       video.pause();
       video.removeAttribute("src");
       video.load();
+      if (fallbackObjectUrl) {
+        URL.revokeObjectURL(fallbackObjectUrl);
+        fallbackObjectUrl = undefined;
+      }
     },
   };
 }

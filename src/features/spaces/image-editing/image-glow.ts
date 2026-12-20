@@ -1,3 +1,5 @@
+import { getOffscreenCanvas2dContext } from "./offscreen-canvas";
+
 interface ImageGlowInput {
   width: number;
   height: number;
@@ -9,7 +11,7 @@ export function applyImageGlow(source: Uint8ClampedArray, input: ImageGlowInput)
   const { width, height, amount, visibleSize } = input;
   if (amount === 0) return source;
   const mask = new OffscreenCanvas(width, height);
-  const maskContext = mask.getContext("2d", { willReadFrequently: true })!;
+  const maskContext = getOffscreenCanvas2dContext(mask);
   const highlights = new Uint8ClampedArray(source.length);
   for (let offset = 0; offset < source.length; offset += 4) {
     const luminance = 0.2126 * source[offset]! + 0.7152 * source[offset + 1]! + 0.0722 * source[offset + 2]!;
@@ -21,7 +23,7 @@ export function applyImageGlow(source: Uint8ClampedArray, input: ImageGlowInput)
   }
   maskContext.putImageData(new ImageData(highlights, width, height), 0, 0);
   const blurred = new OffscreenCanvas(width, height);
-  const blurContext = blurred.getContext("2d", { willReadFrequently: true })!;
+  const blurContext = getOffscreenCanvas2dContext(blurred);
   blurContext.filter = `blur(${Math.max(1, Math.max(visibleSize.width, visibleSize.height) / 300)}px)`;
   blurContext.drawImage(mask, 0, 0);
   const bloom = blurContext.getImageData(0, 0, width, height).data;

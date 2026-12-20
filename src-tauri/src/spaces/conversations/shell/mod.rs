@@ -4,10 +4,9 @@
 //! is not confined, settled with a receipt that a replay returns instead of running it again, and
 //! killed with everything it started when its Run stops.
 //!
-//! Where the platform can confine a command to the working directory (macOS Seatbelt), commands
-//! run as the Agent asks for them; elsewhere a command runs with the user's own permissions, so
-//! the user approves each one first. Either way it sees only an allowlisted environment — never
-//! Knovum's credentials or the user's API keys.
+//! Where the platform can confine a command to the working directory (macOS Seatbelt or Linux
+//! bubblewrap), commands run as the Agent asks for them. Either way it sees only an allowlisted
+//! environment — never Knovum's credentials or the user's API keys.
 
 use std::{path::PathBuf, time::Duration};
 

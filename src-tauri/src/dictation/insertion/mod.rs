@@ -1,4 +1,6 @@
 mod clipboard;
+#[cfg(target_os = "linux")]
+mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "windows")]
@@ -6,6 +8,8 @@ mod windows;
 
 use crate::dictation::contracts::InsertionOutcome;
 
+#[cfg(target_os = "linux")]
+pub(crate) use linux::InsertionTarget;
 #[cfg(target_os = "macos")]
 pub(crate) use macos::InsertionTarget;
 #[cfg(target_os = "windows")]
@@ -46,7 +50,7 @@ impl PasteError {
         }
     }
 
-    #[cfg(any(target_os = "macos", test))]
+    #[cfg(any(target_os = "linux", target_os = "macos", test))]
     pub(super) fn failed(message: impl Into<String>) -> Self {
         Self {
             outcome: InsertionOutcome::Failed,
@@ -63,12 +67,12 @@ impl PasteError {
     }
 }
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub(crate) fn capture_target() -> Result<InsertionTarget, String> {
     platform::capture_target()
 }
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub(crate) fn insert(target: &InsertionTarget, text: &str) -> InsertionDecision {
     if text.trim().is_empty() {
         return InsertionDecision::rejected(
@@ -112,12 +116,14 @@ pub(crate) fn copy_text(text: String) -> Result<(), String> {
     clipboard::write_text(text)
 }
 
+#[cfg(target_os = "linux")]
+use linux as platform;
 #[cfg(target_os = "macos")]
 use macos as platform;
 #[cfg(target_os = "windows")]
 use windows as platform;
 
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
 compile_error!("dictation insertion is only compiled for supported desktop targets");
 
 #[cfg(test)]

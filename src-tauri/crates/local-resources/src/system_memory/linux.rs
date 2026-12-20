@@ -36,11 +36,11 @@ fn memory_info() -> Result<(u64, u64), String> {
     Ok((total_bytes, available_bytes))
 }
 
-pub(crate) fn physical_memory() -> Result<u64, String> {
+pub fn physical_memory() -> Result<u64, String> {
     memory_info().map(|(total_bytes, _)| total_bytes)
 }
 
-pub(crate) fn snapshot() -> Result<MemorySnapshot, String> {
+pub fn snapshot() -> Result<MemorySnapshot, String> {
     let (total_bytes, available_bytes) = memory_info()?;
     Ok(MemorySnapshot {
         total_bytes,

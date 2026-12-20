@@ -3,7 +3,7 @@ use crate::preferences::LocalePreference;
 pub(super) struct Labels {
     #[cfg(target_os = "macos")]
     pub menu: MenuLabels,
-    #[cfg(any(target_os = "macos", target_os = "windows"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     pub tray: TrayLabels,
     pub completed: &'static str,
     pub failed: &'static str,
@@ -27,7 +27,7 @@ pub(super) struct MenuLabels {
     pub close_tab: &'static str,
 }
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub(super) struct TrayLabels {
     pub quick_capture: &'static str,
     pub open_inbox: &'static str,
@@ -317,7 +317,7 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
             reopen_closed_tab: _reopen_closed_tab,
             close_tab: _close_tab,
         },
-        #[cfg(any(target_os = "macos", target_os = "windows"))]
+        #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
         tray: TrayLabels {
             quick_capture: _quick_capture,
             open_inbox: _open_inbox,

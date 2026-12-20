@@ -13,6 +13,8 @@ use crate::desktop::{
 use crate::{ai, desktop, extensions, secrets, spaces};
 
 pub(crate) fn run() {
+    #[cfg(target_os = "linux")]
+    configure_linux_webview_environment();
     let builder = platform_builder(base_builder());
     let app = finish(builder);
     app.run(|app, event| {
@@ -24,6 +26,24 @@ pub(crate) fn run() {
         }
         desktop::handle_run_event(app, &event);
     });
+}
+
+#[cfg(target_os = "linux")]
+fn configure_linux_webview_environment() {
+    let wayland_session = std::env::var_os("WAYLAND_DISPLAY").is_some()
+        || std::env::var("XDG_SESSION_TYPE")
+            .is_ok_and(|value| value.eq_ignore_ascii_case("wayland"));
+    let nvidia_loaded = std::path::Path::new("/sys/module/nvidia").is_dir()
+        || std::env::var("NVIDIA_VISIBLE_DEVICES")
+            .is_ok_and(|value| !value.trim().is_empty() && !value.eq_ignore_ascii_case("none"));
+    if wayland_session
+        && nvidia_loaded
+        && std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none()
+    {
+        // WebKitGTK's DMABUF path can produce a blank surface or crash while resizing on NVIDIA
+        // Wayland sessions. Keep an explicit user override intact when one is already configured.
+        unsafe { std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1") };
+    }
 }
 
 fn base_builder() -> Builder<Wry> {

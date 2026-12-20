@@ -21,8 +21,10 @@ fn burns_ass_subtitles_into_h264_video() {
         .any(|value| value == "subtitles=subtitle-job.ass"));
     let expected = if cfg!(target_os = "macos") {
         "h264_videotoolbox"
-    } else {
+    } else if cfg!(target_os = "windows") {
         "h264_mf"
+    } else {
+        "libx264"
     };
     assert!(arguments.windows(2).any(|pair| pair == ["-c:v", expected]));
     assert!(!arguments.iter().any(|value| value == "mov_text"));

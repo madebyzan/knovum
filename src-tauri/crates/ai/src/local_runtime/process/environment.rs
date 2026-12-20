@@ -1,4 +1,4 @@
-use std::process::Command;
+use std::{path::Path, process::Command};
 
 const PRIVATE_ENVIRONMENT: &[&str] = &[
     "PYTHONPATH",
@@ -27,6 +27,19 @@ pub fn isolate_environment(command: &mut Command) {
     for name in PRIVATE_ENVIRONMENT {
         command.env_remove(name);
     }
+}
+
+#[cfg(target_os = "linux")]
+pub fn set_runtime_library_path(command: &mut Command, root: &Path) {
+    let paths = [
+        root.join("bin"),
+        root.to_path_buf(),
+        root.join("compiled-libraries"),
+        root.join("compiled-libraries/whisper"),
+    ];
+    let joined =
+        std::env::join_paths(paths).expect("runtime library paths do not contain separators");
+    command.env("LD_LIBRARY_PATH", joined);
 }
 
 #[cfg(test)]

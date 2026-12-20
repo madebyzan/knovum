@@ -1,13 +1,17 @@
+#[cfg(target_os = "linux")]
+mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
 mod unsupported;
 #[cfg(target_os = "windows")]
 mod windows;
 
+#[cfg(target_os = "linux")]
+use linux as os;
 #[cfg(target_os = "macos")]
 use macos as os;
-#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
 use unsupported as os;
 #[cfg(target_os = "windows")]
 use windows as os;
@@ -18,7 +22,7 @@ use tokio_util::sync::CancellationToken;
 
 pub(crate) use os::{generate, generate_at, reserve};
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub(super) fn reserve_with_suffix(
     app: &tauri::AppHandle,
     source: &Path,
@@ -35,13 +39,13 @@ pub(super) fn reserve_with_suffix(
     .map(Some)
 }
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 fn render_pdf_cover(source: &Path) -> Result<Vec<u8>, String> {
     let renderer = knovum_documents::rendering::PdfRenderer::open(source)?;
     Ok(renderer.render_cover_page(1)?.bytes)
 }
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub(super) fn generate_at_supported(
     source: &Path,
     target: &Path,
@@ -66,7 +70,7 @@ pub(super) fn generate_at_supported(
     Ok(target.to_path_buf())
 }
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub(super) fn generate_supported(
     app: &tauri::AppHandle,
     source: &Path,

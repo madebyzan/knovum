@@ -16,7 +16,12 @@ const recordedAssetSchema = z
 
 export type PersistedAudioSpaceAsset = z.infer<typeof recordedAssetSchema>;
 
-const RECORDING_MIME_TYPES = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"] as const;
+const RECORDING_MIME_TYPES = [
+  "audio/webm;codecs=opus",
+  "audio/ogg;codecs=opus",
+  "audio/mp4",
+  "audio/webm",
+] as const;
 
 export interface SpaceAudioRecordingSession {
   id: string;
