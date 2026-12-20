@@ -6774,7 +6774,7 @@ dependencies = [
 
 [[package]]
 name = "knovum"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "agent-client-protocol",
  "async-trait",
@@ -6860,7 +6860,7 @@ dependencies = [
 
 [[package]]
 name = "knovum-ai"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -6895,14 +6895,14 @@ dependencies = [
 
 [[package]]
 name = "knovum-contract-exporter"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "knovum",
 ]
 
 [[package]]
 name = "knovum-documents"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "base64 0.23.1",
  "docx-rs",
@@ -6936,7 +6936,7 @@ dependencies = [
 
 [[package]]
 name = "knovum-extensions"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "async-trait",
  "axum",
@@ -6972,7 +6972,7 @@ dependencies = [
 
 [[package]]
 name = "knovum-external-agents"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "agent-client-protocol",
  "base64 0.23.1",
@@ -7004,7 +7004,7 @@ dependencies = [
 
 [[package]]
 name = "knovum-foundation"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "async-trait",
  "hex",
@@ -7023,7 +7023,7 @@ dependencies = [
 
 [[package]]
 name = "knovum-inference-contracts"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "schemars 1.2.2",
  "serde",
@@ -7033,11 +7033,11 @@ dependencies = [
 
 [[package]]
 name = "knovum-inference-runtime"
-version = "0.6.1"
+version = "0.6.2"
 
 [[package]]
 name = "knovum-inference-worker"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "audioadapter-buffers",
  "bindgen",
@@ -7069,7 +7069,7 @@ dependencies = [
 
 [[package]]
 name = "knovum-local-http"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "axum",
  "futures",
@@ -7087,7 +7087,7 @@ dependencies = [
 
 [[package]]
 name = "knovum-local-resources"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "hex",
  "knovum-foundation",
@@ -7115,7 +7115,7 @@ dependencies = [
 
 [[package]]
 name = "knovum-media"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "encoding_rs 0.8.44",
  "flate2",
@@ -7141,11 +7141,11 @@ dependencies = [
 
 [[package]]
 name = "knovum-media-runtime"
-version = "0.6.1"
+version = "0.6.2"
 
 [[package]]
 name = "knovum-outbound-http"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "reqwest 0.13.5",
  "tokio",
@@ -7153,7 +7153,7 @@ dependencies = [
 
 [[package]]
 name = "knovum-spaces-db"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "knovum-foundation",
  "knovum-local-resources",
@@ -7167,7 +7167,7 @@ dependencies = [
 
 [[package]]
 name = "knovum-spaces-knowledge"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "fnv",
  "hex",
@@ -7195,7 +7195,7 @@ dependencies = [
 
 [[package]]
 name = "knovum-sqlite"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "knovum-foundation",
  "log",
@@ -7206,7 +7206,7 @@ dependencies = [
 
 [[package]]
 name = "knovum-vector-index"
-version = "0.6.1"
+version = "0.6.2"
 dependencies = [
  "arrow-array",
  "arrow-schema",
