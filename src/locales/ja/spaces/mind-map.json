@@ -4,7 +4,6 @@
     "document": "ドキュメント",
     "mindMap": "マインドマップ"
   },
-  "newBranchTitle": "新しいブランチ",
   "actions": {
     "jumpToSection": "該当セクションへ移動",
     "focusBranch": "ブランチを中央表示"
@@ -28,12 +27,5 @@
     "collapseOverview": "概要まで折りたたむ",
     "fitView": "全体を表示",
     "exportSvg": "SVG を書き出す"
-  },
-  "canvas": {
-    "addChildBranch": "子ブランチを追加",
-    "addSiblingBranch": "同階層ブランチを追加",
-    "weaveToMarkdown": "ツリーを Markdown にまとめる",
-    "wovenToMarkdown": "キャンバスツリーを Markdown ドキュメントにまとめました",
-    "weaveFailed": "キャンバスツリーを Markdown にまとめられませんでした"
   }
 }

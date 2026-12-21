@@ -4,7 +4,6 @@
     "document": "文档",
     "mindMap": "思维导图"
   },
-  "newBranchTitle": "新分支",
   "actions": {
     "jumpToSection": "跳转到该章节",
     "focusBranch": "居中聚焦此分支"
@@ -28,12 +27,5 @@
     "collapseOverview": "收起至概览",
     "fitView": "适应视图",
     "exportSvg": "导出 SVG"
-  },
-  "canvas": {
-    "addChildBranch": "添加子分支",
-    "addSiblingBranch": "添加同级分支",
-    "weaveToMarkdown": "编织为 Markdown 文档",
-    "wovenToMarkdown": "已将画布知识树编织为 Markdown 文档",
-    "weaveFailed": "无法将知识树编织为 Markdown 文档"
   }
 }

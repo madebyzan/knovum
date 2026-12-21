@@ -4,7 +4,6 @@
     "document": "Document",
     "mindMap": "Mind Map"
   },
-  "newBranchTitle": "New branch",
   "actions": {
     "jumpToSection": "Jump to section",
     "focusBranch": "Center on branch"
@@ -28,12 +27,5 @@
     "collapseOverview": "Collapse to overview",
     "fitView": "Fit to view",
     "exportSvg": "Export SVG"
-  },
-  "canvas": {
-    "addChildBranch": "Add child branch",
-    "addSiblingBranch": "Add sibling branch",
-    "weaveToMarkdown": "Weave tree to Markdown",
-    "wovenToMarkdown": "Wove canvas tree into a Markdown document",
-    "weaveFailed": "Could not weave canvas tree to Markdown"
   }
 }

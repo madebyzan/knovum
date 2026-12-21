@@ -4,7 +4,6 @@
     "document": "Document",
     "mindMap": "Carte mentale"
   },
-  "newBranchTitle": "Nouvelle branche",
   "actions": {
     "jumpToSection": "Aller à la section",
     "focusBranch": "Centrer sur la branche"
@@ -28,12 +27,5 @@
     "collapseOverview": "Réduire à l'aperçu",
     "fitView": "Ajuster à la vue",
     "exportSvg": "Exporter en SVG"
-  },
-  "canvas": {
-    "addChildBranch": "Ajouter une sous-branche",
-    "addSiblingBranch": "Ajouter une branche sœur",
-    "weaveToMarkdown": "Assembler l'arbre en Markdown",
-    "wovenToMarkdown": "Arbre du canevas assemblé en document Markdown",
-    "weaveFailed": "Impossible d'assembler l'arbre en Markdown"
   }
 }

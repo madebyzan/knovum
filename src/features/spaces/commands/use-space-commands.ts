@@ -10,13 +10,11 @@ import { activeCanvasExchangePort as activeExchange } from "../canvas-exchange/c
 import { currentSelectionRoots } from "../canvas/core/selection-roots";
 import { useNodeOperationGate } from "../canvas/host/use-node-operation-gate";
 import { documentEditCommands } from "../document-editing/document-edit-commands";
-import { isSpaceSemanticNode } from "../model/knowledge/semantic-node";
 import { createStructureIndex } from "../model/structure/structure-index";
 import { useGlobalFindCommand } from "../search/use-global-find-command";
 import { getCanvasEditorSession } from "../session/canvas/editor-session";
 import { useSpaceStore } from "../session/space-store";
 import { videoEditCommands } from "../video-editing/video-edit-commands";
-import { branchCanvasNode } from "../workbench/canvas-tree-actions";
 import { createCanvasEditingCommands } from "./canvas-editing-commands";
 import { createCanvasExchangeCommands } from "./canvas-exchange-commands";
 import {
@@ -137,46 +135,11 @@ export function useSpaceCommands({ sidebar, rightSidebar }: WorkspaceCommandCont
       category: "canvas",
       run: () => store.openKnowledgeHealth(),
     };
-    const singleSemanticNode =
-      selectedIds().length === 1
-        ? store.nodes.find((node) => node.id === selectedIds()[0] && isSpaceSemanticNode(node))
-        : undefined;
-    const treeBranchCommands: AppCommand[] = singleSemanticNode
-      ? [
-          {
-            id: "spaces.branch-child",
-            title: t("spaces.mindMap.canvas.addChildBranch"),
-            shortcut: "Tab",
-            category: "canvas",
-            run: async () => {
-              const created = await branchCanvasNode(store, singleSemanticNode, {
-                mode: "child",
-                defaultTitle: t("spaces.mindMap.newBranchTitle"),
-              });
-              if (created) getCanvasEditorSession().selectNodes([created.id]);
-            },
-          },
-          {
-            id: "spaces.branch-sibling",
-            title: t("spaces.mindMap.canvas.addSiblingBranch"),
-            shortcut: "Shift+Enter",
-            category: "canvas",
-            run: async () => {
-              const created = await branchCanvasNode(store, singleSemanticNode, {
-                mode: "sibling",
-                defaultTitle: t("spaces.mindMap.newBranchTitle"),
-              });
-              if (created) getCanvasEditorSession().selectNodes([created.id]);
-            },
-          },
-        ]
-      : [];
     return [
       ...workbenchCommands,
       ...guardSelectionCommands(editingCommands, nodeOperations.allows),
       ...guardCanvasExchangeCommands(exchangeCommands, nodeOperations.allows),
       ...guardAllCommands(nudgeCommands, "structure", nodeOperations.allows),
-      ...guardAllCommands(treeBranchCommands, "structure", nodeOperations.allows),
       ...guardNavigationCommands(canvasNavigationCommands.value, nodeOperations.allows),
       canvasBackgroundCommand,
       knowledgeHealthCommand,

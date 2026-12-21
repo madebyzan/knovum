@@ -4,7 +4,6 @@
     "document": "문서",
     "mindMap": "마인드맵"
   },
-  "newBranchTitle": "새 분기",
   "actions": {
     "jumpToSection": "해당 섹션으로 이동",
     "focusBranch": "분기 가운데 맞추기"
@@ -28,12 +27,5 @@
     "collapseOverview": "개요 수준으로 접기",
     "fitView": "화면에 맞추기",
     "exportSvg": "SVG 내보내기"
-  },
-  "canvas": {
-    "addChildBranch": "하위 분기 추가",
-    "addSiblingBranch": "동일 수준 분기 추가",
-    "weaveToMarkdown": "트리를 Markdown 문서로 엮기",
-    "wovenToMarkdown": "캔버스 트리를 Markdown 문서로 엮었습니다",
-    "weaveFailed": "캔버스 트리를 Markdown 문서로 엮지 못했습니다"
   }
 }

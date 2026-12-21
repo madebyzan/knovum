@@ -4,7 +4,6 @@
     "document": "文件",
     "mindMap": "心智圖"
   },
-  "newBranchTitle": "新分支",
   "actions": {
     "jumpToSection": "跳轉到該章節",
     "focusBranch": "置中聚焦此分支"
@@ -28,12 +27,5 @@
     "collapseOverview": "收合至概覽",
     "fitView": "符合檢視",
     "exportSvg": "匯出 SVG"
-  },
-  "canvas": {
-    "addChildBranch": "新增子分支",
-    "addSiblingBranch": "新增同級分支",
-    "weaveToMarkdown": "編織為 Markdown 文件",
-    "wovenToMarkdown": "已將畫布知識樹編織為 Markdown 文件",
-    "weaveFailed": "無法將知識樹編織為 Markdown 文件"
   }
 }

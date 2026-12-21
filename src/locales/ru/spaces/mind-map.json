@@ -4,7 +4,6 @@
     "document": "Документ",
     "mindMap": "Интеллект-карта"
   },
-  "newBranchTitle": "Новая ветвь",
   "actions": {
     "jumpToSection": "Перейти к разделу",
     "focusBranch": "Центрировать на ветви"
@@ -28,12 +27,5 @@
     "collapseOverview": "Свернуть до обзора",
     "fitView": "Вписать в окно",
     "exportSvg": "Экспорт SVG"
-  },
-  "canvas": {
-    "addChildBranch": "Добавить дочернюю ветвь",
-    "addSiblingBranch": "Добавить соседнюю ветвь",
-    "weaveToMarkdown": "Собрать дерево в Markdown",
-    "wovenToMarkdown": "Дерево холста собрано в документ Markdown",
-    "weaveFailed": "Не удалось собрать дерево в Markdown"
   }
 }

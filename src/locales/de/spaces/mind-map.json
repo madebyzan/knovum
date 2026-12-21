@@ -4,7 +4,6 @@
     "document": "Dokument",
     "mindMap": "Mindmap"
   },
-  "newBranchTitle": "Neuer Zweig",
   "actions": {
     "jumpToSection": "Zum Abschnitt",
     "focusBranch": "Zweig zentrieren"
@@ -28,12 +27,5 @@
     "collapseOverview": "Auf Übersicht einklappen",
     "fitView": "Ansicht einpassen",
     "exportSvg": "SVG exportieren"
-  },
-  "canvas": {
-    "addChildBranch": "Unterzweig hinzufügen",
-    "addSiblingBranch": "Geschwisterzweig hinzufügen",
-    "weaveToMarkdown": "Baum in Markdown zusammenführen",
-    "wovenToMarkdown": "Canvas-Baum in ein Markdown-Dokument zusammengeführt",
-    "weaveFailed": "Canvas-Baum konnte nicht in Markdown zusammengeführt werden"
   }
 }

@@ -4,7 +4,6 @@
     "document": "Documento",
     "mindMap": "Mappa mentale"
   },
-  "newBranchTitle": "Nuovo ramo",
   "actions": {
     "jumpToSection": "Vai alla sezione",
     "focusBranch": "Centra sul ramo"
@@ -28,12 +27,5 @@
     "collapseOverview": "Comprimi alla panoramica",
     "fitView": "Adatta alla vista",
     "exportSvg": "Esporta SVG"
-  },
-  "canvas": {
-    "addChildBranch": "Aggiungi sottoramo",
-    "addSiblingBranch": "Aggiungi ramo fratello",
-    "weaveToMarkdown": "Intreccia albero in Markdown",
-    "wovenToMarkdown": "Albero della tela intrecciato in un documento Markdown",
-    "weaveFailed": "Impossibile intrecciare l'albero in Markdown"
   }
 }
