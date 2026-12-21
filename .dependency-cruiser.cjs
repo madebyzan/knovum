@@ -18,7 +18,7 @@ const spacesPresentation = "^src/features/spaces/.+/presentation(?:/|$)";
 const spacesL3 =
   "conversations|derivation|document-editing|export|image-editing|ingestion|knowledge|media|outline|package|reading|scenes|search|speech|translation|video-editing";
 const spacesPersistence =
-  "^src/features/spaces/(?:canvas/konva/persistence|structure/(?:space-edit-operations|structure-transfer-operations|nodes/node-operations|relations/relation-operations)|credentials/credential-storage|session/(?:knowledge/persistence|scenes/scene-operations|space-operations)|search/global-search)(?:/|$|\\.ts$)";
+  "^src/features/spaces/(?:canvas/konva/persistence|structure/(?:inbox-triage-operations|space-edit-operations|structure-transfer-operations|nodes/node-operations|relations/relation-operations)|credentials/credential-storage|session/(?:knowledge/persistence|scenes/scene-operations|space-operations)|search/global-search)(?:/|$|\\.ts$)";
 
 module.exports = {
   forbidden: [

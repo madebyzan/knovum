@@ -18,7 +18,7 @@ fn builds_inbox_capture_request_with_context_and_voice_tag() {
         CaptureContent::Note { text, markdown } => {
             assert!(markdown);
             assert!(text.contains("Remember to benchmark hybrid recall latency."));
-            assert!(text.contains("From Safari"));
+            assert!(text.contains("· Safari_"));
         }
         _ => panic!("expected Note capture content"),
     }

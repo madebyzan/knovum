@@ -1,8 +1,11 @@
+import { maxBy, orderBy, round } from "es-toolkit";
+
 import type { KnowledgeMatchResponse } from "../../../../shared/contracts/generated/spaces/KnowledgeMatchResponse";
 import type { KnowledgeObjectMatch } from "../../../../shared/contracts/generated/spaces/KnowledgeObjectMatch";
 import type { QuickCaptureDestination } from "../../../../shared/contracts/generated/spaces/QuickCaptureDestination";
 import type { RelationKind } from "../../../../shared/contracts/generated/spaces/RelationKind";
 import { SYSTEM_OBJECT_TYPE_IDS } from "../knowledge/object-types";
+import { isSpaceSemanticNode } from "../knowledge/semantic-node";
 import type { SpaceCanvasNode } from "../nodes/canvas-node";
 
 interface InboxTriageCandidateRelation {
@@ -26,6 +29,30 @@ export interface InboxTriageSuggestion {
 }
 
 const OBJECT_MATCH_SPACE_BOOST = 0.65;
+const MAX_INBOX_TRIAGE_ITEMS = 25;
+
+export function selectInboxTriageCandidates(nodes: readonly SpaceCanvasNode[]): readonly SpaceCanvasNode[] {
+  return nodes.filter(isSpaceSemanticNode).slice(0, MAX_INBOX_TRIAGE_ITEMS);
+}
+
+export function filterTargetTriageDestinations(
+  destinations: readonly QuickCaptureDestination[],
+  inboxSpaceId: string,
+): readonly QuickCaptureDestination[] {
+  return destinations.filter(
+    (destination) => destination.kind !== "inbox" && destination.spaceId !== inboxSpaceId,
+  );
+}
+
+export function sortInboxTriageSuggestions(
+  suggestions: readonly InboxTriageSuggestion[],
+): InboxTriageSuggestion[] {
+  return orderBy(
+    suggestions,
+    [(item) => Number(item.selected), (item) => item.confidenceScore],
+    ["desc", "desc"],
+  );
+}
 
 export function extractInboxNodeQueryText(node: SpaceCanvasNode): {
   readonly title: string;
@@ -74,44 +101,28 @@ function pickCandidateRelationForSpace(
   };
 }
 
-interface SpaceScoreAccumulator {
-  readonly scores: Map<string, number>;
-  readonly topMatchTitleBySpace: Map<string, string>;
-}
-
-function accumulateSpaceMatch(
-  acc: SpaceScoreAccumulator,
-  spaceId: string,
-  title: string,
-  weight: number,
-): void {
-  acc.scores.set(spaceId, (acc.scores.get(spaceId) ?? 0) + weight);
-  if (!acc.topMatchTitleBySpace.has(spaceId)) {
-    acc.topMatchTitleBySpace.set(spaceId, title);
-  }
-}
-
 function scoreDestinationSpaces(
   matchResponse: KnowledgeMatchResponse,
   candidateSpaceIds: ReadonlySet<string>,
-): SpaceScoreAccumulator {
-  const acc: SpaceScoreAccumulator = {
-    scores: new Map<string, number>(),
-    topMatchTitleBySpace: new Map<string, string>(),
+): { readonly scores: Map<string, number>; readonly topMatchTitleBySpace: Map<string, string> } {
+  const scores = new Map<string, number>();
+  const topMatchTitleBySpace = new Map<string, string>();
+  const record = (spaceId: string, title: string, weight: number) => {
+    if (!candidateSpaceIds.has(spaceId)) return;
+    scores.set(spaceId, (scores.get(spaceId) ?? 0) + weight);
+    if (!topMatchTitleBySpace.has(spaceId)) topMatchTitleBySpace.set(spaceId, title);
   };
-
   for (const related of matchResponse.related) {
-    if (!candidateSpaceIds.has(related.spaceId)) continue;
-    const weight = Number.isFinite(related.score) && related.score > 0 ? related.score : 0.35;
-    accumulateSpaceMatch(acc, related.spaceId, related.title, weight);
+    record(
+      related.spaceId,
+      related.title,
+      Number.isFinite(related.score) && related.score > 0 ? related.score : 0.35,
+    );
   }
-
   for (const obj of matchResponse.objects) {
-    if (!candidateSpaceIds.has(obj.spaceId)) continue;
-    accumulateSpaceMatch(acc, obj.spaceId, obj.title, OBJECT_MATCH_SPACE_BOOST);
+    record(obj.spaceId, obj.title, OBJECT_MATCH_SPACE_BOOST);
   }
-
-  return acc;
+  return { scores, topMatchTitleBySpace };
 }
 
 export interface BuildInboxTriageSuggestionInput {
@@ -124,32 +135,23 @@ export interface BuildInboxTriageSuggestionInput {
 export function buildInboxTriageSuggestion(
   input: BuildInboxTriageSuggestionInput,
 ): InboxTriageSuggestion | undefined {
-  const targetDestinations = input.destinations.filter(
-    (destination) => destination.kind !== "inbox" && destination.spaceId !== input.inboxSpaceId,
-  );
+  const targetDestinations = filterTargetTriageDestinations(input.destinations, input.inboxSpaceId);
   if (!targetDestinations.length) return undefined;
 
   const destinationIds = new Set(targetDestinations.map((item) => item.spaceId));
   const { scores, topMatchTitleBySpace } = scoreDestinationSpaces(input.matchResponse, destinationIds);
-
-  let best = targetDestinations[0]!;
-  let bestScore = scores.get(best.spaceId) ?? 0;
-  for (const candidate of targetDestinations.slice(1)) {
-    const score = scores.get(candidate.spaceId) ?? 0;
-    if (score > bestScore) {
-      best = candidate;
-      bestScore = score;
-    }
-  }
-
+  const best =
+    maxBy(targetDestinations, (candidate) => scores.get(candidate.spaceId) ?? 0) ?? targetDestinations[0]!;
+  const bestScore = scores.get(best.spaceId) ?? 0;
   const candidateRelation = pickCandidateRelationForSpace(best.spaceId, input.matchResponse.objects);
+
   return {
     nodeId: input.node.id,
     nodeTitle: input.node.data.title.trim() || input.node.id,
     nodeKind: input.node.data.kind,
     targetSpaceId: best.spaceId,
     targetSpaceTitle: best.title,
-    confidenceScore: Math.round(bestScore * 100) / 100,
+    confidenceScore: round(bestScore, 2),
     matchedEvidenceTitle: topMatchTitleBySpace.get(best.spaceId),
     candidateRelation,
     attachRelation: Boolean(candidateRelation),

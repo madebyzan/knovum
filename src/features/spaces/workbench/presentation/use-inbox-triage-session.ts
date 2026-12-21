@@ -9,9 +9,9 @@ import type { SelectOption } from "../../../../shared/ui/UiSelect.vue";
 import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
 import {
   retargetInboxTriageSuggestion,
+  selectInboxTriageCandidates,
   type InboxTriageSuggestion,
 } from "../../model/inbox-triage/triage-suggestions";
-import { isSpaceSemanticNode } from "../../model/knowledge/semantic-node";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import {
   applyInboxTriageBatch,
@@ -26,8 +26,6 @@ interface InboxTriageCandidate {
   readonly previewUrl: string;
 }
 
-const MAX_TRIAGE_ITEMS = 25;
-
 export function useInboxTriageSession(open: Ref<boolean>) {
   const store = useSpaceStore();
   const { t } = useI18n();
@@ -37,17 +35,15 @@ export function useInboxTriageSession(open: Ref<boolean>) {
   const destinations = ref<QuickCaptureDestination[]>([]);
   const suggestions = ref<InboxTriageSuggestion[]>([]);
   const matchesByNodeId = shallowRef<ReadonlyMap<string, KnowledgeMatchResponse>>(new Map());
+  let refreshEpoch = 0;
 
   const previewEntries = computed<readonly InboxTriageCandidate[]>(() =>
-    store.nodes
-      .filter(isSpaceSemanticNode)
-      .slice(0, MAX_TRIAGE_ITEMS)
-      .map((node) => ({
-        nodeId: node.id,
-        nodeTitle: node.data.title.trim() || node.id,
-        nodeKind: node.data.kind,
-        previewUrl: spaceCanvasOverviewSource(node.data),
-      })),
+    selectInboxTriageCandidates(store.nodes).map((node) => ({
+      nodeId: node.id,
+      nodeTitle: node.data.title.trim() || node.id,
+      nodeKind: node.data.kind,
+      previewUrl: spaceCanvasOverviewSource(node.data),
+    })),
   );
 
   const previewUrlByNodeId = computed<ReadonlyMap<string, string>>(
@@ -66,24 +62,33 @@ export function useInboxTriageSession(open: Ref<boolean>) {
   );
 
   async function refresh() {
-    if (loading.value || filing.value) return;
+    if (filing.value) return;
+    const epoch = ++refreshEpoch;
+    const requestedSpaceId = store.activeSpaceId;
     loading.value = true;
     try {
       const plan = await loadInboxTriageSuggestions(store);
+      if (epoch !== refreshEpoch || !open.value || store.activeSpaceId !== requestedSpaceId) return;
       destinations.value = [...plan.destinations];
       suggestions.value = [...plan.suggestions];
       matchesByNodeId.value = plan.matchesByNodeId;
     } catch (caught) {
+      if (epoch !== refreshEpoch || !open.value) return;
       toast.error(t("spaces.inboxTriage.loadFailed"), { description: getErrorMessage(caught) });
     } finally {
-      loading.value = false;
+      if (epoch === refreshEpoch) loading.value = false;
     }
   }
 
   watch(
     open,
     (visible) => {
-      if (visible) void refresh();
+      if (visible) {
+        void refresh();
+      } else {
+        refreshEpoch += 1;
+        loading.value = false;
+      }
     },
     { immediate: true },
   );

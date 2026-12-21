@@ -122,3 +122,34 @@ it("dismisses empty capture failures quietly instead of opening an empty transcr
   await flushPromises();
   expect(dismiss).toHaveBeenCalledOnce();
 });
+
+it("keeps the fallback transcript dialog open when saving to inbox fails with recognized text", async () => {
+  const state = shallowRef<DictationSnapshot>({
+    phase: "result",
+    resources: null,
+    sessionId: "voice-fail-1",
+    startedAt: 1,
+    sourceApplicationName: "Safari",
+    text: "Preserved voice note transcript",
+    language: "en",
+    outcome: "failed",
+    capturedNodeId: null,
+    errorCode: "dictation_inbox_capture_failed",
+    errorMessage: "Database busy",
+  });
+  type Session = ReturnType<typeof useDictationSession>;
+  const dismiss = vi.fn<Session["dismiss"]>().mockResolvedValue(undefined);
+  mocks.session.mockReturnValue({
+    state: readonly(state),
+    start: vi.fn<Session["start"]>().mockResolvedValue(undefined),
+    stop: vi.fn<Session["stop"]>(),
+    cancel: vi.fn<Session["cancel"]>().mockResolvedValue(undefined),
+    dismiss,
+    copy: vi.fn<Session["copy"]>().mockResolvedValue(undefined),
+  });
+  const wrapper = mount(DictationOverlay, { global: { stubs: { UiDialog: true } } });
+  onTestFinished(() => wrapper.unmount());
+  await flushPromises();
+  expect(dismiss).not.toHaveBeenCalled();
+  expect(wrapper.find("ui-dialog-stub").attributes("open")).toBe("true");
+});

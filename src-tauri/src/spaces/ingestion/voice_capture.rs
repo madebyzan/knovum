@@ -95,7 +95,7 @@ fn format_voice_note_body(
         .map(str::trim)
         .filter(|name| !name.is_empty())
     {
-        context_parts.push(format!("From {app_name}"));
+        context_parts.push(app_name.to_owned());
     }
     if context_parts.is_empty() {
         transcript.to_owned()

@@ -11,6 +11,7 @@ import { useCanvasSelectionProjection } from "../../canvas/host/use-canvas-selec
 import SpaceCanvasMinimap from "../../canvas/minimap/presentation/SpaceCanvasMinimap.vue";
 import { useCanvasGeneratorStore } from "../../derivation/generators/generator-store";
 import { useSelectionDerivations } from "../../derivation/selection/use-selection-derivations";
+import { selectInboxTriageCandidates } from "../../model/inbox-triage/triage-suggestions";
 import type { SpaceRelation } from "../../model/relations/relation";
 import SpaceCanvasSceneControls from "../../scenes/presentation/SpaceCanvasSceneControls.vue";
 import { getCanvasEditorSession } from "../../session/canvas/editor-session";
@@ -49,7 +50,10 @@ const SpaceSearchWorkbench = defineAsyncComponent(
 const SpaceInboxTriageDialog = defineAsyncComponent(() => import("./SpaceInboxTriageDialog.vue"));
 const triageOpen = shallowRef(false);
 const showInboxTriage = computed(
-  () => store.activeSpace?.kind === "inbox" && store.nodes.length > 0 && !store.loading,
+  () =>
+    store.activeSpace?.kind === "inbox" &&
+    selectInboxTriageCandidates(store.nodes).length > 0 &&
+    !store.loading,
 );
 
 const { t } = useI18n();

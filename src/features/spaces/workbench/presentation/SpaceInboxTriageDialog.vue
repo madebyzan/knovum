@@ -8,8 +8,8 @@ import UiDialog from "../../../../shared/ui/UiDialog.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import UiSkeleton from "../../../../shared/ui/UiSkeleton.vue";
-import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import SpaceInboxTriageSuggestion from "./SpaceInboxTriageSuggestion.vue";
+import SpaceInboxTriageThumbnail from "./SpaceInboxTriageThumbnail.vue";
 import { useInboxTriageSession } from "./use-inbox-triage-session";
 
 const open = defineModel<boolean>("open", { required: true });
@@ -48,19 +48,11 @@ const session = useInboxTriageSession(open);
           class="flex items-center gap-3 px-4 py-2.5"
         >
           <UiSkeleton class="size-4 shrink-0" rounded="sm" :delay-ms="index * 45" />
-          <div
-            class="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-md border border-stroke-default bg-surface-raised text-fg-tertiary"
-          >
-            <img
-              v-if="entry.previewUrl"
-              :src="entry.previewUrl"
-              :alt="entry.nodeTitle"
-              loading="lazy"
-              decoding="async"
-              class="size-full object-cover object-top"
-            />
-            <component v-else :is="nodeIcon(entry.nodeKind)" class="size-4" :stroke-width="1.5" />
-          </div>
+          <SpaceInboxTriageThumbnail
+            :preview-url="entry.previewUrl"
+            :node-kind="entry.nodeKind"
+            :title="entry.nodeTitle"
+          />
           <div class="min-w-0 flex-1 space-y-1.5">
             <p class="truncate text-label font-medium text-fg-primary">{{ entry.nodeTitle }}</p>
             <UiSkeleton class="h-3 w-44" rounded="sm" :delay-ms="index * 45 + 40" />

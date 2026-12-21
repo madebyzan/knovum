@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { ArrowRight, Link2 } from "@lucide/vue";
-import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSelect, { type SelectOption } from "../../../../shared/ui/UiSelect.vue";
-import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import type { InboxTriageSuggestion } from "../../model/inbox-triage/triage-suggestions";
+import SpaceInboxTriageThumbnail from "./SpaceInboxTriageThumbnail.vue";
 
 defineProps<{
   item: InboxTriageSuggestion;
@@ -24,7 +23,6 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const thumbnailFailed = ref(false);
 </script>
 
 <template>
@@ -41,20 +39,11 @@ const thumbnailFailed = ref(false);
         class="data-[state=checked]:border-stroke-contrast data-[state=checked]:bg-surface-inverse data-[state=checked]:text-fg-inverse"
         @update:model-value="emit('toggleSelected', $event)"
       />
-      <div
-        class="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-md border border-stroke-default bg-surface-raised text-fg-tertiary"
-      >
-        <img
-          v-if="previewUrl && !thumbnailFailed"
-          :src="previewUrl"
-          :alt="item.nodeTitle"
-          loading="lazy"
-          decoding="async"
-          class="size-full object-cover object-top"
-          @error="thumbnailFailed = true"
-        />
-        <component v-else :is="nodeIcon(item.nodeKind)" class="size-4" :stroke-width="1.5" />
-      </div>
+      <SpaceInboxTriageThumbnail
+        :preview-url="previewUrl"
+        :node-kind="item.nodeKind"
+        :title="item.nodeTitle"
+      />
       <div class="min-w-0 flex-1">
         <p class="truncate text-label font-medium text-fg-primary">{{ item.nodeTitle }}</p>
         <p v-if="item.matchedEvidenceTitle" class="truncate text-caption-sm text-fg-tertiary">

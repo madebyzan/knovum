@@ -8,6 +8,7 @@ import {
   buildInboxTriageSuggestion,
   extractInboxNodeQueryText,
   retargetInboxTriageSuggestion,
+  sortInboxTriageSuggestions,
   suggestedRelationKindForObject,
 } from "../triage-suggestions";
 
@@ -122,5 +123,22 @@ describe("inbox-triage suggestions", () => {
     expect(suggestion.targetSpaceId).toBe("space-ai");
     expect(suggestion.confidenceScore).toBe(0);
     expect(suggestion.selected).toBe(false);
+  });
+
+  it("sorts selected and higher-confidence suggestions ahead of unmatched items", () => {
+    const unmatched = buildInboxTriageSuggestion({
+      node: INBOX_NODE,
+      matchResponse: { duplicates: [], related: [], objects: [] },
+      destinations: DESTINATIONS,
+      inboxSpaceId: "inbox",
+    })!;
+    const matched = { ...unmatched, nodeId: "node-2", confidenceScore: 0.9, selected: true };
+    const stronger = { ...unmatched, nodeId: "node-3", confidenceScore: 1.4, selected: true };
+
+    expect(sortInboxTriageSuggestions([unmatched, matched, stronger]).map((item) => item.nodeId)).toEqual([
+      "node-3",
+      "node-2",
+      "node-1",
+    ]);
   });
 });
