@@ -16,10 +16,13 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { readStorageItem, writeStorageItem } from "../../../../foundation/storage/local-storage";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
+import type { MarkdownCitations } from "../../../../shared/rich-content/markdown/renderer";
 import { exportSpaceMarkdown } from "../../assets/export/text";
 import { cleanSerializedMarkdown } from "../../assets/markdown-document";
 import { createContextDock } from "../../canvas/host/use-context-dock";
 import { unescapeCitationMarkers } from "../../model/knowledge/citation-markers";
+import { findGroundedCitation } from "../../model/knowledge/grounded-citation";
+import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 import { useSpaceStore } from "../../session/space-store";
 import { registerDocumentEditCommands } from "../document-edit-commands";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
@@ -56,6 +59,8 @@ interface SurfaceDocument {
   readonly error: MaybeRefOrGetter<unknown>;
   readonly suspended: MaybeRefOrGetter<boolean>;
   readonly headings: MaybeRefOrGetter<readonly unknown[]>;
+  readonly groundedCitations: MaybeRefOrGetter<readonly GroundedCitation[]>;
+  readonly openGroundedCitation: (citation: GroundedCitation) => void;
   readonly persist: () => Promise<void>;
   readonly isGroundedMarkdownDocument: () => Promise<boolean>;
 }
@@ -79,13 +84,30 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
   const showToolbar = shallowRef(initialPrefs.showToolbar);
   const fullWidth = shallowRef(initialPrefs.fullWidth);
   const viewMode = shallowRef<"document" | "mind-map">("document");
+  const mindMapMounted = shallowRef(false);
+  const editorRevision = shallowRef(0);
   const sourceMode = shallowRef(false);
   const sourceDraft = shallowRef("");
   let sourceSnapshot = "";
 
+  function bumpEditorRevision() {
+    editorRevision.value += 1;
+  }
+
+  watch(
+    () => toValue(doc.editor),
+    (instance, _previous, onCleanup) => {
+      if (!instance) return;
+      instance.on("update", bumpEditorRevision);
+      onCleanup(() => instance.off("update", bumpEditorRevision));
+    },
+    { immediate: true },
+  );
+
   function setViewMode(nextMode: "document" | "mind-map") {
     if (viewMode.value === nextMode) return;
     if (nextMode === "mind-map") {
+      mindMapMounted.value = true;
       if (sourceMode.value) {
         syncSourceDebounced.cancel();
         syncSourceToEditor();
@@ -94,6 +116,22 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
       options.writing.discard();
     }
     viewMode.value = nextMode;
+  }
+
+  const mindMapCitations = computed<MarkdownCitations>(() => {
+    const list = toValue(doc.groundedCitations);
+    return list.length ? new Map(list.map((item) => [item.index, item.state === "current"])) : "preview";
+  });
+
+  function readEditorMarkdown(): string {
+    const instance = toValue(doc.editor);
+    if (!instance || instance.isDestroyed) return "";
+    return cleanSerializedMarkdown(unescapeCitationMarkers(instance.getMarkdown()));
+  }
+
+  function openMindMapCitation(index: number) {
+    const citation = findGroundedCitation(toValue(doc.groundedCitations), index);
+    if (citation) doc.openGroundedCitation(citation);
   }
 
   watch([showToolbar, fullWidth], ([toolbar, wide]) => {
@@ -213,11 +251,16 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
     showToolbar,
     fullWidth,
     viewMode,
+    mindMapMounted,
+    editorRevision,
+    mindMapCitations,
     sourceMode,
     sourceDraft,
     readOnly,
     titlePlaceholder,
     setViewMode,
+    readEditorMarkdown,
+    openMindMapCitation,
     toggleSourceMode,
     persistDocument,
     askInChat,

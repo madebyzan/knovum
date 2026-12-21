@@ -15,10 +15,11 @@ import {
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiDropdownMenu from "../../../../../shared/ui/UiDropdownMenu.vue";
-import UiDropdownMenuItem from "../../../../../shared/ui/UiDropdownMenuItem.vue";
-import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
-import type { KnovumMarkmapLayoutId, KnovumMarkmapThemeId } from "../../../model/mind-map/markmap-theme";
+import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
+import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
+import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import type { KnovumMarkmapLayoutId, KnovumMarkmapThemeId } from "../../model/mind-map/markmap-theme";
+import { SPACE_COMMAND_SHORTCUTS } from "../../model/space-command-shortcuts";
 
 const props = defineProps<{
   layoutId: KnovumMarkmapLayoutId;
@@ -60,6 +61,7 @@ const currentThemeLabel = computed(
 
 <template>
   <div
+    data-mind-map-overlay
     class="pointer-events-auto absolute bottom-3 left-3 z-20 flex items-center gap-0.5 rounded-lg border border-stroke-default bg-surface-raised/95 p-1 shadow-control backdrop-blur-md"
   >
     <UiDropdownMenu side="top" align="start" :side-offset="8" class="w-36">
@@ -122,6 +124,7 @@ const currentThemeLabel = computed(
     <UiIconButton
       size="sm"
       :label="t('spaces.canvas.zoom.out')"
+      :shortcut="SPACE_COMMAND_SHORTCUTS.zoomOut"
       tooltip
       tooltip-side="top"
       @click="emit('zoomOut')"
@@ -134,6 +137,7 @@ const currentThemeLabel = computed(
     <UiIconButton
       size="sm"
       :label="t('spaces.canvas.zoom.in')"
+      :shortcut="SPACE_COMMAND_SHORTCUTS.zoomIn"
       tooltip
       tooltip-side="top"
       @click="emit('zoomIn')"
@@ -144,6 +148,7 @@ const currentThemeLabel = computed(
       size="sm"
       data-testid="mind-map-fit-view"
       :label="t('spaces.mindMap.hud.fitView')"
+      :shortcut="SPACE_COMMAND_SHORTCUTS.zoomToFit"
       tooltip
       tooltip-side="top"
       @click="emit('fitView')"

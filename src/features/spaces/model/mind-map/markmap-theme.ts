@@ -24,6 +24,7 @@ export const MARKMAP_THEME_IDS: readonly KnovumMarkmapThemeId[] = ["minimal", "c
 
 /** Knovum's 6 curated content hues aligned with DESIGN.md & src/styles/tokens.css. */
 const KNOVUM_BRANCH_COLORS = ["#2563EB", "#0D9488", "#D97706", "#9333EA", "#DB2777", "#15803D"];
+const KNOVUM_CARD_NEUTRAL_COLORS = ["#B9BCC6"];
 
 const KNOVUM_FONT_FAMILY =
   'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "PingFang SC", sans-serif';
@@ -69,14 +70,18 @@ const NODE_MIN_HEIGHT_BY_THEME: Record<KnovumMarkmapThemeId, number> = {
   classic: 28,
 };
 
-function applyKnovumDesignTokens(themeId: KnovumMarkmapThemeId, base: Theme): Theme {
+function applyKnovumDesignTokens(
+  themeId: KnovumMarkmapThemeId,
+  base: Theme,
+  darkOverrides: Record<string, string> = {},
+): Theme {
   return {
     ...base,
     // Markmap's Font.lineHeight is measured in pixels (not a CSS unitless ratio).
     font: { ...base.font, family: KNOVUM_FONT_FAMILY, size: 14, lineHeight: 21 },
     codeFontFamily: KNOVUM_MONO_FAMILY,
     tokens: { ...base.tokens, ...KNOVUM_LIGHT_TOKENS },
-    darkTokens: { ...base.darkTokens, ...KNOVUM_DARK_TOKENS },
+    darkTokens: { ...base.darkTokens, ...KNOVUM_DARK_TOKENS, ...darkOverrides },
     node: {
       ...base.node,
       padding: [...NODE_PADDING_BY_THEME[themeId]],
@@ -87,7 +92,12 @@ function applyKnovumDesignTokens(themeId: KnovumMarkmapThemeId, base: Theme): Th
 
 const KNOVUM_THEMES: Record<KnovumMarkmapThemeId, Theme> = {
   minimal: applyKnovumDesignTokens("minimal", minimalTheme),
-  cards: applyKnovumDesignTokens("cards", createCardsTheme({ color: KNOVUM_BRANCH_COLORS, colorDepth: 2 })),
+  // Neutral hairline card borders matching Knovum's canvas cards in both light & dark modes.
+  cards: applyKnovumDesignTokens(
+    "cards",
+    createCardsTheme({ color: KNOVUM_CARD_NEUTRAL_COLORS, colorDepth: 1 }),
+    { "mm-branch-0": "#4A4D57" },
+  ),
   classic: applyKnovumDesignTokens(
     "classic",
     createClassicTheme({ color: KNOVUM_BRANCH_COLORS, colorDepth: 2 }),

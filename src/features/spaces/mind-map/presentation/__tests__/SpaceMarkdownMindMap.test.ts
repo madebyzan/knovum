@@ -1,11 +1,10 @@
-import type { Editor } from "@tiptap/vue-3";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
-import { readMindMapViewPreferences, writeMindMapViewPreferences } from "../mind-map/mind-map-preferences";
-import SpaceDocumentMindMap from "../mind-map/SpaceDocumentMindMap.vue";
+import { readMindMapViewPreferences, writeMindMapViewPreferences } from "../mind-map-preferences";
+import SpaceMarkdownMindMap from "../SpaceMarkdownMindMap.vue";
 
 const noop = () => {};
 
@@ -42,30 +41,26 @@ function stubCanvasContext() {
   }
 }
 
-describe("SpaceDocumentMindMap", () => {
+describe("SpaceMarkdownMindMap", () => {
   afterEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
-  it("preserves Markmap theme scope classes on the canvas and skips redundant rebuilds on revisit", async () => {
+  it("preserves Markmap theme scope classes, auto-focuses on activation, and skips redundant rebuilds", async () => {
     vi.useFakeTimers();
     stubCanvasContext();
-    const getMarkdown = vi.fn<() => string>(() => "## Section A\n\n- Alpha\n\n## Section B\n\n- Beta");
-    const editor = {
-      isDestroyed: false,
-      getMarkdown,
-      on: noop,
-      off: noop,
-    } as unknown as Editor;
+    const readMarkdown = vi.fn<() => string>(() => "## Section A\n\n- Alpha\n\n## Section B\n\n- Beta");
 
-    const wrapper = mount(SpaceDocumentMindMap, {
+    const wrapper = mount(SpaceMarkdownMindMap, {
+      attachTo: document.body,
       props: {
-        editor,
         title: "Architecture",
         active: true,
-        groundedCitations: [],
+        revision: 1,
+        readMarkdown,
+        citations: "preview",
       },
       global: { plugins: [i18n] },
     });
@@ -73,18 +68,21 @@ describe("SpaceDocumentMindMap", () => {
     await vi.runAllTimersAsync();
     await nextTick();
 
+    const surface = wrapper.get('[data-testid="document-mind-map"]').element;
+    expect(document.activeElement).toBe(surface);
+
     const canvas = wrapper.get('[data-testid="markmap-canvas"]').element as HTMLCanvasElement;
     const classes = [...canvas.classList];
     expect(classes).toContain("markmap");
     expect(classes.some((name) => /^markmap-[a-z0-9]+$/u.test(name))).toBe(true);
-    expect(getMarkdown).toHaveBeenCalledTimes(1);
+    expect(readMarkdown).toHaveBeenCalledTimes(1);
 
     await wrapper.setProps({ active: false });
     await wrapper.setProps({ active: true });
     await vi.runAllTimersAsync();
     await nextTick();
 
-    expect(getMarkdown).toHaveBeenCalledTimes(1);
+    expect(readMarkdown).toHaveBeenCalledTimes(1);
     wrapper.unmount();
   });
 

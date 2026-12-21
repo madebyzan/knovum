@@ -1,4 +1,4 @@
-import { readStorageItem, writeStorageItem } from "../../../../../foundation/storage/local-storage";
+import { readStorageItem, writeStorageItem } from "../../../../foundation/storage/local-storage";
 import {
   DEFAULT_MARKMAP_LAYOUT_ID,
   DEFAULT_MARKMAP_THEME_ID,
@@ -6,7 +6,7 @@ import {
   isKnovumMarkmapThemeId,
   type KnovumMarkmapLayoutId,
   type KnovumMarkmapThemeId,
-} from "../../../model/mind-map/markmap-theme";
+} from "../../model/mind-map/markmap-theme";
 
 const MIND_MAP_VIEW_PREFS_KEY = "knovum.mindMap.viewPreferences";
 

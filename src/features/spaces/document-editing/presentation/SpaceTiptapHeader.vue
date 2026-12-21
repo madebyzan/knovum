@@ -1,15 +1,5 @@
 <script setup lang="ts">
-import {
-  Check,
-  Code2,
-  Download,
-  Eye,
-  FileText,
-  GitBranch,
-  Link2,
-  MessageSquareQuote,
-  MoreHorizontal,
-} from "@lucide/vue";
+import { Check, Code2, Download, Eye, Link2, MessageSquareQuote, MoreHorizontal } from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
 import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
@@ -20,6 +10,7 @@ import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiKbd from "../../../../shared/ui/UiKbd.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
+import SpaceMindMapViewToggle from "../../mind-map/presentation/SpaceMindMapViewToggle.vue";
 import { FormatToolbarIcon, PageWidthIcon } from "../editor-icons";
 import SpaceTiptapSearch from "./SpaceTiptapSearch.vue";
 import SpaceTiptapToolbar from "./SpaceTiptapToolbar.vue";
@@ -84,44 +75,7 @@ defineExpose({
     </div>
 
     <div class="flex shrink-0 items-center gap-2">
-      <div
-        role="tablist"
-        :aria-label="t('spaces.mindMap.viewToggle.label')"
-        class="inline-flex h-6 items-center rounded-md bg-surface-control p-0.5"
-      >
-        <button
-          type="button"
-          role="tab"
-          data-testid="editor-view-document"
-          :aria-selected="viewMode === 'document'"
-          class="inline-flex h-5 items-center gap-1 rounded px-2 text-caption-sm font-medium transition-colors duration-100 ease-standard"
-          :class="
-            viewMode === 'document'
-              ? 'bg-surface-raised text-fg-primary shadow-control'
-              : 'text-fg-secondary hover:text-fg-primary'
-          "
-          @click="emit('setViewMode', 'document')"
-        >
-          <FileText class="size-3" :stroke-width="1.6" />
-          <span>{{ t("spaces.mindMap.viewToggle.document") }}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          data-testid="editor-view-mind-map"
-          :aria-selected="viewMode === 'mind-map'"
-          class="inline-flex h-5 items-center gap-1 rounded px-2 text-caption-sm font-medium transition-colors duration-100 ease-standard"
-          :class="
-            viewMode === 'mind-map'
-              ? 'bg-surface-raised text-fg-primary shadow-control'
-              : 'text-fg-secondary hover:text-fg-primary'
-          "
-          @click="emit('setViewMode', 'mind-map')"
-        >
-          <GitBranch class="size-3" :stroke-width="1.6" />
-          <span>{{ t("spaces.mindMap.viewToggle.mindMap") }}</span>
-        </button>
-      </div>
+      <SpaceMindMapViewToggle :view-mode="viewMode" @select="emit('setViewMode', $event)" />
       <template v-if="viewMode === 'document'">
         <button
           v-if="backlinkCount"

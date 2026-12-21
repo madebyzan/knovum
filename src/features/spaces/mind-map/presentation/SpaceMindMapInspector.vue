@@ -3,12 +3,13 @@ import { ChevronRight, Crosshair, FileText, X } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { MarkdownCitations } from "../../../../../shared/rich-content/markdown/renderer";
-import UiMarkdown from "../../../../../shared/rich-content/UiMarkdown.vue";
-import UiButton from "../../../../../shared/ui/UiButton.vue";
-import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
-import UiScrollEdgeFade from "../../../../../shared/ui/UiScrollEdgeFade.vue";
-import type { MarkmapNodeIndexEntry } from "../../../model/mind-map/markmap-document";
+import type { MarkdownCitations } from "../../../../shared/rich-content/markdown/renderer";
+import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
+import UiButton from "../../../../shared/ui/UiButton.vue";
+import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
+import type { MarkmapNodeIndexEntry } from "../../model/mind-map/markmap-document";
+import { SPACE_COMMAND_SHORTCUTS } from "../../model/space-command-shortcuts";
 
 const props = defineProps<{
   entry: MarkmapNodeIndexEntry;
@@ -37,6 +38,7 @@ const canJumpToSection = computed(() => props.entry.nearestHeadingIndex !== unde
 
 <template>
   <aside
+    data-mind-map-overlay
     data-testid="mind-map-branch-inspector"
     :aria-label="entry.label"
     class="pointer-events-auto absolute top-3 right-3 z-20 flex max-h-[min(480px,calc(100%-84px))] w-[364px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-panel border border-stroke-default bg-surface-raised/96 shadow-panel backdrop-blur-md"
@@ -95,6 +97,7 @@ const canJumpToSection = computed(() => props.entry.nearestHeadingIndex !== unde
         size="sm"
         data-testid="mind-map-focus-node"
         :label="t('spaces.mindMap.actions.focusBranch')"
+        :shortcut="SPACE_COMMAND_SHORTCUTS.zoomToSelection"
         tooltip
         tooltip-side="top"
         class="shrink-0"

@@ -2,10 +2,12 @@ import { unionRects } from "@markmap/core";
 import { combineGestures, panZoomGestures, type Gestures, type Markmap } from "@markmap/view";
 import type { Ref, ShallowRef } from "vue";
 
-import type { ParsedMarkmapDocument } from "../../../model/mind-map/markmap-document";
-import { navigateMarkmapNode, type MarkmapArrowKey } from "../../../model/mind-map/markmap-navigation";
+import type { ParsedMarkmapDocument } from "../../model/mind-map/markmap-document";
+import { navigateMarkmapNode, type MarkmapArrowKey } from "../../model/mind-map/markmap-navigation";
 
 const ARROW_KEYS = new Set<MarkmapArrowKey>(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
+const INTERACTIVE_TARGET_SELECTOR =
+  "[data-mind-map-overlay], button, a, input, textarea, select, [contenteditable='true']";
 const REVEAL_EDGE_MARGIN = 48;
 
 interface MarkmapGesturePorts {
@@ -71,7 +73,12 @@ export function createMarkmapGestures(ports: MarkmapGesturePorts): Gestures {
 
     const handleDoubleClick = (event: Event) => {
       const target = targetOf(event as MouseEvent);
-      if (target?.kind !== "node") return;
+      if (!target) {
+        event.preventDefault();
+        instance.fit();
+        return;
+      }
+      if (target.kind !== "node") return;
       event.preventDefault();
       const entry = ports.parsed.value?.indexById.get(target.nodeId);
       if (entry?.nearestHeadingIndex !== undefined || entry?.isRoot) {
@@ -106,7 +113,12 @@ interface MarkmapKeydownPorts {
   readonly onOpenInDocument: (nodeId: string) => void;
 }
 
-function handleZoomShortcut(event: KeyboardEvent, markmap: Markmap | undefined): boolean {
+function isFromInteractiveOverlay(event: KeyboardEvent): boolean {
+  const target = event.target;
+  return target instanceof Element && Boolean(target.closest(INTERACTIVE_TARGET_SELECTOR));
+}
+
+function handleModZoomShortcut(event: KeyboardEvent, markmap: Markmap | undefined): boolean {
   if (!(event.metaKey || event.ctrlKey)) return false;
   if (event.key === "0") {
     event.preventDefault();
@@ -124,6 +136,33 @@ function handleZoomShortcut(event: KeyboardEvent, markmap: Markmap | undefined):
     return true;
   }
   return false;
+}
+
+function handleShiftCameraShortcut(
+  event: KeyboardEvent,
+  markmap: Markmap | undefined,
+  selectedId: string | undefined,
+): boolean {
+  if (event.metaKey || event.ctrlKey || !event.shiftKey) return false;
+  if (event.code === "Digit2") {
+    event.preventDefault();
+    markmap?.fit();
+    return true;
+  }
+  if (event.code === "Digit1" && selectedId) {
+    event.preventDefault();
+    markmap?.focusNode(selectedId);
+    return true;
+  }
+  return false;
+}
+
+function handleCameraShortcut(
+  event: KeyboardEvent,
+  markmap: Markmap | undefined,
+  selectedId: string | undefined,
+): boolean {
+  return handleModZoomShortcut(event, markmap) || handleShiftCameraShortcut(event, markmap, selectedId);
 }
 
 function handleSelectedNodeAction(event: KeyboardEvent, ports: MarkmapKeydownPorts): void {
@@ -149,8 +188,9 @@ export function createMarkmapKeydownHandler(ports: MarkmapKeydownPorts) {
       ports.selectedNodeId.value = undefined;
       return;
     }
+    if (isFromInteractiveOverlay(event)) return;
     const markmap = ports.getMarkmap();
-    if (handleZoomShortcut(event, markmap)) return;
+    if (handleCameraShortcut(event, markmap, ports.selectedNodeId.value)) return;
     if (ARROW_KEYS.has(event.key as MarkmapArrowKey)) {
       const doc = ports.parsed.value;
       if (!markmap || !doc) return;

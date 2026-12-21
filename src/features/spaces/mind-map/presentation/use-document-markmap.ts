@@ -4,15 +4,15 @@ import { createCanvasMeasurer } from "@markmap/render";
 import { Markmap, type ViewOptions } from "@markmap/view";
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
-import { useDocumentTheme } from "../../../../../shared/dom/use-document-theme";
-import type { ParsedMarkmapDocument } from "../../../model/mind-map/markmap-document";
+import { useDocumentTheme } from "../../../../shared/dom/use-document-theme";
+import type { ParsedMarkmapDocument } from "../../model/mind-map/markmap-document";
 import {
   resolveKnovumMarkmapLayout,
   resolveKnovumMarkmapLayoutMetrics,
   resolveKnovumMarkmapTheme,
   type KnovumMarkmapLayoutId,
   type KnovumMarkmapThemeId,
-} from "../../../model/mind-map/markmap-theme";
+} from "../../model/mind-map/markmap-theme";
 import { createMarkmapGestures, createMarkmapKeydownHandler } from "./markmap-interactions";
 import { readMindMapViewPreferences, writeMindMapViewPreferences } from "./mind-map-preferences";
 

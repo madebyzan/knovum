@@ -1,7 +1,7 @@
 import { toSVGString, type ColorScheme, type RenderResult } from "@markmap/render";
 
-import { safeExportFileName } from "../../../assets/export/naming";
-import { saveSpaceTextFile } from "../../../assets/export/text";
+import { safeExportFileName } from "../../assets/export/naming";
+import { saveSpaceTextFile } from "../../assets/export/text";
 
 export function exportMarkmapToSvgFile(
   title: string,

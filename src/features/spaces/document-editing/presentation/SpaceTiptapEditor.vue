@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { EditorContent } from "@tiptap/vue-3";
-import { nextTick, shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { nextTick, shallowRef, toRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import SpaceMarkdownMindMap from "../../mind-map/presentation/SpaceMarkdownMindMap.vue";
 import type { MathEditTarget } from "../../rich-text/tiptap-math-rules";
 import { convertSelectionToInlineMath } from "../../rich-text/tiptap-math-rules";
 import SpaceEditorProblem from "../../session/presentation/SpaceEditorProblem.vue";
@@ -17,7 +18,6 @@ import { useNodeWikiLinks } from "../use-node-wikilinks";
 import { useSpaceTiptapEditor } from "../use-space-tiptap-editor";
 import { useSpaceTiptapImageDrop } from "../use-space-tiptap-image-drop";
 import { useSpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
-import SpaceDocumentMindMap from "./mind-map/SpaceDocumentMindMap.vue";
 import SpaceDocumentBacklinks from "./SpaceDocumentBacklinks.vue";
 import SpaceDocumentSource from "./SpaceDocumentSource.vue";
 import SpaceTiptapHeader from "./SpaceTiptapHeader.vue";
@@ -75,11 +75,18 @@ const surface = useSpaceTiptapSurface({
   onFind: () => header.value?.showSearch(),
   onFocusOutline: () => viewportOverlays.value?.focusOutline(),
 });
-const { showToolbar, fullWidth, viewMode, sourceMode, sourceDraft, readOnly, titlePlaceholder } = surface;
-const mindMapMounted = shallowRef(false);
-watch(viewMode, (mode) => {
-  if (mode === "mind-map") mindMapMounted.value = true;
-});
+const {
+  showToolbar,
+  fullWidth,
+  viewMode,
+  mindMapMounted,
+  editorRevision,
+  mindMapCitations,
+  sourceMode,
+  sourceDraft,
+  readOnly,
+  titlePlaceholder,
+} = surface;
 slashController.attachCallbacks(createSpaceSlashCallbacks(() => doc.editor.value, writing, openMath));
 wikilinkController.attachCallbacks({
   getNodes: () => store.nodes,
@@ -158,15 +165,16 @@ const switchToDocument = async (index?: number) => {
         @discard="store.discardUnavailableEditorTab(tab.id)"
       />
       <div class="relative flex min-h-0 flex-1 flex-col">
-        <SpaceDocumentMindMap
+        <SpaceMarkdownMindMap
           v-if="mindMapMounted"
           v-show="viewMode === 'mind-map'"
-          :editor="doc.editor.value"
           :title="doc.title.value"
           :active="active && viewMode === 'mind-map'"
-          :grounded-citations="doc.groundedCitations.value"
-          @switch-to-document="switchToDocument"
-          @open-citation="doc.openGroundedCitation"
+          :revision="editorRevision"
+          :read-markdown="surface.readEditorMarkdown"
+          :citations="mindMapCitations"
+          @jump-to-section="switchToDocument"
+          @open-citation-index="surface.openMindMapCitation"
         />
         <div
           v-show="viewMode === 'document'"

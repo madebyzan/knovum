@@ -1,35 +1,32 @@
 <script setup lang="ts">
-import type { Editor } from "@tiptap/vue-3";
-import { computed, onBeforeUnmount, shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
-import { getErrorMessage } from "../../../../../foundation/errors/error-format";
-import type { MarkdownCitations } from "../../../../../shared/rich-content/markdown/renderer";
-import { cleanSerializedMarkdown } from "../../../assets/markdown-document";
-import { unescapeCitationMarkers } from "../../../model/knowledge/citation-markers";
-import { findGroundedCitation } from "../../../model/knowledge/grounded-citation";
-import type { GroundedCitation } from "../../../model/knowledge/schema/grounded-citation";
+import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import type { MarkdownCitations } from "../../../../shared/rich-content/markdown/renderer";
 import {
   buildParsedMarkmapDocument,
   extractMarkmapBranchBodyMarkdown,
   type ParsedMarkmapDocument,
-} from "../../../model/mind-map/markmap-document";
-import { exportMarkmapToSvgFile } from "./mind-map-document-actions";
+} from "../../model/mind-map/markmap-document";
+import { exportMarkmapToSvgFile } from "./mind-map-svg-export";
 import SpaceMindMapHud from "./SpaceMindMapHud.vue";
 import SpaceMindMapInspector from "./SpaceMindMapInspector.vue";
 import { useDocumentMarkmap } from "./use-document-markmap";
 
 const props = defineProps<{
-  editor: Editor | undefined;
   title: string;
   active: boolean;
-  groundedCitations: readonly GroundedCitation[];
+  /** Cheap revision token; `readMarkdown()` is only invoked when active and this key or title changes. */
+  revision: string | number;
+  readMarkdown: () => string;
+  citations: MarkdownCitations;
 }>();
 
 const emit = defineEmits<{
-  switchToDocument: [headingIndex?: number];
-  openCitation: [citation: GroundedCitation];
+  jumpToSection: [headingIndex?: number];
+  openCitationIndex: [index: number];
 }>();
 
 const { t } = useI18n();
@@ -57,13 +54,8 @@ function cancelScheduledBuild() {
   }
 }
 
-function readLiveMarkdown(): string {
-  if (!props.editor || props.editor.isDestroyed) return "";
-  return cleanSerializedMarkdown(unescapeCitationMarkers(props.editor.getMarkdown()));
-}
-
 function rebuildNow() {
-  const markdown = readLiveMarkdown();
+  const markdown = props.readMarkdown();
   const title = props.title;
   dirty = false;
   if (parsed.value && markdown === lastMarkdown && title === lastTitle) {
@@ -98,37 +90,26 @@ function markDirty() {
   if (props.active) scheduleBuildAfterPaint();
 }
 
-watch(
-  () => props.editor,
-  (instance, _previous, onCleanup) => {
-    if (!instance) return;
-    instance.on("update", markDirty);
-    onCleanup(() => instance.off("update", markDirty));
-  },
-  { immediate: true },
-);
-
-watch(() => props.title, markDirty);
+watch([() => props.revision, () => props.title], markDirty);
 
 watch(
   isActive,
   (visible) => {
-    if (visible) scheduleBuildAfterPaint();
-    else cancelScheduledBuild();
+    if (!visible) {
+      cancelScheduledBuild();
+      return;
+    }
+    scheduleBuildAfterPaint();
+    void nextTick(() => containerEl.value?.focus({ preventScroll: true }));
   },
   { immediate: true },
 );
 
 onBeforeUnmount(cancelScheduledBuild);
 
-const citationMap = computed<MarkdownCitations>(() => {
-  if (!props.groundedCitations.length) return "preview";
-  return new Map(props.groundedCitations.map((item) => [item.index, item.state === "current"]));
-});
-
 function jumpToNodeInDocument(nodeId: string) {
   const entry = parsed.value?.indexById.get(nodeId);
-  emit("switchToDocument", entry?.nearestHeadingIndex);
+  emit("jumpToSection", entry?.nearestHeadingIndex);
 }
 
 const map = useDocumentMarkmap({
@@ -149,11 +130,6 @@ const inspectedBodyMarkdown = computed(() =>
     ? extractMarkmapBranchBodyMarkdown(parsed.value, inspectedEntry.value.node.id)
     : "",
 );
-
-function handleCitationClick(index: number) {
-  const citation = findGroundedCitation(props.groundedCitations, index);
-  if (citation) emit("openCitation", citation);
-}
 
 async function exportSvg() {
   const result = map.getResult();
@@ -227,10 +203,10 @@ async function exportSvg() {
         v-if="inspectedEntry"
         :entry="inspectedEntry"
         :body-markdown="inspectedBodyMarkdown"
-        :citations="citationMap"
+        :citations="citations"
         @jump-to-section="jumpToNodeInDocument(inspectedEntry.node.id)"
         @focus-node="map.focusNode(inspectedEntry.node.id)"
-        @cite="handleCitationClick"
+        @cite="emit('openCitationIndex', $event)"
         @dismiss="map.dismissSelection()"
       />
     </Transition>
