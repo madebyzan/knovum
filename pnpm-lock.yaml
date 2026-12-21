@@ -26,6 +26,9 @@ importers:
       '@lucide/vue':
         specifier: ^1.88.0
         version: 1.88.0(vue@3.5.47(typescript@6.0.3))
+      '@markmap/canvas':
+        specifier: 1.1.2
+        version: 1.1.2(@markmap/view@1.1.2)(@napi-rs/canvas@1.1.0)
       '@markmap/core':
         specifier: 1.1.2
         version: 1.1.2
@@ -751,6 +754,17 @@ packages:
     resolution: {integrity: sha512-+wtuGkpUt7XrEzVWRt7Licm5rZRuNatdHtyBjKfqNipEnqGy4I8a6nC42u3+MLNvhU90i6TQ2AqZzZHTgt2UUQ==}
     peerDependencies:
       vue: '>=3.0.1'
+
+  '@markmap/canvas@1.1.2':
+    resolution: {integrity: sha512-3EjHzbRt7HspXU6MTf7n3TZNEN0CmcOlkKHJw/Pxt3GE9buD44sLJaQ5gBRzoezsCKDAh189mCHGakOduaawMQ==}
+    peerDependencies:
+      '@markmap/view': ^1.1.2
+      '@napi-rs/canvas': ^1.1.0
+    peerDependenciesMeta:
+      '@markmap/view':
+        optional: true
+      '@napi-rs/canvas':
+        optional: true
 
   '@markmap/core@1.1.2':
     resolution: {integrity: sha512-IsmX4lHVifXwaCR8AN0yvv+S6xSjJxE7Lk+H+jb6UaBkCt5xKpM0EtUk9qb/M3SVOnKuqDbiIED/isC3rfuhDw==}
@@ -5832,6 +5846,14 @@ snapshots:
   '@lucide/vue@1.88.0(vue@3.5.47(typescript@6.0.3))':
     dependencies:
       vue: 3.5.47(typescript@6.0.3)
+
+  '@markmap/canvas@1.1.2(@markmap/view@1.1.2)(@napi-rs/canvas@1.1.0)':
+    dependencies:
+      '@markmap/core': 1.1.2
+      '@markmap/render': 1.1.2
+    optionalDependencies:
+      '@markmap/view': 1.1.2
+      '@napi-rs/canvas': 1.1.0
 
   '@markmap/core@1.1.2':
     dependencies:

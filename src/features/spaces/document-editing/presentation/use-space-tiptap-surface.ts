@@ -182,9 +182,10 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
       () => toValue(options.active),
       () => toValue(doc.error),
       () => toValue(doc.suspended),
+      viewMode,
     ],
-    ([instance, active, error, suspended], _previous, cleanup) => {
-      if (!instance || !active || error || suspended) return;
+    ([instance, active, error, suspended, mode], _previous, cleanup) => {
+      if (!instance || !active || error || suspended || mode !== "document") return;
       cleanup(
         registerDocumentEditCommands({
           canUndo: () => instance.can().undo(),

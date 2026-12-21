@@ -53,29 +53,29 @@ const themeLabel = computed(() => {
   <div
     class="pointer-events-auto absolute right-3 bottom-3 z-20 flex items-center gap-0.5 rounded-lg border border-stroke-default bg-surface-raised/95 p-1 shadow-control backdrop-blur-md"
   >
-    <UiIconButton
-      size="sm"
+    <button
+      type="button"
       data-testid="mind-map-layout-toggle"
-      :label="layoutLabel"
-      tooltip
-      tooltip-side="top"
+      :title="layoutLabel"
+      class="inline-flex h-6 items-center gap-1 rounded-md px-2 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
       @click="emit('cycleLayout')"
     >
       <Network v-if="layoutId === 'two-sided'" class="size-3.5" :stroke-width="1.6" />
       <GitFork v-else-if="layoutId === 'tree'" class="size-3.5" :stroke-width="1.6" />
       <LayoutGrid v-else class="size-3.5" :stroke-width="1.6" />
-    </UiIconButton>
+      <span>{{ layoutLabel }}</span>
+    </button>
 
-    <UiIconButton
-      size="sm"
+    <button
+      type="button"
       data-testid="mind-map-theme-toggle"
-      :label="themeLabel"
-      tooltip
-      tooltip-side="top"
+      :title="themeLabel"
+      class="inline-flex h-6 items-center gap-1 rounded-md px-2 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
       @click="emit('cycleTheme')"
     >
       <Palette class="size-3.5" :stroke-width="1.6" />
-    </UiIconButton>
+      <span>{{ themeLabel }}</span>
+    </button>
 
     <UiIconButton
       size="sm"

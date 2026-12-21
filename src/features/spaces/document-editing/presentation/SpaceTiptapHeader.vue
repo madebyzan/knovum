@@ -138,7 +138,11 @@ defineExpose({
           · {{ t("spaces.richtext.statistics.readingMinutes", { count: readingMinutes }, readingMinutes) }}
         </template>
       </span>
-      <SpaceTiptapSearch ref="search" v-if="editor && active && !sourceMode" :editor="editor" />
+      <SpaceTiptapSearch
+        ref="search"
+        v-if="editor && active && !sourceMode && viewMode === 'document'"
+        :editor="editor"
+      />
       <UiDropdownMenu align="end" :side-offset="6" class="w-56">
         <template #trigger>
           <UiIconButton
@@ -149,7 +153,7 @@ defineExpose({
             <MoreHorizontal class="size-4" :stroke-width="1.6" />
           </UiIconButton>
         </template>
-        <UiDropdownMenuItem v-if="editor && !sourceMode" @select="emit('openAi')">
+        <UiDropdownMenuItem v-if="editor && !sourceMode && viewMode === 'document'" @select="emit('openAi')">
           <UiKnovumAiIcon class="size-3.5 text-fg-secondary" />
           <span class="min-w-0 flex-1">{{ t("spaces.richtext.ai.panel.ask") }}</span>
           <UiKbd shortcut="$mod+J" />
@@ -158,24 +162,26 @@ defineExpose({
           <MessageSquareQuote class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
           <span class="min-w-0 flex-1">{{ t("spaces.richtext.blockMenu.askInChat") }}</span>
         </UiDropdownMenuItem>
-        <UiSeparator class="my-1" />
-        <UiDropdownMenuItem v-if="!sourceMode" @select="emit('toggleToolbar')">
-          <FormatToolbarIcon class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
-          <span class="min-w-0 flex-1">{{ t("spaces.richtext.modes.formattingBar") }}</span>
-          <Check v-if="showToolbar" class="ml-auto size-3.5 text-fg-accent" :stroke-width="1.75" />
-        </UiDropdownMenuItem>
-        <UiDropdownMenuItem @select="emit('toggleFullWidth')">
-          <PageWidthIcon class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
-          <span class="min-w-0 flex-1">{{ t("spaces.richtext.modes.fullWidth") }}</span>
-          <Check v-if="fullWidth" class="ml-auto size-3.5 text-fg-accent" :stroke-width="1.75" />
-        </UiDropdownMenuItem>
-        <UiDropdownMenuItem v-if="kind === 'markdown'" @select="emit('toggleSourceMode')">
-          <Eye v-if="sourceMode" class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
-          <Code2 v-else class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
-          <span class="min-w-0 flex-1">{{
-            sourceMode ? t("spaces.richtext.modes.rich") : t("spaces.richtext.modes.source")
-          }}</span>
-        </UiDropdownMenuItem>
+        <template v-if="viewMode === 'document'">
+          <UiSeparator class="my-1" />
+          <UiDropdownMenuItem v-if="!sourceMode" @select="emit('toggleToolbar')">
+            <FormatToolbarIcon class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
+            <span class="min-w-0 flex-1">{{ t("spaces.richtext.modes.formattingBar") }}</span>
+            <Check v-if="showToolbar" class="ml-auto size-3.5 text-fg-accent" :stroke-width="1.75" />
+          </UiDropdownMenuItem>
+          <UiDropdownMenuItem @select="emit('toggleFullWidth')">
+            <PageWidthIcon class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
+            <span class="min-w-0 flex-1">{{ t("spaces.richtext.modes.fullWidth") }}</span>
+            <Check v-if="fullWidth" class="ml-auto size-3.5 text-fg-accent" :stroke-width="1.75" />
+          </UiDropdownMenuItem>
+          <UiDropdownMenuItem v-if="kind === 'markdown'" @select="emit('toggleSourceMode')">
+            <Eye v-if="sourceMode" class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
+            <Code2 v-else class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
+            <span class="min-w-0 flex-1">{{
+              sourceMode ? t("spaces.richtext.modes.rich") : t("spaces.richtext.modes.source")
+            }}</span>
+          </UiDropdownMenuItem>
+        </template>
         <UiSeparator class="my-1" />
         <UiDropdownMenuItem @select="emit('exportMarkdown')">
           <Download class="size-3.5 text-fg-secondary" :stroke-width="1.6" />

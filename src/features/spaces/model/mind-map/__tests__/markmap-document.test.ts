@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { buildParsedMarkmapDocument, extractMarkmapSubtreeMarkdown } from "../markmap-document";
-import { resolveKnovumMarkmapLayout, resolveKnovumMarkmapTheme } from "../markmap-theme";
+import {
+  MARKMAP_THEME_ORDER,
+  resolveKnovumMarkmapLayout,
+  resolveKnovumMarkmapLayoutMetrics,
+  resolveKnovumMarkmapTheme,
+} from "../markmap-theme";
 
 const REPORT_MARKDOWN = [
   "## Architecture",
@@ -60,12 +65,20 @@ describe("markmap document model", () => {
     expect(parsed.recommendedFoldLevel).toBe(2);
   });
 
-  it("resolves all curated Knovum Markmap themes and layouts", () => {
+  it("resolves all curated Knovum Markmap themes and layouts with pixel line-height metrics", () => {
+    for (const themeId of MARKMAP_THEME_ORDER) {
+      const theme = resolveKnovumMarkmapTheme(themeId);
+      // Markmap treats font.lineHeight as pixels, never a CSS multiplier.
+      expect(theme.font.lineHeight).toBeGreaterThanOrEqual(theme.font.size * 1.3);
+    }
     expect(resolveKnovumMarkmapTheme("classic").tokens["mm-bg"]).toBe("#FCFCFD");
     expect(resolveKnovumMarkmapTheme("cards").darkTokens?.["mm-card-bg"]).toBe("#23252A");
     expect(resolveKnovumMarkmapTheme("minimal").name).toBe("minimal");
     expect(resolveKnovumMarkmapLayout("two-sided")).toBeDefined();
     expect(resolveKnovumMarkmapLayout("tree")).toBeDefined();
     expect(resolveKnovumMarkmapLayout("org-chart")).toBeDefined();
+    expect(resolveKnovumMarkmapLayoutMetrics("org-chart").wrapWidth).toBeLessThan(
+      resolveKnovumMarkmapLayoutMetrics("two-sided").wrapWidth,
+    );
   });
 });

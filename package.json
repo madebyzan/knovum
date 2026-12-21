@@ -35,6 +35,7 @@
   "dependencies": {
     "@internationalized/date": "^3.12.4",
     "@lucide/vue": "^1.88.0",
+    "@markmap/canvas": "1.1.2",
     "@markmap/core": "1.1.2",
     "@markmap/parse": "1.1.2",
     "@markmap/render": "1.1.2",

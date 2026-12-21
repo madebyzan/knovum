@@ -46,26 +46,59 @@ const KNOVUM_DARK_TOKENS: Record<string, string> = {
   "mm-edge": "#4A4D57",
 };
 
-function applyKnovumDesignTokens(base: Theme): Theme {
+export interface KnovumMarkmapLayoutMetrics {
+  readonly wrapWidth: number;
+  readonly levelGap: number;
+  readonly siblingGap: number;
+}
+
+const NODE_PADDING_BY_THEME: Record<KnovumMarkmapThemeId, readonly [number, number, number, number]> = {
+  classic: [4, 10, 6, 10],
+  cards: [8, 14, 8, 14],
+  minimal: [4, 8, 4, 8],
+};
+
+const NODE_MIN_HEIGHT_BY_THEME: Record<KnovumMarkmapThemeId, number> = {
+  classic: 28,
+  cards: 36,
+  minimal: 26,
+};
+
+function applyKnovumDesignTokens(themeId: KnovumMarkmapThemeId, base: Theme): Theme {
   return {
     ...base,
-    font: { ...base.font, family: KNOVUM_FONT_FAMILY, size: 13.5, lineHeight: 1.45 },
+    // Markmap's Font.lineHeight is measured in pixels (not a CSS unitless ratio).
+    font: { ...base.font, family: KNOVUM_FONT_FAMILY, size: 14, lineHeight: 21 },
     codeFontFamily: KNOVUM_MONO_FAMILY,
     tokens: { ...base.tokens, ...KNOVUM_LIGHT_TOKENS },
     darkTokens: { ...base.darkTokens, ...KNOVUM_DARK_TOKENS },
+    node: {
+      ...base.node,
+      padding: [...NODE_PADDING_BY_THEME[themeId]],
+      minHeight: NODE_MIN_HEIGHT_BY_THEME[themeId],
+    },
   };
 }
 
 const KNOVUM_THEMES: Record<KnovumMarkmapThemeId, Theme> = {
-  classic: applyKnovumDesignTokens(createClassicTheme({ color: KNOVUM_BRANCH_COLORS, colorDepth: 2 })),
-  cards: applyKnovumDesignTokens(createCardsTheme({ color: KNOVUM_BRANCH_COLORS, colorDepth: 2 })),
-  minimal: applyKnovumDesignTokens(minimalTheme),
+  classic: applyKnovumDesignTokens(
+    "classic",
+    createClassicTheme({ color: KNOVUM_BRANCH_COLORS, colorDepth: 2 }),
+  ),
+  cards: applyKnovumDesignTokens("cards", createCardsTheme({ color: KNOVUM_BRANCH_COLORS, colorDepth: 2 })),
+  minimal: applyKnovumDesignTokens("minimal", minimalTheme),
 };
 
 const KNOVUM_LAYOUTS: Record<KnovumMarkmapLayoutId, Layout> = {
   "two-sided": twoSidedLayout,
   tree: treeLayout,
   "org-chart": orgChartLayout,
+};
+
+const KNOVUM_LAYOUT_METRICS: Record<KnovumMarkmapLayoutId, KnovumMarkmapLayoutMetrics> = {
+  "two-sided": { wrapWidth: 260, levelGap: 72, siblingGap: 16 },
+  tree: { wrapWidth: 260, levelGap: 72, siblingGap: 16 },
+  "org-chart": { wrapWidth: 210, levelGap: 60, siblingGap: 10 },
 };
 
 export const MARKMAP_LAYOUT_ORDER: readonly KnovumMarkmapLayoutId[] = ["two-sided", "tree", "org-chart"];
@@ -77,4 +110,10 @@ export function resolveKnovumMarkmapTheme(themeId: KnovumMarkmapThemeId): Theme 
 
 export function resolveKnovumMarkmapLayout(layoutId: KnovumMarkmapLayoutId): Layout {
   return KNOVUM_LAYOUTS[layoutId];
+}
+
+export function resolveKnovumMarkmapLayoutMetrics(
+  layoutId: KnovumMarkmapLayoutId,
+): KnovumMarkmapLayoutMetrics {
+  return KNOVUM_LAYOUT_METRICS[layoutId];
 }
