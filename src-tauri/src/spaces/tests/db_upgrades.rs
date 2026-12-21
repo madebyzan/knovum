@@ -1205,3 +1205,46 @@ async fn upgrading_0_6_2_renames_asset_and_video_edit_size_fields() {
     }
     tx.rollback().await.expect("rollback");
 }
+
+#[tokio::test]
+async fn upgrading_allows_speech_productions_to_follow_moved_source_nodes() {
+    let pool = shipped(17).await;
+    for statement in [
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('inbox','inbox','Inbox',1,1)",
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('dest','space','Dest',1,1)",
+        r#"INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at)
+           VALUES('story','inbox','markdown',0,0,'{"kind":"markdown","title":"Moon Boat"}',1,1)"#,
+        "INSERT INTO spaces_speech_projects(id,space_id,source_node_id,project_type,title,created_at,updated_at)
+           VALUES('proj','inbox','story','audiobook','Moon Boat',1,1)",
+        r#"INSERT INTO spaces_speech_project_revisions(id,project_id,revision,source_revision,pronunciation_lexicon,output_config,created_at)
+           VALUES('rev','proj',1,'rev1','{}','{}',1)"#,
+        "INSERT INTO spaces_speech_asset_publications(id,scope_kind,space_id,owner_kind,owner_id,asset_path,sha256,created_at)
+           VALUES('pub','space','inbox','project_output','rev','/assets/moon.mp3','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',1)",
+    ] {
+        sqlx::query(statement)
+            .execute(&pool)
+            .await
+            .expect("fixture");
+    }
+
+    crate::spaces::db::migrate(&pool).await.expect("upgrade");
+    assert_eq!(schema(&pool).await, schema(&migrated().await).await);
+
+    sqlx::query("UPDATE spaces_nodes SET space_id='dest', updated_at=2 WHERE id='story'")
+        .execute(&pool)
+        .await
+        .expect("move source node");
+
+    let project_space: String =
+        sqlx::query_scalar("SELECT space_id FROM spaces_speech_projects WHERE id='proj'")
+            .fetch_one(&pool)
+            .await
+            .expect("project");
+    let pub_space: String =
+        sqlx::query_scalar("SELECT space_id FROM spaces_speech_asset_publications WHERE id='pub'")
+            .fetch_one(&pool)
+            .await
+            .expect("publication");
+    assert_eq!(project_space, "dest");
+    assert_eq!(pub_space, "dest");
+}

@@ -9,8 +9,8 @@
     "description": "Raccourcis actifs lors de l'utilisation de Knovum."
   },
   "dictation": {
-    "label": "Dictée vocale",
-    "description": "Push-to-talk global : maintenez pour parler, relâchez pour insérer le texte."
+    "label": "Voix vers la boîte de réception",
+    "description": "Appuyer pour parler partout : relâchez pour transcrire localement et enregistrer silencieusement dans la boîte de réception."
   },
   "conflictWarning": "Ce raccourci global n'a pas pu être enregistré car il est utilisé par une autre application ou le système.",
   "record": {

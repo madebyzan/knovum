@@ -1,5 +1,5 @@
 {
-  "recording": "Ouvindo… solte o atalho para transcrever",
+  "recording": "Gravando nota de voz para a Caixa de entrada… solte para salvar",
   "transcribing": "Transcrever ditado…",
   "errors": {
     "microphonePermissionDenied": "O acesso ao microfone foi negado. Permitir acesso ao microfone para Knovum nas configurações do sistema.",
@@ -8,22 +8,19 @@
     "audioCaptureEmpty": "O microfone não capturou nenhum áudio.",
     "unsupportedAudioFormat": "O formato de microfone selecionado não é compatível com ditado.",
     "unsupportedDevice": "Este dispositivo não possui um perfil de ditado de desktop qualificado.",
-    "dictationFocusChanged": "O aplicativo de destino foi alterado e nenhum texto foi inserido.",
-    "dictationPermissionDenied": "O sistema operacional bloqueou a inserção de texto. O texto reconhecido é preservado abaixo.",
-    "dictationEmptyResult": "Nenhum texto inserível foi reconhecido.",
-    "dictationInsertionFailed": "Falha na inserção de texto. O texto reconhecido é preservado abaixo.",
+    "dictationEmptyResult": "Nenhum texto foi reconhecido para salvar.",
     "dictationFailed": "O ditado não pôde ser concluído.",
     "localResourceUnavailable": "O modelo de transcrição local não pôde ser preparado; a gravação não foi iniciada. Verifique os recursos de ditado e tente novamente.",
     "audioCaptureFailed": "Falha na captura de áudio durante a gravação. Verifique o microfone selecionado e tente novamente.",
-    "dictationTargetUnavailable": "O aplicativo de destino do ditado não está mais disponível. Foque na janela de destino e tente novamente.",
-    "dictationAudioCacheFailed": "O áudio gravado não pôde ser armazenado em cache no disco; nada foi transcrito. Verifique o espaço livre e tente novamente."
+    "dictationAudioCacheFailed": "O áudio gravado não pôde ser armazenado em cache no disco; nada foi transcrito. Verifique o espaço livre e tente novamente.",
+    "inboxCaptureFailed": "Não foi possível salvar a nota de voz na Caixa de entrada. O texto reconhecido foi preservado abaixo."
   },
   "result": {
     "title": "Resultado do ditado",
-    "description": "A inserção automática não foi concluída. O texto reconhecido é preservado aqui.",
-    "noText": "Nenhum texto foi reconhecido.",
+    "description": "Não foi possível salvar a nota de voz na Caixa de Entrada. O texto reconhecido foi preservado aqui.",
     "copy": "Copiar texto",
     "copied": "Ditado copiado"
   },
-  "preparingResources": "Preparando recursos locais para ditado…"
+  "preparingResources": "Preparando recursos locais para ditado…",
+  "savedToInbox": "Nota de voz salva na Caixa de entrada"
 }

@@ -15,13 +15,13 @@ pub(super) fn renderable(source: &Path) -> bool {
     }
     #[cfg(target_os = "linux")]
     {
-        return is_pdf(source)
+        is_pdf(source)
             || matches!(
                 classify_file(source),
                 ResourceClassification::Image
                     | ResourceClassification::Video
                     | ResourceClassification::Audio
-            );
+            )
     }
     #[cfg(not(target_os = "linux"))]
     matches!(

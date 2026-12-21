@@ -1,0 +1,20 @@
+{
+  "openAction": "Ziele vorschlagen",
+  "title": "Assistierte Posteingangssortierung",
+  "description": "Prüfe lokal vorgeschlagene Ziel-Spaces und mögliche Relationen vor dem Einsortieren.",
+  "analyzing": "Posteingangseinträge werden mit Spaces abgeglichen…",
+  "noSpaces": "Erstelle zuerst einen weiteren Space, um Einträge aus dem Posteingang abzulegen.",
+  "empty": "Keine offenen Einträge im Posteingang.",
+  "matchedHint": "Ähnlich zu: {title}",
+  "fileOne": "Ablegen",
+  "candidateRelation": "Verknüpfen ({kind}) mit {title}",
+  "selectedCount": "{count} Eintrag ausgewählt | {count} Einträge ausgewählt",
+  "refresh": "Neu vorschlagen",
+  "fileSelected": "{count} Eintrag ablegen | {count} Einträge ablegen",
+  "filedCount": "{count} Eintrag abgelegt | {count} Einträge abgelegt",
+  "loadFailed": "Sortiervorschläge konnten nicht erstellt werden",
+  "fileFailed": "Ausgewählte Einträge konnten nicht abgelegt werden",
+  "matchingProgress": "Zuordnung {matched} / {total}…",
+  "matchingTarget": "Abgleich…",
+  "selectSpace": "Space wählen"
+}

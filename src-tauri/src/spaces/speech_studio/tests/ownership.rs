@@ -47,7 +47,7 @@ async fn projects_require_a_matching_source_node_in_the_same_space() {
     .await
     .is_err());
     assert!(
-        sqlx::query("UPDATE spaces_nodes SET space_id='other' WHERE id='text'")
+        sqlx::query("UPDATE spaces_speech_projects SET space_id='other' WHERE id='read'")
             .execute(&pool)
             .await
             .is_err()
@@ -58,6 +58,17 @@ async fn projects_require_a_matching_source_node_in_the_same_space() {
             .await
             .is_err()
     );
+    sqlx::query("UPDATE spaces_nodes SET space_id='other', updated_at=2 WHERE id='text'")
+        .execute(&pool)
+        .await
+        .expect("moving a settled speech source node updates its productions");
+    let moved_spaces: Vec<String> = sqlx::query_scalar(
+        "SELECT space_id FROM spaces_speech_projects WHERE source_node_id='text' ORDER BY id",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(moved_spaces, vec!["other", "other"]);
 }
 
 #[tokio::test]

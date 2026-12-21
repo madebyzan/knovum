@@ -1,0 +1,20 @@
+{
+  "openAction": "整理收集箱",
+  "title": "整理收集箱",
+  "description": "确认目标空间与可选关联后，将条目从收集箱移出。",
+  "analyzing": "正在为收集箱条目匹配目标空间…",
+  "noSpaces": "请先创建至少一个目标空间，再整理收集箱条目。",
+  "empty": "收集箱中暂无待整理条目。",
+  "matchedHint": "相似内容：{title}",
+  "fileOne": "移入目标空间",
+  "candidateRelation": "关联（{kind}）：{title}",
+  "selectedCount": "已选 {count} 项",
+  "refresh": "重新匹配",
+  "fileSelected": "归档 {count} 项",
+  "filedCount": "已归档 {count} 项收集箱条目",
+  "loadFailed": "生成收集箱归档建议失败",
+  "fileFailed": "归档所选收集箱条目失败",
+  "matchingProgress": "已匹配 {matched} / {total}…",
+  "matchingTarget": "匹配中…",
+  "selectSpace": "选择空间"
+}

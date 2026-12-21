@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Star } from "@lucide/vue";
+import { FolderInput, Star } from "@lucide/vue";
+import { ToolbarButton } from "reka-ui";
 import { computed, defineAsyncComponent, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -10,6 +11,7 @@ import { useCanvasSelectionProjection } from "../../canvas/host/use-canvas-selec
 import SpaceCanvasMinimap from "../../canvas/minimap/presentation/SpaceCanvasMinimap.vue";
 import { useCanvasGeneratorStore } from "../../derivation/generators/generator-store";
 import { useSelectionDerivations } from "../../derivation/selection/use-selection-derivations";
+import { selectInboxTriageCandidates } from "../../model/inbox-triage/triage-suggestions";
 import type { SpaceRelation } from "../../model/relations/relation";
 import SpaceCanvasSceneControls from "../../scenes/presentation/SpaceCanvasSceneControls.vue";
 import { getCanvasEditorSession } from "../../session/canvas/editor-session";
@@ -44,6 +46,14 @@ const store = useSpaceStore();
 const tools = useCanvasToolStore();
 const SpaceSearchWorkbench = defineAsyncComponent(
   () => import("../../search/presentation/SpaceSearchWorkbench.vue"),
+);
+const SpaceInboxTriageDialog = defineAsyncComponent(() => import("./SpaceInboxTriageDialog.vue"));
+const triageOpen = shallowRef(false);
+const showInboxTriage = computed(
+  () =>
+    store.activeSpace?.kind === "inbox" &&
+    selectInboxTriageCandidates(store.nodes).length > 0 &&
+    !store.loading,
 );
 
 const { t } = useI18n();
@@ -108,7 +118,24 @@ const selectionBarGap = computed(() => {
 <template>
   <div ref="chromeRoot" class="pointer-events-none absolute inset-0 z-30 overflow-hidden">
     <div ref="topChrome" class="pointer-events-auto absolute top-4 -translate-x-1/2" :style="topChromeStyle">
-      <SpaceCanvasToolbar :navigation-enabled="navigationEnabled" />
+      <SpaceCanvasToolbar :navigation-enabled="navigationEnabled">
+        <template v-if="showInboxTriage" #trailing>
+          <ToolbarButton as-child>
+            <UiIconButton
+              :label="t('spaces.inboxTriage.openAction')"
+              :active="triageOpen"
+              tooltip
+              tooltip-side="bottom"
+              size="sm"
+              data-testid="inbox-triage-trigger"
+              class="data-[active=true]:bg-surface-selected data-[active=true]:text-fg-accent"
+              @click="triageOpen = true"
+            >
+              <FolderInput class="size-3.5" :stroke-width="1.6" />
+            </UiIconButton>
+          </ToolbarButton>
+        </template>
+      </SpaceCanvasToolbar>
     </div>
     <div
       v-if="store.canvasFocusIds.length"
@@ -209,5 +236,6 @@ const selectionBarGap = computed(() => {
       @dismiss-error="emit('dismissError')"
     />
     <SpaceSearchWorkbench v-if="store.findOpen" v-model:open="store.findOpen" initial-scope="space" />
+    <SpaceInboxTriageDialog v-if="triageOpen" v-model:open="triageOpen" />
   </div>
 </template>

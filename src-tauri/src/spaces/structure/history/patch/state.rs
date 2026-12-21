@@ -35,6 +35,15 @@ impl HistoryState {
             })
             .collect()
     }
+
+    /// Drops permanently erased relations so Undo never attempts to re-create their styles or
+    /// lifecycle against rows that no longer exist.
+    pub(crate) fn omit_relations(&mut self, relation_ids: &[String]) {
+        for relation_id in relation_ids {
+            self.style_by_relation_id.remove(relation_id);
+            self.lifecycle_by_relation_id.remove(relation_id);
+        }
+    }
 }
 
 pub(crate) async fn capture_state(

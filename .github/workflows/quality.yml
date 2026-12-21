@@ -13,6 +13,10 @@ concurrency:
   group: quality-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+env:
+  # The upstream v0.0.2 release predates the Linux archive.
+  LINUX_INFERENCE_RUNTIME_BASE_URL: https://github.com/kapdon/knovum-inference-runtime/releases/download/v0.0.2
+
 jobs:
   # Route PRs to only the subsystems they touch while keeping every required status check reporting.
   # Trunk pushes and manual dispatches always run the full matrix.
@@ -174,6 +178,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Use the Linux inference runtime archive
+        if: runner.os == 'Linux'
+        run: echo "KNOVUM_INFERENCE_RUNTIME_BASE_URL=$LINUX_INFERENCE_RUNTIME_BASE_URL" >> "$GITHUB_ENV"
       - uses: ./.github/actions/setup-rust-build
         with:
           cache-save: ${{ github.ref == 'refs/heads/main' }}
@@ -197,10 +204,6 @@ jobs:
     if: needs.changes.outputs.linux_appimage == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 180
-    # The upstream v0.0.2 release predates the Linux archive. Use the verified repair
-    # release for this PR's Linux validation while the runtime PR is being reviewed.
-    env:
-      KNOVUM_INFERENCE_RUNTIME_BASE_URL: https://github.com/kapdon/knovum-inference-runtime/releases/download/v0.0.2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -225,6 +228,7 @@ jobs:
       - name: Build Linux AppImage
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
+          KNOVUM_INFERENCE_RUNTIME_BASE_URL: ${{ env.LINUX_INFERENCE_RUNTIME_BASE_URL }}
           TARGET: x86_64-unknown-linux-gnu
         run: pnpm package --target "$TARGET" --bundles appimage
       - name: Launch Linux AppImage and require a visible window

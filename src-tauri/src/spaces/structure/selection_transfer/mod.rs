@@ -83,7 +83,7 @@ pub(crate) async fn transfer_selection_in_transaction(
             "Cross-Space edit revision conflict",
         ));
     }
-    let source_before =
+    let mut source_before =
         structure::history::capture(tx, &request.source_space_id, &source_snapshot).await?;
     let target_before =
         structure::history::capture(tx, &request.target_space_id, &target_snapshot).await?;
@@ -103,8 +103,15 @@ pub(crate) async fn transfer_selection_in_transaction(
         .collect();
 
     validation::validate_nodes(tx, &request.source_space_id, &selected_set).await?;
-    let carried = dependencies::carried(tx, &request.source_space_id, &selected_set).await?;
+    let carried = dependencies::carried(
+        tx,
+        &request.source_space_id,
+        &selected_set,
+        request.dependency_policy,
+    )
+    .await?;
     dependencies::sever(tx, &carried, &mut source_snapshot).await?;
+    source_before.omit_relations(&carried.relations.severed);
     knowledge::grounding::references::detach_nodes(tx, &request.source_space_id, selected).await?;
     operations::update_portals(tx, &request, &selected_set, &selected_structure_nodes, now).await?;
 

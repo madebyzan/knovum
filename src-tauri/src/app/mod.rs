@@ -174,6 +174,15 @@ fn finish(builder: Builder<Wry>) -> tauri::App<Wry> {
             app.manage(crate::dictation::WindowFocusHook(
                 desktop::window::focus_main::<tauri::Wry>,
             ));
+            #[cfg(knovum_supported_desktop)]
+            app.manage(crate::dictation::InboxCaptureHook(|app, payload| {
+                Box::pin(spaces::ingestion::voice_capture::capture_voice_to_inbox(
+                    app,
+                    payload.text,
+                    payload.source_application_name,
+                    payload.captured_at_ms,
+                ))
+            }));
             task_projection::install(app.handle());
             secrets::install(app.handle()).map_err(std::io::Error::other)?;
             crate::object_storage::install(app.handle()).map_err(std::io::Error::other)?;

@@ -3,6 +3,13 @@ pub(crate) mod contracts;
 pub(crate) struct WindowFocusHook<R: tauri::Runtime>(
     pub(crate) fn(&tauri::AppHandle<R>) -> Result<(), String>,
 );
+#[cfg(knovum_supported_desktop)]
+pub(crate) type InboxCaptureFuture =
+    std::pin::Pin<Box<dyn std::future::Future<Output = Result<String, String>> + Send>>;
+#[cfg(knovum_supported_desktop)]
+pub(crate) struct InboxCaptureHook<R: tauri::Runtime>(
+    pub(crate) fn(tauri::AppHandle<R>, contracts::InboxCapturePayload) -> InboxCaptureFuture,
+);
 #[cfg(not(knovum_supported_desktop))]
 pub(crate) mod unsupported;
 
@@ -13,8 +20,6 @@ mod completion;
 #[cfg(knovum_supported_desktop)]
 mod engine;
 #[cfg(knovum_supported_desktop)]
-mod insertion;
-#[cfg(knovum_supported_desktop)]
 mod lifecycle;
 #[cfg(knovum_supported_desktop)]
 mod progress;
@@ -23,17 +28,18 @@ mod recorder;
 #[cfg(knovum_supported_desktop)]
 mod session;
 #[cfg(knovum_supported_desktop)]
+mod source_context;
+#[cfg(knovum_supported_desktop)]
 mod transcription;
 
 #[cfg(knovum_supported_desktop)]
 mod runtime {
     use std::sync::Arc;
 
+    use clipboard_rs::{Clipboard, ClipboardContext};
     use tauri::{plugin::TauriPlugin, AppHandle, Manager, State, Wry};
 
-    use super::{
-        contracts::DictationSnapshot, engine::DictationEngine, insertion, session::DictationAction,
-    };
+    use super::{contracts::DictationSnapshot, engine::DictationEngine, session::DictationAction};
     use crate::foundation::app_error::{AppError, AppResult};
 
     pub(crate) fn dispatch_shortcut(app: &AppHandle<Wry>, pressed: bool) {
@@ -91,9 +97,12 @@ mod runtime {
             .map_err(AppError::from)?
             .text
             .ok_or_else(|| AppError::invalid("No dictation result is available"))?;
-        crate::foundation::blocking::run(move || insertion::copy_text(text))
-            .await
-            .map_err(AppError::from)
+        crate::foundation::blocking::run(move || {
+            let clipboard = ClipboardContext::new().map_err(|error| error.to_string())?;
+            clipboard.set_text(text).map_err(|error| error.to_string())
+        })
+        .await
+        .map_err(AppError::from)
     }
 }
 

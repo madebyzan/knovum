@@ -9,8 +9,8 @@
     "description": "Tastenkürzel, die aktiv sind, während Knovum verwendet wird."
   },
   "dictation": {
-    "label": "Sprachdiktat",
-    "description": "Globales Push-to-Talk: Gedrückt halten zum Sprechen, Loslassen zum Eingeben."
+    "label": "Sprache an Posteingang",
+    "description": "Globales Push-to-Talk: zum Aufnehmen halten, beim Loslassen lokal transkribieren und direkt im Posteingang speichern."
   },
   "conflictWarning": "Dieses globale Tastenkürzel konnte nicht registriert werden, da es von einer anderen Anwendung oder dem System verwendet wird.",
   "record": {

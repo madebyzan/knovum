@@ -46,16 +46,20 @@ pub(super) async fn run<R: Runtime>(
             }
             DictationAction::Finished {
                 session_id,
-                target,
+                source_application_name,
+                captured_at_ms,
                 transcription,
             } => {
                 completion::finish(
                     &app,
                     &snapshot,
                     &mut active,
-                    session_id,
-                    target,
-                    transcription,
+                    completion::FinishInput {
+                        session_id,
+                        source_application_name,
+                        captured_at_ms,
+                        transcription,
+                    },
                 )
                 .await
             }

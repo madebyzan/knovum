@@ -1,5 +1,5 @@
 {
-  "recording": "Listening… release the shortcut to transcribe",
+  "recording": "Recording voice note to Inbox… release to save",
   "transcribing": "Transcribing dictation…",
   "errors": {
     "microphonePermissionDenied": "Microphone access was denied. Allow microphone access for Knovum in system settings.",
@@ -8,22 +8,19 @@
     "audioCaptureEmpty": "The microphone did not capture any audio.",
     "unsupportedAudioFormat": "The selected microphone format is not supported for dictation.",
     "unsupportedDevice": "This device does not have a qualified desktop dictation profile.",
-    "dictationFocusChanged": "The target application changed, so no text was inserted.",
-    "dictationPermissionDenied": "The operating system blocked text insertion. The recognized text is preserved below.",
-    "dictationEmptyResult": "No insertable text was recognized.",
-    "dictationInsertionFailed": "Text insertion failed. The recognized text is preserved below.",
+    "dictationEmptyResult": "No speech was recognized to save.",
     "dictationFailed": "Dictation could not be completed.",
     "localResourceUnavailable": "The local transcription model could not be prepared, so recording did not start. Check the dictation resources and try again.",
     "audioCaptureFailed": "Audio capture failed while recording. Check the selected microphone and try again.",
-    "dictationTargetUnavailable": "The application to dictate into is no longer available. Focus the target window and try again.",
-    "dictationAudioCacheFailed": "The recorded audio could not be cached on disk, so nothing was transcribed. Check the available disk space and try again."
+    "dictationAudioCacheFailed": "The recorded audio could not be cached on disk, so nothing was transcribed. Check the available disk space and try again.",
+    "inboxCaptureFailed": "Could not save the voice note to Inbox. The recognized text is preserved below."
   },
   "result": {
     "title": "Dictation result",
-    "description": "Automatic insertion was not completed. The recognized text is preserved here.",
-    "noText": "No text was recognized.",
+    "description": "The voice note could not be saved to Inbox. The recognized text is preserved here.",
     "copy": "Copy text",
     "copied": "Dictation copied"
   },
-  "preparingResources": "Preparing local resources for dictation…"
+  "preparingResources": "Preparing local resources for dictation…",
+  "savedToInbox": "Voice note saved to Inbox"
 }

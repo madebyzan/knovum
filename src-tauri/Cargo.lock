@@ -6783,7 +6783,6 @@ dependencies = [
  "block2",
  "chrono",
  "clipboard-rs 0.3.5",
- "core-graphics",
  "cpal",
  "dunce",
  "encoding_rs 0.8.44",

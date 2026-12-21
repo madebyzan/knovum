@@ -56,9 +56,11 @@ impl AcpLaunch {
 pub(super) struct RegisteredAgent {
     pub descriptor: ExternalAgentDescriptor,
     pub launch: AcpLaunch,
+    #[cfg(any(target_os = "macos", windows))]
     pub desktop_client: Option<DesktopClient>,
 }
 
+#[cfg(any(target_os = "macos", windows))]
 pub(super) struct DesktopClient {
     #[cfg(target_os = "macos")]
     pub bundle_identifiers: &'static [&'static str],
@@ -80,7 +82,16 @@ const fn agent(
             help: super::help::describe(kind, launch.connection()),
         },
         launch,
-        desktop_client: None,
+        #[cfg(any(target_os = "macos", windows))]
+        desktop_client: match kind {
+            ExternalAgentKind::Antigravity => Some(DesktopClient {
+                #[cfg(target_os = "macos")]
+                bundle_identifiers: &["com.google.antigravity", "com.google.antigravity-ide"],
+                #[cfg(windows)]
+                display_names: &["Antigravity", "Antigravity IDE"],
+            }),
+            _ => None,
+        },
     }
 }
 
@@ -159,20 +170,12 @@ pub(super) const AGENTS: &[RegisteredAgent] = &[
         &["cursor-agent"],
         AcpLaunch::executable(&["acp"]),
     ),
-    RegisteredAgent {
-        desktop_client: Some(DesktopClient {
-            #[cfg(target_os = "macos")]
-            bundle_identifiers: &["com.google.antigravity", "com.google.antigravity-ide"],
-            #[cfg(windows)]
-            display_names: &["Antigravity", "Antigravity IDE"],
-        }),
-        ..agent(
-            ExternalAgentKind::Antigravity,
-            "Google Antigravity",
-            &["agy_acp_server.par", "agy_acp_server"],
-            AcpLaunch::Server,
-        )
-    },
+    agent(
+        ExternalAgentKind::Antigravity,
+        "Google Antigravity",
+        &["agy_acp_server.par", "agy_acp_server"],
+        AcpLaunch::Server,
+    ),
     agent(
         ExternalAgentKind::GrokBuild,
         "xAI Grok Build",

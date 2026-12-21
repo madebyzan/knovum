@@ -7,6 +7,7 @@ pub(crate) mod object_match;
 pub(crate) mod payload;
 pub(crate) mod quick_capture;
 pub(crate) mod url_normalize;
+pub(crate) mod voice_capture;
 
 #[cfg(test)]
 mod tests;
