@@ -16,15 +16,21 @@ import type { useSpaceStore } from "../space-store";
 
 type SpaceStore = ReturnType<typeof useSpaceStore>;
 
-export interface InboxTriageSessionData {
+export interface InboxTriagePlan {
   readonly destinations: readonly QuickCaptureDestination[];
   readonly suggestions: readonly InboxTriageSuggestion[];
   readonly matchesByNodeId: ReadonlyMap<string, KnowledgeMatchResponse>;
 }
 
+export interface InboxTriageBatchOutcome {
+  readonly filedNodeIds: readonly string[];
+  readonly failedCount: number;
+  readonly firstError?: unknown;
+}
+
 const MAX_TRIAGE_ITEMS = 25;
 
-export async function loadInboxTriageSuggestions(store: SpaceStore): Promise<InboxTriageSessionData> {
+export async function loadInboxTriageSuggestions(store: SpaceStore): Promise<InboxTriagePlan> {
   const inboxSpaceId = store.activeSpaceId;
   if (!inboxSpaceId) {
     return { destinations: [], suggestions: [], matchesByNodeId: new Map() };
@@ -96,4 +102,28 @@ export async function applyInboxTriageSuggestion(
       updatedAt: now,
     });
   }
+}
+
+export async function applyInboxTriageBatch(
+  store: SpaceStore,
+  items: readonly InboxTriageSuggestion[],
+): Promise<InboxTriageBatchOutcome> {
+  const results = await Promise.allSettled(
+    items.map(async (item) => {
+      await applyInboxTriageSuggestion(store, item);
+      return item.nodeId;
+    }),
+  );
+  const filedNodeIds: string[] = [];
+  let failedCount = 0;
+  let firstError: unknown;
+  for (const result of results) {
+    if (result.status === "fulfilled") {
+      filedNodeIds.push(result.value);
+    } else {
+      failedCount += 1;
+      firstError ??= result.reason;
+    }
+  }
+  return { filedNodeIds, failedCount, firstError };
 }

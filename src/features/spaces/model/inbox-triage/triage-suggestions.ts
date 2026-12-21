@@ -1,7 +1,6 @@
 import type { KnowledgeMatchResponse } from "../../../../shared/contracts/generated/spaces/KnowledgeMatchResponse";
 import type { KnowledgeObjectMatch } from "../../../../shared/contracts/generated/spaces/KnowledgeObjectMatch";
 import type { QuickCaptureDestination } from "../../../../shared/contracts/generated/spaces/QuickCaptureDestination";
-import type { QuickCaptureSection } from "../../../../shared/contracts/generated/spaces/QuickCaptureSection";
 import type { RelationKind } from "../../../../shared/contracts/generated/spaces/RelationKind";
 import { SYSTEM_OBJECT_TYPE_IDS } from "../knowledge/object-types";
 import type { SpaceCanvasNode } from "../nodes/canvas-node";
@@ -19,8 +18,6 @@ export interface InboxTriageSuggestion {
   readonly nodeKind: SpaceCanvasNode["data"]["kind"];
   readonly targetSpaceId: string;
   readonly targetSpaceTitle: string;
-  readonly targetSectionId?: string | undefined;
-  readonly availableSections: readonly QuickCaptureSection[];
   readonly confidenceScore: number;
   readonly matchedEvidenceTitle?: string | undefined;
   readonly candidateRelation?: InboxTriageCandidateRelation | undefined;
@@ -152,8 +149,6 @@ export function buildInboxTriageSuggestion(
     nodeKind: input.node.data.kind,
     targetSpaceId: best.spaceId,
     targetSpaceTitle: best.title,
-    targetSectionId: undefined,
-    availableSections: best.sections,
     confidenceScore: Math.round(bestScore * 100) / 100,
     matchedEvidenceTitle: topMatchTitleBySpace.get(best.spaceId),
     candidateRelation,
@@ -177,8 +172,6 @@ export function retargetInboxTriageSuggestion(
     ...suggestion,
     targetSpaceId: destination.spaceId,
     targetSpaceTitle: destination.title,
-    targetSectionId: undefined,
-    availableSections: destination.sections,
     candidateRelation,
     attachRelation: Boolean(candidateRelation),
     selected: true,

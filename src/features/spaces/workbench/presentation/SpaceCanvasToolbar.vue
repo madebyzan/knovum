@@ -47,5 +47,9 @@ function canUseTool(tool: keyof typeof ICONS) {
     </template>
     <ToolbarSeparator class="mx-1.5 h-4 w-px shrink-0 rounded-full bg-stroke-default" />
     <SpaceAddMenu />
+    <template v-if="$slots.trailing">
+      <ToolbarSeparator class="mx-1.5 h-4 w-px shrink-0 rounded-full bg-stroke-default" />
+      <slot name="trailing" />
+    </template>
   </ToolbarRoot>
 </template>

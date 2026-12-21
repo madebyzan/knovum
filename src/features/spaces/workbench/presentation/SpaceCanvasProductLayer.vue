@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Sparkles, Star } from "@lucide/vue";
+import { FolderInput, Star } from "@lucide/vue";
+import { ToolbarButton } from "reka-ui";
 import { computed, defineAsyncComponent, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { useCanvasToolStore } from "../../canvas/host/canvas-tool-store";
 import { selectedContentNodes } from "../../canvas/host/presentation/selection/selection-product-state";
@@ -114,20 +114,24 @@ const selectionBarGap = computed(() => {
 <template>
   <div ref="chromeRoot" class="pointer-events-none absolute inset-0 z-30 overflow-hidden">
     <div ref="topChrome" class="pointer-events-auto absolute top-4 -translate-x-1/2" :style="topChromeStyle">
-      <div class="flex items-center gap-2">
-        <SpaceCanvasToolbar :navigation-enabled="navigationEnabled" />
-        <UiButton
-          v-if="showInboxTriage"
-          size="sm"
-          variant="secondary"
-          data-testid="inbox-triage-trigger"
-          class="shadow-panel"
-          @click="triageOpen = true"
-        >
-          <Sparkles class="size-3.5 text-fg-accent" />
-          {{ t("spaces.inboxTriage.suggestButton") }}
-        </UiButton>
-      </div>
+      <SpaceCanvasToolbar :navigation-enabled="navigationEnabled">
+        <template v-if="showInboxTriage" #trailing>
+          <ToolbarButton as-child>
+            <UiIconButton
+              :label="t('spaces.inboxTriage.suggestButton')"
+              :active="triageOpen"
+              tooltip
+              tooltip-side="bottom"
+              size="sm"
+              data-testid="inbox-triage-trigger"
+              class="data-[active=true]:bg-surface-selected data-[active=true]:text-fg-accent"
+              @click="triageOpen = true"
+            >
+              <FolderInput class="size-3.5" :stroke-width="1.6" />
+            </UiIconButton>
+          </ToolbarButton>
+        </template>
+      </SpaceCanvasToolbar>
     </div>
     <div
       v-if="store.canvasFocusIds.length"
