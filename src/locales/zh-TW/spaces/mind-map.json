@@ -6,25 +6,29 @@
   },
   "newBranchTitle": "新分支",
   "actions": {
-    "viewNotes": "檢視內文",
-    "openInDocument": "在文件中開啟",
-    "extractBranch": "擷取為畫布卡片",
+    "openInDocument": "定位到文件",
+    "extractBranch": "擷取到畫布",
     "focusBranch": "置中聚焦此分支"
   },
+  "inspector": {
+    "emptyBranch": "此分支下尚無正文內容。"
+  },
   "hud": {
+    "layoutLabel": "心智圖版面",
+    "themeLabel": "心智圖風格",
     "layout": {
-      "twoSided": "版面：雙向心智圖",
-      "tree": "版面：右向邏輯樹",
-      "orgChart": "版面：組織架構圖"
+      "twoSided": "雙向導圖",
+      "tree": "邏輯樹",
+      "orgChart": "組織圖"
     },
     "theme": {
-      "classic": "風格：經典分支",
-      "cards": "風格：圓角卡片",
-      "minimal": "風格：極簡線框"
+      "classic": "經典",
+      "cards": "卡片",
+      "minimal": "極簡"
     },
     "expandAll": "展開全部",
     "collapseOverview": "收合至概覽",
-    "fitView": "符合視窗",
+    "fitView": "符合檢視",
     "exportSvg": "匯出 SVG"
   },
   "feedback": {
@@ -33,7 +37,7 @@
   },
   "canvas": {
     "addChildBranch": "新增子分支",
-    "addSiblingBranch": "新增同層分支",
+    "addSiblingBranch": "新增同級分支",
     "weaveToMarkdown": "編織為 Markdown 文件",
     "wovenToMarkdown": "已將畫布知識樹編織為 Markdown 文件",
     "weaveFailed": "無法將知識樹編織為 Markdown 文件"

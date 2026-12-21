@@ -101,7 +101,6 @@ const KNOVUM_LAYOUT_METRICS: Record<KnovumMarkmapLayoutId, KnovumMarkmapLayoutMe
   "org-chart": { wrapWidth: 210, levelGap: 60, siblingGap: 10 },
 };
 
-export const MARKMAP_LAYOUT_ORDER: readonly KnovumMarkmapLayoutId[] = ["two-sided", "tree", "org-chart"];
 export const MARKMAP_THEME_ORDER: readonly KnovumMarkmapThemeId[] = ["classic", "cards", "minimal"];
 
 export function resolveKnovumMarkmapTheme(themeId: KnovumMarkmapThemeId): Theme {

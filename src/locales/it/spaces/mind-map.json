@@ -6,29 +6,33 @@
   },
   "newBranchTitle": "Nuovo ramo",
   "actions": {
-    "viewNotes": "Note",
     "openInDocument": "Apri nel documento",
     "extractBranch": "Estrai sulla tela",
     "focusBranch": "Centra sul ramo"
   },
+  "inspector": {
+    "emptyBranch": "Nessun dettaglio sotto questo ramo."
+  },
   "hud": {
+    "layoutLabel": "Layout mappa",
+    "themeLabel": "Stile mappa",
     "layout": {
-      "twoSided": "Layout: Mappa bilanciata",
-      "tree": "Layout: Albero logico",
-      "orgChart": "Layout: Organigramma"
+      "twoSided": "Bilanciata",
+      "tree": "Albero logico",
+      "orgChart": "Organigramma"
     },
     "theme": {
-      "classic": "Stile: Rami classici",
-      "cards": "Stile: Schede",
-      "minimal": "Stile: Minimale"
+      "classic": "Classico",
+      "cards": "Schede",
+      "minimal": "Minimale"
     },
-    "expandAll": "Espandi tutto",
-    "collapseOverview": "Comprimi a panoramica",
+    "expandAll": "Espandi tutti i rami",
+    "collapseOverview": "Comprimi alla panoramica",
     "fitView": "Adatta alla vista",
     "exportSvg": "Esporta SVG"
   },
   "feedback": {
-    "extractedBranch": "“{title}” estratto sulla tela",
+    "extractedBranch": "Estratto «{title}» sulla tela",
     "extractFailed": "Impossibile estrarre il ramo sulla tela"
   },
   "canvas": {
@@ -36,6 +40,6 @@
     "addSiblingBranch": "Aggiungi ramo fratello",
     "weaveToMarkdown": "Intreccia albero in Markdown",
     "wovenToMarkdown": "Albero della tela intrecciato in un documento Markdown",
-    "weaveFailed": "Impossibile intrecciare l’albero in Markdown"
+    "weaveFailed": "Impossibile intrecciare l'albero in Markdown"
   }
 }

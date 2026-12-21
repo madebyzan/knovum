@@ -4,23 +4,27 @@
     "document": "Документ",
     "mindMap": "Интеллект-карта"
   },
-  "newBranchTitle": "Новая ветка",
+  "newBranchTitle": "Новая ветвь",
   "actions": {
-    "viewNotes": "Заметки",
     "openInDocument": "Открыть в документе",
     "extractBranch": "Вынести на холст",
-    "focusBranch": "Центрировать ветку"
+    "focusBranch": "Центрировать на ветви"
+  },
+  "inspector": {
+    "emptyBranch": "В этой ветви пока нет содержимого."
   },
   "hud": {
+    "layoutLabel": "Макет карты",
+    "themeLabel": "Стиль карты",
     "layout": {
-      "twoSided": "Макет: Двусторонняя карта",
-      "tree": "Макет: Логическое дерево",
-      "orgChart": "Макет: Схема сверху вниз"
+      "twoSided": "Двусторонняя",
+      "tree": "Дерево",
+      "orgChart": "Схема"
     },
     "theme": {
-      "classic": "Стиль: Классические ветки",
-      "cards": "Стиль: Карточки",
-      "minimal": "Стиль: Минимализм"
+      "classic": "Классика",
+      "cards": "Карточки",
+      "minimal": "Минимализм"
     },
     "expandAll": "Развернуть всё",
     "collapseOverview": "Свернуть до обзора",
@@ -28,12 +32,12 @@
     "exportSvg": "Экспорт SVG"
   },
   "feedback": {
-    "extractedBranch": "Ветка «{title}» вынесена на холст",
-    "extractFailed": "Не удалось вынести ветку на холст"
+    "extractedBranch": "Ветвь «{title}» вынесена на холст",
+    "extractFailed": "Не удалось вынести ветвь на холст"
   },
   "canvas": {
-    "addChildBranch": "Добавить подветку",
-    "addSiblingBranch": "Добавить соседнюю ветку",
+    "addChildBranch": "Добавить дочернюю ветвь",
+    "addSiblingBranch": "Добавить соседнюю ветвь",
     "weaveToMarkdown": "Собрать дерево в Markdown",
     "wovenToMarkdown": "Дерево холста собрано в документ Markdown",
     "weaveFailed": "Не удалось собрать дерево в Markdown"

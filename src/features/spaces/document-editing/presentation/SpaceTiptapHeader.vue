@@ -118,51 +118,47 @@ defineExpose({
           <span>{{ t("spaces.mindMap.viewToggle.mindMap") }}</span>
         </button>
       </div>
-      <button
-        v-if="backlinkCount"
-        type="button"
-        data-testid="editor-backlinks-pill"
-        :title="t('spaces.richtext.wikilink.backlinks.count', { count: backlinkCount }, backlinkCount)"
-        class="inline-flex h-6 items-center gap-1 rounded-md bg-surface-control px-2 text-caption-sm font-medium text-fg-secondary tabular-nums transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
-        @click="emit('jumpToBacklinks')"
-      >
-        <Link2 class="size-3 text-fg-tertiary" :stroke-width="1.6" />
-        <span>{{ backlinkCount }}</span>
-      </button>
-      <span
-        v-if="wordCount || characterCount"
-        class="hidden text-caption-sm text-fg-tertiary tabular-nums md:block"
-      >
-        {{ t("spaces.richtext.statistics.words", { count: wordCount }, wordCount)
-        }}<template v-if="readingMinutes">
-          · {{ t("spaces.richtext.statistics.readingMinutes", { count: readingMinutes }, readingMinutes) }}
-        </template>
-      </span>
-      <SpaceTiptapSearch
-        ref="search"
-        v-if="editor && active && !sourceMode && viewMode === 'document'"
-        :editor="editor"
-      />
-      <UiDropdownMenu align="end" :side-offset="6" class="w-56">
-        <template #trigger>
-          <UiIconButton
-            data-testid="editor-page-menu"
-            :label="t('spaces.richtext.modes.pageOptions')"
-            size="sm"
-          >
-            <MoreHorizontal class="size-4" :stroke-width="1.6" />
-          </UiIconButton>
-        </template>
-        <UiDropdownMenuItem v-if="editor && !sourceMode && viewMode === 'document'" @select="emit('openAi')">
-          <UiKnovumAiIcon class="size-3.5 text-fg-secondary" />
-          <span class="min-w-0 flex-1">{{ t("spaces.richtext.ai.panel.ask") }}</span>
-          <UiKbd shortcut="$mod+J" />
-        </UiDropdownMenuItem>
-        <UiDropdownMenuItem @select="emit('askInChat')">
-          <MessageSquareQuote class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
-          <span class="min-w-0 flex-1">{{ t("spaces.richtext.blockMenu.askInChat") }}</span>
-        </UiDropdownMenuItem>
-        <template v-if="viewMode === 'document'">
+      <template v-if="viewMode === 'document'">
+        <button
+          v-if="backlinkCount"
+          type="button"
+          data-testid="editor-backlinks-pill"
+          :title="t('spaces.richtext.wikilink.backlinks.count', { count: backlinkCount }, backlinkCount)"
+          class="inline-flex h-6 items-center gap-1 rounded-md bg-surface-control px-2 text-caption-sm font-medium text-fg-secondary tabular-nums transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          @click="emit('jumpToBacklinks')"
+        >
+          <Link2 class="size-3 text-fg-tertiary" :stroke-width="1.6" />
+          <span>{{ backlinkCount }}</span>
+        </button>
+        <span
+          v-if="wordCount || characterCount"
+          class="hidden text-caption-sm text-fg-tertiary tabular-nums md:block"
+        >
+          {{ t("spaces.richtext.statistics.words", { count: wordCount }, wordCount)
+          }}<template v-if="readingMinutes">
+            · {{ t("spaces.richtext.statistics.readingMinutes", { count: readingMinutes }, readingMinutes) }}
+          </template>
+        </span>
+        <SpaceTiptapSearch ref="search" v-if="editor && active && !sourceMode" :editor="editor" />
+        <UiDropdownMenu align="end" :side-offset="6" class="w-56">
+          <template #trigger>
+            <UiIconButton
+              data-testid="editor-page-menu"
+              :label="t('spaces.richtext.modes.pageOptions')"
+              size="sm"
+            >
+              <MoreHorizontal class="size-4" :stroke-width="1.6" />
+            </UiIconButton>
+          </template>
+          <UiDropdownMenuItem v-if="editor && !sourceMode" @select="emit('openAi')">
+            <UiKnovumAiIcon class="size-3.5 text-fg-secondary" />
+            <span class="min-w-0 flex-1">{{ t("spaces.richtext.ai.panel.ask") }}</span>
+            <UiKbd shortcut="$mod+J" />
+          </UiDropdownMenuItem>
+          <UiDropdownMenuItem @select="emit('askInChat')">
+            <MessageSquareQuote class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
+            <span class="min-w-0 flex-1">{{ t("spaces.richtext.blockMenu.askInChat") }}</span>
+          </UiDropdownMenuItem>
           <UiSeparator class="my-1" />
           <UiDropdownMenuItem v-if="!sourceMode" @select="emit('toggleToolbar')">
             <FormatToolbarIcon class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
@@ -181,13 +177,13 @@ defineExpose({
               sourceMode ? t("spaces.richtext.modes.rich") : t("spaces.richtext.modes.source")
             }}</span>
           </UiDropdownMenuItem>
-        </template>
-        <UiSeparator class="my-1" />
-        <UiDropdownMenuItem @select="emit('exportMarkdown')">
-          <Download class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
-          <span class="min-w-0 flex-1">{{ t("spaces.importExport.markdown.export") }}</span>
-        </UiDropdownMenuItem>
-      </UiDropdownMenu>
+          <UiSeparator class="my-1" />
+          <UiDropdownMenuItem @select="emit('exportMarkdown')">
+            <Download class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
+            <span class="min-w-0 flex-1">{{ t("spaces.importExport.markdown.export") }}</span>
+          </UiDropdownMenuItem>
+        </UiDropdownMenu>
+      </template>
     </div>
   </header>
 </template>

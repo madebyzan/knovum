@@ -1,41 +1,45 @@
 {
   "viewToggle": {
-    "label": "Mode d’affichage de l’éditeur",
+    "label": "Mode d'affichage de l'éditeur",
     "document": "Document",
     "mindMap": "Carte mentale"
   },
   "newBranchTitle": "Nouvelle branche",
   "actions": {
-    "viewNotes": "Notes",
     "openInDocument": "Ouvrir dans le document",
     "extractBranch": "Extraire sur le canevas",
     "focusBranch": "Centrer sur la branche"
   },
+  "inspector": {
+    "emptyBranch": "Aucun détail sous cette branche pour le moment."
+  },
   "hud": {
+    "layoutLabel": "Disposition de la carte",
+    "themeLabel": "Style de la carte",
     "layout": {
-      "twoSided": "Disposition : Carte équilibrée",
-      "tree": "Disposition : Arbre logique",
-      "orgChart": "Disposition : Organigramme"
+      "twoSided": "Équilibrée",
+      "tree": "Arbre logique",
+      "orgChart": "Organigramme"
     },
     "theme": {
-      "classic": "Style : Branches classiques",
-      "cards": "Style : Cartes",
-      "minimal": "Style : Minimaliste"
+      "classic": "Classique",
+      "cards": "Cartes",
+      "minimal": "Minimal"
     },
-    "expandAll": "Tout déplier",
-    "collapseOverview": "Replier en vue d’ensemble",
+    "expandAll": "Tout développer",
+    "collapseOverview": "Réduire à l'aperçu",
     "fitView": "Ajuster à la vue",
     "exportSvg": "Exporter en SVG"
   },
   "feedback": {
     "extractedBranch": "« {title} » extrait sur le canevas",
-    "extractFailed": "Impossible d’extraire la branche sur le canevas"
+    "extractFailed": "Impossible d'extraire la branche sur le canevas"
   },
   "canvas": {
     "addChildBranch": "Ajouter une sous-branche",
     "addSiblingBranch": "Ajouter une branche sœur",
-    "weaveToMarkdown": "Tisser l’arbre en Markdown",
-    "wovenToMarkdown": "Arbre du canevas tissé en document Markdown",
-    "weaveFailed": "Impossible de tisser l’arbre en Markdown"
+    "weaveToMarkdown": "Assembler l'arbre en Markdown",
+    "wovenToMarkdown": "Arbre du canevas assemblé en document Markdown",
+    "weaveFailed": "Impossible d'assembler l'arbre en Markdown"
   }
 }

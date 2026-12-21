@@ -6,36 +6,40 @@
   },
   "newBranchTitle": "Neuer Zweig",
   "actions": {
-    "viewNotes": "Notizen",
     "openInDocument": "Im Dokument öffnen",
-    "extractBranch": "Auf Leinwand extrahieren",
-    "focusBranch": "Auf Zweig zentrieren"
+    "extractBranch": "Auf Canvas extrahieren",
+    "focusBranch": "Zweig zentrieren"
+  },
+  "inspector": {
+    "emptyBranch": "Noch keine Inhalte unter diesem Zweig."
   },
   "hud": {
+    "layoutLabel": "Mindmap-Layout",
+    "themeLabel": "Mindmap-Stil",
     "layout": {
-      "twoSided": "Layout: Ausgewogene Mindmap",
-      "tree": "Layout: Logikbaum",
-      "orgChart": "Layout: Organigramm"
+      "twoSided": "Ausgewogen",
+      "tree": "Logikbaum",
+      "orgChart": "Organigramm"
     },
     "theme": {
-      "classic": "Stil: Klassische Zweige",
-      "cards": "Stil: Karten",
-      "minimal": "Stil: Minimal"
+      "classic": "Klassisch",
+      "cards": "Karten",
+      "minimal": "Minimal"
     },
-    "expandAll": "Alle Zweige aufklappen",
+    "expandAll": "Alle Zweige ausklappen",
     "collapseOverview": "Auf Übersicht einklappen",
     "fitView": "Ansicht einpassen",
     "exportSvg": "SVG exportieren"
   },
   "feedback": {
-    "extractedBranch": "„{title}“ auf die Leinwand extrahiert",
-    "extractFailed": "Zweig konnte nicht auf die Leinwand extrahiert werden"
+    "extractedBranch": "„{title}“ auf den Canvas extrahiert",
+    "extractFailed": "Zweig konnte nicht auf den Canvas extrahiert werden"
   },
   "canvas": {
     "addChildBranch": "Unterzweig hinzufügen",
-    "addSiblingBranch": "Nachbarzweig hinzufügen",
-    "weaveToMarkdown": "Baum zu Markdown verweben",
-    "wovenToMarkdown": "Leinwand-Baum in Markdown-Dokument verwoben",
-    "weaveFailed": "Leinwand-Baum konnte nicht zu Markdown verwoben werden"
+    "addSiblingBranch": "Geschwisterzweig hinzufügen",
+    "weaveToMarkdown": "Baum in Markdown zusammenführen",
+    "wovenToMarkdown": "Canvas-Baum in ein Markdown-Dokument zusammengeführt",
+    "weaveFailed": "Canvas-Baum konnte nicht in Markdown zusammengeführt werden"
   }
 }

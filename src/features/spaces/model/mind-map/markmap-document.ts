@@ -1,12 +1,16 @@
 import type { Inline, MarkmapNode } from "@markmap/core";
 import { parse } from "@markmap/parse";
 
+import { stripCitationMarkers } from "../knowledge/citation-markers";
+
 export interface MarkmapNodeIndexEntry {
   readonly node: MarkmapNode;
   readonly label: string;
+  readonly breadcrumbs: readonly string[];
   readonly depth: number;
   readonly headingIndex?: number | undefined;
   readonly notesCount: number;
+  readonly childCount: number;
   readonly isRoot: boolean;
 }
 
@@ -21,6 +25,31 @@ export interface ParsedMarkmapDocument {
 
 const AUTO_FOLD_NODE_THRESHOLD = 14;
 const AUTO_FOLD_OVERVIEW_DEPTH = 2;
+
+function sanitizeInlineForCanvas(nodes: readonly Inline[]): Inline[] {
+  const result: Inline[] = [];
+  for (const node of nodes) {
+    if (node.type === "text") {
+      const cleaned = stripCitationMarkers(node.value);
+      if (cleaned) result.push({ ...node, value: cleaned });
+      continue;
+    }
+    if ("children" in node && Array.isArray(node.children)) {
+      const cleanedChildren = sanitizeInlineForCanvas(node.children as readonly Inline[]);
+      result.push({ ...node, children: cleanedChildren } as Inline);
+      continue;
+    }
+    result.push(node);
+  }
+  return result;
+}
+
+function sanitizeTreeLabelsForCanvas(node: MarkmapNode) {
+  node.content = sanitizeInlineForCanvas(node.content);
+  for (const child of node.children) {
+    sanitizeTreeLabelsForCanvas(child);
+  }
+}
 
 function extractInlineText(nodes: readonly Inline[]): string {
   const parts: string[] = [];
@@ -43,7 +72,7 @@ function collectNodeIndex(
   const indexById = new Map<string, MarkmapNodeIndexEntry>();
   let headingCounter = 0;
 
-  const walk = (node: MarkmapNode, depth: number) => {
+  const walk = (node: MarkmapNode, depth: number, ancestors: readonly string[]) => {
     const isRoot = depth === 0;
     const isDocumentHeading = node.type === "heading" && node.position !== undefined;
     const headingIndex = isDocumentHeading ? headingCounter++ : undefined;
@@ -52,17 +81,20 @@ function collectNodeIndex(
     indexById.set(node.id, {
       node,
       label,
+      breadcrumbs: depth > 1 ? ancestors.slice(1) : [],
       depth,
       headingIndex,
       notesCount: node.notes.length,
+      childCount: node.children.length,
       isRoot,
     });
+    const nextAncestors = [...ancestors, label];
     for (const child of node.children) {
-      walk(child, depth + 1);
+      walk(child, depth + 1, nextAncestors);
     }
   };
 
-  walk(root, 0);
+  walk(root, 0, []);
   return { totalNodeCount: indexById.size, indexById };
 }
 
@@ -83,13 +115,54 @@ function maxSubtreeEndOffset(node: MarkmapNode): number | undefined {
   return maxEnd;
 }
 
+function dedentMarkdownBlock(markdown: string): string {
+  const lines = markdown.split(/\r?\n/u);
+  let minIndent = Number.POSITIVE_INFINITY;
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const indent = line.length - line.trimStart().length;
+    if (indent < minIndent) minIndent = indent;
+  }
+  if (!Number.isFinite(minIndent) || minIndent <= 0) return markdown.trim();
+  return lines
+    .map((line) => (line.trim() ? line.slice(minIndent) : ""))
+    .join("\n")
+    .trim();
+}
+
+const LIST_MARKER_PREFIX = /^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/u;
+
+function stripLeadingNodeHeaderLine(slice: string, nodeType: string): string {
+  const newlineIndex = slice.indexOf("\n");
+  if (newlineIndex === -1) {
+    return nodeType === "heading" ? "" : slice.replace(LIST_MARKER_PREFIX, "").trim();
+  }
+  return dedentMarkdownBlock(slice.slice(newlineIndex + 1));
+}
+
+function sliceNodeSourceMarkdown(sourceMarkdown: string, node: MarkmapNode): string {
+  const start = node.position?.start;
+  const end = maxSubtreeEndOffset(node);
+  if (typeof start !== "number" || typeof end !== "number" || end <= start) return "";
+  return sourceMarkdown.slice(start, end).trim();
+}
+
+function extractRootBodyMarkdown(sourceMarkdown: string, rootLabel: string): string {
+  const trimmed = sourceMarkdown.trim();
+  const firstLine = trimmed.split(/\r?\n/u)[0] ?? "";
+  const matchesTitle =
+    /^#\s+/u.test(firstLine) && stripCitationMarkers(firstLine.replace(/^#\s+/u, "")).trim() === rootLabel;
+  return matchesTitle ? stripLeadingNodeHeaderLine(trimmed, "heading") : trimmed;
+}
+
 /**
  * Parses live Markdown into a Markmap tree rooted at the document title, while preserving
- * exact source offsets and heading indices for Document-view jump-to-heading and branch extraction.
+ * exact source offsets and heading indices for Document-view jump-to-heading and branch reading.
  */
 export function buildParsedMarkmapDocument(title: string, markdown: string): ParsedMarkmapDocument {
   const normalizedTitle = title.trim() || "Untitled";
   const { root } = parse(markdown);
+  sanitizeTreeLabelsForCanvas(root);
   if (root.content.length === 0) {
     root.content = [{ type: "text", value: normalizedTitle }];
   }
@@ -118,13 +191,23 @@ export function extractMarkmapSubtreeMarkdown(
 ): { readonly title: string; readonly markdown: string } | undefined {
   const entry = parsed.indexById.get(nodeId);
   if (!entry) return undefined;
+  const slice = sliceNodeSourceMarkdown(parsed.sourceMarkdown, entry.node);
+  return { title: entry.label, markdown: slice || `# ${entry.label}` };
+}
 
-  const start = entry.node.position?.start;
-  const end = maxSubtreeEndOffset(entry.node);
-  if (typeof start === "number" && typeof end === "number" && end > start) {
-    const slice = parsed.sourceMarkdown.slice(start, end).trim();
-    if (slice) return { title: entry.label, markdown: slice };
+/**
+ * Extracts the readable Markdown body beneath a selected node for the Mind Map Branch Inspector,
+ * omitting redundant leading heading lines while preserving full paragraphs, lists, tables, and citations.
+ */
+export function extractMarkmapBranchBodyMarkdown(parsed: ParsedMarkmapDocument, nodeId: string): string {
+  const entry = parsed.indexById.get(nodeId);
+  if (!entry) return "";
+  if (entry.isRoot) return extractRootBodyMarkdown(parsed.sourceMarkdown, entry.label);
+
+  const slice = sliceNodeSourceMarkdown(parsed.sourceMarkdown, entry.node);
+  if (!slice) return "";
+  if (entry.node.type !== "heading" && entry.notesCount === 0 && entry.childCount === 0) {
+    return slice.replace(LIST_MARKER_PREFIX, "").trim();
   }
-
-  return { title: entry.label, markdown: `# ${entry.label}` };
+  return stripLeadingNodeHeaderLine(slice, entry.node.type);
 }

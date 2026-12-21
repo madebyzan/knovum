@@ -1,12 +1,10 @@
 import { CanvasBackend } from "@markmap/canvas";
-import { combineGestures, defaultGestures, Markmap, type Gestures, type ViewOptions } from "@markmap/view";
-import { useMutationObserver } from "@vueuse/core";
-import { onBeforeUnmount, onMounted, shallowRef, watch, type Ref, type ShallowRef } from "vue";
+import { combineGestures, Markmap, panZoomGestures, type Gestures, type ViewOptions } from "@markmap/view";
+import { computed, onBeforeUnmount, onMounted, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
+import { useDocumentTheme } from "../../../../../shared/dom/use-document-theme";
 import type { ParsedMarkmapDocument } from "../../../model/mind-map/markmap-document";
 import {
-  MARKMAP_LAYOUT_ORDER,
-  MARKMAP_THEME_ORDER,
   resolveKnovumMarkmapLayout,
   resolveKnovumMarkmapLayoutMetrics,
   resolveKnovumMarkmapTheme,
@@ -27,14 +25,12 @@ interface UseDocumentMarkmapOptions {
   readonly onOpenInDocument: (nodeId: string) => void;
 }
 
-function readDocumentColorScheme(): "light" | "dark" {
-  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-}
-
 export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
+  const { isDark } = useDocumentTheme();
+  const colorScheme = computed<"light" | "dark">(() => (isDark.value ? "dark" : "light"));
+
   const layoutId = shallowRef<KnovumMarkmapLayoutId>("two-sided");
   const themeId = shallowRef<KnovumMarkmapThemeId>("classic");
-  const colorScheme = shallowRef<"light" | "dark">(readDocumentColorScheme());
   const selectedNodeId = shallowRef<string | undefined>(undefined);
   const selectedOverlay = shallowRef<SelectionOverlayRect | undefined>(undefined);
   const zoomPercent = shallowRef(100);
@@ -42,15 +38,6 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
 
   let markmap: Markmap | undefined;
   let unsubscribers: Array<() => void> = [];
-
-  useMutationObserver(
-    () => document.documentElement,
-    () => {
-      const next = readDocumentColorScheme();
-      if (next !== colorScheme.value) colorScheme.value = next;
-    },
-    { attributes: true, attributeFilter: ["data-theme"] },
-  );
 
   function syncSelectionOverlay() {
     const id = selectedNodeId.value;
@@ -69,33 +56,55 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
     };
   }
 
-  const gestures: Gestures = combineGestures(defaultGestures, (instance) => {
-    const element = instance.element;
+  const gestures: Gestures = combineGestures(panZoomGestures, (instance) => {
+    const element = instance.element as HTMLElement;
+    const targetOf = ({ clientX, clientY }: MouseEvent) =>
+      instance.hitAt(...instance.layoutPoint(clientX, clientY));
+
     const handleClick = (event: Event) => {
       if (event.defaultPrevented) return;
       const mouse = event as MouseEvent;
-      const target = instance.hitAt(...instance.layoutPoint(mouse.clientX, mouse.clientY));
+      const target = targetOf(mouse);
       if (!target) {
         selectedNodeId.value = undefined;
-        instance.closeNotes();
         return;
       }
-      if (target.kind === "node") selectedNodeId.value = target.nodeId;
+      if (target.kind === "toggle") {
+        if (!mouse.ctrlKey && !mouse.metaKey) instance.toggle(target.nodeId);
+        else if (instance.foldedIds.has(target.nodeId)) instance.expandAll(target.nodeId);
+        else instance.foldAll(target.nodeId);
+        return;
+      }
+      if (target.kind === "link") {
+        element.ownerDocument.defaultView?.open(target.href, "_blank", "noopener,noreferrer");
+        return;
+      }
+      selectedNodeId.value = target.nodeId;
     };
+
     const handleDoubleClick = (event: Event) => {
-      const mouse = event as MouseEvent;
-      const target = instance.hitAt(...instance.layoutPoint(mouse.clientX, mouse.clientY));
+      const target = targetOf(event as MouseEvent);
       if (target?.kind !== "node") return;
       event.preventDefault();
       const entry = options.parsed.value.indexById.get(target.nodeId);
       if (entry?.headingIndex !== undefined || entry?.isRoot) options.onOpenInDocument(target.nodeId);
       else instance.toggle(target.nodeId);
     };
+
+    const handleHover = (event: Event) => {
+      const pointer = event as PointerEvent;
+      if (pointer.buttons) return;
+      element.style.cursor = targetOf(pointer) ? "pointer" : "";
+    };
+
     element.addEventListener("click", handleClick);
     element.addEventListener("dblclick", handleDoubleClick);
+    element.addEventListener("pointermove", handleHover);
     return () => {
       element.removeEventListener("click", handleClick);
       element.removeEventListener("dblclick", handleDoubleClick);
+      element.removeEventListener("pointermove", handleHover);
+      element.style.cursor = "";
     };
   });
 
@@ -167,14 +176,12 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
     markmap.fit();
   });
 
-  function cycleLayout() {
-    const index = MARKMAP_LAYOUT_ORDER.indexOf(layoutId.value);
-    layoutId.value = MARKMAP_LAYOUT_ORDER[(index + 1) % MARKMAP_LAYOUT_ORDER.length]!;
+  function setLayout(next: KnovumMarkmapLayoutId) {
+    layoutId.value = next;
   }
 
-  function cycleTheme() {
-    const index = MARKMAP_THEME_ORDER.indexOf(themeId.value);
-    themeId.value = MARKMAP_THEME_ORDER[(index + 1) % MARKMAP_THEME_ORDER.length]!;
+  function setTheme(next: KnovumMarkmapThemeId) {
+    themeId.value = next;
   }
 
   function toggleOverviewDepth() {
@@ -186,7 +193,6 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
 
   function dismissSelection() {
     selectedNodeId.value = undefined;
-    markmap?.closeNotes();
   }
 
   return {
@@ -198,13 +204,12 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
     zoomPercent,
     foldedCount,
     getResult: () => markmap?.result,
-    openNotes: (nodeId: string) => void markmap?.openNotes(nodeId),
     focusNode: (nodeId: string) => markmap?.focusNode(nodeId),
     zoomIn: () => markmap?.zoomIn(),
     zoomOut: () => markmap?.zoomOut(),
     fit: () => markmap?.fit(),
-    cycleLayout,
-    cycleTheme,
+    setLayout,
+    setTheme,
     toggleOverviewDepth,
     dismissSelection,
   };

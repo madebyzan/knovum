@@ -1,41 +1,45 @@
 {
   "viewToggle": {
-    "label": "エディタ表示モード",
+    "label": "エディター表示モード",
     "document": "ドキュメント",
     "mindMap": "マインドマップ"
   },
   "newBranchTitle": "新しいブランチ",
   "actions": {
-    "viewNotes": "ノートを表示",
     "openInDocument": "ドキュメントで開く",
     "extractBranch": "キャンバスへ抽出",
     "focusBranch": "ブランチを中央表示"
   },
+  "inspector": {
+    "emptyBranch": "このブランチにはまだ本文がありません。"
+  },
   "hud": {
+    "layoutLabel": "レイアウト",
+    "themeLabel": "スタイル",
     "layout": {
-      "twoSided": "レイアウト：両側マインドマップ",
-      "tree": "レイアウト：ロジックツリー",
-      "orgChart": "レイアウト：組織図"
+      "twoSided": "両側マップ",
+      "tree": "ロジックツリー",
+      "orgChart": "組織図"
     },
     "theme": {
-      "classic": "スタイル：クラシック",
-      "cards": "スタイル：カード",
-      "minimal": "スタイル：ミニマル"
+      "classic": "クラシック",
+      "cards": "カード",
+      "minimal": "ミニマル"
     },
     "expandAll": "すべて展開",
     "collapseOverview": "概要まで折りたたむ",
-    "fitView": "画面に合わせる",
+    "fitView": "全体を表示",
     "exportSvg": "SVG を書き出す"
   },
   "feedback": {
-    "extractedBranch": "「{title}」をキャンバスへ抽出しました",
-    "extractFailed": "ブランチをキャンバスへ抽出できませんでした"
+    "extractedBranch": "「{title}」をキャンバスに抽出しました",
+    "extractFailed": "ブランチをキャンバスに抽出できませんでした"
   },
   "canvas": {
     "addChildBranch": "子ブランチを追加",
     "addSiblingBranch": "同階層ブランチを追加",
-    "weaveToMarkdown": "Markdown ドキュメントに統合",
-    "wovenToMarkdown": "キャンバスツリーを Markdown に統合しました",
-    "weaveFailed": "キャンバスツリーを Markdown に統合できませんでした"
+    "weaveToMarkdown": "ツリーを Markdown にまとめる",
+    "wovenToMarkdown": "キャンバスツリーを Markdown ドキュメントにまとめました",
+    "weaveFailed": "キャンバスツリーを Markdown にまとめられませんでした"
   }
 }

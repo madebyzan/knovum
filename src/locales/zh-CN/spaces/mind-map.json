@@ -6,21 +6,25 @@
   },
   "newBranchTitle": "新分支",
   "actions": {
-    "viewNotes": "查看正文",
-    "openInDocument": "在文档中打开",
-    "extractBranch": "提取为画布卡片",
+    "openInDocument": "定位到文档",
+    "extractBranch": "提取到画布",
     "focusBranch": "居中聚焦此分支"
   },
+  "inspector": {
+    "emptyBranch": "该分支下暂无正文内容。"
+  },
   "hud": {
+    "layoutLabel": "思维导图布局",
+    "themeLabel": "思维导图风格",
     "layout": {
-      "twoSided": "布局：双向思维导图",
-      "tree": "布局：右向逻辑树",
-      "orgChart": "布局：组织结构图"
+      "twoSided": "双向导图",
+      "tree": "逻辑树",
+      "orgChart": "组织图"
     },
     "theme": {
-      "classic": "风格：经典分支",
-      "cards": "风格：圆角卡片",
-      "minimal": "风格：极简线框"
+      "classic": "经典",
+      "cards": "卡片",
+      "minimal": "极简"
     },
     "expandAll": "展开全部",
     "collapseOverview": "收起至概览",

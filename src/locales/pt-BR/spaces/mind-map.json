@@ -6,23 +6,27 @@
   },
   "newBranchTitle": "Novo ramo",
   "actions": {
-    "viewNotes": "Notas",
     "openInDocument": "Abrir no documento",
     "extractBranch": "Extrair para a tela",
     "focusBranch": "Centralizar no ramo"
   },
+  "inspector": {
+    "emptyBranch": "Ainda não há conteúdo neste ramo."
+  },
   "hud": {
+    "layoutLabel": "Layout do mapa",
+    "themeLabel": "Estilo do mapa",
     "layout": {
-      "twoSided": "Layout: Mapa equilibrado",
-      "tree": "Layout: Árvore lógica",
-      "orgChart": "Layout: Organograma"
+      "twoSided": "Equilibrado",
+      "tree": "Árvore lógica",
+      "orgChart": "Organograma"
     },
     "theme": {
-      "classic": "Estilo: Ramos clássicos",
-      "cards": "Estilo: Cartões",
-      "minimal": "Estilo: Minimalista"
+      "classic": "Clássico",
+      "cards": "Cartões",
+      "minimal": "Minimalista"
     },
-    "expandAll": "Expandir tudo",
+    "expandAll": "Expandir todos os ramos",
     "collapseOverview": "Recolher para visão geral",
     "fitView": "Ajustar à tela",
     "exportSvg": "Exportar SVG"

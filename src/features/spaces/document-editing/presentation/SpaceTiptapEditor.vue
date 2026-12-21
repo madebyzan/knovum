@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { EditorContent } from "@tiptap/vue-3";
-import { nextTick, shallowRef, toRef, useTemplateRef } from "vue";
+import { shallowRef, toRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { MathEditTarget } from "../../rich-text/tiptap-math-rules";
@@ -106,10 +106,6 @@ const switchToDocument = (index?: number) => {
   const heading = index === undefined ? undefined : doc.headings.value[index];
   if (heading) doc.revealHeading(heading.position);
 };
-const revealBacklinks = () => {
-  if (viewMode.value !== "document") surface.setViewMode("document");
-  void nextTick(() => backlinksPanel.value?.revealBacklinks());
-};
 </script>
 
 <template>
@@ -135,7 +131,7 @@ const revealBacklinks = () => {
       @set-view-mode="surface.setViewMode"
       @toggle-source-mode="surface.toggleSourceMode"
       @export-markdown="surface.exportMarkdown"
-      @jump-to-backlinks="revealBacklinks()"
+      @jump-to-backlinks="backlinksPanel?.revealBacklinks()"
     />
     <SpaceEditorProblem
       v-if="doc.error.value"
@@ -159,7 +155,9 @@ const revealBacklinks = () => {
         :editor="doc.editor.value"
         :title="doc.title.value"
         :node-id="doc.editorNode.value.id"
+        :grounded-citations="doc.groundedCitations.value"
         @switch-to-document="switchToDocument"
+        @open-citation="doc.openGroundedCitation"
       />
       <div
         v-else

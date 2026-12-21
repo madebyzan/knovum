@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import {
+  Check,
+  ChevronDown,
   ChevronsDownUp,
   ChevronsUpDown,
   Download,
@@ -14,6 +16,8 @@ import {
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiDropdownMenu from "../../../../../shared/ui/UiDropdownMenu.vue";
+import UiDropdownMenuItem from "../../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import type { KnovumMarkmapLayoutId, KnovumMarkmapThemeId } from "../../../model/mind-map/markmap-theme";
 
@@ -25,8 +29,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  cycleLayout: [];
-  cycleTheme: [];
+  selectLayout: [layout: KnovumMarkmapLayoutId];
+  selectTheme: [theme: KnovumMarkmapThemeId];
   toggleOverviewDepth: [];
   zoomOut: [];
   zoomIn: [];
@@ -36,46 +40,73 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const layoutLabel = computed(() => {
-  if (props.layoutId === "two-sided") return t("spaces.mindMap.hud.layout.twoSided");
-  if (props.layoutId === "tree") return t("spaces.mindMap.hud.layout.tree");
-  return t("spaces.mindMap.hud.layout.orgChart");
-});
+const layoutOptions = computed(() => [
+  { id: "two-sided" as const, label: t("spaces.mindMap.hud.layout.twoSided") },
+  { id: "tree" as const, label: t("spaces.mindMap.hud.layout.tree") },
+  { id: "org-chart" as const, label: t("spaces.mindMap.hud.layout.orgChart") },
+]);
 
-const themeLabel = computed(() => {
-  if (props.themeId === "classic") return t("spaces.mindMap.hud.theme.classic");
-  if (props.themeId === "cards") return t("spaces.mindMap.hud.theme.cards");
-  return t("spaces.mindMap.hud.theme.minimal");
-});
+const themeOptions = computed(() => [
+  { id: "classic" as const, label: t("spaces.mindMap.hud.theme.classic") },
+  { id: "cards" as const, label: t("spaces.mindMap.hud.theme.cards") },
+  { id: "minimal" as const, label: t("spaces.mindMap.hud.theme.minimal") },
+]);
+
+const currentLayoutLabel = computed(
+  () => layoutOptions.value.find((item) => item.id === props.layoutId)?.label ?? "",
+);
+const currentThemeLabel = computed(
+  () => themeOptions.value.find((item) => item.id === props.themeId)?.label ?? "",
+);
 </script>
 
 <template>
   <div
-    class="pointer-events-auto absolute right-3 bottom-3 z-20 flex items-center gap-0.5 rounded-lg border border-stroke-default bg-surface-raised/95 p-1 shadow-control backdrop-blur-md"
+    class="pointer-events-auto absolute bottom-3 left-3 z-20 flex items-center gap-0.5 rounded-lg border border-stroke-default bg-surface-raised/95 p-1 shadow-control backdrop-blur-md"
   >
-    <button
-      type="button"
-      data-testid="mind-map-layout-toggle"
-      :title="layoutLabel"
-      class="inline-flex h-6 items-center gap-1 rounded-md px-2 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
-      @click="emit('cycleLayout')"
-    >
-      <Network v-if="layoutId === 'two-sided'" class="size-3.5" :stroke-width="1.6" />
-      <GitFork v-else-if="layoutId === 'tree'" class="size-3.5" :stroke-width="1.6" />
-      <LayoutGrid v-else class="size-3.5" :stroke-width="1.6" />
-      <span>{{ layoutLabel }}</span>
-    </button>
+    <UiDropdownMenu side="top" align="start" :side-offset="8" class="w-40">
+      <template #trigger>
+        <button
+          type="button"
+          data-testid="mind-map-layout-toggle"
+          :aria-label="t('spaces.mindMap.hud.layoutLabel')"
+          class="inline-flex h-6 items-center gap-1 rounded-md px-2 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+        >
+          <Network v-if="layoutId === 'two-sided'" class="size-3.5 shrink-0" :stroke-width="1.6" />
+          <GitFork v-else-if="layoutId === 'tree'" class="size-3.5 shrink-0" :stroke-width="1.6" />
+          <LayoutGrid v-else class="size-3.5 shrink-0" :stroke-width="1.6" />
+          <span>{{ currentLayoutLabel }}</span>
+          <ChevronDown class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+        </button>
+      </template>
+      <UiDropdownMenuItem
+        v-for="item in layoutOptions"
+        :key="item.id"
+        @select="emit('selectLayout', item.id)"
+      >
+        <Check class="size-3.5 text-fg-accent" :class="layoutId === item.id ? 'visible' : 'invisible'" />
+        <span>{{ item.label }}</span>
+      </UiDropdownMenuItem>
+    </UiDropdownMenu>
 
-    <button
-      type="button"
-      data-testid="mind-map-theme-toggle"
-      :title="themeLabel"
-      class="inline-flex h-6 items-center gap-1 rounded-md px-2 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
-      @click="emit('cycleTheme')"
-    >
-      <Palette class="size-3.5" :stroke-width="1.6" />
-      <span>{{ themeLabel }}</span>
-    </button>
+    <UiDropdownMenu side="top" align="start" :side-offset="8" class="w-36">
+      <template #trigger>
+        <button
+          type="button"
+          data-testid="mind-map-theme-toggle"
+          :aria-label="t('spaces.mindMap.hud.themeLabel')"
+          class="inline-flex h-6 items-center gap-1 rounded-md px-2 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+        >
+          <Palette class="size-3.5 shrink-0" :stroke-width="1.6" />
+          <span>{{ currentThemeLabel }}</span>
+          <ChevronDown class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+        </button>
+      </template>
+      <UiDropdownMenuItem v-for="item in themeOptions" :key="item.id" @select="emit('selectTheme', item.id)">
+        <Check class="size-3.5 text-fg-accent" :class="themeId === item.id ? 'visible' : 'invisible'" />
+        <span>{{ item.label }}</span>
+      </UiDropdownMenuItem>
+    </UiDropdownMenu>
 
     <UiIconButton
       size="sm"

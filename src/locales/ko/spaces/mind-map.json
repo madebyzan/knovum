@@ -4,23 +4,27 @@
     "document": "문서",
     "mindMap": "마인드맵"
   },
-  "newBranchTitle": "새 가지",
+  "newBranchTitle": "새 분기",
   "actions": {
-    "viewNotes": "본문 보기",
     "openInDocument": "문서에서 열기",
-    "extractBranch": "캔버스 카드로 추출",
-    "focusBranch": "가지 중앙 정렬"
+    "extractBranch": "캔버스로 추출",
+    "focusBranch": "분기 가운데 맞추기"
+  },
+  "inspector": {
+    "emptyBranch": "이 분기 아래에 아직 본문이 없습니다."
   },
   "hud": {
+    "layoutLabel": "레이아웃",
+    "themeLabel": "스타일",
     "layout": {
-      "twoSided": "레이아웃: 양방향 마인드맵",
-      "tree": "레이아웃: 로직 트리",
-      "orgChart": "레이아웃: 조직도"
+      "twoSided": "양방향",
+      "tree": "로직 트리",
+      "orgChart": "조직도"
     },
     "theme": {
-      "classic": "스타일: 클래식 브랜치",
-      "cards": "스타일: 라운드 카드",
-      "minimal": "스타일: 미니멀"
+      "classic": "클래식",
+      "cards": "카드",
+      "minimal": "미니멀"
     },
     "expandAll": "모두 펼치기",
     "collapseOverview": "개요 수준으로 접기",
@@ -28,13 +32,13 @@
     "exportSvg": "SVG 내보내기"
   },
   "feedback": {
-    "extractedBranch": "“{title}” 가지를 캔버스로 추출했습니다",
-    "extractFailed": "가지를 캔버스로 추출하지 못했습니다"
+    "extractedBranch": "“{title}”을(를) 캔버스로 추출했습니다",
+    "extractFailed": "분기를 캔버스로 추출하지 못했습니다"
   },
   "canvas": {
-    "addChildBranch": "하위 가지 추가",
-    "addSiblingBranch": "동일 수준 가지 추가",
-    "weaveToMarkdown": "Markdown 문서로 엮기",
+    "addChildBranch": "하위 분기 추가",
+    "addSiblingBranch": "동일 수준 분기 추가",
+    "weaveToMarkdown": "트리를 Markdown 문서로 엮기",
     "wovenToMarkdown": "캔버스 트리를 Markdown 문서로 엮었습니다",
     "weaveFailed": "캔버스 트리를 Markdown 문서로 엮지 못했습니다"
   }

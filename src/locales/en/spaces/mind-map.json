@@ -6,21 +6,25 @@
   },
   "newBranchTitle": "New branch",
   "actions": {
-    "viewNotes": "Notes",
     "openInDocument": "Open in document",
     "extractBranch": "Extract to canvas",
     "focusBranch": "Center on branch"
   },
+  "inspector": {
+    "emptyBranch": "No details under this branch yet."
+  },
   "hud": {
+    "layoutLabel": "Mind map layout",
+    "themeLabel": "Mind map style",
     "layout": {
-      "twoSided": "Layout: Balanced mind map",
-      "tree": "Layout: Logic tree",
-      "orgChart": "Layout: Top-down chart"
+      "twoSided": "Balanced",
+      "tree": "Logic tree",
+      "orgChart": "Org chart"
     },
     "theme": {
-      "classic": "Style: Classic branches",
-      "cards": "Style: Rounded cards",
-      "minimal": "Style: Minimal monochrome"
+      "classic": "Classic",
+      "cards": "Cards",
+      "minimal": "Minimal"
     },
     "expandAll": "Expand all branches",
     "collapseOverview": "Collapse to overview",

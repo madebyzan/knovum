@@ -5,27 +5,33 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
+import type { MarkdownCitations } from "../../../../../shared/rich-content/markdown/renderer";
 import { cleanSerializedMarkdown } from "../../../assets/markdown-document";
 import { unescapeCitationMarkers } from "../../../model/knowledge/citation-markers";
+import { findGroundedCitation } from "../../../model/knowledge/grounded-citation";
+import type { GroundedCitation } from "../../../model/knowledge/schema/grounded-citation";
 import {
   buildParsedMarkmapDocument,
+  extractMarkmapBranchBodyMarkdown,
   extractMarkmapSubtreeMarkdown,
   type ParsedMarkmapDocument,
 } from "../../../model/mind-map/markmap-document";
 import { useSpaceStore } from "../../../session/space-store";
 import { exportMarkmapToSvgFile, extractMarkmapBranchToCanvas } from "./mind-map-document-actions";
-import SpaceMindMapBranchBar from "./SpaceMindMapBranchBar.vue";
 import SpaceMindMapHud from "./SpaceMindMapHud.vue";
+import SpaceMindMapInspector from "./SpaceMindMapInspector.vue";
 import { useDocumentMarkmap } from "./use-document-markmap";
 
 const props = defineProps<{
   editor: Editor | undefined;
   title: string;
   nodeId: string;
+  groundedCitations: readonly GroundedCitation[];
 }>();
 
 const emit = defineEmits<{
   switchToDocument: [headingIndex?: number];
+  openCitation: [citation: GroundedCitation];
 }>();
 
 const store = useSpaceStore();
@@ -58,6 +64,11 @@ const parsed = computed<ParsedMarkmapDocument>(() => {
   return buildParsedMarkmapDocument(props.title, readLiveMarkdown());
 });
 
+const citationMap = computed<MarkdownCitations>(() => {
+  if (!props.groundedCitations.length) return "preview";
+  return new Map(props.groundedCitations.map((item) => [item.index, item.state === "current"]));
+});
+
 function jumpToNodeInDocument(nodeId: string) {
   const entry = parsed.value.indexById.get(nodeId);
   emit("switchToDocument", entry?.headingIndex);
@@ -72,6 +83,15 @@ const map = useDocumentMarkmap({
 const selectedEntry = computed(() =>
   map.selectedNodeId.value ? parsed.value.indexById.get(map.selectedNodeId.value) : undefined,
 );
+
+const selectedBodyMarkdown = computed(() =>
+  selectedEntry.value ? extractMarkmapBranchBodyMarkdown(parsed.value, selectedEntry.value.node.id) : "",
+);
+
+function handleCitationClick(index: number) {
+  const citation = findGroundedCitation(props.groundedCitations, index);
+  if (citation) emit("openCitation", citation);
+}
 
 function handleViewportKeydown(event: KeyboardEvent) {
   if (event.key === "Escape") {
@@ -139,14 +159,16 @@ async function exportSvg() {
       }"
     />
 
-    <SpaceMindMapBranchBar
+    <SpaceMindMapInspector
       v-if="selectedEntry"
       :entry="selectedEntry"
+      :body-markdown="selectedBodyMarkdown"
+      :citations="citationMap"
       :extracting="extracting"
-      @open-notes="map.openNotes(selectedEntry.node.id)"
       @open-in-document="jumpToNodeInDocument(selectedEntry.node.id)"
       @extract-to-canvas="void extractSelectedBranch()"
       @focus-node="map.focusNode(selectedEntry.node.id)"
+      @cite="handleCitationClick"
       @dismiss="map.dismissSelection()"
     />
 
@@ -155,8 +177,8 @@ async function exportSvg() {
       :theme-id="map.themeId.value"
       :zoom-percent="map.zoomPercent.value"
       :has-folded-nodes="map.foldedCount.value > 0"
-      @cycle-layout="map.cycleLayout()"
-      @cycle-theme="map.cycleTheme()"
+      @select-layout="map.setLayout"
+      @select-theme="map.setTheme"
       @toggle-overview-depth="map.toggleOverviewDepth()"
       @zoom-out="map.zoomOut()"
       @zoom-in="map.zoomIn()"

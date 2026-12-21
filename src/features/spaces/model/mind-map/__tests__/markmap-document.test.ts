@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { buildParsedMarkmapDocument, extractMarkmapSubtreeMarkdown } from "../markmap-document";
+import {
+  buildParsedMarkmapDocument,
+  extractMarkmapBranchBodyMarkdown,
+  extractMarkmapSubtreeMarkdown,
+} from "../markmap-document";
 import {
   MARKMAP_THEME_ORDER,
   resolveKnovumMarkmapLayout,
@@ -11,9 +15,9 @@ import {
 const REPORT_MARKDOWN = [
   "## Architecture",
   "",
-  "Core layered boundaries.",
+  "Core layered boundaries [C1].",
   "",
-  "- Pure L0 models",
+  "- Pure L0 models [C2]",
   "  - Zero Vue imports",
   "- L3 presentation views",
   "",
@@ -25,34 +29,52 @@ const REPORT_MARKDOWN = [
 ].join("\n");
 
 describe("markmap document model", () => {
-  it("roots title-less Knovum Markdown at the document title while keeping headings and lists", () => {
+  it("roots title-less Markdown at the document title, strips canvas citations, and builds breadcrumbs", () => {
     const parsed = buildParsedMarkmapDocument("System Design", REPORT_MARKDOWN);
-    const rootEntry = parsed.indexById.get(parsed.root.id);
-    expect(rootEntry?.label).toBe("System Design");
-    expect(rootEntry?.isRoot).toBe(true);
+    expect(parsed.indexById.get(parsed.root.id)).toMatchObject({
+      label: "System Design",
+      isRoot: true,
+      breadcrumbs: [],
+    });
     expect(parsed.root.children).toHaveLength(2);
 
     const archNode = parsed.root.children[0]!;
-    const archEntry = parsed.indexById.get(archNode.id);
-    expect(archEntry?.label).toBe("Architecture");
-    expect(archEntry?.headingIndex).toBe(0);
-    expect(archEntry?.notesCount).toBe(1);
-    expect(archNode.children).toHaveLength(2);
+    expect(parsed.indexById.get(archNode.id)).toMatchObject({
+      label: "Architecture",
+      headingIndex: 0,
+      notesCount: 1,
+      childCount: 2,
+    });
+    expect(parsed.indexById.get(archNode.children[0]!.id)).toMatchObject({
+      label: "Pure L0 models",
+      breadcrumbs: ["Architecture"],
+    });
 
     const perfNode = parsed.root.children[1]!;
-    expect(parsed.indexById.get(perfNode.id)?.headingIndex).toBe(1);
-    expect(parsed.indexById.get(perfNode.children[0]!.id)?.headingIndex).toBe(2);
+    expect(parsed.indexById.get(perfNode.id)).toMatchObject({ headingIndex: 1 });
+    expect(parsed.indexById.get(perfNode.children[0]!.id)).toMatchObject({
+      headingIndex: 2,
+      breadcrumbs: ["Performance"],
+    });
   });
 
-  it("extracts the exact Markdown subtree of a single chosen branch", () => {
+  it("extracts full subtree Markdown for canvas promotion and clean body Markdown for branch inspection", () => {
     const parsed = buildParsedMarkmapDocument("System Design", REPORT_MARKDOWN);
     const archNode = parsed.root.children[0]!;
     const extracted = extractMarkmapSubtreeMarkdown(parsed, archNode.id);
     expect(extracted?.title).toBe("Architecture");
     expect(extracted?.markdown).toContain("## Architecture");
-    expect(extracted?.markdown).toContain("- Pure L0 models");
-    expect(extracted?.markdown).toContain("- L3 presentation views");
+    expect(extracted?.markdown).toContain("Core layered boundaries [C1].");
     expect(extracted?.markdown).not.toContain("## Performance");
+
+    const headingBody = extractMarkmapBranchBodyMarkdown(parsed, archNode.id);
+    expect(headingBody).not.toContain("## Architecture");
+    expect(headingBody).toContain("Core layered boundaries [C1].");
+    expect(headingBody).toContain("- Pure L0 models [C2]");
+
+    const leafBulletNode = archNode.children[1]!;
+    const leafBody = extractMarkmapBranchBodyMarkdown(parsed, leafBulletNode.id);
+    expect(leafBody).toBe("L3 presentation views");
   });
 
   it("enables progressive overview folding on large documents", () => {
