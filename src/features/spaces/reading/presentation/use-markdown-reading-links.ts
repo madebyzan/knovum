@@ -52,6 +52,10 @@ export function useMarkdownReadingLinks(options: ReadingLinkOptions) {
     openResolvedWikiLink(store.uniqueNodeByTitleNorm.get(targetTitle.trim().toLowerCase()));
   }
 
+  function openSpaceNodeById(nodeId: string) {
+    openResolvedWikiLink(store.nodeById.get(nodeId));
+  }
+
   function noteWikiLinkNode(el: Element) {
     const targetNodeId = el.getAttribute("data-target-node-id");
     const targetTitle = el.getAttribute("data-target-title") ?? "";
@@ -77,6 +81,7 @@ export function useMarkdownReadingLinks(options: ReadingLinkOptions) {
   return {
     onProseClick,
     openWikiLinkByTitle,
+    openSpaceNodeById,
     onNoteBodyClick,
     onNoteBodyKeyDown,
   };

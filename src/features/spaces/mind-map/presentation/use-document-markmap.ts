@@ -5,6 +5,7 @@ import { Markmap, type ViewOptions } from "@markmap/view";
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
 import { useDocumentTheme } from "../../../../shared/dom/use-document-theme";
+import { createKnovumMarkmapPlugins } from "../../model/mind-map/markmap-content-plugins";
 import type { ParsedMarkmapDocument } from "../../model/mind-map/markmap-document";
 import {
   resolveKnovumMarkmapLayout,
@@ -28,6 +29,7 @@ interface UseDocumentMarkmapOptions {
   readonly parsed: Readonly<Ref<ParsedMarkmapDocument | undefined>>;
   readonly active: Readonly<Ref<boolean>>;
   readonly onOpenInDocument: (nodeId: string) => void;
+  readonly onOpenSpaceNode?: ((nodeId: string) => void) | undefined;
   readonly onNodeInteracted: () => void;
 }
 
@@ -73,10 +75,13 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
     };
   }
 
+  const plugins = createKnovumMarkmapPlugins();
+
   const gestures = createMarkmapGestures({
     parsed: options.parsed,
     selectedNodeId,
     onOpenInDocument: options.onOpenInDocument,
+    onOpenSpaceNode: options.onOpenSpaceNode,
     onNodeInteracted: options.onNodeInteracted,
   });
 
@@ -92,6 +97,7 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
     const metrics = resolveKnovumMarkmapLayoutMetrics(layoutId.value);
     return {
       measurer: getSharedMarkmapMeasurer(),
+      plugins: [...plugins],
       theme: resolveKnovumMarkmapTheme(themeId.value),
       layout: resolveKnovumMarkmapLayout(layoutId.value),
       colorScheme: colorScheme.value,

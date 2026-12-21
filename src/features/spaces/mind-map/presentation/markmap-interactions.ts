@@ -2,6 +2,7 @@ import { unionRects } from "@markmap/core";
 import { combineGestures, panZoomGestures, type Gestures, type Markmap } from "@markmap/view";
 import type { Ref, ShallowRef } from "vue";
 
+import { parseKnovumNodeHref } from "../../../../shared/contracts/link-destination";
 import type { ParsedMarkmapDocument } from "../../model/mind-map/markmap-document";
 import { navigateMarkmapNode, type MarkmapArrowKey } from "../../model/mind-map/markmap-navigation";
 
@@ -14,6 +15,7 @@ interface MarkmapGesturePorts {
   readonly parsed: Readonly<Ref<ParsedMarkmapDocument | undefined>>;
   readonly selectedNodeId: ShallowRef<string | undefined>;
   readonly onOpenInDocument: (nodeId: string) => void;
+  readonly onOpenSpaceNode?: ((nodeId: string) => void) | undefined;
   readonly onNodeInteracted: () => void;
 }
 
@@ -65,7 +67,12 @@ export function createMarkmapGestures(ports: MarkmapGesturePorts): Gestures {
         return;
       }
       if (target.kind === "link") {
-        element.ownerDocument.defaultView?.open(target.href, "_blank", "noopener,noreferrer");
+        const spaceNodeId = parseKnovumNodeHref(target.href);
+        if (spaceNodeId) {
+          ports.onOpenSpaceNode?.(spaceNodeId);
+        } else {
+          element.ownerDocument.defaultView?.open(target.href, "_blank", "noopener,noreferrer");
+        }
         return;
       }
       ports.selectedNodeId.value = target.nodeId;

@@ -211,4 +211,24 @@ describe("UiMarkdown rich blocks (KaTeX & Callout)", () => {
     expect(wrapper.find("img").exists()).toBe(false);
     expect(wrapper.find(".ui-image-group").exists()).toBe(false);
   });
+
+  it("renders native audio players for Markdown audio URLs without grouping them into image grids", () => {
+    const wrapper = mount(UiMarkdown, {
+      props: {
+        content: [
+          "![访谈节选](asset://localhost/%2Ftmp%2Finterview.mp3)",
+          "![背景声](asset://localhost/%2Ftmp%2Fambient.wav)",
+        ].join("\n\n"),
+      },
+    });
+    const players = wrapper.findAll("figure.ui-md-audio audio");
+    expect(players).toHaveLength(2);
+    expect(players[0]?.attributes("src")).toBe("asset://localhost/%2Ftmp%2Finterview.mp3");
+    expect(players[0]?.attributes("controls")).toBeDefined();
+    expect(wrapper.findAll("figure.ui-md-audio figcaption").map((el) => el.text())).toEqual([
+      "访谈节选",
+      "背景声",
+    ]);
+    expect(wrapper.find(".ui-image-group").exists()).toBe(false);
+  });
 });

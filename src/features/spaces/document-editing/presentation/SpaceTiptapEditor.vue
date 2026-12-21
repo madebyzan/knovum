@@ -112,6 +112,10 @@ const handleScroll = () => {
   scrolled.value = (scrollRoot.value?.scrollTop ?? 0) > 8;
   doc.syncActiveHeading();
 };
+const openMindMapWikiLink = (title: string) => {
+  const targetId = store.uniqueNodeByTitleNorm.get(title.trim().toLowerCase())?.id;
+  if (targetId) doc.openWikiLinkSource(targetId);
+};
 const switchToDocument = async (index?: number) => {
   surface.setViewMode("document");
   if (index === undefined) return;
@@ -173,8 +177,11 @@ const switchToDocument = async (index?: number) => {
           :revision="editorRevision"
           :read-markdown="surface.readEditorMarkdown"
           :citations="mindMapCitations"
+          :resolved-wiki-links="store.resolvedTitleSet"
           @jump-to-section="switchToDocument"
           @open-citation-index="surface.openMindMapCitation"
+          @open-wiki-link="openMindMapWikiLink"
+          @open-space-node="doc.openWikiLinkSource"
         />
         <div
           v-show="viewMode === 'document'"

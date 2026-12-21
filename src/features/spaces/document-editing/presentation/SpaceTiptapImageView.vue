@@ -5,7 +5,8 @@ import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
-import { isVideoMediaUrl } from "../../../../shared/rich-content/markdown/media";
+import { isAudioMediaUrl, isVideoMediaUrl } from "../../../../shared/rich-content/markdown/media";
+import UiImageLightbox from "../../../../shared/rich-content/UiImageLightbox.vue";
 import { chooseSpaceTiptapImages } from "../../rich-text/tiptap-images";
 import {
   appendImagesBesideSingleImage,
@@ -13,7 +14,6 @@ import {
   findMergeableImageRun,
   mergeAdjacentImagesIntoGroup,
 } from "../tiptap-image-layout-actions";
-import SpaceTiptapImageLightbox from "./SpaceTiptapImageLightbox.vue";
 import SpaceTiptapImageToolbar from "./SpaceTiptapImageToolbar.vue";
 import { IMAGE_RESIZE_SIDES, useSpaceTiptapImageResize } from "./use-space-tiptap-image-resize";
 
@@ -30,7 +30,7 @@ const mergeCount = shallowRef(0);
 
 function syncMergeCount() {
   const doc = props.editor.state?.doc;
-  if (isVideo.value || props.editor.isDestroyed || !doc) {
+  if (isNonImageMedia.value || props.editor.isDestroyed || !doc) {
     mergeCount.value = 0;
     return;
   }
@@ -63,6 +63,8 @@ const resolvedSrc = computed(() => {
   return typeof props.node.attrs.src === "string" ? props.node.attrs.src : "";
 });
 const isVideo = computed(() => isVideoMediaUrl(resolvedSrc.value));
+const isAudio = computed(() => isAudioMediaUrl(resolvedSrc.value));
+const isNonImageMedia = computed(() => isVideo.value || isAudio.value);
 watch(
   () => props.editor,
   (editor, _prev, cleanup) => {
@@ -98,7 +100,7 @@ function onCaptionKeydown(event: KeyboardEvent) {
         :visible="selected"
         :is-editable="isEditable"
         :active-preset="activePreset"
-        :allow-preview="!isVideo"
+        :allow-preview="!isNonImageMedia"
         :merge-count="mergeCount"
         @preview="lightboxOpen = true"
         @select-preset="setPresetFraction"
@@ -120,6 +122,13 @@ function onCaptionKeydown(event: KeyboardEvent) {
           playsinline
           preload="metadata"
           class="block h-auto w-full bg-black"
+        />
+        <audio
+          v-else-if="isAudio"
+          :src="resolvedSrc"
+          controls
+          preload="metadata"
+          class="block w-full bg-surface-muted p-2"
         />
         <img
           v-else
@@ -180,8 +189,8 @@ function onCaptionKeydown(event: KeyboardEvent) {
       </figcaption>
     </div>
 
-    <SpaceTiptapImageLightbox
-      v-if="!isVideo"
+    <UiImageLightbox
+      v-if="!isNonImageMedia"
       :open="lightboxOpen"
       :src="resolvedSrc"
       :caption="altText"

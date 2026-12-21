@@ -127,10 +127,11 @@ function scrollToHeading(id: string) {
   const el = proseRef.value?.querySelectorAll<HTMLElement>("h1, h2, h3, h4").item(Number(id));
   outlineAnchor.scrollTo(id, el);
 }
-const { onProseClick, openWikiLinkByTitle, onNoteBodyClick, onNoteBodyKeyDown } = useMarkdownReadingLinks({
-  proseRef,
-  navigateReader,
-});
+const { onProseClick, openWikiLinkByTitle, openSpaceNodeById, onNoteBodyClick, onNoteBodyKeyDown } =
+  useMarkdownReadingLinks({
+    proseRef,
+    navigateReader,
+  });
 async function scrollToTargetPassage() {
   await nextTick();
   if (props.viewState?.kind === "prose" && scrollerRef.value) {
@@ -199,8 +200,11 @@ watch(
         :revision="`${node.id}:${markdownText.length}:${markdownText.slice(0, 64)}`"
         :read-markdown="() => markdownText"
         :citations="readingCitations.citationMap.value"
+        :resolved-wiki-links="store.resolvedTitleSet"
         @jump-to-section="jumpFromMindMap"
         @open-citation-index="readingCitations.openCitationIndex"
+        @open-wiki-link="openWikiLinkByTitle"
+        @open-space-node="openSpaceNodeById"
       />
       <div
         v-show="viewMode === 'document'"

@@ -22,11 +22,14 @@ const props = defineProps<{
   revision: string | number;
   readMarkdown: () => string;
   citations: MarkdownCitations;
+  resolvedWikiLinks?: ReadonlySet<string> | undefined;
 }>();
 
 const emit = defineEmits<{
   jumpToSection: [headingIndex?: number];
   openCitationIndex: [index: number];
+  openWikiLink: [targetTitle: string];
+  openSpaceNode: [nodeId: string];
 }>();
 
 const { t } = useI18n();
@@ -117,6 +120,7 @@ const map = useDocumentMarkmap({
   parsed,
   active: isActive,
   onOpenInDocument: jumpToNodeInDocument,
+  onOpenSpaceNode: (nodeId) => emit("openSpaceNode", nodeId),
   onNodeInteracted: () => containerEl.value?.focus({ preventScroll: true }),
 });
 
@@ -204,9 +208,12 @@ async function exportSvg() {
         :entry="inspectedEntry"
         :body-markdown="inspectedBodyMarkdown"
         :citations="citations"
+        :resolved-wiki-links="resolvedWikiLinks"
         @jump-to-section="jumpToNodeInDocument(inspectedEntry.node.id)"
         @focus-node="map.focusNode(inspectedEntry.node.id)"
         @cite="emit('openCitationIndex', $event)"
+        @wikilink="emit('openWikiLink', $event)"
+        @open-space-node="emit('openSpaceNode', $event)"
         @dismiss="map.dismissSelection()"
       />
     </Transition>
