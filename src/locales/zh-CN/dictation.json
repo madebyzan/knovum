@@ -1,5 +1,5 @@
 {
-  "recording": "正在听写…松开快捷键开始识别",
+  "recording": "正在录音并保存到收集箱…松开快捷键即可保存",
   "transcribing": "正在识别听写内容…",
   "errors": {
     "microphonePermissionDenied": "麦克风访问被拒绝，请在系统设置中允许 Knovum 使用麦克风。",
@@ -8,25 +8,19 @@
     "audioCaptureEmpty": "麦克风没有采集到音频。",
     "unsupportedAudioFormat": "当前麦克风格式不支持听写。",
     "unsupportedDevice": "当前设备没有通过验收的桌面听写配置。",
-    "dictationFocusChanged": "目标应用已改变，因此没有自动插入文字。",
-    "dictationPermissionDenied": "系统阻止了文字插入，识别结果已保留在下方。",
-    "dictationEmptyResult": "没有识别到可插入的文字。",
-    "dictationInsertionFailed": "文字插入失败，识别结果已保留在下方。",
+    "dictationEmptyResult": "未识别到可保存的语音内容。",
     "dictationFailed": "听写未能完成。",
     "localResourceUnavailable": "无法准备本地转录模型，录音未开始。请检查听写资源后重试。",
     "audioCaptureFailed": "录音期间音频采集失败。请检查所选麦克风后重试。",
-    "dictationTargetUnavailable": "听写目标应用已不可用。请聚焦目标窗口后重试。",
     "dictationAudioCacheFailed": "无法将录音缓存到磁盘，未进行转录。请检查可用磁盘空间后重试。",
     "inboxCaptureFailed": "无法将语音笔记保存到收集箱，识别文本已保留在下方。"
   },
   "result": {
     "title": "听写结果",
-    "description": "未能自动插入，识别结果已保留在这里。",
-    "noText": "未识别到文字。",
+    "description": "未能将语音笔记保存到收集箱，识别结果已保留在这里。",
     "copy": "复制文字",
     "copied": "已复制听写结果"
   },
   "preparingResources": "首次使用正在下载本地资源…",
-  "recordingToInbox": "正在录音并保存到收集箱…松开快捷键即可保存",
   "savedToInbox": "语音笔记已保存到收集箱"
 }

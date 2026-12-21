@@ -9,8 +9,8 @@
     "description": "Atalhos ativos durante o uso do Knovum."
   },
   "dictation": {
-    "label": "Ditado por voz",
-    "description": "Push-to-talk global: mantenha pressionado para falar, solte para digitar."
+    "label": "Voz para Caixa de entrada",
+    "description": "Pressione para falar global: segure para gravar e salve silenciosamente na Caixa de entrada sem colar."
   },
   "conflictWarning": "Este atalho global não pôde ser registrado porque já está em uso por outro aplicativo ou pelo sistema.",
   "record": {
@@ -28,9 +28,5 @@
   "quickCapture": {
     "label": "Captura rápida",
     "description": "Abre a janela flutuante de captura rápida de qualquer aplicativo."
-  },
-  "voiceToInbox": {
-    "label": "Voz para Caixa de entrada",
-    "description": "Pressione para falar global: segure para gravar e salve silenciosamente na Caixa de entrada sem colar."
   }
 }

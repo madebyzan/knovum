@@ -1,13 +1,12 @@
 use tokio_util::sync::CancellationToken;
 
 use super::{
-    contracts::{DictationDeliveryMode, DictationFailure, TranscriptionOutcome},
-    insertion::InsertionTarget,
+    contracts::{DictationFailure, TranscriptionOutcome},
     recorder::Recorder,
 };
 
 pub(crate) enum DictationAction {
-    Press(DictationDeliveryMode),
+    Press,
     Release,
     Cancel,
     Dismiss,
@@ -22,8 +21,7 @@ pub(crate) enum DictationAction {
     },
     Finished {
         session_id: String,
-        mode: DictationDeliveryMode,
-        target: Option<InsertionTarget>,
+        source_application_name: Option<String>,
         captured_at_ms: u64,
         transcription: Result<TranscriptionOutcome, DictationFailure>,
     },
@@ -33,8 +31,7 @@ pub(super) enum ActiveSession {
     Idle,
     Recording {
         id: String,
-        mode: DictationDeliveryMode,
-        target: Option<InsertionTarget>,
+        source_application_name: Option<String>,
         started_at_ms: u64,
         recorder: Box<Recorder>,
         wav: std::path::PathBuf,

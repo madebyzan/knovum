@@ -1,5 +1,5 @@
 {
-  "recording": "En écoute… relâchez le raccourci pour transcrire",
+  "recording": "Enregistrement vers la boîte de réception… relâchez pour enregistrer",
   "transcribing": "Transcription de dictée…",
   "errors": {
     "microphonePermissionDenied": "L'accès au microphone a été refusé. Autorisez l’accès au microphone pour Knovum dans les paramètres système.",
@@ -8,25 +8,19 @@
     "audioCaptureEmpty": "Le microphone n’a capté aucun son.",
     "unsupportedAudioFormat": "Le format de microphone sélectionné n'est pas pris en charge pour la dictée.",
     "unsupportedDevice": "Cet appareil ne dispose pas d'un profil de dictée de bureau qualifié.",
-    "dictationFocusChanged": "L'application cible a changé, donc aucun texte n'a été inséré.",
-    "dictationPermissionDenied": "Le système d'exploitation a bloqué l'insertion de texte. Le texte reconnu est conservé ci-dessous.",
-    "dictationEmptyResult": "Aucun texte insérable n'a été reconnu.",
-    "dictationInsertionFailed": "L'insertion du texte a échoué. Le texte reconnu est conservé ci-dessous.",
+    "dictationEmptyResult": "Aucun texte n’a été reconnu à enregistrer.",
     "dictationFailed": "La dictée n'a pas pu être complétée.",
     "localResourceUnavailable": "Le modèle de transcription local n'a pas pu être préparé ; l'enregistrement n'a pas démarré. Vérifiez les ressources de dictée et réessayez.",
     "audioCaptureFailed": "Échec de la capture audio pendant l'enregistrement. Vérifiez le microphone sélectionné et réessayez.",
-    "dictationTargetUnavailable": "L'application de destination de la dictée n'est plus disponible. Ciblez la fenêtre de destination et réessayez.",
     "dictationAudioCacheFailed": "L'audio enregistré n'a pas pu être mis en cache sur le disque ; rien n'a été transcrit. Vérifiez l'espace disque disponible et réessayez.",
     "inboxCaptureFailed": "Impossible d’enregistrer la note vocale dans la boîte de réception. Le texte reconnu est conservé ci-dessous."
   },
   "result": {
     "title": "Résultat de la dictée",
-    "description": "L'insertion automatique n'a pas été effectuée. Le texte reconnu est conservé ici.",
-    "noText": "Aucun texte n'a été reconnu.",
+    "description": "La note vocale n’a pas pu être enregistrée dans la boîte de réception. Le texte reconnu est conservé ici.",
     "copy": "Copier le texte",
     "copied": "Dictée copiée"
   },
   "preparingResources": "Préparer les ressources locales pour la dictée…",
-  "recordingToInbox": "Enregistrement vers la boîte de réception… relâchez pour enregistrer",
   "savedToInbox": "Note vocale enregistrée dans la boîte de réception"
 }

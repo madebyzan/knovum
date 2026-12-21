@@ -9,8 +9,8 @@
     "description": "在 Knovum 窗口内生效的快捷键。"
   },
   "dictation": {
-    "label": "语音听写",
-    "description": "全局按住说话 (Push-to-Talk)：长按录音，松开自动转录并键入。"
+    "label": "语音直存收集箱",
+    "description": "全局按住说话：松开后本地转写并静默存入收集箱，无需切换窗口或模拟粘贴。"
   },
   "conflictWarning": "此全局快捷键未能注册，可能已被其他系统程序或输入法占用。",
   "record": {
@@ -28,9 +28,5 @@
   "quickCapture": {
     "label": "快速捕获",
     "description": "在任意应用中呼出全局快速捕获浮窗。"
-  },
-  "voiceToInbox": {
-    "label": "语音直存收集箱",
-    "description": "全局按住说话：松开后本地转写并静默存入收集箱，无需切换窗口或模拟粘贴。"
   }
 }

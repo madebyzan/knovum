@@ -2,21 +2,17 @@ use std::sync::{Arc, RwLock};
 
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 
-use super::{
-    insertion::{self, InsertionTarget},
-    session::ActiveSession,
-};
+use super::session::ActiveSession;
 use crate::dictation::contracts::{
-    DictationDeliveryMode, DictationFailure, DictationPhase, DictationSnapshot,
-    InboxCapturePayload, InsertionOutcome, TranscriptionOutcome,
+    DictationCaptureOutcome, DictationFailure, DictationPhase, DictationSnapshot,
+    InboxCapturePayload, TranscriptionOutcome,
 };
 
 const STATE_EVENT: &str = crate::foundation::tauri_events::DICTATION_STATE;
 
 pub(super) struct FinishInput {
     pub(super) session_id: String,
-    pub(super) mode: DictationDeliveryMode,
-    pub(super) target: Option<InsertionTarget>,
+    pub(super) source_application_name: Option<String>,
     pub(super) captured_at_ms: u64,
     pub(super) transcription: Result<TranscriptionOutcome, DictationFailure>,
 }
@@ -32,29 +28,17 @@ pub(super) async fn finish<R: Runtime>(
     }
     *active = ActiveSession::Idle;
     match input.transcription {
-        Ok(transcription) => match input.mode {
-            DictationDeliveryMode::InsertAtCursor => {
-                publish_cursor_insertion(
-                    app,
-                    snapshot,
-                    input.session_id,
-                    input.target,
-                    transcription,
-                )
-                .await
-            }
-            DictationDeliveryMode::CaptureToInbox => {
-                publish_inbox_capture(
-                    app,
-                    snapshot,
-                    input.session_id,
-                    input.target,
-                    input.captured_at_ms,
-                    transcription,
-                )
-                .await
-            }
-        },
+        Ok(transcription) => {
+            publish_inbox_capture(
+                app,
+                snapshot,
+                input.session_id,
+                input.source_application_name,
+                input.captured_at_ms,
+                transcription,
+            )
+            .await;
+        }
         Err(DictationFailure::Cancelled) => publish(app, snapshot, DictationSnapshot::default()),
         Err(failure) => fail(app, snapshot, Some(input.session_id), failure),
     }
@@ -64,23 +48,21 @@ async fn publish_inbox_capture<R: Runtime>(
     app: &AppHandle<R>,
     snapshot: &Arc<RwLock<DictationSnapshot>>,
     session_id: String,
-    target: Option<InsertionTarget>,
+    source_application_name: Option<String>,
     captured_at_ms: u64,
     transcription: TranscriptionOutcome,
 ) {
-    let source_application_name = target.as_ref().map(|value| value.display_name().to_owned());
     if transcription.text.trim().is_empty() {
         publish(
             app,
             snapshot,
             DictationSnapshot {
                 phase: DictationPhase::Result,
-                delivery_mode: DictationDeliveryMode::CaptureToInbox,
                 session_id: Some(session_id),
-                target_application_name: source_application_name,
+                source_application_name,
                 text: Some(transcription.text),
                 language: Some(transcription.language),
-                insertion: Some(InsertionOutcome::NotAttempted),
+                outcome: Some(DictationCaptureOutcome::Empty),
                 error_code: Some("dictation_empty_result".into()),
                 ..DictationSnapshot::default()
             },
@@ -107,12 +89,11 @@ async fn publish_inbox_capture<R: Runtime>(
             snapshot,
             DictationSnapshot {
                 phase: DictationPhase::Result,
-                delivery_mode: DictationDeliveryMode::CaptureToInbox,
                 session_id: Some(session_id),
-                target_application_name: source_application_name,
+                source_application_name,
                 text: Some(transcription.text),
                 language: Some(transcription.language),
-                insertion: Some(InsertionOutcome::SavedToInbox),
+                outcome: Some(DictationCaptureOutcome::SavedToInbox),
                 captured_node_id: Some(node_id),
                 ..DictationSnapshot::default()
             },
@@ -123,12 +104,11 @@ async fn publish_inbox_capture<R: Runtime>(
                 snapshot,
                 DictationSnapshot {
                     phase: DictationPhase::Result,
-                    delivery_mode: DictationDeliveryMode::CaptureToInbox,
                     session_id: Some(session_id),
-                    target_application_name: source_application_name,
+                    source_application_name,
                     text: Some(transcription.text),
                     language: Some(transcription.language),
-                    insertion: Some(InsertionOutcome::Failed),
+                    outcome: Some(DictationCaptureOutcome::Failed),
                     error_code: Some("dictation_inbox_capture_failed".into()),
                     error_message: Some(error),
                     ..DictationSnapshot::default()
@@ -136,56 +116,6 @@ async fn publish_inbox_capture<R: Runtime>(
             );
             reveal(app);
         }
-    }
-}
-
-async fn publish_cursor_insertion<R: Runtime>(
-    app: &AppHandle<R>,
-    snapshot: &Arc<RwLock<DictationSnapshot>>,
-    session_id: String,
-    target: Option<InsertionTarget>,
-    transcription: TranscriptionOutcome,
-) {
-    let text = transcription.text.clone();
-    let insertion = match target {
-        Some(target) => crate::foundation::blocking::run(move || {
-            Ok::<_, String>(insertion::insert(&target, &text))
-        })
-        .await
-        .unwrap_or_else(|error| insertion::InsertionDecision {
-            outcome: InsertionOutcome::Failed,
-            message: Some(error),
-        }),
-        None => insertion::InsertionDecision {
-            outcome: InsertionOutcome::Failed,
-            message: Some("Target application is unavailable".into()),
-        },
-    };
-    let needs_attention = !matches!(insertion.outcome, InsertionOutcome::Inserted);
-    let error_code = match insertion.outcome {
-        InsertionOutcome::Inserted | InsertionOutcome::SavedToInbox => None,
-        InsertionOutcome::NotAttempted => Some("dictation_empty_result"),
-        InsertionOutcome::FocusChanged => Some("dictation_focus_changed"),
-        InsertionOutcome::PermissionDenied => Some("dictation_permission_denied"),
-        InsertionOutcome::Failed => Some("dictation_insertion_failed"),
-    };
-    publish(
-        app,
-        snapshot,
-        DictationSnapshot {
-            phase: DictationPhase::Result,
-            delivery_mode: DictationDeliveryMode::InsertAtCursor,
-            session_id: Some(session_id),
-            text: Some(transcription.text),
-            language: Some(transcription.language),
-            insertion: Some(insertion.outcome),
-            error_code: error_code.map(str::to_owned),
-            error_message: insertion.message,
-            ..DictationSnapshot::default()
-        },
-    );
-    if needs_attention {
-        reveal(app);
     }
 }
 

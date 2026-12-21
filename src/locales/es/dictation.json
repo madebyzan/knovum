@@ -1,5 +1,5 @@
 {
-  "recording": "Escuchando… suelta el atajo para transcribir",
+  "recording": "Grabando nota de voz para la Bandeja de entrada… suelta para guardar",
   "transcribing": "Transcribir dictado…",
   "errors": {
     "microphonePermissionDenied": "Se denegó el acceso al micrófono. Permita el acceso al micrófono para Knovum en la configuración del sistema.",
@@ -8,25 +8,19 @@
     "audioCaptureEmpty": "El micrófono no capturó ningún audio.",
     "unsupportedAudioFormat": "El formato de micrófono seleccionado no es compatible con el dictado.",
     "unsupportedDevice": "Este dispositivo no tiene un perfil de dictado de escritorio calificado.",
-    "dictationFocusChanged": "La aplicación de destino cambió, por lo que no se insertó ningún texto.",
-    "dictationPermissionDenied": "El sistema operativo bloqueó la inserción de texto. El texto reconocido se conserva a continuación.",
-    "dictationEmptyResult": "No se reconoció ningún texto insertable.",
-    "dictationInsertionFailed": "Error al insertar texto. El texto reconocido se conserva a continuación.",
+    "dictationEmptyResult": "No se reconoció ningún texto para guardar.",
     "dictationFailed": "No se pudo completar el dictado.",
     "localResourceUnavailable": "No se pudo preparar el modelo de transcripción local, por lo que la grabación no comenzó. Revise los recursos de dictado e inténtelo de nuevo.",
     "audioCaptureFailed": "Error de captura de audio durante la grabación. Revise el micrófono seleccionado e inténtelo de nuevo.",
-    "dictationTargetUnavailable": "La aplicación destino del dictado ya no está disponible. Centre la ventana de destino e inténtelo de nuevo.",
     "dictationAudioCacheFailed": "El audio grabado no se pudo almacenar en caché en el disco, por lo que no se transcribió nada. Compruebe el espacio libre e inténtelo de nuevo.",
     "inboxCaptureFailed": "No se pudo guardar la nota de voz en la Bandeja de entrada. El texto reconocido se conserva abajo."
   },
   "result": {
     "title": "Resultado del dictado",
-    "description": "La inserción automática no se completó. El texto reconocido se conserva aquí.",
-    "noText": "No se reconoció ningún texto.",
+    "description": "No se pudo guardar la nota de voz en la bandeja de entrada. El texto reconocido se conserva aquí.",
     "copy": "Copiar texto",
     "copied": "Dictado copiado"
   },
   "preparingResources": "Preparando recursos locales para el dictado…",
-  "recordingToInbox": "Grabando nota de voz para la Bandeja de entrada… suelta para guardar",
   "savedToInbox": "Nota de voz guardada en la Bandeja de entrada"
 }

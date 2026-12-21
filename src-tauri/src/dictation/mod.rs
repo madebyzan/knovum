@@ -20,8 +20,6 @@ mod completion;
 #[cfg(knovum_supported_desktop)]
 mod engine;
 #[cfg(knovum_supported_desktop)]
-mod insertion;
-#[cfg(knovum_supported_desktop)]
 mod lifecycle;
 #[cfg(knovum_supported_desktop)]
 mod progress;
@@ -30,29 +28,23 @@ mod recorder;
 #[cfg(knovum_supported_desktop)]
 mod session;
 #[cfg(knovum_supported_desktop)]
+mod source_context;
+#[cfg(knovum_supported_desktop)]
 mod transcription;
 
 #[cfg(knovum_supported_desktop)]
 mod runtime {
     use std::sync::Arc;
 
+    use clipboard_rs::{Clipboard, ClipboardContext};
     use tauri::{plugin::TauriPlugin, AppHandle, Manager, State, Wry};
 
-    use super::{
-        contracts::{DictationDeliveryMode, DictationSnapshot},
-        engine::DictationEngine,
-        insertion,
-        session::DictationAction,
-    };
+    use super::{contracts::DictationSnapshot, engine::DictationEngine, session::DictationAction};
     use crate::foundation::app_error::{AppError, AppResult};
 
-    pub(crate) fn dispatch_shortcut(
-        app: &AppHandle<Wry>,
-        mode: DictationDeliveryMode,
-        pressed: bool,
-    ) {
+    pub(crate) fn dispatch_shortcut(app: &AppHandle<Wry>, pressed: bool) {
         let action = if pressed {
-            DictationAction::Press(mode)
+            DictationAction::Press
         } else {
             DictationAction::Release
         };
@@ -105,9 +97,12 @@ mod runtime {
             .map_err(AppError::from)?
             .text
             .ok_or_else(|| AppError::invalid("No dictation result is available"))?;
-        crate::foundation::blocking::run(move || insertion::copy_text(text))
-            .await
-            .map_err(AppError::from)
+        crate::foundation::blocking::run(move || {
+            let clipboard = ClipboardContext::new().map_err(|error| error.to_string())?;
+            clipboard.set_text(text).map_err(|error| error.to_string())
+        })
+        .await
+        .map_err(AppError::from)
     }
 }
 

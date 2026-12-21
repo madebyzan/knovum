@@ -9,8 +9,8 @@
     "description": "Scorciatoie attive durante l'uso di Knovum."
   },
   "dictation": {
-    "label": "Dettatura vocale",
-    "description": "Push-to-talk globale: tieni premuto per parlare, rilascia per digitare."
+    "label": "Voce nella Posta in arrivo",
+    "description": "Premi per parlare ovunque: rilascia per trascrivere in locale e salvare silenziosamente nella Posta in arrivo."
   },
   "conflictWarning": "Impossibile registrare questa scorciatoia globale perché è già in uso da un'altra applicazione o dal sistema.",
   "record": {
@@ -28,9 +28,5 @@
   "quickCapture": {
     "label": "Acquisizione rapida",
     "description": "Apri la finestra mobile di acquisizione rapida da qualsiasi app."
-  },
-  "voiceToInbox": {
-    "label": "Voce nella Posta in arrivo",
-    "description": "Premi per parlare ovunque: rilascia per trascrivere in locale e salvare silenziosamente nella Posta in arrivo."
   }
 }

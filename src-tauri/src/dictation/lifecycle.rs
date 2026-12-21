@@ -5,13 +5,13 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio_util::sync::CancellationToken;
 
 use super::{
-    completion, insertion,
+    completion,
     recorder::Recorder,
     session::{ActiveSession, DictationAction},
-    transcription,
+    source_context, transcription,
 };
 use crate::dictation::contracts::{
-    DictationDeliveryMode, DictationFailure, DictationPhase, DictationSnapshot, RecordedAudio,
+    DictationFailure, DictationPhase, DictationSnapshot, RecordedAudio,
 };
 
 pub(super) fn cleanup_cache<R: Runtime>(app: &AppHandle<R>) {
@@ -30,7 +30,6 @@ pub(super) fn start<R: Runtime>(
     sender: &UnboundedSender<DictationAction>,
     snapshot: &Arc<RwLock<DictationSnapshot>>,
     active: &mut ActiveSession,
-    mode: DictationDeliveryMode,
 ) {
     if !matches!(active, ActiveSession::Idle) {
         return;
@@ -41,14 +40,7 @@ pub(super) fn start<R: Runtime>(
             &crate::foundation::tauri_paths::TauriSettingsStore::settings(app),
         )
         .map_err(|error| DictationFailure::classified("local_resource_unavailable", error))?;
-        let target = match mode {
-            DictationDeliveryMode::InsertAtCursor => {
-                Some(insertion::capture_target().map_err(|error| {
-                    DictationFailure::classified("dictation_target_unavailable", error)
-                })?)
-            }
-            DictationDeliveryMode::CaptureToInbox => insertion::capture_target().ok(),
-        };
+        let source_application_name = source_context::active_application_name();
         let directory = app
             .path()
             .app_cache_dir()
@@ -68,16 +60,14 @@ pub(super) fn start<R: Runtime>(
                 failure,
             });
         }))?);
-        Ok::<_, DictationFailure>((target, wav, recorder, model))
+        Ok::<_, DictationFailure>((source_application_name, wav, recorder, model))
     })();
     match capture {
-        Ok((target, wav, recorder, model)) => {
-            let target_name = target.as_ref().map(|value| value.display_name().to_owned());
+        Ok((source_application_name, wav, recorder, model)) => {
             let started_at_ms = epoch_millis();
             *active = ActiveSession::Recording {
                 id: id.clone(),
-                mode,
-                target,
+                source_application_name: source_application_name.clone(),
                 started_at_ms,
                 recorder,
                 wav,
@@ -88,10 +78,9 @@ pub(super) fn start<R: Runtime>(
                 snapshot,
                 DictationSnapshot {
                     phase: DictationPhase::Recording,
-                    delivery_mode: mode,
                     session_id: Some(id),
                     started_at: Some(started_at_ms),
-                    target_application_name: target_name,
+                    source_application_name,
                     ..DictationSnapshot::default()
                 },
             );
@@ -109,8 +98,7 @@ pub(super) async fn stop<R: Runtime>(
     let session = std::mem::replace(active, ActiveSession::Idle);
     let ActiveSession::Recording {
         id,
-        mode,
-        target,
+        source_application_name,
         started_at_ms,
         recorder,
         wav,
@@ -134,15 +122,13 @@ pub(super) async fn stop<R: Runtime>(
         id: id.clone(),
         cancellation: cancellation.clone(),
     };
-    let target_name = target.as_ref().map(|value| value.display_name().to_owned());
     completion::publish(
         app,
         snapshot,
         DictationSnapshot {
             phase: DictationPhase::PreparingResources,
-            delivery_mode: mode,
             session_id: Some(id.clone()),
-            target_application_name: target_name,
+            source_application_name: source_application_name.clone(),
             ..DictationSnapshot::default()
         },
     );
@@ -151,8 +137,7 @@ pub(super) async fn stop<R: Runtime>(
         sender.clone(),
         TranscriptionJob {
             session_id: id,
-            mode,
-            target,
+            source_application_name,
             captured_at_ms: started_at_ms,
             wav,
             recording,
@@ -164,8 +149,7 @@ pub(super) async fn stop<R: Runtime>(
 
 struct TranscriptionJob {
     session_id: String,
-    mode: DictationDeliveryMode,
-    target: Option<insertion::InsertionTarget>,
+    source_application_name: Option<String>,
     captured_at_ms: u64,
     wav: std::path::PathBuf,
     recording: RecordedAudio,
@@ -181,8 +165,7 @@ fn spawn_transcription<R: Runtime>(
     tauri::async_runtime::spawn(async move {
         let TranscriptionJob {
             session_id,
-            mode,
-            target,
+            source_application_name,
             captured_at_ms,
             wav,
             recording,
@@ -211,8 +194,7 @@ fn spawn_transcription<R: Runtime>(
         }
         let _ = sender.send(DictationAction::Finished {
             session_id,
-            mode,
-            target,
+            source_application_name,
             captured_at_ms,
             transcription: capture,
         });

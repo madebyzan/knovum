@@ -102,11 +102,7 @@ const session = useInboxTriageSession(open);
 
     <template v-if="session.loading.value || session.suggestions.value.length" #footer>
       <div class="flex w-full items-center justify-between gap-3">
-        <UiShimmerText
-          v-if="session.loading.value"
-          indicator="bars"
-          class="text-caption"
-        >
+        <UiShimmerText v-if="session.loading.value" indicator="bars" class="text-caption">
           {{ t("spaces.inboxTriage.analyzing") }}
         </UiShimmerText>
         <label
@@ -131,19 +127,16 @@ const session = useInboxTriageSession(open);
           </span>
         </label>
         <div class="flex items-center gap-2">
-          <UiButton
-            size="sm"
-            variant="ghost"
-            :disabled="session.filing.value"
-            @click="open = false"
-          >
+          <UiButton size="sm" variant="ghost" :disabled="session.filing.value" @click="open = false">
             {{ t("common.cancel") }}
           </UiButton>
           <UiButton
             size="sm"
             variant="primary"
             data-testid="inbox-triage-file-selected"
-            :disabled="session.loading.value || session.filing.value || session.selectedSuggestions.value.length === 0"
+            :disabled="
+              session.loading.value || session.filing.value || session.selectedSuggestions.value.length === 0
+            "
             @click="session.fileItems(session.selectedSuggestions.value)"
           >
             {{

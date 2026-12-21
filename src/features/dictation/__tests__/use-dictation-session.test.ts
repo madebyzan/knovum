@@ -15,14 +15,13 @@ vi.mock("../../../foundation/ipc/invoke-command", () => ({ invokeCommand: mocks.
 
 const snapshot: DictationSnapshot = {
   phase: "idle",
-  deliveryMode: "insert_at_cursor",
   resources: null,
   sessionId: null,
   startedAt: null,
-  targetApplicationName: null,
+  sourceApplicationName: null,
   text: null,
   language: null,
-  insertion: null,
+  outcome: null,
   capturedNodeId: null,
   errorCode: null,
   errorMessage: null,

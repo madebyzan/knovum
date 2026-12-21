@@ -75,7 +75,7 @@ export async function loadInboxTriageSuggestions(store: SpaceStore): Promise<Inb
   return { destinations: targetSpaces, suggestions, matchesByNodeId };
 }
 
-export async function applyInboxTriageSuggestion(
+async function applyInboxTriageSuggestion(
   store: SpaceStore,
   suggestion: InboxTriageSuggestion,
 ): Promise<void> {

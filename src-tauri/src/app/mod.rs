@@ -83,21 +83,7 @@ fn dispatch_global_shortcut(app: &AppHandle<Wry>, action: GlobalShortcutAction, 
     match action {
         GlobalShortcutAction::Dictation => {
             #[cfg(knovum_supported_desktop)]
-            crate::dictation::dispatch_shortcut(
-                app,
-                crate::dictation::contracts::DictationDeliveryMode::InsertAtCursor,
-                pressed,
-            );
-            #[cfg(not(knovum_supported_desktop))]
-            let _ = (app, pressed);
-        }
-        GlobalShortcutAction::VoiceToInbox => {
-            #[cfg(knovum_supported_desktop)]
-            crate::dictation::dispatch_shortcut(
-                app,
-                crate::dictation::contracts::DictationDeliveryMode::CaptureToInbox,
-                pressed,
-            );
+            crate::dictation::dispatch_shortcut(app, pressed);
             #[cfg(not(knovum_supported_desktop))]
             let _ = (app, pressed);
         }

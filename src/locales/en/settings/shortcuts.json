@@ -9,8 +9,8 @@
     "description": "Shortcuts active while using Knovum."
   },
   "dictation": {
-    "label": "Speech Dictation",
-    "description": "Global push-to-talk: hold to record speech, release to transcribe and type."
+    "label": "Voice to Inbox",
+    "description": "Global push-to-talk: hold to record speech and save silently into Knovum Inbox without pasting."
   },
   "conflictWarning": "This global shortcut could not be registered because it is in use by another application or the system.",
   "record": {
@@ -28,9 +28,5 @@
   "quickCapture": {
     "label": "Quick Capture",
     "description": "Open the floating Quick Capture window from any app."
-  },
-  "voiceToInbox": {
-    "label": "Voice to Inbox",
-    "description": "Global push-to-talk: hold to record speech and save silently into Knovum Inbox without pasting."
   }
 }

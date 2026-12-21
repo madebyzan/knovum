@@ -18,9 +18,7 @@ pub(super) async fn run<R: Runtime>(
     let mut active = ActiveSession::Idle;
     while let Some(action) = receiver.recv().await {
         match action {
-            DictationAction::Press(mode) => {
-                lifecycle::start(&app, &sender, &snapshot, &mut active, mode)
-            }
+            DictationAction::Press => lifecycle::start(&app, &sender, &snapshot, &mut active),
             DictationAction::Release => {
                 lifecycle::stop(&app, &sender, &snapshot, &mut active).await
             }
@@ -48,8 +46,7 @@ pub(super) async fn run<R: Runtime>(
             }
             DictationAction::Finished {
                 session_id,
-                mode,
-                target,
+                source_application_name,
                 captured_at_ms,
                 transcription,
             } => {
@@ -59,8 +56,7 @@ pub(super) async fn run<R: Runtime>(
                     &mut active,
                     completion::FinishInput {
                         session_id,
-                        mode,
-                        target,
+                        source_application_name,
                         captured_at_ms,
                         transcription,
                     },

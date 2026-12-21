@@ -23,13 +23,9 @@ const MESSAGE_KEY_BY_ERROR_CODE: Record<string, string> = {
   unsupported_audio_format: "dictation.errors.unsupportedAudioFormat",
   unsupported_device: "dictation.errors.unsupportedDevice",
   local_resource_unavailable: "dictation.errors.localResourceUnavailable",
-  dictation_target_unavailable: "dictation.errors.dictationTargetUnavailable",
   dictation_audio_cache_failed: "dictation.errors.dictationAudioCacheFailed",
   audio_capture_failed: "dictation.errors.audioCaptureFailed",
-  dictation_focus_changed: "dictation.errors.dictationFocusChanged",
-  dictation_permission_denied: "dictation.errors.dictationPermissionDenied",
   dictation_empty_result: "dictation.errors.dictationEmptyResult",
-  dictation_insertion_failed: "dictation.errors.dictationInsertionFailed",
   dictation_inbox_capture_failed: "dictation.errors.inboxCaptureFailed",
   dictation_failed: "dictation.errors.dictationFailed",
   transcription_failed: "dictation.errors.dictationFailed",
@@ -42,18 +38,14 @@ const isTranscriptDialogOpen = computed({
   get: () =>
     hasTranscriptText.value &&
     (session.state.value.phase === "failed" ||
-      (session.state.value.phase === "result" &&
-        session.state.value.insertion !== "inserted" &&
-        session.state.value.insertion !== "saved_to_inbox")),
+      (session.state.value.phase === "result" && session.state.value.outcome !== "saved_to_inbox")),
   set: (open) => {
     if (!open) void dismiss();
   },
 });
 const status = computed(() => {
-  const { phase, deliveryMode } = session.state.value;
-  if (phase === "recording") {
-    return t(deliveryMode === "capture_to_inbox" ? "dictation.recordingToInbox" : "dictation.recording");
-  }
+  const { phase } = session.state.value;
+  if (phase === "recording") return t("dictation.recording");
   return t(phase === "preparing_resources" ? "dictation.preparingResources" : "dictation.transcribing");
 });
 const resourceProgress = computed(() =>
@@ -66,24 +58,34 @@ const transcriptDescription = computed(() => {
   return (value.errorCode && value.errorMessage) || t("dictation.result.description");
 });
 
+function buildNotificationKey(snapshot: typeof session.state.value): string {
+  return [
+    snapshot.sessionId ?? "none",
+    snapshot.phase,
+    snapshot.outcome ?? "",
+    snapshot.errorCode ?? "",
+  ].join(":");
+}
+
+function isTerminalErrorWithoutText(snapshot: typeof session.state.value): boolean {
+  if (snapshot.text?.trim()) return false;
+  return (
+    snapshot.phase === "failed" || (snapshot.phase === "result" && snapshot.outcome !== "saved_to_inbox")
+  );
+}
+
 let lastNotifiedKey: string | undefined;
 watch(
   () => session.state.value,
   (snapshot) => {
-    const key = `${snapshot.sessionId ?? "none"}:${snapshot.phase}:${snapshot.insertion ?? ""}:${snapshot.errorCode ?? ""}`;
+    const key = buildNotificationKey(snapshot);
     if (key === lastNotifiedKey) return;
-    if (snapshot.phase === "result" && snapshot.insertion === "saved_to_inbox") {
+    if (snapshot.phase === "result" && snapshot.outcome === "saved_to_inbox") {
       lastNotifiedKey = key;
       toast.success(t("dictation.savedToInbox"));
       return;
     }
-    const isTerminalWithoutText =
-      !snapshot.text?.trim() &&
-      (snapshot.phase === "failed" ||
-        (snapshot.phase === "result" &&
-          snapshot.insertion !== "inserted" &&
-          snapshot.insertion !== "saved_to_inbox"));
-    if (isTerminalWithoutText) {
+    if (isTerminalErrorWithoutText(snapshot)) {
       lastNotifiedKey = key;
       toast.error(transcriptDescription.value);
       void dismiss();
@@ -153,11 +155,8 @@ function reportFailure(error: unknown) {
         <UiShimmerText v-else indicator="bars" class="text-label font-medium">
           {{ status }}
         </UiShimmerText>
-        <span
-          v-if="session.state.value.targetApplicationName"
-          class="truncate text-caption text-fg-tertiary"
-        >
-          · {{ session.state.value.targetApplicationName }}
+        <span v-if="session.state.value.sourceApplicationName" class="truncate text-caption text-fg-tertiary">
+          · {{ session.state.value.sourceApplicationName }}
         </span>
       </div>
       <p

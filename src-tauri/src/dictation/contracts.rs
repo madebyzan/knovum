@@ -40,24 +40,12 @@ pub(crate) enum DictationPhase {
     Failed,
 }
 
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, ts_rs::TS)]
-#[serde(rename_all = "snake_case")]
-#[ts(export_to = "dictation/")]
-pub(crate) enum DictationDeliveryMode {
-    #[default]
-    InsertAtCursor,
-    CaptureToInbox,
-}
-
 #[derive(Clone, Copy, Serialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
 #[ts(export_to = "dictation/")]
-pub(crate) enum InsertionOutcome {
-    Inserted,
+pub(crate) enum DictationCaptureOutcome {
     SavedToInbox,
-    NotAttempted,
-    FocusChanged,
-    PermissionDenied,
+    Empty,
     Failed,
 }
 
@@ -66,15 +54,14 @@ pub(crate) enum InsertionOutcome {
 #[ts(export_to = "dictation/")]
 pub(crate) struct DictationSnapshot {
     pub(crate) phase: DictationPhase,
-    pub(crate) delivery_mode: DictationDeliveryMode,
     pub(crate) resources:
         Option<knovum_local_resources::preparation_progress::ResourcePreparationProgress>,
     pub(crate) session_id: Option<String>,
     pub(crate) started_at: Option<u64>,
-    pub(crate) target_application_name: Option<String>,
+    pub(crate) source_application_name: Option<String>,
     pub(crate) text: Option<String>,
     pub(crate) language: Option<String>,
-    pub(crate) insertion: Option<InsertionOutcome>,
+    pub(crate) outcome: Option<DictationCaptureOutcome>,
     pub(crate) captured_node_id: Option<String>,
     pub(crate) error_code: Option<String>,
     pub(crate) error_message: Option<String>,
@@ -84,14 +71,13 @@ impl Default for DictationSnapshot {
     fn default() -> Self {
         Self {
             phase: DictationPhase::Idle,
-            delivery_mode: DictationDeliveryMode::InsertAtCursor,
             resources: None,
             session_id: None,
             started_at: None,
-            target_application_name: None,
+            source_application_name: None,
             text: None,
             language: None,
-            insertion: None,
+            outcome: None,
             captured_node_id: None,
             error_code: None,
             error_message: None,

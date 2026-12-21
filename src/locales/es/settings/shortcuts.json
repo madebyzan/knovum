@@ -9,8 +9,8 @@
     "description": "Atajos activos mientras se usa Knovum."
   },
   "dictation": {
-    "label": "Dictado por voz",
-    "description": "Pulsar para hablar global: mantenga presionado para hablar, suelte para escribir."
+    "label": "Voz a Bandeja de entrada",
+    "description": "Pulsar para hablar global: mantén pulsado para grabar y guarda silenciosamente en la Bandeja de entrada sin pegar."
   },
   "conflictWarning": "No se pudo registrar este atajo global porque está en uso por otra aplicación o el sistema.",
   "record": {
@@ -28,9 +28,5 @@
   "quickCapture": {
     "label": "Captura rápida",
     "description": "Abre la ventana flotante de captura rápida desde cualquier aplicación."
-  },
-  "voiceToInbox": {
-    "label": "Voz a Bandeja de entrada",
-    "description": "Pulsar para hablar global: mantén pulsado para grabar y guarda silenciosamente en la Bandeja de entrada sin pegar."
   }
 }

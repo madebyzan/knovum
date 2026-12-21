@@ -96,8 +96,7 @@ fn contracts_keep_their_domain_owner() {
     }
     for path in [
         crate::dictation::contracts::DictationPhase::output_path(),
-        crate::dictation::contracts::DictationDeliveryMode::output_path(),
-        crate::dictation::contracts::InsertionOutcome::output_path(),
+        crate::dictation::contracts::DictationCaptureOutcome::output_path(),
         crate::dictation::contracts::DictationSnapshot::output_path(),
     ] {
         assert!(path

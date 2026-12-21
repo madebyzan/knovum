@@ -10,17 +10,17 @@ const mocks = vi.hoisted(() => ({ session: vi.fn<typeof useDictationSession>() }
 vi.mock("../use-dictation-session", () => ({ useDictationSession: mocks.session }));
 vi.mock("../../../foundation/i18n/instance", () => ({ i18n: { global: { t: (key: string) => key } } }));
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+
 it("shows resource preparation and cancellation, then switches to transcription after preparation", async () => {
   const state = shallowRef<DictationSnapshot>({
     phase: "preparing_resources",
-    deliveryMode: "insert_at_cursor",
     resources: { stage: "downloading", downloaded: 1024, total: 2048, percent: 50 },
     sessionId: "recording",
     startedAt: 1,
-    targetApplicationName: "Editor",
+    sourceApplicationName: "Editor",
     text: null,
     language: null,
-    insertion: null,
+    outcome: null,
     capturedNodeId: null,
     errorCode: null,
     errorMessage: null,
@@ -48,17 +48,16 @@ it("shows resource preparation and cancellation, then switches to transcription 
   expect(wrapper.find('[data-testid="dictation-resource-progress"]').exists()).toBe(false);
 });
 
-it("shows inbox recording status and stays silent when voice note saves to inbox", async () => {
+it("shows voice-to-inbox recording status and stays silent when voice note saves to inbox", async () => {
   const state = shallowRef<DictationSnapshot>({
     phase: "recording",
-    deliveryMode: "capture_to_inbox",
     resources: null,
     sessionId: "voice-inbox-1",
     startedAt: 1,
-    targetApplicationName: "Safari",
+    sourceApplicationName: "Safari",
     text: null,
     language: null,
-    insertion: null,
+    outcome: null,
     capturedNodeId: null,
     errorCode: null,
     errorMessage: null,
@@ -75,12 +74,12 @@ it("shows inbox recording status and stays silent when voice note saves to inbox
   const wrapper = mount(DictationOverlay, { global: { stubs: { UiDialog: true } } });
   onTestFinished(() => wrapper.unmount());
   await flushPromises();
-  expect(wrapper.get('[role="status"]').text()).toContain("dictation.recordingToInbox");
+  expect(wrapper.get('[role="status"]').text()).toContain("dictation.recording");
   state.value = {
     ...state.value,
     phase: "result",
     text: "Voice note text",
-    insertion: "saved_to_inbox",
+    outcome: "saved_to_inbox",
     capturedNodeId: "node-1",
   };
   await flushPromises();
@@ -90,14 +89,13 @@ it("shows inbox recording status and stays silent when voice note saves to inbox
 it("dismisses empty capture failures quietly instead of opening an empty transcript dialog", async () => {
   const state = shallowRef<DictationSnapshot>({
     phase: "recording",
-    deliveryMode: "capture_to_inbox",
     resources: null,
     sessionId: "voice-empty-1",
     startedAt: 1,
-    targetApplicationName: "Knovum",
+    sourceApplicationName: "Knovum",
     text: null,
     language: null,
-    insertion: null,
+    outcome: null,
     capturedNodeId: null,
     errorCode: null,
     errorMessage: null,
