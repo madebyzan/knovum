@@ -24,7 +24,7 @@ serde_json = { workspace = true }
 sha2 = { workspace = true }
 tokio = { workspace = true }
 tokio-util = { workspace = true }
-typst-as-lib = { version = "=0.17.0", default-features = false, features = ["typst-kit-fonts"] }
+typst-as-lib = { version = "=0.18.0", default-features = false, features = ["typst-kit-fonts"] }
 typst-layout = "=0.15.1"
 typst-pdf = "=0.15.1"
 unicode-segmentation = { workspace = true }
