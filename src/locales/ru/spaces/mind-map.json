@@ -5,19 +5,23 @@
     "mindMap": "Интеллект-карта"
   },
   "newBranchTitle": "Новая ветка",
-  "badges": {
-    "citations": "{count} ссылка | {count} ссылки | {count} ссылок",
-    "stale": "Устарело: {count}"
-  },
   "actions": {
-    "addChild": "Добавить подветку",
-    "addSibling": "Добавить соседнюю ветку",
+    "viewNotes": "Заметки",
     "openInDocument": "Открыть в документе",
-    "extractBranch": "Вынести на холст"
+    "extractBranch": "Вынести на холст",
+    "focusBranch": "Центрировать ветку"
   },
   "hud": {
-    "switchToTree": "Переключить на логическое дерево",
-    "switchToMindMap": "Переключить на интеллект-карту",
+    "layout": {
+      "twoSided": "Макет: Двусторонняя карта",
+      "tree": "Макет: Логическое дерево",
+      "orgChart": "Макет: Схема сверху вниз"
+    },
+    "theme": {
+      "classic": "Стиль: Классические ветки",
+      "cards": "Стиль: Карточки",
+      "minimal": "Стиль: Минимализм"
+    },
     "expandAll": "Развернуть всё",
     "collapseOverview": "Свернуть до обзора",
     "fitView": "Вписать в окно",

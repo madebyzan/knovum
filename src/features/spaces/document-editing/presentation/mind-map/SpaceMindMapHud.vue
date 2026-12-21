@@ -4,25 +4,29 @@ import {
   ChevronsUpDown,
   Download,
   GitFork,
+  LayoutGrid,
   Maximize2,
   Minus,
   Network,
+  Palette,
   Plus,
 } from "@lucide/vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
-import type { MindMapLayoutMode } from "../../../model/mind-map/mind-map-document";
+import type { KnovumMarkmapLayoutId, KnovumMarkmapThemeId } from "../../../model/mind-map/markmap-theme";
 
-defineProps<{
-  layoutMode: MindMapLayoutMode;
+const props = defineProps<{
+  layoutId: KnovumMarkmapLayoutId;
+  themeId: KnovumMarkmapThemeId;
   zoomPercent: number;
-  hasCollapsedBranches: boolean;
-  canCollapseOverview: boolean;
+  hasFoldedNodes: boolean;
 }>();
 
 const emit = defineEmits<{
-  toggleLayoutMode: [];
+  cycleLayout: [];
+  cycleTheme: [];
   toggleOverviewDepth: [];
   zoomOut: [];
   zoomIn: [];
@@ -31,41 +35,57 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+
+const layoutLabel = computed(() => {
+  if (props.layoutId === "two-sided") return t("spaces.mindMap.hud.layout.twoSided");
+  if (props.layoutId === "tree") return t("spaces.mindMap.hud.layout.tree");
+  return t("spaces.mindMap.hud.layout.orgChart");
+});
+
+const themeLabel = computed(() => {
+  if (props.themeId === "classic") return t("spaces.mindMap.hud.theme.classic");
+  if (props.themeId === "cards") return t("spaces.mindMap.hud.theme.cards");
+  return t("spaces.mindMap.hud.theme.minimal");
+});
 </script>
 
 <template>
   <div
-    data-mind-map-chrome
     class="pointer-events-auto absolute right-3 bottom-3 z-20 flex items-center gap-0.5 rounded-lg border border-stroke-default bg-surface-raised/95 p-1 shadow-control backdrop-blur-md"
   >
     <UiIconButton
       size="sm"
       data-testid="mind-map-layout-toggle"
-      :label="
-        layoutMode === 'mind-map'
-          ? t('spaces.mindMap.hud.switchToTree')
-          : t('spaces.mindMap.hud.switchToMindMap')
-      "
+      :label="layoutLabel"
       tooltip
       tooltip-side="top"
-      @click="emit('toggleLayoutMode')"
+      @click="emit('cycleLayout')"
     >
-      <GitFork v-if="layoutMode === 'mind-map'" class="size-3.5" :stroke-width="1.6" />
-      <Network v-else class="size-3.5" :stroke-width="1.6" />
+      <Network v-if="layoutId === 'two-sided'" class="size-3.5" :stroke-width="1.6" />
+      <GitFork v-else-if="layoutId === 'tree'" class="size-3.5" :stroke-width="1.6" />
+      <LayoutGrid v-else class="size-3.5" :stroke-width="1.6" />
     </UiIconButton>
 
     <UiIconButton
-      v-if="hasCollapsedBranches || canCollapseOverview"
+      size="sm"
+      data-testid="mind-map-theme-toggle"
+      :label="themeLabel"
+      tooltip
+      tooltip-side="top"
+      @click="emit('cycleTheme')"
+    >
+      <Palette class="size-3.5" :stroke-width="1.6" />
+    </UiIconButton>
+
+    <UiIconButton
       size="sm"
       data-testid="mind-map-depth-toggle"
-      :label="
-        hasCollapsedBranches ? t('spaces.mindMap.hud.expandAll') : t('spaces.mindMap.hud.collapseOverview')
-      "
+      :label="hasFoldedNodes ? t('spaces.mindMap.hud.expandAll') : t('spaces.mindMap.hud.collapseOverview')"
       tooltip
       tooltip-side="top"
       @click="emit('toggleOverviewDepth')"
     >
-      <ChevronsUpDown v-if="hasCollapsedBranches" class="size-3.5" :stroke-width="1.6" />
+      <ChevronsUpDown v-if="hasFoldedNodes" class="size-3.5" :stroke-width="1.6" />
       <ChevronsDownUp v-else class="size-3.5" :stroke-width="1.6" />
     </UiIconButton>
 

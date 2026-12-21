@@ -5,19 +5,23 @@
     "mindMap": "Mindmap"
   },
   "newBranchTitle": "Neuer Zweig",
-  "badges": {
-    "citations": "{count} Zitat | {count} Zitate",
-    "stale": "{count} veraltet"
-  },
   "actions": {
-    "addChild": "Unterzweig hinzufügen",
-    "addSibling": "Nachbarzweig hinzufügen",
+    "viewNotes": "Notizen",
     "openInDocument": "Im Dokument öffnen",
-    "extractBranch": "Auf Leinwand extrahieren"
+    "extractBranch": "Auf Leinwand extrahieren",
+    "focusBranch": "Auf Zweig zentrieren"
   },
   "hud": {
-    "switchToTree": "Zur Baumansicht wechseln",
-    "switchToMindMap": "Zur Mindmap wechseln",
+    "layout": {
+      "twoSided": "Layout: Ausgewogene Mindmap",
+      "tree": "Layout: Logikbaum",
+      "orgChart": "Layout: Organigramm"
+    },
+    "theme": {
+      "classic": "Stil: Klassische Zweige",
+      "cards": "Stil: Karten",
+      "minimal": "Stil: Minimal"
+    },
     "expandAll": "Alle Zweige aufklappen",
     "collapseOverview": "Auf Übersicht einklappen",
     "fitView": "Ansicht einpassen",

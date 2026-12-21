@@ -155,10 +155,7 @@ const switchToDocument = (index?: number) => {
         :editor="doc.editor.value"
         :title="doc.title.value"
         :node-id="doc.editorNode.value.id"
-        :read-only="readOnly"
-        :citations="doc.groundedCitations.value ?? []"
         @switch-to-document="switchToDocument"
-        @persist="void surface.persistDocument()"
       />
       <div
         v-else

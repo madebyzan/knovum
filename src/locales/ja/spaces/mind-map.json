@@ -5,19 +5,23 @@
     "mindMap": "マインドマップ"
   },
   "newBranchTitle": "新しいブランチ",
-  "badges": {
-    "citations": "引用 {count} 件",
-    "stale": "期限切れ {count} 件"
-  },
   "actions": {
-    "addChild": "子ブランチを追加",
-    "addSibling": "同階層ブランチを追加",
+    "viewNotes": "ノートを表示",
     "openInDocument": "ドキュメントで開く",
-    "extractBranch": "キャンバスへ抽出"
+    "extractBranch": "キャンバスへ抽出",
+    "focusBranch": "ブランチを中央表示"
   },
   "hud": {
-    "switchToTree": "ロジックツリーに切替",
-    "switchToMindMap": "マインドマップに切替",
+    "layout": {
+      "twoSided": "レイアウト：両側マインドマップ",
+      "tree": "レイアウト：ロジックツリー",
+      "orgChart": "レイアウト：組織図"
+    },
+    "theme": {
+      "classic": "スタイル：クラシック",
+      "cards": "スタイル：カード",
+      "minimal": "スタイル：ミニマル"
+    },
     "expandAll": "すべて展開",
     "collapseOverview": "概要まで折りたたむ",
     "fitView": "画面に合わせる",

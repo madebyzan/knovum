@@ -5,19 +5,23 @@
     "mindMap": "心智圖"
   },
   "newBranchTitle": "新分支",
-  "badges": {
-    "citations": "{count} 處引用",
-    "stale": "{count} 處過期"
-  },
   "actions": {
-    "addChild": "新增子分支",
-    "addSibling": "新增同層分支",
+    "viewNotes": "檢視內文",
     "openInDocument": "在文件中開啟",
-    "extractBranch": "擷取為畫布卡片"
+    "extractBranch": "擷取為畫布卡片",
+    "focusBranch": "置中聚焦此分支"
   },
   "hud": {
-    "switchToTree": "切換為邏輯樹",
-    "switchToMindMap": "切換為雙向心智圖",
+    "layout": {
+      "twoSided": "版面：雙向心智圖",
+      "tree": "版面：右向邏輯樹",
+      "orgChart": "版面：組織架構圖"
+    },
+    "theme": {
+      "classic": "風格：經典分支",
+      "cards": "風格：圓角卡片",
+      "minimal": "風格：極簡線框"
+    },
     "expandAll": "展開全部",
     "collapseOverview": "收合至概覽",
     "fitView": "符合視窗",

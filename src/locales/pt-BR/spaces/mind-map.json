@@ -5,19 +5,23 @@
     "mindMap": "Mapa mental"
   },
   "newBranchTitle": "Novo ramo",
-  "badges": {
-    "citations": "{count} citação | {count} citações",
-    "stale": "{count} desatualizada | {count} desatualizadas"
-  },
   "actions": {
-    "addChild": "Adicionar sub-ramo",
-    "addSibling": "Adicionar ramo irmão",
+    "viewNotes": "Notas",
     "openInDocument": "Abrir no documento",
-    "extractBranch": "Extrair para a tela"
+    "extractBranch": "Extrair para a tela",
+    "focusBranch": "Centralizar no ramo"
   },
   "hud": {
-    "switchToTree": "Alternar para árvore lógica",
-    "switchToMindMap": "Alternar para mapa mental",
+    "layout": {
+      "twoSided": "Layout: Mapa equilibrado",
+      "tree": "Layout: Árvore lógica",
+      "orgChart": "Layout: Organograma"
+    },
+    "theme": {
+      "classic": "Estilo: Ramos clássicos",
+      "cards": "Estilo: Cartões",
+      "minimal": "Estilo: Minimalista"
+    },
     "expandAll": "Expandir tudo",
     "collapseOverview": "Recolher para visão geral",
     "fitView": "Ajustar à tela",

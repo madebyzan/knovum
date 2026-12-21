@@ -5,19 +5,23 @@
     "mindMap": "思维导图"
   },
   "newBranchTitle": "新分支",
-  "badges": {
-    "citations": "{count} 处引用",
-    "stale": "{count} 处过期"
-  },
   "actions": {
-    "addChild": "添加子分支",
-    "addSibling": "添加同级分支",
+    "viewNotes": "查看正文",
     "openInDocument": "在文档中打开",
-    "extractBranch": "提取为画布卡片"
+    "extractBranch": "提取为画布卡片",
+    "focusBranch": "居中聚焦此分支"
   },
   "hud": {
-    "switchToTree": "切换为逻辑树",
-    "switchToMindMap": "切换为双向导图",
+    "layout": {
+      "twoSided": "布局：双向思维导图",
+      "tree": "布局：右向逻辑树",
+      "orgChart": "布局：组织结构图"
+    },
+    "theme": {
+      "classic": "风格：经典分支",
+      "cards": "风格：圆角卡片",
+      "minimal": "风格：极简线框"
+    },
     "expandAll": "展开全部",
     "collapseOverview": "收起至概览",
     "fitView": "适应视图",

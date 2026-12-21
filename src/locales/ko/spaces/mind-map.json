@@ -5,19 +5,23 @@
     "mindMap": "마인드맵"
   },
   "newBranchTitle": "새 가지",
-  "badges": {
-    "citations": "인용 {count}건",
-    "stale": "만료 {count}건"
-  },
   "actions": {
-    "addChild": "하위 가지 추가",
-    "addSibling": "동일 수준 가지 추가",
+    "viewNotes": "본문 보기",
     "openInDocument": "문서에서 열기",
-    "extractBranch": "캔버스 카드로 추출"
+    "extractBranch": "캔버스 카드로 추출",
+    "focusBranch": "가지 중앙 정렬"
   },
   "hud": {
-    "switchToTree": "로직 트리로 전환",
-    "switchToMindMap": "마인드맵으로 전환",
+    "layout": {
+      "twoSided": "레이아웃: 양방향 마인드맵",
+      "tree": "레이아웃: 로직 트리",
+      "orgChart": "레이아웃: 조직도"
+    },
+    "theme": {
+      "classic": "스타일: 클래식 브랜치",
+      "cards": "스타일: 라운드 카드",
+      "minimal": "스타일: 미니멀"
+    },
     "expandAll": "모두 펼치기",
     "collapseOverview": "개요 수준으로 접기",
     "fitView": "화면에 맞추기",

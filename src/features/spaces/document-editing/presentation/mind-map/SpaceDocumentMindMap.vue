@@ -1,66 +1,62 @@
 <script setup lang="ts">
+import { combineGestures, defaultGestures, Markmap, type Gestures, type ViewOptions } from "@markmap/view";
 import type { Editor } from "@tiptap/vue-3";
-import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
+import { useMutationObserver, useResizeObserver } from "@vueuse/core";
+import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import { cleanSerializedMarkdown } from "../../../assets/markdown-document";
 import { unescapeCitationMarkers } from "../../../model/knowledge/citation-markers";
-import type { GroundedCitation } from "../../../model/knowledge/schema/grounded-citation";
 import {
-  deleteMindMapBranch,
-  insertMindMapChildBranch,
-  insertMindMapSiblingBranch,
-  moveMindMapBranch,
-  renameMindMapBranch,
-} from "../../../model/mind-map/markdown-mind-map-mutations";
+  buildParsedMarkmapDocument,
+  extractMarkmapSubtreeMarkdown,
+  type ParsedMarkmapDocument,
+} from "../../../model/mind-map/markmap-document";
 import {
-  collectCollapsedIdsAtDepth,
-  collectOverviewCollapsedIds,
-  findMindMapBranch,
-  parseMarkdownToMindMap,
-  serializeMarkdownMindMap,
-} from "../../../model/mind-map/markdown-mind-map-parser";
-import {
-  MIND_MAP_ROOT_ID,
-  type MindMapDocument,
-  type MindMapDropPosition,
-  type MindMapLayoutMode,
-} from "../../../model/mind-map/mind-map-document";
-import { computeMindMapLayout } from "../../../model/mind-map/mind-map-layout";
+  MARKMAP_LAYOUT_ORDER,
+  MARKMAP_THEME_ORDER,
+  resolveKnovumMarkmapLayout,
+  resolveKnovumMarkmapTheme,
+  type KnovumMarkmapLayoutId,
+  type KnovumMarkmapThemeId,
+} from "../../../model/mind-map/markmap-theme";
 import { useSpaceStore } from "../../../session/space-store";
-import { exportMindMapToSvgFile, extractMindMapBranchToCanvas } from "./mind-map-document-actions";
-import { mindMapBranchColor } from "./mind-map-theme";
-import SpaceMindMapBranchPeek from "./SpaceMindMapBranchPeek.vue";
+import { exportMarkmapToSvgFile, extractMarkmapBranchToCanvas } from "./mind-map-document-actions";
+import SpaceMindMapBranchBar from "./SpaceMindMapBranchBar.vue";
 import SpaceMindMapHud from "./SpaceMindMapHud.vue";
-import SpaceMindMapNode from "./SpaceMindMapNode.vue";
-import { useMindMapCamera } from "./use-mind-map-camera";
-import { useMindMapInteraction } from "./use-mind-map-interaction";
 
 const props = defineProps<{
   editor: Editor | undefined;
   title: string;
   nodeId: string;
-  readOnly: boolean;
-  citations: readonly GroundedCitation[];
 }>();
 
 const emit = defineEmits<{
   switchToDocument: [headingIndex?: number];
-  persist: [];
 }>();
 
 const store = useSpaceStore();
 const { t } = useI18n();
-const viewportEl = useTemplateRef<HTMLElement>("viewportEl");
-const selectedId = shallowRef<string>(MIND_MAP_ROOT_ID);
-const layoutMode = shallowRef<MindMapLayoutMode>("mind-map");
-const extracting = shallowRef(false);
-const revision = shallowRef(0);
-let initializedForNodeId: string | undefined;
+const containerEl = useTemplateRef<HTMLElement>("containerEl");
+const svgEl = useTemplateRef<SVGSVGElement>("svgEl");
 
-const camera = useMindMapCamera(viewportEl);
+const revision = shallowRef(0);
+const layoutId = shallowRef<KnovumMarkmapLayoutId>("two-sided");
+const themeId = shallowRef<KnovumMarkmapThemeId>("classic");
+const colorScheme = shallowRef<"light" | "dark">(readDocumentColorScheme());
+const selectedNodeId = shallowRef<string | undefined>(undefined);
+const zoomPercent = shallowRef(100);
+const foldedCount = shallowRef(0);
+const extracting = shallowRef(false);
+
+let markmap: Markmap | undefined;
+let unsubscribers: Array<() => void> = [];
+
+function readDocumentColorScheme(): "light" | "dark" {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
 
 function bumpRevision() {
   revision.value += 1;
@@ -81,105 +77,169 @@ watch(
   { immediate: true },
 );
 
-const mindMapDoc = computed<MindMapDocument>(() => {
+useMutationObserver(
+  () => document.documentElement,
+  () => {
+    const next = readDocumentColorScheme();
+    if (next !== colorScheme.value) colorScheme.value = next;
+  },
+  { attributes: true, attributeFilter: ["data-theme"] },
+);
+
+const parsed = computed<ParsedMarkmapDocument>(() => {
   void revision.value;
-  return parseMarkdownToMindMap(props.title, readLiveMarkdown(), props.citations);
+  return buildParsedMarkmapDocument(props.title, readLiveMarkdown());
 });
 
-function applyMutation(nextDoc: MindMapDocument, nextSelectedId?: string) {
-  if (props.readOnly || !props.editor || props.editor.isDestroyed) return;
-  props.editor.commands.setContent(serializeMarkdownMindMap(nextDoc), { contentType: "markdown" });
-  bumpRevision();
-  if (nextSelectedId) selectedId.value = nextSelectedId;
-  emit("persist");
-}
-
-function insertChild(parentId: string): string | undefined {
-  const created = insertMindMapChildBranch(mindMapDoc.value, parentId, t("spaces.mindMap.newBranchTitle"));
-  applyMutation(created.doc, created.branchId);
-  return created.branchId;
-}
-
-function insertSibling(branchId: string): string | undefined {
-  const created = insertMindMapSiblingBranch(mindMapDoc.value, branchId, t("spaces.mindMap.newBranchTitle"));
-  applyMutation(created.doc, created.branchId);
-  return created.branchId;
-}
+const selectedEntry = computed(() =>
+  selectedNodeId.value ? parsed.value.indexById.get(selectedNodeId.value) : undefined,
+);
 
 function jumpToNodeInDocument(nodeId: string) {
-  const headingIndex =
-    nodeId === MIND_MAP_ROOT_ID
-      ? undefined
-      : findMindMapBranch(mindMapDoc.value.branches, nodeId)?.headingIndex;
-  emit("switchToDocument", headingIndex);
+  const entry = parsed.value.indexById.get(nodeId);
+  emit("switchToDocument", entry?.headingIndex);
 }
 
-const interaction = useMindMapInteraction({
-  isEditable: () => !props.readOnly,
-  getNodes: () => layout.value.nodes,
-  onSelect: (id) => {
-    selectedId.value = id;
-    const node = layout.value.nodes.find((entry) => entry.id === id);
-    if (node) camera.ensureNodeVisible(node);
-  },
-  onActivate: jumpToNodeInDocument,
-  onInsertChild: insertChild,
-  onInsertSibling: insertSibling,
-  onRename: ({ id, title }) => applyMutation(renameMindMapBranch(mindMapDoc.value, id, title), id),
-  onRemove: (id) => applyMutation(deleteMindMapBranch(mindMapDoc.value, id), MIND_MAP_ROOT_ID),
-  onMove: ({
-    sourceId,
-    targetId,
-    position,
-  }: {
-    sourceId: string;
-    targetId: string;
-    position: MindMapDropPosition;
-  }) => applyMutation(moveMindMapBranch(mindMapDoc.value, sourceId, targetId, position), sourceId),
+function createKnovumSelectionGesture(): Gestures {
+  return (instance) => {
+    const element = instance.element;
+    const handleClick = (event: Event) => {
+      if (event.defaultPrevented) return;
+      const mouse = event as MouseEvent;
+      const target = instance.hitAt(...instance.layoutPoint(mouse.clientX, mouse.clientY));
+      if (!target) {
+        selectedNodeId.value = undefined;
+        instance.closeNotes();
+        return;
+      }
+      if (target.kind === "node") {
+        selectedNodeId.value = target.nodeId;
+      }
+    };
+    const handleDoubleClick = (event: Event) => {
+      const mouse = event as MouseEvent;
+      const target = instance.hitAt(...instance.layoutPoint(mouse.clientX, mouse.clientY));
+      if (target?.kind !== "node") return;
+      event.preventDefault();
+      const entry = parsed.value.indexById.get(target.nodeId);
+      if (entry?.headingIndex !== undefined || entry?.isRoot) {
+        jumpToNodeInDocument(target.nodeId);
+      } else {
+        instance.toggle(target.nodeId);
+      }
+    };
+    element.addEventListener("click", handleClick);
+    element.addEventListener("dblclick", handleDoubleClick);
+    return () => {
+      element.removeEventListener("click", handleClick);
+      element.removeEventListener("dblclick", handleDoubleClick);
+    };
+  };
+}
+
+function buildViewOptions(): ViewOptions {
+  const foldLevel = parsed.value.recommendedFoldLevel;
+  return {
+    theme: resolveKnovumMarkmapTheme(themeId.value),
+    layout: resolveKnovumMarkmapLayout(layoutId.value),
+    colorScheme: colorScheme.value,
+    ...(foldLevel === undefined ? {} : { foldLevel }),
+    wrapWidth: 280,
+    levelGap: 68,
+    siblingGap: 14,
+    fitPadding: 48,
+    fitMaxScale: 1.15,
+    minScale: 0.2,
+    maxScale: 2.5,
+    duration: 240,
+    zoom: true,
+    pan: true,
+    highlight: true,
+    gestures: combineGestures(defaultGestures, createKnovumSelectionGesture()),
+  };
+}
+
+onMounted(() => {
+  const svg = svgEl.value;
+  if (!svg) return;
+  const instance = Markmap.create(svg, parsed.value.root, buildViewOptions());
+  markmap = instance;
+  foldedCount.value = instance.foldedIds.size;
+  zoomPercent.value = Math.round(instance.transform.k * 100);
+  unsubscribers = [
+    instance.on("zoom", (transform) => {
+      zoomPercent.value = Math.round(transform.k * 100);
+    }),
+    instance.on("fold", (folded) => {
+      foldedCount.value = folded.size;
+    }),
+  ];
+  instance.fit();
 });
 
-const layout = computed(() =>
-  computeMindMapLayout(mindMapDoc.value, {
-    mode: layoutMode.value,
-    collapsedIds: interaction.collapsedIds.value,
-  }),
-);
+onBeforeUnmount(() => {
+  for (const unsubscribe of unsubscribers) unsubscribe();
+  unsubscribers = [];
+  markmap?.destroy();
+  markmap = undefined;
+});
 
-const selectedNode = computed(() => layout.value.nodes.find((node) => node.id === selectedId.value));
-const canCollapseOverview = computed(() => collectCollapsedIdsAtDepth(mindMapDoc.value.branches, 2).size > 0);
+useResizeObserver(containerEl, () => {
+  markmap?.fit();
+});
 
-watch(
-  [() => props.nodeId, () => camera.viewportWidthPx.value > 0],
-  ([nodeId, hasSize]) => {
-    if (!hasSize || initializedForNodeId === nodeId) return;
-    initializedForNodeId = nodeId;
-    interaction.setCollapsedIds(collectOverviewCollapsedIds(mindMapDoc.value));
-    void nextTick(() => camera.fitBounds(layout.value.bounds, false));
-  },
-  { immediate: true },
-);
+watch(parsed, (nextParsed) => {
+  if (!markmap) return;
+  markmap.setTree(nextParsed.root);
+  if (selectedNodeId.value && !nextParsed.indexById.has(selectedNodeId.value)) {
+    selectedNodeId.value = undefined;
+  }
+});
 
-function toggleLayoutMode() {
-  layoutMode.value = layoutMode.value === "mind-map" ? "logic-tree" : "mind-map";
-  void nextTick(() => camera.fitBounds(layout.value.bounds, true));
+watch([layoutId, themeId, colorScheme], () => {
+  if (!markmap) return;
+  markmap.setOptions(buildViewOptions());
+  markmap.fit();
+});
+
+function cycleLayout() {
+  const index = MARKMAP_LAYOUT_ORDER.indexOf(layoutId.value);
+  layoutId.value = MARKMAP_LAYOUT_ORDER[(index + 1) % MARKMAP_LAYOUT_ORDER.length]!;
+}
+
+function cycleTheme() {
+  const index = MARKMAP_THEME_ORDER.indexOf(themeId.value);
+  themeId.value = MARKMAP_THEME_ORDER[(index + 1) % MARKMAP_THEME_ORDER.length]!;
 }
 
 function toggleOverviewDepth() {
-  if (interaction.collapsedIds.value.size > 0) {
-    interaction.setCollapsedIds(new Set());
-  } else {
-    interaction.setCollapsedIds(collectCollapsedIdsAtDepth(mindMapDoc.value.branches, 2));
-  }
-  void nextTick(() => camera.fitBounds(layout.value.bounds, true));
+  if (!markmap) return;
+  if (foldedCount.value > 0) markmap.expandAll();
+  else markmap.foldToLevel(2);
+  markmap.fit();
 }
 
-async function extractSelectedBranchToCanvas() {
-  const branch = selectedNode.value?.branch;
-  if (!branch || extracting.value) return;
+function handleViewportKeydown(event: KeyboardEvent) {
+  if (event.key === "Escape") {
+    selectedNodeId.value = undefined;
+    markmap?.closeNotes();
+    return;
+  }
+  if ((event.metaKey || event.ctrlKey) && event.key === "0") {
+    event.preventDefault();
+    markmap?.fit();
+  }
+}
+
+async function extractSelectedBranch() {
+  const entry = selectedEntry.value;
+  if (!entry || entry.isRoot || extracting.value) return;
+  const subtree = extractMarkmapSubtreeMarkdown(parsed.value, entry.node.id);
+  if (!subtree) return;
   extracting.value = true;
   try {
-    if (await extractMindMapBranchToCanvas(store, props.nodeId, branch)) {
-      toast.success(t("spaces.mindMap.feedback.extractedBranch", { title: branch.title }));
+    if (await extractMarkmapBranchToCanvas(store, props.nodeId, subtree)) {
+      toast.success(t("spaces.mindMap.feedback.extractedBranch", { title: subtree.title }));
     }
   } catch (caught) {
     toast.error(t("spaces.mindMap.feedback.extractFailed"), { description: getErrorMessage(caught) });
@@ -189,8 +249,10 @@ async function extractSelectedBranchToCanvas() {
 }
 
 async function exportSvg() {
+  const result = markmap?.result;
+  if (!result) return;
   try {
-    if (await exportMindMapToSvgFile(mindMapDoc.value.title, layout.value)) {
+    if (await exportMarkmapToSvgFile(parsed.value.title, result, colorScheme.value)) {
       toast.success(t("spaces.importExport.export.completed"));
     }
   } catch (caught) {
@@ -201,96 +263,46 @@ async function exportSvg() {
 
 <template>
   <div
-    ref="viewportEl"
+    ref="containerEl"
+    tabindex="0"
     data-testid="document-mind-map"
-    class="mind-map-viewport relative flex min-h-0 flex-1 overflow-hidden bg-surface-canvas select-none"
-    :class="camera.panning.value ? 'cursor-grabbing' : 'cursor-grab'"
-    @wheel="camera.handleWheel"
-    @pointerdown="camera.handlePointerDown"
-    @pointermove="camera.handlePointerMove"
-    @pointerup="camera.handlePointerUp"
-    @pointercancel="camera.handlePointerUp"
-    @click="selectedId = MIND_MAP_ROOT_ID"
+    class="mind-map-surface relative flex min-h-0 flex-1 overflow-hidden bg-surface-canvas outline-none select-none"
+    @keydown="handleViewportKeydown"
   >
-    <div
-      data-testid="mind-map-stage"
-      class="absolute top-0 left-0 origin-top-left will-change-transform"
-      :class="camera.animated.value && 'transition-transform duration-200 ease-standard'"
-      :style="camera.stageTransformStyle.value"
-    >
-      <svg
-        class="pointer-events-none absolute top-0 left-0 overflow-visible"
-        :width="layout.widthPx"
-        :height="layout.heightPx"
-      >
-        <path
-          v-for="edge in layout.edges"
-          :key="edge.id"
-          :d="edge.path"
-          fill="none"
-          :stroke="mindMapBranchColor(edge.colorIndex)"
-          :stroke-opacity="edge.depth === 1 ? 0.65 : 0.42"
-          :stroke-width="edge.depth === 1 ? 2 : 1.4"
-          stroke-linecap="round"
-        />
-      </svg>
+    <svg ref="svgEl" data-testid="markmap-svg" class="block size-full cursor-grab active:cursor-grabbing" />
 
-      <SpaceMindMapNode
-        v-for="node in layout.nodes"
-        :key="node.id"
-        :node="node"
-        :selected="selectedId === node.id"
-        :editing="interaction.editingId.value === node.id"
-        :editing-draft="interaction.editingDraft.value"
-        :drop-position="
-          interaction.dropTarget.value?.id === node.id ? interaction.dropTarget.value.position : undefined
-        "
-        @select="selectedId = node.id"
-        @activate="jumpToNodeInDocument(node.id)"
-        @start-edit="readOnly ? jumpToNodeInDocument(node.id) : interaction.beginRename(node)"
-        @update:editing-draft="interaction.editingDraft.value = $event"
-        @commit-edit="interaction.commitRename"
-        @cancel-edit="interaction.cancelRename"
-        @toggle-collapse="interaction.toggleCollapse(node.id)"
-        @keydown="interaction.handleNodeKeydown($event, node, t('spaces.mindMap.newBranchTitle'))"
-        @pointer-drag-start="interaction.startBranchDrag($event, node)"
-      />
-    </div>
-
-    <SpaceMindMapBranchPeek
-      v-if="selectedNode && (mindMapDoc.branches.length > 0 || !readOnly)"
-      :node="selectedNode"
-      :read-only="readOnly"
+    <SpaceMindMapBranchBar
+      v-if="selectedEntry"
+      :entry="selectedEntry"
       :extracting="extracting"
-      @insert-child="
-        interaction.ensureExpanded(selectedNode.id);
-        interaction.beginRenameById(insertChild(selectedNode.id) ?? '', t('spaces.mindMap.newBranchTitle'));
+      @open-notes="void markmap?.openNotes(selectedEntry.node.id)"
+      @open-in-document="jumpToNodeInDocument(selectedEntry.node.id)"
+      @extract-to-canvas="void extractSelectedBranch()"
+      @focus-node="markmap?.focusNode(selectedEntry.node.id)"
+      @dismiss="
+        selectedNodeId = undefined;
+        markmap?.closeNotes();
       "
-      @insert-sibling="
-        interaction.beginRenameById(insertSibling(selectedNode.id) ?? '', t('spaces.mindMap.newBranchTitle'))
-      "
-      @open-in-document="jumpToNodeInDocument(selectedNode.id)"
-      @extract-to-canvas="void extractSelectedBranchToCanvas()"
-      @remove="applyMutation(deleteMindMapBranch(mindMapDoc, selectedNode.id), MIND_MAP_ROOT_ID)"
     />
 
     <SpaceMindMapHud
-      :layout-mode="layoutMode"
-      :zoom-percent="camera.zoomPercent.value"
-      :has-collapsed-branches="interaction.collapsedIds.value.size > 0"
-      :can-collapse-overview="canCollapseOverview"
-      @toggle-layout-mode="toggleLayoutMode"
+      :layout-id="layoutId"
+      :theme-id="themeId"
+      :zoom-percent="zoomPercent"
+      :has-folded-nodes="foldedCount > 0"
+      @cycle-layout="cycleLayout"
+      @cycle-theme="cycleTheme"
       @toggle-overview-depth="toggleOverviewDepth"
-      @zoom-out="camera.zoomByFactor(0.84)"
-      @zoom-in="camera.zoomByFactor(1.18)"
-      @fit-view="camera.fitBounds(layout.bounds, true)"
+      @zoom-out="markmap?.zoomOut()"
+      @zoom-in="markmap?.zoomIn()"
+      @fit-view="markmap?.fit()"
       @export-svg="void exportSvg()"
     />
   </div>
 </template>
 
 <style scoped>
-.mind-map-viewport {
+.mind-map-surface {
   background-image: radial-gradient(var(--color-stroke-default) 1px, transparent 1px);
   background-size: 20px 20px;
 }

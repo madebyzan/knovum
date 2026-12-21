@@ -5,19 +5,23 @@
     "mindMap": "Mind Map"
   },
   "newBranchTitle": "New branch",
-  "badges": {
-    "citations": "{count} citation | {count} citations",
-    "stale": "{count} stale"
-  },
   "actions": {
-    "addChild": "Add child",
-    "addSibling": "Add sibling",
+    "viewNotes": "Notes",
     "openInDocument": "Open in document",
-    "extractBranch": "Extract to canvas"
+    "extractBranch": "Extract to canvas",
+    "focusBranch": "Center on branch"
   },
   "hud": {
-    "switchToTree": "Switch to logic tree",
-    "switchToMindMap": "Switch to mind map",
+    "layout": {
+      "twoSided": "Layout: Balanced mind map",
+      "tree": "Layout: Logic tree",
+      "orgChart": "Layout: Top-down chart"
+    },
+    "theme": {
+      "classic": "Style: Classic branches",
+      "cards": "Style: Rounded cards",
+      "minimal": "Style: Minimal monochrome"
+    },
     "expandAll": "Expand all branches",
     "collapseOverview": "Collapse to overview",
     "fitView": "Fit to view",
