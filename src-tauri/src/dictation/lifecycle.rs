@@ -5,10 +5,10 @@ use tokio::sync::mpsc::UnboundedSender;
 use tokio_util::sync::CancellationToken;
 
 use super::{
-    completion, insertion,
+    completion,
     recorder::Recorder,
     session::{ActiveSession, DictationAction},
-    transcription,
+    source_context, transcription,
 };
 use crate::dictation::contracts::{
     DictationFailure, DictationPhase, DictationSnapshot, RecordedAudio,
@@ -40,8 +40,7 @@ pub(super) fn start<R: Runtime>(
             &crate::foundation::tauri_paths::TauriSettingsStore::settings(app),
         )
         .map_err(|error| DictationFailure::classified("local_resource_unavailable", error))?;
-        let target = insertion::capture_target()
-            .map_err(|error| DictationFailure::classified("dictation_target_unavailable", error))?;
+        let source_application_name = source_context::active_application_name();
         let directory = app
             .path()
             .app_cache_dir()
@@ -61,14 +60,15 @@ pub(super) fn start<R: Runtime>(
                 failure,
             });
         }))?);
-        Ok::<_, DictationFailure>((target, wav, recorder, model))
+        Ok::<_, DictationFailure>((source_application_name, wav, recorder, model))
     })();
     match capture {
-        Ok((target, wav, recorder, model)) => {
-            let target_name = target.display_name().to_owned();
+        Ok((source_application_name, wav, recorder, model)) => {
+            let started_at_ms = epoch_millis();
             *active = ActiveSession::Recording {
                 id: id.clone(),
-                target,
+                source_application_name: source_application_name.clone(),
+                started_at_ms,
                 recorder,
                 wav,
                 model,
@@ -79,8 +79,8 @@ pub(super) fn start<R: Runtime>(
                 DictationSnapshot {
                     phase: DictationPhase::Recording,
                     session_id: Some(id),
-                    started_at: Some(epoch_millis()),
-                    target_application_name: Some(target_name),
+                    started_at: Some(started_at_ms),
+                    source_application_name,
                     ..DictationSnapshot::default()
                 },
             );
@@ -98,7 +98,8 @@ pub(super) async fn stop<R: Runtime>(
     let session = std::mem::replace(active, ActiveSession::Idle);
     let ActiveSession::Recording {
         id,
-        target,
+        source_application_name,
+        started_at_ms,
         recorder,
         wav,
         model,
@@ -127,7 +128,7 @@ pub(super) async fn stop<R: Runtime>(
         DictationSnapshot {
             phase: DictationPhase::PreparingResources,
             session_id: Some(id.clone()),
-            target_application_name: Some(target.display_name().to_owned()),
+            source_application_name: source_application_name.clone(),
             ..DictationSnapshot::default()
         },
     );
@@ -136,7 +137,8 @@ pub(super) async fn stop<R: Runtime>(
         sender.clone(),
         TranscriptionJob {
             session_id: id,
-            target,
+            source_application_name,
+            captured_at_ms: started_at_ms,
             wav,
             recording,
             model,
@@ -147,7 +149,8 @@ pub(super) async fn stop<R: Runtime>(
 
 struct TranscriptionJob {
     session_id: String,
-    target: insertion::InsertionTarget,
+    source_application_name: Option<String>,
+    captured_at_ms: u64,
     wav: std::path::PathBuf,
     recording: RecordedAudio,
     model: knovum_local_resources::model_catalog::LocalModelId,
@@ -162,7 +165,8 @@ fn spawn_transcription<R: Runtime>(
     tauri::async_runtime::spawn(async move {
         let TranscriptionJob {
             session_id,
-            target,
+            source_application_name,
+            captured_at_ms,
             wav,
             recording,
             model,
@@ -190,7 +194,8 @@ fn spawn_transcription<R: Runtime>(
         }
         let _ = sender.send(DictationAction::Finished {
             session_id,
-            target,
+            source_application_name,
+            captured_at_ms,
             transcription: capture,
         });
     });

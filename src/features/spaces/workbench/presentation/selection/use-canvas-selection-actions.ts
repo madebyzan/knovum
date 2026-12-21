@@ -147,7 +147,10 @@ export function useCanvasSelectionActions() {
   }
 
   function moveToSpace(spaceId: string) {
-    runSelectionMutation(() => store.moveStructureNodes(state.value.structureNodeIds, spaceId));
+    const dependencyPolicy = store.activeSpace?.kind === "inbox" ? "sever-crossing" : "reject-split";
+    runSelectionMutation(() =>
+      store.moveStructureNodes(state.value.structureNodeIds, spaceId, { dependencyPolicy }),
+    );
   }
 
   function remove() {

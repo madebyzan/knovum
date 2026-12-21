@@ -1,18 +1,33 @@
 use std::collections::HashSet;
 
-use super::{Boundary, Crossing, RELATION_SPLIT};
+use super::{Boundary, CrossSpaceDependencyPolicy, Crossing, RELATION_SPLIT};
 
 fn ends(ids: &[&str]) -> Vec<String> {
     ids.iter().map(|id| (*id).to_owned()).collect()
 }
 
-fn crossing(moving: &[&str], trashed: &[&str], dependency: &[&str]) -> Result<Crossing, String> {
+fn crossing_with_policy(
+    moving: &[&str],
+    trashed: &[&str],
+    dependency: &[&str],
+    policy: CrossSpaceDependencyPolicy,
+) -> Result<Crossing, String> {
     let moving: HashSet<&str> = moving.iter().copied().collect();
     let boundary = Boundary {
         moving: &moving,
         trashed: trashed.iter().map(|id| (*id).to_owned()).collect(),
+        policy,
     };
     boundary.crossing(&ends(dependency), RELATION_SPLIT)
+}
+
+fn crossing(moving: &[&str], trashed: &[&str], dependency: &[&str]) -> Result<Crossing, String> {
+    crossing_with_policy(
+        moving,
+        trashed,
+        dependency,
+        CrossSpaceDependencyPolicy::RejectSplit,
+    )
 }
 
 #[test]
@@ -55,5 +70,36 @@ fn trashed_content_does_not_excuse_a_live_end_left_behind() {
     assert_eq!(
         crossing(&["source"], &["trashed"], &["source", "trashed", "live"]),
         Err(RELATION_SPLIT.to_owned())
+    );
+}
+
+#[test]
+fn sever_crossing_detaches_live_cross_space_dependencies_while_carrying_internal_ones() {
+    assert_eq!(
+        crossing_with_policy(
+            &["sheet"],
+            &[],
+            &["sticker", "sheet"],
+            CrossSpaceDependencyPolicy::SeverCrossing,
+        ),
+        Ok(Crossing::Severs)
+    );
+    assert_eq!(
+        crossing_with_policy(
+            &["sheet", "sticker"],
+            &[],
+            &["sticker", "sheet"],
+            CrossSpaceDependencyPolicy::SeverCrossing,
+        ),
+        Ok(Crossing::Moves)
+    );
+    assert_eq!(
+        crossing_with_policy(
+            &["other"],
+            &[],
+            &["sticker", "sheet"],
+            CrossSpaceDependencyPolicy::SeverCrossing,
+        ),
+        Ok(Crossing::Stays)
     );
 }

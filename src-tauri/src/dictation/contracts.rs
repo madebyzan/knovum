@@ -43,11 +43,9 @@ pub(crate) enum DictationPhase {
 #[derive(Clone, Copy, Serialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
 #[ts(export_to = "dictation/")]
-pub(crate) enum InsertionOutcome {
-    Inserted,
-    NotAttempted,
-    FocusChanged,
-    PermissionDenied,
+pub(crate) enum DictationCaptureOutcome {
+    SavedToInbox,
+    Empty,
     Failed,
 }
 
@@ -60,10 +58,11 @@ pub(crate) struct DictationSnapshot {
         Option<knovum_local_resources::preparation_progress::ResourcePreparationProgress>,
     pub(crate) session_id: Option<String>,
     pub(crate) started_at: Option<u64>,
-    pub(crate) target_application_name: Option<String>,
+    pub(crate) source_application_name: Option<String>,
     pub(crate) text: Option<String>,
     pub(crate) language: Option<String>,
-    pub(crate) insertion: Option<InsertionOutcome>,
+    pub(crate) outcome: Option<DictationCaptureOutcome>,
+    pub(crate) captured_node_id: Option<String>,
     pub(crate) error_code: Option<String>,
     pub(crate) error_message: Option<String>,
 }
@@ -75,10 +74,11 @@ impl Default for DictationSnapshot {
             resources: None,
             session_id: None,
             started_at: None,
-            target_application_name: None,
+            source_application_name: None,
             text: None,
             language: None,
-            insertion: None,
+            outcome: None,
+            captured_node_id: None,
             error_code: None,
             error_message: None,
         }
@@ -95,6 +95,13 @@ impl DictationSnapshot {
             ..Self::default()
         }
     }
+}
+
+#[cfg(knovum_supported_desktop)]
+pub(crate) struct InboxCapturePayload {
+    pub(crate) text: String,
+    pub(crate) source_application_name: Option<String>,
+    pub(crate) captured_at_ms: u64,
 }
 
 pub(crate) struct RecordedAudio {

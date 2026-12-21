@@ -2,7 +2,6 @@ use tokio_util::sync::CancellationToken;
 
 use super::{
     contracts::{DictationFailure, TranscriptionOutcome},
-    insertion::InsertionTarget,
     recorder::Recorder,
 };
 
@@ -22,7 +21,8 @@ pub(crate) enum DictationAction {
     },
     Finished {
         session_id: String,
-        target: InsertionTarget,
+        source_application_name: Option<String>,
+        captured_at_ms: u64,
         transcription: Result<TranscriptionOutcome, DictationFailure>,
     },
 }
@@ -31,7 +31,8 @@ pub(super) enum ActiveSession {
     Idle,
     Recording {
         id: String,
-        target: InsertionTarget,
+        source_application_name: Option<String>,
+        started_at_ms: u64,
         recorder: Box<Recorder>,
         wav: std::path::PathBuf,
         model: knovum_local_resources::model_catalog::LocalModelId,

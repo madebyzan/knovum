@@ -1,0 +1,20 @@
+{
+  "openAction": "Suggerisci destinazioni",
+  "title": "Smistamento assistito Posta in arrivo",
+  "description": "Controlla gli spazi suggeriti in locale e le relazioni proposte prima di archiviare gli elementi.",
+  "analyzing": "Confronto degli elementi con i tuoi spazi…",
+  "noSpaces": "Crea prima un altro spazio per spostare elementi dalla Posta in arrivo.",
+  "empty": "Nessun elemento in attesa nella Posta in arrivo.",
+  "matchedHint": "Simile a: {title}",
+  "fileOne": "Archivia",
+  "candidateRelation": "Collega ({kind}) a {title}",
+  "selectedCount": "{count} elemento selezionato | {count} elementi selezionati",
+  "refresh": "Suggerisci di nuovo",
+  "fileSelected": "Archivia {count} elemento | Archivia {count} elementi",
+  "filedCount": "{count} elemento archiviato | {count} elementi archiviati",
+  "loadFailed": "Impossibile generare suggerimenti di smistamento",
+  "fileFailed": "Impossibile archiviare gli elementi selezionati",
+  "matchingProgress": "Analisi {matched} / {total}…",
+  "matchingTarget": "Abbinamento…",
+  "selectSpace": "Scegli spazio"
+}

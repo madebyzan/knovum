@@ -1,0 +1,20 @@
+{
+  "openAction": "Organize Inbox",
+  "title": "Organize Inbox",
+  "description": "Review suggested target Spaces and optional links before moving items out of Inbox.",
+  "analyzing": "Matching Inbox items against your Spaces…",
+  "noSpaces": "Create another Space first to file items out of Inbox.",
+  "empty": "No pending items in Inbox to triage.",
+  "matchedHint": "Similar to: {title}",
+  "fileOne": "Move to Space",
+  "candidateRelation": "Link ({kind}): {title}",
+  "selectedCount": "{count} item selected | {count} items selected",
+  "refresh": "Re-match",
+  "fileSelected": "File {count} item | File {count} items",
+  "filedCount": "Filed {count} item from Inbox | Filed {count} items from Inbox",
+  "loadFailed": "Could not generate Inbox triage suggestions",
+  "fileFailed": "Could not file selected Inbox items",
+  "matchingProgress": "Matching {matched} / {total}…",
+  "matchingTarget": "Matching…",
+  "selectSpace": "Choose Space"
+}

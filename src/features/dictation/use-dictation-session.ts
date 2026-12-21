@@ -10,10 +10,11 @@ const IDLE_DICTATION_SNAPSHOT: DictationSnapshot = {
   resources: null,
   sessionId: null,
   startedAt: null,
-  targetApplicationName: null,
+  sourceApplicationName: null,
   text: null,
   language: null,
-  insertion: null,
+  outcome: null,
+  capturedNodeId: null,
   errorCode: null,
   errorMessage: null,
 };

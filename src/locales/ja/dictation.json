@@ -1,5 +1,5 @@
 {
-  "recording": "聞いています…文字起こしするにはショートカットを解除してください",
+  "recording": "受信箱へ音声メモを録音中…キーを離して保存",
   "transcribing": "口述筆記…",
   "errors": {
     "microphonePermissionDenied": "マイクへのアクセスが拒否されました。システム設定で Knovum のマイクアクセスを許可します。",
@@ -8,22 +8,19 @@
     "audioCaptureEmpty": "マイクは音声をキャプチャしませんでした。",
     "unsupportedAudioFormat": "選択したマイク形式はディクテーションではサポートされていません。",
     "unsupportedDevice": "このデバイスには、認定されたデスクトップ ディクテーション プロファイルがありません。",
-    "dictationFocusChanged": "対象アプリケーションが変更されたため、テキストは挿入されませんでした。",
-    "dictationPermissionDenied": "オペレーティング システムがテキストの挿入をブロックしました。認識されたテキストは以下に保存されます。",
-    "dictationEmptyResult": "挿入可能なテキストが認識されませんでした。",
-    "dictationInsertionFailed": "テキストの挿入に失敗しました。認識されたテキストは以下に保存されます。",
+    "dictationEmptyResult": "保存できる音声テキストが認識されませんでした。",
     "dictationFailed": "ディクテーションを完了できませんでした。",
     "localResourceUnavailable": "ローカルの文字起こしモデルを準備できなかったため、録音は開始されませんでした。音声入力のリソースを確認して再試行してください。",
     "audioCaptureFailed": "録音中の音声キャプチャに失敗しました。選択したマイクを確認して再試行してください。",
-    "dictationTargetUnavailable": "音声入力の対象アプリが利用できなくなりました。対象ウィンドウにフォーカスして再試行してください。",
-    "dictationAudioCacheFailed": "録音した音声をディスクにキャッシュできなかったため、文字起こしは実行されませんでした。空き容量を確認して再試行してください。"
+    "dictationAudioCacheFailed": "録音した音声をディスクにキャッシュできなかったため、文字起こしは実行されませんでした。空き容量を確認して再試行してください。",
+    "inboxCaptureFailed": "音声メモを受信箱に保存できませんでした。認識されたテキストは下に保持されています。"
   },
   "result": {
     "title": "ディクテーション結果",
-    "description": "自動挿入が完了しませんでした。認識されたテキストはここに保存されます。",
-    "noText": "テキストが認識されませんでした。",
+    "description": "音声メモを受信箱に保存できませんでした。認識されたテキストをここに保持しています。",
     "copy": "テキストをコピー",
     "copied": "ディクテーションをコピーしました"
   },
-  "preparingResources": "ディクテーション用にローカル リソースを準備しています…"
+  "preparingResources": "ディクテーション用にローカル リソースを準備しています…",
+  "savedToInbox": "音声メモを受信箱に保存しました"
 }

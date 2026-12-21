@@ -1,5 +1,5 @@
 {
-  "recording": "正在聽寫…鬆開快捷鍵開始識別",
+  "recording": "正在錄音並儲存至收集箱…放開快捷鍵即可儲存",
   "transcribing": "正在辨識聽寫內容…",
   "errors": {
     "microphonePermissionDenied": "麥克風存取被拒絕，請在系統設定中允許 Knovum 使用麥克風。",
@@ -8,22 +8,19 @@
     "audioCaptureEmpty": "麥克風沒有採集到音訊。",
     "unsupportedAudioFormat": "目前麥克風格式不支援聽寫。",
     "unsupportedDevice": "目前設備沒有透過驗收的桌面聽寫配置。",
-    "dictationFocusChanged": "目標應用程式已改變，因此沒有自動插入文字。",
-    "dictationPermissionDenied": "系統阻止了文字插入，識別結果已保留在下方。",
-    "dictationEmptyResult": "沒有辨識到可插入的文字。",
-    "dictationInsertionFailed": "文字插入失敗，辨識結果已保留在下方。",
+    "dictationEmptyResult": "未辨識到可儲存的語音內容。",
     "dictationFailed": "聽寫未能完成。",
     "localResourceUnavailable": "無法準備本機轉錄模型，錄音未開始。請檢查聽寫資源後重試。",
     "audioCaptureFailed": "錄音期間音訊擷取失敗。請檢查所選麥克風後重試。",
-    "dictationTargetUnavailable": "聽寫目標應用程式已不可用。請聚焦目標視窗後重試。",
-    "dictationAudioCacheFailed": "無法將錄音快取至磁碟，未進行轉錄。請檢查可用磁碟空間後重試。"
+    "dictationAudioCacheFailed": "無法將錄音快取至磁碟，未進行轉錄。請檢查可用磁碟空間後重試。",
+    "inboxCaptureFailed": "無法將語音筆記儲存至收集箱，辨識文字已保留在下方。"
   },
   "result": {
     "title": "聽寫結果",
-    "description": "未能自動插入​​，識別結果已保留在這裡。",
-    "noText": "未識別到文字。",
+    "description": "未能將語音筆記儲存至收集箱，辨識結果已保留在此處。",
     "copy": "複製文字",
     "copied": "已複製聽寫結果"
   },
-  "preparingResources": "首次使用正在下載本機資源…"
+  "preparingResources": "首次使用正在下載本機資源…",
+  "savedToInbox": "語音筆記已儲存至收集箱"
 }
