@@ -1,0 +1,37 @@
+{
+  "viewToggle": {
+    "label": "Editor view mode",
+    "document": "Document",
+    "mindMap": "Mind Map"
+  },
+  "newBranchTitle": "New branch",
+  "badges": {
+    "citations": "{count} citation | {count} citations",
+    "stale": "{count} stale"
+  },
+  "actions": {
+    "addChild": "Add child",
+    "addSibling": "Add sibling",
+    "openInDocument": "Open in document",
+    "extractBranch": "Extract to canvas"
+  },
+  "hud": {
+    "switchToTree": "Switch to logic tree",
+    "switchToMindMap": "Switch to mind map",
+    "expandAll": "Expand all branches",
+    "collapseOverview": "Collapse to overview",
+    "fitView": "Fit to view",
+    "exportSvg": "Export SVG"
+  },
+  "feedback": {
+    "extractedBranch": "Extracted “{title}” to canvas",
+    "extractFailed": "Could not extract branch to canvas"
+  },
+  "canvas": {
+    "addChildBranch": "Add child branch",
+    "addSiblingBranch": "Add sibling branch",
+    "weaveToMarkdown": "Weave tree to Markdown",
+    "wovenToMarkdown": "Wove canvas tree into a Markdown document",
+    "weaveFailed": "Could not weave canvas tree to Markdown"
+  }
+}

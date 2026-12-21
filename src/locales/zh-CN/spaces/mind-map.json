@@ -1,0 +1,37 @@
+{
+  "viewToggle": {
+    "label": "编辑器视图模式",
+    "document": "文档",
+    "mindMap": "思维导图"
+  },
+  "newBranchTitle": "新分支",
+  "badges": {
+    "citations": "{count} 处引用",
+    "stale": "{count} 处过期"
+  },
+  "actions": {
+    "addChild": "添加子分支",
+    "addSibling": "添加同级分支",
+    "openInDocument": "在文档中打开",
+    "extractBranch": "提取为画布卡片"
+  },
+  "hud": {
+    "switchToTree": "切换为逻辑树",
+    "switchToMindMap": "切换为双向导图",
+    "expandAll": "展开全部",
+    "collapseOverview": "收起至概览",
+    "fitView": "适应视图",
+    "exportSvg": "导出 SVG"
+  },
+  "feedback": {
+    "extractedBranch": "已提取「{title}」到画布",
+    "extractFailed": "无法提取分支到画布"
+  },
+  "canvas": {
+    "addChildBranch": "添加子分支",
+    "addSiblingBranch": "添加同级分支",
+    "weaveToMarkdown": "编织为 Markdown 文档",
+    "wovenToMarkdown": "已将画布知识树编织为 Markdown 文档",
+    "weaveFailed": "无法将知识树编织为 Markdown 文档"
+  }
+}

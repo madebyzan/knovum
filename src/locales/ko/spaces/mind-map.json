@@ -1,0 +1,37 @@
+{
+  "viewToggle": {
+    "label": "편집기 보기 모드",
+    "document": "문서",
+    "mindMap": "마인드맵"
+  },
+  "newBranchTitle": "새 가지",
+  "badges": {
+    "citations": "인용 {count}건",
+    "stale": "만료 {count}건"
+  },
+  "actions": {
+    "addChild": "하위 가지 추가",
+    "addSibling": "동일 수준 가지 추가",
+    "openInDocument": "문서에서 열기",
+    "extractBranch": "캔버스 카드로 추출"
+  },
+  "hud": {
+    "switchToTree": "로직 트리로 전환",
+    "switchToMindMap": "마인드맵으로 전환",
+    "expandAll": "모두 펼치기",
+    "collapseOverview": "개요 수준으로 접기",
+    "fitView": "화면에 맞추기",
+    "exportSvg": "SVG 내보내기"
+  },
+  "feedback": {
+    "extractedBranch": "“{title}” 가지를 캔버스로 추출했습니다",
+    "extractFailed": "가지를 캔버스로 추출하지 못했습니다"
+  },
+  "canvas": {
+    "addChildBranch": "하위 가지 추가",
+    "addSiblingBranch": "동일 수준 가지 추가",
+    "weaveToMarkdown": "Markdown 문서로 엮기",
+    "wovenToMarkdown": "캔버스 트리를 Markdown 문서로 엮었습니다",
+    "weaveFailed": "캔버스 트리를 Markdown 문서로 엮지 못했습니다"
+  }
+}

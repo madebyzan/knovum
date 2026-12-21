@@ -1,0 +1,37 @@
+{
+  "viewToggle": {
+    "label": "エディタ表示モード",
+    "document": "ドキュメント",
+    "mindMap": "マインドマップ"
+  },
+  "newBranchTitle": "新しいブランチ",
+  "badges": {
+    "citations": "引用 {count} 件",
+    "stale": "期限切れ {count} 件"
+  },
+  "actions": {
+    "addChild": "子ブランチを追加",
+    "addSibling": "同階層ブランチを追加",
+    "openInDocument": "ドキュメントで開く",
+    "extractBranch": "キャンバスへ抽出"
+  },
+  "hud": {
+    "switchToTree": "ロジックツリーに切替",
+    "switchToMindMap": "マインドマップに切替",
+    "expandAll": "すべて展開",
+    "collapseOverview": "概要まで折りたたむ",
+    "fitView": "画面に合わせる",
+    "exportSvg": "SVG を書き出す"
+  },
+  "feedback": {
+    "extractedBranch": "「{title}」をキャンバスへ抽出しました",
+    "extractFailed": "ブランチをキャンバスへ抽出できませんでした"
+  },
+  "canvas": {
+    "addChildBranch": "子ブランチを追加",
+    "addSiblingBranch": "同階層ブランチを追加",
+    "weaveToMarkdown": "Markdown ドキュメントに統合",
+    "wovenToMarkdown": "キャンバスツリーを Markdown に統合しました",
+    "weaveFailed": "キャンバスツリーを Markdown に統合できませんでした"
+  }
+}

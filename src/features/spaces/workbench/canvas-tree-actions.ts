@@ -1,10 +1,10 @@
 import type { RelationKind } from "../../../shared/contracts/generated/spaces/RelationKind";
-import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import {
   computeIncrementalBranchPosition,
   resolveSemanticBranchDefault,
-} from "../model/tree-projection/canvas-semantic-branching";
-import { canvasSubtreeToMarkdown, extractCanvasSubtree } from "../model/tree-projection/canvas-tree-codec";
+} from "../model/mind-map/canvas-semantic-branching";
+import { canvasSubtreeToMarkdown, extractCanvasSubtree } from "../model/mind-map/canvas-tree-codec";
+import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { openSpaceNode } from "../session/canvas/selection-actions";
 import type { useSpaceStore } from "../session/space-store";
 

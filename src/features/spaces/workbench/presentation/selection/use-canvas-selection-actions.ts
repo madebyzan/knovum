@@ -1,4 +1,4 @@
-import { computed, shallowRef } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -29,8 +29,6 @@ import { useCanvasSelectedMedia } from "./use-canvas-selected-media";
 export function useCanvasSelectionActions() {
   const { t } = useI18n();
   const store = useSpaceStore();
-  const lineageNodeId = shallowRef<string | undefined>(undefined);
-  const lineageOpen = shallowRef(false);
   const dock = useContextDock();
   const editorSession = getCanvasEditorSession();
   const { allows, run: runNodeOperation } = useCanvasOperationRunner();
@@ -157,26 +155,13 @@ export function useCanvasSelectionActions() {
     runSelectionMutation(() => store.moveStructureNodes(state.value.structureNodeIds, spaceId));
   }
 
-  function openLineage() {
-    const node = selectedNodes.value[0];
-    if (!node || !isSpaceSemanticNode(node)) return;
-    lineageNodeId.value = node.id;
-    lineageOpen.value = true;
-  }
-
-  function focusLineageNode(nodeId: string) {
-    editorSession.selectNodes([nodeId]);
-    store.canvasFocusIds = [nodeId];
-    requestAnimationFrame(() => editorSession.activeEditor.value?.focus());
-  }
-
   function addBranch(mode: "child" | "sibling") {
     const node = selectedNodes.value[0];
     if (!node || !isSpaceSemanticNode(node)) return;
     runSelectionMutation(async () => {
       const created = await branchCanvasNode(store, node, {
         mode,
-        defaultTitle: t("spaces.treeProjection.canvas.newBranchTitle"),
+        defaultTitle: t("spaces.mindMap.newBranchTitle"),
       });
       if (created) editorSession.selectNodes([created.id]);
     });
@@ -188,9 +173,9 @@ export function useCanvasSelectionActions() {
     runNodeOperation("edit", async () => {
       try {
         await weaveCanvasTreeToMarkdown(store, node);
-        toast.success(t("spaces.treeProjection.canvas.wovenToMarkdown"));
+        toast.success(t("spaces.mindMap.canvas.wovenToMarkdown"));
       } catch (caught) {
-        toast.error(t("spaces.treeProjection.canvas.weaveFailed"), {
+        toast.error(t("spaces.mindMap.canvas.weaveFailed"), {
           description: getErrorMessage(caught),
         });
       }
@@ -217,12 +202,8 @@ export function useCanvasSelectionActions() {
     duplicate,
     focus,
     focusIntent,
-    focusLineageNode,
     fitSection: structureActions.fitSection,
     inspect,
-    lineageNodeId,
-    lineageOpen,
-    openLineage,
     weaveToMarkdown,
     editVideo,
     editorProtection,

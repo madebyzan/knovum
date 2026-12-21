@@ -1,0 +1,37 @@
+{
+  "viewToggle": {
+    "label": "Editor-Ansichtsmodus",
+    "document": "Dokument",
+    "mindMap": "Mindmap"
+  },
+  "newBranchTitle": "Neuer Zweig",
+  "badges": {
+    "citations": "{count} Zitat | {count} Zitate",
+    "stale": "{count} veraltet"
+  },
+  "actions": {
+    "addChild": "Unterzweig hinzufügen",
+    "addSibling": "Nachbarzweig hinzufügen",
+    "openInDocument": "Im Dokument öffnen",
+    "extractBranch": "Auf Leinwand extrahieren"
+  },
+  "hud": {
+    "switchToTree": "Zur Baumansicht wechseln",
+    "switchToMindMap": "Zur Mindmap wechseln",
+    "expandAll": "Alle Zweige aufklappen",
+    "collapseOverview": "Auf Übersicht einklappen",
+    "fitView": "Ansicht einpassen",
+    "exportSvg": "SVG exportieren"
+  },
+  "feedback": {
+    "extractedBranch": "„{title}“ auf die Leinwand extrahiert",
+    "extractFailed": "Zweig konnte nicht auf die Leinwand extrahiert werden"
+  },
+  "canvas": {
+    "addChildBranch": "Unterzweig hinzufügen",
+    "addSiblingBranch": "Nachbarzweig hinzufügen",
+    "weaveToMarkdown": "Baum zu Markdown verweben",
+    "wovenToMarkdown": "Leinwand-Baum in Markdown-Dokument verwoben",
+    "weaveFailed": "Leinwand-Baum konnte nicht zu Markdown verwoben werden"
+  }
+}

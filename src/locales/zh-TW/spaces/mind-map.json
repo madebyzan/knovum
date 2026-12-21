@@ -1,0 +1,37 @@
+{
+  "viewToggle": {
+    "label": "編輯器檢視模式",
+    "document": "文件",
+    "mindMap": "心智圖"
+  },
+  "newBranchTitle": "新分支",
+  "badges": {
+    "citations": "{count} 處引用",
+    "stale": "{count} 處過期"
+  },
+  "actions": {
+    "addChild": "新增子分支",
+    "addSibling": "新增同層分支",
+    "openInDocument": "在文件中開啟",
+    "extractBranch": "擷取為畫布卡片"
+  },
+  "hud": {
+    "switchToTree": "切換為邏輯樹",
+    "switchToMindMap": "切換為雙向心智圖",
+    "expandAll": "展開全部",
+    "collapseOverview": "收合至概覽",
+    "fitView": "符合視窗",
+    "exportSvg": "匯出 SVG"
+  },
+  "feedback": {
+    "extractedBranch": "已擷取「{title}」到畫布",
+    "extractFailed": "無法擷取分支到畫布"
+  },
+  "canvas": {
+    "addChildBranch": "新增子分支",
+    "addSiblingBranch": "新增同層分支",
+    "weaveToMarkdown": "編織為 Markdown 文件",
+    "wovenToMarkdown": "已將畫布知識樹編織為 Markdown 文件",
+    "weaveFailed": "無法將知識樹編織為 Markdown 文件"
+  }
+}

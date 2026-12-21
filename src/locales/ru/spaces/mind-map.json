@@ -1,0 +1,37 @@
+{
+  "viewToggle": {
+    "label": "Режим просмотра редактора",
+    "document": "Документ",
+    "mindMap": "Интеллект-карта"
+  },
+  "newBranchTitle": "Новая ветка",
+  "badges": {
+    "citations": "{count} ссылка | {count} ссылки | {count} ссылок",
+    "stale": "Устарело: {count}"
+  },
+  "actions": {
+    "addChild": "Добавить подветку",
+    "addSibling": "Добавить соседнюю ветку",
+    "openInDocument": "Открыть в документе",
+    "extractBranch": "Вынести на холст"
+  },
+  "hud": {
+    "switchToTree": "Переключить на логическое дерево",
+    "switchToMindMap": "Переключить на интеллект-карту",
+    "expandAll": "Развернуть всё",
+    "collapseOverview": "Свернуть до обзора",
+    "fitView": "Вписать в окно",
+    "exportSvg": "Экспорт SVG"
+  },
+  "feedback": {
+    "extractedBranch": "Ветка «{title}» вынесена на холст",
+    "extractFailed": "Не удалось вынести ветку на холст"
+  },
+  "canvas": {
+    "addChildBranch": "Добавить подветку",
+    "addSiblingBranch": "Добавить соседнюю ветку",
+    "weaveToMarkdown": "Собрать дерево в Markdown",
+    "wovenToMarkdown": "Дерево холста собрано в документ Markdown",
+    "weaveFailed": "Не удалось собрать дерево в Markdown"
+  }
+}

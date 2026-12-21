@@ -17,9 +17,8 @@ import { useNodeWikiLinks } from "../use-node-wikilinks";
 import { useSpaceTiptapEditor } from "../use-space-tiptap-editor";
 import { useSpaceTiptapImageDrop } from "../use-space-tiptap-image-drop";
 import { useSpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
+import SpaceDocumentMindMap from "./mind-map/SpaceDocumentMindMap.vue";
 import SpaceDocumentBacklinks from "./SpaceDocumentBacklinks.vue";
-import SpaceDocumentMindMap from "./SpaceDocumentMindMap.vue";
-import SpaceDocumentRadialMap from "./SpaceDocumentRadialMap.vue";
 import SpaceDocumentSource from "./SpaceDocumentSource.vue";
 import SpaceTiptapHeader from "./SpaceTiptapHeader.vue";
 import SpaceTiptapOverlays from "./SpaceTiptapOverlays.vue";
@@ -76,16 +75,7 @@ const surface = useSpaceTiptapSurface({
   onFind: () => header.value?.showSearch(),
   onFocusOutline: () => viewportOverlays.value?.focusOutline(),
 });
-const {
-  showToolbar,
-  fullWidth,
-  viewMode,
-  radialMapOpen,
-  sourceMode,
-  sourceDraft,
-  readOnly,
-  titlePlaceholder,
-} = surface;
+const { showToolbar, fullWidth, viewMode, sourceMode, sourceDraft, readOnly, titlePlaceholder } = surface;
 slashController.attachCallbacks(createSpaceSlashCallbacks(() => doc.editor.value, writing, openMath));
 wikilinkController.attachCallbacks({
   getNodes: () => store.nodes,
@@ -139,7 +129,6 @@ const switchToDocument = (index?: number) => {
       @toggle-toolbar="showToolbar = !showToolbar"
       @toggle-full-width="fullWidth = !fullWidth"
       @set-view-mode="surface.setViewMode"
-      @open-radial-map="radialMapOpen = true"
       @toggle-source-mode="surface.toggleSourceMode"
       @export-markdown="surface.exportMarkdown"
       @jump-to-backlinks="backlinksPanel?.revealBacklinks()"
@@ -169,7 +158,6 @@ const switchToDocument = (index?: number) => {
         :read-only="readOnly"
         :citations="doc.groundedCitations.value ?? []"
         @switch-to-document="switchToDocument"
-        @open-radial-map="radialMapOpen = true"
         @persist="void surface.persistDocument()"
       />
       <div
@@ -253,15 +241,6 @@ const switchToDocument = (index?: number) => {
         @reveal-heading="doc.revealHeading"
       />
     </SpaceDocumentSource>
-    <SpaceDocumentRadialMap
-      v-if="radialMapOpen"
-      v-model:open="radialMapOpen"
-      :node="doc.editorNode.value"
-      :markdown="surface.readLiveMarkdown()"
-      :backlinks="nodeWikiLinks.backlinks.value"
-      :unresolved-backlinks="nodeWikiLinks.unresolvedBacklinks.value"
-      @navigate="openWikiLinkPeek"
-    />
   </section>
 </template>
 

@@ -145,26 +145,26 @@ export function useSpaceCommands({ sidebar, rightSidebar }: WorkspaceCommandCont
       ? [
           {
             id: "spaces.branch-child",
-            title: t("spaces.treeProjection.canvas.addChildBranch"),
+            title: t("spaces.mindMap.canvas.addChildBranch"),
             shortcut: "Tab",
             category: "canvas",
             run: async () => {
               const created = await branchCanvasNode(store, singleSemanticNode, {
                 mode: "child",
-                defaultTitle: t("spaces.treeProjection.canvas.newBranchTitle"),
+                defaultTitle: t("spaces.mindMap.newBranchTitle"),
               });
               if (created) getCanvasEditorSession().selectNodes([created.id]);
             },
           },
           {
             id: "spaces.branch-sibling",
-            title: t("spaces.treeProjection.canvas.addSiblingBranch"),
+            title: t("spaces.mindMap.canvas.addSiblingBranch"),
             shortcut: "Shift+Enter",
             category: "canvas",
             run: async () => {
               const created = await branchCanvasNode(store, singleSemanticNode, {
                 mode: "sibling",
-                defaultTitle: t("spaces.treeProjection.canvas.newBranchTitle"),
+                defaultTitle: t("spaces.mindMap.newBranchTitle"),
               });
               if (created) getCanvasEditorSession().selectNodes([created.id]);
             },

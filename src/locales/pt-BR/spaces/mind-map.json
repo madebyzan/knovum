@@ -1,0 +1,37 @@
+{
+  "viewToggle": {
+    "label": "Modo de visualização do editor",
+    "document": "Documento",
+    "mindMap": "Mapa mental"
+  },
+  "newBranchTitle": "Novo ramo",
+  "badges": {
+    "citations": "{count} citação | {count} citações",
+    "stale": "{count} desatualizada | {count} desatualizadas"
+  },
+  "actions": {
+    "addChild": "Adicionar sub-ramo",
+    "addSibling": "Adicionar ramo irmão",
+    "openInDocument": "Abrir no documento",
+    "extractBranch": "Extrair para a tela"
+  },
+  "hud": {
+    "switchToTree": "Alternar para árvore lógica",
+    "switchToMindMap": "Alternar para mapa mental",
+    "expandAll": "Expandir tudo",
+    "collapseOverview": "Recolher para visão geral",
+    "fitView": "Ajustar à tela",
+    "exportSvg": "Exportar SVG"
+  },
+  "feedback": {
+    "extractedBranch": "“{title}” extraído para a tela",
+    "extractFailed": "Não foi possível extrair o ramo para a tela"
+  },
+  "canvas": {
+    "addChildBranch": "Adicionar sub-ramo",
+    "addSiblingBranch": "Adicionar ramo irmão",
+    "weaveToMarkdown": "Tecer árvore em Markdown",
+    "wovenToMarkdown": "Árvore da tela tecida em um documento Markdown",
+    "weaveFailed": "Não foi possível tecer a árvore em Markdown"
+  }
+}

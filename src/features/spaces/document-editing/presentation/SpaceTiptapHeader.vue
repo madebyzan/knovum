@@ -9,7 +9,6 @@ import {
   Link2,
   MessageSquareQuote,
   MoreHorizontal,
-  Network,
 } from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
 import { computed, useTemplateRef } from "vue";
@@ -46,7 +45,6 @@ const emit = defineEmits<{
   toggleToolbar: [];
   toggleFullWidth: [];
   setViewMode: [mode: "document" | "mind-map"];
-  openRadialMap: [];
   toggleSourceMode: [];
   exportMarkdown: [];
   jumpToBacklinks: [];
@@ -84,7 +82,7 @@ defineExpose({
     <div class="flex shrink-0 items-center gap-2">
       <div
         role="tablist"
-        :aria-label="t('spaces.treeProjection.viewToggle.label')"
+        :aria-label="t('spaces.mindMap.viewToggle.label')"
         class="inline-flex h-6 items-center rounded-md bg-surface-control p-0.5"
       >
         <button
@@ -101,7 +99,7 @@ defineExpose({
           @click="emit('setViewMode', 'document')"
         >
           <FileText class="size-3" :stroke-width="1.6" />
-          <span>{{ t("spaces.treeProjection.viewToggle.document") }}</span>
+          <span>{{ t("spaces.mindMap.viewToggle.document") }}</span>
         </button>
         <button
           type="button"
@@ -117,7 +115,7 @@ defineExpose({
           @click="emit('setViewMode', 'mind-map')"
         >
           <GitBranch class="size-3" :stroke-width="1.6" />
-          <span>{{ t("spaces.treeProjection.viewToggle.mindMap") }}</span>
+          <span>{{ t("spaces.mindMap.viewToggle.mindMap") }}</span>
         </button>
       </div>
       <button
@@ -177,10 +175,6 @@ defineExpose({
           <span class="min-w-0 flex-1">{{
             sourceMode ? t("spaces.richtext.modes.rich") : t("spaces.richtext.modes.source")
           }}</span>
-        </UiDropdownMenuItem>
-        <UiDropdownMenuItem @select="emit('openRadialMap')">
-          <Network class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
-          <span class="min-w-0 flex-1">{{ t("spaces.treeProjection.radial.title") }}</span>
         </UiDropdownMenuItem>
         <UiSeparator class="my-1" />
         <UiDropdownMenuItem @select="emit('exportMarkdown')">

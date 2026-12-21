@@ -79,7 +79,6 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
   const showToolbar = shallowRef(initialPrefs.showToolbar);
   const fullWidth = shallowRef(initialPrefs.fullWidth);
   const viewMode = shallowRef<"document" | "mind-map">("document");
-  const radialMapOpen = shallowRef(false);
   const sourceMode = shallowRef(false);
   const sourceDraft = shallowRef("");
   let sourceSnapshot = "";
@@ -95,12 +94,6 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
       options.writing.discard();
     }
     viewMode.value = nextMode;
-  }
-
-  function readLiveMarkdown(): string {
-    const instance = toValue(doc.editor);
-    if (!instance || instance.isDestroyed) return "";
-    return cleanSerializedMarkdown(unescapeCitationMarkers(instance.getMarkdown()));
   }
 
   watch([showToolbar, fullWidth], ([toolbar, wide]) => {
@@ -219,13 +212,11 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
     showToolbar,
     fullWidth,
     viewMode,
-    radialMapOpen,
     sourceMode,
     sourceDraft,
     readOnly,
     titlePlaceholder,
     setViewMode,
-    readLiveMarkdown,
     toggleSourceMode,
     persistDocument,
     askInChat,

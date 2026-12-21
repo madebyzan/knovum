@@ -1,5 +1,4 @@
 import type { RelationKind } from "../../../../shared/contracts/generated/spaces/RelationKind";
-import type { TreeProjectionTone } from "../../../../shared/ui/tree-projection-geometry";
 import {
   SYSTEM_OBJECT_TYPE_IDS,
   SYSTEM_OBJECT_TYPES,
@@ -7,9 +6,7 @@ import {
 } from "../knowledge/object-types";
 import { isSpaceSemanticNode } from "../knowledge/semantic-node";
 import type { SpaceCanvasNode } from "../nodes/canvas-node";
-import type { SpaceNodePayload } from "../nodes/node-payload";
 import { isSymmetricRelationKind, type SpaceRelation } from "../relations/relation";
-import type { MarkdownTreeBranch, MarkdownTreeDocument } from "./markdown-tree-parser";
 
 export interface CanvasSubtreeBranch {
   readonly node: SpaceCanvasNode;
@@ -18,32 +15,8 @@ export interface CanvasSubtreeBranch {
   readonly children: readonly CanvasSubtreeBranch[];
 }
 
-export interface CanvasSubtreeStats {
-  readonly descendantCount: number;
-  readonly evidenceCount: number;
-  readonly contestedCount: number;
-}
-
-export interface PlannedCanvasBranchNode {
-  readonly tempId: string;
-  readonly parentTempId?: string | undefined;
-  readonly relationKind: RelationKind;
-  readonly payload: SpaceNodePayload;
-  readonly position: { readonly x: number; readonly y: number };
-}
-
 export const CANVAS_TREE_HORIZONTAL_STEP_PX = 340;
 export const CANVAS_TREE_VERTICAL_STEP_PX = 180;
-
-export function relationToneForKind(
-  kind: RelationKind,
-  status?: SpaceRelation["status"],
-): TreeProjectionTone {
-  if (status === "contested") return "warning";
-  if (kind === "contradicts") return "danger";
-  if (kind === "supports" || kind === "answers") return "success";
-  return "neutral";
-}
 
 function collectOutgoingNeighbors(
   nodeId: string,
@@ -92,37 +65,6 @@ export function extractCanvasSubtree(
   };
 
   return buildBranch(rootNode, 0);
-}
-
-function isContestedBranch(branch: CanvasSubtreeBranch): boolean {
-  return (
-    branch.relationStatus === "contested" ||
-    branch.relationKind === "contradicts" ||
-    (branch.node.data.kind === "object" && branch.node.data.status === "contested")
-  );
-}
-
-export function summarizeCanvasSubtree(branch: CanvasSubtreeBranch): CanvasSubtreeStats {
-  let descendantCount = 0;
-  let evidenceCount = 0;
-  let contestedCount = 0;
-
-  const walk = (current: CanvasSubtreeBranch) => {
-    for (const child of current.children) {
-      descendantCount += 1;
-      if (
-        child.node.data.kind === "object" &&
-        child.node.data.objectTypeId === SYSTEM_OBJECT_TYPE_IDS.evidence
-      ) {
-        evidenceCount += 1;
-      }
-      if (isContestedBranch(child)) contestedCount += 1;
-      walk(child);
-    }
-  };
-
-  walk(branch);
-  return { descendantCount, evidenceCount, contestedCount };
 }
 
 function extractObjectBodyText(
@@ -203,64 +145,4 @@ export function canvasSubtreeToMarkdown(root: CanvasSubtreeBranch): {
       .replace(/\n{3,}/gu, "\n\n")
       .trim(),
   };
-}
-
-function countMarkdownLeafSlots(branch: MarkdownTreeBranch): number {
-  if (!branch.children.length) return 1;
-  return branch.children.reduce((sum, child) => sum + countMarkdownLeafSlots(child), 0);
-}
-
-export function markdownTreeToCanvasPlan(
-  doc: MarkdownTreeDocument,
-  anchorOrigin: { readonly x: number; readonly y: number },
-): readonly PlannedCanvasBranchNode[] {
-  const planned: PlannedCanvasBranchNode[] = [];
-  const rootId = "plan-root";
-  const totalSlots = Math.max(
-    1,
-    doc.branches.reduce((sum, branch) => sum + countMarkdownLeafSlots(branch), 0),
-  );
-  planned.push({
-    tempId: rootId,
-    relationKind: "derives-from",
-    payload: { kind: "markdown", title: doc.title, text: doc.preamble },
-    position: {
-      x: Math.round(anchorOrigin.x),
-      y: Math.round(anchorOrigin.y + ((totalSlots - 1) * CANVAS_TREE_VERTICAL_STEP_PX) / 2),
-    },
-  });
-
-  let counter = 0;
-  const placeBranch = (
-    branch: MarkdownTreeBranch,
-    parentTempId: string,
-    depth: number,
-    slotStart: number,
-  ) => {
-    const slots = countMarkdownLeafSlots(branch);
-    const tempId = `plan-node-${counter}`;
-    counter += 1;
-    planned.push({
-      tempId,
-      parentTempId,
-      relationKind: "derives-from",
-      payload: { kind: "markdown", title: branch.title, text: branch.body },
-      position: {
-        x: Math.round(anchorOrigin.x + depth * CANVAS_TREE_HORIZONTAL_STEP_PX),
-        y: Math.round(anchorOrigin.y + (slotStart + (slots - 1) / 2) * CANVAS_TREE_VERTICAL_STEP_PX),
-      },
-    });
-    let childSlot = slotStart;
-    for (const child of branch.children) {
-      placeBranch(child, tempId, depth + 1, childSlot);
-      childSlot += countMarkdownLeafSlots(child);
-    }
-  };
-
-  let cursorSlot = 0;
-  for (const branch of doc.branches) {
-    placeBranch(branch, rootId, 1, cursorSlot);
-    cursorSlot += countMarkdownLeafSlots(branch);
-  }
-  return planned;
 }

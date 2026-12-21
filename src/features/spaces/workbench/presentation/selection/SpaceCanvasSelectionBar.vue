@@ -7,7 +7,6 @@ import type {
   CreationIntentId,
 } from "../../../actions/catalog/creation-intent-definitions";
 import type { NodeSpeechOperation } from "../../../speech/studio/presentation/node-speech-operations";
-import SpaceCanvasLineageDialog from "../SpaceCanvasLineageDialog.vue";
 import SpaceCanvasImageActionBar from "./SpaceCanvasImageActionBar.vue";
 import SpaceCanvasMultiSelectionBar from "./SpaceCanvasMultiSelectionBar.vue";
 import SpaceCanvasNodeActionBar from "./SpaceCanvasNodeActionBar.vue";
@@ -69,11 +68,5 @@ const singleSection = computed(
     :derivations="derivations"
     :available-width="availableWidth"
     @invoke-derivation="emit('invokeDerivation', $event)"
-  />
-  <SpaceCanvasLineageDialog
-    v-if="actions.lineageOpen.value"
-    v-model:open="actions.lineageOpen.value"
-    :focus-node-id="actions.lineageNodeId.value"
-    @focus-node="actions.focusLineageNode"
   />
 </template>
