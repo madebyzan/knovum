@@ -48,6 +48,14 @@ pub(super) fn is_focused(expected: &InsertionTarget) -> bool {
         .is_ok_and(|current| current.hwnd == expected.hwnd && current.pid == expected.pid)
 }
 
+pub(super) const fn direct_paste_available() -> bool {
+    true
+}
+
+pub(super) const fn clipboard_only_message() -> &'static str {
+    "Direct dictation insertion is unavailable; the text was copied to the clipboard for manual paste"
+}
+
 pub(super) const fn has_permission() -> bool {
     true
 }

@@ -44,6 +44,14 @@ pub(super) fn is_focused(expected: &InsertionTarget) -> bool {
         .is_ok_and(|current| current.pid == expected.pid && current.bundle_id == expected.bundle_id)
 }
 
+pub(super) const fn direct_paste_available() -> bool {
+    true
+}
+
+pub(super) const fn clipboard_only_message() -> &'static str {
+    "Direct dictation insertion is unavailable; the text was copied to the clipboard for manual paste"
+}
+
 pub(super) fn has_permission() -> bool {
     unsafe { AXIsProcessTrusted() != 0 }
 }

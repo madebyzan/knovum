@@ -30,6 +30,7 @@ pub(crate) fn save_owned(
     cancellation: &CancellationToken,
     claim_path: &mut dyn FnMut(&Path) -> Result<(), String>,
     render_pdf_cover: &dyn Fn(&Path) -> Result<Vec<u8>, String>,
+    ffmpeg: Option<&Path>,
 ) -> Result<(), String> {
     if is_pdf(source) {
         match save_pdf_cover(source, target, cancellation, claim_path, render_pdf_cover) {
@@ -38,7 +39,7 @@ pub(crate) fn save_owned(
             Err(_) => {}
         }
     }
-    save_platform(source, target, cancellation, claim_path)
+    save_platform(source, target, cancellation, claim_path, ffmpeg)
 }
 
 #[cfg(target_os = "macos")]
@@ -47,6 +48,7 @@ fn save_platform(
     target: &Path,
     cancellation: &CancellationToken,
     claim_path: &mut dyn FnMut(&Path) -> Result<(), String>,
+    _ffmpeg: Option<&Path>,
 ) -> Result<(), String> {
     macos::save(source, target, cancellation, claim_path)
 }
@@ -57,6 +59,7 @@ fn save_platform(
     target: &Path,
     cancellation: &CancellationToken,
     claim_path: &mut dyn FnMut(&Path) -> Result<(), String>,
+    _ffmpeg: Option<&Path>,
 ) -> Result<(), String> {
     windows::save(source, target, cancellation, claim_path)
 }
@@ -67,8 +70,9 @@ fn save_platform(
     target: &Path,
     cancellation: &CancellationToken,
     claim_path: &mut dyn FnMut(&Path) -> Result<(), String>,
+    ffmpeg: Option<&Path>,
 ) -> Result<(), String> {
-    linux::save(source, target, cancellation, claim_path)
+    linux::save(source, target, cancellation, claim_path, ffmpeg)
 }
 
 fn is_pdf(path: &Path) -> bool {

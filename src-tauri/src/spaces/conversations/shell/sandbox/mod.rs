@@ -22,7 +22,7 @@ use super::{
     SandboxBoundaries,
 };
 
-pub(super) use os::{CONFINED, INHERITED, SHELL, SYSTEM};
+pub(super) use os::{confined, INHERITED, SHELL, SYSTEM};
 
 /// Runs `command_line` in `workspace` until it exits or `timeout` passes. Every process it started
 /// ends with it — a background process too, which would otherwise hold the output open.

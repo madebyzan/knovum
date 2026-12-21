@@ -41,39 +41,36 @@ pub(super) fn capture_target() -> Result<InsertionTarget, String> {
 
 pub(super) fn is_focused(expected: &InsertionTarget) -> bool {
     match expected.backend {
-        Backend::Wayland => {
-            std::env::var("WAYLAND_DISPLAY").is_ok_and(|display| display == expected.identity)
-        }
+        Backend::Wayland => false,
         Backend::X11 => run_text("xdotool", &["getactivewindow"])
             .is_ok_and(|window_id| window_id == expected.identity),
     }
 }
 
-pub(super) fn has_permission() -> bool {
-    match std::env::var_os("WAYLAND_DISPLAY") {
-        Some(_) => command_available("wtype"),
-        None => command_available("xdotool"),
+pub(super) fn direct_paste_available() -> bool {
+    std::env::var_os("WAYLAND_DISPLAY").is_none() && command_available("xdotool")
+}
+
+pub(super) fn clipboard_only_message() -> &'static str {
+    if std::env::var_os("WAYLAND_DISPLAY").is_some() {
+        "Wayland does not expose a reliable focused-window input API for dictation; the text was copied to the clipboard for manual paste"
+    } else {
+        "xdotool is unavailable for direct dictation insertion; the text was copied to the clipboard for manual paste"
     }
+}
+
+pub(super) fn has_permission() -> bool {
+    command_available("xdotool")
 }
 
 pub(super) fn permission_message() -> &'static str {
-    if std::env::var_os("WAYLAND_DISPLAY").is_some() {
-        "Knovum needs wtype installed to insert text on Wayland"
-    } else {
-        "Knovum needs xdotool installed to insert text on X11"
-    }
+    "Knovum needs xdotool installed to insert text on X11"
 }
 
 pub(super) fn paste() -> Result<(), PasteError> {
-    let result = if std::env::var_os("WAYLAND_DISPLAY").is_some() {
-        Command::new("wtype")
-            .args(["-M", "ctrl", "v", "-m", "ctrl"])
-            .status()
-    } else {
-        Command::new("xdotool")
-            .args(["key", "--clearmodifiers", "ctrl+v"])
-            .status()
-    };
+    let result = Command::new("xdotool")
+        .args(["key", "--clearmodifiers", "ctrl+v"])
+        .status();
     match result {
         Ok(status) if status.success() => Ok(()),
         Ok(status) => Err(PasteError::failed(format!(

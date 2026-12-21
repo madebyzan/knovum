@@ -10,6 +10,8 @@ const SOFT_SYNC_DRIFT_S = 0.06;
 const SEEK_COOLDOWN_MS = 500;
 /** Seek tolerance while paused so identical frames do not re-trigger hardware seeks. */
 const PAUSED_SEEK_EPSILON_S = 0.012;
+/** Maximum asset size that the Linux range-workaround may buffer in browser memory. */
+const MAX_BUFFERED_FALLBACK_BYTES = 256 * 1024 * 1024;
 
 function isAssetUrl(url: string): boolean {
   return (
@@ -110,7 +112,14 @@ export function createFrameFeed(
     try {
       const response = await fetch(url);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const contentLength = Number(response.headers.get("content-length"));
+      if (Number.isFinite(contentLength) && contentLength > MAX_BUFFERED_FALLBACK_BYTES) {
+        throw new Error("Video is too large for the buffered Linux playback fallback");
+      }
       const blob = await response.blob();
+      if (blob.size > MAX_BUFFERED_FALLBACK_BYTES) {
+        throw new Error("Video is too large for the buffered Linux playback fallback");
+      }
       fallbackObjectUrl = URL.createObjectURL(blob);
       video.src = fallbackObjectUrl;
       video.load();

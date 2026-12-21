@@ -28,6 +28,13 @@ impl InsertionDecision {
         }
     }
 
+    fn inserted_with_message(message: impl Into<String>) -> Self {
+        Self {
+            outcome: InsertionOutcome::Inserted,
+            message: Some(message.into()),
+        }
+    }
+
     fn rejected(outcome: InsertionOutcome, message: impl Into<String>) -> Self {
         Self {
             outcome,
@@ -79,6 +86,12 @@ pub(crate) fn insert(target: &InsertionTarget, text: &str) -> InsertionDecision 
             InsertionOutcome::NotAttempted,
             "The transcription did not contain insertable text",
         );
+    }
+    if !platform::direct_paste_available() {
+        return match clipboard::write_text(text.to_owned()) {
+            Ok(()) => InsertionDecision::inserted_with_message(platform::clipboard_only_message()),
+            Err(error) => InsertionDecision::rejected(InsertionOutcome::Failed, error),
+        };
     }
     if !platform::has_permission() {
         return InsertionDecision::rejected(

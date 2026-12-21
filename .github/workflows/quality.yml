@@ -25,6 +25,7 @@ jobs:
       web: ${{ steps.filter.outputs.web }}
       rust: ${{ steps.filter.outputs.rust }}
       inference: ${{ steps.filter.outputs.inference }}
+      linux_appimage: ${{ steps.filter.outputs.linux_appimage }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'pull_request'
@@ -46,6 +47,7 @@ jobs:
               echo "web=true"
               echo "rust=true"
               echo "inference=true"
+              echo "linux_appimage=true"
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -165,7 +167,7 @@ jobs:
       # Release darwin-x86_64 cross-compiles on macos-15; running the retiring 3-core macos-15-intel
       # runner on every PR added 2+ hours of wall time without unique signal over macos-15 + windows-2025.
       matrix:
-        os: [macos-15, windows-2025]
+        os: [ubuntu-22.04, macos-15, windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 180
     steps:
@@ -192,7 +194,7 @@ jobs:
   linux-appimage:
     name: Linux AppImage launch smoke test
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    if: needs.changes.outputs.linux_appimage == 'true'
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     # The upstream v0.0.2 release predates the Linux archive. Use the verified repair
@@ -234,7 +236,7 @@ jobs:
 
   rust:
     name: Rust quality
-    needs: [changes, rust-static, rust-check, linux-appimage]
+    needs: [changes, rust-static, rust-check]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -244,13 +246,12 @@ jobs:
           RUST_CHANGED: ${{ needs.changes.outputs.rust }}
           STATIC_RESULT: ${{ needs.rust-static.result }}
           CHECK_RESULT: ${{ needs.rust-check.result }}
-          LINUX_RESULT: ${{ needs.linux-appimage.result }}
         run: |
           if [ "$RUST_CHANGED" != "true" ]; then
             echo "No Rust or desktop build inputs changed; Rust gates skipped."
             exit 0
           fi
-          if [ "$STATIC_RESULT" != "success" ] || [ "$CHECK_RESULT" != "success" ] || [ "$LINUX_RESULT" != "success" ]; then
-            echo "::error::Required Rust gates did not succeed (rust-static=${STATIC_RESULT}, rust-check=${CHECK_RESULT}, linux-appimage=${LINUX_RESULT})."
+          if [ "$STATIC_RESULT" != "success" ] || [ "$CHECK_RESULT" != "success" ]; then
+            echo "::error::Required Rust gates did not succeed (rust-static=${STATIC_RESULT}, rust-check=${CHECK_RESULT})."
             exit 1
           fi

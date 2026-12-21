@@ -1,11 +1,14 @@
-use std::path::Path;
+use std::{
+    path::Path,
+    process::{Command as BlockingCommand, Stdio},
+    sync::OnceLock,
+};
 
 use tokio::process::{Child, Command};
 
 use super::super::SandboxBoundaries;
 use crate::foundation::subprocess::process_tree::ProcessTree;
 
-pub(in super::super) const CONFINED: bool = true;
 pub(in super::super) const SYSTEM: &str = "Linux";
 pub(in super::super) const SHELL: &str = "sh";
 
@@ -15,11 +18,48 @@ pub(in super::super) const INHERITED: &[&str] = &[
     "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR", "TZ",
 ];
 
+pub(in super::super) fn confined() -> bool {
+    static AVAILABLE: OnceLock<bool> = OnceLock::new();
+    *AVAILABLE.get_or_init(|| {
+        let mut args = Vec::new();
+        for path in ["/usr", "/bin", "/lib", "/lib64", "/etc"] {
+            if Path::new(path).exists() {
+                args.extend(["--ro-bind", path, path]);
+            }
+        }
+        args.extend([
+            "--die-with-parent",
+            "--new-session",
+            "--unshare-net",
+            "--unshare-pid",
+            "--as-pid-1",
+            "--proc",
+            "/proc",
+            "--dev",
+            "/dev",
+            "--tmpfs",
+            "/tmp",
+            "/usr/bin/true",
+        ]);
+        BlockingCommand::new("bwrap")
+            .args(args)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .is_ok_and(|status| status.success())
+    })
+}
+
 pub(super) fn shell(
     workspace: &Path,
     _boundaries: &SandboxBoundaries,
     command_line: &str,
 ) -> Result<Command, String> {
+    if !confined() {
+        let mut command = Command::new("/bin/sh");
+        command.args(["-c", command_line]);
+        return Ok(command);
+    }
     let mut command = Command::new("bwrap");
     for path in ["/usr", "/bin", "/lib", "/lib64", "/etc"] {
         if Path::new(path).exists() {

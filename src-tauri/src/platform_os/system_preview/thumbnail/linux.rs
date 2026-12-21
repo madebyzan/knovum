@@ -9,13 +9,14 @@ pub(super) fn save(
     target: &Path,
     cancellation: &CancellationToken,
     claim_path: &mut dyn FnMut(&Path) -> Result<(), String>,
+    ffmpeg: Option<&Path>,
 ) -> Result<(), String> {
     ensure_not_cancelled(cancellation)?;
     let partial = claim_output_paths(target, claim_path)?;
     let result = if is_video(source) {
-        render_video(source, &partial)
+        render_video(source, &partial, ffmpeg)
     } else if is_audio(source) {
-        render_audio(source, &partial)
+        render_audio(source, &partial, ffmpeg)
     } else {
         render_image(source, &partial)
     }
@@ -27,8 +28,10 @@ pub(super) fn save(
     result
 }
 
-fn render_audio(source: &Path, target: &Path) -> Result<(), String> {
-    let output = Command::new("ffmpeg")
+fn render_audio(source: &Path, target: &Path, ffmpeg: Option<&Path>) -> Result<(), String> {
+    let ffmpeg = ffmpeg
+        .ok_or_else(|| "Bundled FFmpeg is unavailable for Linux audio thumbnails".to_owned())?;
+    let output = Command::new(ffmpeg)
         .args(["-hide_banner", "-loglevel", "error", "-y", "-i"])
         .arg(source)
         .args([
@@ -59,8 +62,10 @@ fn render_image(source: &Path, target: &Path) -> Result<(), String> {
         .map_err(|error| format!("Linux thumbnail could not encode image: {error}"))
 }
 
-fn render_video(source: &Path, target: &Path) -> Result<(), String> {
-    let output = Command::new("ffmpeg")
+fn render_video(source: &Path, target: &Path, ffmpeg: Option<&Path>) -> Result<(), String> {
+    let ffmpeg = ffmpeg
+        .ok_or_else(|| "Bundled FFmpeg is unavailable for Linux video thumbnails".to_owned())?;
+    let output = Command::new(ffmpeg)
         .args(["-hide_banner", "-loglevel", "error", "-y", "-ss", "0", "-i"])
         .arg(source)
         .args([

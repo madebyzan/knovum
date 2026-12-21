@@ -64,7 +64,9 @@ impl Renderer {
             .arg(&self.source)
             .arg(&prefix)
             .output()
-            .map_err(|error| format!("failed to launch pdftoppm: {error}"))?;
+            .map_err(|error| {
+                format!("Linux PDF rendering requires poppler-utils (pdftoppm): {error}")
+            })?;
         if !output.status.success() {
             let stderr = String::from_utf8_lossy(&output.stderr);
             return Err(format!("pdftoppm failed: {}", stderr.trim()));
@@ -110,7 +112,9 @@ fn page_size(source: &Path, page: u32) -> Result<(f64, f64), String> {
         .args(["-f", &page.to_string(), "-l", &page.to_string()])
         .arg(source)
         .output()
-        .map_err(|error| format!("failed to launch pdfinfo: {error}"))?;
+        .map_err(|error| {
+            format!("Linux PDF rendering requires poppler-utils (pdfinfo): {error}")
+        })?;
     if !output.status.success() {
         return Err(format!(
             "pdfinfo failed: {}",

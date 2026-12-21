@@ -6,7 +6,9 @@ use tokio::process::{Child, Command};
 use super::super::SandboxBoundaries;
 use crate::foundation::subprocess::{process_tree::ProcessTree, windows_job::WindowsJob};
 
-pub(in super::super) const CONFINED: bool = false;
+pub(in super::super) const fn confined() -> bool {
+    false
+}
 pub(in super::super) const SYSTEM: &str = "Windows";
 pub(in super::super) const SHELL: &str = "Windows PowerShell 5.1, not bash or cmd: write PowerShell — cmdlets such as Get-ChildItem, Get-Content and Select-String, `$env:NAME` for environment variables, and `;` between statements";
 

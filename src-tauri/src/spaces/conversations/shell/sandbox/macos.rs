@@ -5,7 +5,9 @@ use tokio::process::{Child, Command};
 use super::super::SandboxBoundaries;
 use crate::foundation::subprocess::process_tree::ProcessTree;
 
-pub(in super::super) const CONFINED: bool = true;
+pub(in super::super) const fn confined() -> bool {
+    true
+}
 pub(in super::super) const SYSTEM: &str = "macOS";
 pub(in super::super) const SHELL: &str = "zsh";
 

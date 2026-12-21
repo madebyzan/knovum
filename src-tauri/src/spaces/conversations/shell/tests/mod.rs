@@ -95,7 +95,7 @@ fn a_command_needs_a_command_line_and_a_bounded_timeout() {
 
 #[test]
 fn only_a_confined_command_runs_without_the_users_approval() {
-    let expected = if cfg!(any(target_os = "macos", target_os = "linux")) {
+    let expected = if super::sandbox::confined() {
         knovum_extensions::contracts::McpToolPolicy::Allow
     } else {
         knovum_extensions::contracts::McpToolPolicy::Confirm

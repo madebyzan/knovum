@@ -86,12 +86,27 @@ const INFERENCE_ENTRIES = [
   SHARED_QUALITY_WORKFLOW,
 ];
 
+const LINUX_APPIMAGE_ENTRIES = [
+  SHARED_QUALITY_WORKFLOW,
+  ".github/workflows/platform-check.yml",
+  ".github/actions/setup-rust-build",
+  "src-tauri/tauri.conf.json",
+  "src-tauri/build.rs",
+  "src-tauri/Cargo.toml",
+  "src-tauri/Cargo.lock",
+  "scripts/desktop",
+  "scripts/release",
+  "package.json",
+  "pnpm-lock.yaml",
+  DESKTOP_RELEASE_WORKFLOW,
+];
+
 function matchesWebConfig(filePath) {
   return /^tsconfig[^/]*\.json$/u.test(filePath) || /^README(?:\.[^/]+)?\.md$/u.test(filePath);
 }
 
 export function classifyChangedFiles(files) {
-  const result = { python: false, web: false, rust: false, inference: false };
+  const result = { python: false, web: false, rust: false, inference: false, linux_appimage: false };
   for (const rawPath of files) {
     const filePath = normalizePath(rawPath);
     if (!filePath) continue;
@@ -99,6 +114,7 @@ export function classifyChangedFiles(files) {
     if (matchesAny(filePath, WEB_ENTRIES) || matchesWebConfig(filePath)) result.web = true;
     if (matchesAny(filePath, RUST_ENTRIES)) result.rust = true;
     if (matchesAny(filePath, INFERENCE_ENTRIES)) result.inference = true;
+    if (matchesAny(filePath, LINUX_APPIMAGE_ENTRIES)) result.linux_appimage = true;
   }
   return result;
 }
@@ -121,6 +137,7 @@ function writeOutputs(result, githubOutputPath) {
     `web=${result.web}`,
     `rust=${result.rust}`,
     `inference=${result.inference}`,
+    `linux_appimage=${result.linux_appimage}`,
   ];
   if (githubOutputPath) {
     appendFileSync(githubOutputPath, `${lines.join("\n")}\n`, "utf8");
@@ -140,7 +157,10 @@ function runCli() {
   });
   const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
   if (values.all) {
-    writeOutputs({ python: true, web: true, rust: true, inference: true }, values["github-output"]);
+    writeOutputs(
+      { python: true, web: true, rust: true, inference: true, linux_appimage: true },
+      values["github-output"],
+    );
     return;
   }
   if (!values.base || !values.head) {
