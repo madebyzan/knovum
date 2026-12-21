@@ -86,3 +86,41 @@ it("shows inbox recording status and stays silent when voice note saves to inbox
   await flushPromises();
   expect(wrapper.find('[role="status"]').exists()).toBe(false);
 });
+
+it("dismisses empty capture failures quietly instead of opening an empty transcript dialog", async () => {
+  const state = shallowRef<DictationSnapshot>({
+    phase: "recording",
+    deliveryMode: "capture_to_inbox",
+    resources: null,
+    sessionId: "voice-empty-1",
+    startedAt: 1,
+    targetApplicationName: "Knovum",
+    text: null,
+    language: null,
+    insertion: null,
+    capturedNodeId: null,
+    errorCode: null,
+    errorMessage: null,
+  });
+  type Session = ReturnType<typeof useDictationSession>;
+  const dismiss = vi.fn<Session["dismiss"]>().mockResolvedValue(undefined);
+  mocks.session.mockReturnValue({
+    state: readonly(state),
+    start: vi.fn<Session["start"]>().mockResolvedValue(undefined),
+    stop: vi.fn<Session["stop"]>(),
+    cancel: vi.fn<Session["cancel"]>().mockResolvedValue(undefined),
+    dismiss,
+    copy: vi.fn<Session["copy"]>(),
+  });
+  const wrapper = mount(DictationOverlay, { global: { stubs: { UiDialog: true } } });
+  onTestFinished(() => wrapper.unmount());
+  await flushPromises();
+  state.value = {
+    ...state.value,
+    phase: "failed",
+    text: null,
+    errorCode: "audio_capture_empty",
+  };
+  await flushPromises();
+  expect(dismiss).toHaveBeenCalledOnce();
+});

@@ -6,15 +6,27 @@ import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { KnowledgeMatchResponse } from "../../../../shared/contracts/generated/spaces/KnowledgeMatchResponse";
 import type { QuickCaptureDestination } from "../../../../shared/contracts/generated/spaces/QuickCaptureDestination";
 import type { SelectOption } from "../../../../shared/ui/UiSelect.vue";
+import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
 import {
   retargetInboxTriageSuggestion,
   type InboxTriageSuggestion,
 } from "../../model/inbox-triage/triage-suggestions";
+import { isSpaceSemanticNode } from "../../model/knowledge/semantic-node";
+import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import {
   applyInboxTriageBatch,
   loadInboxTriageSuggestions,
 } from "../../session/actions/inbox-triage-actions";
 import { useSpaceStore } from "../../session/space-store";
+
+interface InboxTriageCandidate {
+  readonly nodeId: string;
+  readonly nodeTitle: string;
+  readonly nodeKind: SpaceCanvasNode["data"]["kind"];
+  readonly previewUrl: string;
+}
+
+const MAX_TRIAGE_ITEMS = 25;
 
 export function useInboxTriageSession(open: Ref<boolean>) {
   const store = useSpaceStore();
@@ -25,6 +37,22 @@ export function useInboxTriageSession(open: Ref<boolean>) {
   const destinations = ref<QuickCaptureDestination[]>([]);
   const suggestions = ref<InboxTriageSuggestion[]>([]);
   const matchesByNodeId = shallowRef<ReadonlyMap<string, KnowledgeMatchResponse>>(new Map());
+
+  const previewEntries = computed<readonly InboxTriageCandidate[]>(() =>
+    store.nodes
+      .filter(isSpaceSemanticNode)
+      .slice(0, MAX_TRIAGE_ITEMS)
+      .map((node) => ({
+        nodeId: node.id,
+        nodeTitle: node.data.title.trim() || node.id,
+        nodeKind: node.data.kind,
+        previewUrl: spaceCanvasOverviewSource(node.data),
+      })),
+  );
+
+  const previewUrlByNodeId = computed<ReadonlyMap<string, string>>(
+    () => new Map(previewEntries.value.map((entry) => [entry.nodeId, entry.previewUrl])),
+  );
 
   const destinationOptions = computed<readonly SelectOption[]>(() =>
     destinations.value.map((destination) => ({
@@ -118,6 +146,8 @@ export function useInboxTriageSession(open: Ref<boolean>) {
     filing,
     destinations,
     destinationOptions,
+    previewEntries,
+    previewUrlByNodeId,
     suggestions,
     selectedSuggestions,
     allSelected,

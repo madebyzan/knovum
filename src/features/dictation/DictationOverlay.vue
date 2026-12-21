@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { AudioLines, Mic, Square } from "@lucide/vue";
+import { X } from "@lucide/vue";
 import { computed, onMounted, onScopeDispose, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../foundation/errors/error-format";
 import { formatResourceProgressMessage } from "../../foundation/runtime/resource-progress";
-import { OVERLAY_LAYER_CLASSES } from "../../shared/ui/ui-classes";
+import { OVERLAY_LAYER_CLASSES, POPOVER_SURFACE_CLASSES } from "../../shared/ui/ui-classes";
 import UiButton from "../../shared/ui/UiButton.vue";
 import UiDialog from "../../shared/ui/UiDialog.vue";
+import UiIconButton from "../../shared/ui/UiIconButton.vue";
+import UiShimmerText from "../../shared/ui/UiShimmerText.vue";
 import { useDictationSession } from "./use-dictation-session";
 
 const { t } = useI18n();
@@ -35,31 +37,18 @@ const MESSAGE_KEY_BY_ERROR_CODE: Record<string, string> = {
 const busy = computed(() =>
   ["recording", "preparing_resources", "transcribing"].includes(session.state.value.phase),
 );
+const hasTranscriptText = computed(() => Boolean(session.state.value.text?.trim()));
 const isTranscriptDialogOpen = computed({
   get: () =>
-    session.state.value.phase === "failed" ||
-    (session.state.value.phase === "result" &&
-      session.state.value.insertion !== "inserted" &&
-      session.state.value.insertion !== "saved_to_inbox"),
+    hasTranscriptText.value &&
+    (session.state.value.phase === "failed" ||
+      (session.state.value.phase === "result" &&
+        session.state.value.insertion !== "inserted" &&
+        session.state.value.insertion !== "saved_to_inbox")),
   set: (open) => {
     if (!open) void dismiss();
   },
 });
-let lastNotifiedInboxSessionId: string | undefined;
-watch(
-  () => session.state.value,
-  (snapshot) => {
-    if (
-      snapshot.phase === "result" &&
-      snapshot.insertion === "saved_to_inbox" &&
-      snapshot.sessionId &&
-      snapshot.sessionId !== lastNotifiedInboxSessionId
-    ) {
-      lastNotifiedInboxSessionId = snapshot.sessionId;
-      toast.success(t("dictation.savedToInbox"));
-    }
-  },
-);
 const status = computed(() => {
   const { phase, deliveryMode } = session.state.value;
   if (phase === "recording") {
@@ -74,9 +63,33 @@ const transcriptDescription = computed(() => {
   const value = session.state.value;
   const key = value.errorCode ? MESSAGE_KEY_BY_ERROR_CODE[value.errorCode] : undefined;
   if (key) return t(key);
-  // An unmapped failure code must never fall through to the neutral caption: show what Rust reported.
   return (value.errorCode && value.errorMessage) || t("dictation.result.description");
 });
+
+let lastNotifiedKey: string | undefined;
+watch(
+  () => session.state.value,
+  (snapshot) => {
+    const key = `${snapshot.sessionId ?? "none"}:${snapshot.phase}:${snapshot.insertion ?? ""}:${snapshot.errorCode ?? ""}`;
+    if (key === lastNotifiedKey) return;
+    if (snapshot.phase === "result" && snapshot.insertion === "saved_to_inbox") {
+      lastNotifiedKey = key;
+      toast.success(t("dictation.savedToInbox"));
+      return;
+    }
+    const isTerminalWithoutText =
+      !snapshot.text?.trim() &&
+      (snapshot.phase === "failed" ||
+        (snapshot.phase === "result" &&
+          snapshot.insertion !== "inserted" &&
+          snapshot.insertion !== "saved_to_inbox"));
+    if (isTerminalWithoutText) {
+      lastNotifiedKey = key;
+      toast.error(transcriptDescription.value);
+      void dismiss();
+    }
+  },
+);
 
 onMounted(() => {
   void session.start().catch(reportFailure);
@@ -118,30 +131,53 @@ function reportFailure(error: unknown) {
     v-if="busy"
     :class="[
       OVERLAY_LAYER_CLASSES.dictation,
-      'fixed bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-stroke-default bg-surface-overlay px-3 py-2 shadow-dialog',
+      POPOVER_SURFACE_CLASSES,
+      'fixed bottom-5 left-1/2 flex max-w-md -translate-x-1/2 items-center gap-2.5 rounded-full py-1.5 pr-1.5 pl-3.5',
     ]"
     role="status"
     aria-live="polite"
   >
-    <Mic v-if="session.state.value.phase === 'recording'" class="size-4 text-fg-danger" />
-    <AudioLines v-else class="size-4 animate-pulse text-fg-accent" />
+    <span
+      v-if="session.state.value.phase === 'recording'"
+      class="size-2 shrink-0 animate-pulse rounded-full bg-surface-danger"
+      aria-hidden="true"
+    />
     <div class="min-w-0">
-      <p class="text-label font-medium text-fg-primary">{{ status }}</p>
+      <div class="flex items-center gap-1.5">
+        <p
+          v-if="session.state.value.phase === 'recording'"
+          class="truncate text-label font-medium text-fg-primary"
+        >
+          {{ status }}
+        </p>
+        <UiShimmerText v-else indicator="bars" class="text-label font-medium">
+          {{ status }}
+        </UiShimmerText>
+        <span
+          v-if="session.state.value.targetApplicationName"
+          class="truncate text-caption text-fg-tertiary"
+        >
+          · {{ session.state.value.targetApplicationName }}
+        </span>
+      </div>
       <p
         v-if="resourceProgress"
         data-testid="dictation-resource-progress"
-        class="text-caption text-fg-secondary"
+        class="text-caption-sm text-fg-tertiary tabular-nums"
       >
         {{ resourceProgress }}
       </p>
-      <p v-if="session.state.value.targetApplicationName" class="truncate text-caption text-fg-secondary">
-        {{ session.state.value.targetApplicationName }}
-      </p>
     </div>
-    <UiButton size="sm" variant="ghost" @click="cancel">
-      <Square class="size-3" />
-      {{ t("common.cancel") }}
-    </UiButton>
+    <UiIconButton
+      :label="t('common.cancel')"
+      tooltip
+      tooltip-side="top"
+      size="sm"
+      class="rounded-full"
+      @click="cancel"
+    >
+      <X class="size-3.5" :stroke-width="1.6" />
+    </UiIconButton>
   </div>
 
   <UiDialog
@@ -150,18 +186,14 @@ function reportFailure(error: unknown) {
     :description="transcriptDescription"
   >
     <textarea
-      v-if="session.state.value.text"
       readonly
       :aria-label="t('dictation.result.title')"
-      :value="session.state.value.text"
-      class="min-h-32 w-full resize-y rounded-lg border border-stroke-default bg-surface-canvas p-3 text-body text-fg-primary outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus"
+      :value="session.state.value.text ?? ''"
+      class="min-h-28 w-full resize-y rounded-lg border border-stroke-default bg-surface-canvas p-3 text-body leading-relaxed text-fg-primary outline-none focus-visible:border-stroke-focus"
     />
-    <p v-else class="text-body text-fg-secondary">{{ t("dictation.result.noText") }}</p>
     <template #footer>
-      <UiButton variant="ghost" @click="dismiss">{{ t("common.close") }}</UiButton>
-      <UiButton v-if="session.state.value.text" variant="primary" @click="copy">
-        {{ t("dictation.result.copy") }}
-      </UiButton>
+      <UiButton size="sm" variant="ghost" @click="dismiss">{{ t("common.close") }}</UiButton>
+      <UiButton size="sm" variant="primary" @click="copy">{{ t("dictation.result.copy") }}</UiButton>
     </template>
   </UiDialog>
 </template>
