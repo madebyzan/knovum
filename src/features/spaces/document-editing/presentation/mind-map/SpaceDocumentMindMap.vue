@@ -198,12 +198,16 @@ async function exportSvg() {
     class="mind-map-surface relative flex min-h-0 flex-1 overflow-hidden bg-surface-canvas outline-none select-none"
     @keydown="map.handleKeydown"
   >
-    <canvas
-      ref="canvasEl"
-      data-testid="markmap-canvas"
-      class="absolute inset-0 block size-full cursor-grab transition-opacity duration-150 ease-standard active:cursor-grabbing"
+    <div
+      class="absolute inset-0 transition-opacity duration-150 ease-standard"
       :class="map.hasRendered.value ? (building ? 'opacity-65' : 'opacity-100') : 'opacity-0'"
-    />
+    >
+      <canvas
+        ref="canvasEl"
+        data-testid="markmap-canvas"
+        class="block size-full cursor-grab active:cursor-grabbing"
+      />
+    </div>
 
     <div
       v-if="building && !map.hasRendered.value"

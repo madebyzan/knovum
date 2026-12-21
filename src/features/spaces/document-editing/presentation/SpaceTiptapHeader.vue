@@ -73,7 +73,11 @@ defineExpose({
 <template>
   <header
     class="relative z-20 flex h-toolbar shrink-0 items-center gap-2 border-b bg-surface-canvas px-3 transition-colors duration-100 ease-standard"
-    :class="scrolled || showInlineToolbar ? 'border-stroke-divider' : 'border-transparent'"
+    :class="
+      viewMode === 'document' && (scrolled || showInlineToolbar)
+        ? 'border-stroke-divider'
+        : 'border-transparent'
+    "
   >
     <div class="flex min-w-0 flex-1 items-center">
       <SpaceTiptapToolbar v-if="showInlineToolbar && editor" :editor="editor" class="min-w-0 flex-1" />

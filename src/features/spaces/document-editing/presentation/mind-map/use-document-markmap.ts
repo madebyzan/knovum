@@ -1,5 +1,5 @@
 import { CanvasBackend } from "@markmap/canvas";
-import type { Measurer } from "@markmap/core";
+import type { MarkmapNode, Measurer } from "@markmap/core";
 import { createCanvasMeasurer } from "@markmap/render";
 import { Markmap, type ViewOptions } from "@markmap/view";
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch, type Ref, type ShallowRef } from "vue";
@@ -50,6 +50,7 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
   const hasRendered = shallowRef(false);
 
   let markmap: Markmap | undefined;
+  let appliedRoot: MarkmapNode | undefined;
   let unsubscribers: Array<() => void> = [];
   let mounted = false;
 
@@ -112,6 +113,7 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
     if (!markmap) {
       const instance = Markmap.create(new CanvasBackend(canvas), doc.root, buildViewOptions());
       markmap = instance;
+      appliedRoot = doc.root;
       foldedCount.value = instance.foldedIds.size;
       zoomPercent.value = Math.round(instance.transform.k * 100);
       unsubscribers = [
@@ -128,6 +130,8 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
       hasRendered.value = true;
       return;
     }
+    if (appliedRoot === doc.root) return;
+    appliedRoot = doc.root;
     markmap.setTree(doc.root);
     if (selectedNodeId.value && !doc.indexById.has(selectedNodeId.value)) {
       selectedNodeId.value = undefined;
@@ -142,6 +146,7 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
 
   onBeforeUnmount(() => {
     mounted = false;
+    appliedRoot = undefined;
     for (const unsubscribe of unsubscribers) unsubscribe();
     unsubscribers = [];
     markmap?.destroy();
@@ -159,7 +164,7 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
   );
 
   watch(colorScheme, () => {
-    if (markmap && options.active.value) markmap.setOptions(buildViewOptions());
+    markmap?.setOptions(buildViewOptions());
   });
 
   watch([layoutId, themeId], () => {
@@ -171,7 +176,7 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
   function toggleOverviewDepth() {
     if (!markmap) return;
     if (foldedCount.value > 0) markmap.expandAll();
-    else markmap.foldToLevel(2);
+    else markmap.foldToLevel(options.parsed.value?.recommendedFoldLevel ?? 2);
     markmap.fit();
   }
 

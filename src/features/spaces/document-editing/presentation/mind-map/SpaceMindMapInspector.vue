@@ -72,9 +72,9 @@ const isLeafListItem = computed(
       </UiIconButton>
     </header>
 
-    <div class="relative min-h-0 flex-1 overflow-hidden">
+    <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
       <UiScrollEdgeFade surface="raised" top-class="h-3" bottom-class="h-5" />
-      <div class="max-h-[320px] overflow-y-auto px-4 py-3.5">
+      <div class="min-h-0 flex-1 overflow-y-auto px-4 py-3.5">
         <UiMarkdown
           v-if="bodyMarkdown"
           :content="bodyMarkdown"
