@@ -1,19 +1,32 @@
+pub(crate) mod coalescer;
+pub(crate) mod copy;
+mod permission;
+pub(crate) mod policy;
 mod presentation;
+mod templates;
 
 use crate::{
-    foundation::{app_error::AppError, desktop_tasks::DesktopTask},
+    foundation::{
+        app_error::{AppError, AppErrorCode},
+        desktop_tasks::{
+            DesktopTask, DesktopTaskCategory, DesktopTaskState, NotificationPermissionStatus,
+        },
+    },
     preferences::LocalePreference,
 };
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     Mutex,
 };
 use tauri::{AppHandle, Manager, Runtime};
+use tauri_plugin_opener::OpenerExt;
 
 pub(crate) struct TaskHub {
     groups: Mutex<HashMap<&'static str, BTreeMap<String, DesktopTask>>>,
     notifications: AtomicBool,
+    active_space_id: Mutex<Option<String>>,
+    coalescer: Mutex<coalescer::BatchCoalescer>,
 }
 
 impl Default for TaskHub {
@@ -21,6 +34,8 @@ impl Default for TaskHub {
         Self {
             groups: Mutex::default(),
             notifications: AtomicBool::new(false),
+            active_space_id: Mutex::default(),
+            coalescer: Mutex::default(),
         }
     }
 }
@@ -28,6 +43,7 @@ impl Default for TaskHub {
 pub(crate) fn install(app: &AppHandle) {
     crate::preferences::active_locale::install(app);
     app.manage(TaskHub::default());
+    presentation::install_click_handler(app);
 }
 
 pub(crate) fn set_locale<R: Runtime>(
@@ -45,6 +61,63 @@ pub(crate) fn enable_task_notifications<R: Runtime>(app: AppHandle<R>) {
 #[tauri::command]
 pub(crate) fn disable_task_notifications<R: Runtime>(app: AppHandle<R>) {
     set_task_notifications(&app, false);
+    if let Ok(mut coalescer) = app.state::<TaskHub>().coalescer.lock() {
+        coalescer.clear();
+    }
+}
+
+#[tauri::command]
+pub(crate) fn set_notification_active_space<R: Runtime>(
+    app: AppHandle<R>,
+    space_id: Option<String>,
+) {
+    if let Ok(mut guard) = app.state::<TaskHub>().active_space_id.lock() {
+        *guard = space_id.filter(|value| !value.is_empty());
+    }
+}
+
+#[tauri::command]
+pub(crate) async fn get_task_notification_permission(
+) -> Result<NotificationPermissionStatus, AppError> {
+    tauri::async_runtime::spawn_blocking(permission::status)
+        .await
+        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))
+}
+
+#[tauri::command]
+pub(crate) async fn request_task_notification_permission(
+) -> Result<NotificationPermissionStatus, AppError> {
+    tauri::async_runtime::spawn_blocking(permission::request)
+        .await
+        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))
+}
+
+#[tauri::command]
+pub(crate) async fn send_test_task_notification<R: Runtime>(
+    app: AppHandle<R>,
+) -> Result<(), AppError> {
+    let status = tauri::async_runtime::spawn_blocking(permission::status)
+        .await
+        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))?;
+    if status == NotificationPermissionStatus::Denied {
+        return Err(AppError::new(
+            AppErrorCode::OperationFailed,
+            "Desktop notification permission is denied in system settings",
+        ));
+    }
+    presentation::send_test(&app)
+        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error))
+}
+
+#[tauri::command]
+pub(crate) fn open_notification_settings<R: Runtime>(app: AppHandle<R>) -> Result<(), AppError> {
+    let url = permission::settings_url();
+    if url.is_empty() {
+        return Ok(());
+    }
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))
 }
 
 fn set_task_notifications<R: Runtime>(app: &AppHandle<R>, enabled: bool) {
@@ -79,42 +152,74 @@ pub(crate) fn publish<R: Runtime>(
     tasks: Vec<DesktopTask>,
 ) -> Result<(), String> {
     let hub = app.state::<TaskHub>();
-    let mut groups = hub
-        .groups
-        .lock()
-        .map_err(|_| "desktop task state is unavailable")?;
-    let next: BTreeMap<_, _> = tasks
-        .into_iter()
-        .map(|task| (task.id.clone(), task))
-        .collect();
-    if let Some(previous) = groups.get(owner) {
-        for (id, task) in &next {
-            let rust_owned = owner == "session"
-                && groups
-                    .iter()
-                    .any(|(group, tasks)| *group != "session" && tasks.contains_key(id));
-            if !rust_owned
-                && previous
-                    .get(id)
-                    .is_some_and(|before| before.state.active() && !task.state.active())
-            {
-                presentation::notify(app, &hub, task);
+    let now_ms = crate::foundation::clock::unix_time_millis().unwrap_or(0);
+    let mut to_dispatch = Vec::new();
+    let merged = {
+        let mut groups = hub
+            .groups
+            .lock()
+            .map_err(|_| "desktop task state is unavailable")?;
+        let next: BTreeMap<_, _> = tasks
+            .into_iter()
+            .map(|task| (task.id.clone(), task))
+            .collect();
+        if let Some(previous) = groups.get(owner) {
+            let mut coalescer = hub
+                .coalescer
+                .lock()
+                .map_err(|_| "desktop task coalescer is unavailable")?;
+            for (id, task) in &next {
+                let rust_owned = owner == "session"
+                    && groups
+                        .iter()
+                        .any(|(group, tasks)| *group != "session" && tasks.contains_key(id));
+                if rust_owned {
+                    continue;
+                }
+                let outcome = policy::classify_transition(previous.get(id), task);
+                match outcome {
+                    policy::TransitionOutcome::AccumulateBatch => coalescer.record(task),
+                    policy::TransitionOutcome::NotifyAttention
+                    | policy::TransitionOutcome::NotifySingle => {
+                        if let Some(spec) = policy::build_single_spec(task, outcome, now_ms) {
+                            to_dispatch.push(spec);
+                        }
+                    }
+                    policy::TransitionOutcome::Ignore => {}
+                }
             }
         }
+        groups.insert(owner, next);
+        let mut merged = groups.get("session").cloned().unwrap_or_default();
+        for (_, tasks) in groups.iter().filter(|(owner, _)| **owner != "session") {
+            merged.extend(tasks.clone());
+        }
+        let active_batch_keys: HashSet<&str> = merged
+            .values()
+            .filter(|task| {
+                matches!(
+                    task.state,
+                    DesktopTaskState::Queued | DesktopTaskState::Running
+                )
+            })
+            .filter_map(|task| task.batch_key.as_deref())
+            .collect();
+        if let Ok(mut coalescer) = hub.coalescer.lock() {
+            to_dispatch.extend(coalescer.drain_completed(&active_batch_keys, now_ms));
+        }
+        merged
+    };
+
+    for spec in &to_dispatch {
+        presentation::dispatch(app, &hub, spec);
     }
-    groups.insert(owner, next);
-    // Rust engine projections override session projections with the same producer identity.
-    let mut merged = groups.get("session").cloned().unwrap_or_default();
-    for (_, tasks) in groups.iter().filter(|(owner, _)| **owner != "session") {
-        merged.extend(tasks.clone());
-    }
+
     presentation::progress(
         app,
         merged.values().filter(|task| {
             matches!(
                 task.state,
-                crate::foundation::desktop_tasks::DesktopTaskState::Queued
-                    | crate::foundation::desktop_tasks::DesktopTaskState::Running
+                DesktopTaskState::Queued | DesktopTaskState::Running
             )
         }),
     )
@@ -138,9 +243,9 @@ pub(crate) fn maintenance<R: Runtime>(
         None => crate::foundation::clock::unix_time_millis()?,
     };
     let state = match outcome {
-        None => crate::foundation::desktop_tasks::DesktopTaskState::Running,
-        Some(true) => crate::foundation::desktop_tasks::DesktopTaskState::Succeeded,
-        Some(false) => crate::foundation::desktop_tasks::DesktopTaskState::Failed,
+        None => DesktopTaskState::Running,
+        Some(true) => DesktopTaskState::Succeeded,
+        Some(false) => DesktopTaskState::Failed,
     };
     publish(
         app,
@@ -150,6 +255,12 @@ pub(crate) fn maintenance<R: Runtime>(
             state,
             progress,
             started_at,
+            category: DesktopTaskCategory::DataMaintenance,
+            space_id: None,
+            space_title: None,
+            node_id: None,
+            conversation_id: None,
+            batch_key: None,
         }],
     )
 }

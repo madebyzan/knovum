@@ -35,5 +35,8 @@
   "collapseGroup": "Réduire le groupe de tâches",
   "cancelGroup": "Annuler toutes les tâches du groupe",
   "retryGroup": "Réessayer toutes les tâches du groupe",
-  "dismissGroup": "Ignorer toutes les tâches du groupe"
+  "dismissGroup": "Ignorer toutes les tâches du groupe",
+  "notifications": {
+    "open": "Ouvrir"
+  }
 }

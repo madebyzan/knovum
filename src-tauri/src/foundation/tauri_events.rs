@@ -10,3 +10,6 @@ pub const SPACES_EXTERNAL_CHANGED: &str = "knovum://spaces/external-changed";
 pub const LOCAL_GATEWAY_CHANGED: &str = "knovum://local-gateway/changed";
 pub const QUICK_CAPTURE_OPENED: &str = "knovum://quick-capture/opened";
 pub const QUICK_CAPTURE_NAVIGATE: &str = "knovum://quick-capture/navigate";
+pub const DESKTOP_TASK_NOTIFICATION_ACTIVATED: &str =
+    "knovum://desktop/task-notification-activated";
+pub const DESKTOP_TASK_NOTIFICATION_IN_APP: &str = "knovum://desktop/task-notification-in-app";

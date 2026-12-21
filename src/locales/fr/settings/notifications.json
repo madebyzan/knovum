@@ -2,8 +2,20 @@
   "title": "Notifications",
   "backgroundTasks": {
     "label": "Notifications de tâches en arrière-plan",
-    "description": "Avertissez lorsqu'une tâche en arrière-plan de longue durée se termine ou échoue alors que Knovum est masqué."
+    "description": "Avertit lorsqu’un agent attend votre validation ou qu’une tâche longue se termine ou échoue lorsque Knovum est en arrière-plan."
   },
   "description": "Choisissez quand Knovum envoie des notifications sur le bureau.",
-  "saveFailed": "Les paramètres de notification n'ont pas pu être enregistrés"
+  "saveFailed": "Les paramètres de notification n'ont pas pu être enregistrés",
+  "permission": {
+    "deniedTitle": "Les notifications sont bloquées par le système",
+    "deniedDescription": "Autorisez les notifications pour Knovum dans les réglages système afin de recevoir les alertes.",
+    "openSettings": "Ouvrir les réglages système"
+  },
+  "test": {
+    "label": "Notification de test",
+    "description": "Envoyez une notification de test pour vérifier la réception.",
+    "action": "Envoyer une notification de test",
+    "sent": "Notification de test envoyée",
+    "failed": "Impossible d’envoyer la notification de test"
+  }
 }

@@ -2,8 +2,20 @@
   "title": "알림",
   "backgroundTasks": {
     "label": "백그라운드 작업 알림",
-    "description": "Knovum가 숨겨져 있는 동안 장기 실행 백그라운드 작업이 완료되거나 실패하면 알립니다."
+    "description": "에이전트가 확인을 기다리거나 Knovum이 백그라운드에 있을 때 긴 작업이 완료·실패하면 알려드립니다."
   },
   "description": "Knovum가 데스크톱 알림을 보내는 시기를 선택합니다.",
-  "saveFailed": "알림 설정을 저장할 수 없습니다."
+  "saveFailed": "알림 설정을 저장할 수 없습니다.",
+  "permission": {
+    "deniedTitle": "시스템에서 알림이 차단되어 있습니다",
+    "deniedDescription": "백그라운드 알림을 받으려면 시스템 설정에서 Knovum의 알림을 허용하세요.",
+    "openSettings": "시스템 설정 열기"
+  },
+  "test": {
+    "label": "테스트 알림",
+    "description": "샘플 데스크톱 알림을 보내 정상 수신을 확인합니다.",
+    "action": "테스트 알림 보내기",
+    "sent": "테스트 알림을 보냈습니다",
+    "failed": "테스트 알림을 보낼 수 없습니다"
+  }
 }

@@ -13,6 +13,7 @@ import {
   useTemplateRef,
 } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import { toast } from "vue-sonner";
 
 import { normalizeError } from "../../foundation/errors/app-error";
@@ -20,6 +21,7 @@ import { getErrorMessage } from "../../foundation/errors/error-format";
 import { registerWindowCloseCommit } from "../../foundation/lifecycle/window-close-coordinator";
 import { usePreferencesStore } from "../../foundation/preferences/preferences-store";
 import { overlayScopeVisibleKey } from "../../shared/contracts/overlay-scope-visibility";
+import { workspaceRightSidebarKey } from "../../shared/contracts/workspace-right-sidebar";
 import UiButton from "../../shared/ui/UiButton.vue";
 import { restoreConversationRuns } from "./conversations/conversation-run-observation";
 import { enrichmentProjectionKey } from "./enrichment/enrichment-projection-key";
@@ -29,6 +31,7 @@ import SpaceReaderDock from "./reading/presentation/SpaceReaderDock.vue";
 import { useSpaceReaderDockLayout } from "./reading/presentation/use-space-reader-dock-layout";
 import { revealSpaceNode } from "./session/canvas/selection-actions";
 import { useSpaceStore } from "./session/space-store";
+import { useTaskNotificationNavigation } from "./session/use-task-notification-navigation";
 import SpaceCanvas from "./workbench/presentation/SpaceCanvas.vue";
 import { provideSpaceCapabilities } from "./workspace/presentation/provide-space-capabilities";
 import SpaceEditorSurfaces from "./workspace/presentation/SpaceEditorSurfaces.vue";
@@ -53,7 +56,9 @@ registerCanvasContributions();
 provideSpaceCapabilities();
 const store = useSpaceStore();
 const preferences = usePreferencesStore();
+const router = useRouter();
 const workspaceVisible = inject(overlayScopeVisibleKey)!;
+const rightSidebar = inject(workspaceRightSidebarKey, undefined);
 const stageRoot = useTemplateRef<HTMLElement>("stageRoot");
 const dock = useSpaceReaderDockLayout({ stageRoot, workspaceVisible });
 
@@ -65,18 +70,19 @@ const { t } = useI18n();
 const initializationError = shallowRef<Error>();
 const initializing = shallowRef(false);
 onBeforeUnmount(registerWindowCloseCommit(store.commitActiveSession));
-const enrichmentJobs = useEnrichmentTaskProjection({
-  ready,
-  openNode: async (spaceId, nodeId) => {
-    await store.openSpace(spaceId);
-    if (!store.nodes.some((node) => node.id === nodeId))
-      throw new Error(t("spaces.processing.nodeUnavailable"));
-    await nextTick();
-    revealSpaceNode(nodeId);
-    store.openSourceReader({ nodeId, pane: "read" });
-  },
-});
+
+async function openSpaceNode(spaceId: string, nodeId: string) {
+  await store.openSpace(spaceId);
+  if (!store.nodes.some((node) => node.id === nodeId))
+    throw new Error(t("spaces.processing.nodeUnavailable"));
+  await nextTick();
+  revealSpaceNode(nodeId);
+  store.openSourceReader({ nodeId, pane: "read" });
+}
+
+const enrichmentJobs = useEnrichmentTaskProjection({ ready, openNode: openSpaceNode });
 provide(enrichmentProjectionKey, enrichmentJobs);
+useTaskNotificationNavigation({ store, rightSidebar, router, openNode: openSpaceNode });
 
 async function initialize() {
   if (initializing.value) return;

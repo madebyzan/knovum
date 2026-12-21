@@ -2,8 +2,20 @@
   "title": "Notifications",
   "backgroundTasks": {
     "label": "Background task notifications",
-    "description": "Notify when a long-running background task finishes or fails while Knovum is hidden."
+    "description": "Notify when an Agent waits for your input, or when long background tasks finish or fail while Knovum is in the background."
   },
   "description": "Choose when Knovum sends desktop notifications.",
-  "saveFailed": "Notification settings could not be saved"
+  "saveFailed": "Notification settings could not be saved",
+  "permission": {
+    "deniedTitle": "Notifications are blocked by your system",
+    "deniedDescription": "Allow notifications for Knovum in System Settings so background alerts can be delivered.",
+    "openSettings": "Open System Settings"
+  },
+  "test": {
+    "label": "Test notification",
+    "description": "Send a sample desktop notification to confirm delivery.",
+    "action": "Send test notification",
+    "sent": "Test notification sent",
+    "failed": "Could not send test notification"
+  }
 }

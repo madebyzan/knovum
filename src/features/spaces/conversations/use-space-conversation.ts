@@ -148,7 +148,8 @@ export function useSpaceConversation(spaceId: Ref<string | undefined>) {
       if (!request) return;
       store.clearAskScopeRequest();
       const requestedSpace = spaceId.value;
-      if (request.restart) await selectConversation("");
+      if (request.conversationId) await selectConversation(request.conversationId);
+      else if (request.restart) await selectConversation("");
       if (spaceId.value !== requestedSpace) return;
       if (request.scope === "selection") attachmentSession.addNodeAttachments(request.nodeIds);
       const quoted = request.quote?.trim().replace(/^/gmu, "> ");

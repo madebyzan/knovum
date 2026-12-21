@@ -35,5 +35,8 @@
   "collapseGroup": "Aufgabengruppe reduzieren",
   "cancelGroup": "Alle Aufgaben der Gruppe abbrechen",
   "retryGroup": "Alle Aufgaben der Gruppe wiederholen",
-  "dismissGroup": "Alle Aufgaben der Gruppe verwerfen"
+  "dismissGroup": "Alle Aufgaben der Gruppe verwerfen",
+  "notifications": {
+    "open": "Öffnen"
+  }
 }

@@ -71,6 +71,13 @@ watch(
     if (!scopeId) filter.value = "all";
   },
 );
+
+watch(
+  () => store.taskCenterOpenNonce,
+  (nonce) => {
+    if (nonce > 0) open.value = true;
+  },
+);
 </script>
 
 <template>

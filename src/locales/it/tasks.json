@@ -35,5 +35,8 @@
   "collapseGroup": "Comprimi gruppo di attività",
   "cancelGroup": "Annulla tutte le attività nel gruppo",
   "retryGroup": "Riprova tutte le attività nel gruppo",
-  "dismissGroup": "Ignora tutte le attività nel gruppo"
+  "dismissGroup": "Ignora tutte le attività nel gruppo",
+  "notifications": {
+    "open": "Apri"
+  }
 }

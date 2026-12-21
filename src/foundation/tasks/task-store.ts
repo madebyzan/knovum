@@ -22,6 +22,7 @@ const SUCCESS_DISMISS_DELAY_MS = 10_000;
 
 export const useTaskStore = defineStore("tasks", () => {
   const tasks = ref<AppTask[]>([]);
+  const taskCenterOpenNonce = ref(0);
   const { progress, indeterminate, setStatusMessage, setStatus, title, describeSubject } =
     createTaskProgress(tasks);
   const completionTimerByTaskId = new Map<string, ReturnType<typeof setTimeout>>();
@@ -173,8 +174,14 @@ export const useTaskStore = defineStore("tasks", () => {
     observation.clear();
   });
 
+  function requestTaskCenterOpen() {
+    taskCenterOpenNonce.value += 1;
+  }
+
   return {
     tasks,
+    taskCenterOpenNonce,
+    requestTaskCenterOpen,
     running,
     failed,
     completed,

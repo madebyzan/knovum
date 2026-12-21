@@ -46,6 +46,7 @@ export function createSpaceNavigationState() {
       restart: boolean;
       nodeIds: string[];
       quote?: string;
+      conversationId?: string;
       nonce: number;
     }>(),
     askScopeNonce: ref(0),

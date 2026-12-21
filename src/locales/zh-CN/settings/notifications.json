@@ -2,8 +2,20 @@
   "title": "通知",
   "backgroundTasks": {
     "label": "后台任务通知",
-    "description": "知生知隐藏时，长时间运行的后台任务完成或失败后发送通知。"
+    "description": "当 Agent 等待你的确认，或长时间后台任务在知生知处于后台时完成/失败，发送系统通知。"
   },
   "description": "设置桌面通知的发送时机。",
-  "saveFailed": "通知设置未能保存"
+  "saveFailed": "通知设置未能保存",
+  "permission": {
+    "deniedTitle": "系统已阻止知生知发送通知",
+    "deniedDescription": "请在系统设置中允许知生知发送通知，以便及时收到后台任务提醒。",
+    "openSettings": "打开系统设置"
+  },
+  "test": {
+    "label": "测试通知",
+    "description": "发送一条示例桌面通知，确认系统通知可正常送达。",
+    "action": "发送测试通知",
+    "sent": "已发送测试通知",
+    "failed": "无法发送测试通知"
+  }
 }
