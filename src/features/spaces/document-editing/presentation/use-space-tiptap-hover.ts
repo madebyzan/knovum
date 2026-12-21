@@ -2,6 +2,7 @@ import { provide, watch, type Ref } from "vue";
 
 import { useCitationHover } from "../../canvas/host/citations/use-citation-hover";
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
+import type { MindMapViewMode } from "../../model/mind-map/theme";
 import { classifyReadableSource } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
 import { useWikiLinkPopover } from "../use-wikilink-popover";
@@ -10,7 +11,7 @@ import { WIKILINK_EDITOR_ACTIONS_KEY } from "../wikilink-editor-actions";
 interface HoverOptions {
   readonly active: Ref<boolean>;
   readonly sourceMode: Ref<boolean>;
-  readonly viewMode: Ref<"document" | "mind-map">;
+  readonly viewMode: Ref<MindMapViewMode>;
   readonly groundedCitations: Ref<readonly GroundedCitation[]>;
   readonly openWikiLinkSource: (nodeId: string, pane: "read" | "info") => void;
 }

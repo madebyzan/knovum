@@ -6,18 +6,20 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { MarkdownCitations } from "../../../../shared/rich-content/markdown/renderer";
 import {
-  buildParsedMarkmapDocument,
-  extractMarkmapBranchBodyMarkdown,
-  type ParsedMarkmapDocument,
-} from "../../model/mind-map/markmap-document";
-import { exportMarkmapToSvgFile } from "./mind-map-svg-export";
+  buildParsedMindMapDocument,
+  extractMindMapBranchBodyMarkdown,
+  type ParsedMindMapDocument,
+} from "../../model/mind-map/document";
+import { exportMindMapToSvgFile } from "./mind-map-svg-export";
 import SpaceMindMapHud from "./SpaceMindMapHud.vue";
 import SpaceMindMapInspector from "./SpaceMindMapInspector.vue";
-import { useDocumentMarkmap } from "./use-document-markmap";
+import { useMindMapView } from "./use-mind-map-view";
 
 const props = defineProps<{
   title: string;
   active: boolean;
+  /** Stable document identity; switching documents refits the camera and resets selection. */
+  documentKey?: string | undefined;
   /** Cheap revision token; `readMarkdown()` is only invoked when active and this key or title changes. */
   revision: string | number;
   readMarkdown: () => string;
@@ -36,24 +38,20 @@ const { t } = useI18n();
 const containerEl = useTemplateRef<HTMLElement>("containerEl");
 const canvasEl = useTemplateRef<HTMLCanvasElement>("canvasEl");
 const isActive = toRef(props, "active");
+const documentKey = toRef(props, "documentKey");
 
-const parsed = shallowRef<ParsedMarkmapDocument | undefined>(undefined);
+const parsed = shallowRef<ParsedMindMapDocument | undefined>(undefined);
 const building = shallowRef(true);
 
 let dirty = true;
 let lastMarkdown = "";
 let lastTitle = "";
 let scheduledFrame: number | undefined;
-let scheduledTimer: ReturnType<typeof setTimeout> | undefined;
 
 function cancelScheduledBuild() {
   if (scheduledFrame !== undefined) {
     cancelAnimationFrame(scheduledFrame);
     scheduledFrame = undefined;
-  }
-  if (scheduledTimer !== undefined) {
-    clearTimeout(scheduledTimer);
-    scheduledTimer = undefined;
   }
 }
 
@@ -67,11 +65,11 @@ function rebuildNow() {
   }
   lastMarkdown = markdown;
   lastTitle = title;
-  parsed.value = buildParsedMarkmapDocument(title, markdown);
+  parsed.value = buildParsedMindMapDocument(title, markdown);
   building.value = false;
 }
 
-/** Yields past the tab-switch paint so clicking Mind Map responds in < 8ms even on long documents. */
+/** Yields past the tab-switch paint so clicking Mind Map responds immediately even on long documents. */
 function scheduleBuildAfterPaint() {
   cancelScheduledBuild();
   if (!dirty && parsed.value) {
@@ -81,10 +79,7 @@ function scheduleBuildAfterPaint() {
   building.value = true;
   scheduledFrame = requestAnimationFrame(() => {
     scheduledFrame = undefined;
-    scheduledTimer = setTimeout(() => {
-      scheduledTimer = undefined;
-      if (props.active) rebuildNow();
-    }, 0);
+    if (props.active) rebuildNow();
   });
 }
 
@@ -93,7 +88,7 @@ function markDirty() {
   if (props.active) scheduleBuildAfterPaint();
 }
 
-watch([() => props.revision, () => props.title], markDirty);
+watch([() => props.documentKey, () => props.revision, () => props.title], markDirty);
 
 watch(
   isActive,
@@ -115,9 +110,10 @@ function jumpToNodeInDocument(nodeId: string) {
   emit("jumpToSection", entry?.nearestHeadingIndex);
 }
 
-const map = useDocumentMarkmap({
+const map = useMindMapView({
   canvasEl,
   parsed,
+  documentKey,
   active: isActive,
   onOpenInDocument: jumpToNodeInDocument,
   onOpenSpaceNode: (nodeId) => emit("openSpaceNode", nodeId),
@@ -131,7 +127,7 @@ const inspectedEntry = computed(() => {
 
 const inspectedBodyMarkdown = computed(() =>
   parsed.value && inspectedEntry.value
-    ? extractMarkmapBranchBodyMarkdown(parsed.value, inspectedEntry.value.node.id)
+    ? extractMindMapBranchBodyMarkdown(parsed.value, inspectedEntry.value.node.id)
     : "",
 );
 
@@ -139,7 +135,7 @@ async function exportSvg() {
   const result = map.getResult();
   if (!result || !parsed.value) return;
   try {
-    if (await exportMarkmapToSvgFile(parsed.value.title, result, map.colorScheme.value)) {
+    if (await exportMindMapToSvgFile(parsed.value.title, result, map.colorScheme.value)) {
       toast.success(t("spaces.importExport.export.completed"));
     }
   } catch (caught) {

@@ -1,9 +1,9 @@
 import type { InlineContext, Primitive, Rect, TextStyle } from "@markmap/core";
 
-import type { MarkmapMediaKind, MarkmapRichResourceKind } from "./markmap-resources";
+import type { MindMapMediaKind, MindMapRichResourceKind } from "./resources";
 
 export interface MediaPillSpec {
-  readonly kind: MarkmapMediaKind;
+  readonly kind: MindMapMediaKind;
   readonly label: string;
 }
 
@@ -15,17 +15,37 @@ const PILL_MAX_LABEL_WIDTH = 186;
 export const RESOURCE_ICON_SIZE = 11;
 export const RESOURCE_ICON_GAP = 4;
 
-function truncateTextToWidth(text: string, maxWidth: number, style: TextStyle, ctx: InlineContext): string {
+/** Binary-searches the longest prefix fitting `maxWidth` in O(log L) measureText calls. */
+function fitClippedLabel(
+  text: string,
+  maxWidth: number,
+  font: TextStyle["font"],
+  ctx: InlineContext,
+): { readonly text: string; readonly width: number } {
   const clean = text.replace(/\s+/gu, " ").trim() || "Media";
-  if (ctx.measurer.measure(clean, style.font) <= maxWidth) return clean;
-  let end = clean.length;
-  while (end > 1 && ctx.measurer.measure(`${clean.slice(0, end)}…`, style.font) > maxWidth) {
-    end -= 1;
+  const fullWidth = ctx.measurer.measure(clean, font);
+  if (fullWidth <= maxWidth) return { text: clean, width: fullWidth };
+
+  let lo = 1;
+  let hi = clean.length - 1;
+  let best = `${clean.slice(0, 1)}…`;
+  let bestWidth = ctx.measurer.measure(best, font);
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const candidate = `${clean.slice(0, mid)}…`;
+    const width = ctx.measurer.measure(candidate, font);
+    if (width <= maxWidth) {
+      best = candidate;
+      bestWidth = width;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
   }
-  return `${clean.slice(0, Math.max(1, end))}…`;
+  return { text: best, width: bestWidth };
 }
 
-function drawMediaPillIcon(kind: MarkmapMediaKind, x: number, y: number): Primitive[] {
+function drawMediaPillIcon(kind: MindMapMediaKind, x: number, y: number): Primitive[] {
   const fill = "var(--mm-note-dot)";
   if (kind === "video" || kind === "pending-video") {
     return [{ kind: "path", d: `M${x + 2},${y + 1.5}L${x + 10.5},${y + 6}L${x + 2},${y + 10.5}Z`, fill }];
@@ -59,17 +79,7 @@ function drawMediaPillIcon(kind: MarkmapMediaKind, x: number, y: number): Primit
     ];
   }
   return [
-    {
-      kind: "rect",
-      x: x + 1,
-      y: y + 2,
-      w: 10,
-      h: 8,
-      r: 1.5,
-      fill: "none",
-      stroke: fill,
-      strokeWidth: 1.2,
-    },
+    { kind: "rect", x: x + 1, y: y + 2, w: 10, h: 8, r: 1.5, fill: "none", stroke: fill, strokeWidth: 1.2 },
     {
       kind: "path",
       d: `M${x + 2.5},${y + 8.5}L${x + 5.2},${y + 5.5}L${x + 7.5},${y + 7.5}L${x + 9.5},${y + 5.8}`,
@@ -82,10 +92,8 @@ function drawMediaPillIcon(kind: MarkmapMediaKind, x: number, y: number): Primit
 
 export function measureMediaPill(label: string, style: TextStyle, ctx: InlineContext) {
   const pillFont = { ...style.font, size: Math.max(12, style.font.size - 1) };
-  const pillStyle: TextStyle = { ...style, font: pillFont };
-  const clipped = truncateTextToWidth(label, PILL_MAX_LABEL_WIDTH, pillStyle, ctx);
-  const textWidth = ctx.measurer.measure(clipped, pillFont);
-  const width = Math.ceil(PILL_PADDING_X * 2 + PILL_ICON_SIZE + PILL_ICON_GAP + textWidth);
+  const fitted = fitClippedLabel(label, PILL_MAX_LABEL_WIDTH, pillFont, ctx);
+  const width = Math.ceil(PILL_PADDING_X * 2 + PILL_ICON_SIZE + PILL_ICON_GAP + fitted.width);
   return {
     width,
     height: PILL_HEIGHT,
@@ -100,9 +108,7 @@ export function renderMediaPill(
   ctx: InlineContext,
 ): Primitive[] {
   const pillFont = { ...style.font, size: Math.max(12, style.font.size - 1) };
-  const pillStyle: TextStyle = { ...style, font: pillFont };
-  const clipped = truncateTextToWidth(spec.label, PILL_MAX_LABEL_WIDTH, pillStyle, ctx);
-  const textWidth = ctx.measurer.measure(clipped, pillFont);
+  const fitted = fitClippedLabel(spec.label, PILL_MAX_LABEL_WIDTH, pillFont, ctx);
   const iconX = box.x + PILL_PADDING_X;
   const iconY = box.y + (box.height - PILL_ICON_SIZE) / 2;
   const textX = iconX + PILL_ICON_SIZE + PILL_ICON_GAP;
@@ -125,7 +131,9 @@ export function renderMediaPill(
       kind: "text",
       x: textX,
       y: 0,
-      runs: [{ text: clipped, x: 0, y: baselineY, font: pillFont, fill: style.fill, width: textWidth }],
+      runs: [
+        { text: fitted.text, x: 0, y: baselineY, font: pillFont, fill: style.fill, width: fitted.width },
+      ],
     },
   ];
 }
@@ -148,7 +156,7 @@ export function renderGalleryCountBadge(box: Rect, count: number, style: TextSty
   ];
 }
 
-export function drawResourceGlyph(kind: MarkmapRichResourceKind, x: number, y: number): Primitive[] {
+export function drawResourceGlyph(kind: MindMapRichResourceKind, x: number, y: number): Primitive[] {
   const stroke = "var(--mm-note-dot)";
   if (kind === "mermaid") {
     return [

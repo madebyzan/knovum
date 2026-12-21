@@ -23,6 +23,7 @@ import { createContextDock } from "../../canvas/host/use-context-dock";
 import { unescapeCitationMarkers } from "../../model/knowledge/citation-markers";
 import { findGroundedCitation } from "../../model/knowledge/grounded-citation";
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
+import type { MindMapViewMode } from "../../model/mind-map/theme";
 import { useSpaceStore } from "../../session/space-store";
 import { registerDocumentEditCommands } from "../document-edit-commands";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
@@ -83,7 +84,7 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
   const initialPrefs = readViewPreferences();
   const showToolbar = shallowRef(initialPrefs.showToolbar);
   const fullWidth = shallowRef(initialPrefs.fullWidth);
-  const viewMode = shallowRef<"document" | "mind-map">("document");
+  const viewMode = shallowRef<MindMapViewMode>("document");
   const mindMapMounted = shallowRef(false);
   const editorRevision = shallowRef(0);
   const sourceMode = shallowRef(false);
@@ -104,7 +105,7 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
     { immediate: true },
   );
 
-  function setViewMode(nextMode: "document" | "mind-map") {
+  function setViewMode(nextMode: MindMapViewMode) {
     if (viewMode.value === nextMode) return;
     if (nextMode === "mind-map") {
       mindMapMounted.value = true;

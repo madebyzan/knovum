@@ -114,7 +114,7 @@ const handleScroll = () => {
 };
 const openMindMapWikiLink = (title: string) => {
   const targetId = store.uniqueNodeByTitleNorm.get(title.trim().toLowerCase())?.id;
-  if (targetId) doc.openWikiLinkSource(targetId);
+  if (targetId) openWikiLinkPeek(targetId);
 };
 const switchToDocument = async (index?: number) => {
   surface.setViewMode("document");
@@ -174,6 +174,7 @@ const switchToDocument = async (index?: number) => {
           v-show="viewMode === 'mind-map'"
           :title="doc.title.value"
           :active="active && viewMode === 'mind-map'"
+          :document-key="doc.editorNode.value.id"
           :revision="editorRevision"
           :read-markdown="surface.readEditorMarkdown"
           :citations="mindMapCitations"
@@ -181,7 +182,7 @@ const switchToDocument = async (index?: number) => {
           @jump-to-section="switchToDocument"
           @open-citation-index="surface.openMindMapCitation"
           @open-wiki-link="openMindMapWikiLink"
-          @open-space-node="doc.openWikiLinkSource"
+          @open-space-node="openWikiLinkPeek"
         />
         <div
           v-show="viewMode === 'document'"

@@ -219,7 +219,7 @@
   outline-offset: -1px;
 }
 
-/* Matches SpaceTiptapImageLightbox backdrop, toolbar, and controls 1:1. */
+/* Matches UiImageLightbox backdrop, toolbar, and controls 1:1. */
 .ui-mermaid-lightbox {
   position: fixed;
   inset: 0;

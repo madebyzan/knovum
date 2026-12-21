@@ -3,7 +3,7 @@ import { toSVGString, type ColorScheme, type RenderResult } from "@markmap/rende
 import { safeExportFileName } from "../../assets/export/naming";
 import { saveSpaceTextFile } from "../../assets/export/text";
 
-export function exportMarkmapToSvgFile(
+export function exportMindMapToSvgFile(
   title: string,
   result: RenderResult,
   colorScheme: ColorScheme,

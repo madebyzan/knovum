@@ -19,10 +19,9 @@ import UiOutlineRail, { type UiOutlineItem } from "../../../../shared/ui/UiOutli
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import SpaceCitationPreview from "../../canvas/host/citations/SpaceCitationPreview.vue";
 import SpaceMarkdownMindMap from "../../mind-map/presentation/SpaceMarkdownMindMap.vue";
-import SpaceMindMapViewToggle, {
-  type MarkdownSurfaceViewMode,
-} from "../../mind-map/presentation/SpaceMindMapViewToggle.vue";
+import SpaceMindMapViewToggle from "../../mind-map/presentation/SpaceMindMapViewToggle.vue";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
+import type { MindMapViewMode } from "../../model/mind-map/theme";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceMarkdownPayload, SpaceNotePayload } from "../../model/nodes/node-payload";
 import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
@@ -73,9 +72,9 @@ const isEmpty = computed(() =>
   props.node.data.kind === "markdown" ? !props.node.data.text.trim() : !props.node.data.plainText.trim(),
 );
 const canShowMindMap = computed(() => isMarkdown.value && !isEmpty.value);
-const viewMode = shallowRef<MarkdownSurfaceViewMode>("document");
+const viewMode = shallowRef<MindMapViewMode>("document");
 const mindMapMounted = shallowRef(false);
-const setViewMode = (mode: MarkdownSurfaceViewMode) => {
+const setViewMode = (mode: MindMapViewMode) => {
   if (mode === "mind-map") {
     find.reset();
     mindMapMounted.value = true;
@@ -197,7 +196,8 @@ watch(
         v-show="viewMode === 'mind-map'"
         :title="node.data.title"
         :active="viewMode === 'mind-map'"
-        :revision="`${node.id}:${markdownText.length}:${markdownText.slice(0, 64)}`"
+        :document-key="node.id"
+        :revision="markdownText"
         :read-markdown="() => markdownText"
         :citations="readingCitations.citationMap.value"
         :resolved-wiki-links="store.resolvedTitleSet"

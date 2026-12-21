@@ -12,19 +12,19 @@ import {
   renderMediaPill,
   RESOURCE_ICON_GAP,
   RESOURCE_ICON_SIZE,
-} from "./markmap-canvas-primitives";
-import type { MarkmapMediaKind, MarkmapRichResourceKind } from "./markmap-resources";
+} from "./canvas-primitives";
+import type { MindMapMediaKind, MindMapRichResourceKind } from "./resources";
 
-interface KnovumMediaBadgeInline {
+interface MediaBadgeInline {
   readonly type: "knovumMediaBadge";
-  readonly mediaKind: MarkmapMediaKind;
+  readonly mediaKind: MindMapMediaKind;
   readonly label: string;
   readonly url: string;
 }
 
-interface KnovumResourceStripInline {
+interface ResourceStripInline {
   readonly type: "knovumResourceStrip";
-  readonly kinds: readonly MarkmapRichResourceKind[];
+  readonly kinds: readonly MindMapRichResourceKind[];
 }
 
 interface ImageSizeOptions {
@@ -41,15 +41,27 @@ const THUMB_MAX_HEIGHT = 104;
 const THUMB_MIN_WIDTH = 56;
 const THUMB_MIN_HEIGHT = 42;
 const MAX_RESOURCE_ICONS = 3;
+const MAX_SHARED_IMAGE_CACHE = 512;
 
-export function sanitizeKnovumImageUrl(url: string): string | undefined {
+/** Bounded session-level image natural-size cache so revisiting Mind Maps renders images on frame 0. */
+const sharedImageSizes = new Map<string, Size | null>();
+
+function rememberImageSize(cache: Map<string, Size | null>, src: string, size: Size | null) {
+  if (cache.size >= MAX_SHARED_IMAGE_CACHE && !cache.has(src)) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  cache.set(src, size);
+}
+
+export function sanitizeMindMapImageUrl(url: string): string | undefined {
   const trimmed = url.trim();
   if (!trimmed) return undefined;
   if (DATA_IMAGE_URL_RE.test(trimmed)) return trimmed;
   return SAFE_IMAGE_URL_RE.test(trimmed) ? trimmed : undefined;
 }
 
-export function sanitizeKnovumLinkUrl(url: string): string | undefined {
+export function sanitizeMindMapLinkUrl(url: string): string | undefined {
   const trimmed = url.trim();
   return SAFE_LINK_URL_RE.test(trimmed) ? trimmed : undefined;
 }
@@ -74,9 +86,9 @@ function fitThumbnailSize(natural: Size | undefined): Size {
   };
 }
 
-function createKnovumMediaPlugin(options: ImageSizeOptions = {}): ContentPlugin {
+function createMediaContentPlugin(options: ImageSizeOptions = {}): ContentPlugin {
   const loadSize = options.loadSize ?? browserImageLoader();
-  const sizes = new Map<string, Size | null>();
+  const sizes = options.loadSize ? new Map<string, Size | null>() : sharedImageSizes;
   const loading = new Map<string, Promise<unknown>>();
 
   const ensureLoaded = (src: string, ctx: InlineContext) => {
@@ -85,8 +97,8 @@ function createKnovumMediaPlugin(options: ImageSizeOptions = {}): ContentPlugin 
     if (!task) {
       task = loadSize(src)
         .then(
-          (size) => sizes.set(src, size),
-          () => sizes.set(src, null),
+          (size) => rememberImageSize(sizes, src, size),
+          () => rememberImageSize(sizes, src, null),
         )
         .finally(() => loading.delete(src));
       loading.set(src, task);
@@ -99,7 +111,7 @@ function createKnovumMediaPlugin(options: ImageSizeOptions = {}): ContentPlugin 
       const kind = classifyMarkdownMediaUrl(inline.url);
       const label = extractMediaDisplayLabel(inline.alt ?? "", inline.url);
       if (kind !== "image") return measureMediaPill(label, style, ctx);
-      const src = sanitizeKnovumImageUrl(inline.url);
+      const src = sanitizeMindMapImageUrl(inline.url);
       if (!src) return measureMediaPill(label, style, ctx);
       ensureLoaded(src, ctx);
       const natural = sizes.get(src);
@@ -111,7 +123,7 @@ function createKnovumMediaPlugin(options: ImageSizeOptions = {}): ContentPlugin 
       const kind = classifyMarkdownMediaUrl(inline.url);
       const label = extractMediaDisplayLabel(inline.alt ?? "", inline.url);
       if (kind !== "image") return renderMediaPill({ kind, label }, box, style, ctx);
-      const src = sanitizeKnovumImageUrl(inline.url);
+      const src = sanitizeMindMapImageUrl(inline.url);
       if (!src || sizes.get(src) === null) return renderMediaPill({ kind: "image", label }, box, style, ctx);
       const inset = 2;
       const galleryCount = Number((inline.data as { galleryCount?: unknown } | undefined)?.galleryCount ?? 0);
@@ -144,9 +156,9 @@ function createKnovumMediaPlugin(options: ImageSizeOptions = {}): ContentPlugin 
 
   const badgeAtom: AtomRenderer = {
     measure: (inline, style, ctx) =>
-      measureMediaPill((inline as unknown as KnovumMediaBadgeInline).label, style, ctx),
+      measureMediaPill((inline as unknown as MediaBadgeInline).label, style, ctx),
     render: (inline, box, style, ctx) => {
-      const badge = inline as unknown as KnovumMediaBadgeInline;
+      const badge = inline as unknown as MediaBadgeInline;
       return renderMediaPill({ kind: badge.mediaKind, label: badge.label }, box, style, ctx);
     },
   };
@@ -155,7 +167,7 @@ function createKnovumMediaPlugin(options: ImageSizeOptions = {}): ContentPlugin 
     name: "knovum-media",
     styles: {
       link: (inline) => {
-        const href = sanitizeKnovumLinkUrl(inline.url);
+        const href = sanitizeMindMapLinkUrl(inline.url);
         return href ? { fill: "var(--mm-link)", decoration: { href } } : { fill: "var(--mm-link)" };
       },
     },
@@ -166,10 +178,10 @@ function createKnovumMediaPlugin(options: ImageSizeOptions = {}): ContentPlugin 
   };
 }
 
-function createKnovumResourceBadgePlugin(): ContentPlugin {
+function createResourceBadgePlugin(): ContentPlugin {
   const stripAtom: AtomRenderer = {
     measure(inline, style) {
-      const { kinds } = inline as unknown as KnovumResourceStripInline;
+      const { kinds } = inline as unknown as ResourceStripInline;
       const iconsWidth =
         kinds.length * RESOURCE_ICON_SIZE + Math.max(0, kinds.length - 1) * RESOURCE_ICON_GAP;
       return {
@@ -179,7 +191,7 @@ function createKnovumResourceBadgePlugin(): ContentPlugin {
       };
     },
     render(inline, box) {
-      const { kinds } = inline as unknown as KnovumResourceStripInline;
+      const { kinds } = inline as unknown as ResourceStripInline;
       const iconsWidth =
         kinds.length * RESOURCE_ICON_SIZE + Math.max(0, kinds.length - 1) * RESOURCE_ICON_GAP;
       const startX = box.x + box.width - iconsWidth;
@@ -207,7 +219,7 @@ function createKnovumResourceBadgePlugin(): ContentPlugin {
     name: "knovum-resources",
     transform(content, node) {
       if ((node.type as string) === "media") return content;
-      const raw = node.data.knovumResources as readonly MarkmapRichResourceKind[] | undefined;
+      const raw = node.data.knovumResources as readonly MindMapRichResourceKind[] | undefined;
       if (!raw?.length) return content;
       return [
         ...content,
@@ -219,9 +231,9 @@ function createKnovumResourceBadgePlugin(): ContentPlugin {
 }
 
 /**
- * Builds Knovum's complete Markmap content plugin stack:
+ * Builds Knovum's complete Mind Map content plugin stack:
  * standard formatting + Tauri `asset://` thumbnails & video/audio pills + rich-block indicators.
  */
-export function createKnovumMarkmapPlugins(options: ImageSizeOptions = {}): readonly ContentPlugin[] {
-  return [basicContent, createKnovumMediaPlugin(options), createKnovumResourceBadgePlugin()];
+export function createMindMapContentPlugins(options: ImageSizeOptions = {}): readonly ContentPlugin[] {
+  return [basicContent, createMediaContentPlugin(options), createResourceBadgePlugin()];
 }

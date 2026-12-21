@@ -1,8 +1,76 @@
 import type { MarkmapNode } from "@markmap/core";
 
+import {
+  isDirectiveCloseLine,
+  parseDirectiveOpenLine,
+} from "../../../../shared/rich-content/markdown/directives";
 import { stripCitationMarkers } from "../knowledge/citation-markers";
 
 const LIST_MARKER_PREFIX = /^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/u;
+const FENCE_OPEN_RE = /^[ \t]{0,3}(`{3,}|~{3,})/u;
+const CONTAINER_DIRECTIVES = new Set(["gallery", "split"]);
+
+function findDirectiveClose(lines: readonly string[], startIndex: number, fenceLen: number): number {
+  let depth = 1;
+  for (let i = startIndex + 1; i < lines.length; i += 1) {
+    if (parseDirectiveOpenLine(lines[i]!)) depth += 1;
+    else if (isDirectiveCloseLine(lines[i]!, fenceLen)) {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+interface FenceMarker {
+  readonly char: string;
+  readonly len: number;
+}
+
+function advanceFenceState(
+  line: string,
+  fence: FenceMarker | null,
+): { next: FenceMarker | null; matched: boolean } {
+  const match = FENCE_OPEN_RE.exec(line);
+  if (!match?.[1]) return { next: fence, matched: false };
+  const marker = match[1];
+  if (!fence) return { next: { char: marker[0]!, len: marker.length }, matched: true };
+  const closes = marker[0] === fence.char && marker.length >= fence.len && line.trim() === marker;
+  return { next: closes ? null : fence, matched: true };
+}
+
+function tryMaskDirectiveAt(lines: string[], index: number): number {
+  const open = parseDirectiveOpenLine(lines[index]!);
+  if (!open || !CONTAINER_DIRECTIVES.has(open.name)) return index + 1;
+  const closeIdx = findDirectiveClose(lines, index, open.fenceLength);
+  if (closeIdx === -1) return index + 1;
+  for (let j = index; j <= closeIdx; j += 1) lines[j] = " ".repeat(lines[j]!.length);
+  return closeIdx + 1;
+}
+
+/**
+ * Replaces `:::gallery` / `:::split` container bodies with equal-length spaces before outline parsing
+ * so internal headings or lists never split a directive block while every UTF-16 offset stays exact.
+ */
+export function maskDirectiveBlocksForOutline(markdown: string): string {
+  if (!markdown.includes(":::")) return markdown;
+  const parts = markdown.split(/(\r?\n)/u);
+  const lines: string[] = [];
+  const seps: string[] = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    lines.push(parts[i]!);
+    seps.push(parts[i + 1] ?? "");
+  }
+
+  let fence: FenceMarker | null = null;
+  let i = 0;
+  while (i < lines.length) {
+    const fenceStep = advanceFenceState(lines[i]!, fence);
+    fence = fenceStep.next;
+    i = fenceStep.matched || fence ? i + 1 : tryMaskDirectiveAt(lines, i);
+  }
+  return lines.map((line, idx) => line + seps[idx]!).join("");
+}
 
 function resolveNodeEndOffset(
   node: MarkmapNode,

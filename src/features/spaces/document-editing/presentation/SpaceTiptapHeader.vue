@@ -11,6 +11,7 @@ import UiKbd from "../../../../shared/ui/UiKbd.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
 import SpaceMindMapViewToggle from "../../mind-map/presentation/SpaceMindMapViewToggle.vue";
+import type { MindMapViewMode } from "../../model/mind-map/theme";
 import { FormatToolbarIcon, PageWidthIcon } from "../editor-icons";
 import SpaceTiptapSearch from "./SpaceTiptapSearch.vue";
 import SpaceTiptapToolbar from "./SpaceTiptapToolbar.vue";
@@ -22,7 +23,7 @@ const props = defineProps<{
   readOnly: boolean;
   showToolbar: boolean;
   fullWidth: boolean;
-  viewMode: "document" | "mind-map";
+  viewMode: MindMapViewMode;
   sourceMode: boolean;
   scrolled: boolean;
   wordCount: number;
@@ -35,7 +36,7 @@ const emit = defineEmits<{
   askInChat: [];
   toggleToolbar: [];
   toggleFullWidth: [];
-  setViewMode: [mode: "document" | "mind-map"];
+  setViewMode: [mode: MindMapViewMode];
   toggleSourceMode: [];
   exportMarkdown: [];
   jumpToBacklinks: [];

@@ -2,20 +2,19 @@ import type { Inline, MarkmapNode } from "@markmap/core";
 import { parse } from "@markmap/parse";
 
 import { stripCitationMarkers } from "../knowledge/citation-markers";
-import {
-  extractBranchResources,
-  type MarkmapPromotedMedia,
-  type MarkmapRichResourceKind,
-} from "./markmap-resources";
+import { extractBranchResources, type MindMapPromotedMedia, type MindMapRichResourceKind } from "./resources";
 import {
   computeSectionEndOffsets,
   extractDirectMarkdownBody,
   extractNodeSectionBodyMarkdown,
   extractRootFallbackMarkdown,
-} from "./markmap-sections";
+  maskDirectiveBlocksForOutline,
+} from "./sections";
 
-export interface MarkmapNodeIndexEntry {
+export interface MindMapNodeEntry {
   readonly node: MarkmapNode;
+  readonly parentId?: string | undefined;
+  readonly siblingIndex: number;
   readonly label: string;
   readonly breadcrumbs: readonly string[];
   readonly depth: number;
@@ -30,13 +29,13 @@ export interface MarkmapNodeIndexEntry {
   readonly isMediaNode: boolean;
 }
 
-export interface ParsedMarkmapDocument {
+export interface ParsedMindMapDocument {
   readonly title: string;
   readonly sourceMarkdown: string;
   readonly root: MarkmapNode;
   readonly totalNodeCount: number;
   readonly recommendedFoldLevel: number | undefined;
-  readonly indexById: ReadonlyMap<string, MarkmapNodeIndexEntry>;
+  readonly indexById: ReadonlyMap<string, MindMapNodeEntry>;
   readonly sectionEndById: ReadonlyMap<string, number>;
   readonly customBodyById: ReadonlyMap<string, string>;
 }
@@ -59,23 +58,16 @@ function cleanCanvasText(raw: string): string {
 }
 
 function sanitizeInlineForCanvas(nodes: readonly Inline[]): Inline[] {
-  const result: Inline[] = [];
-  for (const node of nodes) {
+  return nodes.flatMap((node): Inline[] => {
     if (node.type === "text") {
       const cleaned = cleanCanvasText(node.value);
-      if (cleaned) result.push({ ...node, value: cleaned });
-      continue;
+      return cleaned ? [{ ...node, value: cleaned }] : [];
     }
     if ("children" in node && Array.isArray(node.children)) {
-      result.push({
-        ...node,
-        children: sanitizeInlineForCanvas(node.children as readonly Inline[]),
-      } as Inline);
-      continue;
+      return [{ ...node, children: sanitizeInlineForCanvas(node.children as readonly Inline[]) } as Inline];
     }
-    result.push(node);
-  }
-  return result;
+    return [node];
+  });
 }
 
 function sanitizeTreeLabelsForCanvas(node: MarkmapNode) {
@@ -87,20 +79,17 @@ function extractInlineText(nodes: readonly Inline[]): string {
   return nodes
     .map((node) => {
       if ("value" in node && typeof node.value === "string") return node.value;
-      if ("label" in node && typeof (node as { label?: unknown }).label === "string") {
-        return String((node as { label: string }).label);
-      }
-      if ("alt" in node && typeof node.alt === "string") return node.alt;
-      return "children" in node && Array.isArray(node.children)
-        ? extractInlineText(node.children as readonly Inline[])
-        : "";
+      const tagged = node as { label?: unknown; alt?: unknown; children?: readonly Inline[] };
+      if (typeof tagged.label === "string") return tagged.label;
+      if (typeof tagged.alt === "string") return tagged.alt;
+      return Array.isArray(tagged.children) ? extractInlineText(tagged.children) : "";
     })
     .join("")
     .replace(/\s+/gu, " ")
     .trim();
 }
 
-function buildMediaChildNode(parentId: string, index: number, item: MarkmapPromotedMedia): MarkmapNode {
+function buildMediaChildNode(parentId: string, index: number, item: MindMapPromotedMedia): MarkmapNode {
   const isVisual = item.kind === "image" || item.kind === "gallery";
   const content: Inline[] = isVisual
     ? [
@@ -142,7 +131,7 @@ function enrichTreeWithResources(
     for (const child of node.children) walk(child);
     const summary = extractBranchResources(directBody);
     if (summary.richBlocks.length > 0) {
-      node.data.knovumResources = summary.richBlocks satisfies readonly MarkmapRichResourceKind[];
+      node.data.knovumResources = summary.richBlocks satisfies readonly MindMapRichResourceKind[];
     }
     if (!summary.media.length) return;
     const mediaNodes = summary.media.map((item, idx) => {
@@ -175,27 +164,25 @@ interface CollectIndexInputs {
   readonly customBodyById: ReadonlyMap<string, string>;
 }
 
-function collectNodeIndex(inputs: CollectIndexInputs): {
-  readonly totalNodeCount: number;
-  readonly indexById: Map<string, MarkmapNodeIndexEntry>;
-} {
-  const indexById = new Map<string, MarkmapNodeIndexEntry>();
+function collectNodeIndex(inputs: CollectIndexInputs) {
+  const indexById = new Map<string, MindMapNodeEntry>();
   let headingCounter = 0;
 
   const walk = (
     node: MarkmapNode,
-    depth: number,
     ancestors: readonly string[],
-    ancestorHeadingIndex: number | undefined,
+    parent: { readonly id?: string; readonly index: number; readonly headingIndex?: number },
   ) => {
+    const depth = ancestors.length;
     const isRoot = depth === 0;
-    const headingIndex =
-      node.type === "heading" && node.position !== undefined ? headingCounter++ : undefined;
-    const nearestHeadingIndex = headingIndex ?? ancestorHeadingIndex;
+    const headingIndex = node.type === "heading" && node.position ? headingCounter++ : undefined;
+    const nearestHeadingIndex = headingIndex ?? parent.headingIndex;
     const label = extractInlineText(node.content) || (isRoot ? inputs.fallbackTitle : "Untitled");
 
     indexById.set(node.id, {
       node,
+      parentId: parent.id,
+      siblingIndex: parent.index,
       label,
       breadcrumbs: depth > 1 ? ancestors.slice(1) : [],
       depth,
@@ -213,20 +200,26 @@ function collectNodeIndex(inputs: CollectIndexInputs): {
       isMediaNode: (node.type as string) === "media",
     });
     const nextAncestors = [...ancestors, label];
-    for (const child of node.children) walk(child, depth + 1, nextAncestors, nearestHeadingIndex);
+    for (let i = 0; i < node.children.length; i += 1) {
+      walk(node.children[i]!, nextAncestors, {
+        id: node.id,
+        index: i,
+        ...(nearestHeadingIndex === undefined ? {} : { headingIndex: nearestHeadingIndex }),
+      });
+    }
   };
 
-  walk(inputs.root, 0, [], undefined);
+  walk(inputs.root, [], { index: 0 });
   return { totalNodeCount: indexById.size, indexById };
 }
 
 /**
- * Parses live Markdown into a Markmap tree rooted at the document title, preserving exact section
+ * Parses live Markdown into a Mind Map tree rooted at the document title, preserving exact section
  * boundaries, promoting standalone media assets onto branches, and tagging rich-block indicators.
  */
-export function buildParsedMarkmapDocument(title: string, markdown: string): ParsedMarkmapDocument {
+export function buildParsedMindMapDocument(title: string, markdown: string): ParsedMindMapDocument {
   const normalizedTitle = title.trim() || "Untitled";
-  const { root } = parse(markdown);
+  const { root } = parse(maskDirectiveBlocksForOutline(markdown));
   sanitizeTreeLabelsForCanvas(root);
   if (root.content.length === 0) {
     root.content = [{ type: "text", value: normalizedTitle }];
@@ -261,7 +254,7 @@ export function buildParsedMarkmapDocument(title: string, markdown: string): Par
  * Extracts the readable Markdown body beneath a selected node for the Mind Map Branch Inspector,
  * omitting redundant leading heading lines while preserving full paragraphs, media, tables, and citations.
  */
-export function extractMarkmapBranchBodyMarkdown(parsed: ParsedMarkmapDocument, nodeId: string): string {
+export function extractMindMapBranchBodyMarkdown(parsed: ParsedMindMapDocument, nodeId: string): string {
   const customBody = parsed.customBodyById.get(nodeId);
   if (customBody !== undefined) return customBody;
   const entry = parsed.indexById.get(nodeId);

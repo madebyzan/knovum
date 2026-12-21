@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { buildParsedMarkmapDocument, extractMarkmapBranchBodyMarkdown } from "../markmap-document";
-import { navigateMarkmapNode } from "../markmap-navigation";
+import { buildParsedMindMapDocument, extractMindMapBranchBodyMarkdown } from "../document";
+import { navigateMindMapNode } from "../navigation";
 import {
-  DEFAULT_MARKMAP_LAYOUT_ID,
-  DEFAULT_MARKMAP_THEME_ID,
-  isKnovumMarkmapLayoutId,
-  isKnovumMarkmapThemeId,
-  MARKMAP_THEME_IDS,
-  resolveKnovumMarkmapLayout,
-  resolveKnovumMarkmapLayoutMetrics,
-  resolveKnovumMarkmapTheme,
-} from "../markmap-theme";
+  DEFAULT_MIND_MAP_LAYOUT_ID,
+  DEFAULT_MIND_MAP_THEME_ID,
+  isMindMapLayoutId,
+  isMindMapThemeId,
+  MIND_MAP_LAYOUT_METRICS,
+  MIND_MAP_THEME_IDS,
+  resolveMindMapLayout,
+  resolveMindMapTheme,
+} from "../theme";
 
 const REPORT_MARKDOWN = [
   "## Architecture",
@@ -29,9 +29,9 @@ const REPORT_MARKDOWN = [
   "Keeps 1,000+ rows smooth.",
 ].join("\n");
 
-describe("markmap document model", () => {
+describe("mind-map document model", () => {
   it("roots title-less Markdown, strips canvas citations, tracks ancestor headings, and flags inspector content", () => {
-    const parsed = buildParsedMarkmapDocument("System Design", REPORT_MARKDOWN);
+    const parsed = buildParsedMindMapDocument("System Design", REPORT_MARKDOWN);
     expect(parsed.indexById.get(parsed.root.id)).toMatchObject({
       label: "System Design",
       isRoot: true,
@@ -76,15 +76,18 @@ describe("markmap document model", () => {
   });
 
   it("extracts clean branch body Markdown while preserving citations and paragraphs", () => {
-    const parsed = buildParsedMarkmapDocument("System Design", REPORT_MARKDOWN);
+    const parsed = buildParsedMindMapDocument("System Design", REPORT_MARKDOWN);
     const archNode = parsed.root.children[0]!;
-    const headingBody = extractMarkmapBranchBodyMarkdown(parsed, archNode.id);
+    const headingBody = extractMindMapBranchBodyMarkdown(parsed, archNode.id);
     expect(headingBody).not.toContain("## Architecture");
     expect(headingBody).toContain("Core layered boundaries [C1].");
     expect(headingBody).toContain("- Pure L0 models [C2]");
 
     const leafBulletNode = archNode.children[1]!;
-    expect(extractMarkmapBranchBodyMarkdown(parsed, leafBulletNode.id)).toBe("L3 presentation views");
+    expect(extractMindMapBranchBodyMarkdown(parsed, leafBulletNode.id)).toBe("L3 presentation views");
+
+    const virtNode = parsed.root.children[1]!.children[0]!;
+    expect(extractMindMapBranchBodyMarkdown(parsed, virtNode.id)).toBe("Keeps 1,000+ rows smooth.");
   });
 
   it("scales progressive overview folding by document size", () => {
@@ -92,7 +95,7 @@ describe("markmap document model", () => {
       { length: 8 },
       (_, index) => `## Topic ${index + 1}\n\n- Point A\n- Point B`,
     ).join("\n\n");
-    const medium = buildParsedMarkmapDocument("Medium Report", mediumMarkdown);
+    const medium = buildParsedMindMapDocument("Medium Report", mediumMarkdown);
     expect(medium.totalNodeCount).toBeGreaterThan(14);
     expect(medium.recommendedFoldLevel).toBe(2);
 
@@ -100,13 +103,13 @@ describe("markmap document model", () => {
       { length: 16 },
       (_, index) => `## Chapter ${index + 1}\n\n- Alpha\n- Beta\n- Gamma`,
     ).join("\n\n");
-    const huge = buildParsedMarkmapDocument("Huge Book", hugeMarkdown);
+    const huge = buildParsedMindMapDocument("Huge Book", hugeMarkdown);
     expect(huge.totalNodeCount).toBeGreaterThan(45);
     expect(huge.recommendedFoldLevel).toBe(1);
   });
 
-  it("navigates branches with arrow keys respecting two-sided growth directions", () => {
-    const parsed = buildParsedMarkmapDocument("System Design", REPORT_MARKDOWN);
+  it("navigates branches in O(1) with arrow keys respecting two-sided growth directions", () => {
+    const parsed = buildParsedMindMapDocument("System Design", REPORT_MARKDOWN);
     const [archNode, perfNode] = parsed.root.children;
     const directions = new Map<string, "left" | "right">([
       [archNode!.id, "right"],
@@ -117,62 +120,40 @@ describe("markmap document model", () => {
 
     const folded = new Set([perfNode!.id]);
     const directionOf = (id: string) => directions.get(id);
-    expect(
-      navigateMarkmapNode({
-        root: parsed.root,
-        currentId: parsed.root.id,
-        key: "ArrowRight",
-        foldedIds: folded,
-        directionOf,
-      }),
-    ).toEqual({ nextNodeId: archNode!.id });
-    expect(
-      navigateMarkmapNode({
-        root: parsed.root,
-        currentId: parsed.root.id,
-        key: "ArrowLeft",
-        foldedIds: folded,
-        directionOf,
-      }),
-    ).toEqual({ nextNodeId: perfNode!.id });
-    expect(
-      navigateMarkmapNode({
-        root: parsed.root,
-        currentId: perfNode!.id,
-        key: "ArrowLeft",
-        foldedIds: folded,
-        directionOf,
-      }),
-    ).toEqual({ nextNodeId: perfNode!.children[0]!.id, unfoldNodeId: perfNode!.id });
-    expect(
-      navigateMarkmapNode({
-        root: parsed.root,
-        currentId: perfNode!.id,
-        key: "ArrowRight",
-        foldedIds: folded,
-        directionOf,
-      }),
-    ).toEqual({ nextNodeId: parsed.root.id });
+    const base = { root: parsed.root, indexById: parsed.indexById, foldedIds: folded, directionOf };
+    expect(navigateMindMapNode({ ...base, currentId: parsed.root.id, key: "ArrowRight" })).toEqual({
+      nextNodeId: archNode!.id,
+    });
+    expect(navigateMindMapNode({ ...base, currentId: parsed.root.id, key: "ArrowLeft" })).toEqual({
+      nextNodeId: perfNode!.id,
+    });
+    expect(navigateMindMapNode({ ...base, currentId: perfNode!.id, key: "ArrowLeft" })).toEqual({
+      nextNodeId: perfNode!.children[0]!.id,
+      unfoldNodeId: perfNode!.id,
+    });
+    expect(navigateMindMapNode({ ...base, currentId: perfNode!.id, key: "ArrowRight" })).toEqual({
+      nextNodeId: parsed.root.id,
+    });
   });
 
   it("defaults to Knovum minimal style + balanced layout and validates persisted ids", () => {
-    expect(DEFAULT_MARKMAP_LAYOUT_ID).toBe("two-sided");
-    expect(DEFAULT_MARKMAP_THEME_ID).toBe("minimal");
-    expect(isKnovumMarkmapLayoutId("two-sided")).toBe(true);
-    expect(isKnovumMarkmapLayoutId("org-chart")).toBe(false);
-    expect(isKnovumMarkmapThemeId("minimal")).toBe(true);
-    expect(isKnovumMarkmapThemeId("classic")).toBe(true);
-    expect(isKnovumMarkmapThemeId("unknown")).toBe(false);
+    expect(DEFAULT_MIND_MAP_LAYOUT_ID).toBe("two-sided");
+    expect(DEFAULT_MIND_MAP_THEME_ID).toBe("minimal");
+    expect(isMindMapLayoutId("two-sided")).toBe(true);
+    expect(isMindMapLayoutId("org-chart")).toBe(false);
+    expect(isMindMapThemeId("minimal")).toBe(true);
+    expect(isMindMapThemeId("classic")).toBe(true);
+    expect(isMindMapThemeId("unknown")).toBe(false);
 
-    for (const themeId of MARKMAP_THEME_IDS) {
-      const theme = resolveKnovumMarkmapTheme(themeId);
+    for (const themeId of MIND_MAP_THEME_IDS) {
+      const theme = resolveMindMapTheme(themeId);
       // Markmap treats font.lineHeight as pixels, never a CSS multiplier.
       expect(theme.font.lineHeight).toBeGreaterThanOrEqual(theme.font.size * 1.3);
     }
-    expect(resolveKnovumMarkmapTheme("minimal").tokens["mm-bg"]).toBe("#FCFCFD");
-    expect(resolveKnovumMarkmapTheme("cards").darkTokens?.["mm-card-bg"]).toBe("#23252A");
-    expect(resolveKnovumMarkmapLayout("two-sided")).toBeDefined();
-    expect(resolveKnovumMarkmapLayout("tree")).toBeDefined();
-    expect(resolveKnovumMarkmapLayoutMetrics("two-sided").wrapWidth).toBe(260);
+    expect(resolveMindMapTheme("minimal").tokens["mm-bg"]).toBe("#FCFCFD");
+    expect(resolveMindMapTheme("cards").darkTokens?.["mm-card-bg"]).toBe("#23252A");
+    expect(resolveMindMapLayout("two-sided")).toBeDefined();
+    expect(resolveMindMapLayout("tree")).toBeDefined();
+    expect(MIND_MAP_LAYOUT_METRICS.wrapWidth).toBe(260);
   });
 });

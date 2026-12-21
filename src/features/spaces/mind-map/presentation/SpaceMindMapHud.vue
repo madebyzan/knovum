@@ -18,19 +18,19 @@ import { useI18n } from "vue-i18n";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import type { KnovumMarkmapLayoutId, KnovumMarkmapThemeId } from "../../model/mind-map/markmap-theme";
+import type { MindMapLayoutId, MindMapThemeId } from "../../model/mind-map/theme";
 import { SPACE_COMMAND_SHORTCUTS } from "../../model/space-command-shortcuts";
 
 const props = defineProps<{
-  layoutId: KnovumMarkmapLayoutId;
-  themeId: KnovumMarkmapThemeId;
+  layoutId: MindMapLayoutId;
+  themeId: MindMapThemeId;
   zoomPercent: number;
   hasFoldedNodes: boolean;
 }>();
 
 const emit = defineEmits<{
-  selectLayout: [layout: KnovumMarkmapLayoutId];
-  selectTheme: [theme: KnovumMarkmapThemeId];
+  selectLayout: [layout: MindMapLayoutId];
+  selectTheme: [theme: MindMapThemeId];
   toggleOverviewDepth: [];
   zoomOut: [];
   zoomIn: [];

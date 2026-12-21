@@ -5,16 +5,16 @@ import { Markmap, type ViewOptions } from "@markmap/view";
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
 import { useDocumentTheme } from "../../../../shared/dom/use-document-theme";
-import { createKnovumMarkmapPlugins } from "../../model/mind-map/markmap-content-plugins";
-import type { ParsedMarkmapDocument } from "../../model/mind-map/markmap-document";
+import { createMindMapContentPlugins } from "../../model/mind-map/content-plugins";
+import type { ParsedMindMapDocument } from "../../model/mind-map/document";
 import {
-  resolveKnovumMarkmapLayout,
-  resolveKnovumMarkmapLayoutMetrics,
-  resolveKnovumMarkmapTheme,
-  type KnovumMarkmapLayoutId,
-  type KnovumMarkmapThemeId,
-} from "../../model/mind-map/markmap-theme";
-import { createMarkmapGestures, createMarkmapKeydownHandler } from "./markmap-interactions";
+  MIND_MAP_LAYOUT_METRICS,
+  resolveMindMapLayout,
+  resolveMindMapTheme,
+  type MindMapLayoutId,
+  type MindMapThemeId,
+} from "../../model/mind-map/theme";
+import { createMindMapGestures, createMindMapKeydownHandler } from "./mind-map-interactions";
 import { readMindMapViewPreferences, writeMindMapViewPreferences } from "./mind-map-preferences";
 
 export interface SelectionOverlayRect {
@@ -24,9 +24,10 @@ export interface SelectionOverlayRect {
   readonly height: number;
 }
 
-interface UseDocumentMarkmapOptions {
+interface UseMindMapViewOptions {
   readonly canvasEl: Readonly<ShallowRef<HTMLCanvasElement | null>>;
-  readonly parsed: Readonly<Ref<ParsedMarkmapDocument | undefined>>;
+  readonly parsed: Readonly<Ref<ParsedMindMapDocument | undefined>>;
+  readonly documentKey: Readonly<Ref<string | undefined>>;
   readonly active: Readonly<Ref<boolean>>;
   readonly onOpenInDocument: (nodeId: string) => void;
   readonly onOpenSpaceNode?: ((nodeId: string) => void) | undefined;
@@ -35,18 +36,18 @@ interface UseDocumentMarkmapOptions {
 
 let sharedMeasurer: Measurer | undefined;
 
-function getSharedMarkmapMeasurer(): Measurer {
+function getSharedMeasurer(): Measurer {
   if (!sharedMeasurer) sharedMeasurer = createCanvasMeasurer();
   return sharedMeasurer;
 }
 
-export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
+export function useMindMapView(options: UseMindMapViewOptions) {
   const { isDark } = useDocumentTheme();
   const colorScheme = computed<"light" | "dark">(() => (isDark.value ? "dark" : "light"));
 
   const initialPreferences = readMindMapViewPreferences();
-  const layoutId = shallowRef<KnovumMarkmapLayoutId>(initialPreferences.layoutId);
-  const themeId = shallowRef<KnovumMarkmapThemeId>(initialPreferences.themeId);
+  const layoutId = shallowRef<MindMapLayoutId>(initialPreferences.layoutId);
+  const themeId = shallowRef<MindMapThemeId>(initialPreferences.themeId);
   const selectedNodeId = shallowRef<string | undefined>(undefined);
   const selectedOverlay = shallowRef<SelectionOverlayRect | undefined>(undefined);
   const zoomPercent = shallowRef(100);
@@ -55,6 +56,7 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
 
   let markmap: Markmap | undefined;
   let appliedRoot: MarkmapNode | undefined;
+  let appliedDocKey: string | undefined;
   let unsubscribers: Array<() => void> = [];
   let mounted = false;
 
@@ -75,9 +77,9 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
     };
   }
 
-  const plugins = createKnovumMarkmapPlugins();
+  const plugins = createMindMapContentPlugins();
 
-  const gestures = createMarkmapGestures({
+  const gestures = createMindMapGestures({
     parsed: options.parsed,
     selectedNodeId,
     onOpenInDocument: options.onOpenInDocument,
@@ -85,7 +87,7 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
     onNodeInteracted: options.onNodeInteracted,
   });
 
-  const handleKeydown = createMarkmapKeydownHandler({
+  const handleKeydown = createMindMapKeydownHandler({
     getMarkmap: () => markmap,
     parsed: options.parsed,
     selectedNodeId,
@@ -94,15 +96,14 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
 
   function buildViewOptions(): ViewOptions {
     const foldLevel = options.parsed.value?.recommendedFoldLevel;
-    const metrics = resolveKnovumMarkmapLayoutMetrics(layoutId.value);
     return {
-      measurer: getSharedMarkmapMeasurer(),
+      measurer: getSharedMeasurer(),
       plugins: [...plugins],
-      theme: resolveKnovumMarkmapTheme(themeId.value),
-      layout: resolveKnovumMarkmapLayout(layoutId.value),
+      theme: resolveMindMapTheme(themeId.value),
+      layout: resolveMindMapLayout(layoutId.value),
       colorScheme: colorScheme.value,
       ...(foldLevel === undefined ? {} : { foldLevel }),
-      ...metrics,
+      ...MIND_MAP_LAYOUT_METRICS,
       fitPadding: 48,
       fitMaxScale: 1.1,
       minScale: 0.15,
@@ -115,13 +116,29 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
     };
   }
 
-  function ensureInstance(doc: ParsedMarkmapDocument) {
+  function syncUpdatedTree(instance: Markmap, doc: ParsedMindMapDocument, switchedDocument: boolean) {
+    instance.setTree(doc.root);
+    if (switchedDocument) {
+      selectedNodeId.value = undefined;
+      if (doc.recommendedFoldLevel !== undefined) instance.foldToLevel(doc.recommendedFoldLevel);
+      else instance.expandAll();
+      instance.fit();
+      return;
+    }
+    if (selectedNodeId.value && !doc.indexById.has(selectedNodeId.value)) {
+      selectedNodeId.value = undefined;
+    }
+  }
+
+  function ensureInstance(doc: ParsedMindMapDocument) {
     const canvas = options.canvasEl.value;
     if (!mounted || !canvas || !options.active.value) return;
+    const nextDocKey = options.documentKey.value;
     if (!markmap) {
       const instance = Markmap.create(new CanvasBackend(canvas), doc.root, buildViewOptions());
       markmap = instance;
       appliedRoot = doc.root;
+      appliedDocKey = nextDocKey;
       foldedCount.value = instance.foldedIds.size;
       zoomPercent.value = Math.round(instance.transform.k * 100);
       unsubscribers = [
@@ -139,11 +156,10 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
       return;
     }
     if (appliedRoot === doc.root) return;
+    const switchedDocument = nextDocKey !== undefined && appliedDocKey !== nextDocKey;
     appliedRoot = doc.root;
-    markmap.setTree(doc.root);
-    if (selectedNodeId.value && !doc.indexById.has(selectedNodeId.value)) {
-      selectedNodeId.value = undefined;
-    }
+    appliedDocKey = nextDocKey;
+    syncUpdatedTree(markmap, doc, switchedDocument);
     hasRendered.value = true;
   }
 
@@ -155,6 +171,7 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
   onBeforeUnmount(() => {
     mounted = false;
     appliedRoot = undefined;
+    appliedDocKey = undefined;
     for (const unsubscribe of unsubscribers) unsubscribe();
     unsubscribers = [];
     markmap?.destroy();
@@ -203,10 +220,10 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
     zoomIn: () => markmap?.zoomIn(),
     zoomOut: () => markmap?.zoomOut(),
     fit: () => markmap?.fit(),
-    setLayout: (next: KnovumMarkmapLayoutId) => {
+    setLayout: (next: MindMapLayoutId) => {
       layoutId.value = next;
     },
-    setTheme: (next: KnovumMarkmapThemeId) => {
+    setTheme: (next: MindMapThemeId) => {
       themeId.value = next;
     },
     handleKeydown,

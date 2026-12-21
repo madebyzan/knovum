@@ -1,11 +1,16 @@
 import {
+  isDirectiveCloseLine,
+  parseDirectiveOpenLine,
+} from "../../../../shared/rich-content/markdown/directives";
+import { parseImageGroupCaption } from "../../../../shared/rich-content/markdown/image-group-layout";
+import {
   classifyMarkdownMediaUrl,
   extractMediaDisplayLabel,
   isAudioMediaUrl,
   isVideoMediaUrl,
 } from "../../../../shared/rich-content/markdown/media";
 
-export type MarkmapMediaKind =
+export type MindMapMediaKind =
   | "image"
   | "gallery"
   | "video"
@@ -13,24 +18,23 @@ export type MarkmapMediaKind =
   | "file"
   | "pending-image"
   | "pending-video";
-export type MarkmapRichResourceKind = "mermaid" | "table" | "code" | "math" | "callout" | "toggle" | "notes";
+export type MindMapRichResourceKind = "mermaid" | "table" | "code" | "math" | "callout" | "toggle" | "notes";
 
-export interface MarkmapPromotedMedia {
-  readonly kind: MarkmapMediaKind;
+export interface MindMapPromotedMedia {
+  readonly kind: MindMapMediaKind;
   readonly url: string;
   readonly label: string;
   readonly rawMarkdown: string;
   readonly galleryCount?: number | undefined;
 }
 
-export interface MarkmapBranchResourceSummary {
-  readonly media: readonly MarkmapPromotedMedia[];
-  readonly richBlocks: readonly MarkmapRichResourceKind[];
+export interface MindMapBranchResourceSummary {
+  readonly media: readonly MindMapPromotedMedia[];
+  readonly richBlocks: readonly MindMapRichResourceKind[];
   readonly hasProse: boolean;
 }
 
 const FENCE_OPEN_RE = /^[ \t]{0,3}(`{3,}|~{3,})[ \t]*([^\s`~]*)/u;
-const DIRECTIVE_OPEN_RE = /^[ \t]{0,3}(:{3,})(gallery|split)(?:\{[^}]*\})?[ \t]*$/iu;
 const DETAILS_OPEN_RE = /^[ \t]*<details(?:\s+open)?[ \t]*>/iu;
 const DETAILS_CLOSE_RE = /^[ \t]*<\/details>[ \t]*$/iu;
 const CALLOUT_LINE_RE = /^[ \t]*>[ \t]*\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:\s|$)/iu;
@@ -44,8 +48,8 @@ const ATTACHMENT_EXT_RE = /\.(?:pdf|docx?|pptx?|xlsx?|csv|zip|epub)$/iu;
 const MAX_INDIVIDUAL_CONSECUTIVE_IMAGES = 3;
 
 interface ScanState {
-  readonly media: MarkmapPromotedMedia[];
-  readonly richSet: Set<MarkmapRichResourceKind>;
+  readonly media: MindMapPromotedMedia[];
+  readonly richSet: Set<MindMapRichResourceKind>;
   readonly imageRun: Array<{ readonly alt: string; readonly url: string; readonly rawLine: string }>;
   hasProse: boolean;
 }
@@ -87,19 +91,19 @@ function makeGalleryItem(
   first: { readonly alt: string; readonly url: string },
   count: number,
   rawMarkdown: string,
-): MarkmapPromotedMedia {
-  const label = first.alt.trim().split("|")[0]?.trim() || extractMediaDisplayLabel("", first.url);
-  return { kind: "gallery", url: first.url, label, rawMarkdown, galleryCount: count };
+): MindMapPromotedMedia {
+  const title = parseImageGroupCaption(first.alt).title || extractMediaDisplayLabel("", first.url);
+  return { kind: "gallery", url: first.url, label: title, rawMarkdown, galleryCount: count };
 }
 
-function makeMediaItem(url: string, alt: string, rawMarkdown: string): MarkmapPromotedMedia {
+function makeMediaItem(url: string, alt: string, rawMarkdown: string): MindMapPromotedMedia {
   return { kind: classifyMarkdownMediaUrl(url), url, label: extractMediaDisplayLabel(alt, url), rawMarkdown };
 }
 
 function pushDirectiveMedia(
   name: string,
   blockLines: readonly string[],
-  media: MarkmapPromotedMedia[],
+  media: MindMapPromotedMedia[],
 ): boolean {
   const images = blockLines
     .slice(1, -1)
@@ -136,7 +140,7 @@ function flushPendingImages(state: ScanState): void {
   state.imageRun.length = 0;
 }
 
-function parseStandaloneMediaLink(line: string): MarkmapPromotedMedia | null {
+function parseStandaloneMediaLink(line: string): MindMapPromotedMedia | null {
   const match = STANDALONE_LINK_RE.exec(line);
   if (!match?.[1] || !match[2]) return null;
   const label = match[1].trim();
@@ -157,20 +161,18 @@ function scanDirectiveOrFence(lines: readonly string[], index: number, state: Sc
     state.richSet.add((fenceMatch[2] ?? "").toLowerCase() === "mermaid" ? "mermaid" : "code");
     return findFenceClose(lines, index, fenceMatch[1][0]!, fenceMatch[1].length) + 1;
   }
-  const dirMatch = DIRECTIVE_OPEN_RE.exec(line);
-  if (dirMatch?.[1] && dirMatch[2]) {
-    const fenceLen = dirMatch[1].length;
+  const open = parseDirectiveOpenLine(line);
+  if (open && (open.name === "gallery" || open.name === "split")) {
     const closeIdx = findNestedClose(
       lines,
       index,
-      (candidate) => DIRECTIVE_OPEN_RE.test(candidate.trim()),
-      (candidate) => /^:{3,}$/u.test(candidate.trim()) && candidate.trim().length >= fenceLen,
+      (candidate) => Boolean(parseDirectiveOpenLine(candidate)),
+      (candidate) => isDirectiveCloseLine(candidate, open.fenceLength),
     );
     if (closeIdx !== -1) {
       flushPendingImages(state);
-      if (!pushDirectiveMedia(dirMatch[2].toLowerCase(), lines.slice(index, closeIdx + 1), state.media)) {
+      if (!pushDirectiveMedia(open.name, lines.slice(index, closeIdx + 1), state.media))
         state.hasProse = true;
-      }
       return closeIdx + 1;
     }
   }
@@ -190,7 +192,7 @@ function skipTableBlock(lines: readonly string[], index: number): number {
   return next;
 }
 
-function recordRichBlock(state: ScanState, kind: MarkmapRichResourceKind, nextIndex: number): number {
+function recordRichBlock(state: ScanState, kind: MindMapRichResourceKind, nextIndex: number): number {
   flushPendingImages(state);
   state.richSet.add(kind);
   return nextIndex;
@@ -237,7 +239,7 @@ function scanMediaOrProseLine(line: string, state: ScanState): void {
  * Inspects a branch's direct Markdown body (excluding child headings/list items) to extract
  * visual/playable media assets for branch promotion and structured-block badges for canvas cues.
  */
-export function extractBranchResources(directMarkdown: string): MarkmapBranchResourceSummary {
+export function extractBranchResources(directMarkdown: string): MindMapBranchResourceSummary {
   const state: ScanState = { media: [], richSet: new Set(), imageRun: [], hasProse: false };
   if (!directMarkdown.trim()) return { media: [], richBlocks: [], hasProse: false };
 

@@ -13,11 +13,11 @@ import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
-import type { MarkmapNodeIndexEntry } from "../../model/mind-map/markmap-document";
+import type { MindMapNodeEntry } from "../../model/mind-map/document";
 import { SPACE_COMMAND_SHORTCUTS } from "../../model/space-command-shortcuts";
 
 const props = defineProps<{
-  entry: MarkmapNodeIndexEntry;
+  entry: MindMapNodeEntry;
   bodyMarkdown: string;
   citations: MarkdownCitations;
   resolvedWikiLinks?: ReadonlySet<string> | undefined;
@@ -55,6 +55,7 @@ watch(
   async ([container, content]) => {
     if (!container || !content) return;
     await nextTick();
+    if (!container.querySelector("pre > code")) return;
     await highlightContainerCodeBlocks(container, isDark.value ? "dark" : "light");
   },
   { immediate: true, flush: "post" },

@@ -3,16 +3,16 @@ import { combineGestures, panZoomGestures, type Gestures, type Markmap } from "@
 import type { Ref, ShallowRef } from "vue";
 
 import { parseKnovumNodeHref } from "../../../../shared/contracts/link-destination";
-import type { ParsedMarkmapDocument } from "../../model/mind-map/markmap-document";
-import { navigateMarkmapNode, type MarkmapArrowKey } from "../../model/mind-map/markmap-navigation";
+import type { ParsedMindMapDocument } from "../../model/mind-map/document";
+import { navigateMindMapNode, type MindMapArrowKey } from "../../model/mind-map/navigation";
 
-const ARROW_KEYS = new Set<MarkmapArrowKey>(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
+const ARROW_KEYS = new Set<MindMapArrowKey>(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 const INTERACTIVE_TARGET_SELECTOR =
   "[data-mind-map-overlay], button, a, input, textarea, select, [contenteditable='true']";
 const REVEAL_EDGE_MARGIN = 48;
 
-interface MarkmapGesturePorts {
-  readonly parsed: Readonly<Ref<ParsedMarkmapDocument | undefined>>;
+interface MindMapGesturePorts {
+  readonly parsed: Readonly<Ref<ParsedMindMapDocument | undefined>>;
   readonly selectedNodeId: ShallowRef<string | undefined>;
   readonly onOpenInDocument: (nodeId: string) => void;
   readonly onOpenSpaceNode?: ((nodeId: string) => void) | undefined;
@@ -47,7 +47,7 @@ function handleToggleClick(instance: Markmap, nodeId: string, recursive: boolean
   if (wasFolded) revealExpandedBranchIfClipped(instance, nodeId);
 }
 
-export function createMarkmapGestures(ports: MarkmapGesturePorts): Gestures {
+export function createMindMapGestures(ports: MindMapGesturePorts): Gestures {
   return combineGestures(panZoomGestures, (instance) => {
     const element = instance.element as HTMLElement;
     const targetOf = ({ clientX, clientY }: MouseEvent) =>
@@ -113,9 +113,9 @@ export function createMarkmapGestures(ports: MarkmapGesturePorts): Gestures {
   });
 }
 
-interface MarkmapKeydownPorts {
+interface MindMapKeydownPorts {
   readonly getMarkmap: () => Markmap | undefined;
-  readonly parsed: Readonly<Ref<ParsedMarkmapDocument | undefined>>;
+  readonly parsed: Readonly<Ref<ParsedMindMapDocument | undefined>>;
   readonly selectedNodeId: ShallowRef<string | undefined>;
   readonly onOpenInDocument: (nodeId: string) => void;
 }
@@ -172,7 +172,7 @@ function handleCameraShortcut(
   return handleModZoomShortcut(event, markmap) || handleShiftCameraShortcut(event, markmap, selectedId);
 }
 
-function handleSelectedNodeAction(event: KeyboardEvent, ports: MarkmapKeydownPorts): void {
+function handleSelectedNodeAction(event: KeyboardEvent, ports: MindMapKeydownPorts): void {
   const id = ports.selectedNodeId.value;
   const markmap = ports.getMarkmap();
   if (!id || !markmap) return;
@@ -189,7 +189,7 @@ function handleSelectedNodeAction(event: KeyboardEvent, ports: MarkmapKeydownPor
   }
 }
 
-export function createMarkmapKeydownHandler(ports: MarkmapKeydownPorts) {
+export function createMindMapKeydownHandler(ports: MindMapKeydownPorts) {
   return (event: KeyboardEvent) => {
     if (event.key === "Escape") {
       ports.selectedNodeId.value = undefined;
@@ -198,14 +198,15 @@ export function createMarkmapKeydownHandler(ports: MarkmapKeydownPorts) {
     if (isFromInteractiveOverlay(event)) return;
     const markmap = ports.getMarkmap();
     if (handleCameraShortcut(event, markmap, ports.selectedNodeId.value)) return;
-    if (ARROW_KEYS.has(event.key as MarkmapArrowKey)) {
+    if (ARROW_KEYS.has(event.key as MindMapArrowKey)) {
       const doc = ports.parsed.value;
       if (!markmap || !doc) return;
       event.preventDefault();
-      const step = navigateMarkmapNode({
+      const step = navigateMindMapNode({
         root: doc.root,
+        indexById: doc.indexById,
         currentId: ports.selectedNodeId.value,
-        key: event.key as MarkmapArrowKey,
+        key: event.key as MindMapArrowKey,
         foldedIds: markmap.foldedIds,
         directionOf: (id) => markmap.result?.layout.byId.get(id)?.direction,
       });
