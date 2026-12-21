@@ -4,7 +4,7 @@ import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { matchInboxTriageKnowledge } from "../../structure/inbox-triage-operations";
 
 const MATCH_WORKER_CONCURRENCY = 3;
-const VIEWPORT_PRIORITY_BUFFER = 4;
+const VIEWPORT_PRIORITY_BUFFER_COUNT = 4;
 
 interface InboxTriageMatcherOptions {
   readonly nodes: readonly SpaceCanvasNode[];
@@ -36,8 +36,8 @@ export function createInboxTriageMatcher(options: InboxTriageMatcherOptions): In
   let remainingPending = nodes.length;
 
   function pickNextPendingIndex(): number | undefined {
-    const start = Math.max(0, visibleStart - VIEWPORT_PRIORITY_BUFFER);
-    const end = Math.min(nodes.length - 1, visibleEnd + VIEWPORT_PRIORITY_BUFFER);
+    const start = Math.max(0, visibleStart - VIEWPORT_PRIORITY_BUFFER_COUNT);
+    const end = Math.min(nodes.length - 1, visibleEnd + VIEWPORT_PRIORITY_BUFFER_COUNT);
     for (let index = start; index <= end; index += 1) {
       if (states[index] === "pending") return index;
     }

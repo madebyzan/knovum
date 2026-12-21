@@ -47,8 +47,8 @@ const virtualizer = useVirtualizer<HTMLDivElement, Element>(
 
 const virtualRows = computed(() =>
   virtualizer.value.getVirtualItems().flatMap((virtualItem) => {
-    const item = session.suggestions.value[virtualItem.index];
-    return item ? [{ virtualItem, item }] : [];
+    const suggestion = session.suggestions.value[virtualItem.index];
+    return suggestion ? [{ virtualItem, suggestion }] : [];
   }),
 );
 const paddingTopPx = computed(() => virtualRows.value[0]?.virtualItem.start ?? 0);
@@ -147,21 +147,21 @@ function measureRow(target: Element | ComponentPublicInstance | null) {
           :style="{ paddingTop: `${paddingTopPx}px`, paddingBottom: `${paddingBottomPx}px` }"
         >
           <div
-            v-for="{ virtualItem, item } in virtualRows"
+            v-for="{ virtualItem, suggestion } in virtualRows"
             :key="String(virtualItem.key)"
             :ref="measureRow"
             :data-index="virtualItem.index"
             class="w-full"
           >
             <SpaceInboxTriageSuggestion
-              :item="item"
-              :preview-url="session.previewUrlFor(item.nodeId)"
+              :suggestion="suggestion"
+              :preview-url="session.previewUrlFor(suggestion.nodeId)"
               :destination-options="session.destinationOptions.value"
               :disabled="session.filing.value"
-              @toggle-selected="session.setSelected(item.nodeId, $event)"
-              @update-target-space="session.setTargetSpace(item.nodeId, $event)"
-              @toggle-attach-relation="session.setAttachRelation(item.nodeId, $event)"
-              @file="session.fileItems([item])"
+              @update-selected="session.setSelected(suggestion.nodeId, $event)"
+              @update-target-space="session.setTargetSpace(suggestion.nodeId, $event)"
+              @update-attach-relation="session.setAttachRelation(suggestion.nodeId, $event)"
+              @file="session.fileSuggestions([suggestion])"
             />
           </div>
         </div>
@@ -220,7 +220,7 @@ function measureRow(target: Element | ComponentPublicInstance | null) {
               session.filing.value ||
               session.selectedSuggestions.value.length === 0
             "
-            @click="session.fileItems(session.selectedSuggestions.value)"
+            @click="session.fileSuggestions(session.selectedSuggestions.value)"
           >
             {{
               t(

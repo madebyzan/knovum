@@ -1,5 +1,5 @@
 {
-  "suggestButton": "Sugerir destinos",
+  "openAction": "Sugerir destinos",
   "title": "Triagem assistida da Caixa de entrada",
   "description": "Revise os espaços sugeridos localmente e as relações candidatas antes de arquivar os itens.",
   "analyzing": "Comparando itens da Caixa de entrada com seus espaços…",

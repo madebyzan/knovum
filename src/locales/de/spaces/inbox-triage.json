@@ -1,5 +1,5 @@
 {
-  "suggestButton": "Ziele vorschlagen",
+  "openAction": "Ziele vorschlagen",
   "title": "Assistierte Posteingangssortierung",
   "description": "Prüfe lokal vorgeschlagene Ziel-Spaces und mögliche Relationen vor dem Einsortieren.",
   "analyzing": "Posteingangseinträge werden mit Spaces abgeglichen…",

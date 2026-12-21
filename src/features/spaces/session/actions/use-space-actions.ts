@@ -88,7 +88,7 @@ export function useSpaceActions(state: SpaceState, placement: SpacePlacement) {
     nodes: state.nodes,
     relations: state.relations,
     recordCommittedSpaceEdit: structure.recordCommittedSpaceEdit,
-    invalidateTargetCache: (targetSpaceId) => {
+    evictRetainedSpace: (targetSpaceId) => {
       spaceContext.runtime.retained.delete(targetSpaceId);
     },
     editorTabs: state.editorTabs,

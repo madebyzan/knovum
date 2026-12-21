@@ -1,5 +1,5 @@
 {
-  "suggestButton": "Suggérer des destinations",
+  "openAction": "Suggérer des destinations",
   "title": "Tri assisté de la boîte de réception",
   "description": "Vérifiez les espaces suggérés localement et les relations proposées avant de classer les éléments.",
   "analyzing": "Analyse des éléments par rapport à vos espaces…",

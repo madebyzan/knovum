@@ -4,6 +4,7 @@
 
 DROP TRIGGER IF EXISTS spaces_speech_project_source_immutable;
 DROP TRIGGER IF EXISTS spaces_speech_source_space_immutable;
+DROP TRIGGER IF EXISTS spaces_speech_source_kind_immutable;
 DROP TRIGGER IF EXISTS spaces_speech_productions_space_follow;
 
 CREATE TRIGGER spaces_speech_project_source_immutable
@@ -21,7 +22,7 @@ BEGIN
   SELECT RAISE(ABORT, 'Speech project source identity is immutable');
 END;
 
-CREATE TRIGGER spaces_speech_source_space_immutable
+CREATE TRIGGER spaces_speech_source_kind_immutable
 BEFORE UPDATE OF kind ON spaces_nodes
 WHEN NEW.kind <> OLD.kind
   AND EXISTS (SELECT 1 FROM spaces_speech_projects WHERE source_node_id = OLD.id)

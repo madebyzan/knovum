@@ -26,10 +26,10 @@ export interface InboxTriageSuggestion {
   readonly confidenceScore: number;
   readonly matchedEvidenceTitle?: string | undefined;
   readonly candidateRelation?: InboxTriageCandidateRelation | undefined;
-  readonly attachRelation: boolean;
+  readonly shouldAttachRelation: boolean;
   readonly selected: boolean;
   readonly matchState: InboxTriageMatchState;
-  readonly manualOverride: boolean;
+  readonly manuallyOverridden: boolean;
 }
 
 const OBJECT_MATCH_SPACE_BOOST = 0.65;
@@ -55,10 +55,10 @@ export function createPendingInboxTriageSuggestion(node: SpaceCanvasNode): Inbox
     targetSpaceId: "",
     targetSpaceTitle: "",
     confidenceScore: 0,
-    attachRelation: false,
+    shouldAttachRelation: false,
     selected: false,
     matchState: "pending",
-    manualOverride: false,
+    manuallyOverridden: false,
   };
 }
 
@@ -87,7 +87,7 @@ export function extractInboxNodeQueryText(node: SpaceCanvasNode): {
   return { title, text: title };
 }
 
-export function suggestedRelationKindForObject(objectTypeId: string): RelationKind {
+export function resolveSuggestedRelationKind(objectTypeId: string): RelationKind {
   if (objectTypeId === SYSTEM_OBJECT_TYPE_IDS.question) return "answers";
   if (objectTypeId === SYSTEM_OBJECT_TYPE_IDS.claim || objectTypeId === SYSTEM_OBJECT_TYPE_IDS.decision) {
     return "supports";
@@ -105,7 +105,7 @@ function pickCandidateRelationForSpace(
     targetNodeId: match.nodeId,
     targetTitle: match.title,
     objectTypeId: match.objectTypeId,
-    relationKind: suggestedRelationKindForObject(match.objectTypeId),
+    relationKind: resolveSuggestedRelationKind(match.objectTypeId),
   };
 }
 
@@ -164,10 +164,10 @@ export function buildInboxTriageSuggestion(
     confidenceScore: round(bestScore, 2),
     matchedEvidenceTitle: topMatchTitleBySpace.get(best.spaceId),
     candidateRelation,
-    attachRelation: Boolean(candidateRelation),
+    shouldAttachRelation: Boolean(candidateRelation),
     selected: true,
     matchState: "ready",
-    manualOverride: false,
+    manuallyOverridden: false,
   };
 }
 
@@ -175,7 +175,7 @@ export function applyInboxTriageMatch(
   current: InboxTriageSuggestion,
   input: BuildInboxTriageSuggestionInput,
 ): InboxTriageSuggestion {
-  if (current.manualOverride) {
+  if (current.manuallyOverridden) {
     const candidateRelation = pickCandidateRelationForSpace(
       current.targetSpaceId,
       input.matchResponse.objects,
@@ -183,7 +183,7 @@ export function applyInboxTriageMatch(
     return {
       ...current,
       candidateRelation,
-      attachRelation: current.attachRelation && Boolean(candidateRelation),
+      shouldAttachRelation: current.shouldAttachRelation && Boolean(candidateRelation),
       matchState: "ready",
     };
   }
@@ -206,8 +206,8 @@ export function retargetInboxTriageSuggestion(
     targetSpaceId: destination.spaceId,
     targetSpaceTitle: destination.title,
     candidateRelation,
-    attachRelation: Boolean(candidateRelation),
+    shouldAttachRelation: Boolean(candidateRelation),
     selected: true,
-    manualOverride: true,
+    manuallyOverridden: true,
   };
 }

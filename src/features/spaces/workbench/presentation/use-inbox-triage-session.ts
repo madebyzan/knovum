@@ -183,7 +183,7 @@ export function useInboxTriageSession(open: Ref<boolean>) {
   );
   onScopeDispose(stopMatcher);
 
-  function updateRow(nodeId: string, updater: (item: InboxTriageSuggestion) => InboxTriageSuggestion) {
+  function updateSuggestion(nodeId: string, updater: (s: InboxTriageSuggestion) => InboxTriageSuggestion) {
     const index = indexByNodeId.get(nodeId);
     const current = index === undefined ? undefined : suggestions.value[index];
     if (index === undefined || !current) return;
@@ -191,35 +191,35 @@ export function useInboxTriageSession(open: Ref<boolean>) {
   }
 
   function setTargetSpace(nodeId: string, nextSpaceId: string) {
-    updateRow(nodeId, (item) =>
-      retargetInboxTriageSuggestion(item, nextSpaceId, destinations.value, matchesByNodeId.get(nodeId)),
+    updateSuggestion(nodeId, (suggestion) =>
+      retargetInboxTriageSuggestion(suggestion, nextSpaceId, destinations.value, matchesByNodeId.get(nodeId)),
     );
   }
 
   function setSelected(nodeId: string, selected: boolean) {
-    updateRow(nodeId, (item) => (item.targetSpaceId ? { ...item, selected, manualOverride: true } : item));
+    updateSuggestion(nodeId, (s) => (s.targetSpaceId ? { ...s, selected, manuallyOverridden: true } : s));
   }
 
   function setAllSelected(selected: boolean) {
-    suggestions.value = suggestions.value.map((item) =>
-      item.targetSpaceId ? { ...item, selected, manualOverride: true } : item,
+    suggestions.value = suggestions.value.map((s) =>
+      s.targetSpaceId ? { ...s, selected, manuallyOverridden: true } : s,
     );
   }
 
-  function setAttachRelation(nodeId: string, attachRelation: boolean) {
-    updateRow(nodeId, (item) => ({ ...item, attachRelation }));
+  function setAttachRelation(nodeId: string, shouldAttachRelation: boolean) {
+    updateSuggestion(nodeId, (suggestion) => ({ ...suggestion, shouldAttachRelation }));
   }
 
   function previewUrlFor(nodeId: string): string {
     return previewUrlByNodeId.get(nodeId) ?? "";
   }
 
-  async function fileItems(items: readonly InboxTriageSuggestion[]) {
-    const readyItems = items.filter((item) => item.targetSpaceId.length > 0);
-    if (!readyItems.length || filing.value) return;
+  async function fileSuggestions(targetSuggestions: readonly InboxTriageSuggestion[]) {
+    const readySuggestions = targetSuggestions.filter((suggestion) => suggestion.targetSpaceId.length > 0);
+    if (!readySuggestions.length || filing.value) return;
     filing.value = true;
     try {
-      const outcome = await applyInboxTriageBatch(store, readyItems);
+      const outcome = await applyInboxTriageBatch(store, readySuggestions);
       if (outcome.filedNodeIds.length > 0) {
         const filedIds = new Set(outcome.filedNodeIds);
         activeMatcher?.skip(filedIds);
@@ -261,6 +261,6 @@ export function useInboxTriageSession(open: Ref<boolean>) {
     setSelected,
     setAllSelected,
     setAttachRelation,
-    fileItems,
+    fileSuggestions,
   };
 }

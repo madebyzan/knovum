@@ -26,23 +26,25 @@ export async function loadInboxTriageTargets(store: SpaceStore): Promise<readonl
 }
 
 async function attachSuggestedRelations(
-  movedItems: readonly InboxTriageSuggestion[],
+  movedSuggestions: readonly InboxTriageSuggestion[],
 ): Promise<{ readonly failedCount: number; readonly firstError?: unknown }> {
-  const toAttach = movedItems.filter((item) => item.attachRelation && item.candidateRelation);
+  const toAttach = movedSuggestions.filter(
+    (suggestion) => suggestion.shouldAttachRelation && suggestion.candidateRelation,
+  );
   if (!toAttach.length) return { failedCount: 0 };
 
   const results = await Promise.allSettled(
-    toAttach.map((item) => {
-      const relation = item.candidateRelation!;
+    toAttach.map((suggestion) => {
+      const relation = suggestion.candidateRelation!;
       const [sourceId, targetId] = canonicalRelationEndpoints(
-        item.nodeId,
+        suggestion.nodeId,
         relation.targetNodeId,
         relation.relationKind,
       );
       const now = Date.now();
       return createRelation({
         id: crypto.randomUUID(),
-        spaceId: item.targetSpaceId,
+        spaceId: suggestion.targetSpaceId,
         sourceId,
         targetId,
         kind: relation.relationKind,
@@ -63,10 +65,12 @@ async function attachSuggestedRelations(
 async function applyTargetSpaceTransfer(
   store: SpaceStore,
   targetSpaceId: string,
-  groupItems: readonly InboxTriageSuggestion[],
+  groupSuggestions: readonly InboxTriageSuggestion[],
 ): Promise<InboxTriageBatchOutcome> {
   const structureByNode = createStructureIndex(store.editSnapshot.structure).structureNodeIdByNodeId;
-  const [resolved, missing] = partition(groupItems, (item) => structureByNode.has(item.nodeId));
+  const [resolved, missing] = partition(groupSuggestions, (suggestion) =>
+    structureByNode.has(suggestion.nodeId),
+  );
   const missingError = missing[0]
     ? new Error(`Structure node not found for Inbox item: ${missing[0].nodeId}`)
     : undefined;
@@ -77,7 +81,7 @@ async function applyTargetSpaceTransfer(
   let movedStructureIds: string[];
   try {
     movedStructureIds = await store.moveStructureNodes(
-      resolved.map((item) => structureByNode.get(item.nodeId)!),
+      resolved.map((suggestion) => structureByNode.get(suggestion.nodeId)!),
       targetSpaceId,
       { dependencyPolicy: "sever-crossing" },
     );
@@ -90,13 +94,15 @@ async function applyTargetSpaceTransfer(
   }
 
   const movedSet = new Set(movedStructureIds);
-  const [moved, unmoved] = partition(resolved, (item) => movedSet.has(structureByNode.get(item.nodeId)!));
+  const [moved, unmoved] = partition(resolved, (suggestion) =>
+    movedSet.has(structureByNode.get(suggestion.nodeId)!),
+  );
   const unmovedError = unmoved.length
     ? new Error("Some selected Inbox items could not be moved to the target Space")
     : undefined;
   const relationOutcome = await attachSuggestedRelations(moved);
   return {
-    filedNodeIds: moved.map((item) => item.nodeId),
+    filedNodeIds: moved.map((suggestion) => suggestion.nodeId),
     failedCount: missing.length + unmoved.length + relationOutcome.failedCount,
     firstError: missingError ?? unmovedError ?? relationOutcome.firstError,
   };
@@ -104,15 +110,17 @@ async function applyTargetSpaceTransfer(
 
 export async function applyInboxTriageBatch(
   store: SpaceStore,
-  items: readonly InboxTriageSuggestion[],
+  suggestions: readonly InboxTriageSuggestion[],
 ): Promise<InboxTriageBatchOutcome> {
   const filedNodeIds: string[] = [];
   let failedCount = 0;
   let firstError: unknown;
 
-  for (const [targetSpaceId, groupItems] of Object.entries(groupBy(items, (item) => item.targetSpaceId))) {
+  for (const [targetSpaceId, groupSuggestions] of Object.entries(
+    groupBy(suggestions, (suggestion) => suggestion.targetSpaceId),
+  )) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- Space transfers serialize per destination Space to respect optimistic editRevision locks.
-    const outcome = await applyTargetSpaceTransfer(store, targetSpaceId, groupItems);
+    const outcome = await applyTargetSpaceTransfer(store, targetSpaceId, groupSuggestions);
     filedNodeIds.push(...outcome.filedNodeIds);
     failedCount += outcome.failedCount;
     firstError ??= outcome.firstError;

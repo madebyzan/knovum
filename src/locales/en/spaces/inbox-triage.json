@@ -1,5 +1,5 @@
 {
-  "suggestButton": "Organize Inbox",
+  "openAction": "Organize Inbox",
   "title": "Organize Inbox",
   "description": "Review suggested target Spaces and optional links before moving items out of Inbox.",
   "analyzing": "Matching Inbox items against your Spaces…",

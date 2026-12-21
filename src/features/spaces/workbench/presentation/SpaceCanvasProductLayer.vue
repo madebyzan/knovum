@@ -122,7 +122,7 @@ const selectionBarGap = computed(() => {
         <template v-if="showInboxTriage" #trailing>
           <ToolbarButton as-child>
             <UiIconButton
-              :label="t('spaces.inboxTriage.suggestButton')"
+              :label="t('spaces.inboxTriage.openAction')"
               :active="triageOpen"
               tooltip
               tooltip-side="bottom"

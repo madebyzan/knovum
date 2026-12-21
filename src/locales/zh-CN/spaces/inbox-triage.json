@@ -1,5 +1,5 @@
 {
-  "suggestButton": "整理收集箱",
+  "openAction": "整理收集箱",
   "title": "整理收集箱",
   "description": "确认目标空间与可选关联后，将条目从收集箱移出。",
   "analyzing": "正在为收集箱条目匹配目标空间…",

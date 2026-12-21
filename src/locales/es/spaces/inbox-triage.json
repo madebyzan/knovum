@@ -1,5 +1,5 @@
 {
-  "suggestButton": "Sugerir destinos",
+  "openAction": "Sugerir destinos",
   "title": "Clasificación asistida de Bandeja de entrada",
   "description": "Revisa los espacios sugeridos localmente y las relaciones candidatas antes de archivar.",
   "analyzing": "Buscando coincidencias con tus espacios…",

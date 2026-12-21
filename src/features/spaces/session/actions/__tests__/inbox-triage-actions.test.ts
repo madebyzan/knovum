@@ -52,10 +52,10 @@ function makeSuggestion(overrides: Partial<InboxTriageSuggestion>): InboxTriageS
     targetSpaceId: "space-a",
     targetSpaceTitle: "Space A",
     confidenceScore: 0.9,
-    attachRelation: false,
+    shouldAttachRelation: false,
     selected: true,
     matchState: "ready",
-    manualOverride: false,
+    manuallyOverridden: false,
     ...overrides,
   };
 }
@@ -108,7 +108,7 @@ describe("inbox-triage actions", () => {
       makeSuggestion({
         nodeId: "node-1",
         targetSpaceId: "space-a",
-        attachRelation: true,
+        shouldAttachRelation: true,
         candidateRelation: {
           targetNodeId: "claim-1",
           targetTitle: "Existing claim",
@@ -150,7 +150,7 @@ describe("inbox-triage actions", () => {
       makeSuggestion({
         nodeId: "node-1",
         targetSpaceId: "space-a",
-        attachRelation: true,
+        shouldAttachRelation: true,
         candidateRelation: {
           targetNodeId: "claim-1",
           targetTitle: "Claim",

@@ -10,7 +10,7 @@ import {
   createPendingInboxTriageSuggestion,
   extractInboxNodeQueryText,
   retargetInboxTriageSuggestion,
-  suggestedRelationKindForObject,
+  resolveSuggestedRelationKind,
 } from "../triage-suggestions";
 
 const DESTINATIONS: QuickCaptureDestination[] = [
@@ -45,9 +45,9 @@ describe("inbox-triage suggestions", () => {
   });
 
   it("maps target knowledge object types to semantic relation kinds", () => {
-    expect(suggestedRelationKindForObject(SYSTEM_OBJECT_TYPE_IDS.question)).toBe("answers");
-    expect(suggestedRelationKindForObject(SYSTEM_OBJECT_TYPE_IDS.claim)).toBe("supports");
-    expect(suggestedRelationKindForObject(SYSTEM_OBJECT_TYPE_IDS.concept)).toBe("related");
+    expect(resolveSuggestedRelationKind(SYSTEM_OBJECT_TYPE_IDS.question)).toBe("answers");
+    expect(resolveSuggestedRelationKind(SYSTEM_OBJECT_TYPE_IDS.claim)).toBe("supports");
+    expect(resolveSuggestedRelationKind(SYSTEM_OBJECT_TYPE_IDS.concept)).toBe("related");
   });
 
   it("ranks target Spaces from hybrid + object matches and preserves manual overrides", () => {
@@ -107,7 +107,7 @@ describe("inbox-triage suggestions", () => {
     expect(pending.targetSpaceId).toBe("");
     expect(pending.selected).toBe(false);
     const manuallyRetargeted = retargetInboxTriageSuggestion(pending, "space-product", DESTINATIONS);
-    expect(manuallyRetargeted.manualOverride).toBe(true);
+    expect(manuallyRetargeted.manuallyOverridden).toBe(true);
 
     const afterMatch = applyInboxTriageMatch(manuallyRetargeted, {
       node: INBOX_NODE,
