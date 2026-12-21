@@ -14,5 +14,7 @@
   "filedCount": "已归档 {count} 项收集箱条目",
   "loadFailed": "生成收集箱归档建议失败",
   "fileFailed": "归档所选收集箱条目失败",
-  "matchingProgress": "已匹配 {matched} / {total}…"
+  "matchingProgress": "已匹配 {matched} / {total}…",
+  "matchingTarget": "匹配中…",
+  "selectSpace": "选择空间"
 }

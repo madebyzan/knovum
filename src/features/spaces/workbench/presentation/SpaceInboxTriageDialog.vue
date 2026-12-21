@@ -180,7 +180,7 @@ function measureRow(target: Element | ComponentPublicInstance | null) {
             <UiCheckbox
               :model-value="session.allSelected.value"
               :label="t('common.selectAll')"
-              :disabled="session.filing.value"
+              :disabled="session.filing.value || !session.selectableSuggestions.value.length"
               class="data-[state=checked]:border-stroke-contrast data-[state=checked]:bg-surface-inverse data-[state=checked]:text-fg-inverse"
               @update:model-value="session.setAllSelected($event)"
             />

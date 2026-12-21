@@ -1,5 +1,6 @@
 import type { Ref } from "vue";
 
+import type { CrossSpaceDependencyPolicy } from "../../../../shared/contracts/generated/spaces/CrossSpaceDependencyPolicy";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceRelation } from "../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
@@ -23,8 +24,29 @@ interface StructureTransferContext {
   history: SpaceHistoryState;
 }
 
+interface MoveStructureNodesOptions {
+  readonly dependencyPolicy?: CrossSpaceDependencyPolicy;
+}
+
+async function reconcileSourceSpaceAfterTransfer(
+  context: StructureTransferContext,
+  sourceSpaceId: string,
+): Promise<void> {
+  if (context.activeSpaceId.value !== sourceSpaceId) return;
+  const projection = await loadSpaceSessionProjection(sourceSpaceId);
+  if (context.activeSpaceId.value !== sourceSpaceId) return;
+  context.nodes.value = projection.nodes;
+  context.relations.value = projection.relations;
+  context.editSnapshot.value = projection.editSnapshot;
+  context.recordCommittedSpaceEdit();
+}
+
 export function createStructureTransferActions(context: StructureTransferContext) {
-  async function moveStructureNodes(rootStructureNodeIds: readonly string[], targetSpaceId: string) {
+  async function moveStructureNodes(
+    rootStructureNodeIds: readonly string[],
+    targetSpaceId: string,
+    options?: MoveStructureNodesOptions,
+  ) {
     const sourceSpaceId = context.activeSpaceId.value;
     if (!sourceSpaceId || sourceSpaceId === targetSpaceId || !rootStructureNodeIds.length) return [];
     assertEditorResourcesRemovable(
@@ -49,6 +71,7 @@ export function createStructureTransferActions(context: StructureTransferContext
           targetOrder,
           expectedSourceEditRevision: sourceSnapshot.editRevision,
           expectedTargetEditRevision: targetSnapshot.editRevision,
+          dependencyPolicy: options?.dependencyPolicy ?? "reject-split",
         },
         editorResources(context.editorTabs.value),
       );
@@ -56,15 +79,7 @@ export function createStructureTransferActions(context: StructureTransferContext
         invalidateSpaceWikiLinks(sourceSpaceId);
         invalidateSpaceWikiLinks(targetSpaceId);
         context.invalidateTargetCache?.(targetSpaceId);
-      }
-      if (context.activeSpaceId.value === sourceSpaceId && transferReceipt.movedNodeIds.length) {
-        const projection = await loadSpaceSessionProjection(sourceSpaceId);
-        if (context.activeSpaceId.value === sourceSpaceId) {
-          context.nodes.value = projection.nodes;
-          context.relations.value = projection.relations;
-          context.editSnapshot.value = projection.editSnapshot;
-          context.recordCommittedSpaceEdit();
-        }
+        await reconcileSourceSpaceAfterTransfer(context, sourceSpaceId);
       }
       return transferReceipt.movedStructureNodeIds;
     } finally {

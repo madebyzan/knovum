@@ -14,5 +14,7 @@
   "filedCount": "{count} elemento archivado | {count} elementos archivados",
   "loadFailed": "No se pudieron generar sugerencias de clasificación",
   "fileFailed": "No se pudieron archivar los elementos seleccionados",
-  "matchingProgress": "Analizando {matched} / {total}…"
+  "matchingProgress": "Analizando {matched} / {total}…",
+  "matchingTarget": "Buscando…",
+  "selectSpace": "Elegir espacio"
 }

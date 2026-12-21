@@ -10,6 +10,7 @@ use std::collections::HashSet;
 
 use sqlx::{Row, Sqlite, Transaction};
 
+use super::contracts::CrossSpaceDependencyPolicy;
 use crate::spaces::{db, structure};
 
 const RELATION_SPLIT: &str =
@@ -27,16 +28,17 @@ pub(super) struct Dependencies {
     pub provenance: Carried,
 }
 
-/// Reads every dependency of the source Space and how the move carries it, refusing a move that
-/// would split one between live nodes.
+/// Reads every dependency of the source Space and how the move carries it according to `policy`.
 pub(super) async fn carried(
     tx: &mut Transaction<'_, Sqlite>,
     space_id: &str,
     moving: &HashSet<&str>,
+    policy: CrossSpaceDependencyPolicy,
 ) -> Result<Dependencies, String> {
     let boundary = Boundary {
         moving,
         trashed: trashed(tx, space_id).await?,
+        policy,
     };
     let mut relations = Carried::default();
     let rows = sqlx::query(
@@ -108,6 +110,7 @@ enum Crossing {
 struct Boundary<'a> {
     moving: &'a HashSet<&'a str>,
     trashed: HashSet<String>,
+    policy: CrossSpaceDependencyPolicy,
 }
 
 impl Boundary<'_> {
@@ -119,7 +122,9 @@ impl Boundary<'_> {
             Ok(Crossing::Stays)
         } else if left.is_empty() {
             Ok(Crossing::Moves)
-        } else if left.iter().all(|end| self.trashed.contains(end.as_str())) {
+        } else if self.policy == CrossSpaceDependencyPolicy::SeverCrossing
+            || left.iter().all(|end| self.trashed.contains(end.as_str()))
+        {
             Ok(Crossing::Severs)
         } else {
             Err(split.into())

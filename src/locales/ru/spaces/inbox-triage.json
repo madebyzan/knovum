@@ -14,5 +14,7 @@
   "filedCount": "Перенесён {count} элемент | Перенесено {count} элемента | Перенесено {count} элементов",
   "loadFailed": "Не удалось сформировать предложения для разбора",
   "fileFailed": "Не удалось перенести выбранные элементы",
-  "matchingProgress": "Подбор {matched} / {total}…"
+  "matchingProgress": "Подбор {matched} / {total}…",
+  "matchingTarget": "Подбор…",
+  "selectSpace": "Выбрать пространство"
 }

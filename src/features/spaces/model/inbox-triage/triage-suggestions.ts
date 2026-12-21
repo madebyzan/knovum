@@ -47,16 +47,13 @@ export function filterTargetTriageDestinations(
   );
 }
 
-export function createPendingInboxTriageSuggestion(
-  node: SpaceCanvasNode,
-  defaultDestination: QuickCaptureDestination,
-): InboxTriageSuggestion {
+export function createPendingInboxTriageSuggestion(node: SpaceCanvasNode): InboxTriageSuggestion {
   return {
     nodeId: node.id,
     nodeTitle: node.data.title.trim() || node.id,
     nodeKind: node.data.kind,
-    targetSpaceId: defaultDestination.spaceId,
-    targetSpaceTitle: defaultDestination.title,
+    targetSpaceId: "",
+    targetSpaceTitle: "",
     confidenceScore: 0,
     attachRelation: false,
     selected: false,
@@ -151,11 +148,13 @@ export function buildInboxTriageSuggestion(
 
   const destinationIds = new Set(targetDestinations.map((item) => item.spaceId));
   const { scores, topMatchTitleBySpace } = scoreDestinationSpaces(input.matchResponse, destinationIds);
-  const best =
-    maxBy(targetDestinations, (candidate) => scores.get(candidate.spaceId) ?? 0) ?? targetDestinations[0]!;
-  const bestScore = scores.get(best.spaceId) ?? 0;
-  const candidateRelation = pickCandidateRelationForSpace(best.spaceId, input.matchResponse.objects);
+  const best = maxBy(targetDestinations, (candidate) => scores.get(candidate.spaceId) ?? 0);
+  const bestScore = best ? (scores.get(best.spaceId) ?? 0) : 0;
+  if (!best || bestScore <= 0) {
+    return { ...createPendingInboxTriageSuggestion(input.node), matchState: "ready" };
+  }
 
+  const candidateRelation = pickCandidateRelationForSpace(best.spaceId, input.matchResponse.objects);
   return {
     nodeId: input.node.id,
     nodeTitle: input.node.data.title.trim() || input.node.id,
@@ -166,7 +165,7 @@ export function buildInboxTriageSuggestion(
     matchedEvidenceTitle: topMatchTitleBySpace.get(best.spaceId),
     candidateRelation,
     attachRelation: Boolean(candidateRelation),
-    selected: bestScore > 0,
+    selected: true,
     matchState: "ready",
     manualOverride: false,
   };

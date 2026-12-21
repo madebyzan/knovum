@@ -79,6 +79,7 @@ async function applyTargetSpaceTransfer(
     movedStructureIds = await store.moveStructureNodes(
       resolved.map((item) => structureByNode.get(item.nodeId)!),
       targetSpaceId,
+      { dependencyPolicy: "sever-crossing" },
     );
   } catch (caught) {
     return {

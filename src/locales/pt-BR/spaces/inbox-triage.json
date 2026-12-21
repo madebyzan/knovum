@@ -14,5 +14,7 @@
   "filedCount": "{count} item arquivado | {count} itens arquivados",
   "loadFailed": "Não foi possível gerar sugestões de triagem",
   "fileFailed": "Não foi possível arquivar os itens selecionados",
-  "matchingProgress": "Analisando {matched} / {total}…"
+  "matchingProgress": "Analisando {matched} / {total}…",
+  "matchingTarget": "Combinando…",
+  "selectSpace": "Escolher espaço"
 }

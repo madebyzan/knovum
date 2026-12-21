@@ -10,7 +10,8 @@ use crate::{
         db,
         knowledge::events::EventActor,
         structure::selection_transfer::{
-            contracts::TransferSelectionRequest, transfer_selection_in_transaction, TransferOptions,
+            contracts::{CrossSpaceDependencyPolicy, TransferSelectionRequest},
+            transfer_selection_in_transaction, TransferOptions,
         },
     },
 };
@@ -110,6 +111,7 @@ pub(crate) async fn execute(
             target_order: target_order as u32,
             expected_source_edit_revision: source_revision,
             expected_target_edit_revision: target_revision,
+            dependency_policy: CrossSpaceDependencyPolicy::RejectSplit,
         },
         &[],
         TransferOptions {

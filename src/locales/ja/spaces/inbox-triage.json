@@ -14,5 +14,7 @@
   "filedCount": "受信箱から{count}件を移動しました",
   "loadFailed": "仕分け候補の取得に失敗しました",
   "fileFailed": "選択した項目の移動に失敗しました",
-  "matchingProgress": "{matched} / {total} 件を照合中…"
+  "matchingProgress": "{matched} / {total} 件を照合中…",
+  "matchingTarget": "照合中…",
+  "selectSpace": "スペースを選択"
 }

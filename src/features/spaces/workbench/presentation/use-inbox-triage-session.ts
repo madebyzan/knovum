@@ -45,9 +45,14 @@ export function useInboxTriageSession(open: Ref<boolean>) {
   const destinationOptions = computed<readonly SelectOption[]>(() =>
     destinations.value.map((destination) => ({ value: destination.spaceId, label: destination.title })),
   );
-  const selectedSuggestions = computed(() => suggestions.value.filter((item) => item.selected));
+  const selectableSuggestions = computed(() =>
+    suggestions.value.filter((item) => item.targetSpaceId.length > 0),
+  );
+  const selectedSuggestions = computed(() => selectableSuggestions.value.filter((item) => item.selected));
   const allSelected = computed(
-    () => suggestions.value.length > 0 && selectedSuggestions.value.length === suggestions.value.length,
+    () =>
+      selectableSuggestions.value.length > 0 &&
+      selectedSuggestions.value.length === selectableSuggestions.value.length,
   );
 
   function rebuildIndex() {
@@ -132,9 +137,7 @@ export function useInboxTriageSession(open: Ref<boolean>) {
       nodeById.set(node.id, node);
       previewUrlByNodeId.set(node.id, spaceCanvasOverviewSource(node.data));
     }
-    suggestions.value = candidates.map((node) =>
-      createPendingInboxTriageSuggestion(node, defaultDestination),
-    );
+    suggestions.value = candidates.map((node) => createPendingInboxTriageSuggestion(node));
     rebuildIndex();
     return candidates;
   }
@@ -194,11 +197,13 @@ export function useInboxTriageSession(open: Ref<boolean>) {
   }
 
   function setSelected(nodeId: string, selected: boolean) {
-    updateRow(nodeId, (item) => ({ ...item, selected, manualOverride: true }));
+    updateRow(nodeId, (item) => (item.targetSpaceId ? { ...item, selected, manualOverride: true } : item));
   }
 
   function setAllSelected(selected: boolean) {
-    suggestions.value = suggestions.value.map((item) => ({ ...item, selected, manualOverride: true }));
+    suggestions.value = suggestions.value.map((item) =>
+      item.targetSpaceId ? { ...item, selected, manualOverride: true } : item,
+    );
   }
 
   function setAttachRelation(nodeId: string, attachRelation: boolean) {
@@ -210,10 +215,11 @@ export function useInboxTriageSession(open: Ref<boolean>) {
   }
 
   async function fileItems(items: readonly InboxTriageSuggestion[]) {
-    if (!items.length || filing.value) return;
+    const readyItems = items.filter((item) => item.targetSpaceId.length > 0);
+    if (!readyItems.length || filing.value) return;
     filing.value = true;
     try {
-      const outcome = await applyInboxTriageBatch(store, items);
+      const outcome = await applyInboxTriageBatch(store, readyItems);
       if (outcome.filedNodeIds.length > 0) {
         const filedIds = new Set(outcome.filedNodeIds);
         activeMatcher?.skip(filedIds);
@@ -245,6 +251,7 @@ export function useInboxTriageSession(open: Ref<boolean>) {
     destinations,
     destinationOptions,
     suggestions,
+    selectableSuggestions,
     selectedSuggestions,
     allSelected,
     previewUrlFor,

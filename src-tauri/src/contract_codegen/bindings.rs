@@ -120,6 +120,7 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::spaces::knowledge::annotations::UpdateNodeAnnotationRequest::export_all,
         crate::spaces::knowledge::annotations::DeleteNodeAnnotationRequest::export_all,
         crate::spaces::knowledge::annotations::ListNodeAnnotationsRequest::export_all,
+        crate::spaces::structure::selection_transfer::contracts::CrossSpaceDependencyPolicy::export_all,
         crate::spaces::structure::selection_transfer::contracts::TransferSelectionRequest::export_all,
         crate::spaces::structure::selection_transfer::contracts::TransferSelectionResponse::export_all,
         crate::spaces::structure::deletion::discard::DiscardPendingContentRequest::export_all,

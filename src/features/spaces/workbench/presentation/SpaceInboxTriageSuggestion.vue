@@ -36,7 +36,7 @@ const { t } = useI18n();
       <UiCheckbox
         :model-value="item.selected"
         :label="item.nodeTitle"
-        :disabled="disabled"
+        :disabled="disabled || !item.targetSpaceId"
         class="data-[state=checked]:border-stroke-contrast data-[state=checked]:bg-surface-inverse data-[state=checked]:text-fg-inverse"
         @update:model-value="emit('toggleSelected', $event)"
       />
@@ -59,6 +59,11 @@ const { t } = useI18n();
       <UiSelect
         :model-value="item.targetSpaceId"
         :label="t('spaces.inspector.targetSpace')"
+        :placeholder="
+          item.matchState === 'pending' && !item.manualOverride
+            ? t('spaces.inboxTriage.matchingTarget')
+            : t('spaces.inboxTriage.selectSpace')
+        "
         :options="destinationOptions"
         :disabled="disabled"
         :data-testid="`inbox-triage-space-${item.nodeId}`"
@@ -68,7 +73,7 @@ const { t } = useI18n();
       />
       <UiIconButton
         :label="t('spaces.inboxTriage.fileOne')"
-        :disabled="disabled"
+        :disabled="disabled || !item.targetSpaceId"
         :data-testid="`inbox-triage-file-${item.nodeId}`"
         tooltip
         tooltip-side="left"

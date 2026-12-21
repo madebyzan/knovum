@@ -103,7 +103,9 @@ describe("inbox-triage suggestions", () => {
       relationKind: "supports",
     });
 
-    const pending = createPendingInboxTriageSuggestion(INBOX_NODE, DESTINATIONS[1]!);
+    const pending = createPendingInboxTriageSuggestion(INBOX_NODE);
+    expect(pending.targetSpaceId).toBe("");
+    expect(pending.selected).toBe(false);
     const manuallyRetargeted = retargetInboxTriageSuggestion(pending, "space-product", DESTINATIONS);
     expect(manuallyRetargeted.manualOverride).toBe(true);
 
@@ -118,15 +120,17 @@ describe("inbox-triage suggestions", () => {
     expect(afterMatch.matchState).toBe("ready");
   });
 
-  it("falls back to most recent Space unchecked when there are zero local matches", () => {
+  it("leaves target Space unset and unchecked when there are zero local matches", () => {
     const suggestion = buildInboxTriageSuggestion({
       node: INBOX_NODE,
       matchResponse: { duplicates: [], related: [], objects: [] },
       destinations: DESTINATIONS,
       inboxSpaceId: "inbox",
     })!;
-    expect(suggestion.targetSpaceId).toBe("space-ai");
+    expect(suggestion.targetSpaceId).toBe("");
+    expect(suggestion.targetSpaceTitle).toBe("");
     expect(suggestion.confidenceScore).toBe(0);
     expect(suggestion.selected).toBe(false);
+    expect(suggestion.matchState).toBe("ready");
   });
 });

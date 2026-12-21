@@ -78,13 +78,17 @@ describe("inbox-triage actions", () => {
   it("maps content nodeId to structureNodeId and serializes grouped transfers per target Space", async () => {
     let activeTransfers = 0;
     let maxConcurrentTransfers = 0;
-    const calls: Array<{ ids: readonly string[]; targetSpaceId: string }> = [];
+    const calls: Array<{
+      ids: readonly string[];
+      targetSpaceId: string;
+      dependencyPolicy?: string | undefined;
+    }> = [];
 
     const moveStructureNodes = vi.fn<SpaceStore["moveStructureNodes"]>(
-      async (ids: readonly string[], targetSpaceId: string) => {
+      async (ids: readonly string[], targetSpaceId: string, options) => {
         activeTransfers += 1;
         maxConcurrentTransfers = Math.max(maxConcurrentTransfers, activeTransfers);
-        calls.push({ ids: [...ids], targetSpaceId });
+        calls.push({ ids: [...ids], targetSpaceId, dependencyPolicy: options?.dependencyPolicy });
         await new Promise((resolve) => setTimeout(resolve, 10));
         activeTransfers -= 1;
         return [...ids];
@@ -118,8 +122,8 @@ describe("inbox-triage actions", () => {
 
     expect(maxConcurrentTransfers).toBe(1);
     expect(calls).toEqual([
-      { ids: ["struct-1", "struct-3"], targetSpaceId: "space-a" },
-      { ids: ["struct-2"], targetSpaceId: "space-b" },
+      { ids: ["struct-1", "struct-3"], targetSpaceId: "space-a", dependencyPolicy: "sever-crossing" },
+      { ids: ["struct-2"], targetSpaceId: "space-b", dependencyPolicy: "sever-crossing" },
     ]);
     expect(outcome.filedNodeIds).toEqual(["node-1", "node-3", "node-2"]);
     expect(outcome.failedCount).toBe(0);
