@@ -68,7 +68,7 @@ const { t } = useI18n();
         :disabled="disabled"
         :data-testid="`inbox-triage-space-${item.nodeId}`"
         size="sm"
-        class="w-36 shrink-0 border-transparent bg-surface-control/60 hover:border-stroke-default hover:bg-surface-raised"
+        class="w-36 shrink-0"
         @update:model-value="emit('updateTargetSpace', $event)"
       />
       <UiIconButton
