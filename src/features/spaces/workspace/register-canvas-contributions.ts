@@ -7,7 +7,6 @@ import { useImageCommentSessionStore } from "../image-editing/comments/image-com
 import { useImageEditSessionStore } from "../image-editing/image-edit-session-store";
 import { useImageRemovalSessionStore } from "../image-editing/image-removal-session-store";
 import { useImageSelectionSessionStore } from "../image-editing/image-selection-session-store";
-import { registerVideoSessionAdapter } from "../video-editing/video-session-store";
 
 let registered = false;
 
@@ -15,7 +14,6 @@ export function registerCanvasContributions() {
   if (registered) return;
   registered = true;
   registerDocumentSessionAdapter();
-  registerVideoSessionAdapter();
   registerCanvasNodeInteractivePredicate("image", (node) => {
     const activeEdit = useImageEditSessionStore().active;
     return (

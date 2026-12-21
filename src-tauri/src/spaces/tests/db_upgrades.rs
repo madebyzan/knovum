@@ -1157,39 +1157,11 @@ async fn upgrading_0_6_2_renames_asset_and_video_edit_size_fields() {
     let vid_items = load_data("vid-items").await;
     assert_eq!(vid_items.get("size"), None);
     assert_eq!(vid_items.get("sizeBytes"), Some(&json!(4096)));
-    let text_track = &vid_items["videoEditProject"]["textTrack"];
-    assert_eq!(text_track.get("items"), None);
-    assert_eq!(text_track["overlays"].as_array().map(Vec::len), Some(1));
-    assert_eq!(text_track["overlays"][0]["style"].get("size"), None);
-    assert_eq!(
-        text_track["overlays"][0]["style"].get("fontSizePx"),
-        Some(&json!(48))
-    );
+    assert_eq!(vid_items.get("videoEditProject"), None);
 
-    let vid_null_style = load_data("vid-null-style").await;
-    let null_style = &vid_null_style["videoEditProject"]["textTrack"]["overlays"][0]["style"];
-    assert_eq!(null_style.get("size"), None);
-    assert_eq!(null_style.get("fontSizePx"), None);
-
-    let vid_dirty_scalar = load_data("vid-dirty-scalar").await;
-    assert_eq!(
-        vid_dirty_scalar["videoEditProject"]["textTrack"].get("items"),
-        None
-    );
-    assert_eq!(
-        vid_dirty_scalar["videoEditProject"]["textTrack"]["overlays"],
-        json!([])
-    );
-
-    let vid_dirty_str = load_data("vid-dirty-str").await;
-    assert_eq!(
-        vid_dirty_str["videoEditProject"]["textTrack"]["overlays"][0],
-        json!("raw-overlay")
-    );
-    assert_eq!(
-        vid_dirty_str["videoEditProject"]["textTrack"]["overlays"][1]["style"]["fontSizePx"],
-        json!(32)
-    );
+    for id in ["vid-null-style", "vid-dirty-scalar", "vid-dirty-str"] {
+        assert_eq!(load_data(id).await.get("videoEditProject"), None);
+    }
 
     let mut tx = pool.begin().await.expect("tx");
     for (kind, data) in [

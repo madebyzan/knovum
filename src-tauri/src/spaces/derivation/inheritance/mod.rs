@@ -14,7 +14,7 @@
 //!
 //! Some things are never kept. Provenance (`origin`, `creator`, `externalSource`) says where the
 //! source file came from, and a derived file came from a Space. Annotations (`comments`,
-//! `imageEdit`, `videoEditProject`) belong to the node they were made on, and an edit is already
+//! `imageEdit`) belong to the node they were made on, and an edit is already
 //! rendered into whatever was derived from it.
 //! Recognized text (`textRecognition`) lives in the node's own passages rather than in its data,
 //! so an output reads its picture anew; the work is local and cheap.
@@ -45,7 +45,6 @@ pub(crate) enum Facet {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum DerivedOutput {
     SubtitledVideo,
-    EditedVideo,
     DubbedVideo,
     Narration,
     SeparatedVocals,
@@ -66,8 +65,6 @@ impl DerivedOutput {
             Self::SubtitledVideo => &[Labels, Timeline, Sound, Speech, Picture],
             // The same frames with a new voice; the length is the picture's and is measured anew.
             Self::DubbedVideo => &[Labels, Picture],
-            // A re-cut timeline: only what a person said about the work still holds.
-            Self::EditedVideo => &[Labels],
             // The same words at the same moments, without what surrounded them.
             Self::SeparatedVocals => &[Speech],
             // The same picture at a higher resolution.

@@ -12,5 +12,6 @@
   "mute": "음소거",
   "unmute": "음소거 해제",
   "skipBack": "10초 뒤로",
-  "skipForward": "10초 앞으로"
+  "skipForward": "10초 앞으로",
+  "captureFrame": "현재 프레임을 캔버스에 캡처"
 }

@@ -20,18 +20,13 @@ fn normalizes_legacy_fields_only_for_matching_kinds_and_numeric_sizes() {
 
     let mut legacy_video = json!({
         "kind": "video",
+        "size": 4096,
         "videoEditProject": {
             "textTrack": { "overlays": [{ "style": { "size": 24 } }] }
         }
     });
     normalize_legacy_node_fields(&mut legacy_video);
-    assert_eq!(
-        legacy_video["videoEditProject"]["textTrack"]["overlays"][0]["style"]["fontSizePx"],
-        24
-    );
-    assert!(
-        legacy_video["videoEditProject"]["textTrack"]["overlays"][0]["style"]
-            .get("size")
-            .is_none()
-    );
+    assert_eq!(legacy_video["sizeBytes"], 4096);
+    assert!(legacy_video.get("size").is_none());
+    assert!(legacy_video.get("videoEditProject").is_none());
 }

@@ -59,7 +59,6 @@ pub enum AppErrorCode {
     TransientFailure,
     UnsupportedDevice,
     UnsupportedProvider,
-    VideoEditRenderCancelled,
 }
 
 impl AppErrorCode {
@@ -124,7 +123,6 @@ impl AppErrorCode {
             Self::TransientFailure => "transient_failure",
             Self::UnsupportedDevice => "unsupported_device",
             Self::UnsupportedProvider => "unsupported_provider",
-            Self::VideoEditRenderCancelled => "video_edit_render_cancelled",
         }
     }
 }

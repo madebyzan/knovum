@@ -14,7 +14,7 @@ export interface SpaceCanvasTab extends WorkbenchTabIdentity {
 }
 
 export interface SpaceEditorTab extends WorkbenchTabIdentity {
-  readonly kind: "document" | "video";
+  readonly kind: "document";
   readonly nodeId: string;
 }
 

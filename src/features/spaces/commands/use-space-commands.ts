@@ -14,7 +14,6 @@ import { createStructureIndex } from "../model/structure/structure-index";
 import { useGlobalFindCommand } from "../search/use-global-find-command";
 import { getCanvasEditorSession } from "../session/canvas/editor-session";
 import { useSpaceStore } from "../session/space-store";
-import { videoEditCommands } from "../video-editing/video-edit-commands";
 import { createCanvasEditingCommands } from "./canvas-editing-commands";
 import { createCanvasExchangeCommands } from "./canvas-exchange-commands";
 import {
@@ -51,7 +50,6 @@ export function useSpaceCommands({ sidebar, rightSidebar }: WorkspaceCommandCont
     if (transitioning.value) return workbenchCommands;
     if (store.surface.kind === "library") return [...workbenchCommands, ...libraryCommands.value];
     if (!store.activeSpaceId) return workbenchCommands;
-    if (store.surface.kind === "video") return [...workbenchCommands, ...videoEditCommands()];
     if (store.surface.kind === "document") return [...workbenchCommands, ...documentEditCommands()];
 
     const hasStructureSelection = selectedStructureNodeIds().length > 0;

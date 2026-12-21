@@ -105,11 +105,7 @@ fn contracts_keep_their_domain_owner() {
     }
     for path in [
         crate::spaces::structure::edit_contract::ExecuteSpaceEditRequest::output_path(),
-        crate::spaces::derivation::video_edit::RenderVideoEditRequest::output_path(),
-        crate::spaces::derivation::video_edit::PrepareVideoEditProxyRequest::output_path(),
-        crate::spaces::derivation::video_edit::VideoEditProgress::output_path(),
-        crate::spaces::derivation::video_edit::fonts::InstalledFont::output_path(),
-        crate::spaces::derivation::CompletedDerivationOutput::output_path(),
+        crate::spaces::assets::video_frame::CapturedVideoFrame::output_path(),
     ] {
         assert!(path
             .expect("exported spaces contract")

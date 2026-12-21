@@ -52,11 +52,7 @@ fn subtitles_keep_every_reading_of_the_content_pinned_to_the_new_asset() {
 
 #[test]
 fn provenance_and_the_published_file_are_never_inherited() {
-    for derived in [
-        DerivedOutput::SubtitledVideo,
-        DerivedOutput::DubbedVideo,
-        DerivedOutput::EditedVideo,
-    ] {
+    for derived in [DerivedOutput::SubtitledVideo, DerivedOutput::DubbedVideo] {
         let mut output = published_video();
         derived.inherit(&mut output, &source_video()).unwrap();
         for field in ["origin", "creator"] {
@@ -78,17 +74,6 @@ fn a_new_voice_keeps_the_picture_but_not_the_sound_or_words() {
     for field in ["mediaAnalysis", "mediaKnowledge", "durationSeconds"] {
         assert!(output.get(field).is_none(), "dubbing kept {field}");
     }
-}
-
-#[test]
-fn a_recut_keeps_only_labels() {
-    let mut output = published_video();
-    DerivedOutput::EditedVideo
-        .inherit(&mut output, &source_video())
-        .unwrap();
-    let mut expected = published_video();
-    expected["tags"] = json!(["interview"]);
-    assert_eq!(output, expected);
 }
 
 #[test]
@@ -119,7 +104,7 @@ fn an_output_without_a_cover_keeps_no_visual_knowledge() {
 fn labels_given_to_the_output_itself_stand() {
     let mut output = published_video();
     output["tags"] = json!(["mine"]);
-    DerivedOutput::EditedVideo
+    DerivedOutput::SubtitledVideo
         .inherit(&mut output, &source_video())
         .unwrap();
     assert_eq!(output["tags"], json!(["mine"]));

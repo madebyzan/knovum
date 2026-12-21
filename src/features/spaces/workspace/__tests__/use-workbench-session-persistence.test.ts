@@ -31,7 +31,7 @@ describe("useWorkbenchSessionPersistence", () => {
     const draft = createTestSpace({ id: "draft", kind: "space", title: "Draft" });
     const canvas = createSpaceCanvasTab("inbox");
     const research = createSpaceCanvasTab("research");
-    const editor = createSpaceEditorTab("inbox", "video", "clip");
+    const editor = createSpaceEditorTab("inbox", "document", "draft-doc");
     const retained = new Map<string, { view: SpaceViewSession }>([
       [
         "research",
@@ -82,7 +82,7 @@ describe("useWorkbenchSessionPersistence", () => {
       tabs: [
         { kind: "space", spaceId: "inbox" },
         { kind: "space", spaceId: "research" },
-        { kind: "video", spaceId: "inbox", nodeId: "clip" },
+        { kind: "document", spaceId: "inbox", nodeId: "draft-doc" },
       ],
       activeIndex: 0,
       spaceViews: {

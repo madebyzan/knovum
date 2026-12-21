@@ -71,13 +71,3 @@ export function formatSubtitleSrt(cues: readonly SubtitleCue[]): string {
     })
     .join("\n\n");
 }
-
-export function formatSubtitleVtt(cues: readonly SubtitleCue[]): string {
-  const body = cues
-    .map((cue) => {
-      const endMs = Math.max(cue.endMs, cue.startMs + 200);
-      return `${formatTimestamp(cue.startMs, ".")} --> ${formatTimestamp(endMs, ".")}\n${cue.text.trim()}`;
-    })
-    .join("\n\n");
-  return body ? `WEBVTT\n\n${body}` : "WEBVTT\n";
-}

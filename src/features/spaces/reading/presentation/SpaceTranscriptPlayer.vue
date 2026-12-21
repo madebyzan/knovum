@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "@lucide/vue";
+import { Camera, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "@lucide/vue";
 import { computed, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -16,11 +16,16 @@ const props = withDefaults(
   defineProps<{
     media: SpaceVideoPayload | SpaceAudioPayload;
     visible?: boolean;
+    capturingFrame?: boolean;
   }>(),
-  { visible: true },
+  { visible: true, capturingFrame: false },
 );
 
-const emit = defineEmits<{ timeUpdate: [ms: number]; playback: [state: SpaceMediaPlaybackState] }>();
+const emit = defineEmits<{
+  timeUpdate: [ms: number];
+  playback: [state: SpaceMediaPlaybackState];
+  captureFrame: [timestampMs: number];
+}>();
 const { t } = useI18n();
 const mediaElement = useTemplateRef<HTMLMediaElement>("mediaElement");
 
@@ -152,6 +157,17 @@ defineExpose({ seekTo, togglePlayback, skipBy, pause });
         >
           {{ rate }}×
         </button>
+        <UiIconButton
+          v-if="isVideo"
+          size="sm"
+          tooltip
+          data-testid="video-capture-frame"
+          :disabled="capturingFrame"
+          :label="t('spaces.media.player.captureFrame')"
+          @click="emit('captureFrame', currentMs)"
+        >
+          <Camera class="size-3.5" />
+        </UiIconButton>
         <UiIconButton
           size="sm"
           tooltip

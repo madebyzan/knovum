@@ -5,6 +5,7 @@ import { logDesktopError } from "../../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
 import { createIpcChannel } from "../../../foundation/ipc/channel";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
+import type { CapturedVideoFrame } from "../../../shared/contracts/generated/spaces/CapturedVideoFrame";
 import type { PreparedAsset as ImportedSpaceAsset } from "../../../shared/contracts/generated/spaces/PreparedAsset";
 import type { PreparedSpaceImport } from "../../../shared/contracts/generated/spaces/PreparedSpaceImport";
 import type { KnowledgeLocator } from "../model/knowledge/schema/chunk";
@@ -83,6 +84,13 @@ export function refreshSpaceAsset(spaceId: string, nodeId: string): Promise<Spac
 
 export function persistSpaceImageBytes(bytes: Uint8Array): Promise<{ path: string; sourceRevision: string }> {
   return invokeCommand("plugin:spaces|save_clipboard_image", { bytes: Array.from(bytes) });
+}
+
+export function captureVideoFrameAsset(sourcePath: string, timestampMs: number): Promise<CapturedVideoFrame> {
+  return invokeCommand("plugin:spaces|capture_video_frame", {
+    sourcePath,
+    timestampMs: Math.max(0, Math.round(timestampMs)),
+  });
 }
 
 export function openSpaceAsset(sourcePath: string): Promise<void> {

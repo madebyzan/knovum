@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Captions, Scissors } from "@lucide/vue";
+import { Captions } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import { useLocalModelOptions } from "../../../../foundation/ai/use-model-choice-options";
@@ -8,19 +8,12 @@ import ModelChoiceTrigger from "../../ai/presentation/ModelChoiceTrigger.vue";
 import SpaceCanvasActionTrigger from "../../canvas/host/presentation/SpaceCanvasActionTrigger.vue";
 
 defineProps<{ compact?: boolean; menuItem?: boolean; canAddSubtitles: boolean }>();
-const emit = defineEmits<{ edit: []; addSubtitles: [model?: LocalModelId] }>();
+const emit = defineEmits<{ addSubtitles: [model?: LocalModelId] }>();
 const { t } = useI18n();
 const { options: transcriptionOptions } = useLocalModelOptions(() => "transcription");
 </script>
 
 <template>
-  <SpaceCanvasActionTrigger
-    :label="t('spaces.media.videoEditor.edit')"
-    :icon="Scissors"
-    :compact="compact"
-    :menu-item="menuItem"
-    @invoke="emit('edit')"
-  />
   <ModelChoiceTrigger
     :options="transcriptionOptions"
     :menu-item="menuItem"

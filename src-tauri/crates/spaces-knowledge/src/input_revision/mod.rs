@@ -58,10 +58,7 @@ pub fn resolve(
         RevisionBasis::Asset | RevisionBasis::Knowledge => Value::Null,
         RevisionBasis::Rendered => match kind {
             "image" => json!({ "imageEdit": payload.get("imageEdit").unwrap_or(&Value::Null) }),
-            "video" => {
-                json!({ "videoEditProject": payload.get("videoEditProject").ok_or("Video edit project is unavailable")? })
-            }
-            _ => return Err("Rendered revision requires an image or video".into()),
+            _ => return Err("Rendered revision requires an image".into()),
         },
     };
     Ok((from_snapshot(kind, base, basis, &snapshot)?, snapshot))
@@ -76,24 +73,12 @@ pub fn from_snapshot(
     match basis {
         RevisionBasis::Asset | RevisionBasis::Knowledge if snapshot.is_null() => Ok(base.into()),
         RevisionBasis::Rendered
-            if snapshot.as_object().is_some_and(|fields| {
-                fields.len() == 1
-                    && ((kind == "image" && fields.contains_key("imageEdit"))
-                        || (kind == "video" && fields.contains_key("videoEditProject")))
-            }) =>
+            if kind == "image"
+                && snapshot
+                    .as_object()
+                    .is_some_and(|fields| fields.len() == 1 && fields.contains_key("imageEdit")) =>
         {
-            if kind == "image" {
-                knovum_media::images::validate_edit(&snapshot["imageEdit"])?;
-            } else {
-                let project: crate::video_edit_model::VideoEditProject =
-                    serde_json::from_value(snapshot["videoEditProject"].clone())
-                        .map_err(|error| format!("Invalid video edit project: {error}"))?;
-                if project.version != crate::video_edit_model::contracts::PROJECT_VERSION
-                    || project.source_revision != base
-                {
-                    return Err("Video edit project does not match its asset".into());
-                }
-            }
+            knovum_media::images::validate_edit(&snapshot["imageEdit"])?;
             let payload =
                 serde_json::to_vec(&json!({ "kind": kind, "asset": base, "edit": snapshot }))
                     .map_err(|error| error.to_string())?;

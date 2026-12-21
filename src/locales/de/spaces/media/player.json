@@ -12,5 +12,6 @@
   "mute": "Stummschalten",
   "unmute": "Stummschaltung aufheben",
   "skipBack": "10 Sekunden zurück",
-  "skipForward": "10 Sekunden vor"
+  "skipForward": "10 Sekunden vor",
+  "captureFrame": "Frame auf Canvas erfassen"
 }

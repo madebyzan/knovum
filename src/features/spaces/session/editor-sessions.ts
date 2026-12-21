@@ -34,7 +34,7 @@ export function resolveEditorSessionAdapter(kind: SpaceEditorTab["kind"]): Edito
 
 /** Whether the `kind` editor edits `node`; an editor tab exists only for content its editor accepts. */
 export function acceptsEditorContent(kind: SpaceEditorTab["kind"], node: SpaceCanvasNode) {
-  return kind === "document" ? isSpaceEditorNode(node) : node.data.kind === "video";
+  return kind === "document" && isSpaceEditorNode(node);
 }
 
 export function createEditorSessions() {
