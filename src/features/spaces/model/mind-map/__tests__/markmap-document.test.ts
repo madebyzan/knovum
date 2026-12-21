@@ -5,6 +5,7 @@ import {
   extractMarkmapBranchBodyMarkdown,
   extractMarkmapSubtreeMarkdown,
 } from "../markmap-document";
+import { navigateMarkmapNode } from "../markmap-navigation";
 import {
   MARKMAP_THEME_ORDER,
   resolveKnovumMarkmapLayout,
@@ -77,14 +78,81 @@ describe("markmap document model", () => {
     expect(leafBody).toBe("L3 presentation views");
   });
 
-  it("enables progressive overview folding on large documents", () => {
-    const largeMarkdown = Array.from(
+  it("scales progressive overview folding by document size", () => {
+    const mediumMarkdown = Array.from(
       { length: 8 },
       (_, index) => `## Topic ${index + 1}\n\n- Point A\n- Point B`,
     ).join("\n\n");
-    const parsed = buildParsedMarkmapDocument("Large Report", largeMarkdown);
-    expect(parsed.totalNodeCount).toBeGreaterThan(14);
-    expect(parsed.recommendedFoldLevel).toBe(2);
+    const medium = buildParsedMarkmapDocument("Medium Report", mediumMarkdown);
+    expect(medium.totalNodeCount).toBeGreaterThan(14);
+    expect(medium.recommendedFoldLevel).toBe(2);
+
+    const hugeMarkdown = Array.from(
+      { length: 16 },
+      (_, index) => `## Chapter ${index + 1}\n\n- Alpha\n- Beta\n- Gamma`,
+    ).join("\n\n");
+    const huge = buildParsedMarkmapDocument("Huge Book", hugeMarkdown);
+    expect(huge.totalNodeCount).toBeGreaterThan(45);
+    expect(huge.recommendedFoldLevel).toBe(1);
+  });
+
+  it("navigates branches with arrow keys respecting two-sided and org-chart growth directions", () => {
+    const parsed = buildParsedMarkmapDocument("System Design", REPORT_MARKDOWN);
+    const [archNode, perfNode] = parsed.root.children;
+    const directions = new Map<string, "left" | "right">([
+      [archNode!.id, "right"],
+      [archNode!.children[0]!.id, "right"],
+      [perfNode!.id, "left"],
+      [perfNode!.children[0]!.id, "left"],
+    ]);
+
+    const folded = new Set([perfNode!.id]);
+    const directionOf = (id: string) => directions.get(id);
+    expect(
+      navigateMarkmapNode({
+        root: parsed.root,
+        currentId: parsed.root.id,
+        key: "ArrowRight",
+        foldedIds: folded,
+        directionOf,
+      }),
+    ).toEqual({ nextNodeId: archNode!.id });
+    expect(
+      navigateMarkmapNode({
+        root: parsed.root,
+        currentId: parsed.root.id,
+        key: "ArrowLeft",
+        foldedIds: folded,
+        directionOf,
+      }),
+    ).toEqual({ nextNodeId: perfNode!.id });
+    expect(
+      navigateMarkmapNode({
+        root: parsed.root,
+        currentId: perfNode!.id,
+        key: "ArrowLeft",
+        foldedIds: folded,
+        directionOf,
+      }),
+    ).toEqual({ nextNodeId: perfNode!.children[0]!.id, unfoldNodeId: perfNode!.id });
+    expect(
+      navigateMarkmapNode({
+        root: parsed.root,
+        currentId: perfNode!.id,
+        key: "ArrowRight",
+        foldedIds: folded,
+        directionOf,
+      }),
+    ).toEqual({ nextNodeId: parsed.root.id });
+    expect(
+      navigateMarkmapNode({
+        root: parsed.root,
+        currentId: archNode!.id,
+        key: "ArrowDown",
+        foldedIds: folded,
+        directionOf: () => "bottom",
+      }),
+    ).toEqual({ nextNodeId: archNode!.children[0]!.id });
   });
 
   it("resolves all curated Knovum Markmap themes and layouts with pixel line-height metrics", () => {

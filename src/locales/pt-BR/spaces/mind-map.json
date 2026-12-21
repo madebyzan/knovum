@@ -6,8 +6,8 @@
   },
   "newBranchTitle": "Novo ramo",
   "actions": {
-    "openInDocument": "Abrir no documento",
-    "extractBranch": "Extrair para a tela",
+    "openInDocument": "Ver texto",
+    "extractBranch": "Para a tela",
     "focusBranch": "Centralizar no ramo"
   },
   "inspector": {

@@ -1,5 +1,7 @@
 import { CanvasBackend } from "@markmap/canvas";
-import { combineGestures, Markmap, panZoomGestures, type Gestures, type ViewOptions } from "@markmap/view";
+import type { Measurer } from "@markmap/core";
+import { createCanvasMeasurer } from "@markmap/render";
+import { Markmap, type ViewOptions } from "@markmap/view";
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
 import { useDocumentTheme } from "../../../../../shared/dom/use-document-theme";
@@ -11,6 +13,7 @@ import {
   type KnovumMarkmapLayoutId,
   type KnovumMarkmapThemeId,
 } from "../../../model/mind-map/markmap-theme";
+import { createMarkmapGestures, createMarkmapKeydownHandler } from "./markmap-interactions";
 
 export interface SelectionOverlayRect {
   readonly x: number;
@@ -21,8 +24,17 @@ export interface SelectionOverlayRect {
 
 interface UseDocumentMarkmapOptions {
   readonly canvasEl: Readonly<ShallowRef<HTMLCanvasElement | null>>;
-  readonly parsed: Readonly<Ref<ParsedMarkmapDocument>>;
+  readonly parsed: Readonly<Ref<ParsedMarkmapDocument | undefined>>;
+  readonly active: Readonly<Ref<boolean>>;
   readonly onOpenInDocument: (nodeId: string) => void;
+  readonly onNodeInteracted: () => void;
+}
+
+let sharedMeasurer: Measurer | undefined;
+
+function getSharedMarkmapMeasurer(): Measurer {
+  if (!sharedMeasurer) sharedMeasurer = createCanvasMeasurer();
+  return sharedMeasurer;
 }
 
 export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
@@ -35,83 +47,48 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
   const selectedOverlay = shallowRef<SelectionOverlayRect | undefined>(undefined);
   const zoomPercent = shallowRef(100);
   const foldedCount = shallowRef(0);
+  const hasRendered = shallowRef(false);
 
   let markmap: Markmap | undefined;
   let unsubscribers: Array<() => void> = [];
+  let mounted = false;
 
+  /** Pure-math projection from Markmap's layout rect + current zoom transform (zero DOM reflows). */
   function syncSelectionOverlay() {
     const id = selectedNodeId.value;
-    const screen = id ? markmap?.screenRect(id) : undefined;
-    const canvas = options.canvasEl.value;
-    if (!screen || !canvas) {
+    const rect = id ? markmap?.result?.layout.byId.get(id)?.rect : undefined;
+    if (!markmap || !rect) {
       selectedOverlay.value = undefined;
       return;
     }
-    const host = canvas.getBoundingClientRect();
+    const transform = markmap.transform;
     selectedOverlay.value = {
-      x: screen.x - host.x - 4,
-      y: screen.y - host.y - 3,
-      width: screen.width + 8,
-      height: screen.height + 6,
+      x: transform.applyX(rect.x) - 4,
+      y: transform.applyY(rect.y) - 3,
+      width: rect.width * transform.k + 8,
+      height: rect.height * transform.k + 6,
     };
   }
 
-  const gestures: Gestures = combineGestures(panZoomGestures, (instance) => {
-    const element = instance.element as HTMLElement;
-    const targetOf = ({ clientX, clientY }: MouseEvent) =>
-      instance.hitAt(...instance.layoutPoint(clientX, clientY));
+  const gestures = createMarkmapGestures({
+    parsed: options.parsed,
+    selectedNodeId,
+    onOpenInDocument: options.onOpenInDocument,
+    onNodeInteracted: options.onNodeInteracted,
+  });
 
-    const handleClick = (event: Event) => {
-      if (event.defaultPrevented) return;
-      const mouse = event as MouseEvent;
-      const target = targetOf(mouse);
-      if (!target) {
-        selectedNodeId.value = undefined;
-        return;
-      }
-      if (target.kind === "toggle") {
-        if (!mouse.ctrlKey && !mouse.metaKey) instance.toggle(target.nodeId);
-        else if (instance.foldedIds.has(target.nodeId)) instance.expandAll(target.nodeId);
-        else instance.foldAll(target.nodeId);
-        return;
-      }
-      if (target.kind === "link") {
-        element.ownerDocument.defaultView?.open(target.href, "_blank", "noopener,noreferrer");
-        return;
-      }
-      selectedNodeId.value = target.nodeId;
-    };
-
-    const handleDoubleClick = (event: Event) => {
-      const target = targetOf(event as MouseEvent);
-      if (target?.kind !== "node") return;
-      event.preventDefault();
-      const entry = options.parsed.value.indexById.get(target.nodeId);
-      if (entry?.headingIndex !== undefined || entry?.isRoot) options.onOpenInDocument(target.nodeId);
-      else instance.toggle(target.nodeId);
-    };
-
-    const handleHover = (event: Event) => {
-      const pointer = event as PointerEvent;
-      if (pointer.buttons) return;
-      element.style.cursor = targetOf(pointer) ? "pointer" : "";
-    };
-
-    element.addEventListener("click", handleClick);
-    element.addEventListener("dblclick", handleDoubleClick);
-    element.addEventListener("pointermove", handleHover);
-    return () => {
-      element.removeEventListener("click", handleClick);
-      element.removeEventListener("dblclick", handleDoubleClick);
-      element.removeEventListener("pointermove", handleHover);
-      element.style.cursor = "";
-    };
+  const handleKeydown = createMarkmapKeydownHandler({
+    getMarkmap: () => markmap,
+    parsed: options.parsed,
+    selectedNodeId,
+    onOpenInDocument: options.onOpenInDocument,
   });
 
   function buildViewOptions(): ViewOptions {
-    const foldLevel = options.parsed.value.recommendedFoldLevel;
+    const foldLevel = options.parsed.value?.recommendedFoldLevel;
     const metrics = resolveKnovumMarkmapLayoutMetrics(layoutId.value);
     return {
+      measurer: getSharedMarkmapMeasurer(),
       theme: resolveKnovumMarkmapTheme(themeId.value),
       layout: resolveKnovumMarkmapLayout(layoutId.value),
       colorScheme: colorScheme.value,
@@ -121,7 +98,7 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
       fitMaxScale: 1.1,
       minScale: 0.15,
       maxScale: 2.5,
-      duration: 240,
+      duration: 200,
       zoom: true,
       pan: true,
       highlight: true,
@@ -129,27 +106,42 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
     };
   }
 
-  onMounted(() => {
+  function ensureInstance(doc: ParsedMarkmapDocument) {
     const canvas = options.canvasEl.value;
-    if (!canvas) return;
-    const instance = Markmap.create(new CanvasBackend(canvas), options.parsed.value.root, buildViewOptions());
-    markmap = instance;
-    foldedCount.value = instance.foldedIds.size;
-    zoomPercent.value = Math.round(instance.transform.k * 100);
-    unsubscribers = [
-      instance.on("zoom", (transform) => {
-        zoomPercent.value = Math.round(transform.k * 100);
-        syncSelectionOverlay();
-      }),
-      instance.on("render", syncSelectionOverlay),
-      instance.on("fold", (folded) => {
-        foldedCount.value = folded.size;
-        syncSelectionOverlay();
-      }),
-    ];
+    if (!mounted || !canvas || !options.active.value) return;
+    if (!markmap) {
+      const instance = Markmap.create(new CanvasBackend(canvas), doc.root, buildViewOptions());
+      markmap = instance;
+      foldedCount.value = instance.foldedIds.size;
+      zoomPercent.value = Math.round(instance.transform.k * 100);
+      unsubscribers = [
+        instance.on("zoom", (transform) => {
+          zoomPercent.value = Math.round(transform.k * 100);
+          syncSelectionOverlay();
+        }),
+        instance.on("render", syncSelectionOverlay),
+        instance.on("fold", (folded) => {
+          foldedCount.value = folded.size;
+          syncSelectionOverlay();
+        }),
+      ];
+      hasRendered.value = true;
+      return;
+    }
+    markmap.setTree(doc.root);
+    if (selectedNodeId.value && !doc.indexById.has(selectedNodeId.value)) {
+      selectedNodeId.value = undefined;
+    }
+    hasRendered.value = true;
+  }
+
+  onMounted(() => {
+    mounted = true;
+    if (options.parsed.value) ensureInstance(options.parsed.value);
   });
 
   onBeforeUnmount(() => {
+    mounted = false;
     for (const unsubscribe of unsubscribers) unsubscribe();
     unsubscribers = [];
     markmap?.destroy();
@@ -158,41 +150,29 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
 
   watch(selectedNodeId, syncSelectionOverlay);
 
-  watch(options.parsed, (nextParsed) => {
-    if (!markmap) return;
-    markmap.setTree(nextParsed.root);
-    if (selectedNodeId.value && !nextParsed.indexById.has(selectedNodeId.value)) {
-      selectedNodeId.value = undefined;
-    }
-  });
+  watch(
+    [options.parsed, options.active],
+    ([nextParsed, isActive]) => {
+      if (isActive && nextParsed) ensureInstance(nextParsed);
+    },
+    { flush: "post" },
+  );
 
   watch(colorScheme, () => {
-    markmap?.setOptions(buildViewOptions());
+    if (markmap && options.active.value) markmap.setOptions(buildViewOptions());
   });
 
   watch([layoutId, themeId], () => {
-    if (!markmap) return;
+    if (!markmap || !options.active.value) return;
     markmap.setOptions(buildViewOptions());
     markmap.fit();
   });
-
-  function setLayout(next: KnovumMarkmapLayoutId) {
-    layoutId.value = next;
-  }
-
-  function setTheme(next: KnovumMarkmapThemeId) {
-    themeId.value = next;
-  }
 
   function toggleOverviewDepth() {
     if (!markmap) return;
     if (foldedCount.value > 0) markmap.expandAll();
     else markmap.foldToLevel(2);
     markmap.fit();
-  }
-
-  function dismissSelection() {
-    selectedNodeId.value = undefined;
   }
 
   return {
@@ -203,14 +183,22 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
     selectedOverlay,
     zoomPercent,
     foldedCount,
+    hasRendered,
     getResult: () => markmap?.result,
     focusNode: (nodeId: string) => markmap?.focusNode(nodeId),
     zoomIn: () => markmap?.zoomIn(),
     zoomOut: () => markmap?.zoomOut(),
     fit: () => markmap?.fit(),
-    setLayout,
-    setTheme,
+    setLayout: (next: KnovumMarkmapLayoutId) => {
+      layoutId.value = next;
+    },
+    setTheme: (next: KnovumMarkmapThemeId) => {
+      themeId.value = next;
+    },
+    handleKeydown,
     toggleOverviewDepth,
-    dismissSelection,
+    dismissSelection: () => {
+      selectedNodeId.value = undefined;
+    },
   };
 }

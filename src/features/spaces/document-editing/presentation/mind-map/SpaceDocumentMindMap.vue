@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Editor } from "@tiptap/vue-3";
-import { computed, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, onBeforeUnmount, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -26,6 +26,7 @@ const props = defineProps<{
   editor: Editor | undefined;
   title: string;
   nodeId: string;
+  active: boolean;
   groundedCitations: readonly GroundedCitation[];
 }>();
 
@@ -36,12 +37,29 @@ const emit = defineEmits<{
 
 const store = useSpaceStore();
 const { t } = useI18n();
+const containerEl = useTemplateRef<HTMLElement>("containerEl");
 const canvasEl = useTemplateRef<HTMLCanvasElement>("canvasEl");
-const revision = shallowRef(0);
+const isActive = toRef(props, "active");
+
+const parsed = shallowRef<ParsedMarkmapDocument | undefined>(undefined);
+const building = shallowRef(true);
 const extracting = shallowRef(false);
 
-function bumpRevision() {
-  revision.value += 1;
+let dirty = true;
+let lastMarkdown = "";
+let lastTitle = "";
+let scheduledFrame: number | undefined;
+let scheduledTimer: ReturnType<typeof setTimeout> | undefined;
+
+function cancelScheduledBuild() {
+  if (scheduledFrame !== undefined) {
+    cancelAnimationFrame(scheduledFrame);
+    scheduledFrame = undefined;
+  }
+  if (scheduledTimer !== undefined) {
+    clearTimeout(scheduledTimer);
+    scheduledTimer = undefined;
+  }
 }
 
 function readLiveMarkdown(): string {
@@ -49,20 +67,64 @@ function readLiveMarkdown(): string {
   return cleanSerializedMarkdown(unescapeCitationMarkers(props.editor.getMarkdown()));
 }
 
+function rebuildNow() {
+  const markdown = readLiveMarkdown();
+  const title = props.title;
+  dirty = false;
+  if (parsed.value && markdown === lastMarkdown && title === lastTitle) {
+    building.value = false;
+    return;
+  }
+  lastMarkdown = markdown;
+  lastTitle = title;
+  parsed.value = buildParsedMarkmapDocument(title, markdown);
+  building.value = false;
+}
+
+/** Yields past the tab-switch paint so clicking Mind Map responds in < 8ms even on long documents. */
+function scheduleBuildAfterPaint() {
+  cancelScheduledBuild();
+  if (!dirty && parsed.value) {
+    building.value = false;
+    return;
+  }
+  building.value = true;
+  scheduledFrame = requestAnimationFrame(() => {
+    scheduledFrame = undefined;
+    scheduledTimer = setTimeout(() => {
+      scheduledTimer = undefined;
+      if (props.active) rebuildNow();
+    }, 0);
+  });
+}
+
+function markDirty() {
+  dirty = true;
+  if (props.active) scheduleBuildAfterPaint();
+}
+
 watch(
   () => props.editor,
   (instance, _previous, onCleanup) => {
     if (!instance) return;
-    instance.on("update", bumpRevision);
-    onCleanup(() => instance.off("update", bumpRevision));
+    instance.on("update", markDirty);
+    onCleanup(() => instance.off("update", markDirty));
   },
   { immediate: true },
 );
 
-const parsed = computed<ParsedMarkmapDocument>(() => {
-  void revision.value;
-  return buildParsedMarkmapDocument(props.title, readLiveMarkdown());
-});
+watch(() => props.title, markDirty);
+
+watch(
+  isActive,
+  (visible) => {
+    if (visible) scheduleBuildAfterPaint();
+    else cancelScheduledBuild();
+  },
+  { immediate: true },
+);
+
+onBeforeUnmount(cancelScheduledBuild);
 
 const citationMap = computed<MarkdownCitations>(() => {
   if (!props.groundedCitations.length) return "preview";
@@ -70,22 +132,26 @@ const citationMap = computed<MarkdownCitations>(() => {
 });
 
 function jumpToNodeInDocument(nodeId: string) {
-  const entry = parsed.value.indexById.get(nodeId);
+  const entry = parsed.value?.indexById.get(nodeId);
   emit("switchToDocument", entry?.headingIndex);
 }
 
 const map = useDocumentMarkmap({
   canvasEl,
   parsed,
+  active: isActive,
   onOpenInDocument: jumpToNodeInDocument,
+  onNodeInteracted: () => containerEl.value?.focus({ preventScroll: true }),
 });
 
 const selectedEntry = computed(() =>
-  map.selectedNodeId.value ? parsed.value.indexById.get(map.selectedNodeId.value) : undefined,
+  map.selectedNodeId.value ? parsed.value?.indexById.get(map.selectedNodeId.value) : undefined,
 );
 
 const selectedBodyMarkdown = computed(() =>
-  selectedEntry.value ? extractMarkmapBranchBodyMarkdown(parsed.value, selectedEntry.value.node.id) : "",
+  parsed.value && selectedEntry.value
+    ? extractMarkmapBranchBodyMarkdown(parsed.value, selectedEntry.value.node.id)
+    : "",
 );
 
 function handleCitationClick(index: number) {
@@ -93,21 +159,11 @@ function handleCitationClick(index: number) {
   if (citation) emit("openCitation", citation);
 }
 
-function handleViewportKeydown(event: KeyboardEvent) {
-  if (event.key === "Escape") {
-    map.dismissSelection();
-    return;
-  }
-  if ((event.metaKey || event.ctrlKey) && event.key === "0") {
-    event.preventDefault();
-    map.fit();
-  }
-}
-
 async function extractSelectedBranch() {
+  const doc = parsed.value;
   const entry = selectedEntry.value;
-  if (!entry || entry.isRoot || extracting.value) return;
-  const subtree = extractMarkmapSubtreeMarkdown(parsed.value, entry.node.id);
+  if (!doc || !entry || entry.isRoot || extracting.value) return;
+  const subtree = extractMarkmapSubtreeMarkdown(doc, entry.node.id);
   if (!subtree) return;
   extracting.value = true;
   try {
@@ -123,7 +179,7 @@ async function extractSelectedBranch() {
 
 async function exportSvg() {
   const result = map.getResult();
-  if (!result) return;
+  if (!result || !parsed.value) return;
   try {
     if (await exportMarkmapToSvgFile(parsed.value.title, result, map.colorScheme.value)) {
       toast.success(t("spaces.importExport.export.completed"));
@@ -136,19 +192,39 @@ async function exportSvg() {
 
 <template>
   <div
+    ref="containerEl"
     tabindex="0"
     data-testid="document-mind-map"
     class="mind-map-surface relative flex min-h-0 flex-1 overflow-hidden bg-surface-canvas outline-none select-none"
-    @keydown="handleViewportKeydown"
+    @keydown="map.handleKeydown"
   >
     <canvas
       ref="canvasEl"
       data-testid="markmap-canvas"
-      class="absolute inset-0 block size-full cursor-grab active:cursor-grabbing"
+      class="absolute inset-0 block size-full cursor-grab transition-opacity duration-150 ease-standard active:cursor-grabbing"
+      :class="map.hasRendered.value ? (building ? 'opacity-65' : 'opacity-100') : 'opacity-0'"
     />
 
     <div
-      v-if="map.selectedOverlay.value"
+      v-if="building && !map.hasRendered.value"
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 flex items-center justify-center"
+    >
+      <div class="flex items-center gap-6 opacity-60">
+        <div class="flex flex-col gap-3">
+          <div class="h-3.5 w-32 animate-pulse rounded-full bg-surface-control" />
+          <div class="h-3.5 w-24 animate-pulse rounded-full bg-surface-control" />
+        </div>
+        <div class="h-5 w-40 animate-pulse rounded-md bg-surface-control" />
+        <div class="flex flex-col gap-3">
+          <div class="h-3.5 w-28 animate-pulse rounded-full bg-surface-control" />
+          <div class="h-3.5 w-36 animate-pulse rounded-full bg-surface-control" />
+        </div>
+      </div>
+    </div>
+
+    <div
+      v-if="map.selectedOverlay.value && !building"
       aria-hidden="true"
       class="pointer-events-none absolute z-10 rounded-lg border-[1.5px] border-stroke-focus bg-surface-accent-subtle/15"
       :style="{
@@ -159,18 +235,25 @@ async function exportSvg() {
       }"
     />
 
-    <SpaceMindMapInspector
-      v-if="selectedEntry"
-      :entry="selectedEntry"
-      :body-markdown="selectedBodyMarkdown"
-      :citations="citationMap"
-      :extracting="extracting"
-      @open-in-document="jumpToNodeInDocument(selectedEntry.node.id)"
-      @extract-to-canvas="void extractSelectedBranch()"
-      @focus-node="map.focusNode(selectedEntry.node.id)"
-      @cite="handleCitationClick"
-      @dismiss="map.dismissSelection()"
-    />
+    <Transition
+      enter-active-class="transition-[opacity,transform] duration-150 ease-standard"
+      enter-from-class="opacity-0 translate-y-1"
+      leave-active-class="transition-[opacity,transform] duration-100 ease-standard"
+      leave-to-class="opacity-0 translate-y-1"
+    >
+      <SpaceMindMapInspector
+        v-if="selectedEntry"
+        :entry="selectedEntry"
+        :body-markdown="selectedBodyMarkdown"
+        :citations="citationMap"
+        :extracting="extracting"
+        @open-in-document="jumpToNodeInDocument(selectedEntry.node.id)"
+        @extract-to-canvas="void extractSelectedBranch()"
+        @focus-node="map.focusNode(selectedEntry.node.id)"
+        @cite="handleCitationClick"
+        @dismiss="map.dismissSelection()"
+      />
+    </Transition>
 
     <SpaceMindMapHud
       :layout-id="map.layoutId.value"

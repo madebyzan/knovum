@@ -40,7 +40,7 @@ const isLeafListItem = computed(
   <aside
     data-testid="mind-map-branch-inspector"
     :aria-label="entry.label"
-    class="pointer-events-auto absolute top-3 right-3 bottom-3 z-20 flex w-[348px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-panel border border-stroke-default bg-surface-raised/96 shadow-panel backdrop-blur-md"
+    class="pointer-events-auto absolute top-3 right-3 z-20 flex max-h-[min(480px,calc(100%-84px))] w-[364px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-panel border border-stroke-default bg-surface-raised/96 shadow-panel backdrop-blur-md"
   >
     <header class="flex shrink-0 items-start gap-2 border-b border-stroke-divider px-4 py-3">
       <div class="min-w-0 flex-1">
@@ -73,8 +73,8 @@ const isLeafListItem = computed(
     </header>
 
     <div class="relative min-h-0 flex-1 overflow-hidden">
-      <UiScrollEdgeFade surface="raised" top-class="h-4" bottom-class="h-6" />
-      <div class="h-full overflow-y-auto px-4 py-3.5">
+      <UiScrollEdgeFade surface="raised" top-class="h-3" bottom-class="h-5" />
+      <div class="max-h-[320px] overflow-y-auto px-4 py-3.5">
         <UiMarkdown
           v-if="bodyMarkdown"
           :content="bodyMarkdown"
@@ -83,37 +83,15 @@ const isLeafListItem = computed(
           class="text-body text-fg-primary"
           @cite="emit('cite', $event)"
         />
-        <p v-else class="py-6 text-center text-caption text-fg-tertiary">
+        <p v-else class="py-3 text-caption text-fg-tertiary">
           {{ t("spaces.mindMap.inspector.emptyBranch") }}
         </p>
       </div>
     </div>
 
     <footer
-      class="flex shrink-0 items-center gap-1.5 border-t border-stroke-divider bg-surface-panel/70 px-3 py-2.5"
+      class="flex shrink-0 items-center justify-between gap-2 border-t border-stroke-divider bg-surface-panel/70 px-3 py-2"
     >
-      <UiButton
-        size="sm"
-        variant="secondary"
-        data-testid="mind-map-jump-doc"
-        class="min-w-0 flex-1 justify-center"
-        @click="emit('openInDocument')"
-      >
-        <FileText class="size-3.5 shrink-0" :stroke-width="1.6" />
-        <span class="truncate">{{ t("spaces.mindMap.actions.openInDocument") }}</span>
-      </UiButton>
-      <UiButton
-        v-if="!entry.isRoot"
-        size="sm"
-        variant="secondary"
-        data-testid="mind-map-extract-branch"
-        class="min-w-0 flex-1 justify-center"
-        :disabled="extracting"
-        @click="emit('extractToCanvas')"
-      >
-        <ArrowUpRight class="size-3.5 shrink-0" :stroke-width="1.6" />
-        <span class="truncate">{{ t("spaces.mindMap.actions.extractBranch") }}</span>
-      </UiButton>
       <UiIconButton
         size="sm"
         data-testid="mind-map-focus-node"
@@ -125,6 +103,30 @@ const isLeafListItem = computed(
       >
         <Crosshair class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
+      <div class="flex items-center gap-1.5">
+        <UiButton
+          size="sm"
+          variant="secondary"
+          data-testid="mind-map-jump-doc"
+          class="whitespace-nowrap"
+          @click="emit('openInDocument')"
+        >
+          <FileText class="size-3.5 shrink-0" :stroke-width="1.6" />
+          <span>{{ t("spaces.mindMap.actions.openInDocument") }}</span>
+        </UiButton>
+        <UiButton
+          v-if="!entry.isRoot"
+          size="sm"
+          variant="secondary"
+          data-testid="mind-map-extract-branch"
+          class="whitespace-nowrap"
+          :disabled="extracting"
+          @click="emit('extractToCanvas')"
+        >
+          <ArrowUpRight class="size-3.5 shrink-0" :stroke-width="1.6" />
+          <span>{{ t("spaces.mindMap.actions.extractBranch") }}</span>
+        </UiButton>
+      </div>
     </footer>
   </aside>
 </template>

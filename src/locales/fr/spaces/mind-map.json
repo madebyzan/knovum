@@ -6,8 +6,8 @@
   },
   "newBranchTitle": "Nouvelle branche",
   "actions": {
-    "openInDocument": "Ouvrir dans le document",
-    "extractBranch": "Extraire sur le canevas",
+    "openInDocument": "Voir le texte",
+    "extractBranch": "Vers canevas",
     "focusBranch": "Centrer sur la branche"
   },
   "inspector": {

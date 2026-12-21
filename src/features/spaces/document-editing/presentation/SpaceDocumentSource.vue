@@ -43,7 +43,12 @@ function updatePanelWidth(size: number) {
 
 <template>
   <SplitterGroup direction="horizontal" class="min-h-0 flex-1 outline-none">
-    <SplitterPanel id="document-editor" :order="1" :min-size="32" class="relative flex min-h-0 flex-1">
+    <SplitterPanel
+      id="document-editor"
+      :order="1"
+      :min-size="32"
+      class="relative flex min-h-0 flex-1 flex-col"
+    >
       <slot />
     </SplitterPanel>
     <template v-if="sourceMounted">

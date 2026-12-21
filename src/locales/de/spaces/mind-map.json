@@ -6,8 +6,8 @@
   },
   "newBranchTitle": "Neuer Zweig",
   "actions": {
-    "openInDocument": "Im Dokument öffnen",
-    "extractBranch": "Auf Canvas extrahieren",
+    "openInDocument": "Im Dokument",
+    "extractBranch": "Auf Canvas",
     "focusBranch": "Zweig zentrieren"
   },
   "inspector": {

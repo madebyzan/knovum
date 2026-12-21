@@ -6,8 +6,8 @@
   },
   "newBranchTitle": "Новая ветвь",
   "actions": {
-    "openInDocument": "Открыть в документе",
-    "extractBranch": "Вынести на холст",
+    "openInDocument": "К тексту",
+    "extractBranch": "На холст",
     "focusBranch": "Центрировать на ветви"
   },
   "inspector": {

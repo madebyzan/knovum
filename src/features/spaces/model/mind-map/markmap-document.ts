@@ -23,8 +23,16 @@ export interface ParsedMarkmapDocument {
   readonly indexById: ReadonlyMap<string, MarkmapNodeIndexEntry>;
 }
 
-const AUTO_FOLD_NODE_THRESHOLD = 14;
+const AUTO_FOLD_OVERVIEW_THRESHOLD = 14;
+const AUTO_FOLD_CHAPTER_THRESHOLD = 45;
 const AUTO_FOLD_OVERVIEW_DEPTH = 2;
+const AUTO_FOLD_CHAPTER_DEPTH = 1;
+
+function resolveRecommendedFoldLevel(totalNodeCount: number): number | undefined {
+  if (totalNodeCount > AUTO_FOLD_CHAPTER_THRESHOLD) return AUTO_FOLD_CHAPTER_DEPTH;
+  if (totalNodeCount > AUTO_FOLD_OVERVIEW_THRESHOLD) return AUTO_FOLD_OVERVIEW_DEPTH;
+  return undefined;
+}
 
 function sanitizeInlineForCanvas(nodes: readonly Inline[]): Inline[] {
   const result: Inline[] = [];
@@ -168,8 +176,7 @@ export function buildParsedMarkmapDocument(title: string, markdown: string): Par
   }
 
   const { totalNodeCount, indexById } = collectNodeIndex(root, normalizedTitle);
-  const recommendedFoldLevel =
-    totalNodeCount > AUTO_FOLD_NODE_THRESHOLD ? AUTO_FOLD_OVERVIEW_DEPTH : undefined;
+  const recommendedFoldLevel = resolveRecommendedFoldLevel(totalNodeCount);
 
   return {
     title: normalizedTitle,

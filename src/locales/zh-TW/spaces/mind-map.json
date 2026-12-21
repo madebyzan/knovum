@@ -6,8 +6,8 @@
   },
   "newBranchTitle": "新分支",
   "actions": {
-    "openInDocument": "定位到文件",
-    "extractBranch": "擷取到畫布",
+    "openInDocument": "定位文件",
+    "extractBranch": "擷取卡片",
     "focusBranch": "置中聚焦此分支"
   },
   "inspector": {

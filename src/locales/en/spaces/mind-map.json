@@ -6,8 +6,8 @@
   },
   "newBranchTitle": "New branch",
   "actions": {
-    "openInDocument": "Open in document",
-    "extractBranch": "Extract to canvas",
+    "openInDocument": "Open in doc",
+    "extractBranch": "To canvas",
     "focusBranch": "Center on branch"
   },
   "inspector": {
