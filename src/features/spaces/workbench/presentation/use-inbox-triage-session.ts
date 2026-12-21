@@ -1,4 +1,4 @@
-import { computed, ref, shallowRef, watch, type Ref } from "vue";
+import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -8,75 +8,160 @@ import type { QuickCaptureDestination } from "../../../../shared/contracts/gener
 import type { SelectOption } from "../../../../shared/ui/UiSelect.vue";
 import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
 import {
+  applyInboxTriageMatch,
+  createPendingInboxTriageSuggestion,
   retargetInboxTriageSuggestion,
   selectInboxTriageCandidates,
   type InboxTriageSuggestion,
 } from "../../model/inbox-triage/triage-suggestions";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
+import { applyInboxTriageBatch, loadInboxTriageTargets } from "../../session/actions/inbox-triage-actions";
 import {
-  applyInboxTriageBatch,
-  loadInboxTriageSuggestions,
-} from "../../session/actions/inbox-triage-actions";
+  createInboxTriageMatcher,
+  type InboxTriageMatcher,
+} from "../../session/actions/inbox-triage-matcher";
 import { useSpaceStore } from "../../session/space-store";
-
-interface InboxTriageCandidate {
-  readonly nodeId: string;
-  readonly nodeTitle: string;
-  readonly nodeKind: SpaceCanvasNode["data"]["kind"];
-  readonly previewUrl: string;
-}
 
 export function useInboxTriageSession(open: Ref<boolean>) {
   const store = useSpaceStore();
   const { t } = useI18n();
 
-  const loading = shallowRef(false);
+  const loadingDestinations = shallowRef(false);
+  const matching = shallowRef(false);
   const filing = shallowRef(false);
-  const destinations = ref<QuickCaptureDestination[]>([]);
+  const matchedCount = shallowRef(0);
+  const totalCount = shallowRef(0);
+  const destinations = shallowRef<readonly QuickCaptureDestination[]>([]);
   const suggestions = ref<InboxTriageSuggestion[]>([]);
-  const matchesByNodeId = shallowRef<ReadonlyMap<string, KnowledgeMatchResponse>>(new Map());
+
+  const matchesByNodeId = new Map<string, KnowledgeMatchResponse>();
+  const nodeById = new Map<string, SpaceCanvasNode>();
+  const indexByNodeId = new Map<string, number>();
+  const previewUrlByNodeId = new Map<string, string>();
+  let activeMatcher: InboxTriageMatcher | undefined;
+  let visibleRange: readonly [number, number] = [0, 12];
   let refreshEpoch = 0;
 
-  const previewEntries = computed<readonly InboxTriageCandidate[]>(() =>
-    selectInboxTriageCandidates(store.nodes).map((node) => ({
-      nodeId: node.id,
-      nodeTitle: node.data.title.trim() || node.id,
-      nodeKind: node.data.kind,
-      previewUrl: spaceCanvasOverviewSource(node.data),
-    })),
-  );
-
-  const previewUrlByNodeId = computed<ReadonlyMap<string, string>>(
-    () => new Map(previewEntries.value.map((entry) => [entry.nodeId, entry.previewUrl])),
-  );
-
   const destinationOptions = computed<readonly SelectOption[]>(() =>
-    destinations.value.map((destination) => ({
-      value: destination.spaceId,
-      label: destination.title,
-    })),
+    destinations.value.map((destination) => ({ value: destination.spaceId, label: destination.title })),
   );
   const selectedSuggestions = computed(() => suggestions.value.filter((item) => item.selected));
   const allSelected = computed(
     () => suggestions.value.length > 0 && selectedSuggestions.value.length === suggestions.value.length,
   );
 
+  function rebuildIndex() {
+    indexByNodeId.clear();
+    suggestions.value.forEach((item, index) => indexByNodeId.set(item.nodeId, index));
+  }
+
+  function stopMatcher() {
+    activeMatcher?.cancel();
+    activeMatcher = undefined;
+    matching.value = false;
+  }
+
+  function setVisibleRange(startIndex: number, endIndex: number) {
+    visibleRange = [startIndex, endIndex];
+    activeMatcher?.setVisibleRange(startIndex, endIndex);
+  }
+
+  function startProgressiveMatching(
+    epoch: number,
+    inboxSpaceId: string,
+    candidates: readonly SpaceCanvasNode[],
+    targetSpaces: readonly QuickCaptureDestination[],
+  ) {
+    const targetSpaceIds = targetSpaces.map((item) => item.spaceId);
+    matching.value = candidates.length > 0;
+    matchedCount.value = 0;
+    totalCount.value = candidates.length;
+
+    const matcher = createInboxTriageMatcher({
+      nodes: candidates,
+      targetSpaceIds,
+      onMatch(nodeId, response) {
+        if (epoch !== refreshEpoch) return;
+        matchesByNodeId.set(nodeId, response);
+        const index = indexByNodeId.get(nodeId);
+        const node = nodeById.get(nodeId);
+        const current = index === undefined ? undefined : suggestions.value[index];
+        if (index === undefined || !node || !current) return;
+        suggestions.value[index] = applyInboxTriageMatch(current, {
+          node,
+          matchResponse: response,
+          destinations: targetSpaces,
+          inboxSpaceId,
+        });
+      },
+      onError(nodeId) {
+        if (epoch !== refreshEpoch) return;
+        const index = indexByNodeId.get(nodeId);
+        const current = index === undefined ? undefined : suggestions.value[index];
+        if (index === undefined || !current) return;
+        suggestions.value[index] = { ...current, matchState: "failed" };
+      },
+      onProgress(count) {
+        if (epoch === refreshEpoch) matchedCount.value = count;
+      },
+      onComplete() {
+        if (epoch === refreshEpoch) matching.value = false;
+      },
+    });
+    matcher.setVisibleRange(visibleRange[0], visibleRange[1]);
+    activeMatcher = matcher;
+  }
+
+  function initializeCandidates(
+    targetSpaces: readonly QuickCaptureDestination[],
+  ): readonly SpaceCanvasNode[] {
+    destinations.value = targetSpaces;
+    matchesByNodeId.clear();
+    nodeById.clear();
+    previewUrlByNodeId.clear();
+
+    const defaultDestination = targetSpaces[0];
+    if (!defaultDestination) {
+      suggestions.value = [];
+      rebuildIndex();
+      return [];
+    }
+
+    const candidates = selectInboxTriageCandidates(store.nodes);
+    for (const node of candidates) {
+      nodeById.set(node.id, node);
+      previewUrlByNodeId.set(node.id, spaceCanvasOverviewSource(node.data));
+    }
+    suggestions.value = candidates.map((node) =>
+      createPendingInboxTriageSuggestion(node, defaultDestination),
+    );
+    rebuildIndex();
+    return candidates;
+  }
+
+  function isActiveRefresh(epoch: number, requestedSpaceId: string | undefined): boolean {
+    return epoch === refreshEpoch && open.value && store.activeSpaceId === requestedSpaceId;
+  }
+
   async function refresh() {
     if (filing.value) return;
+    stopMatcher();
     const epoch = ++refreshEpoch;
     const requestedSpaceId = store.activeSpaceId;
-    loading.value = true;
+    loadingDestinations.value = true;
     try {
-      const plan = await loadInboxTriageSuggestions(store);
-      if (epoch !== refreshEpoch || !open.value || store.activeSpaceId !== requestedSpaceId) return;
-      destinations.value = [...plan.destinations];
-      suggestions.value = [...plan.suggestions];
-      matchesByNodeId.value = plan.matchesByNodeId;
+      const targetSpaces = await loadInboxTriageTargets(store);
+      if (!isActiveRefresh(epoch, requestedSpaceId)) return;
+
+      const candidates = initializeCandidates(targetSpaces);
+      if (requestedSpaceId && candidates.length) {
+        startProgressiveMatching(epoch, requestedSpaceId, candidates, targetSpaces);
+      }
     } catch (caught) {
       if (epoch !== refreshEpoch || !open.value) return;
       toast.error(t("spaces.inboxTriage.loadFailed"), { description: getErrorMessage(caught) });
     } finally {
-      if (epoch === refreshEpoch) loading.value = false;
+      if (epoch === refreshEpoch) loadingDestinations.value = false;
     }
   }
 
@@ -87,39 +172,41 @@ export function useInboxTriageSession(open: Ref<boolean>) {
         void refresh();
       } else {
         refreshEpoch += 1;
-        loading.value = false;
+        stopMatcher();
+        loadingDestinations.value = false;
       }
     },
     { immediate: true },
   );
+  onScopeDispose(stopMatcher);
+
+  function updateRow(nodeId: string, updater: (item: InboxTriageSuggestion) => InboxTriageSuggestion) {
+    const index = indexByNodeId.get(nodeId);
+    const current = index === undefined ? undefined : suggestions.value[index];
+    if (index === undefined || !current) return;
+    suggestions.value[index] = updater(current);
+  }
 
   function setTargetSpace(nodeId: string, nextSpaceId: string) {
-    suggestions.value = suggestions.value.map((item) =>
-      item.nodeId === nodeId
-        ? retargetInboxTriageSuggestion(
-            item,
-            nextSpaceId,
-            destinations.value,
-            matchesByNodeId.value.get(nodeId),
-          )
-        : item,
+    updateRow(nodeId, (item) =>
+      retargetInboxTriageSuggestion(item, nextSpaceId, destinations.value, matchesByNodeId.get(nodeId)),
     );
   }
 
   function setSelected(nodeId: string, selected: boolean) {
-    suggestions.value = suggestions.value.map((item) =>
-      item.nodeId === nodeId ? { ...item, selected } : item,
-    );
+    updateRow(nodeId, (item) => ({ ...item, selected, manualOverride: true }));
   }
 
   function setAllSelected(selected: boolean) {
-    suggestions.value = suggestions.value.map((item) => ({ ...item, selected }));
+    suggestions.value = suggestions.value.map((item) => ({ ...item, selected, manualOverride: true }));
   }
 
   function setAttachRelation(nodeId: string, attachRelation: boolean) {
-    suggestions.value = suggestions.value.map((item) =>
-      item.nodeId === nodeId ? { ...item, attachRelation } : item,
-    );
+    updateRow(nodeId, (item) => ({ ...item, attachRelation }));
+  }
+
+  function previewUrlFor(nodeId: string): string {
+    return previewUrlByNodeId.get(nodeId) ?? "";
   }
 
   async function fileItems(items: readonly InboxTriageSuggestion[]) {
@@ -129,7 +216,9 @@ export function useInboxTriageSession(open: Ref<boolean>) {
       const outcome = await applyInboxTriageBatch(store, items);
       if (outcome.filedNodeIds.length > 0) {
         const filedIds = new Set(outcome.filedNodeIds);
+        activeMatcher?.skip(filedIds);
         suggestions.value = suggestions.value.filter((item) => !filedIds.has(item.nodeId));
+        rebuildIndex();
         const filedCount = outcome.filedNodeIds.length;
         toast.success(t("spaces.inboxTriage.filedCount", { count: filedCount }, filedCount));
       }
@@ -139,6 +228,7 @@ export function useInboxTriageSession(open: Ref<boolean>) {
         });
       }
       if (!suggestions.value.length && outcome.failedCount === 0) {
+        stopMatcher();
         open.value = false;
       }
     } finally {
@@ -147,15 +237,18 @@ export function useInboxTriageSession(open: Ref<boolean>) {
   }
 
   return {
-    loading,
+    loadingDestinations,
+    matching,
+    matchedCount,
+    totalCount,
     filing,
     destinations,
     destinationOptions,
-    previewEntries,
-    previewUrlByNodeId,
     suggestions,
     selectedSuggestions,
     allSelected,
+    previewUrlFor,
+    setVisibleRange,
     refresh,
     setTargetSpace,
     setSelected,

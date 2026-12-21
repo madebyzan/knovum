@@ -13,5 +13,6 @@
   "fileSelected": "Classer {count} élément | Classer {count} éléments",
   "filedCount": "{count} élément classé | {count} éléments classés",
   "loadFailed": "Impossible de générer les suggestions de tri",
-  "fileFailed": "Impossible de classer les éléments sélectionnés"
+  "fileFailed": "Impossible de classer les éléments sélectionnés",
+  "matchingProgress": "Analyse {matched} / {total}…"
 }

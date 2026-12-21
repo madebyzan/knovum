@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSelect, { type SelectOption } from "../../../../shared/ui/UiSelect.vue";
+import UiSkeleton from "../../../../shared/ui/UiSkeleton.vue";
 import type { InboxTriageSuggestion } from "../../model/inbox-triage/triage-suggestions";
 import SpaceInboxTriageThumbnail from "./SpaceInboxTriageThumbnail.vue";
 
@@ -29,7 +30,7 @@ const { t } = useI18n();
   <div
     :data-testid="`inbox-triage-item-${item.nodeId}`"
     class="group flex flex-col gap-1.5 px-4 py-2.5 transition-colors duration-100 ease-standard hover:bg-surface-control-hover/40"
-    :class="!item.selected && 'opacity-65'"
+    :class="!item.selected && item.matchState === 'ready' && 'opacity-65'"
   >
     <div class="flex items-center gap-3">
       <UiCheckbox
@@ -46,7 +47,12 @@ const { t } = useI18n();
       />
       <div class="min-w-0 flex-1">
         <p class="truncate text-label font-medium text-fg-primary">{{ item.nodeTitle }}</p>
-        <p v-if="item.matchedEvidenceTitle" class="truncate text-caption-sm text-fg-tertiary">
+        <UiSkeleton
+          v-if="item.matchState === 'pending' && !item.manualOverride"
+          class="mt-1 h-3 w-36"
+          rounded="sm"
+        />
+        <p v-else-if="item.matchedEvidenceTitle" class="truncate text-caption-sm text-fg-tertiary">
           {{ t("spaces.inboxTriage.matchedHint", { title: item.matchedEvidenceTitle }) }}
         </p>
       </div>

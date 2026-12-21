@@ -13,5 +13,6 @@
   "fileSelected": "Archivia {count} elemento | Archivia {count} elementi",
   "filedCount": "{count} elemento archiviato | {count} elementi archiviati",
   "loadFailed": "Impossibile generare suggerimenti di smistamento",
-  "fileFailed": "Impossibile archiviare gli elementi selezionati"
+  "fileFailed": "Impossibile archiviare gli elementi selezionati",
+  "matchingProgress": "Analisi {matched} / {total}…"
 }

@@ -1,32 +1,17 @@
-import { compact, groupBy, partition } from "es-toolkit";
-import pLimit from "p-limit";
+import { groupBy, partition } from "es-toolkit";
 
-import type { KnowledgeMatchResponse } from "../../../../shared/contracts/generated/spaces/KnowledgeMatchResponse";
 import type { QuickCaptureDestination } from "../../../../shared/contracts/generated/spaces/QuickCaptureDestination";
 import {
-  buildInboxTriageSuggestion,
-  extractInboxNodeQueryText,
   filterTargetTriageDestinations,
-  selectInboxTriageCandidates,
-  sortInboxTriageSuggestions,
   type InboxTriageSuggestion,
 } from "../../model/inbox-triage/triage-suggestions";
 import { canonicalRelationEndpoints } from "../../model/relations/relation";
 import { createStructureIndex } from "../../model/structure/structure-index";
-import {
-  loadInboxTriageDestinations,
-  matchInboxTriageKnowledge,
-} from "../../structure/inbox-triage-operations";
+import { loadInboxTriageDestinations } from "../../structure/inbox-triage-operations";
 import { createRelation } from "../../structure/relations/relation-operations";
 import type { useSpaceStore } from "../space-store";
 
 type SpaceStore = ReturnType<typeof useSpaceStore>;
-
-export interface InboxTriagePlan {
-  readonly destinations: readonly QuickCaptureDestination[];
-  readonly suggestions: readonly InboxTriageSuggestion[];
-  readonly matchesByNodeId: ReadonlyMap<string, KnowledgeMatchResponse>;
-}
 
 export interface InboxTriageBatchOutcome {
   readonly filedNodeIds: readonly string[];
@@ -34,48 +19,10 @@ export interface InboxTriageBatchOutcome {
   readonly firstError?: unknown;
 }
 
-const MATCH_CONCURRENCY = 4;
-
-export async function loadInboxTriageSuggestions(store: SpaceStore): Promise<InboxTriagePlan> {
+export async function loadInboxTriageTargets(store: SpaceStore): Promise<readonly QuickCaptureDestination[]> {
   const inboxSpaceId = store.activeSpaceId;
-  if (!inboxSpaceId) {
-    return { destinations: [], suggestions: [], matchesByNodeId: new Map() };
-  }
-  const targetSpaces = filterTargetTriageDestinations(await loadInboxTriageDestinations(), inboxSpaceId);
-  if (!targetSpaces.length) {
-    return { destinations: [], suggestions: [], matchesByNodeId: new Map() };
-  }
-
-  const targetSpaceIds = targetSpaces.map((destination) => destination.spaceId);
-  const limit = pLimit(MATCH_CONCURRENCY);
-  const matchEntries = await Promise.all(
-    selectInboxTriageCandidates(store.nodes).map((node) =>
-      limit(async () => {
-        const query = extractInboxNodeQueryText(node);
-        const response = await matchInboxTriageKnowledge({
-          query: query.title || null,
-          title: query.title || null,
-          text: query.text || null,
-          url: query.url ?? null,
-          spaceIds: targetSpaceIds,
-          limit: 6,
-        });
-        return [node, response] as const;
-      }),
-    ),
-  );
-
-  const matchesByNodeId = new Map(matchEntries.map(([node, response]) => [node.id, response]));
-  const suggestions = compact(
-    matchEntries.map(([node, matchResponse]) =>
-      buildInboxTriageSuggestion({ node, matchResponse, destinations: targetSpaces, inboxSpaceId }),
-    ),
-  );
-  return {
-    destinations: targetSpaces,
-    suggestions: sortInboxTriageSuggestions(suggestions),
-    matchesByNodeId,
-  };
+  if (!inboxSpaceId) return [];
+  return filterTargetTriageDestinations(await loadInboxTriageDestinations(), inboxSpaceId);
 }
 
 async function attachSuggestedRelations(

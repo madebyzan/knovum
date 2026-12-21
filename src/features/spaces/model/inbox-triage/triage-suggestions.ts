@@ -1,4 +1,4 @@
-import { maxBy, orderBy, round } from "es-toolkit";
+import { maxBy, round } from "es-toolkit";
 
 import type { KnowledgeMatchResponse } from "../../../../shared/contracts/generated/spaces/KnowledgeMatchResponse";
 import type { KnowledgeObjectMatch } from "../../../../shared/contracts/generated/spaces/KnowledgeObjectMatch";
@@ -7,6 +7,8 @@ import type { RelationKind } from "../../../../shared/contracts/generated/spaces
 import { SYSTEM_OBJECT_TYPE_IDS } from "../knowledge/object-types";
 import { isSpaceSemanticNode } from "../knowledge/semantic-node";
 import type { SpaceCanvasNode } from "../nodes/canvas-node";
+
+type InboxTriageMatchState = "pending" | "ready" | "failed";
 
 interface InboxTriageCandidateRelation {
   readonly targetNodeId: string;
@@ -26,13 +28,14 @@ export interface InboxTriageSuggestion {
   readonly candidateRelation?: InboxTriageCandidateRelation | undefined;
   readonly attachRelation: boolean;
   readonly selected: boolean;
+  readonly matchState: InboxTriageMatchState;
+  readonly manualOverride: boolean;
 }
 
 const OBJECT_MATCH_SPACE_BOOST = 0.65;
-const MAX_INBOX_TRIAGE_ITEMS = 25;
 
 export function selectInboxTriageCandidates(nodes: readonly SpaceCanvasNode[]): readonly SpaceCanvasNode[] {
-  return nodes.filter(isSpaceSemanticNode).slice(0, MAX_INBOX_TRIAGE_ITEMS);
+  return nodes.filter(isSpaceSemanticNode);
 }
 
 export function filterTargetTriageDestinations(
@@ -44,14 +47,22 @@ export function filterTargetTriageDestinations(
   );
 }
 
-export function sortInboxTriageSuggestions(
-  suggestions: readonly InboxTriageSuggestion[],
-): InboxTriageSuggestion[] {
-  return orderBy(
-    suggestions,
-    [(item) => Number(item.selected), (item) => item.confidenceScore],
-    ["desc", "desc"],
-  );
+export function createPendingInboxTriageSuggestion(
+  node: SpaceCanvasNode,
+  defaultDestination: QuickCaptureDestination,
+): InboxTriageSuggestion {
+  return {
+    nodeId: node.id,
+    nodeTitle: node.data.title.trim() || node.id,
+    nodeKind: node.data.kind,
+    targetSpaceId: defaultDestination.spaceId,
+    targetSpaceTitle: defaultDestination.title,
+    confidenceScore: 0,
+    attachRelation: false,
+    selected: false,
+    matchState: "pending",
+    manualOverride: false,
+  };
 }
 
 export function extractInboxNodeQueryText(node: SpaceCanvasNode): {
@@ -125,7 +136,7 @@ function scoreDestinationSpaces(
   return { scores, topMatchTitleBySpace };
 }
 
-export interface BuildInboxTriageSuggestionInput {
+interface BuildInboxTriageSuggestionInput {
   readonly node: SpaceCanvasNode;
   readonly matchResponse: KnowledgeMatchResponse;
   readonly destinations: readonly QuickCaptureDestination[];
@@ -156,7 +167,28 @@ export function buildInboxTriageSuggestion(
     candidateRelation,
     attachRelation: Boolean(candidateRelation),
     selected: bestScore > 0,
+    matchState: "ready",
+    manualOverride: false,
   };
+}
+
+export function applyInboxTriageMatch(
+  current: InboxTriageSuggestion,
+  input: BuildInboxTriageSuggestionInput,
+): InboxTriageSuggestion {
+  if (current.manualOverride) {
+    const candidateRelation = pickCandidateRelationForSpace(
+      current.targetSpaceId,
+      input.matchResponse.objects,
+    );
+    return {
+      ...current,
+      candidateRelation,
+      attachRelation: current.attachRelation && Boolean(candidateRelation),
+      matchState: "ready",
+    };
+  }
+  return buildInboxTriageSuggestion(input) ?? { ...current, matchState: "ready" };
 }
 
 export function retargetInboxTriageSuggestion(
@@ -177,5 +209,6 @@ export function retargetInboxTriageSuggestion(
     candidateRelation,
     attachRelation: Boolean(candidateRelation),
     selected: true,
+    manualOverride: true,
   };
 }

@@ -13,5 +13,6 @@
   "fileSelected": "{count} Eintrag ablegen | {count} Einträge ablegen",
   "filedCount": "{count} Eintrag abgelegt | {count} Einträge abgelegt",
   "loadFailed": "Sortiervorschläge konnten nicht erstellt werden",
-  "fileFailed": "Ausgewählte Einträge konnten nicht abgelegt werden"
+  "fileFailed": "Ausgewählte Einträge konnten nicht abgelegt werden",
+  "matchingProgress": "Zuordnung {matched} / {total}…"
 }

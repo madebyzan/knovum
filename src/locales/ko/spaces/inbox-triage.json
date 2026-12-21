@@ -13,5 +13,6 @@
   "fileSelected": "{count}개 이동",
   "filedCount": "받은편지함에서 {count}개 항목을 이동했습니다",
   "loadFailed": "분류 추천을 생성하지 못했습니다",
-  "fileFailed": "선택한 항목을 이동하지 못했습니다"
+  "fileFailed": "선택한 항목을 이동하지 못했습니다",
+  "matchingProgress": "{matched} / {total}개 매칭 중…"
 }

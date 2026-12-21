@@ -13,5 +13,6 @@
   "fileSelected": "批次歸檔 {count} 項",
   "filedCount": "已歸檔 {count} 項收集箱條目",
   "loadFailed": "產生收集箱歸檔建議失敗",
-  "fileFailed": "歸檔所選收集箱條目失敗"
+  "fileFailed": "歸檔所選收集箱條目失敗",
+  "matchingProgress": "已配對 {matched} / {total}…"
 }

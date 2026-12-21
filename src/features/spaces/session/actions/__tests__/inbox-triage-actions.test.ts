@@ -1,16 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { KnowledgeMatchRequest } from "../../../../../shared/contracts/generated/spaces/KnowledgeMatchRequest";
 import type { KnowledgeMatchResponse } from "../../../../../shared/contracts/generated/spaces/KnowledgeMatchResponse";
 import type { QuickCaptureDestination } from "../../../../../shared/contracts/generated/spaces/QuickCaptureDestination";
 import type { InboxTriageSuggestion } from "../../../model/inbox-triage/triage-suggestions";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
 import type { useSpaceStore } from "../../space-store";
-import { applyInboxTriageBatch, loadInboxTriageSuggestions } from "../inbox-triage-actions";
+import { applyInboxTriageBatch, loadInboxTriageTargets } from "../inbox-triage-actions";
+import { createInboxTriageMatcher } from "../inbox-triage-matcher";
 
 const mocks = vi.hoisted(() => ({
   loadDestinations: vi.fn<() => Promise<QuickCaptureDestination[]>>(),
-  matchKnowledge: vi.fn<() => Promise<KnowledgeMatchResponse>>(),
+  matchKnowledge: vi.fn<(request: KnowledgeMatchRequest) => Promise<KnowledgeMatchResponse>>(),
   createRelation: vi.fn<() => Promise<void>>(),
 }));
 
@@ -52,8 +54,19 @@ function makeSuggestion(overrides: Partial<InboxTriageSuggestion>): InboxTriageS
     confidenceScore: 0.9,
     attachRelation: false,
     selected: true,
+    matchState: "ready",
+    manualOverride: false,
     ...overrides,
   };
+}
+
+function makeMarkdownNodes(count: number): SpaceCanvasNode[] {
+  return Array.from({ length: count }, (_, index) => ({
+    id: `node-${index}`,
+    type: "markdown" as const,
+    data: { kind: "markdown" as const, title: `Note ${index}`, text: `Body ${index}` },
+    initialPosition: { x: 0, y: 0 },
+  }));
 }
 
 describe("inbox-triage actions", () => {
@@ -150,50 +163,54 @@ describe("inbox-triage actions", () => {
     expect(mocks.createRelation).not.toHaveBeenCalled();
   });
 
-  it("loads suggestions sorted by confidence and skips inbox as destination", async () => {
+  it("loads target destinations excluding inbox", async () => {
     mocks.loadDestinations.mockResolvedValue([
       { spaceId: "inbox", kind: "inbox", title: "Inbox", lastOpenedAt: 300, sections: [] },
       { spaceId: "space-a", kind: "space", title: "Alpha", lastOpenedAt: 200, sections: [] },
     ]);
-    mocks.matchKnowledge
-      .mockResolvedValueOnce({ duplicates: [], related: [], objects: [] })
-      .mockResolvedValueOnce({
-        duplicates: [],
-        related: [
-          {
-            nodeId: "rel-1",
-            spaceId: "space-a",
-            spaceTitle: "Alpha",
-            kind: "markdown",
-            title: "Alpha notes",
-            excerpt: "match",
-            score: 0.92,
-          },
-        ],
-        objects: [],
-      });
+    const targets = await loadInboxTriageTargets(makeStore({}));
+    expect(targets.map((item) => item.spaceId)).toEqual(["space-a"]);
+  });
 
-    const store = makeStore({
-      nodes: [
-        {
-          id: "node-low",
-          type: "markdown",
-          data: { kind: "markdown", title: "Unmatched", text: "misc" },
-          initialPosition: { x: 0, y: 0 },
-        },
-        {
-          id: "node-high",
-          type: "markdown",
-          data: { kind: "markdown", title: "Alpha note", text: "match" },
-          initialPosition: { x: 0, y: 0 },
-        },
-      ],
+  it("prioritizes scrolled viewport items first and stops immediately when cancelled or skipped", async () => {
+    const resolvers: Array<() => void> = [];
+    const requestedTitles: string[] = [];
+    mocks.matchKnowledge.mockImplementation(
+      (request) =>
+        new Promise<KnowledgeMatchResponse>((resolve) => {
+          requestedTitles.push(request.title ?? "");
+          resolvers.push(() => resolve({ duplicates: [], related: [], objects: [] }));
+        }),
+    );
+
+    const matched: string[] = [];
+    const matcher = createInboxTriageMatcher({
+      nodes: makeMarkdownNodes(20),
+      targetSpaceIds: ["space-a"],
+      onMatch: (nodeId) => matched.push(nodeId),
+      onError: () => undefined,
+      onProgress: () => undefined,
+      onComplete: () => undefined,
     });
 
-    const plan = await loadInboxTriageSuggestions(store);
-    expect(plan.destinations.map((item) => item.spaceId)).toEqual(["space-a"]);
-    expect(plan.suggestions.map((item) => item.nodeId)).toEqual(["node-high", "node-low"]);
-    expect(plan.suggestions[0]?.selected).toBe(true);
-    expect(plan.suggestions[1]?.selected).toBe(false);
+    // Initial 3 workers start on items 0, 1, 2
+    expect(requestedTitles).toEqual(["Note 0", "Note 1", "Note 2"]);
+
+    // User scrolls down to items 15..19 and files item 16 before it runs
+    matcher.setVisibleRange(15, 19);
+    matcher.skip(new Set(["node-16"]));
+
+    // Finish first worker -> next picked item should be inside viewport (15 - buffer 4 = 11)
+    resolvers.shift()?.();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(requestedTitles[3]).toBe("Note 11");
+
+    // Cancel stops scheduling any further requests
+    matcher.cancel();
+    while (resolvers.length) resolvers.shift()?.();
+    await Promise.resolve();
+    expect(requestedTitles.length).toBe(4);
+    expect(matched).toEqual(["node-0"]);
   });
 });

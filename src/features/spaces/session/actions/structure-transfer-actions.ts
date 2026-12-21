@@ -18,6 +18,7 @@ interface StructureTransferContext {
   nodes: Ref<SpaceCanvasNode[]>;
   relations: Ref<SpaceRelation[]>;
   recordCommittedSpaceEdit(): void;
+  invalidateTargetCache?: (targetSpaceId: string) => void;
   editorTabs: Ref<readonly SpaceEditorTab[]>;
   history: SpaceHistoryState;
 }
@@ -54,6 +55,7 @@ export function createStructureTransferActions(context: StructureTransferContext
       if (transferReceipt.movedNodeIds.length) {
         invalidateSpaceWikiLinks(sourceSpaceId);
         invalidateSpaceWikiLinks(targetSpaceId);
+        context.invalidateTargetCache?.(targetSpaceId);
       }
       if (context.activeSpaceId.value === sourceSpaceId && transferReceipt.movedNodeIds.length) {
         const projection = await loadSpaceSessionProjection(sourceSpaceId);

@@ -13,5 +13,6 @@
   "fileSelected": "File {count} item | File {count} items",
   "filedCount": "Filed {count} item from Inbox | Filed {count} items from Inbox",
   "loadFailed": "Could not generate Inbox triage suggestions",
-  "fileFailed": "Could not file selected Inbox items"
+  "fileFailed": "Could not file selected Inbox items",
+  "matchingProgress": "Matching {matched} / {total}…"
 }

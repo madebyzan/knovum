@@ -5,10 +5,11 @@ import type { QuickCaptureDestination } from "../../../../../shared/contracts/ge
 import { SYSTEM_OBJECT_TYPE_IDS } from "../../knowledge/object-types";
 import type { SpaceCanvasNode } from "../../nodes/canvas-node";
 import {
+  applyInboxTriageMatch,
   buildInboxTriageSuggestion,
+  createPendingInboxTriageSuggestion,
   extractInboxNodeQueryText,
   retargetInboxTriageSuggestion,
-  sortInboxTriageSuggestions,
   suggestedRelationKindForObject,
 } from "../triage-suggestions";
 
@@ -49,7 +50,7 @@ describe("inbox-triage suggestions", () => {
     expect(suggestedRelationKindForObject(SYSTEM_OBJECT_TYPE_IDS.concept)).toBe("related");
   });
 
-  it("ranks target Spaces from hybrid + object matches and attaches candidate relation", () => {
+  it("ranks target Spaces from hybrid + object matches and preserves manual overrides", () => {
     const matchResponse: KnowledgeMatchResponse = {
       duplicates: [],
       related: [
@@ -102,15 +103,19 @@ describe("inbox-triage suggestions", () => {
       relationKind: "supports",
     });
 
-    const retargeted = retargetInboxTriageSuggestion(
-      suggestion,
-      "space-product",
-      DESTINATIONS,
+    const pending = createPendingInboxTriageSuggestion(INBOX_NODE, DESTINATIONS[1]!);
+    const manuallyRetargeted = retargetInboxTriageSuggestion(pending, "space-product", DESTINATIONS);
+    expect(manuallyRetargeted.manualOverride).toBe(true);
+
+    const afterMatch = applyInboxTriageMatch(manuallyRetargeted, {
+      node: INBOX_NODE,
       matchResponse,
-    );
-    expect(retargeted.targetSpaceId).toBe("space-product");
-    expect(retargeted.candidateRelation).toBeUndefined();
-    expect(retargeted.attachRelation).toBe(false);
+      destinations: DESTINATIONS,
+      inboxSpaceId: "inbox",
+    });
+    expect(afterMatch.targetSpaceId).toBe("space-product");
+    expect(afterMatch.selected).toBe(true);
+    expect(afterMatch.matchState).toBe("ready");
   });
 
   it("falls back to most recent Space unchecked when there are zero local matches", () => {
@@ -123,22 +128,5 @@ describe("inbox-triage suggestions", () => {
     expect(suggestion.targetSpaceId).toBe("space-ai");
     expect(suggestion.confidenceScore).toBe(0);
     expect(suggestion.selected).toBe(false);
-  });
-
-  it("sorts selected and higher-confidence suggestions ahead of unmatched items", () => {
-    const unmatched = buildInboxTriageSuggestion({
-      node: INBOX_NODE,
-      matchResponse: { duplicates: [], related: [], objects: [] },
-      destinations: DESTINATIONS,
-      inboxSpaceId: "inbox",
-    })!;
-    const matched = { ...unmatched, nodeId: "node-2", confidenceScore: 0.9, selected: true };
-    const stronger = { ...unmatched, nodeId: "node-3", confidenceScore: 1.4, selected: true };
-
-    expect(sortInboxTriageSuggestions([unmatched, matched, stronger]).map((item) => item.nodeId)).toEqual([
-      "node-3",
-      "node-2",
-      "node-1",
-    ]);
   });
 });
