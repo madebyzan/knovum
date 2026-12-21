@@ -6,8 +6,7 @@
   },
   "newBranchTitle": "Nuovo ramo",
   "actions": {
-    "openInDocument": "Apri testo",
-    "extractBranch": "Sulla tela",
+    "jumpToSection": "Vai alla sezione",
     "focusBranch": "Centra sul ramo"
   },
   "inspector": {
@@ -18,22 +17,17 @@
     "themeLabel": "Stile mappa",
     "layout": {
       "twoSided": "Bilanciata",
-      "tree": "Albero logico",
-      "orgChart": "Organigramma"
+      "tree": "Albero logico"
     },
     "theme": {
-      "classic": "Classico",
+      "minimal": "Minimale",
       "cards": "Schede",
-      "minimal": "Minimale"
+      "classic": "Classico"
     },
     "expandAll": "Espandi tutti i rami",
     "collapseOverview": "Comprimi alla panoramica",
     "fitView": "Adatta alla vista",
     "exportSvg": "Esporta SVG"
-  },
-  "feedback": {
-    "extractedBranch": "Estratto «{title}» sulla tela",
-    "extractFailed": "Impossibile estrarre il ramo sulla tela"
   },
   "canvas": {
     "addChildBranch": "Aggiungi sottoramo",

@@ -6,8 +6,7 @@
   },
   "newBranchTitle": "新分支",
   "actions": {
-    "openInDocument": "定位文档",
-    "extractBranch": "提取卡片",
+    "jumpToSection": "跳转到该章节",
     "focusBranch": "居中聚焦此分支"
   },
   "inspector": {
@@ -18,22 +17,17 @@
     "themeLabel": "思维导图风格",
     "layout": {
       "twoSided": "双向导图",
-      "tree": "逻辑树",
-      "orgChart": "组织图"
+      "tree": "逻辑树"
     },
     "theme": {
-      "classic": "经典",
+      "minimal": "极简",
       "cards": "卡片",
-      "minimal": "极简"
+      "classic": "经典"
     },
     "expandAll": "展开全部",
     "collapseOverview": "收起至概览",
     "fitView": "适应视图",
     "exportSvg": "导出 SVG"
-  },
-  "feedback": {
-    "extractedBranch": "已提取「{title}」到画布",
-    "extractFailed": "无法提取分支到画布"
   },
   "canvas": {
     "addChildBranch": "添加子分支",

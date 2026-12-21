@@ -9,8 +9,12 @@ export interface MarkmapNodeIndexEntry {
   readonly breadcrumbs: readonly string[];
   readonly depth: number;
   readonly headingIndex?: number | undefined;
+  /** Heading index of this node or its nearest ancestor heading for Document-view section jumping. */
+  readonly nearestHeadingIndex?: number | undefined;
   readonly notesCount: number;
   readonly childCount: number;
+  /** True when the node carries body notes or citations not directly visible on the Mind Map node. */
+  readonly hasInspectorContent: boolean;
   readonly isRoot: boolean;
 }
 
@@ -27,6 +31,8 @@ const AUTO_FOLD_OVERVIEW_THRESHOLD = 14;
 const AUTO_FOLD_CHAPTER_THRESHOLD = 45;
 const AUTO_FOLD_OVERVIEW_DEPTH = 2;
 const AUTO_FOLD_CHAPTER_DEPTH = 1;
+const LIST_MARKER_PREFIX = /^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/u;
+const CITATION_PATTERN = /\[C[1-9]\d*\]/u;
 
 function resolveRecommendedFoldLevel(totalNodeCount: number): number | undefined {
   if (totalNodeCount > AUTO_FOLD_CHAPTER_THRESHOLD) return AUTO_FOLD_CHAPTER_DEPTH;
@@ -73,39 +79,6 @@ function extractInlineText(nodes: readonly Inline[]): string {
   return parts.join("").replace(/\s+/gu, " ").trim();
 }
 
-function collectNodeIndex(
-  root: MarkmapNode,
-  fallbackTitle: string,
-): { readonly totalNodeCount: number; readonly indexById: Map<string, MarkmapNodeIndexEntry> } {
-  const indexById = new Map<string, MarkmapNodeIndexEntry>();
-  let headingCounter = 0;
-
-  const walk = (node: MarkmapNode, depth: number, ancestors: readonly string[]) => {
-    const isRoot = depth === 0;
-    const isDocumentHeading = node.type === "heading" && node.position !== undefined;
-    const headingIndex = isDocumentHeading ? headingCounter++ : undefined;
-    const label = extractInlineText(node.content) || (isRoot ? fallbackTitle : "Untitled");
-
-    indexById.set(node.id, {
-      node,
-      label,
-      breadcrumbs: depth > 1 ? ancestors.slice(1) : [],
-      depth,
-      headingIndex,
-      notesCount: node.notes.length,
-      childCount: node.children.length,
-      isRoot,
-    });
-    const nextAncestors = [...ancestors, label];
-    for (const child of node.children) {
-      walk(child, depth + 1, nextAncestors);
-    }
-  };
-
-  walk(root, 0, []);
-  return { totalNodeCount: indexById.size, indexById };
-}
-
 function maxSubtreeEndOffset(node: MarkmapNode): number | undefined {
   let maxEnd = node.position?.end;
   for (const note of node.notes) {
@@ -123,6 +96,61 @@ function maxSubtreeEndOffset(node: MarkmapNode): number | undefined {
   return maxEnd;
 }
 
+function sliceNodeSourceMarkdown(sourceMarkdown: string, node: MarkmapNode): string {
+  const start = node.position?.start;
+  const end = maxSubtreeEndOffset(node);
+  if (typeof start !== "number" || typeof end !== "number" || end <= start) return "";
+  return sourceMarkdown.slice(start, end).trim();
+}
+
+function hasHiddenInspectorContent(node: MarkmapNode, sourceMarkdown: string): boolean {
+  if (node.notes.length > 0) return true;
+  const slice = sliceNodeSourceMarkdown(sourceMarkdown, node);
+  return CITATION_PATTERN.test(slice);
+}
+
+function collectNodeIndex(
+  root: MarkmapNode,
+  fallbackTitle: string,
+  sourceMarkdown: string,
+): { readonly totalNodeCount: number; readonly indexById: Map<string, MarkmapNodeIndexEntry> } {
+  const indexById = new Map<string, MarkmapNodeIndexEntry>();
+  let headingCounter = 0;
+
+  const walk = (
+    node: MarkmapNode,
+    depth: number,
+    ancestors: readonly string[],
+    ancestorHeadingIndex: number | undefined,
+  ) => {
+    const isRoot = depth === 0;
+    const isDocumentHeading = node.type === "heading" && node.position !== undefined;
+    const headingIndex = isDocumentHeading ? headingCounter++ : undefined;
+    const nearestHeadingIndex = headingIndex ?? ancestorHeadingIndex;
+    const label = extractInlineText(node.content) || (isRoot ? fallbackTitle : "Untitled");
+
+    indexById.set(node.id, {
+      node,
+      label,
+      breadcrumbs: depth > 1 ? ancestors.slice(1) : [],
+      depth,
+      headingIndex,
+      nearestHeadingIndex,
+      notesCount: node.notes.length,
+      childCount: node.children.length,
+      hasInspectorContent: !isRoot && hasHiddenInspectorContent(node, sourceMarkdown),
+      isRoot,
+    });
+    const nextAncestors = [...ancestors, label];
+    for (const child of node.children) {
+      walk(child, depth + 1, nextAncestors, nearestHeadingIndex);
+    }
+  };
+
+  walk(root, 0, [], undefined);
+  return { totalNodeCount: indexById.size, indexById };
+}
+
 function dedentMarkdownBlock(markdown: string): string {
   const lines = markdown.split(/\r?\n/u);
   let minIndent = Number.POSITIVE_INFINITY;
@@ -138,21 +166,12 @@ function dedentMarkdownBlock(markdown: string): string {
     .trim();
 }
 
-const LIST_MARKER_PREFIX = /^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/u;
-
 function stripLeadingNodeHeaderLine(slice: string, nodeType: string): string {
   const newlineIndex = slice.indexOf("\n");
   if (newlineIndex === -1) {
     return nodeType === "heading" ? "" : slice.replace(LIST_MARKER_PREFIX, "").trim();
   }
   return dedentMarkdownBlock(slice.slice(newlineIndex + 1));
-}
-
-function sliceNodeSourceMarkdown(sourceMarkdown: string, node: MarkmapNode): string {
-  const start = node.position?.start;
-  const end = maxSubtreeEndOffset(node);
-  if (typeof start !== "number" || typeof end !== "number" || end <= start) return "";
-  return sourceMarkdown.slice(start, end).trim();
 }
 
 function extractRootBodyMarkdown(sourceMarkdown: string, rootLabel: string): string {
@@ -165,7 +184,7 @@ function extractRootBodyMarkdown(sourceMarkdown: string, rootLabel: string): str
 
 /**
  * Parses live Markdown into a Markmap tree rooted at the document title, while preserving
- * exact source offsets and heading indices for Document-view jump-to-heading and branch reading.
+ * exact source offsets and heading indices for Document-view section jumping and branch reading.
  */
 export function buildParsedMarkmapDocument(title: string, markdown: string): ParsedMarkmapDocument {
   const normalizedTitle = title.trim() || "Untitled";
@@ -175,7 +194,7 @@ export function buildParsedMarkmapDocument(title: string, markdown: string): Par
     root.content = [{ type: "text", value: normalizedTitle }];
   }
 
-  const { totalNodeCount, indexById } = collectNodeIndex(root, normalizedTitle);
+  const { totalNodeCount, indexById } = collectNodeIndex(root, normalizedTitle, markdown);
   const recommendedFoldLevel = resolveRecommendedFoldLevel(totalNodeCount);
 
   return {
@@ -186,20 +205,6 @@ export function buildParsedMarkmapDocument(title: string, markdown: string): Par
     recommendedFoldLevel,
     indexById,
   };
-}
-
-/**
- * Extracts the exact Markdown source slice owned by a single Markmap node (and its descendants)
- * so users can promote one chosen branch onto the Space canvas without exploding the document.
- */
-export function extractMarkmapSubtreeMarkdown(
-  parsed: ParsedMarkmapDocument,
-  nodeId: string,
-): { readonly title: string; readonly markdown: string } | undefined {
-  const entry = parsed.indexById.get(nodeId);
-  if (!entry) return undefined;
-  const slice = sliceNodeSourceMarkdown(parsed.sourceMarkdown, entry.node);
-  return { title: entry.label, markdown: slice || `# ${entry.label}` };
 }
 
 /**

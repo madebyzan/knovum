@@ -6,8 +6,7 @@
   },
   "newBranchTitle": "Nouvelle branche",
   "actions": {
-    "openInDocument": "Voir le texte",
-    "extractBranch": "Vers canevas",
+    "jumpToSection": "Aller à la section",
     "focusBranch": "Centrer sur la branche"
   },
   "inspector": {
@@ -18,22 +17,17 @@
     "themeLabel": "Style de la carte",
     "layout": {
       "twoSided": "Équilibrée",
-      "tree": "Arbre logique",
-      "orgChart": "Organigramme"
+      "tree": "Arbre logique"
     },
     "theme": {
-      "classic": "Classique",
+      "minimal": "Minimal",
       "cards": "Cartes",
-      "minimal": "Minimal"
+      "classic": "Classique"
     },
     "expandAll": "Tout développer",
     "collapseOverview": "Réduire à l'aperçu",
     "fitView": "Ajuster à la vue",
     "exportSvg": "Exporter en SVG"
-  },
-  "feedback": {
-    "extractedBranch": "« {title} » extrait sur le canevas",
-    "extractFailed": "Impossible d'extraire la branche sur le canevas"
   },
   "canvas": {
     "addChildBranch": "Ajouter une sous-branche",

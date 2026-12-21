@@ -4,11 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
+import { readMindMapViewPreferences, writeMindMapViewPreferences } from "../mind-map/mind-map-preferences";
 import SpaceDocumentMindMap from "../mind-map/SpaceDocumentMindMap.vue";
-
-vi.mock("../../../session/space-store", () => ({
-  useSpaceStore: () => ({}),
-}));
 
 const noop = () => {};
 
@@ -47,6 +44,7 @@ function stubCanvasContext() {
 
 describe("SpaceDocumentMindMap", () => {
   afterEach(() => {
+    localStorage.clear();
     vi.restoreAllMocks();
     vi.useRealTimers();
   });
@@ -66,7 +64,6 @@ describe("SpaceDocumentMindMap", () => {
       props: {
         editor,
         title: "Architecture",
-        nodeId: "node-1",
         active: true,
         groundedCitations: [],
       },
@@ -89,5 +86,18 @@ describe("SpaceDocumentMindMap", () => {
 
     expect(getMarkdown).toHaveBeenCalledTimes(1);
     wrapper.unmount();
+  });
+
+  it("persists layout/style preferences safely and falls back cleanly on unknown stored values", () => {
+    expect(readMindMapViewPreferences()).toEqual({ layoutId: "two-sided", themeId: "minimal" });
+
+    writeMindMapViewPreferences({ layoutId: "tree", themeId: "classic" });
+    expect(readMindMapViewPreferences()).toEqual({ layoutId: "tree", themeId: "classic" });
+
+    localStorage.setItem(
+      "knovum.mindMap.viewPreferences",
+      JSON.stringify({ layoutId: "org-chart", themeId: "legacy" }),
+    );
+    expect(readMindMapViewPreferences()).toEqual({ layoutId: "two-sided", themeId: "minimal" });
   });
 });

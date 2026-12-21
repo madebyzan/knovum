@@ -1,3 +1,4 @@
+import { unionRects } from "@markmap/core";
 import { combineGestures, panZoomGestures, type Gestures, type Markmap } from "@markmap/view";
 import type { Ref, ShallowRef } from "vue";
 
@@ -5,12 +6,41 @@ import type { ParsedMarkmapDocument } from "../../../model/mind-map/markmap-docu
 import { navigateMarkmapNode, type MarkmapArrowKey } from "../../../model/mind-map/markmap-navigation";
 
 const ARROW_KEYS = new Set<MarkmapArrowKey>(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
+const REVEAL_EDGE_MARGIN = 48;
 
 interface MarkmapGesturePorts {
   readonly parsed: Readonly<Ref<ParsedMarkmapDocument | undefined>>;
   readonly selectedNodeId: ShallowRef<string | undefined>;
   readonly onOpenInDocument: (nodeId: string) => void;
   readonly onNodeInteracted: () => void;
+}
+
+/**
+ * Checks whether a node and its immediate visible children extend beyond the viewport margins;
+ * if so, smoothly centers the branch at the current zoom scale instead of leaving children clipped off-screen.
+ */
+function revealExpandedBranchIfClipped(instance: Markmap, nodeId: string): void {
+  const target = instance.result?.layout.byId.get(nodeId);
+  const host = instance.element.getBoundingClientRect();
+  if (!target || !host.width || !host.height) return;
+
+  const bounds = unionRects([target.rect, ...target.children.map((child) => child.rect)]);
+  const transform = instance.transform;
+  const overflows =
+    transform.applyX(bounds.x) < REVEAL_EDGE_MARGIN ||
+    transform.applyX(bounds.x + bounds.width) > host.width - REVEAL_EDGE_MARGIN ||
+    transform.applyY(bounds.y) < REVEAL_EDGE_MARGIN ||
+    transform.applyY(bounds.y + bounds.height) > host.height - REVEAL_EDGE_MARGIN;
+
+  if (overflows) instance.focusNode(nodeId);
+}
+
+function handleToggleClick(instance: Markmap, nodeId: string, recursive: boolean): void {
+  const wasFolded = instance.foldedIds.has(nodeId);
+  if (!recursive) instance.toggle(nodeId);
+  else if (wasFolded) instance.expandAll(nodeId);
+  else instance.foldAll(nodeId);
+  if (wasFolded) revealExpandedBranchIfClipped(instance, nodeId);
 }
 
 export function createMarkmapGestures(ports: MarkmapGesturePorts): Gestures {
@@ -29,9 +59,7 @@ export function createMarkmapGestures(ports: MarkmapGesturePorts): Gestures {
         return;
       }
       if (target.kind === "toggle") {
-        if (!mouse.ctrlKey && !mouse.metaKey) instance.toggle(target.nodeId);
-        else if (instance.foldedIds.has(target.nodeId)) instance.expandAll(target.nodeId);
-        else instance.foldAll(target.nodeId);
+        handleToggleClick(instance, target.nodeId, mouse.ctrlKey || mouse.metaKey);
         return;
       }
       if (target.kind === "link") {
@@ -46,8 +74,11 @@ export function createMarkmapGestures(ports: MarkmapGesturePorts): Gestures {
       if (target?.kind !== "node") return;
       event.preventDefault();
       const entry = ports.parsed.value?.indexById.get(target.nodeId);
-      if (entry?.headingIndex !== undefined || entry?.isRoot) ports.onOpenInDocument(target.nodeId);
-      else instance.toggle(target.nodeId);
+      if (entry?.nearestHeadingIndex !== undefined || entry?.isRoot) {
+        ports.onOpenInDocument(target.nodeId);
+      } else {
+        handleToggleClick(instance, target.nodeId, false);
+      }
     };
 
     const handleHover = (event: Event) => {
@@ -97,12 +128,13 @@ function handleZoomShortcut(event: KeyboardEvent, markmap: Markmap | undefined):
 
 function handleSelectedNodeAction(event: KeyboardEvent, ports: MarkmapKeydownPorts): void {
   const id = ports.selectedNodeId.value;
-  if (!id) return;
+  const markmap = ports.getMarkmap();
+  if (!id || !markmap) return;
   if (event.key === " ") {
     const hasChildren = (ports.parsed.value?.indexById.get(id)?.childCount ?? 0) > 0;
     if (!hasChildren) return;
     event.preventDefault();
-    ports.getMarkmap()?.toggle(id);
+    handleToggleClick(markmap, id, false);
     return;
   }
   if (event.key === "Enter") {
@@ -133,6 +165,7 @@ export function createMarkmapKeydownHandler(ports: MarkmapKeydownPorts) {
       if (!step) return;
       if (step.unfoldNodeId) markmap.setFolded(step.unfoldNodeId, false);
       ports.selectedNodeId.value = step.nextNodeId;
+      revealExpandedBranchIfClipped(markmap, step.unfoldNodeId ?? step.nextNodeId);
       return;
     }
     handleSelectedNodeAction(event, ports);

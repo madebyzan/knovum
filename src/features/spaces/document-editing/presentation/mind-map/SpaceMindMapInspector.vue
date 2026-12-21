@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, ChevronRight, Crosshair, FileText, X } from "@lucide/vue";
+import { ChevronRight, Crosshair, FileText, X } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -14,12 +14,10 @@ const props = defineProps<{
   entry: MarkmapNodeIndexEntry;
   bodyMarkdown: string;
   citations: MarkdownCitations;
-  extracting: boolean;
 }>();
 
 const emit = defineEmits<{
-  openInDocument: [];
-  extractToCanvas: [];
+  jumpToSection: [];
   focusNode: [];
   cite: [index: number];
   dismiss: [];
@@ -34,6 +32,7 @@ const isLeafListItem = computed(
     props.entry.notesCount === 0 &&
     props.entry.childCount === 0,
 );
+const canJumpToSection = computed(() => props.entry.nearestHeadingIndex !== undefined);
 </script>
 
 <template>
@@ -103,30 +102,17 @@ const isLeafListItem = computed(
       >
         <Crosshair class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
-      <div class="flex items-center gap-1.5">
-        <UiButton
-          size="sm"
-          variant="secondary"
-          data-testid="mind-map-jump-doc"
-          class="whitespace-nowrap"
-          @click="emit('openInDocument')"
-        >
-          <FileText class="size-3.5 shrink-0" :stroke-width="1.6" />
-          <span>{{ t("spaces.mindMap.actions.openInDocument") }}</span>
-        </UiButton>
-        <UiButton
-          v-if="!entry.isRoot"
-          size="sm"
-          variant="secondary"
-          data-testid="mind-map-extract-branch"
-          class="whitespace-nowrap"
-          :disabled="extracting"
-          @click="emit('extractToCanvas')"
-        >
-          <ArrowUpRight class="size-3.5 shrink-0" :stroke-width="1.6" />
-          <span>{{ t("spaces.mindMap.actions.extractBranch") }}</span>
-        </UiButton>
-      </div>
+      <UiButton
+        v-if="canJumpToSection"
+        size="sm"
+        variant="secondary"
+        data-testid="mind-map-jump-doc"
+        class="whitespace-nowrap"
+        @click="emit('jumpToSection')"
+      >
+        <FileText class="size-3.5 shrink-0" :stroke-width="1.6" />
+        <span>{{ t("spaces.mindMap.actions.jumpToSection") }}</span>
+      </UiButton>
     </footer>
   </aside>
 </template>

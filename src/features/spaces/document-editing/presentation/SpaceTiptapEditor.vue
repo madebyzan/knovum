@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { EditorContent } from "@tiptap/vue-3";
-import { shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { nextTick, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { MathEditTarget } from "../../rich-text/tiptap-math-rules";
@@ -105,10 +105,13 @@ const handleScroll = () => {
   scrolled.value = (scrollRoot.value?.scrollTop ?? 0) > 8;
   doc.syncActiveHeading();
 };
-const switchToDocument = (index?: number) => {
+const switchToDocument = async (index?: number) => {
   surface.setViewMode("document");
-  const heading = index === undefined ? undefined : doc.headings.value[index];
-  if (heading) doc.revealHeading(heading.position);
+  if (index === undefined) return;
+  await nextTick();
+  const heading = doc.headings.value[index];
+  if (!heading) return;
+  requestAnimationFrame(() => doc.revealHeading(heading.position));
 };
 </script>
 
@@ -160,7 +163,6 @@ const switchToDocument = (index?: number) => {
           v-show="viewMode === 'mind-map'"
           :editor="doc.editor.value"
           :title="doc.title.value"
-          :node-id="doc.editorNode.value.id"
           :active="active && viewMode === 'mind-map'"
           :grounded-citations="doc.groundedCitations.value"
           @switch-to-document="switchToDocument"

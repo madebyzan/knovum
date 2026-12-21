@@ -6,8 +6,7 @@
   },
   "newBranchTitle": "新分支",
   "actions": {
-    "openInDocument": "定位文件",
-    "extractBranch": "擷取卡片",
+    "jumpToSection": "跳轉到該章節",
     "focusBranch": "置中聚焦此分支"
   },
   "inspector": {
@@ -18,22 +17,17 @@
     "themeLabel": "心智圖風格",
     "layout": {
       "twoSided": "雙向導圖",
-      "tree": "邏輯樹",
-      "orgChart": "組織圖"
+      "tree": "邏輯樹"
     },
     "theme": {
-      "classic": "經典",
+      "minimal": "極簡",
       "cards": "卡片",
-      "minimal": "極簡"
+      "classic": "經典"
     },
     "expandAll": "展開全部",
     "collapseOverview": "收合至概覽",
     "fitView": "符合檢視",
     "exportSvg": "匯出 SVG"
-  },
-  "feedback": {
-    "extractedBranch": "已擷取「{title}」到畫布",
-    "extractFailed": "無法擷取分支到畫布"
   },
   "canvas": {
     "addChildBranch": "新增子分支",

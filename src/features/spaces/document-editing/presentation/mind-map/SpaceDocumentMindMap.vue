@@ -13,11 +13,9 @@ import type { GroundedCitation } from "../../../model/knowledge/schema/grounded-
 import {
   buildParsedMarkmapDocument,
   extractMarkmapBranchBodyMarkdown,
-  extractMarkmapSubtreeMarkdown,
   type ParsedMarkmapDocument,
 } from "../../../model/mind-map/markmap-document";
-import { useSpaceStore } from "../../../session/space-store";
-import { exportMarkmapToSvgFile, extractMarkmapBranchToCanvas } from "./mind-map-document-actions";
+import { exportMarkmapToSvgFile } from "./mind-map-document-actions";
 import SpaceMindMapHud from "./SpaceMindMapHud.vue";
 import SpaceMindMapInspector from "./SpaceMindMapInspector.vue";
 import { useDocumentMarkmap } from "./use-document-markmap";
@@ -25,7 +23,6 @@ import { useDocumentMarkmap } from "./use-document-markmap";
 const props = defineProps<{
   editor: Editor | undefined;
   title: string;
-  nodeId: string;
   active: boolean;
   groundedCitations: readonly GroundedCitation[];
 }>();
@@ -35,7 +32,6 @@ const emit = defineEmits<{
   openCitation: [citation: GroundedCitation];
 }>();
 
-const store = useSpaceStore();
 const { t } = useI18n();
 const containerEl = useTemplateRef<HTMLElement>("containerEl");
 const canvasEl = useTemplateRef<HTMLCanvasElement>("canvasEl");
@@ -43,7 +39,6 @@ const isActive = toRef(props, "active");
 
 const parsed = shallowRef<ParsedMarkmapDocument | undefined>(undefined);
 const building = shallowRef(true);
-const extracting = shallowRef(false);
 
 let dirty = true;
 let lastMarkdown = "";
@@ -133,7 +128,7 @@ const citationMap = computed<MarkdownCitations>(() => {
 
 function jumpToNodeInDocument(nodeId: string) {
   const entry = parsed.value?.indexById.get(nodeId);
-  emit("switchToDocument", entry?.headingIndex);
+  emit("switchToDocument", entry?.nearestHeadingIndex);
 }
 
 const map = useDocumentMarkmap({
@@ -144,37 +139,20 @@ const map = useDocumentMarkmap({
   onNodeInteracted: () => containerEl.value?.focus({ preventScroll: true }),
 });
 
-const selectedEntry = computed(() =>
-  map.selectedNodeId.value ? parsed.value?.indexById.get(map.selectedNodeId.value) : undefined,
-);
+const inspectedEntry = computed(() => {
+  const entry = map.selectedNodeId.value ? parsed.value?.indexById.get(map.selectedNodeId.value) : undefined;
+  return entry?.hasInspectorContent ? entry : undefined;
+});
 
-const selectedBodyMarkdown = computed(() =>
-  parsed.value && selectedEntry.value
-    ? extractMarkmapBranchBodyMarkdown(parsed.value, selectedEntry.value.node.id)
+const inspectedBodyMarkdown = computed(() =>
+  parsed.value && inspectedEntry.value
+    ? extractMarkmapBranchBodyMarkdown(parsed.value, inspectedEntry.value.node.id)
     : "",
 );
 
 function handleCitationClick(index: number) {
   const citation = findGroundedCitation(props.groundedCitations, index);
   if (citation) emit("openCitation", citation);
-}
-
-async function extractSelectedBranch() {
-  const doc = parsed.value;
-  const entry = selectedEntry.value;
-  if (!doc || !entry || entry.isRoot || extracting.value) return;
-  const subtree = extractMarkmapSubtreeMarkdown(doc, entry.node.id);
-  if (!subtree) return;
-  extracting.value = true;
-  try {
-    if (await extractMarkmapBranchToCanvas(store, props.nodeId, subtree)) {
-      toast.success(t("spaces.mindMap.feedback.extractedBranch", { title: subtree.title }));
-    }
-  } catch (caught) {
-    toast.error(t("spaces.mindMap.feedback.extractFailed"), { description: getErrorMessage(caught) });
-  } finally {
-    extracting.value = false;
-  }
 }
 
 async function exportSvg() {
@@ -246,14 +224,12 @@ async function exportSvg() {
       leave-to-class="opacity-0 translate-y-1"
     >
       <SpaceMindMapInspector
-        v-if="selectedEntry"
-        :entry="selectedEntry"
-        :body-markdown="selectedBodyMarkdown"
+        v-if="inspectedEntry"
+        :entry="inspectedEntry"
+        :body-markdown="inspectedBodyMarkdown"
         :citations="citationMap"
-        :extracting="extracting"
-        @open-in-document="jumpToNodeInDocument(selectedEntry.node.id)"
-        @extract-to-canvas="void extractSelectedBranch()"
-        @focus-node="map.focusNode(selectedEntry.node.id)"
+        @jump-to-section="jumpToNodeInDocument(inspectedEntry.node.id)"
+        @focus-node="map.focusNode(inspectedEntry.node.id)"
         @cite="handleCitationClick"
         @dismiss="map.dismissSelection()"
       />

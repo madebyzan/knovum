@@ -6,7 +6,6 @@ import {
   ChevronsUpDown,
   Download,
   GitFork,
-  LayoutGrid,
   Maximize2,
   Minus,
   Network,
@@ -43,13 +42,12 @@ const { t } = useI18n();
 const layoutOptions = computed(() => [
   { id: "two-sided" as const, label: t("spaces.mindMap.hud.layout.twoSided") },
   { id: "tree" as const, label: t("spaces.mindMap.hud.layout.tree") },
-  { id: "org-chart" as const, label: t("spaces.mindMap.hud.layout.orgChart") },
 ]);
 
 const themeOptions = computed(() => [
-  { id: "classic" as const, label: t("spaces.mindMap.hud.theme.classic") },
-  { id: "cards" as const, label: t("spaces.mindMap.hud.theme.cards") },
   { id: "minimal" as const, label: t("spaces.mindMap.hud.theme.minimal") },
+  { id: "cards" as const, label: t("spaces.mindMap.hud.theme.cards") },
+  { id: "classic" as const, label: t("spaces.mindMap.hud.theme.classic") },
 ]);
 
 const currentLayoutLabel = computed(
@@ -64,7 +62,7 @@ const currentThemeLabel = computed(
   <div
     class="pointer-events-auto absolute bottom-3 left-3 z-20 flex items-center gap-0.5 rounded-lg border border-stroke-default bg-surface-raised/95 p-1 shadow-control backdrop-blur-md"
   >
-    <UiDropdownMenu side="top" align="start" :side-offset="8" class="w-40">
+    <UiDropdownMenu side="top" align="start" :side-offset="8" class="w-36">
       <template #trigger>
         <button
           type="button"
@@ -73,8 +71,7 @@ const currentThemeLabel = computed(
           class="inline-flex h-6 items-center gap-1 rounded-md px-2 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
         >
           <Network v-if="layoutId === 'two-sided'" class="size-3.5 shrink-0" :stroke-width="1.6" />
-          <GitFork v-else-if="layoutId === 'tree'" class="size-3.5 shrink-0" :stroke-width="1.6" />
-          <LayoutGrid v-else class="size-3.5 shrink-0" :stroke-width="1.6" />
+          <GitFork v-else class="size-3.5 shrink-0" :stroke-width="1.6" />
           <span>{{ currentLayoutLabel }}</span>
           <ChevronDown class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
         </button>

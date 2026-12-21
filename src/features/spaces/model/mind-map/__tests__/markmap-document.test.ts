@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  buildParsedMarkmapDocument,
-  extractMarkmapBranchBodyMarkdown,
-  extractMarkmapSubtreeMarkdown,
-} from "../markmap-document";
+import { buildParsedMarkmapDocument, extractMarkmapBranchBodyMarkdown } from "../markmap-document";
 import { navigateMarkmapNode } from "../markmap-navigation";
 import {
-  MARKMAP_THEME_ORDER,
+  DEFAULT_MARKMAP_LAYOUT_ID,
+  DEFAULT_MARKMAP_THEME_ID,
+  isKnovumMarkmapLayoutId,
+  isKnovumMarkmapThemeId,
+  MARKMAP_THEME_IDS,
   resolveKnovumMarkmapLayout,
   resolveKnovumMarkmapLayoutMetrics,
   resolveKnovumMarkmapTheme,
@@ -30,11 +30,12 @@ const REPORT_MARKDOWN = [
 ].join("\n");
 
 describe("markmap document model", () => {
-  it("roots title-less Markdown at the document title, strips canvas citations, and builds breadcrumbs", () => {
+  it("roots title-less Markdown, strips canvas citations, tracks ancestor headings, and flags inspector content", () => {
     const parsed = buildParsedMarkmapDocument("System Design", REPORT_MARKDOWN);
     expect(parsed.indexById.get(parsed.root.id)).toMatchObject({
       label: "System Design",
       isRoot: true,
+      hasInspectorContent: false,
       breadcrumbs: [],
     });
     expect(parsed.root.children).toHaveLength(2);
@@ -43,39 +44,47 @@ describe("markmap document model", () => {
     expect(parsed.indexById.get(archNode.id)).toMatchObject({
       label: "Architecture",
       headingIndex: 0,
+      nearestHeadingIndex: 0,
       notesCount: 1,
       childCount: 2,
+      hasInspectorContent: true,
     });
     expect(parsed.indexById.get(archNode.children[0]!.id)).toMatchObject({
       label: "Pure L0 models",
+      headingIndex: undefined,
+      nearestHeadingIndex: 0,
+      hasInspectorContent: true,
       breadcrumbs: ["Architecture"],
+    });
+    expect(parsed.indexById.get(archNode.children[1]!.id)).toMatchObject({
+      label: "L3 presentation views",
+      nearestHeadingIndex: 0,
+      hasInspectorContent: false,
     });
 
     const perfNode = parsed.root.children[1]!;
-    expect(parsed.indexById.get(perfNode.id)).toMatchObject({ headingIndex: 1 });
+    expect(parsed.indexById.get(perfNode.id)).toMatchObject({
+      headingIndex: 1,
+      hasInspectorContent: false,
+    });
     expect(parsed.indexById.get(perfNode.children[0]!.id)).toMatchObject({
       headingIndex: 2,
+      nearestHeadingIndex: 2,
+      hasInspectorContent: true,
       breadcrumbs: ["Performance"],
     });
   });
 
-  it("extracts full subtree Markdown for canvas promotion and clean body Markdown for branch inspection", () => {
+  it("extracts clean branch body Markdown while preserving citations and paragraphs", () => {
     const parsed = buildParsedMarkmapDocument("System Design", REPORT_MARKDOWN);
     const archNode = parsed.root.children[0]!;
-    const extracted = extractMarkmapSubtreeMarkdown(parsed, archNode.id);
-    expect(extracted?.title).toBe("Architecture");
-    expect(extracted?.markdown).toContain("## Architecture");
-    expect(extracted?.markdown).toContain("Core layered boundaries [C1].");
-    expect(extracted?.markdown).not.toContain("## Performance");
-
     const headingBody = extractMarkmapBranchBodyMarkdown(parsed, archNode.id);
     expect(headingBody).not.toContain("## Architecture");
     expect(headingBody).toContain("Core layered boundaries [C1].");
     expect(headingBody).toContain("- Pure L0 models [C2]");
 
     const leafBulletNode = archNode.children[1]!;
-    const leafBody = extractMarkmapBranchBodyMarkdown(parsed, leafBulletNode.id);
-    expect(leafBody).toBe("L3 presentation views");
+    expect(extractMarkmapBranchBodyMarkdown(parsed, leafBulletNode.id)).toBe("L3 presentation views");
   });
 
   it("scales progressive overview folding by document size", () => {
@@ -96,7 +105,7 @@ describe("markmap document model", () => {
     expect(huge.recommendedFoldLevel).toBe(1);
   });
 
-  it("navigates branches with arrow keys respecting two-sided and org-chart growth directions", () => {
+  it("navigates branches with arrow keys respecting two-sided growth directions", () => {
     const parsed = buildParsedMarkmapDocument("System Design", REPORT_MARKDOWN);
     const [archNode, perfNode] = parsed.root.children;
     const directions = new Map<string, "left" | "right">([
@@ -144,31 +153,26 @@ describe("markmap document model", () => {
         directionOf,
       }),
     ).toEqual({ nextNodeId: parsed.root.id });
-    expect(
-      navigateMarkmapNode({
-        root: parsed.root,
-        currentId: archNode!.id,
-        key: "ArrowDown",
-        foldedIds: folded,
-        directionOf: () => "bottom",
-      }),
-    ).toEqual({ nextNodeId: archNode!.children[0]!.id });
   });
 
-  it("resolves all curated Knovum Markmap themes and layouts with pixel line-height metrics", () => {
-    for (const themeId of MARKMAP_THEME_ORDER) {
+  it("defaults to Knovum minimal style + balanced layout and validates persisted ids", () => {
+    expect(DEFAULT_MARKMAP_LAYOUT_ID).toBe("two-sided");
+    expect(DEFAULT_MARKMAP_THEME_ID).toBe("minimal");
+    expect(isKnovumMarkmapLayoutId("two-sided")).toBe(true);
+    expect(isKnovumMarkmapLayoutId("org-chart")).toBe(false);
+    expect(isKnovumMarkmapThemeId("minimal")).toBe(true);
+    expect(isKnovumMarkmapThemeId("classic")).toBe(true);
+    expect(isKnovumMarkmapThemeId("unknown")).toBe(false);
+
+    for (const themeId of MARKMAP_THEME_IDS) {
       const theme = resolveKnovumMarkmapTheme(themeId);
       // Markmap treats font.lineHeight as pixels, never a CSS multiplier.
       expect(theme.font.lineHeight).toBeGreaterThanOrEqual(theme.font.size * 1.3);
     }
-    expect(resolveKnovumMarkmapTheme("classic").tokens["mm-bg"]).toBe("#FCFCFD");
+    expect(resolveKnovumMarkmapTheme("minimal").tokens["mm-bg"]).toBe("#FCFCFD");
     expect(resolveKnovumMarkmapTheme("cards").darkTokens?.["mm-card-bg"]).toBe("#23252A");
-    expect(resolveKnovumMarkmapTheme("minimal").name).toBe("minimal");
     expect(resolveKnovumMarkmapLayout("two-sided")).toBeDefined();
     expect(resolveKnovumMarkmapLayout("tree")).toBeDefined();
-    expect(resolveKnovumMarkmapLayout("org-chart")).toBeDefined();
-    expect(resolveKnovumMarkmapLayoutMetrics("org-chart").wrapWidth).toBeLessThan(
-      resolveKnovumMarkmapLayoutMetrics("two-sided").wrapWidth,
-    );
+    expect(resolveKnovumMarkmapLayoutMetrics("two-sided").wrapWidth).toBe(260);
   });
 });

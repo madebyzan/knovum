@@ -6,8 +6,7 @@
   },
   "newBranchTitle": "Neuer Zweig",
   "actions": {
-    "openInDocument": "Im Dokument",
-    "extractBranch": "Auf Canvas",
+    "jumpToSection": "Zum Abschnitt",
     "focusBranch": "Zweig zentrieren"
   },
   "inspector": {
@@ -18,22 +17,17 @@
     "themeLabel": "Mindmap-Stil",
     "layout": {
       "twoSided": "Ausgewogen",
-      "tree": "Logikbaum",
-      "orgChart": "Organigramm"
+      "tree": "Logikbaum"
     },
     "theme": {
-      "classic": "Klassisch",
+      "minimal": "Minimal",
       "cards": "Karten",
-      "minimal": "Minimal"
+      "classic": "Klassisch"
     },
     "expandAll": "Alle Zweige ausklappen",
     "collapseOverview": "Auf Übersicht einklappen",
     "fitView": "Ansicht einpassen",
     "exportSvg": "SVG exportieren"
-  },
-  "feedback": {
-    "extractedBranch": "„{title}“ auf den Canvas extrahiert",
-    "extractFailed": "Zweig konnte nicht auf den Canvas extrahiert werden"
   },
   "canvas": {
     "addChildBranch": "Unterzweig hinzufügen",

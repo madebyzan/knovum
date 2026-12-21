@@ -3,13 +3,24 @@ import {
   createCardsTheme,
   createClassicTheme,
   minimalTheme,
-  orgChartLayout,
   treeLayout,
   twoSidedLayout,
 } from "@markmap/render";
 
-export type KnovumMarkmapLayoutId = "two-sided" | "tree" | "org-chart";
-export type KnovumMarkmapThemeId = "classic" | "cards" | "minimal";
+export type KnovumMarkmapLayoutId = "two-sided" | "tree";
+export type KnovumMarkmapThemeId = "minimal" | "cards" | "classic";
+
+export interface KnovumMarkmapLayoutMetrics {
+  readonly wrapWidth: number;
+  readonly levelGap: number;
+  readonly siblingGap: number;
+}
+
+export const DEFAULT_MARKMAP_LAYOUT_ID: KnovumMarkmapLayoutId = "two-sided";
+export const DEFAULT_MARKMAP_THEME_ID: KnovumMarkmapThemeId = "minimal";
+
+const MARKMAP_LAYOUT_IDS: readonly KnovumMarkmapLayoutId[] = ["two-sided", "tree"];
+export const MARKMAP_THEME_IDS: readonly KnovumMarkmapThemeId[] = ["minimal", "cards", "classic"];
 
 /** Knovum's 6 curated content hues aligned with DESIGN.md & src/styles/tokens.css. */
 const KNOVUM_BRANCH_COLORS = ["#2563EB", "#0D9488", "#D97706", "#9333EA", "#DB2777", "#15803D"];
@@ -46,22 +57,16 @@ const KNOVUM_DARK_TOKENS: Record<string, string> = {
   "mm-edge": "#4A4D57",
 };
 
-export interface KnovumMarkmapLayoutMetrics {
-  readonly wrapWidth: number;
-  readonly levelGap: number;
-  readonly siblingGap: number;
-}
-
 const NODE_PADDING_BY_THEME: Record<KnovumMarkmapThemeId, readonly [number, number, number, number]> = {
-  classic: [4, 10, 6, 10],
-  cards: [8, 14, 8, 14],
   minimal: [4, 8, 4, 8],
+  cards: [8, 14, 8, 14],
+  classic: [4, 10, 6, 10],
 };
 
 const NODE_MIN_HEIGHT_BY_THEME: Record<KnovumMarkmapThemeId, number> = {
-  classic: 28,
-  cards: 36,
   minimal: 26,
+  cards: 36,
+  classic: 28,
 };
 
 function applyKnovumDesignTokens(themeId: KnovumMarkmapThemeId, base: Theme): Theme {
@@ -81,27 +86,31 @@ function applyKnovumDesignTokens(themeId: KnovumMarkmapThemeId, base: Theme): Th
 }
 
 const KNOVUM_THEMES: Record<KnovumMarkmapThemeId, Theme> = {
+  minimal: applyKnovumDesignTokens("minimal", minimalTheme),
+  cards: applyKnovumDesignTokens("cards", createCardsTheme({ color: KNOVUM_BRANCH_COLORS, colorDepth: 2 })),
   classic: applyKnovumDesignTokens(
     "classic",
     createClassicTheme({ color: KNOVUM_BRANCH_COLORS, colorDepth: 2 }),
   ),
-  cards: applyKnovumDesignTokens("cards", createCardsTheme({ color: KNOVUM_BRANCH_COLORS, colorDepth: 2 })),
-  minimal: applyKnovumDesignTokens("minimal", minimalTheme),
 };
 
 const KNOVUM_LAYOUTS: Record<KnovumMarkmapLayoutId, Layout> = {
   "two-sided": twoSidedLayout,
   tree: treeLayout,
-  "org-chart": orgChartLayout,
 };
 
 const KNOVUM_LAYOUT_METRICS: Record<KnovumMarkmapLayoutId, KnovumMarkmapLayoutMetrics> = {
   "two-sided": { wrapWidth: 260, levelGap: 72, siblingGap: 16 },
   tree: { wrapWidth: 260, levelGap: 72, siblingGap: 16 },
-  "org-chart": { wrapWidth: 210, levelGap: 60, siblingGap: 10 },
 };
 
-export const MARKMAP_THEME_ORDER: readonly KnovumMarkmapThemeId[] = ["classic", "cards", "minimal"];
+export function isKnovumMarkmapLayoutId(value: unknown): value is KnovumMarkmapLayoutId {
+  return typeof value === "string" && (MARKMAP_LAYOUT_IDS as readonly string[]).includes(value);
+}
+
+export function isKnovumMarkmapThemeId(value: unknown): value is KnovumMarkmapThemeId {
+  return typeof value === "string" && (MARKMAP_THEME_IDS as readonly string[]).includes(value);
+}
 
 export function resolveKnovumMarkmapTheme(themeId: KnovumMarkmapThemeId): Theme {
   return KNOVUM_THEMES[themeId];

@@ -6,8 +6,7 @@
   },
   "newBranchTitle": "New branch",
   "actions": {
-    "openInDocument": "Open in doc",
-    "extractBranch": "To canvas",
+    "jumpToSection": "Jump to section",
     "focusBranch": "Center on branch"
   },
   "inspector": {
@@ -18,22 +17,17 @@
     "themeLabel": "Mind map style",
     "layout": {
       "twoSided": "Balanced",
-      "tree": "Logic tree",
-      "orgChart": "Org chart"
+      "tree": "Logic tree"
     },
     "theme": {
-      "classic": "Classic",
+      "minimal": "Minimal",
       "cards": "Cards",
-      "minimal": "Minimal"
+      "classic": "Classic"
     },
     "expandAll": "Expand all branches",
     "collapseOverview": "Collapse to overview",
     "fitView": "Fit to view",
     "exportSvg": "Export SVG"
-  },
-  "feedback": {
-    "extractedBranch": "Extracted “{title}” to canvas",
-    "extractFailed": "Could not extract branch to canvas"
   },
   "canvas": {
     "addChildBranch": "Add child branch",

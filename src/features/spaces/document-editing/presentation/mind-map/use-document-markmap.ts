@@ -14,6 +14,7 @@ import {
   type KnovumMarkmapThemeId,
 } from "../../../model/mind-map/markmap-theme";
 import { createMarkmapGestures, createMarkmapKeydownHandler } from "./markmap-interactions";
+import { readMindMapViewPreferences, writeMindMapViewPreferences } from "./mind-map-preferences";
 
 export interface SelectionOverlayRect {
   readonly x: number;
@@ -41,8 +42,9 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
   const { isDark } = useDocumentTheme();
   const colorScheme = computed<"light" | "dark">(() => (isDark.value ? "dark" : "light"));
 
-  const layoutId = shallowRef<KnovumMarkmapLayoutId>("two-sided");
-  const themeId = shallowRef<KnovumMarkmapThemeId>("classic");
+  const initialPreferences = readMindMapViewPreferences();
+  const layoutId = shallowRef<KnovumMarkmapLayoutId>(initialPreferences.layoutId);
+  const themeId = shallowRef<KnovumMarkmapThemeId>(initialPreferences.themeId);
   const selectedNodeId = shallowRef<string | undefined>(undefined);
   const selectedOverlay = shallowRef<SelectionOverlayRect | undefined>(undefined);
   const zoomPercent = shallowRef(100);
@@ -167,7 +169,8 @@ export function useDocumentMarkmap(options: UseDocumentMarkmapOptions) {
     markmap?.setOptions(buildViewOptions());
   });
 
-  watch([layoutId, themeId], () => {
+  watch([layoutId, themeId], ([nextLayout, nextTheme]) => {
+    writeMindMapViewPreferences({ layoutId: nextLayout, themeId: nextTheme });
     if (!markmap || !options.active.value) return;
     markmap.setOptions(buildViewOptions());
     markmap.fit();

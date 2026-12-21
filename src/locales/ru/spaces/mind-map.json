@@ -6,8 +6,7 @@
   },
   "newBranchTitle": "Новая ветвь",
   "actions": {
-    "openInDocument": "К тексту",
-    "extractBranch": "На холст",
+    "jumpToSection": "Перейти к разделу",
     "focusBranch": "Центрировать на ветви"
   },
   "inspector": {
@@ -18,22 +17,17 @@
     "themeLabel": "Стиль карты",
     "layout": {
       "twoSided": "Двусторонняя",
-      "tree": "Дерево",
-      "orgChart": "Схема"
+      "tree": "Дерево"
     },
     "theme": {
-      "classic": "Классика",
+      "minimal": "Минимализм",
       "cards": "Карточки",
-      "minimal": "Минимализм"
+      "classic": "Классика"
     },
     "expandAll": "Развернуть всё",
     "collapseOverview": "Свернуть до обзора",
     "fitView": "Вписать в окно",
     "exportSvg": "Экспорт SVG"
-  },
-  "feedback": {
-    "extractedBranch": "Ветвь «{title}» вынесена на холст",
-    "extractFailed": "Не удалось вынести ветвь на холст"
   },
   "canvas": {
     "addChildBranch": "Добавить дочернюю ветвь",
