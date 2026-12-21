@@ -7,7 +7,7 @@ import {
   DEFAULT_MIND_MAP_THEME_ID,
   isMindMapLayoutId,
   isMindMapThemeId,
-  MIND_MAP_LAYOUT_METRICS,
+  MIND_MAP_LAYOUT_SPACING,
   MIND_MAP_THEME_IDS,
   resolveMindMapLayout,
   resolveMindMapTheme,
@@ -154,6 +154,6 @@ describe("mind-map document model", () => {
     expect(resolveMindMapTheme("cards").darkTokens?.["mm-card-bg"]).toBe("#23252A");
     expect(resolveMindMapLayout("two-sided")).toBeDefined();
     expect(resolveMindMapLayout("tree")).toBeDefined();
-    expect(MIND_MAP_LAYOUT_METRICS.wrapWidth).toBe(260);
+    expect(MIND_MAP_LAYOUT_SPACING.wrapWidth).toBe(260);
   });
 });

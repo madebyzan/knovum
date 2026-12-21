@@ -18,7 +18,7 @@ interface ReadingLinkOptions {
 export function useMarkdownReadingLinks(options: ReadingLinkOptions) {
   const store = useSpaceStore();
 
-  function onProseClick(event: MouseEvent) {
+  function handleProseClick(event: MouseEvent) {
     const link =
       event.target instanceof Element
         ? event.target.closest<HTMLAnchorElement>("a.ui-toc-link[href^='#']")
@@ -64,13 +64,13 @@ export function useMarkdownReadingLinks(options: ReadingLinkOptions) {
       : store.uniqueNodeByTitleNorm.get(targetTitle.trim().toLowerCase());
   }
 
-  function onNoteBodyClick(event: MouseEvent) {
+  function handleNoteBodyClick(event: MouseEvent) {
     if (globalThis.getSelection()?.toString()) return;
     const el = event.target instanceof Element ? event.target.closest("[data-type='wiki-link']") : null;
     if (el) openResolvedWikiLink(noteWikiLinkNode(el));
   }
 
-  function onNoteBodyKeyDown(event: KeyboardEvent) {
+  function handleNoteBodyKeyDown(event: KeyboardEvent) {
     if (event.key !== "Enter" && event.key !== " ") return;
     const el = event.target instanceof Element ? event.target.closest("[data-type='wiki-link']") : null;
     if (!el) return;
@@ -79,10 +79,10 @@ export function useMarkdownReadingLinks(options: ReadingLinkOptions) {
   }
 
   return {
-    onProseClick,
+    handleProseClick,
     openWikiLinkByTitle,
     openSpaceNodeById,
-    onNoteBodyClick,
-    onNoteBodyKeyDown,
+    handleNoteBodyClick,
+    handleNoteBodyKeyDown,
   };
 }

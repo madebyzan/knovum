@@ -2,7 +2,7 @@
 import { FileText, GitBranch } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
-import type { MindMapViewMode } from "../../model/mind-map/theme";
+import type { MindMapViewMode } from "../../model/mind-map/document";
 
 defineProps<{
   viewMode: MindMapViewMode;

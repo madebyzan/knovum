@@ -7,13 +7,13 @@ export interface MediaPillSpec {
   readonly label: string;
 }
 
-const PILL_HEIGHT = 26;
-const PILL_PADDING_X = 9;
-const PILL_ICON_SIZE = 12;
-const PILL_ICON_GAP = 6;
-const PILL_MAX_LABEL_WIDTH = 186;
-export const RESOURCE_ICON_SIZE = 11;
-export const RESOURCE_ICON_GAP = 4;
+const PILL_HEIGHT_PX = 26;
+const PILL_PADDING_X_PX = 9;
+const PILL_ICON_SIZE_PX = 12;
+const PILL_ICON_GAP_PX = 6;
+const PILL_MAX_LABEL_WIDTH_PX = 186;
+export const RESOURCE_ICON_SIZE_PX = 11;
+export const RESOURCE_ICON_GAP_PX = 4;
 
 /** Binary-searches the longest prefix fitting `maxWidth` in O(log L) measureText calls. */
 function fitClippedLabel(
@@ -92,12 +92,12 @@ function drawMediaPillIcon(kind: MindMapMediaKind, x: number, y: number): Primit
 
 export function measureMediaPill(label: string, style: TextStyle, ctx: InlineContext) {
   const pillFont = { ...style.font, size: Math.max(12, style.font.size - 1) };
-  const fitted = fitClippedLabel(label, PILL_MAX_LABEL_WIDTH, pillFont, ctx);
-  const width = Math.ceil(PILL_PADDING_X * 2 + PILL_ICON_SIZE + PILL_ICON_GAP + fitted.width);
+  const fitted = fitClippedLabel(label, PILL_MAX_LABEL_WIDTH_PX, pillFont, ctx);
+  const width = Math.ceil(PILL_PADDING_X_PX * 2 + PILL_ICON_SIZE_PX + PILL_ICON_GAP_PX + fitted.width);
   return {
     width,
-    height: PILL_HEIGHT,
-    baseline: Math.round((PILL_HEIGHT + pillFont.size * 0.72) / 2),
+    height: PILL_HEIGHT_PX,
+    baseline: Math.round((PILL_HEIGHT_PX + pillFont.size * 0.72) / 2),
   };
 }
 
@@ -108,10 +108,10 @@ export function renderMediaPill(
   ctx: InlineContext,
 ): Primitive[] {
   const pillFont = { ...style.font, size: Math.max(12, style.font.size - 1) };
-  const fitted = fitClippedLabel(spec.label, PILL_MAX_LABEL_WIDTH, pillFont, ctx);
-  const iconX = box.x + PILL_PADDING_X;
-  const iconY = box.y + (box.height - PILL_ICON_SIZE) / 2;
-  const textX = iconX + PILL_ICON_SIZE + PILL_ICON_GAP;
+  const fitted = fitClippedLabel(spec.label, PILL_MAX_LABEL_WIDTH_PX, pillFont, ctx);
+  const iconX = box.x + PILL_PADDING_X_PX;
+  const iconY = box.y + (box.height - PILL_ICON_SIZE_PX) / 2;
+  const textX = iconX + PILL_ICON_SIZE_PX + PILL_ICON_GAP_PX;
   const baselineY = box.y + (box.height + pillFont.size * 0.72) / 2;
 
   return [

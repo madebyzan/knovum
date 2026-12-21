@@ -13,11 +13,11 @@ import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
-import type { MindMapNodeEntry } from "../../model/mind-map/document";
+import type { MindMapNodeProjection } from "../../model/mind-map/document";
 import { SPACE_COMMAND_SHORTCUTS } from "../../model/space-command-shortcuts";
 
 const props = defineProps<{
-  entry: MindMapNodeEntry;
+  nodeProjection: MindMapNodeProjection;
   bodyMarkdown: string;
   citations: MarkdownCitations;
   resolvedWikiLinks?: ReadonlySet<string> | undefined;
@@ -26,8 +26,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   jumpToSection: [];
   focusNode: [];
-  cite: [index: number];
-  wikilink: [targetTitle: string];
+  openCitationIndex: [index: number];
+  openWikiLink: [targetTitle: string];
   openSpaceNode: [nodeId: string];
   dismiss: [];
 }>();
@@ -42,13 +42,13 @@ const lightboxIndex = shallowRef(0);
 
 const isLeafListItem = computed(
   () =>
-    !props.entry.isRoot &&
-    !props.entry.isMediaNode &&
-    props.entry.node.type !== "heading" &&
-    props.entry.notesCount === 0 &&
-    props.entry.childCount === 0,
+    !props.nodeProjection.isRoot &&
+    !props.nodeProjection.isMediaNode &&
+    props.nodeProjection.node.type !== "heading" &&
+    props.nodeProjection.notesCount === 0 &&
+    props.nodeProjection.childCount === 0,
 );
-const canJumpToSection = computed(() => props.entry.nearestHeadingIndex !== undefined);
+const canJumpToSection = computed(() => props.nodeProjection.nearestHeadingIndex !== undefined);
 
 watch(
   [bodyHost, () => props.bodyMarkdown, isDark],
@@ -102,16 +102,16 @@ function handleBodyClick(event: MouseEvent) {
   <aside
     data-mind-map-overlay
     data-testid="mind-map-branch-inspector"
-    :aria-label="entry.label"
+    :aria-label="nodeProjection.label"
     class="pointer-events-auto absolute top-3 right-3 z-20 flex max-h-[min(520px,calc(100%-84px))] w-[388px] max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-panel border border-stroke-default bg-surface-raised/96 shadow-panel backdrop-blur-md"
   >
     <header class="flex shrink-0 items-start gap-2 border-b border-stroke-divider px-4 py-3">
       <div class="min-w-0 flex-1">
         <div
-          v-if="entry.breadcrumbs.length"
+          v-if="nodeProjection.breadcrumbs.length"
           class="mb-1 flex flex-wrap items-center gap-1 text-caption-sm text-fg-tertiary"
         >
-          <template v-for="(crumb, index) in entry.breadcrumbs" :key="`${index}-${crumb}`">
+          <template v-for="(crumb, index) in nodeProjection.breadcrumbs" :key="`${index}-${crumb}`">
             <ChevronRight v-if="index > 0" class="size-3 shrink-0 opacity-60" :stroke-width="1.6" />
             <span class="truncate">{{ crumb }}</span>
           </template>
@@ -120,7 +120,7 @@ function handleBodyClick(event: MouseEvent) {
           v-if="!isLeafListItem"
           class="text-title-sm leading-snug font-semibold break-words text-fg-primary select-text"
         >
-          {{ entry.label }}
+          {{ nodeProjection.label }}
         </h3>
       </div>
       <UiIconButton
@@ -149,8 +149,8 @@ function handleBodyClick(event: MouseEvent) {
           :resolved-wiki-links="resolvedWikiLinks"
           :wiki-links="resolvedWikiLinks ? true : 'preview'"
           class="text-body text-fg-primary"
-          @cite="emit('cite', $event)"
-          @wikilink="emit('wikilink', $event)"
+          @cite="emit('openCitationIndex', $event)"
+          @wikilink="emit('openWikiLink', $event)"
         />
         <p v-else class="py-3 text-caption text-fg-tertiary">
           {{ t("spaces.mindMap.inspector.emptyBranch") }}

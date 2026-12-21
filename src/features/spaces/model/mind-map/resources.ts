@@ -28,7 +28,7 @@ export interface MindMapPromotedMedia {
   readonly galleryCount?: number | undefined;
 }
 
-export interface MindMapBranchResourceSummary {
+export interface MindMapBranchResources {
   readonly media: readonly MindMapPromotedMedia[];
   readonly richBlocks: readonly MindMapRichResourceKind[];
   readonly hasProse: boolean;
@@ -239,7 +239,7 @@ function scanMediaOrProseLine(line: string, state: ScanState): void {
  * Inspects a branch's direct Markdown body (excluding child headings/list items) to extract
  * visual/playable media assets for branch promotion and structured-block badges for canvas cues.
  */
-export function extractBranchResources(directMarkdown: string): MindMapBranchResourceSummary {
+export function extractBranchResources(directMarkdown: string): MindMapBranchResources {
   const state: ScanState = { media: [], richSet: new Set(), imageRun: [], hasProse: false };
   if (!directMarkdown.trim()) return { media: [], richBlocks: [], hasProse: false };
 

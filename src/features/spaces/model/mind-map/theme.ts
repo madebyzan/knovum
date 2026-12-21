@@ -7,7 +7,6 @@ import {
   twoSidedLayout,
 } from "@markmap/render";
 
-export type MindMapViewMode = "document" | "mind-map";
 export type MindMapLayoutId = "two-sided" | "tree";
 export type MindMapThemeId = "minimal" | "cards" | "classic";
 
@@ -17,7 +16,7 @@ export const DEFAULT_MIND_MAP_THEME_ID: MindMapThemeId = "minimal";
 const MIND_MAP_LAYOUT_IDS: readonly MindMapLayoutId[] = ["two-sided", "tree"];
 export const MIND_MAP_THEME_IDS: readonly MindMapThemeId[] = ["minimal", "cards", "classic"];
 
-export const MIND_MAP_LAYOUT_METRICS = {
+export const MIND_MAP_LAYOUT_SPACING = {
   wrapWidth: 260,
   levelGap: 72,
   siblingGap: 16,

@@ -8,7 +8,7 @@ import { useDocumentTheme } from "../../../../shared/dom/use-document-theme";
 import { createMindMapContentPlugins } from "../../model/mind-map/content-plugins";
 import type { ParsedMindMapDocument } from "../../model/mind-map/document";
 import {
-  MIND_MAP_LAYOUT_METRICS,
+  MIND_MAP_LAYOUT_SPACING,
   resolveMindMapLayout,
   resolveMindMapTheme,
   type MindMapLayoutId,
@@ -103,7 +103,7 @@ export function useMindMapView(options: UseMindMapViewOptions) {
       layout: resolveMindMapLayout(layoutId.value),
       colorScheme: colorScheme.value,
       ...(foldLevel === undefined ? {} : { foldLevel }),
-      ...MIND_MAP_LAYOUT_METRICS,
+      ...MIND_MAP_LAYOUT_SPACING,
       fitPadding: 48,
       fitMaxScale: 1.1,
       minScale: 0.15,
@@ -215,7 +215,7 @@ export function useMindMapView(options: UseMindMapViewOptions) {
     zoomPercent,
     foldedCount,
     hasRendered,
-    getResult: () => markmap?.result,
+    getRenderResult: () => markmap?.result,
     focusNode: (nodeId: string) => markmap?.focusNode(nodeId),
     zoomIn: () => markmap?.zoomIn(),
     zoomOut: () => markmap?.zoomOut(),

@@ -10,8 +10,8 @@ import {
   measureMediaPill,
   renderGalleryCountBadge,
   renderMediaPill,
-  RESOURCE_ICON_GAP,
-  RESOURCE_ICON_SIZE,
+  RESOURCE_ICON_GAP_PX,
+  RESOURCE_ICON_SIZE_PX,
 } from "./canvas-primitives";
 import type { MindMapMediaKind, MindMapRichResourceKind } from "./resources";
 
@@ -36,18 +36,18 @@ const DATA_IMAGE_URL_RE = /^data:image\/(?:png|jpe?g|gif|webp|avif);base64,[a-z0
 const SAFE_LINK_URL_RE = /^(?:https?:|knovum-node:|mailto:|tel:|#|\/|\.{1,2}\/|[^:/?#]*(?:[/?#]|$))/iu;
 
 const THUMB_PLACEHOLDER: Size = { width: 112, height: 72 };
-const THUMB_MAX_WIDTH = 168;
-const THUMB_MAX_HEIGHT = 104;
-const THUMB_MIN_WIDTH = 56;
-const THUMB_MIN_HEIGHT = 42;
+const THUMB_MAX_WIDTH_PX = 168;
+const THUMB_MAX_HEIGHT_PX = 104;
+const THUMB_MIN_WIDTH_PX = 56;
+const THUMB_MIN_HEIGHT_PX = 42;
 const MAX_RESOURCE_ICONS = 3;
-const MAX_SHARED_IMAGE_CACHE = 512;
+const MAX_SHARED_IMAGE_CACHE_SIZE = 512;
 
 /** Bounded session-level image natural-size cache so revisiting Mind Maps renders images on frame 0. */
 const sharedImageSizes = new Map<string, Size | null>();
 
 function rememberImageSize(cache: Map<string, Size | null>, src: string, size: Size | null) {
-  if (cache.size >= MAX_SHARED_IMAGE_CACHE && !cache.has(src)) {
+  if (cache.size >= MAX_SHARED_IMAGE_CACHE_SIZE && !cache.has(src)) {
     const oldest = cache.keys().next().value;
     if (oldest !== undefined) cache.delete(oldest);
   }
@@ -79,10 +79,10 @@ function browserImageLoader(): ((src: string) => Promise<Size>) | undefined {
 
 function fitThumbnailSize(natural: Size | undefined): Size {
   if (!natural?.width || !natural.height) return THUMB_PLACEHOLDER;
-  const scale = Math.min(THUMB_MAX_WIDTH / natural.width, THUMB_MAX_HEIGHT / natural.height, 1);
+  const scale = Math.min(THUMB_MAX_WIDTH_PX / natural.width, THUMB_MAX_HEIGHT_PX / natural.height, 1);
   return {
-    width: Math.max(THUMB_MIN_WIDTH, Math.round(natural.width * scale)),
-    height: Math.max(THUMB_MIN_HEIGHT, Math.round(natural.height * scale)),
+    width: Math.max(THUMB_MIN_WIDTH_PX, Math.round(natural.width * scale)),
+    height: Math.max(THUMB_MIN_HEIGHT_PX, Math.round(natural.height * scale)),
   };
 }
 
@@ -183,22 +183,22 @@ function createResourceBadgePlugin(): ContentPlugin {
     measure(inline, style) {
       const { kinds } = inline as unknown as ResourceStripInline;
       const iconsWidth =
-        kinds.length * RESOURCE_ICON_SIZE + Math.max(0, kinds.length - 1) * RESOURCE_ICON_GAP;
+        kinds.length * RESOURCE_ICON_SIZE_PX + Math.max(0, kinds.length - 1) * RESOURCE_ICON_GAP_PX;
       return {
         width: Math.round(style.font.size * 0.45) + iconsWidth,
-        height: RESOURCE_ICON_SIZE,
-        baseline: Math.round(RESOURCE_ICON_SIZE / 2 + style.font.size * 0.32),
+        height: RESOURCE_ICON_SIZE_PX,
+        baseline: Math.round(RESOURCE_ICON_SIZE_PX / 2 + style.font.size * 0.32),
       };
     },
     render(inline, box) {
       const { kinds } = inline as unknown as ResourceStripInline;
       const iconsWidth =
-        kinds.length * RESOURCE_ICON_SIZE + Math.max(0, kinds.length - 1) * RESOURCE_ICON_GAP;
+        kinds.length * RESOURCE_ICON_SIZE_PX + Math.max(0, kinds.length - 1) * RESOURCE_ICON_GAP_PX;
       const startX = box.x + box.width - iconsWidth;
       const primitives: Primitive[] = [];
       for (let i = 0; i < kinds.length; i += 1) {
         primitives.push(
-          ...drawResourceGlyph(kinds[i]!, startX + i * (RESOURCE_ICON_SIZE + RESOURCE_ICON_GAP), box.y),
+          ...drawResourceGlyph(kinds[i]!, startX + i * (RESOURCE_ICON_SIZE_PX + RESOURCE_ICON_GAP_PX), box.y),
         );
       }
       primitives.push({
@@ -208,7 +208,7 @@ function createResourceBadgePlugin(): ContentPlugin {
           x: startX - 4,
           y: box.y - 4,
           width: iconsWidth + 8,
-          height: Math.max(18, RESOURCE_ICON_SIZE + 8),
+          height: Math.max(18, RESOURCE_ICON_SIZE_PX + 8),
         },
       });
       return primitives;

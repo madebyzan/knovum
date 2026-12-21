@@ -11,7 +11,9 @@ import {
   maskDirectiveBlocksForOutline,
 } from "./sections";
 
-export interface MindMapNodeEntry {
+export type MindMapViewMode = "document" | "mind-map";
+
+export interface MindMapNodeProjection {
   readonly node: MarkmapNode;
   readonly parentId?: string | undefined;
   readonly siblingIndex: number;
@@ -35,7 +37,7 @@ export interface ParsedMindMapDocument {
   readonly root: MarkmapNode;
   readonly totalNodeCount: number;
   readonly recommendedFoldLevel: number | undefined;
-  readonly indexById: ReadonlyMap<string, MindMapNodeEntry>;
+  readonly indexById: ReadonlyMap<string, MindMapNodeProjection>;
   readonly sectionEndById: ReadonlyMap<string, number>;
   readonly customBodyById: ReadonlyMap<string, string>;
 }
@@ -165,7 +167,7 @@ interface CollectIndexInputs {
 }
 
 function collectNodeIndex(inputs: CollectIndexInputs) {
-  const indexById = new Map<string, MindMapNodeEntry>();
+  const indexById = new Map<string, MindMapNodeProjection>();
   let headingCounter = 0;
 
   const walk = (
@@ -257,8 +259,8 @@ export function buildParsedMindMapDocument(title: string, markdown: string): Par
 export function extractMindMapBranchBodyMarkdown(parsed: ParsedMindMapDocument, nodeId: string): string {
   const customBody = parsed.customBodyById.get(nodeId);
   if (customBody !== undefined) return customBody;
-  const entry = parsed.indexById.get(nodeId);
-  if (!entry) return "";
-  if (entry.isRoot) return extractRootFallbackMarkdown(parsed.sourceMarkdown, entry.label);
-  return extractNodeSectionBodyMarkdown(parsed.sourceMarkdown, entry.node, parsed.sectionEndById);
+  const projection = parsed.indexById.get(nodeId);
+  if (!projection) return "";
+  if (projection.isRoot) return extractRootFallbackMarkdown(parsed.sourceMarkdown, projection.label);
+  return extractNodeSectionBodyMarkdown(parsed.sourceMarkdown, projection.node, parsed.sectionEndById);
 }

@@ -9,7 +9,7 @@ import { navigateMindMapNode, type MindMapArrowKey } from "../../model/mind-map/
 const ARROW_KEYS = new Set<MindMapArrowKey>(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 const INTERACTIVE_TARGET_SELECTOR =
   "[data-mind-map-overlay], button, a, input, textarea, select, [contenteditable='true']";
-const REVEAL_EDGE_MARGIN = 48;
+const REVEAL_EDGE_MARGIN_PX = 48;
 
 interface MindMapGesturePorts {
   readonly parsed: Readonly<Ref<ParsedMindMapDocument | undefined>>;
@@ -31,10 +31,10 @@ function revealExpandedBranchIfClipped(instance: Markmap, nodeId: string): void 
   const bounds = unionRects([target.rect, ...target.children.map((child) => child.rect)]);
   const transform = instance.transform;
   const overflows =
-    transform.applyX(bounds.x) < REVEAL_EDGE_MARGIN ||
-    transform.applyX(bounds.x + bounds.width) > host.width - REVEAL_EDGE_MARGIN ||
-    transform.applyY(bounds.y) < REVEAL_EDGE_MARGIN ||
-    transform.applyY(bounds.y + bounds.height) > host.height - REVEAL_EDGE_MARGIN;
+    transform.applyX(bounds.x) < REVEAL_EDGE_MARGIN_PX ||
+    transform.applyX(bounds.x + bounds.width) > host.width - REVEAL_EDGE_MARGIN_PX ||
+    transform.applyY(bounds.y) < REVEAL_EDGE_MARGIN_PX ||
+    transform.applyY(bounds.y + bounds.height) > host.height - REVEAL_EDGE_MARGIN_PX;
 
   if (overflows) instance.focusNode(nodeId);
 }
@@ -87,8 +87,8 @@ export function createMindMapGestures(ports: MindMapGesturePorts): Gestures {
       }
       if (target.kind !== "node") return;
       event.preventDefault();
-      const entry = ports.parsed.value?.indexById.get(target.nodeId);
-      if (entry?.nearestHeadingIndex !== undefined || entry?.isRoot) {
+      const projection = ports.parsed.value?.indexById.get(target.nodeId);
+      if (projection?.nearestHeadingIndex !== undefined || projection?.isRoot) {
         ports.onOpenInDocument(target.nodeId);
       } else {
         handleToggleClick(instance, target.nodeId, false);

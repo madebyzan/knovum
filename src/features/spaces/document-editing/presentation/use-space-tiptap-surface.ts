@@ -23,7 +23,7 @@ import { createContextDock } from "../../canvas/host/use-context-dock";
 import { unescapeCitationMarkers } from "../../model/knowledge/citation-markers";
 import { findGroundedCitation } from "../../model/knowledge/grounded-citation";
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
-import type { MindMapViewMode } from "../../model/mind-map/theme";
+import type { MindMapViewMode } from "../../model/mind-map/document";
 import { useSpaceStore } from "../../session/space-store";
 import { registerDocumentEditCommands } from "../document-edit-commands";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";

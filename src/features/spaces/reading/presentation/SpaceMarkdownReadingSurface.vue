@@ -21,7 +21,7 @@ import SpaceCitationPreview from "../../canvas/host/citations/SpaceCitationPrevi
 import SpaceMarkdownMindMap from "../../mind-map/presentation/SpaceMarkdownMindMap.vue";
 import SpaceMindMapViewToggle from "../../mind-map/presentation/SpaceMindMapViewToggle.vue";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
-import type { MindMapViewMode } from "../../model/mind-map/theme";
+import type { MindMapViewMode } from "../../model/mind-map/document";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceMarkdownPayload, SpaceNotePayload } from "../../model/nodes/node-payload";
 import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
@@ -126,7 +126,7 @@ function scrollToHeading(id: string) {
   const el = proseRef.value?.querySelectorAll<HTMLElement>("h1, h2, h3, h4").item(Number(id));
   outlineAnchor.scrollTo(id, el);
 }
-const { onProseClick, openWikiLinkByTitle, openSpaceNodeById, onNoteBodyClick, onNoteBodyKeyDown } =
+const { handleProseClick, openWikiLinkByTitle, openSpaceNodeById, handleNoteBodyClick, handleNoteBodyKeyDown } =
   useMarkdownReadingLinks({
     proseRef,
     navigateReader,
@@ -226,7 +226,7 @@ watch(
             data-reader-prose
             class="reader-prose select-text"
             :style="typography.proseStyle.value"
-            @click="onProseClick"
+            @click="handleProseClick"
             @pointerover="readingCitations.hover.onBodyPointerOver"
             @pointerout="readingCitations.hover.onBodyPointerOut"
           >
@@ -241,7 +241,7 @@ watch(
               @wikilink="openWikiLinkByTitle"
             />
             <!-- sanitized with DOMPurify in canvasTextHtml -->
-            <div v-else v-html="noteHtml" @click="onNoteBodyClick" @keydown="onNoteBodyKeyDown" />
+            <div v-else v-html="noteHtml" @click="handleNoteBodyClick" @keydown="handleNoteBodyKeyDown" />
           </div>
           <p
             v-else

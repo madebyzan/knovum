@@ -27,7 +27,7 @@ import SpaceTiptapTagBar from "./SpaceTiptapTagBar.vue";
 import SpaceTiptapTitle from "./SpaceTiptapTitle.vue";
 import SpaceTiptapViewportOverlays from "./SpaceTiptapViewportOverlays.vue";
 import { SPACE_TIPTAP_NODE_VIEWS } from "./tiptap-node-views";
-import { useSpaceTiptapHoverPopovers } from "./use-space-tiptap-hover";
+import { useSpaceTiptapHoverPopovers } from "./use-space-tiptap-hover-popovers";
 import { useSpaceTiptapSurface } from "./use-space-tiptap-surface";
 
 const props = defineProps<{ tab: SpaceEditorTab; active: boolean }>();
@@ -99,7 +99,7 @@ const nodeWikiLinks = useNodeWikiLinks(
   () => doc.editorNode.value.id,
   isActive,
 );
-const { citationHover, wikilinkPopover, openWikiLinkPeek, onPointerOver, onPointerOut } =
+const { citationHover, wikilinkPopover, openWikiLinkPeek, handlePointerOver, handlePointerOut } =
   useSpaceTiptapHoverPopovers({
     active: isActive,
     sourceMode,
@@ -219,8 +219,8 @@ const switchToDocument = async (index?: number) => {
             <div v-else-if="doc.editor.value" ref="proseHost" class="relative mt-6">
               <EditorContent
                 :editor="doc.editor.value"
-                @pointerover="onPointerOver"
-                @pointerout="onPointerOut"
+                @pointerover="handlePointerOver"
+                @pointerout="handlePointerOut"
               />
               <SpaceTiptapOverlays
                 :editor="doc.editor.value"

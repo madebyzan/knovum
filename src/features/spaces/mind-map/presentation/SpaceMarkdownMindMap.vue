@@ -106,8 +106,8 @@ watch(
 onBeforeUnmount(cancelScheduledBuild);
 
 function jumpToNodeInDocument(nodeId: string) {
-  const entry = parsed.value?.indexById.get(nodeId);
-  emit("jumpToSection", entry?.nearestHeadingIndex);
+  const projection = parsed.value?.indexById.get(nodeId);
+  emit("jumpToSection", projection?.nearestHeadingIndex);
 }
 
 const map = useMindMapView({
@@ -120,19 +120,19 @@ const map = useMindMapView({
   onNodeInteracted: () => containerEl.value?.focus({ preventScroll: true }),
 });
 
-const inspectedEntry = computed(() => {
-  const entry = map.selectedNodeId.value ? parsed.value?.indexById.get(map.selectedNodeId.value) : undefined;
-  return entry?.hasInspectorContent ? entry : undefined;
+const inspectedNodeProjection = computed(() => {
+  const projection = map.selectedNodeId.value ? parsed.value?.indexById.get(map.selectedNodeId.value) : undefined;
+  return projection?.hasInspectorContent ? projection : undefined;
 });
 
 const inspectedBodyMarkdown = computed(() =>
-  parsed.value && inspectedEntry.value
-    ? extractMindMapBranchBodyMarkdown(parsed.value, inspectedEntry.value.node.id)
+  parsed.value && inspectedNodeProjection.value
+    ? extractMindMapBranchBodyMarkdown(parsed.value, inspectedNodeProjection.value.node.id)
     : "",
 );
 
 async function exportSvg() {
-  const result = map.getResult();
+  const result = map.getRenderResult();
   if (!result || !parsed.value) return;
   try {
     if (await exportMindMapToSvgFile(parsed.value.title, result, map.colorScheme.value)) {
@@ -200,15 +200,15 @@ async function exportSvg() {
       leave-to-class="opacity-0 translate-y-1"
     >
       <SpaceMindMapInspector
-        v-if="inspectedEntry"
-        :entry="inspectedEntry"
+        v-if="inspectedNodeProjection"
+        :node-projection="inspectedNodeProjection"
         :body-markdown="inspectedBodyMarkdown"
         :citations="citations"
         :resolved-wiki-links="resolvedWikiLinks"
-        @jump-to-section="jumpToNodeInDocument(inspectedEntry.node.id)"
-        @focus-node="map.focusNode(inspectedEntry.node.id)"
-        @cite="emit('openCitationIndex', $event)"
-        @wikilink="emit('openWikiLink', $event)"
+        @jump-to-section="jumpToNodeInDocument(inspectedNodeProjection.node.id)"
+        @focus-node="map.focusNode(inspectedNodeProjection.node.id)"
+        @open-citation-index="emit('openCitationIndex', $event)"
+        @open-wiki-link="emit('openWikiLink', $event)"
         @open-space-node="emit('openSpaceNode', $event)"
         @dismiss="map.dismissSelection()"
       />
