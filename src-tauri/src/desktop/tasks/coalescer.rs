@@ -1,10 +1,8 @@
 use std::collections::{HashMap, HashSet};
 
-use super::policy::{NotificationSpec, SINGLE_TASK_MIN_DURATION_MS};
-use crate::foundation::desktop_tasks::{
-    DesktopTask, DesktopTaskCategory, DesktopTaskNavigation, DesktopTaskNotificationKind,
-    DesktopTaskState,
-};
+use super::policy::{NotificationSpec, TaskNotificationOutcome, SINGLE_TASK_MIN_DURATION_MS};
+use crate::foundation::desktop_notifications::DesktopNotificationTarget;
+use crate::foundation::desktop_tasks::{DesktopTask, DesktopTaskCategory, DesktopTaskState};
 
 #[derive(Debug)]
 struct PendingBatch {
@@ -88,20 +86,20 @@ impl BatchCoalescer {
                 if now_ms.saturating_sub(batch.earliest_started_at) < SINGLE_TASK_MIN_DURATION_MS {
                     continue;
                 }
-                let kind = if batch.failed > 0 {
-                    DesktopTaskNotificationKind::Failed
+                let outcome = if batch.failed > 0 {
+                    TaskNotificationOutcome::Failed
                 } else {
-                    DesktopTaskNotificationKind::Completed
+                    TaskNotificationOutcome::Completed
                 };
                 let open_task_center = batch.space_id.is_none() && batch.single_node_id.is_none();
                 specs.push(NotificationSpec {
-                    kind,
+                    outcome,
                     category: batch.category,
                     space_id: batch.space_id.clone(),
                     space_title: batch.space_title,
                     total_count: 1,
                     failed_count: batch.failed,
-                    navigation: DesktopTaskNavigation {
+                    target: DesktopNotificationTarget {
                         space_id: batch.space_id,
                         node_id: batch.single_node_id,
                         conversation_id: None,
@@ -116,13 +114,13 @@ impl BatchCoalescer {
                 };
                 let open_task_center = batch.space_id.is_none();
                 specs.push(NotificationSpec {
-                    kind: DesktopTaskNotificationKind::BatchSummary,
+                    outcome: TaskNotificationOutcome::BatchSummary,
                     category,
                     space_id: batch.space_id.clone(),
                     space_title: batch.space_title,
                     total_count: total,
                     failed_count: batch.failed,
-                    navigation: DesktopTaskNavigation {
+                    target: DesktopNotificationTarget {
                         space_id: batch.space_id,
                         node_id: None,
                         conversation_id: None,

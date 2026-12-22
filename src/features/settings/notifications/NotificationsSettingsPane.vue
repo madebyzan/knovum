@@ -6,14 +6,14 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import {
-  getTaskNotificationPermission,
+  getNotificationPermission,
   openNotificationSettings,
-  requestTaskNotificationPermission,
-  sendTestTaskNotification,
-} from "../../../foundation/desktop/task-notifications";
+  requestNotificationPermission,
+  sendTestNotification,
+} from "../../../foundation/desktop/notifications";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { usePreferencesStore } from "../../../foundation/preferences/preferences-store";
-import type { NotificationPermissionStatus } from "../../../shared/contracts/generated/core/NotificationPermissionStatus";
+import type { DesktopNotificationPermission } from "../../../shared/contracts/generated/core/DesktopNotificationPermission";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
 import UiSwitch from "../../../shared/ui/UiSwitch.vue";
@@ -23,7 +23,7 @@ const { t } = useI18n();
 const preferences = usePreferencesStore();
 const { backgroundTaskNotifications } = storeToRefs(preferences);
 
-const permission = shallowRef<NotificationPermissionStatus>("granted");
+const permission = shallowRef<DesktopNotificationPermission>("granted");
 const checkingPermission = shallowRef(false);
 const sendingTest = shallowRef(false);
 
@@ -36,7 +36,7 @@ async function refreshPermission() {
   if (checkingPermission.value) return;
   checkingPermission.value = true;
   try {
-    permission.value = await getTaskNotificationPermission();
+    permission.value = await getNotificationPermission();
   } catch {
     // Keep last known permission state if desktop query is unavailable.
   } finally {
@@ -47,7 +47,7 @@ async function refreshPermission() {
 async function update(enabled: boolean) {
   try {
     if (enabled) {
-      permission.value = await requestTaskNotificationPermission();
+      permission.value = await requestNotificationPermission();
     }
     await preferences.setBackgroundTaskNotifications(enabled);
   } catch (error) {
@@ -60,10 +60,10 @@ async function handleSendTest() {
   sendingTest.value = true;
   try {
     if (permission.value === "notDetermined") {
-      permission.value = await requestTaskNotificationPermission();
+      permission.value = await requestNotificationPermission();
       if (permission.value === "denied") return;
     }
-    await sendTestTaskNotification();
+    await sendTestNotification();
     toast.success(t("settings.notifications.test.sent"));
   } catch (error) {
     toast.error(`${t("settings.notifications.test.failed")}: ${getErrorMessage(error)}`);

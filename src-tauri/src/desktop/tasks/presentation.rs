@@ -1,41 +1,14 @@
 use super::copy;
 use super::policy::{resolve_delivery_channel, DeliveryChannel, NotificationSpec};
 use super::TaskHub;
-use crate::foundation::desktop_tasks::{
-    DesktopTask, DesktopTaskNavigation, DesktopTaskNotificationEvent,
-};
-use crate::foundation::tauri_events::{
-    DESKTOP_TASK_NOTIFICATION_ACTIVATED, DESKTOP_TASK_NOTIFICATION_IN_APP,
-};
+use crate::desktop::notifications;
+use crate::foundation::desktop_notifications::DesktopNotificationAlert;
+use crate::foundation::desktop_tasks::DesktopTask;
 use std::sync::atomic::Ordering;
 use tauri::{
     window::{ProgressBarState, ProgressBarStatus},
-    AppHandle, Emitter, Manager, Runtime,
+    AppHandle, Manager, Runtime,
 };
-use tauri_plugin_notification::NotificationExt;
-
-const NAVIGATION_EXTRA_KEY: &str = "navigation";
-
-pub(super) fn install_click_handler(app: &AppHandle) {
-    let handle = app.clone();
-    if let Err(error) = app.notification().on_action(move |performed| {
-        let navigation = performed
-            .notification()
-            .and_then(|item| item.extra().get(NAVIGATION_EXTRA_KEY))
-            .and_then(|value| serde_json::from_value::<DesktopTaskNavigation>(value.clone()).ok())
-            .unwrap_or_default();
-
-        if let Err(error) = crate::desktop::window::focus_main(&handle) {
-            log::warn!("failed to focus main window from notification click: {error}");
-        }
-        if let Err(error) = handle.emit_to("main", DESKTOP_TASK_NOTIFICATION_ACTIVATED, navigation)
-        {
-            log::warn!("failed to emit notification activation event: {error}");
-        }
-    }) {
-        log::warn!("desktop notification click handler unavailable: {error}");
-    }
-}
 
 pub(super) fn progress<'a, R: Runtime>(
     app: &AppHandle<R>,
@@ -99,52 +72,28 @@ pub(super) fn dispatch<R: Runtime>(app: &AppHandle<R>, hub: &TaskHub, spec: &Not
 
     match channel {
         DeliveryChannel::OsNotification => {
-            show_os_notification(app, &rendered.title, &rendered.body, &spec.navigation);
+            let app_handle = app.clone();
+            let target = spec.target.clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                // Notification copy never contains prompts, document contents, credentials, or raw diagnostics.
+                if let Err(error) =
+                    notifications::send(&app_handle, &rendered.title, &rendered.body, &target)
+                {
+                    log::warn!("desktop notification unavailable: {error}");
+                }
+            });
         }
-        DeliveryChannel::InAppToast => {
-            let event = DesktopTaskNotificationEvent {
-                kind: spec.kind,
-                category: spec.category,
+        DeliveryChannel::InAppAlert => {
+            let alert = DesktopNotificationAlert {
+                kind: spec.outcome.alert_kind(spec.failed_count),
                 title: rendered.title,
                 body: rendered.body,
-                navigation: spec.navigation.clone(),
+                target: spec.target.clone(),
             };
-            if let Err(error) = app.emit_to("main", DESKTOP_TASK_NOTIFICATION_IN_APP, event) {
-                log::warn!("in-app task notification event unavailable: {error}");
+            if let Err(error) = notifications::emit_alert(app, alert) {
+                log::warn!("desktop notification alert unavailable: {error}");
             }
         }
         DeliveryChannel::Suppress => {}
-    }
-}
-
-pub(super) fn send_test<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
-    let locale = crate::preferences::active_locale::current_locale(app);
-    let rendered = copy::render_test(locale);
-    let navigation = DesktopTaskNavigation::default();
-    app.notification()
-        .builder()
-        .title(&rendered.title)
-        .body(&rendered.body)
-        .extra(NAVIGATION_EXTRA_KEY, navigation)
-        .show()
-        .map_err(|error| error.to_string())
-}
-
-fn show_os_notification<R: Runtime>(
-    app: &AppHandle<R>,
-    title: &str,
-    body: &str,
-    navigation: &DesktopTaskNavigation,
-) {
-    // Notification copy never contains prompts, document contents, credentials, or raw diagnostics.
-    if let Err(error) = app
-        .notification()
-        .builder()
-        .title(title)
-        .body(body)
-        .extra(NAVIGATION_EXTRA_KEY, navigation)
-        .show()
-    {
-        log::warn!("desktop notification unavailable: {error}");
     }
 }

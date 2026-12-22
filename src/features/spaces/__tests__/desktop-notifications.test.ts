@@ -4,7 +4,7 @@ import { ref } from "vue";
 import type { Router } from "vue-router";
 
 import { useTaskStore } from "../../../foundation/tasks/task-store";
-import { navigateTaskNotification } from "../session/use-task-notification-navigation";
+import { navigateNotificationTarget } from "../session/use-desktop-notifications";
 
 function createHarness(routeName = "spaces") {
   const openSpace = vi.fn<(spaceId: string) => Promise<void>>().mockResolvedValue();
@@ -32,14 +32,14 @@ function createHarness(routeName = "spaces") {
   };
 }
 
-describe("navigateTaskNotification", () => {
+describe("navigateNotificationTarget", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
   });
 
   it("leaves Settings and opens the target node when both spaceId and nodeId are provided", async () => {
     const harness = createHarness("settings");
-    await navigateTaskNotification(harness.options, {
+    await navigateNotificationTarget(harness.options, {
       spaceId: "space-1",
       nodeId: "node-9",
       conversationId: null,
@@ -52,7 +52,7 @@ describe("navigateTaskNotification", () => {
 
   it("opens the Space, reveals the right sidebar, and selects the conversation for Agent notifications", async () => {
     const harness = createHarness("spaces");
-    await navigateTaskNotification(harness.options, {
+    await navigateNotificationTarget(harness.options, {
       spaceId: "space-2",
       nodeId: null,
       conversationId: "conv-7",
@@ -68,7 +68,7 @@ describe("navigateTaskNotification", () => {
     const taskStore = useTaskStore();
     expect(taskStore.taskCenterOpenNonce).toBe(0);
 
-    await navigateTaskNotification(harness.options, {
+    await navigateNotificationTarget(harness.options, {
       spaceId: null,
       nodeId: null,
       conversationId: null,

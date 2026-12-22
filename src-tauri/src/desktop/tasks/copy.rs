@@ -1,6 +1,6 @@
-use super::policy::NotificationSpec;
+use super::policy::{NotificationSpec, TaskNotificationOutcome};
 use super::templates::{self, Templates};
-use crate::foundation::desktop_tasks::{DesktopTaskCategory, DesktopTaskNotificationKind};
+use crate::foundation::desktop_tasks::DesktopTaskCategory;
 use crate::preferences::LocalePreference;
 
 const MAX_SPACE_TITLE_CHARS: usize = 60;
@@ -35,15 +35,15 @@ pub(crate) fn render(locale: LocalePreference, spec: &NotificationSpec) -> Rende
     let category = category_label(t, spec.category);
     let space = sanitize_space_title(spec.space_title.as_deref());
 
-    match spec.kind {
-        DesktopTaskNotificationKind::Attention => RenderedNotification {
+    match spec.outcome {
+        TaskNotificationOutcome::Attention => RenderedNotification {
             title: t.attention_title.to_owned(),
             body: match space {
                 Some(name) => t.attention_body_in.replace("{space}", &name),
                 None => t.attention_body.to_owned(),
             },
         },
-        DesktopTaskNotificationKind::Completed => RenderedNotification {
+        TaskNotificationOutcome::Completed => RenderedNotification {
             title: category.to_owned(),
             body: match space {
                 Some(name) => t
@@ -53,7 +53,7 @@ pub(crate) fn render(locale: LocalePreference, spec: &NotificationSpec) -> Rende
                 None => t.completed.replace("{category}", category),
             },
         },
-        DesktopTaskNotificationKind::Failed => RenderedNotification {
+        TaskNotificationOutcome::Failed => RenderedNotification {
             title: category.to_owned(),
             body: match space {
                 Some(name) => t
@@ -63,7 +63,7 @@ pub(crate) fn render(locale: LocalePreference, spec: &NotificationSpec) -> Rende
                 None => t.failed.replace("{category}", category),
             },
         },
-        DesktopTaskNotificationKind::BatchSummary => {
+        TaskNotificationOutcome::BatchSummary => {
             let total = spec.total_count.to_string();
             let failed = spec.failed_count.to_string();
             let body = if spec.failed_count > 0 {
@@ -92,14 +92,6 @@ pub(crate) fn render(locale: LocalePreference, spec: &NotificationSpec) -> Rende
                 body,
             }
         }
-    }
-}
-
-pub(crate) fn render_test(locale: LocalePreference) -> RenderedNotification {
-    let t = templates::for_locale(locale);
-    RenderedNotification {
-        title: t.test_title.to_owned(),
-        body: t.test_body.to_owned(),
     }
 }
 

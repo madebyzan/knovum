@@ -20,8 +20,6 @@ pub(super) struct Templates {
     pub batch_done_in: &'static str,
     pub batch_mixed: &'static str,
     pub batch_mixed_in: &'static str,
-    pub test_title: &'static str,
-    pub test_body: &'static str,
 }
 
 pub(super) fn for_locale(locale: LocalePreference) -> &'static Templates {
@@ -61,8 +59,6 @@ static EN: Templates = Templates {
     batch_done_in: "Finished processing {total} files in {space}.",
     batch_mixed: "Finished processing {total} files, {failed} failed.",
     batch_mixed_in: "Finished processing {total} files in {space}, {failed} failed.",
-    test_title: "Knovum notifications are on",
-    test_body: "You will be notified here when background tasks finish or need your input.",
 };
 
 static ZH_CN: Templates = Templates {
@@ -85,8 +81,6 @@ static ZH_CN: Templates = Templates {
     batch_done_in: "「{space}」已完成 {total} 个文件的处理。",
     batch_mixed: "已处理 {total} 个文件，其中 {failed} 个失败。",
     batch_mixed_in: "「{space}」已处理 {total} 个文件，其中 {failed} 个失败。",
-    test_title: "知生知通知已开启",
-    test_body: "后台任务完成或需要你确认时，将在此收到提醒。",
 };
 
 static ZH_TW: Templates = Templates {
@@ -109,8 +103,6 @@ static ZH_TW: Templates = Templates {
     batch_done_in: "「{space}」已完成 {total} 個檔案的處理。",
     batch_mixed: "已處理 {total} 個檔案，其中 {failed} 個失敗。",
     batch_mixed_in: "「{space}」已處理 {total} 個檔案，其中 {failed} 個失敗。",
-    test_title: "知生知通知已開啟",
-    test_body: "背景任務完成或需要你確認時，將在此收到提醒。",
 };
 
 static JA: Templates = Templates {
@@ -133,8 +125,6 @@ static JA: Templates = Templates {
     batch_done_in: "{space}で{total}件のファイルの処理が完了しました。",
     batch_mixed: "{total}件のファイルを処理しました（{failed}件失敗）。",
     batch_mixed_in: "{space}で{total}件のファイルを処理しました（{failed}件失敗）。",
-    test_title: "Knovumの通知が有効です",
-    test_body: "バックグラウンドタスクの完了や確認が必要なときにここで通知されます。",
 };
 
 static KO: Templates = Templates {
@@ -157,8 +147,6 @@ static KO: Templates = Templates {
     batch_done_in: "{space}에서 파일 {total}개 처리를 완료했습니다.",
     batch_mixed: "파일 {total}개 처리 완료 ({failed}개 실패).",
     batch_mixed_in: "{space}에서 파일 {total}개 처리 완료 ({failed}개 실패).",
-    test_title: "Knovum 알림이 켜져 있습니다",
-    test_body: "백그라운드 작업이 완료되거나 확인이 필요할 때 여기로 알려드립니다.",
 };
 
 static FR: Templates = Templates {
@@ -181,8 +169,6 @@ static FR: Templates = Templates {
     batch_done_in: "Traitement de {total} fichiers terminé dans {space}.",
     batch_mixed: "{total} fichiers traités, {failed} en échec.",
     batch_mixed_in: "{total} fichiers traités dans {space}, {failed} en échec.",
-    test_title: "Les notifications Knovum sont activées",
-    test_body: "Vous serez averti ici lorsqu’une tâche en arrière-plan se termine ou requiert votre accord.",
 };
 
 static DE: Templates = Templates {
@@ -205,8 +191,6 @@ static DE: Templates = Templates {
     batch_done_in: "{total} Dateien in {space} verarbeitet.",
     batch_mixed: "{total} Dateien verarbeitet, {failed} fehlgeschlagen.",
     batch_mixed_in: "{total} Dateien in {space} verarbeitet, {failed} fehlgeschlagen.",
-    test_title: "Knovum-Benachrichtigungen sind aktiv",
-    test_body: "Sie werden hier benachrichtigt, wenn Hintergrundaufgaben abgeschlossen sind oder Ihre Freigabe erfordern.",
 };
 
 static ES: Templates = Templates {
@@ -229,8 +213,6 @@ static ES: Templates = Templates {
     batch_done_in: "Se procesaron {total} archivos en {space}.",
     batch_mixed: "Se procesaron {total} archivos, {failed} fallaron.",
     batch_mixed_in: "Se procesaron {total} archivos en {space}, {failed} fallaron.",
-    test_title: "Las notificaciones de Knovum están activadas",
-    test_body: "Te avisaremos aquí cuando terminen las tareas en segundo plano o necesiten tu confirmación.",
 };
 
 static PT_BR: Templates = Templates {
@@ -253,8 +235,6 @@ static PT_BR: Templates = Templates {
     batch_done_in: "Processamento de {total} arquivos concluído em {space}.",
     batch_mixed: "{total} arquivos processados, {failed} falharam.",
     batch_mixed_in: "{total} arquivos processados em {space}, {failed} falharam.",
-    test_title: "As notificações do Knovum estão ativas",
-    test_body: "Você será avisado aqui quando tarefas em segundo plano terminarem ou precisarem da sua aprovação.",
 };
 
 static IT: Templates = Templates {
@@ -277,8 +257,6 @@ static IT: Templates = Templates {
     batch_done_in: "Elaborazione di {total} file completata in {space}.",
     batch_mixed: "{total} file elaborati, {failed} non riusciti.",
     batch_mixed_in: "{total} file elaborati in {space}, {failed} non riusciti.",
-    test_title: "Le notifiche di Knovum sono attive",
-    test_body: "Riceverai un avviso qui quando le attività in background terminano o richiedono la tua conferma.",
 };
 
 static RU: Templates = Templates {
@@ -301,7 +279,4 @@ static RU: Templates = Templates {
     batch_done_in: "Обработка {total} файлов завершена в «{space}».",
     batch_mixed: "Обработано {total} файлов, с ошибкой: {failed}.",
     batch_mixed_in: "Обработано {total} файлов в «{space}», с ошибкой: {failed}.",
-    test_title: "Уведомления Knovum включены",
-    test_body:
-        "Вы будете получать уведомления здесь о завершении фоновых задач и запросах подтверждения.",
 };

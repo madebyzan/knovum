@@ -33,47 +33,6 @@ impl DesktopTaskState {
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
-#[ts(export_to = "core/")]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct DesktopTaskNavigation {
-    pub space_id: Option<String>,
-    pub node_id: Option<String>,
-    pub conversation_id: Option<String>,
-    pub open_task_center: bool,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
-#[ts(export_to = "core/")]
-#[serde(rename_all = "camelCase")]
-pub enum DesktopTaskNotificationKind {
-    Completed,
-    Failed,
-    Attention,
-    BatchSummary,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
-#[ts(export_to = "core/")]
-#[serde(rename_all = "camelCase")]
-pub struct DesktopTaskNotificationEvent {
-    pub kind: DesktopTaskNotificationKind,
-    pub category: DesktopTaskCategory,
-    pub title: String,
-    pub body: String,
-    pub navigation: DesktopTaskNavigation,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
-#[ts(export_to = "core/")]
-#[serde(rename_all = "camelCase")]
-pub enum NotificationPermissionStatus {
-    Granted,
-    Denied,
-    NotDetermined,
-    Unsupported,
-}
-
 #[derive(Clone, Debug, serde::Deserialize, ts_rs::TS)]
 #[ts(export_to = "core/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

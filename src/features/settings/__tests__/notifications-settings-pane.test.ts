@@ -4,22 +4,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { i18n } from "../../../foundation/i18n/instance";
 import { usePreferencesStore } from "../../../foundation/preferences/preferences-store";
-import type { NotificationPermissionStatus } from "../../../shared/contracts/generated/core/NotificationPermissionStatus";
+import type { DesktopNotificationPermission } from "../../../shared/contracts/generated/core/DesktopNotificationPermission";
 import NotificationsSettingsPane from "../notifications/NotificationsSettingsPane.vue";
 
 const mocks = vi.hoisted(() => ({
-  getPermission: vi.fn<() => Promise<NotificationPermissionStatus>>(),
-  requestPermission: vi.fn<() => Promise<NotificationPermissionStatus>>(),
+  getPermission: vi.fn<() => Promise<DesktopNotificationPermission>>(),
+  requestPermission: vi.fn<() => Promise<DesktopNotificationPermission>>(),
   sendTest: vi.fn<() => Promise<void>>(),
   openSettings: vi.fn<() => Promise<void>>(),
   toastSuccess: vi.fn<(message: string) => void>(),
   toastError: vi.fn<(message: string) => void>(),
 }));
 
-vi.mock("../../../foundation/desktop/task-notifications", () => ({
-  getTaskNotificationPermission: mocks.getPermission,
-  requestTaskNotificationPermission: mocks.requestPermission,
-  sendTestTaskNotification: mocks.sendTest,
+vi.mock("../../../foundation/desktop/notifications", () => ({
+  getNotificationPermission: mocks.getPermission,
+  requestNotificationPermission: mocks.requestPermission,
+  sendTestNotification: mocks.sendTest,
   openNotificationSettings: mocks.openSettings,
 }));
 

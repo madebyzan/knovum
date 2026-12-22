@@ -3,6 +3,7 @@ pub mod app_paths;
 pub mod archive_path;
 pub mod blocking;
 pub mod clock;
+pub mod desktop_notifications;
 pub mod desktop_tasks;
 pub mod file_revision;
 pub mod host_ports;

@@ -31,7 +31,7 @@ import SpaceReaderDock from "./reading/presentation/SpaceReaderDock.vue";
 import { useSpaceReaderDockLayout } from "./reading/presentation/use-space-reader-dock-layout";
 import { revealSpaceNode } from "./session/canvas/selection-actions";
 import { useSpaceStore } from "./session/space-store";
-import { useTaskNotificationNavigation } from "./session/use-task-notification-navigation";
+import { useDesktopNotifications } from "./session/use-desktop-notifications";
 import SpaceCanvas from "./workbench/presentation/SpaceCanvas.vue";
 import { provideSpaceCapabilities } from "./workspace/presentation/provide-space-capabilities";
 import SpaceEditorSurfaces from "./workspace/presentation/SpaceEditorSurfaces.vue";
@@ -82,7 +82,7 @@ async function openSpaceNode(spaceId: string, nodeId: string) {
 
 const enrichmentJobs = useEnrichmentTaskProjection({ ready, openNode: openSpaceNode });
 provide(enrichmentProjectionKey, enrichmentJobs);
-useTaskNotificationNavigation({ store, rightSidebar, router, openNode: openSpaceNode });
+useDesktopNotifications({ store, rightSidebar, router, openNode: openSpaceNode });
 
 async function initialize() {
   if (initializing.value) return;

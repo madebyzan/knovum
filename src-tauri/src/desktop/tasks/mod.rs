@@ -1,16 +1,13 @@
 pub(crate) mod coalescer;
 pub(crate) mod copy;
-mod permission;
 pub(crate) mod policy;
 mod presentation;
 mod templates;
 
 use crate::{
     foundation::{
-        app_error::{AppError, AppErrorCode},
-        desktop_tasks::{
-            DesktopTask, DesktopTaskCategory, DesktopTaskState, NotificationPermissionStatus,
-        },
+        app_error::AppError,
+        desktop_tasks::{DesktopTask, DesktopTaskCategory, DesktopTaskState},
     },
     preferences::LocalePreference,
 };
@@ -20,7 +17,6 @@ use std::sync::{
     Mutex,
 };
 use tauri::{AppHandle, Manager, Runtime};
-use tauri_plugin_opener::OpenerExt;
 
 pub(crate) struct TaskHub {
     groups: Mutex<HashMap<&'static str, BTreeMap<String, DesktopTask>>>,
@@ -43,7 +39,6 @@ impl Default for TaskHub {
 pub(crate) fn install(app: &AppHandle) {
     crate::preferences::active_locale::install(app);
     app.manage(TaskHub::default());
-    presentation::install_click_handler(app);
 }
 
 pub(crate) fn set_locale<R: Runtime>(
@@ -67,57 +62,10 @@ pub(crate) fn disable_task_notifications<R: Runtime>(app: AppHandle<R>) {
 }
 
 #[tauri::command]
-pub(crate) fn set_notification_active_space<R: Runtime>(
-    app: AppHandle<R>,
-    space_id: Option<String>,
-) {
+pub(crate) fn set_active_space<R: Runtime>(app: AppHandle<R>, space_id: Option<String>) {
     if let Ok(mut guard) = app.state::<TaskHub>().active_space_id.lock() {
         *guard = space_id.filter(|value| !value.is_empty());
     }
-}
-
-#[tauri::command]
-pub(crate) async fn get_task_notification_permission(
-) -> Result<NotificationPermissionStatus, AppError> {
-    tauri::async_runtime::spawn_blocking(permission::status)
-        .await
-        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))
-}
-
-#[tauri::command]
-pub(crate) async fn request_task_notification_permission(
-) -> Result<NotificationPermissionStatus, AppError> {
-    tauri::async_runtime::spawn_blocking(permission::request)
-        .await
-        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))
-}
-
-#[tauri::command]
-pub(crate) async fn send_test_task_notification<R: Runtime>(
-    app: AppHandle<R>,
-) -> Result<(), AppError> {
-    let status = tauri::async_runtime::spawn_blocking(permission::status)
-        .await
-        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))?;
-    if status == NotificationPermissionStatus::Denied {
-        return Err(AppError::new(
-            AppErrorCode::OperationFailed,
-            "Desktop notification permission is denied in system settings",
-        ));
-    }
-    presentation::send_test(&app)
-        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error))
-}
-
-#[tauri::command]
-pub(crate) fn open_notification_settings<R: Runtime>(app: AppHandle<R>) -> Result<(), AppError> {
-    let url = permission::settings_url();
-    if url.is_empty() {
-        return Ok(());
-    }
-    app.opener()
-        .open_url(url, None::<&str>)
-        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))
 }
 
 fn set_task_notifications<R: Runtime>(app: &AppHandle<R>, enabled: bool) {

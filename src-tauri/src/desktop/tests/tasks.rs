@@ -1,16 +1,19 @@
 use std::collections::HashSet;
+use std::path::Path;
 
+use crate::desktop::notifications::{
+    is_app_bundle_exe_path, permission_status as query_notification_permission, test_copy,
+};
 use crate::desktop::tasks::{
     coalescer::BatchCoalescer,
-    copy::{render, render_test, sanitize_space_title},
+    copy::{render, sanitize_space_title},
     policy::{
         build_single_spec, classify_transition, resolve_delivery_channel, DeliveryChannel,
-        TransitionOutcome, SINGLE_TASK_MIN_DURATION_MS,
+        TaskNotificationOutcome, TransitionOutcome, SINGLE_TASK_MIN_DURATION_MS,
     },
 };
-use crate::foundation::desktop_tasks::{
-    DesktopTask, DesktopTaskCategory, DesktopTaskNotificationKind, DesktopTaskState,
-};
+use crate::foundation::desktop_notifications::DesktopNotificationPermission;
+use crate::foundation::desktop_tasks::{DesktopTask, DesktopTaskCategory, DesktopTaskState};
 use crate::preferences::LocalePreference;
 
 fn sample_task(
@@ -53,10 +56,10 @@ fn agent_intervention_notifies_immediately_without_duration_delay() {
     assert_eq!(outcome, TransitionOutcome::NotifyAttention);
 
     let spec = build_single_spec(&after, outcome, 1500).expect("must notify immediately");
-    assert_eq!(spec.kind, DesktopTaskNotificationKind::Attention);
-    assert_eq!(spec.navigation.space_id.as_deref(), Some("space-1"));
-    assert_eq!(spec.navigation.conversation_id.as_deref(), Some("conv-42"));
-    assert!(!spec.navigation.open_task_center);
+    assert_eq!(spec.outcome, TaskNotificationOutcome::Attention);
+    assert_eq!(spec.target.space_id.as_deref(), Some("space-1"));
+    assert_eq!(spec.target.conversation_id.as_deref(), Some("conv-42"));
+    assert!(!spec.target.open_task_center);
 }
 
 #[test]
@@ -137,15 +140,15 @@ fn heavy_enrichment_batch_coalesces_until_drain_and_preserves_failure_counts() {
     let drained = coalescer.drain_completed(&HashSet::new(), 20_000);
     assert_eq!(drained.len(), 1);
     let spec = &drained[0];
-    assert_eq!(spec.kind, DesktopTaskNotificationKind::BatchSummary);
+    assert_eq!(spec.outcome, TaskNotificationOutcome::BatchSummary);
     assert_eq!(spec.total_count, 9);
     assert_eq!(spec.failed_count, 1);
-    assert_eq!(spec.navigation.space_id.as_deref(), Some("space-1"));
-    assert!(spec.navigation.node_id.is_none());
+    assert_eq!(spec.target.space_id.as_deref(), Some("space-1"));
+    assert!(spec.target.node_id.is_none());
 
     let rendered = render(LocalePreference::English, spec);
-    assert!(rendered.body.contains("9"));
-    assert!(rendered.body.contains("1"));
+    assert!(rendered.body.contains('9'));
+    assert!(rendered.body.contains('1'));
     assert!(rendered.body.contains("Architecture v0.6"));
 }
 
@@ -174,12 +177,12 @@ fn single_enrichment_file_targets_node_and_honors_duration_threshold() {
     coalescer.record(&slow);
     let specs = coalescer.drain_completed(&HashSet::new(), 15_000);
     assert_eq!(specs.len(), 1);
-    assert_eq!(specs[0].kind, DesktopTaskNotificationKind::Completed);
-    assert_eq!(specs[0].navigation.node_id.as_deref(), Some("node-slow"));
+    assert_eq!(specs[0].outcome, TaskNotificationOutcome::Completed);
+    assert_eq!(specs[0].target.node_id.as_deref(), Some("node-slow"));
 }
 
 #[test]
-fn delivery_channel_routes_background_to_os_and_cross_space_to_in_app_toast() {
+fn delivery_channel_routes_background_to_os_and_cross_space_to_in_app_alert() {
     assert_eq!(
         resolve_delivery_channel(false, false, Some("space-1"), Some("space-1")),
         DeliveryChannel::OsNotification
@@ -194,7 +197,7 @@ fn delivery_channel_routes_background_to_os_and_cross_space_to_in_app_toast() {
     );
     assert_eq!(
         resolve_delivery_channel(true, true, Some("space-1"), Some("space-2")),
-        DeliveryChannel::InAppToast
+        DeliveryChannel::InAppAlert
     );
     assert_eq!(
         resolve_delivery_channel(true, true, Some("space-1"), None),
@@ -228,8 +231,29 @@ fn copy_sanitizes_space_titles_and_renders_all_locales() {
         LocalePreference::Russian,
     ];
     for locale in all_locales {
-        let test_msg = render_test(locale);
-        assert!(!test_msg.title.is_empty());
-        assert!(!test_msg.body.is_empty());
+        let (title, body) = test_copy::for_locale(locale);
+        assert!(!title.is_empty());
+        assert!(!body.is_empty());
     }
+}
+
+#[test]
+fn macos_bundle_path_guard_distinguishes_app_bundles_from_dev_binaries() {
+    assert!(is_app_bundle_exe_path(Path::new(
+        "/Applications/Knovum.app/Contents/MacOS/knovum"
+    )));
+    assert!(!is_app_bundle_exe_path(Path::new(
+        "/Users/dev/knovum/src-tauri/target/debug/knovum"
+    )));
+    assert!(!is_app_bundle_exe_path(Path::new("/usr/local/bin/knovum")));
+    let status = query_notification_permission("com.zand.knovum");
+    #[cfg(target_os = "macos")]
+    assert_eq!(status, DesktopNotificationPermission::Unsupported);
+    #[cfg(not(target_os = "macos"))]
+    assert!(matches!(
+        status,
+        DesktopNotificationPermission::Granted
+            | DesktopNotificationPermission::Denied
+            | DesktopNotificationPermission::Unsupported
+    ));
 }

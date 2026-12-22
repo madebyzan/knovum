@@ -1,10 +1,30 @@
-use crate::foundation::desktop_tasks::{
-    DesktopTask, DesktopTaskCategory, DesktopTaskNavigation, DesktopTaskNotificationKind,
-    DesktopTaskState,
+use crate::foundation::desktop_notifications::{
+    DesktopNotificationKind, DesktopNotificationTarget,
 };
+use crate::foundation::desktop_tasks::{DesktopTask, DesktopTaskCategory, DesktopTaskState};
 
 /// Minimum wall-clock duration before a single settled task justifies interrupting the user.
 pub(crate) const SINGLE_TASK_MIN_DURATION_MS: i64 = 10_000;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum TaskNotificationOutcome {
+    Completed,
+    Failed,
+    Attention,
+    BatchSummary,
+}
+
+impl TaskNotificationOutcome {
+    pub(crate) fn alert_kind(self, failed_count: usize) -> DesktopNotificationKind {
+        match self {
+            Self::Completed => DesktopNotificationKind::Success,
+            Self::Failed => DesktopNotificationKind::Error,
+            Self::Attention => DesktopNotificationKind::Warning,
+            Self::BatchSummary if failed_count > 0 => DesktopNotificationKind::Warning,
+            Self::BatchSummary => DesktopNotificationKind::Success,
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum TransitionOutcome {
@@ -18,18 +38,18 @@ pub(crate) enum TransitionOutcome {
 pub(crate) enum DeliveryChannel {
     Suppress,
     OsNotification,
-    InAppToast,
+    InAppAlert,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct NotificationSpec {
-    pub kind: DesktopTaskNotificationKind,
+    pub outcome: TaskNotificationOutcome,
     pub category: DesktopTaskCategory,
     pub space_id: Option<String>,
     pub space_title: Option<String>,
     pub total_count: usize,
     pub failed_count: usize,
-    pub navigation: DesktopTaskNavigation,
+    pub target: DesktopNotificationTarget,
 }
 
 pub(crate) fn should_notify_category(category: DesktopTaskCategory) -> bool {
@@ -84,19 +104,19 @@ pub(crate) fn classify_transition(
 
 pub(crate) fn build_single_spec(
     task: &DesktopTask,
-    outcome: TransitionOutcome,
+    transition: TransitionOutcome,
     now_ms: i64,
 ) -> Option<NotificationSpec> {
-    let kind = match outcome {
-        TransitionOutcome::NotifyAttention => DesktopTaskNotificationKind::Attention,
+    let outcome = match transition {
+        TransitionOutcome::NotifyAttention => TaskNotificationOutcome::Attention,
         TransitionOutcome::NotifySingle => {
             if now_ms.saturating_sub(task.started_at) < SINGLE_TASK_MIN_DURATION_MS {
                 return None;
             }
             if task.state == DesktopTaskState::Failed {
-                DesktopTaskNotificationKind::Failed
+                TaskNotificationOutcome::Failed
             } else {
-                DesktopTaskNotificationKind::Completed
+                TaskNotificationOutcome::Completed
             }
         }
         TransitionOutcome::Ignore | TransitionOutcome::AccumulateBatch => return None,
@@ -106,13 +126,13 @@ pub(crate) fn build_single_spec(
         task.space_id.is_none() && task.node_id.is_none() && task.conversation_id.is_none();
 
     Some(NotificationSpec {
-        kind,
+        outcome,
         category: task.category,
         space_id: task.space_id.clone(),
         space_title: task.space_title.clone(),
         total_count: 1,
-        failed_count: usize::from(kind == DesktopTaskNotificationKind::Failed),
-        navigation: DesktopTaskNavigation {
+        failed_count: usize::from(outcome == TaskNotificationOutcome::Failed),
+        target: DesktopNotificationTarget {
             space_id: task.space_id.clone(),
             node_id: task.node_id.clone(),
             conversation_id: task.conversation_id.clone(),
@@ -132,7 +152,7 @@ pub(crate) fn resolve_delivery_channel(
     }
     if let Some(space_id) = task_space_id {
         if active_space_id != Some(space_id) {
-            return DeliveryChannel::InAppToast;
+            return DeliveryChannel::InAppAlert;
         }
     }
     DeliveryChannel::Suppress
