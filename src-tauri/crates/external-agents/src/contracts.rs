@@ -185,16 +185,21 @@ const fn default_sort_order() -> i32 {
     100
 }
 
+/// Optional media artifact deliverables an external Desktop Agent can produce via its own tools/MCP.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS, schemars::JsonSchema,
 )]
 #[ts(export_to = "ai/")]
-#[serde(rename_all = "kebab-case")]
-pub enum ExternalAgentCapability {
-    ImageGeneration,
-    VideoGeneration,
+#[serde(rename_all = "snake_case")]
+pub enum ArtifactDeliverable {
+    Image,
+    Video,
 }
 
+/// Unified Codex-style approval mode shared across Knovum Built-in Agent and External Desktop Agents:
+/// - `read_only`: read-only inspection; every mutating or execution request requires confirmation.
+/// - `workspace_auto`: auto-approves operations scoped to the current space/workspace; asks for out-of-scope or execution requests.
+/// - `full_access`: auto-approves all agent tool and permission requests (explicit high-risk mode).
 #[derive(
     Debug,
     Clone,
@@ -210,48 +215,35 @@ pub enum ExternalAgentCapability {
 )]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "snake_case")]
-pub enum ExternalAgentPermissionPolicy {
-    #[default]
-    Ask,
-    WorkspaceScoped,
+pub enum AgentApprovalMode {
     ReadOnly,
+    #[default]
+    WorkspaceAuto,
+    FullAccess,
 }
 
+/// User decision returned for an interactive agent approval prompt.
 #[derive(
-    Debug,
-    Clone,
-    Copy,
-    Default,
-    PartialEq,
-    Eq,
-    PartialOrd,
-    Ord,
-    Hash,
-    Serialize,
-    Deserialize,
-    TS,
-    schemars::JsonSchema,
+    Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS, schemars::JsonSchema,
 )]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "snake_case")]
-pub enum TaintLevel {
-    #[default]
-    Clean,
-    UserAuthored,
-    ExternalUntrusted,
+pub enum AgentApprovalDecision {
+    AllowOnce,
+    RejectOnce,
 }
 
-impl TaintLevel {
-    /// Monotonic taint ratchet: once a session ingests a higher-taint input, it can never downgrade.
-    pub fn elevate(&mut self, incoming: Self) {
-        if incoming > *self {
-            *self = incoming;
-        }
-    }
-
-    pub const fn is_untrusted(self) -> bool {
-        matches!(self, Self::ExternalUntrusted)
-    }
+/// Interactive approval prompt emitted to the desktop shell when an agent requests a gated action.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export_to = "ai/")]
+#[serde(rename_all = "camelCase")]
+pub struct AgentApprovalRequest {
+    pub request_id: String,
+    pub agent_label: String,
+    pub title: String,
+    pub tool_kind: String,
+    pub paths: Vec<String>,
+    pub approval_mode: AgentApprovalMode,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

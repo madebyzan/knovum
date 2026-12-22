@@ -41,7 +41,6 @@
   },
   "title": "模型路由",
   "description": "為寫作、智能助手、視覺理解與翻譯等各項功能分配對應的模型或 Agent。",
-  "externalDelegation": "外部 Agent 委派",
   "fallback": {
     "title": "失敗回退策略",
     "description": "控制請求失敗時直接報錯，或改用明確設定的備選目標。",
@@ -53,5 +52,8 @@
     "orderedChainDescription": "主目標無法使用或限流時嘗試備選目標。",
     "backupLabel": "備選目標",
     "backupDescription": "僅在主目標無法使用或觸發限流時啟用。"
-  }
+  },
+  "apiModel": "API 模型",
+  "subscriptionAgent": "訂閱智慧體（免 API Key）",
+  "externalDeliverable": "智慧體產物交付"
 }

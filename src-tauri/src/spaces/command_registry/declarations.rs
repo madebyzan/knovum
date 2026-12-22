@@ -110,6 +110,8 @@ macro_rules! knovum_knowledge_commands {
             crate::spaces::commands::relations::batch::revoke_relations,
             crate::spaces::commands::relations::restore_relation,
             crate::spaces::commands::relations::batch::restore_relations,
+            crate::spaces::commands::ai_policy::get_space_ai_policy,
+            crate::spaces::commands::ai_policy::save_space_ai_policy,
             crate::spaces::commands::catalog::create_space,
             crate::spaces::commands::catalog::rename_space,
             crate::spaces::commands::catalog::archive_space,

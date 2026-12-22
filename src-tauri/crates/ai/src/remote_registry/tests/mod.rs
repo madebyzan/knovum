@@ -10,21 +10,25 @@ use super::{
 use crate::{models::spec, registry};
 
 fn sample_snapshot(version: u64, keypair: Option<&Ed25519KeyPair>) -> Vec<u8> {
+    let key_id = keypair.map(|_| "knovum-ed25519-v1");
     let mut payload = json!({
         "schemaVersion": REMOTE_SNAPSHOT_SCHEMA_VERSION,
         "version": version,
         "publishedAt": "2026-12-22T00:00:00.000Z",
         "minAppVersion": "0.6.2",
         "sha256": "",
+        "keyId": key_id,
         "signature": null,
         "providers": [
             {
                 "id": "fireworks-test",
                 "displayName": "Fireworks AI",
                 "chatProtocol": "openai_chat",
+                "mediaProtocol": null,
+                "imageReferenceProtocol": null,
+                "supportedModelKinds": ["chat"],
                 "defaultBaseUrl": "https://api.fireworks.ai/inference/v1/",
                 "endpointPresets": [],
-                "capabilities": ["text-generation", "tool-calling"],
                 "supportsModelListing": true,
                 "isLocal": false,
                 "sortOrder": 999,
@@ -37,7 +41,8 @@ fn sample_snapshot(version: u64, keypair: Option<&Ed25519KeyPair>) -> Vec<u8> {
                 "providerId": "fireworks-test",
                 "modelPattern": "llama-4",
                 "displayName": "Llama 4",
-                "capabilities": ["text-generation", "tool-calling"],
+                "kind": "chat",
+                "traits": ["tools", "reasoning"],
                 "contextWindow": 256000,
                 "maxOutputTokens": 16384,
                 "imageSpec": null,
@@ -84,7 +89,7 @@ fn sample_snapshot(version: u64, keypair: Option<&Ed25519KeyPair>) -> Vec<u8> {
 
     if let Some(pair) = keypair {
         let envelope = format!(
-            r#"{{"version":{version},"minAppVersion":"0.6.2","publishedAt":"2026-12-22T00:00:00.000Z","sha256":"{sha256}"}}"#
+            r#"{{"keyId":"knovum-ed25519-v1","version":{version},"minAppVersion":"0.6.2","publishedAt":"2026-12-22T00:00:00.000Z","sha256":"{sha256}"}}"#
         );
         let sig = pair.sign(envelope.as_bytes());
         let sig_b64 = base64::engine::general_purpose::STANDARD.encode(sig.as_ref());
@@ -104,6 +109,7 @@ fn verifies_signed_snapshot_and_rejects_tampering() {
     let raw = sample_snapshot(3, Some(&pair));
     let verified = parse_and_verify(&raw, Some(&pub_b64)).expect("valid signed snapshot");
     assert_eq!(verified.version, 3);
+    assert_eq!(verified.key_id.as_deref(), Some("knovum-ed25519-v1"));
     assert_eq!(verified.providers.len(), 1);
     assert_eq!(verified.models.len(), 1);
 
@@ -114,10 +120,14 @@ fn verifies_signed_snapshot_and_rejects_tampering() {
 
     let unsigned = sample_snapshot(3, None);
     assert!(parse_and_verify(&unsigned, Some(&pub_b64)).is_err());
+
+    // Draft version 0 must always be rejected fail-closed.
+    let draft_zero = sample_snapshot(0, None);
+    assert!(parse_and_verify(&draft_zero, None).is_err());
 }
 
 #[test]
-fn applies_snapshot_fail_closed_and_restores_bundled_catalog() {
+fn applies_snapshot_fail_closed_and_cleans_up_stores() {
     let _guard = super::CATALOG_TEST_LOCK
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -142,7 +152,6 @@ fn applies_snapshot_fail_closed_and_restores_bundled_catalog() {
         .iter()
         .any(|agent| agent.kind.as_str() == "unsafe_unpinned_agent"));
 
-    // Clear static stores after test
     registry::apply_snapshot_providers(Vec::new());
     spec::catalog::apply_snapshot_models(Vec::new());
     knovum_external_agents::apply_snapshot_agents(Vec::new());

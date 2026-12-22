@@ -1,83 +1,84 @@
-import { Image, PenLine, ScanSearch, Video, Wrench } from "@lucide/vue";
+import { Brain, Image, MessageSquareText, ScanSearch, Video, Wrench } from "@lucide/vue";
 import type { Component } from "vue";
 
 import type { AiModelDefinition } from "../../../../shared/contracts/generated/ai/AiModelDefinition";
-import type { ExecutionCapability } from "../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ChatModelTrait } from "../../../../shared/contracts/generated/ai/ChatModelTrait";
+import type { ModelKind } from "../../../../shared/contracts/generated/ai/ModelKind";
 import type { ModelSpec } from "../../../../shared/contracts/generated/ai/ModelSpec";
 
-/** Label key for every capability (embedding remains local-only and is never offered in cloud model editors). */
-export const CAPABILITY_LABEL_KEYS: Record<ExecutionCapability, string> = {
-  "text-generation": "settings.ai.models.capabilities.text",
-  "tool-calling": "settings.ai.models.capabilities.toolCalling",
-  "vision-understanding": "settings.ai.models.capabilities.vision",
-  "image-generation": "settings.ai.models.capabilities.image",
-  "video-generation": "settings.ai.models.capabilities.video",
-  embedding: "settings.ai.models.capabilities.embedding",
+export const MODEL_KIND_LABEL_KEYS: Record<ModelKind, string> = {
+  chat: "settings.ai.models.kinds.chat",
+  image: "settings.ai.models.kinds.image",
+  video: "settings.ai.models.kinds.video",
 };
 
-/** Selectable model capabilities in editor display order (never includes local-only embedding). */
-export const SELECTABLE_CAPABILITIES: readonly {
-  value: ExecutionCapability;
+export const CHAT_TRAIT_LABEL_KEYS: Record<ChatModelTrait, string> = {
+  tools: "settings.ai.models.traits.tools",
+  vision: "settings.ai.models.traits.vision",
+  reasoning: "settings.ai.models.traits.reasoning",
+};
+
+export const SELECTABLE_MODEL_KINDS: readonly {
+  value: ModelKind;
   labelKey: string;
   icon: Component;
 }[] = [
-  {
-    value: "text-generation",
-    labelKey: CAPABILITY_LABEL_KEYS["text-generation"],
-    icon: PenLine,
-  },
-  {
-    value: "tool-calling",
-    labelKey: CAPABILITY_LABEL_KEYS["tool-calling"],
-    icon: Wrench,
-  },
-  {
-    value: "vision-understanding",
-    labelKey: CAPABILITY_LABEL_KEYS["vision-understanding"],
-    icon: ScanSearch,
-  },
-  {
-    value: "image-generation",
-    labelKey: CAPABILITY_LABEL_KEYS["image-generation"],
-    icon: Image,
-  },
-  {
-    value: "video-generation",
-    labelKey: CAPABILITY_LABEL_KEYS["video-generation"],
-    icon: Video,
-  },
+  { value: "chat", labelKey: MODEL_KIND_LABEL_KEYS.chat, icon: MessageSquareText },
+  { value: "image", labelKey: MODEL_KIND_LABEL_KEYS.image, icon: Image },
+  { value: "video", labelKey: MODEL_KIND_LABEL_KEYS.video, icon: Video },
 ];
 
-const SELECTABLE_VALUES = SELECTABLE_CAPABILITIES.map(({ value }) => value);
-
-const BADGE_PRIORITY: readonly ExecutionCapability[] = [
-  "tool-calling",
-  "vision-understanding",
-  "image-generation",
-  "video-generation",
-  "text-generation",
+export const SELECTABLE_CHAT_TRAITS: readonly {
+  value: ChatModelTrait;
+  labelKey: string;
+  icon: Component;
+}[] = [
+  { value: "tools", labelKey: CHAT_TRAIT_LABEL_KEYS.tools, icon: Wrench },
+  { value: "vision", labelKey: CHAT_TRAIT_LABEL_KEYS.vision, icon: ScanSearch },
+  { value: "reasoning", labelKey: CHAT_TRAIT_LABEL_KEYS.reasoning, icon: Brain },
 ];
 
-/** Derives at most 3 high-signal capability badges for a single-row model card. */
-export function deriveModelBadges(model: Pick<AiModelDefinition, "capabilities">): ExecutionCapability[] {
-  const ordered = BADGE_PRIORITY.filter((cap) => model.capabilities.includes(cap));
-  // Omit redundant "text-generation" pill when "tool-calling" is already shown as the stronger badge.
-  const compact = ordered.includes("tool-calling")
-    ? ordered.filter((cap) => cap !== "text-generation")
-    : ordered;
-  return compact.slice(0, 3);
+export interface ModelBadgeDescriptor {
+  readonly key: string;
+  readonly labelKey: string;
+  readonly accent: boolean;
+}
+
+/** Derives concise badges: species pill + up to 2 chat traits (3 pills max). */
+export function deriveModelBadges(model: Pick<AiModelDefinition, "kind" | "traits">): ModelBadgeDescriptor[] {
+  const badges: ModelBadgeDescriptor[] = [
+    {
+      key: `kind:${model.kind}`,
+      labelKey: MODEL_KIND_LABEL_KEYS[model.kind],
+      accent: model.kind !== "chat",
+    },
+  ];
+  if (model.kind === "chat") {
+    for (const trait of ["tools", "vision", "reasoning"] as const) {
+      if (model.traits.includes(trait) && badges.length < 3) {
+        badges.push({
+          key: `trait:${trait}`,
+          labelKey: CHAT_TRAIT_LABEL_KEYS[trait],
+          accent: trait === "tools",
+        });
+      }
+    }
+  }
+  return badges;
 }
 
 /**
- * Capabilities published by the catalog, narrowed to what the provider supports.
- * Undefined for provider-protocol fallback specs so we never overwrite explicit overrides.
+ * Authoritative model species and traits published by the catalog, narrowed to what the provider
+ * supports. Undefined for provider-protocol fallbacks so explicit user choices are preserved.
  */
-export function catalogCapabilities(
+export function catalogModelShape(
   spec: ModelSpec | undefined,
-  allowed: readonly ExecutionCapability[],
-): ExecutionCapability[] | undefined {
+  allowedKinds: readonly ModelKind[],
+): { kind: ModelKind; traits: ChatModelTrait[] } | undefined {
   if (spec?.provenance !== "catalog") return undefined;
-  return SELECTABLE_VALUES.filter(
-    (capability) => spec.capabilities.includes(capability) && allowed.includes(capability),
-  );
+  if (!allowedKinds.includes(spec.kind)) return undefined;
+  return {
+    kind: spec.kind,
+    traits: spec.kind === "chat" ? [...spec.traits] : [],
+  };
 }

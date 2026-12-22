@@ -48,7 +48,7 @@ it("disables an Agent and clears exactly the defaults that reference it", async 
   expect(aiModelSettingsSchema.safeParse(state.settings).success).toBe(true);
 });
 
-it("enables an Agent with safe Ask + untrusted-downgrade defaults without touching existing routes", async () => {
+it("enables an Agent with Codex workspace_auto defaults without touching existing routes", async () => {
   const previousDefaults = structuredClone(state.settings.defaults);
   await enableExternalAgent("qoder_cli");
   expect(state.settings.desktopAgents).toContainEqual(createDefaultExternalAgentSettings("qoder_cli", true));
@@ -56,12 +56,12 @@ it("enables an Agent with safe Ask + untrusted-downgrade defaults without touchi
   expect(aiModelSettingsSchema.safeParse(state.settings).success).toBe(true);
 });
 
-it("clears delegated media slots when media capability is revoked from an Agent", async () => {
-  await updateExternalAgent("codex", { capabilities: ["image-generation"] });
+it("clears delegated media slots when media deliverable is revoked from an Agent", async () => {
+  await updateExternalAgent("codex", { deliverables: ["image"] });
   await setDefaultExecutionTarget("imageGeneration", { type: "agent", runtimeKind: "codex" });
   expect(state.settings.defaults.imageGeneration).toEqual({ type: "agent", runtimeKind: "codex" });
 
-  await updateExternalAgent("codex", { capabilities: [] });
+  await updateExternalAgent("codex", { deliverables: [] });
   expect(state.settings.defaults.imageGeneration).toBeNull();
 });
 

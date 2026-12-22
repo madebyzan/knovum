@@ -7,25 +7,30 @@ use crate::foundation::app_error::AppError;
 use crate::spaces::assets::transcription::{self, MediaTranscriptionProgress};
 use knovum_ai::{
     self as ai,
-    tasks::completion::{execute, ProductExecutor, TaskExecutor, TaskInput},
+    tasks::completion::{execute_candidates, ProductExecutor, TaskExecutor, TaskInput},
 };
 
 pub(super) async fn generate(
     app: &AppHandle,
+    space_id: &str,
     selection: ai::contracts::TaskTargetSelection,
     knowledge: &Value,
     progress: &Channel<MediaTranscriptionProgress>,
     cancellation: &CancellationToken,
 ) -> Result<Value, AppError> {
     let ai_runtime = crate::ai::runtime(app);
-    let target = ai::settings::resolve_task(
-        &ai_runtime,
+    let pool = crate::spaces::db::pool(app).await?;
+    let candidates = crate::spaces::ai_policy::resolve_candidates(
+        app,
+        pool,
+        space_id,
         selection,
         ai::contracts::ExecutionCapability::TextGeneration,
-    )?;
-    generate_with(
+    )
+    .await?;
+    generate_with_candidates(
         &ProductExecutor(&ai_runtime),
-        target,
+        candidates,
         knowledge,
         progress,
         cancellation,
@@ -33,9 +38,20 @@ pub(super) async fn generate(
     .await
 }
 
+#[cfg(test)]
 pub(super) async fn generate_with(
     executor: &impl TaskExecutor,
     target: ai::contracts::TaskExecutionTarget,
+    knowledge: &Value,
+    progress: &Channel<MediaTranscriptionProgress>,
+    cancellation: &CancellationToken,
+) -> Result<Value, AppError> {
+    generate_with_candidates(executor, vec![target], knowledge, progress, cancellation).await
+}
+
+pub(super) async fn generate_with_candidates(
+    executor: &impl TaskExecutor,
+    targets: Vec<ai::contracts::TaskExecutionTarget>,
     knowledge: &Value,
     progress: &Channel<MediaTranscriptionProgress>,
     cancellation: &CancellationToken,
@@ -45,12 +61,12 @@ pub(super) async fn generate_with(
     transcription::send_progress(progress, "organizing", 10);
     let chunk_cancellation = cancellation.child_token();
     let completions = stream::iter(chunks.into_iter().map(|text| {
-        let target = target.clone();
+        let targets = targets.clone();
         let cancellation = chunk_cancellation.clone();
         async move {
-            let insights = execute(
+            let insights = execute_candidates(
                 executor,
-                target,
+                targets,
                 TaskInput {
                     purpose: ai::usage::UsagePurpose::Knowledge,
                     system_prompt: String::new(),
@@ -90,9 +106,9 @@ pub(super) async fn generate_with(
         candidates.remove(0)
     } else {
         transcription::send_progress(progress, "organizing", 70);
-        let completion = execute(
+        let completion = execute_candidates(
             executor,
-            target,
+            targets,
             TaskInput {
                 purpose: ai::usage::UsagePurpose::Knowledge,
                 system_prompt: String::new(),

@@ -41,7 +41,7 @@ struct AgentSessionRun {
     kind: ExternalAgentKind,
     workspace: PathBuf,
     prompt: AgentPrompt,
-    policy: crate::SessionPolicy,
+    policy: crate::ApprovalPolicy,
     budget: TimeoutBudget,
     cancellation: CancellationToken,
     on_update: SessionUpdateHandler,
@@ -110,7 +110,7 @@ async fn run_agent_session(run: AgentSessionRun) -> AppResult<()> {
 pub async fn complete(
     paths: &dyn AppPaths,
     kind: ExternalAgentKind,
-    policy: crate::SessionPolicy,
+    policy: crate::ApprovalPolicy,
     input: ExternalAgentTaskInput,
     cancellation: CancellationToken,
     on_progress: Option<ProgressCallback>,
@@ -162,7 +162,7 @@ pub async fn complete(
 pub async fn complete_stream(
     paths: Arc<dyn AppPaths>,
     kind: ExternalAgentKind,
-    policy: crate::SessionPolicy,
+    policy: crate::ApprovalPolicy,
     input: ExternalAgentTaskInput,
     on_delta: Arc<dyn Fn(String) -> AppResult<()> + Send + Sync>,
     on_thinking: Arc<dyn Fn(String) -> AppResult<()> + Send + Sync>,

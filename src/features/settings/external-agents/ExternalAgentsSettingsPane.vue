@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Bot } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
@@ -9,11 +10,14 @@ import { resetAiSettings } from "../../../foundation/ai/settings-mutations";
 import { useExecutionCatalogQuery } from "../../../foundation/ai/use-execution-catalog-query";
 import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import type { AgentApprovalMode } from "../../../shared/contracts/generated/ai/AgentApprovalMode";
 import type { ExternalAgentKind } from "../../../shared/contracts/generated/ai/ExternalAgentKind";
+import UiSelect from "../../../shared/ui/UiSelect.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
 import {
   disableExternalAgent,
   enableExternalAgent,
+  setBuiltinAgentApprovalMode,
   updateExternalAgent,
   type ExternalAgentPolicyPatch,
 } from "../ai/execution-settings";
@@ -44,6 +48,24 @@ const failure = computed(() =>
       : undefined,
 );
 
+const approvalModeOptions = computed(() => [
+  {
+    value: "read_only",
+    label: t("settings.agents.policy.permissions.readOnly"),
+    description: t("settings.agents.policy.permissions.readOnlyDesc"),
+  },
+  {
+    value: "workspace_auto",
+    label: t("settings.agents.policy.permissions.workspaceAuto"),
+    description: t("settings.agents.policy.permissions.workspaceAutoDesc"),
+  },
+  {
+    value: "full_access",
+    label: t("settings.agents.policy.permissions.fullAccess"),
+    description: t("settings.agents.policy.permissions.fullAccessDesc"),
+  },
+]);
+
 function findInstallation(kind: ExternalAgentKind) {
   return installations.value.find((agentInstallation) => agentInstallation.kind === kind);
 }
@@ -52,6 +74,18 @@ function findConfigured(kind: ExternalAgentKind) {
 }
 function isEnabled(kind: ExternalAgentKind) {
   return Boolean(findConfigured(kind)?.enabled);
+}
+
+async function updateBuiltinApproval(mode: string) {
+  if (!ready.value || saving.value) return;
+  saving.value = true;
+  try {
+    await setBuiltinAgentApprovalMode(mode as AgentApprovalMode);
+  } catch (error) {
+    toast.error(`${t("settings.general.saveFailed")}: ${getErrorMessage(error)}`);
+  } finally {
+    saving.value = false;
+  }
 }
 
 async function setEnabled(kind: ExternalAgentKind, enabled: boolean) {
@@ -117,7 +151,43 @@ onMounted(load);
       <p class="max-w-2xl text-body text-fg-secondary">
         {{ t("settings.agents.description") }}
       </p>
-      <UiSettingsSection id="settings-desktop-agents" tabindex="-1">
+
+      <UiSettingsSection
+        id="settings-builtin-agent"
+        tabindex="-1"
+        :title="t('settings.agents.builtin.title')"
+        :description="t('settings.agents.builtin.description')"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <Bot class="size-4 shrink-0 text-fg-accent" />
+            <div class="min-w-0">
+              <p class="text-label font-medium text-fg-primary">
+                {{ t("settings.agents.policy.permissions.label") }}
+              </p>
+              <p class="text-caption-sm text-fg-tertiary">
+                {{ t("settings.agents.policy.permissions.description") }}
+              </p>
+            </div>
+          </div>
+          <UiSelect
+            :model-value="settings.builtinAgent.approvalMode"
+            :label="t('settings.agents.policy.permissions.label')"
+            :options="approvalModeOptions"
+            class="w-48"
+            size="sm"
+            data-testid="builtin-agent-approval-mode"
+            @update:model-value="updateBuiltinApproval"
+          />
+        </div>
+      </UiSettingsSection>
+
+      <UiSettingsSection
+        id="settings-desktop-agents"
+        tabindex="-1"
+        :title="t('settings.agents.external.title')"
+        :description="t('settings.agents.external.description')"
+      >
         <div
           v-if="installationError"
           class="border-b border-stroke-warning/30 bg-surface-warning-subtle px-4 py-3"

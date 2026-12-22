@@ -9,9 +9,9 @@ import { availableModelTargets } from "../../../../../foundation/ai/ai-execution
 import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { ModelKind } from "../../../../../shared/contracts/generated/ai/ModelKind";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
-import { routingCapabilities } from "../../../../../shared/contracts/generated/core/contract-values";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import AiTargetDeleteCascadeDialog from "../../models/presentation/AiTargetDeleteCascadeDialog.vue";
 import { detectLocalOllamaModels, resolveProviderDescriptor } from "../../providers";
@@ -48,17 +48,21 @@ const {
   providersAvailable: () => Boolean(props.providers.length),
 });
 
+function requiredKindForPurpose(purpose: RoutingPurpose): ModelKind {
+  if (purpose === "image-generation") return "image";
+  if (purpose === "video-generation") return "video";
+  return "chat";
+}
+
 const requestedConnectionId = computed(() => {
   const purpose = props.createModelRequest?.purpose;
-  return purpose
-    ? props.connections.find(
-        ({ provider, enabled }) =>
-          enabled &&
-          resolveProviderDescriptor(props.providers, provider).capabilities.includes(
-            routingCapabilities[purpose],
-          ),
-      )?.id
-    : undefined;
+  if (!purpose) return undefined;
+  const requiredKind = requiredKindForPurpose(purpose);
+  return props.connections.find(
+    ({ provider, enabled }) =>
+      enabled &&
+      resolveProviderDescriptor(props.providers, provider).supportedModelKinds.includes(requiredKind),
+  )?.id;
 });
 
 const connectionPlanes = computed(() => {
@@ -95,7 +99,8 @@ async function connectDetectedOllama() {
     id: crypto.randomUUID(),
     name,
     model: name,
-    capabilities: ["text-generation", "tool-calling"] as const,
+    kind: "chat" as const,
+    traits: ["tools"] as const,
   }));
   await saveConnection({
     connection: {
@@ -104,7 +109,7 @@ async function connectDetectedOllama() {
       provider: "ollama",
       baseUrl: provider.defaultBaseUrl,
       enabled: true,
-      models: models.map((item) => ({ ...item, capabilities: [...item.capabilities] })),
+      models: models.map((item) => ({ ...item, traits: [...item.traits] })),
     },
     secret: undefined,
   });

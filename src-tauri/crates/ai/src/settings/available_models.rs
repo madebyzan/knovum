@@ -3,7 +3,10 @@ use serde::Serialize;
 
 use super::contracts::AiSettings;
 use crate::{
-    contracts::{ExecutionCapability, ProviderId, RoutingPurpose, TaskTarget},
+    contracts::{
+        model_supports, ChatModelTrait, ExecutionCapability, ModelKind, ProviderId, RoutingPurpose,
+        TaskTarget,
+    },
     models::spec::{self, ImageModelSpec, ModelSpecProvenance, VideoModelSpec},
 };
 use knovum_foundation::app_error::{AppErrorCode, AppResult};
@@ -17,9 +20,8 @@ const ALL_PURPOSES: [RoutingPurpose; 6] = [
     RoutingPurpose::VideoGeneration,
 ];
 
-/// Secret-free projection of a configured AI model, its routing defaults, and its
-/// execution spec so Built-in Agent and authorized External Agents can select the
-/// right model for a task.
+/// Secret-free projection of a configured AI model, its species/traits, routing defaults, and
+/// execution spec so Built-in Agent and authorized External Agents can select the right model.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AvailableAiModel {
@@ -29,7 +31,8 @@ pub struct AvailableAiModel {
     pub name: String,
     pub model: String,
     pub provider: ProviderId,
-    pub capabilities: Vec<ExecutionCapability>,
+    pub kind: ModelKind,
+    pub traits: Vec<ChatModelTrait>,
     pub default_for: Vec<RoutingPurpose>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub image: Option<ImageModelSpec>,
@@ -60,14 +63,14 @@ pub fn project(
         }
         for model in &connection.models {
             if let Some(required) = capability {
-                if !model.capabilities.contains(&required) {
+                if !model_supports(model.kind, &model.traits, required) {
                     continue;
                 }
             }
             let default_for = ALL_PURPOSES
                 .into_iter()
                 .filter(|purpose| {
-                    model.capabilities.contains(&purpose.execution_capability())
+                    model_supports(model.kind, &model.traits, purpose.execution_capability())
                         && matches!(
                             settings.defaults.target(*purpose),
                             Some(TaskTarget::Model {
@@ -78,14 +81,10 @@ pub fn project(
                 })
                 .collect();
             let resolved = spec::resolve(&connection.provider, &model.model);
-            let image = model
-                .capabilities
-                .contains(&ExecutionCapability::ImageGeneration)
+            let image = (model.kind == ModelKind::Image)
                 .then_some(resolved.image)
                 .flatten();
-            let video = model
-                .capabilities
-                .contains(&ExecutionCapability::VideoGeneration)
+            let video = (model.kind == ModelKind::Video)
                 .then_some(resolved.video)
                 .flatten();
             models.push(AvailableAiModel {
@@ -95,7 +94,8 @@ pub fn project(
                 name: model.name.clone(),
                 model: model.model.clone(),
                 provider: connection.provider.clone(),
-                capabilities: model.capabilities.clone(),
+                kind: model.kind,
+                traits: model.traits.clone(),
                 default_for,
                 image,
                 video,

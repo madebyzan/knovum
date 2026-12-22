@@ -104,6 +104,42 @@ impl fmt::Display for ProviderId {
     }
 }
 
+/// Mutually exclusive AI model species.
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    Default,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    ts_rs::TS,
+    schemars::JsonSchema,
+)]
+#[ts(export_to = "ai/")]
+#[serde(rename_all = "snake_case")]
+pub enum ModelKind {
+    #[default]
+    Chat,
+    Image,
+    Video,
+}
+
+/// Orthogonal capability traits applicable exclusively to `chat` models.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS, schemars::JsonSchema,
+)]
+#[ts(export_to = "ai/")]
+#[serde(rename_all = "snake_case")]
+pub enum ChatModelTrait {
+    Vision,
+    Tools,
+    Reasoning,
+}
+
+/// Internal task requirement predicate evaluated against a model's `kind` and `traits`.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS, schemars::JsonSchema,
 )]
@@ -119,12 +155,58 @@ pub enum ExecutionCapability {
     ImageGeneration,
     #[serde(rename = "video-generation")]
     VideoGeneration,
-    #[serde(rename = "embedding")]
-    Embedding,
+}
+
+/// Evaluates whether a model of `kind` with `traits` satisfies a task `capability` requirement.
+pub fn model_supports(
+    kind: ModelKind,
+    traits: &[ChatModelTrait],
+    capability: ExecutionCapability,
+) -> bool {
+    match capability {
+        ExecutionCapability::TextGeneration => kind == ModelKind::Chat,
+        ExecutionCapability::ToolCalling => {
+            kind == ModelKind::Chat && traits.contains(&ChatModelTrait::Tools)
+        }
+        ExecutionCapability::VisionUnderstanding => {
+            kind == ModelKind::Chat && traits.contains(&ChatModelTrait::Vision)
+        }
+        ExecutionCapability::ImageGeneration => kind == ModelKind::Image,
+        ExecutionCapability::VideoGeneration => kind == ModelKind::Video,
+    }
+}
+
+/// Projects a model's `kind` and `traits` to its derived execution capabilities.
+pub fn model_capabilities(kind: ModelKind, traits: &[ChatModelTrait]) -> Vec<ExecutionCapability> {
+    match kind {
+        ModelKind::Chat => {
+            let mut caps = vec![ExecutionCapability::TextGeneration];
+            if traits.contains(&ChatModelTrait::Tools) {
+                caps.push(ExecutionCapability::ToolCalling);
+            }
+            if traits.contains(&ChatModelTrait::Vision) {
+                caps.push(ExecutionCapability::VisionUnderstanding);
+            }
+            caps
+        }
+        ModelKind::Image => vec![ExecutionCapability::ImageGeneration],
+        ModelKind::Video => vec![ExecutionCapability::VideoGeneration],
+    }
 }
 
 #[derive(
-    Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS, schemars::JsonSchema,
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    ts_rs::TS,
+    schemars::JsonSchema,
 )]
 #[ts(export_to = "ai/")]
 pub enum RoutingPurpose {

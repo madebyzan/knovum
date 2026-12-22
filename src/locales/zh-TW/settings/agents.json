@@ -38,19 +38,32 @@
   },
   "policy": {
     "permissions": {
-      "label": "執行權限策略",
-      "description": "控制此外部 Agent 請求檔案與工具操作時的授權方式。",
-      "ask": "每次詢問",
-      "workspaceScoped": "僅限工作區",
-      "readOnly": "僅唯讀"
+      "label": "權限模式",
+      "description": "控制此智慧體在寫入檔案或執行指令前何時要求確認。",
+      "readOnly": "僅唯讀",
+      "readOnlyDesc": "任何修改、寫入或指令執行前皆先詢問確認。",
+      "workspaceAuto": "空間內自動",
+      "workspaceAutoDesc": "目前空間/工作區內讀寫自動放行；越界或執行指令時詢問確認。",
+      "fullAccess": "完全存取",
+      "fullAccessDesc": "自動放行所有操作（高風險模式）。"
     },
-    "taintDowngrade": {
-      "label": "遇到不可信輸入自動降級",
-      "description": "對話引入網頁或外部不可信內容時，自動降級為唯讀權限。"
-    },
-    "mediaDelegation": {
-      "label": "宣告媒體委派能力",
-      "description": "明確勾選後，此 Agent 才會出現在圖片或影片生成路由槽位中。"
+    "deliverables": {
+      "label": "媒體產物交付",
+      "description": "若此智慧體具備圖片或影片生成工具/MCP，勾選後即可在對應槽位中選擇。"
     }
+  },
+  "builtin": {
+    "title": "Knovum 內建智慧體",
+    "description": "使用已設定的工具呼叫對話模型，由 Knovum 原生工具與空間脈絡驅動。"
+  },
+  "external": {
+    "title": "外部桌面智慧體",
+    "description": "沿用本機已安裝並登入會員的 AI 智慧體（無需額外設定 API Key）。"
+  },
+  "approvalPrompt": {
+    "title": "{agent} 請求操作確認",
+    "description": "請確認是否允許此智慧體執行本次操作。",
+    "allowOnce": "本次允許",
+    "reject": "拒絕"
   }
 }

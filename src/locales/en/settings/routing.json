@@ -41,7 +41,6 @@
   },
   "title": "Model routing",
   "description": "Assign models or Agents to writing, assistant, visual understanding, and translation.",
-  "externalDelegation": "External Agent delegation",
   "fallback": {
     "title": "Fallback policy",
     "description": "Control whether failed requests stop immediately or try an explicit backup target.",
@@ -53,5 +52,8 @@
     "orderedChainDescription": "Try the configured backup target if the primary fails.",
     "backupLabel": "Backup target",
     "backupDescription": "Used only when the primary target is unavailable or rate-limited."
-  }
+  },
+  "apiModel": "API model",
+  "subscriptionAgent": "Subscription Agent (No API key)",
+  "externalDeliverable": "Agent artifact delivery"
 }

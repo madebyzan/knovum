@@ -129,7 +129,6 @@ async function testConnection() {
             {{ t("settings.ai.connections.probe.ok", { ms: probeReceipt.latencyMs }) }}
           </span>
           <UiButton
-            v-if="provider.supportsModelListing"
             size="sm"
             variant="ghost"
             :disabled="busy || probing || !connection.enabled"

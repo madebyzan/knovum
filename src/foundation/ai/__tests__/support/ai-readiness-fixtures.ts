@@ -42,7 +42,8 @@ export const writer = (settings: AiModelSettings) =>
         id: "writer",
         name: "Writer",
         model: "writer",
-        capabilities: ["text-generation", "tool-calling"],
+        kind: "chat",
+        traits: ["tools"],
       },
     ],
   });

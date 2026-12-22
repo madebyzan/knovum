@@ -95,6 +95,7 @@ pub(crate) const NON_SPACES_PLUGINS: &[PluginCommandSpec] = &[
             "sync_remote_registry",
             "fetch_provider_models",
             "probe_provider_connection",
+            "respond_agent_approval",
             "prepare_narration_script_stream",
             "transform_editor_text_stream",
             "translate_text_stream",

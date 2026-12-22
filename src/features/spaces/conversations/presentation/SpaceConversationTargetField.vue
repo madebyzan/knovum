@@ -115,11 +115,15 @@ function select(selected: TaskTarget) {
   }
 }
 
-function promoteToSpace() {
+async function promoteToSpace() {
   if (!props.spaceId || !target.value) return;
-  scopeStore.setSpacePolicy(props.spaceId, "agent", target.value);
-  if (props.sessionId) scopeStore.setSessionOverride(props.sessionId, "agent", undefined);
-  toast.success(t("spaces.conversation.agents.promotedToSpace"));
+  try {
+    await scopeStore.setSpacePolicy(props.spaceId, "agent", target.value);
+    if (props.sessionId) scopeStore.setSessionOverride(props.sessionId, "agent", undefined);
+    toast.success(t("spaces.conversation.agents.promotedToSpace"));
+  } catch (error) {
+    toast.error(getErrorMessage(error));
+  }
 }
 
 async function promoteToGlobal() {
@@ -137,6 +141,14 @@ async function promoteToGlobal() {
     toast.error(getErrorMessage(error));
   }
 }
+
+watch(
+  () => props.spaceId,
+  (spaceId) => {
+    void scopeStore.ensureSpacePolicyLoaded(spaceId);
+  },
+  { immediate: true },
+);
 
 onMounted(() => void settings.ensureLoaded());
 </script>

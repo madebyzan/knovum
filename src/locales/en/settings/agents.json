@@ -38,19 +38,32 @@
   },
   "policy": {
     "permissions": {
-      "label": "Execution permission",
-      "description": "Controls how file and tool actions requested by this agent are authorized.",
-      "ask": "Ask every time",
-      "workspaceScoped": "Workspace-scoped",
-      "readOnly": "Read-only"
+      "label": "Approval mode",
+      "description": "Controls when this agent asks for confirmation before changing files or running commands.",
+      "readOnly": "Read-only",
+      "readOnlyDesc": "Ask before any edit, write, or command.",
+      "workspaceAuto": "Workspace auto",
+      "workspaceAutoDesc": "Auto-approve edits inside the current space; ask for shell or out-of-space actions.",
+      "fullAccess": "Full access",
+      "fullAccessDesc": "Auto-approve all actions without prompting (high risk)."
     },
-    "taintDowngrade": {
-      "label": "Downgrade on untrusted input",
-      "description": "Automatically switch to read-only when external web or file content enters the session."
-    },
-    "mediaDelegation": {
-      "label": "Declared media delegation",
-      "description": "Explicitly opt in if this agent may appear as an option in Image or Video routing slots."
+    "deliverables": {
+      "label": "Media artifact deliverables",
+      "description": "Opt in if this agent has tools or MCP servers that can deliver generated images or videos."
     }
+  },
+  "builtin": {
+    "title": "Knovum Built-in Agent",
+    "description": "Powered by your configured chat model with tools and Knovum space access."
+  },
+  "external": {
+    "title": "Desktop Agents",
+    "description": "Reuse AI agents installed and signed in on this computer (no API key required)."
+  },
+  "approvalPrompt": {
+    "title": "{agent} requests approval",
+    "description": "Review the requested action before allowing this agent to proceed.",
+    "allowOnce": "Allow once",
+    "reject": "Reject"
   }
 }

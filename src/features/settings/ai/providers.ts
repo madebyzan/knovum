@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { aiCapabilitySchema, aiProviderIdSchema } from "../../../foundation/ai/schema/models";
+import { aiModelKindSchema, aiProviderIdSchema } from "../../../foundation/ai/schema/models";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import type { ProviderConnectionProbe } from "../../../shared/contracts/generated/ai/ProviderConnectionProbe";
 import type { ProviderDescriptor } from "../../../shared/contracts/generated/ai/ProviderDescriptor";
@@ -22,7 +22,7 @@ const providerDescriptorSchema: z.ZodType<ProviderDescriptor> = z
     displayName: z.string().min(1),
     defaultBaseUrl: z.union([z.literal(""), z.url()]),
     endpointPresets: z.array(providerEndpointPresetSchema),
-    capabilities: z.array(aiCapabilitySchema).min(1),
+    supportedModelKinds: z.array(aiModelKindSchema).min(1),
     chatProtocol: z.enum(chatModelProtocols).nullable(),
     isLocal: z.boolean(),
     supportsModelListing: z.boolean(),

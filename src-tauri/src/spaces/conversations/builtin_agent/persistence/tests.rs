@@ -58,7 +58,8 @@ async fn frozen_execution_preserves_image_input_and_space_snapshot() {
         base_url: "https://api.example/v1".into(),
         temperature: 0.0,
         secret_key: "credential-reference".into(),
-        capabilities: vec![knovum_ai::contracts::ExecutionCapability::VisionUnderstanding],
+        kind: knovum_ai::contracts::ModelKind::Chat,
+        traits: vec![knovum_ai::contracts::ChatModelTrait::Vision],
         privacy_tier: knovum_ai::contracts::PrivacyTier::Standard,
     };
     let profile = knovum_ai::models::profile::ModelProfile {

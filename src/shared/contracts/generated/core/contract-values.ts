@@ -1,7 +1,12 @@
 // Generated from Rust contracts. Do not edit.
 export const appErrorCodes = ["action_input_invalid","agent_turn_budget_exhausted","agent_unavailable","ai_target_unconfigured","attempt_invalid","attempt_stale","authentication_failed","budget_exhausted","cancelled","capability_not_supported","conversation_link_unavailable","conversation_upload_invalid","conversation_upload_size","conversation_upload_unauthorized","conversation_upload_unsupported","document_render_failed","document_worker_failed","empty_response","enrichment_already_running","enrichment_cancelled","enrichment_source_obsolete","forbidden","internal","invalid_argument","invalid_request","invalid_response","json_canvas_import_cancelled","json_error","knowledge_indexing_busy","local_resource_preparation_cancelled","media_acquisition_cancelled","media_insights_cancelled","node_content_stale","not_configured","object_storage_request_failed","operation_failed","plugin_operation_committing","provider_request_failed","rate_limited","request_timeout","resource_in_use","run_control_active_attempt_interrupt_failed","run_control_ai_interrupt_failed","run_control_builtin_agent_interrupt_failed","run_control_external_agent_interrupt_failed","run_step_invalid","space_asset_processing_cancelled","space_edit_revision_conflict","space_editor_resource_protected","step_stale","transient_failure","unsupported_device","unsupported_provider"] as const;
 export const usagePurposes = ["builtin_agent","editor","knowledge","knowledge_indexing","translation","visual_analysis"] as const;
-export const executionCapabilities = ["text-generation","tool-calling","vision-understanding","image-generation","video-generation","embedding"] as const;
+export const executionCapabilities = ["text-generation","tool-calling","vision-understanding","image-generation","video-generation"] as const;
+export const modelKinds = ["chat","image","video"] as const;
+export const chatModelTraits = ["vision","tools","reasoning"] as const;
+export const privacyTiers = ["standard","local_only"] as const;
+export const agentApprovalModes = ["read_only","workspace_auto","full_access"] as const;
+export const artifactDeliverables = ["image","video"] as const;
 export const modelSpecProvenances = ["catalog","protocol"] as const;
 export const imageInputModes = ["text-to-image","image-to-image","multi-reference"] as const;
 export const videoInputModes = ["text-to-video","image-to-video","first-last-frame","reference-images"] as const;

@@ -41,7 +41,6 @@
   },
   "title": "Enrutamiento de modelos",
   "description": "Asigne modelos o Agents a redacción, asistente, comprensión visual y traducción.",
-  "externalDelegation": "Delegación a agente externo",
   "fallback": {
     "title": "Política de respaldo",
     "description": "Controla si los errores fallan de inmediato o prueban un destino de respaldo explícito.",
@@ -53,5 +52,8 @@
     "orderedChainDescription": "Intenta el destino de respaldo si el principal falla.",
     "backupLabel": "Destino de respaldo",
     "backupDescription": "Solo se usa si el destino principal no está disponible o está limitado."
-  }
+  },
+  "apiModel": "Modelo API",
+  "subscriptionAgent": "Agente por suscripción (sin clave API)",
+  "externalDeliverable": "Entrega de artefactos del agente"
 }

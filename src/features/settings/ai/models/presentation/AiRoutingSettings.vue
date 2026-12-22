@@ -62,9 +62,9 @@ const routeRows = computed(() =>
       description:
         target.type === "agent"
           ? purpose === "image-generation" || purpose === "video-generation"
-            ? t("settings.routing.externalDelegation")
-            : t("settings.agents.title")
-          : t("settings.ai.connections.provider"),
+            ? t("settings.routing.externalDeliverable")
+            : t("settings.routing.subscriptionAgent")
+          : t("settings.routing.apiModel"),
     })),
   })),
 );

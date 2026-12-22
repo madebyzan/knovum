@@ -1,5 +1,6 @@
 use crate::spaces::{db, runs};
 use knovum_extensions::{contracts::McpToolPolicy, mcp_invocation::InvocationObservation};
+use knovum_external_agents::AgentApprovalMode;
 use serde_json::Value;
 use sqlx::{Row, SqlitePool};
 use tauri::AppHandle;
@@ -42,6 +43,8 @@ pub(crate) async fn invoke(
     if policy == McpToolPolicy::Deny {
         return Err("mcp-tool-denied".into());
     }
+    let approval_mode = knovum_ai::settings::builtin_agent_approval_mode(&crate::ai::runtime(app));
+    let initial = initial_approval(approval_mode, policy, read_only);
     let run = runs::load_run(pool, call.run_id).await?;
     if run.state.is_terminal() || run.state == runs::RunState::Paused {
         return Err("conversation-tool-run-inactive".into());
@@ -65,7 +68,7 @@ pub(crate) async fn invoke(
             VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)")
             .bind(&id).bind(call.run_id).bind(call.task_id).bind(call.graph_namespace).bind(call.checkpoint_id).bind(call.message_id).bind(call.call_id).bind(name)
             .bind(sqlx::types::Json(&binding)).bind(call.intent_id).bind(sqlx::types::Json(&call.arguments)).bind(&digest)
-            .bind(read_only).bind((policy == McpToolPolicy::Allow).then_some("allow")).bind(now).execute(&mut *tx).await.map_err(db::sql_error)?;
+            .bind(read_only).bind(initial).bind(now).execute(&mut *tx).await.map_err(db::sql_error)?;
         runs::append_event(&mut tx,call.run_id,None,None,runs::RunEventKind::ConversationToolStarted,&serde_json::json!({"toolCallId":call.call_id,"title":name,"context":{"source":binding,"arguments":call.arguments}}),now).await?;
     }
     tx.commit().await.map_err(db::sql_error)?;
@@ -169,4 +172,23 @@ pub(crate) async fn invoke(
         });
     }
     Ok(ToolInvocationOutcome::Completed(value))
+}
+
+/// Evaluates whether a built-in agent tool operation auto-approves under the unified 3-mode
+/// `AgentApprovalMode` (`ReadOnly` | `WorkspaceAuto` | `FullAccess`), always honoring per-tool
+/// `McpToolPolicy::Deny` (checked upstream).
+pub(super) fn initial_approval(
+    mode: AgentApprovalMode,
+    policy: McpToolPolicy,
+    read_only: bool,
+) -> Option<&'static str> {
+    match mode {
+        AgentApprovalMode::FullAccess => Some("allow"),
+        AgentApprovalMode::WorkspaceAuto => {
+            (read_only || policy == McpToolPolicy::Allow).then_some("allow")
+        }
+        AgentApprovalMode::ReadOnly => {
+            (read_only && policy == McpToolPolicy::Allow).then_some("allow")
+        }
+    }
 }

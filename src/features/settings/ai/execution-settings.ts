@@ -7,25 +7,24 @@ import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
 import { createDefaultExternalAgentSettings } from "../../../foundation/ai/schema/external-agents";
 import type { AiModelSettings } from "../../../foundation/ai/schema/model-settings";
 import { mutateAiSettings } from "../../../foundation/ai/settings-mutations";
-import type { ExternalAgentCapability } from "../../../shared/contracts/generated/ai/ExternalAgentCapability";
+import type { AgentApprovalMode } from "../../../shared/contracts/generated/ai/AgentApprovalMode";
+import type { ArtifactDeliverable } from "../../../shared/contracts/generated/ai/ArtifactDeliverable";
 import type { ExternalAgentKind } from "../../../shared/contracts/generated/ai/ExternalAgentKind";
-import type { ExternalAgentPermissionPolicy } from "../../../shared/contracts/generated/ai/ExternalAgentPermissionPolicy";
 import type { ExternalAgentSettings } from "../../../shared/contracts/generated/ai/ExternalAgentSettings";
 import type { RouteFallbackPolicy } from "../../../shared/contracts/generated/ai/RouteFallbackPolicy";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 
-const MEDIA_SLOT_BY_CAPABILITY: ReadonlyArray<
-  readonly [Extract<RoutingSlotKey, "imageGeneration" | "videoGeneration">, ExternalAgentCapability]
+const MEDIA_SLOT_BY_DELIVERABLE: ReadonlyArray<
+  readonly [Extract<RoutingSlotKey, "imageGeneration" | "videoGeneration">, ArtifactDeliverable]
 > = [
-  ["imageGeneration", "image-generation"],
-  ["videoGeneration", "video-generation"],
+  ["imageGeneration", "image"],
+  ["videoGeneration", "video"],
 ];
 
 export interface ExternalAgentPolicyPatch {
   readonly enabled?: boolean | undefined;
-  readonly capabilities?: readonly ExternalAgentCapability[] | undefined;
-  readonly permissionPolicy?: ExternalAgentPermissionPolicy | undefined;
-  readonly downgradeOnUntrusted?: boolean | undefined;
+  readonly deliverables?: readonly ArtifactDeliverable[] | undefined;
+  readonly approvalMode?: AgentApprovalMode | undefined;
 }
 
 function clearDisabledAgentReferences(draft: AiModelSettings, kind: ExternalAgentKind) {
@@ -38,14 +37,14 @@ function clearDisabledAgentReferences(draft: AiModelSettings, kind: ExternalAgen
   pruneFallbackChain(draft.defaults, (target) => target.type === "agent" && target.runtimeKind === kind);
 }
 
-function clearRevokedMediaSlots(
+function clearRevokedDeliverableSlots(
   draft: AiModelSettings,
   kind: ExternalAgentKind,
-  capabilities: readonly ExternalAgentCapability[],
+  deliverables: readonly ArtifactDeliverable[],
 ) {
-  for (const [slot, capability] of MEDIA_SLOT_BY_CAPABILITY) {
+  for (const [slot, deliverable] of MEDIA_SLOT_BY_DELIVERABLE) {
     const target = draft.defaults[slot];
-    if (target?.type === "agent" && target.runtimeKind === kind && !capabilities.includes(capability)) {
+    if (target?.type === "agent" && target.runtimeKind === kind && !deliverables.includes(deliverable)) {
       draft.defaults[slot] = null;
     }
   }
@@ -58,9 +57,8 @@ function mergeExternalAgentSettings(
   return {
     ...current,
     enabled: patch.enabled ?? current.enabled,
-    capabilities: patch.capabilities ? [...patch.capabilities] : [...current.capabilities],
-    permissionPolicy: patch.permissionPolicy ?? current.permissionPolicy,
-    downgradeOnUntrusted: patch.downgradeOnUntrusted ?? current.downgradeOnUntrusted,
+    deliverables: patch.deliverables ? [...patch.deliverables] : [...current.deliverables],
+    approvalMode: patch.approvalMode ?? current.approvalMode,
   };
 }
 
@@ -79,6 +77,14 @@ export function setRouteFallbackPolicy(policy: RouteFallbackPolicy): Promise<voi
         policy.mode === "strict"
           ? { mode: "strict" }
           : { mode: "ordered_chain", chain: policy.chain.map((item) => ({ ...item })) };
+    }),
+  );
+}
+
+export function setBuiltinAgentApprovalMode(approvalMode: AgentApprovalMode): Promise<void> {
+  return mutateAiSettings(() =>
+    useAiSettingsStore().commit((draft) => {
+      draft.builtinAgent = { ...draft.builtinAgent, approvalMode };
     }),
   );
 }
@@ -102,7 +108,7 @@ export function updateExternalAgent(kind: ExternalAgentKind, patch: ExternalAgen
       else draft.desktopAgents.push(next);
 
       if (!next.enabled) clearDisabledAgentReferences(draft, kind);
-      else clearRevokedMediaSlots(draft, kind, next.capabilities);
+      else clearRevokedDeliverableSlots(draft, kind, next.deliverables);
     }),
   );
 }

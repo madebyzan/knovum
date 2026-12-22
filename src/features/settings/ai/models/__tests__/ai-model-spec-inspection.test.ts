@@ -2,26 +2,21 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
-import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ModelKind } from "../../../../../shared/contracts/generated/ai/ModelKind";
 import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
 import SettingsLoadFailure from "../../../presentation/SettingsLoadFailure.vue";
 import AiModelSpecInspection from "../presentation/AiModelSpecInspection.vue";
-import { CATALOG_MEDIA_SPEC, PROTOCOL_TEXT_SPEC } from "./support/model-specs";
+import { CATALOG_IMAGE_SPEC, CATALOG_VIDEO_SPEC, PROTOCOL_TEXT_SPEC } from "./support/model-specs";
 
 function message(key: string, named?: Record<string, unknown>) {
   return named ? i18n.global.t(key, named) : i18n.global.t(key);
 }
 
-function render(props: {
-  spec?: ModelSpec;
-  pending?: boolean;
-  failure?: Error;
-  capabilities?: readonly ExecutionCapability[];
-}) {
+function render(props: { spec?: ModelSpec; pending?: boolean; failure?: Error; kind?: ModelKind }) {
   return mount(AiModelSpecInspection, {
     props: {
       pending: false,
-      capabilities: ["text-generation", "vision-understanding", "image-generation", "video-generation"],
+      kind: "image",
       ...props,
     },
     global: { plugins: [i18n] },
@@ -54,34 +49,25 @@ describe("model spec inspection", () => {
     wrapper.unmount();
   });
 
-  it("keeps the collapsed row to its title instead of repeating the capabilities", () => {
-    const wrapper = render({ spec: CATALOG_MEDIA_SPEC });
+  it("keeps the collapsed row to its title and reveals image limits on disclosure", async () => {
+    const wrapper = render({ spec: CATALOG_IMAGE_SPEC, kind: "image" });
     const toggle = wrapper.get('[data-testid="model-spec-toggle"]');
-
     expect(toggle.text()).toBe(message("settings.ai.models.spec.title"));
-    wrapper.unmount();
-  });
-
-  it("keeps the limits behind a disclosure", async () => {
-    const wrapper = render({ spec: CATALOG_MEDIA_SPEC });
     expect(wrapper.find('[data-testid="model-spec-detail"]').exists()).toBe(false);
 
-    await wrapper.get('[data-testid="model-spec-toggle"]').trigger("click");
+    await toggle.trigger("click");
 
     const references = wrapper.get('[data-testid="model-spec-references-image"]');
     expect(references.text()).toContain(message("settings.ai.models.spec.references.label"));
     expect(references.text()).toContain(message("settings.ai.models.spec.references.count", { count: 3 }));
     expect(references.text()).toContain(message("settings.ai.models.spec.perImageSize", { size: "10 MiB" }));
     const frames = wrapper.get('[data-testid="model-spec-frames-image"]');
-    expect(frames.text()).toContain(message("settings.ai.models.spec.frames"));
     expect(frames.text()).toContain("1:1");
-    expect(frames.text()).not.toContain("文生图");
-    expect(wrapper.text()).not.toContain("10485760");
     wrapper.unmount();
   });
 
   it("renders video durations in seconds and the reference budget in mebibytes", async () => {
-    const wrapper = render({ spec: CATALOG_MEDIA_SPEC });
+    const wrapper = render({ spec: CATALOG_VIDEO_SPEC, kind: "video" });
     await wrapper.get('[data-testid="model-spec-toggle"]').trigger("click");
 
     const durations = wrapper.get('[data-testid="model-spec-durations"]');
@@ -90,52 +76,17 @@ describe("model spec inspection", () => {
     const references = wrapper.get('[data-testid="model-spec-references-video"]');
     expect(references.text()).toContain(message("settings.ai.models.spec.references.count", { count: 1 }));
     expect(references.text()).toContain(message("settings.ai.models.spec.perImageSize", { size: "8.0 MiB" }));
-    expect(wrapper.text()).not.toContain("8388608");
     expect(wrapper.get('[data-testid="model-spec-frames-video"]').text()).toContain("16:9");
     wrapper.unmount();
   });
 
-  it("states a reference budget both modalities share only once", async () => {
-    const video = CATALOG_MEDIA_SPEC.video;
-    if (!video) throw new Error("fixture is missing its video spec");
-    const shared: ModelSpec = {
-      ...CATALOG_MEDIA_SPEC,
-      video: { ...video, maxReferenceImages: 3, maxBytesPerImage: 10 * 1024 * 1024 },
-    };
-    const wrapper = render({ spec: shared });
-    await wrapper.get('[data-testid="model-spec-toggle"]').trigger("click");
+  it("stays hidden for chat models or specs with no media contract", () => {
+    const textOnly = render({ spec: PROTOCOL_TEXT_SPEC, kind: "chat" });
+    expect(textOnly.find("section").exists()).toBe(false);
+    textOnly.unmount();
 
-    expect(wrapper.findAll('[data-testid^="model-spec-references"]')).toHaveLength(1);
-    expect(wrapper.find('[data-testid="model-spec-references-image"]').exists()).toBe(false);
-    expect(wrapper.get('[data-testid="model-spec-references"]').text()).toContain(
-      message("settings.ai.models.spec.references.count", { count: 3 }),
-    );
-    wrapper.unmount();
-  });
-
-  it("lists only the modalities the model publishes", async () => {
-    const wrapper = render({ spec: { ...CATALOG_MEDIA_SPEC, video: null } });
-    await wrapper.get('[data-testid="model-spec-toggle"]').trigger("click");
-
-    expect(wrapper.find('[data-testid="model-spec-references-image"]').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="model-spec-references-video"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="model-spec-frames-video"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="model-spec-durations"]').exists()).toBe(false);
-    wrapper.unmount();
-  });
-
-  it("stays hidden for a model with no media contract to show", () => {
-    const wrapper = render({ spec: PROTOCOL_TEXT_SPEC });
-    expect(wrapper.find("section").exists()).toBe(false);
-    wrapper.unmount();
-  });
-
-  it("shows no generation limits for a model that only reads", () => {
-    const wrapper = render({
-      spec: CATALOG_MEDIA_SPEC,
-      capabilities: ["text-generation", "vision-understanding"],
-    });
-    expect(wrapper.find("section").exists()).toBe(false);
-    wrapper.unmount();
+    const chatReading = render({ spec: CATALOG_IMAGE_SPEC, kind: "chat" });
+    expect(chatReading.find("section").exists()).toBe(false);
+    chatReading.unmount();
   });
 });

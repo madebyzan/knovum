@@ -52,7 +52,7 @@ async fn generate_media_insights_impl(
         .ok_or("Current media transcript is unavailable")?
         .clone();
     let generated_insights =
-        insights::generate(&app, target, &knowledge, &on_progress, &cancellation).await;
+        insights::generate(&app, &space_id, target, &knowledge, &on_progress, &cancellation).await;
     if cancellation.is_cancelled() {
         return Err(AppError::new(
             crate::foundation::app_error::AppErrorCode::MediaInsightsCancelled,

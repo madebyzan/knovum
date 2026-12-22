@@ -1,19 +1,21 @@
 import { z } from "zod";
 
+import type { AiModelDefinition } from "../../../shared/contracts/generated/ai/AiModelDefinition";
 import type { AiSettings } from "../../../shared/contracts/generated/ai/AiSettings";
+import type { ArtifactDeliverable } from "../../../shared/contracts/generated/ai/ArtifactDeliverable";
 import type { ExecutionCapability } from "../../../shared/contracts/generated/ai/ExecutionCapability";
-import type { ExternalAgentCapability } from "../../../shared/contracts/generated/ai/ExternalAgentCapability";
 import type { RoutingPurpose } from "../../../shared/contracts/generated/ai/RoutingPurpose";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 import { routingCapabilities } from "../../../shared/contracts/generated/core/contract-values";
 import { externalAgentSettingsSchema } from "./external-agents";
-import { aiConnectionSettingsSchema, aiDefaultsSchema } from "./models";
+import { aiConnectionSettingsSchema, aiDefaultsSchema, builtinAgentSettingsSchema } from "./models";
 
 type SettingsRefinement = z.core.$RefinementCtx<AiSettings>;
 
 export const aiModelSettingsSchema = z
   .object({
     connections: z.array(aiConnectionSettingsSchema),
+    builtinAgent: builtinAgentSettingsSchema.default({ approvalMode: "workspace_auto" }),
     desktopAgents: z.array(externalAgentSettingsSchema),
     defaults: aiDefaultsSchema,
   })
@@ -29,9 +31,28 @@ export type AiModelSettings = z.infer<typeof aiModelSettingsSchema>;
 
 export const DEFAULT_AI_MODEL_SETTINGS: AiModelSettings = {
   connections: [],
+  builtinAgent: { approvalMode: "workspace_auto" },
   desktopAgents: [],
   defaults: aiDefaultsSchema.parse({}),
 };
+
+export function modelSupportsCapability(
+  model: Pick<AiModelDefinition, "kind" | "traits">,
+  capability: ExecutionCapability,
+): boolean {
+  switch (capability) {
+    case "text-generation":
+      return model.kind === "chat";
+    case "tool-calling":
+      return model.kind === "chat" && model.traits.includes("tools");
+    case "vision-understanding":
+      return model.kind === "chat" && model.traits.includes("vision");
+    case "image-generation":
+      return model.kind === "image";
+    case "video-generation":
+      return model.kind === "video";
+  }
+}
 
 function rejectDuplicateConnections(settings: AiSettings, context: SettingsRefinement) {
   if (new Set(settings.connections.map(({ id }) => id)).size !== settings.connections.length) {
@@ -45,8 +66,9 @@ function rejectDuplicateDesktopAgents(settings: AiSettings, context: SettingsRef
   }
 }
 
-function requiredAgentCapability(purpose: RoutingPurpose | undefined): ExternalAgentCapability | undefined {
-  if (purpose === "image-generation" || purpose === "video-generation") return purpose;
+function requiredAgentDeliverable(purpose: RoutingPurpose | undefined): ArtifactDeliverable | undefined {
+  if (purpose === "image-generation") return "image";
+  if (purpose === "video-generation") return "video";
   return undefined;
 }
 
@@ -62,11 +84,11 @@ function validateTarget(
       context.addIssue({ code: "custom", message: "Default desktop Agent is not enabled" });
       return;
     }
-    const mediaCap = requiredAgentCapability(purpose);
-    if (mediaCap && !configured.capabilities.includes(mediaCap)) {
+    const deliverable = requiredAgentDeliverable(purpose);
+    if (deliverable && !configured.deliverables.includes(deliverable)) {
       context.addIssue({
         code: "custom",
-        message: `Desktop Agent ${target.runtimeKind} has not declared ${mediaCap}`,
+        message: `Desktop Agent ${target.runtimeKind} has not enabled ${deliverable} artifact delivery`,
       });
     }
     return;
@@ -108,5 +130,5 @@ function resolvesToCapability(
   const connection = connections.find(({ id }) => id === target.connectionId);
   if (!connection?.enabled) return false;
   const model = connection.models.find(({ id }) => id === target.modelId);
-  return Boolean(model && (!capability || model.capabilities.includes(capability)));
+  return Boolean(model && (!capability || modelSupportsCapability(model, capability)));
 }

@@ -84,7 +84,8 @@ function settingsWith(modelIds: string[]) {
         id: modelId,
         name: modelId,
         model: modelId,
-        capabilities: ["vision-understanding"],
+        kind: "chat" as const,
+        traits: ["vision" as const],
       })),
     },
   ];

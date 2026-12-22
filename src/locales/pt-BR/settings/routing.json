@@ -41,7 +41,6 @@
   },
   "title": "Roteamento de modelos",
   "description": "Atribua modelos ou Agents à escrita, assistente, compreensão visual e tradução.",
-  "externalDelegation": "Delegação a agente externo",
   "fallback": {
     "title": "Política de fallback",
     "description": "Define se falhas interrompem imediatamente ou tentam um destino de reserva explícito.",
@@ -53,5 +52,8 @@
     "orderedChainDescription": "Tenta o destino de reserva se o principal falhar.",
     "backupLabel": "Destino de reserva",
     "backupDescription": "Usado apenas quando o principal está indisponível ou limitado."
-  }
+  },
+  "apiModel": "Modelo API",
+  "subscriptionAgent": "Agente por assinatura (sem chave API)",
+  "externalDeliverable": "Entrega de mídia por agente"
 }

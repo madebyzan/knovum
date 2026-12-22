@@ -4,14 +4,14 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
-import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ModelKind } from "../../../../../shared/contracts/generated/ai/ModelKind";
 import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
 import UiSpinner from "../../../../../shared/ui/UiSpinner.vue";
 import SettingsLoadFailure from "../../../presentation/SettingsLoadFailure.vue";
 import { buildModelSpecLines, PROVENANCE_LABEL_KEYS } from "../model-spec-presentation";
 
 const props = defineProps<{
-  capabilities: readonly ExecutionCapability[];
+  kind: ModelKind;
   spec?: ModelSpec | undefined;
   pending: boolean;
   failure?: Error | undefined;
@@ -23,7 +23,7 @@ const open = shallowRef(false);
 /** A model that only reads is shown no picture or clip contract it does not generate. */
 const lines = computed(() => {
   if (!props.spec) return [];
-  return buildModelSpecLines(props.spec, props.capabilities, {
+  return buildModelSpecLines(props.spec, props.kind, {
     referencesLabel: t("settings.ai.models.spec.references.label"),
     references: (count) => t("settings.ai.models.spec.references.count", { count }),
     perImageSize: (size) => t("settings.ai.models.spec.perImageSize", { size }),

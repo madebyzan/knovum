@@ -37,9 +37,9 @@ pub async fn detect_external_agent_installations() -> AppResult<Vec<ExternalAgen
         let installed_clients = os::detect_installed_clients()?;
         let sandbox_status = crate::sandbox::probe_status();
         Ok(super::catalog::all_agents()
-            .into_iter()
+            .iter()
             .map(|agent| {
-                let descriptor = agent.descriptor;
+                let descriptor = &agent.descriptor;
                 let executable_path = descriptor
                     .executable_names
                     .iter()
@@ -48,7 +48,7 @@ pub async fn detect_external_agent_installations() -> AppResult<Vec<ExternalAgen
                 let detected =
                     executable_path.is_some() || installed_clients.contains(&descriptor.kind);
                 ExternalAgentInstallation {
-                    kind: descriptor.kind,
+                    kind: descriptor.kind.clone(),
                     detected,
                     executable_path,
                     sandbox_status: sandbox_status.clone(),

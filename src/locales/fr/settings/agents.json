@@ -38,19 +38,32 @@
   },
   "policy": {
     "permissions": {
-      "label": "Politique d’autorisation",
-      "description": "Contrôle l’autorisation des actions de fichiers et d’outils de cet agent.",
-      "ask": "Demander à chaque fois",
-      "workspaceScoped": "Limité à l’espace de travail",
-      "readOnly": "Lecture seule"
+      "label": "Mode d’approbation",
+      "description": "Définit quand demander confirmation avant de modifier des fichiers ou lancer des commandes.",
+      "readOnly": "Lecture seule",
+      "readOnlyDesc": "Demander confirmation avant toute modification, écriture ou commande.",
+      "workspaceAuto": "Espace automatique",
+      "workspaceAutoDesc": "Approuver automatiquement dans l’espace courant ; demander pour les commandes ou chemins externes.",
+      "fullAccess": "Accès complet",
+      "fullAccessDesc": "Approuver automatiquement toutes les actions sans confirmation (risque élevé)."
     },
-    "taintDowngrade": {
-      "label": "Rétrograder sur entrée non fiable",
-      "description": "Passe automatiquement en lecture seule dès qu’un contenu externe non fiable est inclus."
-    },
-    "mediaDelegation": {
-      "label": "Délégation média déclarée",
-      "description": "Cochez explicitement pour proposer cet agent dans le routage image ou vidéo."
+    "deliverables": {
+      "label": "Livrables multimédias",
+      "description": "Activez cette option si cet agent dispose d’outils ou MCP pour générer des images ou vidéos."
     }
+  },
+  "builtin": {
+    "title": "Agent intégré Knovum",
+    "description": "Propulsé par votre modèle de discussion avec outils et accès à l’espace."
+  },
+  "external": {
+    "title": "Agents de bureau",
+    "description": "Réutilisez des agents IA déjà installés et connectés (sans clé API)."
+  },
+  "approvalPrompt": {
+    "title": "{agent} demande une approbation",
+    "description": "Vérifiez l’action demandée avant d’autoriser la suite.",
+    "allowOnce": "Autoriser une fois",
+    "reject": "Refuser"
   }
 }

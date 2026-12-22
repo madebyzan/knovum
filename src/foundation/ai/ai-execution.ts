@@ -1,7 +1,5 @@
 import type { AiModelDefinition } from "../../shared/contracts/generated/ai/AiModelDefinition";
 import type { AiRoutingDefaults } from "../../shared/contracts/generated/ai/AiRoutingDefaults";
-import type { ExecutionCapability } from "../../shared/contracts/generated/ai/ExecutionCapability";
-import type { ExternalAgentCapability } from "../../shared/contracts/generated/ai/ExternalAgentCapability";
 import type { ExternalAgentSettings } from "../../shared/contracts/generated/ai/ExternalAgentSettings";
 import type { RoutingPurpose } from "../../shared/contracts/generated/ai/RoutingPurpose";
 import type { TaskTarget } from "../../shared/contracts/generated/ai/TaskTarget";
@@ -9,7 +7,7 @@ import { routingCapabilities } from "../../shared/contracts/generated/core/contr
 import type { StrictOmit } from "../../shared/contracts/strict-omit";
 import { createAppError } from "../errors/app-error";
 import { useAiSettingsStore } from "./ai-settings-store";
-import type { AiModelSettings } from "./schema/model-settings";
+import { modelSupportsCapability, type AiModelSettings } from "./schema/model-settings";
 import type { ResolvedAiModelTarget, ResolvedAiTaskTarget } from "./schema/models";
 import { formatTargetKey } from "./target-key";
 
@@ -56,8 +54,15 @@ export function routingDefaultsKey(purpose: RoutingPurpose): Exclude<RoutingSlot
   return DEFAULT_TARGET_FIELD_BY_PURPOSE[purpose];
 }
 
-export function isBuiltinAgentModel(model: Pick<AiModelDefinition, "capabilities">): boolean {
-  return model.capabilities.includes("text-generation") && model.capabilities.includes("tool-calling");
+export function isBuiltinAgentModel(model: Pick<AiModelDefinition, "kind" | "traits">): boolean {
+  return model.kind === "chat" && model.traits.includes("tools");
+}
+
+export function modelSupportsPurpose(
+  model: Pick<AiModelDefinition, "kind" | "traits">,
+  purpose: RoutingPurpose,
+): boolean {
+  return modelSupportsCapability(model, routingCapabilities[purpose]);
 }
 
 function targetNamesModel(target: TaskTarget | null | undefined, connectionId: string, modelId: string) {
@@ -101,16 +106,11 @@ export function defaultPurposesOfModel(
   );
 }
 
-export function purposesWithoutCapability(
+export function purposesUnsupportedByModel(
   purposes: readonly RoutingPurpose[],
-  capabilities: readonly ExecutionCapability[],
+  model: Pick<AiModelDefinition, "kind" | "traits">,
 ): RoutingPurpose[] {
-  return purposes.filter((purpose) => {
-    if (purpose === "agent") {
-      return !capabilities.includes("text-generation") || !capabilities.includes("tool-calling");
-    }
-    return !capabilities.includes(routingCapabilities[purpose]);
-  });
+  return purposes.filter((purpose) => !modelSupportsPurpose(model, purpose));
 }
 
 export function defaultExecutionTarget(
@@ -123,16 +123,19 @@ export function defaultExecutionTarget(
 
 const AI_TARGET_UNCONFIGURED = "ai_target_unconfigured";
 
+/**
+ * Subscription-first Desktop Agents natively support Agent, Writing, Translation, and Visual
+ * Understanding using the user's existing CLI membership. Image and video slots require explicit
+ * opt-in via `deliverables`.
+ */
 function agentSupportsPurpose(
-  agent: Pick<ExternalAgentSettings, "enabled" | "capabilities">,
+  agent: Pick<ExternalAgentSettings, "enabled" | "deliverables">,
   purpose?: RoutingPurpose,
 ): boolean {
   if (!agent.enabled) return false;
-  if (!purpose || purpose === "agent") return true;
-  if (purpose === "image-generation" || purpose === "video-generation") {
-    return agent.capabilities.includes(purpose as ExternalAgentCapability);
-  }
-  return false;
+  if (purpose === "image-generation") return agent.deliverables.includes("image");
+  if (purpose === "video-generation") return agent.deliverables.includes("video");
+  return true;
 }
 
 function resolveModelTarget(
@@ -143,8 +146,7 @@ function resolveModelTarget(
   const connection = settings.connections.find(({ id }) => id === target.connectionId);
   if (!connection?.enabled) return undefined;
   const model = connection.models.find(({ id }) => id === target.modelId);
-  if (!model?.capabilities.includes(routingCapabilities[purpose])) return undefined;
-  if (purpose === "agent" && !isBuiltinAgentModel(model)) return undefined;
+  if (!model || !modelSupportsPurpose(model, purpose)) return undefined;
   return { type: "model", connection, model };
 }
 
@@ -192,11 +194,7 @@ export function availableModelTargets(
     .filter((connection) => connection.enabled)
     .flatMap((connection) =>
       connection.models
-        .filter((model) => {
-          if (!purpose) return true;
-          if (!model.capabilities.includes(routingCapabilities[purpose])) return false;
-          return purpose !== "agent" || isBuiltinAgentModel(model);
-        })
+        .filter((model) => !purpose || modelSupportsPurpose(model, purpose))
         .map((model) => {
           const target: Extract<TaskTarget, { type: "model" }> = {
             type: "model",

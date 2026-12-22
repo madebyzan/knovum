@@ -4,15 +4,16 @@ use serde_json::json;
 
 fn configured() -> serde_json::Value {
     json!({
-        "schemaVersion": 2,
+        "schemaVersion": 1,
         "value": {
             "connections": [{
                 "id": "user-model", "name": "My model", "provider": "openai",
                 "baseUrl": "https://api.openai.com/v1",
                 "enabled": true,
-                "models": [{"id": "text", "name": "Text", "model": "gpt-4.1", "capabilities": ["text-generation", "tool-calling"]}]
+                "models": [{"id": "text", "name": "Text", "model": "gpt-4.1", "kind": "chat", "traits": ["tools"]}]
             }],
-            "desktopAgents": [{"kind": "codex", "enabled": true, "capabilities": [], "permissionPolicy": "ask", "downgradeOnUntrusted": true}],
+            "builtinAgent": { "approvalMode": "workspace_auto" },
+            "desktopAgents": [{"kind": "codex", "enabled": true, "deliverables": [], "approvalMode": "workspace_auto"}],
             "defaults": {
                 "writing": {"type": "model", "connectionId": "user-model", "modelId": "text"},
                 "visualUnderstanding": {"type": "agent", "runtimeKind": "codex"}
@@ -24,7 +25,7 @@ fn configured() -> serde_json::Value {
 #[test]
 fn absent_global_preference_preserves_accounts_and_explicit_overrides() {
     let envelope: Envelope<AiSettings> = serde_json::from_value(configured()).unwrap();
-    assert_eq!(envelope.schema_version, 2);
+    assert_eq!(envelope.schema_version, 1);
     let settings = envelope.value;
     validation::validate(&settings).unwrap();
     assert_eq!(settings.connections[0].id, "user-model");

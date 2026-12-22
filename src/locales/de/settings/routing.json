@@ -41,7 +41,6 @@
   },
   "title": "Modell-Routing",
   "description": "Weisen Sie dem Schreiben, Assistenten, visuellen Verständnis und der Übersetzung Modelle oder Agents zu.",
-  "externalDelegation": "Externe Agent-Delegation",
   "fallback": {
     "title": "Fallback-Richtlinie",
     "description": "Legt fest, ob fehlgeschlagene Anfragen sofort abbrechen oder ein explizites Ersatzziel versuchen.",
@@ -53,5 +52,8 @@
     "orderedChainDescription": "Versucht das konfigurierte Ersatzziel bei Ausfall.",
     "backupLabel": "Ersatzziel",
     "backupDescription": "Wird nur verwendet, wenn das Hauptziel nicht erreichbar oder begrenzt ist."
-  }
+  },
+  "apiModel": "API-Modell",
+  "subscriptionAgent": "Abo-Agent (ohne API-Schlüssel)",
+  "externalDeliverable": "Agent-Medienausgabe"
 }

@@ -46,14 +46,16 @@ pub(super) async fn generate_for_action(
     stages: Channel<String>,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<VisualizationOutput, AppError> {
-    let target = settings::resolve_task(
-        &crate::ai::runtime(&app),
+    let pool = crate::spaces::db::pool(&app).await?;
+    let target = crate::spaces::ai_policy::resolve_task(
+        &app,
+        pool,
+        &request.space_id,
         request.target.clone(),
         ExecutionCapability::ImageGeneration,
-    )?;
-    authority
-        .require_active(crate::spaces::db::pool(&app).await?)
-        .await?;
+    )
+    .await?;
+    authority.require_active(pool).await?;
     if let Err(error) = persistence::start(&app, &request, &target, &authority).await {
         let settlement = super::failure::fail_pending(&app, &request.output_node_id).await;
         return Err(super::failure::with_settlement(error, settlement));

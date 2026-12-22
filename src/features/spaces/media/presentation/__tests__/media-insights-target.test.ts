@@ -99,7 +99,8 @@ function settingsWith(modelIds: string[]) {
         id: modelId,
         name: modelId,
         model: modelId,
-        capabilities: ["text-generation", "tool-calling"],
+        kind: "chat" as const,
+        traits: ["tools" as const],
       })),
     },
   ];

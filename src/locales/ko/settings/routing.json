@@ -41,7 +41,6 @@
   },
   "title": "모델 라우팅",
   "description": "글쓰기, 어시스턴트, 시각 이해, 번역에 모델이나 Agent를 할당합니다.",
-  "externalDelegation": "외부 에이전트 위임",
   "fallback": {
     "title": "폴백 정책",
     "description": "요청 실패 시 즉시 중단할지 명시적 백업 대상을 시도할지 설정합니다.",
@@ -53,5 +52,8 @@
     "orderedChainDescription": "기본 대상이 불가하거나 제한될 때 백업 대상을 시도합니다.",
     "backupLabel": "백업 대상",
     "backupDescription": "기본 대상이 불가하거나 속도 제한에 걸렸을 때만 사용됩니다."
-  }
+  },
+  "apiModel": "API 모델",
+  "subscriptionAgent": "구독 에이전트(API 키 불필요)",
+  "externalDeliverable": "에이전트 결과물 생성"
 }

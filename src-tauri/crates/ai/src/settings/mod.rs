@@ -11,12 +11,14 @@ use contracts::Envelope;
 
 use crate::{
     contracts::{
-        ExecutionCapability, ModelExecutionTarget, ModelTargetSelection, PrivacyTier,
-        TaskExecutionTarget, TaskTargetSelection,
+        model_supports, ExecutionCapability, ModelExecutionTarget, ModelTargetSelection,
+        PrivacyTier, TaskExecutionTarget, TaskTargetSelection,
     },
     registry,
 };
-use knovum_external_agents::{ExternalAgentCapability, ExternalAgentKind, SessionPolicy};
+use knovum_external_agents::{
+    AgentApprovalMode, ApprovalPolicy, ArtifactDeliverable, ExternalAgentKind,
+};
 use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 
 const AI_SETTINGS_KEY: &str = "ai.models";
@@ -45,13 +47,22 @@ pub fn resolve(
     }
 }
 
-/// Resolves a model target for the Built-in Agent (`deepagents`): governed cleanly by
-/// `TextGeneration` + `ToolCalling` capability and a provider chat wire protocol (no separate
-/// `builtinAgent` dual-gate flag).
+/// Resolves a model target for the Built-in Agent (`deepagents`): requires a `chat` model with
+/// the `tools` trait on a provider speaking a supported chat wire protocol.
 pub fn resolve_builtin_agent(
     app: &AiRuntime,
     selection: ModelTargetSelection,
     capability: ExecutionCapability,
+) -> AppResult<ModelExecutionTarget> {
+    resolve_builtin_agent_with_privacy(app, selection, capability, PrivacyTier::Standard)
+}
+
+/// Resolves a Built-in Agent model target while enforcing the Space's `PrivacyTier`.
+pub fn resolve_builtin_agent_with_privacy(
+    app: &AiRuntime,
+    selection: ModelTargetSelection,
+    capability: ExecutionCapability,
+    privacy_tier: PrivacyTier,
 ) -> AppResult<ModelExecutionTarget> {
     let ModelTargetSelection::Model {
         connection_id,
@@ -64,11 +75,16 @@ pub fn resolve_builtin_agent(
         ));
     }
     let settings = load(app)?;
-    let target = resolve_model(settings, &connection_id, &model_id, temperature, capability)?;
-    if !target
-        .capabilities
-        .contains(&ExecutionCapability::ToolCalling)
+    let mut target = resolve_model(settings, &connection_id, &model_id, temperature, capability)?;
+    target.privacy_tier = privacy_tier;
+    if privacy_tier == PrivacyTier::LocalOnly
+        && !crate::transport::is_loopback_endpoint(&target.base_url)
     {
+        return Err(AppError::invalid(
+            "Local-only privacy tier forbids non-loopback AI endpoints",
+        ));
+    }
+    if !target.supports(ExecutionCapability::ToolCalling) {
         return Err(AppError::invalid(
             "Model must support tool calling to run the Built-in Agent",
         ));
@@ -79,6 +95,12 @@ pub fn resolve_builtin_agent(
         ));
     }
     Ok(target)
+}
+
+pub fn builtin_agent_approval_mode(app: &AiRuntime) -> AgentApprovalMode {
+    load(app)
+        .map(|settings| settings.builtin_agent.approval_mode)
+        .unwrap_or_default()
 }
 
 pub fn default_selection(
@@ -102,8 +124,27 @@ pub fn resolve_task(
     selection: TaskTargetSelection,
     capability: ExecutionCapability,
 ) -> AppResult<TaskExecutionTarget> {
+    resolve_task_with_privacy(app, selection, capability, PrivacyTier::Standard)
+}
+
+pub fn resolve_task_with_privacy(
+    app: &AiRuntime,
+    selection: TaskTargetSelection,
+    capability: ExecutionCapability,
+    privacy_tier: PrivacyTier,
+) -> AppResult<TaskExecutionTarget> {
     let settings = load(app)?;
-    routing::resolve_policy_target(&settings, selection, capability, PrivacyTier::Standard)
+    routing::resolve_policy_target(&settings, selection, capability, privacy_tier)
+}
+
+pub fn resolve_task_candidates(
+    app: &AiRuntime,
+    selection: TaskTargetSelection,
+    capability: ExecutionCapability,
+    privacy_tier: PrivacyTier,
+) -> AppResult<Vec<TaskExecutionTarget>> {
+    let settings = load(app)?;
+    routing::resolve_policy_candidates(&settings, selection, capability, privacy_tier)
 }
 
 pub async fn ready_task(
@@ -111,7 +152,16 @@ pub async fn ready_task(
     selection: TaskTargetSelection,
     capability: ExecutionCapability,
 ) -> AppResult<TaskExecutionTarget> {
-    let target = resolve_task(app, selection, capability)?;
+    ready_task_with_privacy(app, selection, capability, PrivacyTier::Standard).await
+}
+
+pub async fn ready_task_with_privacy(
+    app: &AiRuntime,
+    selection: TaskTargetSelection,
+    capability: ExecutionCapability,
+    privacy_tier: PrivacyTier,
+) -> AppResult<TaskExecutionTarget> {
+    let target = resolve_task_with_privacy(app, selection, capability, privacy_tier)?;
     if let TaskExecutionTarget::Model(model) = &target {
         crate::transport::SecurityContext::from_target(model).await?;
     }
@@ -137,8 +187,8 @@ pub fn resolve_task_settings(
         }
         TaskTargetSelection::Agent { runtime_kind } => {
             ensure_enabled(&settings, &runtime_kind)?;
-            if let Some(required) = required_agent_capability(capability) {
-                ensure_agent_capability(&settings, &runtime_kind, required)?;
+            if let Some(required) = required_agent_deliverable(capability) {
+                ensure_agent_deliverable(&settings, &runtime_kind, required)?;
             }
             Ok(TaskExecutionTarget::Agent { runtime_kind })
         }
@@ -152,7 +202,7 @@ pub fn ensure_agent_enabled(app: &AiRuntime, kind: &ExternalAgentKind) -> AppRes
 pub fn external_agent_policy(
     app: &AiRuntime,
     kind: &ExternalAgentKind,
-) -> AppResult<SessionPolicy> {
+) -> AppResult<ApprovalPolicy> {
     let settings = load(app)?;
     let agent = settings
         .desktop_agents
@@ -164,10 +214,12 @@ pub fn external_agent_policy(
                 "Desktop Agent is not enabled",
             )
         })?;
-    Ok(SessionPolicy::new(
-        agent.permission_policy,
-        agent.downgrade_on_untrusted,
-    ))
+    let label = knovum_external_agents::registry::descriptors()
+        .into_iter()
+        .find(|desc| &desc.kind == kind)
+        .map(|desc| desc.display_name)
+        .unwrap_or_else(|| kind.as_str().to_owned());
+    Ok(ApprovalPolicy::new(agent.approval_mode).with_agent_label(label))
 }
 
 fn ensure_enabled(settings: &AiSettings, kind: &ExternalAgentKind) -> AppResult<()> {
@@ -184,31 +236,31 @@ fn ensure_enabled(settings: &AiSettings, kind: &ExternalAgentKind) -> AppResult<
         })
 }
 
-fn ensure_agent_capability(
+fn ensure_agent_deliverable(
     settings: &AiSettings,
     kind: &ExternalAgentKind,
-    required: ExternalAgentCapability,
+    required: ArtifactDeliverable,
 ) -> AppResult<()> {
     settings
         .desktop_agents
         .iter()
-        .any(|agent| &agent.kind == kind && agent.enabled && agent.capabilities.contains(&required))
+        .any(|agent| &agent.kind == kind && agent.enabled && agent.deliverables.contains(&required))
         .then_some(())
         .ok_or_else(|| {
             AppError::capability_not_supported(
                 kind.as_str(),
                 match required {
-                    ExternalAgentCapability::ImageGeneration => "image generation delegation",
-                    ExternalAgentCapability::VideoGeneration => "video generation delegation",
+                    ArtifactDeliverable::Image => "image artifact delivery",
+                    ArtifactDeliverable::Video => "video artifact delivery",
                 },
             )
         })
 }
 
-fn required_agent_capability(capability: ExecutionCapability) -> Option<ExternalAgentCapability> {
+fn required_agent_deliverable(capability: ExecutionCapability) -> Option<ArtifactDeliverable> {
     match capability {
-        ExecutionCapability::ImageGeneration => Some(ExternalAgentCapability::ImageGeneration),
-        ExecutionCapability::VideoGeneration => Some(ExternalAgentCapability::VideoGeneration),
+        ExecutionCapability::ImageGeneration => Some(ArtifactDeliverable::Image),
+        ExecutionCapability::VideoGeneration => Some(ArtifactDeliverable::Video),
         _ => None,
     }
 }
@@ -259,7 +311,7 @@ fn resolve_model(
         .into_iter()
         .find(|model| model.id == model_id)
         .ok_or_else(|| AppError::invalid("AI model does not exist"))?;
-    if !model.capabilities.contains(&capability) {
+    if !model_supports(model.kind, &model.traits, capability) {
         return Err(AppError::capability_not_supported(
             connection.provider.as_str(),
             "requested action",
@@ -268,7 +320,8 @@ fn resolve_model(
     Ok(ModelExecutionTarget {
         provider: connection.provider.as_str().to_owned(),
         model: model.model,
-        capabilities: model.capabilities,
+        kind: model.kind,
+        traits: model.traits,
         base_url: connection.base_url,
         temperature,
         secret_key: format!("integrations.ai.connections.{connection_id}.api-key"),

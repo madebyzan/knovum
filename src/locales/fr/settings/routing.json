@@ -41,7 +41,6 @@
   },
   "title": "Routage des modèles",
   "description": "Attribuez des modèles ou des Agents à la rédaction, à l'assistant, à la compréhension visuelle et à la traduction.",
-  "externalDelegation": "Délégation à un agent externe",
   "fallback": {
     "title": "Politique de secours",
     "description": "Contrôle si une erreur échoue immédiatement ou tente une cible de secours explicite.",
@@ -53,5 +52,8 @@
     "orderedChainDescription": "Essaie la cible de secours en cas d’indisponibilité.",
     "backupLabel": "Cible de secours",
     "backupDescription": "Utilisée uniquement si la cible principale est indisponible ou limitée."
-  }
+  },
+  "apiModel": "Modèle API",
+  "subscriptionAgent": "Agent par abonnement (sans clé API)",
+  "externalDeliverable": "Livrable d’agent"
 }

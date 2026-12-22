@@ -19,7 +19,9 @@ use knovum_ai::{
         contracts::{UsageReport, UsageReportRequest},
     },
 };
-use knovum_external_agents::{ExternalAgentDescriptor, ExternalAgentInstallation};
+use knovum_external_agents::{
+    AgentApprovalDecision, ExternalAgentDescriptor, ExternalAgentInstallation,
+};
 use knovum_foundation::app_error::{AppError, AppResult};
 use tauri::{ipc::Channel, AppHandle};
 
@@ -80,6 +82,14 @@ pub(super) async fn probe_provider_connection(
     connection_id: String,
 ) -> Result<connection_probe::ProviderConnectionProbe, AppError> {
     connection_probe::probe_provider_connection(runtime(&app), connection_id).await
+}
+
+#[tauri::command]
+pub(super) fn respond_agent_approval(
+    request_id: String,
+    decision: AgentApprovalDecision,
+) -> Result<(), AppError> {
+    super::approvals::respond(&request_id, decision)
 }
 
 #[tauri::command]

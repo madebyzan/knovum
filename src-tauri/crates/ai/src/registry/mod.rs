@@ -1,16 +1,16 @@
 //! Single-source AI provider registry populated exclusively from verified Knovum Cloud snapshots.
 //!
-//! Zero vendor-ID hardcoding: every provider's capabilities, endpoints, chat wire protocol, media
-//! wire protocol, image reference wire shape, and local flag are declared by Knovum Cloud.
+//! Zero vendor-ID or capability hardcoding: a provider's wire protocols, endpoint presets, and
+//! supported model species (`chat` / `image` / `video`) are declared centrally by Knovum Cloud.
 
 mod drivers;
 
-use std::sync::{LazyLock, RwLock};
+use std::sync::{Arc, LazyLock, RwLock};
 
 use genai::adapter::AdapterKind;
 use serde::{Deserialize, Serialize};
 
-use crate::contracts::{ChatModelProtocol, ExecutionCapability, ProviderId};
+use crate::contracts::{ChatModelProtocol, ModelKind, ProviderId};
 
 pub use drivers::{AuthScheme, ListingScheme, MediaDriver, ReferenceApi};
 
@@ -31,7 +31,7 @@ pub struct ProviderDescriptor {
     pub display_name: String,
     pub default_base_url: String,
     pub endpoint_presets: Vec<ProviderEndpointPreset>,
-    pub capabilities: Vec<ExecutionCapability>,
+    pub supported_model_kinds: Vec<ModelKind>,
     pub chat_protocol: Option<ChatModelProtocol>,
     pub is_local: bool,
     pub supports_model_listing: bool,
@@ -57,11 +57,11 @@ pub struct SnapshotProviderSpec {
     pub media_protocol: Option<MediaDriver>,
     #[serde(default)]
     pub image_reference_protocol: Option<ReferenceApi>,
+    #[serde(default)]
+    pub supported_model_kinds: Vec<ModelKind>,
     pub default_base_url: String,
     #[serde(default)]
     pub endpoint_presets: Vec<ProviderEndpointPreset>,
-    #[serde(default)]
-    pub capabilities: Vec<ExecutionCapability>,
     #[serde(default = "default_true")]
     pub supports_model_listing: bool,
     #[serde(default)]
@@ -82,7 +82,8 @@ struct ProviderEntry {
     sort_order: i32,
 }
 
-static STORE: LazyLock<RwLock<Vec<ProviderEntry>>> = LazyLock::new(|| RwLock::new(Vec::new()));
+static STORE: LazyLock<RwLock<Arc<Vec<ProviderEntry>>>> =
+    LazyLock::new(|| RwLock::new(Arc::new(Vec::new())));
 
 fn is_allowed_provider_url(raw: &str, is_local: bool) -> bool {
     let Ok(parsed) = reqwest::Url::parse(raw) else {
@@ -104,11 +105,23 @@ fn validate_provider(spec: SnapshotProviderSpec) -> Option<ProviderEntry> {
     let id = ProviderId::parse(&spec.id).ok()?;
     let url_ok = spec.default_base_url.is_empty()
         || is_allowed_provider_url(&spec.default_base_url, spec.is_local);
-    if spec.display_name.trim().is_empty()
-        || !url_ok
-        || spec.capabilities.is_empty()
-        || spec.capabilities.contains(&ExecutionCapability::Embedding)
-    {
+    let mut supported_model_kinds = Vec::new();
+    for kind in spec.supported_model_kinds {
+        if supported_model_kinds.contains(&kind) {
+            continue;
+        }
+        let protocol_matches = match kind {
+            ModelKind::Chat => spec.chat_protocol.is_some(),
+            ModelKind::Image | ModelKind::Video => spec
+                .media_protocol
+                .is_some_and(|driver| driver != MediaDriver::None),
+        };
+        if !protocol_matches {
+            return None;
+        }
+        supported_model_kinds.push(kind);
+    }
+    if spec.display_name.trim().is_empty() || !url_ok || supported_model_kinds.is_empty() {
         return None;
     }
     let endpoint_presets: Vec<ProviderEndpointPreset> = spec
@@ -126,7 +139,7 @@ fn validate_provider(spec: SnapshotProviderSpec) -> Option<ProviderEntry> {
             display_name: spec.display_name,
             default_base_url: spec.default_base_url,
             endpoint_presets,
-            capabilities: spec.capabilities,
+            supported_model_kinds,
             chat_protocol: spec.chat_protocol,
             is_local: spec.is_local,
             supports_model_listing: spec.supports_model_listing,
@@ -146,27 +159,27 @@ pub fn apply_snapshot_providers(specs: Vec<SnapshotProviderSpec>) -> usize {
     let mut guard = STORE
         .write()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
-    *guard = validated;
+    *guard = Arc::new(validated);
     count
 }
 
+fn snapshot() -> Arc<Vec<ProviderEntry>> {
+    Arc::clone(
+        &STORE
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner),
+    )
+}
+
 fn find_entry(provider_id: &str) -> Option<ProviderEntry> {
-    STORE
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
+    snapshot()
         .iter()
         .find(|entry| entry.descriptor.id.as_str() == provider_id)
         .cloned()
 }
 
-fn entry_or_compat(provider_id: &str) -> Option<ProviderEntry> {
-    find_entry(provider_id).or_else(|| find_entry("openai-compatible"))
-}
-
 pub fn descriptors() -> Vec<ProviderDescriptor> {
-    STORE
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
+    snapshot()
         .iter()
         .map(|entry| entry.descriptor.clone())
         .collect()
@@ -176,45 +189,27 @@ pub fn descriptor(provider_id: &str) -> Option<ProviderDescriptor> {
     find_entry(provider_id).map(|entry| entry.descriptor)
 }
 
-pub fn capabilities(provider_id: &str) -> Vec<ExecutionCapability> {
-    entry_or_compat(provider_id)
-        .map(|entry| entry.descriptor.capabilities)
-        .unwrap_or_else(|| {
-            vec![
-                ExecutionCapability::TextGeneration,
-                ExecutionCapability::ToolCalling,
-                ExecutionCapability::VisionUnderstanding,
-            ]
-        })
+pub fn supported_model_kinds(provider_id: &str) -> Vec<ModelKind> {
+    find_entry(provider_id)
+        .map(|entry| entry.descriptor.supported_model_kinds)
+        .unwrap_or_else(|| vec![ModelKind::Chat])
 }
 
 pub fn chat_protocol(provider_id: &str) -> Option<ChatModelProtocol> {
-    match entry_or_compat(provider_id) {
+    match find_entry(provider_id) {
         Some(entry) => entry.descriptor.chat_protocol,
         None => Some(ChatModelProtocol::OpenAiChat),
     }
 }
 
 pub fn media_driver(provider_id: &str) -> MediaDriver {
-    if let Some(entry) = entry_or_compat(provider_id) {
-        if let Some(driver) = entry.media_protocol {
-            return driver;
-        }
-        return if entry
-            .descriptor
-            .capabilities
-            .contains(&ExecutionCapability::ImageGeneration)
-        {
-            MediaDriver::OpenAi
-        } else {
-            MediaDriver::None
-        };
-    }
-    MediaDriver::None
+    find_entry(provider_id)
+        .and_then(|entry| entry.media_protocol)
+        .unwrap_or(MediaDriver::None)
 }
 
 pub fn reference_api(provider_id: &str) -> Option<ReferenceApi> {
-    entry_or_compat(provider_id).and_then(|entry| entry.image_reference_protocol)
+    find_entry(provider_id).and_then(|entry| entry.image_reference_protocol)
 }
 
 pub fn genai_adapter(provider_id: &str) -> Option<AdapterKind> {
@@ -225,8 +220,12 @@ pub fn is_local(provider_id: &str) -> bool {
     find_entry(provider_id).is_some_and(|entry| entry.descriptor.is_local)
 }
 
+pub fn supports_model_listing(provider_id: &str) -> bool {
+    find_entry(provider_id).is_none_or(|entry| entry.descriptor.supports_model_listing)
+}
+
 pub fn listing_profile(provider_id: &str) -> ProviderListingProfile {
-    let entry = entry_or_compat(provider_id);
+    let entry = find_entry(provider_id);
     let display_name = entry
         .as_ref()
         .map(|item| item.descriptor.display_name.clone())

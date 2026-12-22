@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-import type { ExternalAgentCapability } from "../../../shared/contracts/generated/ai/ExternalAgentCapability";
+import type { AgentApprovalMode } from "../../../shared/contracts/generated/ai/AgentApprovalMode";
+import type { ArtifactDeliverable } from "../../../shared/contracts/generated/ai/ArtifactDeliverable";
 import type { ExternalAgentDescriptor } from "../../../shared/contracts/generated/ai/ExternalAgentDescriptor";
 import type { ExternalAgentInstallation } from "../../../shared/contracts/generated/ai/ExternalAgentInstallation";
-import type { ExternalAgentPermissionPolicy } from "../../../shared/contracts/generated/ai/ExternalAgentPermissionPolicy";
 import type { ExternalAgentSettings } from "../../../shared/contracts/generated/ai/ExternalAgentSettings";
 import type { SandboxStatus } from "../../../shared/contracts/generated/ai/SandboxStatus";
 
@@ -11,15 +11,12 @@ const EXTERNAL_AGENT_KIND_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/u;
 
 export const externalAgentKindSchema = z.string().regex(EXTERNAL_AGENT_KIND_PATTERN);
 
-export const externalAgentCapabilitySchema: z.ZodType<ExternalAgentCapability> = z.enum([
-  "image-generation",
-  "video-generation",
-]);
+export const artifactDeliverableSchema: z.ZodType<ArtifactDeliverable> = z.enum(["image", "video"]);
 
-export const externalAgentPermissionPolicySchema: z.ZodType<ExternalAgentPermissionPolicy> = z.enum([
-  "ask",
-  "workspace_scoped",
+export const agentApprovalModeSchema: z.ZodType<AgentApprovalMode> = z.enum([
   "read_only",
+  "workspace_auto",
+  "full_access",
 ]);
 
 export const sandboxStatusSchema: z.ZodType<SandboxStatus> = z.discriminatedUnion("status", [
@@ -55,9 +52,8 @@ export const externalAgentSettingsSchema: z.ZodType<ExternalAgentSettings> = z
   .object({
     kind: externalAgentKindSchema,
     enabled: z.boolean(),
-    capabilities: z.array(externalAgentCapabilitySchema).default([]),
-    permissionPolicy: externalAgentPermissionPolicySchema.default("ask"),
-    downgradeOnUntrusted: z.boolean().default(true),
+    deliverables: z.array(artifactDeliverableSchema).default([]),
+    approvalMode: agentApprovalModeSchema.default("workspace_auto"),
   })
   .strict();
 
@@ -68,8 +64,7 @@ export function createDefaultExternalAgentSettings(
   return {
     kind,
     enabled,
-    capabilities: [],
-    permissionPolicy: "ask",
-    downgradeOnUntrusted: true,
+    deliverables: [],
+    approvalMode: "workspace_auto",
   };
 }

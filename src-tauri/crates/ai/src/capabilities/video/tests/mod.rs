@@ -1,7 +1,7 @@
 use super::{model_spec, validate, VideoGenerationRequest};
 use crate::contracts::ModelExecutionTarget;
 use crate::contracts::{
-    ExecutionCapability, ImageReference, VideoAspectRatio, VideoInputMode, VideoTaskInput,
+    ImageReference, VideoAspectRatio, VideoInputMode, VideoTaskInput,
 };
 use crate::models::spec::{VideoDuration, VideoModelSpec};
 
@@ -164,7 +164,8 @@ fn the_catalog_is_the_spec_of_a_configured_model() {
         crate::models::spec::catalog::SnapshotModelSpec {
             provider_id: "qwen".to_owned(),
             model_pattern: "wan3.0-video".to_owned(),
-            capabilities: vec![ExecutionCapability::VideoGeneration],
+            kind: crate::contracts::ModelKind::Video,
+            traits: Vec::new(),
             context_window: None,
             max_output_tokens: None,
             image_spec: None,
@@ -225,7 +226,8 @@ fn every_mode_spec() -> VideoModelSpec {
 
 fn target(model: &str) -> ModelExecutionTarget {
     ModelExecutionTarget {
-        capabilities: vec![ExecutionCapability::VideoGeneration],
+        kind: crate::contracts::ModelKind::Video,
+        traits: Vec::new(),
         provider: "qwen".into(),
         model: model.into(),
         base_url: String::new(),

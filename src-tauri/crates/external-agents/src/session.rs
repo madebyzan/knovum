@@ -18,7 +18,7 @@ pub fn run(
     kind: ExternalAgentKind,
     working_directory: PathBuf,
     prompt: super::prompt::AgentPrompt,
-    policy: crate::SessionPolicy,
+    policy: crate::ApprovalPolicy,
     cancellation: CancellationToken,
     on_update: AgentUpdateHandler,
     mcp_servers: Vec<McpServer>,
@@ -38,7 +38,7 @@ async fn run_session(
     kind: ExternalAgentKind,
     working_directory: PathBuf,
     prompt: super::prompt::AgentPrompt,
-    policy: crate::SessionPolicy,
+    policy: crate::ApprovalPolicy,
     cancellation: CancellationToken,
     on_update: AgentUpdateHandler,
     mcp_servers: Vec<McpServer>,
@@ -46,13 +46,17 @@ async fn run_session(
     let agent =
         super::connection::runtime(kind, &working_directory, &mcp_servers, &cancellation).await?;
     let permission_cancellation = cancellation.clone();
+    let permission_workspace = working_directory.clone();
     let client = Client.builder().on_receive_request(
         async move |request: RequestPermissionRequest, responder, _cx| {
-            responder.respond_with_result(super::policy::authorize(
+            let result = super::policy::authorize(
                 &request,
+                &permission_workspace,
                 &policy,
                 &permission_cancellation,
-            ))
+            )
+            .await;
+            responder.respond_with_result(result)
         },
         agent_client_protocol::on_receive_request!(),
     );

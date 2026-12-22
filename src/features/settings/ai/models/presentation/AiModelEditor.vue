@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 
 import { aiModelDefinitionSchema } from "../../../../../foundation/ai/schema/models";
 import type { AiModelDefinition } from "../../../../../shared/contracts/generated/ai/AiModelDefinition";
-import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ModelKind } from "../../../../../shared/contracts/generated/ai/ModelKind";
 import type { ProviderId } from "../../../../../shared/contracts/generated/ai/ProviderId";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
@@ -20,23 +20,30 @@ const props = defineProps<{
   connectionName: string;
   supportsModelListing?: boolean | undefined;
   model?: AiModelDefinition | undefined;
-  allowedCapabilities: readonly ExecutionCapability[];
+  allowedKinds: readonly ModelKind[];
   defaultPurposes?: readonly RoutingPurpose[] | undefined;
   busy: boolean;
   error?: string | undefined;
 }>();
 const emit = defineEmits<{ save: [model: AiModelDefinition]; dirty: [value: boolean] }>();
 const { t } = useI18n();
+const defaultKind = props.allowedKinds[0] ?? "chat";
 const draft = reactive<AiModelDefinition>(
-  props.model ? cloneDeep(props.model) : { id: crypto.randomUUID(), name: "", model: "", capabilities: [] },
+  props.model
+    ? cloneDeep(props.model)
+    : {
+        id: crypto.randomUUID(),
+        name: "",
+        model: "",
+        kind: defaultKind,
+        traits: defaultKind === "chat" ? ["tools"] : [],
+      },
 );
 const initial = cloneDeep(draft);
 const changed = computed(() => !isEqual(draft, initial));
 const attempted = shallowRef(false);
 const valid = computed(
-  () =>
-    aiModelDefinitionSchema.safeParse(draft).success &&
-    draft.capabilities.every((capability) => props.allowedCapabilities.includes(capability)),
+  () => aiModelDefinitionSchema.safeParse(draft).success && props.allowedKinds.includes(draft.kind),
 );
 watch(changed, (value) => emit("dirty", value), { immediate: true });
 
@@ -51,7 +58,8 @@ function save() {
     id: draft.id,
     name: draft.name.trim(),
     model: draft.model.trim(),
-    capabilities: [...draft.capabilities],
+    kind: draft.kind,
+    traits: draft.kind === "chat" ? [...draft.traits] : [],
   });
 }
 </script>
@@ -69,7 +77,7 @@ function save() {
         :connection-id="connectionId"
         :connection-base-url="connectionBaseUrl"
         :supports-model-listing="supportsModelListing"
-        :allowed-capabilities="allowedCapabilities"
+        :allowed-kinds="allowedKinds"
         :default-purposes="defaultPurposes"
         :show-errors="attempted"
         @update:model-value="Object.assign(draft, $event)"

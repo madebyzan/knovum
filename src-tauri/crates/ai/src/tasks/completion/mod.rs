@@ -72,23 +72,72 @@ pub async fn execute(
     input: TaskInput,
     cancellation: CancellationToken,
 ) -> AppResult<TaskCompletionOutput> {
-    if cancellation.is_cancelled() {
-        return Err(AppError::cancelled("AI task was cancelled"));
-    }
-    let completion = match target {
-        TaskExecutionTarget::Model(target) => {
-            executor.model(target, input, cancellation.clone()).await
+    execute_candidates(executor, vec![target], input, cancellation).await
+}
+
+/// Executes an ordered candidate chain produced by `RouteFallbackPolicy`.
+/// Only transient provider/network failures trigger failover; user cancellations and
+/// client validation/capability errors fail immediately without switching targets.
+pub async fn execute_candidates(
+    executor: &impl TaskExecutor,
+    candidates: Vec<TaskExecutionTarget>,
+    input: TaskInput,
+    cancellation: CancellationToken,
+) -> AppResult<TaskCompletionOutput> {
+    let mut last_error: Option<AppError> = None;
+    let total = candidates.len();
+    for (index, target) in candidates.into_iter().enumerate() {
+        if cancellation.is_cancelled() {
+            return Err(AppError::cancelled("AI task was cancelled"));
         }
-        TaskExecutionTarget::Agent { runtime_kind } => {
-            executor
-                .agent(runtime_kind, input, cancellation.clone())
-                .await
+        let outcome = match target {
+            TaskExecutionTarget::Model(target) => {
+                executor
+                    .model(target, input.clone(), cancellation.clone())
+                    .await
+            }
+            TaskExecutionTarget::Agent { runtime_kind } => {
+                executor
+                    .agent(runtime_kind, input.clone(), cancellation.clone())
+                    .await
+            }
+        };
+        match outcome {
+            Ok(completion) => {
+                if cancellation.is_cancelled() {
+                    return Err(AppError::cancelled("AI task was cancelled"));
+                }
+                return Ok(completion);
+            }
+            Err(error) => {
+                let has_next = index + 1 < total;
+                if has_next && is_retryable_failover_error(&error) {
+                    log::warn!(
+                        "Primary AI target failed with retryable error ({:?}); trying fallback candidate {}/{}",
+                        error.code,
+                        index + 2,
+                        total
+                    );
+                    last_error = Some(error);
+                    continue;
+                }
+                return Err(error);
+            }
         }
-    }?;
-    if cancellation.is_cancelled() {
-        return Err(AppError::cancelled("AI task was cancelled"));
     }
-    Ok(completion)
+    Err(last_error.unwrap_or_else(|| AppError::not_configured("No AI target candidates provided")))
+}
+
+fn is_retryable_failover_error(error: &AppError) -> bool {
+    use knovum_foundation::app_error::AppErrorCode;
+    matches!(
+        error.code,
+        AppErrorCode::ProviderRequestFailed
+            | AppErrorCode::RateLimited
+            | AppErrorCode::RequestTimeout
+            | AppErrorCode::TransientFailure
+            | AppErrorCode::AgentUnavailable
+    )
 }
 
 pub struct ProductExecutor<'a>(pub &'a AiRuntime);
@@ -221,6 +270,15 @@ pub async fn complete(
     execute(&ProductExecutor(app), target, input, cancellation).await
 }
 
+pub async fn complete_candidates(
+    app: &AiRuntime,
+    candidates: Vec<TaskExecutionTarget>,
+    input: TaskInput,
+    cancellation: CancellationToken,
+) -> AppResult<TaskCompletionOutput> {
+    execute_candidates(&ProductExecutor(app), candidates, input, cancellation).await
+}
+
 pub async fn complete_with_progress(
     app: &AiRuntime,
     target: TaskExecutionTarget,
@@ -231,6 +289,22 @@ pub async fn complete_with_progress(
     execute(
         &ProgressProductExecutor { app, on_progress },
         target,
+        input,
+        cancellation,
+    )
+    .await
+}
+
+pub async fn complete_candidates_with_progress(
+    app: &AiRuntime,
+    candidates: Vec<TaskExecutionTarget>,
+    input: TaskInput,
+    cancellation: CancellationToken,
+    on_progress: Option<knovum_external_agents::task::ProgressCallback>,
+) -> AppResult<TaskCompletionOutput> {
+    execute_candidates(
+        &ProgressProductExecutor { app, on_progress },
+        candidates,
         input,
         cancellation,
     )

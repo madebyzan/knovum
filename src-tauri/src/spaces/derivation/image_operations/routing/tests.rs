@@ -1,5 +1,5 @@
 use super::*;
-use knovum_ai::contracts::{ExecutionCapability, ImageAspectRatio};
+use knovum_ai::contracts::{ImageAspectRatio, ModelKind};
 use knovum_ai::models::spec::{
     catalog::{self, SnapshotModelSpec},
     ImageModelSpec,
@@ -7,7 +7,8 @@ use knovum_ai::models::spec::{
 
 fn target(provider: &str, model: &str) -> ModelExecutionTarget {
     ModelExecutionTarget {
-        capabilities: vec![ExecutionCapability::TextGeneration],
+        kind: ModelKind::Chat,
+        traits: Vec::new(),
         provider: provider.into(),
         model: model.into(),
         base_url: String::new(),
@@ -25,7 +26,8 @@ fn remote_operations_follow_the_catalogued_image_spec() {
         SnapshotModelSpec {
             provider_id: "gemini".to_owned(),
             model_pattern: "gemini-2.5-flash-image".to_owned(),
-            capabilities: vec![ExecutionCapability::ImageGeneration],
+            kind: ModelKind::Image,
+            traits: Vec::new(),
             context_window: None,
             max_output_tokens: None,
             image_spec: Some(ImageModelSpec::with_references(
@@ -38,7 +40,8 @@ fn remote_operations_follow_the_catalogued_image_spec() {
         SnapshotModelSpec {
             provider_id: "openai".to_owned(),
             model_pattern: "gpt-image-2.6".to_owned(),
-            capabilities: vec![ExecutionCapability::ImageGeneration],
+            kind: ModelKind::Image,
+            traits: Vec::new(),
             context_window: None,
             max_output_tokens: None,
             image_spec: Some(ImageModelSpec::prompt_only(ImageAspectRatio::ALL.to_vec())),

@@ -1,7 +1,7 @@
 //! Single-source ACP Desktop Agent catalog populated exclusively from verified Knovum Cloud
 //! registry snapshots (no duplicated hardcoded Rust agent tables or `builtin + overlay` merging).
 
-use std::sync::{LazyLock, RwLock};
+use std::sync::{Arc, LazyLock, RwLock};
 
 use super::{
     contracts::{is_valid_agent_id, RemoteAgentSpec},
@@ -38,7 +38,8 @@ pub(super) struct ResolvedAgent {
     pub sort_order: i32,
 }
 
-static STORE: LazyLock<RwLock<Vec<ResolvedAgent>>> = LazyLock::new(|| RwLock::new(Vec::new()));
+static STORE: LazyLock<RwLock<Arc<Vec<ResolvedAgent>>>> =
+    LazyLock::new(|| RwLock::new(Arc::new(Vec::new())));
 
 fn is_safe_executable_name(name: &str) -> bool {
     !name.is_empty()
@@ -146,21 +147,20 @@ pub fn apply_snapshot_agents(specs: Vec<RemoteAgentSpec>) -> usize {
     let mut guard = STORE
         .write()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
-    *guard = validated;
+    *guard = Arc::new(validated);
     count
 }
 
-pub(super) fn all_agents() -> Vec<ResolvedAgent> {
-    STORE
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-        .clone()
+pub(super) fn all_agents() -> Arc<Vec<ResolvedAgent>> {
+    Arc::clone(
+        &STORE
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner),
+    )
 }
 
 pub(super) fn find_agent(kind: &str) -> Option<ResolvedAgent> {
-    STORE
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
+    all_agents()
         .iter()
         .find(|agent| agent.descriptor.kind.as_str() == kind)
         .cloned()

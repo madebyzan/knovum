@@ -42,7 +42,7 @@ pub enum ArtifactFormat {
 
 pub struct ArtifactTaskRequest {
     pub kind: ExternalAgentKind,
-    pub policy: crate::SessionPolicy,
+    pub policy: crate::ApprovalPolicy,
     pub instruction: String,
     pub sources: Vec<PathBuf>,
     pub format: ArtifactFormat,

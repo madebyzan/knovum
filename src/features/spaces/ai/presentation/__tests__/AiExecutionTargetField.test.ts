@@ -31,7 +31,7 @@ vi.mock("../../../../../foundation/ai/ai-settings-navigation", () => ({
 
 const TARGET: TaskTarget = { type: "model", connectionId: "c1", modelId: "m1" };
 
-function settingsWith(models: { id: string; capabilities: string[] }[]) {
+function settingsWith(models: { id: string; kind: "chat" | "image" | "video"; traits: string[] }[]) {
   return reactive({
     connections: [
       { id: "c1", name: "Conn", enabled: true, models: models.map((m) => ({ ...m, name: m.id })) },
@@ -48,7 +48,7 @@ beforeEach(() => {
 
 describe("AiExecutionTargetField showWhenSingle", () => {
   it("hides the select when one target is configured but still syncs the default", async () => {
-    state.settings = settingsWith([{ id: "m1", capabilities: ["text-generation"] }]);
+    state.settings = settingsWith([{ id: "m1", kind: "chat", traits: [] }]);
     const target = ref<TaskTarget | undefined>();
     const wrapper = mount(AiExecutionTargetField, {
       props: { purpose: "writing", compact: true, showWhenSingle: false, modelValue: target.value },
@@ -62,8 +62,8 @@ describe("AiExecutionTargetField showWhenSingle", () => {
 
   it("shows the select when several targets are configured", async () => {
     state.settings = settingsWith([
-      { id: "m1", capabilities: ["text-generation"] },
-      { id: "m2", capabilities: ["text-generation"] },
+      { id: "m1", kind: "chat", traits: [] },
+      { id: "m2", kind: "chat", traits: [] },
     ]);
     const wrapper = mount(AiExecutionTargetField, {
       props: { purpose: "writing", compact: true, showWhenSingle: false },

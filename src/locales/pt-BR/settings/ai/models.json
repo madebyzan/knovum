@@ -6,18 +6,9 @@
   },
   "duplicateIdentifier": "Este identificador de modelo já foi adicionado a esta conexão",
   "capabilities": {
-    "label": "Recursos suportados",
-    "required": "Selecione pelo menos um recurso",
-    "text": "Geração de texto",
-    "vision": "Compreensão visual",
-    "image": "Geração de imagem",
-    "video": "Geração de vídeo",
     "matchCatalog": "Usar o catálogo",
     "notInCatalog": "O catálogo não inclui {capabilities}; as chamadas podem falhar.",
-    "notInCatalogHint": "O catálogo indica que este modelo não oferece este recurso.",
-    "releasesDefaults": "Ao salvar, o modelo padrão de {purposes} será removido.",
-    "embedding": "Embedding",
-    "toolCalling": "Chamada de ferramentas"
+    "releasesDefaults": "Ao salvar, o modelo padrão de {purposes} será removido."
   },
   "spec": {
     "title": "Especificações do modelo",
@@ -58,5 +49,17 @@
     "replacementLabel": "Reatribuir rotas afetadas",
     "clearSlots": "Limpar rotas afetadas",
     "confirmAction": "Reatribuir e excluir"
+  },
+  "kinds": {
+    "label": "Tipo de modelo",
+    "chat": "Chat",
+    "image": "Imagem",
+    "video": "Vídeo"
+  },
+  "traits": {
+    "label": "Recursos de chat",
+    "tools": "Ferramentas",
+    "vision": "Visão",
+    "reasoning": "Raciocínio"
   }
 }

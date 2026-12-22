@@ -25,7 +25,8 @@ export function finalizeAiConnectionDraft(draft: AiConnectionSettings): AiConnec
       id: model.id,
       name: model.name.trim(),
       model: model.model.trim(),
-      capabilities: [...model.capabilities],
+      kind: model.kind,
+      traits: model.kind === "chat" ? [...model.traits] : [],
     })),
   };
 }

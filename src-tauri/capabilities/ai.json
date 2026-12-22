@@ -14,6 +14,7 @@
     "ai:allow-sync-remote-registry",
     "ai:allow-fetch-provider-models",
     "ai:allow-probe-provider-connection",
+    "ai:allow-respond-agent-approval",
     "ai:allow-get-token-usage-report",
     "ai:allow-prepare-narration-script-stream",
     "ai:allow-transform-editor-text-stream",

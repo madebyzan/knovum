@@ -6,18 +6,9 @@
   },
   "duplicateIdentifier": "此连接中已添加该模型标识",
   "capabilities": {
-    "label": "支持的能力",
-    "required": "至少选择一项能力",
-    "text": "文本生成",
-    "vision": "视觉理解",
-    "image": "图片生成",
-    "video": "视频生成",
     "matchCatalog": "按目录设置",
     "notInCatalog": "目录未收录{capabilities}，调用可能失败。",
-    "notInCatalogHint": "目录显示此模型不支持该能力。",
-    "releasesDefaults": "保存后将解除以下任务的默认模型：{purposes}。",
-    "embedding": "向量嵌入",
-    "toolCalling": "工具调用"
+    "releasesDefaults": "保存后将解除以下任务的默认模型：{purposes}。"
   },
   "spec": {
     "title": "模型规格",
@@ -58,5 +49,17 @@
     "replacementLabel": "将受影响槽位改绑到",
     "clearSlots": "清空受影响的槽位",
     "confirmAction": "改绑并删除"
+  },
+  "kinds": {
+    "label": "模型类型",
+    "chat": "对话",
+    "image": "图像",
+    "video": "视频"
+  },
+  "traits": {
+    "label": "对话特性",
+    "tools": "工具调用",
+    "vision": "视觉理解",
+    "reasoning": "深度思考"
   }
 }

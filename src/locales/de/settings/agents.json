@@ -38,19 +38,32 @@
   },
   "policy": {
     "permissions": {
-      "label": "Ausführungsberechtigung",
-      "description": "Steuert, wie Datei- und Werkzeugaktionen dieses Agents autorisiert werden.",
-      "ask": "Jedes Mal fragen",
-      "workspaceScoped": "Auf Arbeitsbereich begrenzt",
-      "readOnly": "Nur lesen"
+      "label": "Freigabemodus",
+      "description": "Legt fest, wann vor Dateiänderungen oder Befehlen um Bestätigung gebeten wird.",
+      "readOnly": "Nur Lesen",
+      "readOnlyDesc": "Vor jeder Bearbeitung, Schreibaktion oder Befehlsausführung fragen.",
+      "workspaceAuto": "Arbeitsbereich automatisch",
+      "workspaceAutoDesc": "Bearbeitungen im aktuellen Space automatisch freigeben; Befehle und externe Pfade bestätigen.",
+      "fullAccess": "Vollzugriff",
+      "fullAccessDesc": "Alle Aktionen ohne Rückfrage automatisch freigeben (hohes Risiko)."
     },
-    "taintDowngrade": {
-      "label": "Bei nicht vertrauenswürdigen Eingaben herabstufen",
-      "description": "Wechselt automatisch auf Nur-Lesen, sobald externe Web- oder Dateiinhalte eingehen."
-    },
-    "mediaDelegation": {
-      "label": "Deklarierte Medien-Delegation",
-      "description": "Nur explizit aktivierte Fähigkeiten erscheinen in Bild- oder Video-Routing-Slots."
+    "deliverables": {
+      "label": "Medien-Ausgaben",
+      "description": "Aktivieren, wenn dieser Agent über Tools oder MCP Bilder oder Videos erzeugen kann."
     }
+  },
+  "builtin": {
+    "title": "Knovum Integrierter Agent",
+    "description": "Angetrieben durch dein konfiguriertes Chat-Modell mit Werkzeugen und Space-Kontext."
+  },
+  "external": {
+    "title": "Externe Desktop-Agents",
+    "description": "Nutze bereits installierte und angemeldete AI-Agents (ohne eigenen API-Schlüssel)."
+  },
+  "approvalPrompt": {
+    "title": "{agent} bittet um Freigabe",
+    "description": "Prüfe die angeforderte Aktion, bevor der Agent fortfährt.",
+    "allowOnce": "Einmal erlauben",
+    "reject": "Ablehnen"
   }
 }

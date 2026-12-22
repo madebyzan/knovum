@@ -19,9 +19,9 @@ mod updates;
 
 pub use catalog::apply_snapshot_agents;
 pub use contracts::{
-    is_valid_agent_id, ExternalAgentCapability, ExternalAgentConnectionKind,
-    ExternalAgentDescriptor, ExternalAgentHelp, ExternalAgentInstallation, ExternalAgentKind,
-    ExternalAgentPermissionPolicy, RemoteAgentSpec, SandboxStatus, TaintLevel,
+    is_valid_agent_id, AgentApprovalDecision, AgentApprovalMode, AgentApprovalRequest,
+    ArtifactDeliverable, ExternalAgentConnectionKind, ExternalAgentDescriptor, ExternalAgentHelp,
+    ExternalAgentInstallation, ExternalAgentKind, RemoteAgentSpec, SandboxStatus,
 };
 pub use discovery::detect_external_agent_installations;
-pub use policy::SessionPolicy;
+pub use policy::{ApprovalHandler, ApprovalPolicy};

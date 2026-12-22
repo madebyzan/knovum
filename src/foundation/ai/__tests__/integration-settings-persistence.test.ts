@@ -96,6 +96,7 @@ it("loads v2 routing preferences and commits updates atomically with validation"
   const canonical = {
     connections: [],
     desktopAgents: [codex],
+    builtinAgent: { approvalMode: "workspace_auto" },
     defaults: {
       defaultTarget: { type: "agent", runtimeKind: "codex" },
       writing: null,

@@ -1,13 +1,13 @@
-//! Single-source model capability and token-limit catalog populated from verified Knovum Cloud
-//! registry snapshots. Unlisted models inherit their provider's protocol capabilities cleanly.
+//! Single-source model species, traits, and token-limit catalog populated from verified Knovum Cloud
+//! registry snapshots. Unlisted models derive default protocol shape from their provider's wire protocols.
 
-use std::sync::{LazyLock, RwLock};
+use std::sync::{Arc, LazyLock, RwLock};
 
 use serde::Deserialize;
 
 use crate::{
     contracts::{
-        ExecutionCapability, ImageAspectRatio, ImageInputMode, ProviderId, VideoAspectRatio,
+        ChatModelTrait, ImageAspectRatio, ImageInputMode, ModelKind, ProviderId, VideoAspectRatio,
         VideoInputMode,
     },
     models::{
@@ -24,7 +24,9 @@ pub struct SnapshotModelSpec {
     pub provider_id: String,
     pub model_pattern: String,
     #[serde(default)]
-    pub capabilities: Vec<ExecutionCapability>,
+    pub kind: ModelKind,
+    #[serde(default)]
+    pub traits: Vec<ChatModelTrait>,
     #[serde(default)]
     pub context_window: Option<u32>,
     #[serde(default)]
@@ -43,16 +45,16 @@ struct CatalogEntry {
     profile: Option<ModelProfile>,
 }
 
-static STORE: LazyLock<RwLock<Vec<CatalogEntry>>> = LazyLock::new(|| RwLock::new(Vec::new()));
+static STORE: LazyLock<RwLock<Arc<Vec<CatalogEntry>>>> =
+    LazyLock::new(|| RwLock::new(Arc::new(Vec::new())));
 
 fn validate_model(entry: SnapshotModelSpec) -> Option<CatalogEntry> {
     ProviderId::parse(&entry.provider_id).ok()?;
     let pattern = entry.model_pattern.trim();
-    if pattern.is_empty()
-        || pattern.len() > 160
-        || entry.capabilities.is_empty()
-        || entry.capabilities.contains(&ExecutionCapability::Embedding)
-    {
+    if pattern.is_empty() || pattern.len() > 160 {
+        return None;
+    }
+    if entry.kind != ModelKind::Chat && !entry.traits.is_empty() {
         return None;
     }
     let profile = (entry.context_window.is_some() || entry.max_output_tokens.is_some()).then_some(
@@ -65,9 +67,14 @@ fn validate_model(entry: SnapshotModelSpec) -> Option<CatalogEntry> {
         provider_id: entry.provider_id,
         pattern: pattern.to_owned(),
         spec: ModelSpec {
-            capabilities: entry.capabilities,
-            image: entry.image_spec,
-            video: entry.video_spec,
+            kind: entry.kind,
+            traits: entry.traits,
+            image: (entry.kind == ModelKind::Image)
+                .then_some(entry.image_spec)
+                .flatten(),
+            video: (entry.kind == ModelKind::Video)
+                .then_some(entry.video_spec)
+                .flatten(),
             provenance: ModelSpecProvenance::Catalog,
         },
         profile,
@@ -81,14 +88,20 @@ pub fn apply_snapshot_models(specs: Vec<SnapshotModelSpec>) -> usize {
     let mut guard = STORE
         .write()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
-    *guard = validated;
+    *guard = Arc::new(validated);
     count
 }
 
+fn snapshot() -> Arc<Vec<CatalogEntry>> {
+    Arc::clone(
+        &STORE
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner),
+    )
+}
+
 fn find_entry(provider: &str, model: &str) -> Option<CatalogEntry> {
-    STORE
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
+    snapshot()
         .iter()
         .filter(|entry| entry.provider_id == provider && covers(&entry.pattern, model))
         .max_by_key(|entry| entry.pattern.len())
@@ -99,17 +112,31 @@ pub(super) fn spec(provider: &str, model: &str) -> ModelSpec {
     if let Some(entry) = find_entry(provider, model) {
         return entry.spec;
     }
-    let capabilities = registry::capabilities(provider);
-    let image = capabilities
-        .contains(&ExecutionCapability::ImageGeneration)
+    let supported = registry::supported_model_kinds(provider);
+    let kind = if supported.contains(&ModelKind::Chat) {
+        ModelKind::Chat
+    } else if supported.contains(&ModelKind::Image) {
+        ModelKind::Image
+    } else if supported.contains(&ModelKind::Video) {
+        ModelKind::Video
+    } else {
+        ModelKind::Chat
+    };
+    let traits = if kind == ModelKind::Chat {
+        vec![ChatModelTrait::Tools, ChatModelTrait::Vision]
+    } else {
+        Vec::new()
+    };
+    let image = supported
+        .contains(&ModelKind::Image)
         .then(|| ImageModelSpec {
             input_modes: vec![ImageInputMode::TextToImage],
             aspect_ratios: ImageAspectRatio::ALL.to_vec(),
             max_reference_images: 0,
             max_bytes_per_image: 0,
         });
-    let video = capabilities
-        .contains(&ExecutionCapability::VideoGeneration)
+    let video = supported
+        .contains(&ModelKind::Video)
         .then(|| VideoModelSpec {
             input_modes: vec![VideoInputMode::TextToVideo],
             aspect_ratios: VideoAspectRatio::ALL.to_vec(),
@@ -118,7 +145,8 @@ pub(super) fn spec(provider: &str, model: &str) -> ModelSpec {
             max_bytes_per_image: 0,
         });
     ModelSpec {
-        capabilities,
+        kind,
+        traits,
         image,
         video,
         provenance: ModelSpecProvenance::Protocol,
@@ -130,9 +158,7 @@ pub fn profile(provider: &str, model: &str) -> Option<ModelProfile> {
 }
 
 pub fn catalogued() -> Vec<(String, String, ModelSpec)> {
-    STORE
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
+    snapshot()
         .iter()
         .map(|entry| {
             (

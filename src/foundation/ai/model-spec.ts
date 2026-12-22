@@ -7,9 +7,10 @@ import type { ModelSpec } from "../../shared/contracts/generated/ai/ModelSpec";
 import type { ProviderId } from "../../shared/contracts/generated/ai/ProviderId";
 import type { VideoModelSpec } from "../../shared/contracts/generated/ai/VideoModelSpec";
 import {
-  executionCapabilities,
+  chatModelTraits,
   imageAspectRatios,
   imageInputModes,
+  modelKinds,
   modelSpecProvenances,
   videoAspectRatios,
   videoInputModes,
@@ -37,7 +38,8 @@ const videoModelSpecSchema: z.ZodType<VideoModelSpec> = z
 
 const modelSpecSchema: z.ZodType<ModelSpec> = z
   .object({
-    capabilities: z.array(z.enum(executionCapabilities)),
+    kind: z.enum(modelKinds),
+    traits: z.array(z.enum(chatModelTraits)),
     image: imageModelSpecSchema.nullable(),
     video: videoModelSpecSchema.nullable(),
     provenance: z.enum(modelSpecProvenances),

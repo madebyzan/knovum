@@ -83,72 +83,44 @@ pub fn export(project_root: &Path) -> Result<(), String> {
 
 fn export_tauri_events(core_output: &Path) -> Result<(), String> {
     use crate::foundation::tauri_events as ev;
-    let source = format!(
-        concat!(
-            "// Generated from Rust contracts. Do not edit.\n",
-            "import type {{ DictationSnapshot }} from \"../dictation/DictationSnapshot\";\n",
-            "import type {{ LocalGatewayChangeEvent }} from \"../settings/LocalGatewayChangeEvent\";\n",
-            "import type {{ EnrichmentJobUpdate }} from \"../spaces/EnrichmentJobUpdate\";\n",
-            "import type {{ AppExitRequest }} from \"./AppExitRequest\";\n",
-            "import type {{ DesktopNotificationAlert }} from \"./DesktopNotificationAlert\";\n",
-            "import type {{ DesktopNotificationTarget }} from \"./DesktopNotificationTarget\";\n",
-            "import type {{ QuickCaptureNavigatePayload }} from \"./QuickCaptureNavigatePayload\";\n",
-            "import type {{ QuickCaptureOpenedPayload }} from \"./QuickCaptureOpenedPayload\";\n",
-            "import type {{ UpdateSnapshot }} from \"./UpdateSnapshot\";\n\n",
-            "export const tauriEvents = {{\n",
-            "  commandsRun: {:?},\n",
-            "  enrichmentUpdated: {:?},\n",
-            "  enrichmentFailed: {:?},\n",
-            "  dictationState: {:?},\n",
-            "  appExitRequested: {:?},\n",
-            "  updaterState: {:?},\n",
-            "  spacesExternalChanged: {:?},\n",
-            "  localGatewayChanged: {:?},\n",
-            "  quickCaptureOpened: {:?},\n",
-            "  quickCaptureNavigate: {:?},\n",
-            "  notificationNavigate: {:?},\n",
-            "  notificationAlert: {:?},\n",
-            "}} as const;\n\n",
-            "export interface TauriEventMap {{\n",
-            "  {:?}: string;\n",
-            "  {:?}: EnrichmentJobUpdate;\n",
-            "  {:?}: string;\n",
-            "  {:?}: DictationSnapshot;\n",
-            "  {:?}: AppExitRequest;\n",
-            "  {:?}: UpdateSnapshot;\n",
-            "  {:?}: string;\n",
-            "  {:?}: LocalGatewayChangeEvent;\n",
-            "  {:?}: QuickCaptureOpenedPayload;\n",
-            "  {:?}: QuickCaptureNavigatePayload;\n",
-            "  {:?}: DesktopNotificationTarget;\n",
-            "  {:?}: DesktopNotificationAlert;\n",
-            "}}\n",
-        ),
-        ev::COMMANDS_RUN,
-        ev::ENRICHMENT_UPDATED,
-        ev::ENRICHMENT_FAILED,
-        ev::DICTATION_STATE,
-        ev::APP_EXIT_REQUESTED,
-        ev::UPDATER_STATE,
-        ev::SPACES_EXTERNAL_CHANGED,
-        ev::LOCAL_GATEWAY_CHANGED,
-        ev::QUICK_CAPTURE_OPENED,
-        ev::QUICK_CAPTURE_NAVIGATE,
-        ev::NOTIFICATION_NAVIGATE,
-        ev::NOTIFICATION_ALERT,
-        ev::COMMANDS_RUN,
-        ev::ENRICHMENT_UPDATED,
-        ev::ENRICHMENT_FAILED,
-        ev::DICTATION_STATE,
-        ev::APP_EXIT_REQUESTED,
-        ev::UPDATER_STATE,
-        ev::SPACES_EXTERNAL_CHANGED,
-        ev::LOCAL_GATEWAY_CHANGED,
-        ev::QUICK_CAPTURE_OPENED,
-        ev::QUICK_CAPTURE_NAVIGATE,
-        ev::NOTIFICATION_NAVIGATE,
-        ev::NOTIFICATION_ALERT,
-    );
+    const EVENTS: &[(&str, &str, &str)] = &[
+        ("commandsRun", ev::COMMANDS_RUN, "string"),
+        ("enrichmentUpdated", ev::ENRICHMENT_UPDATED, "EnrichmentJobUpdate"),
+        ("enrichmentFailed", ev::ENRICHMENT_FAILED, "string"),
+        ("dictationState", ev::DICTATION_STATE, "DictationSnapshot"),
+        ("appExitRequested", ev::APP_EXIT_REQUESTED, "AppExitRequest"),
+        ("updaterState", ev::UPDATER_STATE, "UpdateSnapshot"),
+        ("spacesExternalChanged", ev::SPACES_EXTERNAL_CHANGED, "string"),
+        ("localGatewayChanged", ev::LOCAL_GATEWAY_CHANGED, "LocalGatewayChangeEvent"),
+        ("quickCaptureOpened", ev::QUICK_CAPTURE_OPENED, "QuickCaptureOpenedPayload"),
+        ("quickCaptureNavigate", ev::QUICK_CAPTURE_NAVIGATE, "QuickCaptureNavigatePayload"),
+        ("notificationNavigate", ev::NOTIFICATION_NAVIGATE, "DesktopNotificationTarget"),
+        ("notificationAlert", ev::NOTIFICATION_ALERT, "DesktopNotificationAlert"),
+        ("agentApprovalRequested", ev::AGENT_APPROVAL_REQUESTED, "AgentApprovalRequest"),
+        ("agentApprovalResolved", ev::AGENT_APPROVAL_RESOLVED, "string"),
+    ];
+    let mut source = String::from(concat!(
+        "// Generated from Rust contracts. Do not edit.\n",
+        "import type { AgentApprovalRequest } from \"../ai/AgentApprovalRequest\";\n",
+        "import type { DictationSnapshot } from \"../dictation/DictationSnapshot\";\n",
+        "import type { LocalGatewayChangeEvent } from \"../settings/LocalGatewayChangeEvent\";\n",
+        "import type { EnrichmentJobUpdate } from \"../spaces/EnrichmentJobUpdate\";\n",
+        "import type { AppExitRequest } from \"./AppExitRequest\";\n",
+        "import type { DesktopNotificationAlert } from \"./DesktopNotificationAlert\";\n",
+        "import type { DesktopNotificationTarget } from \"./DesktopNotificationTarget\";\n",
+        "import type { QuickCaptureNavigatePayload } from \"./QuickCaptureNavigatePayload\";\n",
+        "import type { QuickCaptureOpenedPayload } from \"./QuickCaptureOpenedPayload\";\n",
+        "import type { UpdateSnapshot } from \"./UpdateSnapshot\";\n\n",
+        "export const tauriEvents = {\n",
+    ));
+    for (key, channel, _) in EVENTS {
+        source.push_str(&format!("  {key}: {channel:?},\n"));
+    }
+    source.push_str("} as const;\n\nexport interface TauriEventMap {\n");
+    for (_, channel, payload_type) in EVENTS {
+        source.push_str(&format!("  {channel:?}: {payload_type};\n"));
+    }
+    source.push_str("}\n");
     std::fs::write(core_output.join("tauri-events.ts"), source).map_err(io_error)
 }
 
@@ -218,6 +190,26 @@ fn export_runtime_values(output: &Path) -> Result<(), String> {
         (
             "executionCapabilities",
             schema_for!(knovum_ai::contracts::ExecutionCapability),
+        ),
+        (
+            "modelKinds",
+            schema_for!(knovum_ai::contracts::ModelKind),
+        ),
+        (
+            "chatModelTraits",
+            schema_for!(knovum_ai::contracts::ChatModelTrait),
+        ),
+        (
+            "privacyTiers",
+            schema_for!(knovum_ai::contracts::PrivacyTier),
+        ),
+        (
+            "agentApprovalModes",
+            schema_for!(knovum_external_agents::AgentApprovalMode),
+        ),
+        (
+            "artifactDeliverables",
+            schema_for!(knovum_external_agents::ArtifactDeliverable),
         ),
         (
             "modelSpecProvenances",

@@ -109,10 +109,7 @@ async fn deliver(
     target: &ModelExecutionTarget,
     media: &mut Vec<AgentContentPart>,
 ) -> Result<(), String> {
-    if !target
-        .capabilities
-        .contains(&ExecutionCapability::VisionUnderstanding)
-    {
+    if !target.supports(ExecutionCapability::VisionUnderstanding) {
         return Err("The frozen model does not support image input".to_owned());
     }
     let bytes = base64::engine::general_purpose::STANDARD

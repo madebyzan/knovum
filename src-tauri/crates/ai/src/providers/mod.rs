@@ -34,7 +34,7 @@ use together::TogetherProvider;
 use zhipu::ZhipuProvider;
 
 use crate::{
-    contracts::{AiProvider, ExecutionCapability},
+    contracts::AiProvider,
     registry::{self, MediaDriver},
 };
 
@@ -58,16 +58,9 @@ pub fn resolve_provider(provider_id: &str) -> &'static dyn AiProvider {
     static DOUBAO: LazyLock<DoubaoProvider> = LazyLock::new(DoubaoProvider::new);
     static MINIMAX: LazyLock<MiniMaxProvider> = LazyLock::new(MiniMaxProvider::new);
 
-    let capabilities = registry::capabilities(provider_id);
     match registry::media_driver(provider_id) {
         MediaDriver::None => &NO_MEDIA,
-        MediaDriver::OpenAi => {
-            if capabilities.contains(&ExecutionCapability::ImageGeneration) {
-                &*OPENAI
-            } else {
-                &NO_MEDIA
-            }
-        }
+        MediaDriver::OpenAi => &*OPENAI,
         MediaDriver::OpenRouter => &*OPENROUTER,
         MediaDriver::Gemini => &*GEMINI,
         MediaDriver::DashScope => &*DASHSCOPE,

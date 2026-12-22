@@ -29,7 +29,8 @@ const model: AiModelDefinition = {
   id: "model",
   model: "remote",
   name: "Model",
-  capabilities: ["text-generation", "tool-calling"],
+  kind: "chat",
+  traits: ["tools"],
 };
 
 beforeEach(() => {
@@ -62,11 +63,11 @@ it("persists a model edit, auto-assigns defaultTarget when unset, and preserves 
 });
 
 it("releases a task default the edited model can no longer serve", async () => {
-  const imageTarget = { type: "model" as const, connectionId: "connection", modelId: "model" };
-  state.settings.defaults.imageGeneration = { ...imageTarget };
+  const target = { type: "model" as const, connectionId: "connection", modelId: "model" };
+  state.settings.defaults.agent = { ...target };
 
-  await saveAiConnectionModel("connection", { ...model, capabilities: ["text-generation"] });
-  expect(state.settings.defaults.imageGeneration).toBeNull();
+  await saveAiConnectionModel("connection", { ...model, traits: [] });
+  expect(state.settings.defaults.agent).toBeNull();
 });
 
 it("atomically rebinds impacted routing slots before deleting a model", async () => {
@@ -74,7 +75,8 @@ it("atomically rebinds impacted routing slots before deleting a model", async ()
     id: "backup",
     model: "backup-model",
     name: "Backup",
-    capabilities: ["text-generation", "tool-calling"],
+    kind: "chat",
+    traits: ["tools"],
   };
   state.settings.connections[0]!.models.push(backup);
   state.settings.defaults.defaultTarget = { type: "model", connectionId: "connection", modelId: "model" };

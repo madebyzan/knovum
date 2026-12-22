@@ -3,10 +3,17 @@ import { z } from "zod";
 import type { AiConnectionSettings } from "../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { AiModelDefinition } from "../../../shared/contracts/generated/ai/AiModelDefinition";
 import type { AiRoutingDefaults } from "../../../shared/contracts/generated/ai/AiRoutingDefaults";
+import type { BuiltinAgentSettings } from "../../../shared/contracts/generated/ai/BuiltinAgentSettings";
+import type { ChatModelTrait } from "../../../shared/contracts/generated/ai/ChatModelTrait";
+import type { ModelKind } from "../../../shared/contracts/generated/ai/ModelKind";
 import type { RouteFallbackPolicy } from "../../../shared/contracts/generated/ai/RouteFallbackPolicy";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
-import { executionCapabilities } from "../../../shared/contracts/generated/core/contract-values";
-import { externalAgentKindSchema } from "./external-agents";
+import {
+  chatModelTraits,
+  executionCapabilities,
+  modelKinds,
+} from "../../../shared/contracts/generated/core/contract-values";
+import { agentApprovalModeSchema, externalAgentKindSchema } from "./external-agents";
 
 const PROVIDER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/u;
 
@@ -18,6 +25,8 @@ export const aiProviderIdSchema = z
   .regex(PROVIDER_ID_PATTERN, "Invalid AI provider identifier");
 
 export const aiCapabilitySchema = z.enum(executionCapabilities);
+export const aiModelKindSchema: z.ZodType<ModelKind> = z.enum(modelKinds);
+export const aiChatModelTraitSchema: z.ZodType<ChatModelTrait> = z.enum(chatModelTraits);
 const INVALID_PROVIDER_URL = "Invalid AI provider URL";
 
 export const aiConnectionBaseUrlSchema = z
@@ -45,9 +54,25 @@ export const aiModelDefinitionSchema = z
     id: z.string().trim().min(1),
     name: z.string().trim().min(1),
     model: z.string().trim().min(1),
-    capabilities: z.array(aiCapabilitySchema).min(1),
+    kind: aiModelKindSchema.default("chat"),
+    traits: z.array(aiChatModelTraitSchema).default([]),
   })
-  .strict() satisfies z.ZodType<AiModelDefinition>;
+  .strict()
+  .superRefine((model, context) => {
+    if (model.kind !== "chat" && model.traits.length > 0) {
+      context.addIssue({
+        code: "custom",
+        path: ["traits"],
+        message: "Only chat models may declare vision, tools, or reasoning traits",
+      });
+    }
+  }) satisfies z.ZodType<AiModelDefinition>;
+
+export const builtinAgentSettingsSchema: z.ZodType<BuiltinAgentSettings> = z
+  .object({
+    approvalMode: agentApprovalModeSchema.default("workspace_auto"),
+  })
+  .strict();
 
 export const aiConnectionSettingsSchema = z
   .object({

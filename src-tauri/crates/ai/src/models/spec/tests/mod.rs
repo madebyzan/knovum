@@ -1,6 +1,6 @@
 use crate::contracts::{
-    ChatModelProtocol, ExecutionCapability, ImageAspectRatio, ImageInputMode, PrivacyTier,
-    VideoAspectRatio, VideoInputMode,
+    ChatModelProtocol, ImageAspectRatio, ImageInputMode, ModelKind, PrivacyTier, VideoAspectRatio,
+    VideoInputMode,
 };
 use crate::models::spec::{
     catalog::{self, SnapshotModelSpec},
@@ -16,15 +16,9 @@ fn install_sample_catalog() {
             chat_protocol: Some(ChatModelProtocol::Gemini),
             media_protocol: Some(registry::MediaDriver::Gemini),
             image_reference_protocol: None,
+            supported_model_kinds: vec![ModelKind::Chat, ModelKind::Image, ModelKind::Video],
             default_base_url: "https://generativelanguage.googleapis.com/v1beta/".to_owned(),
             endpoint_presets: Vec::new(),
-            capabilities: vec![
-                ExecutionCapability::TextGeneration,
-                ExecutionCapability::ToolCalling,
-                ExecutionCapability::VisionUnderstanding,
-                ExecutionCapability::ImageGeneration,
-                ExecutionCapability::VideoGeneration,
-            ],
             supports_model_listing: true,
             is_local: false,
             sort_order: 10,
@@ -35,13 +29,9 @@ fn install_sample_catalog() {
             chat_protocol: Some(ChatModelProtocol::Anthropic),
             media_protocol: None,
             image_reference_protocol: None,
+            supported_model_kinds: vec![ModelKind::Chat],
             default_base_url: "https://api.anthropic.com/".to_owned(),
             endpoint_presets: Vec::new(),
-            capabilities: vec![
-                ExecutionCapability::TextGeneration,
-                ExecutionCapability::ToolCalling,
-                ExecutionCapability::VisionUnderstanding,
-            ],
             supports_model_listing: true,
             is_local: false,
             sort_order: 20,
@@ -51,7 +41,8 @@ fn install_sample_catalog() {
         SnapshotModelSpec {
             provider_id: "gemini".to_owned(),
             model_pattern: "gemini-2.5-flash-image".to_owned(),
-            capabilities: vec![ExecutionCapability::ImageGeneration],
+            kind: ModelKind::Image,
+            traits: Vec::new(),
             context_window: None,
             max_output_tokens: None,
             image_spec: Some(ImageModelSpec::with_references(
@@ -64,7 +55,8 @@ fn install_sample_catalog() {
         SnapshotModelSpec {
             provider_id: "gemini".to_owned(),
             model_pattern: "veo-3.0".to_owned(),
-            capabilities: vec![ExecutionCapability::VideoGeneration],
+            kind: ModelKind::Video,
+            traits: Vec::new(),
             context_window: None,
             max_output_tokens: None,
             image_spec: None,
@@ -100,6 +92,7 @@ fn snapshot_catalog_matches_dated_variants_and_falls_back_to_provider_protocol()
     let family = catalog::spec("gemini", "gemini-2.5-flash-image");
     assert_eq!(dated, family);
     assert_eq!(dated.provenance, ModelSpecProvenance::Catalog);
+    assert_eq!(dated.kind, ModelKind::Image);
     assert_eq!(dated.image.map(|image| image.max_reference_images), Some(3));
 
     let unlisted_media = catalog::spec("gemini", "unlisted-model");
@@ -118,7 +111,8 @@ fn snapshot_catalog_matches_dated_variants_and_falls_back_to_provider_protocol()
         base_url: "https://generativelanguage.googleapis.com/v1beta/".into(),
         temperature: 0.2,
         secret_key: "integrations.ai.connections.test.api-key".into(),
-        capabilities: vec![ExecutionCapability::VideoGeneration],
+        kind: ModelKind::Video,
+        traits: Vec::new(),
         privacy_tier: PrivacyTier::Standard,
     };
     let resolved = crate::models::spec::of_target(&target).expect("known target resolves");

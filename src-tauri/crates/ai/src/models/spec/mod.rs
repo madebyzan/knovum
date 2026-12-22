@@ -1,14 +1,4 @@
 //! What a model can be asked to do, and what it accepts while doing it.
-//!
-//! A capability says a model generates video; it does not say whether that
-//! model takes a last frame, how long it can run, or how many references it
-//! reads. Those are facts a vendor publishes, so Knovum keeps them in one
-//! catalog instead of letting each adapter, each settings page and each caller
-//! guess them separately.
-//!
-//! The catalog is the authority for the models it lists. A model it does not
-//! list is served by its provider's API shape, which is a weaker claim, and the
-//! spec says which of the two it came from wherever it is shown.
 
 pub mod catalog;
 mod image;
@@ -19,13 +9,9 @@ pub use video::{VideoDuration, VideoModelSpec};
 
 use serde::Serialize;
 
-use crate::contracts::{ExecutionCapability, ModelExecutionTarget};
+use crate::contracts::{ChatModelTrait, ModelExecutionTarget, ModelKind};
 use knovum_foundation::app_error::AppResult;
 
-/// Where a model's spec came from: `Catalog` is verified against the vendor's
-/// published API documentation, while `Protocol` means the model is not in the
-/// catalog and only what the provider's API shape accepts is known, which is a
-/// weaker claim the product shows as such.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, schemars::JsonSchema, ts_rs::TS)]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "snake_case")]
@@ -34,15 +20,13 @@ pub enum ModelSpecProvenance {
     Protocol,
 }
 
-/// One model's execution contract: what it does, and what each thing it does
-/// accepts.
+/// One model's execution contract: its mutually exclusive species (`kind`), chat traits, and media limits.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct ModelSpec {
-    /// The capabilities this model is documented to have. Adding a model to a
-    /// connection starts from these instead of from a guess.
-    pub capabilities: Vec<ExecutionCapability>,
+    pub kind: ModelKind,
+    pub traits: Vec<ChatModelTrait>,
     pub image: Option<ImageModelSpec>,
     pub video: Option<VideoModelSpec>,
     pub provenance: ModelSpecProvenance,
@@ -50,32 +34,32 @@ pub struct ModelSpec {
 
 impl ModelSpec {
     pub fn catalog(
-        capabilities: &'static [ExecutionCapability],
+        kind: ModelKind,
+        traits: &'static [ChatModelTrait],
         image: Option<ImageModelSpec>,
         video: Option<VideoModelSpec>,
     ) -> Self {
-        Self::new(capabilities, image, video, ModelSpecProvenance::Catalog)
+        Self {
+            kind,
+            traits: traits.to_vec(),
+            image,
+            video,
+            provenance: ModelSpecProvenance::Catalog,
+        }
     }
 
     pub fn protocol(
-        capabilities: &'static [ExecutionCapability],
+        kind: ModelKind,
+        traits: &'static [ChatModelTrait],
         image: Option<ImageModelSpec>,
         video: Option<VideoModelSpec>,
-    ) -> Self {
-        Self::new(capabilities, image, video, ModelSpecProvenance::Protocol)
-    }
-
-    fn new(
-        capabilities: &'static [ExecutionCapability],
-        image: Option<ImageModelSpec>,
-        video: Option<VideoModelSpec>,
-        provenance: ModelSpecProvenance,
     ) -> Self {
         Self {
-            capabilities: capabilities.to_vec(),
+            kind,
+            traits: traits.to_vec(),
             image,
             video,
-            provenance,
+            provenance: ModelSpecProvenance::Protocol,
         }
     }
 }

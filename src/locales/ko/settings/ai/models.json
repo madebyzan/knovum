@@ -6,18 +6,9 @@
   },
   "duplicateIdentifier": "이 모델 식별자는 이미 이 연결에 추가되었습니다.",
   "capabilities": {
-    "label": "지원되는 기능",
-    "required": "기능을 하나 이상 선택하세요.",
-    "text": "텍스트 생성",
-    "vision": "시각적 이해",
-    "image": "이미지 생성",
-    "video": "비디오 생성",
     "matchCatalog": "카탈로그에 맞추기",
     "notInCatalog": "카탈로그에 {capabilities}이(가) 없어 호출이 실패할 수 있습니다.",
-    "notInCatalogHint": "카탈로그에 따르면 이 모델은 이 기능을 지원하지 않습니다.",
-    "releasesDefaults": "저장하면 {purposes}의 기본 모델이 해제됩니다.",
-    "embedding": "임베딩",
-    "toolCalling": "도구 호출"
+    "releasesDefaults": "저장하면 {purposes}의 기본 모델이 해제됩니다."
   },
   "spec": {
     "title": "모델 사양",
@@ -58,5 +49,17 @@
     "replacementLabel": "영향받는 슬롯 재할당",
     "clearSlots": "영향받는 슬롯 비우기",
     "confirmAction": "재할당 후 삭제"
+  },
+  "kinds": {
+    "label": "모델 유형",
+    "chat": "채팅",
+    "image": "이미지",
+    "video": "비디오"
+  },
+  "traits": {
+    "label": "채팅 특성",
+    "tools": "도구",
+    "vision": "비전",
+    "reasoning": "추론"
   }
 }

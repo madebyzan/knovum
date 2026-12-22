@@ -1,4 +1,4 @@
-//! Policy-driven AI route resolution with strict fallback protection.
+//! Policy-driven AI route resolution with strict fallback protection and runtime failover chain.
 
 use crate::{
     contracts::{
@@ -24,6 +24,62 @@ pub fn candidate_chain(primary: TaskTarget, policy: &RouteFallbackPolicy) -> Vec
     candidates
 }
 
+/// Resolves ALL runnable candidate targets in policy order so callers can fail over on transient
+/// runtime errors (e.g. 429 / 5xx / timeout) when `RouteFallbackPolicy::OrderedChain` is active.
+pub fn resolve_policy_candidates(
+    settings: &AiSettings,
+    primary: TaskTargetSelection,
+    capability: ExecutionCapability,
+    privacy_tier: PrivacyTier,
+) -> AppResult<Vec<TaskExecutionTarget>> {
+    let (primary_target, temperature) = split_selection(primary);
+    let chain = candidate_chain(primary_target, &settings.defaults.fallback_policy);
+    let mut resolved = Vec::new();
+    let mut last_error: Option<AppError> = None;
+
+    for candidate in chain {
+        let selection = candidate.with_temperature(temperature);
+        match crate::settings::resolve_task_settings(settings.clone(), selection, capability) {
+            Ok(mut target) => {
+                match &mut target {
+                    TaskExecutionTarget::Model(model) => {
+                        model.privacy_tier = privacy_tier;
+                        if privacy_tier == PrivacyTier::LocalOnly
+                            && !crate::transport::is_loopback_endpoint(&model.base_url)
+                        {
+                            last_error = Some(AppError::new(
+                                AppErrorCode::InvalidRequest,
+                                "Local-only privacy tier forbids non-loopback AI endpoints",
+                            ));
+                            continue;
+                        }
+                    }
+                    TaskExecutionTarget::Agent { .. } => {
+                        if privacy_tier == PrivacyTier::LocalOnly {
+                            last_error = Some(AppError::new(
+                                AppErrorCode::InvalidRequest,
+                                "Local-only privacy tier forbids cloud-backed Desktop Agents",
+                            ));
+                            continue;
+                        }
+                    }
+                }
+                resolved.push(target);
+            }
+            Err(error) => {
+                last_error = Some(error);
+            }
+        }
+    }
+
+    if resolved.is_empty() {
+        return Err(last_error.unwrap_or_else(|| {
+            AppError::not_configured("No eligible AI target satisfies the routing policy")
+        }));
+    }
+    Ok(resolved)
+}
+
 /// Resolves the first runnable target from `primary` respecting `policy`, `capability`, and
 /// `privacy_tier`.
 pub fn resolve_policy_target(
@@ -32,37 +88,12 @@ pub fn resolve_policy_target(
     capability: ExecutionCapability,
     privacy_tier: PrivacyTier,
 ) -> AppResult<TaskExecutionTarget> {
-    let (primary_target, temperature) = split_selection(primary);
-    let chain = candidate_chain(primary_target, &settings.defaults.fallback_policy);
-    let mut last_error: Option<AppError> = None;
-
-    for candidate in chain {
-        let selection = candidate.with_temperature(temperature);
-        match crate::settings::resolve_task_settings(settings.clone(), selection, capability) {
-            Ok(mut target) => {
-                if let TaskExecutionTarget::Model(ref mut model) = target {
-                    model.privacy_tier = privacy_tier;
-                    if privacy_tier == PrivacyTier::LocalOnly
-                        && !crate::transport::is_loopback_endpoint(&model.base_url)
-                    {
-                        last_error = Some(AppError::new(
-                            AppErrorCode::InvalidRequest,
-                            "Local-only privacy tier forbids non-loopback AI endpoints",
-                        ));
-                        continue;
-                    }
-                }
-                return Ok(target);
-            }
-            Err(error) => {
-                last_error = Some(error);
-            }
-        }
-    }
-
-    Err(last_error.unwrap_or_else(|| {
-        AppError::not_configured("No eligible AI target satisfies the routing policy")
-    }))
+    resolve_policy_candidates(settings, primary, capability, privacy_tier)?
+        .into_iter()
+        .next()
+        .ok_or_else(|| {
+            AppError::not_configured("No eligible AI target satisfies the routing policy")
+        })
 }
 
 fn split_selection(selection: TaskTargetSelection) -> (TaskTarget, f64) {

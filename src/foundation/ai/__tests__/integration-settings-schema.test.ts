@@ -41,7 +41,8 @@ describe("integration settings persisted contracts", () => {
           id: "qwen-plus",
           name: "Qwen Plus",
           model: "qwen-plus",
-          capabilities: ["text-generation", "tool-calling"],
+          kind: "chat",
+          traits: ["tools"],
         },
       ],
     });
@@ -64,15 +65,15 @@ describe("integration settings persisted contracts", () => {
     expect(decodeAiModelSettings({ schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value })).toEqual(value);
   });
 
-  it("rejects malformed or unenabled desktop Agent identities and undeclared media delegation", () => {
+  it("rejects malformed or unenabled desktop Agent identities and undeclared deliverables", () => {
     const value = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
     value.desktopAgents = [createDefaultExternalAgentSettings("codex", true)];
     value.defaults.imageGeneration = { type: "agent", runtimeKind: "codex" };
     expect(() => decodeAiModelSettings({ schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value })).toThrow(
-      /image-generation/u,
+      /image artifact delivery/u,
     );
 
-    value.desktopAgents[0]!.capabilities = ["image-generation"];
+    value.desktopAgents[0]!.deliverables = ["image"];
     expect(decodeAiModelSettings({ schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value })).toEqual(value);
   });
 

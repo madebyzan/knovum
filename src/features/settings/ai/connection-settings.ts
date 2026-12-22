@@ -1,7 +1,7 @@
 import {
   defaultPurposesOfModel,
   pruneFallbackChain,
-  purposesWithoutCapability,
+  purposesUnsupportedByModel,
   routingDefaultsKey,
   routingSlotsUsingConnection,
   routingSlotsUsingModel,
@@ -24,7 +24,7 @@ function autoAssignDefaultTarget(
   models: readonly AiModelDefinition[],
 ) {
   if (draft.defaults.defaultTarget !== null) return;
-  const candidate = models.find((model) => model.capabilities.includes("text-generation"));
+  const candidate = models.find((model) => model.kind === "chat");
   if (!candidate) return;
   draft.defaults.defaultTarget = { type: "model", connectionId, modelId: candidate.id };
 }
@@ -130,9 +130,9 @@ async function saveAiConnectionModelChange(connectionId: string, model: AiModelD
     if (index >= 0) connection.models[index] = model;
     else connection.models.push(model);
     if (connection.enabled) autoAssignDefaultTarget(draft, connectionId, [model]);
-    const releasedFields = purposesWithoutCapability(
+    const releasedFields = purposesUnsupportedByModel(
       defaultPurposesOfModel(draft.defaults, connectionId, model.id),
-      model.capabilities,
+      model,
     ).map(routingDefaultsKey);
     rebindRoutingSlots(draft, releasedFields, null);
   });

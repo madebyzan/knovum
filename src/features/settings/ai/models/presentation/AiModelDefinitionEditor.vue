@@ -5,12 +5,13 @@ import { useI18n } from "vue-i18n";
 
 import { modelSpecQueryOptions } from "../../../../../foundation/ai/model-spec";
 import type { AiModelDefinition } from "../../../../../shared/contracts/generated/ai/AiModelDefinition";
-import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ChatModelTrait } from "../../../../../shared/contracts/generated/ai/ChatModelTrait";
+import type { ModelKind } from "../../../../../shared/contracts/generated/ai/ModelKind";
 import type { ProviderId } from "../../../../../shared/contracts/generated/ai/ProviderId";
 import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ai/ProviderModelOption";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
-import { catalogCapabilities } from "../capability-presentation";
+import { catalogModelShape } from "../capability-presentation";
 import AiModelCapabilities from "./AiModelCapabilities.vue";
 import AiModelIdentifierField from "./AiModelIdentifierField.vue";
 import AiModelSpecInspection from "./AiModelSpecInspection.vue";
@@ -21,12 +22,12 @@ const props = defineProps<{
   connectionId?: string | undefined;
   connectionBaseUrl?: string | undefined;
   supportsModelListing?: boolean | undefined;
-  allowedCapabilities: readonly ExecutionCapability[];
+  allowedKinds: readonly ModelKind[];
   defaultPurposes?: readonly RoutingPurpose[] | undefined;
   showErrors?: boolean | undefined;
 }>();
 const { t } = useI18n();
-const capabilitiesChosen = shallowRef(model.value.capabilities.length > 0);
+const shapeChosen = shallowRef(Boolean(model.value.model.trim()));
 const autoFilledName = shallowRef<string>();
 
 const specIdentifier = computed(() => model.value.model.trim() || undefined);
@@ -49,17 +50,24 @@ function applySelectedModel(option: ProviderModelOption) {
 watch(
   modelSpec,
   (spec) => {
-    if (capabilitiesChosen.value) return;
-    const supported = catalogCapabilities(spec, props.allowedCapabilities);
-    if (!supported?.length) return;
-    model.value.capabilities = supported;
+    if (shapeChosen.value) return;
+    const shape = catalogModelShape(spec, props.allowedKinds);
+    if (!shape) return;
+    model.value.kind = shape.kind;
+    model.value.traits = shape.traits;
   },
   { immediate: true },
 );
 
-function chooseCapability(value: ExecutionCapability[]) {
-  capabilitiesChosen.value = true;
-  model.value.capabilities = value;
+function chooseKind(value: ModelKind) {
+  shapeChosen.value = true;
+  model.value.kind = value;
+  if (value !== "chat") model.value.traits = [];
+}
+
+function chooseTraits(value: ChatModelTrait[]) {
+  shapeChosen.value = true;
+  model.value.traits = value;
 }
 
 function reloadModelSpec() {
@@ -84,7 +92,7 @@ function reloadModelSpec() {
         @select="applySelectedModel"
       />
       <AiModelSpecInspection
-        :capabilities="model.capabilities"
+        :kind="model.kind"
         :spec="modelSpec"
         :pending="modelSpecLoading"
         :failure="modelSpecFailure"
@@ -92,12 +100,13 @@ function reloadModelSpec() {
       />
     </div>
     <AiModelCapabilities
-      :model-value="model.capabilities"
-      :allowed-capabilities="allowedCapabilities"
+      :kind="model.kind"
+      :traits="model.traits"
+      :allowed-kinds="allowedKinds"
       :spec="modelSpec"
       :default-purposes="defaultPurposes"
-      :show-errors="showErrors"
-      @update:model-value="chooseCapability"
+      @update:kind="chooseKind"
+      @update:traits="chooseTraits"
     />
   </div>
 </template>

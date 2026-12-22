@@ -1,9 +1,11 @@
-import { useStorage } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { reactive } from "vue";
 
+import type { PrivacyTier } from "../../shared/contracts/generated/ai/PrivacyTier";
 import type { RoutingPurpose } from "../../shared/contracts/generated/ai/RoutingPurpose";
+import type { SpaceAiPolicy } from "../../shared/contracts/generated/ai/SpaceAiPolicy";
 import type { TaskTarget } from "../../shared/contracts/generated/ai/TaskTarget";
+import { invokeCommand } from "../ipc/invoke-command";
 import { defaultExecutionTarget } from "./ai-execution";
 import { useAiSettingsStore } from "./ai-settings-store";
 
@@ -14,25 +16,45 @@ export interface EffectiveTargetResolution {
   readonly origin: TargetScopeOrigin;
 }
 
-type PurposeTargetMap = Partial<Record<RoutingPurpose, TaskTarget>>;
-
-const SPACE_POLICIES_STORAGE_KEY = "knovum.ai.space-policies.v1";
-
 function sessionKey(scopeId: string, purpose: RoutingPurpose): string {
   return `${scopeId}::${purpose}`;
+}
+
+function emptyPolicy(spaceId: string): SpaceAiPolicy {
+  return { spaceId, privacyTier: "standard", purposeTargets: {} };
 }
 
 /**
  * Three-scope AI target evaluation state:
  * `effectiveTarget = sessionOverride ?? spacePolicy ?? globalRouteSlot`.
  *
- * Switching targets inside a conversation or editor ONLY mutates the session scope
- * by default — never silently overwriting global routing defaults. Promotion to Space
- * or Global requires an explicit user action.
+ * - Session overrides live in memory for the active conversation/editor session.
+ * - Space policies (per-purpose targets + `privacyTier`) are persisted in the Space SQLite
+ *   database (`spaces_ai_policies`) so they survive backup/restore and are visible to Rust runtimes.
  */
 export const useAiScopeStore = defineStore("ai-scope", () => {
   const sessionOverrides = reactive<Record<string, TaskTarget | undefined>>({});
-  const spacePolicies = useStorage<Record<string, PurposeTargetMap>>(SPACE_POLICIES_STORAGE_KEY, {});
+  const spacePolicies = reactive<Record<string, SpaceAiPolicy>>({});
+  const loadedSpaces = new Set<string>();
+
+  async function ensureSpacePolicyLoaded(spaceId: string | undefined): Promise<SpaceAiPolicy | undefined> {
+    if (!spaceId) return undefined;
+    if (loadedSpaces.has(spaceId) && spacePolicies[spaceId]) {
+      return spacePolicies[spaceId];
+    }
+    try {
+      const loaded = await invokeCommand<SpaceAiPolicy>("plugin:spaces|get_space_ai_policy", {
+        spaceId,
+      });
+      spacePolicies[spaceId] = loaded;
+      loadedSpaces.add(spaceId);
+      return loaded;
+    } catch {
+      const fallback = spacePolicies[spaceId] ?? emptyPolicy(spaceId);
+      spacePolicies[spaceId] = fallback;
+      return fallback;
+    }
+  }
 
   function getSessionOverride(scopeId: string | undefined, purpose: RoutingPurpose): TaskTarget | undefined {
     if (!scopeId) return undefined;
@@ -51,24 +73,56 @@ export const useAiScopeStore = defineStore("ai-scope", () => {
 
   function getSpacePolicy(spaceId: string | undefined, purpose: RoutingPurpose): TaskTarget | undefined {
     if (!spaceId) return undefined;
-    const target = spacePolicies.value[spaceId]?.[purpose];
+    const target = spacePolicies[spaceId]?.purposeTargets[purpose];
     return target ? { ...target } : undefined;
   }
 
-  function setSpacePolicy(spaceId: string, purpose: RoutingPurpose, target: TaskTarget | undefined) {
-    const current: PurposeTargetMap = { ...spacePolicies.value[spaceId] };
-    if (!target) {
-      delete current[purpose];
-    } else {
-      current[purpose] = { ...target };
+  function getSpacePrivacyTier(spaceId: string | undefined): PrivacyTier {
+    if (!spaceId) return "standard";
+    return spacePolicies[spaceId]?.privacyTier ?? "standard";
+  }
+
+  async function persistSpacePolicy(policy: SpaceAiPolicy): Promise<void> {
+    const previous = spacePolicies[policy.spaceId];
+    const wasLoaded = loadedSpaces.has(policy.spaceId);
+    spacePolicies[policy.spaceId] = policy;
+    loadedSpaces.add(policy.spaceId);
+    try {
+      const saved = await invokeCommand<SpaceAiPolicy>("plugin:spaces|save_space_ai_policy", {
+        policy,
+      });
+      spacePolicies[policy.spaceId] = saved;
+    } catch (error) {
+      if (previous) spacePolicies[policy.spaceId] = previous;
+      else delete spacePolicies[policy.spaceId];
+      if (!wasLoaded) loadedSpaces.delete(policy.spaceId);
+      throw error;
     }
-    if (Object.keys(current).length === 0) {
-      const next = { ...spacePolicies.value };
-      delete next[spaceId];
-      spacePolicies.value = next;
-    } else {
-      spacePolicies.value = { ...spacePolicies.value, [spaceId]: current };
-    }
+  }
+
+  function setSpacePolicy(
+    spaceId: string,
+    purpose: RoutingPurpose,
+    target: TaskTarget | undefined,
+  ): Promise<void> {
+    const current = spacePolicies[spaceId] ?? emptyPolicy(spaceId);
+    const nextTargets = { ...current.purposeTargets };
+    if (!target) delete nextTargets[purpose];
+    else nextTargets[purpose] = { ...target };
+    return persistSpacePolicy({
+      spaceId,
+      privacyTier: current.privacyTier,
+      purposeTargets: nextTargets,
+    });
+  }
+
+  function setSpacePrivacyTier(spaceId: string, privacyTier: PrivacyTier): Promise<void> {
+    const current = spacePolicies[spaceId] ?? emptyPolicy(spaceId);
+    return persistSpacePolicy({
+      spaceId,
+      privacyTier,
+      purposeTargets: { ...current.purposeTargets },
+    });
   }
 
   function resolveEffectiveTarget(
@@ -85,10 +139,13 @@ export const useAiScopeStore = defineStore("ai-scope", () => {
   }
 
   return {
+    ensureSpacePolicyLoaded,
     getSessionOverride,
     setSessionOverride,
     getSpacePolicy,
     setSpacePolicy,
+    getSpacePrivacyTier,
+    setSpacePrivacyTier,
     resolveEffectiveTarget,
   };
 });

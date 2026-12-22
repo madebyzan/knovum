@@ -6,18 +6,9 @@
   },
   "duplicateIdentifier": "Este identificador de modelo ya está agregado a esta conexión.",
   "capabilities": {
-    "label": "Capacidades soportadas",
-    "required": "Seleccione al menos una capacidad",
-    "text": "Generación de texto",
-    "vision": "Comprensión visual",
-    "image": "Generación de imágenes",
-    "video": "Generación de vídeo",
     "matchCatalog": "Usar el catálogo",
     "notInCatalog": "El catálogo no incluye {capabilities}; las llamadas pueden fallar.",
-    "notInCatalogHint": "El catálogo indica que este modelo no admite esta capacidad.",
-    "releasesDefaults": "Al guardar se quitará el modelo predeterminado de {purposes}.",
-    "embedding": "Embedding",
-    "toolCalling": "Llamada de herramientas"
+    "releasesDefaults": "Al guardar se quitará el modelo predeterminado de {purposes}."
   },
   "spec": {
     "title": "Especificaciones del modelo",
@@ -58,5 +49,17 @@
     "replacementLabel": "Reasignar rutas afectadas",
     "clearSlots": "Limpiar rutas afectadas",
     "confirmAction": "Reasignar y eliminar"
+  },
+  "kinds": {
+    "label": "Tipo de modelo",
+    "chat": "Chat",
+    "image": "Imagen",
+    "video": "Video"
+  },
+  "traits": {
+    "label": "Capacidades de chat",
+    "tools": "Herramientas",
+    "vision": "Visión",
+    "reasoning": "Razonamiento"
   }
 }

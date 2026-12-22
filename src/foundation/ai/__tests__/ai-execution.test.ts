@@ -26,31 +26,30 @@ describe("execution target options", () => {
     expect(() => structuredClone(target)).not.toThrow();
   });
 
-  it.each(["visual-understanding", "image-generation", "video-generation"] as const)(
-    "offers a configured model with the capability required by %s",
-    (purpose) => {
-      const settings = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
-      settings.connections.push({
-        id: "media",
-        name: "Media",
-        provider: "openai",
-        baseUrl: "https://api.openai.com/v1/",
-        enabled: true,
-        models: [
-          {
-            id: "omni",
-            name: "Omni",
-            model: "omni",
-            capabilities: ["vision-understanding", "image-generation", "video-generation"],
-          },
-        ],
-      });
-      const [option] = availableExecutionTargets(settings, purpose);
-      expect(option).toMatchObject({
-        target: { type: "model", connectionId: "media", modelId: "omni" },
-      });
-    },
-  );
+  it("filters models cleanly by species (chat/image/video) and chat traits (vision/tools)", () => {
+    const settings = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
+    settings.connections.push({
+      id: "media",
+      name: "Media",
+      provider: "openai",
+      baseUrl: "https://api.openai.com/v1/",
+      enabled: true,
+      models: [
+        { id: "chat-vision", name: "Vision Chat", model: "gpt-5", kind: "chat", traits: ["vision", "tools"] },
+        { id: "img-gen", name: "Image Gen", model: "gpt-image-2.6", kind: "image", traits: [] },
+        { id: "vid-gen", name: "Video Gen", model: "veo-3", kind: "video", traits: [] },
+      ],
+    });
+    expect(availableExecutionTargets(settings, "visual-understanding")).toMatchObject([
+      { target: { type: "model", connectionId: "media", modelId: "chat-vision" } },
+    ]);
+    expect(availableExecutionTargets(settings, "image-generation")).toMatchObject([
+      { target: { type: "model", connectionId: "media", modelId: "img-gen" } },
+    ]);
+    expect(availableExecutionTargets(settings, "video-generation")).toMatchObject([
+      { target: { type: "model", connectionId: "media", modelId: "vid-gen" } },
+    ]);
+  });
 
   it("excludes disabled connections from available execution targets", () => {
     const settings = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
@@ -60,29 +59,24 @@ describe("execution target options", () => {
       provider: "openai",
       baseUrl: "https://api.openai.com/v1/",
       enabled: false,
-      models: [
-        {
-          id: "gpt-5",
-          name: "GPT-5",
-          model: "gpt-5",
-          capabilities: ["text-generation", "tool-calling"],
-        },
-      ],
+      models: [{ id: "gpt-5", name: "GPT-5", model: "gpt-5", kind: "chat", traits: ["tools"] }],
     });
     expect(availableModelTargets(settings, "agent")).toEqual([]);
   });
 
-  it("only offers desktop Agents for media delegation when capability is explicitly declared", () => {
+  it("offers enabled desktop Agents for subscription tasks and gates media slots by deliverables", () => {
     const settings = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
     settings.desktopAgents.push(createDefaultExternalAgentSettings("codex", true));
-    expect(availableExecutionTargets(settings, "agent")).toMatchObject([
-      { target: { type: "agent", runtimeKind: "codex" } },
-    ]);
+    for (const purpose of ["agent", "writing", "translation", "visual-understanding"] as const) {
+      expect(availableExecutionTargets(settings, purpose)).toMatchObject([
+        { target: { type: "agent", runtimeKind: "codex" } },
+      ]);
+    }
     expect(availableExecutionTargets(settings, "image-generation")).toEqual([]);
     expect(availableExecutionTargets(settings, "video-generation")).toEqual([]);
     expect(availableModelTargets(settings, "image-generation")).toEqual([]);
 
-    settings.desktopAgents[0]!.capabilities = ["image-generation"];
+    settings.desktopAgents[0]!.deliverables = ["image"];
     expect(availableExecutionTargets(settings, "image-generation")).toMatchObject([
       { target: { type: "agent", runtimeKind: "codex" } },
     ]);
@@ -100,14 +94,7 @@ it("keeps distinct model references separate when identifiers contain separators
       provider: "openai",
       baseUrl: "https://api.openai.com/v1/",
       enabled: true,
-      models: [
-        {
-          id: modelId,
-          name: modelId,
-          model: modelId,
-          capabilities: ["text-generation"],
-        },
-      ],
+      models: [{ id: modelId, name: modelId, model: modelId, kind: "chat", traits: [] }],
     })),
   });
   expect(options[0]!.value).not.toBe(options[1]!.value);

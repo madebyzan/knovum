@@ -1,10 +1,12 @@
 use std::collections::HashSet;
 
 use crate::{
-    contracts::{ExecutionCapability, ProviderId, RouteFallbackPolicy, RoutingPurpose, TaskTarget},
+    contracts::{
+        model_supports, ModelKind, ProviderId, RouteFallbackPolicy, RoutingPurpose, TaskTarget,
+    },
     registry,
 };
-use knovum_external_agents::ExternalAgentCapability;
+use knovum_external_agents::ArtifactDeliverable;
 use knovum_foundation::app_error::{AppError, AppResult};
 
 use super::contracts::AiSettings;
@@ -21,34 +23,23 @@ pub(super) fn validate(settings: &AiSettings) -> AppResult<()> {
         }
         ProviderId::parse(&connection.provider)?;
         crate::transport::validate_endpoint(&connection.base_url)?;
-        let allowed_capabilities = registry::capabilities(&connection.provider);
+        let allowed_kinds = registry::supported_model_kinds(&connection.provider);
         let mut model_ids = HashSet::new();
         let mut provider_model_ids = HashSet::new();
         for model in &connection.models {
             if model.id.trim().is_empty()
                 || model.name.trim().is_empty()
                 || model.model.trim().is_empty()
-                || model.capabilities.is_empty()
                 || !model_ids.insert(model.id.as_str())
                 || !provider_model_ids.insert(model.model.as_str())
-                || model.capabilities.iter().collect::<HashSet<_>>().len()
-                    != model.capabilities.len()
-                || model
-                    .capabilities
-                    .iter()
-                    .any(|capability| !allowed_capabilities.contains(capability))
+                || !allowed_kinds.contains(&model.kind)
+                || model.traits.iter().collect::<HashSet<_>>().len() != model.traits.len()
             {
                 return Err(AppError::invalid("AI model settings are invalid"));
             }
-            if model
-                .capabilities
-                .contains(&ExecutionCapability::ToolCalling)
-                && !model
-                    .capabilities
-                    .contains(&ExecutionCapability::TextGeneration)
-            {
+            if model.kind != ModelKind::Chat && !model.traits.is_empty() {
                 return Err(AppError::invalid(
-                    "Models with tool-calling capability must also support text generation",
+                    "Only chat models may declare vision, tools, or reasoning traits",
                 ));
             }
         }
@@ -57,7 +48,7 @@ pub(super) fn validate(settings: &AiSettings) -> AppResult<()> {
     let mut agent_kinds = HashSet::new();
     for agent in &settings.desktop_agents {
         if !agent_kinds.insert(agent.kind.as_str())
-            || agent.capabilities.iter().collect::<HashSet<_>>().len() != agent.capabilities.len()
+            || agent.deliverables.iter().collect::<HashSet<_>>().len() != agent.deliverables.len()
         {
             return Err(AppError::invalid("Desktop Agent settings are invalid"));
         }
@@ -116,8 +107,8 @@ fn validate_default(
     };
     if let TaskTarget::Agent { runtime_kind } = target {
         super::ensure_enabled(settings, runtime_kind)?;
-        if let Some(required) = purpose.and_then(required_agent_capability) {
-            super::ensure_agent_capability(settings, runtime_kind, required)?;
+        if let Some(required) = purpose.and_then(required_agent_deliverable) {
+            super::ensure_agent_deliverable(settings, runtime_kind, required)?;
         }
         return Ok(());
     }
@@ -135,13 +126,10 @@ fn validate_default(
     let model = connection.and_then(|conn| conn.models.iter().find(|model| model.id == *model_id));
     let valid = model.is_some_and(|model| {
         purpose.is_none_or(|purpose| {
-            model.capabilities.contains(&purpose.execution_capability())
+            model_supports(model.kind, &model.traits, purpose.execution_capability())
                 && (purpose != RoutingPurpose::Agent
-                    || (model
-                        .capabilities
-                        .contains(&ExecutionCapability::TextGeneration)
-                        && connection
-                            .is_some_and(|conn| registry::chat_protocol(&conn.provider).is_some())))
+                    || connection
+                        .is_some_and(|conn| registry::chat_protocol(&conn.provider).is_some()))
         })
     });
     if !valid {
@@ -150,10 +138,10 @@ fn validate_default(
     Ok(())
 }
 
-fn required_agent_capability(purpose: RoutingPurpose) -> Option<ExternalAgentCapability> {
+fn required_agent_deliverable(purpose: RoutingPurpose) -> Option<ArtifactDeliverable> {
     match purpose {
-        RoutingPurpose::ImageGeneration => Some(ExternalAgentCapability::ImageGeneration),
-        RoutingPurpose::VideoGeneration => Some(ExternalAgentCapability::VideoGeneration),
+        RoutingPurpose::ImageGeneration => Some(ArtifactDeliverable::Image),
+        RoutingPurpose::VideoGeneration => Some(ArtifactDeliverable::Video),
         RoutingPurpose::Writing
         | RoutingPurpose::Agent
         | RoutingPurpose::Translation

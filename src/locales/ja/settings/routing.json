@@ -41,7 +41,6 @@
   },
   "title": "モデルルーティング",
   "description": "ライティング、アシスタント、視覚理解、翻訳にモデルや Agent を割り当てます。",
-  "externalDelegation": "外部エージェント委譲",
   "fallback": {
     "title": "フォールバックポリシー",
     "description": "リクエスト失敗時に即座に停止するか、明示的なバックアップ先を試行するかを設定します。",
@@ -53,5 +52,8 @@
     "orderedChainDescription": "主ターゲットが利用不可またはレート制限時にバックアップを試行します。",
     "backupLabel": "バックアップターゲット",
     "backupDescription": "主ターゲットが利用不可またはレート制限時のみ使用されます。"
-  }
+  },
+  "apiModel": "API モデル",
+  "subscriptionAgent": "サブスクエージェント（API キー不要）",
+  "externalDeliverable": "エージェント成果物生成"
 }

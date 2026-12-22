@@ -1,3 +1,4 @@
+pub(crate) mod approvals;
 mod commands;
 
 use std::sync::Arc;
@@ -120,6 +121,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
             commands::sync_remote_registry,
             commands::fetch_provider_models,
             commands::probe_provider_connection,
+            commands::respond_agent_approval,
             commands::prepare_narration_script_stream,
             commands::transform_editor_text_stream,
             commands::translate_text_stream,

@@ -52,7 +52,7 @@ fn disabled_agent_is_unavailable_and_local_model_capabilities_remain_enforced() 
         knovum_foundation::app_error::AppErrorCode::AgentUnavailable
     );
     let mut value = configured();
-    value["connections"] = json!([{"id":"byok","name":"User","provider":"openai","baseUrl":"https://api.openai.com/v1","enabled":true,"models":[{"id":"text","name":"Text","model":"text","capabilities":["text-generation"]}]}]);
+    value["connections"] = json!([{"id":"byok","name":"User","provider":"openai","baseUrl":"https://api.openai.com/v1","enabled":true,"models":[{"id":"text","name":"Text","model":"text","kind":"chat","traits":[]}]}]);
     let selection = TaskTargetSelection::Model {
         connection_id: "byok".into(),
         model_id: "text".into(),
@@ -108,13 +108,15 @@ fn available_models_projects_specs_defaults_and_filters_by_capability() {
                     "id": "wan",
                     "name": "Wan 2.7 I2V",
                     "model": "wan2.7-i2v",
-                    "capabilities": ["video-generation"]
+                    "kind": "video",
+                    "traits": []
                 },
                 {
                     "id": "qwen-img",
                     "name": "Qwen Image",
                     "model": "qwen-image-2.0",
-                    "capabilities": ["image-generation"]
+                    "kind": "image",
+                    "traits": []
                 }
             ]
         }
@@ -132,14 +134,13 @@ fn available_models_projects_specs_defaults_and_filters_by_capability() {
         chat_protocol: Some(crate::contracts::ChatModelProtocol::OpenAiChat),
         media_protocol: Some(crate::registry::MediaDriver::DashScope),
         image_reference_protocol: None,
+        supported_model_kinds: vec![
+            crate::contracts::ModelKind::Chat,
+            crate::contracts::ModelKind::Image,
+            crate::contracts::ModelKind::Video,
+        ],
         default_base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1/".to_owned(),
         endpoint_presets: Vec::new(),
-        capabilities: vec![
-            ExecutionCapability::TextGeneration,
-            ExecutionCapability::ToolCalling,
-            ExecutionCapability::ImageGeneration,
-            ExecutionCapability::VideoGeneration,
-        ],
         supports_model_listing: true,
         is_local: false,
         sort_order: 10,

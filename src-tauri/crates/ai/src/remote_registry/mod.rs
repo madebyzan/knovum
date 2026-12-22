@@ -162,6 +162,19 @@ pub async fn sync(app: &AiRuntime) -> RemoteRegistrySyncOutcome {
         }
     };
 
+    let active_version = ACTIVE_STATE
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .version;
+    if active_version > 0 && snapshot.version < active_version {
+        let error = format!(
+            "rejected registry snapshot downgrade: v{} < active v{active_version}",
+            snapshot.version
+        );
+        log::warn!("{error}");
+        return current_outcome(RemoteRegistrySyncStatus::Failed, Some(error));
+    }
+
     if let Ok(path) = cache_path(app) {
         if let Err(error) = write_cache_atomic(&path, &bytes).await {
             log::warn!("Could not persist remote registry cache: {error}");

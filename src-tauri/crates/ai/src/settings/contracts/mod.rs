@@ -1,9 +1,7 @@
 use serde::{Deserialize, Serialize};
 
-use crate::contracts::{ExecutionCapability, ProviderId, RouteFallbackPolicy, TaskTarget};
-use knovum_external_agents::{
-    ExternalAgentCapability, ExternalAgentKind, ExternalAgentPermissionPolicy,
-};
+use crate::contracts::{ChatModelTrait, ModelKind, ProviderId, RouteFallbackPolicy, TaskTarget};
+use knovum_external_agents::{AgentApprovalMode, ArtifactDeliverable, ExternalAgentKind};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -12,11 +10,21 @@ pub(super) struct Envelope<T> {
     pub value: T,
 }
 
+#[derive(Clone, Debug, Default, Deserialize, Serialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct BuiltinAgentSettings {
+    #[serde(default)]
+    pub approval_mode: AgentApprovalMode,
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AiSettings {
     pub connections: Vec<Connection>,
+    #[serde(default)]
+    pub builtin_agent: BuiltinAgentSettings,
     pub desktop_agents: Vec<ExternalAgent>,
     pub defaults: Defaults,
 }
@@ -46,8 +54,11 @@ const fn default_enabled() -> bool {
 pub struct Model {
     pub id: String,
     pub model: String,
-    pub capabilities: Vec<ExecutionCapability>,
     pub name: String,
+    #[serde(default)]
+    pub kind: ModelKind,
+    #[serde(default)]
+    pub traits: Vec<ChatModelTrait>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
@@ -58,11 +69,9 @@ pub struct ExternalAgent {
     pub kind: ExternalAgentKind,
     pub enabled: bool,
     #[serde(default)]
-    pub capabilities: Vec<ExternalAgentCapability>,
+    pub deliverables: Vec<ArtifactDeliverable>,
     #[serde(default)]
-    pub permission_policy: ExternalAgentPermissionPolicy,
-    #[serde(default = "default_enabled")]
-    pub downgrade_on_untrusted: bool,
+    pub approval_mode: AgentApprovalMode,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]

@@ -6,18 +6,9 @@
   },
   "duplicateIdentifier": "このモデル識別子はすでにこの接続に追加されています",
   "capabilities": {
-    "label": "サポートされる機能",
-    "required": "少なくとも 1 つの機能を選択してください",
-    "text": "テキスト生成",
-    "vision": "視覚的理解",
-    "image": "画像生成",
-    "video": "ビデオ生成",
     "matchCatalog": "カタログに合わせる",
     "notInCatalog": "カタログに{capabilities}はなく、呼び出しが失敗する可能性があります。",
-    "notInCatalogHint": "カタログではこのモデルはこの機能に対応していません。",
-    "releasesDefaults": "保存すると{purposes}の既定モデルが解除されます。",
-    "embedding": "埋め込み",
-    "toolCalling": "ツール呼び出し"
+    "releasesDefaults": "保存すると{purposes}の既定モデルが解除されます。"
   },
   "spec": {
     "title": "モデル仕様",
@@ -58,5 +49,17 @@
     "replacementLabel": "影響を受けるルートの変更先",
     "clearSlots": "影響を受けるルートをクリア",
     "confirmAction": "変更して削除"
+  },
+  "kinds": {
+    "label": "モデル種類",
+    "chat": "チャット",
+    "image": "画像",
+    "video": "動画"
+  },
+  "traits": {
+    "label": "チャット特性",
+    "tools": "ツール",
+    "vision": "視覚",
+    "reasoning": "推論"
   }
 }

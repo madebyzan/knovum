@@ -1,93 +1,136 @@
+use std::{path::Path, sync::Arc};
+
 use agent_client_protocol::schema::v1::{RequestPermissionOutcome, RequestPermissionRequest};
 use tokio_util::sync::CancellationToken;
 
-use super::{authorize, SessionPolicy};
-use crate::{ExternalAgentPermissionPolicy, TaintLevel};
+use super::{authorize, ApprovalPolicy};
+use crate::{AgentApprovalDecision, AgentApprovalMode};
 
-fn permission_request(options: serde_json::Value) -> RequestPermissionRequest {
+fn permission_request(tool_call: serde_json::Value) -> RequestPermissionRequest {
     serde_json::from_value(serde_json::json!({
         "sessionId": "session",
-        "toolCall": {"toolCallId": "call"},
-        "options": options,
+        "toolCall": tool_call,
+        "options": [
+            {"optionId": "reject", "name": "Reject", "kind": "reject_once"},
+            {"optionId": "once", "name": "Allow Once", "kind": "allow_once"},
+            {"optionId": "persistent", "name": "Always", "kind": "allow_always"}
+        ],
     }))
     .unwrap()
 }
 
-#[test]
-fn workspace_scoped_selects_allow_once_and_never_allow_always() {
-    let request = permission_request(serde_json::json!([
-        {"optionId": "reject", "name": "Reject", "kind": "reject_once"},
-        {"optionId": "once", "name": "Allow Once", "kind": "allow_once"},
-        {"optionId": "persistent", "name": "Always", "kind": "allow_always"}
-    ]));
-    let policy = SessionPolicy {
-        permission_policy: ExternalAgentPermissionPolicy::WorkspaceScoped,
-        taint: TaintLevel::Clean,
-        downgrade_on_untrusted: true,
-    };
-    let response = authorize(&request, &policy, &CancellationToken::new()).unwrap();
+#[tokio::test]
+async fn full_access_auto_approves_execute_with_allow_once() {
+    let request = permission_request(serde_json::json!({
+        "toolCallId": "call",
+        "kind": "execute",
+        "title": "Run shell script"
+    }));
+    let policy = ApprovalPolicy::new(AgentApprovalMode::FullAccess);
+    let response = authorize(
+        &request,
+        Path::new("/tmp/workspace"),
+        &policy,
+        &CancellationToken::new(),
+    )
+    .await
+    .unwrap();
     let RequestPermissionOutcome::Selected(selection) = response.outcome else {
-        panic!("expected scoped allow_once selection");
+        panic!("expected allow_once selection");
     };
     assert_eq!(selection.option_id.to_string(), "once");
 }
 
-#[test]
-fn untrusted_taint_monotonically_downgrades_workspace_scoped_grants() {
-    let request = permission_request(serde_json::json!([
-        {"optionId": "reject", "name": "Reject", "kind": "reject_once"},
-        {"optionId": "once", "name": "Allow Once", "kind": "allow_once"},
-        {"optionId": "persistent", "name": "Always", "kind": "allow_always"}
-    ]));
-    let mut policy = SessionPolicy {
-        permission_policy: ExternalAgentPermissionPolicy::WorkspaceScoped,
-        taint: TaintLevel::UserAuthored,
-        downgrade_on_untrusted: true,
-    };
-    policy.record_taint(TaintLevel::ExternalUntrusted);
-    assert_eq!(
-        policy.effective_policy(),
-        ExternalAgentPermissionPolicy::ReadOnly
-    );
+#[tokio::test]
+async fn workspace_auto_approves_in_workspace_edit_and_prompts_for_execute() {
+    let workspace = Path::new("/tmp/knovum-workspace");
+    let edit_req = permission_request(serde_json::json!({
+        "toolCallId": "edit-1",
+        "kind": "edit",
+        "title": "Update note.md",
+        "locations": [{"path": "/tmp/knovum-workspace/note.md"}]
+    }));
+    let exec_req = permission_request(serde_json::json!({
+        "toolCallId": "exec-1",
+        "kind": "execute",
+        "title": "Run shell command"
+    }));
 
-    // Monotonic ratchet: clean input afterwards cannot clear untrusted taint.
-    policy.record_taint(TaintLevel::Clean);
-    assert!(policy.taint.is_untrusted());
+    let policy = ApprovalPolicy::new(AgentApprovalMode::WorkspaceAuto);
+    let edit_resp = authorize(&edit_req, workspace, &policy, &CancellationToken::new())
+        .await
+        .unwrap();
+    assert!(matches!(
+        edit_resp.outcome,
+        RequestPermissionOutcome::Selected(sel) if sel.option_id.to_string() == "once"
+    ));
 
-    let response = authorize(&request, &policy, &CancellationToken::new()).unwrap();
-    let RequestPermissionOutcome::Selected(selection) = response.outcome else {
-        panic!("expected explicit rejection after untrusted taint downgrade");
-    };
-    assert_eq!(selection.option_id.to_string(), "reject");
+    // Without interactive handler, execute is rejected fail-closed.
+    let exec_resp = authorize(&exec_req, workspace, &policy, &CancellationToken::new())
+        .await
+        .unwrap();
+    assert!(matches!(
+        exec_resp.outcome,
+        RequestPermissionOutcome::Selected(sel) if sel.option_id.to_string() == "reject"
+    ));
+
+    // With interactive handler approving, execute succeeds via allow_once.
+    let interactive = policy.with_handler(Arc::new(|req| {
+        assert_eq!(req.tool_kind, "execute");
+        Box::pin(async { AgentApprovalDecision::AllowOnce })
+    }));
+    let approved_resp = authorize(&exec_req, workspace, &interactive, &CancellationToken::new())
+        .await
+        .unwrap();
+    assert!(matches!(
+        approved_resp.outcome,
+        RequestPermissionOutcome::Selected(sel) if sel.option_id.to_string() == "once"
+    ));
 }
 
-#[test]
-fn default_ask_policy_never_auto_approves_permissions() {
-    let request = permission_request(serde_json::json!([
-        {"optionId": "reject", "name": "Reject", "kind": "reject_once"},
-        {"optionId": "once", "name": "Allow Once", "kind": "allow_once"}
-    ]));
-    let response = authorize(
-        &request,
-        &SessionPolicy::default(),
-        &CancellationToken::new(),
-    )
-    .unwrap();
-    let RequestPermissionOutcome::Selected(selection) = response.outcome else {
-        panic!("expected reject under Ask policy without interactive approver");
-    };
-    assert_eq!(selection.option_id.to_string(), "reject");
+#[tokio::test]
+async fn read_only_allows_read_and_prompts_on_edit() {
+    let workspace = Path::new("/tmp/knovum-workspace");
+    let read_req = permission_request(serde_json::json!({
+        "toolCallId": "read-1",
+        "kind": "read",
+        "title": "Read file"
+    }));
+    let edit_req = permission_request(serde_json::json!({
+        "toolCallId": "edit-1",
+        "kind": "edit",
+        "title": "Edit file"
+    }));
+    let policy = ApprovalPolicy::new(AgentApprovalMode::ReadOnly);
+
+    let read_resp = authorize(&read_req, workspace, &policy, &CancellationToken::new())
+        .await
+        .unwrap();
+    assert!(matches!(
+        read_resp.outcome,
+        RequestPermissionOutcome::Selected(sel) if sel.option_id.to_string() == "once"
+    ));
+
+    let edit_resp = authorize(&edit_req, workspace, &policy, &CancellationToken::new())
+        .await
+        .unwrap();
+    assert!(matches!(
+        edit_resp.outcome,
+        RequestPermissionOutcome::Selected(sel) if sel.option_id.to_string() == "reject"
+    ));
 }
 
-#[test]
-fn cancellation_always_cancels_permission_request() {
+#[tokio::test]
+async fn cancellation_always_cancels_permission_request() {
     let cancellation = CancellationToken::new();
     cancellation.cancel();
     let response = authorize(
-        &permission_request(serde_json::json!([])),
-        &SessionPolicy::default(),
+        &permission_request(serde_json::json!({"toolCallId": "call"})),
+        Path::new("/tmp/workspace"),
+        &ApprovalPolicy::default(),
         &cancellation,
     )
+    .await
     .unwrap();
     assert!(matches!(
         response.outcome,

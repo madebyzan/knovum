@@ -1,4 +1,5 @@
 // Generated from Rust contracts. Do not edit.
+import type { AgentApprovalRequest } from "../ai/AgentApprovalRequest";
 import type { DictationSnapshot } from "../dictation/DictationSnapshot";
 import type { LocalGatewayChangeEvent } from "../settings/LocalGatewayChangeEvent";
 import type { EnrichmentJobUpdate } from "../spaces/EnrichmentJobUpdate";
@@ -22,6 +23,8 @@ export const tauriEvents = {
   quickCaptureNavigate: "knovum://quick-capture/navigate",
   notificationNavigate: "knovum://notifications/navigate",
   notificationAlert: "knovum://notifications/alert",
+  agentApprovalRequested: "knovum://ai/agent-approval-requested",
+  agentApprovalResolved: "knovum://ai/agent-approval-resolved",
 } as const;
 
 export interface TauriEventMap {
@@ -37,4 +40,6 @@ export interface TauriEventMap {
   "knovum://quick-capture/navigate": QuickCaptureNavigatePayload;
   "knovum://notifications/navigate": DesktopNotificationTarget;
   "knovum://notifications/alert": DesktopNotificationAlert;
+  "knovum://ai/agent-approval-requested": AgentApprovalRequest;
+  "knovum://ai/agent-approval-resolved": string;
 }

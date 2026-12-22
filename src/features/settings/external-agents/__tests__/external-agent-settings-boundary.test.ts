@@ -8,6 +8,7 @@ const calls = vi.hoisted(() => ({
   loadAi: vi.fn<() => Promise<void>>(),
   enableExternalAgent: vi.fn<() => Promise<void>>(),
   disableExternalAgent: vi.fn<() => Promise<void>>(),
+  setBuiltinAgentApprovalMode: vi.fn<() => Promise<void>>(),
   updateExternalAgent: vi.fn<() => Promise<void>>(),
 }));
 vi.mock("vue-sonner", () => ({
@@ -16,6 +17,7 @@ vi.mock("vue-sonner", () => ({
 vi.mock("../../ai/execution-settings", () => ({
   enableExternalAgent: calls.enableExternalAgent,
   disableExternalAgent: calls.disableExternalAgent,
+  setBuiltinAgentApprovalMode: calls.setBuiltinAgentApprovalMode,
   updateExternalAgent: calls.updateExternalAgent,
 }));
 vi.mock("../../../../foundation/ai/ai-settings-store", () => ({ useAiSettingsStore: () => aiStore }));
@@ -27,13 +29,13 @@ vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 const loadError = ref<Error>();
 const aiStore = reactive({
   settings: ref({
+    builtinAgent: { approvalMode: "workspace_auto" },
     desktopAgents: [
       {
         kind: "claude_code",
         enabled: true,
-        capabilities: [],
-        permissionPolicy: "ask",
-        downgradeOnUntrusted: true,
+        deliverables: [],
+        approvalMode: "workspace_auto",
       },
     ],
   }),

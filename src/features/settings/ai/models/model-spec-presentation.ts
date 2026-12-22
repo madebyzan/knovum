@@ -1,7 +1,7 @@
 import { Film, Image as ImageIcon } from "@lucide/vue";
 import type { Component } from "vue";
 
-import type { ExecutionCapability } from "../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ModelKind } from "../../../../shared/contracts/generated/ai/ModelKind";
 import type { ModelSpec } from "../../../../shared/contracts/generated/ai/ModelSpec";
 import type { ModelSpecProvenance } from "../../../../shared/contracts/generated/ai/ModelSpecProvenance";
 import { formatBytes } from "../../../../shared/format/bytes";
@@ -104,14 +104,14 @@ function pushFrameLines(
   }
 }
 
-/** Builds compact display lines for the modalities this model is enabled to execute. */
+/** Builds compact display lines for the media species this model executes. */
 export function buildModelSpecLines(
   spec: ModelSpec,
-  capabilities: readonly ExecutionCapability[],
+  kind: ModelKind,
   labels: ModelSpecLabels,
 ): ModelSpecLine[] {
-  const image = capabilities.includes("image-generation") ? spec.image : null;
-  const video = capabilities.includes("video-generation") ? spec.video : null;
+  const image = kind === "image" ? spec.image : null;
+  const video = kind === "video" ? spec.video : null;
   const lines: ModelSpecLine[] = [];
   pushReferenceLines(lines, labels, image, video);
   pushFrameLines(lines, labels.framesLabel, image?.aspectRatios ?? [], video?.aspectRatios ?? []);

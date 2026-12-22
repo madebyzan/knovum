@@ -12,11 +12,10 @@ import {
 import AiModelEditor from "../../models/presentation/AiModelEditor.vue";
 import AiConnectionModels from "../presentation/AiConnectionModels.vue";
 
-// The editor looks the model spec up; this wiring test only asserts which provider it asks about.
 vi.mock("../../../../../foundation/ai/model-spec", () => ({
   modelSpecQueryOptions: () => ({
     queryKey: ["ai", "model-spec"],
-    queryFn: async () => ({ capabilities: [], image: null, video: null, provenance: "protocol" }),
+    queryFn: async () => ({ kind: "image", traits: [], image: null, video: null, provenance: "protocol" }),
     enabled: false,
   }),
 }));
@@ -26,7 +25,7 @@ const KLING: ProviderDescriptor = {
   displayName: "Kling AI",
   defaultBaseUrl: "https://api.klingai.com",
   endpointPresets: [],
-  capabilities: ["image-generation", "video-generation"],
+  supportedModelKinds: ["image", "video"],
   chatProtocol: null,
   isLocal: false,
   supportsModelListing: false,
@@ -66,7 +65,7 @@ describe("connection model editor wiring", () => {
 
     const editor = wrapper.findComponent(AiModelEditor);
     expect(editor.props("provider")).toBe("kling");
-    expect(editor.props("allowedCapabilities")).toEqual(["image-generation", "video-generation"]);
+    expect(editor.props("allowedKinds")).toEqual(["image", "video"]);
     wrapper.unmount();
   });
 });

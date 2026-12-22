@@ -33,7 +33,7 @@ struct ServeContext {
     kind: ExternalAgentKind,
     workspace: PathBuf,
     mcp_servers: Vec<McpServer>,
-    policy: crate::SessionPolicy,
+    policy: crate::ApprovalPolicy,
     keepalive: Arc<dyn Send + Sync>,
     completion: oneshot::Receiver<AppResult<()>>,
 }
@@ -70,15 +70,19 @@ async fn serve_connection(
         completion,
     } = context;
     let permission_cancel = cancellation.clone();
+    let permission_workspace = workspace.clone();
     let client = Client
         .builder()
         .on_receive_request(
             async move |request: RequestPermissionRequest, responder, _cx| {
-                responder.respond_with_result(super::policy::authorize(
+                let result = super::policy::authorize(
                     &request,
+                    &permission_workspace,
                     &policy,
                     &permission_cancel,
-                ))
+                )
+                .await;
+                responder.respond_with_result(result)
             },
             agent_client_protocol::on_receive_request!(),
         )

@@ -14,7 +14,7 @@ import UiBadge from "../../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import { addAiConnectionModels } from "../../connection-settings";
-import { CAPABILITY_LABEL_KEYS, deriveModelBadges } from "../../models/capability-presentation";
+import { deriveModelBadges } from "../../models/capability-presentation";
 import AiModelEditor from "../../models/presentation/AiModelEditor.vue";
 import AiTargetDeleteCascadeDialog from "../../models/presentation/AiTargetDeleteCascadeDialog.vue";
 import { useAiModelEditing } from "../../models/use-ai-model-editing";
@@ -85,16 +85,16 @@ async function syncFromEndpoint() {
       toast.info(t("settings.ai.models.syncUpToDate"));
       return;
     }
-    const baseCaps = provider.value.capabilities.includes("tool-calling")
-      ? (["text-generation", "tool-calling"] as const)
-      : ([provider.value.capabilities[0] ?? "text-generation"] as const);
+    const defaultKind = provider.value.supportedModelKinds[0] ?? "chat";
+    const defaultTraits = defaultKind === "chat" ? (["tools", "vision"] as const) : ([] as const);
     const addedCount = await addAiConnectionModels(
       props.connection.id,
       additions.slice(0, 20).map((option) => ({
         id: crypto.randomUUID(),
         name: option.displayName ?? option.id,
         model: option.id,
-        capabilities: [...baseCaps],
+        kind: defaultKind,
+        traits: [...defaultTraits],
       })),
     );
     toast.success(t("settings.ai.models.syncedCount", { count: addedCount }));
@@ -155,11 +155,11 @@ watch(
           <div class="mt-1 flex flex-wrap items-center gap-1">
             <UiBadge
               v-for="badge in deriveModelBadges(model)"
-              :key="badge"
+              :key="badge.key"
               size="sm"
-              :variant="badge === 'tool-calling' ? 'accent' : 'neutral'"
+              :variant="badge.accent ? 'accent' : 'neutral'"
             >
-              {{ t(CAPABILITY_LABEL_KEYS[badge]) }}
+              {{ t(badge.labelKey) }}
             </UiBadge>
           </div>
         </div>
@@ -192,7 +192,7 @@ watch(
       :connection-name="connection.name"
       :supports-model-listing="provider.supportsModelListing"
       :model="editingModel"
-      :allowed-capabilities="provider.capabilities"
+      :allowed-kinds="provider.supportedModelKinds"
       :default-purposes="editingDefaultPurposes"
       :busy="busy"
       :error="error"

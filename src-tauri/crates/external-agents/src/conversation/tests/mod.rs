@@ -347,10 +347,7 @@ fn context(completion: oneshot::Receiver<AppResult<()>>) -> ServeContext {
         kind: ExternalAgentKind::from_static("gemini_cli"),
         workspace: std::env::current_dir().unwrap(),
         mcp_servers: vec![],
-        policy: crate::SessionPolicy::new(
-            crate::ExternalAgentPermissionPolicy::WorkspaceScoped,
-            true,
-        ),
+        policy: crate::ApprovalPolicy::new(crate::AgentApprovalMode::WorkspaceAuto),
         keepalive: Arc::new(()),
         completion,
     }

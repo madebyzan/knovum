@@ -24,6 +24,8 @@ pub struct VerifiedSnapshot {
     pub min_app_version: String,
     pub sha256: String,
     #[serde(default)]
+    pub key_id: Option<String>,
+    #[serde(default)]
     pub signature: Option<String>,
     #[serde(default)]
     pub providers: Vec<SnapshotProviderSpec>,
@@ -36,6 +38,7 @@ pub struct VerifiedSnapshot {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SignedEnvelope<'a> {
+    key_id: Option<&'a str>,
     version: u64,
     min_app_version: &'a str,
     published_at: &'a str,
@@ -43,7 +46,7 @@ struct SignedEnvelope<'a> {
 }
 
 /// Parses and cryptographically verifies a raw Knovum Cloud registry snapshot JSON payload.
-/// Checks `schemaVersion == 2`, verifies canonical sorted-key SHA-256 content digest, and
+/// Checks `schemaVersion == 1`, verifies canonical sorted-key SHA-256 content digest, and
 /// verifies Ed25519 signature whenever `public_key_b64` is configured.
 pub fn parse_and_verify(
     raw_bytes: &[u8],
@@ -59,6 +62,9 @@ pub fn parse_and_verify(
             "unsupported registry snapshot schemaVersion: {} (expected {REMOTE_SNAPSHOT_SCHEMA_VERSION})",
             snapshot.schema_version
         ));
+    }
+    if snapshot.version == 0 {
+        return Err("registry snapshot version must be >= 1".to_owned());
     }
 
     let computed_digest = compute_content_digest(&raw_value)?;
@@ -141,6 +147,7 @@ fn verify_ed25519_signature(
     let signature_bytes = decode_base64(signature_b64)
         .map_err(|error| format!("invalid Ed25519 signature base64: {error}"))?;
     let envelope = SignedEnvelope {
+        key_id: snapshot.key_id.as_deref(),
         version: snapshot.version,
         min_app_version: &snapshot.min_app_version,
         published_at: &snapshot.published_at,

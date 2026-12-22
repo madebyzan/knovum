@@ -4,8 +4,8 @@ use crate::SandboxStatus;
 use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 
 pub(super) fn probe_status() -> SandboxStatus {
-    SandboxStatus::Enforced {
-        backend: "windows-isolated-workspace".to_owned(),
+    SandboxStatus::Unavailable {
+        reason: "Windows OS subprocess sandbox is not yet enforced; agent runs in an isolated workspace with a scrubbed environment".to_owned(),
     }
 }
 

@@ -10,8 +10,8 @@ use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 
 pub fn descriptors() -> Vec<ExternalAgentDescriptor> {
     catalog::all_agents()
-        .into_iter()
-        .map(|agent| agent.descriptor)
+        .iter()
+        .map(|agent| agent.descriptor.clone())
         .collect()
 }
 

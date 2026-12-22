@@ -6,18 +6,9 @@
   },
   "duplicateIdentifier": "This model identifier is already added to this connection",
   "capabilities": {
-    "label": "Supported capabilities",
-    "required": "Select at least one capability",
-    "text": "Text generation",
-    "vision": "Visual understanding",
-    "image": "Image generation",
-    "video": "Video generation",
     "matchCatalog": "Use catalog",
     "notInCatalog": "The catalog has no {capabilities}; calls may fail.",
-    "notInCatalogHint": "The catalog says this model does not support this capability.",
-    "releasesDefaults": "Saving will clear the default for {purposes}.",
-    "embedding": "Embedding",
-    "toolCalling": "Tool calling"
+    "releasesDefaults": "Saving will clear the default for {purposes}."
   },
   "spec": {
     "title": "Model spec",
@@ -58,5 +49,17 @@
     "replacementLabel": "Reassign affected routes",
     "clearSlots": "Clear affected routes",
     "confirmAction": "Reassign & delete"
+  },
+  "kinds": {
+    "label": "Model type",
+    "chat": "Chat",
+    "image": "Image",
+    "video": "Video"
+  },
+  "traits": {
+    "label": "Chat traits",
+    "tools": "Tools",
+    "vision": "Vision",
+    "reasoning": "Reasoning"
   }
 }

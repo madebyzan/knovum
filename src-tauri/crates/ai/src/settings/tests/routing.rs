@@ -23,7 +23,8 @@ fn sample_settings(policy: RouteFallbackPolicy) -> AiSettings {
                         "id": "gpt-5",
                         "name": "GPT-5",
                         "model": "gpt-5",
-                        "capabilities": ["text-generation", "tool-calling"]
+                        "kind": "chat",
+                        "traits": ["tools"]
                     }
                 ]
             },
@@ -38,7 +39,8 @@ fn sample_settings(policy: RouteFallbackPolicy) -> AiSettings {
                         "id": "qwen3",
                         "name": "Qwen 3",
                         "model": "qwen3:8b",
-                        "capabilities": ["text-generation", "tool-calling"]
+                        "kind": "chat",
+                        "traits": ["tools"]
                     }
                 ]
             }
@@ -105,4 +107,27 @@ fn ordered_chain_falls_back_explicitly() {
         TaskExecutionTarget::Model(model) => assert_eq!(model.provider, "ollama"),
         TaskExecutionTarget::Agent { .. } => panic!("expected local model target"),
     }
+}
+
+#[test]
+fn local_only_privacy_tier_rejects_cloud_backed_desktop_agents() {
+    let mut settings = sample_settings(RouteFallbackPolicy::Strict);
+    settings
+        .desktop_agents
+        .push(crate::settings::contracts::ExternalAgent {
+            kind: knovum_external_agents::ExternalAgentKind::from_static("codex"),
+            enabled: true,
+            deliverables: Vec::new(),
+            approval_mode: knovum_external_agents::AgentApprovalMode::WorkspaceAuto,
+        });
+    let err = resolve_policy_target(
+        &settings,
+        TaskTargetSelection::Agent {
+            runtime_kind: knovum_external_agents::ExternalAgentKind::from_static("codex"),
+        },
+        ExecutionCapability::TextGeneration,
+        PrivacyTier::LocalOnly,
+    )
+    .unwrap_err();
+    assert!(err.message.contains("Local-only"));
 }

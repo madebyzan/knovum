@@ -3,7 +3,9 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::contracts::{PrivacyTier, ProviderId};
+use crate::contracts::{
+    model_supports, ChatModelTrait, ExecutionCapability, ModelKind, PrivacyTier, ProviderId,
+};
 use knovum_foundation::app_error::AppResult;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, ts_rs::TS)]
@@ -30,7 +32,10 @@ pub struct ModelExecutionTarget {
     pub base_url: String,
     pub temperature: f64,
     pub secret_key: String,
-    pub capabilities: Vec<crate::contracts::ExecutionCapability>,
+    #[serde(default)]
+    pub kind: ModelKind,
+    #[serde(default)]
+    pub traits: Vec<ChatModelTrait>,
     #[serde(default)]
     pub privacy_tier: PrivacyTier,
 }
@@ -50,5 +55,9 @@ impl ModelExecutionTarget {
 
     pub fn temperature(&self) -> Option<f64> {
         Some(self.temperature)
+    }
+
+    pub fn supports(&self, capability: ExecutionCapability) -> bool {
+        model_supports(self.kind, &self.traits, capability)
     }
 }

@@ -3,16 +3,15 @@ import { ShieldAlert, ShieldCheck, Terminal } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { ExternalAgentCapability } from "../../../../shared/contracts/generated/ai/ExternalAgentCapability";
+import type { AgentApprovalMode } from "../../../../shared/contracts/generated/ai/AgentApprovalMode";
+import type { ArtifactDeliverable } from "../../../../shared/contracts/generated/ai/ArtifactDeliverable";
 import type { ExternalAgentDescriptor } from "../../../../shared/contracts/generated/ai/ExternalAgentDescriptor";
 import type { ExternalAgentInstallation } from "../../../../shared/contracts/generated/ai/ExternalAgentInstallation";
-import type { ExternalAgentPermissionPolicy } from "../../../../shared/contracts/generated/ai/ExternalAgentPermissionPolicy";
 import type { ExternalAgentSettings } from "../../../../shared/contracts/generated/ai/ExternalAgentSettings";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
-import UiSwitch from "../../../../shared/ui/UiSwitch.vue";
 import type { ExternalAgentPolicyPatch } from "../../ai/execution-settings";
 import AgentConnectionHelp from "./AgentConnectionHelp.vue";
 
@@ -51,25 +50,36 @@ const statusMessageKey = computed(() => {
 
 const sandboxStatus = computed(() => props.installation?.sandboxStatus);
 
-const permissionOptions = computed(() => [
-  { value: "ask", label: t("settings.agents.policy.permissions.ask") },
-  { value: "workspace_scoped", label: t("settings.agents.policy.permissions.workspaceScoped") },
-  { value: "read_only", label: t("settings.agents.policy.permissions.readOnly") },
+const approvalModeOptions = computed(() => [
+  {
+    value: "read_only",
+    label: t("settings.agents.policy.permissions.readOnly"),
+    description: t("settings.agents.policy.permissions.readOnlyDesc"),
+  },
+  {
+    value: "workspace_auto",
+    label: t("settings.agents.policy.permissions.workspaceAuto"),
+    description: t("settings.agents.policy.permissions.workspaceAutoDesc"),
+  },
+  {
+    value: "full_access",
+    label: t("settings.agents.policy.permissions.fullAccess"),
+    description: t("settings.agents.policy.permissions.fullAccessDesc"),
+  },
 ]);
 
-const currentPolicy = computed<ExternalAgentPermissionPolicy>(
-  () => props.configured?.permissionPolicy ?? "ask",
+const currentApprovalMode = computed<AgentApprovalMode>(
+  () => props.configured?.approvalMode ?? "workspace_auto",
 );
-const downgradeOnUntrusted = computed(() => props.configured?.downgradeOnUntrusted ?? true);
-const declaredCapabilities = computed<readonly ExternalAgentCapability[]>(
-  () => props.configured?.capabilities ?? [],
+const declaredDeliverables = computed<readonly ArtifactDeliverable[]>(
+  () => props.configured?.deliverables ?? [],
 );
 
-function toggleCapability(capability: ExternalAgentCapability, checked: boolean) {
-  const next = new Set(declaredCapabilities.value);
-  if (checked) next.add(capability);
-  else next.delete(capability);
-  emit("updatePolicy", { capabilities: [...next] });
+function toggleDeliverable(deliverable: ArtifactDeliverable, checked: boolean) {
+  const next = new Set(declaredDeliverables.value);
+  if (checked) next.add(deliverable);
+  else next.delete(deliverable);
+  emit("updatePolicy", { deliverables: [...next] });
 }
 </script>
 
@@ -127,52 +137,36 @@ function toggleCapability(capability: ExternalAgentCapability, checked: boolean)
           </p>
         </div>
         <UiSelect
-          :model-value="currentPolicy"
+          :model-value="currentApprovalMode"
           :label="t('settings.agents.policy.permissions.label')"
-          :options="permissionOptions"
-          class="w-44"
+          :options="approvalModeOptions"
+          class="w-48"
           size="sm"
-          @update:model-value="
-            emit('updatePolicy', { permissionPolicy: $event as ExternalAgentPermissionPolicy })
-          "
-        />
-      </div>
-
-      <div class="flex items-center justify-between gap-3 border-t border-stroke-divider pt-2.5">
-        <div class="min-w-0">
-          <p class="font-medium text-fg-primary">{{ t("settings.agents.policy.taintDowngrade.label") }}</p>
-          <p class="text-caption-sm text-fg-tertiary">
-            {{ t("settings.agents.policy.taintDowngrade.description") }}
-          </p>
-        </div>
-        <UiSwitch
-          :model-value="downgradeOnUntrusted"
-          :label="t('settings.agents.policy.taintDowngrade.label')"
-          @update:model-value="emit('updatePolicy', { downgradeOnUntrusted: $event })"
+          @update:model-value="emit('updatePolicy', { approvalMode: $event as AgentApprovalMode })"
         />
       </div>
 
       <div class="space-y-1.5 border-t border-stroke-divider pt-2.5">
-        <p class="font-medium text-fg-primary">{{ t("settings.agents.policy.mediaDelegation.label") }}</p>
+        <p class="font-medium text-fg-primary">{{ t("settings.agents.policy.deliverables.label") }}</p>
         <p class="text-caption-sm text-fg-tertiary">
-          {{ t("settings.agents.policy.mediaDelegation.description") }}
+          {{ t("settings.agents.policy.deliverables.description") }}
         </p>
         <div class="flex flex-wrap items-center gap-4 pt-1">
           <label class="flex cursor-pointer items-center gap-2 text-fg-secondary">
             <UiCheckbox
-              :model-value="declaredCapabilities.includes('image-generation')"
-              :label="t('settings.ai.models.capabilities.image')"
-              @update:model-value="toggleCapability('image-generation', $event)"
+              :model-value="declaredDeliverables.includes('image')"
+              :label="t('settings.ai.models.kinds.image')"
+              @update:model-value="toggleDeliverable('image', $event)"
             />
-            <span>{{ t("settings.ai.models.capabilities.image") }}</span>
+            <span>{{ t("settings.ai.models.kinds.image") }}</span>
           </label>
           <label class="flex cursor-pointer items-center gap-2 text-fg-secondary">
             <UiCheckbox
-              :model-value="declaredCapabilities.includes('video-generation')"
-              :label="t('settings.ai.models.capabilities.video')"
-              @update:model-value="toggleCapability('video-generation', $event)"
+              :model-value="declaredDeliverables.includes('video')"
+              :label="t('settings.ai.models.kinds.video')"
+              @update:model-value="toggleDeliverable('video', $event)"
             />
-            <span>{{ t("settings.ai.models.capabilities.video") }}</span>
+            <span>{{ t("settings.ai.models.kinds.video") }}</span>
           </label>
         </div>
       </div>

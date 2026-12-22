@@ -38,19 +38,32 @@
   },
   "policy": {
     "permissions": {
-      "label": "Criterio permessi",
-      "description": "Controlla l’autorizzazione delle azioni su file e strumenti di questo agente.",
-      "ask": "Chiedi ogni volta",
-      "workspaceScoped": "Limitato allo spazio di lavoro",
-      "readOnly": "Sola lettura"
+      "label": "Modalità di approvazione",
+      "description": "Controlla quando chiedere conferma prima di modificare file o eseguire comandi.",
+      "readOnly": "Solo lettura",
+      "readOnlyDesc": "Chiedi conferma prima di qualsiasi modifica, scrittura o comando.",
+      "workspaceAuto": "Automatico nello spazio",
+      "workspaceAutoDesc": "Approva automaticamente le modifiche nello spazio corrente; chiedi per comandi o percorsi esterni.",
+      "fullAccess": "Accesso completo",
+      "fullAccessDesc": "Approva automaticamente tutte le azioni senza conferma (rischio elevato)."
     },
-    "taintDowngrade": {
-      "label": "Degrada su input non attendibile",
-      "description": "Passa automaticamente in sola lettura quando entrano contenuti esterni non verificati."
-    },
-    "mediaDelegation": {
-      "label": "Delega media dichiarata",
-      "description": "Abilita esplicitamente per mostrare questo agente negli slot immagine o video."
+    "deliverables": {
+      "label": "Output multimediali",
+      "description": "Attiva se questo agente dispone di strumenti o MCP per generare immagini o video."
     }
+  },
+  "builtin": {
+    "title": "Agente integrato Knovum",
+    "description": "Basato sul modello chat configurato con strumenti e accesso allo spazio."
+  },
+  "external": {
+    "title": "Agenti desktop",
+    "description": "Riutilizza gli agenti AI installati e connessi su questo computer (senza chiave API)."
+  },
+  "approvalPrompt": {
+    "title": "{agent} richiede approvazione",
+    "description": "Verifica l’azione richiesta prima di consentire la prosecuzione.",
+    "allowOnce": "Consenti una volta",
+    "reject": "Rifiuta"
   }
 }

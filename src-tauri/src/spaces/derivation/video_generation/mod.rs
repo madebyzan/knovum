@@ -53,17 +53,17 @@ pub(super) async fn generate_for_action(
     stages: Channel<String>,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<VideoOutput, AppError> {
-    authority
-        .require_active(crate::spaces::db::pool(&app).await?)
-        .await?;
-    match settings::resolve_task(
-        &crate::ai::runtime(&app),
+    let pool = crate::spaces::db::pool(&app).await?;
+    authority.require_active(pool).await?;
+    let target = crate::spaces::ai_policy::resolve_task(
+        &app,
+        pool,
+        &request.space_id,
         request.target.clone(),
         ExecutionCapability::VideoGeneration,
-    ) {
-        Ok(target) => execute(&app, &request, &target, stages, cancellation, &authority).await,
-        Err(error) => Err(error),
-    }
+    )
+    .await?;
+    execute(&app, &request, &target, stages, cancellation, &authority).await
 }
 
 async fn execute(

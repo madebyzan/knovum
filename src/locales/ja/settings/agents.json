@@ -38,19 +38,32 @@
   },
   "policy": {
     "permissions": {
-      "label": "実行権限ポリシー",
-      "description": "このエージェントのファイル・ツール操作の承認方法を制御します。",
-      "ask": "毎回確認",
-      "workspaceScoped": "ワークスペース内のみ",
-      "readOnly": "読み取り専用"
+      "label": "承認モード",
+      "description": "ファイル変更やコマンド実行の前に確認を求める条件を設定します。",
+      "readOnly": "読み取り専用",
+      "readOnlyDesc": "すべての編集・書き込み・コマンド実行の前に確認します。",
+      "workspaceAuto": "ワークスペース自動",
+      "workspaceAutoDesc": "現在のスペース内の編集は自動承認し、外部操作やコマンド実行は確認します。",
+      "fullAccess": "フルアクセス",
+      "fullAccessDesc": "すべての操作を確認なしで自動承認します（高リスク）。"
     },
-    "taintDowngrade": {
-      "label": "信頼できない入力で自動降格",
-      "description": "外部 Web や未検証コンテンツが含まれると自動で読み取り専用に降格します。"
-    },
-    "mediaDelegation": {
-      "label": "メディア委譲の宣言",
-      "description": "明示的に有効にした場合のみ、画像・動画生成ルートに表示されます。"
+    "deliverables": {
+      "label": "メディア成果物の生成",
+      "description": "画像・動画生成ツールや MCP を持つ場合、対応スロットの選択肢に含めます。"
     }
+  },
+  "builtin": {
+    "title": "Knovum 内蔵エージェント",
+    "description": "ツール対応チャットモデルと Knovum スペース連携で動作します。"
+  },
+  "external": {
+    "title": "外部デスクトップエージェント",
+    "description": "PC にインストール・ログイン済みの AI エージェントを利用します（API キー不要）。"
+  },
+  "approvalPrompt": {
+    "title": "{agent} が承認を求めています",
+    "description": "続行を許可する前に操作内容を確認してください。",
+    "allowOnce": "今回のみ許可",
+    "reject": "拒否"
   }
 }

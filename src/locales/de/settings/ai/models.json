@@ -6,18 +6,9 @@
   },
   "duplicateIdentifier": "Diese Modellkennung wurde dieser Verbindung bereits hinzugefügt",
   "capabilities": {
-    "label": "Unterstützte Funktionen",
-    "required": "Wählen Sie mindestens eine Fähigkeit aus",
-    "text": "Textgenerierung",
-    "vision": "Visuelles Verständnis",
-    "image": "Bildgenerierung",
-    "video": "Videogenerierung",
     "matchCatalog": "Katalog übernehmen",
     "notInCatalog": "Der Katalog führt {capabilities} nicht auf; Aufrufe können fehlschlagen.",
-    "notInCatalogHint": "Laut Katalog unterstützt dieses Modell diese Fähigkeit nicht.",
-    "releasesDefaults": "Beim Speichern wird das Standardmodell für {purposes} entfernt.",
-    "embedding": "Embedding",
-    "toolCalling": "Werkzeugaufruf"
+    "releasesDefaults": "Beim Speichern wird das Standardmodell für {purposes} entfernt."
   },
   "spec": {
     "title": "Modellspezifikation",
@@ -58,5 +49,17 @@
     "replacementLabel": "Betroffene Routen neu zuweisen",
     "clearSlots": "Betroffene Routen leeren",
     "confirmAction": "Neu zuweisen & löschen"
+  },
+  "kinds": {
+    "label": "Modelltyp",
+    "chat": "Chat",
+    "image": "Bild",
+    "video": "Video"
+  },
+  "traits": {
+    "label": "Chat-Merkmale",
+    "tools": "Tools",
+    "vision": "Vision",
+    "reasoning": "Reasoning"
   }
 }
