@@ -12,6 +12,7 @@ pub(crate) use editing::EditingCommand;
 #[cfg(target_os = "macos")]
 mod menu;
 mod navigation;
+pub(crate) mod notifications;
 mod os_chrome;
 pub(crate) use crate::foundation::reader_webview::READER_PREVIEW_SCHEME;
 pub(crate) use quick_capture::QUICK_CAPTURE_WINDOW_LABEL;
@@ -127,8 +128,13 @@ pub fn plugin() -> TauriPlugin<Wry> {
             exit::decide_app_exit_request,
             startup::fail_startup,
             tasks::set_session_tasks,
+            tasks::set_active_space,
             tasks::enable_task_notifications,
             tasks::disable_task_notifications,
+            notifications::get_notification_permission,
+            notifications::request_notification_permission,
+            notifications::send_test_notification,
+            notifications::open_notification_settings,
             editing::execute_editing_action,
             window_close::start_window_close,
             window_close::acknowledge_window_close,
@@ -193,6 +199,7 @@ pub(crate) fn request_app_exit<R: Runtime>(app: &AppHandle<R>) {
 }
 
 pub(crate) fn install(app: &AppHandle) {
+    notifications::install(app);
     tasks::install(app);
     global_shortcuts::install(app);
     quick_capture::install(app);

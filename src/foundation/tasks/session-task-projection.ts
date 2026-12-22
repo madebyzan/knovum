@@ -14,11 +14,17 @@ export function installSessionTaskProjection(pinia: Pinia): void {
     () =>
       taskStore.tasks
         .filter((task) => !task.durable)
-        .map<DesktopTask>(({ id, status, progress, startedAt }) => ({
+        .map<DesktopTask>(({ id, status, progress, startedAt, scope, subject }) => ({
           id,
           state: status,
           progress: progress === undefined ? null : Math.round(progress),
           startedAt,
+          category: "backgroundTask",
+          spaceId: scope?.kind === "space" ? scope.id : null,
+          spaceTitle: scope?.kind === "space" ? scope.label : null,
+          nodeId: subject?.kind === "node" ? subject.id : null,
+          conversationId: null,
+          batchKey: null,
         })),
     (tasks) => {
       publication = publication

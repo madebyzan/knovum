@@ -3,6 +3,8 @@ import type { DictationSnapshot } from "../dictation/DictationSnapshot";
 import type { LocalGatewayChangeEvent } from "../settings/LocalGatewayChangeEvent";
 import type { EnrichmentJobUpdate } from "../spaces/EnrichmentJobUpdate";
 import type { AppExitRequest } from "./AppExitRequest";
+import type { DesktopNotificationAlert } from "./DesktopNotificationAlert";
+import type { DesktopNotificationTarget } from "./DesktopNotificationTarget";
 import type { QuickCaptureNavigatePayload } from "./QuickCaptureNavigatePayload";
 import type { QuickCaptureOpenedPayload } from "./QuickCaptureOpenedPayload";
 import type { UpdateSnapshot } from "./UpdateSnapshot";
@@ -18,6 +20,8 @@ export const tauriEvents = {
   localGatewayChanged: "knovum://local-gateway/changed",
   quickCaptureOpened: "knovum://quick-capture/opened",
   quickCaptureNavigate: "knovum://quick-capture/navigate",
+  notificationNavigate: "knovum://notifications/navigate",
+  notificationAlert: "knovum://notifications/alert",
 } as const;
 
 export interface TauriEventMap {
@@ -31,4 +35,6 @@ export interface TauriEventMap {
   "knovum://local-gateway/changed": LocalGatewayChangeEvent;
   "knovum://quick-capture/opened": QuickCaptureOpenedPayload;
   "knovum://quick-capture/navigate": QuickCaptureNavigatePayload;
+  "knovum://notifications/navigate": DesktopNotificationTarget;
+  "knovum://notifications/alert": DesktopNotificationAlert;
 }

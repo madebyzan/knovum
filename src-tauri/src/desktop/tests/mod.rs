@@ -1,3 +1,5 @@
+mod tasks;
+
 use serde_json::Value;
 #[test]
 fn renderer_capabilities_cannot_take_over_persistence_or_webview_sql() {

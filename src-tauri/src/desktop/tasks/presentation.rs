@@ -1,11 +1,14 @@
+use super::copy;
+use super::policy::{resolve_delivery_channel, DeliveryChannel, NotificationSpec};
 use super::TaskHub;
-use crate::foundation::desktop_tasks::{DesktopTask, DesktopTaskState};
+use crate::desktop::notifications;
+use crate::foundation::desktop_notifications::DesktopNotificationAlert;
+use crate::foundation::desktop_tasks::DesktopTask;
 use std::sync::atomic::Ordering;
 use tauri::{
     window::{ProgressBarState, ProgressBarStatus},
     AppHandle, Manager, Runtime,
 };
-use tauri_plugin_notification::NotificationExt;
 
 pub(super) fn progress<'a, R: Runtime>(
     app: &AppHandle<R>,
@@ -34,49 +37,63 @@ pub(super) fn progress<'a, R: Runtime>(
         .map_err(|error| error.to_string())
 }
 
-pub(super) fn notify<R: Runtime>(app: &AppHandle<R>, hub: &TaskHub, task: &DesktopTask) {
-    if !hub.notifications.load(Ordering::SeqCst)
-        || !matches!(
-            task.state,
-            DesktopTaskState::Succeeded | DesktopTaskState::Failed
-        )
-    {
+pub(super) fn dispatch<R: Runtime>(app: &AppHandle<R>, hub: &TaskHub, spec: &NotificationSpec) {
+    if !hub.notifications.load(Ordering::SeqCst) {
         return;
     }
-    let Ok(now) = crate::foundation::clock::unix_time_millis() else {
-        return;
-    };
-    if now.saturating_sub(task.started_at) < 10_000 {
+    let (window_visible, window_focused) = app
+        .get_webview_window("main")
+        .map(|window| {
+            (
+                window.is_visible().unwrap_or(false),
+                window.is_focused().unwrap_or(false),
+            )
+        })
+        .unwrap_or((false, false));
+
+    let active_space_id = hub
+        .active_space_id
+        .lock()
+        .ok()
+        .and_then(|guard| guard.clone());
+
+    let channel = resolve_delivery_channel(
+        window_visible,
+        window_focused,
+        active_space_id.as_deref(),
+        spec.space_id.as_deref(),
+    );
+    if channel == DeliveryChannel::Suppress {
         return;
     }
-    let background = app.get_webview_window("main").is_some_and(|window| {
-        window.is_visible().is_ok_and(|visible| !visible)
-            || window.is_focused().is_ok_and(|focused| !focused)
-    });
-    if !background {
-        return;
-    }
+
     let locale = crate::preferences::active_locale::current_locale(app);
-    let labels = match super::super::locale::labels(locale) {
-        Ok(labels) => labels,
-        Err(error) => {
-            log::error!("Desktop notification labels are unavailable: {error}");
-            return;
+    let rendered = copy::render(locale, spec);
+
+    match channel {
+        DeliveryChannel::OsNotification => {
+            let app_handle = app.clone();
+            let target = spec.target.clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                // Notification copy never contains prompts, document contents, credentials, or raw diagnostics.
+                if let Err(error) =
+                    notifications::send(&app_handle, &rendered.title, &rendered.body, &target)
+                {
+                    log::warn!("desktop notification unavailable: {error}");
+                }
+            });
         }
-    };
-    let body = if task.state == DesktopTaskState::Failed {
-        labels.failed
-    } else {
-        labels.completed
-    };
-    // Notification copy never contains prompts, output, credentials, or producer diagnostics.
-    if let Err(error) = app
-        .notification()
-        .builder()
-        .title("Knovum")
-        .body(body)
-        .show()
-    {
-        log::warn!("desktop notification unavailable: {error}");
+        DeliveryChannel::InAppAlert => {
+            let alert = DesktopNotificationAlert {
+                kind: spec.outcome.alert_kind(spec.failed_count),
+                title: rendered.title,
+                body: rendered.body,
+                target: spec.target.clone(),
+            };
+            if let Err(error) = notifications::emit_alert(app, alert) {
+                log::warn!("desktop notification alert unavailable: {error}");
+            }
+        }
+        DeliveryChannel::Suppress => {}
     }
 }

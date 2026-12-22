@@ -35,5 +35,8 @@
   "collapseGroup": "收合任務群組",
   "cancelGroup": "取消群組內全部任務",
   "retryGroup": "重試群組內全部任務",
-  "dismissGroup": "移除群組內全部紀錄"
+  "dismissGroup": "移除群組內全部紀錄",
+  "notifications": {
+    "open": "前往查看"
+  }
 }

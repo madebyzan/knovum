@@ -1,6 +1,6 @@
 use tauri::AppHandle;
 
-use crate::foundation::desktop_tasks::{DesktopTask, DesktopTaskState};
+use crate::foundation::desktop_tasks::{DesktopTask, DesktopTaskCategory, DesktopTaskState};
 use knovum_local_resources::preparation_progress::ResourcePreparationState;
 
 fn resource_desktop_tasks() -> Result<Vec<DesktopTask>, String> {
@@ -19,6 +19,12 @@ fn resource_desktop_tasks() -> Result<Vec<DesktopTask>, String> {
                 progress: task.progress.percent,
                 started_at: i64::try_from(task.started_at)
                     .map_err(|_| "invalid resource task timestamp")?,
+                category: DesktopTaskCategory::ModelDownload,
+                space_id: None,
+                space_title: None,
+                node_id: None,
+                conversation_id: None,
+                batch_key: None,
             })
         })
         .collect()
