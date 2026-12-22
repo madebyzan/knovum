@@ -44,7 +44,6 @@ pub(crate) mod speech_studio;
 pub(crate) mod structure;
 #[cfg(test)]
 pub(crate) mod test_fixtures;
-pub(crate) use knovum_spaces_knowledge::video_edit_model;
 pub(crate) mod voice_library;
 
 pub(crate) use recovery::ready as await_runtime;

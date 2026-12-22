@@ -251,7 +251,26 @@ objc2-core-foundation = { version = "0.3.2", default-features = false, features 
   "CFURL",
   "objc2",
 ] }
-objc2-foundation = { workspace = true, features = ["std", "NSError", "NSString", "NSURL"] }
+objc2-foundation = { workspace = true, features = [
+  "std",
+  "NSBundle",
+  "NSDictionary",
+  "NSError",
+  "NSString",
+  "NSURL",
+] }
+objc2-user-notifications = { version = "=0.3.2", default-features = false, features = [
+  "std",
+  "block2",
+  "UNNotification",
+  "UNNotificationContent",
+  "UNNotificationRequest",
+  "UNNotificationResponse",
+  "UNNotificationSettings",
+  "UNNotificationSound",
+  "UNNotificationTrigger",
+  "UNUserNotificationCenter",
+] }
 objc2-image-io = { version = "0.3.2", default-features = false, features = [
   "std",
   "CGImageDestination",
@@ -278,6 +297,7 @@ windows = { workspace = true, features = [
   "Storage",
   "Storage_Streams",
   "Graphics_Imaging",
+  "UI_Notifications",
   "Win32_System_WinRT",
   "Win32_Foundation",
   "Win32_Graphics_Gdi",

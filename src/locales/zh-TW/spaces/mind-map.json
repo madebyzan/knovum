@@ -1,0 +1,31 @@
+{
+  "viewToggle": {
+    "label": "編輯器檢視模式",
+    "document": "文件",
+    "mindMap": "心智圖"
+  },
+  "actions": {
+    "jumpToSection": "跳轉到該章節",
+    "focusBranch": "置中聚焦此分支"
+  },
+  "inspector": {
+    "emptyBranch": "此分支下尚無正文內容。"
+  },
+  "hud": {
+    "layoutLabel": "心智圖版面",
+    "themeLabel": "心智圖風格",
+    "layout": {
+      "twoSided": "雙向導圖",
+      "tree": "邏輯樹"
+    },
+    "theme": {
+      "minimal": "極簡",
+      "cards": "卡片",
+      "classic": "經典"
+    },
+    "expandAll": "展開全部",
+    "collapseOverview": "收合至概覽",
+    "fitView": "符合檢視",
+    "exportSvg": "匯出 SVG"
+  }
+}

@@ -35,5 +35,8 @@
   "collapseGroup": "Recolher grupo de tarefas",
   "cancelGroup": "Cancelar todas as tarefas do grupo",
   "retryGroup": "Tentar novamente todas as tarefas do grupo",
-  "dismissGroup": "Dispensar todas as tarefas do grupo"
+  "dismissGroup": "Dispensar todas as tarefas do grupo",
+  "notifications": {
+    "open": "Abrir"
+  }
 }

@@ -10,6 +10,7 @@ export interface AskSidebarOptions {
   restart?: boolean;
   nodeIds?: string[];
   quote?: string;
+  conversationId?: string;
 }
 
 export interface OpenSourceOptions {
@@ -30,6 +31,7 @@ export function createRightSidebarActions(
       restart: options.restart ?? false,
       nodeIds: options.nodeIds ?? [],
       ...(options.quote ? { quote: options.quote } : {}),
+      ...(options.conversationId ? { conversationId: options.conversationId } : {}),
       nonce: ++state.askScopeNonce.value,
     };
   }

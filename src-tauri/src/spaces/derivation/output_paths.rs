@@ -1,6 +1,5 @@
 use std::path::Path;
 
-use crate::foundation::app_error::AppError;
 use tauri::AppHandle;
 
 /// Where a managed output file will be written. Reserving a name is all this is: the file appears
@@ -18,9 +17,4 @@ pub(crate) fn reserve(app: &AppHandle, prefix: &str, extension: &str) -> Result<
         prefix,
         extension,
     ))
-}
-
-#[tauri::command]
-pub fn allocate_video_edit_output_path(app: AppHandle) -> Result<String, AppError> {
-    Ok(reserve(&app, "edited", "mp4")?)
 }

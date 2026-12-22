@@ -6,7 +6,7 @@ const CJK_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=H
  * Estimates natural narration playback duration from spoken text.
  * Uses broadcast pacing benchmarks: ~220 CJK characters/min and ~150 Latin words/min.
  */
-export function estimateSpokenDurationMs(text: string): number {
+function estimateSpokenDurationMs(text: string): number {
   const clean = text.trim();
   if (!clean) return 0;
   const cjkCount = clean.match(CJK_RE)?.length ?? 0;

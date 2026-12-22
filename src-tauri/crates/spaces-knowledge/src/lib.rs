@@ -19,7 +19,6 @@ pub mod revision;
 pub mod search_plan;
 pub mod semantic_nodes;
 pub mod validation;
-pub mod video_edit_model;
 pub mod wikilinks;
 
 #[cfg(test)]

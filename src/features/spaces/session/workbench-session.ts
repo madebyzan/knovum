@@ -13,7 +13,7 @@ const nonEmptyId = z.string().min(1);
 
 const savedTabSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("space"), spaceId: nonEmptyId }).strict(),
-  z.object({ kind: z.enum(["document", "video"]), spaceId: nonEmptyId, nodeId: nonEmptyId }).strict(),
+  z.object({ kind: z.literal("document"), spaceId: nonEmptyId, nodeId: nonEmptyId }).strict(),
 ]);
 
 const workbenchSessionSchema = z

@@ -35,5 +35,8 @@
   "collapseGroup": "タスクグループを折りたたむ",
   "cancelGroup": "グループ内の全タスクをキャンセル",
   "retryGroup": "グループ内の全タスクを再試行",
-  "dismissGroup": "グループ内の全項目を消去"
+  "dismissGroup": "グループ内の全項目を消去",
+  "notifications": {
+    "open": "開く"
+  }
 }

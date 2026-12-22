@@ -2,8 +2,21 @@
   "title": "Notificaciones",
   "backgroundTasks": {
     "label": "Notificaciones de tareas en segundo plano",
-    "description": "Notificar cuando una tarea en segundo plano de larga duración finaliza o falla mientras Knovum está oculto."
+    "description": "Avisa cuando una tarea larga termina, falla o necesita tu confirmación mientras Knovum está en segundo plano."
   },
   "description": "Elija cuándo Knovum envía notificaciones de escritorio.",
-  "saveFailed": "No se pudo guardar la configuración de notificaciones"
+  "saveFailed": "No se pudo guardar la configuración de notificaciones",
+  "permission": {
+    "deniedTitle": "El sistema ha bloqueado las notificaciones",
+    "deniedDescription": "Permite las notificaciones de Knovum en los ajustes del sistema para recibir avisos en segundo plano.",
+    "openSettings": "Abrir ajustes del sistema",
+    "promptTitle": "Se requiere permiso para las notificaciones",
+    "promptDescription": "Permite que Knovum muestre notificaciones del sistema para recibir avisos en segundo plano.",
+    "allow": "Permitir notificaciones"
+  },
+  "test": {
+    "action": "Enviar notificación de prueba",
+    "sent": "Notificación de prueba enviada",
+    "failed": "No se pudo enviar la notificación de prueba"
+  }
 }

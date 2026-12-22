@@ -16,7 +16,7 @@ const props = defineProps<{
   /** Renders `[[Target]]` / `[[Target|Alias]]` wiki links; read once, at mount. */
   wikiLinks?: MarkdownWikiLinks;
   /** Lowercased titles of resolvable WikiLink targets; unresolved titles render dashed and static. */
-  resolvedWikiLinks?: ReadonlySet<string>;
+  resolvedWikiLinks?: ReadonlySet<string> | undefined;
   class?: HTMLAttributes["class"];
 }>();
 const emit = defineEmits<{ cite: [index: number]; link: [href: string]; wikilink: [targetTitle: string] }>();

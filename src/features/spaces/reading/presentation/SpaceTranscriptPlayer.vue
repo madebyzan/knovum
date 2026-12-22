@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "@lucide/vue";
+import { Camera, Check, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "@lucide/vue";
 import { computed, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -10,17 +10,24 @@ import type { SpaceMediaPlaybackState } from "../../../../foundation/media/playb
 import { useMediaPlayback } from "../../../../foundation/media/use-media-playback";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import SpaceMediaTimeline from "../../../../shared/ui/UiMediaTimeline.vue";
+import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import type { SpaceAudioPayload, SpaceVideoPayload } from "../../model/nodes/node-payload";
+import type { VideoFrameCaptureState } from "../video-frame-capture";
 
 const props = withDefaults(
   defineProps<{
     media: SpaceVideoPayload | SpaceAudioPayload;
     visible?: boolean;
+    frameCaptureState?: VideoFrameCaptureState;
   }>(),
-  { visible: true },
+  { visible: true, frameCaptureState: "idle" },
 );
 
-const emit = defineEmits<{ timeUpdate: [ms: number]; playback: [state: SpaceMediaPlaybackState] }>();
+const emit = defineEmits<{
+  timeUpdate: [ms: number];
+  playback: [state: SpaceMediaPlaybackState];
+  captureFrame: [timestampMs: number];
+}>();
 const { t } = useI18n();
 const mediaElement = useTemplateRef<HTMLMediaElement>("mediaElement");
 
@@ -104,15 +111,35 @@ defineExpose({ seekTo, togglePlayback, skipBy, pause });
       class="mx-auto flex w-full flex-col gap-2"
       :class="isVideo ? 'max-w-4xl @4xl:gap-3' : '@3xl:max-w-3xl'"
     >
-      <video
+      <div
         v-if="isVideo"
-        ref="mediaElement"
-        :src="mediaSrc"
-        :poster="posterSrc"
-        preload="metadata"
-        class="block aspect-video max-h-56 w-full cursor-pointer rounded-lg bg-surface-stage object-contain @4xl:max-h-[min(66vh,34rem)] @4xl:rounded-xl @4xl:shadow-sm"
-        @click="togglePlayback"
-      />
+        class="relative overflow-hidden rounded-lg bg-surface-stage @4xl:rounded-xl @4xl:shadow-sm"
+      >
+        <video
+          ref="mediaElement"
+          :src="mediaSrc"
+          :poster="posterSrc"
+          preload="metadata"
+          class="block aspect-video max-h-56 w-full cursor-pointer object-contain @4xl:max-h-[min(66vh,34rem)]"
+          @click="togglePlayback"
+        />
+        <Transition
+          enter-active-class="animate-in fade-in-0 duration-150 ease-standard motion-reduce:animate-none"
+          leave-active-class="animate-out fade-out-0 duration-220 ease-standard motion-reduce:animate-none"
+        >
+          <div
+            v-if="frameCaptureState !== 'idle'"
+            data-testid="video-capture-overlay"
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 rounded-[inherit] transition-colors duration-150"
+            :class="
+              frameCaptureState === 'capturing'
+                ? 'bg-surface-stage/15 ring-2 ring-stroke-accent/45 ring-inset'
+                : 'border border-stroke-accent/50 bg-surface-accent-subtle'
+            "
+          />
+        </Transition>
+      </div>
       <audio v-else ref="mediaElement" :src="mediaSrc" preload="metadata" class="hidden" />
 
       <div
@@ -152,6 +179,30 @@ defineExpose({ seekTo, togglePlayback, skipBy, pause });
         >
           {{ rate }}×
         </button>
+        <UiIconButton
+          v-if="isVideo"
+          size="sm"
+          tooltip
+          data-testid="video-capture-frame"
+          :aria-busy="frameCaptureState === 'capturing' || undefined"
+          :disabled="frameCaptureState === 'capturing'"
+          :class="frameCaptureState === 'capturing' && 'disabled:opacity-75'"
+          :label="t('spaces.media.player.captureFrame')"
+          @click="emit('captureFrame', currentMs)"
+        >
+          <UiSpinner
+            v-if="frameCaptureState === 'capturing'"
+            size="sm"
+            tone="current"
+            :label="t('spaces.media.player.captureFrame')"
+          />
+          <Check
+            v-else-if="frameCaptureState === 'captured'"
+            class="size-3.5 text-fg-accent"
+            :stroke-width="1.75"
+          />
+          <Camera v-else class="size-3.5" />
+        </UiIconButton>
         <UiIconButton
           size="sm"
           tooltip

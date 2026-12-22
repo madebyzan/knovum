@@ -1,0 +1,31 @@
+{
+  "viewToggle": {
+    "label": "エディター表示モード",
+    "document": "ドキュメント",
+    "mindMap": "マインドマップ"
+  },
+  "actions": {
+    "jumpToSection": "該当セクションへ移動",
+    "focusBranch": "ブランチを中央表示"
+  },
+  "inspector": {
+    "emptyBranch": "このブランチにはまだ本文がありません。"
+  },
+  "hud": {
+    "layoutLabel": "レイアウト",
+    "themeLabel": "スタイル",
+    "layout": {
+      "twoSided": "両側マップ",
+      "tree": "ロジックツリー"
+    },
+    "theme": {
+      "minimal": "ミニマル",
+      "cards": "カード",
+      "classic": "クラシック"
+    },
+    "expandAll": "すべて展開",
+    "collapseOverview": "概要まで折りたたむ",
+    "fitView": "全体を表示",
+    "exportSvg": "SVG を書き出す"
+  }
+}

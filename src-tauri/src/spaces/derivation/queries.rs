@@ -2,7 +2,7 @@ use serde::Serialize;
 use sqlx::Row;
 use tauri::AppHandle;
 
-use super::{grounded_document, image_operations, video_edit, video_generation, visualization};
+use super::{grounded_document, image_operations, video_generation, visualization};
 use crate::foundation::app_error::AppError;
 use crate::spaces::db;
 
@@ -60,12 +60,4 @@ pub async fn get_image_operation_capabilities(
     app: AppHandle,
 ) -> image_operations::ImageOperationCapabilities {
     image_operations::capabilities(&app).await
-}
-
-#[tauri::command]
-pub async fn list_video_fonts() -> Result<Vec<video_edit::fonts::InstalledFont>, AppError> {
-    Ok(
-        crate::foundation::blocking::run(|| Ok::<_, String>(video_edit::fonts::installed()))
-            .await?,
-    )
 }

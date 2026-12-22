@@ -168,38 +168,7 @@ fn normalize_legacy_node_fields(data: &mut Value) {
         }
     }
     if kind.as_deref() == Some("video") {
-        if let Some(text_track) = object
-            .get_mut("videoEditProject")
-            .and_then(|v| v.get_mut("textTrack"))
-            .and_then(Value::as_object_mut)
-        {
-            if let Some(legacy_items) = text_track.remove("items") {
-                let has_non_empty_overlays = text_track
-                    .get("overlays")
-                    .and_then(Value::as_array)
-                    .is_some_and(|overlays| !overlays.is_empty());
-                if !has_non_empty_overlays {
-                    if legacy_items.is_array() {
-                        text_track.insert("overlays".to_owned(), legacy_items);
-                    } else if !text_track.get("overlays").is_some_and(Value::is_array) {
-                        text_track.insert("overlays".to_owned(), Value::Array(Vec::new()));
-                    }
-                }
-            }
-            if let Some(overlays) = text_track.get_mut("overlays").and_then(Value::as_array_mut) {
-                for overlay in overlays {
-                    if let Some(style) = overlay.get_mut("style").and_then(Value::as_object_mut) {
-                        if let Some(legacy_size) = style.remove("size") {
-                            if legacy_size.is_number()
-                                && !style.get("fontSizePx").is_some_and(Value::is_number)
-                            {
-                                style.insert("fontSizePx".to_owned(), legacy_size);
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        object.remove("videoEditProject");
     }
 }
 

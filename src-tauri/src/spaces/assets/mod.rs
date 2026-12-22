@@ -17,6 +17,7 @@ mod references;
 pub(crate) mod resolved_node_asset;
 pub(crate) mod transcription;
 pub(crate) mod transfer;
+pub(crate) mod video_frame;
 
 use std::path::Path;
 

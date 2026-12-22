@@ -12,5 +12,6 @@
   "mute": "Mute",
   "unmute": "Unmute",
   "skipBack": "Back 10 seconds",
-  "skipForward": "Forward 10 seconds"
+  "skipForward": "Forward 10 seconds",
+  "captureFrame": "Capture frame to canvas"
 }

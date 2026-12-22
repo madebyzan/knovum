@@ -1,0 +1,31 @@
+{
+  "viewToggle": {
+    "label": "Mode d'affichage de l'éditeur",
+    "document": "Document",
+    "mindMap": "Carte mentale"
+  },
+  "actions": {
+    "jumpToSection": "Aller à la section",
+    "focusBranch": "Centrer sur la branche"
+  },
+  "inspector": {
+    "emptyBranch": "Aucun détail sous cette branche pour le moment."
+  },
+  "hud": {
+    "layoutLabel": "Disposition de la carte",
+    "themeLabel": "Style de la carte",
+    "layout": {
+      "twoSided": "Équilibrée",
+      "tree": "Arbre logique"
+    },
+    "theme": {
+      "minimal": "Minimal",
+      "cards": "Cartes",
+      "classic": "Classique"
+    },
+    "expandAll": "Tout développer",
+    "collapseOverview": "Réduire à l'aperçu",
+    "fitView": "Ajuster à la vue",
+    "exportSvg": "Exporter en SVG"
+  }
+}

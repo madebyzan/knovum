@@ -29,7 +29,6 @@ const MEDIA_ASSET_FIELDS: &[&str] = &[
     "durationSeconds",
 ];
 const VIDEO_ASSET_FIELDS: &[&str] = &[
-    "videoEditProject",
     "assetPath",
     "fileName",
     "previewPath",

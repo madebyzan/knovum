@@ -12,5 +12,6 @@
   "mute": "静音",
   "unmute": "取消静音",
   "skipBack": "后退 10 秒",
-  "skipForward": "前进 10 秒"
+  "skipForward": "前进 10 秒",
+  "captureFrame": "截取当前帧到画布"
 }

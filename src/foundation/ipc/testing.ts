@@ -1,8 +1,7 @@
-import { Channel, type InvokeArgs } from "@tauri-apps/api/core";
+import { Channel } from "@tauri-apps/api/core";
 import { emit } from "@tauri-apps/api/event";
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 
-export type TauriInvokeArgs = InvokeArgs;
 export { Channel as TauriChannel };
 
 type InvokeHandlers = Parameters<typeof mockIPC>[0];

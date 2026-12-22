@@ -12,5 +12,6 @@
   "mute": "Silenciar",
   "unmute": "Ativar som",
   "skipBack": "Voltar 10 segundos",
-  "skipForward": "Avançar 10 segundos"
+  "skipForward": "Avançar 10 segundos",
+  "captureFrame": "Capturar quadro para a tela"
 }

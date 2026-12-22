@@ -35,5 +35,8 @@
   "collapseGroup": "Collapse task group",
   "cancelGroup": "Cancel all tasks in group",
   "retryGroup": "Retry all tasks in group",
-  "dismissGroup": "Dismiss all tasks in group"
+  "dismissGroup": "Dismiss all tasks in group",
+  "notifications": {
+    "open": "Open"
+  }
 }

@@ -12,7 +12,6 @@ export type ActiveNodeOperation =
   | { kind: "image-comment"; nodeId: string }
   | { kind: "text-edit"; nodeId: string }
   | { kind: "document-edit"; nodeId: string }
-  | { kind: "video-edit"; nodeId: string }
   | { kind: "canvas-gesture" }
   | { kind: "node-draft"; nodeId: string };
 
@@ -37,7 +36,6 @@ export function useNodeOperationGate() {
     if (canvas.activeTextEditorNodeId.value)
       return { kind: "text-edit", nodeId: canvas.activeTextEditorNodeId.value };
     if (space.surface.kind === "document") return { kind: "document-edit", nodeId: space.surface.nodeId };
-    if (space.surface.kind === "video") return { kind: "video-edit", nodeId: space.surface.nodeId };
     if (drafts.active) return { kind: "node-draft", nodeId: drafts.active.nodeId };
     if (canvas.directManipulation.value) return { kind: "canvas-gesture" };
     return undefined;

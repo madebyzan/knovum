@@ -13,26 +13,17 @@ import { registerDocumentSessionAdapter } from "../document-editing/document-ses
 import { createSpaceNotePayload } from "../model/tiptap-content";
 import { registerSpaceSessionParticipant } from "../session/session-participants";
 import { useSpaceStore } from "../session/space-store";
-import { registerVideoSessionAdapter } from "../video-editing/video-session-store";
 import { openStoreSpaceTab } from "./support/session-context";
 
 vi.mock("../enrichment/use-enrichment-job-observation", () => ({ useEnrichmentJobObservation: () => {} }));
 
 it("routes commands and contextual panes to the active work surface", async () => {
   registerDocumentSessionAdapter();
-  registerVideoSessionAdapter();
   const pinia = createPinia();
   setActivePinia(pinia);
   const store = useSpaceStore();
   openStoreSpaceTab(store, "inbox");
-  store.nodes = [
-    createSpaceNode(createSpaceNotePayload("Note"), { x: 0, y: 0 }, "note"),
-    createSpaceNode(
-      { kind: "video", title: "Video", fileName: "a.mp4", assetPath: "/a.mp4" },
-      { x: 0, y: 0 },
-      "video",
-    ),
-  ];
+  store.nodes = [createSpaceNode(createSpaceNotePayload("Note"), { x: 0, y: 0 }, "note")];
   const undo = vi.fn<() => void>();
   onTestFinished(
     registerDocumentEditCommands({
@@ -83,17 +74,12 @@ it("routes commands and contextual panes to the active work surface", async () =
   expect(store.readingTarget?.nodeId).toBe("note");
   expect(openPane).not.toHaveBeenCalled();
   expect(store.revealRequest).toBeUndefined();
-  await store.openVideoEditor("video");
-  expect(store.readingTarget?.nodeId).toBe("note");
-  expect(commands.value.map(({ id }) => id)).toContain("video-edit.undo");
-  expect(commands.value.map(({ id }) => id)).not.toContain("document.undo");
-  expect(store.workbench.rightSidebar).toBe(false);
   await store.openSpace("inbox");
   expect(store.surface.kind).toBe("canvas");
   expect(store.readingTarget?.nodeId).toBe("note");
   expect(store.workbench.outline).toBe(true);
   await store.activateTab(store.editorTabs.at(-1)!.id);
-  expect(store.surface.kind).toBe("video");
+  expect(store.surface.kind).toBe("document");
   await store.openSpaceCanvas();
   expect(store.surface.kind).toBe("canvas");
   expect(store.workbench.outline).toBe(true);

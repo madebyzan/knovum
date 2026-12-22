@@ -9,6 +9,14 @@ import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceVideoPayload } from "../../../model/nodes/node-payload";
 import SpaceTranscriptReadingSurface from "../SpaceTranscriptReadingSurface.vue";
 
+const captureMocks = vi.hoisted(() => ({
+  captureVideoFrameToCanvas: vi.fn<() => Promise<SpaceCanvasNode | undefined>>(),
+}));
+
+vi.mock("../../video-frame-capture", () => ({
+  captureVideoFrameToCanvas: captureMocks.captureVideoFrameToCanvas,
+}));
+
 vi.mock("../../../../../foundation/desktop/asset-url", () => ({
   toDesktopAssetUrl: (path: string) => `asset://localhost${path}`,
 }));
@@ -130,5 +138,57 @@ describe("SpaceTranscriptReadingSurface media citation playback", () => {
     expect(host.className).not.toContain("@4xl:flex-row");
     expect(layout.parentElement).toBe(host);
     expect(layout.className).toContain("@4xl:flex-row");
+  });
+
+  it("shows capturing spinner and brief completion transition on frame capture", async () => {
+    vi.useFakeTimers();
+    try {
+      let resolveCapture!: (node: SpaceCanvasNode | undefined) => void;
+      captureMocks.captureVideoFrameToCanvas.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveCapture = resolve;
+          }),
+      );
+      const wrapper = mount(SpaceTranscriptReadingSurface, {
+        props: { node: videoNode() },
+        global: { plugins: [createPinia(), i18n], stubs: { SpaceNodeTranscriptionAction: true } },
+      });
+
+      const button = wrapper.get('[data-testid="video-capture-frame"]');
+      expect(button.attributes("aria-busy")).toBeUndefined();
+      expect(wrapper.find('[data-testid="video-capture-overlay"]').exists()).toBe(false);
+
+      await button.trigger("click");
+      expect(button.attributes("aria-busy")).toBe("true");
+      expect(button.attributes("disabled")).toBeDefined();
+      expect(button.find('[role="status"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="video-capture-overlay"]').exists()).toBe(true);
+
+      resolveCapture(
+        createSpaceNode(
+          {
+            kind: "image",
+            title: "Interview · 0:00",
+            fileName: "video-frame-0s.png",
+            assetPath: "/frame.png",
+            sourceRevision: "sha256:frame",
+          },
+          { x: 0, y: 0 },
+          "frame-1",
+        ),
+      );
+      await flushPromises();
+
+      expect(button.attributes("aria-busy")).toBeUndefined();
+      expect(button.find('[role="status"]').exists()).toBe(false);
+      expect(wrapper.find('[data-testid="video-capture-overlay"]').exists()).toBe(true);
+
+      vi.advanceTimersByTime(1_500);
+      await flushPromises();
+      expect(wrapper.find('[data-testid="video-capture-overlay"]').exists()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

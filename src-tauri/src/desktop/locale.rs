@@ -5,8 +5,6 @@ pub(super) struct Labels {
     pub menu: MenuLabels,
     #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
     pub tray: TrayLabels,
-    pub completed: &'static str,
-    pub failed: &'static str,
 }
 
 #[cfg(target_os = "macos")]
@@ -38,7 +36,7 @@ pub(super) struct TrayLabels {
 
 pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
     use LocalePreference::*;
-    let [_check_for_updates, _command_palette, _settings, _edit, _undo, _redo, _cut, _copy, _paste, _select_all, _file, _new_space, _reopen_closed_tab, _close_tab, _quick_capture, _open_inbox, _recent_spaces, _show, _quit, completed, failed] =
+    let [_check_for_updates, _command_palette, _settings, _edit, _undo, _redo, _cut, _copy, _paste, _select_all, _file, _new_space, _reopen_closed_tab, _close_tab, _quick_capture, _open_inbox, _recent_spaces, _show, _quit] =
         match locale {
             System => {
                 return Err(
@@ -65,8 +63,6 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "Recent Spaces",
                 "Show Knovum",
                 "Quit Knovum",
-                "Task completed.",
-                "Task failed. Open Task Center for details.",
             ],
             SimplifiedChinese => [
                 "检查更新…",
@@ -88,8 +84,6 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "最近空间",
                 "显示知生知",
                 "退出知生知",
-                "任务已完成。",
-                "任务失败。打开任务中心查看详情。",
             ],
             TraditionalChinese => [
                 "檢查更新…",
@@ -111,8 +105,6 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "最近空間",
                 "顯示知生知",
                 "結束知生知",
-                "任務已完成。",
-                "任務失敗。開啟任務中心查看詳情。",
             ],
             Japanese => [
                 "アップデートを確認…",
@@ -134,8 +126,6 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "最近のスペース",
                 "Knovumを表示",
                 "Knovumを終了",
-                "タスクが完了しました。",
-                "タスクが失敗しました。タスクセンターで詳細を確認してください。",
             ],
             Korean => [
                 "업데이트 확인…",
@@ -157,8 +147,6 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "최근 공간",
                 "Knovum 표시",
                 "Knovum 종료",
-                "작업이 완료되었습니다.",
-                "작업이 실패했습니다. 작업 센터에서 자세한 내용을 확인하세요.",
             ],
             French => [
                 "Vérifier les mises à jour…",
@@ -180,8 +168,6 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "Espaces récents",
                 "Afficher Knovum",
                 "Quitter Knovum",
-                "Tâche terminée.",
-                "Échec de la tâche. Consultez le centre des tâches pour plus de détails.",
             ],
             German => [
                 "Nach Updates suchen…",
@@ -203,8 +189,6 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "Zuletzt verwendete Räume",
                 "Knovum anzeigen",
                 "Knovum beenden",
-                "Aufgabe abgeschlossen.",
-                "Aufgabe fehlgeschlagen. Weitere Informationen finden Sie im Aufgabencenter.",
             ],
             Spanish => [
                 "Buscar actualizaciones…",
@@ -226,8 +210,6 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "Espacios recientes",
                 "Mostrar Knovum",
                 "Salir de Knovum",
-                "Tarea completada.",
-                "La tarea ha fallado. Consulta el centro de tareas para ver los detalles.",
             ],
             BrazilianPortuguese => [
                 "Verificar atualizações…",
@@ -249,8 +231,6 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "Espaços recentes",
                 "Mostrar Knovum",
                 "Sair do Knovum",
-                "Tarefa concluída.",
-                "A tarefa falhou. Abra a central de tarefas para ver os detalhes.",
             ],
             Italian => [
                 "Verifica aggiornamenti…",
@@ -272,8 +252,6 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "Spazi recenti",
                 "Mostra Knovum",
                 "Esci da Knovum",
-                "Attività completata.",
-                "L’attività non è riuscita. Apri il centro attività per i dettagli.",
             ],
             Russian => [
                 "Проверить наличие обновлений…",
@@ -295,8 +273,6 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
                 "Недавние пространства",
                 "Показать Knovum",
                 "Выйти из Knovum",
-                "Задача завершена.",
-                "Задача не выполнена. Подробности — в центре задач.",
             ],
         };
     Ok(Labels {
@@ -325,8 +301,6 @@ pub(super) fn labels(locale: LocalePreference) -> Result<Labels, String> {
             show: _show,
             quit: _quit,
         },
-        completed,
-        failed,
     })
 }
 

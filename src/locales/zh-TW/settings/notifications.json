@@ -2,8 +2,21 @@
   "title": "通知",
   "backgroundTasks": {
     "label": "後台任務通知",
-    "description": "知生知隱藏時，長時間運行的後台任務完成或失敗後發送通知。"
+    "description": "當應用程式處於背景時，在長時間任務完成、失敗或需要你確認時傳送通知。"
   },
   "description": "設定桌面通知的發送時機。",
-  "saveFailed": "通知設定未能儲存"
+  "saveFailed": "通知設定未能儲存",
+  "permission": {
+    "deniedTitle": "系統已封鎖知生知傳送通知",
+    "deniedDescription": "請在系統設定中允許知生知傳送通知，以便即時收到背景任務提醒。",
+    "openSettings": "開啟系統設定",
+    "promptTitle": "需要系統通知權限",
+    "promptDescription": "允許知生知傳送系統通知，以便在背景即時收到提醒。",
+    "allow": "允許通知"
+  },
+  "test": {
+    "action": "傳送測試通知",
+    "sent": "已傳送測試通知",
+    "failed": "無法傳送測試通知"
+  }
 }

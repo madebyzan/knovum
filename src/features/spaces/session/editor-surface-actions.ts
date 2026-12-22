@@ -8,9 +8,6 @@ export function createEditorSurfaceActions(context: SpaceSessionContext) {
     openDocumentEditor: async (nodeId: string) => {
       await openEditorTab(context, "document", nodeId);
     },
-    openVideoEditor: async (nodeId: string) => {
-      await openEditorTab(context, "video", nodeId);
-    },
     discardUnavailableEditorTab: (tabId: string) => discardUnavailableEditorTab(context, tabId),
   };
 }

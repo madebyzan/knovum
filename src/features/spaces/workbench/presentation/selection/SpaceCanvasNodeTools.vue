@@ -27,8 +27,8 @@ import { useNodePrimaryAction } from "./use-node-primary-action";
 import type { NodeWebsiteRefreshAction } from "./use-node-website-refresh";
 
 /**
- * Node-specific tools split by frequency: primary actions (Ask/Create, Preview/Open, Format, Video
- * Edit, Subtitles, Credential Copy) sit on the toolbar and overflow when minimal; lower-frequency
+ * Node-specific tools split by frequency: primary actions (Ask/Create, Preview/Open, Format,
+ * Subtitles, Credential Copy) sit on the toolbar and overflow when minimal; lower-frequency
  * media and speech operations (transcribe, dubbing, audiobook, voice clone, separation) live in the
  * overflow menu.
  */
@@ -120,7 +120,6 @@ const hasNodeTools = computed(
       :compact="compact"
       :menu-item="menuItem"
       :can-add-subtitles="derivations['add-video-subtitles'].state === 'ready'"
-      @edit="actions.editVideo"
       @add-subtitles="
         (model) =>
           model && node

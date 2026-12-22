@@ -35,6 +35,11 @@
   "dependencies": {
     "@internationalized/date": "^3.12.4",
     "@lucide/vue": "^1.88.0",
+    "@markmap/canvas": "1.1.2",
+    "@markmap/core": "1.1.2",
+    "@markmap/parse": "1.1.2",
+    "@markmap/render": "1.1.2",
+    "@markmap/view": "1.1.2",
     "@mermaid-js/layout-elk": "1.0.2",
     "@mozilla/readability": "0.6.0",
     "@tanstack/vue-query": "^5.108.5",

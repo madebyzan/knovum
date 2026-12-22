@@ -35,5 +35,8 @@
   "collapseGroup": "작업 그룹 접기",
   "cancelGroup": "그룹 내 모든 작업 취소",
   "retryGroup": "그룹 내 모든 작업 다시 시도",
-  "dismissGroup": "그룹 내 모든 항목 닫기"
+  "dismissGroup": "그룹 내 모든 항목 닫기",
+  "notifications": {
+    "open": "열기"
+  }
 }

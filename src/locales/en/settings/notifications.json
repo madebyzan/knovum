@@ -2,8 +2,21 @@
   "title": "Notifications",
   "backgroundTasks": {
     "label": "Background task notifications",
-    "description": "Notify when a long-running background task finishes or fails while Knovum is hidden."
+    "description": "Notify when a long-running task finishes, fails, or needs your input while Knovum is in the background."
   },
   "description": "Choose when Knovum sends desktop notifications.",
-  "saveFailed": "Notification settings could not be saved"
+  "saveFailed": "Notification settings could not be saved",
+  "permission": {
+    "deniedTitle": "Notifications are blocked by your system",
+    "deniedDescription": "Allow notifications for Knovum in System Settings so background alerts can be delivered.",
+    "openSettings": "Open System Settings",
+    "promptTitle": "Permission needed for desktop notifications",
+    "promptDescription": "Allow Knovum to show system notifications so alerts can reach you in the background.",
+    "allow": "Allow notifications"
+  },
+  "test": {
+    "action": "Send test notification",
+    "sent": "Test notification sent",
+    "failed": "Could not send test notification"
+  }
 }
