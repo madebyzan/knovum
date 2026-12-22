@@ -52,7 +52,9 @@ function navigateHorizontal(
   }
   const direction = input.directionOf(projection.node.id) ?? "right";
   const outwardKey: MindMapArrowKey = direction === "left" ? "ArrowLeft" : "ArrowRight";
-  return input.key === outwardKey ? moveIntoChild(projection.node, input.foldedIds) : { nextNodeId: parent.id };
+  return input.key === outwardKey
+    ? moveIntoChild(projection.node, input.foldedIds)
+    : { nextNodeId: parent.id };
 }
 
 /**

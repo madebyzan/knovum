@@ -121,7 +121,9 @@ const map = useMindMapView({
 });
 
 const inspectedNodeProjection = computed(() => {
-  const projection = map.selectedNodeId.value ? parsed.value?.indexById.get(map.selectedNodeId.value) : undefined;
+  const projection = map.selectedNodeId.value
+    ? parsed.value?.indexById.get(map.selectedNodeId.value)
+    : undefined;
   return projection?.hasInspectorContent ? projection : undefined;
 });
 

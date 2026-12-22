@@ -126,11 +126,16 @@ function scrollToHeading(id: string) {
   const el = proseRef.value?.querySelectorAll<HTMLElement>("h1, h2, h3, h4").item(Number(id));
   outlineAnchor.scrollTo(id, el);
 }
-const { handleProseClick, openWikiLinkByTitle, openSpaceNodeById, handleNoteBodyClick, handleNoteBodyKeyDown } =
-  useMarkdownReadingLinks({
-    proseRef,
-    navigateReader,
-  });
+const {
+  handleProseClick,
+  openWikiLinkByTitle,
+  openSpaceNodeById,
+  handleNoteBodyClick,
+  handleNoteBodyKeyDown,
+} = useMarkdownReadingLinks({
+  proseRef,
+  navigateReader,
+});
 async function scrollToTargetPassage() {
   await nextTick();
   if (props.viewState?.kind === "prose" && scrollerRef.value) {
