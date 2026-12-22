@@ -190,42 +190,36 @@ pub(crate) async fn request_notification_permission<R: Runtime>(
         .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))
 }
 
+fn ensure_send_permission(app_identifier: &str) -> Result<(), AppError> {
+    let current = permission_status(app_identifier);
+    let status = if current == DesktopNotificationPermission::NotDetermined {
+        request_permission(app_identifier)
+    } else {
+        current
+    };
+    match status {
+        DesktopNotificationPermission::Granted => Ok(()),
+        DesktopNotificationPermission::Denied => Err(AppError::new(
+            AppErrorCode::OperationFailed,
+            "Desktop notification permission is denied in system settings",
+        )),
+        DesktopNotificationPermission::Unsupported => Err(AppError::new(
+            AppErrorCode::OperationFailed,
+            "System notifications are unavailable in this runtime environment",
+        )),
+        DesktopNotificationPermission::NotDetermined => Err(AppError::new(
+            AppErrorCode::OperationFailed,
+            "Desktop notification permission has not been granted yet",
+        )),
+    }
+}
+
 #[tauri::command]
 pub(crate) async fn send_test_notification<R: Runtime>(app: AppHandle<R>) -> Result<(), AppError> {
     let identifier = app.config().identifier.clone();
-    let status = tauri::async_runtime::spawn_blocking(move || {
-        let current = permission_status(&identifier);
-        if current == DesktopNotificationPermission::NotDetermined {
-            request_permission(&identifier)
-        } else {
-            current
-        }
-    })
-    .await
-    .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))?;
-
-    match status {
-        DesktopNotificationPermission::Denied => {
-            return Err(AppError::new(
-                AppErrorCode::OperationFailed,
-                "Desktop notification permission is denied in system settings",
-            ));
-        }
-        DesktopNotificationPermission::Unsupported => {
-            return Err(AppError::new(
-                AppErrorCode::OperationFailed,
-                "System notifications are unavailable in this runtime environment",
-            ));
-        }
-        DesktopNotificationPermission::NotDetermined => {
-            return Err(AppError::new(
-                AppErrorCode::OperationFailed,
-                "Desktop notification permission has not been granted yet",
-            ));
-        }
-        DesktopNotificationPermission::Granted => {}
-    }
-
+    tauri::async_runtime::spawn_blocking(move || ensure_send_permission(&identifier))
+        .await
+        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))??;
     let locale = crate::preferences::active_locale::current_locale(&app);
     let (title, body) = test_copy::for_locale(locale);
     let handle = app.clone();
