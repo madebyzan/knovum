@@ -2,6 +2,6 @@
 import type { ChatModelProtocol } from "./ChatModelProtocol";
 import type { ExecutionCapability } from "./ExecutionCapability";
 import type { ProviderEndpointPreset } from "./ProviderEndpointPreset";
-import type { ProviderKind } from "./ProviderKind";
+import type { ProviderId } from "./ProviderId";
 
-export type ProviderDescriptor = { id: ProviderKind, displayName: string, defaultBaseUrl: string, endpointPresets: Array<ProviderEndpointPreset>, capabilities: Array<ExecutionCapability>, builtinAgentProtocol: ChatModelProtocol | null, supportsModelListing: boolean, };
+export type ProviderDescriptor = { id: ProviderId, displayName: string, defaultBaseUrl: string, endpointPresets: Array<ProviderEndpointPreset>, capabilities: Array<ExecutionCapability>, chatProtocol: ChatModelProtocol | null, isLocal: boolean, supportsModelListing: boolean, };

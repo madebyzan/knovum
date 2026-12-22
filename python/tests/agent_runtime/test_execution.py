@@ -23,7 +23,7 @@ def request_value(workspace: Path) -> dict[str, Any]:
     return {
         "identity": {"runId": "run-1", "threadId": "thread-1", "executionRevision": "revision-1", "controlEpoch": 0},
         "model": {
-            "protocol": "open_ai_chat",
+            "protocol": "openai_chat",
             "model": "knovum-production-test",
             "baseUrl": "https://test.example/v1",
             "apiVersion": None,

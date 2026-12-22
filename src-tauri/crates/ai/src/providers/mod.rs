@@ -1,7 +1,6 @@
 use std::sync::LazyLock;
 
 pub mod dashscope;
-mod descriptors;
 pub mod doubao;
 pub mod gemini;
 pub mod grok;
@@ -12,10 +11,8 @@ pub mod minimax;
 pub mod moonshot;
 pub mod openai;
 pub mod openrouter;
-mod presets;
 pub mod qianwenai;
 pub mod reference_delivery;
-pub mod registry;
 pub mod siliconflow;
 pub mod together;
 pub mod video_materialize;
@@ -36,17 +33,17 @@ use siliconflow::SiliconFlowProvider;
 use together::TogetherProvider;
 use zhipu::ZhipuProvider;
 
-use super::contracts::{AiProvider, ProviderKind};
+use crate::{
+    contracts::{AiProvider, ExecutionCapability},
+    registry::{self, MediaDriver},
+};
 
 struct NoMediaProvider;
 impl AiProvider for NoMediaProvider {}
 static NO_MEDIA: NoMediaProvider = NoMediaProvider;
 
-pub fn resolve_provider(kind: ProviderKind) -> &'static dyn AiProvider {
-    static OPENAI: LazyLock<OpenAiProvider> =
-        LazyLock::new(|| OpenAiProvider::new(ProviderKind::OpenAi));
-    static OPENAI_COMPATIBLE: LazyLock<OpenAiProvider> =
-        LazyLock::new(|| OpenAiProvider::new(ProviderKind::OpenAiCompatible));
+pub fn resolve_provider(provider_id: &str) -> &'static dyn AiProvider {
+    static OPENAI: LazyLock<OpenAiProvider> = LazyLock::new(OpenAiProvider::new);
     static OPENROUTER: LazyLock<OpenRouterProvider> = LazyLock::new(OpenRouterProvider::new);
     static GEMINI: LazyLock<GeminiProvider> = LazyLock::new(GeminiProvider::new);
     static DASHSCOPE: LazyLock<DashScopeProvider> = LazyLock::new(DashScopeProvider::new);
@@ -56,51 +53,33 @@ pub fn resolve_provider(kind: ProviderKind) -> &'static dyn AiProvider {
     static KLING: LazyLock<KlingProvider> = LazyLock::new(KlingProvider::new);
     static GROK: LazyLock<GrokProvider> = LazyLock::new(GrokProvider::new);
     static HUNYUAN: LazyLock<HunyuanProvider> = LazyLock::new(HunyuanProvider::new);
-    static GROQ: LazyLock<OpenAiProvider> =
-        LazyLock::new(|| OpenAiProvider::new(ProviderKind::Groq));
-    static MISTRAL: LazyLock<OpenAiProvider> =
-        LazyLock::new(|| OpenAiProvider::new(ProviderKind::Mistral));
     static TOGETHER: LazyLock<TogetherProvider> = LazyLock::new(TogetherProvider::new);
-    static STEPFUN: LazyLock<OpenAiProvider> =
-        LazyLock::new(|| OpenAiProvider::new(ProviderKind::StepFun));
     static MOONSHOT: LazyLock<MoonshotProvider> = LazyLock::new(MoonshotProvider::new);
     static DOUBAO: LazyLock<DoubaoProvider> = LazyLock::new(DoubaoProvider::new);
     static MINIMAX: LazyLock<MiniMaxProvider> = LazyLock::new(MiniMaxProvider::new);
-    static BAIDU: LazyLock<OpenAiProvider> =
-        LazyLock::new(|| OpenAiProvider::new(ProviderKind::Baidu));
-    static SENSENOVA: LazyLock<OpenAiProvider> =
-        LazyLock::new(|| OpenAiProvider::new(ProviderKind::SenseNova));
 
-    match kind {
-        ProviderKind::OpenAi => &*OPENAI,
-        ProviderKind::OpenAiCompatible => &*OPENAI_COMPATIBLE,
-        ProviderKind::OpenRouter => &*OPENROUTER,
-        ProviderKind::Gemini => &*GEMINI,
-        ProviderKind::DashScope => &*DASHSCOPE,
-        ProviderKind::QianwenAi => &*QIANWENAI,
-        ProviderKind::Zhipu => &*ZHIPU,
-        ProviderKind::SiliconFlow => &*SILICONFLOW,
-        ProviderKind::Kling => &*KLING,
-        ProviderKind::Grok => &*GROK,
-        ProviderKind::Groq => &*GROQ,
-        ProviderKind::Mistral => &*MISTRAL,
-        ProviderKind::Together => &*TOGETHER,
-        ProviderKind::StepFun => &*STEPFUN,
-        ProviderKind::Moonshot => &*MOONSHOT,
-        ProviderKind::Doubao => &*DOUBAO,
-        ProviderKind::MiniMax => &*MINIMAX,
-        ProviderKind::Baidu => &*BAIDU,
-        ProviderKind::SenseNova => &*SENSENOVA,
-        ProviderKind::Hunyuan => &*HUNYUAN,
-        ProviderKind::Anthropic
-        | ProviderKind::DeepSeek
-        | ProviderKind::Ollama
-        | ProviderKind::Perplexity
-        | ProviderKind::Cohere
-        | ProviderKind::Baichuan
-        | ProviderKind::Spark
-        | ProviderKind::Cerebras
-        | ProviderKind::Fireworks
-        | ProviderKind::LmStudio => &NO_MEDIA,
+    let capabilities = registry::capabilities(provider_id);
+    match registry::media_driver(provider_id) {
+        MediaDriver::None => &NO_MEDIA,
+        MediaDriver::OpenAi => {
+            if capabilities.contains(&ExecutionCapability::ImageGeneration) {
+                &*OPENAI
+            } else {
+                &NO_MEDIA
+            }
+        }
+        MediaDriver::OpenRouter => &*OPENROUTER,
+        MediaDriver::Gemini => &*GEMINI,
+        MediaDriver::DashScope => &*DASHSCOPE,
+        MediaDriver::QianwenAi => &*QIANWENAI,
+        MediaDriver::Zhipu => &*ZHIPU,
+        MediaDriver::SiliconFlow => &*SILICONFLOW,
+        MediaDriver::Kling => &*KLING,
+        MediaDriver::Grok => &*GROK,
+        MediaDriver::Hunyuan => &*HUNYUAN,
+        MediaDriver::Together => &*TOGETHER,
+        MediaDriver::Moonshot => &*MOONSHOT,
+        MediaDriver::Doubao => &*DOUBAO,
+        MediaDriver::MiniMax => &*MINIMAX,
     }
 }

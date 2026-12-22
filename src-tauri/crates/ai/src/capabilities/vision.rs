@@ -17,7 +17,7 @@ pub async fn analyze_image(
 ) -> AppResult<CompletionOutput> {
     validate(&request)?;
     let ctx = SecurityContext::from_target(&request.target).await?;
-    let adapter = crate::model_turn::genai_adapter(request.target.model_provider_kind()?)
+    let adapter = crate::model_turn::genai_adapter(request.target.provider())
         .ok_or_else(|| AppError::unsupported("Vision is not supported on this provider"))?;
     let target = crate::model_turn::service_target(adapter, &ctx);
 

@@ -46,23 +46,19 @@ def request_timeout_seconds(protocol: ChatModelProtocol, configured: int | None 
 # Each client's own name for the per-request output limit. It is set only when the limit is
 # published: an explicit `None` would override a client's default (Anthropic requires one).
 OUTPUT_LIMIT_PARAMETER = {
-    ChatModelProtocol.open_ai_chat: "max_completion_tokens",
-    ChatModelProtocol.open_ai_responses: "max_completion_tokens",
+    ChatModelProtocol.openai_chat: "max_completion_tokens",
+    ChatModelProtocol.openai_responses: "max_completion_tokens",
     ChatModelProtocol.anthropic: "max_tokens_to_sample",
     ChatModelProtocol.gemini: "max_tokens",
     ChatModelProtocol.ollama: "num_predict",
-    ChatModelProtocol.deep_seek: "max_tokens",
-    ChatModelProtocol.groq: "max_tokens",
 }
 
 MODEL_PROVIDERS = {
-    ChatModelProtocol.open_ai_chat: "openai",
-    ChatModelProtocol.open_ai_responses: "openai",
+    ChatModelProtocol.openai_chat: "openai",
+    ChatModelProtocol.openai_responses: "openai",
     ChatModelProtocol.anthropic: "anthropic",
     ChatModelProtocol.gemini: "google_genai",
     ChatModelProtocol.ollama: "ollama",
-    ChatModelProtocol.deep_seek: "deepseek",
-    ChatModelProtocol.groq: "groq",
 }
 
 
@@ -110,8 +106,8 @@ def create_model(binding: AgentModelBinding, purpose: AgentModelPurpose) -> Base
         else:
             parameters["http_async_client"] = _shared_http_client(timeout_seconds)
             parameters["max_retries"] = 0
-            if binding.protocol in (ChatModelProtocol.open_ai_chat, ChatModelProtocol.open_ai_responses):
-                responses = binding.protocol == ChatModelProtocol.open_ai_responses
+            if binding.protocol in (ChatModelProtocol.openai_chat, ChatModelProtocol.openai_responses):
+                responses = binding.protocol == ChatModelProtocol.openai_responses
                 parameters["stream_usage"] = True
                 parameters["use_responses_api"] = responses
                 parameters["use_previous_response_id"] = False

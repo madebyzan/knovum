@@ -40,5 +40,18 @@
     "description": "Asigne modelos o Agents específicos a cada función. Si no se asigna, usará el predeterminado global."
   },
   "title": "Enrutamiento de modelos",
-  "description": "Asigne modelos o Agents a redacción, asistente, comprensión visual y traducción."
+  "description": "Asigne modelos o Agents a redacción, asistente, comprensión visual y traducción.",
+  "externalDelegation": "Delegación a agente externo",
+  "fallback": {
+    "title": "Política de respaldo",
+    "description": "Controla si los errores fallan de inmediato o prueban un destino de respaldo explícito.",
+    "modeLabel": "Ante error del proveedor",
+    "modeDescription": "El modo estricto falla rápido y nunca cambia de modelo en silencio.",
+    "strict": "Estricto (fallo rápido)",
+    "strictDescription": "Nunca cambiar de modelo automáticamente.",
+    "orderedChain": "Respaldo ordenado",
+    "orderedChainDescription": "Intenta el destino de respaldo si el principal falla.",
+    "backupLabel": "Destino de respaldo",
+    "backupDescription": "Solo se usa si el destino principal no está disponible o está limitado."
+  }
 }

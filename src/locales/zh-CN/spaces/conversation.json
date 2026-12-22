@@ -9,7 +9,13 @@
     "desktop": "桌面 Agent",
     "select": "选择 Agent",
     "noModel": "请在 AI 设置中为支持工具调用的模型启用内置 Agent。",
-    "manage": "配置模型与 Agent…"
+    "manage": "配置模型与 Agent…",
+    "scopeSession": "当前会话",
+    "scopeSpace": "当前空间",
+    "promoteSpace": "设为当前空间默认",
+    "promoteGlobal": "设为全局默认",
+    "promotedToSpace": "已设为当前空间默认目标",
+    "promotedToGlobal": "已设为全局默认 Agent"
   },
   "empty": {
     "title": "围绕当前空间开始",

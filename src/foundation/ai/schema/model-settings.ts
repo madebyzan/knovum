@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { AiSettings } from "../../../shared/contracts/generated/ai/AiSettings";
 import type { ExecutionCapability } from "../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ExternalAgentCapability } from "../../../shared/contracts/generated/ai/ExternalAgentCapability";
 import type { RoutingPurpose } from "../../../shared/contracts/generated/ai/RoutingPurpose";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 import { routingCapabilities } from "../../../shared/contracts/generated/core/contract-values";
@@ -21,6 +22,7 @@ export const aiModelSettingsSchema = z
     rejectDuplicateConnections(settings, context);
     rejectDuplicateDesktopAgents(settings, context);
     rejectInvalidDefaultTargets(settings, context);
+    rejectInvalidFallbackChain(settings, context);
   });
 
 export type AiModelSettings = z.infer<typeof aiModelSettingsSchema>;
@@ -43,6 +45,38 @@ function rejectDuplicateDesktopAgents(settings: AiSettings, context: SettingsRef
   }
 }
 
+function requiredAgentCapability(purpose: RoutingPurpose | undefined): ExternalAgentCapability | undefined {
+  if (purpose === "image-generation" || purpose === "video-generation") return purpose;
+  return undefined;
+}
+
+function validateTarget(
+  settings: AiSettings,
+  target: TaskTarget,
+  purpose: RoutingPurpose | undefined,
+  context: SettingsRefinement,
+) {
+  if (target.type === "agent") {
+    const configured = settings.desktopAgents.find(({ kind }) => kind === target.runtimeKind);
+    if (!configured?.enabled) {
+      context.addIssue({ code: "custom", message: "Default desktop Agent is not enabled" });
+      return;
+    }
+    const mediaCap = requiredAgentCapability(purpose);
+    if (mediaCap && !configured.capabilities.includes(mediaCap)) {
+      context.addIssue({
+        code: "custom",
+        message: `Desktop Agent ${target.runtimeKind} has not declared ${mediaCap}`,
+      });
+    }
+    return;
+  }
+  const capability = purpose ? routingCapabilities[purpose] : undefined;
+  if (!resolvesToCapability(settings.connections, target, capability)) {
+    context.addIssue({ code: "custom", message: `Invalid ${capability ?? "default"} model target` });
+  }
+}
+
 function rejectInvalidDefaultTargets(settings: AiSettings, context: SettingsRefinement) {
   const targets: ReadonlyArray<readonly [TaskTarget | null, RoutingPurpose | undefined]> = [
     [settings.defaults.defaultTarget, undefined],
@@ -55,16 +89,14 @@ function rejectInvalidDefaultTargets(settings: AiSettings, context: SettingsRefi
   ];
 
   for (const [target, purpose] of targets) {
-    if (!target) continue;
-    if (target.type === "agent") {
-      if (!settings.desktopAgents.some(({ kind, enabled }) => kind === target.runtimeKind && enabled))
-        context.addIssue({ code: "custom", message: "Default desktop Agent is not enabled" });
-      continue;
-    }
-    const capability = purpose ? routingCapabilities[purpose] : undefined;
-    if (!resolvesToCapability(settings.connections, target, capability)) {
-      context.addIssue({ code: "custom", message: `Invalid ${capability} model target` });
-    }
+    if (target) validateTarget(settings, target, purpose, context);
+  }
+}
+
+function rejectInvalidFallbackChain(settings: AiSettings, context: SettingsRefinement) {
+  if (settings.defaults.fallbackPolicy.mode !== "ordered_chain") return;
+  for (const target of settings.defaults.fallbackPolicy.chain) {
+    validateTarget(settings, target, undefined, context);
   }
 }
 
@@ -74,6 +106,7 @@ function resolvesToCapability(
   capability: ExecutionCapability | undefined,
 ) {
   const connection = connections.find(({ id }) => id === target.connectionId);
-  const model = connection?.models.find(({ id }) => id === target.modelId);
+  if (!connection?.enabled) return false;
+  const model = connection.models.find(({ id }) => id === target.modelId);
   return Boolean(model && (!capability || model.capabilities.includes(capability)));
 }

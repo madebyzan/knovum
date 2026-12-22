@@ -16,6 +16,7 @@ async fn successful_followup_reuses_binding_and_real_catalog_changes_create_a_ne
         temperature: 0.2,
         secret_key: "credential-reference".into(),
         capabilities: vec![],
+        privacy_tier: knovum_ai::contracts::PrivacyTier::Standard,
     };
     let profile = ModelProfile {
         max_input_tokens: Some(65_536),

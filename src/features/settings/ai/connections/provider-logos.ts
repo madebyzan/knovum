@@ -1,4 +1,3 @@
-import type { ProviderKind } from "../../../../shared/contracts/generated/ai/ProviderKind";
 import anthropic from "./assets/provider-logos/anthropic.svg?url";
 import baichuan from "./assets/provider-logos/baichuan.svg?url";
 import baidu from "./assets/provider-logos/baidu.svg?url";
@@ -31,7 +30,7 @@ import zhipu from "./assets/provider-logos/zhipu.svg?url";
 
 type ProviderLogo = { src: string; monochrome?: true } | null;
 
-export const LOGO_BY_PROVIDER: Record<ProviderKind, ProviderLogo> = {
+export const LOGO_BY_PROVIDER: Record<string, ProviderLogo> = {
   openai: { src: openai, monochrome: true },
   "openai-compatible": null,
   openrouter: { src: openrouter },

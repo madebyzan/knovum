@@ -39,13 +39,13 @@ describe("video-translation-targets", () => {
           name: "OpenAI",
           provider: "openai" as const,
           baseUrl: "https://api.openai.com/v1",
+          enabled: true,
           models: [
             {
               id: "model-1",
               name: "GPT-4",
               model: "gpt-4o",
               capabilities: ["text-generation" as const],
-              builtinAgent: false,
             },
           ],
         },

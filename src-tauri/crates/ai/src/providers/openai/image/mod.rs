@@ -13,9 +13,9 @@ use tokio_util::sync::CancellationToken;
 use crate::{
     contracts::{
         GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageInputMode, MediaForm,
-        ProviderKind,
     },
-    providers::image_references::{self, ReferenceApi},
+    providers::image_references,
+    registry,
     transport::{endpoint_with_suffix, http_client, response, SecurityContext},
 };
 use knovum_foundation::app_error::{AppError, AppResult};
@@ -64,14 +64,12 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
             // picture's field lives is each vendor's own naming. A provider on
             // this adapter without such a shape has none to be sent to.
             if !req.references.is_empty() {
-                let api = ProviderKind::parse(&ctx.provider)
-                    .and_then(ReferenceApi::for_provider)
-                    .ok_or_else(|| {
-                        AppError::capability_not_supported(
-                            &ctx.model,
-                            ImageInputMode::of(req.references.len()).label(),
-                        )
-                    })?;
+                let api = registry::reference_api(&ctx.provider).ok_or_else(|| {
+                    AppError::capability_not_supported(
+                        &ctx.model,
+                        ImageInputMode::of(req.references.len()).label(),
+                    )
+                })?;
                 let bytes = image_references::generate_from_reference(
                     api,
                     ctx,

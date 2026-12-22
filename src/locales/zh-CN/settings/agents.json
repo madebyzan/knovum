@@ -31,5 +31,26 @@
       "title": "独立 ACP 服务端",
       "requirements": "需单独下载官方 ACP 包，保留配套文件，并将服务端目录加入 PATH。"
     }
+  },
+  "sandbox": {
+    "enforced": "沙箱：{backend}",
+    "unavailable": "沙箱不可用"
+  },
+  "policy": {
+    "permissions": {
+      "label": "执行权限策略",
+      "description": "控制该外部 Agent 请求文件与工具操作时的授权方式。",
+      "ask": "每次询问",
+      "workspaceScoped": "仅限工作区",
+      "readOnly": "仅只读"
+    },
+    "taintDowngrade": {
+      "label": "遇到不可信输入自动降级",
+      "description": "会话中引入网页或外部不可信内容时，自动降级为只读权限。"
+    },
+    "mediaDelegation": {
+      "label": "声明媒体委派能力",
+      "description": "显式勾选后，该 Agent 才会出现在图片生成或视频生成路由槽位中。"
+    }
   }
 }

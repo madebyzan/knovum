@@ -45,22 +45,21 @@ describe("speech architecture policies", () => {
         name: "OpenAI",
         provider: "openai",
         baseUrl: "https://api.openai.com/v1",
-        models: [
-          { id: "gpt", name: "GPT", model: "qwen", capabilities: ["text-generation"], builtinAgent: false },
-        ],
+        enabled: true,
+        models: [{ id: "gpt", name: "GPT", model: "qwen", capabilities: ["text-generation"] }],
       },
       {
         id: "local",
         name: "Local",
         provider: "ollama",
         baseUrl: "http://127.0.0.1:11434/v1",
+        enabled: true,
         models: [
           {
             id: "local-model",
             name: "Local",
             model: "qwen",
             capabilities: ["text-generation"],
-            builtinAgent: false,
           },
         ],
       },

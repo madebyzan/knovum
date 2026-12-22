@@ -40,5 +40,18 @@
     "description": "Attribuez des modèles ou des Agents spécifiques à chaque fonction, avec repli sur le défaut global."
   },
   "title": "Routage des modèles",
-  "description": "Attribuez des modèles ou des Agents à la rédaction, à l'assistant, à la compréhension visuelle et à la traduction."
+  "description": "Attribuez des modèles ou des Agents à la rédaction, à l'assistant, à la compréhension visuelle et à la traduction.",
+  "externalDelegation": "Délégation à un agent externe",
+  "fallback": {
+    "title": "Politique de secours",
+    "description": "Contrôle si une erreur échoue immédiatement ou tente une cible de secours explicite.",
+    "modeLabel": "En cas d’erreur fournisseur",
+    "modeDescription": "Le mode strict échoue immédiatement sans basculer silencieusement vers un autre modèle.",
+    "strict": "Strict (échec immédiat)",
+    "strictDescription": "Ne jamais changer de modèle automatiquement.",
+    "orderedChain": "Secours ordonné",
+    "orderedChainDescription": "Essaie la cible de secours en cas d’indisponibilité.",
+    "backupLabel": "Cible de secours",
+    "backupDescription": "Utilisée uniquement si la cible principale est indisponible ou limitée."
+  }
 }

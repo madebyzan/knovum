@@ -40,5 +40,18 @@
     "description": "Assign dedicated models or Agents to specific features, falling back to the global default."
   },
   "title": "Model routing",
-  "description": "Assign models or Agents to writing, assistant, visual understanding, and translation."
+  "description": "Assign models or Agents to writing, assistant, visual understanding, and translation.",
+  "externalDelegation": "External Agent delegation",
+  "fallback": {
+    "title": "Fallback policy",
+    "description": "Control whether failed requests stop immediately or try an explicit backup target.",
+    "modeLabel": "On provider error",
+    "modeDescription": "Strict mode fails fast and never silently bills another model.",
+    "strict": "Strict (fail fast)",
+    "strictDescription": "Never switch models automatically.",
+    "orderedChain": "Ordered fallback",
+    "orderedChainDescription": "Try the configured backup target if the primary fails.",
+    "backupLabel": "Backup target",
+    "backupDescription": "Used only when the primary target is unavailable or rate-limited."
+  }
 }

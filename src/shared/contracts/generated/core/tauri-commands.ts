@@ -10,6 +10,8 @@ const tauriCommands = [
   "plugin:ai|list_external_agent_descriptors",
   "plugin:ai|list_provider_descriptors",
   "plugin:ai|prepare_narration_script_stream",
+  "plugin:ai|probe_provider_connection",
+  "plugin:ai|sync_remote_registry",
   "plugin:ai|transform_editor_text_stream",
   "plugin:ai|translate_text_stream",
   "plugin:ai|validate_model_settings",

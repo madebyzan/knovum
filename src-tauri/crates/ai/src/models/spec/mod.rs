@@ -19,7 +19,7 @@ pub use video::{VideoDuration, VideoModelSpec};
 
 use serde::Serialize;
 
-use crate::contracts::{ExecutionCapability, ModelExecutionTarget, ProviderKind};
+use crate::contracts::{ExecutionCapability, ModelExecutionTarget};
 use knovum_foundation::app_error::AppResult;
 
 /// Where a model's spec came from: `Catalog` is verified against the vendor's
@@ -81,13 +81,13 @@ impl ModelSpec {
 }
 
 /// The spec of one configured model.
-pub fn resolve(provider: ProviderKind, model: &str) -> ModelSpec {
+pub fn resolve(provider: &str, model: &str) -> ModelSpec {
     catalog::spec(provider, model)
 }
 
 /// The spec of the model a resolved target names.
 pub fn of_target(target: &ModelExecutionTarget) -> AppResult<ModelSpec> {
-    Ok(resolve(target.model_provider_kind()?, target.model()))
+    Ok(resolve(target.provider(), target.model()))
 }
 
 #[cfg(test)]

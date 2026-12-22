@@ -31,5 +31,26 @@
       "title": "Servidor ACP autônomo",
       "requirements": "Baixe o arquivo oficial ACP, mantenha seus arquivos complementares e adicione o diretório do servidor ao PATH."
     }
+  },
+  "sandbox": {
+    "enforced": "Sandbox: {backend}",
+    "unavailable": "Sandbox indisponível"
+  },
+  "policy": {
+    "permissions": {
+      "label": "Política de permissão",
+      "description": "Controla como ações de arquivo e ferramentas deste agente são autorizadas.",
+      "ask": "Perguntar sempre",
+      "workspaceScoped": "Restrito ao espaço de trabalho",
+      "readOnly": "Somente leitura"
+    },
+    "taintDowngrade": {
+      "label": "Rebaixar em entrada não confiável",
+      "description": "Alterna automaticamente para somente leitura quando conteúdo externo não confiável entra na sessão."
+    },
+    "mediaDelegation": {
+      "label": "Delegação de mídia declarada",
+      "description": "Ative explicitamente para listar este agente nas rotas de imagem ou vídeo."
+    }
   }
 }

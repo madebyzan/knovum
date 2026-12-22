@@ -36,8 +36,7 @@ pub async fn generate(
     cancellation: &CancellationToken,
     stage: impl Fn(&str) -> Result<(), String> + Send + Sync + 'static,
 ) -> AppResult<GeneratedVideo> {
-    let kind = request.target.model_provider_kind()?;
-    let provider = resolve_provider(kind);
+    let provider = resolve_provider(request.target.provider());
     let video_generation = provider.as_video_generation().ok_or_else(|| {
         AppError::capability_not_supported(request.target.provider(), "video generation")
     })?;

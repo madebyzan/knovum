@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bot, Check, ChevronDown, Monitor, Settings2 } from "@lucide/vue";
+import { Bot, Check, ChevronDown, Globe, Layers, Monitor, Settings2 } from "@lucide/vue";
 import {
   DropdownMenuGroup,
   DropdownMenuItemIndicator,
@@ -9,31 +9,36 @@ import {
 } from "reka-ui";
 import { computed, onMounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { toast } from "vue-sonner";
 
-import { availableModelTargets, defaultExecutionTarget } from "../../../../foundation/ai/ai-execution";
+import { availableModelTargets } from "../../../../foundation/ai/ai-execution";
+import { useAiScopeStore } from "../../../../foundation/ai/ai-scope-store";
 import { openAiSettings } from "../../../../foundation/ai/ai-settings-navigation";
 import { useAiSettingsStore } from "../../../../foundation/ai/ai-settings-store";
+import { mutateAiSettings } from "../../../../foundation/ai/settings-mutations";
+import { formatTargetKey } from "../../../../foundation/ai/target-key";
 import { useExecutionCatalogQuery } from "../../../../foundation/ai/use-execution-catalog-query";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
+import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
 
+const props = defineProps<{
+  spaceId?: string | undefined;
+  sessionId?: string | undefined;
+}>();
 const target = defineModel<TaskTarget | undefined>();
 const available = defineModel<boolean>("available", { default: false });
 const { t } = useI18n();
 const settings = useAiSettingsStore();
+const scopeStore = useAiScopeStore();
 const catalog = useExecutionCatalogQuery({ detectInstallations: false });
 
-const models = computed(() =>
-  availableModelTargets(settings.settings, "agent").filter(({ target: selected }) =>
-    settings.settings.connections
-      .find(({ id }) => id === selected.connectionId)
-      ?.models.some((model) => model.id === selected.modelId && model.builtinAgent),
-  ),
-);
+/** Built-in Knovum Agent models: enabled connections + models carrying text-generation + tool-calling. */
+const models = computed(() => availableModelTargets(settings.settings, "agent"));
 const modelChoices = computed(() =>
   models.value.map((option) => {
     const selected = option.target;
@@ -47,19 +52,36 @@ const modelChoices = computed(() =>
 );
 const desktopAgents = computed(() =>
   (catalog.data.value?.agents ?? []).filter((agent) =>
-    settings.settings.desktopAgents.some((configured) => configured.kind === agent.kind),
+    settings.settings.desktopAgents.some(
+      (configured) => configured.kind === agent.kind && configured.enabled,
+    ),
   ),
 );
-const selectedKey = computed(() => (target.value ? JSON.stringify(target.value) : ""));
+
+const effective = computed(() =>
+  scopeStore.resolveEffectiveTarget("agent", {
+    spaceId: props.spaceId,
+    sessionId: props.sessionId,
+  }),
+);
+
+const selectedKey = computed(() => (target.value ? formatTargetKey(target.value) : ""));
 const selectedLabel = computed(() => {
   const model = models.value.find(({ value }) => value === selectedKey.value);
   if (model) return model.label;
   const agent = desktopAgents.value.find(
-    ({ kind }) => JSON.stringify({ type: "agent", runtimeKind: kind }) === selectedKey.value,
+    ({ kind }) => formatTargetKey({ type: "agent", runtimeKind: kind }) === selectedKey.value,
   );
   if (agent) return agent.displayName;
   return t("spaces.conversation.agents.select");
 });
+
+const scopeBadgeKey = computed(() => {
+  if (effective.value.origin === "session") return "spaces.conversation.agents.scopeSession";
+  if (effective.value.origin === "space") return "spaces.conversation.agents.scopeSpace";
+  return undefined;
+});
+
 watch(
   [selectedKey, models, desktopAgents, () => settings.ready],
   () => {
@@ -68,25 +90,52 @@ watch(
       settings.ready &&
       (models.value.some(({ value }) => value === selectedKey.value) ||
         desktopAgents.value.some(
-          ({ kind }) => JSON.stringify({ type: "agent", runtimeKind: kind }) === selectedKey.value,
+          ({ kind }) => formatTargetKey({ type: "agent", runtimeKind: kind }) === selectedKey.value,
         )),
     );
   },
   { immediate: true },
 );
+
 watch(
-  [models, desktopAgents],
+  [() => effective.value.target, () => props.sessionId, () => props.spaceId],
   () => {
-    if (target.value) return;
-    const preferred = defaultExecutionTarget(settings.settings, "agent");
-    target.value = preferred ?? undefined;
+    if (effective.value.target) {
+      target.value = { ...effective.value.target };
+    }
   },
   { immediate: true },
 );
 
+/** Selecting in-conversation updates ONLY the current session override (never global defaults). */
 function select(selected: TaskTarget) {
-  target.value = selected;
-  settings.settings.defaults.defaultTarget = { ...selected };
+  target.value = { ...selected };
+  if (props.sessionId) {
+    scopeStore.setSessionOverride(props.sessionId, "agent", selected);
+  }
+}
+
+function promoteToSpace() {
+  if (!props.spaceId || !target.value) return;
+  scopeStore.setSpacePolicy(props.spaceId, "agent", target.value);
+  if (props.sessionId) scopeStore.setSessionOverride(props.sessionId, "agent", undefined);
+  toast.success(t("spaces.conversation.agents.promotedToSpace"));
+}
+
+async function promoteToGlobal() {
+  if (!target.value) return;
+  const promoted = { ...target.value };
+  try {
+    await mutateAiSettings(() =>
+      settings.commit((draft) => {
+        draft.defaults.agent = promoted;
+      }),
+    );
+    if (props.sessionId) scopeStore.setSessionOverride(props.sessionId, "agent", undefined);
+    toast.success(t("spaces.conversation.agents.promotedToGlobal"));
+  } catch (error) {
+    toast.error(getErrorMessage(error));
+  }
 }
 
 onMounted(() => void settings.ensureLoaded());
@@ -112,6 +161,9 @@ onMounted(() => void settings.ensureLoaded());
           <Monitor v-if="target?.type === 'agent'" class="size-3.5 shrink-0 text-fg-tertiary" />
           <Bot v-else class="size-3.5 shrink-0 text-fg-tertiary" />
           <span class="min-w-0 truncate">{{ selectedLabel }}</span>
+          <UiBadge v-if="scopeBadgeKey" size="sm" variant="neutral" class="shrink-0">
+            {{ t(scopeBadgeKey) }}
+          </UiBadge>
           <ChevronDown class="size-3 shrink-0 text-fg-tertiary" />
         </UiButton>
       </template>
@@ -132,9 +184,9 @@ onMounted(() => void settings.ensureLoaded());
               <span class="block truncate text-label text-fg-primary">{{ model.name }}</span>
               <span class="block truncate text-caption-sm text-fg-tertiary">{{ model.connectionName }}</span>
             </span>
-            <DropdownMenuItemIndicator class="absolute right-2.5 text-fg-accent"
-              ><Check class="size-4"
-            /></DropdownMenuItemIndicator>
+            <DropdownMenuItemIndicator class="absolute right-2.5 text-fg-accent">
+              <Check class="size-4" />
+            </DropdownMenuItemIndicator>
           </DropdownMenuRadioItem>
           <p v-if="!models.length" class="px-2.5 py-2 text-caption text-fg-tertiary">
             {{ t("spaces.conversation.agents.noModel") }}
@@ -148,21 +200,30 @@ onMounted(() => void settings.ensureLoaded());
           <DropdownMenuRadioItem
             v-for="agent in desktopAgents"
             :key="agent.kind"
-            :value="JSON.stringify({ type: 'agent', runtimeKind: agent.kind })"
+            :value="formatTargetKey({ type: 'agent', runtimeKind: agent.kind })"
             :text-value="agent.displayName"
             class="relative flex min-h-interaction cursor-default items-center rounded-md px-2.5 py-1.5 pr-8 outline-none data-highlighted:bg-surface-control-hover"
             @select="select({ type: 'agent', runtimeKind: agent.kind })"
           >
             <span class="min-w-0 flex-1 truncate text-label text-fg-primary">{{ agent.displayName }}</span>
-            <DropdownMenuItemIndicator class="absolute right-2.5 text-fg-accent"
-              ><Check class="size-4"
-            /></DropdownMenuItemIndicator>
+            <DropdownMenuItemIndicator class="absolute right-2.5 text-fg-accent">
+              <Check class="size-4" />
+            </DropdownMenuItemIndicator>
           </DropdownMenuRadioItem>
           <p v-if="catalog.error.value" class="px-2.5 py-2 text-caption text-fg-danger" role="alert">
             {{ getErrorMessage(catalog.error.value) }}
           </p>
         </DropdownMenuGroup>
       </DropdownMenuRadioGroup>
+      <template v-if="target && available">
+        <UiSeparator class="my-1.5" />
+        <UiDropdownMenuItem v-if="spaceId" class="gap-2.5 px-2.5 text-fg-secondary" @select="promoteToSpace">
+          <Layers class="size-4" />{{ t("spaces.conversation.agents.promoteSpace") }}
+        </UiDropdownMenuItem>
+        <UiDropdownMenuItem class="gap-2.5 px-2.5 text-fg-secondary" @select="promoteToGlobal">
+          <Globe class="size-4" />{{ t("spaces.conversation.agents.promoteGlobal") }}
+        </UiDropdownMenuItem>
+      </template>
       <UiSeparator class="my-1.5" />
       <UiDropdownMenuItem class="gap-2.5 px-2.5 text-fg-secondary" @select="openAiSettings('aiRouting')">
         <Settings2 class="size-4" />{{ t("spaces.conversation.agents.manage") }}

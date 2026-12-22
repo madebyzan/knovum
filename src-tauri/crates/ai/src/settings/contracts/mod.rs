@@ -1,10 +1,9 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
-use crate::{
-    contracts::TaskTarget,
-    contracts::{ExecutionCapability, ProviderKind},
+use crate::contracts::{ExecutionCapability, ProviderId, RouteFallbackPolicy, TaskTarget};
+use knovum_external_agents::{
+    ExternalAgentCapability, ExternalAgentKind, ExternalAgentPermissionPolicy,
 };
-use knovum_external_agents::ExternalAgentKind;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -13,28 +12,34 @@ pub(super) struct Envelope<T> {
     pub value: T,
 }
 
-#[derive(Deserialize, ts_rs::TS)]
+#[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AiSettings {
-    pub(super) connections: Vec<Connection>,
-    pub(super) desktop_agents: Vec<ExternalAgent>,
-    pub(super) defaults: Defaults,
+    pub connections: Vec<Connection>,
+    pub desktop_agents: Vec<ExternalAgent>,
+    pub defaults: Defaults,
 }
 
-#[derive(Deserialize, ts_rs::TS)]
+#[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(rename = "AiConnectionSettings")]
 pub struct Connection {
     pub id: String,
-    pub provider: ProviderKind,
+    pub provider: ProviderId,
     pub base_url: String,
     pub models: Vec<Model>,
     pub name: String,
+    #[serde(default = "default_enabled")]
+    pub enabled: bool,
 }
 
-#[derive(Deserialize, ts_rs::TS)]
+const fn default_enabled() -> bool {
+    true
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(rename = "AiModelDefinition")]
@@ -43,19 +48,24 @@ pub struct Model {
     pub model: String,
     pub capabilities: Vec<ExecutionCapability>,
     pub name: String,
-    pub builtin_agent: bool,
 }
 
-#[derive(Deserialize, ts_rs::TS)]
+#[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(rename = "ExternalAgentSettings")]
 pub struct ExternalAgent {
     pub kind: ExternalAgentKind,
     pub enabled: bool,
+    #[serde(default)]
+    pub capabilities: Vec<ExternalAgentCapability>,
+    #[serde(default)]
+    pub permission_policy: ExternalAgentPermissionPolicy,
+    #[serde(default = "default_enabled")]
+    pub downgrade_on_untrusted: bool,
 }
 
-#[derive(Deserialize, ts_rs::TS)]
+#[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(rename = "AiRoutingDefaults")]
@@ -67,13 +77,15 @@ pub struct Defaults {
     pub translation: Option<TaskTarget>,
     pub image_generation: Option<TaskTarget>,
     pub video_generation: Option<TaskTarget>,
+    #[serde(default)]
+    pub fallback_policy: RouteFallbackPolicy,
 }
 
 #[cfg(test)]
 mod tests;
 
 impl Defaults {
-    pub(super) fn target(&self, purpose: crate::contracts::RoutingPurpose) -> Option<TaskTarget> {
+    pub fn target(&self, purpose: crate::contracts::RoutingPurpose) -> Option<TaskTarget> {
         use crate::contracts::RoutingPurpose;
         let override_target = match purpose {
             RoutingPurpose::Writing => self.writing.clone(),

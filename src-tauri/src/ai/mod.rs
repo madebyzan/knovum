@@ -94,7 +94,12 @@ pub fn plugin() -> TauriPlugin<Wry> {
         .on_event(|app, event| {
             if matches!(event, tauri::RunEvent::Ready) {
                 let rt = runtime(app);
+                let _ = knovum_ai::remote_registry::load_cached(&rt);
                 tauri::async_runtime::spawn(async move {
+                    let sync_rt = rt.clone();
+                    tokio::spawn(async move {
+                        let _ = knovum_ai::remote_registry::sync(&sync_rt).await;
+                    });
                     if let Err(error) = rt.await_runtime().await {
                         log::error!("AI runtime initialization failed: {error}");
                     }
@@ -112,7 +117,9 @@ pub fn plugin() -> TauriPlugin<Wry> {
             commands::list_external_agent_descriptors,
             commands::get_model_spec,
             commands::list_provider_descriptors,
+            commands::sync_remote_registry,
             commands::fetch_provider_models,
+            commands::probe_provider_connection,
             commands::prepare_narration_script_stream,
             commands::transform_editor_text_stream,
             commands::translate_text_stream,

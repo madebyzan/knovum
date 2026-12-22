@@ -13,7 +13,8 @@ use tokio_util::sync::CancellationToken;
 use super::endpoint;
 use crate::{
     contracts::{GeneratedImage, ImageGenerationCapability, ImageGenerationInput, MediaForm},
-    providers::image_references::{self, ReferenceApi},
+    providers::image_references,
+    registry::ReferenceApi,
     transport::{http_client, response, SecurityContext},
 };
 use knovum_foundation::app_error::{AppError, AppResult};

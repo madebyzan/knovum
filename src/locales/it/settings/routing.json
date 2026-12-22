@@ -40,5 +40,18 @@
     "description": "Assegna modelli o Agent specifici a ogni funzione, con fallback sul predefinito globale."
   },
   "title": "Routing dei modelli",
-  "description": "Assegna modelli o Agent a scrittura, assistente, comprensione visiva e traduzione."
+  "description": "Assegna modelli o Agent a scrittura, assistente, comprensione visiva e traduzione.",
+  "externalDelegation": "Delega ad agente esterno",
+  "fallback": {
+    "title": "Politica di fallback",
+    "description": "Controlla se gli errori si fermano subito o tentano una destinazione di riserva esplicita.",
+    "modeLabel": "In caso di errore",
+    "modeDescription": "La modalità rigorosa interrompe subito senza cambiare modello silenziosamente.",
+    "strict": "Rigoroso (errore immediato)",
+    "strictDescription": "Non cambiare mai modello automaticamente.",
+    "orderedChain": "Fallback ordinato",
+    "orderedChainDescription": "Prova la destinazione di riserva se la principale fallisce.",
+    "backupLabel": "Destinazione di riserva",
+    "backupDescription": "Usata solo quando la destinazione principale non è disponibile o è limitata."
+  }
 }

@@ -37,6 +37,8 @@ const props = defineProps<{
   attachmentError?: string | undefined;
   pickingFiles: boolean;
   unresolvedFileNames: readonly string[];
+  spaceId?: string | undefined;
+  sessionId?: string | undefined;
 }>();
 const emit = defineEmits<{
   send: [];
@@ -131,6 +133,8 @@ function submit(event?: KeyboardEvent) {
         <SpaceConversationTargetField
           v-model="target"
           v-model:available="targetAvailable"
+          :space-id="spaceId"
+          :session-id="sessionId"
           class="min-w-0 flex-1"
         />
         <slot name="extensions" />

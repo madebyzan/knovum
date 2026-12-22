@@ -9,7 +9,13 @@
     "desktop": "Desktop-Agenten",
     "select": "Wählen Sie einen Agenten",
     "noModel": "Aktivieren Sie ein Modell, das den Werkzeugaufruf in den AI-Einstellungen unterstützt.",
-    "manage": "Modelle und Agenten konfigurieren…"
+    "manage": "Modelle und Agenten konfigurieren…",
+    "scopeSession": "Sitzung",
+    "scopeSpace": "Space",
+    "promoteSpace": "Als Space-Standard festlegen",
+    "promoteGlobal": "Als globalen Standard festlegen",
+    "promotedToSpace": "Als Standard für diesen Space gespeichert",
+    "promotedToGlobal": "Als globaler Standard gespeichert"
   },
   "empty": {
     "title": "Mit diesem Space starten",

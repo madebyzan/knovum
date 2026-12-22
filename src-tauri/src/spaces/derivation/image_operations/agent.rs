@@ -36,14 +36,18 @@ pub(super) async fn execute(
         ImageOperation::RemoveObjectPrompt { prompt } => format!("Remove the following object(s) from the input image and naturally complete their background. Preserve unselected content and dimensions: {prompt}"),
         _ => return Err("This image operation requires a local model".into()),
     };
+    let policy = knovum_ai::settings::external_agent_policy(&crate::ai::runtime(app), &kind)?;
     task::artifact(
         app,
-        kind,
-        format!(
-            "{instruction}\nCreate the edited result as PNG using your own available tools/Skills."
-        ),
-        vec![image.path().to_owned()],
-        ArtifactFormat::Png,
+        task::ArtifactTaskRequest {
+            kind,
+            policy,
+            instruction: format!(
+                "{instruction}\nCreate the edited result as PNG using your own available tools/Skills."
+            ),
+            sources: vec![image.path().to_owned()],
+            format: ArtifactFormat::Png,
+        },
         cancellation.clone(),
         Some(crate::spaces::runs::live_activity::progress_callback(
             run_id.to_owned(),

@@ -1,5 +1,5 @@
-use super::{build_request, ReferenceApi};
-use crate::contracts::ImageAspectRatio;
+use super::build_request;
+use crate::{contracts::ImageAspectRatio, registry::ReferenceApi};
 
 #[test]
 fn siliconflow_serializes_one_to_three_reference_images() {

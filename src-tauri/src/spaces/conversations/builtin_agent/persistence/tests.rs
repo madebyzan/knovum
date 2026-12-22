@@ -59,6 +59,7 @@ async fn frozen_execution_preserves_image_input_and_space_snapshot() {
         temperature: 0.0,
         secret_key: "credential-reference".into(),
         capabilities: vec![knovum_ai::contracts::ExecutionCapability::VisionUnderstanding],
+        privacy_tier: knovum_ai::contracts::PrivacyTier::Standard,
     };
     let profile = knovum_ai::models::profile::ModelProfile {
         max_input_tokens: Some(65_536),

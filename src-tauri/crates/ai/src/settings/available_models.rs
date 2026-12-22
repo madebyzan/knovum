@@ -3,11 +3,10 @@ use serde::Serialize;
 
 use super::contracts::AiSettings;
 use crate::{
-    contracts::TaskTarget,
-    contracts::{ExecutionCapability, ProviderKind, RoutingPurpose},
+    contracts::{ExecutionCapability, ProviderId, RoutingPurpose, TaskTarget},
     models::spec::{self, ImageModelSpec, ModelSpecProvenance, VideoModelSpec},
 };
-use knovum_foundation::app_error::AppResult;
+use knovum_foundation::app_error::{AppErrorCode, AppResult};
 
 const ALL_PURPOSES: [RoutingPurpose; 6] = [
     RoutingPurpose::Writing,
@@ -19,7 +18,7 @@ const ALL_PURPOSES: [RoutingPurpose; 6] = [
 ];
 
 /// Secret-free projection of a configured AI model, its routing defaults, and its
-/// execution spec so Builtin Agent and authorized External Agents can select the
+/// execution spec so Built-in Agent and authorized External Agents can select the
 /// right model for a task.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -29,7 +28,7 @@ pub struct AvailableAiModel {
     pub model_id: String,
     pub name: String,
     pub model: String,
-    pub provider: ProviderKind,
+    pub provider: ProviderId,
     pub capabilities: Vec<ExecutionCapability>,
     pub default_for: Vec<RoutingPurpose>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -45,9 +44,7 @@ pub fn list_available_models(
 ) -> AppResult<Vec<AvailableAiModel>> {
     match super::load(app) {
         Ok(settings) => Ok(project(&settings, capability)),
-        Err(error) if error.code == knovum_foundation::app_error::AppErrorCode::NotConfigured => {
-            Ok(Vec::new())
-        }
+        Err(error) if error.code == AppErrorCode::NotConfigured => Ok(Vec::new()),
         Err(error) => Err(error),
     }
 }
@@ -58,6 +55,9 @@ pub fn project(
 ) -> Vec<AvailableAiModel> {
     let mut models = Vec::new();
     for connection in &settings.connections {
+        if !connection.enabled {
+            continue;
+        }
         for model in &connection.models {
             if let Some(required) = capability {
                 if !model.capabilities.contains(&required) {
@@ -77,7 +77,7 @@ pub fn project(
                         )
                 })
                 .collect();
-            let resolved = spec::resolve(connection.provider, &model.model);
+            let resolved = spec::resolve(&connection.provider, &model.model);
             let image = model
                 .capabilities
                 .contains(&ExecutionCapability::ImageGeneration)
@@ -94,7 +94,7 @@ pub fn project(
                 model_id: model.id.clone(),
                 name: model.name.clone(),
                 model: model.model.clone(),
-                provider: connection.provider,
+                provider: connection.provider.clone(),
                 capabilities: model.capabilities.clone(),
                 default_for,
                 image,

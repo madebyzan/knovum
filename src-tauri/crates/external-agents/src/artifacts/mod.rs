@@ -15,7 +15,8 @@ pub fn prepare(path: &Path) -> AppResult<()> {
     if path.exists() {
         fs::remove_dir_all(path).map_err(|error| AppError::internal(error.to_string()))?;
     }
-    fs::create_dir_all(path).map_err(|error| AppError::internal(error.to_string()))
+    fs::create_dir_all(path.join("ro")).map_err(|error| AppError::internal(error.to_string()))?;
+    fs::create_dir_all(path.join("stage")).map_err(|error| AppError::internal(error.to_string()))
 }
 
 /// Relative paths of the files an Agent left in its session workspace, in path order.

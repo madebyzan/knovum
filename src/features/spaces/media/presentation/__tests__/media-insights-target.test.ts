@@ -9,6 +9,7 @@ import {
   DEFAULT_AI_MODEL_SETTINGS,
   type AiModelSettings,
 } from "../../../../../foundation/ai/schema/model-settings";
+import { formatTargetKey } from "../../../../../foundation/ai/target-key";
 import { i18n } from "../../../../../foundation/i18n/instance";
 import type { TaskTarget } from "../../../../../shared/contracts/generated/ai/TaskTarget";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
@@ -93,12 +94,12 @@ function settingsWith(modelIds: string[]) {
       name: "Provider",
       provider: "openai",
       baseUrl: "https://api.example.com/v1/",
+      enabled: true,
       models: modelIds.map((modelId) => ({
         id: modelId,
         name: modelId,
         model: modelId,
-        capabilities: ["text-generation"],
-        builtinAgent: false,
+        capabilities: ["text-generation", "tool-calling"],
       })),
     },
   ];
@@ -154,7 +155,7 @@ it("passes an inline model choice through summary regeneration without changing 
 
   const editor = wrapper.findComponent({ name: "SpaceMediaSummaryEditor" });
   expect(editor.props("regenerateOptions")).toHaveLength(2);
-  editor.vm.$emit("regenerate", JSON.stringify(TARGET_B));
+  editor.vm.$emit("regenerate", formatTargetKey(TARGET_B));
   await flushPromises();
 
   expect(mocks.generate).toHaveBeenCalledWith("media-1", expect.any(Object), TARGET_B);

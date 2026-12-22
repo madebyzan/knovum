@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use agent_client_protocol::{schema::v1::McpServer, AcpAgent};
 use tokio_util::sync::CancellationToken;
 
@@ -9,10 +11,11 @@ pub(super) const START_TIMEOUT: std::time::Duration = std::time::Duration::from_
 pub(super) const SESSION_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 pub(super) const CANCEL_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 
-/// Launches the Agent that will be handed `mcp_servers`; the launch guarantees those endpoints are
-/// reachable from the Agent process.
+/// Launches the sandboxed Agent that will be handed `mcp_servers`; the launch guarantees those
+/// endpoints are reachable while isolating the subprocess from sensitive host files and env vars.
 pub(super) async fn runtime(
     kind: ExternalAgentKind,
+    workspace: &Path,
     mcp_servers: &[McpServer],
     cancellation: &CancellationToken,
 ) -> AppResult<AcpAgent> {
@@ -25,7 +28,7 @@ pub(super) async fn runtime(
         }
         path = super::discovery::system_path() => path,
     }?;
-    super::registry::runtime(kind, &path, environment)
+    super::registry::runtime(kind, workspace, &path, environment)
 }
 
 pub(super) fn finish(outcome: Result<bool, agent_client_protocol::Error>) -> AppResult<()> {

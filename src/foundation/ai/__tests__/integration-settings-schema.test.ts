@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { decodeAiModelSettings } from "../integration-settings";
+import { AI_SETTINGS_SCHEMA_VERSION, decodeAiModelSettings } from "../integration-settings";
+import { createDefaultExternalAgentSettings } from "../schema/external-agents";
 import { DEFAULT_AI_MODEL_SETTINGS } from "../schema/model-settings";
 
 describe("integration settings persisted contracts", () => {
-  it("defaults without built-in AI models or connections", () => {
+  it("defaults without built-in AI models or connections and uses strict fallback policy", () => {
     expect(DEFAULT_AI_MODEL_SETTINGS.connections).toEqual([]);
     expect(DEFAULT_AI_MODEL_SETTINGS.defaults).toEqual({
       defaultTarget: null,
@@ -14,35 +15,39 @@ describe("integration settings persisted contracts", () => {
       translation: null,
       imageGeneration: null,
       videoGeneration: null,
+      fallbackPolicy: { mode: "strict" },
     });
   });
 
-  it("accepts the exact current v1 envelopes", () => {
-    expect(decodeAiModelSettings({ schemaVersion: 1, value: DEFAULT_AI_MODEL_SETTINGS })).toEqual(
-      DEFAULT_AI_MODEL_SETTINGS,
+  it("accepts the exact current schemaVersion envelopes and rejects unknown versions", () => {
+    expect(
+      decodeAiModelSettings({ schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value: DEFAULT_AI_MODEL_SETTINGS }),
+    ).toEqual(DEFAULT_AI_MODEL_SETTINGS);
+    expect(() => decodeAiModelSettings({ schemaVersion: 99, value: DEFAULT_AI_MODEL_SETTINGS })).toThrow(
+      /./u,
     );
   });
 
-  it("accepts user-configured connections without persisting a credential", () => {
+  it("accepts user-configured connections including custom provider IDs without persisting credentials", () => {
     const value = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
     value.connections.push({
-      id: "custom-qwen",
-      name: "My Qwen",
-      provider: "qwen",
-      baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1/",
+      id: "custom-gateway",
+      name: "My Gateway",
+      provider: "my-custom-proxy",
+      baseUrl: "https://gateway.example.test/v1/",
+      enabled: true,
       models: [
         {
           id: "qwen-plus",
           name: "Qwen Plus",
           model: "qwen-plus",
-          capabilities: ["text-generation"],
-          builtinAgent: false,
+          capabilities: ["text-generation", "tool-calling"],
         },
       ],
     });
-    value.defaults.writing = { type: "model", connectionId: "custom-qwen", modelId: "qwen-plus" };
-    value.defaults.agent = { type: "model", connectionId: "custom-qwen", modelId: "qwen-plus" };
-    expect(decodeAiModelSettings({ schemaVersion: 1, value })).toEqual(value);
+    value.defaults.writing = { type: "model", connectionId: "custom-gateway", modelId: "qwen-plus" };
+    value.defaults.agent = { type: "model", connectionId: "custom-gateway", modelId: "qwen-plus" };
+    expect(decodeAiModelSettings({ schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value })).toEqual(value);
     expect(value.connections[0]).not.toHaveProperty("apiKey");
   });
 
@@ -53,42 +58,22 @@ describe("integration settings persisted contracts", () => {
       name: "OpenAI",
       provider: "openai",
       baseUrl: "https://api.openai.com/v1/",
+      enabled: true,
       models: [],
     });
-    expect(decodeAiModelSettings({ schemaVersion: 1, value })).toEqual(value);
+    expect(decodeAiModelSettings({ schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value })).toEqual(value);
   });
 
-  it("rejects malformed or unenabled desktop Agent identities", () => {
-    const value = structuredClone(DEFAULT_AI_MODEL_SETTINGS) as unknown as Record<string, unknown>;
-    value.defaults = {
-      writing: { type: "agent", kind: "codex" },
-      agent: null,
-      visualUnderstanding: null,
-      translation: null,
-      imageGeneration: null,
-      videoGeneration: null,
-    };
-    expect(() => decodeAiModelSettings({ schemaVersion: 1, value })).toThrow(/./u);
-  });
-
-  it("leaves provider capability authority to Rust validation", () => {
+  it("rejects malformed or unenabled desktop Agent identities and undeclared media delegation", () => {
     const value = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
-    value.connections.push({
-      id: "openai",
-      name: "OpenAI",
-      provider: "openai",
-      baseUrl: "https://api.openai.com/v1/",
-      models: [
-        {
-          id: "video",
-          name: "Video",
-          model: "gpt-example",
-          capabilities: ["video-generation"],
-          builtinAgent: false,
-        },
-      ],
-    });
-    expect(decodeAiModelSettings({ schemaVersion: 1, value })).toEqual(value);
+    value.desktopAgents = [createDefaultExternalAgentSettings("codex", true)];
+    value.defaults.imageGeneration = { type: "agent", runtimeKind: "codex" };
+    expect(() => decodeAiModelSettings({ schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value })).toThrow(
+      /image-generation/u,
+    );
+
+    value.desktopAgents[0]!.capabilities = ["image-generation"];
+    expect(decodeAiModelSettings({ schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value })).toEqual(value);
   });
 
   it("rejects incomplete providers instead of persisting editor drafts", () => {
@@ -98,9 +83,10 @@ describe("integration settings persisted contracts", () => {
       name: "Incomplete",
       provider: "openai",
       baseUrl: "not-a-url",
+      enabled: true,
       models: [],
     });
-    expect(() => decodeAiModelSettings({ schemaVersion: 1, value })).toThrow(/./u);
+    expect(() => decodeAiModelSettings({ schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value })).toThrow(/./u);
   });
 
   it.each(["ftp://models.example.test/v1", "https://user:secret@models.example.test/v1", "https://"])(
@@ -112,9 +98,13 @@ describe("integration settings persisted contracts", () => {
         name: "Unsafe",
         provider: "openai",
         baseUrl,
+        enabled: true,
         models: [],
       });
-      const decodeInvalidSettings = decodeAiModelSettings.bind(undefined, { schemaVersion: 1, value });
+      const decodeInvalidSettings = decodeAiModelSettings.bind(undefined, {
+        schemaVersion: AI_SETTINGS_SCHEMA_VERSION,
+        value,
+      });
       expect(decodeInvalidSettings).toThrow("Invalid AI provider URL");
       const error = (() => {
         try {
@@ -127,16 +117,4 @@ describe("integration settings persisted contracts", () => {
       expect(String(error)).not.toContain("secret");
     },
   );
-
-  it("rejects unversioned or non-current envelopes", () => {
-    expect(() => decodeAiModelSettings({ schemaVersion: 2, value: DEFAULT_AI_MODEL_SETTINGS })).toThrow(/./u);
-  });
-});
-
-it("accepts enabled Agent-only product routing", () => {
-  const value = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
-  value.desktopAgents = [{ kind: "codex", enabled: true }];
-  value.defaults.defaultTarget = { type: "agent", runtimeKind: "codex" };
-  value.defaults.visualUnderstanding = { type: "agent", runtimeKind: "codex" };
-  expect(decodeAiModelSettings({ schemaVersion: 1, value })).toEqual(value);
 });

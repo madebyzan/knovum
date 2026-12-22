@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { aiSourcesOf, canStartWith, externalAgentPresence, resolveAiReadiness } from "../ai-readiness";
+import { createDefaultExternalAgentSettings } from "../schema/external-agents";
 import { DEFAULT_AI_MODEL_SETTINGS } from "../schema/model-settings";
 import { settingsWith, sources } from "./support/ai-readiness-fixtures";
 
@@ -8,14 +9,23 @@ import { settingsWith, sources } from "./support/ai-readiness-fixtures";
 function presence(executablePath: string | null) {
   return externalAgentPresence(
     [{ kind: "codex", displayName: "Codex", executableNames: ["codex"], help: {} as never }],
-    [{ kind: "codex", detected: true, executablePath }],
+    [
+      {
+        kind: "codex",
+        detected: true,
+        executablePath,
+        sandboxStatus: { status: "enforced", backend: "macos-seatbelt" },
+      },
+    ],
   );
 }
 
 describe("desktop Agent readiness", () => {
   const codex = { type: "agent", runtimeKind: "codex" } as const;
   const requirement = [{ kind: "routed", purpose: "agent", target: codex }] as const;
-  const enabled = settingsWith((value) => value.desktopAgents.push({ kind: "codex", enabled: true }));
+  const enabled = settingsWith((value) =>
+    value.desktopAgents.push(createDefaultExternalAgentSettings("codex", true)),
+  );
 
   it("is ready when the chosen Agent is enabled and its command line is installed", () => {
     expect(
@@ -53,7 +63,9 @@ describe("desktop Agent readiness", () => {
 
 describe("desktop Agent detection", () => {
   it("is read only for a route that resolves to a desktop Agent", () => {
-    const enabled = settingsWith((value) => value.desktopAgents.push({ kind: "codex", enabled: true }));
+    const enabled = settingsWith((value) =>
+      value.desktopAgents.push(createDefaultExternalAgentSettings("codex", true)),
+    );
     const conversation = [
       { kind: "routed", purpose: "agent", target: { type: "agent", runtimeKind: "codex" } },
     ] as const;

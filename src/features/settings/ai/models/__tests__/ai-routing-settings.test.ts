@@ -2,6 +2,7 @@ import { mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
 import { defineComponent, ref } from "vue";
 
+import { createDefaultExternalAgentSettings } from "../../../../../foundation/ai/schema/external-agents";
 import { DEFAULT_AI_MODEL_SETTINGS } from "../../../../../foundation/ai/schema/model-settings";
 import AiRoutingSettings from "../presentation/AiRoutingSettings.vue";
 
@@ -13,7 +14,7 @@ const Select = defineComponent({ emits: ["update:modelValue"], setup: () => () =
 
 it("emits a route mutation without changing the authoritative settings object", () => {
   const settings = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
-  settings.desktopAgents = [{ kind: "codex", enabled: true }];
+  settings.desktopAgents = [createDefaultExternalAgentSettings("codex", true)];
   settings.defaults.defaultTarget = { type: "agent", runtimeKind: "codex" };
   const previous = structuredClone(settings.defaults);
   const wrapper = mount(AiRoutingSettings, {

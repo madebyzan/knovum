@@ -157,21 +157,44 @@ fn a_request_without_words_is_refused() {
 
 #[test]
 fn the_catalog_is_the_spec_of_a_configured_model() {
+    let _guard = crate::remote_registry::CATALOG_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    crate::models::spec::catalog::apply_snapshot_models(vec![
+        crate::models::spec::catalog::SnapshotModelSpec {
+            provider_id: "qwen".to_owned(),
+            model_pattern: "wan3.0-video".to_owned(),
+            capabilities: vec![ExecutionCapability::VideoGeneration],
+            context_window: None,
+            max_output_tokens: None,
+            image_spec: None,
+            video_spec: Some(VideoModelSpec {
+                input_modes: vec![
+                    VideoInputMode::TextToVideo,
+                    VideoInputMode::ImageToVideo,
+                    VideoInputMode::FirstLastFrame,
+                    VideoInputMode::ReferenceImages,
+                ],
+                aspect_ratios: VideoAspectRatio::ALL.to_vec(),
+                durations_seconds: vec![5, 10, 15],
+                max_reference_images: 5,
+                max_bytes_per_image: 20 * 1024 * 1024,
+            }),
+        },
+    ]);
     let spec = model_spec(&target("wan3.0-video")).expect("the catalog publishes this model");
     assert!(spec.supports(VideoInputMode::FirstLastFrame));
     assert!(spec.supports(VideoInputMode::ReferenceImages));
-    // The frame modes carry exactly the frames they name, and a reference set is
-    // bounded by what the model publishes.
     assert_eq!(spec.reference_budget(VideoInputMode::ImageToVideo), 1);
     assert_eq!(spec.reference_budget(VideoInputMode::FirstLastFrame), 2);
     assert_eq!(
         spec.reference_budget(VideoInputMode::ReferenceImages),
         usize::from(spec.max_reference_images)
     );
-    // The widest span the catalog publishes, which is what the Action offers.
     assert!(spec.durations_seconds.contains(&5));
     assert!(spec.durations_seconds.contains(&15));
     assert!(!spec.durations_seconds.contains(&31));
+    crate::models::spec::catalog::apply_snapshot_models(Vec::new());
 }
 
 #[test]
@@ -208,6 +231,7 @@ fn target(model: &str) -> ModelExecutionTarget {
         base_url: String::new(),
         temperature: 0.0,
         secret_key: String::new(),
+        privacy_tier: crate::contracts::PrivacyTier::Standard,
     }
 }
 

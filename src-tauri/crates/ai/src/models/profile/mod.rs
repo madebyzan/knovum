@@ -12,7 +12,7 @@ mod catalog;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{contracts::ProviderKind, AiRuntime};
+use crate::AiRuntime;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -27,7 +27,10 @@ pub fn prepare(app: AiRuntime) {
     });
 }
 
-pub async fn resolve(app: &AiRuntime, provider: ProviderKind, model: &str) -> ModelProfile {
+pub async fn resolve(app: &AiRuntime, provider: &str, model: &str) -> ModelProfile {
+    if let Some(remote) = crate::models::spec::catalog::profile(provider, model) {
+        return remote;
+    }
     match catalog::current(app).await {
         Ok(catalog) => catalog.profile(provider, model),
         Err(error) => {

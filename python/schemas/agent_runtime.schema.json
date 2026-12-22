@@ -293,15 +293,14 @@
       ]
     },
     "ChatModelProtocol": {
+      "description": "The five canonical chat wire protocols supported across Rust and Python `agent_runtime`.",
       "type": "string",
       "enum": [
-        "open_ai_chat",
-        "open_ai_responses",
+        "openai_chat",
+        "openai_responses",
         "anthropic",
         "gemini",
-        "ollama",
-        "deep_seek",
-        "groq"
+        "ollama"
       ]
     },
     "AgentToolDefinition": {

@@ -31,5 +31,26 @@
       "title": "독립형 ACP 서버",
       "requirements": "공식 ACP 아카이브를 다운로드하고, 관련 파일을 유지하고, 서버 디렉터리를 PATH에 추가하세요."
     }
+  },
+  "sandbox": {
+    "enforced": "샌드박스: {backend}",
+    "unavailable": "샌드박스 불가"
+  },
+  "policy": {
+    "permissions": {
+      "label": "실행 권한 정책",
+      "description": "이 에이전트가 요청하는 파일 및 도구 작업의 승인 방식을 제어합니다.",
+      "ask": "매번 확인",
+      "workspaceScoped": "작업 공간 한정",
+      "readOnly": "읽기 전용"
+    },
+    "taintDowngrade": {
+      "label": "신뢰할 수 없는 입력 시 자동 강등",
+      "description": "외부 웹이나 신뢰할 수 없는 콘텐츠가 포함되면 자동으로 읽기 전용으로 전환합니다."
+    },
+    "mediaDelegation": {
+      "label": "미디어 위임 능력 선언",
+      "description": "명시적으로 선택한 경우에만 이미지 또는 동영상 생성 라우팅에 표시됩니다."
+    }
   }
 }

@@ -31,5 +31,26 @@
       "title": "Standalone ACP server",
       "requirements": "Download the official ACP archive, keep its companion files, and add the server directory to PATH."
     }
+  },
+  "sandbox": {
+    "enforced": "Sandbox: {backend}",
+    "unavailable": "Sandbox unavailable"
+  },
+  "policy": {
+    "permissions": {
+      "label": "Execution permission",
+      "description": "Controls how file and tool actions requested by this agent are authorized.",
+      "ask": "Ask every time",
+      "workspaceScoped": "Workspace-scoped",
+      "readOnly": "Read-only"
+    },
+    "taintDowngrade": {
+      "label": "Downgrade on untrusted input",
+      "description": "Automatically switch to read-only when external web or file content enters the session."
+    },
+    "mediaDelegation": {
+      "label": "Declared media delegation",
+      "description": "Explicitly opt in if this agent may appear as an option in Image or Video routing slots."
+    }
   }
 }

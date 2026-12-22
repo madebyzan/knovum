@@ -37,31 +37,24 @@ pub(crate) async fn ready<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> 
 }
 
 pub(crate) mod task {
-    use std::path::PathBuf;
-
     use tauri::AppHandle;
     use tokio_util::sync::CancellationToken;
 
     use crate::foundation::{app_error::AppResult, tauri_paths::TauriAppPaths};
-    pub(crate) use knovum_external_agents::task::{ArtifactFormat, ProgressCallback};
-    use knovum_external_agents::ExternalAgentKind;
+    pub(crate) use knovum_external_agents::task::{
+        ArtifactFormat, ArtifactTaskRequest, ProgressCallback,
+    };
 
     pub(crate) async fn artifact(
         app: &AppHandle,
-        kind: ExternalAgentKind,
-        instruction: String,
-        sources: Vec<PathBuf>,
-        format: ArtifactFormat,
+        request: ArtifactTaskRequest,
         cancellation: CancellationToken,
         on_progress: Option<ProgressCallback>,
     ) -> AppResult<Vec<u8>> {
         super::ready(app).await?;
         knovum_external_agents::task::artifact(
             &TauriAppPaths(app),
-            kind,
-            instruction,
-            sources,
-            format,
+            request,
             cancellation,
             on_progress,
         )

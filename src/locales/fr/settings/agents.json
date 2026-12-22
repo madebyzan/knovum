@@ -31,5 +31,26 @@
       "title": "Serveur ACP autonome",
       "requirements": "Téléchargez l'archive officielle ACP, conservez ses fichiers compagnon et ajoutez le répertoire du serveur à PATH."
     }
+  },
+  "sandbox": {
+    "enforced": "Bac à sable : {backend}",
+    "unavailable": "Bac à sable indisponible"
+  },
+  "policy": {
+    "permissions": {
+      "label": "Politique d’autorisation",
+      "description": "Contrôle l’autorisation des actions de fichiers et d’outils de cet agent.",
+      "ask": "Demander à chaque fois",
+      "workspaceScoped": "Limité à l’espace de travail",
+      "readOnly": "Lecture seule"
+    },
+    "taintDowngrade": {
+      "label": "Rétrograder sur entrée non fiable",
+      "description": "Passe automatiquement en lecture seule dès qu’un contenu externe non fiable est inclus."
+    },
+    "mediaDelegation": {
+      "label": "Délégation média déclarée",
+      "description": "Cochez explicitement pour proposer cet agent dans le routage image ou vidéo."
+    }
   }
 }

@@ -9,6 +9,8 @@ mod model_turn;
 pub mod models;
 pub mod providers;
 pub mod queries;
+pub mod registry;
+pub mod remote_registry;
 pub mod settings;
 pub mod tasks;
 pub mod transport;

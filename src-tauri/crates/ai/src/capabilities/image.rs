@@ -41,8 +41,7 @@ pub async fn generate(
     request: ImageGenerationRequest,
     cancellation: &CancellationToken,
 ) -> AppResult<GeneratedImage> {
-    let kind = request.target.model_provider_kind()?;
-    let provider = resolve_provider(kind);
+    let provider = resolve_provider(request.target.provider());
     let image_generation = provider.as_image_generation().ok_or_else(|| {
         AppError::capability_not_supported(request.target.provider(), "image generation")
     })?;

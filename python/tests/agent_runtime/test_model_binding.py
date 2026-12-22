@@ -32,7 +32,7 @@ def test_every_protocol_names_its_output_limit() -> None:
 
 def test_published_limits_are_the_model_profile_as_advertised() -> None:
     model = create_model(
-        binding("open_ai_chat", "qwen-plus", maxInputTokens=1_000_000, maxOutputTokens=32_768), AgentModelPurpose.main
+        binding("openai_chat", "qwen-plus", maxInputTokens=1_000_000, maxOutputTokens=32_768), AgentModelPurpose.main
     )
     # The harness reserves output itself; the profile carries the advertised input limit untouched.
     assert model.profile == {"max_input_tokens": 1_000_000, "max_output_tokens": 32_768}
@@ -40,18 +40,18 @@ def test_published_limits_are_the_model_profile_as_advertised() -> None:
 
 
 def test_unknown_limits_leave_each_client_its_own_profile_and_default() -> None:
-    unknown = create_model(binding("open_ai_chat", "unlisted-model"), AgentModelPurpose.main)
+    unknown = create_model(binding("openai_chat", "unlisted-model"), AgentModelPurpose.main)
     assert unknown.profile is None
     assert unknown.max_tokens is None
-    bundled = create_model(binding("open_ai_chat", "gpt-4o"), AgentModelPurpose.main)
+    bundled = create_model(binding("openai_chat", "gpt-4o"), AgentModelPurpose.main)
     assert bundled.profile is not None and bundled.profile["max_input_tokens"] > 0
     anthropic = create_model(binding("anthropic", "unlisted-model"), AgentModelPurpose.main)
     assert isinstance(anthropic.max_tokens, int) and anthropic.max_tokens > 0
 
 
 def test_request_timeout_supports_reasoning_models_local_ollama_and_binding_override() -> None:
-    assert request_timeout_seconds(ChatModelProtocol.open_ai_responses) == DEFAULT_CLOUD_TIMEOUT_SECONDS
+    assert request_timeout_seconds(ChatModelProtocol.openai_responses) == DEFAULT_CLOUD_TIMEOUT_SECONDS
     assert request_timeout_seconds(ChatModelProtocol.ollama) == DEFAULT_LOCAL_TIMEOUT_SECONDS
-    assert request_timeout_seconds(ChatModelProtocol.open_ai_chat, 900) == 900
-    assert request_timeout_seconds(ChatModelProtocol.open_ai_chat, 5) == 30
-    assert request_timeout_seconds(ChatModelProtocol.deep_seek, 99_999) == 3600
+    assert request_timeout_seconds(ChatModelProtocol.openai_chat, 900) == 900
+    assert request_timeout_seconds(ChatModelProtocol.openai_chat, 5) == 30
+    assert request_timeout_seconds(ChatModelProtocol.anthropic, 99_999) == 3600

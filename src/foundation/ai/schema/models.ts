@@ -2,14 +2,21 @@ import { z } from "zod";
 
 import type { AiConnectionSettings } from "../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { AiModelDefinition } from "../../../shared/contracts/generated/ai/AiModelDefinition";
+import type { AiRoutingDefaults } from "../../../shared/contracts/generated/ai/AiRoutingDefaults";
+import type { RouteFallbackPolicy } from "../../../shared/contracts/generated/ai/RouteFallbackPolicy";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
-import {
-  providerKinds,
-  executionCapabilities,
-} from "../../../shared/contracts/generated/core/contract-values";
+import { executionCapabilities } from "../../../shared/contracts/generated/core/contract-values";
 import { externalAgentKindSchema } from "./external-agents";
 
-export const aiProviderSchema = z.enum(providerKinds);
+const PROVIDER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/u;
+
+export const aiProviderIdSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(64)
+  .regex(PROVIDER_ID_PATTERN, "Invalid AI provider identifier");
+
 export const aiCapabilitySchema = z.enum(executionCapabilities);
 const INVALID_PROVIDER_URL = "Invalid AI provider URL";
 
@@ -39,7 +46,6 @@ export const aiModelDefinitionSchema = z
     name: z.string().trim().min(1),
     model: z.string().trim().min(1),
     capabilities: z.array(aiCapabilitySchema).min(1),
-    builtinAgent: z.boolean(),
   })
   .strict() satisfies z.ZodType<AiModelDefinition>;
 
@@ -47,8 +53,9 @@ export const aiConnectionSettingsSchema = z
   .object({
     id: z.string().trim().min(1),
     name: z.string().trim().min(1),
-    provider: aiProviderSchema,
+    provider: aiProviderIdSchema,
     baseUrl: aiConnectionBaseUrlSchema,
+    enabled: z.boolean().default(true),
     models: z.array(aiModelDefinitionSchema),
   })
   .strict()
@@ -85,6 +92,11 @@ export const executionSourceSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("agent"), runtimeKind: externalAgentKindSchema }).strict(),
 ]);
 
+export const routeFallbackPolicySchema: z.ZodType<RouteFallbackPolicy> = z.discriminatedUnion("mode", [
+  z.object({ mode: z.literal("strict") }).strict(),
+  z.object({ mode: z.literal("ordered_chain"), chain: z.array(executionTargetSchema) }).strict(),
+]);
+
 export const aiDefaultsSchema = z
   .object({
     defaultTarget: executionTargetSchema.nullable().default(null),
@@ -94,8 +106,9 @@ export const aiDefaultsSchema = z
     translation: executionTargetSchema.nullable().default(null),
     imageGeneration: executionTargetSchema.nullable().default(null),
     videoGeneration: executionTargetSchema.nullable().default(null),
+    fallbackPolicy: routeFallbackPolicySchema.default({ mode: "strict" }),
   })
-  .strict();
+  .strict() satisfies z.ZodType<AiRoutingDefaults>;
 
 export interface ResolvedAiModelTarget {
   type: "model";

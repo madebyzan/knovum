@@ -40,5 +40,18 @@
     "description": "Weisen Sie einzelnen Funktionen Modelle oder Agents zu. Nicht konfigurierte Funktionen folgen dem globalen Standard."
   },
   "title": "Modell-Routing",
-  "description": "Weisen Sie dem Schreiben, Assistenten, visuellen Verständnis und der Übersetzung Modelle oder Agents zu."
+  "description": "Weisen Sie dem Schreiben, Assistenten, visuellen Verständnis und der Übersetzung Modelle oder Agents zu.",
+  "externalDelegation": "Externe Agent-Delegation",
+  "fallback": {
+    "title": "Fallback-Richtlinie",
+    "description": "Legt fest, ob fehlgeschlagene Anfragen sofort abbrechen oder ein explizites Ersatzziel versuchen.",
+    "modeLabel": "Bei Anbieterfehler",
+    "modeDescription": "Der strikte Modus bricht sofort ab und wechselt nie stillschweigend das Modell.",
+    "strict": "Strikt (sofort abbrechen)",
+    "strictDescription": "Modelle niemals automatisch wechseln.",
+    "orderedChain": "Geordneter Fallback",
+    "orderedChainDescription": "Versucht das konfigurierte Ersatzziel bei Ausfall.",
+    "backupLabel": "Ersatzziel",
+    "backupDescription": "Wird nur verwendet, wenn das Hauptziel nicht erreichbar oder begrenzt ist."
+  }
 }

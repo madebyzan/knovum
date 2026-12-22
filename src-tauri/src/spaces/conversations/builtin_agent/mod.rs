@@ -56,8 +56,7 @@ pub async fn start(
     let target =
         knovum_ai::settings::resolve_builtin_agent(&ai_rt, request.target.clone(), capability)?;
     let profile =
-        knovum_ai::models::profile::resolve(&ai_rt, target.model_provider_kind()?, &target.model)
-            .await;
+        knovum_ai::models::profile::resolve(&ai_rt, target.provider(), &target.model).await;
     let mut catalog = tools::project()?;
     let local_tools = catalog
         .tools

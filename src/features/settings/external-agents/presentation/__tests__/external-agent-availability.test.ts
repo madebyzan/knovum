@@ -32,7 +32,12 @@ function mountAgent(
       enabled: false,
       checking: false,
       checkFailed: false,
-      installation: { kind: "claude_code", detected: true, executablePath: "/bin/claude" },
+      installation: {
+        kind: "claude_code",
+        detected: true,
+        executablePath: "/bin/claude",
+        sandboxStatus: { status: "enforced", backend: "macos-seatbelt" },
+      },
       ...overrides,
     },
   });
@@ -64,7 +69,12 @@ describe("ExternalAgentAvailability", () => {
 
   it("blocks enabling an agent without a command entry and shows connection help", () => {
     const wrapper = mountAgent({
-      installation: { kind: "claude_code", detected: false, executablePath: null },
+      installation: {
+        kind: "claude_code",
+        detected: false,
+        executablePath: null,
+        sandboxStatus: { status: "enforced", backend: "macos-seatbelt" },
+      },
     });
     expect(toggleButton(wrapper)!.attributes("disabled")).toBeDefined();
     expect(wrapper.text()).toContain("settings.agents.entry.missing");
@@ -73,7 +83,12 @@ describe("ExternalAgentAvailability", () => {
 
   it("blocks enabling when only the application was found", () => {
     const wrapper = mountAgent({
-      installation: { kind: "claude_code", detected: true, executablePath: null },
+      installation: {
+        kind: "claude_code",
+        detected: true,
+        executablePath: null,
+        sandboxStatus: { status: "enforced", backend: "macos-seatbelt" },
+      },
     });
     expect(toggleButton(wrapper)!.attributes("disabled")).toBeDefined();
     expect(wrapper.text()).toContain("settings.agents.entry.applicationOnly");
@@ -83,7 +98,12 @@ describe("ExternalAgentAvailability", () => {
   it("keeps disable available for an enabled agent that lost its command entry", async () => {
     const wrapper = mountAgent({
       enabled: true,
-      installation: { kind: "claude_code", detected: false, executablePath: null },
+      installation: {
+        kind: "claude_code",
+        detected: false,
+        executablePath: null,
+        sandboxStatus: { status: "enforced", backend: "macos-seatbelt" },
+      },
     });
     const button = toggleButton(wrapper)!;
     expect(button.attributes("disabled")).toBeUndefined();

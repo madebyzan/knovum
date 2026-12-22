@@ -23,7 +23,7 @@ fn explicit_override_precedes_the_default_execution_method() {
             .defaults
             .target(crate::contracts::RoutingPurpose::Agent),
         Some(crate::contracts::TaskTarget::Agent {
-            runtime_kind: knovum_external_agents::ExternalAgentKind::QoderCli
+            runtime_kind: knovum_external_agents::ExternalAgentKind::from_static("qoder_cli")
         })
     );
     assert_eq!(
@@ -31,7 +31,7 @@ fn explicit_override_precedes_the_default_execution_method() {
             .defaults
             .target(crate::contracts::RoutingPurpose::Writing),
         Some(crate::contracts::TaskTarget::Agent {
-            runtime_kind: knovum_external_agents::ExternalAgentKind::Codex
+            runtime_kind: knovum_external_agents::ExternalAgentKind::from_static("codex")
         })
     );
 }
@@ -42,7 +42,7 @@ fn disabled_agent_is_unavailable_and_local_model_capabilities_remain_enforced() 
     let error = resolve_task_settings(
         serde_json::from_value(value).unwrap(),
         TaskTargetSelection::Agent {
-            runtime_kind: knovum_external_agents::ExternalAgentKind::Codex,
+            runtime_kind: knovum_external_agents::ExternalAgentKind::from_static("codex"),
         },
         ExecutionCapability::VisionUnderstanding,
     )
@@ -52,7 +52,7 @@ fn disabled_agent_is_unavailable_and_local_model_capabilities_remain_enforced() 
         knovum_foundation::app_error::AppErrorCode::AgentUnavailable
     );
     let mut value = configured();
-    value["connections"] = json!([{"id":"byok","name":"User","provider":"openai","baseUrl":"https://api.openai.com/v1","models":[{"id":"text","name":"Text","model":"text","capabilities":["text-generation"],"builtinAgent":false}]}]);
+    value["connections"] = json!([{"id":"byok","name":"User","provider":"openai","baseUrl":"https://api.openai.com/v1","enabled":true,"models":[{"id":"text","name":"Text","model":"text","capabilities":["text-generation"]}]}]);
     let selection = TaskTargetSelection::Model {
         connection_id: "byok".into(),
         model_id: "text".into(),
@@ -108,15 +108,13 @@ fn available_models_projects_specs_defaults_and_filters_by_capability() {
                     "id": "wan",
                     "name": "Wan 2.7 I2V",
                     "model": "wan2.7-i2v",
-                    "capabilities": ["video-generation"],
-                    "builtinAgent": false
+                    "capabilities": ["video-generation"]
                 },
                 {
                     "id": "qwen-img",
                     "name": "Qwen Image",
                     "model": "qwen-image-2.0",
-                    "capabilities": ["image-generation"],
-                    "builtinAgent": false
+                    "capabilities": ["image-generation"]
                 }
             ]
         }
@@ -125,6 +123,27 @@ fn available_models_projects_specs_defaults_and_filters_by_capability() {
         json!({"type": "model", "connectionId": "dash", "modelId": "wan"});
     let settings: AiSettings = serde_json::from_value(value).unwrap();
 
+    let _guard = crate::remote_registry::CATALOG_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    crate::registry::apply_snapshot_providers(vec![crate::registry::SnapshotProviderSpec {
+        id: "qwen".to_owned(),
+        display_name: "Alibaba Cloud Model Studio".to_owned(),
+        chat_protocol: Some(crate::contracts::ChatModelProtocol::OpenAiChat),
+        media_protocol: Some(crate::registry::MediaDriver::DashScope),
+        image_reference_protocol: None,
+        default_base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1/".to_owned(),
+        endpoint_presets: Vec::new(),
+        capabilities: vec![
+            ExecutionCapability::TextGeneration,
+            ExecutionCapability::ToolCalling,
+            ExecutionCapability::ImageGeneration,
+            ExecutionCapability::VideoGeneration,
+        ],
+        supports_model_listing: true,
+        is_local: false,
+        sort_order: 10,
+    }]);
     let all = super::available_models::project(&settings, None);
     assert_eq!(all.len(), 2);
 
@@ -138,4 +157,5 @@ fn available_models_projects_specs_defaults_and_filters_by_capability() {
     );
     assert!(video_only[0].video.is_some());
     assert!(video_only[0].image.is_none());
+    crate::registry::apply_snapshot_providers(Vec::new());
 }

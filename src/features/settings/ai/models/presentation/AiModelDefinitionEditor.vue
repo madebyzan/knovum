@@ -6,7 +6,7 @@ import { useI18n } from "vue-i18n";
 import { modelSpecQueryOptions } from "../../../../../foundation/ai/model-spec";
 import type { AiModelDefinition } from "../../../../../shared/contracts/generated/ai/AiModelDefinition";
 import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ai/ExecutionCapability";
-import type { ProviderKind } from "../../../../../shared/contracts/generated/ai/ProviderKind";
+import type { ProviderId } from "../../../../../shared/contracts/generated/ai/ProviderId";
 import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ai/ProviderModelOption";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
@@ -17,7 +17,7 @@ import AiModelSpecInspection from "./AiModelSpecInspection.vue";
 
 const model = defineModel<AiModelDefinition>({ required: true });
 const props = defineProps<{
-  provider: ProviderKind;
+  provider: ProviderId;
   connectionId?: string | undefined;
   connectionBaseUrl?: string | undefined;
   supportsModelListing?: boolean | undefined;
@@ -26,7 +26,6 @@ const props = defineProps<{
   showErrors?: boolean | undefined;
 }>();
 const { t } = useI18n();
-/** Capabilities a saved definition already carries are the person's own choice. */
 const capabilitiesChosen = shallowRef(model.value.capabilities.length > 0);
 const autoFilledName = shallowRef<string>();
 
@@ -47,11 +46,6 @@ function applySelectedModel(option: ProviderModelOption) {
   }
 }
 
-/**
- * A catalogued model publishes what it does, so a definition nobody has chosen
- * for yet starts from that instead of from nothing. One toggle by hand ends it:
- * the chips then hold the person's own choice and are never written over.
- */
 watch(
   modelSpec,
   (spec) => {
@@ -61,14 +55,6 @@ watch(
     model.value.capabilities = supported;
   },
   { immediate: true },
-);
-
-/** A model that no longer generates text cannot stay the built-in Agent's model. */
-watch(
-  () => model.value.capabilities,
-  (selected) => {
-    if (!selected.includes("text-generation")) model.value.builtinAgent = false;
-  },
 );
 
 function chooseCapability(value: ExecutionCapability[]) {

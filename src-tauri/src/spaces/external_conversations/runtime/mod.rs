@@ -34,7 +34,7 @@ pub async fn start(
     updates: tauri::ipc::Channel<crate::spaces::conversations::ConversationTaskUpdate>,
 ) -> Result<AgentTurn, String> {
     lifecycle::validate(&request)?;
-    knovum_ai::settings::ensure_agent_enabled(&crate::ai::runtime(&app), request.runtime_kind)
+    knovum_ai::settings::ensure_agent_enabled(&crate::ai::runtime(&app), &request.runtime_kind)
         .map_err(|error| error.to_string())?;
     let extensions: Arc<AgentExtensionSnapshot> = Arc::new(
         serde_json::from_value(request.input_snapshot["extensions"].clone())

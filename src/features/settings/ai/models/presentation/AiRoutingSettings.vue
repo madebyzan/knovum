@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { BookOpen, Bot, Image, Languages, PenLine, ScanSearch, Video } from "@lucide/vue";
+import { BookOpen, Bot, Image, Languages, PenLine, ScanSearch, ShieldAlert, Video } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { availableExecutionTargets } from "../../../../../foundation/ai/ai-execution";
+import { availableExecutionTargets, type RoutingSlotKey } from "../../../../../foundation/ai/ai-execution";
+import { formatTargetKey } from "../../../../../foundation/ai/target-key";
 import { useExecutionCatalogQuery } from "../../../../../foundation/ai/use-execution-catalog-query";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { AiRoutingDefaults } from "../../../../../shared/contracts/generated/ai/AiRoutingDefaults";
 import type { ExternalAgentSettings } from "../../../../../shared/contracts/generated/ai/ExternalAgentSettings";
+import type { RouteFallbackPolicy } from "../../../../../shared/contracts/generated/ai/RouteFallbackPolicy";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import type { TaskTarget } from "../../../../../shared/contracts/generated/ai/TaskTarget";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
@@ -17,25 +19,29 @@ import PreferenceField from "../../../presentation/PreferenceField.vue";
 
 const props = defineProps<{
   defaults: AiRoutingDefaults;
-  connections: AiConnectionSettings[];
-  desktopAgents: ExternalAgentSettings[];
+  connections: readonly AiConnectionSettings[];
+  desktopAgents: readonly ExternalAgentSettings[];
 }>();
 const emit = defineEmits<{
   requestModelCreation: [purpose: RoutingPurpose];
-  updateRoute: [key: keyof AiRoutingDefaults, target: TaskTarget | null];
+  updateRoute: [key: RoutingSlotKey, target: TaskTarget | null];
+  updateFallbackPolicy: [policy: RouteFallbackPolicy];
 }>();
 const { t } = useI18n();
 const UNASSIGNED = "__unassigned__";
 const catalog = useExecutionCatalogQuery({ detectInstallations: false });
+
+/** Six feature slots + global fallback (local embedding stays dedicated and is never routed here). */
 const ROUTE_DEFINITIONS = [
   ["defaultTarget", undefined, Bot],
-  ["writing", "writing", PenLine],
   ["agent", "agent", BookOpen],
-  ["visualUnderstanding", "visual-understanding", ScanSearch],
+  ["writing", "writing", PenLine],
   ["translation", "translation", Languages],
+  ["visualUnderstanding", "visual-understanding", ScanSearch],
   ["imageGeneration", "image-generation", Image],
   ["videoGeneration", "video-generation", Video],
 ] as const;
+
 const routeRows = computed(() =>
   ROUTE_DEFINITIONS.map(([key, purpose, icon]) => ({
     key,
@@ -43,7 +49,10 @@ const routeRows = computed(() =>
     icon,
     label: t(`settings.routing.routes.${key}.label`),
     description: t(`settings.routing.routes.${key}.description`),
-    options: availableExecutionTargets(props, purpose).map(({ value, label, target }) => ({
+    options: availableExecutionTargets(
+      { connections: [...props.connections], desktopAgents: [...props.desktopAgents] },
+      purpose,
+    ).map(({ value, label, target }) => ({
       value,
       target,
       label:
@@ -51,10 +60,15 @@ const routeRows = computed(() =>
           ? (catalog.data.value?.agents.find(({ kind }) => kind === target.runtimeKind)?.displayName ?? label)
           : label,
       description:
-        target.type === "agent" ? t("settings.agents.title") : t("settings.ai.connections.provider"),
+        target.type === "agent"
+          ? purpose === "image-generation" || purpose === "video-generation"
+            ? t("settings.routing.externalDelegation")
+            : t("settings.agents.title")
+          : t("settings.ai.connections.provider"),
     })),
   })),
 );
+
 const routeGroups = computed(() => [
   {
     id: "settings-ai-default-route",
@@ -68,7 +82,31 @@ const routeGroups = computed(() => [
     rows: routeRows.value.slice(1),
   },
 ]);
-function update(key: keyof AiRoutingDefaults, value: string) {
+
+const fallbackModeOptions = computed(() => [
+  {
+    value: "strict",
+    label: t("settings.routing.fallback.strict"),
+    description: t("settings.routing.fallback.strictDescription"),
+  },
+  {
+    value: "ordered_chain",
+    label: t("settings.routing.fallback.orderedChain"),
+    description: t("settings.routing.fallback.orderedChainDescription"),
+  },
+]);
+
+const fallbackBackupOptions = computed(() =>
+  availableExecutionTargets({ connections: [...props.connections], desktopAgents: [...props.desktopAgents] }),
+);
+
+const primaryBackupKey = computed(() => {
+  if (props.defaults.fallbackPolicy.mode !== "ordered_chain") return UNASSIGNED;
+  const first = props.defaults.fallbackPolicy.chain[0];
+  return first ? formatTargetKey(first) : UNASSIGNED;
+});
+
+function update(key: RoutingSlotKey, value: string) {
   if (value === UNASSIGNED) {
     emit("updateRoute", key, null);
     return;
@@ -78,8 +116,29 @@ function update(key: keyof AiRoutingDefaults, value: string) {
   if (!option) throw new Error("AI routing target is unavailable");
   emit("updateRoute", key, { ...option.target });
 }
-function serializeTarget(target: AiRoutingDefaults[keyof AiRoutingDefaults]) {
-  return target ? JSON.stringify(target) : UNASSIGNED;
+
+function updateFallbackMode(mode: string) {
+  if (mode === "ordered_chain") {
+    const existing =
+      props.defaults.fallbackPolicy.mode === "ordered_chain" ? props.defaults.fallbackPolicy.chain : [];
+    emit("updateFallbackPolicy", { mode: "ordered_chain", chain: existing });
+    return;
+  }
+  emit("updateFallbackPolicy", { mode: "strict" });
+}
+
+function updateFallbackBackup(value: string) {
+  if (value === UNASSIGNED) {
+    emit("updateFallbackPolicy", { mode: "ordered_chain", chain: [] });
+    return;
+  }
+  const option = fallbackBackupOptions.value.find((candidate) => candidate.value === value);
+  if (!option) return;
+  emit("updateFallbackPolicy", { mode: "ordered_chain", chain: [{ ...option.target }] });
+}
+
+function serializeTarget(target: AiRoutingDefaults[RoutingSlotKey]) {
+  return target ? formatTargetKey(target) : UNASSIGNED;
 }
 </script>
 
@@ -124,6 +183,46 @@ function serializeTarget(target: AiRoutingDefaults[keyof AiRoutingDefaults]) {
         >
           {{ t(connections.length ? "settings.routing.noCompatibleModel" : "settings.ai.connections.add") }}
         </UiButton>
+      </PreferenceField>
+    </UiSettingsSection>
+
+    <UiSettingsSection
+      id="settings-ai-fallback"
+      tabindex="-1"
+      :title="t('settings.routing.fallback.title')"
+      :description="t('settings.routing.fallback.description')"
+    >
+      <PreferenceField
+        :icon="ShieldAlert"
+        :label="t('settings.routing.fallback.modeLabel')"
+        :description="t('settings.routing.fallback.modeDescription')"
+      >
+        <UiSelect
+          :model-value="defaults.fallbackPolicy.mode"
+          :label="t('settings.routing.fallback.modeLabel')"
+          :options="fallbackModeOptions"
+          class="w-52"
+          data-testid="fallback-policy-mode"
+          @update:model-value="updateFallbackMode"
+        />
+      </PreferenceField>
+      <PreferenceField
+        v-if="defaults.fallbackPolicy.mode === 'ordered_chain'"
+        :icon="Bot"
+        :label="t('settings.routing.fallback.backupLabel')"
+        :description="t('settings.routing.fallback.backupDescription')"
+      >
+        <UiSelect
+          :model-value="primaryBackupKey"
+          :label="t('settings.routing.fallback.backupLabel')"
+          :options="[
+            { value: UNASSIGNED, label: t('settings.routing.unselected') },
+            ...fallbackBackupOptions.map(({ value, label }) => ({ value, label })),
+          ]"
+          class="w-52"
+          data-testid="fallback-policy-backup"
+          @update:model-value="updateFallbackBackup"
+        />
       </PreferenceField>
     </UiSettingsSection>
   </div>

@@ -16,7 +16,8 @@
     "notInCatalog": "Der Katalog führt {capabilities} nicht auf; Aufrufe können fehlschlagen.",
     "notInCatalogHint": "Laut Katalog unterstützt dieses Modell diese Fähigkeit nicht.",
     "releasesDefaults": "Beim Speichern wird das Standardmodell für {purposes} entfernt.",
-    "embedding": "Embedding"
+    "embedding": "Embedding",
+    "toolCalling": "Werkzeugaufruf"
   },
   "spec": {
     "title": "Modellspezifikation",
@@ -42,13 +43,20 @@
   "add": "Modell hinzufügen",
   "displayName": "Modellanzeigename",
   "identifier": "Anbietermodell-ID",
-  "builtinAgent": {
-    "enabled": "Wird für den integrierten Agenten verwendet",
-    "help": "Nur Modelle mit Tool-Aufrufen können aktiviert werden. Kontext- und Ausgabelimits werden automatisch anhand des Modells erkannt."
-  },
   "fetchModels": "Verfügbare Modelle abrufen",
   "selectModel": "Modell auswählen",
   "fetchingModels": "Verfügbare Modelle werden geladen…",
   "noModelsFound": "Dieser Endpunkt hat keine Modelle zurückgegeben.",
-  "noMatchingModels": "Keine passenden Modelle. Sie können eine eigene ID direkt eingeben."
+  "noMatchingModels": "Keine passenden Modelle. Sie können eine eigene ID direkt eingeben.",
+  "syncModels": "Modelle synchronisieren",
+  "syncUpToDate": "Alle Endpunkt-Modelle sind bereits vorhanden.",
+  "syncedCount": "{count} Modell vom Endpunkt hinzugefügt | {count} Modelle vom Endpunkt hinzugefügt",
+  "deleteCascade": {
+    "title": "{name} löschen?",
+    "description": "Dieses Ziel wird in Standardrouten verwendet. Wähle vor dem Löschen einen Ersatz oder leere die betroffenen Routen.",
+    "affectedHeading": "Betroffene Routing-Slots",
+    "replacementLabel": "Betroffene Routen neu zuweisen",
+    "clearSlots": "Betroffene Routen leeren",
+    "confirmAction": "Neu zuweisen & löschen"
+  }
 }

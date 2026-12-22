@@ -1,58 +1,108 @@
-import { cloneDeep } from "es-toolkit";
-
+import {
+  ALL_ROUTING_SLOTS,
+  pruneFallbackChain,
+  type RoutingSlotKey,
+} from "../../../foundation/ai/ai-execution";
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
+import { createDefaultExternalAgentSettings } from "../../../foundation/ai/schema/external-agents";
+import type { AiModelSettings } from "../../../foundation/ai/schema/model-settings";
 import { mutateAiSettings } from "../../../foundation/ai/settings-mutations";
-import type { AiRoutingDefaults } from "../../../shared/contracts/generated/ai/AiRoutingDefaults";
+import type { ExternalAgentCapability } from "../../../shared/contracts/generated/ai/ExternalAgentCapability";
 import type { ExternalAgentKind } from "../../../shared/contracts/generated/ai/ExternalAgentKind";
+import type { ExternalAgentPermissionPolicy } from "../../../shared/contracts/generated/ai/ExternalAgentPermissionPolicy";
+import type { ExternalAgentSettings } from "../../../shared/contracts/generated/ai/ExternalAgentSettings";
+import type { RouteFallbackPolicy } from "../../../shared/contracts/generated/ai/RouteFallbackPolicy";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 
-export function setDefaultExecutionTarget(
-  key: keyof AiRoutingDefaults,
-  target: TaskTarget | null,
-): Promise<void> {
-  return mutateAiSettings(async () => {
-    const store = useAiSettingsStore();
-    const previous = store.settings.defaults[key];
-    store.settings.defaults[key] = target;
-    try {
-      await store.flush();
-    } catch (error) {
-      store.settings.defaults[key] = previous;
-      throw error;
+const MEDIA_SLOT_BY_CAPABILITY: ReadonlyArray<
+  readonly [Extract<RoutingSlotKey, "imageGeneration" | "videoGeneration">, ExternalAgentCapability]
+> = [
+  ["imageGeneration", "image-generation"],
+  ["videoGeneration", "video-generation"],
+];
+
+export interface ExternalAgentPolicyPatch {
+  readonly enabled?: boolean | undefined;
+  readonly capabilities?: readonly ExternalAgentCapability[] | undefined;
+  readonly permissionPolicy?: ExternalAgentPermissionPolicy | undefined;
+  readonly downgradeOnUntrusted?: boolean | undefined;
+}
+
+function clearDisabledAgentReferences(draft: AiModelSettings, kind: ExternalAgentKind) {
+  for (const slot of ALL_ROUTING_SLOTS) {
+    const target = draft.defaults[slot];
+    if (target?.type === "agent" && target.runtimeKind === kind) {
+      draft.defaults[slot] = null;
     }
-  });
+  }
+  pruneFallbackChain(draft.defaults, (target) => target.type === "agent" && target.runtimeKind === kind);
+}
+
+function clearRevokedMediaSlots(
+  draft: AiModelSettings,
+  kind: ExternalAgentKind,
+  capabilities: readonly ExternalAgentCapability[],
+) {
+  for (const [slot, capability] of MEDIA_SLOT_BY_CAPABILITY) {
+    const target = draft.defaults[slot];
+    if (target?.type === "agent" && target.runtimeKind === kind && !capabilities.includes(capability)) {
+      draft.defaults[slot] = null;
+    }
+  }
+}
+
+function mergeExternalAgentSettings(
+  current: ExternalAgentSettings,
+  patch: ExternalAgentPolicyPatch,
+): ExternalAgentSettings {
+  return {
+    ...current,
+    enabled: patch.enabled ?? current.enabled,
+    capabilities: patch.capabilities ? [...patch.capabilities] : [...current.capabilities],
+    permissionPolicy: patch.permissionPolicy ?? current.permissionPolicy,
+    downgradeOnUntrusted: patch.downgradeOnUntrusted ?? current.downgradeOnUntrusted,
+  };
+}
+
+export function setDefaultExecutionTarget(key: RoutingSlotKey, target: TaskTarget | null): Promise<void> {
+  return mutateAiSettings(() =>
+    useAiSettingsStore().commit((draft) => {
+      draft.defaults[key] = target ? { ...target } : null;
+    }),
+  );
+}
+
+export function setRouteFallbackPolicy(policy: RouteFallbackPolicy): Promise<void> {
+  return mutateAiSettings(() =>
+    useAiSettingsStore().commit((draft) => {
+      draft.defaults.fallbackPolicy =
+        policy.mode === "strict"
+          ? { mode: "strict" }
+          : { mode: "ordered_chain", chain: policy.chain.map((item) => ({ ...item })) };
+    }),
+  );
 }
 
 export function enableExternalAgent(kind: ExternalAgentKind): Promise<void> {
-  return setExternalAgentEnabled(kind, true);
+  return updateExternalAgent(kind, { enabled: true });
 }
 
 export function disableExternalAgent(kind: ExternalAgentKind): Promise<void> {
-  return setExternalAgentEnabled(kind, false);
+  return updateExternalAgent(kind, { enabled: false });
 }
 
-function setExternalAgentEnabled(kind: ExternalAgentKind, enabled: boolean): Promise<void> {
-  return mutateAiSettings(async () => {
-    const store = useAiSettingsStore();
-    const previousAgents = cloneDeep(store.settings.desktopAgents);
-    const previousDefaults = cloneDeep(store.settings.defaults);
-    const index = store.settings.desktopAgents.findIndex((agent) => agent.kind === kind);
-    if (enabled && index === -1) store.settings.desktopAgents.push({ kind, enabled: true });
-    else if (!enabled && index >= 0) {
-      store.settings.desktopAgents.splice(index, 1);
-      for (const purpose of Object.keys(store.settings.defaults) as Array<
-        keyof typeof store.settings.defaults
-      >) {
-        const target = store.settings.defaults[purpose];
-        if (target?.type === "agent" && target.runtimeKind === kind) store.settings.defaults[purpose] = null;
-      }
-    }
-    try {
-      await store.flush();
-    } catch (error) {
-      store.settings.desktopAgents = previousAgents;
-      store.settings.defaults = previousDefaults;
-      throw error;
-    }
-  });
+export function updateExternalAgent(kind: ExternalAgentKind, patch: ExternalAgentPolicyPatch): Promise<void> {
+  return mutateAiSettings(() =>
+    useAiSettingsStore().commit((draft) => {
+      const index = draft.desktopAgents.findIndex((agent) => agent.kind === kind);
+      const current =
+        index >= 0 ? draft.desktopAgents[index]! : createDefaultExternalAgentSettings(kind, false);
+      const next = mergeExternalAgentSettings(current, patch);
+      if (index >= 0) draft.desktopAgents[index] = next;
+      else draft.desktopAgents.push(next);
+
+      if (!next.enabled) clearDisabledAgentReferences(draft, kind);
+      else clearRevokedMediaSlots(draft, kind, next.capabilities);
+    }),
+  );
 }

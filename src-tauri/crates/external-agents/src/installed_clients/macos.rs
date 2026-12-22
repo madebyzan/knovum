@@ -9,11 +9,8 @@ use knovum_foundation::app_error::AppResult;
 pub(crate) fn detect() -> AppResult<HashSet<ExternalAgentKind>> {
     let workspace = NSWorkspace::sharedWorkspace();
     let mut installed = HashSet::new();
-    for agent in super::super::catalog::AGENTS {
-        let Some(client) = &agent.desktop_client else {
-            continue;
-        };
-        for identifier in client.bundle_identifiers {
+    for agent in super::super::catalog::all_agents() {
+        for identifier in &agent.desktop_client.macos_bundle_ids {
             let identifier = NSString::from_str(identifier);
             let url = workspace.URLForApplicationWithBundleIdentifier(&identifier);
             let path = url.and_then(|url| url.path());

@@ -40,5 +40,18 @@
     "description": "機能ごとにモデルや Agent を指定します。未設定の場合は全体デフォルトに従います。"
   },
   "title": "モデルルーティング",
-  "description": "ライティング、アシスタント、視覚理解、翻訳にモデルや Agent を割り当てます。"
+  "description": "ライティング、アシスタント、視覚理解、翻訳にモデルや Agent を割り当てます。",
+  "externalDelegation": "外部エージェント委譲",
+  "fallback": {
+    "title": "フォールバックポリシー",
+    "description": "リクエスト失敗時に即座に停止するか、明示的なバックアップ先を試行するかを設定します。",
+    "modeLabel": "エラー時の動作",
+    "modeDescription": "厳格モードでは別モデルへの自動切り替えを行いません。",
+    "strict": "厳格（即座に失敗）",
+    "strictDescription": "モデルを自動で切り替えません。",
+    "orderedChain": "明示的フォールバック",
+    "orderedChainDescription": "主ターゲットが利用不可またはレート制限時にバックアップを試行します。",
+    "backupLabel": "バックアップターゲット",
+    "backupDescription": "主ターゲットが利用不可またはレート制限時のみ使用されます。"
+  }
 }

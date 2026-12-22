@@ -110,15 +110,19 @@ async fn execute(
             attachments,
             _files,
         } => {
+            let policy = settings::external_agent_policy(&crate::ai::runtime(app), &runtime_kind)?;
             let bytes = crate::external_agents::task::artifact(
                 app,
-                runtime_kind,
-                format!(
-                    "Create the requested image as PNG with aspect ratio {}. Use your own available tools/Skills.\n{prompt}",
-                    request.aspect_ratio.as_str()
-                ),
-                attachments,
-                crate::external_agents::task::ArtifactFormat::Png,
+                crate::external_agents::task::ArtifactTaskRequest {
+                    kind: runtime_kind.clone(),
+                    policy,
+                    instruction: format!(
+                        "Create the requested image as PNG with aspect ratio {}. Use your own available tools/Skills.\n{prompt}",
+                        request.aspect_ratio.as_str()
+                    ),
+                    sources: attachments,
+                    format: crate::external_agents::task::ArtifactFormat::Png,
+                },
                 cancellation.clone(),
                 Some(crate::spaces::runs::live_activity::progress_callback(
                     request.id.clone(),

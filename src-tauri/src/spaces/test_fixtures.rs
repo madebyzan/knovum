@@ -102,7 +102,7 @@ pub(crate) fn agent_target(capability: ExecutionCapability) -> TaskExecutionTarg
     settings::resolve_task_settings(
         settings,
         TaskTargetSelection::Agent {
-            runtime_kind: ExternalAgentKind::Codex,
+            runtime_kind: ExternalAgentKind::from_static("codex"),
         },
         capability,
     )

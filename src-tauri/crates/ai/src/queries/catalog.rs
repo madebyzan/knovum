@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use serde::Deserialize;
 
-use crate::{contracts, providers};
+use crate::{contracts::ProviderId, registry};
 use knovum_external_agents as external_agents;
 use knovum_foundation::app_error::AppError;
 
@@ -74,16 +74,13 @@ async fn detect_local_ollama_models_impl() -> Result<Vec<String>, AppError> {
 pub fn list_external_agent_descriptors() -> Vec<external_agents::ExternalAgentDescriptor> {
     external_agents::registry::descriptors()
 }
-pub fn list_provider_descriptors() -> Vec<providers::registry::ProviderDescriptor> {
-    providers::registry::descriptors().to_vec()
+pub fn list_provider_descriptors() -> Vec<registry::ProviderDescriptor> {
+    registry::descriptors()
 }
 
 /// What one model accepts, so a caller offers only the input modes, frames and
 /// lengths that model has instead of discovering a limit through a failed
 /// request. Read-only: the catalog is static data.
-pub fn get_model_spec(
-    provider: contracts::ProviderKind,
-    model: String,
-) -> crate::models::spec::ModelSpec {
-    crate::models::spec::resolve(provider, &model)
+pub fn get_model_spec(provider: ProviderId, model: String) -> crate::models::spec::ModelSpec {
+    crate::models::spec::resolve(&provider, &model)
 }

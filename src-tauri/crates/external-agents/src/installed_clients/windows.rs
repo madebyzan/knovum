@@ -70,12 +70,15 @@ fn installed_agent(hive: HKEY, key: &str) -> AppResult<Option<ExternalAgentKind>
     let Some(name) = read_string(hive, key, "DisplayName")? else {
         return Ok(None);
     };
-    let agent = super::super::catalog::AGENTS.iter().find(|agent| {
-        agent
-            .desktop_client
-            .as_ref()
-            .is_some_and(|client| client.display_names.contains(&name.as_str()))
-    });
+    let agent = super::super::catalog::all_agents()
+        .into_iter()
+        .find(|agent| {
+            agent
+                .desktop_client
+                .windows_display_names
+                .iter()
+                .any(|candidate| candidate == &name)
+        });
     let Some(agent) = agent else { return Ok(None) };
     // InstallLocation is optional in Windows application registration. When
     // supplied, reject stale registrations whose installation directory is gone.

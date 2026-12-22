@@ -18,5 +18,16 @@
   "connectOllama": "Ollama に接続 ({count})",
   "ollamaConnected": "ローカル Ollama に接続しました（{count} 件）",
   "endpointPreset": "エンドポイント版",
-  "customEndpoint": "ベース URL を選択または入力"
+  "customEndpoint": "ベース URL を選択または入力",
+  "planes": {
+    "cloud": "クラウドプロバイダー",
+    "local": "ローカルランタイム"
+  },
+  "probe": {
+    "action": "接続テスト",
+    "ok": "接続済み · {ms} ms"
+  },
+  "syncCatalog": "カタログを同期",
+  "syncCatalogDone": "カタログを更新しました（{providers} プロバイダー、{models} モデル）",
+  "syncCatalogUpToDate": "カタログは最新です"
 }

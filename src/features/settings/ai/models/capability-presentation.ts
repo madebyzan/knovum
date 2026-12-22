@@ -1,19 +1,21 @@
-import { Image, PenLine, ScanSearch, Video } from "@lucide/vue";
+import { Image, PenLine, ScanSearch, Video, Wrench } from "@lucide/vue";
 import type { Component } from "vue";
 
+import type { AiModelDefinition } from "../../../../shared/contracts/generated/ai/AiModelDefinition";
 import type { ExecutionCapability } from "../../../../shared/contracts/generated/ai/ExecutionCapability";
 import type { ModelSpec } from "../../../../shared/contracts/generated/ai/ModelSpec";
 
-/** The label every capability carries, including the embedding capability this editor does not offer. */
+/** Label key for every capability (embedding remains local-only and is never offered in cloud model editors). */
 export const CAPABILITY_LABEL_KEYS: Record<ExecutionCapability, string> = {
   "text-generation": "settings.ai.models.capabilities.text",
+  "tool-calling": "settings.ai.models.capabilities.toolCalling",
   "vision-understanding": "settings.ai.models.capabilities.vision",
   "image-generation": "settings.ai.models.capabilities.image",
   "video-generation": "settings.ai.models.capabilities.video",
   embedding: "settings.ai.models.capabilities.embedding",
 };
 
-/** The capabilities a model definition can be given here, in the order the editor shows them. */
+/** Selectable model capabilities in editor display order (never includes local-only embedding). */
 export const SELECTABLE_CAPABILITIES: readonly {
   value: ExecutionCapability;
   labelKey: string;
@@ -23,6 +25,11 @@ export const SELECTABLE_CAPABILITIES: readonly {
     value: "text-generation",
     labelKey: CAPABILITY_LABEL_KEYS["text-generation"],
     icon: PenLine,
+  },
+  {
+    value: "tool-calling",
+    labelKey: CAPABILITY_LABEL_KEYS["tool-calling"],
+    icon: Wrench,
   },
   {
     value: "vision-understanding",
@@ -43,9 +50,27 @@ export const SELECTABLE_CAPABILITIES: readonly {
 
 const SELECTABLE_VALUES = SELECTABLE_CAPABILITIES.map(({ value }) => value);
 
+const BADGE_PRIORITY: readonly ExecutionCapability[] = [
+  "tool-calling",
+  "vision-understanding",
+  "image-generation",
+  "video-generation",
+  "text-generation",
+];
+
+/** Derives at most 3 high-signal capability badges for a single-row model card. */
+export function deriveModelBadges(model: Pick<AiModelDefinition, "capabilities">): ExecutionCapability[] {
+  const ordered = BADGE_PRIORITY.filter((cap) => model.capabilities.includes(cap));
+  // Omit redundant "text-generation" pill when "tool-calling" is already shown as the stronger badge.
+  const compact = ordered.includes("tool-calling")
+    ? ordered.filter((cap) => cap !== "text-generation")
+    : ordered;
+  return compact.slice(0, 3);
+}
+
 /**
- * The capabilities the catalog publishes that this editor manages, narrowed to what the connection
- * offers. Undefined for a provider-protocol spec, which is a weaker claim than a catalogued model's.
+ * Capabilities published by the catalog, narrowed to what the provider supports.
+ * Undefined for provider-protocol fallback specs so we never overwrite explicit overrides.
  */
 export function catalogCapabilities(
   spec: ModelSpec | undefined,

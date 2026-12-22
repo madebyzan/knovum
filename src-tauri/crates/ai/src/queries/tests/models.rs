@@ -1,45 +1,48 @@
-use super::{is_loopback, models_endpoint, parse_models, ProviderModelOption};
-use crate::contracts::ProviderKind;
+use super::{models_endpoint, parse_models, ProviderModelOption};
+use crate::{registry::ListingScheme, transport::is_loopback_url};
 
 #[test]
 fn detects_loopback_hosts_for_direct_local_listing() {
-    assert!(is_loopback(
+    assert!(is_loopback_url(
         &reqwest::Url::parse("http://localhost:11434/").unwrap()
     ));
-    assert!(is_loopback(
+    assert!(is_loopback_url(
         &reqwest::Url::parse("http://127.0.0.1:1234/v1/").unwrap()
     ));
-    assert!(!is_loopback(
+    assert!(!is_loopback_url(
         &reqwest::Url::parse("https://maas.qianwenaiapi.com/compatible-mode/v1/").unwrap()
     ));
 }
 
 #[test]
-fn derives_models_endpoint_per_provider_protocol() {
+fn derives_models_endpoint_per_listing_scheme() {
     assert_eq!(
         models_endpoint(
-            ProviderKind::QianwenAi,
+            ListingScheme::OpenAiModels,
             "https://maas.qianwenaiapi.com/compatible-mode/v1/"
         ),
         "https://maas.qianwenaiapi.com/compatible-mode/v1/models"
     );
     assert_eq!(
-        models_endpoint(ProviderKind::Anthropic, "https://api.anthropic.com/"),
-        "https://api.anthropic.com/v1/models"
-    );
-    assert_eq!(
-        models_endpoint(ProviderKind::Anthropic, "https://api.anthropic.com/v1/"),
+        models_endpoint(ListingScheme::AnthropicModels, "https://api.anthropic.com/"),
         "https://api.anthropic.com/v1/models"
     );
     assert_eq!(
         models_endpoint(
-            ProviderKind::Gemini,
+            ListingScheme::AnthropicModels,
+            "https://api.anthropic.com/v1/"
+        ),
+        "https://api.anthropic.com/v1/models"
+    );
+    assert_eq!(
+        models_endpoint(
+            ListingScheme::GeminiModels,
             "https://generativelanguage.googleapis.com/v1beta/"
         ),
         "https://generativelanguage.googleapis.com/v1beta/models"
     );
     assert_eq!(
-        models_endpoint(ProviderKind::Ollama, "http://localhost:11434/v1/"),
+        models_endpoint(ListingScheme::OllamaTags, "http://localhost:11434/v1/"),
         "http://localhost:11434/api/tags"
     );
 }
@@ -47,7 +50,7 @@ fn derives_models_endpoint_per_provider_protocol() {
 #[test]
 fn parses_openai_together_anthropic_gemini_and_ollama_model_payloads() {
     let openai = parse_models(
-        ProviderKind::QianwenAi,
+        ListingScheme::OpenAiModels,
         br#"{"data":[{"id":"qwen3.8-max"},{"id":"wan2.7-image-pro"},{"id":"qwen3.8-max"}]}"#,
     )
     .unwrap();
@@ -66,7 +69,7 @@ fn parses_openai_together_anthropic_gemini_and_ollama_model_payloads() {
     );
 
     let together = parse_models(
-        ProviderKind::Together,
+        ListingScheme::OpenAiModels,
         br#"[{"id":"meta-llama/Llama-3.3-70B","display_name":"Llama 3.3 70B"}]"#,
     )
     .unwrap();
@@ -79,7 +82,7 @@ fn parses_openai_together_anthropic_gemini_and_ollama_model_payloads() {
     );
 
     let gemini = parse_models(
-        ProviderKind::Gemini,
+        ListingScheme::GeminiModels,
         br#"{"models":[{"name":"models/gemini-2.5-pro","displayName":"Gemini 2.5 Pro"}]}"#,
     )
     .unwrap();
@@ -92,7 +95,7 @@ fn parses_openai_together_anthropic_gemini_and_ollama_model_payloads() {
     );
 
     let ollama = parse_models(
-        ProviderKind::Ollama,
+        ListingScheme::OllamaTags,
         br#"{"models":[{"name":"qwen3:8b"},{"name":"llama3.3:latest"}]}"#,
     )
     .unwrap();

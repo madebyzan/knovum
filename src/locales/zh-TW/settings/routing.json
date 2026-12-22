@@ -40,5 +40,18 @@
     "description": "為不同功能單獨指定模型或 Agent，未設定時跟隨全域預設。"
   },
   "title": "模型路由",
-  "description": "為寫作、智能助手、視覺理解與翻譯等各項功能分配對應的模型或 Agent。"
+  "description": "為寫作、智能助手、視覺理解與翻譯等各項功能分配對應的模型或 Agent。",
+  "externalDelegation": "外部 Agent 委派",
+  "fallback": {
+    "title": "失敗回退策略",
+    "description": "控制請求失敗時直接報錯，或改用明確設定的備選目標。",
+    "modeLabel": "供應商失敗時",
+    "modeDescription": "嚴格模式直接失敗，絕不靜默切換至其他計費模型。",
+    "strict": "嚴格模式（快速失敗）",
+    "strictDescription": "絕不自動切換模型。",
+    "orderedChain": "明確備選回退",
+    "orderedChainDescription": "主目標無法使用或限流時嘗試備選目標。",
+    "backupLabel": "備選目標",
+    "backupDescription": "僅在主目標無法使用或觸發限流時啟用。"
+  }
 }

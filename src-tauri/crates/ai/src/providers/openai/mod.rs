@@ -5,32 +5,28 @@ mod tests;
 
 pub use image::OpenAiImageAdapter;
 
-use crate::contracts::{AiProvider, ExecutionCapability, ImageGenerationCapability, ProviderKind};
-use crate::providers::registry;
+use crate::contracts::{AiProvider, ImageGenerationCapability};
 
 pub struct OpenAiProvider {
-    kind: ProviderKind,
     image: OpenAiImageAdapter,
 }
 
 impl OpenAiProvider {
-    pub fn new(kind: ProviderKind) -> Self {
+    pub fn new() -> Self {
         Self {
-            kind,
             image: OpenAiImageAdapter,
         }
     }
 }
 
+impl Default for OpenAiProvider {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl AiProvider for OpenAiProvider {
     fn as_image_generation(&self) -> Option<&dyn ImageGenerationCapability> {
-        // This adapter serves every OpenAI-compatible vendor, but only the
-        // ones whose descriptor declares image generation actually offer it.
-        let declares_image = registry::descriptor(self.kind).is_some_and(|descriptor| {
-            descriptor
-                .capabilities
-                .contains(&ExecutionCapability::ImageGeneration)
-        });
-        declares_image.then_some(&self.image as &dyn ImageGenerationCapability)
+        Some(&self.image as &dyn ImageGenerationCapability)
     }
 }

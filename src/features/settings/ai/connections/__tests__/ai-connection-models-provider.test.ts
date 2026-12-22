@@ -27,14 +27,16 @@ const KLING: ProviderDescriptor = {
   defaultBaseUrl: "https://api.klingai.com",
   endpointPresets: [],
   capabilities: ["image-generation", "video-generation"],
-  builtinAgentProtocol: null,
-  supportsModelListing: true,
+  chatProtocol: null,
+  isLocal: false,
+  supportsModelListing: false,
 };
 const connection: AiConnectionSettings = {
   id: "conn-1",
   name: "Kling AI",
   provider: "kling",
   baseUrl: KLING.defaultBaseUrl,
+  enabled: true,
   models: [],
 };
 const leaveCoordinator: SettingsLeaveCoordinator = {
@@ -45,7 +47,12 @@ const leaveCoordinator: SettingsLeaveCoordinator = {
 describe("connection model editor wiring", () => {
   it("opens the model editor against the connection's own provider", async () => {
     const wrapper = mount(AiConnectionModels, {
-      props: { connection, providers: [KLING], defaults: DEFAULT_AI_MODEL_SETTINGS.defaults },
+      props: {
+        connection,
+        allConnections: [connection],
+        providers: [KLING],
+        defaults: DEFAULT_AI_MODEL_SETTINGS.defaults,
+      },
       global: {
         plugins: [i18n],
         provide: { [settingsLeaveCoordinatorKey as symbol]: leaveCoordinator },

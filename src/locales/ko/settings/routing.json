@@ -40,5 +40,18 @@
     "description": "기능별로 전용 모델이나 Agent를 지정합니다. 설정하지 않은 경우 글로벌 기본값을 따릅니다."
   },
   "title": "모델 라우팅",
-  "description": "글쓰기, 어시스턴트, 시각 이해, 번역에 모델이나 Agent를 할당합니다."
+  "description": "글쓰기, 어시스턴트, 시각 이해, 번역에 모델이나 Agent를 할당합니다.",
+  "externalDelegation": "외부 에이전트 위임",
+  "fallback": {
+    "title": "폴백 정책",
+    "description": "요청 실패 시 즉시 중단할지 명시적 백업 대상을 시도할지 설정합니다.",
+    "modeLabel": "공급자 오류 시",
+    "modeDescription": "엄격 모드는 다른 모델로 자동 전환하지 않습니다.",
+    "strict": "엄격(즉시 실패)",
+    "strictDescription": "자동으로 모델을 전환하지 않습니다.",
+    "orderedChain": "명시적 폴백",
+    "orderedChainDescription": "기본 대상이 불가하거나 제한될 때 백업 대상을 시도합니다.",
+    "backupLabel": "백업 대상",
+    "backupDescription": "기본 대상이 불가하거나 속도 제한에 걸렸을 때만 사용됩니다."
+  }
 }

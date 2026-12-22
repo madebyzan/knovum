@@ -7,7 +7,7 @@ import { i18n } from "../../../../../foundation/i18n/instance";
 import type { AiModelDefinition } from "../../../../../shared/contracts/generated/ai/AiModelDefinition";
 import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ai/ExecutionCapability";
 import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
-import type { ProviderKind } from "../../../../../shared/contracts/generated/ai/ProviderKind";
+import type { ProviderId } from "../../../../../shared/contracts/generated/ai/ProviderId";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import SettingsLoadFailure from "../../../presentation/SettingsLoadFailure.vue";
@@ -36,7 +36,7 @@ const catalog = {
 
 vi.mock("../../../../../foundation/ai/model-spec", () => ({
   modelSpecQueryOptions: (
-    provider: MaybeRefOrGetter<ProviderKind | undefined>,
+    provider: MaybeRefOrGetter<ProviderId | undefined>,
     model: MaybeRefOrGetter<string | undefined>,
   ) => ({
     queryKey: computed(() => ["ai", "model-spec", toValue(provider), toValue(model)]),
@@ -53,7 +53,7 @@ vi.mock("../../../../../foundation/ai/model-spec", () => ({
 }));
 
 function newDraft(): AiModelDefinition {
-  return { id: "model-1", name: "", model: "", capabilities: [], builtinAgent: false };
+  return { id: "model-1", name: "", model: "", capabilities: [] };
 }
 
 function renderDefinitionEditor(
@@ -147,7 +147,6 @@ describe("model capability prefill", () => {
         open: true,
         provider: "openai",
         connectionName: "Primary",
-        builtinAgentSupported: false,
         allowedCapabilities: ["text-generation", "image-generation"],
         busy: false,
       },

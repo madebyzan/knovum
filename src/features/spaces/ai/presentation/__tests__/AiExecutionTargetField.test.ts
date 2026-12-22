@@ -33,7 +33,9 @@ const TARGET: TaskTarget = { type: "model", connectionId: "c1", modelId: "m1" };
 
 function settingsWith(models: { id: string; capabilities: string[] }[]) {
   return reactive({
-    connections: [{ id: "c1", name: "Conn", models: models.map((m) => ({ ...m, name: m.id })) }],
+    connections: [
+      { id: "c1", name: "Conn", enabled: true, models: models.map((m) => ({ ...m, name: m.id })) },
+    ],
     desktopAgents: [],
     defaults: { writing: TARGET, defaultTarget: TARGET },
   });

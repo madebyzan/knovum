@@ -18,5 +18,16 @@
   "connectOllama": "Подключить Ollama ({count})",
   "ollamaConnected": "Локальный Ollama подключён ({count} мод.)",
   "endpointPreset": "Версия эндпоинта",
-  "customEndpoint": "Выберите или введите базовый URL"
+  "customEndpoint": "Выберите или введите базовый URL",
+  "planes": {
+    "cloud": "Облачные провайдеры",
+    "local": "Локальные среды"
+  },
+  "probe": {
+    "action": "Проверить соединение",
+    "ok": "Подключено · {ms} мс"
+  },
+  "syncCatalog": "Синхронизировать каталог",
+  "syncCatalogDone": "Каталог обновлён ({providers} провайдеров, {models} моделей)",
+  "syncCatalogUpToDate": "Каталог уже актуален"
 }

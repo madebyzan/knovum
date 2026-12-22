@@ -40,5 +40,18 @@
     "description": "Atribua modelos ou Agents específicos a cada função, recorrendo ao padrão global se não definido."
   },
   "title": "Roteamento de modelos",
-  "description": "Atribua modelos ou Agents à escrita, assistente, compreensão visual e tradução."
+  "description": "Atribua modelos ou Agents à escrita, assistente, compreensão visual e tradução.",
+  "externalDelegation": "Delegação a agente externo",
+  "fallback": {
+    "title": "Política de fallback",
+    "description": "Define se falhas interrompem imediatamente ou tentam um destino de reserva explícito.",
+    "modeLabel": "Em caso de erro",
+    "modeDescription": "O modo estrito falha rápido e nunca alterna modelos silenciosamente.",
+    "strict": "Estrito (falha rápida)",
+    "strictDescription": "Nunca alternar modelos automaticamente.",
+    "orderedChain": "Fallback ordenado",
+    "orderedChainDescription": "Tenta o destino de reserva se o principal falhar.",
+    "backupLabel": "Destino de reserva",
+    "backupDescription": "Usado apenas quando o principal está indisponível ou limitado."
+  }
 }

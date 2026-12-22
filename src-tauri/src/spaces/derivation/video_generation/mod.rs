@@ -111,12 +111,16 @@ async fn execute(
                 request,
                 &prepared.provider_prompt,
             );
+            let policy = settings::external_agent_policy(&crate::ai::runtime(app), &runtime_kind)?;
             crate::external_agents::task::artifact(
                 app,
-                runtime_kind,
-                instruction,
-                frames,
-                crate::external_agents::task::ArtifactFormat::Mp4,
+                crate::external_agents::task::ArtifactTaskRequest {
+                    kind: runtime_kind.clone(),
+                    policy,
+                    instruction,
+                    sources: frames,
+                    format: crate::external_agents::task::ArtifactFormat::Mp4,
+                },
                 cancellation.clone(),
                 Some(crate::spaces::runs::live_activity::progress_callback(
                     request.id.clone(),

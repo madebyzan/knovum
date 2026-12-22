@@ -18,5 +18,16 @@
   "connectOllama": "Connecter Ollama ({count})",
   "ollamaConnected": "Ollama local connecté ({count} modèles)",
   "endpointPreset": "Version du point de terminaison",
-  "customEndpoint": "Sélectionner ou saisir une URL de base"
+  "customEndpoint": "Sélectionner ou saisir une URL de base",
+  "planes": {
+    "cloud": "Fournisseurs cloud",
+    "local": "Moteurs locaux"
+  },
+  "probe": {
+    "action": "Tester la connexion",
+    "ok": "Connecté · {ms} ms"
+  },
+  "syncCatalog": "Synchroniser le catalogue",
+  "syncCatalogDone": "Catalogue mis à jour ({providers} fournisseurs, {models} modèles)",
+  "syncCatalogUpToDate": "Le catalogue est déjà à jour"
 }

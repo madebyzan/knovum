@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { isProxy, reactive } from "vue";
 
 import { availableExecutionTargets, availableModelTargets, defaultExecutionTarget } from "../ai-execution";
+import { createDefaultExternalAgentSettings } from "../schema/external-agents";
 import { DEFAULT_AI_MODEL_SETTINGS } from "../schema/model-settings";
+import { formatTargetKey, parseTargetKey } from "../target-key";
 
 describe("execution target options", () => {
   it("returns a plain default target when settings are reactive", () => {
@@ -33,13 +35,13 @@ describe("execution target options", () => {
         name: "Media",
         provider: "openai",
         baseUrl: "https://api.openai.com/v1/",
+        enabled: true,
         models: [
           {
             id: "omni",
             name: "Omni",
             model: "omni",
             capabilities: ["vision-understanding", "image-generation", "video-generation"],
-            builtinAgent: false,
           },
         ],
       });
@@ -50,10 +52,41 @@ describe("execution target options", () => {
     },
   );
 
-  it("does not mix desktop Agents into model execution routes", () => {
+  it("excludes disabled connections from available execution targets", () => {
     const settings = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
-    settings.desktopAgents.push({ kind: "codex", enabled: true });
+    settings.connections.push({
+      id: "paused",
+      name: "Paused",
+      provider: "openai",
+      baseUrl: "https://api.openai.com/v1/",
+      enabled: false,
+      models: [
+        {
+          id: "gpt-5",
+          name: "GPT-5",
+          model: "gpt-5",
+          capabilities: ["text-generation", "tool-calling"],
+        },
+      ],
+    });
+    expect(availableModelTargets(settings, "agent")).toEqual([]);
+  });
+
+  it("only offers desktop Agents for media delegation when capability is explicitly declared", () => {
+    const settings = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
+    settings.desktopAgents.push(createDefaultExternalAgentSettings("codex", true));
+    expect(availableExecutionTargets(settings, "agent")).toMatchObject([
+      { target: { type: "agent", runtimeKind: "codex" } },
+    ]);
+    expect(availableExecutionTargets(settings, "image-generation")).toEqual([]);
+    expect(availableExecutionTargets(settings, "video-generation")).toEqual([]);
     expect(availableModelTargets(settings, "image-generation")).toEqual([]);
+
+    settings.desktopAgents[0]!.capabilities = ["image-generation"];
+    expect(availableExecutionTargets(settings, "image-generation")).toMatchObject([
+      { target: { type: "agent", runtimeKind: "codex" } },
+    ]);
+    expect(availableExecutionTargets(settings, "video-generation")).toEqual([]);
   });
 });
 
@@ -66,43 +99,24 @@ it("keeps distinct model references separate when identifiers contain separators
       name: connectionId,
       provider: "openai",
       baseUrl: "https://api.openai.com/v1/",
+      enabled: true,
       models: [
         {
           id: modelId,
           name: modelId,
           model: modelId,
           capabilities: ["text-generation"],
-          builtinAgent: false,
         },
       ],
     })),
   });
   expect(options[0]!.value).not.toBe(options[1]!.value);
+  expect(parseTargetKey(formatTargetKey(left))).toEqual(left);
+  expect(parseTargetKey(formatTargetKey(right))).toEqual(right);
 });
 
-it("inherits an explicitly selected desktop Agent across product tasks without model connections", () => {
-  const settings = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
-  settings.desktopAgents = [{ kind: "codex", enabled: true }];
-  settings.defaults.defaultTarget = { type: "agent", runtimeKind: "codex" };
-  for (const purpose of [
-    "writing",
-    "agent",
-    "visual-understanding",
-    "translation",
-    "image-generation",
-    "video-generation",
-  ] as const) {
-    expect(defaultExecutionTarget(settings, purpose)).toEqual(settings.defaults.defaultTarget);
-    expect(availableExecutionTargets(settings, purpose)).toMatchObject([
-      { target: settings.defaults.defaultTarget },
-    ]);
-  }
-  settings.defaults.agent = { type: "agent", runtimeKind: "qoder_cli" };
-  expect(defaultExecutionTarget(settings, "agent")).toEqual(settings.defaults.agent);
-  expect(settings.connections).toEqual([]);
-});
 it("does not choose an executor just because it was enabled", () => {
   const settings = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
-  settings.desktopAgents = [{ kind: "codex", enabled: true }];
+  settings.desktopAgents = [createDefaultExternalAgentSettings("codex", true)];
   expect(defaultExecutionTarget(settings, "agent")).toBeNull();
 });

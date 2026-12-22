@@ -10,60 +10,10 @@ use serde_json::json;
 use tokio_util::sync::CancellationToken;
 
 use crate::{
-    contracts::{ImageAspectRatio, MediaReference, ProviderKind},
+    contracts::{ImageAspectRatio, MediaReference},
+    registry::ReferenceApi,
     transport::{http_client, response, SecurityContext},
 };
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ReferenceApi {
-    Grok,
-    Doubao,
-    OpenRouter,
-    SiliconFlow,
-}
-
-impl ReferenceApi {
-    /// The shape a provider's reference requests use, when its API has one.
-    ///
-    /// Which *models* take a reference is the catalog's answer, not this one:
-    /// the shared layer has already refused a reference the model's spec does
-    /// not allow, so all that is left is naming the vendor's field.
-    pub fn for_provider(provider: ProviderKind) -> Option<Self> {
-        match provider {
-            ProviderKind::Grok => Some(Self::Grok),
-            ProviderKind::Doubao => Some(Self::Doubao),
-            ProviderKind::OpenRouter => Some(Self::OpenRouter),
-            ProviderKind::SiliconFlow => Some(Self::SiliconFlow),
-            ProviderKind::OpenAi
-            | ProviderKind::OpenAiCompatible
-            | ProviderKind::Groq
-            | ProviderKind::Mistral
-            | ProviderKind::StepFun
-            | ProviderKind::Baidu
-            | ProviderKind::SenseNova
-            | ProviderKind::Zhipu
-            | ProviderKind::Together => None,
-            // A provider with its own image adapter never reaches this table.
-            ProviderKind::Anthropic
-            | ProviderKind::Gemini
-            | ProviderKind::DashScope
-            | ProviderKind::QianwenAi
-            | ProviderKind::DeepSeek
-            | ProviderKind::Kling
-            | ProviderKind::Moonshot
-            | ProviderKind::MiniMax
-            | ProviderKind::Ollama
-            | ProviderKind::Perplexity
-            | ProviderKind::Cohere
-            | ProviderKind::Hunyuan
-            | ProviderKind::Baichuan
-            | ProviderKind::Spark
-            | ProviderKind::Cerebras
-            | ProviderKind::Fireworks
-            | ProviderKind::LmStudio => None,
-        }
-    }
-}
 
 #[derive(Deserialize)]
 struct ImageResponse {

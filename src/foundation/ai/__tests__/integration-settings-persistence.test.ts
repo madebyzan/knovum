@@ -2,7 +2,13 @@ import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { useAiSettingsStore } from "../ai-settings-store";
-import { loadAiModelSettings, resetAiModelSettings, saveAiModelSettings } from "../integration-settings";
+import {
+  AI_SETTINGS_SCHEMA_VERSION,
+  loadAiModelSettings,
+  resetAiModelSettings,
+  saveAiModelSettings,
+} from "../integration-settings";
+import { createDefaultExternalAgentSettings } from "../schema/external-agents";
 import { aiModelSettingsSchema, DEFAULT_AI_MODEL_SETTINGS } from "../schema/model-settings";
 
 const boundary = vi.hoisted(() => ({
@@ -25,13 +31,11 @@ vi.mock("../../desktop/key-value-store", () => ({
 vi.mock("../../ipc/invoke-command", () => ({ invokeCommand: boundary.invoke }));
 
 beforeEach(() => {
-  vi.useFakeTimers();
   vi.clearAllMocks();
   setActivePinia(createPinia());
 });
 afterEach(() => {
   vi.restoreAllMocks();
-  vi.useRealTimers();
 });
 
 it("canonicalizes each save once before persisting", async () => {
@@ -46,7 +50,10 @@ it("canonicalizes each save once before persisting", async () => {
 it("continues queued writes and reads after a store write fails", async () => {
   const cause = new Error("Store unavailable");
   boundary.save.mockRejectedValueOnce(cause);
-  boundary.get.mockResolvedValueOnce({ schemaVersion: 1, value: DEFAULT_AI_MODEL_SETTINGS });
+  boundary.get.mockResolvedValueOnce({
+    schemaVersion: AI_SETTINGS_SCHEMA_VERSION,
+    value: DEFAULT_AI_MODEL_SETTINGS,
+  });
 
   const failedWrite = resetAiModelSettings();
   const restoredWrite = resetAiModelSettings();
@@ -59,52 +66,54 @@ it("continues queued writes and reads after a store write fails", async () => {
   expect(boundary.save.mock.invocationCallOrder[1]).toBeLessThan(boundary.get.mock.invocationCallOrder[0]!);
 });
 
-it("loads optional routing preferences without a reset and saves through the existing validated boundary", async () => {
+it("loads v2 routing preferences and commits updates atomically with validation", async () => {
+  const codex = createDefaultExternalAgentSettings("codex", true);
   const stored = {
-    schemaVersion: 1,
+    schemaVersion: AI_SETTINGS_SCHEMA_VERSION,
     value: {
       connections: [],
-      desktopAgents: [{ kind: "codex", enabled: true }],
-      defaults: { visualUnderstanding: { type: "agent", runtimeKind: "codex" } },
+      desktopAgents: [codex],
+      defaults: { agent: { type: "agent", runtimeKind: "codex" } },
     },
   };
   boundary.get.mockResolvedValue(structuredClone(stored));
   const store = useAiSettingsStore();
 
   await store.ensureLoaded();
-  await vi.advanceTimersByTimeAsync(1200);
 
   expect(boundary.get).toHaveBeenCalledWith("ai.models");
   expect(store.ready).toBe(true);
   expect(store.loadError).toBeUndefined();
-  expect(store.settings.desktopAgents).toEqual(stored.value.desktopAgents);
-  expect(store.settings.defaults.visualUnderstanding).toEqual(stored.value.defaults.visualUnderstanding);
+  expect(store.settings.desktopAgents).toEqual([codex]);
+  expect(store.settings.defaults.agent).toEqual(stored.value.defaults.agent);
   expect(store.settings.defaults.defaultTarget).toBeNull();
   expect(boundary.set).not.toHaveBeenCalled();
-  expect(boundary.save).not.toHaveBeenCalled();
-  expect(boundary.invoke).not.toHaveBeenCalled();
 
-  store.settings.defaults.defaultTarget = { type: "agent", runtimeKind: "codex" };
-  await store.flush();
-  await vi.advanceTimersByTimeAsync(1200);
+  await store.commit((draft) => {
+    draft.defaults.defaultTarget = { type: "agent", runtimeKind: "codex" };
+  });
 
   const canonical = {
     connections: [],
-    desktopAgents: stored.value.desktopAgents,
+    desktopAgents: [codex],
     defaults: {
       defaultTarget: { type: "agent", runtimeKind: "codex" },
       writing: null,
-      agent: null,
-      visualUnderstanding: stored.value.defaults.visualUnderstanding,
+      agent: { type: "agent", runtimeKind: "codex" },
+      visualUnderstanding: null,
       translation: null,
       imageGeneration: null,
       videoGeneration: null,
+      fallbackPolicy: { mode: "strict" },
     },
   };
   expect(boundary.invoke).toHaveBeenCalledExactlyOnceWith("plugin:ai|validate_model_settings", {
     settings: canonical,
   });
-  expect(boundary.set).toHaveBeenCalledExactlyOnceWith("ai.models", { schemaVersion: 1, value: canonical });
+  expect(boundary.set).toHaveBeenCalledExactlyOnceWith("ai.models", {
+    schemaVersion: AI_SETTINGS_SCHEMA_VERSION,
+    value: canonical,
+  });
   expect(boundary.save).toHaveBeenCalledOnce();
 });
 
@@ -115,6 +124,7 @@ it("rejects URL credentials before validation or store writes", async () => {
     name: "Unsafe",
     provider: "openai",
     baseUrl: "https://user:secret@models.example.test/v1",
+    enabled: true,
     models: [],
   });
 

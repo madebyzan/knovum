@@ -51,6 +51,18 @@ fn to_message(message: &ModelMessage) -> AppResult<ChatMessage> {
 fn to_part(part: &ModelContentPart) -> AppResult<ContentPart> {
     match part {
         ModelContentPart::Text { text } => Ok(ContentPart::Text(text.clone())),
+        ModelContentPart::Reasoning {
+            text,
+            opaque_signature,
+        } => {
+            if let Some(signature) = opaque_signature {
+                Ok(ContentPart::ThoughtSignature(signature.clone()))
+            } else {
+                Ok(ContentPart::ReasoningContent(
+                    text.clone().unwrap_or_default(),
+                ))
+            }
+        }
         ModelContentPart::Binary {
             media_type,
             source,

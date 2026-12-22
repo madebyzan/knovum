@@ -34,7 +34,7 @@ def execution_request(workspace: Path) -> AgentExecute:
     return AgentExecute(
         identity=AgentExecutionIdentity(run_id="smoke", thread_id="smoke", execution_revision="1", control_epoch=0),
         model=AgentModelBinding(
-            protocol=ChatModelProtocol.open_ai_chat,
+            protocol=ChatModelProtocol.openai_chat,
             model="packaging-smoke",
             base_url="https://invalid.example/v1",
             api_key="test-only",

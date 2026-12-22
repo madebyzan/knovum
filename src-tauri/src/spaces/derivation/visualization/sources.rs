@@ -72,7 +72,7 @@ pub(super) async fn prepare(
             let (attachments, files) =
                 source_inputs::write_png_files(&rendered, &directory, "image-reference").await?;
             Delivery::Agent {
-                runtime_kind: *runtime_kind,
+                runtime_kind: runtime_kind.clone(),
                 attachments,
                 _files: files,
             }

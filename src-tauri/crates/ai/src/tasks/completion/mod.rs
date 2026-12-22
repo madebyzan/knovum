@@ -148,9 +148,11 @@ async fn execute_agent_task(
         image: input.image,
     };
     app.external_agent_ready().await?;
+    let policy = crate::settings::external_agent_policy(app, &kind)?;
     let text = knovum_external_agents::task::complete(
         app.paths(),
-        kind,
+        kind.clone(),
+        policy,
         agent_input,
         cancellation,
         on_progress,

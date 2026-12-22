@@ -31,5 +31,26 @@
       "title": "スタンドアロン ACP サーバー",
       "requirements": "公式 ACP アーカイブをダウンロードし、その関連ファイルを保存し、サーバー ディレクトリを PATH に追加します。"
     }
+  },
+  "sandbox": {
+    "enforced": "サンドボックス: {backend}",
+    "unavailable": "サンドボックス無効"
+  },
+  "policy": {
+    "permissions": {
+      "label": "実行権限ポリシー",
+      "description": "このエージェントのファイル・ツール操作の承認方法を制御します。",
+      "ask": "毎回確認",
+      "workspaceScoped": "ワークスペース内のみ",
+      "readOnly": "読み取り専用"
+    },
+    "taintDowngrade": {
+      "label": "信頼できない入力で自動降格",
+      "description": "外部 Web や未検証コンテンツが含まれると自動で読み取り専用に降格します。"
+    },
+    "mediaDelegation": {
+      "label": "メディア委譲の宣言",
+      "description": "明示的に有効にした場合のみ、画像・動画生成ルートに表示されます。"
+    }
   }
 }

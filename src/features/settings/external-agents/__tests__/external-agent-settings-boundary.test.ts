@@ -8,6 +8,7 @@ const calls = vi.hoisted(() => ({
   loadAi: vi.fn<() => Promise<void>>(),
   enableExternalAgent: vi.fn<() => Promise<void>>(),
   disableExternalAgent: vi.fn<() => Promise<void>>(),
+  updateExternalAgent: vi.fn<() => Promise<void>>(),
 }));
 vi.mock("vue-sonner", () => ({
   toast: { success: vi.fn<(msg: string) => void>(), error: vi.fn<(msg: string) => void>() },
@@ -15,6 +16,7 @@ vi.mock("vue-sonner", () => ({
 vi.mock("../../ai/execution-settings", () => ({
   enableExternalAgent: calls.enableExternalAgent,
   disableExternalAgent: calls.disableExternalAgent,
+  updateExternalAgent: calls.updateExternalAgent,
 }));
 vi.mock("../../../../foundation/ai/ai-settings-store", () => ({ useAiSettingsStore: () => aiStore }));
 vi.mock("../../../../foundation/ai/use-execution-catalog-query", () => ({
@@ -25,7 +27,15 @@ vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 const loadError = ref<Error>();
 const aiStore = reactive({
   settings: ref({
-    desktopAgents: [{ kind: "claude_code", enabled: true }],
+    desktopAgents: [
+      {
+        kind: "claude_code",
+        enabled: true,
+        capabilities: [],
+        permissionPolicy: "ask",
+        downgradeOnUntrusted: true,
+      },
+    ],
   }),
   ready: ref(true),
   loadError,
@@ -61,11 +71,13 @@ const catalog = {
         kind: "claude_code",
         detected: true,
         executablePath: "/usr/local/bin/claude",
+        sandboxStatus: { status: "enforced", backend: "macos-seatbelt" },
       },
       {
         kind: "codex",
         detected: true,
         executablePath: "/usr/local/bin/codex",
+        sandboxStatus: { status: "enforced", backend: "macos-seatbelt" },
       },
     ],
   }),

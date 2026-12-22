@@ -11,7 +11,12 @@ import { confirmAction } from "../../../foundation/confirm-action/confirm-action
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { ExternalAgentKind } from "../../../shared/contracts/generated/ai/ExternalAgentKind";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
-import { disableExternalAgent, enableExternalAgent } from "../ai/execution-settings";
+import {
+  disableExternalAgent,
+  enableExternalAgent,
+  updateExternalAgent,
+  type ExternalAgentPolicyPatch,
+} from "../ai/execution-settings";
 import SettingsLoadFailure from "../presentation/SettingsLoadFailure.vue";
 import ExternalAgentsSettingsAction from "./ExternalAgentsSettingsAction.vue";
 import ExternalAgentAvailability from "./presentation/ExternalAgentAvailability.vue";
@@ -42,8 +47,11 @@ const failure = computed(() =>
 function findInstallation(kind: ExternalAgentKind) {
   return installations.value.find((agentInstallation) => agentInstallation.kind === kind);
 }
+function findConfigured(kind: ExternalAgentKind) {
+  return settings.value.desktopAgents.find((agent) => agent.kind === kind);
+}
 function isEnabled(kind: ExternalAgentKind) {
-  return settings.value.desktopAgents.some((agent) => agent.kind === kind);
+  return Boolean(findConfigured(kind)?.enabled);
 }
 
 async function setEnabled(kind: ExternalAgentKind, enabled: boolean) {
@@ -52,6 +60,18 @@ async function setEnabled(kind: ExternalAgentKind, enabled: boolean) {
   try {
     if (enabled) await enableExternalAgent(kind);
     else await disableExternalAgent(kind);
+  } catch (error) {
+    toast.error(`${t("settings.general.saveFailed")}: ${getErrorMessage(error)}`);
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function patchPolicy(kind: ExternalAgentKind, patch: ExternalAgentPolicyPatch) {
+  if (!ready.value || saving.value) return;
+  saving.value = true;
+  try {
+    await updateExternalAgent(kind, patch);
   } catch (error) {
     toast.error(`${t("settings.general.saveFailed")}: ${getErrorMessage(error)}`);
   } finally {
@@ -110,10 +130,12 @@ onMounted(load);
             :key="agent.kind"
             :agent="agent"
             :installation="findInstallation(agent.kind)"
+            :configured="findConfigured(agent.kind)"
             :enabled="isEnabled(agent.kind)"
             :checking="inspecting"
             :check-failed="Boolean(installationError)"
             @toggle="setEnabled(agent.kind, $event)"
+            @update-policy="patchPolicy(agent.kind, $event)"
           />
         </div>
       </UiSettingsSection>

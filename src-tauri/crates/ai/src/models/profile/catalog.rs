@@ -5,7 +5,7 @@ use serde_json::Value;
 use tokio::sync::Mutex;
 
 use super::ModelProfile;
-use crate::{contracts::ProviderKind, AiRuntime};
+use crate::{registry, AiRuntime};
 
 const SOURCE: &str = "https://models.dev/api.json";
 const CACHE_FILE: &str = "model-profiles.json";
@@ -19,54 +19,6 @@ const MAX_SOURCE_BYTES: usize = 64 * 1024 * 1024;
 pub(super) struct Catalog {
     fetched_at: i64,
     providers: BTreeMap<String, BTreeMap<String, ModelProfile>>,
-}
-
-enum Sources {
-    Providers(&'static [&'static str]),
-    /// A generic OpenAI-compatible endpoint has no provider identity; the model identifier is
-    /// all that names the model, so the limits every listing provider honours apply.
-    Any,
-}
-
-const fn sources(provider: ProviderKind) -> Sources {
-    Sources::Providers(match provider {
-        ProviderKind::OpenAiCompatible => return Sources::Any,
-        ProviderKind::OpenAi => &["openai"],
-        ProviderKind::Anthropic => &["anthropic"],
-        ProviderKind::Gemini => &["google"],
-        ProviderKind::DeepSeek => &["deepseek"],
-        ProviderKind::Groq => &["groq"],
-        ProviderKind::OpenRouter => &["openrouter"],
-        ProviderKind::DashScope | ProviderKind::QianwenAi => &["alibaba-cn", "alibaba"],
-        ProviderKind::Zhipu => &["zhipuai", "zai"],
-        ProviderKind::SiliconFlow => &["siliconflow-cn", "siliconflow"],
-        ProviderKind::Grok => &["xai"],
-        ProviderKind::Mistral => &["mistral"],
-        ProviderKind::Together => &["togetherai"],
-        ProviderKind::StepFun => &["stepfun"],
-        ProviderKind::Moonshot => &["moonshotai-cn", "moonshotai"],
-        ProviderKind::Doubao => &["volcengine"],
-        ProviderKind::MiniMax => &["minimax-cn", "minimax"],
-        ProviderKind::Perplexity => &["perplexity"],
-        ProviderKind::Cohere => &["cohere"],
-        // models.dev publishes Hunyuan limits across Tencent's three plan catalogs.
-        ProviderKind::Hunyuan => &[
-            "tencent-tokenhub",
-            "tencent-token-plan",
-            "tencent-coding-plan",
-        ],
-        ProviderKind::SenseNova => &["sensenova"],
-        ProviderKind::Cerebras => &["cerebras"],
-        ProviderKind::Fireworks => &["fireworks-ai"],
-        // Baidu, Baichuan, and Spark are absent from models.dev; a local server's limits
-        // are its own runtime configuration, not a published fact.
-        ProviderKind::Baidu
-        | ProviderKind::Baichuan
-        | ProviderKind::Spark
-        | ProviderKind::Ollama
-        | ProviderKind::LmStudio
-        | ProviderKind::Kling => &[],
-    })
 }
 
 impl Catalog {
@@ -94,22 +46,27 @@ impl Catalog {
         })
     }
 
-    pub(super) fn profile(&self, provider: ProviderKind, model: &str) -> ModelProfile {
-        let published = match sources(provider) {
-            Sources::Providers(ids) => ids
-                .iter()
-                .find_map(|id| self.providers.get(*id)?.get(model).copied()),
-            Sources::Any => self
-                .providers
-                .values()
-                .filter_map(|models| models.get(model))
-                .copied()
-                .reduce(|left, right| ModelProfile {
-                    max_input_tokens: smallest(left.max_input_tokens, right.max_input_tokens),
-                    max_output_tokens: smallest(left.max_output_tokens, right.max_output_tokens),
-                }),
+    pub(super) fn profile(&self, provider: &str, model: &str) -> ModelProfile {
+        if registry::is_local(provider) {
+            return ModelProfile::default();
+        }
+        let exact_key = if provider == "gemini" {
+            "google"
+        } else {
+            provider
         };
-        published.unwrap_or_default()
+        if let Some(provider_models) = self.providers.get(exact_key) {
+            return provider_models.get(model).copied().unwrap_or_default();
+        }
+        self.providers
+            .values()
+            .filter_map(|models| models.get(model))
+            .copied()
+            .reduce(|left, right| ModelProfile {
+                max_input_tokens: smallest(left.max_input_tokens, right.max_input_tokens),
+                max_output_tokens: smallest(left.max_output_tokens, right.max_output_tokens),
+            })
+            .unwrap_or_default()
     }
 
     fn fresh(&self, now: i64) -> bool {

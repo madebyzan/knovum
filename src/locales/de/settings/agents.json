@@ -31,5 +31,26 @@
       "title": "Standalone-ACP-Server",
       "requirements": "Laden Sie das offizielle ACP-Archiv herunter, behalten Sie die Begleitdateien und fügen Sie das Serververzeichnis zu PATH hinzu."
     }
+  },
+  "sandbox": {
+    "enforced": "Sandbox: {backend}",
+    "unavailable": "Sandbox nicht verfügbar"
+  },
+  "policy": {
+    "permissions": {
+      "label": "Ausführungsberechtigung",
+      "description": "Steuert, wie Datei- und Werkzeugaktionen dieses Agents autorisiert werden.",
+      "ask": "Jedes Mal fragen",
+      "workspaceScoped": "Auf Arbeitsbereich begrenzt",
+      "readOnly": "Nur lesen"
+    },
+    "taintDowngrade": {
+      "label": "Bei nicht vertrauenswürdigen Eingaben herabstufen",
+      "description": "Wechselt automatisch auf Nur-Lesen, sobald externe Web- oder Dateiinhalte eingehen."
+    },
+    "mediaDelegation": {
+      "label": "Deklarierte Medien-Delegation",
+      "description": "Nur explizit aktivierte Fähigkeiten erscheinen in Bild- oder Video-Routing-Slots."
+    }
   }
 }

@@ -216,10 +216,6 @@ fn export_runtime_values(output: &Path) -> Result<(), String> {
             schema_for!(knovum_ai::usage::contracts::UsagePurpose),
         ),
         (
-            "providerKinds",
-            schema_for!(knovum_ai::contracts::ProviderKind),
-        ),
-        (
             "executionCapabilities",
             schema_for!(knovum_ai::contracts::ExecutionCapability),
         ),
@@ -246,10 +242,6 @@ fn export_runtime_values(output: &Path) -> Result<(), String> {
         (
             "chatModelProtocols",
             schema_for!(knovum_ai::contracts::ChatModelProtocol),
-        ),
-        (
-            "externalAgentKinds",
-            schema_for!(crate::external_agents::ExternalAgentKind),
         ),
         (
             "preferenceThemes",

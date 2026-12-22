@@ -77,7 +77,7 @@ pub(crate) fn agent_target(capability: ExecutionCapability) -> TaskExecutionTarg
     settings::resolve_task_settings(
         settings,
         TaskTargetSelection::Agent {
-            runtime_kind: ExternalAgentKind::Codex,
+            runtime_kind: ExternalAgentKind::from_static("codex"),
         },
         capability,
     )
@@ -173,6 +173,7 @@ async fn direct_model_dispatch_still_uses_the_explicit_user_account() {
         base_url: "https://api.openai.com/v1".into(),
         secret_key: "integrations.ai.connections.user.api-key".into(),
         temperature: 0.2,
+        privacy_tier: crate::contracts::PrivacyTier::Standard,
     });
     let completion = execute(&spy, target, input(), CancellationToken::new())
         .await

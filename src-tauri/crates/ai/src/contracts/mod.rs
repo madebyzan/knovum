@@ -35,7 +35,8 @@ pub use model_turn::{
     ModelToolChoice, ModelToolDefinition, ModelTurnCapability, ModelTurnRequest, ModelTurnResponse,
 };
 pub use provider::{
-    AiProvider, ChatModelProtocol, ExecutionCapability, ProviderKind, RoutingPurpose,
+    AiProvider, ChatModelProtocol, ExecutionCapability, PrivacyTier, ProviderId,
+    RouteFallbackPolicy, RoutingPurpose,
 };
 pub use reference::{ImageReference, MediaForm, MediaReference};
 pub use security::SecurityContext;

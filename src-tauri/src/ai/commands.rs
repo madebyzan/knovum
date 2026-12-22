@@ -1,9 +1,10 @@
 use knovum_ai::{
     commands::text,
-    contracts::ProviderKind,
+    contracts::ProviderId,
     models::spec::ModelSpec,
-    providers::registry::ProviderDescriptor,
-    queries::{catalog, models},
+    queries::{catalog, connection_probe, models},
+    registry::ProviderDescriptor,
+    remote_registry::{self, RemoteRegistrySyncOutcome},
     settings::{self, AiSettings},
     tasks::{
         completion::TaskCompletionOutput,
@@ -56,7 +57,12 @@ pub(super) fn list_provider_descriptors() -> Vec<ProviderDescriptor> {
 }
 
 #[tauri::command]
-pub(super) fn get_model_spec(provider: ProviderKind, model: String) -> ModelSpec {
+pub(super) async fn sync_remote_registry(app: AppHandle) -> RemoteRegistrySyncOutcome {
+    remote_registry::sync(&runtime(&app)).await
+}
+
+#[tauri::command]
+pub(super) fn get_model_spec(provider: ProviderId, model: String) -> ModelSpec {
     catalog::get_model_spec(provider, model)
 }
 
@@ -66,6 +72,14 @@ pub(super) async fn fetch_provider_models(
     connection_id: String,
 ) -> Result<Vec<models::ProviderModelOption>, AppError> {
     models::fetch_provider_models(runtime(&app), connection_id).await
+}
+
+#[tauri::command]
+pub(super) async fn probe_provider_connection(
+    app: AppHandle,
+    connection_id: String,
+) -> Result<connection_probe::ProviderConnectionProbe, AppError> {
+    connection_probe::probe_provider_connection(runtime(&app), connection_id).await
 }
 
 #[tauri::command]

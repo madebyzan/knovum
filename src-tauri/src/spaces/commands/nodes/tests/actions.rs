@@ -186,6 +186,7 @@ async fn create_node_markdown_with_run_citations_records_grounded_document_and_l
         temperature: 0.2,
         secret_key: "cred".into(),
         capabilities: vec![knovum_ai::contracts::ExecutionCapability::TextGeneration],
+        privacy_tier: knovum_ai::contracts::PrivacyTier::Standard,
     })
     .unwrap();
     sqlx::raw_sql(
@@ -397,6 +398,7 @@ async fn update_node_enforces_optimistic_lock_preserves_or_regrounds_citations_a
         temperature: 0.2,
         secret_key: "cred".into(),
         capabilities: vec![knovum_ai::contracts::ExecutionCapability::TextGeneration],
+        privacy_tier: knovum_ai::contracts::PrivacyTier::Standard,
     })
     .unwrap();
     sqlx::raw_sql(

@@ -51,6 +51,7 @@ const store = reactive({
         name: "Connection",
         provider: "openai",
         baseUrl: "https://api.openai.com/v1",
+        enabled: true,
         models: [{ id: "model", name: "Model", model: "qwen", capabilities: ["text-generation"] }],
       },
     ],

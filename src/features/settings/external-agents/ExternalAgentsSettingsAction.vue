@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { RefreshCw } from "@lucide/vue";
+import { shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { syncRemoteRegistry } from "../../../foundation/ai/remote-registry";
 import { useExecutionCatalogQuery } from "../../../foundation/ai/use-execution-catalog-query";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import UiButton from "../../../shared/ui/UiButton.vue";
@@ -10,17 +12,34 @@ import UiSettingsHeaderActions from "../../../shared/ui/UiSettingsHeaderActions.
 
 const { t } = useI18n();
 const catalog = useExecutionCatalogQuery();
+const refreshing = shallowRef(false);
 
 async function refresh() {
-  const installationRefresh = await catalog.refreshInstallations();
-  if (installationRefresh.error) toast.error(getErrorMessage(installationRefresh.error));
+  if (refreshing.value) return;
+  refreshing.value = true;
+  try {
+    await syncRemoteRegistry().catch(() => undefined);
+    await catalog.refetchDescriptors();
+    const installationRefresh = await catalog.refreshInstallations();
+    if (installationRefresh.error) toast.error(getErrorMessage(installationRefresh.error));
+  } finally {
+    refreshing.value = false;
+  }
 }
 </script>
 
 <template>
   <UiSettingsHeaderActions>
-    <UiButton size="sm" variant="ghost" :disabled="catalog.installationFetching.value" @click="refresh">
-      <RefreshCw class="size-3.5" :class="catalog.installationFetching.value && 'animate-spin'" />
+    <UiButton
+      size="sm"
+      variant="ghost"
+      :disabled="refreshing || catalog.installationFetching.value"
+      @click="refresh"
+    >
+      <RefreshCw
+        class="size-3.5"
+        :class="(refreshing || catalog.installationFetching.value) && 'animate-spin'"
+      />
       {{ t("settings.agents.check") }}
     </UiButton>
   </UiSettingsHeaderActions>
