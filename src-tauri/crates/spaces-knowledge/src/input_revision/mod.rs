@@ -74,9 +74,9 @@ pub fn from_snapshot(
         RevisionBasis::Asset | RevisionBasis::Knowledge if snapshot.is_null() => Ok(base.into()),
         RevisionBasis::Rendered
             if kind == "image"
-                && snapshot
-                    .as_object()
-                    .is_some_and(|fields| fields.len() == 1 && fields.contains_key("imageEdit")) =>
+                && snapshot.as_object().is_some_and(|fields| {
+                    fields.len() == 1 && fields.contains_key("imageEdit")
+                }) =>
         {
             knovum_media::images::validate_edit(&snapshot["imageEdit"])?;
             let payload =

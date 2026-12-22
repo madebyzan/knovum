@@ -1220,3 +1220,39 @@ async fn upgrading_allows_speech_productions_to_follow_moved_source_nodes() {
     assert_eq!(project_space, "dest");
     assert_eq!(pub_space, "dest");
 }
+
+#[tokio::test]
+async fn upgrading_drops_legacy_video_edit_project_payload() {
+    let pool = shipped(18).await;
+    for statement in [
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s','space','S',1,1)",
+        r#"INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at)
+           VALUES('vid','s','video',0,0,'{"kind":"video","title":"Clip","assetPath":"/assets/clip.mp4","fileName":"clip.mp4","sizeBytes":4096,"videoEditProject":{"version":1,"clips":[]}}',1,1)"#,
+    ] {
+        sqlx::query(statement)
+            .execute(&pool)
+            .await
+            .expect("fixture");
+    }
+
+    crate::spaces::db::migrate(&pool).await.expect("upgrade");
+    assert_eq!(schema(&pool).await, schema(&migrated().await).await);
+
+    let raw: String = sqlx::query_scalar("SELECT data FROM spaces_nodes WHERE id='vid'")
+        .fetch_one(&pool)
+        .await
+        .expect("upgraded video node");
+    let data: Value = serde_json::from_str(&raw).expect("video json");
+    assert!(data.get("videoEditProject").is_none());
+    assert_eq!(
+        data.get("assetPath").and_then(Value::as_str),
+        Some("/assets/clip.mp4")
+    );
+
+    let mut tx = pool.begin().await.expect("tx");
+    let mut candidate = data.clone();
+    crate::spaces::knowledge::validation::normalize_node(&mut tx, "s", "video", &mut candidate)
+        .await
+        .expect("upgraded video node passes strict validation");
+    tx.rollback().await.expect("rollback");
+}
