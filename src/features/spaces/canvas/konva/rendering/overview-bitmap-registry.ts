@@ -37,7 +37,7 @@ export function createOverviewBitmapRegistry(options: { isPanning(): boolean; on
     },
     BITMAP_REFRESH_INTERVAL_MS,
     true,
-    false,
+    true,
   );
 
   function release(nodeId: string) {

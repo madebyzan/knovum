@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useTimeoutFn } from "@vueuse/core";
 import { ToolbarRoot } from "reka-ui";
 import { computed, inject, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -15,7 +16,7 @@ import type { SpaceAudioPayload, SpaceVideoPayload } from "../../model/nodes/nod
 import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import { getCanvasEditorSession } from "../../session/canvas/editor-session";
 import { useSpaceStore } from "../../session/space-store";
-import { captureVideoFrameToCanvas } from "../video-frame-capture";
+import { captureVideoFrameToCanvas, type VideoFrameCaptureState } from "../video-frame-capture";
 import { READER_VIEW_STATE_BRIDGE_KEY } from "./reader-view-state-bridge";
 import SpaceTranscriptCue from "./SpaceTranscriptCue.vue";
 import SpaceTranscriptPlayer from "./SpaceTranscriptPlayer.vue";
@@ -75,17 +76,30 @@ const KEY_SKIP_MS: Record<string, number> = {
   j: -10_000,
   l: 10_000,
 };
-const capturingFrame = shallowRef(false);
+const frameCaptureState = shallowRef<VideoFrameCaptureState>("idle");
+const { start: scheduleCaptureReset, stop: cancelCaptureReset } = useTimeoutFn(
+  () => {
+    frameCaptureState.value = "idle";
+  },
+  1_400,
+  { immediate: false },
+);
 
 async function handleCaptureFrame(timestampMs: number) {
-  if (capturingFrame.value || props.node.data.kind !== "video") return;
-  capturingFrame.value = true;
+  if (frameCaptureState.value === "capturing" || props.node.data.kind !== "video") return;
+  const sourceNode = props.node as SpaceCanvasNode<SpaceVideoPayload>;
+  cancelCaptureReset();
+  frameCaptureState.value = "capturing";
   try {
-    const created = await captureVideoFrameToCanvas(
-      props.node as SpaceCanvasNode<SpaceVideoPayload>,
-      timestampMs,
-    );
-    if (!created) return;
+    const created = await captureVideoFrameToCanvas(sourceNode, timestampMs);
+    if (!created) {
+      if (props.node.id === sourceNode.id) frameCaptureState.value = "idle";
+      return;
+    }
+    if (props.node.id === sourceNode.id) {
+      frameCaptureState.value = "captured";
+      scheduleCaptureReset();
+    }
     toast.success(t("spaces.conversation.capture.saved"), {
       action: {
         label: t("spaces.conversation.capture.show"),
@@ -96,9 +110,8 @@ async function handleCaptureFrame(timestampMs: number) {
       },
     });
   } catch (error) {
+    if (props.node.id === sourceNode.id) frameCaptureState.value = "idle";
     toast.error(getErrorMessage(error));
-  } finally {
-    capturingFrame.value = false;
   }
 }
 
@@ -135,7 +148,14 @@ onMounted(() => {
   reading.locateCurrent();
 });
 onBeforeUnmount(() => store.clearMediaPlayback(props.node.id));
-watch(() => props.node.id, reading.resetReadingState);
+watch(
+  () => props.node.id,
+  () => {
+    cancelCaptureReset();
+    frameCaptureState.value = "idle";
+    reading.resetReadingState();
+  },
+);
 watch(reading.debouncedQuery, reading.resetScroll);
 watch(
   () => props.visible,
@@ -165,7 +185,7 @@ watch(
         ref="player"
         :media="node.data"
         :visible="visible"
-        :capturing-frame="capturingFrame"
+        :frame-capture-state="frameCaptureState"
         @time-update="reading.updateActiveSegment"
         @playback="handlePlayback"
         @capture-frame="void handleCaptureFrame($event)"
