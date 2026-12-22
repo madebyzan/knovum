@@ -1,4 +1,5 @@
 use std::panic::AssertUnwindSafe;
+use std::path::Path;
 use std::ptr::NonNull;
 use std::sync::{mpsc, Mutex, OnceLock};
 use std::time::Duration;
@@ -16,7 +17,7 @@ use objc2_user_notifications::{
 };
 use tauri::AppHandle;
 
-use super::{activate_target, is_app_bundle_exe_path};
+use super::activate_target;
 use crate::foundation::desktop_notifications::{
     DesktopNotificationPermission, DesktopNotificationTarget,
 };
@@ -77,6 +78,24 @@ unsafe impl Send for RetainedDelegate {}
 unsafe impl Sync for RetainedDelegate {}
 
 static DELEGATE: OnceLock<RetainedDelegate> = OnceLock::new();
+
+/// Returns true only when `exe_path` lives inside a genuine macOS `.app` bundle
+/// (`<AppName>.app/Contents/MacOS/<binary>`). Unbundled binaries (such as `target/debug/knovum`)
+/// may embed `__TEXT,__info_plist`, yet LaunchServices provides no bundle proxy for them.
+pub(in crate::desktop) fn is_app_bundle_exe_path(exe_path: &Path) -> bool {
+    let Some(macos_dir) = exe_path.parent() else {
+        return false;
+    };
+    let Some(contents_dir) = macos_dir.parent() else {
+        return false;
+    };
+    let Some(bundle_dir) = contents_dir.parent() else {
+        return false;
+    };
+    macos_dir.file_name().and_then(|name| name.to_str()) == Some("MacOS")
+        && contents_dir.file_name().and_then(|name| name.to_str()) == Some("Contents")
+        && bundle_dir.extension().and_then(|ext| ext.to_str()) == Some("app")
+}
 
 fn running_in_app_bundle() -> bool {
     let Ok(exe_path) = std::env::current_exe() else {

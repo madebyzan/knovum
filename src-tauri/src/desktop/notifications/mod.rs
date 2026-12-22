@@ -1,12 +1,10 @@
 #[cfg(not(any(target_os = "macos", target_os = "windows")))]
 mod linux;
 #[cfg(target_os = "macos")]
-mod macos;
+pub(in crate::desktop) mod macos;
 pub(crate) mod test_copy;
 #[cfg(target_os = "windows")]
 mod windows;
-
-use std::path::Path;
 
 use crate::foundation::{
     app_error::{AppError, AppErrorCode},
@@ -22,24 +20,6 @@ use tauri_plugin_opener::OpenerExt;
 
 #[cfg(not(target_os = "macos"))]
 const TARGET_EXTRA_KEY: &str = "target";
-
-/// Returns true only when `exe_path` lives inside a genuine macOS `.app` bundle
-/// (`<AppName>.app/Contents/MacOS/<binary>`). Unbundled binaries (such as `target/debug/knovum`)
-/// may embed `__TEXT,__info_plist`, yet LaunchServices provides no bundle proxy for them.
-pub(crate) fn is_app_bundle_exe_path(exe_path: &Path) -> bool {
-    let Some(macos_dir) = exe_path.parent() else {
-        return false;
-    };
-    let Some(contents_dir) = macos_dir.parent() else {
-        return false;
-    };
-    let Some(bundle_dir) = contents_dir.parent() else {
-        return false;
-    };
-    macos_dir.file_name().and_then(|name| name.to_str()) == Some("MacOS")
-        && contents_dir.file_name().and_then(|name| name.to_str()) == Some("Contents")
-        && bundle_dir.extension().and_then(|ext| ext.to_str()) == Some("app")
-}
 
 pub(crate) fn install(app: &AppHandle) {
     #[cfg(target_os = "macos")]

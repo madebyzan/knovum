@@ -1,8 +1,7 @@
 use std::collections::HashSet;
-use std::path::Path;
 
 use crate::desktop::notifications::{
-    is_app_bundle_exe_path, permission_status as query_notification_permission, test_copy,
+    permission_status as query_notification_permission, test_copy,
 };
 use crate::desktop::tasks::{
     coalescer::BatchCoalescer,
@@ -237,8 +236,13 @@ fn copy_sanitizes_space_titles_and_renders_all_locales() {
     }
 }
 
+#[cfg(target_os = "macos")]
 #[test]
 fn macos_bundle_path_guard_distinguishes_app_bundles_from_dev_binaries() {
+    use std::path::Path;
+
+    use crate::desktop::notifications::macos::is_app_bundle_exe_path;
+
     assert!(is_app_bundle_exe_path(Path::new(
         "/Applications/Knovum.app/Contents/MacOS/knovum"
     )));
@@ -246,6 +250,10 @@ fn macos_bundle_path_guard_distinguishes_app_bundles_from_dev_binaries() {
         "/Users/dev/knovum/src-tauri/target/debug/knovum"
     )));
     assert!(!is_app_bundle_exe_path(Path::new("/usr/local/bin/knovum")));
+}
+
+#[test]
+fn permission_status_reports_expected_state_for_test_binary() {
     let status = query_notification_permission("com.zand.knovum");
     #[cfg(target_os = "macos")]
     assert_eq!(status, DesktopNotificationPermission::Unsupported);
