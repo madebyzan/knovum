@@ -171,6 +171,7 @@ fn read_manifest(path: &Path, expected_digest: &str) -> Result<RuntimeManifest, 
         ("macos", "x86_64") => "macos-x64",
         ("macos", "aarch64") => "macos-arm64",
         ("windows", "x86_64") => "windows-x64",
+        ("linux", "x86_64") => "linux-x64",
         _ => return Err("unsupported_device: inference runtime target is unsupported".into()),
     };
     if manifest.schema_version != 1

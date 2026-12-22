@@ -28,10 +28,19 @@ fn rejected_partial_claim_stops_before_system_writer_starts() {
     assert_eq!(claim.unwrap_err(), "owner cancelled");
 }
 
+#[cfg(not(target_os = "linux"))]
 #[test]
 fn documents_are_drawn() {
     assert!(renderable(Path::new("Quarterly.docx")));
     assert!(renderable(Path::new("Data.csv")));
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn linux_claims_only_formats_with_a_renderer() {
+    assert!(renderable(Path::new("paper.pdf")));
+    assert!(!renderable(Path::new("Quarterly.docx")));
+    assert!(!renderable(Path::new("Data.csv")));
 }
 
 #[test]

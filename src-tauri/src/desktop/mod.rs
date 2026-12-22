@@ -18,7 +18,7 @@ pub(crate) use crate::foundation::reader_webview::READER_PREVIEW_SCHEME;
 pub(crate) use quick_capture::QUICK_CAPTURE_WINDOW_LABEL;
 mod startup;
 pub(crate) mod tasks;
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 mod tray;
 pub(crate) mod updater;
 pub(crate) mod window;

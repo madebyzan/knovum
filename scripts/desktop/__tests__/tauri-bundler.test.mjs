@@ -6,7 +6,7 @@ import { buildPackagingConfiguration } from "../packaging/tauri-bundler.mjs";
 
 const repository = fileURLToPath(new URL("../../../", import.meta.url));
 
-for (const runtimePlatform of ["macos-arm64", "macos-x64", "windows-x64"]) {
+for (const runtimePlatform of ["macos-arm64", "macos-x64", "windows-x64", "linux-x64"]) {
   test(`${runtimePlatform}: default bundle includes core runtimes and excludes Office engines`, () => {
     const configuration = buildPackagingConfiguration(repository, { runtimePlatform, production: false });
     assert.doesNotMatch(JSON.stringify(configuration.bundle), /office-runtime|LibreOffice/iu);

@@ -5,6 +5,8 @@ pub const fn platform_directory() -> &'static str {
         "macos-x64"
     } else if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
         "windows-x64"
+    } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+        "linux-x64"
     } else {
         "unsupported"
     }

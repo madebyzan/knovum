@@ -50,11 +50,29 @@ export async function ensureLocaleLoaded(locale: AppLocale): Promise<void> {
 
 export function systemLocale(locale: string | null): AppLocale {
   if (locale === null) return "en";
-  const { language, script, region } = new Intl.Locale(locale);
+  const normalized = normalizeSystemLocale(locale);
+  if (normalized === null) return "en";
+
+  const { language, script, region } = normalized;
   if (language === "zh") {
     if (script === "Hans") return "zh-CN";
     return script === "Hant" || ["TW", "HK", "MO"].includes(region ?? "") ? "zh-TW" : "zh-CN";
   }
   if (language === "pt") return "pt-BR";
   return supportedLocaleSet.has(language) ? (language as AppLocale) : "en";
+}
+
+function normalizeSystemLocale(locale: string): Intl.Locale | null {
+  const candidate = locale
+    .trim()
+    .split("@", 1)[0]
+    ?.replace(/\.[\w-]+$/u, "")
+    .replaceAll("_", "-");
+  if (!candidate || candidate === "C" || candidate === "POSIX") return null;
+
+  try {
+    return new Intl.Locale(candidate);
+  } catch {
+    return null;
+  }
 }

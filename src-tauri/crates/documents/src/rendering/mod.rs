@@ -1,3 +1,5 @@
+#[cfg(target_os = "linux")]
+mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "windows")]
@@ -16,6 +18,8 @@ pub struct PdfRaster {
 /// An opened PDF document that rasterizes pages and regions without re-opening or re-parsing the
 /// source on every occurrence.
 pub struct PdfRenderer {
+    #[cfg(target_os = "linux")]
+    inner: linux::Renderer,
     #[cfg(target_os = "macos")]
     inner: macos::Renderer,
     #[cfg(target_os = "windows")]
@@ -50,6 +54,12 @@ impl PdfRenderer {
                 inner: macos::Renderer::open(source)?,
             })
         }
+        #[cfg(target_os = "linux")]
+        {
+            Ok(Self {
+                inner: linux::Renderer::open(source)?,
+            })
+        }
         #[cfg(target_os = "windows")]
         {
             Ok(Self {
@@ -57,7 +67,7 @@ impl PdfRenderer {
                     .map_err(|error| format!("Windows PDF rendering failed: {error}"))?,
             })
         }
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
         {
             let _ = source;
             Err("Native PDF processing is not supported on this platform".into())
@@ -74,6 +84,12 @@ impl PdfRenderer {
                 inner: macos::Renderer::from_bytes(bytes)?,
             })
         }
+        #[cfg(target_os = "linux")]
+        {
+            Ok(Self {
+                inner: linux::Renderer::from_bytes(bytes)?,
+            })
+        }
         #[cfg(target_os = "windows")]
         {
             Ok(Self {
@@ -81,7 +97,7 @@ impl PdfRenderer {
                     .map_err(|error| format!("Windows PDF rendering failed: {error}"))?,
             })
         }
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
         {
             Err("Native PDF processing is not supported on this platform".into())
         }
@@ -108,13 +124,17 @@ impl PdfRenderer {
         {
             self.inner.render(page, region, limits)
         }
+        #[cfg(target_os = "linux")]
+        {
+            self.inner.render(page, region, limits)
+        }
         #[cfg(target_os = "windows")]
         {
             self.inner
                 .render(page, region, limits)
                 .map_err(|error| format!("Windows PDF rendering failed: {error}"))
         }
-        #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+        #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
         {
             let _ = (region, limits);
             Err("Native PDF processing is not supported on this platform".into())

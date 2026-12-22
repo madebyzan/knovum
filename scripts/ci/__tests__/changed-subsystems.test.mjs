@@ -28,36 +28,42 @@ test("isolated subsystem edits only activate their owning gates", () => {
     web: true,
     rust: false,
     inference: false,
+    linux_appimage: false,
   });
   assert.deepEqual(classifyChangedFiles(["python/src/knovum_agent_runtime/main.py"]), {
     python: true,
     web: false,
     rust: false,
     inference: false,
+    linux_appimage: false,
   });
   assert.deepEqual(classifyChangedFiles(["src-tauri/src/main.rs"]), {
     python: false,
     web: false,
     rust: true,
     inference: false,
+    linux_appimage: false,
   });
   assert.deepEqual(classifyChangedFiles(["src-tauri/Cargo.toml", "src-tauri/Cargo.lock"]), {
     python: false,
     web: false,
     rust: true,
     inference: false,
+    linux_appimage: true,
   });
   assert.deepEqual(classifyChangedFiles(["src-tauri/crates/inference-worker/src/main.rs"]), {
     python: false,
     web: false,
     rust: true,
     inference: true,
+    linux_appimage: false,
   });
   assert.deepEqual(classifyChangedFiles(["website/index.html"]), {
     python: false,
     web: false,
     rust: false,
     inference: false,
+    linux_appimage: false,
   });
 });
 
@@ -67,17 +73,27 @@ test("shared composite action and workflow edits fan out to every consumer", () 
     web: true,
     rust: true,
     inference: false,
+    linux_appimage: false,
   });
   assert.deepEqual(classifyChangedFiles([".github/actions/setup-uv/action.yml"]), {
     python: true,
     web: false,
     rust: true,
     inference: false,
+    linux_appimage: false,
   });
   assert.deepEqual(classifyChangedFiles([".github/actions/run-cargo-deny/action.yml"]), {
     python: false,
     web: false,
     rust: true,
     inference: false,
+    linux_appimage: false,
+  });
+  assert.deepEqual(classifyChangedFiles([".github/workflows/release.yml"]), {
+    python: false,
+    web: false,
+    rust: true,
+    inference: false,
+    linux_appimage: true,
   });
 });

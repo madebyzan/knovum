@@ -1,6 +1,7 @@
 import type { ImageEdit } from "../model/media/image-edit";
 /* oxlint-disable unicorn/require-post-message-target-origin -- DedicatedWorkerGlobalScope.postMessage transfers ImageBitmap, not a Window message. */
 import { renderEditedImage, type ImageCanvasSize } from "./canvas-image-renderer";
+import { getOffscreenCanvas2dContext } from "./offscreen-canvas";
 
 export interface ImageRenderRequest {
   image: ImageBitmap;
@@ -16,7 +17,7 @@ globalThis.addEventListener("message", (event: MessageEvent<ImageRenderRequest>)
       Math.max(1, Math.round(size.width * size.pixelRatio)),
       Math.max(1, Math.round(size.height * size.pixelRatio)),
     );
-    renderEditedImage(canvas.getContext("2d", { willReadFrequently: true })!, image, size, edit);
+    renderEditedImage(getOffscreenCanvas2dContext(canvas), image, size, edit);
     const bitmap = canvas.transferToImageBitmap();
     globalThis.postMessage({ bitmap } satisfies ImageRenderResponse, { transfer: [bitmap] });
   } catch (error) {

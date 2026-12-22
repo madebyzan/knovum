@@ -34,6 +34,14 @@ export const RELEASE_PLATFORMS = [
     installerPattern: /_x64-setup\.exe$/i,
     updaterKind: "windows-nsis",
   },
+  {
+    platform: "linux-x86_64",
+    triple: "x86_64-unknown-linux-gnu",
+    runtimeTarget: RUNTIME_PLATFORMS["x86_64-unknown-linux-gnu"],
+    archSuffix: "amd64",
+    installerPattern: /_(amd64|x64)\.AppImage$/i,
+    updaterKind: "linux-appimage",
+  },
 ];
 
 function collectFiles(directory) {
@@ -77,6 +85,16 @@ function stagePlatformAssets(spec, context) {
     copyFileSync(archive, join(context.outputDir, archiveName));
     copyFileSync(sig, join(context.outputDir, `${archiveName}.sig`));
     return { updaterAsset: archiveName, signature: readFileSync(sig, "utf8").trim() };
+  }
+
+  if (spec.updaterKind === "linux-appimage") {
+    const sig = findSingleFile(
+      files,
+      (file) => basename(file) === `${installerName}.sig`,
+      `${spec.platform} updater signature`,
+    );
+    copyFileSync(sig, join(context.outputDir, `${installerName}.sig`));
+    return { updaterAsset: installerName, signature: readFileSync(sig, "utf8").trim() };
   }
 
   const sig = findSingleFile(

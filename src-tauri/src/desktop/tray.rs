@@ -86,7 +86,7 @@ pub fn install<R: Runtime>(app: &AppHandle<R>, locale: LocalePreference) -> taur
                 ..
             } = event
             {
-                #[cfg(target_os = "windows")]
+                #[cfg(any(target_os = "linux", target_os = "windows"))]
                 show_main_window(tray.app_handle());
 
                 #[cfg(target_os = "macos")]

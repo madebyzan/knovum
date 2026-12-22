@@ -7,6 +7,7 @@ pub(crate) fn reserve(_app: &tauri::AppHandle, _source: &Path) -> Result<Option<
 }
 
 pub(crate) fn generate_at(
+    _app: &tauri::AppHandle,
     _source: &Path,
     _target: &Path,
     _cancellation: &CancellationToken,

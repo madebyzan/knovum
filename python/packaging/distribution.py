@@ -64,7 +64,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--verify-against", type=Path)
-    parser.add_argument("--target", choices=["macos-x64", "macos-arm64", "windows-x64"])
+    parser.add_argument("--target", choices=["macos-x64", "macos-arm64", "windows-x64", "linux-x64"])
     options = parser.parse_args()
     if options.verify_against is not None:
         verify(options.root, options.verify_against.read_bytes())

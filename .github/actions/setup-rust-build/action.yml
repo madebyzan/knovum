@@ -26,6 +26,26 @@ runs:
       with:
         install: "true"
         cache: ${{ inputs.cache }}
+    - name: Install Linux desktop build dependencies
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install --no-install-recommends --yes \
+          build-essential \
+          bubblewrap \
+          file \
+          libasound2-dev \
+          libayatana-appindicator3-dev \
+          libfuse2 \
+          poppler-utils \
+          libgtk-3-dev \
+          libssl-dev \
+          libwebkit2gtk-4.1-dev \
+          libxdo-dev \
+          xdotool \
+          librsvg2-dev \
+          patchelf
     # Out-of-tree Cargo builds (such as uv/maturin compiling Python extensions in a temporary cache
     # directory) cannot see rust-toolchain.toml. Align the runner default and export RUSTUP_TOOLCHAIN
     # once so every in-tree and out-of-tree build uses the exact pinned channel and its targets.
@@ -84,6 +104,8 @@ runs:
           target_key="x86_64-apple-darwin"
         elif [ "$RUNNER_OS_INPUT" = "Windows" ]; then
           target_key="x86_64-pc-windows-msvc"
+        elif [ "$RUNNER_OS_INPUT" = "Linux" ] && [ "$RUNNER_ARCH_INPUT" = "X64" ]; then
+          target_key="x86_64-unknown-linux-gnu"
         else
           target_key="${RUNNER_OS_INPUT}-${RUNNER_ARCH_INPUT}"
         fi
@@ -96,7 +118,7 @@ runs:
       if: inputs.cache == 'true'
       with:
         path: ${{ steps.inference-cache.outputs.path }}
-        key: inference-runtime-${{ steps.inference-cache.outputs.target }}-${{ hashFiles('src-tauri/crates/inference-libraries/build.rs', 'src-tauri/crates/inference-libraries/build_support/**', 'src-tauri/build_support/artifact_fetch.rs') }}
+        key: inference-runtime-${{ steps.inference-cache.outputs.target }}-${{ hashFiles('src-tauri/crates/inference-runtime/build.rs', 'src-tauri/crates/inference-runtime/build_support/**', 'src-tauri/build_support/artifact_fetch.rs') }}
     # The desktop graph is 1300 crates including C/C++ suppliers (Protobuf, bindgen, Lance), which
     # costs 35-45 minutes per compile from cold. Only `Cargo.lock` changes that, so the dependency
     # artifacts are cached per platform and a failed job still publishes them.

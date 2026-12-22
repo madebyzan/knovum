@@ -2,9 +2,11 @@ use std::{fs, path::Path};
 
 use tokio_util::sync::CancellationToken;
 
+#[cfg(target_os = "linux")]
+mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
-#[cfg(any(test, target_os = "macos", target_os = "windows"))]
+#[cfg(any(test, target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub(crate) mod policy;
 #[cfg(target_os = "windows")]
 mod windows;
@@ -21,13 +23,14 @@ pub(super) const MACOS_REQUEST_SCALE: f64 = 2.0;
 pub(super) const MACOS_REQUEST_POINT_EDGE: f64 =
     THUMBNAIL_LONG_EDGE_PX as f64 / MACOS_REQUEST_SCALE;
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub(crate) fn save_owned(
     source: &Path,
     target: &Path,
     cancellation: &CancellationToken,
     claim_path: &mut dyn FnMut(&Path) -> Result<(), String>,
     render_pdf_cover: &dyn Fn(&Path) -> Result<Vec<u8>, String>,
+    ffmpeg: Option<&Path>,
 ) -> Result<(), String> {
     if is_pdf(source) {
         match save_pdf_cover(source, target, cancellation, claim_path, render_pdf_cover) {
@@ -36,7 +39,7 @@ pub(crate) fn save_owned(
             Err(_) => {}
         }
     }
-    save_platform(source, target, cancellation, claim_path)
+    save_platform(source, target, cancellation, claim_path, ffmpeg)
 }
 
 #[cfg(target_os = "macos")]
@@ -45,6 +48,7 @@ fn save_platform(
     target: &Path,
     cancellation: &CancellationToken,
     claim_path: &mut dyn FnMut(&Path) -> Result<(), String>,
+    _ffmpeg: Option<&Path>,
 ) -> Result<(), String> {
     macos::save(source, target, cancellation, claim_path)
 }
@@ -55,8 +59,20 @@ fn save_platform(
     target: &Path,
     cancellation: &CancellationToken,
     claim_path: &mut dyn FnMut(&Path) -> Result<(), String>,
+    _ffmpeg: Option<&Path>,
 ) -> Result<(), String> {
     windows::save(source, target, cancellation, claim_path)
+}
+
+#[cfg(target_os = "linux")]
+fn save_platform(
+    source: &Path,
+    target: &Path,
+    cancellation: &CancellationToken,
+    claim_path: &mut dyn FnMut(&Path) -> Result<(), String>,
+    ffmpeg: Option<&Path>,
+) -> Result<(), String> {
+    linux::save(source, target, cancellation, claim_path, ffmpeg)
 }
 
 fn is_pdf(path: &Path) -> bool {

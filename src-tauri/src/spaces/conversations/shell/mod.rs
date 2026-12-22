@@ -4,10 +4,9 @@
 //! is not confined, settled with a receipt that a replay returns instead of running it again, and
 //! killed with everything it started when its Run stops.
 //!
-//! Where the platform can confine a command to the working directory (macOS Seatbelt), commands
-//! run as the Agent asks for them; elsewhere a command runs with the user's own permissions, so
-//! the user approves each one first. Either way it sees only an allowlisted environment — never
-//! Knovum's credentials or the user's API keys.
+//! Where the platform can confine a command to the working directory (macOS Seatbelt or Linux
+//! bubblewrap), commands run as the Agent asks for them. Either way it sees only an allowlisted
+//! environment — never Knovum's credentials or the user's API keys.
 
 use std::{path::PathBuf, time::Duration};
 
@@ -47,7 +46,7 @@ pub(super) fn definition() -> ModelToolDefinition {
 /// A confined command can only change the working directory, so it runs as asked; any other runs
 /// with the user's permissions, which only the user can lend.
 pub(crate) fn policy() -> McpToolPolicy {
-    if sandbox::CONFINED {
+    if sandbox::confined() {
         McpToolPolicy::Allow
     } else {
         McpToolPolicy::Confirm
@@ -56,7 +55,7 @@ pub(crate) fn policy() -> McpToolPolicy {
 
 /// What the built-in Agent is told about its working directory and the shell.
 pub(super) fn instructions() -> String {
-    let confinement = if sandbox::CONFINED {
+    let confinement = if sandbox::confined() {
         "Commands run in a sandbox: they may read system files and the working directory, cannot read Knovum's internal databases, other Spaces, or personal credential directories, may write only inside the working directory and temporary directories, and have no network access, so downloads and package installs fail."
     } else {
         "Commands run with the user's own permissions, so the user approves each one before it runs: run only what the task needs, and prefer the file tools for reading and writing files."

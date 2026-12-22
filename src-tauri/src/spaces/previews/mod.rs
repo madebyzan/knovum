@@ -82,7 +82,9 @@ fn attach_thumbnail_at(
     claim_path: &mut dyn FnMut(&Path) -> Result<(), String>,
 ) -> Result<(), String> {
     let Some(path) = (match reserved {
-        Some(target) => thumbnail::generate_at(source, target, cancellation, claim_path).map(Some),
+        Some(target) => {
+            thumbnail::generate_at(app, source, target, cancellation, claim_path).map(Some)
+        }
         None => thumbnail::generate(app, source, cancellation),
     })?
     else {

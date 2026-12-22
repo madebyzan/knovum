@@ -2,8 +2,6 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
-use crate::supplier;
-
 const REQUIRED_FILTERS: &[&str] = &[
     "subtitles",
     "astats",
@@ -58,7 +56,7 @@ fn run_capture(program: &str, args: &[&str]) -> String {
     combined
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 fn verify_platform_dependencies(executable: &Path) {
     let output = Command::new("otool")
         .args(["-L"])
@@ -86,6 +84,24 @@ fn verify_platform_dependencies(executable: &Path) {
             .expect("codesign is required on macOS")
             .success(),
         "FFmpeg ad-hoc signing failed"
+    );
+}
+
+#[cfg(target_os = "linux")]
+fn verify_platform_dependencies(executable: &Path) {
+    let output = Command::new("ldd")
+        .arg(executable)
+        .output()
+        .expect("ldd is required on Linux to inspect media executable dependencies");
+    assert!(output.status.success(), "ldd failed");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        !stdout.trim().is_empty(),
+        "Media executable has no system dependency inventory"
+    );
+    assert!(
+        !stdout.contains("not found"),
+        "FFmpeg requires an unavailable library: {stdout}"
     );
 }
 
@@ -181,12 +197,12 @@ fn verify_platform_dependencies(executable: &Path) {
     );
 }
 
-pub fn verify(root: &Path, executable: &Path, windows: bool) {
+pub fn verify(root: &Path, executable: &Path, windows: bool, version_prefix: &str) {
     verify_platform_dependencies(executable);
     let exe = executable.to_str().expect("FFmpeg path must be UTF-8");
     let version = run_capture(exe, &["-version"]);
     assert!(
-        version.contains(&format!("ffmpeg version {}", supplier::VERSION)),
+        version.contains(&format!("ffmpeg version {version_prefix}")),
         "FFmpeg version differs from its source record"
     );
     let buildconf = run_capture(exe, &["-hide_banner", "-buildconf"]);
@@ -209,8 +225,10 @@ pub fn verify(root: &Path, executable: &Path, windows: bool) {
     let encoders = run_capture(exe, &["-hide_banner", "-encoders"]);
     let hw_encoder = if windows {
         "h264_mf"
-    } else {
+    } else if cfg!(target_os = "macos") {
         "h264_videotoolbox"
+    } else {
+        "libx264"
     };
     assert!(
         encoders.contains(&format!(" {hw_encoder} ")),

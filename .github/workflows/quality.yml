@@ -13,6 +13,10 @@ concurrency:
   group: quality-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+env:
+  # The upstream v0.0.2 release predates the Linux archive.
+  LINUX_INFERENCE_RUNTIME_BASE_URL: https://github.com/kapdon/knovum-inference-runtime/releases/download/v0.0.2
+
 jobs:
   # Route PRs to only the subsystems they touch while keeping every required status check reporting.
   # Trunk pushes and manual dispatches always run the full matrix.
@@ -25,6 +29,7 @@ jobs:
       web: ${{ steps.filter.outputs.web }}
       rust: ${{ steps.filter.outputs.rust }}
       inference: ${{ steps.filter.outputs.inference }}
+      linux_appimage: ${{ steps.filter.outputs.linux_appimage }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'pull_request'
@@ -46,6 +51,7 @@ jobs:
               echo "web=true"
               echo "rust=true"
               echo "inference=true"
+              echo "linux_appimage=true"
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -165,13 +171,16 @@ jobs:
       # Release darwin-x86_64 cross-compiles on macos-15; running the retiring 3-core macos-15-intel
       # runner on every PR added 2+ hours of wall time without unique signal over macos-15 + windows-2025.
       matrix:
-        os: [macos-15, windows-2025]
+        os: [ubuntu-22.04, macos-15, windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Use the Linux inference runtime archive
+        if: runner.os == 'Linux'
+        run: echo "KNOVUM_INFERENCE_RUNTIME_BASE_URL=$LINUX_INFERENCE_RUNTIME_BASE_URL" >> "$GITHUB_ENV"
       - uses: ./.github/actions/setup-rust-build
         with:
           cache-save: ${{ github.ref == 'refs/heads/main' }}
@@ -188,6 +197,46 @@ jobs:
         run: pnpm check:contracts
       - name: Verify dependency inputs were not rewritten
         run: git diff --exit-code -- src-tauri/Cargo.toml 'src-tauri/crates/*/Cargo.toml' 'src-tauri/tools/*/Cargo.toml' src-tauri/Cargo.lock
+
+  linux-appimage:
+    name: Linux AppImage launch smoke test
+    needs: changes
+    if: needs.changes.outputs.linux_appimage == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust-build
+        with:
+          target: x86_64-unknown-linux-gnu
+      - name: Install Linux window smoke-test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes xauth xdotool xvfb
+      - name: Configure media runtime cache
+        shell: bash
+        run: echo "KNOVUM_MEDIA_CACHE_DIR=$RUNNER_TEMP/knovum-media-cache/linux-x64" >> "$GITHUB_ENV"
+      - name: Restore media runtime cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52d9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/knovum-media-cache/linux-x64
+          key: media-runtime-linux-x64-${{ hashFiles('src-tauri/crates/media-runtime/build.rs', 'src-tauri/crates/media-runtime/build_support/**', 'src-tauri/build_support/artifact_fetch.rs') }}
+      - name: Remove stale AppImage bundle
+        run: rm -rf src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/appimage
+      - name: Build Linux AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          KNOVUM_INFERENCE_RUNTIME_BASE_URL: ${{ env.LINUX_INFERENCE_RUNTIME_BASE_URL }}
+          TARGET: x86_64-unknown-linux-gnu
+        run: pnpm package --target "$TARGET" --bundles appimage
+      - name: Launch Linux AppImage and require a visible window
+        run: |
+          mapfile -t appimages < <(find src-tauri/target/x86_64-unknown-linux-gnu/release/bundle/appimage -maxdepth 1 -type f -name '*.AppImage' -print)
+          test "${#appimages[@]}" -eq 1
+          xvfb-run --auto-servernum --server-args="-screen 0 1280x900x24" \
+            node scripts/desktop/linux-appimage-smoke.mjs --app "${appimages[0]}"
 
   rust:
     name: Rust quality
