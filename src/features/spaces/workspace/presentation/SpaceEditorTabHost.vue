@@ -27,18 +27,14 @@ function registerAsyncEditorSurface(
 }
 
 /**
- * Single registry for all non-canvas workbench editor tab surfaces (Markdown, Video, and future
- * editor kinds). Every editor tab shares the exact same Frame-0 instant-switch -> post-paint mount
+ * Single registry for non-canvas workbench editor tab surfaces (Markdown/Note, and future editor
+ * kinds). Every editor tab shares the exact same Frame-0 instant-switch -> post-paint mount
  * lifecycle and reports its loading state to the tab strip's unified progress indicator.
  */
 const EDITOR_SURFACE_BY_KIND: Readonly<Record<SpaceEditorTab["kind"], Component>> = {
   document: registerAsyncEditorSurface(
     "document",
     () => import("../../document-editing/presentation/SpaceTiptapEditor.vue"),
-  ),
-  video: registerAsyncEditorSurface(
-    "video",
-    () => import("../../video-editing/presentation/SpaceVideoEditor.vue"),
   ),
 };
 

@@ -178,6 +178,49 @@ pub const fn platform_h264_encoder() -> Result<&'static str, &'static str> {
     Err("Video rendering is supported only on macOS and Windows")
 }
 
+fn run_frame_extract(
+    ffmpeg: &Path,
+    source: &Path,
+    target: &Path,
+    seek_flag: &str,
+    seek_value: &str,
+    cancellation: &CancellationToken,
+) -> Result<(), String> {
+    let mut command = Command::new(ffmpeg);
+    command
+        .args([
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-nostdin",
+            "-y",
+            seek_flag,
+            seek_value,
+            "-i",
+        ])
+        .arg(source)
+        .args(["-frames:v", "1", "-f", "image2", "-vcodec", "png"])
+        .arg(target);
+    run(&mut command, cancellation, "Unable to extract video frame")
+}
+
+/// Extracts a single full-resolution PNG frame at `timestamp_ms`, falling back to the final
+/// 100 ms when the requested timestamp sits past the last decodable keyframe.
+pub fn extract_video_frame_png(
+    ffmpeg: &Path,
+    source: &Path,
+    target: &Path,
+    timestamp_ms: u64,
+    cancellation: &CancellationToken,
+) -> Result<(), String> {
+    let seek_seconds = format!("{:.3}", timestamp_ms as f64 / 1000.0);
+    run_frame_extract(ffmpeg, source, target, "-ss", &seek_seconds, cancellation)?;
+    if target.metadata().map(|meta| meta.len()).unwrap_or(0) > 0 {
+        return Ok(());
+    }
+    run_frame_extract(ffmpeg, source, target, "-sseof", "-0.1", cancellation)
+}
+
 #[cfg(test)]
 #[path = "tests/ffmpeg.rs"]
 mod tests;

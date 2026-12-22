@@ -5,7 +5,6 @@ import { useDocumentSessionStore } from "../../document-editing/document-session
 import { isEditorTabLoading } from "../../session/editor-tab-loading";
 import { useSpaceStore } from "../../session/space-store";
 import { isSpaceEditorTab, type SpaceEditorTab, type SpaceWorkbenchTab } from "../../session/workbench-tab";
-import { useVideoSessionStore } from "../../video-editing/video-session-store";
 
 export interface WorkbenchTabView {
   readonly id: string;
@@ -24,7 +23,6 @@ export interface WorkbenchTabView {
 export function useWorkbenchTabViews() {
   const store = useSpaceStore();
   const documents = useDocumentSessionStore();
-  const videos = useVideoSessionStore();
   const { t } = useI18n();
 
   function documentTitle(tabId: string) {
@@ -38,8 +36,7 @@ export function useWorkbenchTabViews() {
   }
 
   function editorTitle(tab: SpaceEditorTab) {
-    if (tab.kind === "document") return documentTitle(tab.id);
-    return videos.sessions.get(tab.id)?.node.value.data.title ?? "";
+    return documentTitle(tab.id);
   }
 
   function spaceTitle(spaceId: string) {

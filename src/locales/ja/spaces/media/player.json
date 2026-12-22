@@ -12,5 +12,6 @@
   "mute": "ミュート",
   "unmute": "ミュート解除",
   "skipBack": "10秒戻る",
-  "skipForward": "10秒進む"
+  "skipForward": "10秒進む",
+  "captureFrame": "現在のフレームをキャンバスに保存"
 }

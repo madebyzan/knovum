@@ -151,7 +151,6 @@ describe("restoreWorkbench", () => {
         spaceTab("inbox"),
         spaceTab("plans"),
         { kind: "document", spaceId: "research", nodeId: "removed" },
-        { kind: "video", spaceId: "research", nodeId: "brief" },
       ],
       activeIndex: 2,
       spaceViews: {},

@@ -8,7 +8,6 @@ import { documentCoverageSchema } from "./document-coverage";
 import { imageEditSchema } from "./image-edit";
 import { baseSpaceNodeFields } from "./node-fields";
 import { textRecognitionSchema } from "./text-recognition";
-import { videoEditProjectSchema } from "./video-edit";
 
 const assetFields = {
   assetPath: z.string().min(1).max(4096),
@@ -125,7 +124,6 @@ export const spaceResourceNodeSchemas = [
       ...visualFields,
       ...mediaFields,
       kind: z.literal("video"),
-      videoEditProject: videoEditProjectSchema.optional(),
     })
     .strict()
     .superRefine(validateMediaSource),

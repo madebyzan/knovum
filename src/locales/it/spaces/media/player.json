@@ -12,5 +12,6 @@
   "mute": "Disattiva audio",
   "unmute": "Riattiva audio",
   "skipBack": "Indietro di 10 secondi",
-  "skipForward": "Avanti di 10 secondi"
+  "skipForward": "Avanti di 10 secondi",
+  "captureFrame": "Cattura fotogramma sulla tela"
 }

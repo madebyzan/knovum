@@ -72,7 +72,7 @@ it("derives the work surface from the active tab", async () => {
 it("closes the active tab to its right neighbour without preparing another editor", async () => {
   const context = createTestSessionContext();
   const a = activateTestEditor(context, "document", "a");
-  const b = activateTestEditor(context, "video", "b");
+  const b = activateTestEditor(context, "document", "b");
   selectWorkbenchTab(context, a.id);
   const saveA = vi.fn<() => Promise<void>>().mockResolvedValue();
   const saveB = vi.fn<() => Promise<void>>().mockResolvedValue();

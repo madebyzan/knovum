@@ -35,7 +35,8 @@ const locationSchema = z.discriminatedUnion("kind", [
       startMs: z.number().int().nonnegative(),
       endMs: z.number().int().positive(),
     })
-    .strict(),
+    .strict()
+    .refine(({ startMs, endMs }) => endMs > startMs, "Media locator endMs must be greater than startMs"),
   z
     .object({
       kind: z.literal("pdf"),

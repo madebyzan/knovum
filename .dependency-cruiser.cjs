@@ -16,7 +16,7 @@ const featureIsolationRules = featureNames.map((featureName) => ({
 
 const spacesPresentation = "^src/features/spaces/.+/presentation(?:/|$)";
 const spacesL3 =
-  "conversations|derivation|document-editing|export|image-editing|ingestion|knowledge|media|outline|package|reading|scenes|search|speech|translation|video-editing";
+  "conversations|derivation|document-editing|export|image-editing|ingestion|knowledge|media|outline|package|reading|scenes|search|speech|translation";
 const spacesPersistence =
   "^src/features/spaces/(?:canvas/konva/persistence|structure/(?:inbox-triage-operations|space-edit-operations|structure-transfer-operations|nodes/node-operations|relations/relation-operations)|credentials/credential-storage|session/(?:knowledge/persistence|scenes/scene-operations|space-operations)|search/global-search)(?:/|$|\\.ts$)";
 
@@ -193,7 +193,7 @@ module.exports = {
       name: "konva-is-confined-to-the-spaces-adapter",
       comment: "Only Spaces Konva adapters may depend on Konva packages.",
       from: {
-        path: "^src/(?!features/spaces/(?:canvas/konva|video-editing/stage)(?:/|$))",
+        path: "^src/(?!features/spaces/canvas/konva(?:/|$))",
         pathNot: "(?:^|/)__tests__/",
       },
       to: { path: "node_modules/(?:konva|vue-konva)(?:/|$)" },

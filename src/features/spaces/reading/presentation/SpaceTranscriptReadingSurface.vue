@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { useTimeoutFn } from "@vueuse/core";
 import { ToolbarRoot } from "reka-ui";
-import { computed, inject, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
+import { computed, inject, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { toast } from "vue-sonner";
 
+import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { SpaceMediaPlaybackState } from "../../../../foundation/media/playback";
 import UiOutlineRail from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
@@ -11,7 +14,9 @@ import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceAudioPayload, SpaceVideoPayload } from "../../model/nodes/node-payload";
 import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
+import { getCanvasEditorSession } from "../../session/canvas/editor-session";
 import { useSpaceStore } from "../../session/space-store";
+import { captureVideoFrameToCanvas, type VideoFrameCaptureState } from "../video-frame-capture";
 import { READER_VIEW_STATE_BRIDGE_KEY } from "./reader-view-state-bridge";
 import SpaceTranscriptCue from "./SpaceTranscriptCue.vue";
 import SpaceTranscriptPlayer from "./SpaceTranscriptPlayer.vue";
@@ -65,7 +70,50 @@ const { copyTranscript, exportItems } = useTranscriptExport(
   reading.speakers,
 );
 
-const KEY_SKIP_MS: Record<string, number> = { ArrowLeft: -5_000, ArrowRight: 5_000 };
+const KEY_SKIP_MS: Record<string, number> = {
+  ArrowLeft: -5_000,
+  ArrowRight: 5_000,
+  j: -10_000,
+  l: 10_000,
+};
+const frameCaptureState = shallowRef<VideoFrameCaptureState>("idle");
+const { start: scheduleCaptureReset, stop: cancelCaptureReset } = useTimeoutFn(
+  () => {
+    frameCaptureState.value = "idle";
+  },
+  1_400,
+  { immediate: false },
+);
+
+async function handleCaptureFrame(timestampMs: number) {
+  if (frameCaptureState.value === "capturing" || props.node.data.kind !== "video") return;
+  const sourceNode = props.node as SpaceCanvasNode<SpaceVideoPayload>;
+  cancelCaptureReset();
+  frameCaptureState.value = "capturing";
+  try {
+    const created = await captureVideoFrameToCanvas(sourceNode, timestampMs);
+    if (!created) {
+      if (props.node.id === sourceNode.id) frameCaptureState.value = "idle";
+      return;
+    }
+    if (props.node.id === sourceNode.id) {
+      frameCaptureState.value = "captured";
+      scheduleCaptureReset();
+    }
+    toast.success(t("spaces.conversation.capture.saved"), {
+      action: {
+        label: t("spaces.conversation.capture.show"),
+        onClick: () => {
+          store.requestReveal([created.id], "focus");
+          getCanvasEditorSession().selectNodes([created.id]);
+        },
+      },
+    });
+  } catch (error) {
+    if (props.node.id === sourceNode.id) frameCaptureState.value = "idle";
+    toast.error(getErrorMessage(error));
+  }
+}
 
 function isFindShortcut(event: KeyboardEvent) {
   return (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "f";
@@ -73,18 +121,23 @@ function isFindShortcut(event: KeyboardEvent) {
 function handlePlayback(state: SpaceMediaPlaybackState) {
   store.updateMediaPlayback(props.node.id, state);
 }
+function isPlaybackShortcutBlocked(event: KeyboardEvent) {
+  if (event.metaKey || event.ctrlKey || event.altKey) return true;
+  return Boolean((event.target as HTMLElement | null)?.closest("input, textarea, button, video, audio"));
+}
 function onKeyDown(event: KeyboardEvent) {
   if (isFindShortcut(event)) {
     event.preventDefault();
     toolbar.value?.focusSearch();
     return;
   }
-  if ((event.target as HTMLElement | null)?.closest("input, textarea, button, video, audio")) return;
-  const skipDelta = KEY_SKIP_MS[event.key];
+  if (isPlaybackShortcutBlocked(event)) return;
+  const normalized = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  const skipDelta = KEY_SKIP_MS[normalized];
   if (skipDelta) {
     event.preventDefault();
     player.value?.skipBy(skipDelta);
-  } else if (event.key === " ") {
+  } else if (normalized === " " || normalized === "k") {
     event.preventDefault();
     void player.value?.togglePlayback();
   }
@@ -95,7 +148,14 @@ onMounted(() => {
   reading.locateCurrent();
 });
 onBeforeUnmount(() => store.clearMediaPlayback(props.node.id));
-watch(() => props.node.id, reading.resetReadingState);
+watch(
+  () => props.node.id,
+  () => {
+    cancelCaptureReset();
+    frameCaptureState.value = "idle";
+    reading.resetReadingState();
+  },
+);
 watch(reading.debouncedQuery, reading.resetScroll);
 watch(
   () => props.visible,
@@ -125,8 +185,10 @@ watch(
         ref="player"
         :media="node.data"
         :visible="visible"
+        :frame-capture-state="frameCaptureState"
         @time-update="reading.updateActiveSegment"
         @playback="handlePlayback"
+        @capture-frame="void handleCaptureFrame($event)"
       />
       <div
         class="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-raised"

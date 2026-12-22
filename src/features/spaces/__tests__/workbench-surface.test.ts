@@ -46,9 +46,9 @@ it("preserves the current surface when an editor cancels library navigation", as
   expect(state.surface.value.kind).toBe("canvas");
 });
 
-it("keeps a video editor and its library filter after a failed save", async () => {
+it("keeps a document editor and its library filter after a failed save", async () => {
   const { state, context } = setup();
-  activateTestEditor(context, "video", "video-1");
+  activateTestEditor(context, "document", "doc-1");
   state.libraryScope.value = "favorites";
   onTestFinished(
     registerSpaceSessionParticipant({
@@ -58,7 +58,7 @@ it("keeps a video editor and its library filter after a failed save", async () =
     }),
   );
   await expect(showSpaceLibrary(state, context, "all")).rejects.toThrow("Save failed");
-  expect(state.surface.value).toEqual({ kind: "video", nodeId: "video-1" });
+  expect(state.surface.value).toEqual({ kind: "document", nodeId: "doc-1" });
   expect(state.libraryScope.value).toBe("favorites");
 });
 

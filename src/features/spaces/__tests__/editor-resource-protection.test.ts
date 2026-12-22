@@ -37,13 +37,13 @@ function setup() {
     { id: "other", kind: "content", nodeId: "other", parentId: null, order: 1, locked: false },
   ];
   const tab = activateTestEditor(context, "document", "node");
-  const video = activateTestEditor(context, "video", "video");
+  const secondDoc = activateTestEditor(context, "document", "second-doc");
   const actions = createStructureActions({ ...context, ensureActiveSpacePersisted: async () => undefined });
   const transfer = createStructureTransferActions({
     ...context,
     recordCommittedSpaceEdit: actions.recordCommittedSpaceEdit,
   });
-  return { context, tab, video, actions, transfer };
+  return { context, tab, secondDoc, actions, transfer };
 }
 
 it.each(["content", "group"])(
@@ -69,13 +69,13 @@ it("blocks cross-Space transfer without committing or closing the editor", async
 });
 
 it("allows layout changes and passes every Space's live editor identities to Rust", async () => {
-  const { context, actions, tab, video } = setup();
+  const { context, actions, tab, secondDoc } = setup();
   insertWorkbenchTab(context, { id: "foreign", kind: "document", spaceId: "second", nodeId: "foreign-node" });
   mocks.load.mockResolvedValue(context.editSnapshot.value);
   await actions.executeSpaceEdit({ kind: "structure.set-lock", rootIds: ["group"], locked: true });
   expect(mocks.execute).toHaveBeenCalledWith(expect.anything(), [
     { spaceId: tab.spaceId, nodeId: tab.nodeId },
-    { spaceId: video.spaceId, nodeId: video.nodeId },
+    { spaceId: secondDoc.spaceId, nodeId: secondDoc.nodeId },
     { spaceId: "second", nodeId: "foreign-node" },
   ]);
   expect(context.editorTabs.value).toHaveLength(3);
@@ -84,7 +84,7 @@ it("allows layout changes and passes every Space's live editor identities to Rus
 it.each(["undo", "redo"] as const)(
   "retains the %s entry when Rust rejects a protected resource change",
   async (direction) => {
-    const { context, actions, tab, video } = setup();
+    const { context, actions, tab, secondDoc } = setup();
     actions.recordCommittedSpaceEdit();
     if (direction === "redo") {
       context.history.redoStack = context.history.undoStack;
@@ -98,7 +98,7 @@ it.each(["undo", "redo"] as const)(
     expect(context.history[`${direction}Stack`]).toEqual(before);
     expect(mocks[direction]).toHaveBeenCalledWith("inbox", 0, [
       { spaceId: tab.spaceId, nodeId: tab.nodeId },
-      { spaceId: video.spaceId, nodeId: video.nodeId },
+      { spaceId: secondDoc.spaceId, nodeId: secondDoc.nodeId },
     ]);
     expect(context.editorTabs.value).toHaveLength(2);
   },

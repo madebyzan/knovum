@@ -1,7 +1,6 @@
 pub(crate) mod action_execution;
 pub(crate) mod action_request;
 mod ass_format;
-pub(crate) mod commands;
 pub(crate) mod comparison;
 mod contracts;
 pub(crate) mod document_rendering;
@@ -26,7 +25,6 @@ mod source_snapshot;
 mod source_validation;
 pub(crate) mod sticker_sheet;
 pub(crate) mod subtitled_video;
-pub(crate) mod video_edit;
 pub(crate) mod video_generation;
 mod video_output;
 pub(crate) mod visualization;
