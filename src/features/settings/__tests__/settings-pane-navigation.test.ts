@@ -138,7 +138,7 @@ it.each(["loading", "ready", "failed"])(
             wrapper.get("#settings-header-actions").find('[data-testid="extensions-header-action"]').exists(),
           ).toBe(pane === "extensions");
           expect(wrapper.get("#settings-header-actions").findAll("button")).toHaveLength(
-            ["extensions", "desktopAgents", "archivedSpaces"].includes(pane) ? 1 : 0,
+            ["notifications", "extensions", "desktopAgents", "archivedSpaces"].includes(pane) ? 1 : 0,
           );
         });
       }

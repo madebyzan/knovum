@@ -2,18 +2,19 @@
   "title": "Benachrichtigungen",
   "backgroundTasks": {
     "label": "Hintergrundaufgabenbenachrichtigungen",
-    "description": "Benachrichtigt, wenn ein Agent auf Ihre Freigabe wartet oder längere Aufgaben im Hintergrund abgeschlossen werden oder fehlschlagen."
+    "description": "Benachrichtigt, wenn eine längere Aufgabe abgeschlossen ist, fehlschlägt oder Ihre Eingabe erfordert, während Knovum im Hintergrund ist."
   },
   "description": "Wählen Sie aus, wann Knovum Desktop-Benachrichtigungen sendet.",
   "saveFailed": "Benachrichtigungseinstellungen konnten nicht gespeichert werden",
   "permission": {
     "deniedTitle": "Benachrichtigungen werden vom System blockiert",
     "deniedDescription": "Erlauben Sie Benachrichtigungen für Knovum in den Systemeinstellungen, damit Hinweise zugestellt werden.",
-    "openSettings": "Systemeinstellungen öffnen"
+    "openSettings": "Systemeinstellungen öffnen",
+    "promptTitle": "Berechtigung für Desktop-Benachrichtigungen erforderlich",
+    "promptDescription": "Erlauben Sie Knovum Systembenachrichtigungen, damit Hinweise im Hintergrund zugestellt werden.",
+    "allow": "Benachrichtigungen erlauben"
   },
   "test": {
-    "label": "Testbenachrichtigung",
-    "description": "Senden Sie eine Beispielbenachrichtigung, um die Zustellung zu prüfen.",
     "action": "Testbenachrichtigung senden",
     "sent": "Testbenachrichtigung gesendet",
     "failed": "Testbenachrichtigung konnte nicht gesendet werden"

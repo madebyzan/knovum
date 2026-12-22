@@ -16,9 +16,11 @@ use crate::foundation::{
     tauri_events::{NOTIFICATION_ALERT, NOTIFICATION_NAVIGATE},
 };
 use tauri::{AppHandle, Emitter, Runtime};
+#[cfg(not(target_os = "macos"))]
 use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_opener::OpenerExt;
 
+#[cfg(not(target_os = "macos"))]
 const TARGET_EXTRA_KEY: &str = "target";
 
 /// Returns true only when `exe_path` lives inside a genuine macOS `.app` bundle
@@ -105,7 +107,8 @@ pub(crate) fn send<R: Runtime>(
 ) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
-        macos::send(app, title, body, target)
+        let _ = app;
+        macos::send(title, body, target)
     }
     #[cfg(target_os = "windows")]
     {
@@ -134,6 +137,7 @@ pub(crate) fn activate_target<R: Runtime>(app: &AppHandle<R>, target: DesktopNot
     }
 }
 
+#[cfg(not(target_os = "macos"))]
 pub(super) fn install_plugin_click_handler(app: &AppHandle) {
     let handle = app.clone();
     if let Err(error) = app.notification().on_action(move |performed| {
@@ -150,6 +154,7 @@ pub(super) fn install_plugin_click_handler(app: &AppHandle) {
     }
 }
 
+#[cfg(not(target_os = "macos"))]
 pub(super) fn send_via_plugin<R: Runtime>(
     app: &AppHandle<R>,
     title: &str,
@@ -188,15 +193,39 @@ pub(crate) async fn request_notification_permission<R: Runtime>(
 #[tauri::command]
 pub(crate) async fn send_test_notification<R: Runtime>(app: AppHandle<R>) -> Result<(), AppError> {
     let identifier = app.config().identifier.clone();
-    let status = tauri::async_runtime::spawn_blocking(move || permission_status(&identifier))
-        .await
-        .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))?;
-    if status == DesktopNotificationPermission::Denied {
-        return Err(AppError::new(
-            AppErrorCode::OperationFailed,
-            "Desktop notification permission is denied in system settings",
-        ));
+    let status = tauri::async_runtime::spawn_blocking(move || {
+        let current = permission_status(&identifier);
+        if current == DesktopNotificationPermission::NotDetermined {
+            request_permission(&identifier)
+        } else {
+            current
+        }
+    })
+    .await
+    .map_err(|error| AppError::new(AppErrorCode::OperationFailed, error.to_string()))?;
+
+    match status {
+        DesktopNotificationPermission::Denied => {
+            return Err(AppError::new(
+                AppErrorCode::OperationFailed,
+                "Desktop notification permission is denied in system settings",
+            ));
+        }
+        DesktopNotificationPermission::Unsupported => {
+            return Err(AppError::new(
+                AppErrorCode::OperationFailed,
+                "System notifications are unavailable in this runtime environment",
+            ));
+        }
+        DesktopNotificationPermission::NotDetermined => {
+            return Err(AppError::new(
+                AppErrorCode::OperationFailed,
+                "Desktop notification permission has not been granted yet",
+            ));
+        }
+        DesktopNotificationPermission::Granted => {}
     }
+
     let locale = crate::preferences::active_locale::current_locale(&app);
     let (title, body) = test_copy::for_locale(locale);
     let handle = app.clone();

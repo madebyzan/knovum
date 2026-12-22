@@ -14,11 +14,9 @@ use objc2_user_notifications::{
     UNNotificationSettings, UNNotificationSound, UNUserNotificationCenter,
     UNUserNotificationCenterDelegate,
 };
-use tauri::{AppHandle, Runtime};
+use tauri::AppHandle;
 
-use super::{
-    activate_target, install_plugin_click_handler, is_app_bundle_exe_path, send_via_plugin,
-};
+use super::{activate_target, is_app_bundle_exe_path};
 use crate::foundation::desktop_notifications::{
     DesktopNotificationPermission, DesktopNotificationTarget,
 };
@@ -30,6 +28,8 @@ const QUERY_TIMEOUT: Duration = Duration::from_secs(3);
 const PROMPT_TIMEOUT: Duration = Duration::from_secs(60);
 const DELIVERY_TIMEOUT: Duration = Duration::from_secs(5);
 const TARGET_USER_INFO_KEY: &str = "knovumNotificationTarget";
+const BUNDLE_REQUIRED_ERROR: &str =
+    "macOS system notifications require running from the packaged Knovum.app bundle";
 
 struct DelegateIvars {
     on_activate: Box<dyn Fn(DesktopNotificationTarget) + Send + Sync>,
@@ -127,7 +127,6 @@ fn extract_target(response: &UNNotificationResponse) -> DesktopNotificationTarge
 
 pub(super) fn install_click_handler(app: &AppHandle) {
     let Some(center) = current_center() else {
-        install_plugin_click_handler(app);
         return;
     };
     let handle = app.clone();
@@ -199,14 +198,13 @@ pub(super) fn request_permission() -> DesktopNotificationPermission {
         .unwrap_or_else(|_| permission_status())
 }
 
-pub(super) fn send<R: Runtime>(
-    app: &AppHandle<R>,
+pub(super) fn send(
     title: &str,
     body: &str,
     target: &DesktopNotificationTarget,
 ) -> Result<(), String> {
     let Some(center) = current_center() else {
-        return send_via_plugin(app, title, body, target);
+        return Err(BUNDLE_REQUIRED_ERROR.to_owned());
     };
     let target_json = serde_json::to_string(target).map_err(|error| error.to_string())?;
     let (tx, rx) = mpsc::channel::<Result<(), String>>();

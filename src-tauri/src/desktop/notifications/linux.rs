@@ -12,12 +12,12 @@ pub(super) fn install_click_handler(app: &AppHandle) {
 }
 
 pub(super) fn permission_status() -> DesktopNotificationPermission {
-    // FreeDesktop D-Bus notifications have no per-app OS permission gate.
-    DesktopNotificationPermission::Unsupported
+    // FreeDesktop D-Bus notifications require no per-app OS permission prompt.
+    DesktopNotificationPermission::Granted
 }
 
 pub(super) fn request_permission() -> DesktopNotificationPermission {
-    DesktopNotificationPermission::Unsupported
+    DesktopNotificationPermission::Granted
 }
 
 pub(super) fn send<R: Runtime>(

@@ -2,18 +2,19 @@
   "title": "通知",
   "backgroundTasks": {
     "label": "バックグラウンド タスク通知",
-    "description": "エージェントが確認を求めているときや、バックグラウンド中に長時間タスクが完了・失敗したときに通知します。"
+    "description": "Knovum がバックグラウンドにあるとき、長時間タスクの完了・失敗・確認待ちを通知します。"
   },
   "description": "Knovum がデスクトップ通知を送信するタイミングを選択します。",
   "saveFailed": "通知設定を保存できませんでした",
   "permission": {
     "deniedTitle": "システムによって通知がブロックされています",
     "deniedDescription": "バックグラウンド通知を受け取るには、システム設定で Knovum の通知を許可してください。",
-    "openSettings": "システム設定を開く"
+    "openSettings": "システム設定を開く",
+    "promptTitle": "デスクトップ通知の許可が必要です",
+    "promptDescription": "バックグラウンドで通知を受け取るには、Knovum のシステム通知を許可してください。",
+    "allow": "通知を許可"
   },
   "test": {
-    "label": "テスト通知",
-    "description": "デスクトップ通知が正常に届くか確認します。",
     "action": "テスト通知を送信",
     "sent": "テスト通知を送信しました",
     "failed": "テスト通知を送信できませんでした"

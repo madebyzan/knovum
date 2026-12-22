@@ -1,6 +1,6 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { i18n } from "../../../foundation/i18n/instance";
 import { usePreferencesStore } from "../../../foundation/preferences/preferences-store";
@@ -31,9 +31,14 @@ vi.mock("vue-sonner", () => ({
 }));
 
 describe("NotificationsSettingsPane", () => {
+  let headerActions: HTMLDivElement;
+
   beforeEach(() => {
     setActivePinia(createPinia());
     i18n.global.locale.value = "en";
+    headerActions = document.createElement("div");
+    headerActions.id = "settings-header-actions";
+    document.body.append(headerActions);
     mocks.getPermission.mockReset().mockResolvedValue("granted");
     mocks.requestPermission.mockReset().mockResolvedValue("granted");
     mocks.sendTest.mockReset().mockResolvedValue();
@@ -42,35 +47,39 @@ describe("NotificationsSettingsPane", () => {
     mocks.toastError.mockReset();
   });
 
-  it("requests OS permission when enabling and sends a test notification when granted", async () => {
+  afterEach(() => {
+    headerActions.remove();
+  });
+
+  it("prompts for OS permission when not determined and sends a test notification from the header action", async () => {
+    mocks.getPermission.mockResolvedValue("notDetermined");
     const preferences = usePreferencesStore();
-    preferences.backgroundTaskNotifications = false;
-    const setSpy = vi
-      .spyOn(preferences, "setBackgroundTaskNotifications")
-      .mockImplementation(async (enabled) => {
-        preferences.backgroundTaskNotifications = enabled;
-      });
+    preferences.backgroundTaskNotifications = true;
 
     const wrapper = mount(NotificationsSettingsPane, { global: { plugins: [i18n] } });
     await flushPromises();
 
-    expect(mocks.getPermission).toHaveBeenCalledOnce();
-    await wrapper.get('button[role="switch"]').trigger("click");
+    expect(wrapper.get('[role="status"]').text()).toContain("Permission needed");
+    const allowButton = wrapper
+      .findAll("button")
+      .find((button) => button.text().includes("Allow notifications"));
+    expect(allowButton).toBeDefined();
+    await allowButton!.trigger("click");
     await flushPromises();
 
     expect(mocks.requestPermission).toHaveBeenCalledOnce();
-    expect(setSpy).toHaveBeenCalledWith(true);
 
-    const testButton = wrapper.findAll("button").find((button) => button.text().includes("Send test"));
-    expect(testButton).toBeDefined();
-    await testButton!.trigger("click");
+    const testButton = headerActions.querySelector("button");
+    expect(testButton?.textContent).toContain("Send test notification");
+    testButton!.click();
     await flushPromises();
 
     expect(mocks.sendTest).toHaveBeenCalledOnce();
     expect(mocks.toastSuccess).toHaveBeenCalledOnce();
+    wrapper.unmount();
   });
 
-  it("shows denied guidance with System Settings link and disables test notification when OS permission is denied", async () => {
+  it("shows denied guidance with System Settings link and disables the header test action when OS permission is denied", async () => {
     mocks.getPermission.mockResolvedValue("denied");
     const preferences = usePreferencesStore();
     preferences.backgroundTaskNotifications = true;
@@ -87,7 +96,8 @@ describe("NotificationsSettingsPane", () => {
     await flushPromises();
     expect(mocks.openSettings).toHaveBeenCalledOnce();
 
-    const testButton = wrapper.findAll("button").find((button) => button.text().includes("Send test"));
-    expect(testButton?.attributes("disabled")).toBeDefined();
+    const testButton = headerActions.querySelector("button");
+    expect(testButton?.hasAttribute("disabled")).toBe(true);
+    wrapper.unmount();
   });
 });
