@@ -1,0 +1,31 @@
+{
+  "viewToggle": {
+    "label": "编辑器视图模式",
+    "document": "文档",
+    "mindMap": "思维导图"
+  },
+  "actions": {
+    "jumpToSection": "跳转到该章节",
+    "focusBranch": "居中聚焦此分支"
+  },
+  "inspector": {
+    "emptyBranch": "该分支下暂无正文内容。"
+  },
+  "hud": {
+    "layoutLabel": "思维导图布局",
+    "themeLabel": "思维导图风格",
+    "layout": {
+      "twoSided": "双向导图",
+      "tree": "逻辑树"
+    },
+    "theme": {
+      "minimal": "极简",
+      "cards": "卡片",
+      "classic": "经典"
+    },
+    "expandAll": "展开全部",
+    "collapseOverview": "收起至概览",
+    "fitView": "适应视图",
+    "exportSvg": "导出 SVG"
+  }
+}

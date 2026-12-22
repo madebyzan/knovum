@@ -95,6 +95,13 @@
   border: 0;
   padding: 0;
 }
+.ui-markdown :deep(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--color-stroke-divider);
+}
 .ui-markdown :deep(a) {
   color: var(--color-fg-accent);
   text-decoration: underline;

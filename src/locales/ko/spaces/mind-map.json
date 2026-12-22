@@ -1,0 +1,31 @@
+{
+  "viewToggle": {
+    "label": "편집기 보기 모드",
+    "document": "문서",
+    "mindMap": "마인드맵"
+  },
+  "actions": {
+    "jumpToSection": "해당 섹션으로 이동",
+    "focusBranch": "분기 가운데 맞추기"
+  },
+  "inspector": {
+    "emptyBranch": "이 분기 아래에 아직 본문이 없습니다."
+  },
+  "hud": {
+    "layoutLabel": "레이아웃",
+    "themeLabel": "스타일",
+    "layout": {
+      "twoSided": "양방향",
+      "tree": "로직 트리"
+    },
+    "theme": {
+      "minimal": "미니멀",
+      "cards": "카드",
+      "classic": "클래식"
+    },
+    "expandAll": "모두 펼치기",
+    "collapseOverview": "개요 수준으로 접기",
+    "fitView": "화면에 맞추기",
+    "exportSvg": "SVG 내보내기"
+  }
+}

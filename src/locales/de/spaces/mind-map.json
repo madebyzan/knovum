@@ -1,0 +1,31 @@
+{
+  "viewToggle": {
+    "label": "Editor-Ansichtsmodus",
+    "document": "Dokument",
+    "mindMap": "Mindmap"
+  },
+  "actions": {
+    "jumpToSection": "Zum Abschnitt",
+    "focusBranch": "Zweig zentrieren"
+  },
+  "inspector": {
+    "emptyBranch": "Noch keine Inhalte unter diesem Zweig."
+  },
+  "hud": {
+    "layoutLabel": "Mindmap-Layout",
+    "themeLabel": "Mindmap-Stil",
+    "layout": {
+      "twoSided": "Ausgewogen",
+      "tree": "Logikbaum"
+    },
+    "theme": {
+      "minimal": "Minimal",
+      "cards": "Karten",
+      "classic": "Klassisch"
+    },
+    "expandAll": "Alle Zweige ausklappen",
+    "collapseOverview": "Auf Übersicht einklappen",
+    "fitView": "Ansicht einpassen",
+    "exportSvg": "SVG exportieren"
+  }
+}

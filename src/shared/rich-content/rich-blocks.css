@@ -219,7 +219,7 @@
   outline-offset: -1px;
 }
 
-/* Matches SpaceTiptapImageLightbox backdrop, toolbar, and controls 1:1. */
+/* Matches UiImageLightbox backdrop, toolbar, and controls 1:1. */
 .ui-mermaid-lightbox {
   position: fixed;
   inset: 0;
@@ -302,6 +302,7 @@
 }
 
 :is(.reader-prose, .ui-markdown) figure.ui-md-video,
+:is(.reader-prose, .ui-markdown) figure.ui-md-audio,
 :is(.reader-prose, .ui-markdown) figure.ui-md-media-pending {
   margin-block: 1rem;
   display: flex;
@@ -319,6 +320,12 @@
   border: 1px solid var(--color-stroke-divider);
 }
 
+:is(.reader-prose, .ui-markdown) figure.ui-md-audio audio {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-panel);
+}
+
 :is(.reader-prose, .ui-markdown) figure.ui-md-media-pending .ui-md-media-shimmer {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -334,7 +341,7 @@
   animation: ui-md-media-pulse 1.6s ease-in-out infinite;
 }
 
-:is(.reader-prose, .ui-markdown) figure:is(.ui-md-video, .ui-md-media-pending) figcaption {
+:is(.reader-prose, .ui-markdown) figure:is(.ui-md-video, .ui-md-audio, .ui-md-media-pending) figcaption {
   font-size: 0.8125rem;
   line-height: 1.45;
   color: var(--color-fg-tertiary);

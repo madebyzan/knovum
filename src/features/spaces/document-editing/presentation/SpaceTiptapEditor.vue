@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { EditorContent } from "@tiptap/vue-3";
-import { provide, shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { nextTick, shallowRef, toRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { useCitationHover } from "../../canvas/host/citations/use-citation-hover";
+import SpaceMarkdownMindMap from "../../mind-map/presentation/SpaceMarkdownMindMap.vue";
 import type { MathEditTarget } from "../../rich-text/tiptap-math-rules";
 import { convertSelectionToInlineMath } from "../../rich-text/tiptap-math-rules";
 import SpaceEditorProblem from "../../session/presentation/SpaceEditorProblem.vue";
-import { classifyReadableSource } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
 import type { SpaceEditorTab } from "../../session/workbench-tab";
 import { createSpaceSlashCallbacks } from "../slash-commands";
@@ -19,24 +18,16 @@ import { useNodeWikiLinks } from "../use-node-wikilinks";
 import { useSpaceTiptapEditor } from "../use-space-tiptap-editor";
 import { useSpaceTiptapImageDrop } from "../use-space-tiptap-image-drop";
 import { useSpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
-import { useWikiLinkPopover } from "../use-wikilink-popover";
-import { WIKILINK_EDITOR_ACTIONS_KEY } from "../wikilink-editor-actions";
 import SpaceDocumentBacklinks from "./SpaceDocumentBacklinks.vue";
 import SpaceDocumentSource from "./SpaceDocumentSource.vue";
-import SpaceTiptapCalloutView from "./SpaceTiptapCalloutView.vue";
-import SpaceTiptapCodeBlockView from "./SpaceTiptapCodeBlockView.vue";
-import SpaceTiptapEditorialSplitView from "./SpaceTiptapEditorialSplitView.vue";
 import SpaceTiptapHeader from "./SpaceTiptapHeader.vue";
-import SpaceTiptapImageGroupView from "./SpaceTiptapImageGroupView.vue";
-import SpaceTiptapImageView from "./SpaceTiptapImageView.vue";
 import SpaceTiptapOverlays from "./SpaceTiptapOverlays.vue";
 import SpaceTiptapSourceEditor from "./SpaceTiptapSourceEditor.vue";
 import SpaceTiptapTagBar from "./SpaceTiptapTagBar.vue";
 import SpaceTiptapTitle from "./SpaceTiptapTitle.vue";
-import SpaceTiptapTocView from "./SpaceTiptapTocView.vue";
-import SpaceTiptapToggleView from "./SpaceTiptapToggleView.vue";
 import SpaceTiptapViewportOverlays from "./SpaceTiptapViewportOverlays.vue";
-import SpaceTiptapWikiLinkView from "./SpaceTiptapWikiLinkView.vue";
+import { SPACE_TIPTAP_NODE_VIEWS } from "./tiptap-node-views";
+import { useSpaceTiptapHoverPopovers } from "./use-space-tiptap-hover-popovers";
 import { useSpaceTiptapSurface } from "./use-space-tiptap-surface";
 
 const props = defineProps<{ tab: SpaceEditorTab; active: boolean }>();
@@ -58,16 +49,7 @@ const wikilinkController = createWikiLinkSuggestionController();
 const openMath = (target: MathEditTarget) => (mathTarget.value = target);
 
 const doc = useSpaceTiptapEditor(props.tab, isActive, scrollRoot, {
-  nodeViews: {
-    codeBlock: SpaceTiptapCodeBlockView,
-    callout: SpaceTiptapCalloutView,
-    editorialSplit: SpaceTiptapEditorialSplitView,
-    image: SpaceTiptapImageView,
-    imageGroup: SpaceTiptapImageGroupView,
-    tableOfContents: SpaceTiptapTocView,
-    toggleBlock: SpaceTiptapToggleView,
-    wikiLink: SpaceTiptapWikiLinkView,
-  },
+  nodeViews: SPACE_TIPTAP_NODE_VIEWS,
   slashExtension: slashController.createExtension(),
   emojiExtension: emojiController.createExtension(),
   wikilinkExtension: wikilinkController.createExtension(),
@@ -93,7 +75,18 @@ const surface = useSpaceTiptapSurface({
   onFind: () => header.value?.showSearch(),
   onFocusOutline: () => viewportOverlays.value?.focusOutline(),
 });
-const { showToolbar, fullWidth, sourceMode, sourceDraft, readOnly, titlePlaceholder } = surface;
+const {
+  showToolbar,
+  fullWidth,
+  viewMode,
+  mindMapMounted,
+  editorRevision,
+  mindMapCitations,
+  sourceMode,
+  sourceDraft,
+  readOnly,
+  titlePlaceholder,
+} = surface;
 slashController.attachCallbacks(createSpaceSlashCallbacks(() => doc.editor.value, writing, openMath));
 wikilinkController.attachCallbacks({
   getNodes: () => store.nodes,
@@ -101,75 +94,40 @@ wikilinkController.attachCallbacks({
   createMarkdownNode: async (title) =>
     (await store.addContent({ kind: "markdown", title, text: "" }, undefined, { reveal: false }))[0],
 });
-const citationHover = useCitationHover(doc.groundedCitations);
-const wikilinkPopover = useWikiLinkPopover();
 const nodeWikiLinks = useNodeWikiLinks(
   () => store.activeSpaceId,
   () => doc.editorNode.value.id,
   isActive,
 );
-watch([isActive, sourceMode], ([visible, inSource]) => {
-  if (!visible || inSource) {
-    citationHover.dismiss();
-    wikilinkPopover.dismiss();
-  }
-});
-function openWikiLinkPeek(nodeId: string) {
-  const target = store.nodeById.get(nodeId);
-  const pane = target && classifyReadableSource(target.data) ? "read" : "info";
-  doc.openWikiLinkSource(nodeId, pane);
-}
-provide(WIKILINK_EDITOR_ACTIONS_KEY, {
-  openSourcePeek: openWikiLinkPeek,
-  dismissPopover: wikilinkPopover.dismiss,
-  pinPopover: wikilinkPopover.pinForElement,
-});
+const { citationHover, wikilinkPopover, openWikiLinkPeek, handlePointerOver, handlePointerOut } =
+  useSpaceTiptapHoverPopovers({
+    active: isActive,
+    sourceMode,
+    viewMode,
+    groundedCitations: doc.groundedCitations,
+    openWikiLinkSource: doc.openWikiLinkSource,
+  });
 const imageDrop = useSpaceTiptapImageDrop(doc.editor, scrollRoot, proseHost, isActive);
-
-function handleEditorPointerOver(event: PointerEvent) {
-  citationHover.onBodyPointerOver(event);
-  wikilinkPopover.onBodyPointerOver(event);
-}
-
-function handleEditorPointerOut(event: PointerEvent) {
-  citationHover.onBodyPointerOut(event);
-  wikilinkPopover.onBodyPointerOut(event);
-}
-
-function handleScroll() {
+const handleScroll = () => {
   scrolled.value = (scrollRoot.value?.scrollTop ?? 0) > 8;
   doc.syncActiveHeading();
-}
+};
+const openMindMapWikiLink = (title: string) => {
+  const targetId = store.uniqueNodeByTitleNorm.get(title.trim().toLowerCase())?.id;
+  if (targetId) openWikiLinkPeek(targetId);
+};
+const switchToDocument = async (index?: number) => {
+  surface.setViewMode("document");
+  if (index === undefined) return;
+  await nextTick();
+  const heading = doc.headings.value[index];
+  if (!heading) return;
+  requestAnimationFrame(() => doc.revealHeading(heading.position));
+};
 </script>
 
 <template>
   <section class="absolute inset-0 z-30 flex min-h-0 flex-col bg-surface-canvas">
-    <SpaceTiptapHeader
-      ref="header"
-      :kind="doc.editorNode.value.data.kind"
-      :editor="doc.editor.value"
-      :active="active"
-      :read-only="readOnly"
-      :show-toolbar="showToolbar"
-      :full-width="fullWidth"
-      :source-mode="sourceMode"
-      :scrolled="scrolled"
-      :word-count="doc.wordCount.value"
-      :character-count="doc.characterCount.value"
-      :backlink-count="nodeWikiLinks.totalBacklinkCount.value"
-      @open-ai="writing.openPrompt()"
-      @ask-in-chat="surface.askInChat()"
-      @toggle-toolbar="showToolbar = !showToolbar"
-      @toggle-full-width="fullWidth = !fullWidth"
-      @toggle-source-mode="surface.toggleSourceMode"
-      @export-markdown="surface.exportMarkdown"
-      @jump-to-backlinks="backlinksPanel?.revealBacklinks()"
-    />
-    <SpaceEditorProblem
-      v-if="doc.error.value"
-      :error="doc.error.value"
-      @discard="store.discardUnavailableEditorTab(tab.id)"
-    />
     <SpaceDocumentSource
       :active="active"
       :target="doc.sourceReadingTarget.value"
@@ -182,84 +140,133 @@ function handleScroll() {
       @jump-history="doc.jumpSourceHistory"
       @capture-view-state="doc.updateSourceViewState"
     >
-      <div
-        ref="scrollRoot"
-        class="relative isolate z-0 min-h-0 flex-1 overflow-auto"
-        @scroll.passive="handleScroll"
-      >
-        <article
-          ref="articleHost"
-          class="relative mx-auto min-h-full w-full px-12 pt-10 pb-44 transition-[max-width] duration-200 sm:px-20"
-          :class="fullWidth ? 'max-w-5xl' : 'max-w-[780px]'"
-        >
-          <SpaceTiptapTitle
-            ref="titleField"
-            v-model="doc.title.value"
-            :disabled="readOnly"
-            :label="t('spaces.editor.markdown.title')"
-            :placeholder="titlePlaceholder"
-            @enter-body="doc.editor.value?.commands.focus('start')"
-            @blur="surface.persistDocument"
-          />
-          <SpaceTiptapTagBar
-            :node="doc.editorNode.value"
-            :disabled="readOnly"
-            @enter-body="doc.editor.value?.commands.focus('start')"
-            @focus-title="titleField?.focusEnd()"
-          />
-          <SpaceTiptapSourceEditor
-            v-if="sourceMode"
-            v-model="sourceDraft"
-            :disabled="readOnly"
-            @blur="surface.persistDocument"
-          />
-          <div v-else-if="doc.editor.value" ref="proseHost" class="relative mt-6">
-            <EditorContent
-              :editor="doc.editor.value"
-              @pointerover="handleEditorPointerOver"
-              @pointerout="handleEditorPointerOut"
-            />
-            <SpaceTiptapOverlays
-              :editor="doc.editor.value"
-              :writing="writing"
-              :article-host="articleHost"
-              :prose-host="proseHost"
-              :scroll-root="scrollRoot"
-              :math-target="mathTarget"
-              :drop-active="imageDrop.active.value"
-              :drop-indicator-top="imageDrop.dropIndicator.value?.lineTop ?? null"
-              @ask-in-chat="(quote) => surface.askInChat(quote)"
-              @close-math="mathTarget = null"
-              @convert-to-math="doc.editor.value && convertSelectionToInlineMath(doc.editor.value, openMath)"
-            />
-          </div>
-          <SpaceDocumentBacklinks
-            ref="backlinksPanel"
-            :backlinks="nodeWikiLinks.backlinks.value"
-            :unresolved-backlinks="nodeWikiLinks.unresolvedBacklinks.value"
-          />
-        </article>
-      </div>
-      <SpaceTiptapViewportOverlays
-        ref="viewportOverlays"
+      <SpaceTiptapHeader
+        ref="header"
+        :kind="doc.editorNode.value.data.kind"
         :editor="doc.editor.value"
-        :node-id="doc.editorNode.value.id"
-        :editable="!readOnly"
-        :writing="writing"
+        :active="active"
+        :read-only="readOnly"
+        :show-toolbar="showToolbar"
         :full-width="fullWidth"
+        :view-mode="viewMode"
         :source-mode="sourceMode"
-        :slash-controller="slashController"
-        :emoji-controller="emojiController"
-        :wikilink-controller="wikilinkController"
-        :citation-hover="citationHover"
-        :wikilink-popover="wikilinkPopover"
-        :headings="doc.headings.value"
-        :active-heading-id="doc.activeHeadingId.value"
-        @open-citation="doc.openGroundedCitation"
-        @peek-wikilink="openWikiLinkPeek"
-        @flush-save="void doc.persist()"
-        @reveal-heading="doc.revealHeading"
+        :scrolled="scrolled"
+        :word-count="doc.wordCount.value"
+        :character-count="doc.characterCount.value"
+        :backlink-count="nodeWikiLinks.totalBacklinkCount.value"
+        @open-ai="writing.openPrompt()"
+        @ask-in-chat="surface.askInChat()"
+        @toggle-toolbar="showToolbar = !showToolbar"
+        @toggle-full-width="fullWidth = !fullWidth"
+        @set-view-mode="surface.setViewMode"
+        @toggle-source-mode="surface.toggleSourceMode"
+        @export-markdown="surface.exportMarkdown"
+        @jump-to-backlinks="backlinksPanel?.revealBacklinks()"
       />
+      <SpaceEditorProblem
+        v-if="doc.error.value"
+        :error="doc.error.value"
+        @discard="store.discardUnavailableEditorTab(tab.id)"
+      />
+      <div class="relative flex min-h-0 flex-1 flex-col">
+        <SpaceMarkdownMindMap
+          v-if="mindMapMounted"
+          v-show="viewMode === 'mind-map'"
+          :title="doc.title.value"
+          :active="active && viewMode === 'mind-map'"
+          :document-key="doc.editorNode.value.id"
+          :revision="editorRevision"
+          :read-markdown="surface.readEditorMarkdown"
+          :citations="mindMapCitations"
+          :resolved-wiki-links="store.resolvedTitleSet"
+          @jump-to-section="switchToDocument"
+          @open-citation-index="surface.openMindMapCitation"
+          @open-wiki-link="openMindMapWikiLink"
+          @open-space-node="openWikiLinkPeek"
+        />
+        <div
+          v-show="viewMode === 'document'"
+          ref="scrollRoot"
+          class="relative isolate z-0 min-h-0 flex-1 overflow-auto"
+          @scroll.passive="handleScroll"
+        >
+          <article
+            ref="articleHost"
+            class="relative mx-auto min-h-full w-full px-12 pt-10 pb-44 transition-[max-width] duration-200 sm:px-20"
+            :class="fullWidth ? 'max-w-5xl' : 'max-w-[780px]'"
+          >
+            <SpaceTiptapTitle
+              ref="titleField"
+              v-model="doc.title.value"
+              :disabled="readOnly"
+              :label="t('spaces.editor.markdown.title')"
+              :placeholder="titlePlaceholder"
+              @enter-body="doc.editor.value?.commands.focus('start')"
+              @blur="surface.persistDocument"
+            />
+            <SpaceTiptapTagBar
+              :node="doc.editorNode.value"
+              :disabled="readOnly"
+              @enter-body="doc.editor.value?.commands.focus('start')"
+              @focus-title="titleField?.focusEnd()"
+            />
+            <SpaceTiptapSourceEditor
+              v-if="sourceMode"
+              v-model="sourceDraft"
+              :disabled="readOnly"
+              @blur="surface.persistDocument"
+            />
+            <div v-else-if="doc.editor.value" ref="proseHost" class="relative mt-6">
+              <EditorContent
+                :editor="doc.editor.value"
+                @pointerover="handlePointerOver"
+                @pointerout="handlePointerOut"
+              />
+              <SpaceTiptapOverlays
+                :editor="doc.editor.value"
+                :writing="writing"
+                :article-host="articleHost"
+                :prose-host="proseHost"
+                :scroll-root="scrollRoot"
+                :math-target="mathTarget"
+                :drop-active="imageDrop.active.value"
+                :drop-indicator-top="imageDrop.dropIndicator.value?.lineTop ?? null"
+                @ask-in-chat="(quote) => surface.askInChat(quote)"
+                @close-math="mathTarget = null"
+                @convert-to-math="
+                  doc.editor.value && convertSelectionToInlineMath(doc.editor.value, openMath)
+                "
+              />
+            </div>
+            <SpaceDocumentBacklinks
+              ref="backlinksPanel"
+              :backlinks="nodeWikiLinks.backlinks.value"
+              :unresolved-backlinks="nodeWikiLinks.unresolvedBacklinks.value"
+            />
+          </article>
+        </div>
+        <SpaceTiptapViewportOverlays
+          v-if="viewMode === 'document'"
+          ref="viewportOverlays"
+          :editor="doc.editor.value"
+          :node-id="doc.editorNode.value.id"
+          :editable="!readOnly"
+          :writing="writing"
+          :full-width="fullWidth"
+          :source-mode="sourceMode"
+          :slash-controller="slashController"
+          :emoji-controller="emojiController"
+          :wikilink-controller="wikilinkController"
+          :citation-hover="citationHover"
+          :wikilink-popover="wikilinkPopover"
+          :headings="doc.headings.value"
+          :active-heading-id="doc.activeHeadingId.value"
+          @open-citation="doc.openGroundedCitation"
+          @peek-wikilink="openWikiLinkPeek"
+          @flush-save="void doc.persist()"
+          @reveal-heading="doc.revealHeading"
+        />
+      </div>
     </SpaceDocumentSource>
   </section>
 </template>

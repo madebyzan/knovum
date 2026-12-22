@@ -13,10 +13,10 @@ import {
   normalizeSplitRatio,
   normalizeSplitSide,
 } from "../../../../shared/rich-content/markdown/editorial-split";
+import UiImageLightbox from "../../../../shared/rich-content/UiImageLightbox.vue";
 import { chooseSpaceTiptapImages } from "../../rich-text/tiptap-images";
 import { unwrapEditorialSplit } from "../tiptap-image-layout-actions";
 import SpaceTiptapEditorialSplitBar from "./SpaceTiptapEditorialSplitBar.vue";
-import SpaceTiptapImageLightbox from "./SpaceTiptapImageLightbox.vue";
 
 const props = defineProps<NodeViewProps>();
 const { t } = useI18n();
@@ -178,11 +178,6 @@ onBeforeUnmount(stopSplitResize);
       <NodeViewContent class="ui-editorial-split-prose min-w-0" />
     </div>
 
-    <SpaceTiptapImageLightbox
-      :open="lightboxOpen"
-      :src="resolvedSrc"
-      :caption="alt"
-      @close="lightboxOpen = false"
-    />
+    <UiImageLightbox :open="lightboxOpen" :src="resolvedSrc" :caption="alt" @close="lightboxOpen = false" />
   </NodeViewWrapper>
 </template>

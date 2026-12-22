@@ -42,7 +42,7 @@ function createLightboxDom(theme: "light" | "dark") {
 }
 
 /**
- * Opens the shared fullscreen vector Mermaid lightbox matching `SpaceTiptapImageLightbox`
+ * Opens the shared fullscreen vector Mermaid lightbox matching `UiImageLightbox`
  * visuals and controls (`ZoomOut | % | ZoomIn | Close`, wheel zoom, drag pan, Esc).
  */
 export function openMermaidLightbox(options: MermaidLightboxOptions): () => void {

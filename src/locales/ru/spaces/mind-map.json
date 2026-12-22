@@ -1,0 +1,31 @@
+{
+  "viewToggle": {
+    "label": "Режим просмотра редактора",
+    "document": "Документ",
+    "mindMap": "Интеллект-карта"
+  },
+  "actions": {
+    "jumpToSection": "Перейти к разделу",
+    "focusBranch": "Центрировать на ветви"
+  },
+  "inspector": {
+    "emptyBranch": "В этой ветви пока нет содержимого."
+  },
+  "hud": {
+    "layoutLabel": "Макет карты",
+    "themeLabel": "Стиль карты",
+    "layout": {
+      "twoSided": "Двусторонняя",
+      "tree": "Дерево"
+    },
+    "theme": {
+      "minimal": "Минимализм",
+      "cards": "Карточки",
+      "classic": "Классика"
+    },
+    "expandAll": "Развернуть всё",
+    "collapseOverview": "Свернуть до обзора",
+    "fitView": "Вписать в окно",
+    "exportSvg": "Экспорт SVG"
+  }
+}

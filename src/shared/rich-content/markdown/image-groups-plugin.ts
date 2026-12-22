@@ -9,7 +9,7 @@ import {
   type ImageGroupLayout,
   type LightboxImage,
 } from "./image-group-layout";
-import { isVideoMediaUrl, parsePendingMediaDirective } from "./media";
+import { isAudioMediaUrl, isVideoMediaUrl, parsePendingMediaDirective } from "./media";
 
 function findDirectiveEndLine(
   state: StateBlock,
@@ -80,7 +80,7 @@ function isParagraphTriple(tokens: StateCore["tokens"], openIndex: number): bool
 function toImageItem(child: InlineChild): LightboxImage | null {
   const raw = child.attrGet("src");
   const src = raw === null ? "" : String(raw);
-  if (!src || isVideoMediaUrl(src) || parsePendingMediaDirective(src)) return null;
+  if (!src || isVideoMediaUrl(src) || isAudioMediaUrl(src) || parsePendingMediaDirective(src)) return null;
   return { src, caption: child.content ?? "" };
 }
 

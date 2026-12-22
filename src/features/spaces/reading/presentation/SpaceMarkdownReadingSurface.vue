@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
+import {
+  computed,
+  inject,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useDocumentTheme } from "../../../../shared/dom/use-document-theme";
@@ -9,17 +18,14 @@ import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
 import UiOutlineRail, { type UiOutlineItem } from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import SpaceCitationPreview from "../../canvas/host/citations/SpaceCitationPreview.vue";
+import SpaceMarkdownMindMap from "../../mind-map/presentation/SpaceMarkdownMindMap.vue";
+import SpaceMindMapViewToggle from "../../mind-map/presentation/SpaceMindMapViewToggle.vue";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
+import type { MindMapViewMode } from "../../model/mind-map/document";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceMarkdownPayload, SpaceNotePayload } from "../../model/nodes/node-payload";
 import type { ReaderViewState } from "../../model/reading/reader-navigation-snapshot";
 import { canvasTextHtml } from "../../rich-text/canvas-text-html";
-import { openSpaceNode } from "../../session/canvas/selection-actions";
-import {
-  buildSourceReaderLocator,
-  classifyReadableSource,
-  defaultSourceLocation,
-} from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
 import { applyProseCitationHighlight } from "../citation-highlight";
 import { extractMarkdownHeadings, extractTiptapHeadings } from "../outline-headings";
@@ -28,6 +34,7 @@ import { SOURCE_READER_NAVIGATE_KEY } from "./source-reader-navigation";
 import SpaceMarkdownArticleHeader from "./SpaceMarkdownArticleHeader.vue";
 import SpaceReaderProseToolbar from "./SpaceReaderProseToolbar.vue";
 import { useDomBlockFind } from "./use-dom-block-find";
+import { useMarkdownReadingLinks } from "./use-markdown-reading-links";
 import { useReaderActiveAnchor } from "./use-reader-active-anchor";
 import { useReaderTypography } from "./use-reader-typography";
 import { useReadingCitations } from "./use-reading-citations";
@@ -64,6 +71,22 @@ const noteHtml = computed(() =>
 const isEmpty = computed(() =>
   props.node.data.kind === "markdown" ? !props.node.data.text.trim() : !props.node.data.plainText.trim(),
 );
+const canShowMindMap = computed(() => isMarkdown.value && !isEmpty.value);
+const viewMode = shallowRef<MindMapViewMode>("document");
+const mindMapMounted = shallowRef(false);
+const setViewMode = (mode: MindMapViewMode) => {
+  if (mode === "mind-map") {
+    find.reset();
+    mindMapMounted.value = true;
+  }
+  viewMode.value = mode;
+};
+const jumpFromMindMap = async (index?: number) => {
+  viewMode.value = "document";
+  if (index === undefined) return;
+  await nextTick();
+  requestAnimationFrame(() => scrollToHeading(String(index)));
+};
 const showInlineTitle = computed(() => {
   const title = props.node.data.title.trim().toLowerCase();
   if (!title) return false;
@@ -103,56 +126,16 @@ function scrollToHeading(id: string) {
   const el = proseRef.value?.querySelectorAll<HTMLElement>("h1, h2, h3, h4").item(Number(id));
   outlineAnchor.scrollTo(id, el);
 }
-function onProseClick(event: MouseEvent) {
-  const link =
-    event.target instanceof Element
-      ? event.target.closest<HTMLAnchorElement>("a.ui-toc-link[href^='#']")
-      : null;
-  if (!link || !proseRef.value) return;
-  event.preventDefault();
-  const targetId = decodeURIComponent(link.getAttribute("href")?.slice(1) ?? "");
-  const headings = proseRef.value.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6");
-  const target = Array.from(headings).find((el) => el.id === targetId);
-  target?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-function openResolvedWikiLink(target: SpaceCanvasNode | undefined) {
-  if (!target) return;
-  if (navigateReader) {
-    navigateReader(target);
-    return;
-  }
-  if (classifyReadableSource(target.data)) {
-    store.openSource({
-      nodeId: target.id,
-      nodeTitle: target.data.title,
-      locator: buildSourceReaderLocator(target.data, defaultSourceLocation(target.data)),
-    });
-    return;
-  }
-  void openSpaceNode(target);
-}
-function openWikiLinkByTitle(targetTitle: string) {
-  openResolvedWikiLink(store.uniqueNodeByTitleNorm.get(targetTitle.trim().toLowerCase()));
-}
-function noteWikiLinkNode(el: Element) {
-  const targetNodeId = el.getAttribute("data-target-node-id");
-  const targetTitle = el.getAttribute("data-target-title") ?? "";
-  return targetNodeId
-    ? store.nodeById.get(targetNodeId)
-    : store.uniqueNodeByTitleNorm.get(targetTitle.trim().toLowerCase());
-}
-function onNoteBodyClick(event: MouseEvent) {
-  if (globalThis.getSelection()?.toString()) return;
-  const el = event.target instanceof Element ? event.target.closest("[data-type='wiki-link']") : null;
-  if (el) openResolvedWikiLink(noteWikiLinkNode(el));
-}
-function onNoteBodyKeyDown(event: KeyboardEvent) {
-  if (event.key !== "Enter" && event.key !== " ") return;
-  const el = event.target instanceof Element ? event.target.closest("[data-type='wiki-link']") : null;
-  if (!el) return;
-  event.preventDefault();
-  openResolvedWikiLink(noteWikiLinkNode(el));
-}
+const {
+  handleProseClick,
+  openWikiLinkByTitle,
+  openSpaceNodeById,
+  handleNoteBodyClick,
+  handleNoteBodyKeyDown,
+} = useMarkdownReadingLinks({
+  proseRef,
+  navigateReader,
+});
 async function scrollToTargetPassage() {
   await nextTick();
   if (props.viewState?.kind === "prose" && scrollerRef.value) {
@@ -180,7 +163,10 @@ watch(
 );
 watch(
   () => props.node.id,
-  () => find.reset(),
+  () => {
+    find.reset();
+    if (!canShowMindMap.value) viewMode.value = "document";
+  },
 );
 watch(
   () =>
@@ -202,11 +188,34 @@ watch(
   <div
     class="flex h-full min-h-0 flex-col bg-surface-raised outline-none"
     tabindex="-1"
-    @keydown="find.onKeyDown"
+    @keydown="viewMode === 'document' && find.onKeyDown($event)"
   >
-    <SpaceReaderProseToolbar :find="find" :typography="typography" />
+    <SpaceReaderProseToolbar :find="find" :typography="typography" :show-controls="viewMode === 'document'">
+      <template v-if="canShowMindMap" #leading>
+        <SpaceMindMapViewToggle :view-mode="viewMode" @select="setViewMode" />
+      </template>
+    </SpaceReaderProseToolbar>
     <div class="relative flex min-h-0 flex-1 overflow-hidden">
-      <div ref="scroller" class="min-h-0 flex-1 overflow-y-auto bg-surface-raised pt-8 pr-14 pb-16 pl-10">
+      <SpaceMarkdownMindMap
+        v-if="mindMapMounted && canShowMindMap"
+        v-show="viewMode === 'mind-map'"
+        :title="node.data.title"
+        :active="viewMode === 'mind-map'"
+        :document-key="node.id"
+        :revision="markdownText"
+        :read-markdown="() => markdownText"
+        :citations="readingCitations.citationMap.value"
+        :resolved-wiki-links="store.resolvedTitleSet"
+        @jump-to-section="jumpFromMindMap"
+        @open-citation-index="readingCitations.openCitationIndex"
+        @open-wiki-link="openWikiLinkByTitle"
+        @open-space-node="openSpaceNodeById"
+      />
+      <div
+        v-show="viewMode === 'document'"
+        ref="scroller"
+        class="min-h-0 flex-1 overflow-y-auto bg-surface-raised pt-8 pr-14 pb-16 pl-10"
+      >
         <article class="mx-auto max-w-[66ch]">
           <h1
             v-if="showInlineTitle"
@@ -222,7 +231,7 @@ watch(
             data-reader-prose
             class="reader-prose select-text"
             :style="typography.proseStyle.value"
-            @click="onProseClick"
+            @click="handleProseClick"
             @pointerover="readingCitations.hover.onBodyPointerOver"
             @pointerout="readingCitations.hover.onBodyPointerOut"
           >
@@ -237,7 +246,7 @@ watch(
               @wikilink="openWikiLinkByTitle"
             />
             <!-- sanitized with DOMPurify in canvasTextHtml -->
-            <div v-else v-html="noteHtml" @click="onNoteBodyClick" @keydown="onNoteBodyKeyDown" />
+            <div v-else v-html="noteHtml" @click="handleNoteBodyClick" @keydown="handleNoteBodyKeyDown" />
           </div>
           <p
             v-else
@@ -248,8 +257,9 @@ watch(
           </p>
         </article>
       </div>
-      <UiScrollEdgeFade surface="raised" />
+      <UiScrollEdgeFade v-if="viewMode === 'document'" surface="raised" />
       <UiOutlineRail
+        v-if="viewMode === 'document'"
         :items="outlineItems"
         :active-id="outlineAnchor.activeId.value"
         :label="t('spaces.inspector.reader.outline')"

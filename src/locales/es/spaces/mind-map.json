@@ -1,0 +1,31 @@
+{
+  "viewToggle": {
+    "label": "Modo de vista del editor",
+    "document": "Documento",
+    "mindMap": "Mapa mental"
+  },
+  "actions": {
+    "jumpToSection": "Ir a la sección",
+    "focusBranch": "Centrar en la rama"
+  },
+  "inspector": {
+    "emptyBranch": "Aún no hay contenido en esta rama."
+  },
+  "hud": {
+    "layoutLabel": "Diseño del mapa",
+    "themeLabel": "Estilo del mapa",
+    "layout": {
+      "twoSided": "Equilibrado",
+      "tree": "Árbol lógico"
+    },
+    "theme": {
+      "minimal": "Minimalista",
+      "cards": "Tarjetas",
+      "classic": "Clásico"
+    },
+    "expandAll": "Expandir todo",
+    "collapseOverview": "Contraer al resumen",
+    "fitView": "Ajustar a la vista",
+    "exportSvg": "Exportar SVG"
+  }
+}

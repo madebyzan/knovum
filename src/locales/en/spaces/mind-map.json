@@ -1,0 +1,31 @@
+{
+  "viewToggle": {
+    "label": "Editor view mode",
+    "document": "Document",
+    "mindMap": "Mind Map"
+  },
+  "actions": {
+    "jumpToSection": "Jump to section",
+    "focusBranch": "Center on branch"
+  },
+  "inspector": {
+    "emptyBranch": "No details under this branch yet."
+  },
+  "hud": {
+    "layoutLabel": "Mind map layout",
+    "themeLabel": "Mind map style",
+    "layout": {
+      "twoSided": "Balanced",
+      "tree": "Logic tree"
+    },
+    "theme": {
+      "minimal": "Minimal",
+      "cards": "Cards",
+      "classic": "Classic"
+    },
+    "expandAll": "Expand all branches",
+    "collapseOverview": "Collapse to overview",
+    "fitView": "Fit to view",
+    "exportSvg": "Export SVG"
+  }
+}

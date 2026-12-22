@@ -12,6 +12,7 @@ import {
   type ImageGroupLayout,
   type LightboxImage,
 } from "../../../../shared/rich-content/markdown/image-group-layout";
+import UiImageLightbox from "../../../../shared/rich-content/UiImageLightbox.vue";
 import { chooseSpaceTiptapImages } from "../../rich-text/tiptap-images";
 import {
   removeGroupImage,
@@ -23,7 +24,6 @@ import { appendImagesIntoGroup, convertImageToEditorialSplit } from "../tiptap-i
 import SpaceTiptapImageCompare from "./SpaceTiptapImageCompare.vue";
 import SpaceTiptapImageGroupBar from "./SpaceTiptapImageGroupBar.vue";
 import SpaceTiptapImageGroupTile from "./SpaceTiptapImageGroupTile.vue";
-import SpaceTiptapImageLightbox from "./SpaceTiptapImageLightbox.vue";
 import { useImageGroupDrag } from "./use-image-group-drag";
 
 const props = defineProps<NodeViewProps>();
@@ -159,7 +159,7 @@ function handleToggleFit() {
       />
     </div>
 
-    <SpaceTiptapImageLightbox
+    <UiImageLightbox
       :open="lightboxOpen"
       :images="lightboxItems"
       :initial-index="lightboxIndex"
