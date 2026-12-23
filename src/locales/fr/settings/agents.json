@@ -1,6 +1,6 @@
 {
-  "title": "Agents de bureau",
-  "description": "Utilisez les agents AI pris en charge déjà installés et connectés sur cet ordinateur. Les agents activés s'exécutent avec leurs outils disponibles, leurs serveurs MCP et leurs compétences sans confirmation par action.",
+  "title": "Agents IA",
+  "description": "Gérez les règles d’approbation et les capacités de l’agent intégré et des agents externes installés localement.",
   "check": "Vérifier les agents",
   "enable": "Activer",
   "disable": "Désactiver",
@@ -57,7 +57,7 @@
     "description": "Propulsé par votre modèle de discussion avec outils et accès à l’espace."
   },
   "external": {
-    "title": "Agents de bureau",
+    "title": "Agents externes",
     "description": "Réutilisez des agents IA déjà installés et connectés (sans clé API)."
   },
   "approvalPrompt": {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ShieldAlert, ShieldCheck, Terminal } from "@lucide/vue";
+import { Check, Film, Image as ImageIcon, ShieldAlert, ShieldCheck, Terminal } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -10,9 +10,9 @@ import type { ExternalAgentInstallation } from "../../../../shared/contracts/gen
 import type { ExternalAgentSettings } from "../../../../shared/contracts/generated/ai/ExternalAgentSettings";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import type { ExternalAgentPolicyPatch } from "../../ai/execution-settings";
+import { buildApprovalModeOptions } from "../approval-options";
 import AgentConnectionHelp from "./AgentConnectionHelp.vue";
 
 const props = defineProps<{
@@ -49,24 +49,7 @@ const statusMessageKey = computed(() => {
 });
 
 const sandboxStatus = computed(() => props.installation?.sandboxStatus);
-
-const approvalModeOptions = computed(() => [
-  {
-    value: "read_only",
-    label: t("settings.agents.policy.permissions.readOnly"),
-    description: t("settings.agents.policy.permissions.readOnlyDesc"),
-  },
-  {
-    value: "workspace_auto",
-    label: t("settings.agents.policy.permissions.workspaceAuto"),
-    description: t("settings.agents.policy.permissions.workspaceAutoDesc"),
-  },
-  {
-    value: "full_access",
-    label: t("settings.agents.policy.permissions.fullAccess"),
-    description: t("settings.agents.policy.permissions.fullAccessDesc"),
-  },
-]);
+const approvalModeOptions = computed(() => [...buildApprovalModeOptions(t)]);
 
 const currentApprovalMode = computed<AgentApprovalMode>(
   () => props.configured?.approvalMode ?? "workspace_auto",
@@ -75,33 +58,40 @@ const declaredDeliverables = computed<readonly ArtifactDeliverable[]>(
   () => props.configured?.deliverables ?? [],
 );
 
-function toggleDeliverable(deliverable: ArtifactDeliverable, checked: boolean) {
+const deliverableChoices = computed(() => [
+  { value: "image" as const, label: t("settings.ai.models.kinds.image"), icon: ImageIcon },
+  { value: "video" as const, label: t("settings.ai.models.kinds.video"), icon: Film },
+]);
+
+function toggleDeliverable(deliverable: ArtifactDeliverable) {
   const next = new Set(declaredDeliverables.value);
-  if (checked) next.add(deliverable);
-  else next.delete(deliverable);
+  if (next.has(deliverable)) next.delete(deliverable);
+  else next.add(deliverable);
   emit("updatePolicy", { deliverables: [...next] });
 }
 </script>
 
 <template>
-  <div class="space-y-3 px-4 py-3">
-    <div class="flex items-center justify-between gap-4">
-      <div class="flex min-w-0 items-center gap-2">
-        <Terminal class="size-3.5 shrink-0 text-fg-secondary" />
-        <span class="truncate text-label font-medium text-fg-primary">{{ agent.displayName }}</span>
+  <div>
+    <div class="flex items-center justify-between gap-4 px-4 py-3">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <Terminal class="size-4 shrink-0 text-fg-secondary" />
+        <span class="truncate text-body-lg font-medium text-fg-primary">{{ agent.displayName }}</span>
         <UiBadge
-          v-if="sandboxStatus?.status === 'enforced'"
-          variant="success"
+          v-if="enabled && sandboxStatus?.status === 'enforced'"
+          variant="neutral"
           size="sm"
+          class="gap-1 border border-stroke-divider"
           data-testid="agent-sandbox-enforced"
         >
-          <ShieldCheck class="size-3" />
+          <ShieldCheck class="size-3 text-fg-success" />
           {{ t("settings.agents.sandbox.enforced", { backend: sandboxStatus.backend }) }}
         </UiBadge>
         <UiBadge
           v-else-if="sandboxStatus?.status === 'unavailable'"
           variant="danger"
           size="sm"
+          class="gap-1"
           :title="sandboxStatus.reason"
           data-testid="agent-sandbox-unavailable"
         >
@@ -127,12 +117,14 @@ function toggleDeliverable(deliverable: ArtifactDeliverable, checked: boolean) {
 
     <div
       v-if="enabled"
-      class="grid gap-3 rounded-lg border border-stroke-divider bg-surface-panel/70 p-3 text-caption"
+      class="divide-y divide-stroke-divider border-t border-stroke-divider bg-surface-panel/60 pr-4 pl-10"
     >
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="min-w-0">
-          <p class="font-medium text-fg-primary">{{ t("settings.agents.policy.permissions.label") }}</p>
-          <p class="text-caption-sm text-fg-tertiary">
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5">
+        <div class="min-w-40 flex-1">
+          <p class="text-label font-medium text-fg-primary">
+            {{ t("settings.agents.policy.permissions.label") }}
+          </p>
+          <p class="mt-0.5 text-caption-sm text-fg-secondary">
             {{ t("settings.agents.policy.permissions.description") }}
           </p>
         </div>
@@ -140,34 +132,48 @@ function toggleDeliverable(deliverable: ArtifactDeliverable, checked: boolean) {
           :model-value="currentApprovalMode"
           :label="t('settings.agents.policy.permissions.label')"
           :options="approvalModeOptions"
-          class="w-48"
+          class="w-44 shrink-0"
           size="sm"
           @update:model-value="emit('updatePolicy', { approvalMode: $event as AgentApprovalMode })"
         />
       </div>
 
-      <div class="space-y-1.5 border-t border-stroke-divider pt-2.5">
-        <p class="font-medium text-fg-primary">{{ t("settings.agents.policy.deliverables.label") }}</p>
-        <p class="text-caption-sm text-fg-tertiary">
-          {{ t("settings.agents.policy.deliverables.description") }}
-        </p>
-        <div class="flex flex-wrap items-center gap-4 pt-1">
-          <label class="flex cursor-pointer items-center gap-2 text-fg-secondary">
-            <UiCheckbox
-              :model-value="declaredDeliverables.includes('image')"
-              :label="t('settings.ai.models.kinds.image')"
-              @update:model-value="toggleDeliverable('image', $event)"
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5">
+        <div class="min-w-40 flex-1">
+          <p class="text-label font-medium text-fg-primary">
+            {{ t("settings.agents.policy.deliverables.label") }}
+          </p>
+          <p class="mt-0.5 text-caption-sm text-fg-secondary">
+            {{ t("settings.agents.policy.deliverables.description") }}
+          </p>
+        </div>
+        <div
+          class="flex shrink-0 items-center gap-1.5"
+          role="group"
+          :aria-label="t('settings.agents.policy.deliverables.label')"
+        >
+          <button
+            v-for="item in deliverableChoices"
+            :key="item.value"
+            type="button"
+            role="checkbox"
+            :aria-checked="declaredDeliverables.includes(item.value)"
+            class="inline-flex h-7 items-center gap-1.5 rounded-control border px-2.5 text-caption font-medium transition-colors duration-120 ease-standard focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stroke-focus"
+            :class="
+              declaredDeliverables.includes(item.value)
+                ? 'border-stroke-accent bg-surface-accent-subtle text-fg-accent'
+                : 'border-stroke-default bg-surface-raised text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
+            "
+            @click="toggleDeliverable(item.value)"
+          >
+            <component :is="item.icon" class="size-3.5 shrink-0" />
+            <span>{{ item.label }}</span>
+            <Check
+              v-if="declaredDeliverables.includes(item.value)"
+              class="size-3 shrink-0"
+              :stroke-width="2.2"
             />
-            <span>{{ t("settings.ai.models.kinds.image") }}</span>
-          </label>
-          <label class="flex cursor-pointer items-center gap-2 text-fg-secondary">
-            <UiCheckbox
-              :model-value="declaredDeliverables.includes('video')"
-              :label="t('settings.ai.models.kinds.video')"
-              @update:model-value="toggleDeliverable('video', $event)"
-            />
-            <span>{{ t("settings.ai.models.kinds.video") }}</span>
-          </label>
+          </button>
         </div>
       </div>
     </div>

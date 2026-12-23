@@ -1,6 +1,6 @@
 {
-  "title": "Desktop-Agenten",
-  "description": "Verwenden Sie unterstützte AI-Agenten, die bereits auf diesem Computer installiert und angemeldet sind. Aktivierte Agenten werden mit ihren verfügbaren Tools, MCP-Servern und Fähigkeiten ohne Bestätigung pro Aktion ausgeführt.",
+  "title": "AI-Agenten",
+  "description": "Verwalten Sie Freigaberegeln und Fähigkeiten für den integrierten Agenten sowie lokal installierte externe Agenten.",
   "check": "Überprüfen Sie die Agenten",
   "enable": "Aktivieren",
   "disable": "Deaktivieren",
@@ -57,8 +57,8 @@
     "description": "Angetrieben durch dein konfiguriertes Chat-Modell mit Werkzeugen und Space-Kontext."
   },
   "external": {
-    "title": "Externe Desktop-Agents",
-    "description": "Nutze bereits installierte und angemeldete AI-Agents (ohne eigenen API-Schlüssel)."
+    "title": "Externe Agenten",
+    "description": "Nutzen Sie bereits installierte und angemeldete AI-Agents (ohne eigenen API-Schlüssel)."
   },
   "approvalPrompt": {
     "title": "{agent} bittet um Freigabe",

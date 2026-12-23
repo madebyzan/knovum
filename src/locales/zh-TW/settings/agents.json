@@ -1,6 +1,6 @@
 {
-  "title": "桌面 Agent",
-  "description": "使用這台電腦上已安裝並登入的 AI Agent。啟用後，Agent 可直接使用其工具、MCP 服務與 Skills，不再逐項請求確認。",
+  "title": "AI Agent",
+  "description": "管理 Knovum 內建 Agent 與本機已安裝的外部 Agent，設定權限模式與能力聲明。",
   "check": "檢查 Agent",
   "enable": "啟用",
   "disable": "停用",
@@ -39,7 +39,7 @@
   "policy": {
     "permissions": {
       "label": "權限模式",
-      "description": "控制此智慧體在寫入檔案或執行指令前何時要求確認。",
+      "description": "控制此 Agent 在修改檔案或執行指令前何時要求確認。",
       "readOnly": "僅唯讀",
       "readOnlyDesc": "任何修改、寫入或指令執行前皆先詢問確認。",
       "workspaceAuto": "空間內自動",
@@ -49,20 +49,20 @@
     },
     "deliverables": {
       "label": "媒體產物交付",
-      "description": "若此智慧體具備圖片或影片生成工具/MCP，勾選後即可在對應槽位中選擇。"
+      "description": "若此 Agent 具備圖片或影片生成工具/MCP，啟用後即可在對應槽位中選擇。"
     }
   },
   "builtin": {
-    "title": "Knovum 內建智慧體",
+    "title": "Knovum 內建 Agent",
     "description": "使用已設定的工具呼叫對話模型，由 Knovum 原生工具與空間脈絡驅動。"
   },
   "external": {
-    "title": "外部桌面智慧體",
-    "description": "沿用本機已安裝並登入會員的 AI 智慧體（無需額外設定 API Key）。"
+    "title": "外部 Agent",
+    "description": "沿用本機已安裝並登入的 AI Agent（無需額外設定 API Key）。"
   },
   "approvalPrompt": {
     "title": "{agent} 請求操作確認",
-    "description": "請確認是否允許此智慧體執行本次操作。",
+    "description": "請確認是否允許此 Agent 執行本次操作。",
     "allowOnce": "本次允許",
     "reject": "拒絕"
   }

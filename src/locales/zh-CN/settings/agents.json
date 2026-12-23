@@ -1,6 +1,6 @@
 {
-  "title": "桌面 Agent",
-  "description": "使用这台电脑上已安装并登录的 AI Agent。启用后，Agent 可直接使用其工具、MCP 服务与 Skills，不再逐项请求确认。",
+  "title": "AI Agent",
+  "description": "管理 Knovum 内置 Agent 与本机已安装的外部 Agent，配置权限模式与能力声明。",
   "check": "检查 Agent",
   "enable": "启用",
   "disable": "停用",
@@ -39,7 +39,7 @@
   "policy": {
     "permissions": {
       "label": "权限模式",
-      "description": "控制该智能体在写入文件或执行命令前何时请求确认。",
+      "description": "控制该 Agent 在修改文件或执行命令前何时请求确认。",
       "readOnly": "仅只读",
       "readOnlyDesc": "任何修改、写入或命令执行前都先询问确认。",
       "workspaceAuto": "空间内自动",
@@ -49,20 +49,20 @@
     },
     "deliverables": {
       "label": "媒体产物交付",
-      "description": "若该智能体具备生图或生视频工具/MCP，勾选后可在图片或视频创作槽位中选择它。"
+      "description": "若该 Agent 具备生图或生视频工具/MCP，启用后可在图像或视频创作槽位中选择它。"
     }
   },
   "builtin": {
-    "title": "Knovum 内置智能体",
+    "title": "Knovum 内置 Agent",
     "description": "使用已配置的工具调用对话模型，由 Knovum 原生工具与空间上下文驱动。"
   },
   "external": {
-    "title": "外部桌面智能体",
-    "description": "复用本机已安装并登录会员的 AI 智能体（无需额外配置 API Key）。"
+    "title": "外部 Agent",
+    "description": "复用本机已安装并登录的 AI Agent（无需额外配置 API Key）。"
   },
   "approvalPrompt": {
     "title": "{agent} 请求操作确认",
-    "description": "请确认是否允许该智能体执行本次操作。",
+    "description": "请确认是否允许该 Agent 执行本次操作。",
     "allowOnce": "本次允许",
     "reject": "拒绝"
   }

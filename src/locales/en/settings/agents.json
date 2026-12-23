@@ -1,6 +1,6 @@
 {
-  "title": "Desktop Agents",
-  "description": "Use supported AI agents already installed and signed in on this computer. Enabled agents run with their available tools, MCP servers, and skills without per-action confirmation.",
+  "title": "AI Agents",
+  "description": "Manage approval policies and capabilities for the built-in Agent and locally installed external agents.",
   "check": "Check Agents",
   "enable": "Enable",
   "disable": "Disable",
@@ -57,7 +57,7 @@
     "description": "Powered by your configured chat model with tools and Knovum space access."
   },
   "external": {
-    "title": "Desktop Agents",
+    "title": "External Agents",
     "description": "Reuse AI agents installed and signed in on this computer (no API key required)."
   },
   "approvalPrompt": {

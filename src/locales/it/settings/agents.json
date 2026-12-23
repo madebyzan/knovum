@@ -1,6 +1,6 @@
 {
-  "title": "Agenti desktop",
-  "description": "Utilizza gli agenti AI supportati già installati e registrati su questo computer. Gli agenti abilitati funzionano con gli strumenti disponibili, i server MCP e le competenze senza conferma per azione.",
+  "title": "Agenti IA",
+  "description": "Gestisci le policy di approvazione e le capacità dell’agente integrato e degli agenti esterni installati in locale.",
   "check": "Verifica agenti",
   "enable": "Abilita",
   "disable": "Disabilita",
@@ -57,7 +57,7 @@
     "description": "Basato sul modello chat configurato con strumenti e accesso allo spazio."
   },
   "external": {
-    "title": "Agenti desktop",
+    "title": "Agenti esterni",
     "description": "Riutilizza gli agenti AI installati e connessi su questo computer (senza chiave API)."
   },
   "approvalPrompt": {

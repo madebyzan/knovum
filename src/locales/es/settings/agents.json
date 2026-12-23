@@ -1,6 +1,6 @@
 {
-  "title": "Agentes de escritorio",
-  "description": "Utilice agentes AI compatibles que ya estén instalados e iniciados sesión en esta computadora. Los agentes habilitados se ejecutan con sus herramientas disponibles, servidores MCP y habilidades sin confirmación por acción.",
+  "title": "Agentes IA",
+  "description": "Administra políticas de aprobación y capacidades para el agente integrado y los agentes externos instalados localmente.",
   "check": "Comprobar agentes",
   "enable": "Habilitar",
   "disable": "Desactivar",
@@ -57,7 +57,7 @@
     "description": "Impulsado por tu modelo de chat con herramientas y acceso al espacio."
   },
   "external": {
-    "title": "Agentes de escritorio",
+    "title": "Agentes externos",
     "description": "Reutiliza agentes de IA instalados con tu suscripción actual (sin clave API)."
   },
   "approvalPrompt": {

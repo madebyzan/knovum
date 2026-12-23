@@ -21,7 +21,9 @@ import {
   updateExternalAgent,
   type ExternalAgentPolicyPatch,
 } from "../ai/execution-settings";
+import PreferenceField from "../presentation/PreferenceField.vue";
 import SettingsLoadFailure from "../presentation/SettingsLoadFailure.vue";
+import { buildApprovalModeOptions } from "./approval-options";
 import ExternalAgentsSettingsAction from "./ExternalAgentsSettingsAction.vue";
 import ExternalAgentAvailability from "./presentation/ExternalAgentAvailability.vue";
 
@@ -48,23 +50,7 @@ const failure = computed(() =>
       : undefined,
 );
 
-const approvalModeOptions = computed(() => [
-  {
-    value: "read_only",
-    label: t("settings.agents.policy.permissions.readOnly"),
-    description: t("settings.agents.policy.permissions.readOnlyDesc"),
-  },
-  {
-    value: "workspace_auto",
-    label: t("settings.agents.policy.permissions.workspaceAuto"),
-    description: t("settings.agents.policy.permissions.workspaceAutoDesc"),
-  },
-  {
-    value: "full_access",
-    label: t("settings.agents.policy.permissions.fullAccess"),
-    description: t("settings.agents.policy.permissions.fullAccessDesc"),
-  },
-]);
+const approvalModeOptions = computed(() => buildApprovalModeOptions(t));
 
 function findInstallation(kind: ExternalAgentKind) {
   return installations.value.find((agentInstallation) => agentInstallation.kind === kind);
@@ -148,38 +134,27 @@ onMounted(load);
       :class="(!ready || saving) && 'pointer-events-none opacity-60'"
       :inert="!ready || saving"
     >
-      <p class="max-w-2xl text-body text-fg-secondary">
-        {{ t("settings.agents.description") }}
-      </p>
-
       <UiSettingsSection
         id="settings-builtin-agent"
         tabindex="-1"
         :title="t('settings.agents.builtin.title')"
         :description="t('settings.agents.builtin.description')"
       >
-        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div class="flex min-w-0 items-center gap-2.5">
-            <Bot class="size-4 shrink-0 text-fg-accent" />
-            <div class="min-w-0">
-              <p class="text-label font-medium text-fg-primary">
-                {{ t("settings.agents.policy.permissions.label") }}
-              </p>
-              <p class="text-caption-sm text-fg-tertiary">
-                {{ t("settings.agents.policy.permissions.description") }}
-              </p>
-            </div>
-          </div>
+        <PreferenceField
+          :icon="Bot"
+          :label="t('settings.agents.policy.permissions.label')"
+          :description="t('settings.agents.policy.permissions.description')"
+        >
           <UiSelect
             :model-value="settings.builtinAgent.approvalMode"
             :label="t('settings.agents.policy.permissions.label')"
-            :options="approvalModeOptions"
-            class="w-48"
+            :options="[...approvalModeOptions]"
+            class="w-44"
             size="sm"
             data-testid="builtin-agent-approval-mode"
             @update:model-value="updateBuiltinApproval"
           />
-        </div>
+        </PreferenceField>
       </UiSettingsSection>
 
       <UiSettingsSection
