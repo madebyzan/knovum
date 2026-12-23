@@ -16,6 +16,8 @@ const providers: ProviderDescriptor[] = [
   {
     id: "openai",
     displayName: "OpenAI",
+    logoUrl: null,
+    logoMonochrome: true,
     defaultBaseUrl: "https://api.openai.com/v1",
     endpointPresets: [],
     supportedModelKinds: ["chat"],
@@ -26,6 +28,8 @@ const providers: ProviderDescriptor[] = [
   {
     id: "anthropic",
     displayName: "Anthropic",
+    logoUrl: null,
+    logoMonochrome: true,
     defaultBaseUrl: "https://api.anthropic.com",
     endpointPresets: [
       { id: "standard", label: "Standard", baseUrl: "https://api.anthropic.com/" },

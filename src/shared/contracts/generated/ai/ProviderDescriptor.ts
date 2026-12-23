@@ -4,4 +4,4 @@ import type { ModelKind } from "./ModelKind";
 import type { ProviderEndpointPreset } from "./ProviderEndpointPreset";
 import type { ProviderId } from "./ProviderId";
 
-export type ProviderDescriptor = { id: ProviderId, displayName: string, defaultBaseUrl: string, endpointPresets: Array<ProviderEndpointPreset>, supportedModelKinds: Array<ModelKind>, chatProtocol: ChatModelProtocol | null, isLocal: boolean, supportsModelListing: boolean, };
+export type ProviderDescriptor = { id: ProviderId, displayName: string, logoUrl: string | null, logoMonochrome: boolean, defaultBaseUrl: string, endpointPresets: Array<ProviderEndpointPreset>, supportedModelKinds: Array<ModelKind>, chatProtocol: ChatModelProtocol | null, isLocal: boolean, supportsModelListing: boolean, };

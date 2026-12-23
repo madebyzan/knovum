@@ -3,7 +3,7 @@ mod commands;
 
 use std::sync::Arc;
 
-use knovum_ai::{AiHostHooks, AiRuntime, BoundedImageFetcher, EventSink, PublicMediaHost};
+use knovum_ai::{AiHostHooks, AiRuntime, EventSink, PublicMediaHost};
 use knovum_foundation::app_error::{AppError, AppResult};
 use tauri::{ipc::Channel, plugin::TauriPlugin, AppHandle, Manager, Runtime, Wry};
 
@@ -22,22 +22,6 @@ impl PublicMediaHost for HostPublicMedia {
 
     async fn upload_media(&self, bytes: Vec<u8>, content_type: &str) -> AppResult<String> {
         crate::object_storage::upload_media(bytes, content_type).await
-    }
-}
-
-struct HostImageFetcher;
-
-#[async_trait::async_trait]
-impl BoundedImageFetcher for HostImageFetcher {
-    async fn capture_image_bounded(
-        &self,
-        url: &str,
-        max_bytes: usize,
-        allowed_host_suffix: &'static str,
-    ) -> Result<(String, String, Vec<u8>), String> {
-        crate::web_capture::capture_image_bounded(url, max_bytes, allowed_host_suffix)
-            .await
-            .map(|(final_url, mime, bytes)| (final_url.to_string(), mime.to_string(), bytes))
     }
 }
 
@@ -82,7 +66,6 @@ pub fn plugin() -> TauriPlugin<Wry> {
             knovum_ai::configure_host(AiHostHooks {
                 secrets: HostSecretStore::shared(),
                 media_host: Arc::new(HostPublicMedia),
-                image_fetcher: Arc::new(HostImageFetcher),
             });
             app.manage(AiRuntime::new(
                 OwnedTauriAppPaths::shared(app),

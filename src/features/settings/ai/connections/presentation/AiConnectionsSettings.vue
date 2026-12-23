@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus, Server, Sparkles } from "@lucide/vue";
+import { Plus, Sparkles } from "@lucide/vue";
 import { useQuery } from "@tanstack/vue-query";
 import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -15,10 +15,10 @@ import type { RoutingPurpose } from "../../../../../shared/contracts/generated/a
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import AiTargetDeleteCascadeDialog from "../../models/presentation/AiTargetDeleteCascadeDialog.vue";
 import { detectLocalOllamaModels, resolveProviderDescriptor } from "../../providers";
-import { LOGO_BY_PROVIDER } from "../provider-logos";
 import { useAiConnectionEditing } from "../use-ai-connection-editing";
 import AiConnectionConfiguration from "./AiConnectionConfiguration.vue";
 import AiConnectionEditor from "./AiConnectionEditor.vue";
+import AiProviderLogo from "./AiProviderLogo.vue";
 
 const props = defineProps<{
   connections: readonly AiConnectionSettings[];
@@ -81,8 +81,14 @@ const activeConnection = computed(
   () => props.connections.find(({ id }) => id === activeConnectionId.value) ?? props.connections[0],
 );
 
-const ollamaProvider = computed(() => props.providers.find(({ id }) => id === "ollama"));
-const hasOllamaConnection = computed(() => props.connections.some(({ provider }) => provider === "ollama"));
+const ollamaProvider = computed(() =>
+  props.providers.find((provider) => provider.chatProtocol === "ollama"),
+);
+const hasOllamaConnection = computed(() =>
+  props.connections.some(
+    ({ provider }) => resolveProviderDescriptor(props.providers, provider).chatProtocol === "ollama",
+  ),
+);
 const ollamaProbe = useQuery({
   queryKey: ["integrations", "local-ollama-models"] as const,
   queryFn: detectLocalOllamaModels,
@@ -106,7 +112,7 @@ async function connectDetectedOllama() {
     connection: {
       id: crypto.randomUUID(),
       name: provider.displayName,
-      provider: "ollama",
+      provider: provider.id,
       baseUrl: provider.defaultBaseUrl,
       enabled: true,
       models: models.map((item) => ({ ...item, traits: [...item.traits] })),
@@ -217,14 +223,7 @@ watch(
             "
             @click="activeConnectionId = connection.id"
           >
-            <img
-              v-if="LOGO_BY_PROVIDER[connection.provider]"
-              :src="LOGO_BY_PROVIDER[connection.provider]?.src"
-              alt=""
-              class="size-4 shrink-0 object-contain"
-              :class="LOGO_BY_PROVIDER[connection.provider]?.monochrome && 'dark:invert'"
-            />
-            <Server v-else class="size-4 shrink-0 text-fg-tertiary" />
+            <AiProviderLogo :provider="resolveProviderDescriptor(providers, connection.provider)" />
             <span class="min-w-0 flex-1 truncate text-label" :class="!connection.enabled && 'opacity-50'">
               {{ connection.name }}
             </span>

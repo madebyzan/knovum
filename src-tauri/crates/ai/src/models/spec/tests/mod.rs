@@ -13,9 +13,11 @@ fn install_sample_catalog() {
         SnapshotProviderSpec {
             id: "gemini".to_owned(),
             display_name: "Google Gemini".to_owned(),
+            logo_url: None,
+            logo_monochrome: false,
             chat_protocol: Some(ChatModelProtocol::Gemini),
-            media_protocol: Some(registry::MediaDriver::Gemini),
-            image_reference_protocol: None,
+            image_protocol: Some(registry::ImageProtocol::GeminiImages),
+            video_protocol: Some(registry::VideoProtocol::GeminiInteractions),
             supported_model_kinds: vec![ModelKind::Chat, ModelKind::Image, ModelKind::Video],
             default_base_url: "https://generativelanguage.googleapis.com/v1beta/".to_owned(),
             endpoint_presets: Vec::new(),
@@ -26,9 +28,11 @@ fn install_sample_catalog() {
         SnapshotProviderSpec {
             id: "anthropic".to_owned(),
             display_name: "Anthropic".to_owned(),
+            logo_url: None,
+            logo_monochrome: false,
             chat_protocol: Some(ChatModelProtocol::Anthropic),
-            media_protocol: None,
-            image_reference_protocol: None,
+            image_protocol: None,
+            video_protocol: None,
             supported_model_kinds: vec![ModelKind::Chat],
             default_base_url: "https://api.anthropic.com/".to_owned(),
             endpoint_presets: Vec::new(),
@@ -88,19 +92,32 @@ fn snapshot_catalog_matches_dated_variants_and_falls_back_to_provider_protocol()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     install_sample_catalog();
 
-    let dated = catalog::spec("gemini", "gemini-2.5-flash-image-2026-06-22");
-    let family = catalog::spec("gemini", "gemini-2.5-flash-image");
+    let dated = catalog::spec("gemini", "gemini-2.5-flash-image-2026-06-22", None);
+    let family = catalog::spec("gemini", "gemini-2.5-flash-image", None);
     assert_eq!(dated, family);
     assert_eq!(dated.provenance, ModelSpecProvenance::Catalog);
     assert_eq!(dated.kind, ModelKind::Image);
     assert_eq!(dated.image.map(|image| image.max_reference_images), Some(3));
 
-    let unlisted_media = catalog::spec("gemini", "unlisted-model");
-    assert_eq!(unlisted_media.provenance, ModelSpecProvenance::Protocol);
-    assert!(unlisted_media.image.is_some());
-    assert!(unlisted_media.video.is_some());
+    let unlisted_chat = catalog::spec("gemini", "unlisted-model", None);
+    assert_eq!(unlisted_chat.provenance, ModelSpecProvenance::Protocol);
+    assert_eq!(unlisted_chat.kind, ModelKind::Chat);
+    assert!(unlisted_chat.image.is_none());
+    assert!(unlisted_chat.video.is_none());
 
-    let text_only = catalog::spec("anthropic", "unlisted-claude");
+    let unlisted_image = catalog::spec("gemini", "unlisted-image", Some(ModelKind::Image));
+    assert_eq!(unlisted_image.kind, ModelKind::Image);
+    assert!(unlisted_image.traits.is_empty());
+    assert!(unlisted_image.image.is_some());
+    assert!(unlisted_image.video.is_none());
+
+    let unlisted_video = catalog::spec("gemini", "unlisted-video", Some(ModelKind::Video));
+    assert_eq!(unlisted_video.kind, ModelKind::Video);
+    assert!(unlisted_video.traits.is_empty());
+    assert!(unlisted_video.image.is_none());
+    assert!(unlisted_video.video.is_some());
+
+    let text_only = catalog::spec("anthropic", "unlisted-claude", None);
     assert_eq!(text_only.provenance, ModelSpecProvenance::Protocol);
     assert!(text_only.image.is_none());
     assert!(text_only.video.is_none());

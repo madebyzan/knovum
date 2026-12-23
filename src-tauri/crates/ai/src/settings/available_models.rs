@@ -80,13 +80,7 @@ pub fn project(
                         )
                 })
                 .collect();
-            let resolved = spec::resolve(&connection.provider, &model.model);
-            let image = (model.kind == ModelKind::Image)
-                .then_some(resolved.image)
-                .flatten();
-            let video = (model.kind == ModelKind::Video)
-                .then_some(resolved.video)
-                .flatten();
+            let resolved = spec::resolve_for_kind(&connection.provider, &model.model, model.kind);
             models.push(AvailableAiModel {
                 connection_id: connection.id.clone(),
                 connection_name: connection.name.clone(),
@@ -97,8 +91,8 @@ pub fn project(
                 kind: model.kind,
                 traits: model.traits.clone(),
                 default_for,
-                image,
-                video,
+                image: resolved.image,
+                video: resolved.video,
                 provenance: resolved.provenance,
             });
         }

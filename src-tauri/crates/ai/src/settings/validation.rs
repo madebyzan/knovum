@@ -23,7 +23,7 @@ pub(super) fn validate(settings: &AiSettings) -> AppResult<()> {
         }
         ProviderId::parse(&connection.provider)?;
         crate::transport::validate_endpoint(&connection.base_url)?;
-        let allowed_kinds = registry::supported_model_kinds(&connection.provider);
+        let declared_kinds = registry::declared_model_kinds(&connection.provider);
         let mut model_ids = HashSet::new();
         let mut provider_model_ids = HashSet::new();
         for model in &connection.models {
@@ -32,7 +32,9 @@ pub(super) fn validate(settings: &AiSettings) -> AppResult<()> {
                 || model.model.trim().is_empty()
                 || !model_ids.insert(model.id.as_str())
                 || !provider_model_ids.insert(model.model.as_str())
-                || !allowed_kinds.contains(&model.kind)
+                || declared_kinds
+                    .as_ref()
+                    .is_some_and(|allowed| !allowed.contains(&model.kind))
                 || model.traits.iter().collect::<HashSet<_>>().len() != model.traits.len()
             {
                 return Err(AppError::invalid("AI model settings are invalid"));

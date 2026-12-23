@@ -52,7 +52,6 @@ pub async fn start(
     } else {
         knovum_ai::contracts::ExecutionCapability::TextGeneration
     };
-    let ai_rt = crate::ai::runtime(&app);
     let target = crate::spaces::ai_policy::resolve_builtin_agent(
         &app,
         pool,
@@ -61,8 +60,7 @@ pub async fn start(
         capability,
     )
     .await?;
-    let profile =
-        knovum_ai::models::profile::resolve(&ai_rt, target.provider(), &target.model).await;
+    let profile = knovum_ai::models::profile::resolve(target.provider(), &target.model);
     let mut catalog = tools::project()?;
     let local_tools = catalog
         .tools

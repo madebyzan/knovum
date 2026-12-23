@@ -6,7 +6,7 @@ use crate::{
         GeneratedImage, ImageAspectRatio, ImageGenerationInput, ImageInputMode, ImageReference,
     },
     models::spec::{self, ImageModelSpec, ModelSpec},
-    providers::{reference_delivery, resolve_provider},
+    providers::{reference_delivery, resolve_image_capability},
     transport::SecurityContext,
 };
 use knovum_foundation::app_error::{AppError, AppResult};
@@ -41,8 +41,7 @@ pub async fn generate(
     request: ImageGenerationRequest,
     cancellation: &CancellationToken,
 ) -> AppResult<GeneratedImage> {
-    let provider = resolve_provider(request.target.provider());
-    let image_generation = provider.as_image_generation().ok_or_else(|| {
+    let image_generation = resolve_image_capability(request.target.provider()).ok_or_else(|| {
         AppError::capability_not_supported(request.target.provider(), "image generation")
     })?;
     let spec = model_spec(&request.target)?.image.ok_or_else(|| {

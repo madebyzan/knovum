@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Activity, CheckCircle2, CircleAlert, Server, Settings, Trash2 } from "@lucide/vue";
+import { Activity, CheckCircle2, CircleAlert, Settings, Trash2 } from "@lucide/vue";
 import { shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -14,8 +14,8 @@ import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import UiSpinner from "../../../../../shared/ui/UiSpinner.vue";
 import UiSwitch from "../../../../../shared/ui/UiSwitch.vue";
 import { probeProviderConnection, type ConnectionProbeReceipt } from "../../providers";
-import { LOGO_BY_PROVIDER } from "../provider-logos";
 import AiConnectionModels from "./AiConnectionModels.vue";
+import AiProviderLogo from "./AiProviderLogo.vue";
 
 const props = defineProps<{
   connection: AiConnectionSettings;
@@ -65,14 +65,7 @@ async function testConnection() {
             aria-hidden="true"
             class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-panel"
           >
-            <img
-              v-if="LOGO_BY_PROVIDER[connection.provider]"
-              :src="LOGO_BY_PROVIDER[connection.provider]?.src"
-              alt=""
-              class="size-5 object-contain"
-              :class="LOGO_BY_PROVIDER[connection.provider]?.monochrome && 'dark:invert'"
-            />
-            <Server v-else class="size-5 text-fg-secondary" />
+            <AiProviderLogo :provider="provider" size="md" />
           </span>
           <div class="min-w-0">
             <div class="flex items-center gap-2">

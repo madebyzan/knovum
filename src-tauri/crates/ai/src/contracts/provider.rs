@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::{borrow::Borrow, fmt, ops::Deref};
 
-use super::{ImageGenerationCapability, TaskTarget, VideoGenerationCapability};
+use super::TaskTarget;
 use knovum_foundation::app_error::{AppError, AppResult};
 
 /// Data-driven AI provider identifier (e.g. `"openai"`, `"anthropic"`, `"qwen"`, `"ollama"`,
@@ -276,16 +276,6 @@ pub enum RouteFallbackPolicy {
     OrderedChain {
         chain: Vec<TaskTarget>,
     },
-}
-
-pub trait AiProvider: Send + Sync {
-    fn as_image_generation(&self) -> Option<&dyn ImageGenerationCapability> {
-        None
-    }
-
-    fn as_video_generation(&self) -> Option<&dyn VideoGenerationCapability> {
-        None
-    }
 }
 
 /// The five canonical chat wire protocols supported across Rust and Python `agent_runtime`.

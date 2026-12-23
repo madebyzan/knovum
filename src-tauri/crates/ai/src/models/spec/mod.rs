@@ -66,12 +66,21 @@ impl ModelSpec {
 
 /// The spec of one configured model.
 pub fn resolve(provider: &str, model: &str) -> ModelSpec {
-    catalog::spec(provider, model)
+    catalog::spec(provider, model, None)
+}
+
+/// The spec of a model with a known mutually exclusive `ModelKind`.
+pub fn resolve_for_kind(provider: &str, model: &str, kind: ModelKind) -> ModelSpec {
+    catalog::spec(provider, model, Some(kind))
 }
 
 /// The spec of the model a resolved target names.
 pub fn of_target(target: &ModelExecutionTarget) -> AppResult<ModelSpec> {
-    Ok(resolve(target.provider(), target.model()))
+    Ok(resolve_for_kind(
+        target.provider(),
+        target.model(),
+        target.kind,
+    ))
 }
 
 #[cfg(test)]

@@ -1,5 +1,6 @@
 //! Single-source model species, traits, and token-limit catalog populated from verified Knovum Cloud
-//! registry snapshots. Unlisted models derive default protocol shape from their provider's wire protocols.
+//! registry snapshots. Unlisted models derive species-consistent defaults from their provider's
+//! declared wire protocols.
 
 use std::sync::{Arc, LazyLock, RwLock};
 
@@ -108,12 +109,8 @@ fn find_entry(provider: &str, model: &str) -> Option<CatalogEntry> {
         .cloned()
 }
 
-pub(super) fn spec(provider: &str, model: &str) -> ModelSpec {
-    if let Some(entry) = find_entry(provider, model) {
-        return entry.spec;
-    }
-    let supported = registry::supported_model_kinds(provider);
-    let kind = if supported.contains(&ModelKind::Chat) {
+fn default_kind(supported: &[ModelKind]) -> ModelKind {
+    if supported.contains(&ModelKind::Chat) {
         ModelKind::Chat
     } else if supported.contains(&ModelKind::Image) {
         ModelKind::Image
@@ -121,35 +118,52 @@ pub(super) fn spec(provider: &str, model: &str) -> ModelSpec {
         ModelKind::Video
     } else {
         ModelKind::Chat
-    };
-    let traits = if kind == ModelKind::Chat {
-        vec![ChatModelTrait::Tools, ChatModelTrait::Vision]
-    } else {
-        Vec::new()
-    };
-    let image = supported
-        .contains(&ModelKind::Image)
-        .then(|| ImageModelSpec {
-            input_modes: vec![ImageInputMode::TextToImage],
-            aspect_ratios: ImageAspectRatio::ALL.to_vec(),
-            max_reference_images: 0,
-            max_bytes_per_image: 0,
-        });
-    let video = supported
-        .contains(&ModelKind::Video)
-        .then(|| VideoModelSpec {
-            input_modes: vec![VideoInputMode::TextToVideo],
-            aspect_ratios: VideoAspectRatio::ALL.to_vec(),
-            durations_seconds: vec![5, 10],
-            max_reference_images: 0,
-            max_bytes_per_image: 0,
-        });
-    ModelSpec {
-        kind,
-        traits,
-        image,
-        video,
-        provenance: ModelSpecProvenance::Protocol,
+    }
+}
+
+pub(super) fn spec(provider: &str, model: &str, kind_hint: Option<ModelKind>) -> ModelSpec {
+    if let Some(entry) = find_entry(provider, model) {
+        return entry.spec;
+    }
+    let supported = registry::supported_model_kinds(provider);
+    let kind = kind_hint.unwrap_or_else(|| default_kind(&supported));
+    match kind {
+        ModelKind::Chat => ModelSpec {
+            kind,
+            traits: vec![ChatModelTrait::Tools, ChatModelTrait::Vision],
+            image: None,
+            video: None,
+            provenance: ModelSpecProvenance::Protocol,
+        },
+        ModelKind::Image => ModelSpec {
+            kind,
+            traits: Vec::new(),
+            image: supported
+                .contains(&ModelKind::Image)
+                .then(|| ImageModelSpec {
+                    input_modes: vec![ImageInputMode::TextToImage],
+                    aspect_ratios: ImageAspectRatio::ALL.to_vec(),
+                    max_reference_images: 0,
+                    max_bytes_per_image: 0,
+                }),
+            video: None,
+            provenance: ModelSpecProvenance::Protocol,
+        },
+        ModelKind::Video => ModelSpec {
+            kind,
+            traits: Vec::new(),
+            image: None,
+            video: supported
+                .contains(&ModelKind::Video)
+                .then(|| VideoModelSpec {
+                    input_modes: vec![VideoInputMode::TextToVideo],
+                    aspect_ratios: VideoAspectRatio::ALL.to_vec(),
+                    durations_seconds: vec![5, 10],
+                    max_reference_images: 0,
+                    max_bytes_per_image: 0,
+                }),
+            provenance: ModelSpecProvenance::Protocol,
+        },
     }
 }
 

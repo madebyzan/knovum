@@ -1,7 +1,8 @@
 //! Single-source AI provider registry populated exclusively from verified Knovum Cloud snapshots.
 //!
-//! Zero vendor-ID or capability hardcoding: a provider's wire protocols, endpoint presets, and
-//! supported model species (`chat` / `image` / `video`) are declared centrally by Knovum Cloud.
+//! Zero vendor-ID, brand-asset, or capability hardcoding: a provider's logo, wire protocols,
+//! endpoint presets, and supported model species (`chat` / `image` / `video`) are declared
+//! centrally by Knovum Cloud.
 
 mod drivers;
 
@@ -12,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::contracts::{ChatModelProtocol, ModelKind, ProviderId};
 
-pub use drivers::{AuthScheme, ListingScheme, MediaDriver, ReferenceApi};
+pub use drivers::{AuthScheme, ImageProtocol, ListingScheme, VideoProtocol};
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]
@@ -29,6 +30,8 @@ pub struct ProviderEndpointPreset {
 pub struct ProviderDescriptor {
     pub id: ProviderId,
     pub display_name: String,
+    pub logo_url: Option<String>,
+    pub logo_monochrome: bool,
     pub default_base_url: String,
     pub endpoint_presets: Vec<ProviderEndpointPreset>,
     pub supported_model_kinds: Vec<ModelKind>,
@@ -52,11 +55,15 @@ pub struct SnapshotProviderSpec {
     pub id: String,
     pub display_name: String,
     #[serde(default)]
+    pub logo_url: Option<String>,
+    #[serde(default)]
+    pub logo_monochrome: bool,
+    #[serde(default)]
     pub chat_protocol: Option<ChatModelProtocol>,
     #[serde(default)]
-    pub media_protocol: Option<MediaDriver>,
+    pub image_protocol: Option<ImageProtocol>,
     #[serde(default)]
-    pub image_reference_protocol: Option<ReferenceApi>,
+    pub video_protocol: Option<VideoProtocol>,
     #[serde(default)]
     pub supported_model_kinds: Vec<ModelKind>,
     pub default_base_url: String,
@@ -77,13 +84,17 @@ fn default_true() -> bool {
 #[derive(Clone, Debug)]
 struct ProviderEntry {
     descriptor: ProviderDescriptor,
-    media_protocol: Option<MediaDriver>,
-    image_reference_protocol: Option<ReferenceApi>,
+    image_protocol: Option<ImageProtocol>,
+    video_protocol: Option<VideoProtocol>,
     sort_order: i32,
 }
 
 static STORE: LazyLock<RwLock<Arc<Vec<ProviderEntry>>>> =
     LazyLock::new(|| RwLock::new(Arc::new(Vec::new())));
+
+fn is_allowed_https_url(raw: &str) -> bool {
+    reqwest::Url::parse(raw).is_ok_and(|parsed| parsed.scheme() == "https")
+}
 
 fn is_allowed_provider_url(raw: &str, is_local: bool) -> bool {
     let Ok(parsed) = reqwest::Url::parse(raw) else {
@@ -105,6 +116,19 @@ fn validate_provider(spec: SnapshotProviderSpec) -> Option<ProviderEntry> {
     let id = ProviderId::parse(&spec.id).ok()?;
     let url_ok = spec.default_base_url.is_empty()
         || is_allowed_provider_url(&spec.default_base_url, spec.is_local);
+    let logo_url = match spec.logo_url {
+        Some(raw) => {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                None
+            } else if is_allowed_https_url(trimmed) {
+                Some(trimmed.to_owned())
+            } else {
+                return None;
+            }
+        }
+        None => None,
+    };
     let mut supported_model_kinds = Vec::new();
     for kind in spec.supported_model_kinds {
         if supported_model_kinds.contains(&kind) {
@@ -112,9 +136,8 @@ fn validate_provider(spec: SnapshotProviderSpec) -> Option<ProviderEntry> {
         }
         let protocol_matches = match kind {
             ModelKind::Chat => spec.chat_protocol.is_some(),
-            ModelKind::Image | ModelKind::Video => spec
-                .media_protocol
-                .is_some_and(|driver| driver != MediaDriver::None),
+            ModelKind::Image => spec.image_protocol.is_some(),
+            ModelKind::Video => spec.video_protocol.is_some(),
         };
         if !protocol_matches {
             return None;
@@ -137,6 +160,8 @@ fn validate_provider(spec: SnapshotProviderSpec) -> Option<ProviderEntry> {
         descriptor: ProviderDescriptor {
             id,
             display_name: spec.display_name,
+            logo_url,
+            logo_monochrome: spec.logo_monochrome,
             default_base_url: spec.default_base_url,
             endpoint_presets,
             supported_model_kinds,
@@ -144,8 +169,8 @@ fn validate_provider(spec: SnapshotProviderSpec) -> Option<ProviderEntry> {
             is_local: spec.is_local,
             supports_model_listing: spec.supports_model_listing,
         },
-        media_protocol: spec.media_protocol,
-        image_reference_protocol: spec.image_reference_protocol,
+        image_protocol: spec.image_protocol,
+        video_protocol: spec.video_protocol,
         sort_order: spec.sort_order,
     })
 }
@@ -189,10 +214,12 @@ pub fn descriptor(provider_id: &str) -> Option<ProviderDescriptor> {
     find_entry(provider_id).map(|entry| entry.descriptor)
 }
 
+pub fn declared_model_kinds(provider_id: &str) -> Option<Vec<ModelKind>> {
+    find_entry(provider_id).map(|entry| entry.descriptor.supported_model_kinds)
+}
+
 pub fn supported_model_kinds(provider_id: &str) -> Vec<ModelKind> {
-    find_entry(provider_id)
-        .map(|entry| entry.descriptor.supported_model_kinds)
-        .unwrap_or_else(|| vec![ModelKind::Chat])
+    declared_model_kinds(provider_id).unwrap_or_else(|| vec![ModelKind::Chat])
 }
 
 pub fn chat_protocol(provider_id: &str) -> Option<ChatModelProtocol> {
@@ -202,14 +229,12 @@ pub fn chat_protocol(provider_id: &str) -> Option<ChatModelProtocol> {
     }
 }
 
-pub fn media_driver(provider_id: &str) -> MediaDriver {
-    find_entry(provider_id)
-        .and_then(|entry| entry.media_protocol)
-        .unwrap_or(MediaDriver::None)
+pub fn image_protocol(provider_id: &str) -> Option<ImageProtocol> {
+    find_entry(provider_id).and_then(|entry| entry.image_protocol)
 }
 
-pub fn reference_api(provider_id: &str) -> Option<ReferenceApi> {
-    find_entry(provider_id).and_then(|entry| entry.image_reference_protocol)
+pub fn video_protocol(provider_id: &str) -> Option<VideoProtocol> {
+    find_entry(provider_id).and_then(|entry| entry.video_protocol)
 }
 
 pub fn genai_adapter(provider_id: &str) -> Option<AdapterKind> {

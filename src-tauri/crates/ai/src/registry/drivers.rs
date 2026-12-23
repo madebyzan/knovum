@@ -1,6 +1,6 @@
 //! Pure wire-protocol enums and standard protocol mappings (`OpenAI`, `Anthropic`, `Gemini`,
-//! `Ollama`). Zero vendor-ID matching: which protocol a provider speaks is declared strictly by
-//! Knovum Cloud's `RegistrySnapshot`.
+//! `Ollama`, plus standard image/video wire protocols). Zero vendor-ID matching: which protocols
+//! a provider speaks is declared strictly by Knovum Cloud's signed `RegistrySnapshot`.
 
 use genai::adapter::AdapterKind;
 use serde::Deserialize;
@@ -24,48 +24,30 @@ pub enum ListingScheme {
     Unsupported,
 }
 
+/// Standard image-generation wire protocols implemented by Knovum Desktop.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum MediaDriver {
-    None,
-    #[serde(rename = "openai")]
-    OpenAi,
-    #[serde(rename = "openrouter")]
-    OpenRouter,
-    Gemini,
-    #[serde(rename = "dashscope")]
-    DashScope,
-    #[serde(rename = "qianwenai")]
-    QianwenAi,
-    Zhipu,
-    #[serde(rename = "siliconflow")]
-    SiliconFlow,
-    Kling,
-    Grok,
-    Hunyuan,
-    Together,
-    Moonshot,
-    Doubao,
-    #[serde(rename = "minimax")]
-    MiniMax,
+pub enum ImageProtocol {
+    #[serde(rename = "openai_images")]
+    OpenAiImages,
+    #[serde(rename = "openai_chat_images")]
+    OpenAiChatImages,
+    GeminiImages,
 }
 
+/// Standard video-generation wire protocols implemented by Knovum Desktop.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum ReferenceApi {
-    Grok,
-    Doubao,
-    #[serde(rename = "openrouter")]
-    OpenRouter,
-    #[serde(rename = "siliconflow")]
-    SiliconFlow,
+pub enum VideoProtocol {
+    #[serde(rename = "openai_videos")]
+    OpenAiVideos,
+    GeminiInteractions,
 }
 
 pub fn adapter_for_protocol(protocol: Option<ChatModelProtocol>) -> Option<AdapterKind> {
     match protocol? {
-        ChatModelProtocol::OpenAiChat | ChatModelProtocol::OpenAiResponses => {
-            Some(AdapterKind::OpenAI)
-        }
+        ChatModelProtocol::OpenAiChat => Some(AdapterKind::OpenAI),
+        ChatModelProtocol::OpenAiResponses => Some(AdapterKind::OpenAIResp),
         ChatModelProtocol::Anthropic => Some(AdapterKind::Anthropic),
         ChatModelProtocol::Gemini => Some(AdapterKind::Gemini),
         ChatModelProtocol::Ollama => Some(AdapterKind::Ollama),

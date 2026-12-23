@@ -17,7 +17,7 @@ pub mod transport;
 pub mod usage;
 
 pub use channel::EventSink;
-pub use host::{configure_host, AiHostHooks, AiRuntime, BoundedImageFetcher, PublicMediaHost};
+pub use host::{configure_host, AiHostHooks, AiRuntime, PublicMediaHost};
 
 pub fn usage_migrator() -> &'static sqlx::migrate::Migrator {
     usage::migrator()

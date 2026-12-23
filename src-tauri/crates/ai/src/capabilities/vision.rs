@@ -76,15 +76,11 @@ pub async fn analyze_image(
     let mut options = ChatOptions::default();
     options = options.with_temperature(ctx.temperature);
     if matches!(
-        request.target.provider(),
-        "openai"
-            | "openai-compatible"
-            | "deepseek"
-            | "groq"
-            | "openrouter"
-            | "siliconflow"
-            | "zhipu"
-            | "moonshot"
+        crate::registry::chat_protocol(request.target.provider()),
+        Some(
+            crate::contracts::ChatModelProtocol::OpenAiChat
+                | crate::contracts::ChatModelProtocol::OpenAiResponses
+        )
     ) {
         options = options.with_response_format(ChatResponseFormat::JsonMode);
     }

@@ -20,6 +20,8 @@ const providerDescriptorSchema: z.ZodType<ProviderDescriptor> = z
   .object({
     id: aiProviderIdSchema,
     displayName: z.string().min(1),
+    logoUrl: z.url().nullable(),
+    logoMonochrome: z.boolean(),
     defaultBaseUrl: z.union([z.literal(""), z.url()]),
     endpointPresets: z.array(providerEndpointPresetSchema),
     supportedModelKinds: z.array(aiModelKindSchema).min(1),
@@ -79,7 +81,16 @@ export function resolveProviderDescriptor(
 ): ProviderDescriptor {
   const exact = providers.find((candidate) => candidate.id === providerId);
   if (exact) return exact;
-  const fallback = providers.find((candidate) => candidate.id === "openai-compatible");
-  if (fallback) return fallback;
-  throw new Error(`Provider is not registered: ${providerId}`);
+  return {
+    id: providerId,
+    displayName: providerId,
+    logoUrl: null,
+    logoMonochrome: false,
+    defaultBaseUrl: "",
+    endpointPresets: [],
+    supportedModelKinds: ["chat"],
+    chatProtocol: "openai_chat",
+    isLocal: false,
+    supportsModelListing: true,
+  };
 }

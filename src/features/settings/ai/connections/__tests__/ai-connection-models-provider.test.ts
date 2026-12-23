@@ -23,6 +23,8 @@ vi.mock("../../../../../foundation/ai/model-spec", () => ({
 const KLING: ProviderDescriptor = {
   id: "kling",
   displayName: "Kling AI",
+  logoUrl: null,
+  logoMonochrome: false,
   defaultBaseUrl: "https://api.klingai.com",
   endpointPresets: [],
   supportedModelKinds: ["image", "video"],

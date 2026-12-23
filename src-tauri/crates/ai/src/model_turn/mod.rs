@@ -36,11 +36,9 @@ pub fn genai_streaming_client() -> &'static Client {
 }
 
 static OPENAI: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::OpenAI);
+static OPENAI_RESP: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::OpenAIResp);
 static ANTHROPIC: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::Anthropic);
 static GEMINI: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::Gemini);
-static ALIYUN: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::Aliyun);
-static DEEPSEEK: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::DeepSeek);
-static GROQ: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::Groq);
 static OLLAMA: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::Ollama);
 
 pub async fn execute(
@@ -72,11 +70,9 @@ pub async fn stream_text(
 fn adapter(provider: &str) -> AppResult<&'static dyn ModelTurnCapability> {
     let adapter = match adapter_kind(provider)? {
         AdapterKind::OpenAI => &OPENAI as &dyn ModelTurnCapability,
+        AdapterKind::OpenAIResp => &OPENAI_RESP,
         AdapterKind::Anthropic => &ANTHROPIC,
         AdapterKind::Gemini => &GEMINI,
-        AdapterKind::Aliyun => &ALIYUN,
-        AdapterKind::DeepSeek => &DEEPSEEK,
-        AdapterKind::Groq => &GROQ,
         AdapterKind::Ollama => &OLLAMA,
         _ => return Err(AppError::unsupported("Unsupported ModelTurn adapter")),
     };

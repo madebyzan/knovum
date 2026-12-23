@@ -4,7 +4,10 @@ use serde_json::json;
 
 use super::{
     apply_snapshot,
-    verify::{compute_content_digest, parse_and_verify, REMOTE_SNAPSHOT_SCHEMA_VERSION},
+    verify::{
+        compute_content_digest, parse_and_verify, parse_and_verify_for_version,
+        REMOTE_SNAPSHOT_SCHEMA_VERSION,
+    },
     RemoteRegistrySyncStatus,
 };
 use crate::{models::spec, registry};
@@ -23,9 +26,11 @@ fn sample_snapshot(version: u64, keypair: Option<&Ed25519KeyPair>) -> Vec<u8> {
             {
                 "id": "fireworks-test",
                 "displayName": "Fireworks AI",
+                "logoUrl": "https://knovum.app/images/providers/fireworks.svg",
+                "logoMonochrome": true,
                 "chatProtocol": "openai_chat",
-                "mediaProtocol": null,
-                "imageReferenceProtocol": null,
+                "imageProtocol": null,
+                "videoProtocol": null,
                 "supportedModelKinds": ["chat"],
                 "defaultBaseUrl": "https://api.fireworks.ai/inference/v1/",
                 "endpointPresets": [],
@@ -155,4 +160,28 @@ fn applies_snapshot_fail_closed_and_cleans_up_stores() {
     registry::apply_snapshot_providers(Vec::new());
     spec::catalog::apply_snapshot_models(Vec::new());
     knovum_external_agents::apply_snapshot_agents(Vec::new());
+}
+
+#[test]
+fn enforces_min_app_version_and_skips_unrecognized_future_protocols_per_entry() {
+    let raw = sample_snapshot(5, None);
+    assert!(parse_and_verify_for_version(&raw, None, "0.6.1").is_err());
+    assert!(parse_and_verify_for_version(&raw, None, "0.6.2").is_ok());
+    assert!(parse_and_verify_for_version(&raw, None, "1.0.0").is_ok());
+
+    let mut payload: serde_json::Value = serde_json::from_slice(&raw).unwrap();
+    payload["providers"].as_array_mut().unwrap().push(json!({
+        "id": "future-vendor",
+        "displayName": "Future Vendor",
+        "chatProtocol": "future_protocol_v9",
+        "supportedModelKinds": ["chat"],
+        "defaultBaseUrl": "https://future.example.com/v1/",
+        "updatedAt": "2026-12-22T00:00:00.000Z"
+    }));
+    payload["sha256"] = json!(compute_content_digest(&payload).expect("digest"));
+    let updated = serde_json::to_vec(&payload).unwrap();
+
+    let verified = parse_and_verify(&updated, None).expect("future entry should not brick snapshot");
+    assert_eq!(verified.providers.len(), 1);
+    assert_eq!(verified.providers[0].id, "fireworks-test");
 }

@@ -1,78 +1,34 @@
-use std::sync::LazyLock;
+//! Pure industry-standard wire-protocol media adapters dispatched strictly by `ImageProtocol` and
+//! `VideoProtocol` declared in Knovum Cloud's signed registry snapshot.
 
-pub mod dashscope;
-pub mod doubao;
 pub mod gemini;
-pub mod grok;
-pub mod hunyuan;
-pub mod image_references;
-pub mod kling;
-pub mod minimax;
-pub mod moonshot;
 pub mod openai;
-pub mod openrouter;
-pub mod qianwenai;
 pub mod reference_delivery;
-pub mod siliconflow;
-pub mod together;
 pub mod video_materialize;
-pub mod zhipu;
-
-use dashscope::DashScopeProvider;
-use doubao::DoubaoProvider;
-use gemini::GeminiProvider;
-use grok::GrokProvider;
-use hunyuan::HunyuanProvider;
-use kling::KlingProvider;
-use minimax::MiniMaxProvider;
-use moonshot::MoonshotProvider;
-use openai::OpenAiProvider;
-use openrouter::OpenRouterProvider;
-use qianwenai::QianwenAiProvider;
-use siliconflow::SiliconFlowProvider;
-use together::TogetherProvider;
-use zhipu::ZhipuProvider;
 
 use crate::{
-    contracts::AiProvider,
-    registry::{self, MediaDriver},
+    contracts::{ImageGenerationCapability, VideoGenerationCapability},
+    registry::{self, ImageProtocol, VideoProtocol},
 };
 
-struct NoMediaProvider;
-impl AiProvider for NoMediaProvider {}
-static NO_MEDIA: NoMediaProvider = NoMediaProvider;
+pub fn resolve_image_capability(provider_id: &str) -> Option<&'static dyn ImageGenerationCapability> {
+    static OPENAI: openai::OpenAiImageAdapter = openai::OpenAiImageAdapter;
+    static OPENAI_CHAT: openai::OpenAiChatImageAdapter = openai::OpenAiChatImageAdapter;
+    static GEMINI: gemini::GeminiImageAdapter = gemini::GeminiImageAdapter;
 
-pub fn resolve_provider(provider_id: &str) -> &'static dyn AiProvider {
-    static OPENAI: LazyLock<OpenAiProvider> = LazyLock::new(OpenAiProvider::new);
-    static OPENROUTER: LazyLock<OpenRouterProvider> = LazyLock::new(OpenRouterProvider::new);
-    static GEMINI: LazyLock<GeminiProvider> = LazyLock::new(GeminiProvider::new);
-    static DASHSCOPE: LazyLock<DashScopeProvider> = LazyLock::new(DashScopeProvider::new);
-    static QIANWENAI: LazyLock<QianwenAiProvider> = LazyLock::new(QianwenAiProvider::new);
-    static ZHIPU: LazyLock<ZhipuProvider> = LazyLock::new(ZhipuProvider::new);
-    static SILICONFLOW: LazyLock<SiliconFlowProvider> = LazyLock::new(SiliconFlowProvider::new);
-    static KLING: LazyLock<KlingProvider> = LazyLock::new(KlingProvider::new);
-    static GROK: LazyLock<GrokProvider> = LazyLock::new(GrokProvider::new);
-    static HUNYUAN: LazyLock<HunyuanProvider> = LazyLock::new(HunyuanProvider::new);
-    static TOGETHER: LazyLock<TogetherProvider> = LazyLock::new(TogetherProvider::new);
-    static MOONSHOT: LazyLock<MoonshotProvider> = LazyLock::new(MoonshotProvider::new);
-    static DOUBAO: LazyLock<DoubaoProvider> = LazyLock::new(DoubaoProvider::new);
-    static MINIMAX: LazyLock<MiniMaxProvider> = LazyLock::new(MiniMaxProvider::new);
+    match registry::image_protocol(provider_id)? {
+        ImageProtocol::OpenAiImages => Some(&OPENAI),
+        ImageProtocol::OpenAiChatImages => Some(&OPENAI_CHAT),
+        ImageProtocol::GeminiImages => Some(&GEMINI),
+    }
+}
 
-    match registry::media_driver(provider_id) {
-        MediaDriver::None => &NO_MEDIA,
-        MediaDriver::OpenAi => &*OPENAI,
-        MediaDriver::OpenRouter => &*OPENROUTER,
-        MediaDriver::Gemini => &*GEMINI,
-        MediaDriver::DashScope => &*DASHSCOPE,
-        MediaDriver::QianwenAi => &*QIANWENAI,
-        MediaDriver::Zhipu => &*ZHIPU,
-        MediaDriver::SiliconFlow => &*SILICONFLOW,
-        MediaDriver::Kling => &*KLING,
-        MediaDriver::Grok => &*GROK,
-        MediaDriver::Hunyuan => &*HUNYUAN,
-        MediaDriver::Together => &*TOGETHER,
-        MediaDriver::Moonshot => &*MOONSHOT,
-        MediaDriver::Doubao => &*DOUBAO,
-        MediaDriver::MiniMax => &*MINIMAX,
+pub fn resolve_video_capability(provider_id: &str) -> Option<&'static dyn VideoGenerationCapability> {
+    static OPENAI: openai::OpenAiVideoAdapter = openai::OpenAiVideoAdapter;
+    static GEMINI: gemini::GeminiVideoAdapter = gemini::GeminiVideoAdapter;
+
+    match registry::video_protocol(provider_id)? {
+        VideoProtocol::OpenAiVideos => Some(&OPENAI),
+        VideoProtocol::GeminiInteractions => Some(&GEMINI),
     }
 }

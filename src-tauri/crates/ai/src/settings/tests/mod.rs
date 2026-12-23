@@ -131,9 +131,11 @@ fn available_models_projects_specs_defaults_and_filters_by_capability() {
     crate::registry::apply_snapshot_providers(vec![crate::registry::SnapshotProviderSpec {
         id: "qwen".to_owned(),
         display_name: "Alibaba Cloud Model Studio".to_owned(),
+        logo_url: None,
+        logo_monochrome: false,
         chat_protocol: Some(crate::contracts::ChatModelProtocol::OpenAiChat),
-        media_protocol: Some(crate::registry::MediaDriver::DashScope),
-        image_reference_protocol: None,
+        image_protocol: Some(crate::registry::ImageProtocol::OpenAiImages),
+        video_protocol: Some(crate::registry::VideoProtocol::OpenAiVideos),
         supported_model_kinds: vec![
             crate::contracts::ModelKind::Chat,
             crate::contracts::ModelKind::Image,
@@ -158,5 +160,50 @@ fn available_models_projects_specs_defaults_and_filters_by_capability() {
     );
     assert!(video_only[0].video.is_some());
     assert!(video_only[0].image.is_none());
+    crate::registry::apply_snapshot_providers(Vec::new());
+}
+
+#[test]
+fn validation_survives_cold_start_and_enforces_species_once_snapshot_loads() {
+    let _guard = crate::remote_registry::CATALOG_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    crate::registry::apply_snapshot_providers(Vec::new());
+
+    let mut value = configured();
+    value["connections"] = json!([{
+        "id": "img-conn",
+        "name": "Saved Provider",
+        "provider": "anthropic",
+        "baseUrl": "https://api.anthropic.com/",
+        "models": [{
+            "id": "m1",
+            "name": "Image Model",
+            "model": "img-1",
+            "kind": "image",
+            "traits": []
+        }]
+    }]);
+    let settings: AiSettings = serde_json::from_value(value).unwrap();
+    // Before snapshot loads, persisted image models are not falsely rejected as chat-only.
+    assert!(super::validation::validate(&settings).is_ok());
+
+    // Once Cloud declares anthropic as chat-only, validation enforces the cloud contract strictly.
+    crate::registry::apply_snapshot_providers(vec![crate::registry::SnapshotProviderSpec {
+        id: "anthropic".to_owned(),
+        display_name: "Anthropic".to_owned(),
+        logo_url: None,
+        logo_monochrome: true,
+        chat_protocol: Some(crate::contracts::ChatModelProtocol::Anthropic),
+        image_protocol: None,
+        video_protocol: None,
+        supported_model_kinds: vec![crate::contracts::ModelKind::Chat],
+        default_base_url: "https://api.anthropic.com/".to_owned(),
+        endpoint_presets: Vec::new(),
+        supports_model_listing: true,
+        is_local: false,
+        sort_order: 20,
+    }]);
+    assert!(super::validation::validate(&settings).is_err());
     crate::registry::apply_snapshot_providers(Vec::new());
 }

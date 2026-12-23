@@ -1,6 +1,6 @@
 use base64::Engine as _;
 use ring::signature::{UnparsedPublicKey, ED25519};
-use serde::{Deserialize, Serialize};
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 
@@ -9,30 +9,42 @@ use knovum_external_agents::RemoteAgentSpec;
 use crate::{models::spec::catalog::SnapshotModelSpec, registry::SnapshotProviderSpec};
 
 pub const REMOTE_SNAPSHOT_SCHEMA_VERSION: u32 = 1;
+const CURRENT_APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// RFC 8410 DER SPKI prefix for a 32-byte Ed25519 public key.
 const ED25519_SPKI_PREFIX: &[u8] = &[
     0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00,
 ];
 
-#[derive(Clone, Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, Debug)]
 pub struct VerifiedSnapshot {
-    pub schema_version: u32,
     pub version: u64,
-    pub published_at: String,
-    pub min_app_version: String,
     pub sha256: String,
-    #[serde(default)]
+    #[cfg(test)]
     pub key_id: Option<String>,
-    #[serde(default)]
-    pub signature: Option<String>,
-    #[serde(default)]
     pub providers: Vec<SnapshotProviderSpec>,
-    #[serde(default)]
     pub models: Vec<SnapshotModelSpec>,
-    #[serde(default)]
     pub agents: Vec<RemoteAgentSpec>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RawSnapshotEnvelope {
+    schema_version: u32,
+    version: u64,
+    published_at: String,
+    min_app_version: String,
+    sha256: String,
+    #[serde(default)]
+    key_id: Option<String>,
+    #[serde(default)]
+    signature: Option<String>,
+    #[serde(default)]
+    providers: Vec<Value>,
+    #[serde(default)]
+    models: Vec<Value>,
+    #[serde(default)]
+    agents: Vec<Value>,
 }
 
 #[derive(Serialize)]
@@ -46,29 +58,45 @@ struct SignedEnvelope<'a> {
 }
 
 /// Parses and cryptographically verifies a raw Knovum Cloud registry snapshot JSON payload.
-/// Checks `schemaVersion == 1`, verifies canonical sorted-key SHA-256 content digest, and
-/// verifies Ed25519 signature whenever `public_key_b64` is configured.
+/// Enforces `schemaVersion == 1`, `version >= 1`, `CARGO_PKG_VERSION >= minAppVersion`,
+/// canonical sorted-key SHA-256 content digest, and Ed25519 signature when configured.
+/// Entries speaking an unrecognized future wire protocol are skipped individually after
+/// whole-payload verification so one new protocol never bricks updates for existing entries.
 pub fn parse_and_verify(
     raw_bytes: &[u8],
     public_key_b64: Option<&str>,
 ) -> Result<VerifiedSnapshot, String> {
+    parse_and_verify_for_version(raw_bytes, public_key_b64, CURRENT_APP_VERSION)
+}
+
+pub(super) fn parse_and_verify_for_version(
+    raw_bytes: &[u8],
+    public_key_b64: Option<&str>,
+    current_app_version: &str,
+) -> Result<VerifiedSnapshot, String> {
     let raw_value: Value = serde_json::from_slice(raw_bytes)
         .map_err(|error| format!("invalid snapshot JSON: {error}"))?;
-    let snapshot: VerifiedSnapshot = serde_json::from_value(raw_value.clone())
-        .map_err(|error| format!("invalid snapshot schema: {error}"))?;
+    let envelope: RawSnapshotEnvelope = serde_json::from_value(raw_value.clone())
+        .map_err(|error| format!("invalid snapshot envelope: {error}"))?;
 
-    if snapshot.schema_version != REMOTE_SNAPSHOT_SCHEMA_VERSION {
+    if envelope.schema_version != REMOTE_SNAPSHOT_SCHEMA_VERSION {
         return Err(format!(
             "unsupported registry snapshot schemaVersion: {} (expected {REMOTE_SNAPSHOT_SCHEMA_VERSION})",
-            snapshot.schema_version
+            envelope.schema_version
         ));
     }
-    if snapshot.version == 0 {
+    if envelope.version == 0 {
         return Err("registry snapshot version must be >= 1".to_owned());
+    }
+    if !semver_at_least(current_app_version, &envelope.min_app_version)? {
+        return Err(format!(
+            "registry snapshot requires app version >= {}, current is {current_app_version}",
+            envelope.min_app_version
+        ));
     }
 
     let computed_digest = compute_content_digest(&raw_value)?;
-    if !computed_digest.eq_ignore_ascii_case(&snapshot.sha256) {
+    if !computed_digest.eq_ignore_ascii_case(&envelope.sha256) {
         return Err("registry snapshot SHA-256 digest mismatch".to_owned());
     }
 
@@ -76,16 +104,66 @@ pub fn parse_and_verify(
         .map(str::trim)
         .filter(|value| !value.is_empty())
     {
-        let signature_b64 = snapshot
+        let signature_b64 = envelope
             .signature
             .as_deref()
             .map(str::trim)
             .filter(|value| !value.is_empty())
             .ok_or_else(|| "registry snapshot is missing required Ed25519 signature".to_owned())?;
-        verify_ed25519_signature(&snapshot, signature_b64, key_b64)?;
+        verify_ed25519_signature(&envelope, signature_b64, key_b64)?;
     }
 
-    Ok(snapshot)
+    Ok(VerifiedSnapshot {
+        version: envelope.version,
+        sha256: envelope.sha256,
+        #[cfg(test)]
+        key_id: envelope.key_id,
+        providers: parse_entries("provider", envelope.providers),
+        models: parse_entries("model", envelope.models),
+        agents: parse_entries("agent", envelope.agents),
+    })
+}
+
+fn parse_entries<T: DeserializeOwned>(label: &str, items: Vec<Value>) -> Vec<T> {
+    let mut parsed = Vec::with_capacity(items.len());
+    for item in items {
+        match serde_json::from_value::<T>(item) {
+            Ok(entry) => parsed.push(entry),
+            Err(error) => {
+                log::warn!("Skipping unsupported registry snapshot {label} entry: {error}");
+            }
+        }
+    }
+    parsed
+}
+
+fn semver_at_least(current: &str, minimum: &str) -> Result<bool, String> {
+    let parse = |raw: &str| -> Result<(u64, u64, u64), String> {
+        let core = raw
+            .trim()
+            .trim_start_matches('v')
+            .split(['-', '+'])
+            .next()
+            .unwrap_or("");
+        let mut parts = core.split('.');
+        let major = parts
+            .next()
+            .and_then(|part| part.parse::<u64>().ok())
+            .ok_or_else(|| format!("invalid semver version: {raw}"))?;
+        let minor = parts
+            .next()
+            .and_then(|part| part.parse::<u64>().ok())
+            .ok_or_else(|| format!("invalid semver version: {raw}"))?;
+        let patch = parts
+            .next()
+            .and_then(|part| part.parse::<u64>().ok())
+            .unwrap_or(0);
+        if parts.next().is_some() {
+            return Err(format!("invalid semver version: {raw}"));
+        }
+        Ok((major, minor, patch))
+    };
+    Ok(parse(current)? >= parse(minimum)?)
 }
 
 /// Computes the canonical sorted-key SHA-256 hex digest over `{ providers, models, agents }`
@@ -139,21 +217,21 @@ fn canonicalize_value(value: Value) -> Value {
 }
 
 fn verify_ed25519_signature(
-    snapshot: &VerifiedSnapshot,
+    envelope: &RawSnapshotEnvelope,
     signature_b64: &str,
     public_key_b64: &str,
 ) -> Result<(), String> {
     let raw_key = decode_ed25519_public_key(public_key_b64)?;
     let signature_bytes = decode_base64(signature_b64)
         .map_err(|error| format!("invalid Ed25519 signature base64: {error}"))?;
-    let envelope = SignedEnvelope {
-        key_id: snapshot.key_id.as_deref(),
-        version: snapshot.version,
-        min_app_version: &snapshot.min_app_version,
-        published_at: &snapshot.published_at,
-        sha256: &snapshot.sha256,
+    let signed = SignedEnvelope {
+        key_id: envelope.key_id.as_deref(),
+        version: envelope.version,
+        min_app_version: &envelope.min_app_version,
+        published_at: &envelope.published_at,
+        sha256: &envelope.sha256,
     };
-    let payload = serde_json::to_vec(&envelope)
+    let payload = serde_json::to_vec(&signed)
         .map_err(|error| format!("failed to serialize signed envelope: {error}"))?;
     UnparsedPublicKey::new(&ED25519, &raw_key)
         .verify(&payload, &signature_bytes)

@@ -23,7 +23,6 @@ pub(super) fn start(app: AppHandle) {
                 super::structure::reclamation::start(app.clone());
                 super::conversations::recover_tasks(app.clone());
                 super::external_conversations::recover(app.clone());
-                knovum_ai::models::profile::prepare(crate::ai::runtime(&app));
             }
             Err(error) => log::error!("Space runtime initialization failed: {error}"),
         }
