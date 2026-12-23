@@ -13,12 +13,12 @@ import type { ModelKind } from "../../../../../shared/contracts/generated/ai/Mod
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
+import UiSettingsSection from "../../../../../shared/ui/UiSettingsSection.vue";
 import AiTargetDeleteCascadeDialog from "../../models/presentation/AiTargetDeleteCascadeDialog.vue";
 import { detectLocalOllamaModels, resolveProviderDescriptor } from "../../providers";
 import { useAiConnectionEditing } from "../use-ai-connection-editing";
 import AiConnectionConfiguration from "./AiConnectionConfiguration.vue";
 import AiConnectionEditor from "./AiConnectionEditor.vue";
-import AiProviderLogo from "./AiProviderLogo.vue";
 
 const props = defineProps<{
   connections: readonly AiConnectionSettings[];
@@ -77,9 +77,6 @@ const connectionPlanes = computed(() => {
     { key: "local", labelKey: "settings.ai.connections.planes.local", items: local },
   ].filter((group) => group.items.length > 0);
 });
-const activeConnection = computed(
-  () => props.connections.find(({ id }) => id === activeConnectionId.value) ?? props.connections[0],
-);
 
 const ollamaProvider = computed(() =>
   props.providers.find((provider) => provider.chatProtocol === "ollama"),
@@ -97,6 +94,10 @@ const ollamaProbe = useQuery({
   retry: false,
 });
 const detectedOllamaModels = computed(() => ollamaProbe.data.value ?? []);
+
+function toggleExpanded(connectionId: string) {
+  activeConnectionId.value = activeConnectionId.value === connectionId ? undefined : connectionId;
+}
 
 async function connectDetectedOllama() {
   const provider = ollamaProvider.value;
@@ -147,8 +148,12 @@ const replacementOptions = computed(() => {
 watch(
   () => props.connections.map(({ id }) => id),
   (ids) => {
-    if (!activeConnectionId.value || !ids.includes(activeConnectionId.value))
+    if (activeConnectionId.value === undefined && ids.length) {
+      activeConnectionId.value =
+        props.connections.find((connection) => connection.models.length > 0)?.id ?? ids[0];
+    } else if (activeConnectionId.value && !ids.includes(activeConnectionId.value)) {
       activeConnectionId.value = ids[0];
+    }
   },
   { immediate: true },
 );
@@ -164,16 +169,14 @@ watch(
 
 <template>
   <section id="settings-ai-providers" tabindex="-1" class="min-w-0 outline-none">
-    <header class="mb-3 flex items-end justify-between gap-4 px-0.5">
-      <div>
-        <h2 class="text-title-sm font-semibold tracking-title text-fg-primary">
-          {{ t("settings.ai.connections.title") }}
-        </h2>
-        <p class="mt-1 text-caption text-fg-secondary">{{ t("settings.ai.connections.description") }}</p>
-      </div>
+    <div class="mb-4 flex items-center justify-between gap-4">
+      <h2 class="text-title-sm font-semibold tracking-title text-fg-primary">
+        {{ t("settings.ai.connections.title") }}
+      </h2>
       <div class="flex shrink-0 items-center gap-2">
         <UiButton
           v-if="!hasOllamaConnection && detectedOllamaModels.length"
+          size="sm"
           variant="secondary"
           :disabled="busy"
           @click="connectDetectedOllama"
@@ -184,71 +187,48 @@ watch(
         </UiButton>
         <UiButton
           id="settings-ai-create-trigger"
+          size="sm"
           variant="secondary"
           :disabled="busy || !providers.length"
           @click="openConnection(null)"
         >
-          <Plus class="size-4" />{{ t("settings.ai.connections.add") }}
+          <Plus class="size-3.5" />{{ t("settings.ai.connections.add") }}
         </UiButton>
       </div>
-    </header>
+    </div>
 
     <p
       v-if="ollamaProbe.isError.value"
       data-testid="ollama-detect-error"
       role="alert"
-      class="mb-2.5 px-0.5 text-caption text-fg-danger"
+      class="mb-3 px-0.5 text-caption text-fg-danger"
     >
       {{ getErrorMessage(ollamaProbe.error.value) }}
     </p>
 
-    <div v-if="connections.length" class="flex flex-col gap-3 md:flex-row md:items-start">
-      <nav
-        :aria-label="t('settings.ai.connections.title')"
-        class="w-full shrink-0 space-y-3 rounded-panel border border-stroke-default bg-surface-panel p-2 md:w-56"
-      >
-        <div v-for="plane in connectionPlanes" :key="plane.key" class="space-y-0.5">
-          <p class="px-2 py-1 text-caption-sm font-medium text-fg-tertiary">
-            {{ t(plane.labelKey) }}
-          </p>
-          <button
+    <div v-if="connections.length" class="space-y-5">
+      <UiSettingsSection v-for="plane in connectionPlanes" :key="plane.key" :title="t(plane.labelKey)">
+        <div class="divide-y divide-stroke-divider">
+          <AiConnectionConfiguration
             v-for="connection in plane.items"
             :key="connection.id"
-            type="button"
-            class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors"
-            :class="
-              activeConnection?.id === connection.id
-                ? 'bg-surface-raised text-fg-primary shadow-control'
-                : 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
+            :connection="connection"
+            :all-connections="connections"
+            :provider="resolveProviderDescriptor(providers, connection.provider)"
+            :providers="providers"
+            :expanded="activeConnectionId === connection.id"
+            :busy="busy"
+            :defaults="defaults"
+            :create-model-request="
+              requestedConnectionId === connection.id ? createModelRequest : undefined
             "
-            @click="activeConnectionId = connection.id"
-          >
-            <AiProviderLogo :provider="resolveProviderDescriptor(providers, connection.provider)" />
-            <span class="min-w-0 flex-1 truncate text-label" :class="!connection.enabled && 'opacity-50'">
-              {{ connection.name }}
-            </span>
-            <span class="text-caption-sm text-fg-tertiary tabular-nums">{{ connection.models.length }}</span>
-          </button>
+            @toggle-expand="toggleExpanded(connection.id)"
+            @edit="openConnection(connection.id)"
+            @remove="removeConnection(connection)"
+            @toggle-enabled="toggleEnabled(connection, $event)"
+          />
         </div>
-      </nav>
-
-      <div class="min-w-0 flex-1">
-        <AiConnectionConfiguration
-          v-if="activeConnection"
-          :connection="activeConnection"
-          :all-connections="connections"
-          :provider="resolveProviderDescriptor(providers, activeConnection.provider)"
-          :providers="providers"
-          :busy="busy"
-          :defaults="defaults"
-          :create-model-request="
-            requestedConnectionId === activeConnection.id ? createModelRequest : undefined
-          "
-          @edit="openConnection(activeConnection.id)"
-          @remove="removeConnection(activeConnection)"
-          @toggle-enabled="toggleEnabled(activeConnection, $event)"
-        />
-      </div>
+      </UiSettingsSection>
     </div>
 
     <p

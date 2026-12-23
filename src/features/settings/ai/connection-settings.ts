@@ -1,7 +1,8 @@
 import {
   defaultPurposesOfModel,
-  pruneFallbackChain,
+  modelSupportsPurpose,
   purposesUnsupportedByModel,
+  ROUTING_PURPOSES,
   routingDefaultsKey,
   routingSlotsUsingConnection,
   routingSlotsUsingModel,
@@ -18,15 +19,19 @@ import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarg
 
 type AiConnectionSaveOutcome = { status: "saved" } | { status: "credential-failed"; cause: unknown };
 
-function autoAssignDefaultTarget(
+function autoAssignCompatibleSlots(
   draft: AiModelSettings,
   connectionId: string,
   models: readonly AiModelDefinition[],
 ) {
-  if (draft.defaults.defaultTarget !== null) return;
-  const candidate = models.find((model) => model.kind === "chat");
-  if (!candidate) return;
-  draft.defaults.defaultTarget = { type: "model", connectionId, modelId: candidate.id };
+  for (const purpose of ROUTING_PURPOSES) {
+    const slot = routingDefaultsKey(purpose);
+    if (draft.defaults[slot] !== null) continue;
+    const candidate = models.find((model) => modelSupportsPurpose(model, purpose));
+    if (candidate) {
+      draft.defaults[slot] = { type: "model", connectionId, modelId: candidate.id };
+    }
+  }
 }
 
 function rebindRoutingSlots(
@@ -49,13 +54,9 @@ async function saveAiConnectionChange(
     if (index >= 0) draft.connections[index] = connection;
     else draft.connections.push(connection);
     if (connection.enabled) {
-      autoAssignDefaultTarget(draft, connection.id, connection.models);
+      autoAssignCompatibleSlots(draft, connection.id, connection.models);
     } else {
       rebindRoutingSlots(draft, routingSlotsUsingConnection(draft.defaults, connection.id), null);
-      pruneFallbackChain(
-        draft.defaults,
-        (target) => target.type === "model" && target.connectionId === connection.id,
-      );
     }
   });
   try {
@@ -76,10 +77,6 @@ async function setAiConnectionEnabledChange(connectionId: string, enabled: boole
     connection.enabled = enabled;
     if (!enabled) {
       rebindRoutingSlots(draft, routingSlotsUsingConnection(draft.defaults, connectionId), null);
-      pruneFallbackChain(
-        draft.defaults,
-        (target) => target.type === "model" && target.connectionId === connectionId,
-      );
     }
   });
 }
@@ -96,10 +93,6 @@ async function removeAiConnectionChange(
     const index = draft.connections.findIndex(({ id }) => id === connectionId);
     if (index < 0) throw new Error("AI connection does not exist");
     rebindRoutingSlots(draft, routingSlotsUsingConnection(draft.defaults, connectionId), replacement);
-    pruneFallbackChain(
-      draft.defaults,
-      (target) => target.type === "model" && target.connectionId === connectionId,
-    );
     draft.connections.splice(index, 1);
   });
 
@@ -129,7 +122,7 @@ async function saveAiConnectionModelChange(connectionId: string, model: AiModelD
     const index = connection.models.findIndex(({ id }) => id === model.id);
     if (index >= 0) connection.models[index] = model;
     else connection.models.push(model);
-    if (connection.enabled) autoAssignDefaultTarget(draft, connectionId, [model]);
+    if (connection.enabled) autoAssignCompatibleSlots(draft, connectionId, [model]);
     const releasedFields = purposesUnsupportedByModel(
       defaultPurposesOfModel(draft.defaults, connectionId, model.id),
       model,
@@ -150,11 +143,6 @@ async function removeAiConnectionModelChange(
     const index = connection.models.findIndex(({ id }) => id === modelId);
     if (index < 0) throw new Error("AI connection model does not exist");
     rebindRoutingSlots(draft, routingSlotsUsingModel(draft.defaults, connectionId, modelId), replacement);
-    pruneFallbackChain(
-      draft.defaults,
-      (target) =>
-        target.type === "model" && target.connectionId === connectionId && target.modelId === modelId,
-    );
     connection.models.splice(index, 1);
   });
 }
@@ -178,7 +166,7 @@ async function addAiConnectionModelsChange(
       inserted.push(candidate);
     }
     addedCount = inserted.length;
-    if (connection.enabled && inserted.length) autoAssignDefaultTarget(draft, connectionId, inserted);
+    if (connection.enabled && inserted.length) autoAssignCompatibleSlots(draft, connectionId, inserted);
   });
   return addedCount;
 }

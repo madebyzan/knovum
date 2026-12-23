@@ -24,7 +24,6 @@ export const aiModelSettingsSchema = z
     rejectDuplicateConnections(settings, context);
     rejectDuplicateDesktopAgents(settings, context);
     rejectInvalidDefaultTargets(settings, context);
-    rejectInvalidFallbackChain(settings, context);
   });
 
 export type AiModelSettings = z.infer<typeof aiModelSettingsSchema>;
@@ -66,7 +65,7 @@ function rejectDuplicateDesktopAgents(settings: AiSettings, context: SettingsRef
   }
 }
 
-function requiredAgentDeliverable(purpose: RoutingPurpose | undefined): ArtifactDeliverable | undefined {
+function requiredAgentDeliverable(purpose: RoutingPurpose): ArtifactDeliverable | undefined {
   if (purpose === "image-generation") return "image";
   if (purpose === "video-generation") return "video";
   return undefined;
@@ -75,7 +74,7 @@ function requiredAgentDeliverable(purpose: RoutingPurpose | undefined): Artifact
 function validateTarget(
   settings: AiSettings,
   target: TaskTarget,
-  purpose: RoutingPurpose | undefined,
+  purpose: RoutingPurpose,
   context: SettingsRefinement,
 ) {
   if (target.type === "agent") {
@@ -93,15 +92,14 @@ function validateTarget(
     }
     return;
   }
-  const capability = purpose ? routingCapabilities[purpose] : undefined;
+  const capability = routingCapabilities[purpose];
   if (!resolvesToCapability(settings.connections, target, capability)) {
-    context.addIssue({ code: "custom", message: `Invalid ${capability ?? "default"} model target` });
+    context.addIssue({ code: "custom", message: `Invalid ${capability} model target` });
   }
 }
 
 function rejectInvalidDefaultTargets(settings: AiSettings, context: SettingsRefinement) {
-  const targets: ReadonlyArray<readonly [TaskTarget | null, RoutingPurpose | undefined]> = [
-    [settings.defaults.defaultTarget, undefined],
+  const targets: ReadonlyArray<readonly [TaskTarget | null, RoutingPurpose]> = [
     [settings.defaults.writing, "writing"],
     [settings.defaults.agent, "agent"],
     [settings.defaults.visualUnderstanding, "visual-understanding"],
@@ -115,20 +113,13 @@ function rejectInvalidDefaultTargets(settings: AiSettings, context: SettingsRefi
   }
 }
 
-function rejectInvalidFallbackChain(settings: AiSettings, context: SettingsRefinement) {
-  if (settings.defaults.fallbackPolicy.mode !== "ordered_chain") return;
-  for (const target of settings.defaults.fallbackPolicy.chain) {
-    validateTarget(settings, target, undefined, context);
-  }
-}
-
 function resolvesToCapability(
   connections: AiSettings["connections"],
   target: Extract<TaskTarget, { type: "model" }>,
-  capability: ExecutionCapability | undefined,
+  capability: ExecutionCapability,
 ) {
   const connection = connections.find(({ id }) => id === target.connectionId);
   if (!connection?.enabled) return false;
   const model = connection.models.find(({ id }) => id === target.modelId);
-  return Boolean(model && (!capability || modelSupportsCapability(model, capability)));
+  return Boolean(model && modelSupportsCapability(model, capability));
 }

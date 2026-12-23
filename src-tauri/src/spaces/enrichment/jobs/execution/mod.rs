@@ -111,7 +111,7 @@ async fn execute(
                 AppError::not_configured("Visual analysis requires an execution choice")
             })?;
             let pool = crate::spaces::db::pool(app).await?;
-            let candidates = crate::spaces::ai_policy::resolve_candidates(
+            let resolved = crate::spaces::ai_policy::resolve_task(
                 app,
                 pool,
                 &request.space_id,
@@ -119,7 +119,7 @@ async fn execute(
                 knovum_ai::contracts::ExecutionCapability::VisionUnderstanding,
             )
             .await?;
-            visual::analyze(app, &request, &mut data, candidates, cancellation).await?;
+            visual::analyze(app, &request, &mut data, resolved, cancellation).await?;
         }
         EnrichmentJobType::AnalyzeMedia => {
             media::analyze(app, &request, &mut data, &progress, cancellation).await?;

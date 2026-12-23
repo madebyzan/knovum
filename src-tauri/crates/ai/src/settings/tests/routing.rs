@@ -1,16 +1,13 @@
 use serde_json::json;
 
-use super::{candidate_chain, resolve_policy_target};
+use super::resolve_policy_target;
 use crate::{
-    contracts::{
-        ExecutionCapability, PrivacyTier, RouteFallbackPolicy, TaskExecutionTarget, TaskTarget,
-        TaskTargetSelection,
-    },
+    contracts::{ExecutionCapability, PrivacyTier, TaskExecutionTarget, TaskTargetSelection},
     settings::contracts::AiSettings,
 };
 
-fn sample_settings(policy: RouteFallbackPolicy) -> AiSettings {
-    let mut raw = json!({
+fn sample_settings() -> AiSettings {
+    let raw = json!({
         "connections": [
             {
                 "id": "cloud",
@@ -47,7 +44,6 @@ fn sample_settings(policy: RouteFallbackPolicy) -> AiSettings {
         ],
         "desktopAgents": [],
         "defaults": {
-            "defaultTarget": { "type": "model", "connectionId": "cloud", "modelId": "gpt-5" },
             "writing": null,
             "agent": null,
             "visualUnderstanding": null,
@@ -56,20 +52,12 @@ fn sample_settings(policy: RouteFallbackPolicy) -> AiSettings {
             "videoGeneration": null
         }
     });
-    raw["defaults"]["fallbackPolicy"] = serde_json::to_value(policy).unwrap();
     serde_json::from_value(raw).unwrap()
 }
 
 #[test]
-fn strict_policy_never_silently_falls_back_to_another_model() {
-    let primary = TaskTarget::Model {
-        connection_id: "cloud".into(),
-        model_id: "gpt-5".into(),
-    };
-    let chain = candidate_chain(primary.clone(), &RouteFallbackPolicy::Strict);
-    assert_eq!(chain, vec![primary]);
-
-    let settings = sample_settings(RouteFallbackPolicy::Strict);
+fn local_only_privacy_tier_rejects_cloud_models_and_allows_loopback_models() {
+    let settings = sample_settings();
     let err = resolve_policy_target(
         &settings,
         TaskTargetSelection::Model {
@@ -82,27 +70,18 @@ fn strict_policy_never_silently_falls_back_to_another_model() {
     )
     .unwrap_err();
     assert!(err.message.contains("Local-only"));
-}
 
-#[test]
-fn ordered_chain_falls_back_explicitly() {
-    let settings = sample_settings(RouteFallbackPolicy::OrderedChain {
-        chain: vec![TaskTarget::Model {
-            connection_id: "local".into(),
-            model_id: "qwen3".into(),
-        }],
-    });
     let target = resolve_policy_target(
         &settings,
         TaskTargetSelection::Model {
-            connection_id: "cloud".into(),
-            model_id: "gpt-5".into(),
+            connection_id: "local".into(),
+            model_id: "qwen3".into(),
             temperature: 0.2,
         },
         ExecutionCapability::TextGeneration,
         PrivacyTier::LocalOnly,
     )
-    .expect("ordered chain falls back to loopback ollama");
+    .expect("loopback ollama target satisfies LocalOnly privacy tier");
     match target {
         TaskExecutionTarget::Model(model) => assert_eq!(model.provider, "ollama"),
         TaskExecutionTarget::Agent { .. } => panic!("expected local model target"),
@@ -111,7 +90,7 @@ fn ordered_chain_falls_back_explicitly() {
 
 #[test]
 fn local_only_privacy_tier_rejects_cloud_backed_desktop_agents() {
-    let mut settings = sample_settings(RouteFallbackPolicy::Strict);
+    let mut settings = sample_settings();
     settings
         .desktop_agents
         .push(crate::settings::contracts::ExternalAgent {

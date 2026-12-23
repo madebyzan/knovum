@@ -1,21 +1,18 @@
 {
-  "defaults": {
-    "title": "Padrão global"
-  },
-  "unassigned": "Usar padrão global",
-  "noCompatibleModel": "Configurar um modelo compatível com esta tarefa",
+  "unassigned": "Não selecionado",
+  "noCompatibleModel": "Configurar um modelo compatível",
   "routes": {
     "writing": {
       "label": "Escrita",
       "description": "Redação, reescrita e assistência ao editor."
     },
     "agent": {
-      "label": "Agente integrado",
+      "label": "Assistente",
       "description": "Conversas, planejamento de tarefas, uso de ferramentas e organização do conhecimento."
     },
     "visualUnderstanding": {
       "label": "Compreensão visual",
-      "description": "Entenda imagens, documentos visuais e imagens de visualização de vídeo para recuperação."
+      "description": "Compreenda imagens, recursos visuais de documentos e miniaturas de vídeo para busca."
     },
     "translation": {
       "label": "Tradução",
@@ -28,32 +25,19 @@
     "videoGeneration": {
       "label": "Criação de vídeo",
       "description": "Crie vídeos a partir de instruções e material de origem."
-    },
-    "defaultTarget": {
-      "label": "Modelo padrão",
-      "description": "Usado por recursos sem atribuição específica de modelo."
     }
   },
-  "unselected": "Nenhum modelo selecionado",
   "capabilities": {
-    "title": "Por funcionalidade",
-    "description": "Atribua modelos ou Agents específicos a cada função, recorrendo ao padrão global se não definido."
+    "title": "Conversa e compreensão",
+    "description": "Atribua diretamente um modelo API ou AI Agent específico para cada função."
+  },
+  "media": {
+    "title": "Criação de mídia",
+    "description": "Requer um modelo de mídia compatível ou um AI Agent com entrega de artefatos ativada."
   },
   "title": "Roteamento de modelos",
-  "description": "Atribua modelos ou Agents à escrita, assistente, compreensão visual e tradução.",
-  "fallback": {
-    "title": "Política de fallback",
-    "description": "Define se falhas interrompem imediatamente ou tentam um destino de reserva explícito.",
-    "modeLabel": "Em caso de erro",
-    "modeDescription": "O modo estrito falha rápido e nunca alterna modelos silenciosamente.",
-    "strict": "Estrito (falha rápida)",
-    "strictDescription": "Nunca alternar modelos automaticamente.",
-    "orderedChain": "Fallback ordenado",
-    "orderedChainDescription": "Tenta o destino de reserva se o principal falhar.",
-    "backupLabel": "Destino de reserva",
-    "backupDescription": "Usado apenas quando o principal está indisponível ou limitado."
-  },
+  "description": "Atribua modelos ou AI Agents às capacidades e tarefas de criação de mídia.",
   "apiModel": "Modelo API",
-  "subscriptionAgent": "Agente por assinatura (sem chave API)",
-  "externalDeliverable": "Entrega de mídia por agente"
+  "subscriptionAgent": "AI Agent (sem chave API)",
+  "externalDeliverable": "Entrega de artefatos Agent"
 }

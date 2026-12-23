@@ -10,7 +10,6 @@ import {
   disableExternalAgent,
   enableExternalAgent,
   setDefaultExecutionTarget,
-  setRouteFallbackPolicy,
   updateExternalAgent,
 } from "../execution-settings";
 
@@ -34,15 +33,15 @@ beforeEach(() => {
     createDefaultExternalAgentSettings("codex", true),
     createDefaultExternalAgentSettings("gemini_cli", true),
   ];
-  state.settings.defaults.defaultTarget = { type: "agent", runtimeKind: "codex" };
   state.settings.defaults.agent = { type: "agent", runtimeKind: "codex" };
+  state.settings.defaults.writing = { type: "agent", runtimeKind: "codex" };
   state.settings.defaults.translation = { type: "agent", runtimeKind: "gemini_cli" };
   state.commitImpl.mockReset().mockImplementation(applyCommit);
 });
 
 it("disables an Agent and clears exactly the defaults that reference it", async () => {
   await disableExternalAgent("codex");
-  expect(state.settings.defaults.defaultTarget).toBeNull();
+  expect(state.settings.defaults.writing).toBeNull();
   expect(state.settings.defaults.agent).toBeNull();
   expect(state.settings.defaults.translation).toEqual({ type: "agent", runtimeKind: "gemini_cli" });
   expect(aiModelSettingsSchema.safeParse(state.settings).success).toBe(true);
@@ -63,17 +62,6 @@ it("clears delegated media slots when media deliverable is revoked from an Agent
 
   await updateExternalAgent("codex", { deliverables: [] });
   expect(state.settings.defaults.imageGeneration).toBeNull();
-});
-
-it("updates route fallback policy cleanly", async () => {
-  await setRouteFallbackPolicy({
-    mode: "ordered_chain",
-    chain: [{ type: "agent", runtimeKind: "gemini_cli" }],
-  });
-  expect(state.settings.defaults.fallbackPolicy).toEqual({
-    mode: "ordered_chain",
-    chain: [{ type: "agent", runtimeKind: "gemini_cli" }],
-  });
 });
 
 it("preserves prior state when commit fails", async () => {

@@ -23,14 +23,14 @@ pub(super) async fn analyze(
     app: &AppHandle,
     request: &RunEnrichmentJobRequest,
     payload: &mut Value,
-    candidates: Vec<TaskExecutionTarget>,
+    target: TaskExecutionTarget,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<(), AppError> {
     let source = picture::shown(app, payload).await?;
     let locale = crate::preferences::active_locale::current_locale(app);
-    let completion = interpret_candidates(
+    let completion = interpret(
         &completion::ProductExecutor(&crate::ai::runtime(app)),
-        candidates,
+        target,
         source,
         cancellation.clone(),
         &request.source_revision,
@@ -62,21 +62,9 @@ fn language_directive(locale: LocalePreference) -> &'static str {
     }
 }
 
-#[cfg(test)]
 async fn interpret(
     executor: &impl completion::TaskExecutor,
     target: TaskExecutionTarget,
-    image: std::path::PathBuf,
-    cancellation: tokio_util::sync::CancellationToken,
-    revision: &str,
-    locale: LocalePreference,
-) -> Result<Value, AppError> {
-    interpret_candidates(executor, vec![target], image, cancellation, revision, locale).await
-}
-
-async fn interpret_candidates(
-    executor: &impl completion::TaskExecutor,
-    candidates: Vec<TaskExecutionTarget>,
     image: std::path::PathBuf,
     cancellation: tokio_util::sync::CancellationToken,
     revision: &str,
@@ -119,8 +107,7 @@ async fn interpret_candidates(
         ),
         max_tokens: None,
     };
-    let completion =
-        completion::execute_candidates(executor, candidates, input, cancellation).await?;
+    let completion = completion::execute(executor, target, input, cancellation).await?;
     let analysis: VisualInterpretation =
         completion::parse_json_object(&completion.text).map_err(|error| {
             let preview: String = completion.text.trim().chars().take(160).collect();

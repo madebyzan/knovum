@@ -86,11 +86,11 @@ it("loads v2 routing preferences and commits updates atomically with validation"
   expect(store.loadError).toBeUndefined();
   expect(store.settings.desktopAgents).toEqual([codex]);
   expect(store.settings.defaults.agent).toEqual(stored.value.defaults.agent);
-  expect(store.settings.defaults.defaultTarget).toBeNull();
+  expect(store.settings.defaults.writing).toBeNull();
   expect(boundary.set).not.toHaveBeenCalled();
 
   await store.commit((draft) => {
-    draft.defaults.defaultTarget = { type: "agent", runtimeKind: "codex" };
+    draft.defaults.writing = { type: "agent", runtimeKind: "codex" };
   });
 
   const canonical = {
@@ -98,14 +98,12 @@ it("loads v2 routing preferences and commits updates atomically with validation"
     desktopAgents: [codex],
     builtinAgent: { approvalMode: "workspace_auto" },
     defaults: {
-      defaultTarget: { type: "agent", runtimeKind: "codex" },
-      writing: null,
+      writing: { type: "agent", runtimeKind: "codex" },
       agent: { type: "agent", runtimeKind: "codex" },
       visualUnderstanding: null,
       translation: null,
       imageGeneration: null,
       videoGeneration: null,
-      fallbackPolicy: { mode: "strict" },
     },
   };
   expect(boundary.invoke).toHaveBeenCalledExactlyOnceWith("plugin:ai|validate_model_settings", {

@@ -124,8 +124,8 @@ describe("desktop Agent settings ownership", () => {
     const wrapper = mount(ExternalAgentsSettingsPane, { global });
     await flushPromises();
     const toggleButton = wrapper
-      .findAll("button")
-      .find((btn) => btn.text().includes("settings.agents.disable"));
+      .findAll('button[role="switch"]')
+      .find((btn) => btn.attributes("aria-label") === "settings.agents.disable");
     expect(toggleButton?.exists()).toBe(true);
     await toggleButton!.trigger("click");
     await flushPromises();
@@ -137,8 +137,8 @@ describe("desktop Agent settings ownership", () => {
     const wrapper = mount(ExternalAgentsSettingsPane, { global });
     await flushPromises();
     const toggleButton = wrapper
-      .findAll("button")
-      .find((btn) => btn.text().includes("settings.agents.enable"));
+      .findAll('button[role="switch"]')
+      .find((btn) => btn.attributes("aria-label") === "settings.agents.enable");
     expect(toggleButton?.exists()).toBe(true);
     await toggleButton!.trigger("click");
     await flushPromises();

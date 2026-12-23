@@ -6,7 +6,6 @@ import type { AiRoutingDefaults } from "../../../shared/contracts/generated/ai/A
 import type { BuiltinAgentSettings } from "../../../shared/contracts/generated/ai/BuiltinAgentSettings";
 import type { ChatModelTrait } from "../../../shared/contracts/generated/ai/ChatModelTrait";
 import type { ModelKind } from "../../../shared/contracts/generated/ai/ModelKind";
-import type { RouteFallbackPolicy } from "../../../shared/contracts/generated/ai/RouteFallbackPolicy";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 import {
   chatModelTraits,
@@ -117,21 +116,14 @@ export const executionSourceSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("agent"), runtimeKind: externalAgentKindSchema }).strict(),
 ]);
 
-export const routeFallbackPolicySchema: z.ZodType<RouteFallbackPolicy> = z.discriminatedUnion("mode", [
-  z.object({ mode: z.literal("strict") }).strict(),
-  z.object({ mode: z.literal("ordered_chain"), chain: z.array(executionTargetSchema) }).strict(),
-]);
-
 export const aiDefaultsSchema = z
   .object({
-    defaultTarget: executionTargetSchema.nullable().default(null),
     writing: executionTargetSchema.nullable().default(null),
     agent: executionTargetSchema.nullable().default(null),
     visualUnderstanding: executionTargetSchema.nullable().default(null),
     translation: executionTargetSchema.nullable().default(null),
     imageGeneration: executionTargetSchema.nullable().default(null),
     videoGeneration: executionTargetSchema.nullable().default(null),
-    fallbackPolicy: routeFallbackPolicySchema.default({ mode: "strict" }),
   })
   .strict() satisfies z.ZodType<AiRoutingDefaults>;
 

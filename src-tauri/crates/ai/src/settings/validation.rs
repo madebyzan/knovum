@@ -1,9 +1,7 @@
 use std::collections::HashSet;
 
 use crate::{
-    contracts::{
-        model_supports, ModelKind, ProviderId, RouteFallbackPolicy, RoutingPurpose, TaskTarget,
-    },
+    contracts::{model_supports, ModelKind, ProviderId, RoutingPurpose, TaskTarget},
     registry,
 };
 use knovum_external_agents::ArtifactDeliverable;
@@ -60,41 +58,27 @@ pub(super) fn validate(settings: &AiSettings) -> AppResult<()> {
 }
 
 fn validate_defaults(settings: &AiSettings) -> AppResult<()> {
-    validate_default(settings, settings.defaults.default_target.as_ref(), None)?;
-    validate_default(
-        settings,
-        settings.defaults.writing.as_ref(),
-        Some(RoutingPurpose::Writing),
-    )?;
-    validate_default(
-        settings,
-        settings.defaults.agent.as_ref(),
-        Some(RoutingPurpose::Agent),
-    )?;
-    validate_default(
-        settings,
-        settings.defaults.translation.as_ref(),
-        Some(RoutingPurpose::Translation),
-    )?;
-    validate_default(
-        settings,
-        settings.defaults.visual_understanding.as_ref(),
-        Some(RoutingPurpose::VisualUnderstanding),
-    )?;
-    validate_default(
-        settings,
-        settings.defaults.image_generation.as_ref(),
-        Some(RoutingPurpose::ImageGeneration),
-    )?;
-    validate_default(
-        settings,
-        settings.defaults.video_generation.as_ref(),
-        Some(RoutingPurpose::VideoGeneration),
-    )?;
-    if let RouteFallbackPolicy::OrderedChain { chain } = &settings.defaults.fallback_policy {
-        for fallback in chain {
-            validate_default(settings, Some(fallback), None)?;
-        }
+    for (target, purpose) in [
+        (settings.defaults.writing.as_ref(), RoutingPurpose::Writing),
+        (settings.defaults.agent.as_ref(), RoutingPurpose::Agent),
+        (
+            settings.defaults.translation.as_ref(),
+            RoutingPurpose::Translation,
+        ),
+        (
+            settings.defaults.visual_understanding.as_ref(),
+            RoutingPurpose::VisualUnderstanding,
+        ),
+        (
+            settings.defaults.image_generation.as_ref(),
+            RoutingPurpose::ImageGeneration,
+        ),
+        (
+            settings.defaults.video_generation.as_ref(),
+            RoutingPurpose::VideoGeneration,
+        ),
+    ] {
+        validate_default(settings, target, purpose)?;
     }
     Ok(())
 }
@@ -102,14 +86,14 @@ fn validate_defaults(settings: &AiSettings) -> AppResult<()> {
 fn validate_default(
     settings: &AiSettings,
     target: Option<&TaskTarget>,
-    purpose: Option<RoutingPurpose>,
+    purpose: RoutingPurpose,
 ) -> AppResult<()> {
     let Some(target) = target else {
         return Ok(());
     };
     if let TaskTarget::Agent { runtime_kind } = target {
         super::ensure_enabled(settings, runtime_kind)?;
-        if let Some(required) = purpose.and_then(required_agent_deliverable) {
+        if let Some(required) = required_agent_deliverable(purpose) {
             super::ensure_agent_deliverable(settings, runtime_kind, required)?;
         }
         return Ok(());
@@ -127,12 +111,9 @@ fn validate_default(
         .find(|candidate| candidate.id == *connection_id && candidate.enabled);
     let model = connection.and_then(|conn| conn.models.iter().find(|model| model.id == *model_id));
     let valid = model.is_some_and(|model| {
-        purpose.is_none_or(|purpose| {
-            model_supports(model.kind, &model.traits, purpose.execution_capability())
-                && (purpose != RoutingPurpose::Agent
-                    || connection
-                        .is_some_and(|conn| registry::chat_protocol(&conn.provider).is_some()))
-        })
+        model_supports(model.kind, &model.traits, purpose.execution_capability())
+            && (purpose != RoutingPurpose::Agent
+                || connection.is_some_and(|conn| registry::chat_protocol(&conn.provider).is_some()))
     });
     if !valid {
         return Err(AppError::invalid("AI default references an invalid model"));

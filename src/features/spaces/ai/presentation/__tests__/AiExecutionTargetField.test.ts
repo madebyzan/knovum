@@ -37,7 +37,7 @@ function settingsWith(models: { id: string; kind: "chat" | "image" | "video"; tr
       { id: "c1", name: "Conn", enabled: true, models: models.map((m) => ({ ...m, name: m.id })) },
     ],
     desktopAgents: [],
-    defaults: { writing: TARGET, defaultTarget: TARGET },
+    defaults: { writing: TARGET },
   });
 }
 

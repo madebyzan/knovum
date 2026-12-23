@@ -47,10 +47,10 @@ it("selects the exact configured target with separator-containing identities and
     selector.vm.$emit("update:modelValue", formatTargetKey(target));
     selector.vm.$emit("update:modelValue", "__unassigned__");
     expect(wrapper.emitted("updateRoute")).toEqual([
-      ["defaultTarget", target],
-      ["defaultTarget", null],
+      ["writing", target],
+      ["writing", null],
     ]);
-    expect(settings.defaults.defaultTarget).toBeNull();
+    expect(settings.defaults.writing).toBeNull();
   } finally {
     wrapper.unmount();
   }

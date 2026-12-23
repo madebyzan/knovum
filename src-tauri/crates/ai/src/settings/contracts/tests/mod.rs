@@ -23,7 +23,7 @@ fn configured() -> serde_json::Value {
 }
 
 #[test]
-fn absent_global_preference_preserves_accounts_and_explicit_overrides() {
+fn explicit_slot_preferences_preserve_accounts_and_leave_unassigned_slots_empty() {
     let envelope: Envelope<AiSettings> = serde_json::from_value(configured()).unwrap();
     assert_eq!(envelope.schema_version, 1);
     let settings = envelope.value;
@@ -31,7 +31,6 @@ fn absent_global_preference_preserves_accounts_and_explicit_overrides() {
     assert_eq!(settings.connections[0].id, "user-model");
     assert_eq!(settings.desktop_agents[0].kind, "codex");
     assert!(settings.desktop_agents[0].enabled);
-    assert!(settings.defaults.default_target.is_none());
     assert_eq!(settings.defaults.target(RoutingPurpose::Agent), None);
     assert_eq!(
         settings.defaults.target(RoutingPurpose::Writing),
@@ -51,27 +50,18 @@ fn absent_global_preference_preserves_accounts_and_explicit_overrides() {
 }
 
 #[test]
-fn absent_overrides_inherit_only_an_explicit_global_preference() {
+fn absent_slot_preferences_stay_unassigned() {
     let mut raw = configured();
     raw["value"]["defaults"] = json!({});
-    let envelope: Envelope<AiSettings> = serde_json::from_value(raw.clone()).unwrap();
-    validation::validate(&envelope.value).unwrap();
-    assert_eq!(envelope.value.defaults.target(RoutingPurpose::Agent), None);
-    raw["value"]["defaults"] = json!({"defaultTarget": {"type": "agent", "runtimeKind": "codex"}});
     let envelope: Envelope<AiSettings> = serde_json::from_value(raw).unwrap();
     validation::validate(&envelope.value).unwrap();
-    assert_eq!(
-        envelope.value.defaults.target(RoutingPurpose::Agent),
-        Some(TaskTarget::Agent {
-            runtime_kind: ExternalAgentKind::from_static("codex"),
-        })
-    );
+    assert_eq!(envelope.value.defaults.target(RoutingPurpose::Agent), None);
+    assert_eq!(envelope.value.defaults.target(RoutingPurpose::Writing), None);
 }
 
 #[test]
 fn invalid_explicit_preferences_are_not_replaced_with_defaults() {
     for field in [
-        "defaultTarget",
         "writing",
         "agent",
         "visualUnderstanding",
@@ -84,8 +74,7 @@ fn invalid_explicit_preferences_are_not_replaced_with_defaults() {
         assert!(serde_json::from_value::<Envelope<AiSettings>>(raw).is_err());
     }
     let mut raw = configured();
-    raw["value"]["defaults"]["defaultTarget"] =
-        json!({"type": "agent", "runtimeKind": "qoder_cli"});
+    raw["value"]["defaults"]["writing"] = json!({"type": "agent", "runtimeKind": "qoder_cli"});
     let envelope: Envelope<AiSettings> = serde_json::from_value(raw).unwrap();
     assert!(validation::validate(&envelope.value).is_err());
 

@@ -114,7 +114,7 @@ watch(
 </script>
 
 <template>
-  <div class="border-t border-stroke-divider px-4 pb-3">
+  <div class="pb-3.5">
     <div class="flex items-center justify-between gap-3 py-2.5">
       <p class="text-caption font-medium text-fg-secondary">
         {{ t("settings.ai.models.title") }} ·
@@ -137,11 +137,18 @@ watch(
       </div>
     </div>
 
-    <p v-if="!connection.models.length" class="py-4 text-caption text-fg-secondary">
+    <p v-if="!connection.models.length" class="py-3 text-caption text-fg-secondary">
       {{ t("settings.ai.models.empty") }}
     </p>
-    <div v-else class="divide-y divide-stroke-divider border-t border-stroke-divider">
-      <div v-for="model in connection.models" :key="model.id" class="flex min-h-12 items-center gap-3 py-2">
+    <div
+      v-else
+      class="divide-y divide-stroke-divider overflow-hidden rounded-control border border-stroke-divider bg-surface-raised"
+    >
+      <div
+        v-for="model in connection.models"
+        :key="model.id"
+        class="flex min-h-11 items-center gap-3 px-3 py-2"
+      >
         <div class="min-w-0 flex-1">
           <div class="flex min-w-0 items-center gap-2">
             <span class="truncate text-label font-medium text-fg-primary">{{ model.name }}</span>
@@ -158,6 +165,7 @@ watch(
               :key="badge.key"
               size="sm"
               :variant="badge.accent ? 'accent' : 'neutral'"
+              :class="!badge.accent && 'border border-stroke-divider bg-surface-panel'"
             >
               {{ t(badge.labelKey) }}
             </UiBadge>

@@ -1,21 +1,18 @@
 {
-  "defaults": {
-    "title": "Predeterminado global"
-  },
-  "unassigned": "Usar predeterminado global",
-  "noCompatibleModel": "Configurar un modelo para esta tarea",
+  "unassigned": "Sin seleccionar",
+  "noCompatibleModel": "Configurar un modelo compatible",
   "routes": {
     "writing": {
       "label": "Escritura",
       "description": "Redacción, reescritura y asistencia editorial."
     },
     "agent": {
-      "label": "Agente incorporado",
+      "label": "Asistente",
       "description": "Conversaciones, planificación de tareas, uso de herramientas y organización del conocimiento."
     },
     "visualUnderstanding": {
       "label": "Comprensión visual",
-      "description": "Comprenda imágenes, elementos visuales de documentos e imágenes de vista previa de videos para su recuperación."
+      "description": "Comprende imágenes, gráficos de documentos y fotogramas de vídeo para recuperación."
     },
     "translation": {
       "label": "Traducción",
@@ -23,37 +20,24 @@
     },
     "imageGeneration": {
       "label": "Creación de imágenes",
-      "description": "Crea imágenes a partir de instrucciones y contexto espacial."
+      "description": "Crea imágenes a partir de instrucciones y contexto del espacio."
     },
     "videoGeneration": {
       "label": "Creación de vídeo",
-      "description": "Cree videos a partir de instrucciones y material fuente."
-    },
-    "defaultTarget": {
-      "label": "Modelo predeterminado",
-      "description": "Utilizado por funciones que no tienen una asignación específica."
+      "description": "Crea vídeos a partir de instrucciones y material fuente."
     }
   },
-  "unselected": "Sin modelo seleccionado",
   "capabilities": {
-    "title": "Por función",
-    "description": "Asigne modelos o Agents específicos a cada función. Si no se asigna, usará el predeterminado global."
+    "title": "Conversación y comprensión",
+    "description": "Asigne directamente un modelo API o AI Agent específico a cada capacidad."
+  },
+  "media": {
+    "title": "Creación multimedia",
+    "description": "Requiere un modelo multimedia compatible o un AI Agent con entrega de artefactos activada."
   },
   "title": "Enrutamiento de modelos",
-  "description": "Asigne modelos o Agents a redacción, asistente, comprensión visual y traducción.",
-  "fallback": {
-    "title": "Política de respaldo",
-    "description": "Controla si los errores fallan de inmediato o prueban un destino de respaldo explícito.",
-    "modeLabel": "Ante error del proveedor",
-    "modeDescription": "El modo estricto falla rápido y nunca cambia de modelo en silencio.",
-    "strict": "Estricto (fallo rápido)",
-    "strictDescription": "Nunca cambiar de modelo automáticamente.",
-    "orderedChain": "Respaldo ordenado",
-    "orderedChainDescription": "Intenta el destino de respaldo si el principal falla.",
-    "backupLabel": "Destino de respaldo",
-    "backupDescription": "Solo se usa si el destino principal no está disponible o está limitado."
-  },
+  "description": "Asigne modelos o AI Agents a las capacidades y tareas de creación multimedia.",
   "apiModel": "Modelo API",
-  "subscriptionAgent": "Agente por suscripción (sin clave API)",
-  "externalDeliverable": "Entrega de artefactos del agente"
+  "subscriptionAgent": "AI Agent (sin clave API)",
+  "externalDeliverable": "Entrega de artefactos Agent"
 }

@@ -1,59 +1,43 @@
 {
-  "defaults": {
-    "title": "全体デフォルト"
-  },
-  "unassigned": "全体デフォルトを使用",
-  "noCompatibleModel": "このタスクに対応するモデルを設定",
+  "unassigned": "未選択",
+  "noCompatibleModel": "対応するモデルを設定",
   "routes": {
     "writing": {
-      "label": "書き込み",
+      "label": "ライティング",
       "description": "原稿作成、リライト、編集補助などを行います。"
     },
     "agent": {
-      "label": "組み込みエージェント",
+      "label": "アシスタント",
       "description": "会話、タスク計画、ツールの使用、知識の整理。"
     },
     "visualUnderstanding": {
       "label": "視覚的理解",
-      "description": "検索用の画像、ドキュメントのビジュアル、およびビデオのプレビュー画像を理解します。"
+      "description": "検索用の画像、ドキュメントのビジュアル、ビデオのプレビュー画像を解析します。"
     },
     "translation": {
       "label": "翻訳",
       "description": "アプリケーション全体でコンテンツを翻訳します。"
     },
     "imageGeneration": {
-      "label": "イメージ作成",
+      "label": "画像作成",
       "description": "指示と空間コンテキストから画像を作成します。"
     },
     "videoGeneration": {
-      "label": "ビデオ作成",
-      "description": "説明書とソース素材からビデオを作成します。"
-    },
-    "defaultTarget": {
-      "label": "デフォルトモデル",
-      "description": "個別にモデルが設定されていない機能に使用されます。"
+      "label": "動画作成",
+      "description": "指示とソース素材から動画を作成します。"
     }
   },
-  "unselected": "モデル未選択",
   "capabilities": {
-    "title": "機能別設定",
-    "description": "機能ごとにモデルや Agent を指定します。未設定の場合は全体デフォルトに従います。"
+    "title": "対話と理解",
+    "description": "各機能に使用する API モデルまたは AI Agent を個別に指定します。"
+  },
+  "media": {
+    "title": "メディア作成",
+    "description": "対応する生成モデル、または成果物生成が有効な AI Agent が必要です。"
   },
   "title": "モデルルーティング",
-  "description": "ライティング、アシスタント、視覚理解、翻訳にモデルや Agent を割り当てます。",
-  "fallback": {
-    "title": "フォールバックポリシー",
-    "description": "リクエスト失敗時に即座に停止するか、明示的なバックアップ先を試行するかを設定します。",
-    "modeLabel": "エラー時の動作",
-    "modeDescription": "厳格モードでは別モデルへの自動切り替えを行いません。",
-    "strict": "厳格（即座に失敗）",
-    "strictDescription": "モデルを自動で切り替えません。",
-    "orderedChain": "明示的フォールバック",
-    "orderedChainDescription": "主ターゲットが利用不可またはレート制限時にバックアップを試行します。",
-    "backupLabel": "バックアップターゲット",
-    "backupDescription": "主ターゲットが利用不可またはレート制限時のみ使用されます。"
-  },
+  "description": "各 AI 機能やメディア作成タスクにモデルまたは AI Agent を割り当てます。",
   "apiModel": "API モデル",
-  "subscriptionAgent": "サブスクエージェント（API キー不要）",
-  "externalDeliverable": "エージェント成果物生成"
+  "subscriptionAgent": "AI Agent（API キー不要）",
+  "externalDeliverable": "Agent 成果物生成"
 }

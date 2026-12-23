@@ -11,9 +11,9 @@ import { modelSupportsCapability, type AiModelSettings } from "./schema/model-se
 import type { ResolvedAiModelTarget, ResolvedAiTaskTarget } from "./schema/models";
 import { formatTargetKey } from "./target-key";
 
-export type RoutingSlotKey = Exclude<keyof AiRoutingDefaults, "fallbackPolicy">;
+export type RoutingSlotKey = keyof AiRoutingDefaults;
 
-const DEFAULT_TARGET_FIELD_BY_PURPOSE: Record<RoutingPurpose, Exclude<RoutingSlotKey, "defaultTarget">> = {
+const DEFAULT_TARGET_FIELD_BY_PURPOSE: Record<RoutingPurpose, RoutingSlotKey> = {
   writing: "writing",
   agent: "agent",
   "visual-understanding": "visualUnderstanding",
@@ -28,9 +28,8 @@ export interface ExecutionTargetOption {
   target: TaskTarget;
 }
 
-const ROUTING_PURPOSES = Object.keys(DEFAULT_TARGET_FIELD_BY_PURPOSE) as readonly RoutingPurpose[];
+export const ROUTING_PURPOSES = Object.keys(DEFAULT_TARGET_FIELD_BY_PURPOSE) as readonly RoutingPurpose[];
 export const ALL_ROUTING_SLOTS: readonly RoutingSlotKey[] = [
-  "defaultTarget",
   "writing",
   "agent",
   "visualUnderstanding",
@@ -39,18 +38,7 @@ export const ALL_ROUTING_SLOTS: readonly RoutingSlotKey[] = [
   "videoGeneration",
 ];
 
-export function pruneFallbackChain(
-  defaults: AiModelSettings["defaults"],
-  predicate: (target: TaskTarget) => boolean,
-) {
-  if (defaults.fallbackPolicy.mode !== "ordered_chain") return;
-  defaults.fallbackPolicy = {
-    mode: "ordered_chain",
-    chain: defaults.fallbackPolicy.chain.filter((target) => !predicate(target)),
-  };
-}
-
-export function routingDefaultsKey(purpose: RoutingPurpose): Exclude<RoutingSlotKey, "defaultTarget"> {
+export function routingDefaultsKey(purpose: RoutingPurpose): RoutingSlotKey {
   return DEFAULT_TARGET_FIELD_BY_PURPOSE[purpose];
 }
 
@@ -117,7 +105,7 @@ export function defaultExecutionTarget(
   settings: AiModelSettings,
   purpose: RoutingPurpose,
 ): TaskTarget | null {
-  const target = settings.defaults[routingDefaultsKey(purpose)] ?? settings.defaults.defaultTarget;
+  const target = settings.defaults[routingDefaultsKey(purpose)];
   return target ? { ...target } : null;
 }
 

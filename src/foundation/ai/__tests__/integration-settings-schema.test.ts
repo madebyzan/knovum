@@ -5,17 +5,15 @@ import { createDefaultExternalAgentSettings } from "../schema/external-agents";
 import { DEFAULT_AI_MODEL_SETTINGS } from "../schema/model-settings";
 
 describe("integration settings persisted contracts", () => {
-  it("defaults without built-in AI models or connections and uses strict fallback policy", () => {
+  it("defaults without built-in AI models or connections", () => {
     expect(DEFAULT_AI_MODEL_SETTINGS.connections).toEqual([]);
     expect(DEFAULT_AI_MODEL_SETTINGS.defaults).toEqual({
-      defaultTarget: null,
       writing: null,
       agent: null,
       visualUnderstanding: null,
       translation: null,
       imageGeneration: null,
       videoGeneration: null,
-      fallbackPolicy: { mode: "strict" },
     });
   });
 

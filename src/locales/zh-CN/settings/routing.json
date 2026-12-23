@@ -1,9 +1,6 @@
 {
-  "defaults": {
-    "title": "全局默认"
-  },
-  "unassigned": "跟随全局默认",
-  "noCompatibleModel": "配置支持此任务的模型",
+  "unassigned": "未选择",
+  "noCompatibleModel": "配置支持此能力的模型",
   "routes": {
     "writing": {
       "label": "写作",
@@ -28,32 +25,19 @@
     "videoGeneration": {
       "label": "视频创作",
       "description": "根据创作要求与素材生成视频。"
-    },
-    "defaultTarget": {
-      "label": "默认模型",
-      "description": "未单独设置模型的功能使用此选择。"
     }
   },
-  "unselected": "未选择模型",
   "capabilities": {
-    "title": "按功能设置",
-    "description": "为不同功能单独指定模型或 Agent，未设置时跟随全局默认。"
+    "title": "对话与内容理解",
+    "description": "为不同能力分别指定默认使用的 API 模型或 AI Agent。"
+  },
+  "media": {
+    "title": "媒体创作",
+    "description": "需要支持对应生成能力的 API 模型，或已开启产物交付的 AI Agent。"
   },
   "title": "模型路由",
-  "description": "为写作、智能助手、视觉理解与翻译等各项功能分配对应的模型或 Agent。",
-  "fallback": {
-    "title": "失败回退策略",
-    "description": "控制请求失败时直接报错，还是按显式备选目标尝试回退。",
-    "modeLabel": "提供商失败时",
-    "modeDescription": "严格模式直接失败，绝不静默切换到其他计费模型。",
-    "strict": "严格模式（快速失败）",
-    "strictDescription": "绝不自动切换模型。",
-    "orderedChain": "显式备选回退",
-    "orderedChainDescription": "主目标不可用或限流时尝试备选目标。",
-    "backupLabel": "备选目标",
-    "backupDescription": "仅在主目标不可用或触发限流时启用。"
-  },
+  "description": "为各项 AI 能力与创作任务分配默认模型或 AI Agent。",
   "apiModel": "API 模型",
-  "subscriptionAgent": "订阅智能体（免 API Key）",
-  "externalDeliverable": "智能体产物交付"
+  "subscriptionAgent": "AI Agent（免 API Key）",
+  "externalDeliverable": "Agent 产物交付"
 }

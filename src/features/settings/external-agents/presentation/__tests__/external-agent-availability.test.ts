@@ -44,15 +44,15 @@ function mountAgent(
 }
 
 function toggleButton(wrapper: VueWrapper) {
-  return wrapper.findAll("button").find((button) => /settings\.agents\.(enable|disable)/.test(button.text()));
+  return wrapper.find('button[role="switch"]');
 }
 
 describe("ExternalAgentAvailability", () => {
   it("renders agent display name and enables toggle", async () => {
     const wrapper = mountAgent({});
     expect(wrapper.text()).toContain("Claude Code");
-    const button = toggleButton(wrapper)!;
-    expect(button.text()).toContain("settings.agents.enable");
+    const button = toggleButton(wrapper);
+    expect(button.attributes("aria-label")).toBe("settings.agents.enable");
     await button.trigger("click");
     expect(wrapper.emitted("toggle")).toEqual([[true]]);
     wrapper.unmount();
@@ -60,8 +60,8 @@ describe("ExternalAgentAvailability", () => {
 
   it("emits disable when already enabled", async () => {
     const wrapper = mountAgent({ enabled: true });
-    const button = toggleButton(wrapper)!;
-    expect(button.text()).toContain("settings.agents.disable");
+    const button = toggleButton(wrapper);
+    expect(button.attributes("aria-label")).toBe("settings.agents.disable");
     await button.trigger("click");
     expect(wrapper.emitted("toggle")).toEqual([[false]]);
     wrapper.unmount();

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::contracts::{ChatModelTrait, ModelKind, ProviderId, RouteFallbackPolicy, TaskTarget};
+use crate::contracts::{ChatModelTrait, ModelKind, ProviderId, TaskTarget};
 use knovum_external_agents::{AgentApprovalMode, ArtifactDeliverable, ExternalAgentKind};
 
 #[derive(Deserialize)]
@@ -79,15 +79,12 @@ pub struct ExternalAgent {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(rename = "AiRoutingDefaults")]
 pub struct Defaults {
-    pub default_target: Option<TaskTarget>,
     pub writing: Option<TaskTarget>,
     pub agent: Option<TaskTarget>,
     pub visual_understanding: Option<TaskTarget>,
     pub translation: Option<TaskTarget>,
     pub image_generation: Option<TaskTarget>,
     pub video_generation: Option<TaskTarget>,
-    #[serde(default)]
-    pub fallback_policy: RouteFallbackPolicy,
 }
 
 #[cfg(test)]
@@ -96,14 +93,13 @@ mod tests;
 impl Defaults {
     pub fn target(&self, purpose: crate::contracts::RoutingPurpose) -> Option<TaskTarget> {
         use crate::contracts::RoutingPurpose;
-        let override_target = match purpose {
+        match purpose {
             RoutingPurpose::Writing => self.writing.clone(),
             RoutingPurpose::Agent => self.agent.clone(),
             RoutingPurpose::VisualUnderstanding => self.visual_understanding.clone(),
             RoutingPurpose::Translation => self.translation.clone(),
             RoutingPurpose::ImageGeneration => self.image_generation.clone(),
             RoutingPurpose::VideoGeneration => self.video_generation.clone(),
-        };
-        override_target.or_else(|| self.default_target.clone())
+        }
     }
 }

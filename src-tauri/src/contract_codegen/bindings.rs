@@ -237,7 +237,6 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         knovum_ai::contracts::ChatModelTrait::export_all,
         knovum_ai::contracts::ChatModelProtocol::export_all,
         knovum_ai::contracts::PrivacyTier::export_all,
-        knovum_ai::contracts::RouteFallbackPolicy::export_all,
         knovum_ai::contracts::ImageAspectRatio::export_all,
         knovum_ai::contracts::VideoAspectRatio::export_all,
         knovum_ai::contracts::ImageInputMode::export_all,

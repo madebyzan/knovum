@@ -3,7 +3,7 @@ use serde_json::json;
 fn configured() -> serde_json::Value {
     json!({
         "connections":[], "desktopAgents":[{"kind":"codex","enabled":true}],
-        "defaults":{"defaultTarget":{"type":"agent","runtimeKind":"codex"},"writing":null,"agent":null,"visualUnderstanding":null,"translation":null,"imageGeneration":null,"videoGeneration":null}
+        "defaults":{"writing":{"type":"agent","runtimeKind":"codex"},"agent":null,"visualUnderstanding":null,"translation":null,"imageGeneration":null,"videoGeneration":null}
     })
 }
 #[test]
@@ -14,7 +14,7 @@ fn local_model_contract_does_not_accept_an_agent_identity() {
     .is_err());
 }
 #[test]
-fn explicit_override_precedes_the_default_execution_method() {
+fn explicit_slot_returns_exact_configured_target() {
     let mut value = configured();
     value["defaults"]["agent"] = json!({"type":"agent","runtimeKind":"qoder_cli"});
     let settings: AiSettings = serde_json::from_value(value).unwrap();

@@ -1,21 +1,18 @@
 {
-  "defaults": {
-    "title": "Défaut global"
-  },
-  "unassigned": "Utiliser le défaut global",
-  "noCompatibleModel": "Configurer un modèle compatible pour cette tâche",
+  "unassigned": "Non sélectionné",
+  "noCompatibleModel": "Configurer un modèle compatible",
   "routes": {
     "writing": {
       "label": "Écriture",
-      "description": "Aide à la rédaction, à la réécriture et à la rédaction."
+      "description": "Aide à la rédaction, à la réécriture et à l’édition."
     },
     "agent": {
-      "label": "Builtin Agent",
+      "label": "Assistant",
       "description": "Conversations, planification des tâches, utilisation des outils et organisation des connaissances."
     },
     "visualUnderstanding": {
       "label": "Compréhension visuelle",
-      "description": "Comprenez les images, les visuels de documents et les images d’aperçu vidéo pour la récupération."
+      "description": "Analysez les images, visuels de documents et aperçus vidéo pour la recherche."
     },
     "translation": {
       "label": "Traduction",
@@ -23,37 +20,24 @@
     },
     "imageGeneration": {
       "label": "Création d'images",
-      "description": "Créez des images à partir d’instructions et d’un contexte spatial."
+      "description": "Créez des images à partir d’instructions et du contexte de l’espace."
     },
     "videoGeneration": {
       "label": "Création vidéo",
-      "description": "Créez des vidéos à partir d’instructions et de matériel source."
-    },
-    "defaultTarget": {
-      "label": "Modèle par défaut",
-      "description": "Utilisé par les fonctionnalités sans affectation spécifique."
+      "description": "Créez des vidéos à partir d’instructions et de sources."
     }
   },
-  "unselected": "Aucun modèle sélectionné",
   "capabilities": {
-    "title": "Par fonctionnalité",
-    "description": "Attribuez des modèles ou des Agents spécifiques à chaque fonction, avec repli sur le défaut global."
+    "title": "Dialogue et compréhension",
+    "description": "Attribuez directement un modèle API ou un AI Agent dédié à chaque capacité."
+  },
+  "media": {
+    "title": "Création média",
+    "description": "Nécessite un modèle média compatible ou un AI Agent avec livraison d’artefacts activée."
   },
   "title": "Routage des modèles",
-  "description": "Attribuez des modèles ou des Agents à la rédaction, à l'assistant, à la compréhension visuelle et à la traduction.",
-  "fallback": {
-    "title": "Politique de secours",
-    "description": "Contrôle si une erreur échoue immédiatement ou tente une cible de secours explicite.",
-    "modeLabel": "En cas d’erreur fournisseur",
-    "modeDescription": "Le mode strict échoue immédiatement sans basculer silencieusement vers un autre modèle.",
-    "strict": "Strict (échec immédiat)",
-    "strictDescription": "Ne jamais changer de modèle automatiquement.",
-    "orderedChain": "Secours ordonné",
-    "orderedChainDescription": "Essaie la cible de secours en cas d’indisponibilité.",
-    "backupLabel": "Cible de secours",
-    "backupDescription": "Utilisée uniquement si la cible principale est indisponible ou limitée."
-  },
+  "description": "Attribuez des modèles ou des AI Agents aux capacités et tâches de création média.",
   "apiModel": "Modèle API",
-  "subscriptionAgent": "Agent par abonnement (sans clé API)",
-  "externalDeliverable": "Livrable d’agent"
+  "subscriptionAgent": "AI Agent (sans clé API)",
+  "externalDeliverable": "Livraison d’artefacts Agent"
 }

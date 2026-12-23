@@ -137,16 +137,6 @@ pub fn resolve_task_with_privacy(
     routing::resolve_policy_target(&settings, selection, capability, privacy_tier)
 }
 
-pub fn resolve_task_candidates(
-    app: &AiRuntime,
-    selection: TaskTargetSelection,
-    capability: ExecutionCapability,
-    privacy_tier: PrivacyTier,
-) -> AppResult<Vec<TaskExecutionTarget>> {
-    let settings = load(app)?;
-    routing::resolve_policy_candidates(&settings, selection, capability, privacy_tier)
-}
-
 pub async fn ready_task(
     app: &AiRuntime,
     selection: TaskTargetSelection,

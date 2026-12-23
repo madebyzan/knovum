@@ -49,13 +49,15 @@ beforeEach(() => {
   state.commitImpl.mockImplementation(applyCommit);
 });
 
-it("persists a model edit, auto-assigns defaultTarget when unset, and preserves state on failure", async () => {
+it("persists a model edit, auto-assigns compatible unassigned slots, and preserves state on failure", async () => {
   await saveAiConnectionModel("connection", { ...model, name: "Edited" });
-  expect(state.settings.defaults.defaultTarget).toEqual({
-    type: "model",
-    connectionId: "connection",
-    modelId: "model",
-  });
+  const assigned = { type: "model", connectionId: "connection", modelId: "model" };
+  expect(state.settings.defaults.writing).toEqual(assigned);
+  expect(state.settings.defaults.agent).toEqual(assigned);
+  expect(state.settings.defaults.translation).toEqual(assigned);
+  expect(state.settings.defaults.visualUnderstanding).toBeNull();
+  expect(state.settings.defaults.imageGeneration).toBeNull();
+  expect(state.settings.defaults.videoGeneration).toBeNull();
   const failure = new Error("persistence failed");
   state.commitImpl.mockRejectedValueOnce(failure);
   await expect(saveAiConnectionModel("connection", { ...model, name: "Failed" })).rejects.toBe(failure);
@@ -79,7 +81,7 @@ it("atomically rebinds impacted routing slots before deleting a model", async ()
     traits: ["tools"],
   };
   state.settings.connections[0]!.models.push(backup);
-  state.settings.defaults.defaultTarget = { type: "model", connectionId: "connection", modelId: "model" };
+  state.settings.defaults.agent = { type: "model", connectionId: "connection", modelId: "model" };
   state.settings.defaults.writing = { type: "model", connectionId: "connection", modelId: "model" };
 
   await removeAiConnectionModel("connection", "model", {
@@ -88,7 +90,7 @@ it("atomically rebinds impacted routing slots before deleting a model", async ()
     modelId: "backup",
   });
   expect(state.settings.connections[0]?.models.map((item) => item.id)).toEqual(["backup"]);
-  expect(state.settings.defaults.defaultTarget).toEqual({
+  expect(state.settings.defaults.agent).toEqual({
     type: "model",
     connectionId: "connection",
     modelId: "backup",

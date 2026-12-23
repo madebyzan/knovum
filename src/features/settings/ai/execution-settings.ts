@@ -1,8 +1,4 @@
-import {
-  ALL_ROUTING_SLOTS,
-  pruneFallbackChain,
-  type RoutingSlotKey,
-} from "../../../foundation/ai/ai-execution";
+import { ALL_ROUTING_SLOTS, type RoutingSlotKey } from "../../../foundation/ai/ai-execution";
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
 import { createDefaultExternalAgentSettings } from "../../../foundation/ai/schema/external-agents";
 import type { AiModelSettings } from "../../../foundation/ai/schema/model-settings";
@@ -11,7 +7,6 @@ import type { AgentApprovalMode } from "../../../shared/contracts/generated/ai/A
 import type { ArtifactDeliverable } from "../../../shared/contracts/generated/ai/ArtifactDeliverable";
 import type { ExternalAgentKind } from "../../../shared/contracts/generated/ai/ExternalAgentKind";
 import type { ExternalAgentSettings } from "../../../shared/contracts/generated/ai/ExternalAgentSettings";
-import type { RouteFallbackPolicy } from "../../../shared/contracts/generated/ai/RouteFallbackPolicy";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 
 const MEDIA_SLOT_BY_DELIVERABLE: ReadonlyArray<
@@ -34,7 +29,6 @@ function clearDisabledAgentReferences(draft: AiModelSettings, kind: ExternalAgen
       draft.defaults[slot] = null;
     }
   }
-  pruneFallbackChain(draft.defaults, (target) => target.type === "agent" && target.runtimeKind === kind);
 }
 
 function clearRevokedDeliverableSlots(
@@ -66,17 +60,6 @@ export function setDefaultExecutionTarget(key: RoutingSlotKey, target: TaskTarge
   return mutateAiSettings(() =>
     useAiSettingsStore().commit((draft) => {
       draft.defaults[key] = target ? { ...target } : null;
-    }),
-  );
-}
-
-export function setRouteFallbackPolicy(policy: RouteFallbackPolicy): Promise<void> {
-  return mutateAiSettings(() =>
-    useAiSettingsStore().commit((draft) => {
-      draft.defaults.fallbackPolicy =
-        policy.mode === "strict"
-          ? { mode: "strict" }
-          : { mode: "ordered_chain", chain: policy.chain.map((item) => ({ ...item })) };
     }),
   );
 }

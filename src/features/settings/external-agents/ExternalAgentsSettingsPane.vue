@@ -149,7 +149,7 @@ onMounted(load);
             :model-value="settings.builtinAgent.approvalMode"
             :label="t('settings.agents.policy.permissions.label')"
             :options="[...approvalModeOptions]"
-            class="w-44"
+            class="w-48"
             size="sm"
             data-testid="builtin-agent-approval-mode"
             @update:model-value="updateBuiltinApproval"

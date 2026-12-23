@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Film, Image as ImageIcon, ShieldAlert, ShieldCheck, Terminal } from "@lucide/vue";
+import { Film, Image as ImageIcon, ShieldAlert, ShieldCheck, Terminal } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -9,8 +9,8 @@ import type { ExternalAgentDescriptor } from "../../../../shared/contracts/gener
 import type { ExternalAgentInstallation } from "../../../../shared/contracts/generated/ai/ExternalAgentInstallation";
 import type { ExternalAgentSettings } from "../../../../shared/contracts/generated/ai/ExternalAgentSettings";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
-import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
+import UiSwitch from "../../../../shared/ui/UiSwitch.vue";
 import type { ExternalAgentPolicyPatch } from "../../ai/execution-settings";
 import { buildApprovalModeOptions } from "../approval-options";
 import AgentConnectionHelp from "./AgentConnectionHelp.vue";
@@ -28,6 +28,12 @@ const emit = defineEmits<{
   updatePolicy: [patch: ExternalAgentPolicyPatch];
 }>();
 const { t } = useI18n();
+
+const SANDBOX_LABELS: Record<string, string> = {
+  "macos-seatbelt": "macOS Seatbelt",
+  "linux-bwrap": "Linux Sandbox",
+  "windows-appcontainer": "Windows AppContainer",
+};
 
 const available = computed(
   () => Boolean(props.installation?.executablePath) && !props.checking && !props.checkFailed,
@@ -49,6 +55,10 @@ const statusMessageKey = computed(() => {
 });
 
 const sandboxStatus = computed(() => props.installation?.sandboxStatus);
+const sandboxLabel = computed(() => {
+  const backend = sandboxStatus.value?.status === "enforced" ? sandboxStatus.value.backend : undefined;
+  return backend ? (SANDBOX_LABELS[backend] ?? backend) : "";
+});
 const approvalModeOptions = computed(() => [...buildApprovalModeOptions(t)]);
 
 const currentApprovalMode = computed<AgentApprovalMode>(
@@ -81,11 +91,12 @@ function toggleDeliverable(deliverable: ArtifactDeliverable) {
           v-if="enabled && sandboxStatus?.status === 'enforced'"
           variant="neutral"
           size="sm"
-          class="gap-1 border border-stroke-divider"
+          class="gap-1 border border-stroke-divider bg-surface-panel text-fg-secondary"
+          :title="sandboxStatus.backend"
           data-testid="agent-sandbox-enforced"
         >
-          <ShieldCheck class="size-3 text-fg-success" />
-          {{ t("settings.agents.sandbox.enforced", { backend: sandboxStatus.backend }) }}
+          <ShieldCheck class="size-3 text-fg-secondary" />
+          {{ t("settings.agents.sandbox.enforced", { backend: sandboxLabel }) }}
         </UiBadge>
         <UiBadge
           v-else-if="sandboxStatus?.status === 'unavailable'"
@@ -99,25 +110,34 @@ function toggleDeliverable(deliverable: ArtifactDeliverable) {
           {{ t("settings.agents.sandbox.unavailable") }}
         </UiBadge>
       </div>
-      <div class="flex shrink-0 items-center gap-2">
+      <div class="flex shrink-0 items-center gap-3">
         <AgentConnectionHelp v-if="needsSetup" :agent="agent" :label="t(statusMessageKey)" />
-        <UiBadge v-else :variant="available ? 'success' : 'neutral'" size="sm">
-          {{ t(statusMessageKey) }}
-        </UiBadge>
-        <UiButton
-          size="sm"
-          :variant="enabled ? 'ghost' : 'secondary'"
-          :disabled="!enabled && !available"
-          @click="emit('toggle', !enabled)"
+        <span
+          v-else
+          class="inline-flex items-center gap-1.5 text-caption"
+          :class="checkFailed ? 'text-fg-danger' : 'text-fg-secondary'"
         >
-          {{ t(enabled ? "settings.agents.disable" : "settings.agents.enable") }}
-        </UiButton>
+          <span
+            aria-hidden="true"
+            class="size-1.5 shrink-0 rounded-full"
+            :class="
+              available ? 'bg-fg-success' : checkFailed ? 'bg-surface-danger' : 'bg-fg-tertiary'
+            "
+          />
+          {{ t(statusMessageKey) }}
+        </span>
+        <UiSwitch
+          :model-value="enabled"
+          :disabled="!enabled && !available"
+          :label="t(enabled ? 'settings.agents.disable' : 'settings.agents.enable')"
+          @update:model-value="emit('toggle', $event)"
+        />
       </div>
     </div>
 
     <div
       v-if="enabled"
-      class="divide-y divide-stroke-divider border-t border-stroke-divider bg-surface-panel/60 pr-4 pl-10"
+      class="divide-y divide-stroke-divider border-t border-stroke-divider bg-surface-panel/45 pr-4 pl-11"
     >
       <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5">
         <div class="min-w-40 flex-1">
@@ -132,7 +152,7 @@ function toggleDeliverable(deliverable: ArtifactDeliverable) {
           :model-value="currentApprovalMode"
           :label="t('settings.agents.policy.permissions.label')"
           :options="approvalModeOptions"
-          class="w-44 shrink-0"
+          class="w-48 shrink-0"
           size="sm"
           @update:model-value="emit('updatePolicy', { approvalMode: $event as AgentApprovalMode })"
         />
@@ -148,7 +168,7 @@ function toggleDeliverable(deliverable: ArtifactDeliverable) {
           </p>
         </div>
         <div
-          class="flex shrink-0 items-center gap-1.5"
+          class="grid w-48 shrink-0 grid-cols-2 gap-1.5"
           role="group"
           :aria-label="t('settings.agents.policy.deliverables.label')"
         >
@@ -158,7 +178,7 @@ function toggleDeliverable(deliverable: ArtifactDeliverable) {
             type="button"
             role="checkbox"
             :aria-checked="declaredDeliverables.includes(item.value)"
-            class="inline-flex h-7 items-center gap-1.5 rounded-control border px-2.5 text-caption font-medium transition-colors duration-120 ease-standard focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stroke-focus"
+            class="inline-flex h-(--knovum-control-height-sm) items-center justify-center gap-1.5 rounded-control border px-2.5 text-caption font-medium transition-colors duration-120 ease-standard focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stroke-focus"
             :class="
               declaredDeliverables.includes(item.value)
                 ? 'border-stroke-accent bg-surface-accent-subtle text-fg-accent'
@@ -167,12 +187,7 @@ function toggleDeliverable(deliverable: ArtifactDeliverable) {
             @click="toggleDeliverable(item.value)"
           >
             <component :is="item.icon" class="size-3.5 shrink-0" />
-            <span>{{ item.label }}</span>
-            <Check
-              v-if="declaredDeliverables.includes(item.value)"
-              class="size-3 shrink-0"
-              :stroke-width="2.2"
-            />
+            <span class="truncate">{{ item.label }}</span>
           </button>
         </div>
       </div>

@@ -32,10 +32,10 @@ function configuredSettings() {
 }
 
 describe("optional AI execution preferences", () => {
-  it("preserves configured accounts and overrides when the global preference is absent", () => {
+  it("preserves configured accounts and leaves unassigned capability slots empty", () => {
     const value = configuredSettings();
     const defaults: Record<string, unknown> = { ...value.defaults };
-    delete defaults.defaultTarget;
+    delete defaults.translation;
     const raw = { schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value: { ...value, defaults } };
     const stored = structuredClone(raw);
 
@@ -61,23 +61,13 @@ describe("optional AI execution preferences", () => {
     expect(defaultExecutionTarget(decoded, "agent")).toBeNull();
   });
 
-  it("inherits the selected global executor when a function override is absent", () => {
-    const value = configuredSettings();
-    const target = { type: "agent" as const, runtimeKind: "codex" as const };
-    const decoded = decodeAiModelSettings({
-      schemaVersion: AI_SETTINGS_SCHEMA_VERSION,
-      value: { ...value, defaults: { defaultTarget: target } },
-    });
-    expect(defaultExecutionTarget(decoded, "agent")).toEqual(target);
-  });
-
   it("rejects unknown fields, missing required data, and dangling selections", () => {
     const value = configuredSettings();
     for (const invalid of [
       { ...value, defaults: { extra: null } },
       { ...value, connections: undefined },
       { ...value, defaults: undefined },
-      { ...value, defaults: { defaultTarget: { type: "agent", runtimeKind: "qoder_cli" } } },
+      { ...value, defaults: { writing: { type: "agent", runtimeKind: "qoder_cli" } } },
     ])
       expect(() =>
         decodeAiModelSettings({ schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value: invalid }),

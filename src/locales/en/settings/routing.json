@@ -1,21 +1,18 @@
 {
-  "defaults": {
-    "title": "Global default"
-  },
-  "unassigned": "Use global default",
-  "noCompatibleModel": "Configure a model supporting this task",
+  "unassigned": "Not selected",
+  "noCompatibleModel": "Configure a compatible model",
   "routes": {
     "writing": {
       "label": "Writing",
       "description": "Drafting, rewriting, and editor assistance."
     },
     "agent": {
-      "label": "Builtin Agent",
+      "label": "Assistant",
       "description": "Conversations, task planning, tool use, and knowledge organization."
     },
     "visualUnderstanding": {
       "label": "Visual understanding",
-      "description": "Understand images, document visuals and video preview images for retrieval."
+      "description": "Understand images, document visuals, and video preview frames for retrieval."
     },
     "translation": {
       "label": "Translation",
@@ -28,32 +25,19 @@
     "videoGeneration": {
       "label": "Video creation",
       "description": "Create videos from instructions and source material."
-    },
-    "defaultTarget": {
-      "label": "Default model",
-      "description": "Used by features without a specific model assignment."
     }
   },
-  "unselected": "No model selected",
   "capabilities": {
-    "title": "By feature",
-    "description": "Assign dedicated models or Agents to specific features, falling back to the global default."
+    "title": "Chat & understanding",
+    "description": "Assign a dedicated API model or AI Agent to each capability."
+  },
+  "media": {
+    "title": "Media creation",
+    "description": "Requires a compatible media model or an AI Agent with artifact delivery enabled."
   },
   "title": "Model routing",
-  "description": "Assign models or Agents to writing, assistant, visual understanding, and translation.",
-  "fallback": {
-    "title": "Fallback policy",
-    "description": "Control whether failed requests stop immediately or try an explicit backup target.",
-    "modeLabel": "On provider error",
-    "modeDescription": "Strict mode fails fast and never silently bills another model.",
-    "strict": "Strict (fail fast)",
-    "strictDescription": "Never switch models automatically.",
-    "orderedChain": "Ordered fallback",
-    "orderedChainDescription": "Try the configured backup target if the primary fails.",
-    "backupLabel": "Backup target",
-    "backupDescription": "Used only when the primary target is unavailable or rate-limited."
-  },
+  "description": "Assign models or AI Agents to capabilities and media creation tasks.",
   "apiModel": "API model",
-  "subscriptionAgent": "Subscription Agent (No API key)",
+  "subscriptionAgent": "AI Agent (No API key)",
   "externalDeliverable": "Agent artifact delivery"
 }

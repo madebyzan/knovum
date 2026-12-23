@@ -1,7 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::{borrow::Borrow, fmt, ops::Deref};
 
-use super::TaskTarget;
 use knovum_foundation::app_error::{AppError, AppResult};
 
 /// Data-driven AI provider identifier (e.g. `"openai"`, `"anthropic"`, `"qwen"`, `"ollama"`,
@@ -256,26 +255,6 @@ pub enum PrivacyTier {
     #[default]
     Standard,
     LocalOnly,
-}
-
-/// Policy governing whether a failed routed target may fall back to another configured target.
-/// Defaults to `Strict` so Knovum never silently bills or switches to a different model.
-#[derive(
-    Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS, schemars::JsonSchema,
-)]
-#[ts(export_to = "ai/")]
-#[serde(
-    tag = "mode",
-    rename_all = "snake_case",
-    rename_all_fields = "camelCase",
-    deny_unknown_fields
-)]
-pub enum RouteFallbackPolicy {
-    #[default]
-    Strict,
-    OrderedChain {
-        chain: Vec<TaskTarget>,
-    },
 }
 
 /// The five canonical chat wire protocols supported across Rust and Python `agent_runtime`.

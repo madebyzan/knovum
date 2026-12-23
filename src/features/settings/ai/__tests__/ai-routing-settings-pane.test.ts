@@ -8,7 +8,6 @@ const calls = vi.hoisted(() => ({
   loadAi: vi.fn<() => Promise<void>>(),
   routerPush: vi.fn<(to: unknown) => Promise<void>>(),
   setDefaultExecutionTarget: vi.fn<() => Promise<void>>(),
-  setRouteFallbackPolicy: vi.fn<() => Promise<void>>(),
 }));
 
 vi.mock("vue-router", () => ({
@@ -20,7 +19,6 @@ vi.mock("vue-sonner", () => ({
 }));
 vi.mock("../execution-settings", () => ({
   setDefaultExecutionTarget: calls.setDefaultExecutionTarget,
-  setRouteFallbackPolicy: calls.setRouteFallbackPolicy,
 }));
 vi.mock("../../../../foundation/ai/ai-settings-store", () => ({ useAiSettingsStore: () => aiStore }));
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
@@ -28,7 +26,7 @@ vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 const loadError = ref<Error>();
 const aiStore = reactive({
   settings: ref({
-    defaults: { defaultTarget: null, fallbackPolicy: { mode: "strict" } },
+    defaults: { writing: null },
     connections: [],
     desktopAgents: [],
   }),
@@ -46,7 +44,7 @@ const global = {
           <button data-testid="add-model-btn" @click="$emit('requestModelCreation', 'writing')">Add Model</button>
         </div>
       `,
-      emits: ["requestModelCreation", "updateRoute", "updateFallbackPolicy"],
+      emits: ["requestModelCreation", "updateRoute"],
     },
   },
 };

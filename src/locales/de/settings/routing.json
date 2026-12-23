@@ -1,59 +1,43 @@
 {
-  "defaults": {
-    "title": "Globaler Standard"
-  },
-  "unassigned": "Globalen Standard verwenden",
-  "noCompatibleModel": "Modell für diese Aufgabe konfigurieren",
+  "unassigned": "Nicht ausgewählt",
+  "noCompatibleModel": "Kompatibles Modell konfigurieren",
   "routes": {
     "writing": {
       "label": "Schreiben",
       "description": "Entwurfs-, Umschreibungs- und Redaktionsunterstützung."
     },
     "agent": {
-      "label": "Eingebauter Agent",
+      "label": "Assistent",
       "description": "Gespräche, Aufgabenplanung, Werkzeugnutzung und Wissensorganisation."
     },
     "visualUnderstanding": {
       "label": "Visuelles Verständnis",
-      "description": "Verstehen Sie Bilder, Dokumentvisualisierungen und Videovorschaubilder zum Abrufen."
+      "description": "Versteht Bilder, Dokumentansichten und Videovorschaubilder für die Suche."
     },
     "translation": {
       "label": "Übersetzung",
-      "description": "Übersetzen Sie Inhalte in der gesamten Anwendung."
+      "description": "Übersetzt Inhalte in der gesamten Anwendung."
     },
     "imageGeneration": {
       "label": "Bilderstellung",
-      "description": "Erstellen Sie Bilder aus Anweisungen und Raumkontext."
+      "description": "Erstellt Bilder aus Anweisungen und Raumkontext."
     },
     "videoGeneration": {
       "label": "Videoerstellung",
-      "description": "Erstellen Sie Videos aus Anleitungen und Quellmaterial."
-    },
-    "defaultTarget": {
-      "label": "Standardmodell",
-      "description": "Wird von Funktionen ohne eigene Zuweisung verwendet."
+      "description": "Erstellt Videos aus Anleitungen und Quellmaterial."
     }
   },
-  "unselected": "Kein Modell ausgewählt",
   "capabilities": {
-    "title": "Nach Funktion",
-    "description": "Weisen Sie einzelnen Funktionen Modelle oder Agents zu. Nicht konfigurierte Funktionen folgen dem globalen Standard."
+    "title": "Dialog & Verständnis",
+    "description": "Weisen Sie jeder Funktion direkt ein API-Modell oder einen AI Agent zu."
+  },
+  "media": {
+    "title": "Medienerstellung",
+    "description": "Erfordert ein passendes Medienmodell oder einen AI Agent mit aktivierter Artefakt-Ausgabe."
   },
   "title": "Modell-Routing",
-  "description": "Weisen Sie dem Schreiben, Assistenten, visuellen Verständnis und der Übersetzung Modelle oder Agents zu.",
-  "fallback": {
-    "title": "Fallback-Richtlinie",
-    "description": "Legt fest, ob fehlgeschlagene Anfragen sofort abbrechen oder ein explizites Ersatzziel versuchen.",
-    "modeLabel": "Bei Anbieterfehler",
-    "modeDescription": "Der strikte Modus bricht sofort ab und wechselt nie stillschweigend das Modell.",
-    "strict": "Strikt (sofort abbrechen)",
-    "strictDescription": "Modelle niemals automatisch wechseln.",
-    "orderedChain": "Geordneter Fallback",
-    "orderedChainDescription": "Versucht das konfigurierte Ersatzziel bei Ausfall.",
-    "backupLabel": "Ersatzziel",
-    "backupDescription": "Wird nur verwendet, wenn das Hauptziel nicht erreichbar oder begrenzt ist."
-  },
+  "description": "Weisen Sie KI-Funktionen und Medienerstellung passende Modelle oder AI Agents zu.",
   "apiModel": "API-Modell",
-  "subscriptionAgent": "Abo-Agent (ohne API-Schlüssel)",
+  "subscriptionAgent": "AI Agent (ohne API-Schlüssel)",
   "externalDeliverable": "Agent-Medienausgabe"
 }

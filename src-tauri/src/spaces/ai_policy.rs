@@ -106,22 +106,6 @@ pub(crate) async fn resolve_task<R: Runtime>(
     )
 }
 
-pub(crate) async fn resolve_candidates<R: Runtime>(
-    app: &AppHandle<R>,
-    pool: &SqlitePool,
-    space_id: &str,
-    selection: TaskTargetSelection,
-    capability: ExecutionCapability,
-) -> Result<Vec<TaskExecutionTarget>, AppError> {
-    let tier = privacy_tier(pool, space_id).await?;
-    knovum_ai::settings::resolve_task_candidates(
-        &crate::ai::runtime(app),
-        selection,
-        capability,
-        tier,
-    )
-}
-
 pub(crate) async fn resolve_builtin_agent<R: Runtime>(
     app: &AppHandle<R>,
     pool: &SqlitePool,

@@ -89,7 +89,6 @@ pub(crate) fn agent_target(capability: ExecutionCapability) -> TaskExecutionTarg
         "connections": [],
         "desktopAgents": [{ "kind": "codex", "enabled": true }],
         "defaults": {
-            "defaultTarget": { "type": "agent", "runtimeKind": "codex" },
             "writing": null,
             "agent": null,
             "visualUnderstanding": null,
