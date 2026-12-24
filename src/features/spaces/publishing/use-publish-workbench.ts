@@ -11,7 +11,7 @@ import {
   type PlatformDraftState,
 } from "./draft-state";
 import { splitIntoThreadSegments } from "./formatting/thread-splitter";
-import { ensureDraftCardSlides, pickAndStageLocalMedia, renderAndStageDraftCards } from "./media-staging";
+import { ensureDraftCardSlides, stageDraftCardSlides, stageSelectedLocalMedia } from "./media-staging";
 import { collectPublishSources } from "./publish-ipc";
 import { createSourceInclusion, type SourceInclusionState } from "./source-inclusion";
 import { usePublishDispatch } from "./use-publish-dispatch";
@@ -167,7 +167,7 @@ export function usePublishWorkbench(options: {
   async function pickLocalMediaFiles() {
     pickingMedia.value = true;
     try {
-      const staged = await pickAndStageLocalMedia();
+      const staged = await stageSelectedLocalMedia();
       if (staged.length === 0) return;
       activeDraft.value.extraMediaAssets.push(...staged);
       activeDraft.value.userEdited = true;
@@ -188,12 +188,12 @@ export function usePublishWorkbench(options: {
     ensureDraftCardSlides(activeDraft.value);
   }
 
-  async function renderAndStageVisualCards(platformId: SocialPlatformId) {
+  async function stageVisualCards(platformId: SocialPlatformId) {
     const draft = ensureDraft(platformId);
     if (draft.cardSlides.length === 0) return;
     stagingCards.value = true;
     try {
-      await renderAndStageDraftCards(draft);
+      await stageDraftCardSlides(draft);
     } finally {
       stagingCards.value = false;
     }
@@ -206,7 +206,7 @@ export function usePublishWorkbench(options: {
       draft.cardSlides.length > 0 &&
       draft.stagedCardAssets.length === 0
     ) {
-      await renderAndStageVisualCards(platformId);
+      await stageVisualCards(platformId);
     }
     return dispatch.dispatchDrafts([draft]);
   }
@@ -246,7 +246,7 @@ export function usePublishWorkbench(options: {
     pickLocalMediaFiles,
     removeDraftAsset,
     initCardSlidesForActiveDraft,
-    renderAndStageVisualCards,
+    stageVisualCards,
     dispatchPlatform,
   };
 }

@@ -6,7 +6,7 @@ import { useI18n } from "vue-i18n";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSelect, { type SelectOption } from "../../../../shared/ui/UiSelect.vue";
-import { renderCardSlideToPng, type RenderedVisualCard } from "../cards/card-renderer";
+import { renderCardSlideToPng, type RenderedCardSlide } from "../cards/card-renderer";
 import {
   VISUAL_CARD_TEMPLATES,
   type VisualCardAspectId,
@@ -26,7 +26,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const editingIndex = ref<number | null>(null);
-const thumbnails = ref<RenderedVisualCard[]>([]);
+const thumbnails = ref<RenderedCardSlide[]>([]);
 let renderTimer: ReturnType<typeof setTimeout> | undefined;
 
 const activeSlide = computed(() =>
@@ -58,7 +58,7 @@ function renderThumbnailsNow() {
         aspect: props.draft.cardAspect,
       }),
     )
-    .filter((item): item is RenderedVisualCard => item !== null);
+    .filter((item): item is RenderedCardSlide => item !== null);
 }
 
 watch(

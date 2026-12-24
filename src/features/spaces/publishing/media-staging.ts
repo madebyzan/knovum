@@ -7,7 +7,7 @@ import { stagePublishAsset, stagePublishMediaFile } from "./publish-ipc";
 
 const MEDIA_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "gif", "mp4", "mov", "webm", "m4v"];
 
-export async function pickAndStageLocalMedia(): Promise<StagedPublishAsset[]> {
+export async function stageSelectedLocalMedia(): Promise<StagedPublishAsset[]> {
   const selected = await openDesktopFileDialog({
     multiple: true,
     filters: [{ name: "Media", extensions: MEDIA_EXTENSIONS }],
@@ -26,7 +26,7 @@ export function ensureDraftCardSlides(draft: PlatformDraftState): void {
   );
 }
 
-export async function renderAndStageDraftCards(draft: PlatformDraftState): Promise<StagedPublishAsset[]> {
+export async function stageDraftCardSlides(draft: PlatformDraftState): Promise<StagedPublishAsset[]> {
   if (draft.cardSlides.length === 0) return [];
   const renderedCards = draft.cardSlides
     .map((slide, index) =>

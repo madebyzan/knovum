@@ -111,7 +111,7 @@ async function handleDispatch() {
       studio.activeDraft.value.cardSlides.length > 0 &&
       studio.activeDraft.value.stagedCardAssets.length === 0
     ) {
-      await studio.renderAndStageVisualCards(platformId);
+      await studio.stageVisualCards(platformId);
     }
     if (store.activeSpaceId) {
       void studio.dispatch.dispatchDrafts([studio.activeDraft.value], "builtin_browser");
@@ -229,7 +229,7 @@ const handleMarkPublished = (id: string, url?: string) =>
               :picking-media="studio.pickingMedia.value"
               :generating="studio.activeDraft.value.generating"
               @auto-split-thread="studio.autoSplitActiveThread"
-              @stage-cards="void studio.renderAndStageVisualCards(studio.activePlatform.value)"
+              @stage-cards="void studio.stageVisualCards(studio.activePlatform.value)"
               @pick-media="void studio.pickLocalMediaFiles()"
               @remove-asset="studio.removeDraftAsset"
               @open-cards="studio.initCardSlidesForActiveDraft()"

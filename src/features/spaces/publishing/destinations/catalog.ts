@@ -26,8 +26,8 @@ const PLATFORM_BY_ID = new Map<SocialPlatformId, PlatformDestinationSpec>(
   SOCIAL_PLATFORM_CATALOG.map((spec) => [spec.id, spec]),
 );
 
-export function getPlatformSpec(id: SocialPlatformId): PlatformDestinationSpec {
-  return PLATFORM_BY_ID.get(id) ?? SOCIAL_PLATFORM_CATALOG[0]!;
+export function getPlatformSpec(platformId: SocialPlatformId): PlatformDestinationSpec {
+  return PLATFORM_BY_ID.get(platformId) ?? SOCIAL_PLATFORM_CATALOG[0]!;
 }
 
 export function listPlatformsByRegion(region: PlatformRegion): PlatformDestinationSpec[] {

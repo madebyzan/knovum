@@ -97,11 +97,11 @@ function pickPlatform(id: SocialPlatformId) {
 
         <div
           v-for="group in [
-            { key: 'china', label: t('spaces.publishing.destinations.china'), items: chinaPlatforms },
+            { key: 'china', label: t('spaces.publishing.destinations.china'), platforms: chinaPlatforms },
             {
               key: 'international',
               label: t('spaces.publishing.destinations.international'),
-              items: internationalPlatforms,
+              platforms: internationalPlatforms,
             },
           ]"
           :key="group.key"
@@ -110,7 +110,7 @@ function pickPlatform(id: SocialPlatformId) {
           <p class="px-1 text-caption-sm font-medium text-fg-tertiary">{{ group.label }}</p>
           <div class="grid grid-cols-2 gap-1">
             <div
-              v-for="spec in group.items"
+              v-for="spec in group.platforms"
               :key="spec.id"
               class="flex items-center gap-1.5 rounded-md px-2 py-1.5 transition-colors"
               :class="

@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import type { PublishDispatchPayload } from "../../../../shared/contracts/generated/spaces/PublishDispatchPayload";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { StagedPublishAsset } from "../../../../shared/contracts/generated/spaces/StagedPublishAsset";
-import { renderCardSlideToPng, type RenderedVisualCard } from "../cards/card-renderer";
+import { renderCardSlideToPng, type RenderedCardSlide } from "../cards/card-renderer";
 import { getPlatformSpec } from "../destinations/catalog";
 import { isVideoAsset, type PlatformDraftState } from "../draft-state";
 import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
@@ -21,7 +21,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
-const liveCardPreviews = ref<RenderedVisualCard[]>([]);
+const liveCardPreviews = ref<RenderedCardSlide[]>([]);
 let renderTimer: ReturnType<typeof setTimeout> | undefined;
 
 const spec = computed(() => getPlatformSpec(props.platformId));
@@ -46,7 +46,7 @@ function renderCardsNow() {
         aspect: props.draft.cardAspect,
       }),
     )
-    .filter((item): item is RenderedVisualCard => item !== null);
+    .filter((item): item is RenderedCardSlide => item !== null);
 }
 
 watch(

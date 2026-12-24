@@ -17,7 +17,7 @@ import { toDesktopAssetUrl } from "../../../../foundation/desktop/asset-url";
 import type { PublishDispatchPayload } from "../../../../shared/contracts/generated/spaces/PublishDispatchPayload";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { StagedPublishAsset } from "../../../../shared/contracts/generated/spaces/StagedPublishAsset";
-import type { RenderedVisualCard } from "../cards/card-renderer";
+import type { RenderedCardSlide } from "../cards/card-renderer";
 import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
 import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
 
@@ -26,7 +26,7 @@ const props = defineProps<{
   payload: PublishDispatchPayload;
   videoAsset: StagedPublishAsset | undefined;
   imageAssets: readonly StagedPublishAsset[];
-  liveCardPreviews: readonly RenderedVisualCard[];
+  liveCardPreviews: readonly RenderedCardSlide[];
 }>();
 
 const { t } = useI18n();

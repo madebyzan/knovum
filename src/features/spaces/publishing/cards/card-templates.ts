@@ -80,8 +80,8 @@ export const VISUAL_CARD_TEMPLATES: readonly VisualCardTemplate[] = [
   },
 ];
 
-export function getVisualCardTemplate(id: VisualCardTemplateId): VisualCardTemplate {
-  return VISUAL_CARD_TEMPLATES.find((t) => t.id === id) ?? VISUAL_CARD_TEMPLATES[0]!;
+export function getVisualCardTemplate(templateId: VisualCardTemplateId): VisualCardTemplate {
+  return VISUAL_CARD_TEMPLATES.find((t) => t.id === templateId) ?? VISUAL_CARD_TEMPLATES[0]!;
 }
 
 function extractCleanBullets(rawBlock: string, maxItems: number): string[] {

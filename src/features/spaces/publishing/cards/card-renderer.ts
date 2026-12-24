@@ -7,7 +7,7 @@ import {
   type VisualCardTemplateId,
 } from "./card-templates";
 
-export interface RenderedVisualCard {
+export interface RenderedCardSlide {
   slideId: string;
   fileName: string;
   width: number;
@@ -154,7 +154,7 @@ function drawBulletList(
   }
 }
 
-function drawHeaderAndFooter(
+function drawSlideChrome(
   ctx: CanvasRenderingContext2D,
   tpl: VisualCardTemplate,
   meta: {
@@ -200,7 +200,7 @@ export function renderCardSlideToPng(options: {
   templateId: VisualCardTemplateId;
   aspect: VisualCardAspectId;
   badgeText?: string;
-}): RenderedVisualCard | null {
+}): RenderedCardSlide | null {
   if (typeof document === "undefined") return null;
   const { width, height } = VISUAL_CARD_DIMENSIONS[options.aspect];
   const canvas = document.createElement("canvas");
@@ -217,7 +217,7 @@ export function renderCardSlideToPng(options: {
   const innerW = cardW - 144;
 
   drawEditorialBackdrop(ctx, tpl, { width, height, pad });
-  drawHeaderAndFooter(ctx, tpl, {
+  drawSlideChrome(ctx, tpl, {
     badgeLabel: options.badgeText || (options.index === 0 ? "KNOVUM NOTE" : `KEY POINT ${options.index}`),
     pageLabel: `${String(options.index + 1).padStart(2, "0")} / ${String(options.total).padStart(2, "0")}`,
     footerText: options.slide.footer.trim() || "Curated with Knovum",

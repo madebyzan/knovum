@@ -107,6 +107,6 @@ export const RICH_ARTICLE_THEMES: readonly RichArticleTheme[] = [
   }),
 ];
 
-export function getRichArticleTheme(id?: string | null): RichArticleTheme {
-  return RICH_ARTICLE_THEMES.find((theme) => theme.id === id) ?? RICH_ARTICLE_THEMES[0]!;
+export function getRichArticleTheme(themeId?: string | null): RichArticleTheme {
+  return RICH_ARTICLE_THEMES.find((theme) => theme.id === themeId) ?? RICH_ARTICLE_THEMES[0]!;
 }
