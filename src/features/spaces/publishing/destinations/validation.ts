@@ -12,9 +12,11 @@ export interface PublishConstraintIssue {
   code:
     | "empty-content"
     | "title-too-long"
+    | "digest-too-long"
     | "body-too-long"
     | "thread-segment-too-long"
     | "too-many-tags"
+    | "youtube-tags-too-long"
     | "too-many-images"
     | "image-too-large"
     | "image-aspect-mismatch"
@@ -22,6 +24,8 @@ export interface PublishConstraintIssue {
     | "unsupported-table-formatting";
   params: Record<string, string | number>;
 }
+
+const YOUTUBE_TOTAL_TAG_CHARS = 500;
 
 function parseRatio(ratioText: string): number {
   const [wRaw, hRaw] = ratioText.split(":");
@@ -92,6 +96,17 @@ function collectTextIssues(
         severity: "error",
         code: "title-too-long",
         params: { actual: titleLen, max: spec.maxTitleChars },
+      });
+    }
+  }
+  if (spec.supportsDigest && spec.maxDigestChars > 0) {
+    const digestLen = payload.digest.trim().length;
+    if (digestLen > spec.maxDigestChars) {
+      issues.push({
+        id: "digest-too-long",
+        severity: "warning",
+        code: "digest-too-long",
+        params: { actual: digestLen, max: spec.maxDigestChars },
       });
     }
   }
@@ -176,6 +191,17 @@ export function validatePlatformDraft(
       code: "too-many-tags",
       params: { actual: payload.tags.length, max: spec.maxTags },
     });
+  }
+  if (platformId === "youtube" && payload.tags.length > 0) {
+    const totalChars = payload.tags.join(",").length;
+    if (totalChars > YOUTUBE_TOTAL_TAG_CHARS) {
+      issues.push({
+        id: "youtube-tags-too-long",
+        severity: "warning",
+        code: "youtube-tags-too-long",
+        params: { actual: totalChars, max: YOUTUBE_TOTAL_TAG_CHARS },
+      });
+    }
   }
   if (spec.richFormat === "plain_text" && /^\|.+\|$/mu.test(payload.bodyMarkdown)) {
     issues.push({

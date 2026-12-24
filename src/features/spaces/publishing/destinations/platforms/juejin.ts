@@ -8,6 +8,7 @@ export const juejinSpec = defineDestinationSpec({
   supportsTitle: true,
   supportsDigest: true,
   maxTitleChars: 80,
+  maxDigestChars: 100,
   maxBodyChars: 50_000,
   maxTags: 5,
   maxImages: 30,

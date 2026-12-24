@@ -8,6 +8,7 @@ export const wechatOfficialSpec = defineDestinationSpec({
   supportsTitle: true,
   supportsDigest: true,
   maxTitleChars: 64,
+  maxDigestChars: 120,
   maxBodyChars: 20_000,
   maxTags: 5,
   maxImages: 20,

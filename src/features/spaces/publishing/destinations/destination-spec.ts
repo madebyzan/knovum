@@ -18,6 +18,7 @@ export interface PlatformDestinationSpec {
   readonly supportsSubreddit: boolean;
   readonly supportsVideo: boolean;
   readonly maxTitleChars: number;
+  readonly maxDigestChars: number;
   readonly maxBodyChars: number;
   readonly maxTags: number;
   readonly maxImages: number;
@@ -45,6 +46,7 @@ interface DestinationSpecInput {
   supportsSubreddit?: boolean;
   supportsVideo?: boolean;
   maxTitleChars?: number;
+  maxDigestChars?: number;
   maxBodyChars: number;
   maxTags: number;
   maxImages: number;
@@ -67,6 +69,7 @@ export function defineDestinationSpec(input: DestinationSpecInput): PlatformDest
     supportsSubreddit: false,
     supportsVideo: false,
     maxTitleChars: 0,
+    maxDigestChars: 0,
     maxVideoBytes: 0,
     weightedCjk: false,
     urlWeight: null,

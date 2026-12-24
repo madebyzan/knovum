@@ -8,6 +8,7 @@ export const csdnSpec = defineDestinationSpec({
   supportsTitle: true,
   supportsDigest: true,
   maxTitleChars: 100,
+  maxDigestChars: 256,
   maxBodyChars: 50_000,
   maxTags: 7,
   maxImages: 30,
