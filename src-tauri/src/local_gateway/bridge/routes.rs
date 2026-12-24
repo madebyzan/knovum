@@ -29,8 +29,7 @@ use super::{
     knowledge::{search_handler, space_structure_handler, spaces_handler},
     publish::{
         heartbeat_handler as publish_heartbeat_handler,
-        job_asset_handler as publish_job_asset_handler,
-        job_detail_handler as publish_job_detail_handler,
+        job_asset_handler as publish_job_asset_handler, job_handler as publish_job_handler,
         pending_handler as publish_pending_handler, report_handler as publish_report_handler,
     },
 };
@@ -93,7 +92,7 @@ pub(in crate::local_gateway) fn router() -> Router<Arc<GatewayHttpState>> {
         )
         .route(
             "/api/v1/publish/jobs/{job_id}",
-            get(publish_job_detail_handler).options(preflight_handler),
+            get(publish_job_handler).options(preflight_handler),
         )
         .route(
             "/api/v1/publish/jobs/{job_id}/assets/{asset_id}",

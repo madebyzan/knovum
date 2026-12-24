@@ -88,7 +88,7 @@ pub(super) async fn pending_handler(
     json_response(StatusCode::OK, json!({ "jobs": jobs }), cors.as_deref())
 }
 
-pub(super) async fn job_detail_handler(
+pub(super) async fn job_handler(
     State(state): State<Arc<GatewayHttpState>>,
     Path(job_id): Path<String>,
     request: Request<Body>,

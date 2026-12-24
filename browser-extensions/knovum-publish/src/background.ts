@@ -43,7 +43,7 @@ async function waitForTabComplete(tabId: number, timeoutMs = 25_000): Promise<vo
   await sleep(1_200);
 }
 
-async function injectAndRun(
+async function executePublishAdapter(
   tabId: number,
   runJob: AdapterRunJob,
 ): Promise<{ status: AdapterStatus; stepMessage: string } | undefined> {
@@ -96,10 +96,10 @@ async function dispatchJobToBrowserTab(config: StoredGatewayConfig, job: Pending
     payload: job.payload,
     assets,
   };
-  let outcome = await injectAndRun(tab.id, runJob);
+  let outcome = await executePublishAdapter(tab.id, runJob);
   if (outcome?.stepMessage === "Navigating to platform editor…") {
     await waitForTabComplete(tab.id);
-    outcome = await injectAndRun(tab.id, runJob);
+    outcome = await executePublishAdapter(tab.id, runJob);
   }
   if (outcome) {
     await reportPublishJob(config, job.recordId, {

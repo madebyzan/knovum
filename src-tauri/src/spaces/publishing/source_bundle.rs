@@ -9,7 +9,7 @@ use super::{
     markdown_assets::extract_inline_markdown_assets,
     source_extract::{
         clean_str, extract_markdown_or_text, extract_media_assets, extract_node_title,
-        extract_quotes_and_citations, is_private_node_kind, truncate_excerpt, MAX_EXCERPT_CHARS,
+        extract_source_attributions, is_private_node_kind, truncate_excerpt, MAX_EXCERPT_CHARS,
     },
 };
 use crate::spaces::db;
@@ -176,7 +176,7 @@ pub(crate) async fn collect_from_pool(
             extract_markdown_or_text(&kind, &data)
         };
         let (mut quoted_excerpts, citations) =
-            extract_quotes_and_citations(node_id, &kind, &title, &data);
+            extract_source_attributions(node_id, &kind, &title, &data);
         if own_text.is_empty()
             && quoted_excerpts.is_empty()
             && !matches!(kind.as_str(), "video" | "image")

@@ -255,7 +255,7 @@ pub(super) fn extract_media_assets(
     }]
 }
 
-pub(super) fn extract_quotes_and_citations(
+pub(super) fn extract_source_attributions(
     node_id: &str,
     kind: &str,
     title: &str,
