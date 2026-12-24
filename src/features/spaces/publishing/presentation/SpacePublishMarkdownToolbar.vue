@@ -1,93 +1,195 @@
-<script lang="ts">
-export type MarkdownFormatAction = "h2" | "bold" | "italic" | "quote" | "code" | "list";
-
-const FORMAT_TEMPLATES: Record<MarkdownFormatAction, readonly [string, string, string]> = {
-  h2: ["## ", "", "Section heading"],
-  bold: ["**", "**", "bold text"],
-  italic: ["*", "*", "italic text"],
-  quote: ["> ", "", "quoted insight"],
-  code: ["`", "`", "code"],
-  list: ["- ", "", "list item"],
-};
-
-export function formatMarkdownSelection(
-  value: string,
-  start: number,
-  end: number,
-  action: MarkdownFormatAction,
-): { nextValue: string; selStart: number; selEnd: number } {
-  const [prefix, suffix, fallback] = FORMAT_TEMPLATES[action];
-  const inner = value.slice(start, end) || fallback;
-  const nextValue = value.slice(0, start) + prefix + inner + suffix + value.slice(end);
-  const selStart = start + prefix.length;
-  return { nextValue, selStart, selEnd: selStart + inner.length };
-}
-</script>
-
 <script setup lang="ts">
-import { Bold, Code, Heading2, Italic, List, Quote } from "@lucide/vue";
+import {
+  Bold,
+  Check,
+  ChevronDown,
+  Code2,
+  Heading2,
+  Italic,
+  List,
+  Quote,
+} from "@lucide/vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { RICH_ARTICLE_THEMES, type RichArticleThemeId } from "../formatting/themes";
-import { PUBLISH_ARTICLE_THEME_LABEL_KEYS } from "../publish-labels";
+import UiPopover from "../../../../shared/ui/UiPopover.vue";
+import type { RichArticleThemeId } from "../formatting/themes";
 
-defineProps<{
-  showThemePicker: boolean;
+const props = defineProps<{
+  textareaEl: HTMLTextAreaElement | null;
+  modelValue: string;
+  showThemes: boolean;
+  themeId: RichArticleThemeId;
 }>();
 
-const themeId = defineModel<RichArticleThemeId>("themeId", { required: true });
-
 const emit = defineEmits<{
-  format: [action: MarkdownFormatAction];
+  "update:modelValue": [value: string];
+  "update:themeId": [themeId: RichArticleThemeId];
 }>();
 
 const { t } = useI18n();
+const themePopoverOpen = ref(false);
 
-const formatButtons: ReadonlyArray<{
-  action: MarkdownFormatAction;
-  label: string;
-  icon: typeof Heading2;
-}> = [
-  { action: "h2", label: "H2", icon: Heading2 },
-  { action: "bold", label: "Bold", icon: Bold },
-  { action: "italic", label: "Italic", icon: Italic },
-  { action: "quote", label: "Quote", icon: Quote },
-  { action: "code", label: "Code", icon: Code },
-  { action: "list", label: "List", icon: List },
+interface ThemeOption {
+  id: RichArticleThemeId;
+  labelKey: string;
+  hintKey: string;
+  swatch: string;
+}
+
+const THEME_OPTIONS: readonly ThemeOption[] = [
+  {
+    id: "editorial-clean",
+    labelKey: "spaces.publishing.themes.editorialClean",
+    hintKey: "spaces.publishing.themes.editorialCleanHint",
+    swatch: "#2563EB",
+  },
+  {
+    id: "tech-indigo",
+    labelKey: "spaces.publishing.themes.techIndigo",
+    hintKey: "spaces.publishing.themes.techIndigoHint",
+    swatch: "#4F46E5",
+  },
+  {
+    id: "warm-paper",
+    labelKey: "spaces.publishing.themes.warmPaper",
+    hintKey: "spaces.publishing.themes.warmPaperHint",
+    swatch: "#B45309",
+  },
+  {
+    id: "graphite-mono",
+    labelKey: "spaces.publishing.themes.graphiteMono",
+    hintKey: "spaces.publishing.themes.graphiteMonoHint",
+    swatch: "#18181B",
+  },
 ];
+
+const activeTheme = computed(
+  () => THEME_OPTIONS.find((item) => item.id === props.themeId) ?? THEME_OPTIONS[0],
+);
+
+function applyFormat(prefix: string, suffix: string, fallbackKey: string) {
+  const el = props.textareaEl;
+  const fallback = t(fallbackKey);
+  if (!el) {
+    emit("update:modelValue", `${props.modelValue}${prefix}${fallback}${suffix}`);
+    return;
+  }
+  const start = el.selectionStart ?? props.modelValue.length;
+  const end = el.selectionEnd ?? start;
+  const selected = props.modelValue.slice(start, end) || fallback;
+  const next = `${props.modelValue.slice(0, start)}${prefix}${selected}${suffix}${props.modelValue.slice(end)}`;
+  emit("update:modelValue", next);
+  requestAnimationFrame(() => {
+    el.focus();
+    el.setSelectionRange(start + prefix.length, start + prefix.length + selected.length);
+  });
+}
+
+function selectTheme(id: RichArticleThemeId) {
+  emit("update:themeId", id);
+  themePopoverOpen.value = false;
+}
+
+const formatActions = computed(() => [
+  {
+    id: "h2",
+    icon: Heading2,
+    title: t("spaces.publishing.composer.format.heading"),
+    run: () => applyFormat("\n## ", "\n", "spaces.publishing.composer.format.headingPlaceholder"),
+  },
+  {
+    id: "bold",
+    icon: Bold,
+    title: t("spaces.publishing.composer.format.bold"),
+    run: () => applyFormat("**", "**", "spaces.publishing.composer.format.boldPlaceholder"),
+  },
+  {
+    id: "italic",
+    icon: Italic,
+    title: t("spaces.publishing.composer.format.italic"),
+    run: () => applyFormat("*", "*", "spaces.publishing.composer.format.italicPlaceholder"),
+  },
+  {
+    id: "quote",
+    icon: Quote,
+    title: t("spaces.publishing.composer.format.quote"),
+    run: () => applyFormat("\n> ", "\n", "spaces.publishing.composer.format.quotePlaceholder"),
+  },
+  {
+    id: "code",
+    icon: Code2,
+    title: t("spaces.publishing.composer.format.code"),
+    run: () => applyFormat("\n```\n", "\n```\n", "spaces.publishing.composer.format.codePlaceholder"),
+  },
+  {
+    id: "list",
+    icon: List,
+    title: t("spaces.publishing.composer.format.list"),
+    run: () => applyFormat("\n- ", "", "spaces.publishing.composer.format.listPlaceholder"),
+  },
+]);
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stroke-divider pb-2.5">
-    <div class="flex items-center gap-0.5">
+  <div class="flex flex-nowrap items-center justify-between gap-2 border-b border-stroke-divider pb-2">
+    <div class="flex shrink-0 items-center gap-0.5">
       <button
-        v-for="btn in formatButtons"
-        :key="btn.action"
+        v-for="action in formatActions"
+        :key="action.id"
         type="button"
-        class="grid size-7 place-items-center rounded-md text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
-        :title="btn.label"
-        :aria-label="btn.label"
-        @click="emit('format', btn.action)"
+        class="grid size-7 place-items-center rounded-md text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
+        :title="action.title"
+        :aria-label="action.title"
+        @click="action.run()"
       >
-        <component :is="btn.icon" class="size-3.5" :stroke-width="1.7" />
+        <component :is="action.icon" class="size-3.5" :stroke-width="1.65" />
       </button>
     </div>
 
-    <div v-if="showThemePicker" class="flex items-center gap-3 overflow-x-auto">
-      <button
-        v-for="theme in RICH_ARTICLE_THEMES"
-        :key="theme.id"
-        type="button"
-        class="relative pb-1 text-caption font-medium whitespace-nowrap transition-colors duration-150"
-        :class="themeId === theme.id ? 'text-fg-primary' : 'text-fg-tertiary hover:text-fg-secondary'"
-        @click="themeId = theme.id"
-      >
-        <span>{{ t(PUBLISH_ARTICLE_THEME_LABEL_KEYS[theme.id]) }}</span>
-        <span
-          v-if="themeId === theme.id"
-          class="absolute inset-x-0 -bottom-2.5 h-0.5 rounded-full bg-fg-primary"
-        />
-      </button>
-    </div>
+    <UiPopover v-if="showThemes" v-model:open="themePopoverOpen" align="end" class="w-56 p-1.5">
+      <template #trigger>
+        <button
+          type="button"
+          class="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md bg-surface-control px-2.5 text-caption text-fg-primary transition-colors duration-120 hover:bg-surface-control-hover"
+          :title="t('spaces.publishing.themes.label')"
+        >
+          <span
+            class="size-2 shrink-0 rounded-full ring-1 ring-black/10 dark:ring-white/20"
+            :style="{ backgroundColor: activeTheme?.swatch }"
+          />
+          <span class="font-medium">{{ activeTheme ? t(activeTheme.labelKey) : '' }}</span>
+          <ChevronDown class="size-3 text-fg-tertiary" :stroke-width="1.8" />
+        </button>
+      </template>
+
+      <div class="space-y-0.5">
+        <p class="px-2 pt-1 pb-1.5 text-caption-sm font-medium text-fg-tertiary">
+          {{ t("spaces.publishing.themes.label") }}
+        </p>
+        <button
+          v-for="theme in THEME_OPTIONS"
+          :key="theme.id"
+          type="button"
+          class="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors duration-120 hover:bg-surface-control-hover"
+          :class="theme.id === themeId ? 'bg-surface-selected/65' : ''"
+          @click="selectTheme(theme.id)"
+        >
+          <span
+            class="size-3 shrink-0 rounded-full ring-1 ring-black/10 dark:ring-white/20"
+            :style="{ backgroundColor: theme.swatch }"
+          />
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-caption font-medium text-fg-primary">{{ t(theme.labelKey) }}</p>
+            <p class="truncate text-caption-sm text-fg-tertiary">{{ t(theme.hintKey) }}</p>
+          </div>
+          <Check
+            v-if="theme.id === themeId"
+            class="size-3.5 shrink-0 text-fg-accent"
+            :stroke-width="2"
+          />
+        </button>
+      </div>
+    </UiPopover>
   </div>
 </template>

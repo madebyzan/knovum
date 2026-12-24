@@ -1,173 +1,217 @@
 <script setup lang="ts">
-import { Check, Plus, X } from "@lucide/vue";
-import { ref } from "vue";
+import { Check, Plus } from "@lucide/vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import { listPlatformsByRegion } from "../destinations/catalog";
-import type { PublishConstraintIssue } from "../destinations/validation";
-import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
+import { platformLabelKey } from "../publish-labels";
 import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
 
 const props = defineProps<{
-  selectedPlatforms: readonly SocialPlatformId[];
+  selected: readonly SocialPlatformId[];
   activePlatform: SocialPlatformId;
-  issuesByPlatform: Partial<Record<SocialPlatformId, PublishConstraintIssue[]>>;
+  issueCounts: Record<string, { errors: number; warnings: number }>;
 }>();
 
 const emit = defineEmits<{
-  toggle: [platformId: SocialPlatformId];
-  selectActive: [platformId: SocialPlatformId];
+  togglePlatform: [platformId: SocialPlatformId];
+  selectPlatform: [platformId: SocialPlatformId];
 }>();
 
 const { t } = useI18n();
-const open = ref(false);
+const pickerOpen = ref(false);
+const containerRef = ref<HTMLElement | null>(null);
+const containerWidth = ref(640);
+let observer: ResizeObserver | null = null;
+
 const chinaPlatforms = listPlatformsByRegion("china");
 const internationalPlatforms = listPlatformsByRegion("international");
 
-function hasError(id: SocialPlatformId): boolean {
-  return Boolean(props.issuesByPlatform[id]?.some((issue) => issue.severity === "error"));
+onMounted(() => {
+  if (!containerRef.value) return;
+  containerWidth.value = containerRef.value.clientWidth || 640;
+  observer = new ResizeObserver((entries) => {
+    const first = entries[0];
+    if (first) containerWidth.value = first.contentRect.width;
+  });
+  observer.observe(containerRef.value);
+});
+
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  observer = null;
+});
+
+const maxVisibleTabs = computed(() => {
+  const usable = Math.max(120, containerWidth.value - 84);
+  return Math.max(1, Math.floor(usable / 98));
+});
+
+const visibleTabs = computed<SocialPlatformId[]>(() => {
+  if (props.selected.length <= maxVisibleTabs.value) return [...props.selected];
+  const slice = props.selected.slice(0, maxVisibleTabs.value);
+  if (!slice.includes(props.activePlatform) && props.selected.includes(props.activePlatform)) {
+    slice[slice.length - 1] = props.activePlatform;
+  }
+  return slice;
+});
+
+const overflowTabs = computed<SocialPlatformId[]>(() => {
+  const visible = new Set(visibleTabs.value);
+  return props.selected.filter((id) => !visible.has(id));
+});
+
+const overflowStatusDot = computed<"error" | "warning" | null>(() => {
+  let hasWarning = false;
+  for (const id of overflowTabs.value) {
+    const counts = props.issueCounts[id];
+    if (counts && counts.errors > 0) return "error";
+    if (counts && counts.warnings > 0) hasWarning = true;
+  }
+  return hasWarning ? "warning" : null;
+});
+
+function isSelected(id: SocialPlatformId): boolean {
+  return props.selected.includes(id);
 }
 
-function hasWarning(id: SocialPlatformId): boolean {
-  return Boolean(props.issuesByPlatform[id]?.some((issue) => issue.severity === "warning"));
+function statusDotClass(id: SocialPlatformId): string | null {
+  const counts = props.issueCounts[id];
+  if (!counts) return null;
+  if (counts.errors > 0) return "bg-fg-danger";
+  if (counts.warnings > 0) return "bg-fg-warning";
+  return null;
 }
 
-function pickPlatform(id: SocialPlatformId) {
-  emit("selectActive", id);
-  open.value = false;
+function handlePickerClick(id: SocialPlatformId) {
+  if (isSelected(id)) {
+    emit("selectPlatform", id);
+    pickerOpen.value = false;
+    return;
+  }
+  emit("togglePlatform", id);
+  emit("selectPlatform", id);
 }
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
+  <div ref="containerRef" class="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
     <div
-      class="inline-flex min-w-0 items-center gap-0.5 rounded-lg bg-surface-control p-0.5"
       role="tablist"
+      :aria-label="t('spaces.publishing.platforms.title')"
+      class="inline-flex min-w-0 items-center gap-0.5 rounded-lg bg-surface-control/75 p-0.5"
     >
-      <div
-        v-for="id in selectedPlatforms"
+      <button
+        v-for="id in visibleTabs"
         :key="id"
-        class="group relative inline-flex h-7 shrink-0 items-center rounded-md transition-all duration-150 ease-standard"
+        type="button"
+        role="tab"
+        :aria-selected="activePlatform === id"
+        class="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-[7px] px-2.5 text-caption whitespace-nowrap transition-all duration-150 ease-standard"
         :class="
           activePlatform === id
-            ? 'bg-surface-raised font-medium text-fg-primary shadow-control'
+            ? 'bg-surface-raised font-medium text-fg-primary shadow-control ring-1 ring-stroke-divider/60'
             : 'text-fg-secondary hover:text-fg-primary'
         "
+        @click="emit('selectPlatform', id)"
       >
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="activePlatform === id"
-          class="inline-flex h-full items-center gap-1.5 px-2.5 text-caption"
-          @click="emit('selectActive', id)"
-        >
-          <SpacePublishPlatformMark
-            :platform-id="id"
-            class="size-3.5 shrink-0 transition-opacity duration-150"
-            :class="activePlatform === id ? 'opacity-100' : 'opacity-70 group-hover:opacity-95'"
-          />
-          <span>{{ t(PUBLISH_PLATFORM_LABEL_KEYS[id]) }}</span>
-          <span
-            v-if="hasError(id) || hasWarning(id)"
-            class="size-1.5 shrink-0 rounded-full"
-            :class="hasError(id) ? 'bg-fg-danger' : 'bg-fg-warning'"
-          />
-        </button>
-        <button
-          v-if="selectedPlatforms.length > 1"
-          type="button"
-          class="mr-1 -ml-1 rounded p-0.5 text-fg-tertiary opacity-0 transition-opacity duration-120 group-hover:opacity-100 hover:bg-surface-control hover:text-fg-primary"
-          :aria-label="t('common.remove')"
-          @click.stop="emit('toggle', id)"
-        >
-          <X class="size-3" :stroke-width="1.65" />
-        </button>
-      </div>
+        <SpacePublishPlatformMark
+          :platform-id="id"
+          class="size-3.5 transition-transform duration-150 ease-standard"
+          :class="activePlatform === id ? 'scale-[1.04] opacity-100' : 'opacity-90'"
+        />
+        <span>{{ t(platformLabelKey(id)) }}</span>
+        <span
+          v-if="statusDotClass(id)"
+          class="size-1.5 shrink-0 rounded-full"
+          :class="statusDotClass(id)"
+        />
+      </button>
     </div>
 
-    <UiPopover v-model:open="open" align="start" class="w-76 p-3">
+    <UiPopover v-model:open="pickerOpen" align="start" class="w-72 p-2">
       <template #trigger>
-        <button
-          type="button"
-          class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
-          :aria-label="t('spaces.publishing.destinations.addPlatform')"
-          :title="t('spaces.publishing.destinations.addPlatform')"
-        >
-          <Plus class="size-3.5" :stroke-width="1.65" />
-        </button>
+        <div class="flex shrink-0 items-center gap-1">
+          <button
+            v-if="overflowTabs.length > 0"
+            type="button"
+            class="inline-flex h-7 items-center gap-1 rounded-md bg-surface-control px-2 text-caption font-medium text-fg-secondary tabular-nums transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
+            :title="t('spaces.publishing.platforms.manage')"
+          >
+            <span>+{{ overflowTabs.length }}</span>
+            <span
+              v-if="overflowStatusDot"
+              class="size-1.5 rounded-full"
+              :class="overflowStatusDot === 'error' ? 'bg-fg-danger' : 'bg-fg-warning'"
+            />
+          </button>
+
+          <button
+            type="button"
+            class="grid size-7 shrink-0 place-items-center rounded-md text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
+            :aria-label="t('spaces.publishing.platforms.add')"
+            :title="t('spaces.publishing.platforms.add')"
+          >
+            <Plus class="size-3.5" :stroke-width="1.65" />
+          </button>
+        </div>
       </template>
 
-      <section class="space-y-3">
-        <div class="flex items-center justify-between px-0.5">
-          <h3 class="text-caption font-semibold text-fg-primary">
-            {{ t("spaces.publishing.destinations.title") }}
-          </h3>
-          <span
-            class="rounded-md bg-surface-muted px-2 py-0.5 text-caption-sm text-fg-tertiary tabular-nums"
-          >
-            {{ selectedPlatforms.length }}
-          </span>
-        </div>
-
+      <div class="space-y-2.5">
         <div
           v-for="group in [
-            { key: 'china', label: t('spaces.publishing.destinations.china'), platforms: chinaPlatforms },
+            { key: 'china', label: t('spaces.publishing.platforms.china'), list: chinaPlatforms },
             {
               key: 'international',
-              label: t('spaces.publishing.destinations.international'),
-              platforms: internationalPlatforms,
+              label: t('spaces.publishing.platforms.international'),
+              list: internationalPlatforms,
             },
           ]"
           :key="group.key"
-          class="space-y-1"
         >
-          <p class="px-1 text-caption-sm font-medium text-fg-tertiary">{{ group.label }}</p>
-          <div class="grid grid-cols-2 gap-1">
+          <p class="px-2 pb-1 text-caption-sm font-medium text-fg-tertiary">{{ group.label }}</p>
+          <div class="space-y-0.5">
             <div
-              v-for="spec in group.platforms"
+              v-for="spec in group.list"
               :key="spec.id"
-              class="flex items-center gap-1.5 rounded-md px-2 py-1.5 transition-colors duration-120"
-              :class="
-                activePlatform === spec.id
-                  ? 'bg-surface-selected text-fg-primary'
-                  : 'text-fg-secondary hover:bg-surface-control-hover'
-              "
+              class="flex items-center justify-between gap-1 rounded-md px-2 py-1.5 text-caption transition-colors duration-120 hover:bg-surface-control-hover"
+              :class="activePlatform === spec.id ? 'bg-surface-selected/60 text-fg-primary' : 'text-fg-secondary'"
             >
               <button
                 type="button"
-                class="flex size-3.5 shrink-0 items-center justify-center rounded border transition-colors"
-                :class="
-                  selectedPlatforms.includes(spec.id)
-                    ? 'border-stroke-accent bg-surface-accent text-fg-on-accent'
-                    : 'border-stroke-strong bg-surface-raised'
-                "
-                :aria-label="t(PUBLISH_PLATFORM_LABEL_KEYS[spec.id])"
-                @click.stop="emit('toggle', spec.id)"
+                class="flex min-w-0 flex-1 items-center gap-2 text-left"
+                @click="handlePickerClick(spec.id)"
               >
-                <Check v-if="selectedPlatforms.includes(spec.id)" class="size-2.5" :stroke-width="2.6" />
+                <SpacePublishPlatformMark :platform-id="spec.id" class="size-4" />
+                <span class="truncate font-medium text-fg-primary">{{ t(platformLabelKey(spec.id)) }}</span>
+                <span
+                  v-if="statusDotClass(spec.id)"
+                  class="size-1.5 shrink-0 rounded-full"
+                  :class="statusDotClass(spec.id)"
+                />
               </button>
 
               <button
                 type="button"
-                class="flex min-w-0 flex-1 items-center justify-between gap-1.5 text-left text-caption font-medium"
-                @click="pickPlatform(spec.id)"
+                class="grid size-5 shrink-0 place-items-center rounded-sm transition-colors"
+                :class="
+                  isSelected(spec.id)
+                    ? 'bg-surface-accent/15 text-fg-accent hover:bg-surface-accent/25'
+                    : 'text-fg-tertiary hover:bg-surface-control hover:text-fg-primary'
+                "
+                :aria-label="t(platformLabelKey(spec.id))"
+                :disabled="isSelected(spec.id) && selected.length <= 1"
+                @click.stop="emit('togglePlatform', spec.id)"
               >
-                <span class="inline-flex min-w-0 items-center gap-1.5">
-                  <SpacePublishPlatformMark :platform-id="spec.id" class="size-3.5 shrink-0 opacity-80" />
-                  <span class="truncate">{{ t(PUBLISH_PLATFORM_LABEL_KEYS[spec.id]) }}</span>
-                </span>
-                <span
-                  v-if="selectedPlatforms.includes(spec.id) && (hasError(spec.id) || hasWarning(spec.id))"
-                  class="size-1.5 shrink-0 rounded-full"
-                  :class="hasError(spec.id) ? 'bg-fg-danger' : 'bg-fg-warning'"
-                />
+                <Check v-if="isSelected(spec.id)" class="size-3.5" :stroke-width="2" />
+                <Plus v-else class="size-3" :stroke-width="1.8" />
               </button>
             </div>
           </div>
         </div>
-      </section>
+      </div>
     </UiPopover>
   </div>
 </template>

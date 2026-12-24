@@ -1,285 +1,283 @@
 <script setup lang="ts">
 import { tinykeys } from "tinykeys";
-import { computed, inject, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRouter } from "vue-router";
 import { toast } from "vue-sonner";
 
-import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
-import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
-import { revealSpaceNode } from "../../session/canvas/selection-actions";
-import { useSpaceStore } from "../../session/space-store";
-import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
-import { setLatestPublishFillSnapshot } from "../use-publish-browser";
+import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
+import { toErrorMessage } from "../../../../shared/errors";
+import { copyFormattedDraftToClipboard } from "../formatting/rich-html";
+import { usePublishBrowser } from "../use-publish-browser";
 import { usePublishWorkbench } from "../use-publish-workbench";
+import SpacePublishBrowserStage from "./SpacePublishBrowserStage.vue";
 import SpacePublishComposer from "./SpacePublishComposer.vue";
 import SpacePublishDeliveryFooter from "./SpacePublishDeliveryFooter.vue";
-import SpacePublishHistoryView from "./SpacePublishHistoryView.vue";
 import SpacePublishPreview from "./SpacePublishPreview.vue";
 import SpacePublishTopBar from "./SpacePublishTopBar.vue";
 
-const emit = defineEmits<{ close: [] }>();
+const props = defineProps<{
+  spaceId: string;
+  initialNodeIds: readonly string[];
+}>();
 
-const { t, locale } = useI18n();
-const router = useRouter();
-const store = useSpaceStore();
-const rightSidebar = inject(workspaceRightSidebarKey, undefined);
+const emit = defineEmits<{
+  close: [];
+}>();
 
-const stageRef = useTemplateRef<HTMLElement>("stageRef");
-const stageWidth = ref(1100);
-const showHistory = ref(false);
+const { t } = useI18n();
+const wb = usePublishWorkbench(props.spaceId, props.initialNodeIds);
+const browser = usePublishBrowser(props.spaceId);
+
 const showPreview = ref(true);
 const narrowPane = ref<"edit" | "preview">("edit");
+const viewportWidth = ref(typeof window !== "undefined" ? window.innerWidth : 1280);
+const copied = ref(false);
 const activeCardSlideIndex = ref(0);
 const focusedThreadIndex = ref(0);
 
-const studio = usePublishWorkbench({
-  spaceId: () => store.activeSpaceId ?? "",
-  locale: () => locale.value,
-  citationsHeading: () => t("spaces.publishing.composer.citationsHeading"),
-  emptySourceMessage: () => t("spaces.publishing.constraints.emptyContent"),
+const isNarrowViewport = computed(() => viewportWidth.value < 860);
+const showBrowserStage = computed(() => browser.activeSession.value !== null);
+const activePlatformIssues = computed(() => wb.issuesByPlatform.value[wb.activePlatform.value] ?? []);
+const activePlatformHasErrors = computed(() =>
+  activePlatformIssues.value.some((issue) => issue.severity === "error"),
+);
+
+const issueCountsByPlatform = computed<Record<string, { errors: number; warnings: number }>>(() => {
+  const counts: Record<string, { errors: number; warnings: number }> = {};
+  for (const id of wb.selectedPlatforms.value) {
+    const list = wb.issuesByPlatform.value[id] ?? [];
+    counts[id] = {
+      errors: list.filter((i) => i.severity === "error").length,
+      warnings: list.filter((i) => i.severity === "warning").length,
+    };
+  }
+  return counts;
 });
 
-const canSplitPreview = computed(() => stageWidth.value >= 860);
-const showEditorColumn = computed(() => canSplitPreview.value || narrowPane.value === "edit");
-const showPreviewColumn = computed(() =>
-  canSplitPreview.value ? showPreview.value : narrowPane.value === "preview",
-);
-const hasHardBlockingErrors = computed(() =>
-  studio.activeIssues.value.some(
-    (issue) => issue.code === "empty-content" || issue.code === "image-too-large",
-  ),
-);
-
-function selectPlatformByIndex(index: number) {
-  const target = studio.selectedPlatforms.value[index];
-  if (target) studio.selectActivePlatform(target);
+function onResize() {
+  viewportWidth.value = window.innerWidth;
 }
 
-let resizeObserver: ResizeObserver | undefined;
-let unbindKeys: (() => void) | undefined;
+let unbindKeys: (() => void) | null = null;
 
 onMounted(() => {
-  if (stageRef.value) {
-    stageWidth.value = stageRef.value.clientWidth || 1100;
-    resizeObserver = new ResizeObserver((entries) => {
-      const width = entries[0]?.contentRect.width;
-      if (width) stageWidth.value = width;
-    });
-    resizeObserver.observe(stageRef.value);
-  }
-  const bindings: Record<string, (e: KeyboardEvent) => void> = {
+  window.addEventListener("resize", onResize);
+  void wb.initialize();
+  const keymap: Record<string, (e: KeyboardEvent) => void> = {
     "$mod+Backslash": (e) => {
-      if (!canSplitPreview.value) return;
       e.preventDefault();
       showPreview.value = !showPreview.value;
     },
     "$mod+Shift+KeyC": (e) => {
       e.preventDefault();
-      handleCopy();
+      void handleCopyFormatted();
     },
   };
-  for (let i = 0; i < 6; i += 1) {
-    bindings[`$mod+${i + 1}`] = (e) => {
+  for (let i = 1; i <= 9; i++) {
+    keymap[`$mod+Digit${i}`] = (e) => {
+      const target = wb.selectedPlatforms.value[i - 1];
+      if (!target) return;
       e.preventDefault();
-      selectPlatformByIndex(i);
+      wb.activePlatform.value = target;
     };
   }
-  unbindKeys = tinykeys(window, bindings);
+  unbindKeys = tinykeys(window, keymap);
 });
 
 onBeforeUnmount(() => {
-  resizeObserver?.disconnect();
+  window.removeEventListener("resize", onResize);
   unbindKeys?.();
+  unbindKeys = null;
 });
 
 watch(
-  () => studio.activePlatform.value,
+  () => wb.activePlatform.value,
   () => {
     activeCardSlideIndex.value = 0;
     focusedThreadIndex.value = 0;
   },
 );
 
-watch(
-  () => [store.activeSpaceId ?? "", (store.publishTargetNodeIds ?? []).join(",")] as const,
-  ([spaceId, idsKey]) => {
-    if (!spaceId || !idsKey) return;
-    showHistory.value = false;
-    narrowPane.value = "edit";
-    void studio.initializeForNodes(store.publishTargetNodeIds ?? []);
-  },
-  { immediate: true },
-);
+async function handleGenerateCurrent() {
+  await wb.generateForPlatform(wb.activePlatform.value);
+  if (wb.generation.lastError.value) toast.error(wb.generation.lastError.value);
+}
 
-watch(
-  [studio.activePlatform, studio.activePayload, studio.activeAssets],
-  ([platformId, payload, assets]) => {
-    setLatestPublishFillSnapshot({ platformId, payload, assets: [...assets] });
-  },
-  { immediate: true },
-);
+async function handleGenerateAll() {
+  await wb.generateAllSelected();
+  if (wb.generation.lastError.value) toast.error(wb.generation.lastError.value);
+}
 
-async function runToastAction(fn: () => Promise<unknown>, successKey?: string) {
+async function handleFixWithAi(instruction: string) {
+  await wb.generateForPlatform(wb.activePlatform.value, instruction);
+  if (wb.generation.lastError.value) toast.error(wb.generation.lastError.value);
+}
+
+async function handleCopyFormatted() {
   try {
-    const res = await fn();
-    if (successKey && res !== null) toast.success(t(successKey));
-  } catch (caught) {
-    toast.error(getErrorMessage(caught));
+    await copyFormattedDraftToClipboard(wb.activePayload.value);
+    copied.value = true;
+    toast.success(t("spaces.publishing.delivery.copied"));
+    window.setTimeout(() => {
+      copied.value = false;
+    }, 1800);
+  } catch (err) {
+    toast.error(toErrorMessage(err));
   }
 }
 
-function openSideBrowser(autoFill: boolean) {
-  setLatestPublishFillSnapshot({
-    platformId: studio.activePlatform.value,
-    payload: studio.activePayload.value,
-    assets: [...studio.activeAssets.value],
-  });
-  store.publishBrowserIntent = { platformId: studio.activePlatform.value, autoFill, nonce: Date.now() };
-  store.rightSidebarMode = "browser";
-  rightSidebar?.open();
+async function handleOpenMediaFolder() {
+  try {
+    await wb.openMediaFolder();
+  } catch (err) {
+    toast.error(toErrorMessage(err));
+  }
 }
 
 async function handleDispatch() {
-  const platformId = studio.activePlatform.value;
-  if (studio.dispatch.deliveryChannel.value === "builtin_browser") {
-    if (studio.activeDraft.value.cardSlides.length > 0 && studio.activeDraft.value.stagedCardAssets.length === 0) {
-      await studio.stageVisualCards(platformId);
+  try {
+    await wb.dispatchActive();
+    if (wb.channel.value === "in_app_browser") {
+      await browser.openSession(wb.activePlatform.value);
     }
-    if (store.activeSpaceId) void studio.dispatch.dispatchDrafts([studio.activeDraft.value], "builtin_browser");
-    openSideBrowser(true);
+    toast.success(t("spaces.publishing.delivery.dispatched"));
+  } catch (err) {
+    toast.error(toErrorMessage(err));
+  }
+}
+
+async function handleToggleBrowser() {
+  if (browser.activeSession.value) {
+    await browser.closeActiveSession();
     return;
   }
-  const { succeeded, errors, fellBackToClipboard } = await studio.dispatchPlatform(platformId);
-  if (succeeded.length > 0) {
-    const key = fellBackToClipboard ? "spaces.publishing.toasts.dispatchedFallback" : "spaces.publishing.toasts.dispatched";
-    toast.success(t(key, { platform: t(PUBLISH_PLATFORM_LABEL_KEYS[platformId]) }));
-  }
-  for (const err of errors) toast.error(`${t(PUBLISH_PLATFORM_LABEL_KEYS[err.platformId])}: ${err.message}`);
+  await browser.openSession(wb.activePlatform.value);
 }
 
-function handleRevealNode(nodeId: string) {
-  emit("close");
-  revealSpaceNode(nodeId);
+async function handleRefillBrowser() {
+  await browser.refillActiveSession(wb.activePayload.value);
+  toast.success(t("spaces.publishing.browser.refilled"));
 }
 
-const handleCopy = () =>
-  void runToastAction(() => studio.dispatch.copyFormattedDraft(studio.activeDraft.value), "spaces.publishing.toasts.copied");
-const handleExport = () =>
-  void runToastAction(() => studio.dispatch.exportBundleForDraft(studio.activeDraft.value), "spaces.publishing.toasts.bundleExported");
-const handleMarkPublished = (id: string, url?: string) =>
-  void runToastAction(() => studio.dispatch.markRecordStatus(id, "published", url), "spaces.publishing.toasts.markedPublished");
+function handleSelectPlatform(platformId: SocialPlatformId) {
+  wb.activePlatform.value = platformId;
+}
 </script>
 
 <template>
-  <section ref="stageRef" class="flex h-full min-h-0 flex-col bg-surface-canvas" data-testid="space-publish-workbench">
+  <section class="flex h-full min-h-0 min-w-0 flex-col overflow-x-hidden bg-surface-canvas">
     <SpacePublishTopBar
-      v-model:show-history="showHistory"
       v-model:show-preview="showPreview"
       v-model:narrow-pane="narrowPane"
-      v-model:tone="studio.tone.value"
-      v-model:length="studio.length.value"
-      v-model:audience="studio.audience.value"
-      v-model:target-language="studio.targetLanguage.value"
-      v-model:include-citations="studio.includeCitations.value"
-      v-model:custom-instruction="studio.customInstruction.value"
-      :selected-platforms="studio.selectedPlatforms.value"
-      :active-platform="studio.activePlatform.value"
-      :issues-by-platform="studio.issuesByPlatform.value"
-      :sources="studio.sources.value"
-      :can-split-preview="canSplitPreview"
-      :generating="studio.activeDraft.value.generating"
-      :stream-buffer="studio.activeDraft.value.streamBuffer"
-      :last-error="studio.activeDraft.value.lastError"
-      @close="emit('close')"
-      @toggle-platform="studio.togglePlatform"
-      @select-active-platform="studio.selectActivePlatform"
-      @reorder-sources="studio.reorderSources"
-      @remove-source="studio.removeSourceNode"
-      @add-linked-source="(nodeId) => void studio.addSourceNodes([nodeId])"
-      @change-source-inclusion="studio.refreshUntouchedDrafts()"
-      @open-side-browser="openSideBrowser(false)"
-      @generate-current="void studio.generateForPlatform(studio.activePlatform.value)"
-      @generate-all="void studio.generateForAllSelected()"
-      @cancel-generation="studio.cancelGeneration(studio.activePlatform.value)"
+      v-model:tone="wb.tone.value"
+      v-model:length="wb.length.value"
+      v-model:audience="wb.audience.value"
+      v-model:target-language="wb.targetLanguage.value"
+      v-model:include-citations="wb.includeCitations.value"
+      v-model:custom-instruction="wb.customInstruction.value"
+      :selected-platforms="wb.selectedPlatforms.value"
+      :active-platform="wb.activePlatform.value"
+      :issue-counts="issueCountsByPlatform"
+      :sources="wb.sources.value"
+      :included-source-ids="wb.includedSourceIds.value"
+      :has-unsourced-selection="wb.hasUnsourcedSelection.value"
+      :generating="wb.generation.generating.value"
+      :stream-buffer="wb.generation.streamBuffer.value"
+      :last-error="wb.generation.lastError.value"
+      :is-narrow-viewport="isNarrowViewport"
+      :browser-open="showBrowserStage"
+      @back="emit('close')"
+      @toggle-platform="wb.togglePlatform"
+      @select-platform="handleSelectPlatform"
+      @toggle-source="wb.toggleSource"
+      @select-all-sources="wb.selectAllSources"
+      @clear-sources="wb.clearSources"
+      @toggle-browser="handleToggleBrowser"
+      @generate-current="handleGenerateCurrent"
+      @generate-all="handleGenerateAll"
+      @cancel-generation="wb.generation.cancel"
     />
 
-    <div v-if="studio.sourceError.value" class="p-8 text-center text-body text-fg-danger">
-      {{ studio.sourceError.value }}
-    </div>
-
-    <div
-      v-else-if="studio.loadingSources.value && studio.sources.value.length === 0"
-      class="flex flex-1 items-center justify-center"
-    >
-      <UiSpinner class="size-4" />
-    </div>
-
-    <SpacePublishHistoryView
-      v-else-if="showHistory"
-      :records="studio.dispatch.history.value"
-      :live-updates="studio.dispatch.liveUpdates.value"
-      :loading="studio.dispatch.historyLoading.value"
-      @mark-published="handleMarkPublished"
-      @remove="(id) => void studio.dispatch.removeRecord(id)"
-      @reveal-node="handleRevealNode"
-    />
-
-    <div
-      v-else
-      class="min-h-0 flex-1 overflow-hidden"
-      :class="canSplitPreview && showPreview ? 'grid grid-cols-[minmax(420px,52%)_minmax(380px,48%)]' : 'flex flex-col'"
-    >
-      <div v-if="showEditorColumn" class="flex min-h-0 min-w-0 flex-1 flex-col bg-surface-canvas">
-        <main class="min-h-0 flex-1 overflow-y-auto px-8 py-7">
-          <div class="mx-auto max-w-2xl">
+    <div class="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
+      <div
+        class="grid min-h-0 min-w-0 flex-1 overflow-hidden"
+        :class="
+          !isNarrowViewport && showPreview && !showBrowserStage
+            ? 'grid-cols-[minmax(380px,52%)_minmax(360px,48%)]'
+            : 'grid-cols-1'
+        "
+      >
+        <div
+          v-show="!isNarrowViewport || narrowPane === 'edit'"
+          class="flex min-h-0 min-w-0 flex-col bg-surface-canvas"
+        >
+          <main class="min-h-0 flex-1 overflow-y-auto px-8 pt-6 pb-8">
             <SpacePublishComposer
               v-model:active-card-slide-index="activeCardSlideIndex"
               v-model:focused-thread-index="focusedThreadIndex"
-              :draft="studio.activeDraft.value"
-              :assets="studio.activeAssets.value"
-              :staging-cards="studio.stagingCards.value"
-              :picking-media="studio.pickingMedia.value"
-              @auto-split-thread="studio.autoSplitActiveThread"
-              @stage-cards="void studio.stageVisualCards(studio.activePlatform.value)"
-              @pick-media="void studio.pickLocalMediaFiles()"
-              @remove-asset="studio.removeDraftAsset"
-              @open-cards="studio.initCardSlidesForActiveDraft()"
+              :draft="wb.activeDraft.value"
+              :assets="wb.activeAssets.value"
+              :picking-media="wb.pickingMedia.value"
+              :rendering-cards="wb.renderingCards.value"
+              @update-field="wb.updateActiveDraft"
+              @add-tag="wb.addTagToActive"
+              @remove-tag="wb.removeTagFromActive"
+              @pick-media="wb.pickMediaForActive"
+              @remove-asset="wb.removeAssetFromActive"
+              @render-cards="wb.renderCardsForActive"
             />
-          </div>
-        </main>
+          </main>
 
-        <SpacePublishDeliveryFooter
-          v-model:delivery-channel="studio.dispatch.deliveryChannel.value"
-          :active-platform="studio.activePlatform.value"
-          :issues="studio.activeIssues.value"
-          :has-blocking-errors="hasHardBlockingErrors"
-          :companion="studio.dispatch.companion.value"
-          :dispatching="studio.dispatch.dispatching.value"
-          :generating="studio.activeDraft.value.generating"
-          @dispatch="handleDispatch"
-          @copy-formatted="handleCopy"
-          @export-bundle="handleExport"
-          @open-gateway-settings="void router.push({ path: '/settings', query: { pane: 'localGateway' } })"
-          @ai-adapt="void studio.generateForPlatform(studio.activePlatform.value)"
-        />
+          <SpacePublishDeliveryFooter
+            v-model:channel="wb.channel.value"
+            :platform-id="wb.activePlatform.value"
+            :dispatching="wb.dispatch.dispatching.value"
+            :has-errors="activePlatformHasErrors"
+            :copied="copied"
+            :issues="activePlatformIssues"
+            :generating="wb.generation.generating.value"
+            @copy="handleCopyFormatted"
+            @open-folder="handleOpenMediaFolder"
+            @dispatch="handleDispatch"
+            @fix-with-ai="handleFixWithAi"
+          />
+        </div>
+
+        <aside
+          v-if="!showBrowserStage && (isNarrowViewport ? narrowPane === 'preview' : showPreview)"
+          class="flex min-h-0 min-w-0 flex-col overflow-hidden border-l border-stroke-divider"
+        >
+          <SpacePublishPreview
+            v-model:active-slide-index="activeCardSlideIndex"
+            v-model:focused-thread-index="focusedThreadIndex"
+            :platform-id="wb.activePlatform.value"
+            :payload="wb.activePayload.value"
+            :assets="wb.activeAssets.value"
+            :card-slides="wb.activeDraft.value.cardSlides"
+            :card-template-id="wb.activeDraft.value.cardTemplateId"
+            :card-aspect="wb.activeDraft.value.cardAspect"
+          />
+        </aside>
       </div>
 
-      <div
-        v-if="showPreviewColumn"
-        class="min-h-0 flex-1 overflow-hidden"
-        :class="canSplitPreview && 'border-l border-stroke-divider'"
+      <aside
+        v-if="showBrowserStage"
+        class="w-[46%] min-w-96 shrink-0 border-l border-stroke-divider bg-surface-panel"
       >
-        <SpacePublishPreview
-          v-model:active-card-slide-index="activeCardSlideIndex"
-          v-model:focused-thread-index="focusedThreadIndex"
-          :platform-id="studio.activePlatform.value"
-          :draft="studio.activeDraft.value"
-          :payload="studio.activePayload.value"
-          :assets="studio.activeAssets.value"
+        <SpacePublishBrowserStage
+          :sessions="browser.sessions.value"
+          :active-session="browser.activeSession.value"
+          :opening="browser.opening.value"
+          :refilling="browser.refilling.value"
+          :active-payload="wb.activePayload.value"
+          @open-platform="browser.openSession"
+          @close-session="browser.closeActiveSession"
+          @refill="handleRefillBrowser"
+          @copy-formatted="handleCopyFormatted"
+          @open-media-folder="handleOpenMediaFolder"
+          @open-external="browser.openExternal"
         />
-      </div>
+      </aside>
     </div>
   </section>
 </template>

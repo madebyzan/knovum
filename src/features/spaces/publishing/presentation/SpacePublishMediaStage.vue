@@ -12,6 +12,10 @@ const props = defineProps<{
   supportsCards: boolean;
   hasCardSlides: boolean;
   pickingMedia: boolean;
+  sectionLabel?: string;
+  ratioHint?: string;
+  maxImages?: number;
+  needsImageHint?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -39,7 +43,28 @@ function formatSizeMb(bytes: number): string {
 </script>
 
 <template>
-  <section class="space-y-3">
+  <section class="space-y-2.5 border-t border-stroke-divider pt-3">
+    <div v-if="sectionLabel || ratioHint" class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span v-if="sectionLabel" class="text-caption-sm font-medium text-fg-secondary">
+          {{ sectionLabel }}
+        </span>
+        <span v-if="ratioHint" class="text-caption-sm text-fg-tertiary">
+          {{ ratioHint }}
+        </span>
+      </div>
+      <span
+        v-if="maxImages && imageAssets.length > 0"
+        class="text-caption-sm tabular-nums"
+        :class="imageAssets.length > maxImages ? 'font-medium text-fg-danger' : 'text-fg-tertiary'"
+      >
+        {{ imageAssets.length }}/{{ maxImages }}
+      </span>
+      <span v-else-if="needsImageHint && assets.length === 0" class="text-caption-sm text-fg-warning">
+        {{ t("spaces.publishing.validation.xiaohongshuNeedsImage") }}
+      </span>
+    </div>
+
     <div
       v-for="video in videoAssets"
       :key="video.assetId"
@@ -75,11 +100,11 @@ function formatSizeMb(bytes: number): string {
       </button>
     </div>
 
-    <div v-if="imageAssets.length > 0" class="flex items-center gap-2 overflow-x-auto pb-1">
+    <div v-if="imageAssets.length > 0" class="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none">
       <div
         v-for="img in imageAssets"
         :key="img.assetId"
-        class="group relative size-18 shrink-0 overflow-hidden rounded-xl border border-stroke-divider bg-surface-muted transition-transform duration-150 ease-standard hover:scale-[1.02]"
+        class="group relative size-16 shrink-0 overflow-hidden rounded-lg border border-stroke-divider bg-surface-muted transition-transform duration-150 ease-standard hover:scale-[1.02]"
       >
         <img :src="toDesktopAssetUrl(img.assetPath)" :alt="img.fileName" class="size-full object-cover" />
         <button
@@ -93,9 +118,10 @@ function formatSizeMb(bytes: number): string {
       </div>
 
       <button
+        v-if="!maxImages || imageAssets.length < maxImages"
         type="button"
         :disabled="pickingMedia"
-        class="grid size-18 shrink-0 place-items-center rounded-xl border border-dashed border-stroke-default text-fg-tertiary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40"
+        class="grid size-16 shrink-0 place-items-center rounded-lg border border-dashed border-stroke-default text-fg-tertiary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40"
         :title="t('spaces.publishing.media.addMedia')"
         :aria-label="t('spaces.publishing.media.addMedia')"
         @click="emit('pickMedia')"
@@ -104,11 +130,11 @@ function formatSizeMb(bytes: number): string {
       </button>
     </div>
 
-    <div v-else class="flex flex-wrap items-center gap-1">
+    <div v-else class="flex flex-wrap items-center gap-1.5">
       <button
         type="button"
         :disabled="pickingMedia"
-        class="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-caption text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40"
+        class="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-stroke-default px-2.5 text-caption text-fg-secondary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40"
         @click="emit('pickMedia')"
       >
         <ImagePlus class="size-3.5" :stroke-width="1.55" />
@@ -118,7 +144,7 @@ function formatSizeMb(bytes: number): string {
       <button
         v-if="supportsCards && !hasCardSlides"
         type="button"
-        class="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-caption text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
+        class="inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-caption text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
         @click="emit('openCards')"
       >
         <LayoutGrid class="size-3.5" :stroke-width="1.55" />
