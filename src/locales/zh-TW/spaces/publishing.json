@@ -3,7 +3,9 @@
   "title": "社群發佈工作台",
   "tabs": {
     "studio": "排版創作",
-    "history": "發佈紀錄"
+    "history": "發佈紀錄",
+    "edit": "編輯",
+    "preview": "預覽"
   },
   "sources": {
     "title": "來源節點",
@@ -33,7 +35,12 @@
     "x": "X",
     "linkedin": "LinkedIn",
     "reddit": "Reddit",
-    "youtube": "YouTube"
+    "youtube": "YouTube",
+    "title": "目標平台",
+    "china": "中文平台",
+    "international": "國際平台",
+    "add": "新增或管理平台",
+    "manage": "管理平台"
   },
   "ai": {
     "tone": "語氣",
@@ -69,8 +76,26 @@
     "tagsLabel": "主題標籤",
     "tagPlaceholder": "輸入標籤後按 Enter 新增",
     "citationsHeading": "參考來源",
-    "modeBody": "圖文正文",
-    "modeCards": "視覺卡片",
+    "proseTab": "圖文正文",
+    "cardsTab": "視覺卡片",
+    "digest": "摘要",
+    "subredditPlaceholder": "板塊名稱（如 LocalLLaMA）",
+    "tagsPlaceholder": "輸入標籤後按 Enter 新增",
+    "linkedinFoldHint": "超過 210 字將在動態流折疊顯示「查看更多」",
+    "format": {
+      "heading": "二級標題 (H2)",
+      "headingPlaceholder": "小節標題",
+      "bold": "粗體",
+      "boldPlaceholder": "粗體文字",
+      "italic": "斜體",
+      "italicPlaceholder": "斜體文字",
+      "quote": "引用",
+      "quotePlaceholder": "引用觀點",
+      "code": "程式碼區塊",
+      "codePlaceholder": "程式碼內容",
+      "list": "無序清單",
+      "listPlaceholder": "清單項目"
+    },
     "themes": {
       "editorialMinimal": "極簡刊物",
       "techIndigo": "技術靛藍",
@@ -94,17 +119,29 @@
       "minimalPaper": "極簡紙感",
       "editorialBold": "醒目刊物",
       "knowledgeGrid": "知識網格",
-      "darkSlate": "暗夜石板"
+      "darkSlate": "暗夜石板",
+      "minimalEditorial": "極簡刊物",
+      "warmNote": "暖調筆記",
+      "darkTech": "暗夜科技",
+      "magazineBold": "雜誌大字"
     },
+    "autoBuild": "從正文自動拆分",
+    "emptyHint": "按重點產生小紅書 3:4 知識卡片，匯出高清 PNG",
+    "renderToImages": "匯出為配圖",
+    "untitledSlide": "未命名卡片",
+    "coverLabel": "封面卡",
+    "pointLabel": "重點卡",
+    "defaultFooter": "Knovum 筆記",
     "duplicateSlide": "複製卡片",
-    "downloadPng": "下載 PNG",
-    "footerPlaceholder": "底部署名"
+    "footerPlaceholder": "卡片頁尾署名（選填）"
   },
   "thread": {
     "title": "串文分段",
     "autoSplit": "智慧拆段",
     "addPost": "新增一則",
-    "placeholder": "編輯這則串文內容…"
+    "placeholder": "編輯這則串文內容…",
+    "posts": "則貼文",
+    "segmentPlaceholder": "輸入這一則貼文內容..."
   },
   "constraints": {
     "emptyContent": "內文不能為空。",
@@ -120,11 +157,37 @@
   },
   "preview": {
     "title": "平台效果預覽",
-    "mobile": "行動端",
-    "desktop": "桌面端",
+    "livePreview": "平台效果預覽",
+    "downloadPng": "下載 PNG",
+    "wechatAccount": "Knovum",
+    "authorName": "Knovum",
+    "authorBio": "知識工作區",
+    "today": "今天",
+    "justNow": "剛剛",
+    "editedJustNow": "編輯於 剛剛",
+    "publishedJustNow": "於 剛剛 發佈",
+    "emptyBodyHint": "正文內容將在此即時預覽",
+    "writeComment": "寫留言",
+    "saySomething": "說點什麼...",
     "follow": "關注",
-    "original": "原創",
-    "commentPlaceholder": "說點什麼…"
+    "subscribe": "訂閱",
+    "upvote": "贊同",
+    "like": "讚",
+    "comment": "評論",
+    "collect": "收藏",
+    "share": "分享",
+    "repost": "轉發",
+    "send": "傳送",
+    "seeMore": "查看更多",
+    "showLess": "收起",
+    "zhihuColumn": "專欄",
+    "readMinutes": "閱讀約 {minutes} 分鐘",
+    "tagsLabel": "標籤：",
+    "articleTags": "文章標籤：",
+    "youtubeChannel": "知識頻道",
+    "desktop": "桌面端",
+    "mobile": "行動端",
+    "original": "原創"
   },
   "actions": {
     "copyFormatted": "複製排版",
@@ -143,10 +206,22 @@
       "builtinBrowser": "右側內建瀏覽器",
       "builtinBrowserDesc": "直接在 Knovum 右側分頁開啟平台並自動填入，保留登入狀態",
       "clipboardAndOpen": "複製排版並開啟網頁",
-      "clipboardAndOpenDesc": "複製富文字/Markdown 到剪貼簿並開啟對應創作頁"
+      "clipboardAndOpenDesc": "複製富文字/Markdown 到剪貼簿並開啟對應創作頁",
+      "inAppBrowser": "右側內建瀏覽器",
+      "chromeExtension": "Chrome 擴充功能",
+      "clipboardHandoff": "複製並開啟網頁"
     },
     "fallbackClipboardAction": "複製並開啟 · {platform}",
-    "companionFallbackHint": "未連擴充 · 自動複製開啟"
+    "companionFallbackHint": "未連擴充 · 自動複製開啟",
+    "channel": "傳送方式",
+    "openInApp": "右側開啟並填入 · {platform}",
+    "sendToExtension": "傳送至擴充功能 · {platform}",
+    "copyAndOpen": "複製並開啟發佈頁 · {platform}",
+    "copyFormatted": "複製排版內容",
+    "copied": "已複製排版內容",
+    "openMediaFolder": "開啟配圖資料夾",
+    "dispatched": "已準備好發佈內容",
+    "humanInLoopHint": "Knovum 絕不替你自動點發佈——填好排版後由你親自確認發佈。"
   },
   "statuses": {
     "draft": "草稿",
@@ -178,7 +253,13 @@
   },
   "media": {
     "addMedia": "新增圖片 / 影片",
-    "createCards": "產生知識卡片"
+    "createCards": "產生知識卡片",
+    "youtubeThumbnail": "影片縮圖",
+    "coverAndImages": "封面與配圖",
+    "noteImages": "筆記配圖",
+    "firstTweetMedia": "首則配圖",
+    "attachments": "動態配圖",
+    "recommendedRatio": "建議比例 {ratios}"
   },
   "browser": {
     "tabTitle": "瀏覽器",
@@ -190,6 +271,36 @@
     "fillDraft": "一鍵填入",
     "filledToast": "已填入目前內容，請在頁面檢查後點擊發佈",
     "openExternal": "在外部瀏覽器開啟",
-    "openAndFillAction": "右側開啟並填入 · {platform}"
+    "openAndFillAction": "右側開啟並填入 · {platform}",
+    "toggle": "右側內建瀏覽器",
+    "refilled": "已重新填入目前排版內容"
+  },
+  "themes": {
+    "label": "排版主題",
+    "editorialClean": "極簡刊物",
+    "editorialCleanHint": "無襯線 · 簡約刊物藍",
+    "techIndigo": "技術靛藍",
+    "techIndigoHint": "工程代碼 · 深邃靛藍",
+    "warmPaper": "暖調紙感",
+    "warmPaperHint": "暖調閱讀 · 紙感琥珀",
+    "graphiteMono": "石墨單色",
+    "graphiteMonoHint": "極簡黑白 · 石墨單色"
+  },
+  "validation": {
+    "title": "平台規範校驗",
+    "issueCount": "{count} 項規範提醒",
+    "fixWithAi": "讓 AI 依規範一鍵修正",
+    "emptyContent": "正文或媒體不可為空",
+    "titleTooLong": "標題超出上限（{actual}/{max}）",
+    "digestTooLong": "摘要超出上限（{actual}/{max}）",
+    "bodyTooLong": "正文超出上限（{actual}/{max}）",
+    "threadSegmentTooLong": "第 {index} 則貼文超出上限（{actual}/{max}）",
+    "tooManyTags": "標籤數量超出上限（{actual}/{max}）",
+    "youtubeTagsTooLong": "YouTube 標籤總字元超出上限（{actual}/{max}）",
+    "tooManyImages": "圖片數量超出上限（{actual}/{max}）",
+    "imageTooLarge": "「{name}」超出大小上限（{maxMb}MB）",
+    "imageAspectMismatch": "「{name}」比例建議為 {recommended}",
+    "xiaohongshuNeedsImage": "小紅書筆記建議至少新增 1 張配圖或知識卡片",
+    "unsupportedTableFormatting": "目前平台不支援 Markdown 表格，建議改寫為重點清單"
   }
 }

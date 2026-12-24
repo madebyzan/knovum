@@ -3,7 +3,9 @@
   "title": "Social-Publishing-Studio",
   "tabs": {
     "studio": "Editor",
-    "history": "Verlauf"
+    "history": "Verlauf",
+    "edit": "Edit",
+    "preview": "Preview"
   },
   "sources": {
     "title": "Quellknoten",
@@ -33,7 +35,12 @@
     "x": "X",
     "linkedin": "LinkedIn",
     "reddit": "Reddit",
-    "youtube": "YouTube"
+    "youtube": "YouTube",
+    "title": "Platforms",
+    "china": "China",
+    "international": "International",
+    "add": "Add or manage platforms",
+    "manage": "Manage platforms"
   },
   "ai": {
     "tone": "Tonfall",
@@ -69,13 +76,31 @@
     "tagsLabel": "Tags",
     "tagPlaceholder": "Type a tag and press Enter",
     "citationsHeading": "Quellen",
-    "modeBody": "Beitrag",
-    "modeCards": "Visuelle Karten",
+    "proseTab": "Post",
+    "cardsTab": "Visual Cards",
+    "digest": "Summary",
+    "subredditPlaceholder": "Subreddit (e.g. LocalLLaMA)",
+    "tagsPlaceholder": "Type a tag and press Enter",
+    "linkedinFoldHint": "Posts over 210 chars fold behind \"see more\" in feed",
+    "format": {
+      "heading": "Heading 2",
+      "headingPlaceholder": "Section heading",
+      "bold": "Bold",
+      "boldPlaceholder": "bold text",
+      "italic": "Italic",
+      "italicPlaceholder": "italic text",
+      "quote": "Quote",
+      "quotePlaceholder": "Quoted insight",
+      "code": "Code block",
+      "codePlaceholder": "code snippet",
+      "list": "Bullet list",
+      "listPlaceholder": "List item"
+    },
     "themes": {
-      "editorialMinimal": "Minimalistisch",
-      "techIndigo": "Tech-Indigo",
-      "warmPaper": "Warmes Papier",
-      "graphiteMono": "Graphit Mono"
+      "editorialMinimal": "Editorial",
+      "techIndigo": "Tech Indigo",
+      "warmPaper": "Warm Paper",
+      "graphiteMono": "Graphite"
     }
   },
   "cards": {
@@ -94,17 +119,29 @@
       "minimalPaper": "Minimal Paper",
       "editorialBold": "Editorial Bold",
       "knowledgeGrid": "Knowledge Grid",
-      "darkSlate": "Dark Slate"
+      "darkSlate": "Dark Slate",
+      "minimalEditorial": "Editorial",
+      "warmNote": "Warm Note",
+      "darkTech": "Dark Tech",
+      "magazineBold": "Magazine"
     },
-    "duplicateSlide": "Karte duplizieren",
-    "downloadPng": "PNG herunterladen",
-    "footerPlaceholder": "Fußzeilen-Quelle"
+    "autoBuild": "Auto-build from body",
+    "emptyHint": "Generate crisp 3:4 knowledge cards and export as PNGs",
+    "renderToImages": "Render PNGs",
+    "untitledSlide": "Untitled slide",
+    "coverLabel": "Cover",
+    "pointLabel": "Key Point",
+    "defaultFooter": "Knovum Note",
+    "duplicateSlide": "Duplicate slide",
+    "footerPlaceholder": "Card footer attribution (optional)"
   },
   "thread": {
     "title": "Thread Posts",
     "autoSplit": "Auto-split",
     "addPost": "Add post",
-    "placeholder": "Write this post in the thread…"
+    "placeholder": "Write this post in the thread…",
+    "posts": "posts",
+    "segmentPlaceholder": "Write this post..."
   },
   "constraints": {
     "emptyContent": "Post content cannot be empty.",
@@ -120,11 +157,37 @@
   },
   "preview": {
     "title": "Plattform-Vorschau",
-    "mobile": "Mobil",
+    "livePreview": "Live preview",
+    "downloadPng": "Download PNG",
+    "wechatAccount": "Knovum",
+    "authorName": "Knovum",
+    "authorBio": "Knowledge Workspace",
+    "today": "Today",
+    "justNow": "Just now",
+    "editedJustNow": "Edited just now",
+    "publishedJustNow": "Published just now",
+    "emptyBodyHint": "Your content will preview here live",
+    "writeComment": "Write a comment",
+    "saySomething": "Say something...",
+    "follow": "Follow",
+    "subscribe": "Subscribe",
+    "upvote": "Upvote",
+    "like": "Like",
+    "comment": "Comment",
+    "collect": "Save",
+    "share": "Share",
+    "repost": "Repost",
+    "send": "Send",
+    "seeMore": "see more",
+    "showLess": "show less",
+    "zhihuColumn": "Column",
+    "readMinutes": "{minutes} min read",
+    "tagsLabel": "Tags:",
+    "articleTags": "Tags:",
+    "youtubeChannel": "Knowledge Channel",
     "desktop": "Desktop",
-    "follow": "Folgen",
-    "original": "Original",
-    "commentPlaceholder": "Kommentar schreiben…"
+    "mobile": "Mobile",
+    "original": "Original"
   },
   "actions": {
     "copyFormatted": "Formatiert kopieren",
@@ -143,10 +206,22 @@
       "builtinBrowser": "Eingebetteter Seitenbrowser",
       "builtinBrowserDesc": "Öffnet Plattformen direkt im rechten Knovum-Panel mit gespeichertem Login",
       "clipboardAndOpen": "Copy Formatted & Open URL",
-      "clipboardAndOpenDesc": "Copies formatted HTML/text to clipboard and opens the compose page"
+      "clipboardAndOpenDesc": "Copies formatted HTML/text to clipboard and opens the compose page",
+      "inAppBrowser": "Side Browser",
+      "chromeExtension": "Chrome Extension",
+      "clipboardHandoff": "Copy & Open Web"
     },
     "fallbackClipboardAction": "Copy & Open · {platform}",
-    "companionFallbackHint": "Nicht gekoppelt · kopieren & öffnen"
+    "companionFallbackHint": "Nicht gekoppelt · kopieren & öffnen",
+    "channel": "Delivery",
+    "openInApp": "Open & Prefill · {platform}",
+    "sendToExtension": "Send to Extension · {platform}",
+    "copyAndOpen": "Copy & Open · {platform}",
+    "copyFormatted": "Copy formatted",
+    "copied": "Copied formatted content",
+    "openMediaFolder": "Open media folder",
+    "dispatched": "Draft ready for publishing",
+    "humanInLoopHint": "Knovum never clicks publish for you — review and publish directly."
   },
   "statuses": {
     "draft": "Draft",
@@ -178,7 +253,13 @@
   },
   "media": {
     "addMedia": "Foto / Video hinzufügen",
-    "createCards": "Karten erstellen"
+    "createCards": "Karten erstellen",
+    "youtubeThumbnail": "Video thumbnail",
+    "coverAndImages": "Cover & images",
+    "noteImages": "Note images",
+    "firstTweetMedia": "First post media",
+    "attachments": "Post media",
+    "recommendedRatio": "Recommended {ratios}"
   },
   "browser": {
     "tabTitle": "Browser",
@@ -190,6 +271,36 @@
     "fillDraft": "Entwurf einfügen",
     "filledToast": "Entwurf eingefügt — prüfen und auf Veröffentlichen klicken",
     "openExternal": "Im externen Browser öffnen",
-    "openAndFillAction": "Side Browser · {platform}"
+    "openAndFillAction": "Side Browser · {platform}",
+    "toggle": "Built-in side browser",
+    "refilled": "Refilled active draft into browser"
+  },
+  "themes": {
+    "label": "Article theme",
+    "editorialClean": "Editorial",
+    "editorialCleanHint": "Sans-serif · Clean editorial blue",
+    "techIndigo": "Tech Indigo",
+    "techIndigoHint": "Engineering · Deep indigo",
+    "warmPaper": "Warm Paper",
+    "warmPaperHint": "Warm serif · Paper amber",
+    "graphiteMono": "Graphite",
+    "graphiteMonoHint": "Minimal · Graphite monochrome"
+  },
+  "validation": {
+    "title": "Platform checks",
+    "issueCount": "{count} checks",
+    "fixWithAi": "Fix with AI",
+    "emptyContent": "Body or media cannot be empty",
+    "titleTooLong": "Title exceeds limit ({actual}/{max})",
+    "digestTooLong": "Summary exceeds limit ({actual}/{max})",
+    "bodyTooLong": "Body exceeds limit ({actual}/{max})",
+    "threadSegmentTooLong": "Post #{index} exceeds limit ({actual}/{max})",
+    "tooManyTags": "Too many tags ({actual}/{max})",
+    "youtubeTagsTooLong": "YouTube total tag length exceeds limit ({actual}/{max})",
+    "tooManyImages": "Too many images ({actual}/{max})",
+    "imageTooLarge": "\"{name}\" exceeds {maxMb}MB limit",
+    "imageAspectMismatch": "\"{name}\" recommended ratio: {recommended}",
+    "xiaohongshuNeedsImage": "Xiaohongshu notes require at least 1 image or card",
+    "unsupportedTableFormatting": "Markdown tables are not supported here; use bullet points"
   }
 }
