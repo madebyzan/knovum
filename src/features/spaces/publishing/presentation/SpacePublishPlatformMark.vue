@@ -26,19 +26,19 @@ defineProps<{
     </template>
 
     <template v-else-if="platformId === 'xiaohongshu'">
-      <rect x="3.5" y="3.5" width="13" height="13" rx="3.2" />
-      <path d="M7.2 7.2h5.6M7.2 10h4.2M7.2 12.8h5.6" />
+      <rect x="3.2" y="3.2" width="13.6" height="13.6" rx="3.4" />
+      <path d="M6.8 7.3h6.4M6.8 10h4.6M6.8 12.7h6.4" />
     </template>
 
     <template v-else-if="platformId === 'zhihu'">
-      <rect x="3.5" y="3.5" width="13" height="13" rx="3.2" />
-      <path d="M7.4 7.2h5.2L7.4 12.8h5.2" />
+      <rect x="3.2" y="3.2" width="13.6" height="13.6" rx="3.4" />
+      <path d="M7.2 7.2h5.6L7.2 12.8h5.6" />
     </template>
 
     <template v-else-if="platformId === 'juejin'">
-      <path d="M10 4.2 14.2 7.5 10 10.8 5.8 7.5Z" />
-      <path d="M5.2 10.8 10 14.5l4.8-3.7" />
-      <path d="M6.4 13.8 10 16.5l3.6-2.7" />
+      <path d="M10 3.8 14.4 7.2 10 10.6 5.6 7.2Z" />
+      <path d="M5 10.7 10 14.4l5-3.7" />
+      <path d="M6.4 13.9 10 16.6l3.6-2.7" />
     </template>
 
     <template v-else-if="platformId === 'csdn'">
@@ -47,12 +47,15 @@ defineProps<{
     </template>
 
     <template v-else-if="platformId === 'x'">
-      <path d="M4.6 4.6 15.4 15.4" />
-      <path d="M15.4 4.6 4.6 15.4" />
+      <path
+        fill="currentColor"
+        stroke="none"
+        d="M14.95 3.25h2.25l-4.92 5.62 5.79 7.88h-4.53l-3.55-4.65-4.06 4.65H3.68l5.26-6.01L3.39 3.25h4.65l3.21 4.24 3.7-4.24Zm-.79 12.13h1.25L7.27 4.55H5.93l8.23 10.83Z"
+      />
     </template>
 
     <template v-else-if="platformId === 'linkedin'">
-      <rect x="3.5" y="3.5" width="13" height="13" rx="2.8" />
+      <rect x="3.2" y="3.2" width="13.6" height="13.6" rx="3" />
       <path d="M7 9v4.2" />
       <circle cx="7" cy="6.8" r="0.7" fill="currentColor" stroke="none" />
       <path d="M10 13.2V9m0 1.4a1.8 1.8 0 0 1 3.4.8v2" />

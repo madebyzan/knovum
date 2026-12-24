@@ -41,45 +41,61 @@ function pickPlatform(id: SocialPlatformId) {
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-1">
+  <div class="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
     <div
-      v-for="id in selectedPlatforms"
-      :key="id"
-      class="group inline-flex h-(--knovum-control-height-sm) shrink-0 items-center rounded-md transition-colors duration-120"
-      :class="
-        activePlatform === id
-          ? 'bg-surface-raised font-medium text-fg-primary shadow-control'
-          : 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
-      "
+      class="inline-flex min-w-0 items-center gap-0.5 rounded-lg bg-surface-control p-0.5"
+      role="tablist"
     >
-      <button
-        type="button"
-        class="inline-flex h-full items-center gap-1.5 px-2 text-caption"
-        @click="emit('selectActive', id)"
+      <div
+        v-for="id in selectedPlatforms"
+        :key="id"
+        class="group relative inline-flex h-7 shrink-0 items-center rounded-md transition-all duration-150 ease-standard"
+        :class="
+          activePlatform === id
+            ? 'bg-surface-raised font-medium text-fg-primary shadow-control'
+            : 'text-fg-secondary hover:text-fg-primary'
+        "
       >
-        <SpacePublishPlatformMark :platform-id="id" class="size-3.5 shrink-0 opacity-80" />
-        <span>{{ t(PUBLISH_PLATFORM_LABEL_KEYS[id]) }}</span>
-      </button>
-      <button
-        v-if="selectedPlatforms.length > 1"
-        type="button"
-        class="mr-1 rounded p-0.5 text-fg-tertiary opacity-0 transition-opacity group-hover:opacity-100 hover:bg-surface-control hover:text-fg-primary"
-        :aria-label="t('common.remove')"
-        @click.stop="emit('toggle', id)"
-      >
-        <X class="size-3" :stroke-width="1.6" />
-      </button>
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="activePlatform === id"
+          class="inline-flex h-full items-center gap-1.5 px-2.5 text-caption"
+          @click="emit('selectActive', id)"
+        >
+          <SpacePublishPlatformMark
+            :platform-id="id"
+            class="size-3.5 shrink-0 transition-opacity duration-150"
+            :class="activePlatform === id ? 'opacity-100' : 'opacity-70 group-hover:opacity-95'"
+          />
+          <span>{{ t(PUBLISH_PLATFORM_LABEL_KEYS[id]) }}</span>
+          <span
+            v-if="hasError(id) || hasWarning(id)"
+            class="size-1.5 shrink-0 rounded-full"
+            :class="hasError(id) ? 'bg-fg-danger' : 'bg-fg-warning'"
+          />
+        </button>
+        <button
+          v-if="selectedPlatforms.length > 1"
+          type="button"
+          class="mr-1 -ml-1 rounded p-0.5 text-fg-tertiary opacity-0 transition-opacity duration-120 group-hover:opacity-100 hover:bg-surface-control hover:text-fg-primary"
+          :aria-label="t('common.remove')"
+          @click.stop="emit('toggle', id)"
+        >
+          <X class="size-3" :stroke-width="1.65" />
+        </button>
+      </div>
     </div>
 
     <UiPopover v-model:open="open" align="start" class="w-76 p-3">
       <template #trigger>
         <button
           type="button"
-          class="inline-flex size-(--knovum-control-height-sm) shrink-0 items-center justify-center rounded-md text-fg-secondary transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
+          class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
           :aria-label="t('spaces.publishing.destinations.addPlatform')"
           :title="t('spaces.publishing.destinations.addPlatform')"
         >
-          <Plus class="size-3.5" :stroke-width="1.6" />
+          <Plus class="size-3.5" :stroke-width="1.65" />
         </button>
       </template>
 
@@ -89,7 +105,7 @@ function pickPlatform(id: SocialPlatformId) {
             {{ t("spaces.publishing.destinations.title") }}
           </h3>
           <span
-            class="rounded-full bg-surface-muted px-2 py-0.5 text-caption-sm text-fg-tertiary tabular-nums"
+            class="rounded-md bg-surface-muted px-2 py-0.5 text-caption-sm text-fg-tertiary tabular-nums"
           >
             {{ selectedPlatforms.length }}
           </span>
@@ -112,7 +128,7 @@ function pickPlatform(id: SocialPlatformId) {
             <div
               v-for="spec in group.platforms"
               :key="spec.id"
-              class="flex items-center gap-1.5 rounded-md px-2 py-1.5 transition-colors"
+              class="flex items-center gap-1.5 rounded-md px-2 py-1.5 transition-colors duration-120"
               :class="
                 activePlatform === spec.id
                   ? 'bg-surface-selected text-fg-primary'
@@ -139,7 +155,7 @@ function pickPlatform(id: SocialPlatformId) {
                 @click="pickPlatform(spec.id)"
               >
                 <span class="inline-flex min-w-0 items-center gap-1.5">
-                  <SpacePublishPlatformMark :platform-id="spec.id" class="size-3.5 shrink-0 opacity-75" />
+                  <SpacePublishPlatformMark :platform-id="spec.id" class="size-3.5 shrink-0 opacity-80" />
                   <span class="truncate">{{ t(PUBLISH_PLATFORM_LABEL_KEYS[spec.id]) }}</span>
                 </span>
                 <span

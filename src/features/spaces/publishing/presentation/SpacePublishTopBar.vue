@@ -62,7 +62,7 @@ const narrowPaneOptions = computed(() => [
 
 <template>
   <header
-    class="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-stroke-divider bg-surface-panel px-4 select-none"
+    class="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-stroke-divider bg-surface-panel/95 px-3.5 backdrop-blur-md select-none"
   >
     <div class="flex min-w-0 flex-1 items-center gap-2">
       <UiIconButton size="sm" :label="t('common.back')" tooltip @click="emit('close')">

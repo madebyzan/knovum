@@ -2,6 +2,7 @@ import type { PublishDispatchStatus } from "../../../shared/contracts/generated/
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { VisualCardTemplateId } from "./cards/card-templates";
 import type { PublishConstraintIssue } from "./destinations/validation";
+import type { RichArticleThemeId } from "./formatting/themes";
 
 export const PUBLISH_PLATFORM_LABEL_KEYS: Record<SocialPlatformId, string> = {
   wechat_official: "spaces.publishing.platforms.wechatOfficial",
@@ -20,6 +21,13 @@ export const PUBLISH_CARD_TEMPLATE_LABEL_KEYS: Record<VisualCardTemplateId, stri
   "editorial-bold": "spaces.publishing.cards.templates.editorialBold",
   "knowledge-grid": "spaces.publishing.cards.templates.knowledgeGrid",
   "dark-slate": "spaces.publishing.cards.templates.darkSlate",
+};
+
+export const PUBLISH_ARTICLE_THEME_LABEL_KEYS: Record<RichArticleThemeId, string> = {
+  "editorial-minimal": "spaces.publishing.composer.themes.editorialMinimal",
+  "tech-indigo": "spaces.publishing.composer.themes.techIndigo",
+  "warm-paper": "spaces.publishing.composer.themes.warmPaper",
+  "graphite-mono": "spaces.publishing.composer.themes.graphiteMono",
 };
 
 export const PUBLISH_CONSTRAINT_LABEL_KEYS: Record<PublishConstraintIssue["code"], string> = {
