@@ -68,7 +68,15 @@
     "bodyPlaceholder": "Write or generate your platform-ready content…",
     "tagsLabel": "태그",
     "tagPlaceholder": "Type a tag and press Enter",
-    "citationsHeading": "참고 출처"
+    "citationsHeading": "참고 출처",
+    "modeBody": "본문",
+    "modeCards": "비주얼 카드",
+    "themes": {
+      "editorialMinimal": "미니멀",
+      "techIndigo": "테크 인디고",
+      "warmPaper": "웜 페이퍼",
+      "graphiteMono": "그래파이트"
+    }
   },
   "cards": {
     "title": "Visual Knowledge Cards",
@@ -87,7 +95,10 @@
       "editorialBold": "Editorial Bold",
       "knowledgeGrid": "Knowledge Grid",
       "darkSlate": "Dark Slate"
-    }
+    },
+    "duplicateSlide": "카드 복제",
+    "downloadPng": "PNG 다운로드",
+    "footerPlaceholder": "하단 출처 표기"
   },
   "thread": {
     "title": "Thread Posts",
@@ -108,7 +119,12 @@
     "unsupportedTableFormatting": "Markdown tables may not render cleanly on this platform."
   },
   "preview": {
-    "title": "플랫폼 미리보기"
+    "title": "플랫폼 미리보기",
+    "mobile": "모바일",
+    "desktop": "데스크톱",
+    "follow": "팔로우",
+    "original": "오리지널",
+    "commentPlaceholder": "댓글을 입력하세요…"
   },
   "actions": {
     "copyFormatted": "서식 복사",

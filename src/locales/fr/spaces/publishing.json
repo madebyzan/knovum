@@ -68,7 +68,15 @@
     "bodyPlaceholder": "Write or generate your platform-ready content…",
     "tagsLabel": "Tags",
     "tagPlaceholder": "Type a tag and press Enter",
-    "citationsHeading": "Références"
+    "citationsHeading": "Références",
+    "modeBody": "Publication",
+    "modeCards": "Cartes visuelles",
+    "themes": {
+      "editorialMinimal": "Éditorial minimal",
+      "techIndigo": "Indigo technique",
+      "warmPaper": "Papier chaud",
+      "graphiteMono": "Graphite mono"
+    }
   },
   "cards": {
     "title": "Visual Knowledge Cards",
@@ -87,7 +95,10 @@
       "editorialBold": "Editorial Bold",
       "knowledgeGrid": "Knowledge Grid",
       "darkSlate": "Dark Slate"
-    }
+    },
+    "duplicateSlide": "Dupliquer la carte",
+    "downloadPng": "Télécharger PNG",
+    "footerPlaceholder": "Mention de pied de page"
   },
   "thread": {
     "title": "Thread Posts",
@@ -108,7 +119,12 @@
     "unsupportedTableFormatting": "Markdown tables may not render cleanly on this platform."
   },
   "preview": {
-    "title": "Aperçu de la plateforme"
+    "title": "Aperçu de la plateforme",
+    "mobile": "Mobile",
+    "desktop": "Bureau",
+    "follow": "Suivre",
+    "original": "Original",
+    "commentPlaceholder": "Dire quelque chose…"
   },
   "actions": {
     "copyFormatted": "Copier formaté",

@@ -68,7 +68,15 @@
     "bodyPlaceholder": "在此编辑或让 AI 生成适配该平台的内容…",
     "tagsLabel": "话题标签",
     "tagPlaceholder": "输入标签后按回车添加",
-    "citationsHeading": "参考来源"
+    "citationsHeading": "参考来源",
+    "modeBody": "图文正文",
+    "modeCards": "视觉卡片",
+    "themes": {
+      "editorialMinimal": "极简刊物",
+      "techIndigo": "技术靛蓝",
+      "warmPaper": "暖调纸感",
+      "graphiteMono": "石墨单色"
+    }
   },
   "cards": {
     "title": "视觉知识卡片",
@@ -87,7 +95,10 @@
       "editorialBold": "醒目刊物",
       "knowledgeGrid": "知识网格",
       "darkSlate": "暗夜石板"
-    }
+    },
+    "duplicateSlide": "复制卡片",
+    "downloadPng": "下载 PNG",
+    "footerPlaceholder": "底部署名"
   },
   "thread": {
     "title": "串推分段",
@@ -108,7 +119,12 @@
     "unsupportedTableFormatting": "该平台对 Markdown 表格支持有限，建议改用列表或卡片。"
   },
   "preview": {
-    "title": "平台效果预览"
+    "title": "平台效果预览",
+    "mobile": "移动端",
+    "desktop": "桌面端",
+    "follow": "关注",
+    "original": "原创",
+    "commentPlaceholder": "说点什么…"
   },
   "actions": {
     "copyFormatted": "复制排版",

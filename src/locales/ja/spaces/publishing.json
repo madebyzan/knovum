@@ -68,7 +68,15 @@
     "bodyPlaceholder": "Write or generate your platform-ready content…",
     "tagsLabel": "タグ",
     "tagPlaceholder": "Type a tag and press Enter",
-    "citationsHeading": "参考文献"
+    "citationsHeading": "参考文献",
+    "modeBody": "本文",
+    "modeCards": "ビジュアルカード",
+    "themes": {
+      "editorialMinimal": "ミニマル",
+      "techIndigo": "テックインディゴ",
+      "warmPaper": "ウォームペーパー",
+      "graphiteMono": "グラファイト"
+    }
   },
   "cards": {
     "title": "Visual Knowledge Cards",
@@ -87,7 +95,10 @@
       "editorialBold": "Editorial Bold",
       "knowledgeGrid": "Knowledge Grid",
       "darkSlate": "Dark Slate"
-    }
+    },
+    "duplicateSlide": "カードを複製",
+    "downloadPng": "PNGをダウンロード",
+    "footerPlaceholder": "フッター表記"
   },
   "thread": {
     "title": "Thread Posts",
@@ -108,7 +119,12 @@
     "unsupportedTableFormatting": "Markdown tables may not render cleanly on this platform."
   },
   "preview": {
-    "title": "プラットフォームプレビュー"
+    "title": "プラットフォームプレビュー",
+    "mobile": "モバイル",
+    "desktop": "デスクトップ",
+    "follow": "フォロー",
+    "original": "オリジナル",
+    "commentPlaceholder": "コメントを入力…"
   },
   "actions": {
     "copyFormatted": "書式付きコピー",

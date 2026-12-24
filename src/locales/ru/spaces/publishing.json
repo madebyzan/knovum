@@ -68,7 +68,15 @@
     "bodyPlaceholder": "Write or generate your platform-ready content…",
     "tagsLabel": "Теги",
     "tagPlaceholder": "Type a tag and press Enter",
-    "citationsHeading": "Источники"
+    "citationsHeading": "Источники",
+    "modeBody": "Пост",
+    "modeCards": "Визуальные карточки",
+    "themes": {
+      "editorialMinimal": "Минимализм",
+      "techIndigo": "Техно-индиго",
+      "warmPaper": "Тёплая бумага",
+      "graphiteMono": "Графит моно"
+    }
   },
   "cards": {
     "title": "Visual Knowledge Cards",
@@ -87,7 +95,10 @@
       "editorialBold": "Editorial Bold",
       "knowledgeGrid": "Knowledge Grid",
       "darkSlate": "Dark Slate"
-    }
+    },
+    "duplicateSlide": "Дублировать карточку",
+    "downloadPng": "Скачать PNG",
+    "footerPlaceholder": "Подпись внизу"
   },
   "thread": {
     "title": "Thread Posts",
@@ -108,7 +119,12 @@
     "unsupportedTableFormatting": "Markdown tables may not render cleanly on this platform."
   },
   "preview": {
-    "title": "Предпросмотр платформы"
+    "title": "Предпросмотр платформы",
+    "mobile": "Мобильный",
+    "desktop": "Десктоп",
+    "follow": "Подписаться",
+    "original": "Оригинал",
+    "commentPlaceholder": "Напишите комментарий…"
   },
   "actions": {
     "copyFormatted": "Копировать с разметкой",

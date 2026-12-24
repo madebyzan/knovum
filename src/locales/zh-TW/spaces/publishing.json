@@ -68,7 +68,15 @@
     "bodyPlaceholder": "在此編輯或讓 AI 生成適配該平台的內容…",
     "tagsLabel": "主題標籤",
     "tagPlaceholder": "輸入標籤後按 Enter 新增",
-    "citationsHeading": "參考來源"
+    "citationsHeading": "參考來源",
+    "modeBody": "圖文正文",
+    "modeCards": "視覺卡片",
+    "themes": {
+      "editorialMinimal": "極簡刊物",
+      "techIndigo": "技術靛藍",
+      "warmPaper": "暖調紙感",
+      "graphiteMono": "石墨單色"
+    }
   },
   "cards": {
     "title": "視覺知識卡片",
@@ -87,7 +95,10 @@
       "editorialBold": "醒目刊物",
       "knowledgeGrid": "知識網格",
       "darkSlate": "暗夜石板"
-    }
+    },
+    "duplicateSlide": "複製卡片",
+    "downloadPng": "下載 PNG",
+    "footerPlaceholder": "底部署名"
   },
   "thread": {
     "title": "串文分段",
@@ -108,7 +119,12 @@
     "unsupportedTableFormatting": "該平台對 Markdown 表格支援有限，建議改用清單或卡片。"
   },
   "preview": {
-    "title": "平台效果預覽"
+    "title": "平台效果預覽",
+    "mobile": "行動端",
+    "desktop": "桌面端",
+    "follow": "關注",
+    "original": "原創",
+    "commentPlaceholder": "說點什麼…"
   },
   "actions": {
     "copyFormatted": "複製排版",

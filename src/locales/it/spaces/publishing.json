@@ -68,7 +68,15 @@
     "bodyPlaceholder": "Write or generate your platform-ready content…",
     "tagsLabel": "Tag",
     "tagPlaceholder": "Type a tag and press Enter",
-    "citationsHeading": "Fonti"
+    "citationsHeading": "Fonti",
+    "modeBody": "Post",
+    "modeCards": "Schede visive",
+    "themes": {
+      "editorialMinimal": "Editoriale minimo",
+      "techIndigo": "Indaco tecnico",
+      "warmPaper": "Carta calda",
+      "graphiteMono": "Grafite mono"
+    }
   },
   "cards": {
     "title": "Visual Knowledge Cards",
@@ -87,7 +95,10 @@
       "editorialBold": "Editorial Bold",
       "knowledgeGrid": "Knowledge Grid",
       "darkSlate": "Dark Slate"
-    }
+    },
+    "duplicateSlide": "Duplica scheda",
+    "downloadPng": "Scarica PNG",
+    "footerPlaceholder": "Attribuzione piè di pagina"
   },
   "thread": {
     "title": "Thread Posts",
@@ -108,7 +119,12 @@
     "unsupportedTableFormatting": "Markdown tables may not render cleanly on this platform."
   },
   "preview": {
-    "title": "Anteprima piattaforma"
+    "title": "Anteprima piattaforma",
+    "mobile": "Mobile",
+    "desktop": "Desktop",
+    "follow": "Segui",
+    "original": "Originale",
+    "commentPlaceholder": "Scrivi qualcosa…"
   },
   "actions": {
     "copyFormatted": "Copia formattato",
