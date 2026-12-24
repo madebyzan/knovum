@@ -10,7 +10,7 @@ use knovum_ai::{
         stream::TaskStreamEvent,
         text::{
             EditorTransformCommandRequest, NarrationPreparationCommandRequest,
-            TranslationCommandRequest,
+            SocialPostGenerationCommandRequest, TranslationCommandRequest,
         },
     },
     usage::{
@@ -97,6 +97,16 @@ pub(super) async fn prepare_narration_script_stream(
 ) -> Result<TaskCompletionOutput, AppError> {
     text::prepare_narration_script_stream(runtime(&app), request, job_id, channel_sink(on_event))
         .await
+}
+
+#[tauri::command]
+pub(super) async fn prepare_social_post_stream(
+    app: AppHandle,
+    request: SocialPostGenerationCommandRequest,
+    job_id: String,
+    on_event: Channel<TaskStreamEvent>,
+) -> Result<TaskCompletionOutput, AppError> {
+    text::prepare_social_post_stream(runtime(&app), request, job_id, channel_sink(on_event)).await
 }
 
 #[tauri::command]

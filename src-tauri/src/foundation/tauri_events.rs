@@ -12,3 +12,4 @@ pub const QUICK_CAPTURE_OPENED: &str = "knovum://quick-capture/opened";
 pub const QUICK_CAPTURE_NAVIGATE: &str = "knovum://quick-capture/navigate";
 pub const NOTIFICATION_NAVIGATE: &str = "knovum://notifications/navigate";
 pub const NOTIFICATION_ALERT: &str = "knovum://notifications/alert";
+pub const PUBLISH_JOB_UPDATED: &str = "knovum://spaces/publish-job-updated";

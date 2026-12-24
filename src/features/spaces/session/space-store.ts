@@ -52,6 +52,7 @@ export const useSpaceStore = defineStore("spaces", () => {
     state.activeSpaceId,
     () => {
       state.knowledgeHealthOpen.value = false;
+      state.publishTargetNodeIds.value = undefined;
       scheduleSettledThumbnailCapture();
     },
     { flush: "sync" },

@@ -1,0 +1,187 @@
+#[cfg(test)]
+mod tests;
+
+use crate::tasks::{
+    completion::TaskInput,
+    text::{
+        SocialPostAuthorKind, SocialPostGenerationCommandRequest, SocialPostLength, SocialPostTone,
+    },
+};
+use knovum_foundation::app_error::{AppError, AppResult};
+
+const MAX_SOCIAL_POST_SOURCE_CHARS: usize = 64_000;
+const MAX_SOCIAL_POST_SOURCES: usize = 24;
+
+const CORE_SYSTEM_PROMPT: &str = "\
+You are a senior editorial strategist and social media writer transforming a user's curated local knowledge notes into publication-ready platform content.
+
+STRICT GROUNDING & ATTRIBUTION INVARIANTS:
+1. Stay strictly grounded in the provided source blocks. NEVER invent facts, metrics, quotes, book titles, author names, or URLs.
+2. Respect authorship labels:
+   - [USER_NOTE] is the user's own thinking and may be written in first-person voice.
+   - [QUOTED_SOURCE] and [LINKED_EVIDENCE] are external or cited material; attribute them clearly and never present quoted claims as unattributed personal discoveries.
+3. Include citations/source links ONLY when requested and ONLY using exact labels/URLs provided in the source blocks.
+4. Adapt structure, pacing, visual rhythm, and formatting natively to the target platform.
+
+OUTPUT FORMAT (follow these exact section delimiters with no extra markdown fences wrapping the whole response):
+===TITLE===
+<platform-appropriate title or empty line if the platform has no separate title>
+===SUBTITLE===
+<optional concise subtitle/hook or empty line>
+===DIGEST===
+<1-2 sentence summary/abstract for article platforms or empty line>
+===BODY===
+<platform-native markdown body; use clean headings, callouts, lists, and code fences where appropriate>
+===THREAD===
+<only for thread platforms like X: separate each tweet with a line containing exactly ---TWEET---; otherwise leave empty>
+===CARDS===
+<only for visual card platforms like Xiaohongshu: separate each slide with ---CARD--- where the first line is the slide heading and remaining lines are concise bullet points; otherwise leave empty>
+===TAGS===
+<comma-separated concise hashtags without leading # symbols>";
+
+fn tone_guidance(tone: SocialPostTone) -> &'static str {
+    match tone {
+        SocialPostTone::Insightful => "thoughtful, sharp, synthesis-driven, and high-signal",
+        SocialPostTone::Conversational => {
+            "approachable, authentic, and engaging like a peer conversation"
+        }
+        SocialPostTone::Analytical => "structured, evidence-led, precise, and balanced",
+        SocialPostTone::Storytelling => {
+            "narrative-driven with a compelling opening hook and smooth arc"
+        }
+        SocialPostTone::Technical => {
+            "clear, concrete, engineering-focused with accurate terminology"
+        }
+    }
+}
+
+fn length_guidance(length: SocialPostLength) -> &'static str {
+    match length {
+        SocialPostLength::Concise => "tight and scannable; focus on the single sharpest takeaway",
+        SocialPostLength::Standard => "well-paced with clear sections and supporting points",
+        SocialPostLength::Deep => "comprehensive, well-argued, and rich with structured nuance",
+    }
+}
+
+fn author_tag(kind: SocialPostAuthorKind) -> &'static str {
+    match kind {
+        SocialPostAuthorKind::UserNote => "USER_NOTE",
+        SocialPostAuthorKind::QuotedSource => "QUOTED_SOURCE",
+        SocialPostAuthorKind::LinkedEvidence => "LINKED_EVIDENCE",
+    }
+}
+
+pub fn input(request: &SocialPostGenerationCommandRequest) -> AppResult<TaskInput> {
+    let platform_id = request.platform_id.trim();
+    if platform_id.is_empty() {
+        return Err(AppError::invalid("Platform identifier is required"));
+    }
+    if request.sources.is_empty() {
+        return Err(AppError::invalid(
+            "At least one source node is required to prepare a social post",
+        ));
+    }
+    if request.sources.len() > MAX_SOCIAL_POST_SOURCES {
+        return Err(AppError::invalid(format!(
+            "At most {MAX_SOCIAL_POST_SOURCES} source nodes can be combined at once"
+        )));
+    }
+
+    let mut source_blocks = Vec::with_capacity(request.sources.len());
+    let mut total_chars = 0usize;
+    for (idx, fragment) in request.sources.iter().enumerate() {
+        let body = fragment.content.trim();
+        if body.is_empty() && fragment.title.trim().is_empty() {
+            continue;
+        }
+        let mut block = format!(
+            "### Source {} [{}] (node: {})\nTitle: {}\n{}",
+            idx + 1,
+            author_tag(fragment.author_kind),
+            fragment.node_id.trim(),
+            fragment.title.trim(),
+            body
+        );
+        if request.include_citations && !fragment.citations.is_empty() {
+            let cites: Vec<String> = fragment
+                .citations
+                .iter()
+                .map(
+                    |cite| match cite.url.as_deref().map(str::trim).filter(|u| !u.is_empty()) {
+                        Some(url) => format!("- {} ({url})", cite.label.trim()),
+                        None => format!("- {}", cite.label.trim()),
+                    },
+                )
+                .collect();
+            block.push_str("\nVerified Citations:\n");
+            block.push_str(&cites.join("\n"));
+        }
+        total_chars += block.chars().count();
+        if total_chars > MAX_SOCIAL_POST_SOURCE_CHARS {
+            return Err(AppError::invalid(
+                "Combined source material exceeds the 64,000-character limit",
+            ));
+        }
+        source_blocks.push(block);
+    }
+
+    if source_blocks.is_empty() {
+        return Err(AppError::invalid(
+            "Selected source nodes do not contain usable text to draft from",
+        ));
+    }
+
+    let mut instructions = vec![
+        format!("Target platform: {platform_id}"),
+        format!(
+            "Platform formatting rules: {}",
+            request.platform_guide.trim()
+        ),
+        format!("Output language: {}", request.target_language.trim()),
+        format!("Tone: {}", tone_guidance(request.tone)),
+        format!("Target length: {}", length_guidance(request.length)),
+        format!(
+            "Citations policy: {}",
+            if request.include_citations {
+                "Include verified source citations/links naturally without inventing any."
+            } else {
+                "Do not append external link lists or citation footnotes; still respect attribution."
+            }
+        ),
+    ];
+    if let Some(audience) = request
+        .audience
+        .as_deref()
+        .map(str::trim)
+        .filter(|v| !v.is_empty())
+    {
+        instructions.push(format!("Target audience: {audience}"));
+    }
+    if let Some(custom) = request
+        .custom_instruction
+        .as_deref()
+        .map(str::trim)
+        .filter(|v| !v.is_empty())
+    {
+        instructions.push(format!("Additional user guidance: {custom}"));
+    }
+    if let Some(previous) = request
+        .previous_draft
+        .as_deref()
+        .map(str::trim)
+        .filter(|v| !v.is_empty())
+    {
+        instructions.push(format!(
+            "Refine this previous draft while preserving grounding:\n{previous}"
+        ));
+    }
+
+    Ok(TaskInput {
+        purpose: crate::usage::UsagePurpose::Editor,
+        system_prompt: CORE_SYSTEM_PROMPT.to_owned(),
+        instruction: instructions.join("\n"),
+        text: source_blocks.join("\n\n"),
+        max_tokens: None,
+        image: None,
+    })
+}

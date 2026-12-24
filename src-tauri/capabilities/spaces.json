@@ -202,6 +202,20 @@
     "spaces:allow-get-generated-video-provenance",
     "spaces:allow-get-derivation-failure",
     "spaces:allow-check-derivation-comparable",
-    "spaces:allow-prepare-derivation-comparison"
+    "spaces:allow-prepare-derivation-comparison",
+    "spaces:allow-collect-publish-sources",
+    "spaces:allow-stage-publish-asset",
+    "spaces:allow-stage-publish-media-file",
+    "spaces:allow-create-publish-dispatch",
+    "spaces:allow-update-publish-record-status",
+    "spaces:allow-list-publish-records",
+    "spaces:allow-delete-publish-record",
+    "spaces:allow-export-publish-bundle",
+    "spaces:allow-get-publish-companion-status",
+    "spaces:allow-open-embedded-publish-browser",
+    "spaces:allow-sync-embedded-publish-browser",
+    "spaces:allow-navigate-embedded-publish-browser",
+    "spaces:allow-fill-embedded-publish-browser",
+    "spaces:allow-close-embedded-publish-browser"
   ]
 }

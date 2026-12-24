@@ -5,7 +5,7 @@ pub const SCHEMA_VERSION: u8 = 1;
 pub const SIDEBAR_WIDTH_MIN: u16 = 200;
 pub const SIDEBAR_WIDTH_MAX: u16 = 320;
 pub const RIGHT_SIDEBAR_WIDTH_MIN: u16 = 300;
-pub const RIGHT_SIDEBAR_WIDTH_MAX: u16 = 480;
+pub const RIGHT_SIDEBAR_WIDTH_MAX: u16 = 860;
 
 #[derive(Deserialize, Serialize, schemars::JsonSchema, ts_rs::TS)]
 #[ts(export_to = "core/")]

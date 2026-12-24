@@ -51,6 +51,9 @@ const SpaceKnowledgeHealthDialog = defineAsyncComponent(
 const SpaceSearchWorkbench = defineAsyncComponent(
   () => import("./search/presentation/SpaceSearchWorkbench.vue"),
 );
+const SpacePublishWorkbench = defineAsyncComponent(
+  () => import("./publishing/presentation/SpacePublishWorkbench.vue"),
+);
 
 registerCanvasContributions();
 provideSpaceCapabilities();
@@ -161,6 +164,12 @@ onMounted(() => void initialize());
           <SpaceLibrary />
         </section>
         <SpaceEditorSurfaces />
+        <section
+          v-if="store.publishTargetNodeIds && store.publishTargetNodeIds.length > 0"
+          class="pointer-events-auto absolute inset-0 z-[38] bg-surface-canvas outline-none"
+        >
+          <SpacePublishWorkbench @close="store.publishTargetNodeIds = undefined" />
+        </section>
         <SpaceImageEditLeaveDialog />
         <SpaceKnowledgeHealthDialog
           v-if="store.knowledgeHealthOpen"

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Knovum Publish</title>
+    <style>
+      :root {
+        --bg: #fafafb;
+        --surface: #ffffff;
+        --muted: #f2f3f5;
+        --fg: #1d1e22;
+        --fg-2: #5b5d66;
+        --fg-3: #838691;
+        --stroke: rgba(36, 37, 41, 0.1);
+        --stroke-strong: rgba(36, 37, 41, 0.18);
+        --accent: #2563eb;
+        --accent-soft: rgba(37, 99, 235, 0.1);
+        --ok: #15803d;
+        --ok-soft: rgba(21, 128, 61, 0.12);
+        --warn: #b45309;
+        --warn-soft: rgba(180, 83, 9, 0.12);
+        --danger: #b91c1c;
+        --btn-bg: #1d1e22;
+        --btn-fg: #fafafb;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16171a;
+          --surface: #1e2024;
+          --muted: #26282e;
+          --fg: #f3f4f6;
+          --fg-2: #a1a4b0;
+          --fg-3: #717582;
+          --stroke: rgba(255, 255, 255, 0.09);
+          --stroke-strong: rgba(255, 255, 255, 0.18);
+          --accent: #60a5fa;
+          --accent-soft: rgba(96, 165, 250, 0.14);
+          --ok: #4ade80;
+          --ok-soft: rgba(74, 222, 128, 0.14);
+          --warn: #fbbf24;
+          --warn-soft: rgba(251, 191, 36, 0.14);
+          --danger: #f87171;
+          --btn-bg: #f3f4f6;
+          --btn-fg: #16171a;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        width: 328px;
+        margin: 0;
+        padding: 16px;
+        font:
+          13px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "SF Pro Text",
+          "PingFang SC",
+          sans-serif;
+        color: var(--fg);
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .logo {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        background: var(--btn-bg);
+        color: var(--btn-fg);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 13px;
+        letter-spacing: -0.02em;
+      }
+      .brand-title {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 500;
+        background: var(--muted);
+        color: var(--fg-2);
+      }
+      .pill.ok {
+        background: var(--ok-soft);
+        color: var(--ok);
+      }
+      .pill.warn {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: currentColor;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--stroke);
+        border-radius: 11px;
+        padding: 12px;
+      }
+      .desc {
+        margin: 0 0 12px;
+        font-size: 12px;
+        color: var(--fg-2);
+      }
+      .id-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        background: var(--muted);
+        margin-bottom: 12px;
+      }
+      .id-meta {
+        min-width: 0;
+      }
+      .id-label {
+        display: block;
+        font-size: 10.5px;
+        color: var(--fg-3);
+      }
+      .id-val {
+        display: block;
+        font:
+          500 11.5px/1.3 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        color: var(--fg);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .copy-btn {
+        flex-shrink: 0;
+        height: 26px;
+        padding: 0 9px;
+        border: 1px solid var(--stroke);
+        border-radius: 6px;
+        background: var(--surface);
+        color: var(--fg);
+        font: 500 11.5px/1 inherit;
+        cursor: pointer;
+        transition: background 120ms ease;
+      }
+      .copy-btn:hover {
+        background: var(--muted);
+      }
+      label {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--fg-2);
+        margin-bottom: 5px;
+      }
+      input {
+        width: 100%;
+        height: 36px;
+        padding: 0 11px;
+        border-radius: 8px;
+        border: 1px solid var(--stroke-strong);
+        background: var(--bg);
+        color: var(--fg);
+        font: inherit;
+        outline: none;
+        transition: border-color 120ms ease;
+      }
+      input:focus {
+        border-color: var(--accent);
+      }
+      .code-input {
+        font:
+          600 15px/1 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        text-align: center;
+        margin-bottom: 10px;
+      }
+      .primary-btn {
+        width: 100%;
+        height: 34px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--btn-bg);
+        color: var(--btn-fg);
+        font: 500 13px/1 inherit;
+        cursor: pointer;
+        transition: opacity 120ms ease;
+      }
+      .primary-btn:hover {
+        opacity: 0.9;
+      }
+      .ghost-link {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--fg-3);
+        font: 11.5px/1.3 inherit;
+        cursor: pointer;
+      }
+      .ghost-link:hover {
+        color: var(--fg);
+      }
+      .port-box {
+        margin-top: 8px;
+        margin-bottom: 10px;
+      }
+      .connected-meta {
+        font-size: 12px;
+        color: var(--fg-2);
+        margin: 0 0 12px;
+      }
+      .secondary-btn {
+        width: 100%;
+        height: 32px;
+        border: 1px solid var(--stroke);
+        border-radius: 8px;
+        background: var(--muted);
+        color: var(--fg);
+        font: 500 12.5px/1 inherit;
+        cursor: pointer;
+      }
+      .secondary-btn:hover {
+        border-color: var(--stroke-strong);
+      }
+      .error {
+        margin-top: 8px;
+        font-size: 12px;
+        color: var(--danger);
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">
+        <span class="logo">K</span>
+        <span class="brand-title">Knovum</span>
+      </div>
+      <span id="statusPill" class="pill">
+        <span class="dot"></span>
+        <span id="statusText">…</span>
+      </span>
+    </header>
+
+    <main class="card">
+      <div id="pairSection" class="hidden">
+        <p class="desc">
+          Allowlist this Extension ID in Knovum Settings → Local Gateway, then enter the pairing code.
+        </p>
+        <div class="id-row">
+          <div class="id-meta">
+            <span class="id-label">Extension ID</span>
+            <span id="extIdValue" class="id-val"></span>
+          </div>
+          <button id="copyIdBtn" type="button" class="copy-btn">Copy</button>
+        </div>
+        <form id="pairForm">
+          <label for="codeInput">Pairing Code</label>
+          <input
+            id="codeInput"
+            class="code-input"
+            type="text"
+            maxlength="16"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="XXXX-XXXX"
+          />
+          <div id="portBox" class="port-box hidden">
+            <label for="portInput">Local Gateway Port</label>
+            <input id="portInput" type="number" value="47821" min="1024" max="65535" />
+          </div>
+          <button type="submit" class="primary-btn">Connect to Knovum</button>
+        </form>
+        <button id="togglePortBtn" type="button" class="ghost-link">Custom port (default 47821)</button>
+      </div>
+
+      <div id="connectedSection" class="hidden">
+        <p id="clientLabel" class="connected-meta"></p>
+        <button id="disconnectBtn" type="button" class="secondary-btn">Disconnect</button>
+      </div>
+
+      <div id="errorText" class="error hidden"></div>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

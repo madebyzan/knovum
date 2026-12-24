@@ -1,0 +1,214 @@
+import type {
+  AdapterAssetBlob,
+  AdapterFillOutcome,
+  AdapterPayload,
+  AdapterProgressReporter,
+  PlatformDomAdapter,
+} from "../adapter-contract";
+import { execRichContent } from "../dom-editors";
+import { attachFilesToInput, attachOptionalImages } from "../dom-media";
+import {
+  buildAdapterOutcome,
+  highlightButtonBySelectorOrText,
+  queryFirst,
+  recordFillResult,
+  sleep,
+  waitForAnySelector,
+} from "../dom-primitives";
+
+function buildYoutubeDescription(payload: AdapterPayload): string {
+  const tagsLine = payload.tags.length > 0 ? `\n\n${payload.tags.map((t) => `#${t}`).join(" ")}` : "";
+  return `${payload.plainText.trim()}${tagsLine}`.slice(0, 5_000).trim();
+}
+
+async function fillStudioVideoUpload(ctx: {
+  doc: Document;
+  payload: AdapterPayload;
+  video: AdapterAssetBlob;
+  images: readonly AdapterAssetBlob[];
+  report: AdapterProgressReporter;
+}): Promise<AdapterFillOutcome> {
+  const filled: string[] = [];
+  const missing: string[] = [];
+  const { doc, payload } = ctx;
+
+  if (
+    !queryFirst(doc, [
+      "ytcp-uploads-file-picker input[type='file']",
+      "ytcp-uploads-dialog input[name='Filedata']",
+    ])
+  ) {
+    await ctx.report("opening_browser", "Opening YouTube Studio upload dialog…");
+    const trigger = await waitForAnySelector<HTMLElement>(
+      doc,
+      [
+        "ytcp-icon-button[aria-label='上传视频']",
+        "ytcp-icon-button[aria-label='Upload videos']",
+        "#upload-icon",
+        "#create-icon",
+      ],
+      10_000,
+    );
+    trigger?.click();
+    await sleep(900);
+  }
+
+  const fileInput = await waitForAnySelector<HTMLInputElement>(
+    doc,
+    [
+      "ytcp-uploads-file-picker input[type='file'][name='Filedata']",
+      "ytcp-uploads-dialog input[type='file'][name='Filedata']",
+      "ytcp-uploads-dialog input[type='file']",
+    ],
+    14_000,
+  );
+  if (!fileInput) {
+    return buildAdapterOutcome(filled, ["video"], "YouTube");
+  }
+
+  await ctx.report("uploading_assets", `Uploading video ${ctx.video.fileName} to YouTube Studio…`);
+  attachFilesToInput(fileInput, [ctx.video]);
+  filled.push("video");
+  await sleep(1_800);
+
+  await ctx.report("filling_content", "Filling YouTube video title, description, and thumbnail…");
+  const titleBox = await waitForAnySelector<HTMLElement>(
+    doc,
+    ["#title-textarea #textbox[contenteditable='true']", "ytcp-video-title #textbox[contenteditable='true']"],
+    16_000,
+  );
+  if (payload.title) {
+    const ok = titleBox ? await execRichContent(doc, titleBox, "", payload.title.slice(0, 100)) : false;
+    recordFillResult(ok, "title", filled, missing);
+  }
+
+  const descBox = await waitForAnySelector<HTMLElement>(
+    doc,
+    [
+      "#description-textarea #textbox[contenteditable='true']",
+      "ytcp-video-description #textbox[contenteditable='true']",
+    ],
+    10_000,
+  );
+  const descText = buildYoutubeDescription(payload);
+  if (descText) {
+    const ok = descBox ? await execRichContent(doc, descBox, "", descText) : false;
+    recordFillResult(ok, "description", filled, missing);
+  }
+
+  await attachOptionalImages({
+    doc,
+    selectors: [
+      "ytcp-uploads-dialog input#file-loader[type='file']",
+      "input#file-loader[type='file'][accept*='image']",
+    ],
+    assets: ctx.images,
+    maxCount: 1,
+    fieldName: "thumbnail",
+    filled,
+    onUploading: async () => {
+      await ctx.report("uploading_assets", "Attaching custom thumbnail in YouTube Studio…");
+    },
+  });
+
+  highlightButtonBySelectorOrText(doc, [
+    "ytcp-uploads-dialog #done-button",
+    "ytcp-uploads-dialog #next-button",
+  ]);
+  return buildAdapterOutcome(filled, missing, "YouTube");
+}
+
+async function fillCommunityPost(ctx: {
+  doc: Document;
+  payload: AdapterPayload;
+  images: readonly AdapterAssetBlob[];
+  report: AdapterProgressReporter;
+}): Promise<AdapterFillOutcome> {
+  const filled: string[] = [];
+  const missing: string[] = [];
+  const { doc, payload } = ctx;
+  await ctx.report("filling_content", "Filling YouTube community post…");
+
+  const placeholder = queryFirst<HTMLElement>(doc, [
+    "ytd-backstage-post-dialog-renderer #commentbox-placeholder",
+    "#commentbox-placeholder",
+  ]);
+  if (placeholder) {
+    placeholder.click();
+    await sleep(450);
+  }
+
+  const editor = await waitForAnySelector<HTMLElement>(
+    doc,
+    [
+      "ytd-backstage-post-dialog-renderer #contenteditable-root[contenteditable='true']",
+      "#contenteditable-root[contenteditable='true']",
+      "ytcp-post-creation #textbox[contenteditable='true']",
+      "[role='textbox'][contenteditable='true']",
+    ],
+    14_000,
+  );
+  const text = buildYoutubeDescription({
+    ...payload,
+    plainText: payload.title ? `${payload.title}\n\n${payload.plainText}` : payload.plainText,
+  });
+  const ok = editor ? await execRichContent(doc, editor, "", text) : false;
+  recordFillResult(ok, "body", filled, missing);
+
+  if (ctx.images.length > 0) {
+    let imgInput = queryFirst<HTMLInputElement>(doc, ["input[type='file'][accept*='image']"]);
+    if (!imgInput) {
+      const addImgBtn = queryFirst<HTMLElement>(doc, [
+        "button[aria-label='添加图片']",
+        "button[aria-label='Add image']",
+      ]);
+      addImgBtn?.click();
+      await sleep(500);
+      imgInput = await waitForAnySelector<HTMLInputElement>(
+        doc,
+        ["input[type='file'][accept*='image']"],
+        5_000,
+      );
+    }
+    if (imgInput) {
+      await ctx.report("uploading_assets", "Attaching image to YouTube community post…");
+      attachFilesToInput(imgInput, [ctx.images[0]!]);
+      filled.push("images");
+    }
+  }
+
+  highlightButtonBySelectorOrText(
+    doc,
+    ["#submit-button button", "button[aria-label='发布']", "button[aria-label='Post']"],
+    ["发布", "Post"],
+  );
+  return buildAdapterOutcome(filled, missing, "YouTube");
+}
+
+export const youtubeAdapter: PlatformDomAdapter = {
+  platformId: "youtube",
+  displayName: "YouTube",
+  loginUrlHints: ["accounts.google.com"],
+  loginSelectors: ["input[type='email']", "form[action*='signin']"],
+  publishButtonSelectors: [
+    "ytcp-uploads-dialog #done-button",
+    "ytcp-uploads-dialog #next-button",
+    "button[aria-label='发布']",
+    "button[aria-label='Post']",
+  ],
+  resolveNextNavigationUrl(_doc, url, job) {
+    const hasVideo = job.assets.some((a) => a.mimeType.startsWith("video/"));
+    if (!hasVideo && url.includes("studio.youtube.com")) {
+      return "https://www.youtube.com/my_community";
+    }
+    return null;
+  },
+  async fill(doc, payload, assets, report) {
+    const video = assets.find((a) => a.mimeType.startsWith("video/"));
+    const images = assets.filter((a) => a.mimeType.startsWith("image/"));
+    if (video) {
+      return fillStudioVideoUpload({ doc, payload, video, images, report });
+    }
+    return fillCommunityPost({ doc, payload, images, report });
+  },
+};

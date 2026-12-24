@@ -27,6 +27,14 @@ function platformEdits() {
   return mocks.invoke.mock.calls.map(([, args]) => args.command);
 }
 
+function createClipboardPasteEvent(text: string): Event {
+  const event = new Event("paste", { bubbles: true, cancelable: true });
+  Object.defineProperty(event, "clipboardData", {
+    value: { getData: (type: string) => (type === "text/plain" ? text : "") },
+  });
+  return event;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   resetPage();
@@ -192,5 +200,38 @@ describe("editing responder chain from the macOS Application Menu", () => {
     expect(history.redo).toHaveBeenCalledOnce();
     expect(canvas.undo.run).not.toHaveBeenCalled();
     release();
+  });
+
+  it("skips a duplicate menu paste when the focused text field just handled a native paste", async () => {
+    registerAppCommands([]);
+    html(`<input id="ext-id" />`);
+    const field = byId("ext-id");
+    field.focus();
+    field.dispatchEvent(new Event("paste", { bubbles: true }));
+
+    await runEditingCommand("paste");
+    await settle();
+
+    expect(platformEdits()).toEqual([]);
+
+    // A subsequent intentional menu paste still dispatches normally.
+    await runEditingCommand("paste");
+    await settle();
+
+    expect(platformEdits()).toEqual(["paste"]);
+  });
+
+  it("cancels an immediate duplicate macOS DOM paste of identical text on the same input", () => {
+    html(`<input id="ext-id-dup" />`);
+    const field = byId("ext-id-dup");
+    field.focus();
+
+    const first = createClipboardPasteEvent("pdnnigmgolfofgammkjabbgnlfaldpab");
+    const duplicate = createClipboardPasteEvent("pdnnigmgolfofgammkjabbgnlfaldpab");
+    field.dispatchEvent(first);
+    field.dispatchEvent(duplicate);
+
+    expect(first.defaultPrevented).toBe(false);
+    expect(duplicate.defaultPrevented).toBe(true);
   });
 });

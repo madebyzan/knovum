@@ -112,7 +112,7 @@ describe("preferences schema", () => {
     { restorePreviousWorkspace: "true" },
     { workbench: null },
     { workbench: { sidebarWidthPx: 199 } },
-    { workbench: { rightSidebarWidthPx: 481 } },
+    { workbench: { rightSidebarWidthPx: 861 } },
     { workbench: { sidebarWidthPx: 224.5 } },
     { workbench: { sidebarWidth: 199 } },
     { workbench: { sidebarVisible: "false" } },

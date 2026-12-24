@@ -138,7 +138,8 @@
       "mcpAuth": "MCP 鉴权",
       "mcpRpc": "MCP 调用",
       "oauthAuthorize": "OAuth 授权确认",
-      "oauthToken": "OAuth 令牌签发"
+      "oauthToken": "OAuth 令牌签发",
+      "publishDispatch": "社交发布投递"
     },
     "outcomes": {
       "ok": "成功",

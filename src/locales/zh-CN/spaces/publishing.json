@@ -1,0 +1,179 @@
+{
+  "actionLabel": "发布",
+  "title": "社媒发布工作台",
+  "tabs": {
+    "studio": "排版创作",
+    "history": "发布记录"
+  },
+  "sources": {
+    "title": "源节点",
+    "reorder": "拖拽调整源节点顺序",
+    "privateWarning": "本地文件或私密来源，仅在勾选后才会带出",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "ownNotes": "我的笔记",
+    "quotes": "摘录引用",
+    "assets": "配图",
+    "citations": "来源链接",
+    "linkedEvidence": "关联证据",
+    "relatedNodes": "添加关联节点"
+  },
+  "destinations": {
+    "title": "目标平台",
+    "china": "国内平台",
+    "international": "海外平台",
+    "addPlatform": "添加平台"
+  },
+  "platforms": {
+    "wechatOfficial": "微信公众号",
+    "xiaohongshu": "小红书",
+    "zhihu": "知乎",
+    "juejin": "掘金",
+    "csdn": "CSDN",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "reddit": "Reddit",
+    "youtube": "YouTube"
+  },
+  "ai": {
+    "tone": "语气",
+    "length": "篇幅",
+    "language": "语言",
+    "audiencePlaceholder": "目标读者（可选）",
+    "includeCitations": "附带来源引用",
+    "instructionPlaceholder": "补充指令（如：开头用反常识观点切入）",
+    "generateCurrent": "AI 生成排版",
+    "generateAll": "批量生成（{count}）",
+    "generating": "正在按平台规范生成内容…",
+    "tones": {
+      "insightful": "深度洞见",
+      "conversational": "自然口语",
+      "analytical": "严谨分析",
+      "storytelling": "故事叙述",
+      "technical": "技术专业"
+    },
+    "lengths": {
+      "concise": "精简",
+      "standard": "标准",
+      "deep": "深度长文"
+    }
+  },
+  "composer": {
+    "titleLabel": "标题",
+    "titlePlaceholder": "输入符合平台调性的标题",
+    "subredditLabel": "Subreddit 板块（可选）",
+    "digestLabel": "摘要",
+    "digestPlaceholder": "一两句话概括核心观点",
+    "bodyLabel": "正文内容",
+    "bodyPlaceholder": "在此编辑或让 AI 生成适配该平台的内容…",
+    "tagsLabel": "话题标签",
+    "tagPlaceholder": "输入标签后按回车添加",
+    "citationsHeading": "参考来源"
+  },
+  "cards": {
+    "title": "视觉知识卡片",
+    "template": "卡片风格",
+    "aspect": "画幅比例",
+    "addSlide": "新增卡片",
+    "rendering": "渲染中…",
+    "renderAndStage": "生成高清图",
+    "coverSlide": "封面卡",
+    "newSlideHeading": "核心要点",
+    "headingPlaceholder": "卡片标题",
+    "bulletsPlaceholder": "每行一条要点",
+    "stagedReady": "已生成 {count} 张高清卡片图，可直接随发布上传",
+    "templates": {
+      "minimalPaper": "极简纸感",
+      "editorialBold": "醒目刊物",
+      "knowledgeGrid": "知识网格",
+      "darkSlate": "暗夜石板"
+    }
+  },
+  "thread": {
+    "title": "串推分段",
+    "autoSplit": "智能拆条",
+    "addPost": "新增一条",
+    "placeholder": "编辑这一条推文内容…"
+  },
+  "constraints": {
+    "emptyContent": "正文内容不能为空。",
+    "titleTooLong": "标题超出平台字数限制（{actual}/{max}）。",
+    "bodyTooLong": "正文超出平台字数限制（{actual}/{max}）。",
+    "threadSegmentTooLong": "第 {index} 条超出字数限制（{actual}/{max}）。",
+    "tooManyTags": "标签数量超过推荐上限（{actual}/{max}）。",
+    "tooManyImages": "配图数量超出平台上限（{actual}/{max}）。",
+    "imageTooLarge": "图片 {name} 超过 {maxMb} MB 大小限制。",
+    "imageAspectMismatch": "图片 {name} 比例不在推荐范围内（{recommended}）。",
+    "xiaohongshuNeedsImage": "小红书图文至少需要 1 张图片或生成的知识卡片图。",
+    "unsupportedTableFormatting": "该平台对 Markdown 表格支持有限，建议改用列表或卡片。"
+  },
+  "preview": {
+    "title": "平台效果预览"
+  },
+  "actions": {
+    "copyFormatted": "复制排版",
+    "exportBundle": "导出素材包"
+  },
+  "delivery": {
+    "channelLabel": "投递方式",
+    "companionConnected": "浏览器已连接",
+    "companionPairCta": "连接浏览器扩展",
+    "dispatching": "正在发送到浏览器…",
+    "dispatchAction": "打开发布 · {platform}",
+    "humanFinalStepHint": "Knovum 绝不替你自动点发布——填好排版后由你亲自确认发布。",
+    "channels": {
+      "browserExtension": "我的浏览器（配套扩展）",
+      "browserExtensionDesc": "直接打开你日常 Chrome/Edge 已登录标签页并自动填好图文",
+      "builtinBrowser": "右侧内置浏览器",
+      "builtinBrowserDesc": "直接在 Knovum 右侧标签页打开平台并自动填入，保留登录态",
+      "clipboardAndOpen": "复制排版并打开网页",
+      "clipboardAndOpenDesc": "复制富文本/Markdown 到剪贴板并打开对应创作页"
+    },
+    "fallbackClipboardAction": "复制并打开 · {platform}",
+    "companionFallbackHint": "未连扩展 · 自动复制打开"
+  },
+  "statuses": {
+    "draft": "草稿",
+    "queued": "已入队等待浏览器",
+    "openingBrowser": "正在打开页面",
+    "waitingLogin": "等待你在浏览器登录",
+    "fillingContent": "正在填入排版内容",
+    "uploadingAssets": "正在上传配图",
+    "readyToPublish": "已填好 — 请点击发布",
+    "published": "已发布",
+    "fallbackCopied": "已复制到剪贴板",
+    "failed": "失败",
+    "cancelled": "已取消"
+  },
+  "history": {
+    "title": "发布历史与溯源",
+    "description": "每条发布记录均保留指向 Knovum 源节点的溯源链接。",
+    "empty": "当前空间暂无发布记录。",
+    "openPost": "查看帖子",
+    "urlPlaceholder": "粘贴已发布链接（可选）",
+    "markPublished": "标记为已发布"
+  },
+  "toasts": {
+    "copied": "已复制排版后的内容到剪贴板",
+    "bundleExported": "已导出发布素材包",
+    "dispatched": "已打开 {platform} 并开始填入——检查后点击发布",
+    "markedPublished": "已标记为发布完成",
+    "dispatchedFallback": "已复制排版并打开 {platform}——直接粘贴即可发布"
+  },
+  "media": {
+    "addMedia": "添加图片 / 视频",
+    "createCards": "生成知识卡片"
+  },
+  "browser": {
+    "tabTitle": "浏览器",
+    "newTab": "新标签页",
+    "forward": "前进",
+    "reload": "刷新",
+    "urlPlaceholder": "搜索或输入网址",
+    "openPlatform": "打开平台",
+    "fillDraft": "一键填入",
+    "filledToast": "已填入当前内容，请在页面检查后点击发布",
+    "openExternal": "在外部浏览器打开",
+    "openAndFillAction": "右侧打开并填入 · {platform}"
+  }
+}

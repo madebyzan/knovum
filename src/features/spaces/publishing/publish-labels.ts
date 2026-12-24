@@ -1,0 +1,50 @@
+import type { PublishDispatchStatus } from "../../../shared/contracts/generated/spaces/PublishDispatchStatus";
+import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
+import type { VisualCardTemplateId } from "./cards/card-templates";
+import type { PublishConstraintIssue } from "./destinations/validation";
+
+export const PUBLISH_PLATFORM_LABEL_KEYS: Record<SocialPlatformId, string> = {
+  wechat_official: "spaces.publishing.platforms.wechatOfficial",
+  xiaohongshu: "spaces.publishing.platforms.xiaohongshu",
+  zhihu: "spaces.publishing.platforms.zhihu",
+  juejin: "spaces.publishing.platforms.juejin",
+  csdn: "spaces.publishing.platforms.csdn",
+  x: "spaces.publishing.platforms.x",
+  linkedin: "spaces.publishing.platforms.linkedin",
+  reddit: "spaces.publishing.platforms.reddit",
+  youtube: "spaces.publishing.platforms.youtube",
+};
+
+export const PUBLISH_CARD_TEMPLATE_LABEL_KEYS: Record<VisualCardTemplateId, string> = {
+  "minimal-paper": "spaces.publishing.cards.templates.minimalPaper",
+  "editorial-bold": "spaces.publishing.cards.templates.editorialBold",
+  "knowledge-grid": "spaces.publishing.cards.templates.knowledgeGrid",
+  "dark-slate": "spaces.publishing.cards.templates.darkSlate",
+};
+
+export const PUBLISH_CONSTRAINT_LABEL_KEYS: Record<PublishConstraintIssue["code"], string> = {
+  "empty-content": "spaces.publishing.constraints.emptyContent",
+  "title-too-long": "spaces.publishing.constraints.titleTooLong",
+  "body-too-long": "spaces.publishing.constraints.bodyTooLong",
+  "thread-segment-too-long": "spaces.publishing.constraints.threadSegmentTooLong",
+  "too-many-tags": "spaces.publishing.constraints.tooManyTags",
+  "too-many-images": "spaces.publishing.constraints.tooManyImages",
+  "image-too-large": "spaces.publishing.constraints.imageTooLarge",
+  "image-aspect-mismatch": "spaces.publishing.constraints.imageAspectMismatch",
+  "xiaohongshu-needs-image": "spaces.publishing.constraints.xiaohongshuNeedsImage",
+  "unsupported-table-formatting": "spaces.publishing.constraints.unsupportedTableFormatting",
+};
+
+export const PUBLISH_STATUS_LABEL_KEYS: Record<PublishDispatchStatus, string> = {
+  draft: "spaces.publishing.statuses.draft",
+  queued: "spaces.publishing.statuses.queued",
+  opening_browser: "spaces.publishing.statuses.openingBrowser",
+  waiting_login: "spaces.publishing.statuses.waitingLogin",
+  filling_content: "spaces.publishing.statuses.fillingContent",
+  uploading_assets: "spaces.publishing.statuses.uploadingAssets",
+  ready_to_publish: "spaces.publishing.statuses.readyToPublish",
+  published: "spaces.publishing.statuses.published",
+  fallback_copied: "spaces.publishing.statuses.fallbackCopied",
+  failed: "spaces.publishing.statuses.failed",
+  cancelled: "spaces.publishing.statuses.cancelled",
+};

@@ -138,7 +138,8 @@
       "mcpAuth": "MCP 驗證",
       "mcpRpc": "MCP 呼叫",
       "oauthAuthorize": "OAuth 授權確認",
-      "oauthToken": "OAuth 權杖簽發"
+      "oauthToken": "OAuth 權杖簽發",
+      "publishDispatch": "社群發佈投遞"
     },
     "outcomes": {
       "ok": "成功",

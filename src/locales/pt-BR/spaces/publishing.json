@@ -1,0 +1,179 @@
+{
+  "actionLabel": "Publicar",
+  "title": "Estúdio de publicação social",
+  "tabs": {
+    "studio": "Editor",
+    "history": "Histórico"
+  },
+  "sources": {
+    "title": "Nós de origem",
+    "reorder": "Drag to reorder source node",
+    "privateWarning": "Local file or private source — included only when checked",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "ownNotes": "Minhas notas",
+    "quotes": "Citações",
+    "assets": "Imagens",
+    "citations": "Referências",
+    "linkedEvidence": "Evidências vinculadas",
+    "relatedNodes": "Adicionar nós vinculados"
+  },
+  "destinations": {
+    "title": "Destinos",
+    "china": "Plataformas da China",
+    "international": "Plataformas internacionais",
+    "addPlatform": "Adicionar plataforma"
+  },
+  "platforms": {
+    "wechatOfficial": "WeChat Official",
+    "xiaohongshu": "Xiaohongshu",
+    "zhihu": "Zhihu",
+    "juejin": "Juejin",
+    "csdn": "CSDN",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "reddit": "Reddit",
+    "youtube": "YouTube"
+  },
+  "ai": {
+    "tone": "Tom",
+    "length": "Tamanho",
+    "language": "Idioma",
+    "audiencePlaceholder": "Target audience (optional)",
+    "includeCitations": "Incluir referências",
+    "instructionPlaceholder": "Extra guidance (e.g. start with a contrarian hook)",
+    "generateCurrent": "Gerar com IA",
+    "generateAll": "Gerar tudo ({count})",
+    "generating": "Gerando rascunho…",
+    "tones": {
+      "insightful": "Insightful",
+      "conversational": "Conversational",
+      "analytical": "Analytical",
+      "storytelling": "Storytelling",
+      "technical": "Technical"
+    },
+    "lengths": {
+      "concise": "Concise",
+      "standard": "Standard",
+      "deep": "Deep dive"
+    }
+  },
+  "composer": {
+    "titleLabel": "Título",
+    "titlePlaceholder": "Enter a clear, platform-appropriate title",
+    "subredditLabel": "Subreddit (optional)",
+    "digestLabel": "Resumo",
+    "digestPlaceholder": "Short 1–2 sentence abstract",
+    "bodyLabel": "Conteúdo",
+    "bodyPlaceholder": "Write or generate your platform-ready content…",
+    "tagsLabel": "Tags",
+    "tagPlaceholder": "Type a tag and press Enter",
+    "citationsHeading": "Referências"
+  },
+  "cards": {
+    "title": "Visual Knowledge Cards",
+    "template": "Card Style",
+    "aspect": "Aspect Ratio",
+    "addSlide": "Add card",
+    "rendering": "Rendering…",
+    "renderAndStage": "Render PNGs",
+    "coverSlide": "Cover Card",
+    "newSlideHeading": "Key Point",
+    "headingPlaceholder": "Card headline",
+    "bulletsPlaceholder": "One bullet point per line",
+    "stagedReady": "{count} PNG card(s) rendered and ready to upload",
+    "templates": {
+      "minimalPaper": "Minimal Paper",
+      "editorialBold": "Editorial Bold",
+      "knowledgeGrid": "Knowledge Grid",
+      "darkSlate": "Dark Slate"
+    }
+  },
+  "thread": {
+    "title": "Thread Posts",
+    "autoSplit": "Auto-split",
+    "addPost": "Add post",
+    "placeholder": "Write this post in the thread…"
+  },
+  "constraints": {
+    "emptyContent": "Post content cannot be empty.",
+    "titleTooLong": "Title exceeds the platform limit ({actual}/{max} characters).",
+    "bodyTooLong": "Body exceeds the platform limit ({actual}/{max}).",
+    "threadSegmentTooLong": "Post #{index} exceeds the limit ({actual}/{max}).",
+    "tooManyTags": "Too many tags ({actual}/{max} recommended).",
+    "tooManyImages": "Too many images attached ({actual}/{max}).",
+    "imageTooLarge": "Image {name} exceeds the {maxMb} MB limit.",
+    "imageAspectMismatch": "Image {name} does not match recommended aspect ratios ({recommended}).",
+    "xiaohongshuNeedsImage": "Xiaohongshu requires at least one image or rendered card.",
+    "unsupportedTableFormatting": "Markdown tables may not render cleanly on this platform."
+  },
+  "preview": {
+    "title": "Prévia da plataforma"
+  },
+  "actions": {
+    "copyFormatted": "Copiar formatado",
+    "exportBundle": "Exportar pacote"
+  },
+  "delivery": {
+    "channelLabel": "Canal de envio",
+    "companionConnected": "Navegador pronto",
+    "companionPairCta": "Parear navegador",
+    "dispatching": "Enviando ao navegador…",
+    "dispatchAction": "Open & Prefill · {platform}",
+    "humanFinalStepHint": "O Knovum nunca clica em Publicar automaticamente — você revisa e publica.",
+    "channels": {
+      "browserExtension": "My Browser (Companion Extension)",
+      "browserExtensionDesc": "Opens logged-in tabs in your own Chrome/Edge and prefills everything",
+      "builtinBrowser": "Navegador lateral integrado",
+      "builtinBrowserDesc": "Abre plataformas no painel direito do Knovum mantendo o login",
+      "clipboardAndOpen": "Copy Formatted & Open URL",
+      "clipboardAndOpenDesc": "Copies formatted HTML/text to clipboard and opens the compose page"
+    },
+    "fallbackClipboardAction": "Copy & Open · {platform}",
+    "companionFallbackHint": "Desconectado · copiar e abrir"
+  },
+  "statuses": {
+    "draft": "Draft",
+    "queued": "Queued for browser",
+    "openingBrowser": "Opening browser",
+    "waitingLogin": "Waiting for sign-in",
+    "fillingContent": "Filling formatted content",
+    "uploadingAssets": "Uploading images",
+    "readyToPublish": "Ready — click Publish",
+    "published": "Published",
+    "fallbackCopied": "Copied to clipboard",
+    "failed": "Failed",
+    "cancelled": "Cancelled"
+  },
+  "history": {
+    "title": "Histórico e procedência",
+    "description": "Every published draft retains links back to its Knovum source nodes.",
+    "empty": "Nenhum registro de publicação neste espaço.",
+    "openPost": "Abrir post",
+    "urlPlaceholder": "Paste published post URL (optional)",
+    "markPublished": "Marcar como publicado"
+  },
+  "toasts": {
+    "copied": "Conteúdo formatado copiado",
+    "bundleExported": "Pacote de publicação exportado",
+    "dispatched": "Opened {platform} — review and click Publish",
+    "markedPublished": "Marcado como publicado",
+    "dispatchedFallback": "Copied & opened {platform} — paste and publish"
+  },
+  "media": {
+    "addMedia": "Adicionar foto / vídeo",
+    "createCards": "Criar cartões"
+  },
+  "browser": {
+    "tabTitle": "Navegador",
+    "newTab": "Nova aba",
+    "forward": "Avançar",
+    "reload": "Recarregar",
+    "urlPlaceholder": "Pesquisar ou digitar URL",
+    "openPlatform": "Abrir plataforma",
+    "fillDraft": "Preencher rascunho",
+    "filledToast": "Rascunho preenchido — revise e clique em Publicar",
+    "openExternal": "Abrir no navegador externo",
+    "openAndFillAction": "Side Browser · {platform}"
+  }
+}

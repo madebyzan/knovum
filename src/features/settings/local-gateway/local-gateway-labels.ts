@@ -69,6 +69,7 @@ export const GATEWAY_AUDIT_OPERATION_KEYS: Record<GatewayAuditOperation, string>
   mcp_rpc: "settings.localGateway.audit.operations.mcpRpc",
   oauth_authorize: "settings.localGateway.audit.operations.oauthAuthorize",
   oauth_token: "settings.localGateway.audit.operations.oauthToken",
+  publish_dispatch: "settings.localGateway.audit.operations.publishDispatch",
 };
 
 export const GATEWAY_AUDIT_OUTCOME_KEYS: Record<GatewayAuditOutcome, string> = {

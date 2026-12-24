@@ -1,0 +1,179 @@
+{
+  "actionLabel": "게시",
+  "title": "소셜 퍼블리싱 스튜디오",
+  "tabs": {
+    "studio": "편집기",
+    "history": "게시 기록"
+  },
+  "sources": {
+    "title": "소스 노드",
+    "reorder": "Drag to reorder source node",
+    "privateWarning": "Local file or private source — included only when checked",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "ownNotes": "내 노트",
+    "quotes": "인용",
+    "assets": "이미지",
+    "citations": "출처",
+    "linkedEvidence": "연결된 근거",
+    "relatedNodes": "연결 노드 추가"
+  },
+  "destinations": {
+    "title": "게시 플랫폼",
+    "china": "중국 플랫폼",
+    "international": "글로벌 플랫폼",
+    "addPlatform": "플랫폼 추가"
+  },
+  "platforms": {
+    "wechatOfficial": "WeChat Official",
+    "xiaohongshu": "Xiaohongshu",
+    "zhihu": "Zhihu",
+    "juejin": "Juejin",
+    "csdn": "CSDN",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "reddit": "Reddit",
+    "youtube": "YouTube"
+  },
+  "ai": {
+    "tone": "어조",
+    "length": "분량",
+    "language": "언어",
+    "audiencePlaceholder": "Target audience (optional)",
+    "includeCitations": "출처 포함",
+    "instructionPlaceholder": "Extra guidance (e.g. start with a contrarian hook)",
+    "generateCurrent": "AI 초안 작성",
+    "generateAll": "전체 작성 ({count})",
+    "generating": "플랫폼 맞춤 초안 작성 중…",
+    "tones": {
+      "insightful": "Insightful",
+      "conversational": "Conversational",
+      "analytical": "Analytical",
+      "storytelling": "Storytelling",
+      "technical": "Technical"
+    },
+    "lengths": {
+      "concise": "Concise",
+      "standard": "Standard",
+      "deep": "Deep dive"
+    }
+  },
+  "composer": {
+    "titleLabel": "제목",
+    "titlePlaceholder": "Enter a clear, platform-appropriate title",
+    "subredditLabel": "Subreddit (optional)",
+    "digestLabel": "요약",
+    "digestPlaceholder": "Short 1–2 sentence abstract",
+    "bodyLabel": "본문",
+    "bodyPlaceholder": "Write or generate your platform-ready content…",
+    "tagsLabel": "태그",
+    "tagPlaceholder": "Type a tag and press Enter",
+    "citationsHeading": "참고 출처"
+  },
+  "cards": {
+    "title": "Visual Knowledge Cards",
+    "template": "Card Style",
+    "aspect": "Aspect Ratio",
+    "addSlide": "Add card",
+    "rendering": "Rendering…",
+    "renderAndStage": "Render PNGs",
+    "coverSlide": "Cover Card",
+    "newSlideHeading": "Key Point",
+    "headingPlaceholder": "Card headline",
+    "bulletsPlaceholder": "One bullet point per line",
+    "stagedReady": "{count} PNG card(s) rendered and ready to upload",
+    "templates": {
+      "minimalPaper": "Minimal Paper",
+      "editorialBold": "Editorial Bold",
+      "knowledgeGrid": "Knowledge Grid",
+      "darkSlate": "Dark Slate"
+    }
+  },
+  "thread": {
+    "title": "Thread Posts",
+    "autoSplit": "Auto-split",
+    "addPost": "Add post",
+    "placeholder": "Write this post in the thread…"
+  },
+  "constraints": {
+    "emptyContent": "Post content cannot be empty.",
+    "titleTooLong": "Title exceeds the platform limit ({actual}/{max} characters).",
+    "bodyTooLong": "Body exceeds the platform limit ({actual}/{max}).",
+    "threadSegmentTooLong": "Post #{index} exceeds the limit ({actual}/{max}).",
+    "tooManyTags": "Too many tags ({actual}/{max} recommended).",
+    "tooManyImages": "Too many images attached ({actual}/{max}).",
+    "imageTooLarge": "Image {name} exceeds the {maxMb} MB limit.",
+    "imageAspectMismatch": "Image {name} does not match recommended aspect ratios ({recommended}).",
+    "xiaohongshuNeedsImage": "Xiaohongshu requires at least one image or rendered card.",
+    "unsupportedTableFormatting": "Markdown tables may not render cleanly on this platform."
+  },
+  "preview": {
+    "title": "플랫폼 미리보기"
+  },
+  "actions": {
+    "copyFormatted": "서식 복사",
+    "exportBundle": "번들 내보내기"
+  },
+  "delivery": {
+    "channelLabel": "전달 방식",
+    "companionConnected": "브라우저 연결됨",
+    "companionPairCta": "브라우저 페어링",
+    "dispatching": "브라우저로 전송 중…",
+    "dispatchAction": "Open & Prefill · {platform}",
+    "humanFinalStepHint": "Knovum은 게시 버튼을 자동으로 누르지 않습니다. 확인 후 직접 게시하세요.",
+    "channels": {
+      "browserExtension": "My Browser (Companion Extension)",
+      "browserExtensionDesc": "Opens logged-in tabs in your own Chrome/Edge and prefills everything",
+      "builtinBrowser": "오른쪽 내장 브라우저",
+      "builtinBrowserDesc": "Knovum 오른쪽 패널에서 로그인 유지 상태로 열어 자동 입력",
+      "clipboardAndOpen": "Copy Formatted & Open URL",
+      "clipboardAndOpenDesc": "Copies formatted HTML/text to clipboard and opens the compose page"
+    },
+    "fallbackClipboardAction": "Copy & Open · {platform}",
+    "companionFallbackHint": "미연결 · 복사 후 열기"
+  },
+  "statuses": {
+    "draft": "Draft",
+    "queued": "Queued for browser",
+    "openingBrowser": "Opening browser",
+    "waitingLogin": "Waiting for sign-in",
+    "fillingContent": "Filling formatted content",
+    "uploadingAssets": "Uploading images",
+    "readyToPublish": "Ready — click Publish",
+    "published": "Published",
+    "fallbackCopied": "Copied to clipboard",
+    "failed": "Failed",
+    "cancelled": "Cancelled"
+  },
+  "history": {
+    "title": "게시 기록 및 출처",
+    "description": "Every published draft retains links back to its Knovum source nodes.",
+    "empty": "이 스페이스에 아직 게시 기록이 없습니다.",
+    "openPost": "게시물 열기",
+    "urlPlaceholder": "Paste published post URL (optional)",
+    "markPublished": "게시 완료 표시"
+  },
+  "toasts": {
+    "copied": "서식이 적용된 콘텐츠를 복사했습니다",
+    "bundleExported": "게시 번들을 내보냈습니다",
+    "dispatched": "Opened {platform} — review and click Publish",
+    "markedPublished": "게시 완료로 표시했습니다",
+    "dispatchedFallback": "Copied & opened {platform} — paste and publish"
+  },
+  "media": {
+    "addMedia": "사진 / 동영상 추가",
+    "createCards": "지식 카드 만들기"
+  },
+  "browser": {
+    "tabTitle": "브라우저",
+    "newTab": "새 탭",
+    "forward": "앞으로",
+    "reload": "새로고침",
+    "urlPlaceholder": "검색 또는 URL 입력",
+    "openPlatform": "플랫폼 열기",
+    "fillDraft": "초안 채우기",
+    "filledToast": "내용을 입력했습니다 — 확인 후 게시를 클릭하세요",
+    "openExternal": "외부 브라우저에서 열기",
+    "openAndFillAction": "Side Browser · {platform}"
+  }
+}

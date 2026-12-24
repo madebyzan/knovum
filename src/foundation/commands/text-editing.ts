@@ -25,6 +25,53 @@ export const EDITING_CHORDS: Readonly<Record<string, EditingCommand>> = {
   "$mod+A": "select-all",
 };
 
+const NATIVE_PASTE_DEDUP_MS = 180;
+
+let nativePasteObserverInstalled = false;
+let platformPasteInFlight = false;
+let lastUnsolicitedPaste: { target: EventTarget | null; at: number } | undefined;
+let lastAcceptedPaste: { target: EventTarget | null; text: string; at: number } | undefined;
+
+function readClipboardPlainText(event: Event): string {
+  const clipboard = (event as ClipboardEvent).clipboardData;
+  if (!clipboard || typeof clipboard.getData !== "function") return "";
+  return clipboard.getData("text/plain") ?? "";
+}
+
+function isDuplicateMacPaste(event: Event, text: string, now: number): boolean {
+  if (!isMac() || !text || !lastAcceptedPaste) return false;
+  return (
+    lastAcceptedPaste.target === event.target &&
+    lastAcceptedPaste.text === text &&
+    now - lastAcceptedPaste.at < NATIVE_PASTE_DEDUP_MS
+  );
+}
+
+function handleDocumentPasteCapture(event: Event): void {
+  const now = performance.now();
+  const text = readClipboardPlainText(event);
+  if (isDuplicateMacPaste(event, text, now)) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    lastAcceptedPaste = undefined;
+    return;
+  }
+  if (text) {
+    lastAcceptedPaste = { target: event.target, text, at: now };
+  }
+  if (!platformPasteInFlight) {
+    lastUnsolicitedPaste = { target: event.target, at: now };
+  }
+}
+
+function ensureNativePasteObserver(): void {
+  if (nativePasteObserverInstalled || typeof document === "undefined") return;
+  nativePasteObserverInstalled = true;
+  document.addEventListener("paste", handleDocumentPasteCapture, { capture: true });
+}
+
+ensureNativePasteObserver();
+
 /**
  * macOS resolves the editing chords through the Application Menu, so the WebView never receives
  * them; the platform acts only when AppKit sends the action to the first responder.
@@ -35,5 +82,22 @@ export function editingChordsReachWebView(): boolean {
 
 export function performApplicationMenuEditing(command: EditingCommand): void | Promise<void> {
   if (editingChordsReachWebView()) return;
+  ensureNativePasteObserver();
+  if (command === "paste" && lastUnsolicitedPaste) {
+    const active = typeof document !== "undefined" ? document.activeElement : null;
+    const elapsed = performance.now() - lastUnsolicitedPaste.at;
+    if (elapsed < NATIVE_PASTE_DEDUP_MS && lastUnsolicitedPaste.target === active) {
+      lastUnsolicitedPaste = undefined;
+      return;
+    }
+  }
+  if (command === "paste") {
+    platformPasteInFlight = true;
+    return invokeCommand<boolean>("plugin:desktop|execute_editing_action", { command })
+      .then(() => undefined)
+      .finally(() => {
+        platformPasteInFlight = false;
+      });
+  }
   return invokeCommand<boolean>("plugin:desktop|execute_editing_action", { command }).then(() => undefined);
 }

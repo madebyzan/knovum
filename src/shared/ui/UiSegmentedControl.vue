@@ -49,7 +49,7 @@ function handleUpdate(value: unknown) {
         :is="option.icon"
         v-if="option.icon"
         :class="iconOnly ? 'size-3.5' : 'size-3'"
-        :stroke-width="1.65"
+        :stroke-width="1.55"
       />
       <span v-if="!iconOnly && option.label">{{ option.label }}</span>
     </ToggleGroupItem>

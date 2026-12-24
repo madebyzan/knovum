@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BookOpen, Info } from "@lucide/vue";
+import { BookOpen, Info, Share } from "@lucide/vue";
 import { ToolbarButton } from "reka-ui";
 import { useI18n } from "vue-i18n";
 
@@ -8,16 +8,17 @@ import type { ExportTarget } from "../../../assets/export/target";
 import type { NodeReaderAction } from "../../../reading/use-node-reader-action";
 import SpaceCanvasExportMenu from "./SpaceCanvasExportMenu.vue";
 
-/** How a node is read, inspected, or exported directly from its canvas action bar. */
+/** How a node is read, inspected, published, or exported directly from its canvas action bar. */
 withDefaults(
   defineProps<{
     exportTarget: ExportTarget | undefined;
     readerAction?: NodeReaderAction | undefined;
     showInfo?: boolean;
+    canPublish?: boolean;
   }>(),
-  { showInfo: true },
+  { showInfo: true, canPublish: false },
 );
-const emit = defineEmits<{ inspect: []; save: [format: string] }>();
+const emit = defineEmits<{ inspect: []; publish: []; save: [format: string] }>();
 const { t } = useI18n();
 </script>
 
@@ -32,6 +33,16 @@ const { t } = useI18n();
     <ToolbarButton v-else-if="showInfo" as-child>
       <UiIconButton :label="t('spaces.inspector.title')" tooltip @click="emit('inspect')">
         <Info class="size-4" :stroke-width="1.6" />
+      </UiIconButton>
+    </ToolbarButton>
+    <ToolbarButton v-if="canPublish" as-child>
+      <UiIconButton
+        :label="t('spaces.publishing.actionLabel')"
+        tooltip
+        data-testid="canvas-publish-trigger"
+        @click="emit('publish')"
+      >
+        <Share class="size-4" :stroke-width="1.6" />
       </UiIconButton>
     </ToolbarButton>
     <SpaceCanvasExportMenu :target="exportTarget" @save="emit('save', $event)" />

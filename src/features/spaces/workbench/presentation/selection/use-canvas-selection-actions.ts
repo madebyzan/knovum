@@ -82,6 +82,16 @@ export function useCanvasSelectionActions() {
     });
   }
 
+  const publishableNodeIds = computed(() =>
+    state.value.content.filter((node) => node.data.kind !== "credential").map((node) => node.id),
+  );
+  const canPublish = computed(() => publishableNodeIds.value.length > 0);
+
+  function publish() {
+    if (publishableNodeIds.value.length === 0) return;
+    dock.openPublish(publishableNodeIds.value);
+  }
+
   function connect() {
     const [source, target] = state.value.content.filter(isSpaceSemanticNode);
     if (source && target)
@@ -155,6 +165,7 @@ export function useCanvasSelectionActions() {
     align,
     autoLayout,
     ask,
+    canPublish,
     connect,
     createGroup: structureActions.createGroup,
     createSection: structureActions.createSection,
@@ -173,6 +184,7 @@ export function useCanvasSelectionActions() {
     moveLayer,
     open,
     parentTargets: reparentActions.targets,
+    publish,
     reparent: reparentActions.reparent,
     remove,
     resizeSection: structureActions.resizeSection,

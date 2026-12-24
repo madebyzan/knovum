@@ -1,4 +1,5 @@
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use tauri::{
     menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu, WINDOW_SUBMENU_ID},
@@ -11,6 +12,19 @@ use crate::preferences::LocalePreference;
 mod state;
 
 static INSTALLED_LOCALE: Mutex<Option<LocalePreference>> = Mutex::new(None);
+/// Wry's `WryWebViewParent::keyDown:` re-invokes `mainMenu().performKeyEquivalent:` when WKWebView
+/// bubbles an unhandled Cmd+V/C/X/A event, causing a single physical keypress to fire the custom
+/// menu item twice (often with the exact same `NSEvent.timestamp()`). Deduplicate identical
+/// non-repeatable editing menu chords by event timestamp and time window.
+#[derive(Clone, Copy)]
+struct LastEditingMenuFire {
+    command_id: &'static str,
+    event_timestamp: Option<f64>,
+    at: Instant,
+}
+
+static LAST_EDITING_MENU_FIRE: Mutex<Option<LastEditingMenuFire>> = Mutex::new(None);
+const EDITING_MENU_DEDUP_WINDOW: Duration = Duration::from_millis(200);
 
 const COMMAND_EVENT: &str = crate::foundation::tauri_events::COMMANDS_RUN;
 const CHECK_FOR_UPDATES_ID: &str = "application.check-for-updates";
@@ -188,9 +202,42 @@ pub fn set_workspace_state<R: Runtime>(
     state::write(app, state)
 }
 
+fn current_event_timestamp() -> Option<f64> {
+    let mtm = objc2::MainThreadMarker::new()?;
+    let event = objc2_app_kit::NSApplication::sharedApplication(mtm).currentEvent()?;
+    Some(event.timestamp())
+}
+
+fn is_duplicate_editing_chord(command_id: &str) -> bool {
+    let key = match command_id {
+        PASTE_ID => PASTE_ID,
+        CUT_ID => CUT_ID,
+        COPY_ID => COPY_ID,
+        SELECT_ALL_ID => SELECT_ALL_ID,
+        _ => return false,
+    };
+    let now = Instant::now();
+    let event_timestamp = current_event_timestamp();
+    if let Ok(mut guard) = LAST_EDITING_MENU_FIRE.lock() {
+        if let Some(prev) = *guard {
+            let same_event = event_timestamp.is_some() && prev.event_timestamp == event_timestamp;
+            let within_window = now.duration_since(prev.at) < EDITING_MENU_DEDUP_WINDOW;
+            if prev.command_id == key && (same_event || within_window) {
+                return true;
+            }
+        }
+        *guard = Some(LastEditingMenuFire {
+            command_id: key,
+            event_timestamp,
+            at: now,
+        });
+    }
+    false
+}
+
 pub fn handle_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     let command_id = event.id().as_ref();
-    if !COMMAND_IDS.contains(&command_id) {
+    if !COMMAND_IDS.contains(&command_id) || is_duplicate_editing_chord(command_id) {
         return;
     }
     let quick_capture_focused = app

@@ -114,9 +114,11 @@ const identity = computed(() =>
     />
     <SpaceCanvasSelectionMenu :actions="actions" arrange-on-bar />
     <SpaceCanvasNodeAccessActions
-      v-if="actions.exportTarget.value"
+      v-if="actions.exportTarget.value || actions.canPublish.value"
       :export-target="actions.exportTarget.value"
       :show-info="false"
+      :can-publish="actions.canPublish.value"
+      @publish="actions.publish"
       @save="actions.exportFormat"
     />
   </SpaceCanvasActionToolbar>

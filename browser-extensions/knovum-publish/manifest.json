@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Knovum Publish Companion",
+  "version": "1.0.0",
+  "description": "Prefill formatted Knovum knowledge posts and visual cards directly into your logged-in browser tabs. You always review and click Publish.",
+  "permissions": ["tabs", "scripting", "storage", "alarms", "clipboardWrite"],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "https://mp.weixin.qq.com/*",
+    "https://creator.xiaohongshu.com/*",
+    "https://zhuanlan.zhihu.com/*",
+    "https://juejin.cn/*",
+    "https://editor.csdn.net/*",
+    "https://x.com/*",
+    "https://twitter.com/*",
+    "https://www.linkedin.com/*",
+    "https://www.reddit.com/*",
+    "https://studio.youtube.com/*",
+    "https://www.youtube.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Knovum Publish Companion",
+    "default_popup": "popup.html"
+  }
+}

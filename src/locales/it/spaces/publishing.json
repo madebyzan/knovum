@@ -1,0 +1,179 @@
+{
+  "actionLabel": "Pubblica",
+  "title": "Studio di pubblicazione social",
+  "tabs": {
+    "studio": "Editor",
+    "history": "Cronologia"
+  },
+  "sources": {
+    "title": "Nodi sorgente",
+    "reorder": "Drag to reorder source node",
+    "privateWarning": "Local file or private source — included only when checked",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "ownNotes": "Note personali",
+    "quotes": "Citazioni",
+    "assets": "Immagini",
+    "citations": "Fonti",
+    "linkedEvidence": "Prove collegate",
+    "relatedNodes": "Aggiungi nodi collegati"
+  },
+  "destinations": {
+    "title": "Destinazioni",
+    "china": "Piattaforme Cina",
+    "international": "Piattaforme internazionali",
+    "addPlatform": "Aggiungi piattaforma"
+  },
+  "platforms": {
+    "wechatOfficial": "WeChat Official",
+    "xiaohongshu": "Xiaohongshu",
+    "zhihu": "Zhihu",
+    "juejin": "Juejin",
+    "csdn": "CSDN",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "reddit": "Reddit",
+    "youtube": "YouTube"
+  },
+  "ai": {
+    "tone": "Tono",
+    "length": "Lunghezza",
+    "language": "Lingua",
+    "audiencePlaceholder": "Target audience (optional)",
+    "includeCitations": "Includi fonti",
+    "instructionPlaceholder": "Extra guidance (e.g. start with a contrarian hook)",
+    "generateCurrent": "Scrivi con IA",
+    "generateAll": "Genera tutto ({count})",
+    "generating": "Generazione bozza…",
+    "tones": {
+      "insightful": "Insightful",
+      "conversational": "Conversational",
+      "analytical": "Analytical",
+      "storytelling": "Storytelling",
+      "technical": "Technical"
+    },
+    "lengths": {
+      "concise": "Concise",
+      "standard": "Standard",
+      "deep": "Deep dive"
+    }
+  },
+  "composer": {
+    "titleLabel": "Titolo",
+    "titlePlaceholder": "Enter a clear, platform-appropriate title",
+    "subredditLabel": "Subreddit (optional)",
+    "digestLabel": "Sommario",
+    "digestPlaceholder": "Short 1–2 sentence abstract",
+    "bodyLabel": "Contenuto",
+    "bodyPlaceholder": "Write or generate your platform-ready content…",
+    "tagsLabel": "Tag",
+    "tagPlaceholder": "Type a tag and press Enter",
+    "citationsHeading": "Fonti"
+  },
+  "cards": {
+    "title": "Visual Knowledge Cards",
+    "template": "Card Style",
+    "aspect": "Aspect Ratio",
+    "addSlide": "Add card",
+    "rendering": "Rendering…",
+    "renderAndStage": "Render PNGs",
+    "coverSlide": "Cover Card",
+    "newSlideHeading": "Key Point",
+    "headingPlaceholder": "Card headline",
+    "bulletsPlaceholder": "One bullet point per line",
+    "stagedReady": "{count} PNG card(s) rendered and ready to upload",
+    "templates": {
+      "minimalPaper": "Minimal Paper",
+      "editorialBold": "Editorial Bold",
+      "knowledgeGrid": "Knowledge Grid",
+      "darkSlate": "Dark Slate"
+    }
+  },
+  "thread": {
+    "title": "Thread Posts",
+    "autoSplit": "Auto-split",
+    "addPost": "Add post",
+    "placeholder": "Write this post in the thread…"
+  },
+  "constraints": {
+    "emptyContent": "Post content cannot be empty.",
+    "titleTooLong": "Title exceeds the platform limit ({actual}/{max} characters).",
+    "bodyTooLong": "Body exceeds the platform limit ({actual}/{max}).",
+    "threadSegmentTooLong": "Post #{index} exceeds the limit ({actual}/{max}).",
+    "tooManyTags": "Too many tags ({actual}/{max} recommended).",
+    "tooManyImages": "Too many images attached ({actual}/{max}).",
+    "imageTooLarge": "Image {name} exceeds the {maxMb} MB limit.",
+    "imageAspectMismatch": "Image {name} does not match recommended aspect ratios ({recommended}).",
+    "xiaohongshuNeedsImage": "Xiaohongshu requires at least one image or rendered card.",
+    "unsupportedTableFormatting": "Markdown tables may not render cleanly on this platform."
+  },
+  "preview": {
+    "title": "Anteprima piattaforma"
+  },
+  "actions": {
+    "copyFormatted": "Copia formattato",
+    "exportBundle": "Esporta pacchetto"
+  },
+  "delivery": {
+    "channelLabel": "Canale di invio",
+    "companionConnected": "Browser pronto",
+    "companionPairCta": "Associa browser",
+    "dispatching": "Invio al browser…",
+    "dispatchAction": "Open & Prefill · {platform}",
+    "humanFinalStepHint": "Knovum non clicca mai Pubblica in automatico — confermi sempre tu.",
+    "channels": {
+      "browserExtension": "My Browser (Companion Extension)",
+      "browserExtensionDesc": "Opens logged-in tabs in your own Chrome/Edge and prefills everything",
+      "builtinBrowser": "Browser laterale integrato",
+      "builtinBrowserDesc": "Apre le piattaforme nel pannello destro di Knovum mantenendo la sessione",
+      "clipboardAndOpen": "Copy Formatted & Open URL",
+      "clipboardAndOpenDesc": "Copies formatted HTML/text to clipboard and opens the compose page"
+    },
+    "fallbackClipboardAction": "Copy & Open · {platform}",
+    "companionFallbackHint": "Non collegato · copia e apri"
+  },
+  "statuses": {
+    "draft": "Draft",
+    "queued": "Queued for browser",
+    "openingBrowser": "Opening browser",
+    "waitingLogin": "Waiting for sign-in",
+    "fillingContent": "Filling formatted content",
+    "uploadingAssets": "Uploading images",
+    "readyToPublish": "Ready — click Publish",
+    "published": "Published",
+    "fallbackCopied": "Copied to clipboard",
+    "failed": "Failed",
+    "cancelled": "Cancelled"
+  },
+  "history": {
+    "title": "Cronologia e provenienza",
+    "description": "Every published draft retains links back to its Knovum source nodes.",
+    "empty": "Nessuna pubblicazione registrata in questo spazio.",
+    "openPost": "Apri post",
+    "urlPlaceholder": "Paste published post URL (optional)",
+    "markPublished": "Segna come pubblicato"
+  },
+  "toasts": {
+    "copied": "Contenuto formattato copiato",
+    "bundleExported": "Pacchetto di pubblicazione esportato",
+    "dispatched": "Opened {platform} — review and click Publish",
+    "markedPublished": "Segnato come pubblicato",
+    "dispatchedFallback": "Copied & opened {platform} — paste and publish"
+  },
+  "media": {
+    "addMedia": "Aggiungi foto / video",
+    "createCards": "Crea schede"
+  },
+  "browser": {
+    "tabTitle": "Browser",
+    "newTab": "Nuova scheda",
+    "forward": "Avanti",
+    "reload": "Ricarica",
+    "urlPlaceholder": "Cerca o inserisci URL",
+    "openPlatform": "Apri piattaforma",
+    "fillDraft": "Compila bozza",
+    "filledToast": "Bozza inserita — controlla e fai clic su Pubblica",
+    "openExternal": "Apri nel browser esterno",
+    "openAndFillAction": "Side Browser · {platform}"
+  }
+}

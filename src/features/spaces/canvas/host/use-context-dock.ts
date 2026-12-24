@@ -28,7 +28,12 @@ export function createContextDock(rightSidebar: WorkspaceRightSidebarController)
 
   function openAsk(scope?: ConversationScope, options: AskSidebarOptions = {}) {
     if (scope) store.requestAsk(scope, options);
+    store.rightSidebarMode = "chat";
     rightSidebar.open();
+  }
+
+  function openPublish(nodeIds: readonly string[]) {
+    store.publishTargetNodeIds = [...nodeIds];
   }
 
   function openSource(target: KnowledgePeekTarget, options: OpenSourceOptions = {}) {
@@ -43,6 +48,7 @@ export function createContextDock(rightSidebar: WorkspaceRightSidebarController)
     openNodeInfo,
     openKnowledgeHealth,
     openAsk,
+    openPublish,
     openSource,
     closeDock,
   };
