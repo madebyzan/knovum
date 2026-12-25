@@ -45,15 +45,10 @@ const titleLength = computed(() => props.draft.title.trim().length);
 const digestLength = computed(() => props.draft.digest.trim().length);
 const bodyLength = computed(() => measurePlatformTextLength(props.draft.bodyMarkdown, spec.value));
 
-const showMarkdownAssist = computed(
-  () =>
-    !spec.value.supportsThread &&
-    (spec.value.richFormat === "markdown" || spec.value.richFormat === "inline_html"),
-);
+const isMediaFirst = computed(() => props.draft.platformId === "xiaohongshu" || props.draft.platformId === "youtube");
+const showMarkdownAssist = computed(() => !spec.value.supportsThread && (spec.value.richFormat === "markdown" || spec.value.richFormat === "inline_html"));
 const hasOptionalMeta = computed(() => spec.value.supportsDigest || spec.value.maxTags > 0);
-const hasFilledMeta = computed(
-  () => props.draft.digest.trim().length > 0 || props.draft.tags.length > 0,
-);
+const hasFilledMeta = computed(() => props.draft.digest.trim().length > 0 || props.draft.tags.length > 0);
 const showExtras = computed(() => extrasOpen.value || hasFilledMeta.value);
 const showLinkedInFoldHint = computed(() => props.draft.platformId === "linkedin" && bodyLength.value > 210);
 
@@ -100,23 +95,6 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
 
 <template>
   <div class="mx-auto w-full max-w-2xl space-y-5">
-    <div v-if="spec.supportsTitle" class="flex items-baseline gap-3">
-      <input
-        :value="draft.title"
-        type="text"
-        class="min-w-0 flex-1 bg-transparent text-display font-semibold tracking-tight text-fg-primary placeholder:text-fg-tertiary/65 focus:outline-none"
-        :placeholder="t('spaces.publishing.composer.titlePlaceholder')"
-        @input="emit('updateField', { title: ($event.target as HTMLInputElement).value })"
-      />
-      <span
-        v-if="spec.maxTitleChars > 0 && titleLength >= spec.maxTitleChars * 0.8"
-        class="shrink-0 text-caption-sm tabular-nums transition-colors duration-120"
-        :class="titleLength > spec.maxTitleChars ? 'font-medium text-fg-danger' : 'text-fg-warning'"
-      >
-        {{ titleLength }}/{{ spec.maxTitleChars }}
-      </span>
-    </div>
-
     <div v-if="spec.supportsCards" class="flex items-center gap-5 border-b border-stroke-divider text-caption">
       <button
         type="button"
@@ -141,21 +119,6 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
       </button>
     </div>
 
-    <div v-if="spec.supportsSubreddit" class="flex items-center gap-2">
-      <div
-        class="inline-flex h-8 w-64 items-center overflow-hidden rounded-lg border border-stroke-divider bg-surface-muted/60 focus-within:border-stroke-focus/70"
-      >
-        <span class="px-2.5 text-caption font-semibold text-fg-secondary select-none">r/</span>
-        <input
-          :value="draft.subreddit.replace(/^r\//iu, '')"
-          type="text"
-          class="h-full min-w-0 flex-1 bg-transparent pr-2.5 text-caption text-fg-primary placeholder:text-fg-tertiary focus:outline-none"
-          :placeholder="t('spaces.publishing.composer.subredditPlaceholder')"
-          @input="emit('updateField', { subreddit: ($event.target as HTMLInputElement).value.replace(/^r\//iu, '') })"
-        />
-      </div>
-    </div>
-
     <Transition name="composer-mode" mode="out-in">
       <SpacePublishCardDeck
         v-if="spec.supportsCards && subMode === 'cards'"
@@ -174,7 +137,39 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
         @render-all="emit('renderCards')"
       />
 
-      <div v-else key="prose" class="space-y-4">
+      <div v-else key="prose" class="flex flex-col gap-5">
+        <div v-if="spec.supportsTitle" class="flex items-baseline gap-3">
+          <input
+            :value="draft.title"
+            type="text"
+            class="min-w-0 flex-1 bg-transparent text-display font-semibold tracking-tight text-fg-primary placeholder:text-fg-tertiary/65 focus:outline-none"
+            :placeholder="t('spaces.publishing.composer.titlePlaceholder')"
+            @input="emit('updateField', { title: ($event.target as HTMLInputElement).value })"
+          />
+          <span
+            v-if="spec.maxTitleChars > 0 && titleLength >= spec.maxTitleChars * 0.8"
+            class="shrink-0 text-caption-sm tabular-nums transition-colors duration-120"
+            :class="titleLength > spec.maxTitleChars ? 'font-medium text-fg-danger' : 'text-fg-warning'"
+          >
+            {{ titleLength }}/{{ spec.maxTitleChars }}
+          </span>
+        </div>
+
+        <div v-if="spec.supportsSubreddit" class="flex items-center gap-2">
+          <div
+            class="inline-flex h-8 w-64 items-center overflow-hidden rounded-lg border border-stroke-divider bg-surface-muted/60 focus-within:border-stroke-focus/70"
+          >
+            <span class="px-2.5 text-caption font-semibold text-fg-secondary select-none">r/</span>
+            <input
+              :value="draft.subreddit.replace(/^r\//iu, '')"
+              type="text"
+              class="h-full min-w-0 flex-1 bg-transparent pr-2.5 text-caption text-fg-primary placeholder:text-fg-tertiary focus:outline-none"
+              :placeholder="t('spaces.publishing.composer.subredditPlaceholder')"
+              @input="emit('updateField', { subreddit: ($event.target as HTMLInputElement).value.replace(/^r\//iu, '') })"
+            />
+          </div>
+        </div>
+
         <SpacePublishThreadEditor
           v-if="spec.supportsThread"
           :platform-id="draft.platformId"
@@ -221,6 +216,7 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
         </div>
 
         <SpacePublishMediaStage
+          :class="isMediaFirst ? 'order-first !border-t-0 !pt-0 pb-3 border-b border-stroke-divider/60' : ''"
           :assets="assets"
           :supports-cards="spec.supportsCards"
           :has-card-slides="draft.cardSlides.length > 0"
@@ -292,12 +288,12 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
 .composer-mode-enter-active,
 .composer-mode-leave-active {
   transition:
-    opacity 140ms var(--ease-standard),
-    transform 140ms var(--ease-standard);
+    opacity 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .composer-mode-enter-from,
 .composer-mode-leave-to {
   opacity: 0;
-  transform: translateY(3px);
+  transform: translateY(4px);
 }
 </style>

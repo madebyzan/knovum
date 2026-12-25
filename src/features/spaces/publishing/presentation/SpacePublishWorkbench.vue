@@ -8,12 +8,13 @@ import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import { useSpaceStore } from "../../session/space-store";
+import { SOCIAL_PLATFORM_CATALOG } from "../destinations/catalog";
 import type { PlatformDraftState } from "../draft-state";
 import { platformLabelKey } from "../publish-labels";
 import { setLatestPublishFillSnapshot } from "../use-publish-browser";
 import { usePublishWorkbench } from "../use-publish-workbench";
 import SpacePublishComposer from "./SpacePublishComposer.vue";
-import SpacePublishDeliveryFooter from "./SpacePublishDeliveryFooter.vue";
+import SpacePublishEditorBar from "./SpacePublishEditorBar.vue";
 import SpacePublishPreview from "./SpacePublishPreview.vue";
 import SpacePublishTopBar from "./SpacePublishTopBar.vue";
 
@@ -37,7 +38,6 @@ const activeCardSlideIndex = ref(0);
 const focusedThreadIndex = ref(0);
 
 const isNarrowViewport = computed(() => viewportWidth.value < 860);
-const browserOpen = computed(() => store.rightSidebarMode === "browser");
 const activePlatformHasErrors = computed(() =>
   wb.activeIssues.value.some((issue) => issue.severity === "error"),
 );
@@ -94,10 +94,9 @@ onMounted(() => {
       void handleCopyFormatted();
     },
   };
-  for (let i = 1; i <= 9; i++) {
-    keymap[`$mod+Digit${i}`] = (e) => {
-      const target = wb.selectedPlatforms.value[i - 1];
-      if (!target) return;
+  for (let i = 0; i < SOCIAL_PLATFORM_CATALOG.length; i++) {
+    const target = SOCIAL_PLATFORM_CATALOG[i]!.id;
+    keymap[`$mod+Digit${i + 1}`] = (e) => {
       e.preventDefault();
       wb.selectActivePlatform(target);
     };
@@ -218,69 +217,68 @@ async function handleDispatch() {
     <SpacePublishTopBar
       v-model:show-preview="showPreview"
       v-model:narrow-pane="narrowPane"
-      v-model:tone="wb.tone.value"
-      v-model:length="wb.length.value"
-      v-model:audience="wb.audience.value"
-      v-model:target-language="wb.targetLanguage.value"
-      v-model:include-citations="wb.includeCitations.value"
-      v-model:custom-instruction="wb.customInstruction.value"
+      v-model:channel="wb.dispatch.deliveryChannel.value"
       :selected-platforms="wb.selectedPlatforms.value"
       :active-platform="wb.activePlatform.value"
       :issue-counts="issueCountsByPlatform"
-      :sources="wb.sources.value"
-      :generating="wb.activeDraft.value.generating"
-      :stream-buffer="wb.activeDraft.value.streamBuffer"
-      :last-error="wb.activeDraft.value.lastError"
       :is-narrow-viewport="isNarrowViewport"
-      :browser-open="browserOpen"
+      :dispatching="wb.dispatch.dispatching.value"
+      :has-errors="activePlatformHasErrors"
+      :copied="copied"
       @back="emit('close')"
       @toggle-platform="wb.togglePlatform"
       @select-platform="wb.selectActivePlatform"
-      @reorder-source="wb.reorderSources"
-      @remove-source="wb.removeSourceNode"
-      @add-linked-source="(nodeId) => void wb.addSourceNodes([nodeId])"
-      @change-source-inclusion="wb.refreshUntouchedDrafts"
-      @toggle-browser="openSideBrowser(wb.activePlatform.value, false)"
-      @generate-current="handleGenerateCurrent"
-      @generate-all="handleGenerateAll"
-      @cancel-generation="wb.cancelGeneration(wb.activePlatform.value)"
+      @copy="void handleCopyFormatted()"
+      @export-bundle="void handleExportBundle()"
+      @dispatch="void handleDispatch()"
     />
 
     <div
       class="grid min-h-0 min-w-0 flex-1 overflow-hidden"
       :class="!isNarrowViewport && showPreview ? 'grid-cols-[minmax(380px,52%)_minmax(360px,48%)]' : 'grid-cols-1'"
     >
-      <div v-show="!isNarrowViewport || narrowPane === 'edit'" class="flex min-h-0 min-w-0 flex-col bg-surface-canvas">
-        <main class="min-h-0 flex-1 overflow-y-auto px-8 pt-6 pb-8">
-          <SpacePublishComposer
-            v-model:active-card-slide-index="activeCardSlideIndex"
-            v-model:focused-thread-index="focusedThreadIndex"
-            :draft="wb.activeDraft.value"
-            :assets="wb.activeAssets.value"
-            :picking-media="wb.pickingMedia.value"
-            :rendering-cards="wb.stagingCards.value"
-            @update-field="updateActiveDraft"
-            @add-tag="addTagToActive"
-            @remove-tag="removeTagFromActive"
-            @pick-media="void wb.pickLocalMediaFiles()"
-            @remove-asset="wb.removeDraftAsset"
-            @render-cards="void handleRenderCards()"
-          />
-        </main>
-        <SpacePublishDeliveryFooter
-          v-model:channel="wb.dispatch.deliveryChannel.value"
-          :platform-id="wb.activePlatform.value"
-          :dispatching="wb.dispatch.dispatching.value"
-          :has-errors="activePlatformHasErrors"
-          :copied="copied"
+      <main
+        v-show="!isNarrowViewport || narrowPane === 'edit'"
+        class="min-h-0 min-w-0 overflow-y-auto bg-surface-canvas px-8 pt-6 pb-12"
+      >
+        <SpacePublishEditorBar
+          v-model:tone="wb.tone.value"
+          v-model:length="wb.length.value"
+          v-model:audience="wb.audience.value"
+          v-model:target-language="wb.targetLanguage.value"
+          v-model:include-citations="wb.includeCitations.value"
+          v-model:custom-instruction="wb.customInstruction.value"
+          :sources="wb.sources.value"
           :issues="wb.activeIssues.value"
           :generating="wb.activeDraft.value.generating"
-          @copy="void handleCopyFormatted()"
-          @export-bundle="void handleExportBundle()"
-          @dispatch="void handleDispatch()"
+          :selected-count="wb.selectedPlatforms.value.length"
+          :stream-buffer="wb.activeDraft.value.streamBuffer"
+          :last-error="wb.activeDraft.value.lastError"
+          @reorder-source="wb.reorderSources"
+          @remove-source="wb.removeSourceNode"
+          @add-linked-source="(nodeId) => void wb.addSourceNodes([nodeId])"
+          @change-source-inclusion="wb.refreshUntouchedDrafts"
+          @generate-current="handleGenerateCurrent"
+          @generate-all="handleGenerateAll"
+          @cancel-generation="wb.cancelGeneration(wb.activePlatform.value)"
           @fix-with-ai="void handleFixWithAi($event)"
         />
-      </div>
+
+        <SpacePublishComposer
+          v-model:active-card-slide-index="activeCardSlideIndex"
+          v-model:focused-thread-index="focusedThreadIndex"
+          :draft="wb.activeDraft.value"
+          :assets="wb.activeAssets.value"
+          :picking-media="wb.pickingMedia.value"
+          :rendering-cards="wb.stagingCards.value"
+          @update-field="updateActiveDraft"
+          @add-tag="addTagToActive"
+          @remove-tag="removeTagFromActive"
+          @pick-media="void wb.pickLocalMediaFiles()"
+          @remove-asset="wb.removeDraftAsset"
+          @render-cards="void handleRenderCards()"
+        />
+      </main>
 
       <aside
         v-if="isNarrowViewport ? narrowPane === 'preview' : showPreview"

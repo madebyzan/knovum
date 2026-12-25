@@ -29,7 +29,7 @@ export function usePublishDispatch(options: {
   includeCitations: Ref<boolean>;
   citationsHeading: () => string;
 }) {
-  const deliveryChannel = ref<PublishDeliveryChannel>("builtin_browser");
+  const deliveryChannel = ref<PublishDeliveryChannel>("clipboard_and_open");
   const companion = ref<PublishCompanionSnapshot>({
     connected: false,
     lastHeartbeatAt: null,
