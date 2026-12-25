@@ -12,9 +12,9 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { toDesktopAssetUrl } from "../../../../../foundation/desktop/asset-url";
-import type { CardAspectRatio } from "../../../../../shared/contracts/generated/spaces/CardAspectRatio";
 import type { PublishDispatchPayload } from "../../../../../shared/contracts/generated/spaces/PublishDispatchPayload";
 import type { StagedPublishAsset } from "../../../../../shared/contracts/generated/spaces/StagedPublishAsset";
+import type { VisualCardAspectId } from "../../cards/card-templates";
 import { isVideoAsset } from "../../draft-state";
 import PreviewPhoneChrome from "./PreviewPhoneChrome.vue";
 
@@ -22,7 +22,7 @@ const props = defineProps<{
   payload: PublishDispatchPayload;
   assets: readonly StagedPublishAsset[];
   cardPreviews: readonly string[];
-  cardAspect: CardAspectRatio;
+  cardAspect: VisualCardAspectId;
 }>();
 
 const activeSlideIndex = defineModel<number>("activeSlideIndex", { required: true });
@@ -43,8 +43,8 @@ const safeIndex = computed(() =>
 const currentSlide = computed(() => carouselItems.value[safeIndex.value] ?? null);
 
 const aspectClass = computed(() => {
-  if (props.cardAspect === "ratio_4x5") return "aspect-[4/5]";
-  if (props.cardAspect === "ratio_16x9") return "aspect-video";
+  if (props.cardAspect === "4:5") return "aspect-[4/5]";
+  if (props.cardAspect === "16:9") return "aspect-video";
   return "aspect-[3/4]";
 });
 
@@ -98,7 +98,10 @@ function stepSlide(delta: number) {
           alt="Xiaohongshu slide"
           class="size-full object-cover"
         />
-        <div v-else class="flex size-full flex-col items-center justify-center gap-2 px-6 text-center text-fg-tertiary">
+        <div
+          v-else
+          class="flex size-full flex-col items-center justify-center gap-2 px-6 text-center text-fg-tertiary"
+        >
           <ImageOff class="size-7 opacity-45" :stroke-width="1.4" />
           <p class="text-caption">{{ t("spaces.publishing.validation.xiaohongshuNeedsImage") }}</p>
         </div>

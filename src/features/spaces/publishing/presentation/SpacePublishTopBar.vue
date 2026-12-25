@@ -5,11 +5,11 @@ import { useI18n } from "vue-i18n";
 
 import type { SocialPostLength } from "../../../../shared/contracts/generated/ai/SocialPostLength";
 import type { SocialPostTone } from "../../../../shared/contracts/generated/ai/SocialPostTone";
-import type { PublishSourceSummary } from "../../../../shared/contracts/generated/spaces/PublishSourceSummary";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiSegmentedControl, { type SegmentedOption } from "../../../../shared/ui/UiSegmentedControl.vue";
+import type { SourceInclusionState } from "../draft-state";
 import SpacePublishDestinations from "./SpacePublishDestinations.vue";
 import SpacePublishGenerationBar from "./SpacePublishGenerationBar.vue";
 import SpacePublishSources from "./SpacePublishSources.vue";
@@ -18,9 +18,7 @@ defineProps<{
   selectedPlatforms: readonly SocialPlatformId[];
   activePlatform: SocialPlatformId;
   issueCounts: Record<string, { errors: number; warnings: number }>;
-  sources: readonly PublishSourceSummary[];
-  includedSourceIds: readonly string[];
-  hasUnsourcedSelection: boolean;
+  sources: readonly SourceInclusionState[];
   generating: boolean;
   streamBuffer: string;
   lastError: string | null;
@@ -41,9 +39,10 @@ const emit = defineEmits<{
   back: [];
   togglePlatform: [platformId: SocialPlatformId];
   selectPlatform: [platformId: SocialPlatformId];
-  toggleSource: [nodeId: string];
-  selectAllSources: [];
-  clearSources: [];
+  reorderSource: [fromIndex: number, toIndex: number];
+  removeSource: [nodeId: string];
+  addLinkedSource: [nodeId: string];
+  changeSourceInclusion: [];
   toggleBrowser: [];
   generateCurrent: [];
   generateAll: [];
@@ -89,16 +88,15 @@ const narrowPaneOptions = computed<SegmentedOption<"edit" | "preview">[]>(() => 
             :title="t('spaces.publishing.sources.title')"
           >
             <Layers class="size-3.5" :stroke-width="1.55" />
-            <span class="tabular-nums">{{ includedSourceIds.length }}</span>
+            <span class="tabular-nums">{{ sources.length }}</span>
           </button>
         </template>
         <SpacePublishSources
           :sources="sources"
-          :included-ids="includedSourceIds"
-          :has-unsourced-selection="hasUnsourcedSelection"
-          @toggle="emit('toggleSource', $event)"
-          @select-all="emit('selectAllSources')"
-          @clear="emit('clearSources')"
+          @reorder="(from, to) => emit('reorderSource', from, to)"
+          @remove="emit('removeSource', $event)"
+          @add-linked="emit('addLinkedSource', $event)"
+          @change-inclusion="emit('changeSourceInclusion')"
         />
       </UiPopover>
 

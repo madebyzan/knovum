@@ -39,7 +39,7 @@ interface ThemeOption {
 
 const THEME_OPTIONS: readonly ThemeOption[] = [
   {
-    id: "editorial-clean",
+    id: "editorial-minimal",
     labelKey: "spaces.publishing.themes.editorialClean",
     hintKey: "spaces.publishing.themes.editorialCleanHint",
     swatch: "#2563EB",

@@ -16,6 +16,10 @@ export const PUBLISH_PLATFORM_LABEL_KEYS: Record<SocialPlatformId, string> = {
   youtube: "spaces.publishing.platforms.youtube",
 };
 
+export function platformLabelKey(platformId: SocialPlatformId): string {
+  return PUBLISH_PLATFORM_LABEL_KEYS[platformId];
+}
+
 export const PUBLISH_CARD_TEMPLATE_LABEL_KEYS: Record<VisualCardTemplateId, string> = {
   "minimal-paper": "spaces.publishing.cards.templates.minimalPaper",
   "editorial-bold": "spaces.publishing.cards.templates.editorialBold",
@@ -31,16 +35,18 @@ export const PUBLISH_ARTICLE_THEME_LABEL_KEYS: Record<RichArticleThemeId, string
 };
 
 export const PUBLISH_CONSTRAINT_LABEL_KEYS: Record<PublishConstraintIssue["code"], string> = {
-  "empty-content": "spaces.publishing.constraints.emptyContent",
-  "title-too-long": "spaces.publishing.constraints.titleTooLong",
-  "body-too-long": "spaces.publishing.constraints.bodyTooLong",
-  "thread-segment-too-long": "spaces.publishing.constraints.threadSegmentTooLong",
-  "too-many-tags": "spaces.publishing.constraints.tooManyTags",
-  "too-many-images": "spaces.publishing.constraints.tooManyImages",
-  "image-too-large": "spaces.publishing.constraints.imageTooLarge",
-  "image-aspect-mismatch": "spaces.publishing.constraints.imageAspectMismatch",
-  "xiaohongshu-needs-image": "spaces.publishing.constraints.xiaohongshuNeedsImage",
-  "unsupported-table-formatting": "spaces.publishing.constraints.unsupportedTableFormatting",
+  "empty-content": "spaces.publishing.validation.emptyContent",
+  "title-too-long": "spaces.publishing.validation.titleTooLong",
+  "digest-too-long": "spaces.publishing.validation.digestTooLong",
+  "body-too-long": "spaces.publishing.validation.bodyTooLong",
+  "thread-segment-too-long": "spaces.publishing.validation.threadSegmentTooLong",
+  "too-many-tags": "spaces.publishing.validation.tooManyTags",
+  "youtube-tags-too-long": "spaces.publishing.validation.youtubeTagsTooLong",
+  "too-many-images": "spaces.publishing.validation.tooManyImages",
+  "image-too-large": "spaces.publishing.validation.imageTooLarge",
+  "image-aspect-mismatch": "spaces.publishing.validation.imageAspectMismatch",
+  "xiaohongshu-needs-image": "spaces.publishing.validation.xiaohongshuNeedsImage",
+  "unsupported-table-formatting": "spaces.publishing.validation.unsupportedTableFormatting",
 };
 
 export const PUBLISH_STATUS_LABEL_KEYS: Record<PublishDispatchStatus, string> = {

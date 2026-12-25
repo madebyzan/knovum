@@ -18,7 +18,7 @@ import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiSelect, { type SelectOption } from "../../../../shared/ui/UiSelect.vue";
 import type { PublishConstraintIssue } from "../destinations/validation";
-import { platformLabelKey } from "../publish-labels";
+import { platformLabelKey, PUBLISH_CONSTRAINT_LABEL_KEYS } from "../publish-labels";
 import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
 
 const props = defineProps<{
@@ -34,7 +34,7 @@ const channel = defineModel<PublishDeliveryChannel>("channel", { required: true 
 
 const emit = defineEmits<{
   copy: [];
-  openFolder: [];
+  exportBundle: [];
   dispatch: [];
   fixWithAi: [instruction: string];
 }>();
@@ -47,38 +47,24 @@ const warningCount = computed(() => props.issues.filter((i) => i.severity === "w
 const primaryIssue = computed(() => props.issues[0] ?? null);
 
 const channelOptions = computed<SelectOption<PublishDeliveryChannel>[]>(() => [
-  { value: "in_app_browser", label: t("spaces.publishing.delivery.channels.inAppBrowser") },
-  { value: "chrome_extension", label: t("spaces.publishing.delivery.channels.chromeExtension") },
-  { value: "clipboard_handoff", label: t("spaces.publishing.delivery.channels.clipboardHandoff") },
+  { value: "builtin_browser", label: t("spaces.publishing.delivery.channels.builtinBrowser") },
+  { value: "browser_extension", label: t("spaces.publishing.delivery.channels.browserExtension") },
+  { value: "clipboard_and_open", label: t("spaces.publishing.delivery.channels.clipboardAndOpen") },
 ]);
 
 const primaryActionLabel = computed(() => {
   const platform = t(platformLabelKey(props.platformId));
-  if (channel.value === "in_app_browser") {
+  if (channel.value === "builtin_browser") {
     return t("spaces.publishing.delivery.openInApp", { platform });
   }
-  if (channel.value === "chrome_extension") {
+  if (channel.value === "browser_extension") {
     return t("spaces.publishing.delivery.sendToExtension", { platform });
   }
   return t("spaces.publishing.delivery.copyAndOpen", { platform });
 });
 
 function formatIssue(issue: PublishConstraintIssue): string {
-  const keyMap: Record<PublishConstraintIssue["code"], string> = {
-    "empty-content": "spaces.publishing.validation.emptyContent",
-    "title-too-long": "spaces.publishing.validation.titleTooLong",
-    "digest-too-long": "spaces.publishing.validation.digestTooLong",
-    "body-too-long": "spaces.publishing.validation.bodyTooLong",
-    "thread-segment-too-long": "spaces.publishing.validation.threadSegmentTooLong",
-    "too-many-tags": "spaces.publishing.validation.tooManyTags",
-    "youtube-tags-too-long": "spaces.publishing.validation.youtubeTagsTooLong",
-    "too-many-images": "spaces.publishing.validation.tooManyImages",
-    "image-too-large": "spaces.publishing.validation.imageTooLarge",
-    "image-aspect-mismatch": "spaces.publishing.validation.imageAspectMismatch",
-    "xiaohongshu-needs-image": "spaces.publishing.validation.xiaohongshuNeedsImage",
-    "unsupported-table-formatting": "spaces.publishing.validation.unsupportedTableFormatting",
-  };
-  return t(keyMap[issue.code], issue.params);
+  return t(PUBLISH_CONSTRAINT_LABEL_KEYS[issue.code], issue.params);
 }
 
 function triggerAiFix() {
@@ -89,9 +75,7 @@ function triggerAiFix() {
 </script>
 
 <template>
-  <footer
-    class="shrink-0 border-t border-stroke-divider bg-surface-panel/95 px-4 py-2.5 backdrop-blur-md"
-  >
+  <footer class="shrink-0 border-t border-stroke-divider bg-surface-panel/95 px-4 py-2.5 backdrop-blur-md">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1.5">
         <UiSelect
@@ -114,9 +98,9 @@ function triggerAiFix() {
 
         <UiIconButton
           size="sm"
-          :label="t('spaces.publishing.delivery.openMediaFolder')"
+          :label="t('spaces.publishing.actions.exportBundle')"
           tooltip
-          @click="emit('openFolder')"
+          @click="emit('exportBundle')"
         >
           <FolderOpen class="size-3.5" :stroke-width="1.55" />
         </UiIconButton>

@@ -3,18 +3,23 @@ import { ChevronLeft, ChevronRight, CopyPlus, Plus, Sparkles, Trash2 } from "@lu
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { CardAspectRatio } from "../../../../shared/contracts/generated/spaces/CardAspectRatio";
-import type { CardSlide } from "../../../../shared/contracts/generated/spaces/CardSlide";
-import type { CardTemplateId } from "../../../../shared/contracts/generated/spaces/CardTemplateId";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSegmentedControl, { type SegmentedOption } from "../../../../shared/ui/UiSegmentedControl.vue";
-import { CARD_TEMPLATES, buildDefaultSlidesFromMarkdown } from "../cards/card-templates";
+import {
+  buildInitialCardSlides,
+  getVisualCardTemplate,
+  VISUAL_CARD_TEMPLATES,
+  type VisualCardAspectId,
+  type VisualCardTemplateId,
+} from "../cards/card-templates";
+import type { ParsedCardSlideDraft } from "../formatting/thread-splitter";
+import { PUBLISH_CARD_TEMPLATE_LABEL_KEYS } from "../publish-labels";
 
 const props = defineProps<{
-  slides: readonly CardSlide[];
-  templateId: CardTemplateId;
-  aspect: CardAspectRatio;
+  slides: readonly ParsedCardSlideDraft[];
+  templateId: VisualCardTemplateId;
+  aspect: VisualCardAspectId;
   recommendedRatios?: readonly string[];
   title: string;
   bodyMarkdown: string;
@@ -24,9 +29,9 @@ const props = defineProps<{
 const activeIndex = defineModel<number>("activeIndex", { required: true });
 
 const emit = defineEmits<{
-  updateSlides: [slides: CardSlide[]];
-  updateTemplate: [templateId: CardTemplateId];
-  updateAspect: [aspect: CardAspectRatio];
+  updateSlides: [slides: ParsedCardSlideDraft[]];
+  updateTemplate: [templateId: VisualCardTemplateId];
+  updateAspect: [aspect: VisualCardAspectId];
   renderAll: [];
 }>();
 
@@ -53,32 +58,19 @@ watch(
 );
 
 const currentSlide = computed(() => props.slides[selectedIndex.value] ?? null);
+const activeTemplate = computed(() => getVisualCardTemplate(props.templateId));
 
-const aspectOptions = computed<SegmentedOption<CardAspectRatio>[]>(() => {
-  const all: SegmentedOption<CardAspectRatio>[] = [
-    { value: "ratio_3x4", label: "3:4" },
-    { value: "ratio_4x5", label: "4:5" },
-    { value: "ratio_16x9", label: "16:9" },
+const aspectOptions = computed<SegmentedOption<VisualCardAspectId>[]>(() => {
+  const all: SegmentedOption<VisualCardAspectId>[] = [
+    { value: "3:4", label: "3:4" },
+    { value: "4:5", label: "4:5" },
+    { value: "16:9", label: "16:9" },
   ];
   const rec = props.recommendedRatios;
   if (!rec || rec.length === 0) return all;
-  const filtered = all.filter((opt) => rec.includes(opt.label));
+  const filtered = all.filter((opt) => rec.includes(opt.value));
   return filtered.length > 0 ? filtered : all.slice(0, 2);
 });
-
-const TEMPLATE_SWATCHES: Record<CardTemplateId, { bg: string; fg: string; accent: string }> = {
-  minimal_editorial: { bg: "#FAF8F4", fg: "#1C1A17", accent: "#C85A32" },
-  warm_note: { bg: "#FFF7EB", fg: "#2C241B", accent: "#D97706" },
-  dark_tech: { bg: "#11141C", fg: "#F3F4F6", accent: "#60A5FA" },
-  magazine_bold: { bg: "#F4F5F7", fg: "#111111", accent: "#FF2442" },
-};
-
-const templateLabelMap: Record<CardTemplateId, string> = {
-  minimal_editorial: "spaces.publishing.cards.templates.minimalEditorial",
-  warm_note: "spaces.publishing.cards.templates.warmNote",
-  dark_tech: "spaces.publishing.cards.templates.darkTech",
-  magazine_bold: "spaces.publishing.cards.templates.magazineBold",
-};
 
 function selectSlide(idx: number) {
   selectedIndex.value = idx;
@@ -86,16 +78,18 @@ function selectSlide(idx: number) {
 }
 
 function autoBuildSlides() {
-  emit("updateSlides", buildDefaultSlidesFromMarkdown(props.title, props.bodyMarkdown));
+  emit(
+    "updateSlides",
+    buildInitialCardSlides(props.title, props.bodyMarkdown, t("spaces.publishing.cards.defaultFooter")),
+  );
   selectSlide(0);
 }
 
 function addSlide() {
-  const next: CardSlide[] = [
+  const next: ParsedCardSlideDraft[] = [
     ...props.slides,
     {
-      index: props.slides.length,
-      kind: props.slides.length === 0 ? "cover" : "point",
+      id: `card-${Date.now()}-${props.slides.length + 1}`,
       heading: "",
       bullets: [""],
       footer: t("spaces.publishing.cards.defaultFooter"),
@@ -108,11 +102,11 @@ function addSlide() {
 function duplicateSlide() {
   const cur = currentSlide.value;
   if (!cur) return;
-  const next = [
+  const next: ParsedCardSlideDraft[] = [
     ...props.slides.slice(0, selectedIndex.value + 1),
-    { ...cur, bullets: [...cur.bullets] },
+    { ...cur, id: `card-${Date.now()}-copy`, bullets: [...cur.bullets] },
     ...props.slides.slice(selectedIndex.value + 1),
-  ].map((s, idx) => ({ ...s, index: idx }));
+  ];
   emit("updateSlides", next);
   selectSlide(selectedIndex.value + 1);
 }
@@ -126,18 +120,21 @@ function moveSlide(delta: -1 | 1) {
   if (!moved || !swapped) return;
   next[selectedIndex.value] = swapped;
   next[target] = moved;
-  emit("updateSlides", next.map((s, idx) => ({ ...s, index: idx })));
+  emit("updateSlides", next);
   selectSlide(target);
 }
 
 function removeSlide(idx: number) {
-  const next = props.slides.filter((_, i) => i !== idx).map((s, i) => ({ ...s, index: i }));
+  const next = props.slides.filter((_, i) => i !== idx);
   emit("updateSlides", next);
   selectSlide(Math.max(0, Math.min(idx, next.length - 1)));
 }
 
-function updateCurrentSlide(patch: Partial<CardSlide>) {
-  emit("updateSlides", props.slides.map((s, i) => (i === selectedIndex.value ? { ...s, ...patch } : s)));
+function updateCurrentSlide(patch: Partial<ParsedCardSlideDraft>) {
+  emit(
+    "updateSlides",
+    props.slides.map((s, i) => (i === selectedIndex.value ? { ...s, ...patch } : s)),
+  );
 }
 </script>
 
@@ -146,7 +143,7 @@ function updateCurrentSlide(patch: Partial<CardSlide>) {
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1.5">
         <button
-          v-for="tpl in CARD_TEMPLATES"
+          v-for="tpl in VISUAL_CARD_TEMPLATES"
           :key="tpl.id"
           type="button"
           class="inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-caption transition-all duration-120"
@@ -159,9 +156,9 @@ function updateCurrentSlide(patch: Partial<CardSlide>) {
         >
           <span
             class="size-2.5 shrink-0 rounded-full ring-1 ring-black/10"
-            :style="{ backgroundColor: TEMPLATE_SWATCHES[tpl.id].accent }"
+            :style="{ backgroundColor: tpl.accentColor }"
           />
-          <span>{{ t(templateLabelMap[tpl.id]) }}</span>
+          <span>{{ t(PUBLISH_CARD_TEMPLATE_LABEL_KEYS[tpl.id]) }}</span>
         </button>
       </div>
 
@@ -199,10 +196,10 @@ function updateCurrentSlide(patch: Partial<CardSlide>) {
       <div class="flex items-center gap-2.5 overflow-x-auto px-1 py-2 scrollbar-none">
         <button
           v-for="(slide, idx) in slides"
-          :key="idx"
+          :key="slide.id"
           type="button"
           class="flex h-20 w-16 shrink-0 flex-col justify-between rounded-lg p-2 text-left transition-all duration-150 ease-standard"
-          :style="{ backgroundColor: TEMPLATE_SWATCHES[templateId].bg, color: TEMPLATE_SWATCHES[templateId].fg }"
+          :style="{ backgroundColor: activeTemplate.bgTop, color: activeTemplate.titleColor }"
           :class="
             selectedIndex === idx
               ? 'outline-2 outline-offset-2 outline-stroke-focus shadow-control'
@@ -210,7 +207,10 @@ function updateCurrentSlide(patch: Partial<CardSlide>) {
           "
           @click="selectSlide(idx)"
         >
-          <span class="text-[9px] font-semibold tracking-wider uppercase" :style="{ color: TEMPLATE_SWATCHES[templateId].accent }">
+          <span
+            class="text-[9px] font-semibold tracking-wider uppercase"
+            :style="{ color: activeTemplate.accentColor }"
+          >
             {{ String(idx + 1).padStart(2, "0") }}
           </span>
           <span class="line-clamp-3 text-[9.5px] leading-tight font-medium">
@@ -232,7 +232,7 @@ function updateCurrentSlide(patch: Partial<CardSlide>) {
         <div class="flex items-center justify-between gap-2">
           <span class="text-caption font-medium text-fg-secondary tabular-nums">
             {{ String(selectedIndex + 1).padStart(2, "0") }} / {{ String(slides.length).padStart(2, "0") }}
-            · {{ currentSlide.kind === "cover" ? t("spaces.publishing.cards.coverLabel") : t("spaces.publishing.cards.pointLabel") }}
+            · {{ selectedIndex === 0 ? t("spaces.publishing.cards.coverLabel") : t("spaces.publishing.cards.pointLabel") }}
           </span>
           <div class="flex items-center gap-0.5">
             <UiIconButton size="sm" :label="t('common.back')" :disabled="selectedIndex === 0" @click="moveSlide(-1)">
@@ -274,7 +274,11 @@ function updateCurrentSlide(patch: Partial<CardSlide>) {
             :placeholder="t('spaces.publishing.cards.footerPlaceholder')"
             @input="updateCurrentSlide({ footer: ($event.target as HTMLInputElement).value })"
           />
-          <button type="button" class="text-caption-sm text-fg-tertiary transition-colors hover:text-fg-primary" @click="autoBuildSlides">
+          <button
+            type="button"
+            class="text-caption-sm text-fg-tertiary transition-colors hover:text-fg-primary"
+            @click="autoBuildSlides"
+          >
             {{ t("spaces.publishing.cards.autoBuild") }}
           </button>
         </div>

@@ -2,15 +2,14 @@
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { CardAspectRatio } from "../../../../shared/contracts/generated/spaces/CardAspectRatio";
-import type { CardSlide } from "../../../../shared/contracts/generated/spaces/CardSlide";
-import type { CardTemplateId } from "../../../../shared/contracts/generated/spaces/CardTemplateId";
+import type { PublishThreadSegment } from "../../../../shared/contracts/generated/spaces/PublishThreadSegment";
 import type { StagedPublishAsset } from "../../../../shared/contracts/generated/spaces/StagedPublishAsset";
-import type { ThreadSegment } from "../../../../shared/contracts/generated/spaces/ThreadSegment";
+import type { VisualCardAspectId, VisualCardTemplateId } from "../cards/card-templates";
 import { getPlatformSpec } from "../destinations/catalog";
 import { measurePlatformTextLength } from "../destinations/destination-spec";
 import type { PlatformDraftState } from "../draft-state";
 import type { RichArticleThemeId } from "../formatting/themes";
+import type { ParsedCardSlideDraft } from "../formatting/thread-splitter";
 import SpacePublishCardDeck from "./SpacePublishCardDeck.vue";
 import SpacePublishMarkdownToolbar from "./SpacePublishMarkdownToolbar.vue";
 import SpacePublishMediaStage from "./SpacePublishMediaStage.vue";
@@ -46,7 +45,9 @@ const digestLength = computed(() => props.draft.digest.trim().length);
 const bodyLength = computed(() => measurePlatformTextLength(props.draft.bodyMarkdown, spec.value));
 
 const showMarkdownToolbar = computed(
-  () => !spec.value.supportsThread && (spec.value.richFormat === "markdown" || spec.value.richFormat === "inline_html"),
+  () =>
+    !spec.value.supportsThread &&
+    (spec.value.richFormat === "markdown" || spec.value.richFormat === "inline_html"),
 );
 const showThemePicker = computed(() => spec.value.richFormat === "inline_html");
 const showLinkedInFoldHint = computed(() => props.draft.platformId === "linkedin" && bodyLength.value > 210);
@@ -74,17 +75,20 @@ function syncTextareaHeight() {
   el.style.height = `${Math.max(176, el.scrollHeight)}px`;
 }
 
-watch(() => props.draft.platformId, () => {
-  subMode.value = "prose";
-  void nextTick(syncTextareaHeight);
-});
+watch(
+  () => props.draft.platformId,
+  () => {
+    subMode.value = "prose";
+    void nextTick(syncTextareaHeight);
+  },
+);
 watch(() => props.draft.bodyMarkdown, () => void nextTick(syncTextareaHeight), { immediate: true });
 watch(subMode, (mode) => {
   if (mode === "prose") void nextTick(syncTextareaHeight);
 });
 
-function updateSegments(threadSegments: ThreadSegment[]) {
-  emit("updateField", { threadSegments, bodyMarkdown: threadSegments.map((s) => s.text).join("\n\n") });
+function updateSegments(threadItems: PublishThreadSegment[]) {
+  emit("updateField", { threadItems, bodyMarkdown: threadItems.map((s) => s.text).join("\n\n") });
 }
 </script>
 
@@ -138,7 +142,9 @@ function updateSegments(threadSegments: ThreadSegment[]) {
     </div>
 
     <div v-if="spec.supportsSubreddit" class="flex items-center gap-2">
-      <div class="inline-flex h-8 w-64 items-center overflow-hidden rounded-lg border border-stroke-divider bg-surface-muted/60 focus-within:border-stroke-focus/70">
+      <div
+        class="inline-flex h-8 w-64 items-center overflow-hidden rounded-lg border border-stroke-divider bg-surface-muted/60 focus-within:border-stroke-focus/70"
+      >
         <span class="px-2.5 text-caption font-semibold text-fg-secondary select-none">r/</span>
         <input
           :value="draft.subreddit.replace(/^r\//iu, '')"
@@ -162,9 +168,9 @@ function updateSegments(threadSegments: ThreadSegment[]) {
         :title="draft.title"
         :body-markdown="draft.bodyMarkdown"
         :rendering="renderingCards"
-        @update-slides="(cardSlides: CardSlide[]) => emit('updateField', { cardSlides })"
-        @update-template="(cardTemplateId: CardTemplateId) => emit('updateField', { cardTemplateId })"
-        @update-aspect="(cardAspect: CardAspectRatio) => emit('updateField', { cardAspect })"
+        @update-slides="(cardSlides: ParsedCardSlideDraft[]) => emit('updateField', { cardSlides })"
+        @update-template="(cardTemplateId: VisualCardTemplateId) => emit('updateField', { cardTemplateId })"
+        @update-aspect="(cardAspect: VisualCardAspectId) => emit('updateField', { cardAspect })"
         @render-all="emit('renderCards')"
       />
 
@@ -182,7 +188,7 @@ function updateSegments(threadSegments: ThreadSegment[]) {
         <SpacePublishThreadEditor
           v-if="spec.supportsThread"
           :platform-id="draft.platformId"
-          :segments="draft.threadSegments"
+          :segments="draft.threadItems"
           :body-markdown="draft.bodyMarkdown"
           :focused-index="focusedThreadIndex"
           @update-segments="updateSegments"
@@ -236,7 +242,9 @@ function updateSegments(threadSegments: ThreadSegment[]) {
           class="space-y-1.5 rounded-panel border border-stroke-divider/60 bg-surface-muted/50 px-3.5 py-2.5 transition-colors duration-150 focus-within:border-stroke-focus/70"
         >
           <div class="flex items-center justify-between gap-2">
-            <span class="text-caption-sm font-medium text-fg-tertiary">{{ t("spaces.publishing.composer.digest") }}</span>
+            <span class="text-caption-sm font-medium text-fg-tertiary">
+              {{ t("spaces.publishing.composer.digest") }}
+            </span>
             <span
               v-if="spec.maxDigestChars > 0"
               class="text-caption-sm tabular-nums"

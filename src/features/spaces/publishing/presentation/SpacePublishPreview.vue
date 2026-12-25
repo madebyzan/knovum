@@ -3,14 +3,13 @@ import { Download, Monitor, Smartphone } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { CardAspectRatio } from "../../../../shared/contracts/generated/spaces/CardAspectRatio";
-import type { CardSlide } from "../../../../shared/contracts/generated/spaces/CardSlide";
-import type { CardTemplateId } from "../../../../shared/contracts/generated/spaces/CardTemplateId";
 import type { PublishDispatchPayload } from "../../../../shared/contracts/generated/spaces/PublishDispatchPayload";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { StagedPublishAsset } from "../../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import UiSegmentedControl, { type SegmentedOption } from "../../../../shared/ui/UiSegmentedControl.vue";
 import { renderCardSlideToPng } from "../cards/card-renderer";
+import type { VisualCardAspectId, VisualCardTemplateId } from "../cards/card-templates";
+import type { ParsedCardSlideDraft } from "../formatting/thread-splitter";
 import { platformLabelKey } from "../publish-labels";
 import PreviewLinkedinReddit from "./previews/PreviewLinkedinReddit.vue";
 import PreviewTechArticle from "./previews/PreviewTechArticle.vue";
@@ -25,9 +24,9 @@ const props = defineProps<{
   platformId: SocialPlatformId;
   payload: PublishDispatchPayload;
   assets: readonly StagedPublishAsset[];
-  cardSlides: readonly CardSlide[];
-  cardTemplateId: CardTemplateId;
-  cardAspect: CardAspectRatio;
+  cardSlides: readonly ParsedCardSlideDraft[];
+  cardTemplateId: VisualCardTemplateId;
+  cardAspect: VisualCardAspectId;
 }>();
 
 const activeSlideIndex = defineModel<number>("activeSlideIndex", { required: true });
@@ -58,12 +57,9 @@ watch(
   { immediate: true },
 );
 
-let renderSeq = 0;
-
 watch(
   [() => props.platformId, () => props.cardSlides, () => props.cardTemplateId, () => props.cardAspect],
-  async ([platformId, slides, templateId, aspect]) => {
-    const seq = ++renderSeq;
+  ([platformId, slides, templateId, aspect]) => {
     if (platformId !== "xiaohongshu" || slides.length === 0) {
       cardPreviews.value = [];
       return;
@@ -72,9 +68,14 @@ watch(
     for (let i = 0; i < slides.length; i++) {
       const slide = slides[i];
       if (!slide) continue;
-      const rendered = await renderCardSlideToPng(slide, templateId, aspect, i, slides.length);
-      if (seq !== renderSeq) return;
-      urls.push(rendered.dataUrl);
+      const rendered = renderCardSlideToPng({
+        slide,
+        templateId,
+        aspect,
+        index: i,
+        total: slides.length,
+      });
+      if (rendered) urls.push(rendered.dataUrl);
     }
     cardPreviews.value = urls;
   },

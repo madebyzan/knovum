@@ -3,21 +3,21 @@ import { Plus, Scissors, Trash2 } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { PublishThreadSegment } from "../../../../shared/contracts/generated/spaces/PublishThreadSegment";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
-import type { ThreadSegment } from "../../../../shared/contracts/generated/spaces/ThreadSegment";
 import { getPlatformSpec } from "../destinations/catalog";
 import { measurePlatformTextLength } from "../destinations/destination-spec";
-import { splitIntoThread } from "../formatting/thread-splitter";
+import { splitIntoThreadSegments } from "../formatting/thread-splitter";
 
 const props = defineProps<{
   platformId: SocialPlatformId;
-  segments: readonly ThreadSegment[];
+  segments: readonly PublishThreadSegment[];
   bodyMarkdown: string;
   focusedIndex: number;
 }>();
 
 const emit = defineEmits<{
-  updateSegments: [segments: ThreadSegment[]];
+  updateSegments: [segments: PublishThreadSegment[]];
   focusSegment: [index: number];
 }>();
 
@@ -26,8 +26,10 @@ const spec = computed(() => getPlatformSpec(props.platformId));
 const RING_RADIUS = 8;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-const displaySegments = computed<ThreadSegment[]>(() =>
-  props.segments.length > 0 ? [...props.segments] : [{ index: 0, text: props.bodyMarkdown }],
+const displaySegments = computed<PublishThreadSegment[]>(() =>
+  props.segments.length > 0
+    ? [...props.segments]
+    : [{ id: "seg-1", text: props.bodyMarkdown, assetIds: [] }],
 );
 
 function segmentLength(text: string): number {
@@ -54,20 +56,21 @@ function updateText(idx: number, text: string) {
 
 function autoSplit() {
   const joined = displaySegments.value.map((seg) => seg.text).join("\n\n");
-  emit("updateSegments", splitIntoThread(joined, spec.value));
+  emit("updateSegments", splitIntoThreadSegments(joined, { maxWeightedChars: spec.value.maxBodyChars }));
 }
 
 function addSegment() {
-  const next = [...displaySegments.value, { index: displaySegments.value.length, text: "" }];
+  const next: PublishThreadSegment[] = [
+    ...displaySegments.value,
+    { id: `seg-${Date.now()}-${displaySegments.value.length + 1}`, text: "", assetIds: [] },
+  ];
   emit("updateSegments", next);
   emit("focusSegment", next.length - 1);
 }
 
 function removeSegment(idx: number) {
   if (displaySegments.value.length <= 1) return;
-  const next = displaySegments.value
-    .filter((_, i) => i !== idx)
-    .map((seg, i) => ({ ...seg, index: i }));
+  const next = displaySegments.value.filter((_, i) => i !== idx);
   emit("updateSegments", next);
   emit("focusSegment", Math.max(0, idx - 1));
 }
@@ -98,7 +101,7 @@ function removeSegment(idx: number) {
     <TransitionGroup name="thread-item" tag="div" class="space-y-1">
       <div
         v-for="(seg, idx) in displaySegments"
-        :key="idx"
+        :key="seg.id"
         class="group relative flex gap-3.5 rounded-xl px-2 py-2.5 transition-colors duration-150"
         :class="focusedIndex === idx ? 'bg-surface-muted/55' : 'hover:bg-surface-muted/30'"
         @click="emit('focusSegment', idx)"
