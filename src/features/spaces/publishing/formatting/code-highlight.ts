@@ -1,12 +1,12 @@
 import type { RichArticleTheme } from "./themes";
 
 const TOKEN_COLORS = {
-  comment: "#6E7681",
-  string: "#A5D6FF",
-  number: "#79C0FF",
-  keyword: "#FF7B72",
-  type: "#FFA657",
-  func: "#D2A8FF",
+  comment: "#7F7A72",
+  string: "#A8C686",
+  number: "#E09F67",
+  keyword: "#E06C58",
+  type: "#E5C07B",
+  func: "#8AB4D8",
 } as const;
 
 const KEYWORDS = new Set([
@@ -138,14 +138,10 @@ export function highlightCodeInline(code: string): string {
   return result;
 }
 
-const MAC_DOTS = [
-  "#FF5F56",
-  "#FFBD2E",
-  "#27C93F",
-]
+const MAC_DOTS = ["#E06C58", "#D9A84E", "#75A86E"]
   .map(
     (color) =>
-      `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${color};margin-right:6px;vertical-align:middle;"></span>`,
+      `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${color};margin-right:6px;vertical-align:middle;opacity:0.88;"></span>`,
   )
   .join("");
 

@@ -14,19 +14,15 @@ const LATIN_CJK_RE = new RegExp(`([A-Za-z0-9])([${CJK_CLASS}])`, "gu");
 const FILE_ALT_RE = /\.(?:png|jpe?g|webp|gif|svg|avif)$/iu;
 
 function escapeHtml(raw: string): string {
-  return raw
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+  return raw.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
 function addOpticalCjkSpacing(text: string): string {
   return text.replace(CJK_LATIN_RE, "$1 $2").replace(LATIN_CJK_RE, "$1 $2");
 }
 
-function preprocessMarkdown(markdown: string): string {
-  return markdown.replace(/^:::gallery[^\n]*\n/gmu, "").replace(/^:::\s*$/gmu, "");
+function padTwo(num: number): string {
+  return String(num).padStart(2, "0");
 }
 
 function buildAssetUrlLookup(assets: readonly StagedPublishAsset[]): Map<string, string> {
@@ -42,11 +38,12 @@ function buildAssetUrlLookup(assets: readonly StagedPublishAsset[]): Map<string,
 function createMarkdownRenderer(theme: RichArticleTheme, assets: readonly StagedPublishAsset[]): MarkdownIt {
   const md = new MarkdownIt({ html: false, linkify: true, breaks: true, typographer: true });
   const assetLookup = buildAssetUrlLookup(assets);
+  let figureIndex = 0;
 
-  md.renderer.rules.fence = (tokens, idx) =>
-    renderCodeWindowHtml(tokens[idx]!.content, tokens[idx]!.info || "", theme);
+  md.renderer.rules.fence = (tokens, idx) => renderCodeWindowHtml(tokens[idx]!.content, tokens[idx]!.info || "", theme);
   md.renderer.rules.code_block = (tokens, idx) => renderCodeWindowHtml(tokens[idx]!.content, "", theme);
-  md.renderer.rules.hr = () => `<section style="${theme.hrDividerStyle}">· · ·</section>`;
+  md.renderer.rules.hr = () =>
+    `<section style="${theme.hrWrapStyle}"><span style="${theme.hrLineStyle}"></span><span style="${theme.hrGlyphStyle}">✦</span><span style="${theme.hrLineStyle}"></span></section>`;
 
   md.renderer.rules.image = (tokens, idx) => {
     const token = tokens[idx]!;
@@ -56,9 +53,9 @@ function createMarkdownRenderer(theme: RichArticleTheme, assets: readonly Staged
     const dataAttr = assetId ? ` data-knovum-asset-id="${escapeHtml(assetId)}"` : "";
     const captionHtml =
       alt.length > 0 && !FILE_ALT_RE.test(alt)
-        ? `<figcaption style="${theme.figcaptionStyle}">${escapeHtml(addOpticalCjkSpacing(alt))}</figcaption>`
+        ? `<figcaption style="${theme.figcaptionStyle}"><span style="${theme.figIndexStyle}">FIG.${padTwo(++figureIndex)}</span>${escapeHtml(addOpticalCjkSpacing(alt))}</figcaption>`
         : "";
-    return `<figure style="${theme.figureStyle}"><img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}"${dataAttr} style="${theme.imgStyle}" />${captionHtml}</figure>`;
+    return `<figure style="${theme.figureStyle}"><section style="${theme.imgFrameStyle}"><img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}"${dataAttr} style="${theme.imgStyle}" /></section>${captionHtml}</figure>`;
   };
   return md;
 }
@@ -70,7 +67,7 @@ function transformCalloutBlockquotes(html: string, theme: RichArticleTheme): str
       const kind = rawKind.toUpperCase() as CalloutKind;
       if (!CALLOUT_KINDS.has(kind)) return _full;
       const style = theme.callouts[kind];
-      return `<section style="${style.containerStyle}"><p style="${style.titleStyle}">${style.label}</p><p style="margin:0;">${innerHtml}</section>`;
+      return `<section style="${style.containerStyle}"><p style="${style.titleStyle}">${style.tag} · ${style.label}</p><p style="margin:0;">${innerHtml}</section>`;
     },
   );
 }
@@ -87,7 +84,6 @@ function extractInlineLinksToFootnotes(
 ): { html: string; footnotes: FootnoteEntry[] } {
   const footnotes: FootnoteEntry[] = [];
   const urlIndexMap = new Map<string, number>();
-
   const register = (label: string, url: string | null): number => {
     if (url && urlIndexMap.has(url)) return urlIndexMap.get(url)!;
     const idx = footnotes.length + 1;
@@ -95,7 +91,6 @@ function extractInlineLinksToFootnotes(
     if (url) urlIndexMap.set(url, idx);
     return idx;
   };
-
   const rewritten = html.replace(
     /<a\s+[^>]*href="(https?:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/giu,
     (_full, url: string, innerHtml: string) => {
@@ -104,9 +99,21 @@ function extractInlineLinksToFootnotes(
       return `<span style="${theme.linkTextStyle}">${innerHtml}</span><sup style="${theme.footnoteSupStyle}">[${idx}]</sup>`;
     },
   );
-
   for (const cite of citations) register(cite.label, cite.url);
   return { html: rewritten, footnotes };
+}
+
+function applyEditorialLists(html: string, theme: RichArticleTheme): string {
+  const styledUl = html.replace(
+    /<ul>([\s\S]*?)<\/ul>/gu,
+    (_m, inner: string) =>
+      `<ul style="${theme.ulStyle}">${inner.replace(/<li>/gu, `<li style="${theme.liStyle}"><span style="${theme.ulBulletStyle}">▪</span>`)}</ul>`,
+  );
+  return styledUl.replace(/<ol>([\s\S]*?)<\/ol>/gu, (_m, inner: string) => {
+    let idx = 0;
+    const items = inner.replace(/<li>/gu, () => `<li style="${theme.liStyle}"><span style="${theme.olNumStyle}">${padTwo(++idx)}.</span>`);
+    return `<ol style="${theme.olStyle}">${items}</ol>`;
+  });
 }
 
 function applyZebraTables(html: string, theme: RichArticleTheme): string {
@@ -126,50 +133,40 @@ function applyZebraTables(html: string, theme: RichArticleTheme): string {
 }
 
 function applyEditorialTagStyles(html: string, theme: RichArticleTheme): string {
-  const withHeadings = html
-    .replace(
-      /<h2>([\s\S]*?)<\/h2>/gu,
-      (_m, inner: string) =>
-        `<h2 style="${theme.h2Style}"><span>${inner}</span><span style="${theme.h2RuleTrackStyle}"><span style="${theme.h2RuleAccentStyle}"></span></span></h2>`,
-    )
-    .replace(
-      /<h3>([\s\S]*?)<\/h3>/gu,
-      (_m, inner: string) => `<h3 style="${theme.h3Style}"><span style="${theme.h3AccentStyle}"></span>${inner}</h3>`,
-    );
-  return applyZebraTables(withHeadings, theme)
-    .replaceAll("<h1>", `<h1 style="${theme.h1Style}">`)
+  let chapterIndex = 0;
+  return applyEditorialLists(applyZebraTables(html, theme), theme)
+    .replace(/<h1>([\s\S]*?)<\/h1>/gu, (_m, inner: string) => `<h1 style="${theme.h1Style}">${inner}</h1><span style="${theme.h1RuleStyle}"></span>`)
+    .replace(/<h2>([\s\S]*?)<\/h2>/gu, (_m, inner: string) => `<section style="${theme.h2WrapStyle}"><span style="${theme.h2IndexStyle}">${padTwo(++chapterIndex)}</span><h2 style="${theme.h2TitleStyle}">${inner}</h2><span style="${theme.h2HairlineStyle}"></span></section>`)
+    .replace(/<h3>([\s\S]*?)<\/h3>/gu, (_m, inner: string) => `<h3 style="${theme.h3Style}"><span style="${theme.h3DiamondStyle}">◆</span>${inner}</h3>`)
+    .replace(/<blockquote>([\s\S]*?)<\/blockquote>/gu, (_m, inner: string) => `<blockquote style="${theme.blockquoteStyle}"><span style="${theme.blockquoteMarkStyle}">“</span>${inner}</blockquote>`)
     .replaceAll("<p>", `<p style="${theme.pStyle}">`)
     .replaceAll("<strong>", `<strong style="${theme.strongStyle}">`)
     .replaceAll("<em>", `<em style="${theme.emStyle}">`)
-    .replaceAll("<blockquote>", `<blockquote style="${theme.blockquoteStyle}">`)
-    .replaceAll("<ul>", `<ul style="${theme.listStyle}">`)
-    .replaceAll("<ol>", `<ol style="${theme.listStyle}">`)
-    .replaceAll("<li>", `<li style="${theme.liStyle}">`)
     .replaceAll("<code>", `<code style="${theme.codeInlineStyle}">`)
     .replace(/<p style="[^"]*">(<figure\b[\s\S]*?<\/figure>)<\/p>/gu, "$1");
 }
 
-function applyOpticalSpacingOutsideCode(html: string): string {
+function applyEditorialTextPolish(html: string, theme: RichArticleTheme): string {
   return html
     .split(/(<pre\b[\s\S]*?<\/pre>|<code\b[\s\S]*?<\/code>|<[^>]+>)/gu)
-    .map((segment) => (segment.startsWith("<") ? segment : addOpticalCjkSpacing(segment)))
+    .map((segment) =>
+      segment.startsWith("<")
+        ? segment
+        : addOpticalCjkSpacing(segment).replace(/==([^=\n]+)==/gu, `<span style="${theme.markStyle}">$1</span>`),
+    )
     .join("");
 }
 
-function buildFootnotesHtml(
-  footnotes: readonly FootnoteEntry[],
-  theme: RichArticleTheme,
-  headingLabel: string,
-): string {
+function buildFootnotesHtml(footnotes: readonly FootnoteEntry[], theme: RichArticleTheme, headingLabel: string): string {
   if (footnotes.length === 0) return "";
   const items = footnotes
     .map((item, idx) => {
       const label = escapeHtml(addOpticalCjkSpacing(item.label));
       const urlHtml = item.url ? `<span style="${theme.footerUrlStyle}">${escapeHtml(item.url)}</span>` : "";
-      return `<p style="${theme.footerItemStyle}"><strong>[${idx + 1}]</strong> ${label}${urlHtml}</p>`;
+      return `<p style="${theme.footerItemStyle}"><span style="${theme.footerBadgeStyle}">[${padTwo(idx + 1)}]</span>${label}${urlHtml}</p>`;
     })
     .join("");
-  return `<section style="${theme.footerStyle}"><p style="${theme.footerHeadingStyle}">${escapeHtml(headingLabel)}</p>${items}</section>`;
+  return `<section style="${theme.footerStyle}"><p style="${theme.footerEyebrowStyle}">REFERENCES</p><p style="${theme.footerHeadingStyle}">${escapeHtml(headingLabel)}</p>${items}</section>`;
 }
 
 export function appendMarkdownCitations(
@@ -193,14 +190,10 @@ export function renderStyledPublishHtml(options: {
 }): string {
   const theme = getRichArticleTheme();
   const md = createMarkdownRenderer(theme, options.assets ?? []);
-  const rawHtml = md.render(preprocessMarkdown(options.markdown || ""));
-  const withCallouts = transformCalloutBlockquotes(rawHtml, theme);
-  const { html: withFootnotes, footnotes } = extractInlineLinksToFootnotes(
-    withCallouts,
-    options.citations ?? [],
-    theme,
-  );
-  const styledBody = applyOpticalSpacingOutsideCode(applyEditorialTagStyles(withFootnotes, theme));
+  const cleaned = (options.markdown || "").replace(/^:::gallery[^\n]*\n/gmu, "").replace(/^:::\s*$/gmu, "");
+  const withCallouts = transformCalloutBlockquotes(md.render(cleaned), theme);
+  const { html: withFootnotes, footnotes } = extractInlineLinksToFootnotes(withCallouts, options.citations ?? [], theme);
+  const styledBody = applyEditorialTextPolish(applyEditorialTagStyles(withFootnotes, theme), theme);
   const footer = buildFootnotesHtml(footnotes, theme, options.citationsHeading ?? "References");
   const safeInner = DOMPurify.sanitize(`${styledBody}${footer}`, {
     ADD_ATTR: ["style", "target", "rel", "data-knovum-asset-id"],
@@ -214,19 +207,11 @@ function normalizeMarkdownTableLine(line: string): string | null {
   if (!trimmed.includes("|")) return line;
   if (/^\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?$/u.test(trimmed)) return null;
   if (!/^\|.*\|$/u.test(trimmed)) return line;
-  const cells = trimmed
-    .replace(/^\|/u, "")
-    .replace(/\|$/u, "")
-    .split("|")
-    .map((cell) => cell.trim())
-    .filter(Boolean);
+  const cells = trimmed.replace(/^\|/u, "").replace(/\|$/u, "").split("|").map((c) => c.trim()).filter(Boolean);
   return cells.length > 0 ? cells.join(" · ") : null;
 }
 
-export function markdownToCleanPlainText(
-  markdown: string,
-  citations: readonly PublishSourceCitation[] = [],
-): string {
+export function markdownToCleanPlainText(markdown: string, citations: readonly PublishSourceCitation[] = []): string {
   const normalizedLines = markdown
     .replace(/```[^\n]*\n([\s\S]*?)```/gu, "$1")
     .replace(/^:::gallery[^\n]*\n/gmu, "")
@@ -241,7 +226,7 @@ export function markdownToCleanPlainText(
 
   let text = normalizedLines
     .replace(/^#{1,6}\s+/gmu, "")
-    .replace(/(\*\*|__)(.*?)\1/gu, "$2")
+    .replace(/(\*\*|__|==)(.*?)\1/gu, "$2")
     .replace(/(\*|_)(.*?)\1/gu, "$2")
     .replace(/`([^`]+)`/gu, "$1")
     .replace(/^>\s?/gmu, "")
@@ -250,9 +235,7 @@ export function markdownToCleanPlainText(
 
   if (citations.length > 0) {
     const refs = citations
-      .map((cite, idx) =>
-        cite.url ? `[${idx + 1}] ${cite.label}: ${cite.url}` : `[${idx + 1}] ${cite.label}`,
-      )
+      .map((cite, idx) => (cite.url ? `[${idx + 1}] ${cite.label}: ${cite.url}` : `[${idx + 1}] ${cite.label}`))
       .join("\n");
     text = text ? `${text}\n\n${refs}` : refs;
   }

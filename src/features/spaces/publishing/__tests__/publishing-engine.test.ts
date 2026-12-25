@@ -59,12 +59,12 @@ describe("social publishing catalog & weighted length", () => {
 });
 
 describe("rich HTML formatting & sanitization", () => {
-  it("renders Knovum Editorial WeChat HTML with syntax-highlighted code, callouts, footnotes, and CJK spacing", () => {
+  it("renders Knovum Monograph HTML with numbered chapters, highlights, callouts, footnotes, and syntax code", () => {
     const html = renderStyledPublishHtml({
       markdown: [
         "## 核心架构设计",
         "",
-        "支持Knovum100%本地运行，参考[官方文档](https://knovum.app/docs)与 `code` <script>alert(1)</script>。",
+        "支持Knovum100%本地运行，==重点结论==见[官方文档](https://knovum.app/docs)与 `code` <script>alert(1)</script>。",
         "",
         "> [!TIP]",
         "> 粘贴到公众号时外链会自动转为文末脚注。",
@@ -83,23 +83,24 @@ describe("rich HTML formatting & sanitization", () => {
       ],
     });
     expect(html).toContain(`data-knovum-theme="${DEFAULT_RICH_ARTICLE_THEME_ID}"`);
+    expect(html).toContain(">01</span>");
     expect(html).toContain("支持 Knovum100% 本地运行");
-    expect(html).toContain("[1]");
+    expect(html).toContain("重点结论");
+    expect(html).toContain("REFERENCES");
     expect(html).toContain("https://knovum.app/docs");
     expect(html).toContain("Primary Source");
-    expect(html).toContain("提示");
-    expect(html).toContain("#FF5F56");
-    expect(html).toContain("#FF7B72");
+    expect(html).toContain("TIP · 提示");
+    expect(html).toContain("#E06C58");
     expect(html).not.toContain("<script");
   });
 
   it("extracts clean plain text with verified citations and cleans tables/callouts", () => {
     const plain = markdownToCleanPlainText(
-      "> [!NOTE]\n> Intro line.\n\n## Heading\n\n**Bold** insight.\n\n| A | B |\n| :--- | --- |\n| 公募 | 相对收益 |",
+      "> [!NOTE]\n> Intro line.\n\n## Heading\n\n**Bold** ==key== insight.\n\n| A | B |\n| :--- | --- |\n| 公募 | 相对收益 |",
       [{ label: "Ref", url: "https://example.com", sourceNodeId: "n1", quotedText: null }],
     );
     expect(plain).toContain("Intro line.");
-    expect(plain).toContain("Bold insight.");
+    expect(plain).toContain("Bold key insight.");
     expect(plain).toContain("公募 · 相对收益");
     expect(plain).not.toContain("[!NOTE]");
     expect(plain).not.toContain(":---");
