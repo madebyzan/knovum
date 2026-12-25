@@ -99,7 +99,7 @@ function collectTextIssues(
       });
     }
   }
-  if (spec.supportsDigest && spec.maxDigestChars > 0) {
+  if (spec.supportsDigest && spec.maxDigestChars > 0 && payload.digest) {
     const digestLen = payload.digest.trim().length;
     if (digestLen > spec.maxDigestChars) {
       issues.push({
