@@ -28,7 +28,7 @@ const hasBody = computed(
 
 <template>
   <PreviewPhoneChrome v-if="viewportMode === 'mobile'" width-class="w-[368px]">
-    <div class="flex h-10 shrink-0 items-center justify-between border-b border-stroke-divider/70 bg-[#FFFFFF] px-3.5 text-[#1A1918]">
+    <div class="flex h-10 shrink-0 items-center justify-between border-b border-stroke-divider bg-surface-raised px-3.5 text-fg-primary">
       <ChevronLeft class="size-4.5" :stroke-width="1.8" />
       <span class="truncate text-caption font-medium">
         {{ t("spaces.publishing.preview.wechatAccount") }}
@@ -36,72 +36,65 @@ const hasBody = computed(
       <MoreHorizontal class="size-4.5" :stroke-width="1.8" />
     </div>
 
-    <div class="min-h-0 flex-1 overflow-y-auto bg-[#FFFFFF] px-5 py-5 text-[#1A1918]">
-      <h1 class="font-serif text-[21px] leading-[1.4] font-bold tracking-[0.02em] text-[#1A1918]">
+    <div class="min-h-0 flex-1 overflow-y-auto bg-surface-raised px-5 py-6 text-fg-primary">
+      <h1 class="text-[21px] leading-[1.36] font-semibold tracking-tight text-fg-primary">
         {{ payload.title || t("spaces.publishing.composer.titlePlaceholder") }}
       </h1>
 
       <div class="mt-2.5 flex flex-wrap items-center gap-2 text-[12px]">
-        <span class="rounded-[3px] border border-[#E8E3DA] bg-[#FAF8F5] px-1.5 py-px text-[10.5px] text-[#6B665E]">
+        <span class="rounded bg-surface-muted px-1.5 py-px text-[11px] text-fg-secondary">
           {{ t("spaces.publishing.preview.original") }}
         </span>
-        <span class="font-medium text-[#576B95]">
+        <span class="font-medium text-fg-accent">
           {{ t("spaces.publishing.preview.wechatAccount") }}
         </span>
-        <span class="text-[#9A948B]">{{ t("spaces.publishing.preview.today") }}</span>
+        <span class="text-fg-tertiary">{{ t("spaces.publishing.preview.today") }}</span>
       </div>
 
-      <div
+      <img
         v-if="coverImage"
-        class="mt-4 overflow-hidden rounded-md border border-[#E8E3DA] bg-[#FAF8F5] p-1"
-      >
-        <img
-          :src="toDesktopAssetUrl(coverImage.assetPath)"
-          :alt="coverImage.fileName"
-          class="aspect-[2.35/1] w-full rounded-[4px] object-cover"
-        />
-      </div>
+        :src="toDesktopAssetUrl(coverImage.assetPath)"
+        :alt="coverImage.fileName"
+        class="mt-5 aspect-[2.35/1] w-full rounded-lg object-cover"
+      />
 
-      <blockquote
+      <p
         v-if="payload.digest"
-        class="mt-4 border-y border-[#E8E3DA] bg-[#FAF8F5] px-3.5 py-3 text-[13px] leading-[1.75] text-[#524E47]"
+        class="mt-5 border-l-2 border-stroke-divider pl-3.5 text-[13.5px] leading-[1.7] text-fg-secondary"
       >
-        <span class="mr-1.5 font-mono text-[10px] font-bold tracking-[0.14em] text-[#C84B31] uppercase">
-          ABSTRACT
-        </span>
         {{ payload.digest }}
-      </blockquote>
+      </p>
 
-      <div v-if="hasBody" class="publish-html-preview mt-4" v-html="payload.bodyHtml" />
+      <div v-if="hasBody" class="publish-html-preview mt-5" v-html="payload.bodyHtml" />
       <div v-else class="mt-6 space-y-2.5 py-4">
-        <div class="h-2.5 w-11/12 rounded-full bg-[#F2EFE9]" />
-        <div class="h-2.5 w-full rounded-full bg-[#F2EFE9]" />
-        <div class="h-2.5 w-4/5 rounded-full bg-[#F2EFE9]" />
-        <p class="pt-3 text-center text-caption-sm text-[#9A948B]">
+        <div class="h-2.5 w-11/12 rounded-full bg-surface-muted" />
+        <div class="h-2.5 w-full rounded-full bg-surface-muted" />
+        <div class="h-2.5 w-4/5 rounded-full bg-surface-muted" />
+        <p class="pt-3 text-center text-caption-sm text-fg-tertiary">
           {{ t("spaces.publishing.preview.emptyBodyHint") }}
         </p>
       </div>
 
-      <div v-if="payload.tags.length > 0" class="mt-6 flex flex-wrap gap-1.5 border-t border-[#E8E3DA] pt-3.5">
+      <div v-if="payload.tags.length > 0" class="mt-6 flex flex-wrap gap-1.5 border-t border-stroke-divider pt-3.5">
         <span
           v-for="tag in payload.tags"
           :key="tag"
-          class="rounded-full bg-[#FAF8F5] px-2.5 py-0.5 text-[11.5px] text-[#576B95] ring-1 ring-[#E8E3DA]"
+          class="rounded-full bg-surface-muted px-2.5 py-0.5 text-[11.5px] text-fg-secondary"
         >
           #{{ tag }}
         </span>
       </div>
     </div>
 
-    <div class="flex h-12 shrink-0 items-center justify-between border-t border-[#E8E3DA] bg-[#FAF8F5] px-4 text-[#6B665E]">
-      <div class="flex h-7 items-center rounded-full border border-[#E8E3DA] bg-[#FFFFFF] px-3 text-[12px] text-[#9A948B]">
+    <div class="flex h-12 shrink-0 items-center justify-between border-t border-stroke-divider bg-surface-raised px-4 text-fg-secondary">
+      <div class="flex h-7 items-center rounded-full border border-stroke-divider bg-surface-muted px-3 text-[12px] text-fg-tertiary">
         {{ t("spaces.publishing.preview.writeComment") }}
       </div>
       <div class="flex items-center gap-4">
         <button
           type="button"
           class="flex items-center gap-1 text-[11.5px] transition-colors"
-          :class="liked ? 'text-[#C84B31]' : 'hover:text-[#1A1918]'"
+          :class="liked ? 'text-fg-accent' : 'hover:text-fg-primary'"
           @click="liked = !liked"
         >
           <ThumbsUp class="size-4" :stroke-width="1.65" />
@@ -110,7 +103,7 @@ const hasBody = computed(
         <button
           type="button"
           class="flex items-center gap-1 text-[11.5px] transition-colors"
-          :class="wowed ? 'text-[#D9A84E]' : 'hover:text-[#1A1918]'"
+          :class="wowed ? 'text-fg-accent' : 'hover:text-fg-primary'"
           @click="wowed = !wowed"
         >
           <Sparkles class="size-4" :stroke-width="1.65" />
@@ -118,10 +111,10 @@ const hasBody = computed(
         <button
           type="button"
           class="flex items-center gap-1 text-[11.5px] transition-colors"
-          :class="starred ? 'text-[#D9A84E]' : 'hover:text-[#1A1918]'"
+          :class="starred ? 'text-fg-accent' : 'hover:text-fg-primary'"
           @click="starred = !starred"
         >
-          <Star class="size-4" :stroke-width="1.65" :class="starred ? 'fill-[#D9A84E]' : ''" />
+          <Star class="size-4" :stroke-width="1.65" :class="starred ? 'fill-current' : ''" />
         </button>
         <Share2 class="size-4" :stroke-width="1.65" />
       </div>
@@ -130,55 +123,51 @@ const hasBody = computed(
 
   <article
     v-else
-    class="mx-auto w-full max-w-[677px] overflow-hidden rounded-2xl border border-[#E8E3DA] bg-[#FFFFFF] px-10 py-9 text-[#1A1918] shadow-panel"
+    class="mx-auto w-full max-w-[677px] overflow-hidden rounded-2xl border border-stroke-divider bg-surface-raised px-10 py-10 text-fg-primary shadow-panel"
   >
-    <h1 class="font-serif text-[25px] leading-[1.4] font-bold tracking-[0.02em] text-[#1A1918]">
+    <h1 class="text-[26px] leading-[1.35] font-semibold tracking-tight text-fg-primary">
       {{ payload.title || t("spaces.publishing.composer.titlePlaceholder") }}
     </h1>
 
     <div class="mt-3 flex flex-wrap items-center gap-2.5 text-caption">
-      <span class="rounded-[3px] border border-[#E8E3DA] bg-[#FAF8F5] px-1.5 py-px text-caption-sm text-[#6B665E]">
+      <span class="rounded bg-surface-muted px-1.5 py-px text-caption-sm text-fg-secondary">
         {{ t("spaces.publishing.preview.original") }}
       </span>
-      <span class="font-medium text-[#576B95]">
+      <span class="font-medium text-fg-accent">
         {{ t("spaces.publishing.preview.wechatAccount") }}
       </span>
-      <span class="text-[#9A948B]">{{ t("spaces.publishing.preview.today") }}</span>
+      <span class="text-fg-tertiary">{{ t("spaces.publishing.preview.today") }}</span>
     </div>
 
-    <div v-if="coverImage" class="mt-5 overflow-hidden rounded-lg border border-[#E8E3DA] bg-[#FAF8F5] p-1.5">
-      <img
-        :src="toDesktopAssetUrl(coverImage.assetPath)"
-        :alt="coverImage.fileName"
-        class="aspect-[2.35/1] w-full rounded-[4px] object-cover"
-      />
-    </div>
+    <img
+      v-if="coverImage"
+      :src="toDesktopAssetUrl(coverImage.assetPath)"
+      :alt="coverImage.fileName"
+      class="mt-6 aspect-[2.35/1] w-full rounded-lg object-cover"
+    />
 
-    <blockquote
+    <p
       v-if="payload.digest"
-      class="mt-5 border-y border-[#E8E3DA] bg-[#FAF8F5] px-4 py-3.5 text-caption leading-[1.8] text-[#524E47]"
+      class="mt-6 border-l-2 border-stroke-divider pl-4 text-body-sm leading-[1.75] text-fg-secondary"
     >
-      <span class="mr-2 font-mono text-[10.5px] font-bold tracking-[0.14em] text-[#C84B31] uppercase">
-        ABSTRACT
-      </span>
       {{ payload.digest }}
-    </blockquote>
+    </p>
 
-    <div v-if="hasBody" class="publish-html-preview mt-6" v-html="payload.bodyHtml" />
+    <div v-if="hasBody" class="publish-html-preview mt-7" v-html="payload.bodyHtml" />
     <div v-else class="mt-6 space-y-3 py-6">
-      <div class="h-3 w-11/12 rounded-full bg-[#F2EFE9]" />
-      <div class="h-3 w-full rounded-full bg-[#F2EFE9]" />
-      <div class="h-3 w-3/4 rounded-full bg-[#F2EFE9]" />
-      <p class="pt-3 text-center text-caption text-[#9A948B]">
+      <div class="h-3 w-11/12 rounded-full bg-surface-muted" />
+      <div class="h-3 w-full rounded-full bg-surface-muted" />
+      <div class="h-3 w-3/4 rounded-full bg-surface-muted" />
+      <p class="pt-3 text-center text-caption text-fg-tertiary">
         {{ t("spaces.publishing.preview.emptyBodyHint") }}
       </p>
     </div>
 
-    <div v-if="payload.tags.length > 0" class="mt-7 flex flex-wrap gap-2 border-t border-[#E8E3DA] pt-4">
+    <div v-if="payload.tags.length > 0" class="mt-8 flex flex-wrap gap-2 border-t border-stroke-divider pt-4">
       <span
         v-for="tag in payload.tags"
         :key="tag"
-        class="rounded-full bg-[#FAF8F5] px-3 py-0.5 text-caption text-[#576B95] ring-1 ring-[#E8E3DA]"
+        class="rounded-full bg-surface-muted px-3 py-0.5 text-caption text-fg-secondary"
       >
         #{{ tag }}
       </span>

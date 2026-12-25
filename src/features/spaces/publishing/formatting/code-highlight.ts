@@ -1,12 +1,13 @@
 import type { RichArticleTheme } from "./themes";
 
+// GitHub Light Default palette tuned for WCAG AA (>= 4.5:1) on #F6F7F9 paper surface
 const TOKEN_COLORS = {
-  comment: "#7F7A72",
-  string: "#A8C686",
-  number: "#E09F67",
-  keyword: "#E06C58",
-  type: "#E5C07B",
-  func: "#8AB4D8",
+  comment: "#57606A",
+  string: "#0A3069",
+  number: "#0969DA",
+  keyword: "#CF222E",
+  type: "#116329",
+  func: "#8250DF",
 } as const;
 
 const KEYWORDS = new Set([
@@ -138,28 +139,21 @@ export function highlightCodeInline(code: string): string {
   return result;
 }
 
-const MAC_DOTS = ["#E06C58", "#D9A84E", "#75A86E"]
-  .map(
-    (color) =>
-      `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${color};margin-right:6px;vertical-align:middle;opacity:0.88;"></span>`,
-  )
-  .join("");
-
 export function renderCodeWindowHtml(
   code: string,
   lang: string,
   theme: RichArticleTheme,
 ): string {
   const trimmed = code.replace(/\n$/u, "");
-  const cleanLang = lang.trim().split(/\s+/u)[0] ?? "";
-  const langBadge = cleanLang
-    ? `<span style="${theme.codeLangStyle}">${escapeCodeHtml(cleanLang)}</span>`
+  const cleanLang = (lang.trim().split(/\s+/u)[0] ?? "").toLowerCase();
+  const langHeader = cleanLang
+    ? `<p style="${theme.codeLangStyle}">${escapeCodeHtml(cleanLang)}</p>`
     : "";
   const highlighted = highlightCodeInline(trimmed);
   return (
     `<section style="${theme.codeWindowStyle}">` +
-    `<section style="${theme.codeHeaderStyle}">${MAC_DOTS}${langBadge}</section>` +
-    `<pre style="${theme.codePreStyle}"><code style="font-family:inherit;background:transparent;color:inherit;padding:0;">${highlighted}</code></pre>` +
+    langHeader +
+    `<pre style="${theme.codePreStyle}"><code style="font-family:inherit;background-color:transparent;color:inherit;padding:0;border:0;">${highlighted}</code></pre>` +
     `</section>`
   );
 }

@@ -59,12 +59,15 @@ describe("social publishing catalog & weighted length", () => {
 });
 
 describe("rich HTML formatting & sanitization", () => {
-  it("renders Knovum Monograph HTML with numbered chapters, highlights, callouts, footnotes, and syntax code", () => {
+  it("renders modern gallery-white WeChat HTML with clean hierarchy, callouts, footnotes, and light syntax code", () => {
     const html = renderStyledPublishHtml({
       markdown: [
         "## 核心架构设计",
         "",
         "支持Knovum100%本地运行，==重点结论==见[官方文档](https://knovum.app/docs)与 `code` <script>alert(1)</script>。",
+        "",
+        "- 本地优先存储",
+        "- 零云端锁定",
         "",
         "> [!TIP]",
         "> 粘贴到公众号时外链会自动转为文末脚注。",
@@ -83,15 +86,19 @@ describe("rich HTML formatting & sanitization", () => {
       ],
     });
     expect(html).toContain(`data-knovum-theme="${DEFAULT_RICH_ARTICLE_THEME_ID}"`);
-    expect(html).toContain(">01</span>");
     expect(html).toContain("支持 Knovum100% 本地运行");
-    expect(html).toContain("重点结论");
-    expect(html).toContain("REFERENCES");
+    expect(html).toContain("#F3EEDB");
+    expect(html).toContain("参考链接");
     expect(html).toContain("https://knovum.app/docs");
     expect(html).toContain("Primary Source");
-    expect(html).toContain("TIP · 提示");
-    expect(html).toContain("#E06C58");
+    expect(html).toContain(">建议</p>");
+    expect(html).toContain("#CF222E");
+    expect(html).toContain("#F6F7F9");
     expect(html).not.toContain("<script");
+    expect(html).not.toContain("REFERENCES");
+    expect(html).not.toContain("Songti");
+    expect(html).not.toContain("linear-gradient");
+    expect(html).not.toContain("text-align:justify");
   });
 
   it("extracts clean plain text with verified citations and cleans tables/callouts", () => {
@@ -178,7 +185,7 @@ describe("privacy defaults & constraint validation", () => {
     const inclusion = createSourceInclusion(sampleSourceNode());
     const draft = createInitialPlatformDraft("xiaohongshu", [inclusion]);
     draft.title = "这是一个故意超过小红书二十字限制的非常长的测试标题";
-    const payload = buildDispatchPayload(draft, [inclusion], true, "References");
+    const payload = buildDispatchPayload(draft, [inclusion], true, "参考链接");
     const issues = validatePlatformDraft("xiaohongshu", payload, []);
     const codes = issues.map((i) => i.code);
     expect(codes).toContain("title-too-long");
