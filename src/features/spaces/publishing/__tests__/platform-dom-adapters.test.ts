@@ -83,7 +83,8 @@ describe("single-source 9-platform DOM adapters", () => {
     expect((document.getElementById("js_description") as HTMLTextAreaElement).value).toBe("Concise digest");
     const bodyPm = document.querySelector("#edui1_iframeholder .ProseMirror")!;
     expect(bodyPm.innerHTML).toContain("Formatted HTML body.");
-    expect(bodyPm.innerHTML).toContain("data:image/png;base64,iVBORw0KGgo=");
+    expect(bodyPm.innerHTML).not.toContain("data:image/");
+    expect(bodyPm.innerHTML).not.toContain("asset://");
     expect(publishClick).not.toHaveBeenCalled();
   });
 
@@ -222,6 +223,61 @@ describe("single-source 9-platform DOM adapters", () => {
       expect(outcome.status).toBe("ready_to_publish");
       expect(calls.some((c) => c.kind === "insertText")).toBe(true);
       expect(editor.textContent).toContain("Formatted plain body.");
+    } finally {
+      globalThis.__knovumCdpCall = undefined;
+    }
+  });
+
+  it("uploads Zhihu inline images to native CDN instead of injecting base64 HTML", async () => {
+    document.body.innerHTML = `
+      <div class="WriteIndex-titleInput"><textarea></textarea></div>
+      <div class="public-DraftEditor-content" contenteditable="true"></div>
+    `;
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ src: "https://picx.zhimg.com/v2-real-cdn.png" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const job = makeJob("zhihu");
+      job.payload.bodyHtml = '<p>Intro</p><img data-knovum-asset-id="img-1" src="asset://localhost/fig.png" /><p>Outro</p>';
+      job.assets = [{ assetId: "img-1", fileName: "fig.png", mimeType: "image/png", base64: "iVBORw0KGgo=" }];
+      const outcome = await runPublishAdapter(job, () => undefined, document);
+      const html = document.querySelector(".public-DraftEditor-content")!.innerHTML;
+      expect(outcome.status).toBe("ready_to_publish");
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(html).toContain("https://picx.zhimg.com/v2-real-cdn.png");
+      expect(html).not.toContain("data:image/");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("uses zero-copy CDP setFileInputFiles with localPath for large videos without base64", async () => {
+    document.body.innerHTML = `
+      <ytcp-uploads-dialog>
+        <ytcp-uploads-file-picker><input type="file" name="Filedata" /></ytcp-uploads-file-picker>
+        <div id="title-textarea"><div id="textbox" contenteditable="true"></div></div>
+        <div id="description-textarea"><div id="textbox" contenteditable="true"></div></div>
+      </ytcp-uploads-dialog>
+    `;
+    const calls: AdapterCdpAction[] = [];
+    globalThis.__knovumCdpCall = async (action) => {
+      calls.push(action);
+      if (action.kind === "insertText") {
+        const active = document.activeElement as HTMLElement | null;
+        if (active) active.textContent = action.text;
+      }
+      return true;
+    };
+    try {
+      const job = makeJob("youtube");
+      job.assets = [
+        { assetId: "vid-big", fileName: "4k.mp4", mimeType: "video/mp4", base64: "", localPath: "/tmp/4k.mp4" },
+      ];
+      const outcome = await runPublishAdapter(job, () => undefined, document);
+      expect(outcome.status).toBe("ready_to_publish");
+      expect(calls.some((c) => c.kind === "setFileInputFiles" && c.files[0] === "/tmp/4k.mp4")).toBe(true);
     } finally {
       globalThis.__knovumCdpCall = undefined;
     }

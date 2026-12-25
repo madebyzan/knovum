@@ -5,25 +5,58 @@ import type {
   AdapterProgressReporter,
   PlatformDomAdapter,
 } from "../adapter-contract";
+import { hasCdpBridge, invokeCdp } from "../cdp-bridge";
 import { execRichContent } from "../dom-editors";
-import { attachFilesToInput, attachOptionalImages } from "../dom-media";
+import { attachFilesToInputAsync, attachOptionalImages } from "../dom-media";
 import {
   buildAdapterOutcome,
   highlightButtonBySelectorOrText,
   queryFirst,
   recordFillResult,
+  setControlledInputValue,
   sleep,
   trustedClick,
   waitForAnySelector,
 } from "../dom-primitives";
 
 const SHADOW_OPTS = { shadow: true } as const;
+const TAG_INPUT_SELECTORS = ["input[aria-label='标签']", "input[aria-label='Tags']"] as const;
 
 function buildYoutubeDescription(payload: AdapterPayload): string {
   const tagsLine = payload.tags.length > 0 ? `\n\n${payload.tags.map((t) => `#${t}`).join(" ")}` : "";
   // YouTube Studio rejects angle brackets (< >) in video descriptions.
   const sanitized = `${payload.plainText.trim()}${tagsLine}`.replace(/</gu, "‹").replace(/>/gu, "›");
   return [...sanitized].slice(0, 5_000).join("").trim();
+}
+
+async function fillStudioTags(doc: Document, tags: readonly string[], filled: string[]): Promise<void> {
+  if (tags.length === 0) return;
+  let tagInput = queryFirst<HTMLInputElement>(doc, TAG_INPUT_SELECTORS, SHADOW_OPTS);
+  if (!tagInput) {
+    const showMore = queryFirst<HTMLElement>(doc, ["#toggle-button"], SHADOW_OPTS);
+    if (showMore) {
+      await trustedClick(showMore);
+      tagInput = await waitForAnySelector<HTMLInputElement>(doc, TAG_INPUT_SELECTORS, 4_000, SHADOW_OPTS);
+    }
+  }
+  if (!tagInput) return;
+  tagInput.focus();
+  let added = 0;
+  for (const rawTag of tags.slice(0, 15)) {
+    const clean = rawTag.replace(/^#+/u, "").replace(/[<>]/gu, "").trim();
+    if (!clean) continue;
+    if (hasCdpBridge()) {
+      await invokeCdp({ kind: "insertText", text: clean });
+      await sleep(100);
+      await invokeCdp({ kind: "pressKey", key: "Enter" });
+      await sleep(150);
+    } else {
+      setControlledInputValue(tagInput, clean);
+      tagInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
+    }
+    added += 1;
+  }
+  if (added > 0) filled.push("tags");
 }
 
 async function fillStudioVideoUpload(ctx: {
@@ -47,12 +80,7 @@ async function fillStudioVideoUpload(ctx: {
     await ctx.report("opening_browser", "Opening YouTube Studio upload dialog…");
     const trigger = await waitForAnySelector<HTMLElement>(
       doc,
-      [
-        "ytcp-icon-button[aria-label='上传视频']",
-        "ytcp-icon-button[aria-label='Upload videos']",
-        "#upload-icon",
-        "#create-icon",
-      ],
+      ["ytcp-icon-button[aria-label='上传视频']", "ytcp-icon-button[aria-label='Upload videos']", "#upload-icon", "#create-icon"],
       8_000,
       SHADOW_OPTS,
     );
@@ -64,11 +92,7 @@ async function fillStudioVideoUpload(ctx: {
 
   const fileInput = await waitForAnySelector<HTMLInputElement>(
     doc,
-    [
-      "ytcp-uploads-file-picker input[type='file'][name='Filedata']",
-      "ytcp-uploads-dialog input[type='file'][name='Filedata']",
-      "ytcp-uploads-dialog input[type='file']",
-    ],
+    ["ytcp-uploads-file-picker input[type='file'][name='Filedata']", "ytcp-uploads-dialog input[type='file'][name='Filedata']", "ytcp-uploads-dialog input[type='file']"],
     10_000,
     SHADOW_OPTS,
   );
@@ -77,10 +101,10 @@ async function fillStudioVideoUpload(ctx: {
   }
 
   await ctx.report("uploading_assets", `Uploading video ${ctx.video.fileName} to YouTube Studio…`);
-  attachFilesToInput(fileInput, [ctx.video]);
+  await attachFilesToInputAsync(fileInput, [ctx.video]);
   filled.push("video");
 
-  await ctx.report("filling_content", "Filling YouTube video title, description, and thumbnail…");
+  await ctx.report("filling_content", "Filling YouTube video title, description, tags, and thumbnail…");
   const titleBox = await waitForAnySelector<HTMLElement>(
     doc,
     ["#title-textarea #textbox[contenteditable='true']", "ytcp-video-title #textbox[contenteditable='true']"],
@@ -95,10 +119,7 @@ async function fillStudioVideoUpload(ctx: {
 
   const descBox = await waitForAnySelector<HTMLElement>(
     doc,
-    [
-      "#description-textarea #textbox[contenteditable='true']",
-      "ytcp-video-description #textbox[contenteditable='true']",
-    ],
+    ["#description-textarea #textbox[contenteditable='true']", "ytcp-video-description #textbox[contenteditable='true']"],
     8_000,
     SHADOW_OPTS,
   );
@@ -110,18 +131,15 @@ async function fillStudioVideoUpload(ctx: {
 
   await attachOptionalImages({
     doc,
-    selectors: [
-      "ytcp-uploads-dialog input#file-loader[type='file']",
-      "input#file-loader[type='file'][accept*='image']",
-    ],
+    selectors: ["ytcp-uploads-dialog input#file-loader[type='file']", "input#file-loader[type='file'][accept*='image']"],
     assets: ctx.images,
     maxCount: 1,
     fieldName: "thumbnail",
     filled,
-    onUploading: async () => {
-      await ctx.report("uploading_assets", "Attaching custom thumbnail in YouTube Studio…");
-    },
+    onUploading: async () => { await ctx.report("uploading_assets", "Attaching custom thumbnail in YouTube Studio…"); },
   });
+
+  await fillStudioTags(doc, payload.tags, filled);
 
   highlightButtonBySelectorOrText(
     doc,
@@ -192,7 +210,7 @@ async function fillCommunityPost(ctx: {
     }
     if (imgInput) {
       await ctx.report("uploading_assets", "Attaching image to YouTube community post…");
-      attachFilesToInput(imgInput, [ctx.images[0]!]);
+      await attachFilesToInputAsync(imgInput, [ctx.images[0]!]);
       filled.push("images");
     }
   }
@@ -211,12 +229,7 @@ export const youtubeAdapter: PlatformDomAdapter = {
   displayName: "YouTube",
   loginUrlHints: ["accounts.google.com"],
   loginSelectors: ["input[type='email']", "form[action*='signin']"],
-  publishButtonSelectors: [
-    "ytcp-uploads-dialog #done-button",
-    "ytcp-uploads-dialog #next-button",
-    "button[aria-label='发布']",
-    "button[aria-label='Post']",
-  ],
+  publishButtonSelectors: ["ytcp-uploads-dialog #done-button", "ytcp-uploads-dialog #next-button", "button[aria-label='发布']", "button[aria-label='Post']"],
   resolveNextNavigationUrl(_doc, url, job) {
     const hasVideo = job.assets.some((a) => a.mimeType.startsWith("video/"));
     if (!hasVideo && url.includes("studio.youtube.com")) {

@@ -1,5 +1,6 @@
 import type { PlatformDomAdapter } from "../adapter-contract";
 import { pasteRichContent } from "../dom-editors";
+import { fillRichHtmlWithInlineImages, resolveInlineHtmlImages } from "../dom-image-upload";
 import { attachOptionalImages } from "../dom-media";
 import {
   buildAdapterOutcome,
@@ -37,7 +38,26 @@ export const zhihuAdapter: PlatformDomAdapter = {
       ],
       15_000,
     );
-    const bodyOk = bodyEl ? await pasteRichContent(doc, bodyEl, payload.bodyHtml, payload.plainText) : false;
+    const bodyOk = bodyEl
+      ? await (async () => {
+          const resolved = await resolveInlineHtmlImages({
+            platformId: "zhihu",
+            doc,
+            bodyHtml: payload.bodyHtml,
+            assets,
+            report,
+          });
+          return fillRichHtmlWithInlineImages({
+            doc,
+            el: bodyEl,
+            bodyHtml: resolved.html,
+            plainText: payload.plainText,
+            assets,
+            unresolvedCount: resolved.unresolvedCount,
+            pasteFull: pasteRichContent,
+          });
+        })()
+      : false;
     recordFillResult(bodyOk, "body", filled, missing);
 
     const images = assets.filter((a) => a.mimeType.startsWith("image/"));

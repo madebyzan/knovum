@@ -4,8 +4,9 @@ import type {
   AdapterProgressReporter,
   PlatformDomAdapter,
 } from "../adapter-contract";
+import { hasCdpBridge, invokeCdp } from "../cdp-bridge";
 import { execRichContent } from "../dom-editors";
-import { attachFilesToInput } from "../dom-media";
+import { attachFilesToInputAsync } from "../dom-media";
 import {
   buildAdapterOutcome,
   fillControlledTitleField,
@@ -46,6 +47,48 @@ async function switchCreatorTab(doc: Document, labelKeyword: string): Promise<bo
     }
   }
   return false;
+}
+
+async function dismissGuidePopup(doc: Document): Promise<void> {
+  const buttons = doc.querySelectorAll<HTMLElement>("button, [role='button']");
+  for (let i = 0; i < buttons.length; i += 1) {
+    const btn = buttons[i]!;
+    if ((btn.textContent ?? "").trim() === "我知道了") {
+      await trustedClick(btn);
+      await sleep(200);
+      return;
+    }
+  }
+}
+
+async function selectTopicChips(doc: Document, bodyEl: HTMLElement, tags: readonly string[]): Promise<void> {
+  if (!hasCdpBridge() || tags.length === 0) return;
+  bodyEl.focus();
+  await invokeCdp({ kind: "pressKey", key: "Enter" });
+  for (const rawTag of tags.slice(0, 8)) {
+    const tag = rawTag.replace(/^#+/u, "").trim();
+    if (!tag) continue;
+    const hashTag = `#${tag}`;
+    await invokeCdp({ kind: "insertText", text: hashTag });
+    await sleep(900);
+    const items = doc.querySelectorAll<HTMLElement>(".item, [class*='topic'] [class*='item']");
+    let matched: HTMLElement | null = null;
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i]!;
+      const firstLine = (item.innerText || item.textContent || "").split("\n")[0]?.trim() ?? "";
+      if (firstLine === hashTag) {
+        matched = item;
+        break;
+      }
+    }
+    if (matched) {
+      await trustedClick(matched);
+      await sleep(300);
+    } else {
+      await invokeCdp({ kind: "insertText", text: " " });
+      await sleep(150);
+    }
+  }
 }
 
 async function uploadInitialMedia(ctx: {
@@ -94,7 +137,7 @@ async function uploadInitialMedia(ctx: {
     return null;
   }
   await ctx.report("uploading_assets", mode.message);
-  attachFilesToInput(fileInput, mode.chosen);
+  await attachFilesToInputAsync(fileInput, mode.chosen);
   ctx.filled.push(mode.field);
   return null;
 }
@@ -126,13 +169,21 @@ export const xiaohongshuAdapter: PlatformDomAdapter = {
       missing,
       timeoutMs: 12_000,
     });
+    await dismissGuidePopup(doc);
 
     const bodyEl = await waitForAnySelector<HTMLElement>(doc, XHS_BODY_SELECTORS, 10_000);
-    const tagsSuffix = payload.tags.length > 0 ? `\n${payload.tags.map((t) => `#${t}`).join(" ")}` : "";
+    const useTopicDropdown = hasCdpBridge() && payload.tags.length > 0;
+    const tagsSuffix =
+      !useTopicDropdown && payload.tags.length > 0
+        ? `\n${payload.tags.map((t) => `#${t}`).join(" ")}`
+        : "";
     const fullText = `${payload.plainText.trim()}${tagsSuffix}`.trim();
     if (fullText) {
       const ok = bodyEl ? await execRichContent(doc, bodyEl, "", fullText) : false;
       recordFillResult(ok, "body", filled, missing);
+      if (ok && bodyEl && useTopicDropdown) {
+        await selectTopicChips(doc, bodyEl, payload.tags);
+      }
     }
 
     highlightPublishButton(doc, this.publishButtonSelectors);

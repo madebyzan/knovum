@@ -1,22 +1,21 @@
 import type { AdapterAssetBlob, AdapterPayload } from "./adapter-contract";
+import { cdpSetInputFiles, hasCdpBridge } from "./cdp-bridge";
 import { queryFirst, sleep, waitForAnySelector } from "./dom-primitives";
 
 export function decodeAssetFiles(assets: readonly AdapterAssetBlob[]): File[] {
-  return assets.map((asset) => {
-    const binary = atob(asset.base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i += 1) {
-      bytes[i] = binary.charCodeAt(i);
-    }
-    return new File([bytes], asset.fileName, { type: asset.mimeType });
-  });
+  return assets
+    .filter((asset) => Boolean(asset.base64))
+    .map((asset) => {
+      const binary = atob(asset.base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new File([bytes], asset.fileName, { type: asset.mimeType });
+    });
 }
 
-function assetDataUri(asset: AdapterAssetBlob): string {
-  return `data:${asset.mimeType};base64,${asset.base64}`;
-}
-
-function matchAssetByUrl(url: string, assets: readonly AdapterAssetBlob[]): AdapterAssetBlob | undefined {
+export function matchAssetByUrl(url: string, assets: readonly AdapterAssetBlob[]): AdapterAssetBlob | undefined {
   let decoded = url;
   try {
     decoded = decodeURIComponent(url);
@@ -30,30 +29,15 @@ function matchAssetByUrl(url: string, assets: readonly AdapterAssetBlob[]): Adap
 }
 
 /**
- * Replaces local `asset://` / `asset.localhost` image sources inside `bodyHtml` with inline
- * base64 data URIs so external editors (WeChat, Zhihu, Medium) can render & upload them cleanly.
+ * Cleans local `asset://` / `asset.localhost` image references in `bodyMarkdown` so Markdown editors
+ * don't receive broken local links; rich HTML inline images are uploaded via `dom-image-upload.ts`.
  */
 export function hydratePayloadInlineAssets(
   payload: AdapterPayload,
   assets: readonly AdapterAssetBlob[],
 ): AdapterPayload {
-  const imageAssets = assets.filter((a) => a.mimeType.startsWith("image/") && a.base64);
+  const imageAssets = assets.filter((a) => a.mimeType.startsWith("image/"));
   if (imageAssets.length === 0) return payload;
-
-  const byId = new Map(imageAssets.map((a) => [a.assetId, a]));
-
-  const bodyHtml = payload.bodyHtml.replace(/<img\b[^>]*>/giu, (tag) => {
-    const idMatch = /data-knovum-asset-id="([^"]+)"/iu.exec(tag);
-    const srcMatch = /src="([^"]+)"/iu.exec(tag);
-    const matched =
-      (idMatch?.[1] ? byId.get(idMatch[1]) : undefined) ??
-      (srcMatch?.[1] && /^(?:asset:|https?:\/\/asset\.localhost)/iu.test(srcMatch[1])
-        ? matchAssetByUrl(srcMatch[1], imageAssets)
-        : undefined);
-    if (!matched) return tag;
-    const dataUrl = assetDataUri(matched);
-    return srcMatch ? tag.replace(srcMatch[0], `src="${dataUrl}"`) : tag;
-  });
 
   const bodyMarkdown = payload.bodyMarkdown.replace(
     /!\[([^\]]*)\]\(([^)]+)\)/gu,
@@ -67,13 +51,14 @@ export function hydratePayloadInlineAssets(
     },
   );
 
-  return { ...payload, bodyHtml, bodyMarkdown };
+  return { ...payload, bodyMarkdown };
 }
 
 export function attachFilesToInput(input: HTMLInputElement, assets: readonly AdapterAssetBlob[]): boolean {
-  if (assets.length === 0) return false;
+  const files = decodeAssetFiles(assets);
+  if (files.length === 0) return false;
   const dt = new DataTransfer();
-  for (const file of decodeAssetFiles(assets)) {
+  for (const file of files) {
     dt.items.add(file);
   }
   try {
@@ -84,6 +69,24 @@ export function attachFilesToInput(input: HTMLInputElement, assets: readonly Ada
   input.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
   input.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
   return true;
+}
+
+/**
+ * Prefers zero-copy CDP `DOM.setFileInputFiles` with local absolute paths (supports 1GB+ videos
+ * without JS memory or base64 overhead), falling back to DataTransfer File injection.
+ */
+export async function attachFilesToInputAsync(
+  input: HTMLInputElement,
+  assets: readonly AdapterAssetBlob[],
+): Promise<boolean> {
+  if (assets.length === 0) return false;
+  const localPaths = assets.map((a) => a.localPath).filter((p): p is string => Boolean(p));
+  if (hasCdpBridge() && localPaths.length === assets.length) {
+    if (await cdpSetInputFiles(input, localPaths)) {
+      return true;
+    }
+  }
+  return attachFilesToInput(input, assets);
 }
 
 export function pasteImageFilesIntoEditor(
@@ -124,7 +127,8 @@ export async function attachOptionalImages(options: {
   const input = queryFirst<HTMLInputElement>(options.doc, options.selectors);
   if (!input) return false;
   await options.onUploading();
-  attachFilesToInput(input, options.assets.slice(0, options.maxCount));
+  const attached = await attachFilesToInputAsync(input, options.assets.slice(0, options.maxCount));
+  if (!attached) return false;
   options.filled.push(options.fieldName);
   return true;
 }
@@ -163,7 +167,8 @@ export async function attachOptionalMedia(options: {
   const input = await resolveMediaInput(options.doc, selectors, options.triggerSelectors);
   if (!input) return false;
   await options.onUploading(isVideo);
-  attachFilesToInput(input, chosen);
+  const attached = await attachFilesToInputAsync(input, chosen);
+  if (!attached) return false;
   options.filled.push(isVideo ? "video" : "media");
   await sleep(isVideo ? 1_200 : 400);
   return true;

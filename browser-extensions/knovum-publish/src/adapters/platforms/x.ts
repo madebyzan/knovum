@@ -5,7 +5,7 @@ import type {
   PlatformDomAdapter,
 } from "../adapter-contract";
 import { pasteRichContent } from "../dom-editors";
-import { attachFilesToInput } from "../dom-media";
+import { attachFilesToInputAsync } from "../dom-media";
 import {
   buildAdapterOutcome,
   highlightButtonBySelectorOrText,
@@ -106,7 +106,7 @@ async function attachXSegmentAssets(ctx: {
   const fileInput = inputs[ctx.idx] ?? inputs.at(-1);
   if (!fileInput) return;
   await ctx.report("uploading_assets", `Attaching ${chosen.length} media file(s) to X post #${ctx.idx + 1}…`);
-  attachFilesToInput(fileInput, chosen);
+  await attachFilesToInputAsync(fileInput, chosen);
   ctx.filled.push(video ? `video_${ctx.idx + 1}` : `images_${ctx.idx + 1}`);
   await sleep(video ? 800 : 400);
 }

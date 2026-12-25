@@ -44,6 +44,7 @@ export interface AdapterAssetBlob {
   fileName: string;
   mimeType: string;
   base64: string;
+  localPath?: string;
 }
 
 export interface AdapterRunJob {

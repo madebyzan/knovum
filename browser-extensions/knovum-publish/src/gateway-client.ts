@@ -16,13 +16,15 @@ export interface PendingGatewayJob {
     assetId: string;
     fileName: string;
     mimeType: string;
+    localPath?: string;
     byteSize: number;
   }>;
 }
 
 export const DEFAULT_GATEWAY_PORT = 47821;
-export const EXTENSION_VERSION = "1.0.0";
+export const EXTENSION_VERSION = "1.2.0";
 export const GATEWAY_STORAGE_KEY = "knovumPublishBridgeConfig";
+const CDP_DIRECT_VIDEO_THRESHOLD_BYTES = 10 * 1024 * 1024;
 
 export function gatewayBase(port: number): string {
   return `http://127.0.0.1:${port}/api/v1`;
@@ -114,6 +116,20 @@ export async function fetchJobAssetBlobs(
 ): Promise<AdapterAssetBlob[]> {
   const results = await Promise.all(
     descriptors.map(async (desc): Promise<AdapterAssetBlob | null> => {
+      // Large videos bypass JS memory and base64 encoding via CDP DOM.setFileInputFiles(localPath).
+      if (
+        desc.mimeType.startsWith("video/") &&
+        desc.localPath &&
+        desc.byteSize > CDP_DIRECT_VIDEO_THRESHOLD_BYTES
+      ) {
+        return {
+          assetId: desc.assetId,
+          fileName: desc.fileName,
+          mimeType: desc.mimeType,
+          base64: "",
+          localPath: desc.localPath,
+        };
+      }
       const res = await fetch(
         `${gatewayBase(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/assets/${encodeURIComponent(desc.assetId)}`,
         { headers: { Authorization: `Bearer ${config.token}` } },
@@ -125,6 +141,7 @@ export async function fetchJobAssetBlobs(
         fileName: desc.fileName,
         mimeType: desc.mimeType,
         base64: arrayBufferToBase64(buffer),
+        localPath: desc.localPath,
       };
     }),
   );

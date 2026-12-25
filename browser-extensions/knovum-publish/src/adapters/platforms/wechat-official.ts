@@ -1,5 +1,6 @@
 import type { PlatformDomAdapter } from "../adapter-contract";
 import { execRichContent } from "../dom-editors";
+import { fillRichHtmlWithInlineImages, resolveInlineHtmlImages } from "../dom-image-upload";
 import { attachOptionalImages } from "../dom-media";
 import {
   buildAdapterOutcome,
@@ -47,7 +48,7 @@ export const wechatOfficialAdapter: PlatformDomAdapter = {
         [".title-editor__input .ProseMirror[contenteditable='true']", "#title"],
         10_000,
       );
-      const truncatedTitle = payload.title.slice(0, 64);
+      const truncatedTitle = [...payload.title].slice(0, 64).join("");
       let titleOk = false;
       if (titlePm instanceof HTMLInputElement || titlePm instanceof HTMLTextAreaElement) {
         titleOk = setControlledInputValue(titlePm, truncatedTitle);
@@ -83,7 +84,22 @@ export const wechatOfficialAdapter: PlatformDomAdapter = {
       ? await (async () => {
           const { targetDoc, targetEl } = resolveBodyElement(doc, bodyEl);
           const cleanHtml = unwrapSectionContainer(payload.bodyHtml);
-          return execRichContent(targetDoc, targetEl, cleanHtml, payload.plainText);
+          const resolved = await resolveInlineHtmlImages({
+            platformId: "wechat_official",
+            doc,
+            bodyHtml: cleanHtml,
+            assets,
+            report,
+          });
+          return fillRichHtmlWithInlineImages({
+            doc: targetDoc,
+            el: targetEl,
+            bodyHtml: resolved.html,
+            plainText: payload.plainText,
+            assets,
+            unresolvedCount: resolved.unresolvedCount,
+            pasteFull: execRichContent,
+          });
         })()
       : false;
     recordFillResult(bodyOk, "body", filled, missing);
