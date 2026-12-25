@@ -13,7 +13,7 @@ import {
   markdownToCleanPlainText,
   renderStyledPublishHtml,
 } from "./formatting/rich-html";
-import type { RichArticleThemeId } from "./formatting/themes";
+import { DEFAULT_RICH_ARTICLE_THEME_ID, type RichArticleThemeId } from "./formatting/themes";
 import {
   parseStructuredSocialPost,
   splitIntoThreadSegments,
@@ -65,10 +65,6 @@ function formatSourceBlock(item: SourceInclusionState, includeHeading: boolean):
   return parts.join("\n\n");
 }
 
-function defaultThemeFor(platformId: SocialPlatformId): RichArticleThemeId {
-  return platformId === "juejin" || platformId === "csdn" ? "tech-indigo" : "editorial-minimal";
-}
-
 function defaultCardAspectFor(platformId: SocialPlatformId): VisualCardAspectId {
   return platformId === "xiaohongshu" ? "3:4" : "16:9";
 }
@@ -95,7 +91,7 @@ export function createInitialPlatformDraft(
     bodyMarkdown,
     threadItems: spec.supportsThread ? splitIntoThreadSegments(plain || title) : [],
     tags: [],
-    themeId: defaultThemeFor(platformId),
+    themeId: DEFAULT_RICH_ARTICLE_THEME_ID,
     cardTemplateId: "minimal-paper",
     cardAspect: defaultCardAspectFor(platformId),
     cardSlides:

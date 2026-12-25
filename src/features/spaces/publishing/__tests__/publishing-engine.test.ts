@@ -7,7 +7,7 @@ import { measurePlatformTextLength } from "../destinations/destination-spec";
 import { validatePlatformDraft } from "../destinations/validation";
 import { applyGeneratedTextToDraft, buildDispatchPayload, createInitialPlatformDraft } from "../draft-state";
 import { markdownToCleanPlainText, renderStyledPublishHtml } from "../formatting/rich-html";
-import { RICH_ARTICLE_THEMES } from "../formatting/themes";
+import { DEFAULT_RICH_ARTICLE_THEME_ID } from "../formatting/themes";
 import { parseStructuredSocialPost, splitIntoThreadSegments } from "../formatting/thread-splitter";
 import { buildAiSourceFragments, createSourceInclusion } from "../source-inclusion";
 
@@ -59,25 +59,38 @@ describe("social publishing catalog & weighted length", () => {
 });
 
 describe("rich HTML formatting & sanitization", () => {
-  it("renders inline-CSS styled WeChat HTML across all 4 themes and strips scripts", () => {
-    for (const theme of RICH_ARTICLE_THEMES) {
-      const html = renderStyledPublishHtml({
-        markdown: "## Heading\n\nBody text with <script>alert(1)</script> and `code`.",
-        themeId: theme.id,
-        citations: [
-          {
-            label: "Primary Source",
-            url: "https://example.com/source",
-            sourceNodeId: "n1",
-            quotedText: null,
-          },
-        ],
-      });
-      expect(html).toContain(`data-knovum-theme="${theme.id}"`);
-      expect(html).toContain("style=");
-      expect(html).toContain("Primary Source");
-      expect(html).not.toContain("<script");
-    }
+  it("renders Knovum Editorial WeChat HTML with syntax-highlighted code, callouts, footnotes, and CJK spacing", () => {
+    const html = renderStyledPublishHtml({
+      markdown: [
+        "## 核心架构设计",
+        "",
+        "支持Knovum100%本地运行，参考[官方文档](https://knovum.app/docs)与 `code` <script>alert(1)</script>。",
+        "",
+        "> [!TIP]",
+        "> 粘贴到公众号时外链会自动转为文末脚注。",
+        "",
+        "```ts",
+        "const ready = true;",
+        "```",
+      ].join("\n"),
+      citations: [
+        {
+          label: "Primary Source",
+          url: "https://example.com/source",
+          sourceNodeId: "n1",
+          quotedText: null,
+        },
+      ],
+    });
+    expect(html).toContain(`data-knovum-theme="${DEFAULT_RICH_ARTICLE_THEME_ID}"`);
+    expect(html).toContain("支持 Knovum100% 本地运行");
+    expect(html).toContain("[1]");
+    expect(html).toContain("https://knovum.app/docs");
+    expect(html).toContain("Primary Source");
+    expect(html).toContain("提示");
+    expect(html).toContain("#FF5F56");
+    expect(html).toContain("#FF7B72");
+    expect(html).not.toContain("<script");
   });
 
   it("extracts clean plain text with verified citations and cleans tables/callouts", () => {

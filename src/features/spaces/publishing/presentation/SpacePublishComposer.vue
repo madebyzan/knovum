@@ -8,7 +8,6 @@ import type { VisualCardAspectId, VisualCardTemplateId } from "../cards/card-tem
 import { getPlatformSpec } from "../destinations/catalog";
 import { measurePlatformTextLength } from "../destinations/destination-spec";
 import type { PlatformDraftState } from "../draft-state";
-import type { RichArticleThemeId } from "../formatting/themes";
 import type { ParsedCardSlideDraft } from "../formatting/thread-splitter";
 import SpacePublishCardDeck from "./SpacePublishCardDeck.vue";
 import SpacePublishMarkdownToolbar from "./SpacePublishMarkdownToolbar.vue";
@@ -49,7 +48,6 @@ const showMarkdownToolbar = computed(
     !spec.value.supportsThread &&
     (spec.value.richFormat === "markdown" || spec.value.richFormat === "inline_html"),
 );
-const showThemePicker = computed(() => spec.value.richFormat === "inline_html");
 const showLinkedInFoldHint = computed(() => props.draft.platformId === "linkedin" && bodyLength.value > 210);
 
 const mediaSectionLabel = computed(() => {
@@ -179,10 +177,7 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
           v-if="showMarkdownToolbar"
           :textarea-el="bodyTextareaRef"
           :model-value="draft.bodyMarkdown"
-          :show-themes="showThemePicker"
-          :theme-id="draft.themeId"
           @update:model-value="emit('updateField', { bodyMarkdown: $event })"
-          @update:theme-id="(themeId: RichArticleThemeId) => emit('updateField', { themeId })"
         />
 
         <SpacePublishThreadEditor

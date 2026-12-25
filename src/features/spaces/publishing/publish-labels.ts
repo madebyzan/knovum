@@ -28,10 +28,7 @@ export const PUBLISH_CARD_TEMPLATE_LABEL_KEYS: Record<VisualCardTemplateId, stri
 };
 
 export const PUBLISH_ARTICLE_THEME_LABEL_KEYS: Record<RichArticleThemeId, string> = {
-  "editorial-minimal": "spaces.publishing.composer.themes.editorialMinimal",
-  "tech-indigo": "spaces.publishing.composer.themes.techIndigo",
-  "warm-paper": "spaces.publishing.composer.themes.warmPaper",
-  "graphite-mono": "spaces.publishing.composer.themes.graphiteMono",
+  "knovum-editorial": "spaces.publishing.composer.themes.editorialMinimal",
 };
 
 export const PUBLISH_CONSTRAINT_LABEL_KEYS: Record<PublishConstraintIssue["code"], string> = {
