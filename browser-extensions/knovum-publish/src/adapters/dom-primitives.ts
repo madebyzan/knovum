@@ -163,6 +163,7 @@ export async function trustedClick(el: HTMLElement): Promise<void> {
 export function setControlledInputValue(el: HTMLInputElement | HTMLTextAreaElement, value: string): boolean {
   el.click();
   el.focus();
+  const prevValue = el.value;
   const proto =
     el.tagName === "TEXTAREA"
       ? globalThis.HTMLTextAreaElement.prototype
@@ -173,6 +174,9 @@ export function setControlledInputValue(el: HTMLInputElement | HTMLTextAreaEleme
   } else {
     el.value = value;
   }
+  // Reset React's internal value tracker so controlled inputs always fire onChange.
+  const tracker = (el as unknown as { _valueTracker?: { setValue: (v: string) => void } })._valueTracker;
+  tracker?.setValue(prevValue === value ? "" : prevValue);
   el.dispatchEvent(new Event("input", { bubbles: true, composed: true, cancelable: true }));
   el.dispatchEvent(new Event("change", { bubbles: true, composed: true, cancelable: true }));
   return true;
@@ -233,7 +237,8 @@ export async function fillControlledTitleField(options: {
     options.timeoutMs ?? 8_000,
     { shadow: options.shadow },
   );
-  const value = options.maxLength ? options.title.slice(0, options.maxLength) : options.title;
+  // Use code-point slicing so emoji surrogate pairs are never split in half.
+  const value = options.maxLength ? [...options.title].slice(0, options.maxLength).join("") : options.title;
   recordFillResult(
     Boolean(el && setControlledInputValue(el, value)),
     "title",

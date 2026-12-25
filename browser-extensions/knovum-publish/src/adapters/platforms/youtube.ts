@@ -21,7 +21,9 @@ const SHADOW_OPTS = { shadow: true } as const;
 
 function buildYoutubeDescription(payload: AdapterPayload): string {
   const tagsLine = payload.tags.length > 0 ? `\n\n${payload.tags.map((t) => `#${t}`).join(" ")}` : "";
-  return `${payload.plainText.trim()}${tagsLine}`.slice(0, 5_000).trim();
+  // YouTube Studio rejects angle brackets (< >) in video descriptions.
+  const sanitized = `${payload.plainText.trim()}${tagsLine}`.replace(/</gu, "‹").replace(/>/gu, "›");
+  return [...sanitized].slice(0, 5_000).join("").trim();
 }
 
 async function fillStudioVideoUpload(ctx: {
@@ -86,7 +88,8 @@ async function fillStudioVideoUpload(ctx: {
     SHADOW_OPTS,
   );
   if (payload.title) {
-    const ok = titleBox ? await execRichContent(doc, titleBox, "", payload.title.slice(0, 100)) : false;
+    const safeTitle = [...payload.title.replace(/[<>]/gu, "")].slice(0, 100).join("");
+    const ok = titleBox ? await execRichContent(doc, titleBox, "", safeTitle) : false;
     recordFillResult(ok, "title", filled, missing);
   }
 

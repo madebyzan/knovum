@@ -33,7 +33,10 @@ function resolveComposeScope(doc: Document): ParentNode {
 
 function findComposerEditorAt(doc: Document, idx: number): HTMLElement | null {
   const scope = resolveComposeScope(doc);
-  const textareas = scope.querySelectorAll<HTMLTextAreaElement>("textarea[placeholder*='happening']");
+  // X's 2026-12 redesign removed data-testid and uses plain dialog textareas (localized placeholders).
+  const textareas = scope.querySelectorAll<HTMLTextAreaElement>(
+    "textarea[placeholder*='happening'], [role='dialog'] textarea, textarea",
+  );
   if (textareas[idx]) return textareas[idx]!;
   return queryFirst<HTMLElement>(scope, [
     `[data-testid='tweetTextarea_${idx}'][contenteditable='true']`,
@@ -66,6 +69,7 @@ async function openNextXThreadSlot(doc: Document, idx: number): Promise<boolean>
     const btn = queryFirst<HTMLButtonElement>(scope, [
       "button[aria-label='Add another post']",
       "button[aria-label='Add post']",
+      "button[aria-label='添加另一条帖子']",
       "[data-testid='addButton']",
     ]);
     return btn && !btn.disabled ? btn : null;
@@ -126,7 +130,7 @@ async function fillXSegment(ctx: {
     await waitForAnySelector<HTMLElement>(
       ctx.doc,
       [
-        "[role='dialog'] textarea[placeholder*='happening']",
+        "[role='dialog'] textarea",
         "textarea[placeholder*='happening']",
         "[data-testid='tweetTextarea_0'][contenteditable='true']",
         "[data-testid='tweetTextarea_0']",
