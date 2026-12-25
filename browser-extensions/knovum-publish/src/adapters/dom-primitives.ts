@@ -1,4 +1,10 @@
 import type { AdapterFillOutcome } from "./adapter-contract";
+import { cdpClickElement } from "./cdp-bridge";
+
+export interface SelectorQueryOptions {
+  /** Traverse open Shadow DOM roots (custom elements only). Disabled by default for performance. */
+  shadow?: boolean;
+}
 
 export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -36,9 +42,12 @@ function collectShadowMatches<T extends Element>(root: ParentNode, selector: str
   } catch {
     return;
   }
-  const elements = root.querySelectorAll("*");
-  for (let i = 0; i < elements.length; i += 1) {
-    const shadow = (elements[i] as HTMLElement).shadowRoot;
+  // Only custom elements (tag names containing "-") host Shadow DOM on target platforms (Reddit/YouTube).
+  const tree = root.querySelectorAll("*");
+  for (let i = 0; i < tree.length; i += 1) {
+    const node = tree[i]!;
+    if (!node.tagName.includes("-")) continue;
+    const shadow = (node as HTMLElement).shadowRoot;
     if (shadow) collectShadowMatches(shadow, selector, acc);
   }
 }
@@ -53,6 +62,7 @@ function isHiddenInline(el: Element): boolean {
 
 function hasVisibleRect(el: Element): boolean {
   if (isHiddenInline(el)) return false;
+  if (el instanceof HTMLElement && el.offsetParent !== null) return true;
   const rect = el.getBoundingClientRect();
   return rect.width > 0 && rect.height > 0;
 }
@@ -79,24 +89,19 @@ function pickPreferredMatch<T extends Element>(
 export function queryFirst<T extends Element = HTMLElement>(
   doc: Document | ParentNode,
   selectors: readonly string[],
+  options: SelectorQueryOptions = {},
 ): T | null {
   let candidate: T | null = null;
   for (const selector of selectors) {
     try {
-      const light: { visible: T | null; candidate: T | null } = pickPreferredMatch<T>(
-        doc.querySelectorAll<T>(selector),
-        candidate,
-      );
+      const light = pickPreferredMatch<T>(doc.querySelectorAll<T>(selector), candidate);
       if (light.visible) return light.visible;
       candidate = light.candidate;
-      if (candidate) continue;
+      if (candidate || !options.shadow) continue;
     } catch {
       continue;
     }
-    const shadow: { visible: T | null; candidate: T | null } = pickPreferredMatch<T>(
-      queryAllShadow<T>(doc, selector),
-      candidate,
-    );
+    const shadow = pickPreferredMatch<T>(queryAllShadow<T>(doc, selector), candidate);
     if (shadow.visible) return shadow.visible;
     candidate = shadow.candidate;
   }
@@ -106,9 +111,10 @@ export function queryFirst<T extends Element = HTMLElement>(
 export async function waitForAnySelector<T extends Element = HTMLElement>(
   doc: Document,
   selectors: readonly string[],
-  timeoutMs = 15_000,
+  timeoutMs = 8_000,
+  options: SelectorQueryOptions = {},
 ): Promise<T | null> {
-  const immediate = queryFirst<T>(doc, selectors);
+  const immediate = queryFirst<T>(doc, selectors, options);
   if (immediate) return immediate;
 
   return new Promise((resolve) => {
@@ -124,7 +130,7 @@ export async function waitForAnySelector<T extends Element = HTMLElement>(
     };
     const probe = () => {
       if (settled) return;
-      const found = queryFirst<T>(doc, selectors);
+      const found = queryFirst<T>(doc, selectors, options);
       if (found) finish(found);
     };
     const scheduleProbe = () => {
@@ -133,20 +139,25 @@ export async function waitForAnySelector<T extends Element = HTMLElement>(
       setTimeout(() => {
         scheduled = false;
         probe();
-      }, 160);
+      }, 80);
     };
     const observer = new MutationObserver(scheduleProbe);
     const root = doc.body ?? doc.documentElement;
     if (root) {
       observer.observe(root, { childList: true, subtree: true });
     }
-    const poller = setInterval(probe, 250);
-    const timer = setTimeout(() => finish(queryFirst<T>(doc, selectors)), timeoutMs);
+    const poller = setInterval(probe, 200);
+    const timer = setTimeout(() => finish(queryFirst<T>(doc, selectors, options)), timeoutMs);
   });
 }
 
 export function unwrapSectionContainer(html: string): string {
   return html.replace(/^<section\b[^>]*>([\s\S]*)<\/section>\s*$/iu, "$1").trim();
+}
+
+export async function trustedClick(el: HTMLElement): Promise<void> {
+  const clicked = await cdpClickElement(el);
+  if (!clicked) el.click();
 }
 
 export function setControlledInputValue(el: HTMLInputElement | HTMLTextAreaElement, value: string): boolean {
@@ -183,16 +194,21 @@ export function highlightButtonBySelectorOrText(
   doc: Document,
   selectors: readonly string[],
   buttonTexts: readonly string[] = [],
+  options: SelectorQueryOptions = {},
 ): void {
-  const button = queryFirst<HTMLElement>(doc, selectors) ?? findButtonByTextOrder(doc, buttonTexts);
+  const button = queryFirst<HTMLElement>(doc, selectors, options) ?? findButtonByTextOrder(doc, buttonTexts);
   if (!button) return;
   button.scrollIntoView({ behavior: "smooth", block: "center" });
   button.style.outline = "2px solid #2563EB";
   button.style.outlineOffset = "3px";
 }
 
-export function highlightPublishButton(doc: Document, selectors: readonly string[]): void {
-  highlightButtonBySelectorOrText(doc, selectors);
+export function highlightPublishButton(
+  doc: Document,
+  selectors: readonly string[],
+  options: SelectorQueryOptions = {},
+): void {
+  highlightButtonBySelectorOrText(doc, selectors, [], options);
 }
 
 export function recordFillResult(ok: boolean, name: string, filled: string[], missing: string[]): void {
@@ -207,9 +223,16 @@ export async function fillControlledTitleField(options: {
   maxLength?: number;
   filled: string[];
   missing: string[];
+  shadow?: boolean;
+  timeoutMs?: number;
 }): Promise<void> {
   if (!options.title) return;
-  const el = await waitForAnySelector<HTMLInputElement | HTMLTextAreaElement>(options.doc, options.selectors);
+  const el = await waitForAnySelector<HTMLInputElement | HTMLTextAreaElement>(
+    options.doc,
+    options.selectors,
+    options.timeoutMs ?? 8_000,
+    { shadow: options.shadow },
+  );
   const value = options.maxLength ? options.title.slice(0, options.maxLength) : options.title;
   recordFillResult(
     Boolean(el && setControlledInputValue(el, value)),

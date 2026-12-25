@@ -37,6 +37,7 @@ export const redditAdapter: PlatformDomAdapter = {
       maxLength: 300,
       filled,
       missing,
+      shadow: true,
     });
 
     const bodyEl = await waitForAnySelector<HTMLElement>(
@@ -48,7 +49,8 @@ export const redditAdapter: PlatformDomAdapter = {
         "textarea[name='body']",
         "[contenteditable='true']",
       ],
-      16_000,
+      10_000,
+      { shadow: true },
     );
     const cleanHtml = unwrapSectionContainer(payload.bodyHtml);
     const bodyOk = bodyEl
@@ -72,7 +74,7 @@ export const redditAdapter: PlatformDomAdapter = {
       },
     });
 
-    highlightPublishButton(doc, this.publishButtonSelectors);
+    highlightPublishButton(doc, this.publishButtonSelectors, { shadow: true });
     return buildAdapterOutcome(filled, missing, this.displayName);
   },
 };

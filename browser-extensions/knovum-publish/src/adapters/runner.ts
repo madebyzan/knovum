@@ -81,6 +81,17 @@ async function handleLoginGate(
   const waitMsg = `Please sign in to ${adapter.displayName}; Knovum will auto-fill once the editor loads.`;
   showStatusBanner(doc, waitMsg, "warn");
   await report("waiting_login", waitMsg);
+
+  // In Chrome extension mode, background.ts tracks cross-navigation login completion and re-injects cleanly.
+  if (typeof globalThis !== "undefined" && globalThis.__knovumExtensionManagedLogin) {
+    return {
+      status: "fallback_copied",
+      filledFields: [],
+      missingFields: ["login"],
+      stepMessage: "Waiting for platform login…",
+    };
+  }
+
   const signedIn = await waitForLoginClear(adapter, doc, Date.now() + 180_000);
   if (signedIn) return null;
 

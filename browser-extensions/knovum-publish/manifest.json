@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Knovum Publish Companion",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Prefill formatted Knovum knowledge posts and visual cards directly into your logged-in browser tabs. You always review and click Publish.",
-  "permissions": ["tabs", "scripting", "storage", "alarms", "clipboardWrite"],
+  "permissions": ["tabs", "scripting", "storage", "alarms", "clipboardWrite", "debugger"],
   "host_permissions": [
     "http://127.0.0.1/*",
     "https://mp.weixin.qq.com/*",

@@ -45,7 +45,7 @@ export const wechatOfficialAdapter: PlatformDomAdapter = {
       const titlePm = await waitForAnySelector<HTMLElement>(
         doc,
         [".title-editor__input .ProseMirror[contenteditable='true']", "#title"],
-        16_000,
+        10_000,
       );
       const truncatedTitle = payload.title.slice(0, 64);
       let titleOk = false;
@@ -77,7 +77,7 @@ export const wechatOfficialAdapter: PlatformDomAdapter = {
         "iframe#ueditor_0",
         ".edui-body-container[contenteditable='true']",
       ],
-      16_000,
+      10_000,
     );
     const bodyOk = bodyEl
       ? await (async () => {

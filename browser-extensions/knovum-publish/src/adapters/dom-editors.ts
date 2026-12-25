@@ -1,4 +1,33 @@
-import { recordFillResult, setControlledInputValue, sleep, waitForAnySelector } from "./dom-primitives";
+import { hasCdpBridge, invokeCdp } from "./cdp-bridge";
+import {
+  copyFallbackToClipboard,
+  recordFillResult,
+  setControlledInputValue,
+  sleep,
+  waitForAnySelector,
+} from "./dom-primitives";
+
+function normalizeForVerification(raw: string): string {
+  return raw.replace(/^#{1,6}\s+/gmu, "").replace(/[*_`>~]/gu, "").replace(/\s+/gu, "").trim();
+}
+
+function readElementText(el: HTMLElement): string {
+  if (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) return el.value;
+  return el.innerText || el.textContent || "";
+}
+
+/** Verifies full-content arrival (head + tail + length ratio) so truncated fills are escalated. */
+export function contentLanded(el: HTMLElement, expectedText: string, beforeText: string): boolean {
+  const current = normalizeForVerification(readElementText(el));
+  if (!current) return false;
+  const expected = normalizeForVerification(expectedText);
+  if (!expected) return current.length > 0;
+  if (expected.length <= 24) return current.includes(expected);
+  const head = expected.slice(0, 14);
+  const tail = expected.slice(-14);
+  const lengthOk = current.length >= Math.floor(expected.length * 0.8);
+  return current.includes(head) && current.includes(tail) && lengthOk && current !== beforeText;
+}
 
 function selectAllContents(doc: Document, el: HTMLElement): void {
   try {
@@ -13,46 +42,22 @@ function selectAllContents(doc: Document, el: HTMLElement): void {
   }
 }
 
-function verificationNeedle(plainText: string): string {
-  const compact = plainText
-    .replace(/^#{1,6}\s+/gmu, "")
-    .replace(/[*_`>~]/gu, "")
-    .replace(/\s+/gu, " ")
-    .trim();
-  return compact.slice(0, Math.min(12, compact.length));
-}
-
-function contentLanded(el: HTMLElement, plainText: string, beforeText: string): boolean {
-  if (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) {
-    return el.value.trim().length > 0;
-  }
-  const current = (el.textContent ?? "").replace(/\s+/gu, " ").trim();
-  if (!current) return false;
-  const needle = verificationNeedle(plainText);
-  if (!needle) return current.length > 0;
-  return (
-    current.includes(needle) || (current !== beforeText && current.length >= Math.min(20, needle.length))
-  );
-}
-
 async function clearAndFocusEditor(doc: Document, el: HTMLElement): Promise<void> {
-  const hadContent = (el.textContent ?? "").trim().length > 0;
+  const hadContent = readElementText(el).trim().length > 0;
   el.click();
   el.focus();
+  if (hadContent && hasCdpBridge()) {
+    await invokeCdp({ kind: "selectAllDelete" });
+    await sleep(40);
+    if (readElementText(el).trim().length === 0) return;
+  }
   selectAllContents(doc, el);
   try {
-    el.dispatchEvent(
-      new InputEvent("beforeinput", {
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        inputType: "deleteByCut",
-      }),
-    );
+    el.dispatchEvent(new InputEvent("beforeinput", { bubbles: true, cancelable: true, composed: true, inputType: "deleteByCut" }));
   } catch {
     // Ignore unsupported InputEvent options.
   }
-  if ((el.textContent ?? "").trim().length > 0 && typeof doc.execCommand === "function") {
+  if (readElementText(el).trim().length > 0 && typeof doc.execCommand === "function") {
     try {
       selectAllContents(doc, el);
       doc.execCommand("selectAll", false);
@@ -61,8 +66,31 @@ async function clearAndFocusEditor(doc: Document, el: HTMLElement): Promise<void
       // Selection already set above.
     }
   }
-  // Draft.js / Lexical commit clear state asynchronously on the next frame.
-  if (hadContent) await sleep(80);
+  if (hadContent) await sleep(50);
+}
+
+async function tryCdpInsertOrPaste(
+  doc: Document,
+  el: HTMLElement,
+  html: string,
+  plainText: string,
+  beforeText: string,
+): Promise<boolean> {
+  if (!hasCdpBridge()) return false;
+  await clearAndFocusEditor(doc, el);
+  if (html) {
+    const copied = await copyFallbackToClipboard(html, plainText);
+    if (copied && (await invokeCdp({ kind: "paste" }))) {
+      await sleep(120);
+      if (contentLanded(el, plainText, beforeText)) return true;
+    }
+    return false;
+  }
+  if (await invokeCdp({ kind: "insertText", text: plainText })) {
+    await sleep(60);
+    return contentLanded(el, plainText, beforeText);
+  }
+  return false;
 }
 
 function dispatchSyntheticPaste(el: HTMLElement, html: string, plainText: string): void {
@@ -70,32 +98,20 @@ function dispatchSyntheticPaste(el: HTMLElement, html: string, plainText: string
     const dt = new DataTransfer();
     if (html) dt.setData("text/html", html);
     dt.setData("text/plain", plainText);
-    el.dispatchEvent(
-      new ClipboardEvent("paste", {
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        clipboardData: dt,
-      }),
-    );
+    el.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, composed: true, clipboardData: dt }));
   } catch {
-    // Fall through to execCommand / beforeinput tiers.
+    // Fall through to execCommand / direct tiers.
   }
 }
 
-async function applyExecCommandInsert(
-  doc: Document,
-  el: HTMLElement,
-  html: string,
-  plainText: string,
-): Promise<void> {
+async function applyExecCommandInsert(doc: Document, el: HTMLElement, html: string, plainText: string): Promise<void> {
   try {
     await clearAndFocusEditor(doc, el);
     if (typeof doc.execCommand === "function") {
       doc.execCommand(html ? "insertHTML" : "insertText", false, html || plainText);
     }
   } catch {
-    // Continue to DOM fallback.
+    // Continue to fallback.
   }
   el.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true, inputType: "insertFromPaste" }));
 }
@@ -103,15 +119,7 @@ async function applyExecCommandInsert(
 function applyDirectFallback(el: HTMLElement, html: string, plainText: string, beforeText: string): void {
   try {
     el.focus();
-    el.dispatchEvent(
-      new InputEvent("beforeinput", {
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        inputType: "insertText",
-        data: plainText,
-      }),
-    );
+    el.dispatchEvent(new InputEvent("beforeinput", { bubbles: true, cancelable: true, composed: true, inputType: "insertText", data: plainText }));
   } catch {
     // Ignore unsupported InputEvent options.
   }
@@ -122,44 +130,47 @@ function applyDirectFallback(el: HTMLElement, html: string, plainText: string, b
   el.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true, inputType: "insertText" }));
 }
 
-export async function pasteRichContent(
-  doc: Document,
-  el: HTMLElement,
-  html: string,
-  plainText: string,
-): Promise<boolean> {
-  const beforeText = (el.textContent ?? "").replace(/\s+/gu, " ").trim();
+export async function pasteRichContent(doc: Document, el: HTMLElement, html: string, plainText: string): Promise<boolean> {
+  const beforeText = normalizeForVerification(readElementText(el));
+  if (await tryCdpInsertOrPaste(doc, el, html, plainText, beforeText)) return true;
   await clearAndFocusEditor(doc, el);
   dispatchSyntheticPaste(el, html, plainText);
-  await sleep(160);
+  await sleep(100);
   if (contentLanded(el, plainText, beforeText)) return true;
-
   await applyExecCommandInsert(doc, el, html, plainText);
-  await sleep(140);
+  await sleep(100);
   if (contentLanded(el, plainText, beforeText)) return true;
-
   applyDirectFallback(el, html, plainText, beforeText);
-  await sleep(80);
+  await sleep(50);
   return contentLanded(el, plainText, beforeText);
 }
 
-/** ProseMirror, TipTap, and Lexical editors update internal state & buttons cleanly via execCommand first. */
-export async function execRichContent(
-  doc: Document,
-  el: HTMLElement,
-  html: string,
-  plainText: string,
-): Promise<boolean> {
-  const beforeText = (el.textContent ?? "").replace(/\s+/gu, " ").trim();
+/** ProseMirror, TipTap, and Lexical editors prefer trusted CDP input/paste first, then execCommand. */
+export async function execRichContent(doc: Document, el: HTMLElement, html: string, plainText: string): Promise<boolean> {
+  const beforeText = normalizeForVerification(readElementText(el));
+  if (await tryCdpInsertOrPaste(doc, el, html, plainText, beforeText)) return true;
   await applyExecCommandInsert(doc, el, html, plainText);
-  await sleep(220);
+  await sleep(120);
   if (contentLanded(el, plainText, beforeText)) return true;
   return pasteRichContent(doc, el, html, plainText);
 }
 
+interface Cm5Like {
+  setValue: (v: string) => void;
+}
 interface Cm6ViewLike {
   state: { doc: { length: number } };
   dispatch: (tr: { changes: { from: number; to: number; insert: string } }) => void;
+}
+
+function trySetCodeMirror5(el: HTMLElement, markdown: string): boolean {
+  const host = el.closest<HTMLElement>(".CodeMirror") ?? el;
+  const cm =
+    (el as unknown as { CodeMirror?: Cm5Like }).CodeMirror ??
+    (host as unknown as { CodeMirror?: Cm5Like }).CodeMirror;
+  if (!cm || typeof cm.setValue !== "function") return false;
+  cm.setValue(markdown);
+  return true;
 }
 
 function trySetCodeMirror6(el: HTMLElement, markdown: string): boolean {
@@ -172,41 +183,25 @@ function trySetCodeMirror6(el: HTMLElement, markdown: string): boolean {
   return true;
 }
 
-async function tryPasteCodeMirror5Textarea(
-  doc: Document,
-  el: HTMLElement,
-  markdown: string,
-): Promise<boolean> {
+async function tryPasteCodeMirror5Textarea(doc: Document, el: HTMLElement, markdown: string): Promise<boolean> {
   if (!(el instanceof HTMLTextAreaElement) || !el.closest(".CodeMirror")) return false;
   el.focus();
+  if (hasCdpBridge()) {
+    await invokeCdp({ kind: "selectAllDelete" });
+    if (await invokeCdp({ kind: "insertText", text: markdown })) {
+      await sleep(60);
+      return true;
+    }
+  }
   const isMac = doc.defaultView?.navigator?.platform?.includes("Mac") ?? false;
-  el.dispatchEvent(
-    new KeyboardEvent("keydown", {
-      key: "a",
-      code: "KeyA",
-      keyCode: 65,
-      which: 65,
-      metaKey: isMac,
-      ctrlKey: !isMac,
-      bubbles: true,
-      cancelable: true,
-    }),
-  );
+  el.dispatchEvent(new KeyboardEvent("keydown", { key: "a", code: "KeyA", keyCode: 65, which: 65, metaKey: isMac, ctrlKey: !isMac, bubbles: true, cancelable: true }));
   dispatchSyntheticPaste(el, "", markdown);
-  await sleep(150);
+  await sleep(100);
   return true;
 }
 
-export async function setMarkdownEditorValue(
-  doc: Document,
-  el: HTMLElement,
-  markdown: string,
-): Promise<boolean> {
-  const cmInstance = (el as unknown as { CodeMirror?: { setValue: (v: string) => void } }).CodeMirror;
-  if (cmInstance && typeof cmInstance.setValue === "function") {
-    cmInstance.setValue(markdown);
-    return true;
-  }
+export async function setMarkdownEditorValue(doc: Document, el: HTMLElement, markdown: string): Promise<boolean> {
+  if (trySetCodeMirror5(el, markdown)) return true;
   if (trySetCodeMirror6(el, markdown)) return true;
   if (await tryPasteCodeMirror5Textarea(doc, el, markdown)) return true;
   if (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) {
@@ -221,8 +216,9 @@ export async function fillMarkdownBodyField(options: {
   markdown: string;
   filled: string[];
   missing: string[];
+  timeoutMs?: number;
 }): Promise<HTMLElement | null> {
-  const editorEl = await waitForAnySelector<HTMLElement>(options.doc, options.selectors);
+  const editorEl = await waitForAnySelector<HTMLElement>(options.doc, options.selectors, options.timeoutMs ?? 8_000);
   const ok = editorEl ? await setMarkdownEditorValue(options.doc, editorEl, options.markdown) : false;
   recordFillResult(ok, "markdown", options.filled, options.missing);
   return editorEl;

@@ -13,8 +13,11 @@ import {
   queryFirst,
   recordFillResult,
   sleep,
+  trustedClick,
   waitForAnySelector,
 } from "../dom-primitives";
+
+const SHADOW_OPTS = { shadow: true } as const;
 
 function buildYoutubeDescription(payload: AdapterPayload): string {
   const tagsLine = payload.tags.length > 0 ? `\n\n${payload.tags.map((t) => `#${t}`).join(" ")}` : "";
@@ -33,10 +36,11 @@ async function fillStudioVideoUpload(ctx: {
   const { doc, payload } = ctx;
 
   if (
-    !queryFirst(doc, [
-      "ytcp-uploads-file-picker input[type='file']",
-      "ytcp-uploads-dialog input[name='Filedata']",
-    ])
+    !queryFirst(
+      doc,
+      ["ytcp-uploads-file-picker input[type='file']", "ytcp-uploads-dialog input[name='Filedata']"],
+      SHADOW_OPTS,
+    )
   ) {
     await ctx.report("opening_browser", "Opening YouTube Studio upload dialog…");
     const trigger = await waitForAnySelector<HTMLElement>(
@@ -47,10 +51,13 @@ async function fillStudioVideoUpload(ctx: {
         "#upload-icon",
         "#create-icon",
       ],
-      10_000,
+      8_000,
+      SHADOW_OPTS,
     );
-    trigger?.click();
-    await sleep(900);
+    if (trigger) {
+      await trustedClick(trigger);
+      await sleep(350);
+    }
   }
 
   const fileInput = await waitForAnySelector<HTMLInputElement>(
@@ -60,7 +67,8 @@ async function fillStudioVideoUpload(ctx: {
       "ytcp-uploads-dialog input[type='file'][name='Filedata']",
       "ytcp-uploads-dialog input[type='file']",
     ],
-    14_000,
+    10_000,
+    SHADOW_OPTS,
   );
   if (!fileInput) {
     return buildAdapterOutcome(filled, ["video"], "YouTube");
@@ -69,13 +77,13 @@ async function fillStudioVideoUpload(ctx: {
   await ctx.report("uploading_assets", `Uploading video ${ctx.video.fileName} to YouTube Studio…`);
   attachFilesToInput(fileInput, [ctx.video]);
   filled.push("video");
-  await sleep(1_800);
 
   await ctx.report("filling_content", "Filling YouTube video title, description, and thumbnail…");
   const titleBox = await waitForAnySelector<HTMLElement>(
     doc,
     ["#title-textarea #textbox[contenteditable='true']", "ytcp-video-title #textbox[contenteditable='true']"],
-    16_000,
+    12_000,
+    SHADOW_OPTS,
   );
   if (payload.title) {
     const ok = titleBox ? await execRichContent(doc, titleBox, "", payload.title.slice(0, 100)) : false;
@@ -88,7 +96,8 @@ async function fillStudioVideoUpload(ctx: {
       "#description-textarea #textbox[contenteditable='true']",
       "ytcp-video-description #textbox[contenteditable='true']",
     ],
-    10_000,
+    8_000,
+    SHADOW_OPTS,
   );
   const descText = buildYoutubeDescription(payload);
   if (descText) {
@@ -111,10 +120,12 @@ async function fillStudioVideoUpload(ctx: {
     },
   });
 
-  highlightButtonBySelectorOrText(doc, [
-    "ytcp-uploads-dialog #done-button",
-    "ytcp-uploads-dialog #next-button",
-  ]);
+  highlightButtonBySelectorOrText(
+    doc,
+    ["ytcp-uploads-dialog #done-button", "ytcp-uploads-dialog #next-button"],
+    [],
+    SHADOW_OPTS,
+  );
   return buildAdapterOutcome(filled, missing, "YouTube");
 }
 
@@ -129,13 +140,14 @@ async function fillCommunityPost(ctx: {
   const { doc, payload } = ctx;
   await ctx.report("filling_content", "Filling YouTube community post…");
 
-  const placeholder = queryFirst<HTMLElement>(doc, [
-    "ytd-backstage-post-dialog-renderer #commentbox-placeholder",
-    "#commentbox-placeholder",
-  ]);
+  const placeholder = queryFirst<HTMLElement>(
+    doc,
+    ["ytd-backstage-post-dialog-renderer #commentbox-placeholder", "#commentbox-placeholder"],
+    SHADOW_OPTS,
+  );
   if (placeholder) {
-    placeholder.click();
-    await sleep(450);
+    await trustedClick(placeholder);
+    await sleep(250);
   }
 
   const editor = await waitForAnySelector<HTMLElement>(
@@ -146,7 +158,8 @@ async function fillCommunityPost(ctx: {
       "ytcp-post-creation #textbox[contenteditable='true']",
       "[role='textbox'][contenteditable='true']",
     ],
-    14_000,
+    10_000,
+    SHADOW_OPTS,
   );
   const text = buildYoutubeDescription({
     ...payload,
@@ -156,18 +169,22 @@ async function fillCommunityPost(ctx: {
   recordFillResult(ok, "body", filled, missing);
 
   if (ctx.images.length > 0) {
-    let imgInput = queryFirst<HTMLInputElement>(doc, ["input[type='file'][accept*='image']"]);
+    let imgInput = queryFirst<HTMLInputElement>(doc, ["input[type='file'][accept*='image']"], SHADOW_OPTS);
     if (!imgInput) {
-      const addImgBtn = queryFirst<HTMLElement>(doc, [
-        "button[aria-label='添加图片']",
-        "button[aria-label='Add image']",
-      ]);
-      addImgBtn?.click();
-      await sleep(500);
+      const addImgBtn = queryFirst<HTMLElement>(
+        doc,
+        ["button[aria-label='添加图片']", "button[aria-label='Add image']"],
+        SHADOW_OPTS,
+      );
+      if (addImgBtn) {
+        await trustedClick(addImgBtn);
+        await sleep(250);
+      }
       imgInput = await waitForAnySelector<HTMLInputElement>(
         doc,
         ["input[type='file'][accept*='image']"],
         5_000,
+        SHADOW_OPTS,
       );
     }
     if (imgInput) {
@@ -181,6 +198,7 @@ async function fillCommunityPost(ctx: {
     doc,
     ["#submit-button button", "button[aria-label='发布']", "button[aria-label='Post']"],
     ["发布", "Post"],
+    SHADOW_OPTS,
   );
   return buildAdapterOutcome(filled, missing, "YouTube");
 }

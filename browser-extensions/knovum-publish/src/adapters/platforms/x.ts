@@ -9,11 +9,11 @@ import { attachFilesToInput } from "../dom-media";
 import {
   buildAdapterOutcome,
   highlightButtonBySelectorOrText,
-  queryAllShadow,
   queryFirst,
   recordFillResult,
   setControlledInputValue,
   sleep,
+  trustedClick,
   waitForAnySelector,
 } from "../dom-primitives";
 
@@ -33,7 +33,7 @@ function resolveComposeScope(doc: Document): ParentNode {
 
 function findComposerEditorAt(doc: Document, idx: number): HTMLElement | null {
   const scope = resolveComposeScope(doc);
-  const textareas = queryAllShadow<HTMLTextAreaElement>(scope, "textarea[placeholder*='happening']");
+  const textareas = scope.querySelectorAll<HTMLTextAreaElement>("textarea[placeholder*='happening']");
   if (textareas[idx]) return textareas[idx]!;
   return queryFirst<HTMLElement>(scope, [
     `[data-testid='tweetTextarea_${idx}'][contenteditable='true']`,
@@ -54,9 +54,9 @@ function waitUntilXReady<T>(probe: () => T | null, timeoutMs: number): Promise<T
         resolve(found);
         return;
       }
-      setTimeout(tick, 140);
+      setTimeout(tick, 100);
     };
-    setTimeout(tick, 140);
+    setTimeout(tick, 100);
   });
 }
 
@@ -71,7 +71,7 @@ async function openNextXThreadSlot(doc: Document, idx: number): Promise<boolean>
     return btn && !btn.disabled ? btn : null;
   }, 5_000);
   if (!addBtn) return false;
-  addBtn.click();
+  await trustedClick(addBtn);
   const nextEditor = await waitUntilXReady(() => findComposerEditorAt(doc, idx), 6_000);
   return nextEditor !== null;
 }
@@ -94,16 +94,17 @@ async function attachXSegmentAssets(ctx: {
   const video = segAssets.find((a) => a.mimeType.startsWith("video/"));
   const chosen = video ? [video] : segAssets.slice(0, 4);
   const scope = resolveComposeScope(ctx.doc);
-  const inputs = queryAllShadow<HTMLInputElement>(
-    scope,
-    "input[type='file'][accept*='video'], input[data-testid='fileInput']",
-  );
+  const inputs = [
+    ...scope.querySelectorAll<HTMLInputElement>(
+      "input[type='file'][accept*='video'], input[data-testid='fileInput']",
+    ),
+  ];
   const fileInput = inputs[ctx.idx] ?? inputs.at(-1);
   if (!fileInput) return;
   await ctx.report("uploading_assets", `Attaching ${chosen.length} media file(s) to X post #${ctx.idx + 1}…`);
   attachFilesToInput(fileInput, chosen);
   ctx.filled.push(video ? `video_${ctx.idx + 1}` : `images_${ctx.idx + 1}`);
-  await sleep(video ? 1_200 : 800);
+  await sleep(video ? 800 : 400);
 }
 
 async function fillXSegment(ctx: {
@@ -130,7 +131,7 @@ async function fillXSegment(ctx: {
         "[data-testid='tweetTextarea_0'][contenteditable='true']",
         "[data-testid='tweetTextarea_0']",
       ],
-      18_000,
+      10_000,
     );
   }
   const editor = findComposerEditorAt(ctx.doc, ctx.idx);

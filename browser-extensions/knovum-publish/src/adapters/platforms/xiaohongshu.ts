@@ -13,6 +13,7 @@ import {
   queryFirst,
   recordFillResult,
   sleep,
+  trustedClick,
   waitForAnySelector,
 } from "../dom-primitives";
 
@@ -32,7 +33,7 @@ const XHS_BODY_SELECTORS = [
 ] as const;
 
 async function switchCreatorTab(doc: Document, labelKeyword: string): Promise<boolean> {
-  await waitForAnySelector(doc, [".creator-tab", "[role='tab']", ".tab-item", "span.title"], 10_000);
+  await waitForAnySelector(doc, [".creator-tab", "[role='tab']", ".tab-item", "span.title"], 8_000);
   const candidates = doc.querySelectorAll<HTMLElement>(
     ".creator-tab, [role='tab'], .tab-item, span.title, div.title",
   );
@@ -40,7 +41,7 @@ async function switchCreatorTab(doc: Document, labelKeyword: string): Promise<bo
     const el = candidates[i]!;
     if ((el.textContent ?? "").trim() === labelKeyword || (el.textContent ?? "").includes(labelKeyword)) {
       const clickable = el.closest<HTMLElement>(".creator-tab, [role='tab'], .tab-item, button") ?? el;
-      clickable.click();
+      await trustedClick(clickable);
       return true;
     }
   }
@@ -73,7 +74,6 @@ async function uploadInitialMedia(ctx: {
         field: "video",
         chosen: [videoAsset],
         message: `Uploading video ${videoAsset.fileName} to Xiaohongshu…`,
-        waitMs: 1_800,
       }
     : {
         tab: "上传图文",
@@ -81,14 +81,13 @@ async function uploadInitialMedia(ctx: {
         field: "images",
         chosen: imageAssets.slice(0, 18),
         message: `Uploading ${Math.min(imageAssets.length, 18)} image(s) to Xiaohongshu…`,
-        waitMs: 1_500,
       };
   await switchCreatorTab(ctx.doc, mode.tab);
-  await sleep(650);
+  await sleep(250);
   const fileInput = await waitForAnySelector<HTMLInputElement>(
     ctx.doc,
     ["input.upload-input[type='file']", mode.acceptSel, "input[type='file']"],
-    15_000,
+    10_000,
   );
   if (!fileInput) {
     ctx.missing.push(mode.field);
@@ -97,7 +96,6 @@ async function uploadInitialMedia(ctx: {
   await ctx.report("uploading_assets", mode.message);
   attachFilesToInput(fileInput, mode.chosen);
   ctx.filled.push(mode.field);
-  await sleep(mode.waitMs);
   return null;
 }
 
@@ -126,9 +124,10 @@ export const xiaohongshuAdapter: PlatformDomAdapter = {
       maxLength: 20,
       filled,
       missing,
+      timeoutMs: 12_000,
     });
 
-    const bodyEl = await waitForAnySelector<HTMLElement>(doc, XHS_BODY_SELECTORS, 16_000);
+    const bodyEl = await waitForAnySelector<HTMLElement>(doc, XHS_BODY_SELECTORS, 10_000);
     const tagsSuffix = payload.tags.length > 0 ? `\n${payload.tags.map((t) => `#${t}`).join(" ")}` : "";
     const fullText = `${payload.plainText.trim()}${tagsSuffix}`.trim();
     if (fullText) {

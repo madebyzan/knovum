@@ -4,6 +4,8 @@ import type {
   AdapterPlatformId,
   AdapterRunJob,
 } from "../../../../../browser-extensions/knovum-publish/src/adapters/adapter-contract";
+import type { AdapterCdpAction } from "../../../../../browser-extensions/knovum-publish/src/adapters/cdp-bridge";
+import { contentLanded } from "../../../../../browser-extensions/knovum-publish/src/adapters/dom-editors";
 import { getPlatformDomAdapter } from "../../../../../browser-extensions/knovum-publish/src/adapters/registry";
 import { runPublishAdapter } from "../../../../../browser-extensions/knovum-publish/src/adapters/runner";
 
@@ -180,5 +182,48 @@ describe("single-source 9-platform DOM adapters", () => {
     expect(outcome.filledFields).toEqual(["video", "title", "description"]);
     expect(document.querySelector("#title-textarea #textbox")!.textContent).toBe("Knovum Knowledge Post");
     expect(document.querySelector("#description-textarea #textbox")!.textContent).toContain("#knovum");
+  });
+
+  it("rejects truncated partial fills via full-text head+tail verification", () => {
+    const el = document.createElement("div");
+    const expected = "Opening paragraph of the Knovum research article with detailed conclusion at the end.";
+    el.textContent = "Opening paragraph of the";
+    expect(contentLanded(el, expected, "")).toBe(false);
+    el.textContent = expected;
+    expect(contentLanded(el, expected, "")).toBe(true);
+  });
+
+  it("resolves parent .CodeMirror instance when selector targets inner textarea", async () => {
+    document.body.innerHTML = `
+      <input class="title-input" />
+      <div class="bytemd-editor"><div class="CodeMirror"><textarea></textarea></div></div>
+    `;
+    const setValue = vi.fn<(v: string) => void>();
+    const cmHost = document.querySelector<HTMLElement>(".CodeMirror")!;
+    (cmHost as unknown as { CodeMirror: { setValue: (v: string) => void } }).CodeMirror = { setValue };
+
+    const job = makeJob("juejin");
+    const outcome = await runPublishAdapter(job, () => undefined, document);
+    expect(outcome.status).toBe("ready_to_publish");
+    expect(setValue).toHaveBeenCalledWith(job.payload.bodyMarkdown);
+  });
+
+  it("prefers trusted CDP insertText when CDP bridge is installed in MAIN world", async () => {
+    document.body.innerHTML = `<div class="tiptap ProseMirror" contenteditable="true"></div>`;
+    const editor = document.querySelector<HTMLElement>(".tiptap.ProseMirror")!;
+    const calls: AdapterCdpAction[] = [];
+    globalThis.__knovumCdpCall = async (action) => {
+      calls.push(action);
+      if (action.kind === "insertText") editor.textContent = action.text;
+      return true;
+    };
+    try {
+      const outcome = await runPublishAdapter(makeJob("linkedin"), () => undefined, document);
+      expect(outcome.status).toBe("ready_to_publish");
+      expect(calls.some((c) => c.kind === "insertText")).toBe(true);
+      expect(editor.textContent).toContain("Formatted plain body.");
+    } finally {
+      globalThis.__knovumCdpCall = undefined;
+    }
   });
 });
