@@ -6,6 +6,7 @@ import { getPlatformSpec, SOCIAL_PLATFORM_CATALOG } from "../destinations/catalo
 import { measurePlatformTextLength } from "../destinations/destination-spec";
 import { validatePlatformDraft } from "../destinations/validation";
 import { applyGeneratedTextToDraft, buildDispatchPayload, createInitialPlatformDraft } from "../draft-state";
+import { applySlashCommand, detectSlashCommand, toggleInlineWrap, toggleLinePrefix } from "../formatting/markdown-commands";
 import { markdownToCleanPlainText, renderStyledPublishHtml } from "../formatting/rich-html";
 import { DEFAULT_RICH_ARTICLE_THEME_ID } from "../formatting/themes";
 import { parseStructuredSocialPost, splitIntoThreadSegments } from "../formatting/thread-splitter";
@@ -206,5 +207,31 @@ describe("privacy defaults & constraint validation", () => {
     );
     expect(draft.threadItems).toHaveLength(2);
     expect(draft.tags).toEqual(["knovum"]);
+  });
+});
+
+describe("line-safe markdown commands & slash triggers", () => {
+  it("toggles heading on full line without splitting mid-sentence selections", () => {
+    const src = "第一行\n系统梳理中国股市的研究路径\n第三行";
+    const start = src.indexOf("国股市");
+    const res = toggleLinePrefix(src, start, start + 3, "## ");
+    expect(res.nextValue).toBe("第一行\n## 系统梳理中国股市的研究路径\n第三行");
+    const toggledOff = toggleLinePrefix(res.nextValue, res.selectionStart, res.selectionEnd, "## ");
+    expect(toggledOff.nextValue).toBe(src);
+  });
+
+  it("wraps and cleanly unwraps inline markdown markers", () => {
+    const wrapped = toggleInlineWrap("核心结论", 0, 4, "**", "**");
+    expect(wrapped.nextValue).toBe("**核心结论**");
+    const unwrapped = toggleInlineWrap(wrapped.nextValue, wrapped.selectionStart, wrapped.selectionEnd, "**", "**");
+    expect(unwrapped.nextValue).toBe("核心结论");
+  });
+
+  it("detects line-start slash commands and inserts callouts cleanly", () => {
+    const src = "前文\n/tip";
+    const hit = detectSlashCommand(src, src.length);
+    expect(hit).toEqual({ start: 3, end: 7, query: "tip" });
+    const applied = applySlashCommand(src, hit!, "tip");
+    expect(applied.nextValue).toBe("前文\n> [!TIP]\n> ");
   });
 });

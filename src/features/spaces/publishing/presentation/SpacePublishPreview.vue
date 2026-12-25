@@ -10,7 +10,6 @@ import UiSegmentedControl, { type SegmentedOption } from "../../../../shared/ui/
 import { renderCardSlideToPng } from "../cards/card-renderer";
 import type { VisualCardAspectId, VisualCardTemplateId } from "../cards/card-templates";
 import type { ParsedCardSlideDraft } from "../formatting/thread-splitter";
-import { platformLabelKey } from "../publish-labels";
 import PreviewLinkedinReddit from "./previews/PreviewLinkedinReddit.vue";
 import PreviewTechArticle from "./previews/PreviewTechArticle.vue";
 import PreviewWechatArticle from "./previews/PreviewWechatArticle.vue";
@@ -18,7 +17,6 @@ import PreviewXiaohongshuNote from "./previews/PreviewXiaohongshuNote.vue";
 import PreviewXThread from "./previews/PreviewXThread.vue";
 import PreviewYoutubeCard from "./previews/PreviewYoutubeCard.vue";
 import PreviewZhihuArticle from "./previews/PreviewZhihuArticle.vue";
-import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
 
 const props = defineProps<{
   platformId: SocialPlatformId;
@@ -102,15 +100,9 @@ function downloadCurrentCard() {
     <div
       class="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-stroke-divider bg-surface-panel/95 px-4 backdrop-blur-md"
     >
-      <div class="flex min-w-0 items-center gap-2">
-        <SpacePublishPlatformMark :platform-id="platformId" class="size-4" />
-        <span class="truncate text-caption font-medium text-fg-primary">
-          {{ t(platformLabelKey(platformId)) }}
-        </span>
-        <span class="truncate text-caption-sm text-fg-tertiary">
-          · {{ t("spaces.publishing.preview.livePreview") }}
-        </span>
-      </div>
+      <span class="truncate text-caption font-medium text-fg-secondary">
+        {{ t("spaces.publishing.preview.livePreview") }}
+      </span>
 
       <div class="flex shrink-0 items-center gap-1.5">
         <button

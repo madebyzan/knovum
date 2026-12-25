@@ -43,7 +43,7 @@ const titleLength = computed(() => props.draft.title.trim().length);
 const digestLength = computed(() => props.draft.digest.trim().length);
 const bodyLength = computed(() => measurePlatformTextLength(props.draft.bodyMarkdown, spec.value));
 
-const showMarkdownToolbar = computed(
+const showMarkdownAssist = computed(
   () =>
     !spec.value.supportsThread &&
     (spec.value.richFormat === "markdown" || spec.value.richFormat === "inline_html"),
@@ -173,13 +173,6 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
       />
 
       <div v-else key="prose" class="space-y-4">
-        <SpacePublishMarkdownToolbar
-          v-if="showMarkdownToolbar"
-          :textarea-el="bodyTextareaRef"
-          :model-value="draft.bodyMarkdown"
-          @update:model-value="emit('updateField', { bodyMarkdown: $event })"
-        />
-
         <SpacePublishThreadEditor
           v-if="spec.supportsThread"
           :platform-id="draft.platformId"
@@ -190,7 +183,14 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
           @focus-segment="focusedThreadIndex = $event"
         />
 
-        <div v-else class="space-y-1.5">
+        <div v-else class="relative space-y-1.5 border-t border-stroke-divider/60 pt-4">
+          <SpacePublishMarkdownToolbar
+            v-if="showMarkdownAssist"
+            :textarea-el="bodyTextareaRef"
+            :model-value="draft.bodyMarkdown"
+            @update:model-value="emit('updateField', { bodyMarkdown: $event })"
+          />
+
           <textarea
             ref="bodyTextareaRef"
             :value="draft.bodyMarkdown"
@@ -201,6 +201,9 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
           <div class="flex items-center justify-between gap-2 text-caption-sm">
             <span v-if="showLinkedInFoldHint" class="text-fg-tertiary">
               {{ t("spaces.publishing.composer.linkedinFoldHint") }}
+            </span>
+            <span v-else-if="showMarkdownAssist" class="text-fg-tertiary/80">
+              行首输入 / 插入排版块，选中文字快捷排版
             </span>
             <span v-else />
             <span
