@@ -2,10 +2,8 @@
 import {
   ArrowLeft,
   ChevronRight,
-  Compass,
   LayoutGrid,
   Maximize2,
-  MessageCircle,
   Minimize2,
   X,
 } from "@lucide/vue";
@@ -16,10 +14,8 @@ import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
 import UiSidebarToggleIcon from "../../../../shared/ui/UiSidebarToggleIcon.vue";
 import { useSpaceStore } from "../space-store";
-import type { SpaceRightSidebarMode } from "../workbench-state";
 
 defineProps<{
   title?: string | undefined;
@@ -35,15 +31,6 @@ const leftSidebar = inject(workspaceSidebarKey, undefined);
 const expanded = computed(() => rightSidebar?.expanded?.value ?? false);
 const leftSidebarPinned = computed(() => leftSidebar?.pinned.value ?? false);
 const activeSpaceTitle = computed(() => spaceStore.activeSpace?.title || t("spaces.space.title"));
-
-const sidebarModes = computed(() => [
-  { value: "chat" as SpaceRightSidebarMode, title: t("spaces.conversation.title"), icon: MessageCircle },
-  {
-    value: "browser" as SpaceRightSidebarMode,
-    title: t("spaces.publishing.browser.tabTitle"),
-    icon: Compass,
-  },
-]);
 </script>
 
 <template>
@@ -89,12 +76,6 @@ const sidebarModes = computed(() => [
     </div>
     <div class="workspace-context-header-controls relative z-10 flex shrink-0 items-center gap-1">
       <slot name="actions" />
-      <UiSegmentedControl
-        v-model="spaceStore.rightSidebarMode"
-        :options="sidebarModes"
-        icon-only
-        :aria-label="t('spaces.publishing.title')"
-      />
       <span v-if="rightSidebar" aria-hidden="true" class="mx-0.5 h-3.5 w-px shrink-0 bg-stroke-divider" />
       <template v-if="rightSidebar?.toggleExpand">
         <UiButton

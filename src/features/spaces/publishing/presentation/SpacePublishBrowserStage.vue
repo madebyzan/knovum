@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, ExternalLink, Plus, RotateCw, Search, Sparkles, X } from "@lucide/vue";
+import { ArrowLeft, ArrowRight, ExternalLink, RotateCw, Search, Sparkles } from "@lucide/vue";
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -10,7 +10,8 @@ import type { SocialPlatformId } from "../../../../shared/contracts/generated/sp
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import SpaceContextHeader from "../../session/presentation/SpaceContextHeader.vue";
+import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
+import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import { useSpaceStore } from "../../session/space-store";
 import { SOCIAL_PLATFORM_CATALOG } from "../destinations/catalog";
 import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
@@ -23,6 +24,7 @@ const props = defineProps<{
 
 const { t } = useI18n();
 const store = useSpaceStore();
+const session = useConversationSessionStore();
 const browser = usePublishBrowser();
 const scopeVisible = inject(overlayScopeVisibleKey, undefined);
 const viewportRef = useTemplateRef<HTMLDivElement>("viewportRef");
@@ -71,6 +73,11 @@ async function openPlatform(platformId: SocialPlatformId, customUrl?: string) {
   }
 }
 
+function openNewChat() {
+  void session.selectConversation("");
+  store.rightSidebarMode = "chat";
+}
+
 async function submitUrl() {
   const raw = urlInput.value.trim();
   if (!raw) return;
@@ -94,20 +101,6 @@ async function handleFillActive() {
   }
 }
 
-async function handleSelectTab(tabId: string | null) {
-  await browser.selectTab(tabId, measureBounds());
-  urlInput.value = browser.activeTab()?.url ?? "";
-  await nextTick();
-  syncNativeBounds();
-}
-
-async function handleCloseTab(tabId: string) {
-  await browser.closeTab(tabId, measureBounds());
-  urlInput.value = browser.activeTab()?.url ?? "";
-  await nextTick();
-  syncNativeBounds();
-}
-
 watch(
   () => store.publishBrowserIntent?.nonce,
   async () => {
@@ -128,7 +121,18 @@ watch(
 );
 
 watch(
-  [shouldShowNativeWebview, () => browser.activeTabId.value],
+  () => browser.activeTabId.value,
+  async (tabId) => {
+    await nextTick();
+    if (tabId && shouldShowNativeWebview.value) {
+      await browser.selectTab(tabId, measureBounds());
+    }
+    syncNativeBounds();
+  },
+);
+
+watch(
+  shouldShowNativeWebview,
   async () => {
     await nextTick();
     syncNativeBounds();
@@ -156,47 +160,6 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="flex h-full min-h-0 flex-col bg-surface-canvas">
-    <SpaceContextHeader>
-      <template #leading>
-        <div class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-1">
-          <div
-            v-for="tab in browser.tabs.value"
-            :key="tab.id"
-            class="group inline-flex h-(--knovum-control-height-sm) max-w-36 shrink-0 items-center gap-1 rounded-md px-2 text-caption transition-colors duration-120"
-            :class="
-              browser.activeTabId.value === tab.id
-                ? 'bg-surface-raised font-medium text-fg-primary shadow-control'
-                : 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
-            "
-          >
-            <button
-              type="button"
-              class="min-w-0 flex-1 truncate text-left"
-              @click="void handleSelectTab(tab.id)"
-            >
-              {{ tab.title }}
-            </button>
-            <button
-              type="button"
-              class="rounded p-0.5 text-fg-tertiary opacity-70 hover:bg-surface-control hover:text-fg-primary hover:opacity-100"
-              :aria-label="t('common.close')"
-              @click.stop="void handleCloseTab(tab.id)"
-            >
-              <X class="size-3" />
-            </button>
-          </div>
-          <UiIconButton
-            size="sm"
-            :label="t('spaces.publishing.browser.newTab')"
-            tooltip
-            @click="void handleSelectTab(null)"
-          >
-            <Plus class="size-3.5" />
-          </UiIconButton>
-        </div>
-      </template>
-    </SpaceContextHeader>
-
     <div
       v-if="currentTab"
       class="flex h-10 shrink-0 items-center gap-1.5 border-b border-stroke-divider bg-surface-panel px-2.5"
@@ -270,16 +233,26 @@ onBeforeUnmount(() => {
           </p>
           <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             <button
+              type="button"
+              class="group flex flex-col items-start gap-2.5 rounded-xl border border-stroke-divider/60 bg-surface-muted/70 p-3.5 text-left transition-all duration-150 ease-standard hover:border-stroke-default hover:bg-surface-raised hover:shadow-control active:scale-[0.98]"
+              @click="openNewChat"
+            >
+              <UiKnovumAiIcon
+                class="size-4.5 text-fg-secondary transition-colors group-hover:text-fg-primary"
+              />
+              <span class="w-full truncate text-caption font-medium text-fg-primary">
+                {{ t("spaces.conversation.conversations.create") }}
+              </span>
+            </button>
+
+            <button
               v-for="spec in allPlatforms"
               :key="spec.id"
               type="button"
               class="group flex flex-col items-start gap-2.5 rounded-xl border border-stroke-divider/60 bg-surface-muted/70 p-3.5 text-left transition-all duration-150 ease-standard hover:border-stroke-default hover:bg-surface-raised hover:shadow-control active:scale-[0.98]"
               @click="void openPlatform(spec.id)"
             >
-              <SpacePublishPlatformMark
-                :platform-id="spec.id"
-                class="size-4.5 text-fg-secondary transition-colors group-hover:text-fg-primary"
-              />
+              <SpacePublishPlatformMark :platform-id="spec.id" class="size-4.5" />
               <span class="w-full truncate text-caption font-medium text-fg-primary">
                 {{ t(PUBLISH_PLATFORM_LABEL_KEYS[spec.id]) }}
               </span>
