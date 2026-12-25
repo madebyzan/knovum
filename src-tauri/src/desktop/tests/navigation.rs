@@ -66,6 +66,26 @@ fn reader_webview_allows_http_about_and_local_preview_scheme_only() {
 }
 
 #[test]
+fn publish_dock_webview_allows_only_http_https_and_about() {
+    for allowed in [
+        "https://creator.xiaohongshu.com/publish/publish",
+        "https://x.com/compose/post",
+        "http://localhost:3000/",
+        "about:blank",
+    ] {
+        assert!(allows_publish_dock_webview(&url(allowed)), "{allowed}");
+    }
+    for refused in [
+        "file:///etc/passwd",
+        "tauri://localhost/",
+        "javascript:alert(1)",
+        "knovum-preview://localhost/abc",
+    ] {
+        assert!(!allows_publish_dock_webview(&url(refused)), "{refused}");
+    }
+}
+
+#[test]
 fn a_development_build_serves_the_app_from_its_dev_server() {
     let dev = url("http://localhost:1420");
     assert!(serves_app(

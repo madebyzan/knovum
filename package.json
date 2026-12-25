@@ -10,6 +10,7 @@
     "desktop:dev": "node scripts/desktop/cli.mjs dev",
     "build": "vite build",
     "package": "node scripts/desktop/cli.mjs build",
+    "build:publish-extension": "node scripts/build-publish-extension.mjs",
     "contracts:generate": "node scripts/contracts.mjs",
     "check": "node scripts/checks/run.mjs all",
     "check:fast": "node scripts/checks/run.mjs fast",

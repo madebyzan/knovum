@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { ArrowLeft, ChevronRight, LayoutGrid, Maximize2, Minimize2, X } from "@lucide/vue";
+import {
+  ArrowLeft,
+  ChevronRight,
+  LayoutGrid,
+  Maximize2,
+  Minimize2,
+  X,
+} from "@lucide/vue";
 import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -67,8 +74,9 @@ const activeSpaceTitle = computed(() => spaceStore.activeSpace?.title || t("spac
         <p v-if="subtitle" class="mt-0.5 truncate text-caption-sm text-fg-tertiary">{{ subtitle }}</p>
       </div>
     </div>
-    <div class="workspace-context-header-controls relative z-10 flex shrink-0 items-center gap-0.5">
+    <div class="workspace-context-header-controls relative z-10 flex shrink-0 items-center gap-1">
       <slot name="actions" />
+      <span v-if="rightSidebar" aria-hidden="true" class="mx-0.5 h-3.5 w-px shrink-0 bg-stroke-divider" />
       <template v-if="rightSidebar?.toggleExpand">
         <UiButton
           v-if="expanded"

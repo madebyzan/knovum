@@ -138,7 +138,8 @@
       "mcpAuth": "MCP 認証",
       "mcpRpc": "MCP リクエスト",
       "oauthAuthorize": "OAuth 認可",
-      "oauthToken": "OAuth トークン"
+      "oauthToken": "OAuth トークン",
+      "publishDispatch": "SNS投稿ディスパッチ"
     },
     "outcomes": {
       "ok": "許可",

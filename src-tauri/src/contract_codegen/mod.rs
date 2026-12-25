@@ -89,6 +89,7 @@ fn export_tauri_events(core_output: &Path) -> Result<(), String> {
             "import type {{ DictationSnapshot }} from \"../dictation/DictationSnapshot\";\n",
             "import type {{ LocalGatewayChangeEvent }} from \"../settings/LocalGatewayChangeEvent\";\n",
             "import type {{ EnrichmentJobUpdate }} from \"../spaces/EnrichmentJobUpdate\";\n",
+            "import type {{ PublishJobUpdate }} from \"../spaces/PublishJobUpdate\";\n",
             "import type {{ AppExitRequest }} from \"./AppExitRequest\";\n",
             "import type {{ DesktopNotificationAlert }} from \"./DesktopNotificationAlert\";\n",
             "import type {{ DesktopNotificationTarget }} from \"./DesktopNotificationTarget\";\n",
@@ -108,6 +109,7 @@ fn export_tauri_events(core_output: &Path) -> Result<(), String> {
             "  quickCaptureNavigate: {:?},\n",
             "  notificationNavigate: {:?},\n",
             "  notificationAlert: {:?},\n",
+            "  publishJobUpdated: {:?},\n",
             "}} as const;\n\n",
             "export interface TauriEventMap {{\n",
             "  {:?}: string;\n",
@@ -122,6 +124,7 @@ fn export_tauri_events(core_output: &Path) -> Result<(), String> {
             "  {:?}: QuickCaptureNavigatePayload;\n",
             "  {:?}: DesktopNotificationTarget;\n",
             "  {:?}: DesktopNotificationAlert;\n",
+            "  {:?}: PublishJobUpdate;\n",
             "}}\n",
         ),
         ev::COMMANDS_RUN,
@@ -136,6 +139,7 @@ fn export_tauri_events(core_output: &Path) -> Result<(), String> {
         ev::QUICK_CAPTURE_NAVIGATE,
         ev::NOTIFICATION_NAVIGATE,
         ev::NOTIFICATION_ALERT,
+        ev::PUBLISH_JOB_UPDATED,
         ev::COMMANDS_RUN,
         ev::ENRICHMENT_UPDATED,
         ev::ENRICHMENT_FAILED,
@@ -148,6 +152,7 @@ fn export_tauri_events(core_output: &Path) -> Result<(), String> {
         ev::QUICK_CAPTURE_NAVIGATE,
         ev::NOTIFICATION_NAVIGATE,
         ev::NOTIFICATION_ALERT,
+        ev::PUBLISH_JOB_UPDATED,
     );
     std::fs::write(core_output.join("tauri-events.ts"), source).map_err(io_error)
 }

@@ -94,6 +94,7 @@ pub(crate) const NON_SPACES_PLUGINS: &[PluginCommandSpec] = &[
             "list_provider_descriptors",
             "fetch_provider_models",
             "prepare_narration_script_stream",
+            "prepare_social_post_stream",
             "transform_editor_text_stream",
             "translate_text_stream",
             "validate_model_settings",

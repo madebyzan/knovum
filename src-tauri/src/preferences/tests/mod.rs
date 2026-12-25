@@ -60,7 +60,7 @@ fn invalid_preferences_remain_errors() {
         json!({ "restorePreviousWorkspace": "true" }),
         json!({ "workbench": null }),
         json!({ "workbench": { "sidebarWidthPx": 199 } }),
-        json!({ "workbench": { "rightSidebarWidthPx": 481 } }),
+        json!({ "workbench": { "rightSidebarWidthPx": 861 } }),
         json!({ "workbench": { "sidebarWidthPx": 224.5 } }),
         json!({ "workbench": { "sidebarWidth": 199 } }),
         json!({ "workbench": { "sidebarVisible": "false" } }),

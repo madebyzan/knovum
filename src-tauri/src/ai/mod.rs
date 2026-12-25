@@ -114,6 +114,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
             commands::list_provider_descriptors,
             commands::fetch_provider_models,
             commands::prepare_narration_script_stream,
+            commands::prepare_social_post_stream,
             commands::transform_editor_text_stream,
             commands::translate_text_stream,
             commands::validate_model_settings,

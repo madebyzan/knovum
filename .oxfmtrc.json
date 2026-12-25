@@ -13,7 +13,9 @@
   },
   "ignorePatterns": [
     "dist/**",
+    "browser-extensions/*/dist/**",
     "src-tauri/resources/*-runtime/**",
+    "src-tauri/resources/publish-adapter-runtime.js",
     "node_modules/**",
     "src-tauri/target/**",
     "src-tauri/gen/**",

@@ -1,0 +1,138 @@
+import { aiExecutionTargetPayload, loadAiExecutionTarget } from "../../../foundation/ai/ai-execution";
+import { createIpcChannel } from "../../../foundation/ipc/channel";
+import { invokeCommand } from "../../../foundation/ipc/invoke-command";
+import { listenEvent } from "../../../foundation/ipc/listen-event";
+import type { SocialPostGenerationCommandRequest } from "../../../shared/contracts/generated/ai/SocialPostGenerationCommandRequest";
+import type { SocialPostLength } from "../../../shared/contracts/generated/ai/SocialPostLength";
+import type { SocialPostSourceFragment } from "../../../shared/contracts/generated/ai/SocialPostSourceFragment";
+import type { SocialPostTone } from "../../../shared/contracts/generated/ai/SocialPostTone";
+import type { TaskCompletionOutput } from "../../../shared/contracts/generated/ai/TaskCompletionOutput";
+import type { TaskStreamEvent } from "../../../shared/contracts/generated/ai/TaskStreamEvent";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
+import { tauriEvents } from "../../../shared/contracts/generated/core/tauri-events";
+import type { CollectPublishSourcesRequest } from "../../../shared/contracts/generated/spaces/CollectPublishSourcesRequest";
+import type { CreatePublishDispatchRequest } from "../../../shared/contracts/generated/spaces/CreatePublishDispatchRequest";
+import type { ExportPublishBundleRequest } from "../../../shared/contracts/generated/spaces/ExportPublishBundleRequest";
+import type { FillEmbeddedPublishBrowserRequest } from "../../../shared/contracts/generated/spaces/FillEmbeddedPublishBrowserRequest";
+import type { ListPublishRecordsRequest } from "../../../shared/contracts/generated/spaces/ListPublishRecordsRequest";
+import type { NavigateEmbeddedPublishBrowserRequest } from "../../../shared/contracts/generated/spaces/NavigateEmbeddedPublishBrowserRequest";
+import type { OpenEmbeddedPublishBrowserRequest } from "../../../shared/contracts/generated/spaces/OpenEmbeddedPublishBrowserRequest";
+import type { PublishCompanionSnapshot } from "../../../shared/contracts/generated/spaces/PublishCompanionSnapshot";
+import type { PublishJobUpdate } from "../../../shared/contracts/generated/spaces/PublishJobUpdate";
+import type { PublishRecord } from "../../../shared/contracts/generated/spaces/PublishRecord";
+import type { PublishSourceNode } from "../../../shared/contracts/generated/spaces/PublishSourceNode";
+import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
+import type { StagedPublishAsset } from "../../../shared/contracts/generated/spaces/StagedPublishAsset";
+import type { StagePublishAssetRequest } from "../../../shared/contracts/generated/spaces/StagePublishAssetRequest";
+import type { StagePublishMediaFileRequest } from "../../../shared/contracts/generated/spaces/StagePublishMediaFileRequest";
+import type { SyncEmbeddedPublishBrowserRequest } from "../../../shared/contracts/generated/spaces/SyncEmbeddedPublishBrowserRequest";
+import type { UpdatePublishRecordStatusRequest } from "../../../shared/contracts/generated/spaces/UpdatePublishRecordStatusRequest";
+
+export function collectPublishSources(request: CollectPublishSourcesRequest): Promise<PublishSourceNode[]> {
+  return invokeCommand<PublishSourceNode[]>("plugin:spaces|collect_publish_sources", { request });
+}
+
+export function stagePublishAsset(request: StagePublishAssetRequest): Promise<StagedPublishAsset> {
+  return invokeCommand<StagedPublishAsset>("plugin:spaces|stage_publish_asset", { request });
+}
+
+export function stagePublishMediaFile(request: StagePublishMediaFileRequest): Promise<StagedPublishAsset> {
+  return invokeCommand<StagedPublishAsset>("plugin:spaces|stage_publish_media_file", { request });
+}
+
+export function createPublishDispatch(request: CreatePublishDispatchRequest): Promise<PublishRecord> {
+  return invokeCommand<PublishRecord>("plugin:spaces|create_publish_dispatch", { request });
+}
+
+export function updatePublishRecordStatus(request: UpdatePublishRecordStatusRequest): Promise<PublishRecord> {
+  return invokeCommand<PublishRecord>("plugin:spaces|update_publish_record_status", { request });
+}
+
+export function listPublishRecords(request: ListPublishRecordsRequest): Promise<PublishRecord[]> {
+  return invokeCommand<PublishRecord[]>("plugin:spaces|list_publish_records", { request });
+}
+
+export function deletePublishRecord(spaceId: string, recordId: string): Promise<void> {
+  return invokeCommand<void>("plugin:spaces|delete_publish_record", { spaceId, recordId });
+}
+
+export function exportPublishBundle(request: ExportPublishBundleRequest): Promise<string> {
+  return invokeCommand<string>("plugin:spaces|export_publish_bundle", { request });
+}
+
+export function getPublishCompanionStatus(): Promise<PublishCompanionSnapshot> {
+  return invokeCommand<PublishCompanionSnapshot>("plugin:spaces|get_publish_companion_status");
+}
+
+export function openEmbeddedPublishBrowser(request: OpenEmbeddedPublishBrowserRequest): Promise<void> {
+  return invokeCommand<void>("plugin:spaces|open_embedded_publish_browser", { request });
+}
+
+export function syncEmbeddedPublishBrowser(request: SyncEmbeddedPublishBrowserRequest): Promise<void> {
+  return invokeCommand<void>("plugin:spaces|sync_embedded_publish_browser", { request });
+}
+
+export function navigateEmbeddedPublishBrowser(
+  request: NavigateEmbeddedPublishBrowserRequest,
+): Promise<void> {
+  return invokeCommand<void>("plugin:spaces|navigate_embedded_publish_browser", { request });
+}
+
+export function fillEmbeddedPublishBrowser(request: FillEmbeddedPublishBrowserRequest): Promise<void> {
+  return invokeCommand<void>("plugin:spaces|fill_embedded_publish_browser", { request });
+}
+
+export function closeEmbeddedPublishBrowser(tabId: string): Promise<void> {
+  return invokeCommand<void>("plugin:spaces|close_embedded_publish_browser", { tabId });
+}
+
+export function listenPublishJobUpdates(handler: (update: PublishJobUpdate) => void): Promise<() => void> {
+  return listenEvent(tauriEvents.publishJobUpdated, handler);
+}
+
+export function cancelPublishAiJob(jobId: string): Promise<void> {
+  return invokeCommand<void>("plugin:ai|cancel_job", { jobId });
+}
+
+export interface StreamSocialPostInput {
+  platformId: SocialPlatformId;
+  platformGuide: string;
+  tone: SocialPostTone;
+  length: SocialPostLength;
+  targetLanguage: string;
+  includeCitations: boolean;
+  audience?: string | undefined;
+  customInstruction?: string | undefined;
+  previousDraft?: string | undefined;
+  sources: SocialPostSourceFragment[];
+  jobId: string;
+  target?: TaskTarget | undefined;
+  onEvent: (event: TaskStreamEvent) => void;
+  signal: AbortSignal;
+}
+
+export async function generateSocialPostStream(input: StreamSocialPostInput): Promise<string> {
+  input.signal.throwIfAborted();
+  const resolved = await loadAiExecutionTarget("writing", input.target);
+  input.signal.throwIfAborted();
+  const channel = createIpcChannel<TaskStreamEvent>(input.onEvent);
+  const request: SocialPostGenerationCommandRequest = {
+    target: aiExecutionTargetPayload(resolved),
+    platformId: input.platformId,
+    platformGuide: input.platformGuide,
+    tone: input.tone,
+    length: input.length,
+    targetLanguage: input.targetLanguage,
+    includeCitations: input.includeCitations,
+    ...(input.audience ? { audience: input.audience } : {}),
+    ...(input.customInstruction ? { customInstruction: input.customInstruction } : {}),
+    ...(input.previousDraft ? { previousDraft: input.previousDraft } : {}),
+    sources: input.sources,
+  };
+  const completion = await invokeCommand<TaskCompletionOutput>("plugin:ai|prepare_social_post_stream", {
+    request,
+    jobId: input.jobId,
+    onEvent: channel,
+  });
+  return completion.text;
+}

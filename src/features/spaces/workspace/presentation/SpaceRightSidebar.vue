@@ -1,13 +1,66 @@
 <script setup lang="ts">
+import { defineAsyncComponent, ref, watch } from "vue";
+
 import SpaceConversation from "../../conversations/presentation/SpaceConversation.vue";
+import { useSpaceStore } from "../../session/space-store";
+import SpaceRightSidebarHeader from "./SpaceRightSidebarHeader.vue";
+
+const SpacePublishBrowserStage = defineAsyncComponent(
+  () => import("../../publishing/presentation/SpacePublishBrowserStage.vue"),
+);
+
+const store = useSpaceStore();
+const browserMounted = ref(false);
+
+watch(
+  () => store.rightSidebarMode,
+  (mode) => {
+    if (mode === "browser") browserMounted.value = true;
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
   <aside
-    class="pointer-events-auto flex h-full w-full min-w-0 flex-col overflow-hidden bg-surface-panel select-none"
+    class="pointer-events-auto relative flex h-full w-full min-w-0 flex-col overflow-hidden bg-surface-panel select-none"
   >
-    <div class="min-h-0 flex-1 overflow-hidden select-text">
+    <SpaceRightSidebarHeader />
+    <div
+      v-show="store.rightSidebarMode === 'chat'"
+      class="dock-pane min-h-0 flex-1 overflow-hidden select-text"
+    >
       <SpaceConversation class="h-full" />
+    </div>
+    <div
+      v-if="browserMounted"
+      v-show="store.rightSidebarMode === 'browser'"
+      class="dock-pane min-h-0 flex-1 overflow-hidden select-text"
+    >
+      <SpacePublishBrowserStage :active="store.rightSidebarMode === 'browser'" class="h-full" />
     </div>
   </aside>
 </template>
+
+<style scoped>
+.dock-pane {
+  animation: dock-pane-enter 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dock-pane-enter {
+  from {
+    opacity: 0.72;
+    transform: translate3d(6px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-pane {
+    animation: none;
+  }
+}
+</style>

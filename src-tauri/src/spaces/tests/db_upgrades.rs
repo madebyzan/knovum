@@ -1256,3 +1256,25 @@ async fn upgrading_drops_legacy_video_edit_project_payload() {
         .expect("upgraded video node passes strict validation");
     tx.rollback().await.expect("rollback");
 }
+
+#[tokio::test]
+async fn upgrading_adds_social_publishing_history_tables() {
+    let pool = shipped(19).await;
+    sqlx::query(
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s','space','S',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .expect("space");
+
+    crate::spaces::db::migrate(&pool).await.expect("upgrade");
+    assert_eq!(schema(&pool).await, schema(&migrated().await).await);
+
+    sqlx::query(
+        "INSERT INTO spaces_publish_records(id,space_id,platform_id,delivery_channel,status,payload_json,created_at,updated_at)
+         VALUES('p1','s','x','browser_extension','queued','{}',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .expect("insert publish record after upgrade");
+}

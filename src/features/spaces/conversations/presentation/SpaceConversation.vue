@@ -12,7 +12,6 @@ import { useConversationSessionStore } from "../conversation-session-store";
 import AgentExtensionPicker from "./AgentExtensionPicker.vue";
 import ConversationToolInterventions from "./ConversationToolInterventions.vue";
 import SpaceConversationComposer from "./SpaceConversationComposer.vue";
-import SpaceConversationHeader from "./SpaceConversationHeader.vue";
 import SpaceConversationMessages from "./SpaceConversationMessages.vue";
 import SpaceConversationRunStatus from "./SpaceConversationRunStatus.vue";
 
@@ -69,7 +68,6 @@ async function previewAttachment(key: string) {
 
 <template>
   <section class="flex h-full min-h-0 min-w-0 flex-col bg-surface-panel">
-    <SpaceConversationHeader />
     <div class="flex min-h-0 min-w-0 flex-1 flex-col" :class="expanded && 'mx-auto w-full max-w-3xl'">
       <button
         v-if="

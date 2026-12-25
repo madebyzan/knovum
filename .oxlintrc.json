@@ -51,9 +51,11 @@
   },
   "ignorePatterns": [
     "dist/**",
+    "browser-extensions/*/dist/**",
     "node_modules/**",
     "src-tauri/target/**",
     "src-tauri/gen/**",
+    "src-tauri/resources/publish-adapter-runtime.js",
     "src/shared/contracts/generated/**"
   ],
   "overrides": [
