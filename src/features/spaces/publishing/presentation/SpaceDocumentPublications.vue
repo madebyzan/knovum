@@ -1,0 +1,184 @@
+<script setup lang="ts">
+import { ArrowUpRight, ChevronRight, ExternalLink, RefreshCw, Send } from "@lucide/vue";
+import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from "vue";
+import { useI18n } from "vue-i18n";
+
+import { openExternalUrl } from "../../../../foundation/desktop/opener";
+import type { NodePublishSummary } from "../../../../shared/contracts/generated/spaces/NodePublishSummary";
+import type { PublishRecord } from "../../../../shared/contracts/generated/spaces/PublishRecord";
+import UiButton from "../../../../shared/ui/UiButton.vue";
+import { useSpaceStore } from "../../session/space-store";
+import { loadNodePublishRecords } from "../node-publications-query";
+import { PUBLISH_PLATFORM_LABEL_KEYS, PUBLISH_STATUS_LABEL_KEYS } from "../publish-labels";
+import { formatCompactMetric, formatShortDateTime, sumEngagement } from "../publish-metrics-format";
+import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
+
+const props = defineProps<{
+  spaceId: string;
+  nodeId: string;
+  summary: NodePublishSummary | undefined;
+}>();
+
+const store = useSpaceStore();
+const { t, locale } = useI18n();
+const rootRef = useTemplateRef<HTMLElement>("rootRef");
+const expanded = shallowRef(false);
+const loading = shallowRef(false);
+const records = ref<PublishRecord[]>([]);
+
+const totalCount = computed(() => props.summary?.totalCount ?? 0);
+
+async function loadRecords() {
+  if (!props.spaceId || !props.nodeId) return;
+  loading.value = true;
+  try {
+    records.value = await loadNodePublishRecords(props.spaceId, props.nodeId);
+  } finally {
+    loading.value = false;
+  }
+}
+
+watch(
+  () => [expanded.value, props.spaceId, props.nodeId, props.summary?.latestActivityAt] as const,
+  ([isExpanded]) => {
+    if (isExpanded) void loadRecords();
+  },
+);
+
+async function revealPublications() {
+  expanded.value = true;
+  await nextTick();
+  rootRef.value?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function openWorkbench() {
+  store.publishTargetNodeIds = [props.nodeId];
+}
+
+function openCenter() {
+  void store.showPublishingCenter();
+}
+
+function openExternal(url: string) {
+  void openExternalUrl(url);
+}
+
+defineExpose({ revealPublications });
+</script>
+
+<template>
+  <section
+    v-if="totalCount > 0"
+    ref="rootRef"
+    data-testid="document-publications"
+    class="mt-10 border-t border-stroke-divider pt-5 select-none"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <button
+        type="button"
+        data-testid="document-publications-toggle"
+        :aria-expanded="expanded"
+        class="group flex items-center gap-2 rounded-md py-1 text-left transition-colors duration-100 ease-standard outline-none hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus"
+        @click="expanded = !expanded"
+      >
+        <ChevronRight
+          class="size-3.5 text-fg-tertiary transition-transform duration-150 ease-standard"
+          :class="expanded && 'rotate-90'"
+          :stroke-width="1.75"
+        />
+        <Send class="size-3.5 text-fg-tertiary" :stroke-width="1.6" />
+        <span class="text-caption font-medium text-fg-secondary group-hover:text-fg-primary">
+          {{ t("spaces.publishing.document.title") }}
+        </span>
+        <span
+          class="rounded-sm bg-surface-control px-1.5 py-px text-caption-sm font-medium text-fg-secondary tabular-nums"
+        >
+          {{ totalCount }}
+        </span>
+        <span
+          v-if="summary?.hasSourceDrift"
+          class="inline-flex items-center gap-1 rounded-full bg-surface-warning-subtle px-2 py-px text-caption-sm font-medium text-fg-warning"
+        >
+          <RefreshCw class="size-2.5" />
+          <span>{{ t("spaces.publishing.center.sourceDrift") }}</span>
+        </span>
+      </button>
+
+      <div class="flex items-center gap-1">
+        <UiButton size="sm" variant="ghost" @click="openCenter">
+          <span>{{ t("spaces.publishing.document.openCenter") }}</span>
+        </UiButton>
+        <UiButton size="sm" variant="secondary" @click="openWorkbench">
+          <span>{{ t("spaces.publishing.center.actions.publishMore") }}</span>
+          <ArrowUpRight class="size-3.5" />
+        </UiButton>
+      </div>
+    </div>
+
+    <div v-if="expanded" class="mt-3 space-y-1.5 pl-1">
+      <div
+        v-for="record in records"
+        :key="record.id"
+        class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stroke-divider bg-surface-panel/70 px-3 py-2"
+      >
+        <div class="flex min-w-0 items-center gap-2.5">
+          <SpacePublishPlatformMark :platform-id="record.platformId" class="size-4" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-caption font-medium text-fg-primary">
+                {{ t(PUBLISH_PLATFORM_LABEL_KEYS[record.platformId]) }}
+              </span>
+              <span
+                class="rounded-full px-1.5 py-px text-caption-sm"
+                :class="
+                  record.status === 'published'
+                    ? 'bg-surface-success-subtle text-fg-success'
+                    : record.status === 'scheduled'
+                      ? 'bg-surface-accent-subtle text-fg-accent'
+                      : 'bg-surface-control text-fg-secondary'
+                "
+              >
+                {{ t(PUBLISH_STATUS_LABEL_KEYS[record.status]) }}
+              </span>
+            </div>
+            <p class="text-caption-sm text-fg-tertiary tabular-nums">
+              {{ formatShortDateTime(record.scheduledAt ?? record.publishedAt ?? record.updatedAt) }}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 text-caption-sm text-fg-secondary tabular-nums">
+          <template v-if="record.latestMetrics">
+            <span>
+              {{
+                t("spaces.publishing.center.groupViews", {
+                  count: formatCompactMetric(record.latestMetrics.views, locale),
+                })
+              }}
+            </span>
+            <span>
+              {{
+                t("spaces.publishing.center.groupEngagement", {
+                  count: formatCompactMetric(sumEngagement(record.latestMetrics), locale),
+                })
+              }}
+            </span>
+          </template>
+          <UiButton
+            v-if="record.externalUrl"
+            size="sm"
+            variant="ghost"
+            @click="openExternal(record.externalUrl)"
+          >
+            <ExternalLink class="size-3.5" />
+            <span>{{ t("spaces.publishing.history.openPost") }}</span>
+          </UiButton>
+        </div>
+      </div>
+
+      <p v-if="!loading && records.length === 0" class="py-2 text-caption text-fg-tertiary">
+        {{ t("spaces.publishing.history.empty") }}
+      </p>
+    </div>
+  </section>
+</template>

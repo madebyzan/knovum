@@ -146,18 +146,18 @@ pub(super) async fn extract_inline_markdown_assets(
 
     let rewritten = rewrite_markdown_media(markdown, |dest_url| {
         let trimmed = dest_url.trim();
-        let (candidate, rewrite_url) = if let Some(raw_id) = trimmed.strip_prefix(KNOVUM_NODE_PREFIX)
-        {
-            let id = raw_id.split(['?', '#']).next().unwrap_or(raw_id).trim();
-            let Some(path_str) = node_paths.get(id) else {
-                return Ok(None);
+        let (candidate, rewrite_url) =
+            if let Some(raw_id) = trimmed.strip_prefix(KNOVUM_NODE_PREFIX) {
+                let id = raw_id.split(['?', '#']).next().unwrap_or(raw_id).trim();
+                let Some(path_str) = node_paths.get(id) else {
+                    return Ok(None);
+                };
+                let path = PathBuf::from(path_str);
+                let webview_url = to_webview_url(&path).ok();
+                (Some(path), webview_url)
+            } else {
+                (decode_local_asset_url(trimmed), None)
             };
-            let path = PathBuf::from(path_str);
-            let webview_url = to_webview_url(&path).ok();
-            (Some(path), webview_url)
-        } else {
-            (decode_local_asset_url(trimmed), None)
-        };
 
         if let Some(path) = candidate {
             if let Some(asset) = build_source_asset(app, node_id, assets.len() + 1, &path) {

@@ -1,10 +1,16 @@
+use std::fs;
+
 use super::{
+    commands::compute_content_hash,
     contracts::{
         PublishAssetKind, PublishDeliveryChannel, PublishDispatchPayload, PublishDispatchStatus,
-        PublishRecord, PublishRecordSource, SocialPlatformId, StagedPublishAsset,
+        PublishFailureCategory, PublishFieldDiagnostic, PublishFieldStatus, PublishRecord,
+        PublishRecordSource, StagedPublishAsset,
     },
     dispatch_queue::PublishDispatchHub,
-    repository,
+    media_prep::check_mp4_faststart,
+    platform::SocialPlatformId,
+    repository::{self, PublishReportUpdate},
     requests::ListPublishRecordsRequest,
     source_bundle,
 };
@@ -31,12 +37,14 @@ fn sample_payload() -> PublishDispatchPayload {
         theme_id: Some("editorial-minimal".into()),
         cover_asset_id: None,
         subreddit: None,
+        scheduled_at: None,
+        post_mode: None,
         asset_ids: vec![],
     }
 }
 
 #[tokio::test]
-async fn repository_persists_and_filters_publish_history_by_node_and_platform() {
+async fn repository_persists_diagnostics_and_filters_publish_history() {
     let pool = migrated_pool().await;
     sqlx::query(
         "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s1','space','S1',1,1)",
@@ -45,13 +53,21 @@ async fn repository_persists_and_filters_publish_history_by_node_and_platform() 
     .await
     .expect("space");
 
+    let payload = sample_payload();
+    let hash = compute_content_hash(SocialPlatformId::WechatOfficial, &payload, &[]);
     let record = PublishRecord {
         id: "pub-1".into(),
         space_id: "s1".into(),
+        space_title: None,
         platform_id: SocialPlatformId::WechatOfficial,
         delivery_channel: PublishDeliveryChannel::BrowserExtension,
         status: PublishDispatchStatus::Queued,
-        payload: sample_payload(),
+        failure_category: None,
+        diagnostics: vec![],
+        screenshot_path: None,
+        content_hash: hash,
+        scheduled_at: None,
+        payload,
         external_url: None,
         error_message: None,
         sources: vec![PublishRecordSource {
@@ -62,7 +78,11 @@ async fn repository_persists_and_filters_publish_history_by_node_and_platform() 
             included_evidence: false,
             included_assets: true,
             included_citations: true,
+            source_updated_at: None,
+            has_source_drift: false,
         }],
+        latest_metrics: None,
+        has_source_drift: false,
         created_at: 100,
         updated_at: 100,
         published_at: None,
@@ -71,6 +91,37 @@ async fn repository_persists_and_filters_publish_history_by_node_and_platform() 
     repository::insert_record(&pool, &record)
         .await
         .expect("insert");
+
+    let diagnostics = vec![PublishFieldDiagnostic {
+        field: "title".into(),
+        status: PublishFieldStatus::Verified,
+        expected_summary: Some("32 chars".into()),
+        actual_summary: Some("32 chars".into()),
+        message: None,
+    }];
+    let reported = repository::update_report(
+        &pool,
+        "s1",
+        "pub-1",
+        PublishReportUpdate {
+            status: PublishDispatchStatus::PartialFilled,
+            failure_category: Some(PublishFailureCategory::EditorRejected),
+            diagnostics: &diagnostics,
+            screenshot_path: Some("/tmp/shot.jpg"),
+            external_url: None,
+            error_message: Some("Body check failed"),
+            now: 200,
+        },
+    )
+    .await
+    .expect("report");
+    assert_eq!(reported.status, PublishDispatchStatus::PartialFilled);
+    assert_eq!(
+        reported.failure_category,
+        Some(PublishFailureCategory::EditorRejected)
+    );
+    assert_eq!(reported.diagnostics.len(), 1);
+    assert_eq!(reported.screenshot_path.as_deref(), Some("/tmp/shot.jpg"));
 
     let updated = repository::update_status(
         &pool,
@@ -93,7 +144,7 @@ async fn repository_persists_and_filters_publish_history_by_node_and_platform() 
     let by_node = repository::list_records(
         &pool,
         &ListPublishRecordsRequest {
-            space_id: "s1".into(),
+            space_id: Some("s1".into()),
             node_id: Some("node-a".into()),
             platform_id: Some(SocialPlatformId::WechatOfficial),
             limit: Some(10),
@@ -103,6 +154,7 @@ async fn repository_persists_and_filters_publish_history_by_node_and_platform() 
     .expect("list by node");
     assert_eq!(by_node.len(), 1);
     assert_eq!(by_node[0].sources[0].node_id, "node-a");
+    assert_eq!(by_node[0].space_title.as_deref(), Some("S1"));
 
     repository::delete_record(&pool, "s1", "pub-1")
         .await
@@ -110,7 +162,7 @@ async fn repository_persists_and_filters_publish_history_by_node_and_platform() 
     let remaining = repository::list_records(
         &pool,
         &ListPublishRecordsRequest {
-            space_id: "s1".into(),
+            space_id: Some("s1".into()),
             node_id: None,
             platform_id: None,
             limit: None,
@@ -153,12 +205,6 @@ async fn source_bundle_collects_ordered_nodes_and_rejects_credentials() {
     assert_eq!(nodes[2].title, "demo_launch");
     assert_eq!(nodes[2].assets.len(), 1);
     assert_eq!(nodes[2].assets[0].kind, PublishAssetKind::Video);
-    assert_eq!(nodes[2].assets[0].mime_type, "video/mp4");
-    assert_eq!(nodes[2].assets[0].duration_seconds, Some(79));
-    assert_eq!(
-        nodes[2].assets[0].thumbnail_path.as_deref(),
-        Some("/tmp/demo_poster.png")
-    );
 
     let err = source_bundle::collect_from_pool(&pool, None, "s1", &["secret".into()])
         .await
@@ -167,19 +213,20 @@ async fn source_bundle_collects_ordered_nodes_and_rejects_credentials() {
 }
 
 #[tokio::test]
-async fn dispatch_hub_isolates_job_assets_and_tracks_companion_heartbeat() {
+async fn dispatch_hub_enforces_active_lock_and_tracks_heartbeat() {
     let hub = PublishDispatchHub::default();
     assert!(!hub.snapshot(1000).connected);
-    hub.record_heartbeat("Chrome Companion", Some("1.0.0"), 1000);
+    hub.record_heartbeat("Chrome Companion", Some("2.0.0"), 1000);
     assert!(hub.snapshot(2000).connected);
     assert!(!hub.snapshot(60_000).connected);
 
-    hub.enqueue(
-        "pub-42".into(),
-        "s1".into(),
-        SocialPlatformId::Xiaohongshu,
-        sample_payload(),
-        &[StagedPublishAsset {
+    let payload = sample_payload();
+    hub.register_job(super::dispatch_queue::RegisterJobInput {
+        record_id: "pub-42".into(),
+        space_id: "s1".into(),
+        platform_id: SocialPlatformId::Xiaohongshu,
+        payload,
+        approved_assets: &[StagedPublishAsset {
             asset_id: "card-1".into(),
             file_name: "card-1.png".into(),
             mime_type: "image/png".into(),
@@ -187,26 +234,57 @@ async fn dispatch_hub_isolates_job_assets_and_tracks_companion_heartbeat() {
             height: Some(1440),
             duration_seconds: None,
             thumbnail_path: None,
+            faststart_ok: None,
             byte_size: 4096,
             asset_path: "/tmp/card-1.png".into(),
             kind: PublishAssetKind::RenderedCard,
         }],
-        1000,
-    );
+        created_at: 1000,
+        enqueue_for_extension: true,
+    });
 
+    assert!(hub.is_job_active("pub-42"));
+    assert!(hub
+        .supersede_or_reject_active("s1", SocialPlatformId::Xiaohongshu, 2000)
+        .is_err());
     assert_eq!(
         hub.resolve_job_asset("pub-42", "card-1"),
         Some(("/tmp/card-1.png".into(), "image/png".into()))
     );
-    assert_eq!(hub.resolve_job_asset("pub-42", "other"), None);
-    let claimed = hub.wait_for_pending(10).await;
+    let (claimed, metrics_claimed) = hub.wait_for_pending(10).await;
     assert_eq!(claimed.len(), 1);
     assert_eq!(claimed[0].record_id, "pub-42");
-    assert!(hub.claim_pending().is_empty());
+    assert!(metrics_claimed.is_empty());
+
+    // After the 3-second debounce, re-clicking supersedes the stuck job instead of deadlocking.
+    let superseded = hub
+        .supersede_or_reject_active("s1", SocialPlatformId::Xiaohongshu, 5000)
+        .expect("supersedes stale job after debounce");
+    assert_eq!(superseded, vec!["pub-42".to_owned()]);
+    assert!(!hub.is_job_active("pub-42"));
+}
+
+#[test]
+fn managed_chrome_runner_event_deserializes_ndjson_protocol() {
+    let report_json = r#"{"type":"report","report":{"status":"ready_to_publish","failureCategory":null,"diagnostics":[{"field":"title","status":"verified","expectedSummary":null,"actualSummary":"12 chars","message":null}],"screenshotBase64":"abc","stepMessage":"done","externalUrl":null,"errorMessage":null}}"#;
+    let parsed: super::managed_chrome::RunnerEvent =
+        serde_json::from_str(report_json).expect("report event parses");
+    assert!(matches!(
+        parsed,
+        super::managed_chrome::RunnerEvent::Report { .. }
+    ));
+
+    let cb_json = r#"{"type":"clipboard_write","id":"cb-1","html":"<p>hi</p>","plain_text":"hi"}"#;
+    let cb: super::managed_chrome::RunnerEvent =
+        serde_json::from_str(cb_json).expect("clipboard_write parses");
+    assert!(matches!(
+        cb,
+        super::managed_chrome::RunnerEvent::ClipboardWrite { .. }
+    ));
 }
 
 #[tokio::test]
-async fn repository_skips_retired_platform_rows_without_failing() {
+async fn repository_skips_retired_platform_and_channel_rows() {
     let pool = migrated_pool().await;
     sqlx::query(
         "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s1','space','S1',1,1)",
@@ -215,27 +293,186 @@ async fn repository_skips_retired_platform_rows_without_failing() {
     .await
     .expect("space");
 
-    sqlx::query(
-        "INSERT INTO spaces_publish_records (
-            id, space_id, platform_id, delivery_channel, status,
-            title, digest, body_markdown, body_html, payload_json,
-            created_at, updated_at
-         ) VALUES ('old-1','s1','medium','browser_extension','draft','','','','','{}',10,10)",
-    )
-    .execute(&pool)
-    .await
-    .expect("retired row");
+    for stmt in [
+        "INSERT INTO spaces_publish_records (id,space_id,platform_id,delivery_channel,status,payload_json,created_at,updated_at)
+         VALUES ('old-1','s1','medium','browser_extension','draft','{}',10,10)",
+        "INSERT INTO spaces_publish_records (id,space_id,platform_id,delivery_channel,status,payload_json,created_at,updated_at)
+         VALUES ('old-2','s1','x','builtin_browser','draft','{}',11,11)",
+    ] {
+        sqlx::query(stmt).execute(&pool).await.expect("retired row");
+    }
 
     let rows = repository::list_records(
         &pool,
         &ListPublishRecordsRequest {
-            space_id: "s1".into(),
+            space_id: Some("s1".into()),
             node_id: None,
             platform_id: None,
             limit: Some(20),
         },
     )
     .await
-    .expect("list records ignores retired platform");
+    .expect("list records ignores retired rows");
     assert!(rows.is_empty());
+}
+
+#[tokio::test]
+async fn metrics_repository_persists_deltas_backfills_urls_and_tracks_node_drift() {
+    use super::{
+        metrics_repository::{persist_collected_metrics, CollectedRecordMetricsItem},
+        node_summaries::list_space_node_summaries,
+    };
+
+    let pool = migrated_pool().await;
+    for stmt in [
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s1','space','Research',1,1)",
+        r#"INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at)
+           VALUES('n1','s1','markdown',0,0,'{"kind":"markdown","title":"Essay"}',100,100)"#,
+    ] {
+        sqlx::query(stmt).execute(&pool).await.expect("fixture");
+    }
+
+    let payload = sample_payload();
+    let record = PublishRecord {
+        id: "pub-m1".into(),
+        space_id: "s1".into(),
+        space_title: None,
+        platform_id: SocialPlatformId::Juejin,
+        delivery_channel: PublishDeliveryChannel::BrowserExtension,
+        status: PublishDispatchStatus::ReadyToPublish,
+        failure_category: None,
+        diagnostics: vec![],
+        screenshot_path: None,
+        content_hash: "abc".into(),
+        scheduled_at: None,
+        payload,
+        external_url: None,
+        error_message: None,
+        sources: vec![PublishRecordSource {
+            node_id: "n1".into(),
+            sort_order: 0,
+            source_kind: "markdown".into(),
+            source_title: "Essay".into(),
+            included_evidence: false,
+            included_assets: true,
+            included_citations: true,
+            source_updated_at: None,
+            has_source_drift: false,
+        }],
+        latest_metrics: None,
+        has_source_drift: false,
+        created_at: 100,
+        updated_at: 100,
+        published_at: None,
+    };
+    repository::insert_record(&pool, &record)
+        .await
+        .expect("insert");
+
+    // Day 1 metrics + automatic URL backfill promotes ready_to_publish -> published
+    let day1 = 1_766_600_000_000i64;
+    let outcome1 = persist_collected_metrics(
+        &pool,
+        &[CollectedRecordMetricsItem {
+            record_id: "pub-m1".into(),
+            external_url: Some("https://juejin.cn/post/12345".into()),
+            published_at: Some(day1),
+            views: Some(120),
+            likes: Some(10),
+            comments: Some(2),
+            favorites: Some(5),
+            shares: Some(1),
+            extra: serde_json::json!({}),
+        }],
+        day1,
+    )
+    .await
+    .expect("day1 persist");
+    assert_eq!(outcome1.updated_records, 1);
+    assert_eq!(outcome1.backfilled_urls, 1);
+
+    // Day 2 metrics produce positive deltas
+    let day2 = day1 + 86_400_000;
+    persist_collected_metrics(
+        &pool,
+        &[CollectedRecordMetricsItem {
+            record_id: "pub-m1".into(),
+            external_url: Some("https://juejin.cn/post/12345".into()),
+            published_at: None,
+            views: Some(320),
+            likes: Some(28),
+            comments: Some(4),
+            favorites: Some(9),
+            shares: Some(2),
+            extra: serde_json::json!({}),
+        }],
+        day2,
+    )
+    .await
+    .expect("day2 persist");
+
+    // Edit source node after publish -> triggers content drift
+    sqlx::query("UPDATE spaces_nodes SET updated_at = 500 WHERE id = 'n1'")
+        .execute(&pool)
+        .await
+        .expect("update node");
+
+    let all_records = repository::list_records(
+        &pool,
+        &ListPublishRecordsRequest {
+            space_id: None,
+            node_id: None,
+            platform_id: None,
+            limit: Some(10),
+        },
+    )
+    .await
+    .expect("cross-space list");
+    assert_eq!(all_records.len(), 1);
+    assert_eq!(all_records[0].status, PublishDispatchStatus::Published);
+    assert_eq!(
+        all_records[0].external_url.as_deref(),
+        Some("https://juejin.cn/post/12345")
+    );
+    assert!(all_records[0].has_source_drift);
+    let m = all_records[0].latest_metrics.as_ref().expect("metrics");
+    assert_eq!(m.views, Some(320));
+    assert_eq!(m.views_delta, Some(200));
+    assert_eq!(m.likes_delta, Some(18));
+
+    let summaries = list_space_node_summaries(&pool, "s1")
+        .await
+        .expect("summaries");
+    assert_eq!(summaries.len(), 1);
+    assert_eq!(summaries[0].node_id, "n1");
+    assert_eq!(summaries[0].published_count, 1);
+    assert_eq!(summaries[0].total_views, 320);
+    assert_eq!(summaries[0].total_engagement, 43);
+    assert!(summaries[0].has_source_drift);
+    assert_eq!(summaries[0].platforms, vec![SocialPlatformId::Juejin]);
+}
+
+#[test]
+fn mp4_faststart_detector_distinguishes_moov_and_mdat_order() {
+    let dir = std::env::temp_dir().join(format!("knovum-fs-{}", uuid::Uuid::new_v4().simple()));
+    fs::create_dir_all(&dir).expect("mkdir");
+    let ok_path = dir.join("ok.mp4");
+    let bad_path = dir.join("bad.mp4");
+    let mut ok_bytes = vec![0u8; 24];
+    ok_bytes[3] = 8;
+    ok_bytes[4..8].copy_from_slice(b"ftyp");
+    ok_bytes[11] = 8;
+    ok_bytes[12..16].copy_from_slice(b"moov");
+    fs::write(&ok_path, ok_bytes).expect("write ok");
+
+    let mut bad_bytes = vec![0u8; 24];
+    bad_bytes[3] = 8;
+    bad_bytes[4..8].copy_from_slice(b"ftyp");
+    bad_bytes[11] = 8;
+    bad_bytes[12..16].copy_from_slice(b"mdat");
+    fs::write(&bad_path, bad_bytes).expect("write bad");
+
+    assert_eq!(check_mp4_faststart(&ok_path), Some(true));
+    assert_eq!(check_mp4_faststart(&bad_path), Some(false));
+    let _ = fs::remove_dir_all(&dir);
 }

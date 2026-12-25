@@ -1,8 +1,6 @@
 {
   "actionLabel": "發佈",
-  "title": "社群發佈工作台",
   "tabs": {
-    "studio": "排版創作",
     "history": "發佈紀錄",
     "edit": "編輯",
     "preview": "預覽"
@@ -20,12 +18,6 @@
     "linkedEvidence": "關聯證據",
     "relatedNodes": "加入關聯節點"
   },
-  "destinations": {
-    "title": "目標平台",
-    "china": "華語平台",
-    "international": "國際平台",
-    "addPlatform": "新增平台"
-  },
   "platforms": {
     "wechatOfficial": "微信公眾號",
     "xiaohongshu": "小紅書",
@@ -37,10 +29,10 @@
     "reddit": "Reddit",
     "youtube": "YouTube",
     "title": "目標平台",
-    "china": "中文平台",
-    "international": "國際平台",
-    "add": "新增或管理平台",
-    "manage": "管理平台"
+    "bilibili": "B 站",
+    "douyin": "抖音",
+    "wechatChannels": "影片號",
+    "instagram": "Instagram"
   },
   "ai": {
     "tone": "語氣",
@@ -51,7 +43,6 @@
     "instructionPlaceholder": "補充指示（例如：用鮮明觀點破題）",
     "generateCurrent": "AI 生成排版",
     "generateAll": "批次生成（{count}）",
-    "generating": "正在依平台規範生成內容…",
     "tones": {
       "insightful": "深度洞見",
       "conversational": "自然口語",
@@ -66,15 +57,9 @@
     }
   },
   "composer": {
-    "titleLabel": "標題",
     "titlePlaceholder": "輸入符合平台風格的標題",
-    "subredditLabel": "Subreddit 看板（選填）",
-    "digestLabel": "摘要",
     "digestPlaceholder": "一兩句話概括核心觀點",
-    "bodyLabel": "內文",
     "bodyPlaceholder": "在此編輯或讓 AI 生成適配該平台的內容…",
-    "tagsLabel": "主題標籤",
-    "tagPlaceholder": "輸入標籤後按 Enter 新增",
     "citationsHeading": "參考來源",
     "proseTab": "圖文正文",
     "cardsTab": "視覺卡片",
@@ -83,35 +68,13 @@
     "tagsPlaceholder": "輸入標籤後按 Enter 新增",
     "linkedinFoldHint": "超過 210 字將在動態流折疊顯示「查看更多」",
     "format": {
-      "heading": "二級標題 (H2)",
-      "headingPlaceholder": "小節標題",
-      "bold": "粗體",
-      "boldPlaceholder": "粗體文字",
-      "italic": "斜體",
-      "italicPlaceholder": "斜體文字",
-      "quote": "引用",
-      "quotePlaceholder": "引用觀點",
-      "code": "程式碼區塊",
-      "codePlaceholder": "程式碼內容",
-      "list": "無序清單",
-      "listPlaceholder": "清單項目"
-    },
-    "themes": {
-      "editorialMinimal": "極簡刊物",
-      "techIndigo": "技術靛藍",
-      "warmPaper": "暖調紙感",
-      "graphiteMono": "石墨單色"
+      "boldPlaceholder": "粗體文字"
     }
   },
   "cards": {
     "title": "視覺知識卡片",
-    "template": "卡片風格",
     "aspect": "畫幅比例",
     "addSlide": "新增卡片",
-    "rendering": "算繪中…",
-    "renderAndStage": "生成高畫質圖",
-    "coverSlide": "封面卡",
-    "newSlideHeading": "核心要點",
     "headingPlaceholder": "卡片標題",
     "bulletsPlaceholder": "每行一條要點",
     "stagedReady": "已生成 {count} 張高畫質卡片圖，可直接隨發佈上傳",
@@ -119,11 +82,7 @@
       "minimalPaper": "極簡紙感",
       "editorialBold": "醒目刊物",
       "knowledgeGrid": "知識網格",
-      "darkSlate": "暗夜石板",
-      "minimalEditorial": "極簡刊物",
-      "warmNote": "暖調筆記",
-      "darkTech": "暗夜科技",
-      "magazineBold": "雜誌大字"
+      "darkSlate": "暗夜石板"
     },
     "autoBuild": "從正文自動拆分",
     "emptyHint": "按重點產生小紅書 3:4 知識卡片，匯出高清 PNG",
@@ -139,24 +98,13 @@
     "title": "串文分段",
     "autoSplit": "智慧拆段",
     "addPost": "新增一則",
-    "placeholder": "編輯這則串文內容…",
     "posts": "則貼文",
     "segmentPlaceholder": "輸入這一則貼文內容..."
   },
   "constraints": {
-    "emptyContent": "內文不能為空。",
-    "titleTooLong": "標題超出平台字數限制（{actual}/{max}）。",
-    "bodyTooLong": "內文超出平台字數限制（{actual}/{max}）。",
-    "threadSegmentTooLong": "第 {index} 則超出字數限制（{actual}/{max}）。",
-    "tooManyTags": "標籤數量超過建議上限（{actual}/{max}）。",
-    "tooManyImages": "配圖數量超出平台上限（{actual}/{max}）。",
-    "imageTooLarge": "圖片 {name} 超過 {maxMb} MB 大小限制。",
-    "imageAspectMismatch": "圖片 {name} 比例不在建議範圍內（{recommended}）。",
-    "xiaohongshuNeedsImage": "小紅書圖文至少需要 1 張圖片或生成的知識卡片圖。",
-    "unsupportedTableFormatting": "該平台對 Markdown 表格支援有限，建議改用清單或卡片。"
+    "emptyContent": "內文不能為空。"
   },
   "preview": {
-    "title": "平台效果預覽",
     "livePreview": "平台效果預覽",
     "downloadPng": "下載 PNG",
     "wechatAccount": "Knovum",
@@ -187,41 +135,35 @@
     "youtubeChannel": "知識頻道",
     "desktop": "桌面端",
     "mobile": "行動端",
-    "original": "原創"
+    "original": "原創",
+    "notePreview": "筆記預覽",
+    "coverPreview": "封面預覽",
+    "discover": "發現",
+    "nearby": "附近",
+    "recommended": "推薦",
+    "live": "直播",
+    "shortDrama": "短劇",
+    "travel": "旅行",
+    "home": "首頁",
+    "market": "市集",
+    "messages": "訊息",
+    "me": "我",
+    "coin": "投幣"
   },
   "actions": {
-    "copyFormatted": "複製排版",
     "exportBundle": "匯出素材包"
   },
   "delivery": {
-    "channelLabel": "投遞方式",
-    "companionConnected": "瀏覽器已連線",
-    "companionPairCta": "連線瀏覽器擴充功能",
-    "dispatching": "正在送到瀏覽器…",
     "dispatchAction": "開啟發佈 · {platform}",
-    "humanFinalStepHint": "Knovum 絕不替你自動點發佈——填好排版後由你親自確認發佈。",
     "channels": {
-      "browserExtension": "我的瀏覽器（配套擴充功能）",
-      "browserExtensionDesc": "直接開啟你日常 Chrome/Edge 已登入分頁並自動填好圖文",
-      "builtinBrowser": "右側內建瀏覽器",
-      "builtinBrowserDesc": "直接在 Knovum 右側分頁開啟平台並自動填入，保留登入狀態",
-      "clipboardAndOpen": "複製排版並開啟網頁",
-      "clipboardAndOpenDesc": "複製富文字/Markdown 到剪貼簿並開啟對應創作頁",
-      "inAppBrowser": "右側內建瀏覽器",
-      "chromeExtension": "Chrome 擴充功能",
-      "clipboardHandoff": "複製並開啟網頁"
+      "browserExtension": "目前 Chrome（已裝外掛）",
+      "managedChrome": "專用 Chrome 視窗（免裝外掛）"
     },
-    "fallbackClipboardAction": "複製並開啟 · {platform}",
-    "companionFallbackHint": "未連擴充 · 自動複製開啟",
-    "channel": "傳送方式",
-    "openInApp": "右側開啟並填入 · {platform}",
-    "sendToExtension": "傳送至擴充功能 · {platform}",
-    "copyAndOpen": "複製並開啟發佈頁 · {platform}",
+    "channel": "自動填充方式",
     "copyFormatted": "複製排版內容",
     "copied": "已複製排版內容",
-    "openMediaFolder": "開啟配圖資料夾",
-    "dispatched": "已準備好發佈內容",
-    "humanInLoopHint": "Knovum 絕不替你自動點發佈——填好排版後由你親自確認發佈。"
+    "managedChromeLogin": "在專用 Chrome 登入此平台",
+    "scheduleAction": "排程發布 · {platform}"
   },
   "statuses": {
     "draft": "草稿",
@@ -232,13 +174,15 @@
     "uploadingAssets": "正在上傳配圖",
     "readyToPublish": "已填好 — 請點擊發佈",
     "published": "已發佈",
-    "fallbackCopied": "已複製到剪貼簿",
     "failed": "失敗",
-    "cancelled": "已取消"
+    "cancelled": "已取消",
+    "preflight": "檢查登入狀態與編輯頁",
+    "awaitingUpload": "影片上傳中",
+    "verifying": "回讀核驗欄位",
+    "partialFilled": "部分欄位待核對",
+    "scheduled": "已排程"
   },
   "history": {
-    "title": "發佈歷史與溯源",
-    "description": "每筆發佈紀錄皆保留指向 Knovum 來源節點的溯源連結。",
     "empty": "目前空間尚無發佈紀錄。",
     "openPost": "檢視貼文",
     "urlPlaceholder": "貼上已發佈連結（選填）",
@@ -247,9 +191,7 @@
   "toasts": {
     "copied": "已複製排版後的內容到剪貼簿",
     "bundleExported": "已匯出發佈素材包",
-    "dispatched": "已開啟 {platform} 並開始填入——檢查後點擊發佈",
-    "markedPublished": "已標記為發佈完成",
-    "dispatchedFallback": "已複製排版並開啟 {platform}——直接貼上即可發佈"
+    "dispatched": "已開啟 {platform} 並開始填入——檢查後點擊發佈"
   },
   "media": {
     "addMedia": "新增圖片 / 影片",
@@ -262,29 +204,12 @@
     "recommendedRatio": "建議比例 {ratios}"
   },
   "browser": {
-    "tabTitle": "瀏覽器",
     "newTab": "新分頁",
     "forward": "前進",
     "reload": "重新整理",
     "urlPlaceholder": "搜尋或輸入網址",
     "openPlatform": "開啟平台",
-    "fillDraft": "一鍵填入",
-    "filledToast": "已填入目前內容，請在頁面檢查後點擊發佈",
-    "openExternal": "在外部瀏覽器開啟",
-    "openAndFillAction": "右側開啟並填入 · {platform}",
-    "toggle": "右側內建瀏覽器",
-    "refilled": "已重新填入目前排版內容"
-  },
-  "themes": {
-    "label": "排版主題",
-    "editorialClean": "極簡刊物",
-    "editorialCleanHint": "無襯線 · 簡約刊物藍",
-    "techIndigo": "技術靛藍",
-    "techIndigoHint": "工程代碼 · 深邃靛藍",
-    "warmPaper": "暖調紙感",
-    "warmPaperHint": "暖調閱讀 · 紙感琥珀",
-    "graphiteMono": "石墨單色",
-    "graphiteMonoHint": "極簡黑白 · 石墨單色"
+    "openExternal": "在外部瀏覽器開啟"
   },
   "validation": {
     "title": "平台規範校驗",
@@ -301,6 +226,98 @@
     "imageTooLarge": "「{name}」超出大小上限（{maxMb}MB）",
     "imageAspectMismatch": "「{name}」比例建議為 {recommended}",
     "xiaohongshuNeedsImage": "小紅書筆記建議至少新增 1 張配圖或知識卡片",
-    "unsupportedTableFormatting": "目前平台不支援 Markdown 表格，建議改寫為重點清單"
+    "unsupportedTableFormatting": "目前平台不支援 Markdown 表格，建議改寫為重點清單",
+    "videoNeedsFaststart": "「{name}」不是 faststart 封裝（建議以 -movflags +faststart 重新封裝）",
+    "scheduleNotSupported": "此平台不支援原生排程，將以草稿或立即模式填入",
+    "scheduleXThreadUnsupported": "X 僅單則貼文支援排程，串文請清除排程或合併為單則",
+    "scheduleTooSoon": "排程時間需至少提前 {minutes} 分鐘",
+    "scheduleTooFar": "排程時間不可超過 {days} 天後"
+  },
+  "schedule": {
+    "title": "排程發布",
+    "button": "排程",
+    "clear": "清除",
+    "unsupportedHint": "此平台不支援原生排程發布，送出時將自動填入內容供你儲存草稿或立即發布。",
+    "inHours": "{hours} 小時後",
+    "tonight20": "今晚 20:00",
+    "tomorrow09": "明早 09:00",
+    "customTime": "自訂時間",
+    "windowHint": "此平台支援提前 {minutes} 分鐘至 {days} 天內排程",
+    "applyToSupported": "套用到所有支援排程的已選平台"
+  },
+  "document": {
+    "title": "對外分發",
+    "publishAction": "發布到社群",
+    "openCenter": "開啟發布中心"
+  },
+  "center": {
+    "title": "發布中心",
+    "description": "統一管理跨平台分發、排程與創作者後台數據回流，維持與知識節點的雙向溯源。",
+    "scope": {
+      "allSpaces": "全部空間",
+      "currentSpace": "目前空間"
+    },
+    "kpi": {
+      "published": "已發布",
+      "pendingInline": "待確認 {count}",
+      "scheduled": "排程待發",
+      "views": "累計閱讀 / 播放",
+      "engagement": "累計互動",
+      "engagementBreakdown": "讚 {likes} · 評 {comments} · 藏 {favorites}"
+    },
+    "filters": {
+      "all": "全部",
+      "pending": "待處理",
+      "allPlatforms": "全部平台"
+    },
+    "views": {
+      "byContent": "依來源筆記",
+      "timeline": "依時間"
+    },
+    "searchPlaceholder": "搜尋標題或來源筆記…",
+    "emptyHint": "在畫布選取節點或於文件選單點擊「發布」，紀錄將自動彙整於此。",
+    "sourceDrift": "來源筆記已更新",
+    "sourceDriftHint": "來源知識節點於發布後有新編輯，可點擊繼續分發進行更新。",
+    "groupPlatformCount": "已分發 {count} 個平台",
+    "groupViews": "{count} 瀏覽",
+    "groupEngagement": "{count} 互動",
+    "linkCopied": "已複製貼文連結",
+    "statusUpdated": "已更新發布狀態",
+    "metrics": {
+      "views": "閱讀 / 播放",
+      "likes": "按讚",
+      "comments": "留言",
+      "favorites": "收藏",
+      "shares": "分享",
+      "notSynced": "待同步數據"
+    },
+    "actions": {
+      "publishMore": "繼續分發",
+      "syncRecord": "同步此筆數據",
+      "editLinkAndStatus": "編輯連結與狀態",
+      "copyLink": "複製貼文連結",
+      "viewDiagnostics": "檢視填入診斷與截圖"
+    },
+    "sync": {
+      "action": "同步數據與連結",
+      "started": "已開始從創作者後台同步 {count} 筆紀錄",
+      "nothingToSync": "目前沒有可同步數據的發布紀錄",
+      "summary": "已同步 {updated} 筆紀錄，自動補齊 {urls} 條貼文連結",
+      "outcomeSynced": "已同步 {count}",
+      "outcomeNotLoggedIn": "未登入",
+      "outcomeUnsupported": "暫不支援",
+      "outcomeNoMatches": "未匹配到作品"
+    },
+    "diagnostics": {
+      "title": "填入診斷與驗證截圖",
+      "screenshot": "填入完成截圖",
+      "empty": "此紀錄尚無診斷明細或截圖。"
+    },
+    "confirmDialog": {
+      "title": "更新發布狀態與連結",
+      "statusLabel": "紀錄狀態",
+      "urlLabel": "貼文連結",
+      "urlHint": "可留空，稍後點擊「同步數據與連結」會自動從創作者後台補齊。"
+    }
   }
 }

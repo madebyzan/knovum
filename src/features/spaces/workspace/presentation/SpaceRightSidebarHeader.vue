@@ -161,7 +161,7 @@ async function saveTitle() {
             ref="tabsViewport"
             role="tablist"
             :aria-label="t('spaces.conversation.title')"
-            class="pointer-events-auto flex min-w-0 scrollbar-none items-center gap-1 overflow-x-auto py-1"
+            class="pointer-events-auto scrollbar-none flex min-w-0 items-center gap-1 overflow-x-auto py-1"
             :style="tabEdgeMaskStyle"
             @scroll.passive="syncTabScrollEdges"
           >
@@ -208,7 +208,11 @@ async function saveTitle() {
                 :title="tab.title"
                 @click="activateBrowserTab(tab.id)"
               >
-                <SpacePublishPlatformMark v-if="tab.platformId" :platform-id="tab.platformId" class="size-3.5 shrink-0" />
+                <SpacePublishPlatformMark
+                  v-if="tab.platformId"
+                  :platform-id="tab.platformId"
+                  class="size-3.5 shrink-0"
+                />
                 <Compass v-else class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
                 <span class="truncate">{{ tab.title }}</span>
               </button>
@@ -242,7 +246,13 @@ async function saveTitle() {
             </div>
           </div>
 
-          <UiIconButton :label="t('spaces.publishing.browser.newTab')" size="sm" tooltip class="shrink-0" @click="openNewTab">
+          <UiIconButton
+            :label="t('spaces.publishing.browser.newTab')"
+            size="sm"
+            tooltip
+            class="shrink-0"
+            @click="openNewTab"
+          >
             <Plus class="size-3.5" :stroke-width="1.65" />
           </UiIconButton>
         </template>
@@ -255,7 +265,11 @@ async function saveTitle() {
           <template #trigger>
             <UiButton size="sm" variant="ghost" :disabled="loading" class="gap-1 text-fg-secondary">
               <GitBranch class="size-3.5" />
-              {{ t("spaces.conversation.conversations.branchNumber", { number: branches.indexOf(selectedConversation?.branchId ?? "") + 1 }) }}
+              {{
+                t("spaces.conversation.conversations.branchNumber", {
+                  number: branches.indexOf(selectedConversation?.branchId ?? "") + 1,
+                })
+              }}
             </UiButton>
           </template>
         </UiDropdownMenu>
@@ -270,7 +284,11 @@ async function saveTitle() {
         />
         <UiDropdownMenu v-if="selectedConversation" :items="chatActions">
           <template #trigger>
-            <UiIconButton :label="t('spaces.conversation.conversations.actions')" :title="t('spaces.conversation.conversations.actions')" size="sm">
+            <UiIconButton
+              :label="t('spaces.conversation.conversations.actions')"
+              :title="t('spaces.conversation.conversations.actions')"
+              size="sm"
+            >
               <MoreHorizontal class="size-3.5" :stroke-width="1.6" />
             </UiIconButton>
           </template>

@@ -8,6 +8,7 @@ import SpaceNodeKnowledgeSections from "../../knowledge/presentation/SpaceNodeKn
 import SpaceRelatedContent from "../../knowledge/presentation/SpaceRelatedContent.vue";
 import SpaceMediaKnowledge from "../../media/presentation/SpaceMediaKnowledge.vue";
 import SpaceNodeTranscriptionAction from "../../media/presentation/SpaceNodeTranscriptionAction.vue";
+import SpaceDocumentPublications from "../../publishing/presentation/SpaceDocumentPublications.vue";
 import SpaceSourceReader from "../../reading/presentation/SpaceSourceReader.vue";
 import SpaceNodeTranslationMenu from "../../translation/presentation/SpaceNodeTranslationMenu.vue";
 import { isTranslatableNode } from "../../translation/translatable-node";
@@ -19,6 +20,7 @@ import { isTranslatableNode } from "../../translation/translatable-node";
 export function provideSpaceCapabilities() {
   provide(SPACE_CAPABILITY_COMPONENTS_KEY, {
     DerivedInspection: SpaceDerivedInspection,
+    DocumentPublications: SpaceDocumentPublications,
     ExportMenu: SpaceExportMenu,
     KnowledgeObjectInspection: SpaceKnowledgeObjectInspection,
     MediaKnowledge: SpaceMediaKnowledge,

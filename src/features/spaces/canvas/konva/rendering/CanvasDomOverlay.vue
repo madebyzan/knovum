@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useTimeoutFn } from "@vueuse/core";
-import { computed, onScopeDispose, provide, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, inject, onScopeDispose, provide, shallowRef, useTemplateRef, watch } from "vue";
 
+import { SPACE_PUBLISH_SUMMARIES_KEY } from "../../../session/publish-summaries-key";
 import { canvasDisplayZoomPercent } from "../../core/canvas-zoom";
 import { canvasPreviewPolicy } from "../../core/preview-policy";
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
@@ -32,6 +33,7 @@ const props = defineProps<{
   panning?: boolean;
 }>();
 const world = useTemplateRef<HTMLElement>("world");
+const publishSummaries = inject(SPACE_PUBLISH_SUMMARIES_KEY, undefined);
 /**
  * Keeps the GPU compositor layer warm across rapid pan/zoom gestures so WKWebView does not tear
  * down and re-rasterize `#world` mid-gesture, then releases promotion once idle so HiDPI text
@@ -209,6 +211,10 @@ useCameraStyle(
         :opacity="nodeOpacity(sceneNode.node.id)"
         :derived-outputs="derivedOutputCountByNodeId.get(sceneNode.node.id) ?? 0"
         :source-updates="sourceUpdateCountByNodeId.get(sceneNode.node.id) ?? 0"
+        :published-count="publishSummaries?.summaryByNodeId.value.get(sceneNode.node.id)?.totalCount ?? 0"
+        :publish-drift="
+          publishSummaries?.summaryByNodeId.value.get(sceneNode.node.id)?.hasSourceDrift ?? false
+        "
       >
         <template #default="content">
           <slot v-bind="content" />

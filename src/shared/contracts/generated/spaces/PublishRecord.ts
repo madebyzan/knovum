@@ -2,7 +2,10 @@
 import type { PublishDeliveryChannel } from "./PublishDeliveryChannel";
 import type { PublishDispatchPayload } from "./PublishDispatchPayload";
 import type { PublishDispatchStatus } from "./PublishDispatchStatus";
+import type { PublishFailureCategory } from "./PublishFailureCategory";
+import type { PublishFieldDiagnostic } from "./PublishFieldDiagnostic";
+import type { PublishMetricsSnapshot } from "./PublishMetricsSnapshot";
 import type { PublishRecordSource } from "./PublishRecordSource";
 import type { SocialPlatformId } from "./SocialPlatformId";
 
-export type PublishRecord = { id: string, spaceId: string, platformId: SocialPlatformId, deliveryChannel: PublishDeliveryChannel, status: PublishDispatchStatus, payload: PublishDispatchPayload, externalUrl: string | null, errorMessage: string | null, sources: Array<PublishRecordSource>, createdAt: number, updatedAt: number, publishedAt: number | null, };
+export type PublishRecord = { id: string, spaceId: string, spaceTitle: string | null, platformId: SocialPlatformId, deliveryChannel: PublishDeliveryChannel, status: PublishDispatchStatus, failureCategory: PublishFailureCategory | null, diagnostics: Array<PublishFieldDiagnostic>, screenshotPath: string | null, contentHash: string, scheduledAt: number | null, payload: PublishDispatchPayload, externalUrl: string | null, errorMessage: string | null, sources: Array<PublishRecordSource>, latestMetrics: PublishMetricsSnapshot | null, hasSourceDrift: boolean, createdAt: number, updatedAt: number, publishedAt: number | null, };

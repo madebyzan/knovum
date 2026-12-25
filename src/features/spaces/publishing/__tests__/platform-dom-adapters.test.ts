@@ -1,27 +1,36 @@
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  ALL_PLATFORM_ADAPTERS,
+  getPlatformAdapterV2,
+} from "../../../../../browser-extensions/knovum-publish/src/adapters/registry";
+import type { BrowserDriver } from "../../../../../browser-extensions/knovum-publish/src/drivers/driver-contract";
 import type {
+  AdapterAsset,
+  AdapterJob,
   AdapterPlatformId,
-  AdapterRunJob,
-} from "../../../../../browser-extensions/knovum-publish/src/adapters/adapter-contract";
-import type { AdapterCdpAction } from "../../../../../browser-extensions/knovum-publish/src/adapters/cdp-bridge";
-import { contentLanded } from "../../../../../browser-extensions/knovum-publish/src/adapters/dom-editors";
-import { getPlatformDomAdapter } from "../../../../../browser-extensions/knovum-publish/src/adapters/registry";
-import { runPublishAdapter } from "../../../../../browser-extensions/knovum-publish/src/adapters/runner";
+  JobProgressReport,
+} from "../../../../../browser-extensions/knovum-publish/src/engine/adapter-contract";
+import { toBeijingTime } from "../../../../../browser-extensions/knovum-publish/src/engine/editor-strategies";
+import { runPublishAdapterV2 } from "../../../../../browser-extensions/knovum-publish/src/engine/runner";
 
-const ALL_PLATFORMS: readonly AdapterPlatformId[] = [
+const ALL_13_PLATFORMS: readonly AdapterPlatformId[] = [
   "wechat_official",
   "xiaohongshu",
   "zhihu",
   "juejin",
   "csdn",
+  "bilibili",
+  "douyin",
+  "wechat_channels",
   "x",
   "linkedin",
   "reddit",
   "youtube",
+  "instagram",
 ];
 
-function makeJob(platformId: AdapterPlatformId): AdapterRunJob {
+function makeJob(platformId: AdapterPlatformId, assets: readonly AdapterAsset[] = []): AdapterJob {
   return {
     recordId: `pub-${platformId}`,
     platformId,
@@ -37,249 +46,217 @@ function makeJob(platformId: AdapterPlatformId): AdapterRunJob {
         { id: "seg-2", text: "Tweet 2 of 2", assetIds: [] },
       ],
       tags: ["knovum", "knowledge"],
-      themeId: "editorial-minimal",
+      themeId: "knovum-editorial",
       coverAssetId: null,
       subreddit: "LocalLLaMA",
+      scheduledAt: null,
+      postMode: null,
       assetIds: [],
     },
-    assets: [],
+    assets,
   };
 }
 
-describe("single-source 9-platform DOM adapters", () => {
-  it("registers an adapter for every supported platform", () => {
-    for (const id of ALL_PLATFORMS) {
-      expect(getPlatformDomAdapter(id)).toBeDefined();
+function mockEvaluate(fn: (tabId: string, expr: string) => Promise<unknown>): BrowserDriver["evaluate"] {
+  const spy = vi.fn<(tabId: string, expr: string) => Promise<unknown>>(fn);
+  return spy as unknown as BrowserDriver["evaluate"];
+}
+
+function mockWaitFor(fn: () => Promise<unknown>): BrowserDriver["waitFor"] {
+  const spy = vi.fn<() => Promise<unknown>>(fn);
+  return spy as unknown as BrowserDriver["waitFor"];
+}
+
+function createMockDriver(overrides: Partial<BrowserDriver> = {}): BrowserDriver {
+  return {
+    createTab: vi.fn<BrowserDriver["createTab"]>(async () => "tab-1"),
+    getTab: vi.fn<BrowserDriver["getTab"]>(async () => ({
+      id: "tab-1",
+      url: "https://example.com/editor",
+      title: "Editor",
+    })),
+    navigate: vi.fn<BrowserDriver["navigate"]>(async () => undefined),
+    activateTab: vi.fn<BrowserDriver["activateTab"]>(async () => undefined),
+    withFocus: (async (_tabId, fn) => fn()) as BrowserDriver["withFocus"],
+    closeTab: vi.fn<BrowserDriver["closeTab"]>(async () => undefined),
+    evaluate: mockEvaluate(async () => true),
+    waitFor: mockWaitFor(async () => true),
+    setFiles: vi.fn<BrowserDriver["setFiles"]>(async () => undefined),
+    insertText: vi.fn<BrowserDriver["insertText"]>(async () => undefined),
+    typeLines: vi.fn<BrowserDriver["typeLines"]>(async () => undefined),
+    pressKey: vi.fn<BrowserDriver["pressKey"]>(async () => undefined),
+    typeDigits: vi.fn<BrowserDriver["typeDigits"]>(async () => undefined),
+    dispatchEditCommand: vi.fn<BrowserDriver["dispatchEditCommand"]>(async () => undefined),
+    click: vi.fn<BrowserDriver["click"]>(async () => true),
+    hover: vi.fn<BrowserDriver["hover"]>(async () => true),
+    fireMouseSeq: vi.fn<BrowserDriver["fireMouseSeq"]>(async () => true),
+    writeHostClipboard: vi.fn<BrowserDriver["writeHostClipboard"]>(async () => true),
+    restoreHostClipboard: vi.fn<BrowserDriver["restoreHostClipboard"]>(async () => undefined),
+    captureScreenshot: vi.fn<BrowserDriver["captureScreenshot"]>(async () => "ZmFrZS1qcGVn"),
+    detach: vi.fn<BrowserDriver["detach"]>(async () => undefined),
+    ...overrides,
+  };
+}
+
+describe("Controller-Driven CDP Publishing v2 Engine & 13 Platform Adapters", () => {
+  it("registers all 13 platform adapters with unique IDs and valid compose URLs", () => {
+    expect(ALL_PLATFORM_ADAPTERS.length).toBe(13);
+    for (const id of ALL_13_PLATFORMS) {
+      const adapter = getPlatformAdapterV2(id);
+      expect(adapter).toBeDefined();
+      const url = adapter!.composeUrl(makeJob(id));
+      expect(url.startsWith("https://")).toBe(true);
     }
   });
 
-  it("keeps WeChat title in title ProseMirror and body HTML strictly inside #edui1_iframeholder", async () => {
-    document.body.innerHTML = `
-      <div class="title-editor__input"><div class="ProseMirror" contenteditable="true"></div></div>
-      <textarea id="js_description"></textarea>
-      <div id="edui1_iframeholder"><div class="ProseMirror" contenteditable="true"></div></div>
-      <div id="js_send"><button id="pub-btn" class="mass_send">发表</button></div>
-    `;
-    const publishClick = vi.fn<() => void>();
-    document.getElementById("pub-btn")!.addEventListener("click", publishClick);
+  it("redirects WeChat Official Account from homepage with token to appmsg_edit_v2 and pastes via host clipboard", async () => {
+    let currentUrl = "https://mp.weixin.qq.com/cgi-bin/home?t=home/index&token=987654321&lang=zh_CN";
+    const clipboardCalls: Array<{ html: string | null; plain: string }> = [];
+    const editCommands: string[] = [];
 
-    const job = makeJob("wechat_official");
-    job.payload.bodyHtml =
-      '<section><h2>Heading</h2><p>Formatted HTML body.</p><img src="asset://localhost/%2Ftmp%2Fchart.png" data-knovum-asset-id="md-asset-1" /></section>';
-    job.assets = [
-      {
-        assetId: "md-asset-1",
-        fileName: "chart.png",
-        mimeType: "image/png",
-        base64: "iVBORw0KGgo=",
+    const driver = createMockDriver({
+      getTab: vi.fn<BrowserDriver["getTab"]>(async () => ({ id: "tab-1", url: currentUrl, title: "WeChat" })),
+      navigate: vi.fn<BrowserDriver["navigate"]>(async (_tabId, url) => {
+        currentUrl = url;
+      }),
+      writeHostClipboard: vi.fn<BrowserDriver["writeHostClipboard"]>(async (html, plain) => {
+        clipboardCalls.push({ html, plain });
+        return true;
+      }),
+      dispatchEditCommand: vi.fn<BrowserDriver["dispatchEditCommand"]>(async (_tabId, cmd) => {
+        editCommands.push(cmd);
+      }),
+      evaluate: mockEvaluate(async (_tabId, expr) => {
+        if (expr.includes(".login_frame")) return false;
+        if (expr.includes(".title-editor__input .ProseMirror")) return false;
+        if (expr.includes("?.value ??")) {
+          return expr.includes("#js_description") ? "Concise digest" : "Knovum Knowledge Post";
+        }
+        if (expr.includes("badAsset")) {
+          return { text: "Formatted HTML body. Formatted plain body.", blocks: 2, badAsset: false };
+        }
+        return true;
+      }),
+    });
+
+    const reports: JobProgressReport[] = [];
+    const outcome = await runPublishAdapterV2({
+      driver,
+      adapter: getPlatformAdapterV2("wechat_official")!,
+      job: makeJob("wechat_official"),
+      readAssetBase64: async () => null,
+      report: (r) => {
+        reports.push(r);
       },
-    ];
-
-    const outcome = await runPublishAdapter(job, () => undefined, document);
-    expect(outcome.status).toBe("ready_to_publish");
-    expect(document.querySelector(".title-editor__input .ProseMirror")!.textContent).toBe(
-      "Knovum Knowledge Post",
-    );
-    expect((document.getElementById("js_description") as HTMLTextAreaElement).value).toBe("Concise digest");
-    const bodyPm = document.querySelector("#edui1_iframeholder .ProseMirror")!;
-    expect(bodyPm.innerHTML).toContain("Formatted HTML body.");
-    expect(bodyPm.innerHTML).not.toContain("data:image/");
-    expect(bodyPm.innerHTML).not.toContain("asset://");
-    expect(publishClick).not.toHaveBeenCalled();
-  });
-
-  it("prefills Xiaohongshu title and body with tags and never clicks Publish", async () => {
-    document.body.innerHTML = `
-      <input placeholder="填写标题会有更多赞哦" />
-      <div class="tiptap ProseMirror" contenteditable="true"></div>
-      <button class="publishBtn">发布</button>
-    `;
-    const publishClick = vi.fn<() => void>();
-    document.querySelector(".publishBtn")!.addEventListener("click", publishClick);
-
-    const outcome = await runPublishAdapter(makeJob("xiaohongshu"), () => undefined, document);
-    expect(outcome.status).toBe("ready_to_publish");
-    expect(document.querySelector<HTMLInputElement>("input")!.value).toBe("Knovum Knowledge Pos");
-    expect(document.querySelector(".tiptap.ProseMirror")!.textContent).toContain("#knovum");
-    expect(publishClick).not.toHaveBeenCalled();
-  });
-
-  it("prefills multi-tweet X dialog textareas via Add another post and never clicks Post", async () => {
-    document.body.innerHTML = `
-      <div role="dialog" id="composers">
-        <textarea placeholder="What's happening?"></textarea>
-        <button aria-label="Add another post">Add</button>
-        <button id="x-post">Post</button>
-      </div>
-    `;
-    const addBtn = document.querySelector<HTMLButtonElement>("button[aria-label='Add another post']")!;
-    addBtn.addEventListener("click", () => {
-      const next = document.createElement("textarea");
-      next.placeholder = "What's happening?";
-      document.getElementById("composers")!.appendChild(next);
+      readyTimeoutMs: 2_000,
     });
-    const postClick = vi.fn<() => void>();
-    document.getElementById("x-post")!.addEventListener("click", postClick);
 
-    const outcome = await runPublishAdapter(makeJob("x"), () => undefined, document);
+    expect(currentUrl).toContain("appmsg_edit_v2");
+    expect(currentUrl).toContain("token=987654321");
+    expect(clipboardCalls.length).toBe(1);
+    expect(clipboardCalls[0]!.html).toContain("Formatted HTML body.");
+    expect(editCommands).toContain("paste");
+    expect(driver.restoreHostClipboard).toHaveBeenCalled();
+    expect(driver.captureScreenshot).toHaveBeenCalled();
     expect(outcome.status).toBe("ready_to_publish");
-    const areas = document.querySelectorAll<HTMLTextAreaElement>("textarea");
-    expect(areas[0]!.value).toBe("Tweet 1 of 2");
-    expect(areas[1]!.value).toBe("Tweet 2 of 2");
-    expect(postClick).not.toHaveBeenCalled();
+    expect(driver.click).not.toHaveBeenCalled();
   });
 
-  it.each([
-    {
-      id: "juejin" as const,
-      html: '<input class="title-input" /><div class="bytemd-editor"><div class="CodeMirror"><textarea></textarea></div></div>',
-      check: (): string => "ok",
-    },
-    {
-      id: "csdn" as const,
-      html: '<div class="article-bar__input-box"><div class="article-bar__title-display">【无标题】</div><input class="article-bar__title--input" /></div><pre class="editor__inner" contenteditable="true"></pre>',
-      check: (): string => document.querySelector(".editor__inner")!.textContent ?? "",
-    },
-    {
-      id: "zhihu" as const,
-      html: '<div class="WriteIndex-titleInput"><textarea></textarea></div><div class="public-DraftEditor-content" contenteditable="true"></div>',
-      check: (): string => document.querySelector(".public-DraftEditor-content")!.innerHTML,
-    },
-    {
-      id: "linkedin" as const,
-      html: '<div class="tiptap ProseMirror" contenteditable="true"></div><button>动态</button>',
-      check: (): string => document.querySelector(".tiptap.ProseMirror")!.textContent ?? "",
-    },
-    {
-      id: "reddit" as const,
-      html: '<textarea name="title"></textarea><div name="body" role="textbox" contenteditable="true"></div>',
-      check: (): string => document.querySelector("[name='body'][role='textbox']")!.textContent ?? "",
-    },
-    {
-      id: "youtube" as const,
-      html: '<div id="contenteditable-root" contenteditable="true"></div><button aria-label="发布">发布</button>',
-      check: (): string => document.getElementById("contenteditable-root")!.textContent ?? "",
-    },
-  ])("prefills $id composer cleanly", async ({ id, html, check }) => {
-    document.body.innerHTML = html;
-    const outcome = await runPublishAdapter(makeJob(id), () => undefined, document);
-    expect(outcome.status).toBe("ready_to_publish");
-    expect(check().length).toBeGreaterThan(1);
-  });
-
-  it("uploads video to YouTube Studio details fields cleanly", async () => {
-    document.body.innerHTML = `
-      <ytcp-uploads-dialog>
-        <ytcp-uploads-file-picker><input type="file" name="Filedata" /></ytcp-uploads-file-picker>
-        <div id="title-textarea"><div id="textbox" contenteditable="true">default</div></div>
-        <div id="description-textarea"><div id="textbox" contenteditable="true"></div></div>
-        <button id="next-button">继续</button>
-      </ytcp-uploads-dialog>
-    `;
-    const job = makeJob("youtube");
-    job.assets = [{ assetId: "vid-1", fileName: "demo.mp4", mimeType: "video/mp4", base64: "AAAA" }];
-    const outcome = await runPublishAdapter(job, () => undefined, document);
-    expect(outcome.status).toBe("ready_to_publish");
-    expect(outcome.filledFields).toEqual(["video", "title", "description"]);
-    expect(document.querySelector("#title-textarea #textbox")!.textContent).toBe("Knovum Knowledge Post");
-    expect(document.querySelector("#description-textarea #textbox")!.textContent).toContain("#knovum");
-  });
-
-  it("rejects truncated partial fills via full-text head+tail verification", () => {
-    const el = document.createElement("div");
-    const expected = "Opening paragraph of the Knovum research article with detailed conclusion at the end.";
-    el.textContent = "Opening paragraph of the";
-    expect(contentLanded(el, expected, "")).toBe(false);
-    el.textContent = expected;
-    expect(contentLanded(el, expected, "")).toBe(true);
-  });
-
-  it("resolves parent .CodeMirror instance when selector targets inner textarea", async () => {
-    document.body.innerHTML = `
-      <input class="title-input" />
-      <div class="bytemd-editor"><div class="CodeMirror"><textarea></textarea></div></div>
-    `;
-    const setValue = vi.fn<(v: string) => void>();
-    const cmHost = document.querySelector<HTMLElement>(".CodeMirror")!;
-    (cmHost as unknown as { CodeMirror: { setValue: (v: string) => void } }).CodeMirror = { setValue };
-
-    const job = makeJob("juejin");
-    const outcome = await runPublishAdapter(job, () => undefined, document);
-    expect(outcome.status).toBe("ready_to_publish");
-    expect(setValue).toHaveBeenCalledWith(job.payload.bodyMarkdown);
-  });
-
-  it("prefers trusted CDP insertText when CDP bridge is installed in MAIN world", async () => {
-    document.body.innerHTML = `<div class="tiptap ProseMirror" contenteditable="true"></div>`;
-    const editor = document.querySelector<HTMLElement>(".tiptap.ProseMirror")!;
-    const calls: AdapterCdpAction[] = [];
-    globalThis.__knovumCdpCall = async (action) => {
-      calls.push(action);
-      if (action.kind === "insertText") editor.textContent = action.text;
-      return true;
-    };
-    try {
-      const outcome = await runPublishAdapter(makeJob("linkedin"), () => undefined, document);
-      expect(outcome.status).toBe("ready_to_publish");
-      expect(calls.some((c) => c.kind === "insertText")).toBe(true);
-      expect(editor.textContent).toContain("Formatted plain body.");
-    } finally {
-      globalThis.__knovumCdpCall = undefined;
-    }
-  });
-
-  it("uploads Zhihu inline images to native CDN instead of injecting base64 HTML", async () => {
-    document.body.innerHTML = `
-      <div class="WriteIndex-titleInput"><textarea></textarea></div>
-      <div class="public-DraftEditor-content" contenteditable="true"></div>
-    `;
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ src: "https://picx.zhimg.com/v2-real-cdn.png" }),
+  it("reports selector_changed (not login) when logged in but editor readyExpr never appears", async () => {
+    const driver = createMockDriver({
+      getTab: vi.fn<BrowserDriver["getTab"]>(async () => ({
+        id: "tab-1",
+        url: "https://zhuanlan.zhihu.com/write",
+        title: "Zhihu",
+      })),
+      evaluate: mockEvaluate(async () => false),
     });
-    vi.stubGlobal("fetch", fetchMock);
-    try {
-      const job = makeJob("zhihu");
-      job.payload.bodyHtml = '<p>Intro</p><img data-knovum-asset-id="img-1" src="asset://localhost/fig.png" /><p>Outro</p>';
-      job.assets = [{ assetId: "img-1", fileName: "fig.png", mimeType: "image/png", base64: "iVBORw0KGgo=" }];
-      const outcome = await runPublishAdapter(job, () => undefined, document);
-      const html = document.querySelector(".public-DraftEditor-content")!.innerHTML;
-      expect(outcome.status).toBe("ready_to_publish");
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      expect(html).toContain("https://picx.zhimg.com/v2-real-cdn.png");
-      expect(html).not.toContain("data:image/");
-    } finally {
-      vi.unstubAllGlobals();
-    }
+
+    const outcome = await runPublishAdapterV2({
+      driver,
+      adapter: getPlatformAdapterV2("zhihu")!,
+      job: makeJob("zhihu"),
+      readAssetBase64: async () => null,
+      report: () => undefined,
+      readyTimeoutMs: 1_000,
+    });
+
+    expect(outcome.status).toBe("failed");
+    expect(outcome.failureCategory).toBe("selector_changed");
   });
 
-  it("uses zero-copy CDP setFileInputFiles with localPath for large videos without base64", async () => {
-    document.body.innerHTML = `
-      <ytcp-uploads-dialog>
-        <ytcp-uploads-file-picker><input type="file" name="Filedata" /></ytcp-uploads-file-picker>
-        <div id="title-textarea"><div id="textbox" contenteditable="true"></div></div>
-        <div id="description-textarea"><div id="textbox" contenteditable="true"></div></div>
-      </ytcp-uploads-dialog>
-    `;
-    const calls: AdapterCdpAction[] = [];
-    globalThis.__knovumCdpCall = async (action) => {
-      calls.push(action);
-      if (action.kind === "insertText") {
-        const active = document.activeElement as HTMLElement | null;
-        if (active) active.textContent = action.text;
-      }
-      return true;
-    };
-    try {
-      const job = makeJob("youtube");
-      job.assets = [
-        { assetId: "vid-big", fileName: "4k.mp4", mimeType: "video/mp4", base64: "", localPath: "/tmp/4k.mp4" },
-      ];
-      const outcome = await runPublishAdapter(job, () => undefined, document);
-      expect(outcome.status).toBe("ready_to_publish");
-      expect(calls.some((c) => c.kind === "setFileInputFiles" && c.files[0] === "/tmp/4k.mp4")).toBe(true);
-    } finally {
-      globalThis.__knovumCdpCall = undefined;
-    }
+  it("reports partial_filled when host clipboard staging fails instead of faking success via innerHTML", async () => {
+    const driver = createMockDriver({
+      getTab: vi.fn<BrowserDriver["getTab"]>(async () => ({
+        id: "tab-1",
+        url: "https://zhuanlan.zhihu.com/write",
+        title: "Zhihu",
+      })),
+      writeHostClipboard: vi.fn<BrowserDriver["writeHostClipboard"]>(async () => false),
+      evaluate: mockEvaluate(async (_tabId, expr) => {
+        if (expr.includes(".SignFlow")) return false;
+        if (expr.includes("?.value ??")) return "Knovum Knowledge Post";
+        return true;
+      }),
+    });
+
+    const outcome = await runPublishAdapterV2({
+      driver,
+      adapter: getPlatformAdapterV2("zhihu")!,
+      job: makeJob("zhihu"),
+      readAssetBase64: async () => null,
+      report: () => undefined,
+      readyTimeoutMs: 2_000,
+    });
+
+    expect(outcome.status).toBe("partial_filled");
+    expect(outcome.diagnostics?.some((d) => d.field === "body" && d.status === "mismatch")).toBe(true);
+  });
+
+  it("uses zero-copy localPath setFiles for Bilibili video and verifies Quill description", async () => {
+    const job = makeJob("bilibili", [
+      {
+        assetId: "vid-1",
+        fileName: "episode.mp4",
+        mimeType: "video/mp4",
+        localPath: "/tmp/episode.mp4",
+        byteSize: 500_000_000,
+      },
+    ]);
+    const driver = createMockDriver({
+      getTab: vi.fn<BrowserDriver["getTab"]>(async () => ({
+        id: "tab-1",
+        url: "https://member.bilibili.com/platform/upload/video/frame",
+        title: "Bilibili",
+      })),
+      evaluate: mockEvaluate(async (_tabId, expr) => {
+        if (expr.includes("?.value ??")) return "Knovum Knowledge Post";
+        if (expr.includes("__quill")) return 42;
+        if (expr.includes("label-item-v2-content")) return ["knovum", "knowledge"];
+        if (expr.includes("svg.close")) return 0;
+        return true;
+      }),
+    });
+
+    const outcome = await runPublishAdapterV2({
+      driver,
+      adapter: getPlatformAdapterV2("bilibili")!,
+      job,
+      readAssetBase64: async () => null,
+      report: () => undefined,
+      readyTimeoutMs: 2_000,
+    });
+
+    expect(driver.setFiles).toHaveBeenCalledWith("tab-1", expect.stringContaining("input[type=file]"), [
+      "/tmp/episode.mp4",
+    ]);
+    expect(outcome.status).toBe("ready_to_publish");
+  });
+
+  it("formats Beijing schedule timestamps deterministically", () => {
+    const bj = toBeijingTime(Date.parse("2026-11-05T10:00:00.000Z"));
+    expect(bj.text).toBe("2026-11-05 18:00");
+    expect(bj.ymd).toBe("2026-11-05");
+    expect(bj.hm).toBe("18:00");
   });
 });

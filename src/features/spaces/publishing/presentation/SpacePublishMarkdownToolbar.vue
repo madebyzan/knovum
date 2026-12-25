@@ -47,7 +47,13 @@ function commitEdit(result: MarkdownEditResult) {
 function runInline(open: string, close: string, placeholder = "") {
   const el = props.textareaEl;
   if (!el) return;
-  commitEdit(toggleInlineWrap(props.modelValue, el.selectionStart, el.selectionEnd, open, close, placeholder));
+  commitEdit(
+    toggleInlineWrap(
+      props.modelValue,
+      { start: el.selectionStart, end: el.selectionEnd },
+      { open, close, placeholder },
+    ),
+  );
 }
 
 function runLinePrefix(prefix: string) {
@@ -82,39 +88,29 @@ function syncEditorState() {
   }
 }
 
-function handleKeydown(event: KeyboardEvent) {
-  const mod = event.metaKey || event.ctrlKey;
-  if (mod && !event.altKey) {
-    const key = event.key.toLowerCase();
-    if (key === "b") {
-      event.preventDefault();
-      runInline("**", "**", t("spaces.publishing.composer.format.boldPlaceholder"));
-      return;
-    }
-    if (key === "e") {
-      event.preventDefault();
-      runInline("`", "`", "code");
-      return;
-    }
-    if (key === "k") {
-      event.preventDefault();
-      runInline("[", "](https://)", "链接文字");
-      return;
-    }
-    if (key === "h" && event.shiftKey) {
-      event.preventDefault();
-      runInline("==", "==", "重点");
-      return;
-    }
-  }
+function tryHandleFormatShortcut(event: KeyboardEvent): boolean {
+  if (!(event.metaKey || event.ctrlKey) || event.altKey) return false;
+  const key = event.key.toLowerCase();
+  const map: Record<string, [string, string, string]> = {
+    b: ["**", "**", t("spaces.publishing.composer.format.boldPlaceholder")],
+    e: ["`", "`", "code"],
+    k: ["[", "](https://)", "链接文字"],
+  };
+  const spec = key === "h" && event.shiftKey ? (["==", "==", "重点"] as const) : map[key];
+  if (!spec) return false;
+  event.preventDefault();
+  runInline(spec[0], spec[1], spec[2]);
+  return true;
+}
 
+function handleKeydown(event: KeyboardEvent) {
+  if (tryHandleFormatShortcut(event)) return;
   if (!slashMatch.value || filteredCommands.value.length === 0) return;
-  if (event.key === "ArrowDown") {
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
-    slashIndex.value = (slashIndex.value + 1) % filteredCommands.value.length;
-  } else if (event.key === "ArrowUp") {
-    event.preventDefault();
-    slashIndex.value = (slashIndex.value - 1 + filteredCommands.value.length) % filteredCommands.value.length;
+    const delta = event.key === "ArrowDown" ? 1 : -1;
+    slashIndex.value =
+      (slashIndex.value + delta + filteredCommands.value.length) % filteredCommands.value.length;
   } else if (event.key === "Enter") {
     event.preventDefault();
     const chosen = filteredCommands.value[slashIndex.value];
@@ -126,7 +122,7 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 function handleBlur() {
-  window.setTimeout(() => {
+  globalThis.setTimeout(() => {
     hasSelection.value = false;
     slashMatch.value = null;
   }, 120);
@@ -223,7 +219,9 @@ const selectionActions = computed(() => [
 <style scoped>
 .float-bar-enter-active,
 .float-bar-leave-active {
-  transition: opacity 120ms var(--ease-standard), transform 120ms var(--ease-standard);
+  transition:
+    opacity 120ms var(--ease-standard),
+    transform 120ms var(--ease-standard);
 }
 .float-bar-enter-from,
 .float-bar-leave-to {

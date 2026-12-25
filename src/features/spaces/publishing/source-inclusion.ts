@@ -41,6 +41,7 @@ export function collectApprovedSourceAssets(sources: readonly SourceInclusionSta
         byteSize: asset.byteSize,
         assetPath: asset.assetPath,
         kind: asset.kind,
+        faststartOk: null,
       });
     }
   }
@@ -118,5 +119,7 @@ export function buildRecordSources(sources: readonly SourceInclusionState[]): Pu
     includedEvidence: item.includeLinkedEvidence,
     includedAssets: item.includeAssets,
     includedCitations: item.includeCitations,
+    sourceUpdatedAt: null,
+    hasSourceDrift: false,
   }));
 }

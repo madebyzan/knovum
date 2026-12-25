@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { EditorContent } from "@tiptap/vue-3";
-import { nextTick, shallowRef, toRef, useTemplateRef } from "vue";
+import { computed, inject, nextTick, shallowRef, toRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import SpaceMarkdownMindMap from "../../mind-map/presentation/SpaceMarkdownMindMap.vue";
-import type { MathEditTarget } from "../../rich-text/tiptap-math-rules";
-import { convertSelectionToInlineMath } from "../../rich-text/tiptap-math-rules";
+import { convertSelectionToInlineMath, type MathEditTarget } from "../../rich-text/tiptap-math-rules";
 import SpaceEditorProblem from "../../session/presentation/SpaceEditorProblem.vue";
+import { SPACE_PUBLISH_SUMMARIES_KEY } from "../../session/publish-summaries-key";
 import { useSpaceStore } from "../../session/space-store";
 import type { SpaceEditorTab } from "../../session/workbench-tab";
 import { createSpaceSlashCallbacks } from "../slash-commands";
@@ -18,7 +18,7 @@ import { useNodeWikiLinks } from "../use-node-wikilinks";
 import { useSpaceTiptapEditor } from "../use-space-tiptap-editor";
 import { useSpaceTiptapImageDrop } from "../use-space-tiptap-image-drop";
 import { useSpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
-import SpaceDocumentBacklinks from "./SpaceDocumentBacklinks.vue";
+import SpaceDocumentFooterRelations from "./SpaceDocumentFooterRelations.vue";
 import SpaceDocumentSource from "./SpaceDocumentSource.vue";
 import SpaceTiptapHeader from "./SpaceTiptapHeader.vue";
 import SpaceTiptapOverlays from "./SpaceTiptapOverlays.vue";
@@ -40,7 +40,8 @@ const proseHost = useTemplateRef<HTMLElement>("proseHost");
 const titleField = useTemplateRef<InstanceType<typeof SpaceTiptapTitle>>("titleField");
 const header = useTemplateRef<InstanceType<typeof SpaceTiptapHeader>>("header");
 const viewportOverlays = useTemplateRef<InstanceType<typeof SpaceTiptapViewportOverlays>>("viewportOverlays");
-const backlinksPanel = useTemplateRef<InstanceType<typeof SpaceDocumentBacklinks>>("backlinksPanel");
+const footerRelations = useTemplateRef<InstanceType<typeof SpaceDocumentFooterRelations>>("footerRelations");
+const publishSummaries = inject(SPACE_PUBLISH_SUMMARIES_KEY, undefined);
 const scrolled = shallowRef(false);
 const mathTarget = shallowRef<MathEditTarget | null>(null);
 const slashController = createSlashCommandController();
@@ -75,18 +76,8 @@ const surface = useSpaceTiptapSurface({
   onFind: () => header.value?.showSearch(),
   onFocusOutline: () => viewportOverlays.value?.focusOutline(),
 });
-const {
-  showToolbar,
-  fullWidth,
-  viewMode,
-  mindMapMounted,
-  editorRevision,
-  mindMapCitations,
-  sourceMode,
-  sourceDraft,
-  readOnly,
-  titlePlaceholder,
-} = surface;
+const { showToolbar, fullWidth, viewMode, mindMapMounted, editorRevision, mindMapCitations } = surface;
+const { sourceMode, sourceDraft, readOnly, titlePlaceholder } = surface;
 slashController.attachCallbacks(createSpaceSlashCallbacks(() => doc.editor.value, writing, openMath));
 wikilinkController.attachCallbacks({
   getNodes: () => store.nodes,
@@ -116,13 +107,16 @@ const openMindMapWikiLink = (title: string) => {
   const targetId = store.uniqueNodeByTitleNorm.get(title.trim().toLowerCase())?.id;
   if (targetId) openWikiLinkPeek(targetId);
 };
+const nodePublishSummary = computed(() =>
+  publishSummaries?.summaryByNodeId.value.get(doc.editorNode.value.id),
+);
+const publishCurrentDocument = () => (store.publishTargetNodeIds = [doc.editorNode.value.id]);
 const switchToDocument = async (index?: number) => {
   surface.setViewMode("document");
   if (index === undefined) return;
   await nextTick();
   const heading = doc.headings.value[index];
-  if (!heading) return;
-  requestAnimationFrame(() => doc.revealHeading(heading.position));
+  if (heading) requestAnimationFrame(() => doc.revealHeading(heading.position));
 };
 </script>
 
@@ -154,6 +148,7 @@ const switchToDocument = async (index?: number) => {
         :word-count="doc.wordCount.value"
         :character-count="doc.characterCount.value"
         :backlink-count="nodeWikiLinks.totalBacklinkCount.value"
+        :publish-summary="nodePublishSummary"
         @open-ai="writing.openPrompt()"
         @ask-in-chat="surface.askInChat()"
         @toggle-toolbar="showToolbar = !showToolbar"
@@ -161,7 +156,9 @@ const switchToDocument = async (index?: number) => {
         @set-view-mode="surface.setViewMode"
         @toggle-source-mode="surface.toggleSourceMode"
         @export-markdown="surface.exportMarkdown"
-        @jump-to-backlinks="backlinksPanel?.revealBacklinks()"
+        @publish-document="publishCurrentDocument"
+        @jump-to-backlinks="footerRelations?.revealBacklinks()"
+        @jump-to-publications="footerRelations?.revealPublications()"
       />
       <SpaceEditorProblem
         v-if="doc.error.value"
@@ -238,10 +235,13 @@ const switchToDocument = async (index?: number) => {
                 "
               />
             </div>
-            <SpaceDocumentBacklinks
-              ref="backlinksPanel"
+            <SpaceDocumentFooterRelations
+              ref="footerRelations"
+              :space-id="store.activeSpaceId"
+              :node-id="doc.editorNode.value.id"
               :backlinks="nodeWikiLinks.backlinks.value"
               :unresolved-backlinks="nodeWikiLinks.unresolvedBacklinks.value"
+              :publish-summary="nodePublishSummary"
             />
           </article>
         </div>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown } from "@lucide/vue";
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { PublishThreadSegment } from "../../../../shared/contracts/generated/spaces/PublishThreadSegment";
@@ -11,9 +10,9 @@ import { measurePlatformTextLength } from "../destinations/destination-spec";
 import type { PlatformDraftState } from "../draft-state";
 import type { ParsedCardSlideDraft } from "../formatting/thread-splitter";
 import SpacePublishCardDeck from "./SpacePublishCardDeck.vue";
+import SpacePublishDigestAndTags from "./SpacePublishDigestAndTags.vue";
 import SpacePublishMarkdownToolbar from "./SpacePublishMarkdownToolbar.vue";
 import SpacePublishMediaStage from "./SpacePublishMediaStage.vue";
-import SpacePublishTagInput from "./SpacePublishTagInput.vue";
 import SpacePublishThreadEditor from "./SpacePublishThreadEditor.vue";
 
 const props = defineProps<{
@@ -38,18 +37,20 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const bodyTextareaRef = ref<HTMLTextAreaElement | null>(null);
 const subMode = ref<"prose" | "cards">("prose");
-const extrasOpen = ref(false);
 
 const spec = computed(() => getPlatformSpec(props.draft.platformId));
 const titleLength = computed(() => props.draft.title.trim().length);
-const digestLength = computed(() => props.draft.digest.trim().length);
 const bodyLength = computed(() => measurePlatformTextLength(props.draft.bodyMarkdown, spec.value));
 
-const isMediaFirst = computed(() => props.draft.platformId === "xiaohongshu" || props.draft.platformId === "youtube");
-const showMarkdownAssist = computed(() => !spec.value.supportsThread && (spec.value.richFormat === "markdown" || spec.value.richFormat === "inline_html"));
+const isMediaFirst = computed(
+  () => props.draft.platformId === "xiaohongshu" || props.draft.platformId === "youtube",
+);
+const showMarkdownAssist = computed(
+  () =>
+    !spec.value.supportsThread &&
+    (spec.value.richFormat === "markdown" || spec.value.richFormat === "inline_html"),
+);
 const hasOptionalMeta = computed(() => spec.value.supportsDigest || spec.value.maxTags > 0);
-const hasFilledMeta = computed(() => props.draft.digest.trim().length > 0 || props.draft.tags.length > 0);
-const showExtras = computed(() => extrasOpen.value || hasFilledMeta.value);
 const showLinkedInFoldHint = computed(() => props.draft.platformId === "linkedin" && bodyLength.value > 210);
 
 const mediaSectionLabel = computed(() => {
@@ -71,21 +72,40 @@ const mediaRatioHint = computed(() => {
 function syncTextareaHeight() {
   const el = bodyTextareaRef.value;
   if (!el) return;
-  el.style.height = "auto";
+  el.style.height = "0px";
   el.style.height = `${Math.max(220, el.scrollHeight)}px`;
 }
+
+function scheduleHeightSync() {
+  void nextTick(() => {
+    syncTextareaHeight();
+    requestAnimationFrame(syncTextareaHeight);
+  });
+}
+
+let resizeObserver: ResizeObserver | null = null;
+onMounted(() => {
+  scheduleHeightSync();
+  if (typeof ResizeObserver !== "undefined" && bodyTextareaRef.value?.parentElement) {
+    resizeObserver = new ResizeObserver(syncTextareaHeight);
+    resizeObserver.observe(bodyTextareaRef.value.parentElement);
+  }
+});
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect();
+  resizeObserver = null;
+});
 
 watch(
   () => props.draft.platformId,
   () => {
     subMode.value = "prose";
-    extrasOpen.value = false;
-    void nextTick(syncTextareaHeight);
+    scheduleHeightSync();
   },
 );
-watch(() => props.draft.bodyMarkdown, () => void nextTick(syncTextareaHeight), { immediate: true });
+watch(() => props.draft.bodyMarkdown, scheduleHeightSync, { immediate: true });
 watch(subMode, (mode) => {
-  if (mode === "prose") void nextTick(syncTextareaHeight);
+  if (mode === "prose") scheduleHeightSync();
 });
 
 function updateSegments(threadItems: PublishThreadSegment[]) {
@@ -95,27 +115,40 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
 
 <template>
   <div class="mx-auto w-full max-w-2xl space-y-5">
-    <div v-if="spec.supportsCards" class="flex items-center gap-5 border-b border-stroke-divider text-caption">
+    <div
+      v-if="spec.supportsCards"
+      class="flex items-center gap-5 border-b border-stroke-divider text-caption"
+    >
       <button
         type="button"
         class="relative pb-2 transition-colors duration-120"
-        :class="subMode === 'prose' ? 'font-medium text-fg-primary' : 'text-fg-tertiary hover:text-fg-secondary'"
+        :class="
+          subMode === 'prose' ? 'font-medium text-fg-primary' : 'text-fg-tertiary hover:text-fg-secondary'
+        "
         @click="subMode = 'prose'"
       >
         {{ t("spaces.publishing.composer.proseTab") }}
-        <span v-if="subMode === 'prose'" class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-fg-primary" />
+        <span
+          v-if="subMode === 'prose'"
+          class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-fg-primary"
+        />
       </button>
       <button
         type="button"
         class="relative pb-2 transition-colors duration-120"
-        :class="subMode === 'cards' ? 'font-medium text-fg-primary' : 'text-fg-tertiary hover:text-fg-secondary'"
+        :class="
+          subMode === 'cards' ? 'font-medium text-fg-primary' : 'text-fg-tertiary hover:text-fg-secondary'
+        "
         @click="subMode = 'cards'"
       >
         {{ t("spaces.publishing.composer.cardsTab") }}
         <span v-if="draft.cardSlides.length > 0" class="ml-1 text-caption-sm text-fg-tertiary tabular-nums">
           {{ draft.cardSlides.length }}
         </span>
-        <span v-if="subMode === 'cards'" class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-fg-primary" />
+        <span
+          v-if="subMode === 'cards'"
+          class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-fg-primary"
+        />
       </button>
     </div>
 
@@ -165,7 +198,11 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
               type="text"
               class="h-full min-w-0 flex-1 bg-transparent pr-2.5 text-caption text-fg-primary placeholder:text-fg-tertiary focus:outline-none"
               :placeholder="t('spaces.publishing.composer.subredditPlaceholder')"
-              @input="emit('updateField', { subreddit: ($event.target as HTMLInputElement).value.replace(/^r\//iu, '') })"
+              @input="
+                emit('updateField', {
+                  subreddit: ($event.target as HTMLInputElement).value.replace(/^r\//iu, ''),
+                })
+              "
             />
           </div>
         </div>
@@ -191,7 +228,8 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
           <textarea
             ref="bodyTextareaRef"
             :value="draft.bodyMarkdown"
-            class="min-h-56 w-full resize-none bg-transparent text-body-lg leading-[1.8] text-fg-primary placeholder:text-fg-tertiary/70 focus:outline-none"
+            rows="1"
+            class="min-h-56 w-full resize-none overflow-hidden bg-transparent text-body-lg leading-[1.8] text-fg-primary placeholder:text-fg-tertiary/70 focus:outline-none"
             :placeholder="t('spaces.publishing.composer.bodyPlaceholder')"
             @input="emit('updateField', { bodyMarkdown: ($event.target as HTMLTextAreaElement).value })"
           />
@@ -216,7 +254,7 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
         </div>
 
         <SpacePublishMediaStage
-          :class="isMediaFirst ? 'order-first !border-t-0 !pt-0 pb-3 border-b border-stroke-divider/60' : ''"
+          :class="isMediaFirst ? 'order-first !border-t-0 border-b border-stroke-divider/60 !pt-0 pb-3' : ''"
           :assets="assets"
           :supports-cards="spec.supportsCards"
           :has-card-slides="draft.cardSlides.length > 0"
@@ -230,55 +268,18 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
           @open-cards="subMode = 'cards'"
         />
 
-        <div v-if="hasOptionalMeta" class="space-y-3 border-t border-stroke-divider/50 pt-3">
-          <button
-            v-if="!hasFilledMeta"
-            type="button"
-            class="inline-flex items-center gap-1.5 text-caption text-fg-tertiary transition-colors duration-120 hover:text-fg-primary"
-            @click="extrasOpen = !extrasOpen"
-          >
-            <span>摘要与标签</span>
-            <ChevronDown
-              class="size-3.5 transition-transform duration-150"
-              :class="showExtras ? 'rotate-180' : ''"
-              :stroke-width="1.7"
-            />
-          </button>
-
-          <template v-if="showExtras">
-            <div
-              v-if="spec.supportsDigest"
-              class="space-y-1.5 rounded-lg border border-stroke-divider/60 bg-surface-muted/40 px-3.5 py-2.5 focus-within:border-stroke-focus/70"
-            >
-              <div class="flex items-center justify-between gap-2 text-caption-sm text-fg-tertiary">
-                <span>{{ t("spaces.publishing.composer.digest") }}</span>
-                <span
-                  v-if="spec.maxDigestChars > 0"
-                  class="tabular-nums"
-                  :class="digestLength > spec.maxDigestChars ? 'font-medium text-fg-warning' : ''"
-                >
-                  {{ digestLength }}/{{ spec.maxDigestChars }}
-                </span>
-              </div>
-              <textarea
-                :value="draft.digest"
-                rows="2"
-                class="w-full resize-none bg-transparent text-caption leading-relaxed text-fg-primary placeholder:text-fg-tertiary focus:outline-none"
-                :placeholder="t('spaces.publishing.composer.digestPlaceholder')"
-                @input="emit('updateField', { digest: ($event.target as HTMLTextAreaElement).value })"
-              />
-            </div>
-
-            <SpacePublishTagInput
-              v-if="spec.maxTags > 0"
-              :platform-id="draft.platformId"
-              :tags="draft.tags"
-              :max-tags="spec.maxTags"
-              @add-tag="emit('addTag', $event)"
-              @remove-tag="emit('removeTag', $event)"
-            />
-          </template>
-        </div>
+        <SpacePublishDigestAndTags
+          v-if="hasOptionalMeta"
+          :platform-id="draft.platformId"
+          :supports-digest="spec.supportsDigest"
+          :max-digest-chars="spec.maxDigestChars"
+          :max-tags="spec.maxTags"
+          :digest="draft.digest"
+          :tags="draft.tags"
+          @update-digest="emit('updateField', { digest: $event })"
+          @add-tag="emit('addTag', $event)"
+          @remove-tag="emit('removeTag', $event)"
+        />
       </div>
     </Transition>
   </div>

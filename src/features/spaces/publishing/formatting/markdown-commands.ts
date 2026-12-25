@@ -10,17 +10,7 @@ export interface SlashTriggerMatch {
   readonly query: string;
 }
 
-export type SlashCommandId =
-  | "h2"
-  | "h3"
-  | "quote"
-  | "tip"
-  | "note"
-  | "warning"
-  | "code"
-  | "ul"
-  | "ol"
-  | "hr";
+export type SlashCommandId = "h2" | "h3" | "quote" | "tip" | "note" | "warning" | "code" | "ul" | "ol" | "hr";
 
 export interface SlashCommandItem {
   readonly id: SlashCommandId;
@@ -29,13 +19,28 @@ export interface SlashCommandItem {
   readonly keywords: readonly string[];
 }
 
-export const SLASH_COMMANDS: readonly SlashCommandItem[] = [
+const SLASH_COMMANDS: readonly SlashCommandItem[] = [
   { id: "h2", label: "二级标题", syntax: "##", keywords: ["h2", "heading", "biaoti", "标题", "二级"] },
   { id: "h3", label: "三级标题", syntax: "###", keywords: ["h3", "subheading", "biaoti", "标题", "三级"] },
   { id: "quote", label: "引用", syntax: ">", keywords: ["quote", "blockquote", "yinyong", "引用"] },
-  { id: "tip", label: "建议提示框", syntax: "[!TIP]", keywords: ["tip", "callout", "jianyi", "建议", "提示"] },
-  { id: "note", label: "说明提示框", syntax: "[!NOTE]", keywords: ["note", "callout", "shuoming", "说明", "注释"] },
-  { id: "warning", label: "注意提示框", syntax: "[!WARNING]", keywords: ["warn", "warning", "zhuyi", "注意", "风险"] },
+  {
+    id: "tip",
+    label: "建议提示框",
+    syntax: "[!TIP]",
+    keywords: ["tip", "callout", "jianyi", "建议", "提示"],
+  },
+  {
+    id: "note",
+    label: "说明提示框",
+    syntax: "[!NOTE]",
+    keywords: ["note", "callout", "shuoming", "说明", "注释"],
+  },
+  {
+    id: "warning",
+    label: "注意提示框",
+    syntax: "[!WARNING]",
+    keywords: ["warn", "warning", "zhuyi", "注意", "风险"],
+  },
   { id: "code", label: "代码块", syntax: "```", keywords: ["code", "fence", "daima", "代码"] },
   { id: "ul", label: "无序列表", syntax: "-", keywords: ["ul", "list", "bullet", "liebiao", "列表", "无序"] },
   { id: "ol", label: "有序列表", syntax: "1.", keywords: ["ol", "number", "liebiao", "列表", "有序"] },
@@ -55,14 +60,12 @@ export function filterSlashCommands(query: string): readonly SlashCommandItem[] 
 
 export function toggleInlineWrap(
   text: string,
-  selStart: number,
-  selEnd: number,
-  open: string,
-  close: string,
-  placeholder = "",
+  range: { start: number; end: number },
+  wrap: { open: string; close: string; placeholder?: string },
 ): MarkdownEditResult {
-  const start = Math.max(0, Math.min(selStart, text.length));
-  const end = Math.max(start, Math.min(selEnd, text.length));
+  const { open, close, placeholder = "" } = wrap;
+  const start = Math.max(0, Math.min(range.start, text.length));
+  const end = Math.max(start, Math.min(range.end, text.length));
   const selected = text.slice(start, end);
 
   if (
@@ -139,40 +142,28 @@ export function detectSlashCommand(text: string, caretPos: number): SlashTrigger
   return { start: slashIndex, end: pos, query: match[1] ?? "" };
 }
 
+const SLASH_SNIPPETS: Record<SlashCommandId, [string, number]> = {
+  h2: ["## ", 3],
+  h3: ["### ", 4],
+  quote: ["> ", 2],
+  tip: ["> [!TIP]\n> ", 11],
+  note: ["> [!NOTE]\n> ", 12],
+  warning: ["> [!WARNING]\n> ", 15],
+  code: ["```ts\n\n```", 6],
+  ul: ["- ", 2],
+  ol: ["1. ", 3],
+  hr: ["---\n\n", 5],
+};
+
 export function applySlashCommand(
   text: string,
   range: Pick<SlashTriggerMatch, "start" | "end">,
   commandId: SlashCommandId,
 ): MarkdownEditResult {
-  const before = text.slice(0, range.start);
-  const after = text.slice(range.end);
-
-  const insert = (snippet: string, caretOffset: number): MarkdownEditResult => ({
-    nextValue: `${before}${snippet}${after}`,
+  const [snippet, caretOffset] = SLASH_SNIPPETS[commandId];
+  return {
+    nextValue: `${text.slice(0, range.start)}${snippet}${text.slice(range.end)}`,
     selectionStart: range.start + caretOffset,
     selectionEnd: range.start + caretOffset,
-  });
-
-  switch (commandId) {
-    case "h2":
-      return insert("## ", 3);
-    case "h3":
-      return insert("### ", 4);
-    case "quote":
-      return insert("> ", 2);
-    case "tip":
-      return insert("> [!TIP]\n> ", 11);
-    case "note":
-      return insert("> [!NOTE]\n> ", 12);
-    case "warning":
-      return insert("> [!WARNING]\n> ", 15);
-    case "code":
-      return insert("```ts\n\n```", 6);
-    case "ul":
-      return insert("- ", 2);
-    case "ol":
-      return insert("1. ", 3);
-    case "hr":
-      return insert("---\n\n", 5);
-  }
+  };
 }

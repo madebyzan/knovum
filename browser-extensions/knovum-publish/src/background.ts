@@ -1,71 +1,64 @@
-import type { AdapterRunJob } from "./adapters/adapter-contract";
-import { sleep } from "./adapters/dom-primitives";
-import { attachCdp, type CdpBridgeAction, detachCdp, runCdpAction } from "./cdp-driver";
+import { getPlatformAdapterV2 } from "./adapters/registry";
+import { sleep } from "./drivers/driver-contract";
+import { createExtensionCdpDriver } from "./drivers/extension-cdp-driver";
+import type { AdapterJob } from "./engine/adapter-contract";
+import { runPublishAdapterV2 } from "./engine/runner";
 import {
   DEFAULT_GATEWAY_PORT,
-  fetchJobAssetBlobs,
+  fetchJobAssetBase64,
   fetchPendingJobs,
   GATEWAY_STORAGE_KEY,
   gatewayBase,
   loadGatewayConfig,
-  type PendingGatewayJob,
+  reportMetricsSync,
   reportPublishJob,
+  restoreHostClipboard,
   sendGatewayHeartbeat,
+  stageHostClipboard,
   type StoredGatewayConfig,
 } from "./gateway-client";
-import { executePublishAdapter, waitForPostLoginNavigation, waitForTabReady } from "./tab-injector";
+import { runMetricsSyncV2 } from "./metrics/runner";
+import type { QueuedMetricsSyncJob } from "./metrics/types";
 
 const ALARM_NAME = "knovum-publish-keepalive";
 let pollingActive = false;
 
-async function dispatchJobToBrowserTab(config: StoredGatewayConfig, job: PendingGatewayJob): Promise<void> {
-  await reportPublishJob(config, job.recordId, {
-    status: "opening_browser",
-    stepMessage: "Opening platform tab in your browser…",
-  });
-  const tab = await chrome.tabs.create({ url: job.composeUrl, active: true });
-  if (!tab.id) {
-    await reportPublishJob(config, job.recordId, { status: "failed", errorMessage: "Failed to open tab" });
+async function dispatchJob(config: StoredGatewayConfig, job: AdapterJob): Promise<void> {
+  const adapter = getPlatformAdapterV2(job.platformId);
+  if (!adapter) {
+    await reportPublishJob(config, job.recordId, {
+      status: "failed",
+      failureCategory: "unknown",
+      errorMessage: `No adapter registered for platform ${job.platformId}`,
+      stepMessage: `Unsupported platform: ${job.platformId}`,
+    });
     return;
   }
-  const [assets] = await Promise.all([
-    fetchJobAssetBlobs(config, job.recordId, job.assets),
-    waitForTabReady(tab.id),
-  ]);
-  const runJob: AdapterRunJob = {
-    recordId: job.recordId,
-    platformId: job.platformId,
-    payload: job.payload,
-    assets,
-  };
 
-  let cdpAttached = await attachCdp(tab.id);
-  try {
-    let outcome = await executePublishAdapter(tab.id, runJob, cdpAttached);
-    if (outcome?.stepMessage === "Waiting for platform login…") {
-      await detachCdp(tab.id);
-      cdpAttached = false;
-      const currentTab = await chrome.tabs.get(tab.id).catch(() => null);
-      const loggedIn = await waitForPostLoginNavigation(tab.id, currentTab?.url ?? job.composeUrl);
-      if (loggedIn) {
-        await waitForTabReady(tab.id);
-        cdpAttached = await attachCdp(tab.id);
-        outcome = await executePublishAdapter(tab.id, runJob, cdpAttached);
-      }
-    }
-    if (outcome?.stepMessage === "Navigating to platform editor…") {
-      await waitForTabReady(tab.id);
-      outcome = await executePublishAdapter(tab.id, runJob, cdpAttached);
-    }
-    if (outcome) {
-      await reportPublishJob(config, job.recordId, {
-        status: outcome.status,
-        stepMessage: outcome.stepMessage,
-      });
-    }
-  } finally {
-    await detachCdp(tab.id);
-  }
+  const driver = createExtensionCdpDriver({
+    writeHostClipboard: (html, plainText) => stageHostClipboard(config, job.recordId, html, plainText),
+    restoreHostClipboard: () => restoreHostClipboard(config, job.recordId),
+  });
+
+  await runPublishAdapterV2({
+    driver,
+    adapter,
+    job,
+    readAssetBase64: (asset) => fetchJobAssetBase64(config, job.recordId, asset.assetId),
+    report: (report) => reportPublishJob(config, job.recordId, report),
+  });
+}
+
+async function dispatchMetricsSyncJob(config: StoredGatewayConfig, job: QueuedMetricsSyncJob): Promise<void> {
+  const driver = createExtensionCdpDriver({
+    writeHostClipboard: async () => false,
+    restoreHostClipboard: async () => undefined,
+  });
+  await runMetricsSyncV2({
+    driver,
+    job,
+    report: (report) => reportMetricsSync(config, job.syncId, report),
+  });
 }
 
 async function pollStep(): Promise<void> {
@@ -74,9 +67,10 @@ async function pollStep(): Promise<void> {
     pollingActive = false;
     return;
   }
-  const jobs = await fetchPendingJobs(config);
-  if (jobs) {
-    for (const job of jobs) void dispatchJobToBrowserTab(config, job);
+  const batch = await fetchPendingJobs(config);
+  if (batch) {
+    for (const job of batch.jobs) void dispatchJob(config, job);
+    for (const metricsJob of batch.metricsJobs) void dispatchMetricsSyncJob(config, metricsJob);
   } else {
     await sleep(1_500);
   }
@@ -136,31 +130,8 @@ function respondAsync<T>(promise: Promise<T>, sendResponse: (value: T) => void):
   return true;
 }
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   switch (message?.type) {
-    case "knovum-publish-progress":
-      if (message.recordId) {
-        void loadGatewayConfig().then((cfg) =>
-          cfg
-            ? reportPublishJob(cfg, message.recordId, {
-                status: message.status,
-                stepMessage: message.stepMessage,
-              })
-            : undefined,
-        );
-      }
-      return false;
-    case "knovum-cdp-action": {
-      const tabId = sender.tab?.id;
-      if (typeof tabId !== "number" || !message.action) {
-        sendResponse({ ok: false });
-        return false;
-      }
-      return respondAsync(
-        runCdpAction(tabId, message.action as CdpBridgeAction).then((ok) => ({ ok })),
-        sendResponse,
-      );
-    }
     case "knovum-publish-pair":
       return respondAsync(
         handlePairRequest(Number(message.port) || DEFAULT_GATEWAY_PORT, String(message.code || "")),
@@ -169,7 +140,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     case "knovum-publish-status":
       return respondAsync(handleStatusRequest(), sendResponse);
     case "knovum-publish-disconnect":
-      return respondAsync(chrome.storage.local.remove(GATEWAY_STORAGE_KEY).then(() => ({ ok: true })), sendResponse);
+      return respondAsync(
+        chrome.storage.local.remove(GATEWAY_STORAGE_KEY).then(() => ({ ok: true })),
+        sendResponse,
+      );
     default:
       return false;
   }
@@ -180,6 +154,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name !== ALARM_NAME) return;
   void loadGatewayConfig().then(async (cfg) => {
     if (cfg && (await sendGatewayHeartbeat(cfg))) ensurePolling();
+    return undefined;
   });
 });
 

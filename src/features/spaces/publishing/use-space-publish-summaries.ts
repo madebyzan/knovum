@@ -1,0 +1,55 @@
+import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from "vue";
+
+import type { NodePublishSummary } from "../../../shared/contracts/generated/spaces/NodePublishSummary";
+import type { SpacePublishSummariesContext } from "../session/publish-summaries-key";
+import {
+  listNodePublishSummaries,
+  listenPublishJobUpdates,
+  listenPublishMetricsSyncUpdates,
+} from "./publish-ipc";
+
+export function useSpacePublishSummaries(spaceId: () => string | undefined): SpacePublishSummariesContext {
+  const items = shallowRef<readonly NodePublishSummary[]>([]);
+  let requestSeq = 0;
+  let unlistenJob: (() => void) | undefined;
+  let unlistenMetrics: (() => void) | undefined;
+
+  async function refresh() {
+    const id = spaceId();
+    const seq = ++requestSeq;
+    if (!id) {
+      items.value = [];
+      return;
+    }
+    try {
+      const next = await listNodePublishSummaries({ spaceId: id });
+      if (seq === requestSeq) items.value = next;
+    } catch {
+      // Keep previous summaries if the backend query fails transiently.
+    }
+  }
+
+  const summaryByNodeId = computed<ReadonlyMap<string, NodePublishSummary>>(() => {
+    const map = new Map<string, NodePublishSummary>();
+    for (const item of items.value) map.set(item.nodeId, item);
+    return map;
+  });
+
+  watch(spaceId, () => void refresh(), { immediate: true });
+
+  onMounted(async () => {
+    unlistenJob = await listenPublishJobUpdates((update) => {
+      if (!spaceId() || update.spaceId === spaceId()) void refresh();
+    });
+    unlistenMetrics = await listenPublishMetricsSyncUpdates((update) => {
+      if (update.phase === "completed") void refresh();
+    });
+  });
+
+  onBeforeUnmount(() => {
+    unlistenJob?.();
+    unlistenMetrics?.();
+  });
+
+  return { summaryByNodeId, refresh };
+}

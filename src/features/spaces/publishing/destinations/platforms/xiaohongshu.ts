@@ -8,6 +8,7 @@ export const xiaohongshuSpec = defineDestinationSpec({
   supportsTitle: true,
   supportsCards: true,
   supportsVideo: true,
+  scheduleConstraint: { minAheadMinutes: 60, maxAheadDays: 14 },
   maxTitleChars: 20,
   maxBodyChars: 1_000,
   maxTags: 10,

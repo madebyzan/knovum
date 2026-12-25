@@ -48,6 +48,7 @@ export interface PlatformDraftState {
   excludedAssetIds: string[];
   coverAssetId: string | null;
   subreddit: string;
+  scheduledAt: number | null;
   userEdited: boolean;
   generating: boolean;
   streamBuffer: string;
@@ -103,6 +104,7 @@ export function createInitialPlatformDraft(
     excludedAssetIds: [],
     coverAssetId: null,
     subreddit: "",
+    scheduledAt: null,
     userEdited: false,
     generating: false,
     streamBuffer: "",
@@ -171,6 +173,8 @@ export function buildDispatchPayload(
     themeId: draft.themeId,
     coverAssetId: draft.coverAssetId ?? assets[0]?.assetId ?? null,
     subreddit: draft.subreddit.trim() || null,
+    scheduledAt: draft.scheduledAt,
+    postMode: null,
     assetIds: assets.map((asset) => asset.assetId),
   };
 }

@@ -28,9 +28,7 @@ const usesHashPrefix = computed(
     props.platformId === "wechat_official",
 );
 
-const youtubeTotalChars = computed(() =>
-  props.platformId === "youtube" ? props.tags.join(",").length : 0,
-);
+const youtubeTotalChars = computed(() => (props.platformId === "youtube" ? props.tags.join(",").length : 0));
 
 function commitTag() {
   const cleaned = tagInput.value.trim().replace(/^#+/u, "");

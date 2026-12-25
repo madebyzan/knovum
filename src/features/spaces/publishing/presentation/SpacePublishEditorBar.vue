@@ -100,7 +100,9 @@ function triggerAiFix() {
         </template>
 
         <div class="space-y-2.5">
-          <p class="text-caption font-medium text-fg-primary">{{ t("spaces.publishing.validation.title") }}</p>
+          <p class="text-caption font-medium text-fg-primary">
+            {{ t("spaces.publishing.validation.title") }}
+          </p>
           <ul class="space-y-1.5">
             <li
               v-for="issue in issues"

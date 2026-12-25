@@ -11,12 +11,14 @@ use super::{
         PublishAssetKind, StagedPublishAsset, MAX_PUBLISH_ASSET_BYTES, MAX_PUBLISH_VIDEO_BYTES,
     },
     markdown_assets::rewrite_bundle_asset_references,
+    media_prep::check_mp4_faststart,
     requests::{ExportPublishBundleRequest, StagePublishAssetRequest},
     source_extract::infer_media_mime,
 };
 use crate::spaces::assets::access;
 
 const PUBLISH_STAGING_DIR: &str = "publish-staging";
+const MAX_SCREENSHOT_BYTES: usize = 6 * 1024 * 1024;
 
 fn sanitize_filename(raw: &str) -> String {
     let filtered: String = raw
@@ -45,6 +47,25 @@ pub(crate) fn staging_directory(app: &AppHandle) -> Result<PathBuf, String> {
         .join(PUBLISH_STAGING_DIR);
     fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
     Ok(dir)
+}
+
+pub(crate) fn save_verification_screenshot(
+    app: &AppHandle,
+    record_id: &str,
+    base64_jpeg: &str,
+) -> Result<String, String> {
+    let decoded = BASE64
+        .decode(base64_jpeg.trim())
+        .map_err(|error| format!("Invalid screenshot base64: {error}"))?;
+    if decoded.is_empty() || decoded.len() > MAX_SCREENSHOT_BYTES {
+        return Err("Verification screenshot exceeds allowed size".into());
+    }
+    let dir = staging_directory(app)?.join("shots");
+    fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
+    let safe_id = sanitize_filename(record_id);
+    let path = dir.join(format!("{safe_id}.jpg"));
+    fs::write(&path, &decoded).map_err(|error| error.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 pub(crate) fn authorize_staged_or_space_asset(
@@ -94,6 +115,7 @@ pub(crate) fn stage_rendered_asset(
         height: request.height,
         duration_seconds: None,
         thumbnail_path: None,
+        faststart_ok: None,
         byte_size: decoded.len() as u64,
         asset_path: target_path.to_string_lossy().into_owned(),
         kind: request.kind,
@@ -135,6 +157,11 @@ pub(crate) fn stage_local_media_file(
     let asset_id = format!("local-{}", uuid::Uuid::new_v4().simple());
     let target_path = staging_directory(app)?.join(format!("{asset_id}-{safe_name}"));
     fs::copy(&source, &target_path).map_err(|error| error.to_string())?;
+    let faststart_ok = if kind == PublishAssetKind::Video {
+        check_mp4_faststart(&target_path)
+    } else {
+        None
+    };
 
     Ok(StagedPublishAsset {
         asset_id,
@@ -144,6 +171,7 @@ pub(crate) fn stage_local_media_file(
         height: None,
         duration_seconds: None,
         thumbnail_path: None,
+        faststart_ok,
         byte_size: meta.len(),
         asset_path: target_path.to_string_lossy().into_owned(),
         kind,
@@ -169,6 +197,9 @@ pub(crate) fn validate_approved_assets(
         let mut copy = asset.clone();
         copy.asset_path = canonical.to_string_lossy().into_owned();
         copy.byte_size = meta.len();
+        if copy.kind == PublishAssetKind::Video && copy.faststart_ok.is_none() {
+            copy.faststart_ok = check_mp4_faststart(&canonical);
+        }
         verified.push(copy);
     }
     Ok(verified)
@@ -213,7 +244,8 @@ pub(crate) fn export_bundle(
     let markdown_doc = rewrite_bundle_asset_references(&markdown_raw, &exported_pairs);
     fs::write(bundle_dir.join("post.md"), markdown_doc).map_err(|error| error.to_string())?;
     if !request.payload.body_html.trim().is_empty() {
-        let html_body = rewrite_bundle_asset_references(&request.payload.body_html, &exported_pairs);
+        let html_body =
+            rewrite_bundle_asset_references(&request.payload.body_html, &exported_pairs);
         let html_doc = format!(
             "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"/><title>{}</title></head><body>{}</body></html>",
             request.payload.title, html_body

@@ -21,8 +21,16 @@ use super::http::{
 };
 use crate::{
     foundation::local_http::apply_cors_headers,
-    spaces::publishing::dispatch_queue::{apply_job_report, hub, PublishJobReport},
+    spaces::publishing::{
+        clipboard_bridge,
+        contracts::PublishDeliveryChannel,
+        dispatch_queue::{apply_job_report, hub, PublishJobReport},
+        metrics_sync::{apply_metrics_sync_report, MetricsSyncReport},
+    },
 };
+
+const MAX_REPORT_BODY_BYTES: usize = 6 * 1024 * 1024;
+const MAX_CLIPBOARD_BODY_BYTES: usize = 2 * 1024 * 1024;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -36,6 +44,14 @@ pub(super) struct PendingQuery {
 struct HeartbeatPayload {
     #[serde(default)]
     extension_version: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ClipboardStagePayload {
+    #[serde(default)]
+    html: Option<String>,
+    plain_text: String,
 }
 
 async fn authenticate_publish_request(
@@ -84,8 +100,12 @@ pub(super) async fn pending_handler(
     let now = crate::foundation::clock::unix_time_millis().unwrap_or(0);
     let dispatch_hub = hub(app);
     dispatch_hub.record_heartbeat(&client.name, None, now);
-    let jobs = dispatch_hub.wait_for_pending(query.wait_ms).await;
-    json_response(StatusCode::OK, json!({ "jobs": jobs }), cors.as_deref())
+    let (jobs, metrics_jobs) = dispatch_hub.wait_for_pending(query.wait_ms).await;
+    json_response(
+        StatusCode::OK,
+        json!({ "jobs": jobs, "metricsJobs": metrics_jobs }),
+        cors.as_deref(),
+    )
 }
 
 pub(super) async fn job_handler(
@@ -148,6 +168,68 @@ pub(super) async fn job_asset_handler(
     response
 }
 
+pub(super) async fn clipboard_stage_handler(
+    State(state): State<Arc<GatewayHttpState>>,
+    Path(job_id): Path<String>,
+    request: Request<Body>,
+) -> Response {
+    let auth = extract_bridge_auth(&state, &request);
+    let (cors, _client, app) = match authenticate_publish_request(&state, auth).await {
+        Ok(ctx) => ctx,
+        Err(response) => return *response,
+    };
+    if !hub(app).is_job_active(&job_id) {
+        return error_response(
+            StatusCode::NOT_FOUND,
+            "publish-job-not-active",
+            "Clipboard staging requires an active publish job",
+            cors.as_deref(),
+        );
+    }
+    let payload: ClipboardStagePayload =
+        match parse_json_body(request, MAX_CLIPBOARD_BODY_BYTES).await {
+            Ok(parsed) => parsed,
+            Err((status, code, message)) => {
+                return error_response(status, code, &message, cors.as_deref());
+            }
+        };
+    let result = crate::foundation::blocking::run(move || {
+        clipboard_bridge::stage_rich_clipboard(payload.html.as_deref(), &payload.plain_text)
+    })
+    .await;
+    match result {
+        Ok(()) => json_response(StatusCode::OK, json!({ "ok": true }), cors.as_deref()),
+        Err(err) => error_response(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "publish-clipboard-failed",
+            &err,
+            cors.as_deref(),
+        ),
+    }
+}
+
+pub(super) async fn clipboard_restore_handler(
+    State(state): State<Arc<GatewayHttpState>>,
+    Path(job_id): Path<String>,
+    request: Request<Body>,
+) -> Response {
+    let auth = extract_bridge_auth(&state, &request);
+    let (cors, _client, app) = match authenticate_publish_request(&state, auth).await {
+        Ok(ctx) => ctx,
+        Err(response) => return *response,
+    };
+    if !hub(app).is_job_active(&job_id) {
+        return error_response(
+            StatusCode::NOT_FOUND,
+            "publish-job-not-active",
+            "Clipboard restore requires an active publish job",
+            cors.as_deref(),
+        );
+    }
+    let _ = crate::foundation::blocking::run(clipboard_bridge::restore_previous_clipboard).await;
+    json_response(StatusCode::OK, json!({ "ok": true }), cors.as_deref())
+}
+
 pub(super) async fn report_handler(
     State(state): State<Arc<GatewayHttpState>>,
     Path(job_id): Path<String>,
@@ -158,13 +240,20 @@ pub(super) async fn report_handler(
         Ok(ctx) => ctx,
         Err(response) => return *response,
     };
-    let report: PublishJobReport = match parse_json_body(request, 32 * 1024).await {
+    let report: PublishJobReport = match parse_json_body(request, MAX_REPORT_BODY_BYTES).await {
         Ok(parsed) => parsed,
         Err((status, code, message)) => {
             return error_response(status, code, &message, cors.as_deref());
         }
     };
-    match apply_job_report(app, &job_id, report).await {
+    match apply_job_report(
+        app,
+        &job_id,
+        PublishDeliveryChannel::BrowserExtension,
+        report,
+    )
+    .await
+    {
         Ok(update) => {
             audit::record_audit(
                 &state.pool,
@@ -185,6 +274,33 @@ pub(super) async fn report_handler(
         Err(message) => error_response(
             StatusCode::NOT_FOUND,
             "publish-report-failed",
+            &message,
+            cors.as_deref(),
+        ),
+    }
+}
+
+pub(super) async fn metrics_report_handler(
+    State(state): State<Arc<GatewayHttpState>>,
+    Path(sync_id): Path<String>,
+    request: Request<Body>,
+) -> Response {
+    let auth = extract_bridge_auth(&state, &request);
+    let (cors, _client, app) = match authenticate_publish_request(&state, auth).await {
+        Ok(ctx) => ctx,
+        Err(response) => return *response,
+    };
+    let report: MetricsSyncReport = match parse_json_body(request, MAX_REPORT_BODY_BYTES).await {
+        Ok(parsed) => parsed,
+        Err((status, code, message)) => {
+            return error_response(status, code, &message, cors.as_deref());
+        }
+    };
+    match apply_metrics_sync_report(app, &sync_id, report).await {
+        Ok(update) => json_response(StatusCode::OK, json!({ "update": update }), cors.as_deref()),
+        Err(message) => error_response(
+            StatusCode::NOT_FOUND,
+            "publish-metrics-report-failed",
             &message,
             cors.as_deref(),
         ),

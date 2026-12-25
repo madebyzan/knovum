@@ -2,4 +2,4 @@
 import type { PublishSourceCitation } from "./PublishSourceCitation";
 import type { PublishThreadSegment } from "./PublishThreadSegment";
 
-export type PublishDispatchPayload = { title: string, subtitle: string | null, digest: string | null, bodyMarkdown: string, bodyHtml: string, plainText: string, threadItems: Array<PublishThreadSegment>, tags: Array<string>, citations: Array<PublishSourceCitation>, themeId: string | null, coverAssetId: string | null, subreddit: string | null, assetIds: Array<string>, };
+export type PublishDispatchPayload = { title: string, subtitle: string | null, digest: string | null, bodyMarkdown: string, bodyHtml: string, plainText: string, threadItems: Array<PublishThreadSegment>, tags: Array<string>, citations: Array<PublishSourceCitation>, themeId: string | null, coverAssetId: string | null, subreddit: string | null, scheduledAt: number | null, postMode: string | null, assetIds: Array<string>, };

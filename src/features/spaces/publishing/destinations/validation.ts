@@ -3,6 +3,7 @@ import type { SocialPlatformId } from "../../../../shared/contracts/generated/sp
 import type { StagedPublishAsset } from "../../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import { getPlatformSpec } from "./catalog";
 import { measurePlatformTextLength, type PlatformDestinationSpec } from "./destination-spec";
+import { collectScheduleIssues } from "./schedule-validation";
 
 type PublishConstraintSeverity = "error" | "warning";
 
@@ -21,7 +22,12 @@ export interface PublishConstraintIssue {
     | "image-too-large"
     | "image-aspect-mismatch"
     | "xiaohongshu-needs-image"
-    | "unsupported-table-formatting";
+    | "unsupported-table-formatting"
+    | "video-needs-faststart"
+    | "schedule-not-supported"
+    | "schedule-x-thread-unsupported"
+    | "schedule-too-soon"
+    | "schedule-too-far";
   params: Record<string, string | number>;
 }
 
@@ -75,6 +81,32 @@ function collectBodyIssues(
   return issues;
 }
 
+function collectTitleAndDigestIssues(
+  spec: PlatformDestinationSpec,
+  payload: PublishDispatchPayload,
+): PublishConstraintIssue[] {
+  const issues: PublishConstraintIssue[] = [];
+  const titleLen = payload.title.trim().length;
+  if (spec.supportsTitle && spec.maxTitleChars > 0 && titleLen > spec.maxTitleChars) {
+    issues.push({
+      id: "title-too-long",
+      severity: "error",
+      code: "title-too-long",
+      params: { actual: titleLen, max: spec.maxTitleChars },
+    });
+  }
+  const digestLen = payload.digest?.trim().length ?? 0;
+  if (spec.supportsDigest && spec.maxDigestChars > 0 && digestLen > spec.maxDigestChars) {
+    issues.push({
+      id: "digest-too-long",
+      severity: "warning",
+      code: "digest-too-long",
+      params: { actual: digestLen, max: spec.maxDigestChars },
+    });
+  }
+  return issues;
+}
+
 function collectTextIssues(
   spec: PlatformDestinationSpec,
   payload: PublishDispatchPayload,
@@ -88,29 +120,24 @@ function collectTextIssues(
   if (!hasText && !hasMedia) {
     issues.push({ id: "empty-content", severity: "error", code: "empty-content", params: {} });
   }
-  if (spec.supportsTitle && spec.maxTitleChars > 0) {
-    const titleLen = payload.title.trim().length;
-    if (titleLen > spec.maxTitleChars) {
-      issues.push({
-        id: "title-too-long",
-        severity: "error",
-        code: "title-too-long",
-        params: { actual: titleLen, max: spec.maxTitleChars },
-      });
-    }
-  }
-  if (spec.supportsDigest && spec.maxDigestChars > 0 && payload.digest) {
-    const digestLen = payload.digest.trim().length;
-    if (digestLen > spec.maxDigestChars) {
-      issues.push({
-        id: "digest-too-long",
-        severity: "warning",
-        code: "digest-too-long",
-        params: { actual: digestLen, max: spec.maxDigestChars },
-      });
-    }
-  }
-  return [...issues, ...collectBodyIssues(spec, payload)];
+  return [...issues, ...collectTitleAndDigestIssues(spec, payload), ...collectBodyIssues(spec, payload)];
+}
+
+function resolveMaxAssetBytes(isVideo: boolean, spec: PlatformDestinationSpec): number {
+  if (!isVideo) return spec.maxImageBytes;
+  return spec.maxVideoBytes > 0 ? spec.maxVideoBytes : 500 * 1024 * 1024;
+}
+
+function hasImageAspectMismatch(asset: StagedPublishAsset, spec: PlatformDestinationSpec): boolean {
+  return Boolean(
+    asset.width && asset.height && !ratioMatchesAny(asset.width, asset.height, spec.recommendedRatios),
+  );
+}
+
+function formatAssetLabel(fileName: string): string {
+  const cleaned = fileName.replace(/^(?:editor|staged|local|cover)-[0-9a-f-]{8,}-?/iu, "");
+  if (cleaned && cleaned !== fileName && !/^\.[a-z0-9]+$/iu.test(cleaned)) return cleaned;
+  return fileName.length > 22 ? `${fileName.slice(0, 12)}…${fileName.slice(-6)}` : fileName;
 }
 
 function checkSingleAsset(
@@ -119,30 +146,30 @@ function checkSingleAsset(
 ): PublishConstraintIssue[] {
   const issues: PublishConstraintIssue[] = [];
   const isVideo = asset.kind === "video" || asset.mimeType.startsWith("video/");
-  const maxBytes = isVideo
-    ? spec.maxVideoBytes > 0
-      ? spec.maxVideoBytes
-      : 500 * 1024 * 1024
-    : spec.maxImageBytes;
+  const label = formatAssetLabel(asset.fileName);
+  const maxBytes = resolveMaxAssetBytes(isVideo, spec);
   if (asset.byteSize > maxBytes) {
     issues.push({
       id: `img-size-${asset.assetId}`,
       severity: "error",
       code: "image-too-large",
-      params: { name: asset.fileName, maxMb: Math.round(maxBytes / (1024 * 1024)) },
+      params: { name: label, maxMb: Math.round(maxBytes / (1024 * 1024)) },
     });
   }
-  if (
-    !isVideo &&
-    asset.width &&
-    asset.height &&
-    !ratioMatchesAny(asset.width, asset.height, spec.recommendedRatios)
-  ) {
+  if (isVideo && asset.faststartOk === false) {
+    issues.push({
+      id: `video-faststart-${asset.assetId}`,
+      severity: "warning",
+      code: "video-needs-faststart",
+      params: { name: label },
+    });
+  }
+  if (!isVideo && hasImageAspectMismatch(asset, spec)) {
     issues.push({
       id: `img-ratio-${asset.assetId}`,
       severity: "warning",
       code: "image-aspect-mismatch",
-      params: { name: asset.fileName, recommended: spec.recommendedRatios.join(" / ") },
+      params: { name: label, recommended: spec.recommendedRatios.join(" / ") },
     });
   }
   return issues;
@@ -183,6 +210,7 @@ export function validatePlatformDraft(
   const issues: PublishConstraintIssue[] = [
     ...collectTextIssues(spec, payload, assets.length > 0),
     ...collectAssetIssues(platformId, spec, assets),
+    ...collectScheduleIssues(spec, payload),
   ];
   if (spec.maxTags > 0 && payload.tags.length > spec.maxTags) {
     issues.push({

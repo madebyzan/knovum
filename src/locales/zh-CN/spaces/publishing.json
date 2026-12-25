@@ -1,8 +1,6 @@
 {
   "actionLabel": "发布",
-  "title": "社媒发布工作台",
   "tabs": {
-    "studio": "排版创作",
     "history": "发布记录",
     "edit": "编辑",
     "preview": "预览"
@@ -20,12 +18,6 @@
     "linkedEvidence": "关联证据",
     "relatedNodes": "添加关联节点"
   },
-  "destinations": {
-    "title": "目标平台",
-    "china": "国内平台",
-    "international": "海外平台",
-    "addPlatform": "添加平台"
-  },
   "platforms": {
     "wechatOfficial": "微信公众号",
     "xiaohongshu": "小红书",
@@ -37,10 +29,10 @@
     "reddit": "Reddit",
     "youtube": "YouTube",
     "title": "目标平台",
-    "china": "国内平台",
-    "international": "海外平台",
-    "add": "添加或管理平台",
-    "manage": "管理平台"
+    "bilibili": "B 站",
+    "douyin": "抖音",
+    "wechatChannels": "视频号",
+    "instagram": "Instagram"
   },
   "ai": {
     "tone": "语气",
@@ -51,7 +43,6 @@
     "instructionPlaceholder": "补充指令（如：开头用反常识观点切入）",
     "generateCurrent": "AI 生成排版",
     "generateAll": "批量生成（{count}）",
-    "generating": "正在按平台规范生成内容…",
     "tones": {
       "insightful": "深度洞见",
       "conversational": "自然口语",
@@ -66,15 +57,9 @@
     }
   },
   "composer": {
-    "titleLabel": "标题",
     "titlePlaceholder": "输入符合平台调性的标题",
-    "subredditLabel": "Subreddit 板块（可选）",
-    "digestLabel": "摘要",
     "digestPlaceholder": "一两句话概括核心观点",
-    "bodyLabel": "正文内容",
     "bodyPlaceholder": "在此编辑或让 AI 生成适配该平台的内容…",
-    "tagsLabel": "话题标签",
-    "tagPlaceholder": "输入标签后按回车添加",
     "citationsHeading": "参考来源",
     "proseTab": "图文正文",
     "cardsTab": "视觉卡片",
@@ -83,35 +68,13 @@
     "tagsPlaceholder": "输入标签后按回车添加",
     "linkedinFoldHint": "超过 210 字将在信息流折叠显示「查看更多」",
     "format": {
-      "heading": "二级标题 (H2)",
-      "headingPlaceholder": "小节标题",
-      "bold": "加粗",
-      "boldPlaceholder": "加粗文本",
-      "italic": "斜体",
-      "italicPlaceholder": "斜体文本",
-      "quote": "引用",
-      "quotePlaceholder": "引用观点",
-      "code": "代码块",
-      "codePlaceholder": "代码内容",
-      "list": "无序列表",
-      "listPlaceholder": "列表项"
-    },
-    "themes": {
-      "editorialMinimal": "极简刊物",
-      "techIndigo": "技术靛蓝",
-      "warmPaper": "暖调纸感",
-      "graphiteMono": "石墨单色"
+      "boldPlaceholder": "加粗文本"
     }
   },
   "cards": {
     "title": "视觉知识卡片",
-    "template": "卡片风格",
     "aspect": "画幅比例",
     "addSlide": "新增卡片",
-    "rendering": "渲染中…",
-    "renderAndStage": "生成高清图",
-    "coverSlide": "封面卡",
-    "newSlideHeading": "核心要点",
     "headingPlaceholder": "卡片标题",
     "bulletsPlaceholder": "每行一条要点",
     "stagedReady": "已生成 {count} 张高清卡片图，可直接随发布上传",
@@ -119,11 +82,7 @@
       "minimalPaper": "极简纸感",
       "editorialBold": "醒目刊物",
       "knowledgeGrid": "知识网格",
-      "darkSlate": "暗夜石板",
-      "minimalEditorial": "极简刊物",
-      "warmNote": "暖调笔记",
-      "darkTech": "暗夜科技",
-      "magazineBold": "杂志大字"
+      "darkSlate": "暗夜石板"
     },
     "autoBuild": "从正文自动拆分",
     "emptyHint": "按要点生成小红书 3:4 知识卡片，导出高清 PNG",
@@ -139,24 +98,13 @@
     "title": "串推分段",
     "autoSplit": "智能拆条",
     "addPost": "新增一条",
-    "placeholder": "编辑这一条推文内容…",
     "posts": "条推文",
     "segmentPlaceholder": "输入这一条推文内容..."
   },
   "constraints": {
-    "emptyContent": "正文内容不能为空。",
-    "titleTooLong": "标题超出平台字数限制（{actual}/{max}）。",
-    "bodyTooLong": "正文超出平台字数限制（{actual}/{max}）。",
-    "threadSegmentTooLong": "第 {index} 条超出字数限制（{actual}/{max}）。",
-    "tooManyTags": "标签数量超过推荐上限（{actual}/{max}）。",
-    "tooManyImages": "配图数量超出平台上限（{actual}/{max}）。",
-    "imageTooLarge": "图片 {name} 超过 {maxMb} MB 大小限制。",
-    "imageAspectMismatch": "图片 {name} 比例不在推荐范围内（{recommended}）。",
-    "xiaohongshuNeedsImage": "小红书图文至少需要 1 张图片或生成的知识卡片图。",
-    "unsupportedTableFormatting": "该平台对 Markdown 表格支持有限，建议改用列表或卡片。"
+    "emptyContent": "正文内容不能为空。"
   },
   "preview": {
-    "title": "平台效果预览",
     "livePreview": "平台效果预览",
     "downloadPng": "下载 PNG",
     "wechatAccount": "Knovum",
@@ -187,41 +135,35 @@
     "youtubeChannel": "知识频道",
     "desktop": "桌面端",
     "mobile": "移动端",
-    "original": "原创"
+    "original": "原创",
+    "notePreview": "笔记预览",
+    "coverPreview": "封面预览",
+    "discover": "发现",
+    "nearby": "附近",
+    "recommended": "推荐",
+    "live": "直播",
+    "shortDrama": "短剧",
+    "travel": "旅行",
+    "home": "首页",
+    "market": "市集",
+    "messages": "消息",
+    "me": "我",
+    "coin": "投币"
   },
   "actions": {
-    "copyFormatted": "复制排版",
     "exportBundle": "导出素材包"
   },
   "delivery": {
-    "channelLabel": "投递方式",
-    "companionConnected": "浏览器已连接",
-    "companionPairCta": "连接浏览器扩展",
-    "dispatching": "正在发送到浏览器…",
     "dispatchAction": "打开发布 · {platform}",
-    "humanFinalStepHint": "Knovum 绝不替你自动点发布——填好排版后由你亲自确认发布。",
     "channels": {
-      "browserExtension": "我的浏览器（配套扩展）",
-      "browserExtensionDesc": "直接打开你日常 Chrome/Edge 已登录标签页并自动填好图文",
-      "builtinBrowser": "右侧内置浏览器",
-      "builtinBrowserDesc": "直接在 Knovum 右侧标签页打开平台并自动填入，保留登录态",
-      "clipboardAndOpen": "复制排版并打开网页",
-      "clipboardAndOpenDesc": "复制富文本/Markdown 到剪贴板并打开对应创作页",
-      "inAppBrowser": "右侧内置浏览器",
-      "chromeExtension": "Chrome 插件",
-      "clipboardHandoff": "复制并打开网页"
+      "browserExtension": "当前 Chrome（已装插件）",
+      "managedChrome": "专用 Chrome 窗口（免装插件）"
     },
-    "fallbackClipboardAction": "复制并打开 · {platform}",
-    "companionFallbackHint": "未连扩展 · 自动复制打开",
-    "channel": "发送方式",
-    "openInApp": "右侧打开并填入 · {platform}",
-    "sendToExtension": "发送到插件 · {platform}",
-    "copyAndOpen": "复制并打开发布页 · {platform}",
+    "channel": "自动填充方式",
     "copyFormatted": "复制排版内容",
     "copied": "已复制排版内容",
-    "openMediaFolder": "打开配图文件夹",
-    "dispatched": "已准备好发布内容",
-    "humanInLoopHint": "Knovum 绝不替你自动点发布——填好排版后由你亲自确认发布。"
+    "managedChromeLogin": "去专用 Chrome 登录该平台",
+    "scheduleAction": "定时发布 · {platform}"
   },
   "statuses": {
     "draft": "草稿",
@@ -232,13 +174,15 @@
     "uploadingAssets": "正在上传配图",
     "readyToPublish": "已填好 — 请点击发布",
     "published": "已发布",
-    "fallbackCopied": "已复制到剪贴板",
     "failed": "失败",
-    "cancelled": "已取消"
+    "cancelled": "已取消",
+    "preflight": "检查登录态与编辑页",
+    "awaitingUpload": "视频上传中",
+    "verifying": "回读核验字段",
+    "partialFilled": "部分字段待核对",
+    "scheduled": "已定时"
   },
   "history": {
-    "title": "发布历史与溯源",
-    "description": "每条发布记录均保留指向 Knovum 源节点的溯源链接。",
     "empty": "当前空间暂无发布记录。",
     "openPost": "查看帖子",
     "urlPlaceholder": "粘贴已发布链接（可选）",
@@ -247,9 +191,7 @@
   "toasts": {
     "copied": "已复制排版后的内容到剪贴板",
     "bundleExported": "已导出发布素材包",
-    "dispatched": "已打开 {platform} 并开始填入——检查后点击发布",
-    "markedPublished": "已标记为发布完成",
-    "dispatchedFallback": "已复制排版并打开 {platform}——直接粘贴即可发布"
+    "dispatched": "已打开 {platform} 并开始填入——检查后点击发布"
   },
   "media": {
     "addMedia": "添加图片 / 视频",
@@ -262,29 +204,12 @@
     "recommendedRatio": "推荐比例 {ratios}"
   },
   "browser": {
-    "tabTitle": "浏览器",
     "newTab": "新标签页",
     "forward": "前进",
     "reload": "刷新",
     "urlPlaceholder": "搜索或输入网址",
     "openPlatform": "打开平台",
-    "fillDraft": "一键填入",
-    "filledToast": "已填入当前内容，请在页面检查后点击发布",
-    "openExternal": "在外部浏览器打开",
-    "openAndFillAction": "右侧打开并填入 · {platform}",
-    "toggle": "右侧内置浏览器",
-    "refilled": "已重新填入当前排版内容"
-  },
-  "themes": {
-    "label": "排版主题",
-    "editorialClean": "极简刊物",
-    "editorialCleanHint": "无衬线 · 冷静刊物蓝",
-    "techIndigo": "技术靛蓝",
-    "techIndigoHint": "工程代码 · 深邃靛蓝",
-    "warmPaper": "暖调纸感",
-    "warmPaperHint": "暖调阅读 · 纸感琥珀",
-    "graphiteMono": "石墨单色",
-    "graphiteMonoHint": "极简黑白 · 石墨单色"
+    "openExternal": "在外部浏览器打开"
   },
   "validation": {
     "title": "平台规范校验",
@@ -301,6 +226,98 @@
     "imageTooLarge": "「{name}」超出体积上限（{maxMb}MB）",
     "imageAspectMismatch": "「{name}」比例建议为 {recommended}",
     "xiaohongshuNeedsImage": "小红书笔记建议至少添加 1 张配图或知识卡片",
-    "unsupportedTableFormatting": "当前平台不支持 Markdown 表格，建议改写为要点列表"
+    "unsupportedTableFormatting": "当前平台不支持 Markdown 表格，建议改写为要点列表",
+    "videoNeedsFaststart": "「{name}」不是 faststart 封装（建议 ffmpeg -c copy -movflags +faststart）",
+    "scheduleNotSupported": "该平台不支持原生定时，将按草稿或立即模式填充",
+    "scheduleXThreadUnsupported": "X 仅单条推文支持定时，串推请清除定时或合并为单条",
+    "scheduleTooSoon": "定时时间需至少提前 {minutes} 分钟",
+    "scheduleTooFar": "定时时间不能超过 {days} 天后"
+  },
+  "schedule": {
+    "title": "定时发布",
+    "button": "定时",
+    "clear": "清除",
+    "unsupportedHint": "当前平台不支持原生定时发布，发送时将自动填充内容供你在页面内保存草稿或立即发布。",
+    "inHours": "{hours} 小时后",
+    "tonight20": "今晚 20:00",
+    "tomorrow09": "明早 09:00",
+    "customTime": "自定义时间",
+    "windowHint": "该平台支持提前 {minutes} 分钟至 {days} 天内定时",
+    "applyToSupported": "同步应用到所有支持定时的已选平台"
+  },
+  "document": {
+    "title": "对外分发",
+    "publishAction": "发布到社媒",
+    "openCenter": "打开发布中心"
+  },
+  "center": {
+    "title": "发布中心",
+    "description": "统一管理跨平台分发、排期与创作者后台数据回流，保持与知识节点的双向溯源。",
+    "scope": {
+      "allSpaces": "全部空间",
+      "currentSpace": "当前空间"
+    },
+    "kpi": {
+      "published": "已发布",
+      "pendingInline": "待确认 {count}",
+      "scheduled": "定时待发",
+      "views": "累计阅读 / 播放",
+      "engagement": "累计互动",
+      "engagementBreakdown": "赞 {likes} · 评 {comments} · 藏 {favorites}"
+    },
+    "filters": {
+      "all": "全部",
+      "pending": "待处理",
+      "allPlatforms": "全部平台"
+    },
+    "views": {
+      "byContent": "按源笔记",
+      "timeline": "按时间"
+    },
+    "searchPlaceholder": "搜索标题或源笔记…",
+    "emptyHint": "在画布选中节点或打开任意文档菜单点击「发布」，记录会自动汇总于此。",
+    "sourceDrift": "源笔记已更新",
+    "sourceDriftHint": "源知识节点在发布后有新的编辑，可点击继续分发进行二次更新。",
+    "groupPlatformCount": "已分发 {count} 个平台",
+    "groupViews": "{count} 浏览",
+    "groupEngagement": "{count} 互动",
+    "linkCopied": "已复制帖子链接",
+    "statusUpdated": "已更新发布状态",
+    "metrics": {
+      "views": "阅读 / 播放",
+      "likes": "点赞",
+      "comments": "评论",
+      "favorites": "收藏",
+      "shares": "转发",
+      "notSynced": "待同步数据"
+    },
+    "actions": {
+      "publishMore": "继续分发",
+      "syncRecord": "同步此条数据",
+      "editLinkAndStatus": "编辑链接与状态",
+      "copyLink": "复制帖子链接",
+      "viewDiagnostics": "查看填充诊断与截图"
+    },
+    "sync": {
+      "action": "同步数据与链接",
+      "started": "已开始从创作者后台同步 {count} 条记录",
+      "nothingToSync": "暂无可同步数据的发布记录",
+      "summary": "已同步 {updated} 条记录，自动补全 {urls} 条帖子链接",
+      "outcomeSynced": "已同步 {count}",
+      "outcomeNotLoggedIn": "未登录",
+      "outcomeUnsupported": "暂不支持",
+      "outcomeNoMatches": "未匹配到作品"
+    },
+    "diagnostics": {
+      "title": "填充诊断与验证截图",
+      "screenshot": "填充完成截图",
+      "empty": "该记录暂无诊断明细或截图。"
+    },
+    "confirmDialog": {
+      "title": "更新发布状态与链接",
+      "statusLabel": "记录状态",
+      "urlLabel": "帖子链接",
+      "urlHint": "可留空，后续点击「同步数据与链接」会自动从创作者后台反查补全。"
+    }
   }
 }

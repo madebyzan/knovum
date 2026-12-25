@@ -1,27 +1,28 @@
 <script setup lang="ts">
 import { tinykeys } from "tinykeys";
-import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
-import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import { useSpaceStore } from "../../session/space-store";
 import { SOCIAL_PLATFORM_CATALOG } from "../destinations/catalog";
 import type { PlatformDraftState } from "../draft-state";
 import { platformLabelKey } from "../publish-labels";
-import { setLatestPublishFillSnapshot } from "../use-publish-browser";
 import { usePublishWorkbench } from "../use-publish-workbench";
 import SpacePublishComposer from "./SpacePublishComposer.vue";
 import SpacePublishEditorBar from "./SpacePublishEditorBar.vue";
+import SpacePublishHistoryView from "./SpacePublishHistoryView.vue";
 import SpacePublishPreview from "./SpacePublishPreview.vue";
+import SpacePublishRunStatus from "./SpacePublishRunStatus.vue";
 import SpacePublishTopBar from "./SpacePublishTopBar.vue";
 
-const emit = defineEmits<{ close: [] }>();
+const emit = defineEmits<{
+  close: [];
+  revealNode: [spaceId: string, nodeId: string];
+}>();
 const { t, locale } = useI18n();
 const store = useSpaceStore();
-const rightSidebar = inject(workspaceRightSidebarKey, undefined);
 
 const wb = usePublishWorkbench({
   spaceId: () => store.activeSpaceId ?? "",
@@ -31,6 +32,7 @@ const wb = usePublishWorkbench({
 });
 
 const showPreview = ref(true);
+const showHistory = ref(false);
 const narrowPane = ref<"edit" | "preview">("edit");
 const viewportWidth = ref(typeof window !== "undefined" ? window.innerWidth : 1280);
 const copied = ref(false);
@@ -41,6 +43,11 @@ const isNarrowViewport = computed(() => viewportWidth.value < 860);
 const activePlatformHasErrors = computed(() =>
   wb.activeIssues.value.some((issue) => issue.severity === "error"),
 );
+
+const activeLiveUpdate = computed(() => {
+  const id = wb.dispatch.activeRecordId.value;
+  return id ? (wb.dispatch.liveUpdates.value[id] ?? null) : null;
+});
 
 const issueCountsByPlatform = computed<Record<string, { errors: number; warnings: number }>>(() => {
   const counts: Record<string, { errors: number; warnings: number }> = {};
@@ -63,12 +70,6 @@ watch(
 );
 
 watch(
-  [wb.activePlatform, wb.activePayload, wb.activeAssets],
-  ([platformId, payload, assets]) => setLatestPublishFillSnapshot({ platformId, payload, assets }),
-  { immediate: true, deep: true },
-);
-
-watch(
   () => wb.activePlatform.value,
   () => {
     activeCardSlideIndex.value = 0;
@@ -76,11 +77,12 @@ watch(
   },
 );
 
-const onResize = () => {
-  viewportWidth.value = window.innerWidth;
-};
-
+const onResize = () => (viewportWidth.value = window.innerWidth);
 let unbindKeys: (() => void) | null = null;
+function handleRepurpose(_spaceId: string, nodeIds: string[]) {
+  showHistory.value = false;
+  void wb.initializeForNodes(nodeIds);
+}
 
 onMounted(() => {
   window.addEventListener("resize", onResize);
@@ -94,14 +96,14 @@ onMounted(() => {
       void handleCopyFormatted();
     },
   };
-  for (let i = 0; i < SOCIAL_PLATFORM_CATALOG.length; i++) {
+  for (let i = 0; i < Math.min(9, SOCIAL_PLATFORM_CATALOG.length); i++) {
     const target = SOCIAL_PLATFORM_CATALOG[i]!.id;
     keymap[`$mod+Digit${i + 1}`] = (e) => {
       e.preventDefault();
       wb.selectActivePlatform(target);
     };
   }
-  unbindKeys = tinykeys(window, keymap);
+  unbindKeys = tinykeys(globalThis as unknown as Window, keymap);
 });
 
 onBeforeUnmount(() => {
@@ -126,17 +128,6 @@ function removeTagFromActive(tag: string) {
   const draft = wb.activeDraft.value;
   draft.tags = draft.tags.filter((item) => item !== tag);
   draft.userEdited = true;
-}
-
-function openSideBrowser(platformId: SocialPlatformId, autoFill: boolean) {
-  setLatestPublishFillSnapshot({
-    platformId,
-    payload: wb.activePayload.value,
-    assets: wb.activeAssets.value,
-  });
-  store.publishBrowserIntent = { platformId, autoFill, nonce: Date.now() };
-  store.rightSidebarMode = "browser";
-  rightSidebar?.open();
 }
 
 async function handleGenerateCurrent() {
@@ -165,7 +156,7 @@ async function handleCopyFormatted() {
     await wb.dispatch.copyFormattedDraft(wb.activeDraft.value);
     copied.value = true;
     toast.success(t("spaces.publishing.toasts.copied"));
-    window.setTimeout(() => (copied.value = false), 1800);
+    globalThis.setTimeout(() => (copied.value = false), 1800);
   } catch (err) {
     toast.error(getErrorMessage(err));
   }
@@ -190,22 +181,21 @@ async function handleRenderCards() {
   }
 }
 
+async function handleOpenManagedLogin() {
+  try {
+    await wb.dispatch.openManagedLogin(wb.activePlatform.value);
+  } catch (err) {
+    toast.error(getErrorMessage(err));
+  }
+}
+
 async function handleDispatch() {
   const platformId = wb.activePlatform.value;
   const platform = t(platformLabelKey(platformId));
   try {
-    if (wb.dispatch.deliveryChannel.value === "builtin_browser") {
-      await wb.dispatchPlatform(platformId);
-      openSideBrowser(platformId, true);
-      toast.success(t("spaces.publishing.toasts.dispatched", { platform }));
-      return;
-    }
     const result = await wb.dispatchPlatform(platformId);
     if (result.errors.length > 0) return void toast.error(result.errors[0]!.message);
-    const key = result.fellBackToClipboard
-      ? "spaces.publishing.toasts.dispatchedFallback"
-      : "spaces.publishing.toasts.dispatched";
-    toast.success(t(key, { platform }));
+    toast.success(t("spaces.publishing.toasts.dispatched", { platform }));
   } catch (err) {
     toast.error(getErrorMessage(err));
   }
@@ -216,26 +206,45 @@ async function handleDispatch() {
   <section class="flex h-full min-h-0 min-w-0 flex-col overflow-x-hidden bg-surface-canvas">
     <SpacePublishTopBar
       v-model:show-preview="showPreview"
+      v-model:show-history="showHistory"
       v-model:narrow-pane="narrowPane"
       v-model:channel="wb.dispatch.deliveryChannel.value"
       :selected-platforms="wb.selectedPlatforms.value"
       :active-platform="wb.activePlatform.value"
       :issue-counts="issueCountsByPlatform"
+      :companion="wb.dispatch.companion.value"
       :is-narrow-viewport="isNarrowViewport"
       :dispatching="wb.dispatch.dispatching.value"
       :has-errors="activePlatformHasErrors"
       :copied="copied"
+      :scheduled-at="wb.activeDraft.value.scheduledAt"
       @back="emit('close')"
       @toggle-platform="wb.togglePlatform"
       @select-platform="wb.selectActivePlatform"
+      @select-channel="wb.dispatch.selectChannel"
+      @update-scheduled-at="wb.setActiveSchedule"
+      @apply-schedule-to-all="wb.applyScheduleToSupportedPlatforms"
+      @open-managed-login="void handleOpenManagedLogin()"
       @copy="void handleCopyFormatted()"
       @export-bundle="void handleExportBundle()"
       @dispatch="void handleDispatch()"
     />
 
+    <SpacePublishRunStatus v-if="activeLiveUpdate" :update="activeLiveUpdate" />
+
+    <SpacePublishHistoryView
+      v-if="showHistory"
+      :space-id="store.activeSpaceId ?? ''"
+      @reveal-node="(spaceId, nodeId) => emit('revealNode', spaceId, nodeId)"
+      @repurpose="handleRepurpose"
+    />
+
     <div
+      v-else
       class="grid min-h-0 min-w-0 flex-1 overflow-hidden"
-      :class="!isNarrowViewport && showPreview ? 'grid-cols-[minmax(380px,52%)_minmax(360px,48%)]' : 'grid-cols-1'"
+      :class="
+        !isNarrowViewport && showPreview ? 'grid-cols-[minmax(380px,52%)_minmax(360px,48%)]' : 'grid-cols-1'
+      "
     >
       <main
         v-show="!isNarrowViewport || narrowPane === 'edit'"

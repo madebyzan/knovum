@@ -1,75 +1,69 @@
-import type { PlatformDomAdapter } from "../adapter-contract";
-import { execRichContent } from "../dom-editors";
-import { attachOptionalMedia } from "../dom-media";
-import {
-  buildAdapterOutcome,
-  highlightButtonBySelectorOrText,
-  queryFirst,
-  recordFillResult,
-  sleep,
-  waitForAnySelector,
-} from "../dom-primitives";
+import { sleep } from "../../drivers/driver-contract";
+import { type FieldDiagnostic, fieldOk, type PlatformAdapterV2 } from "../../engine/adapter-contract";
+import { anyText, qAny } from "../../engine/dom-expr";
+import { fillProseText } from "../../engine/editor-strategies";
 
-export const linkedinAdapter: PlatformDomAdapter = {
-  platformId: "linkedin",
+const START_POST = qAny([
+  "button.share-box-feed-entry__trigger",
+  'button[aria-label*="Start a post"]',
+  'button[aria-label*="发布动态"]',
+]);
+const EDITOR = qAny([
+  ".tiptap.ProseMirror[contenteditable='true']",
+  ".share-creation-state__text-editor .ql-editor",
+  ".ql-editor[contenteditable='true']",
+  '[role="dialog"] [role="textbox"][contenteditable="true"]',
+]);
+
+export const linkedinAdapter: PlatformAdapterV2 = {
+  id: "linkedin",
   displayName: "LinkedIn",
-  loginUrlHints: ["/login", "/uas/login"],
-  loginSelectors: ["form.login__form", "#username"],
-  publishButtonSelectors: ["button.share-actions__primary-action", "button[aria-label='Post']"],
-  async fill(doc, payload, assets, report) {
-    const filled: string[] = [];
-    const missing: string[] = [];
-    await report("filling_content", "Filling LinkedIn share composer…");
+  composeUrl: () => "https://www.linkedin.com/feed/?shareActive=true",
+  loginCheck: {
+    urlPatterns: [/\/login/iu, /\/uas\/login/iu, /\/checkpoint/iu, /linkedin\.cn\/incareer/iu],
+    domExpr: `!!document.querySelector('form.login__form, #username')`,
+  },
+  readyExpr: () => `!!(${EDITOR}) || !!(${START_POST})`,
+  async fillFields(ctx) {
+    const results: FieldDiagnostic[] = [];
+    const { payload } = ctx.job;
 
-    const startBtn = queryFirst<HTMLButtonElement>(doc, [
-      "button.share-box-feed-entry__trigger",
-      "button[aria-label*='Start a post']",
-    ]);
-    if (
-      startBtn &&
-      !queryFirst(doc, [".tiptap.ProseMirror[contenteditable='true']", ".ql-editor[contenteditable='true']"])
-    ) {
-      startBtn.click();
-      await sleep(700);
+    if (!(await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${EDITOR})`))) {
+      await ctx.driver.click(ctx.tabId, START_POST);
+      await ctx.driver.waitFor(ctx.tabId, `!!(${EDITOR})`, { timeoutMs: 12_000 });
     }
 
-    const editor = await waitForAnySelector<HTMLElement>(
-      doc,
-      [
-        ".tiptap.ProseMirror[contenteditable='true']",
-        ".share-creation-state__text-editor .ql-editor",
-        ".ql-editor[contenteditable='true']",
-        "[role='textbox'][contenteditable='true']",
-      ],
-      16_000,
-    );
     const tagsLine = payload.tags.length > 0 ? `\n\n${payload.tags.map((t) => `#${t}`).join(" ")}` : "";
-    const text = `${payload.plainText.trim()}${tagsLine}`.trim();
-    const ok = editor ? await execRichContent(doc, editor, "", text) : false;
-    recordFillResult(ok, "body", filled, missing);
+    const text = `${payload.plainText.trim()}${tagsLine}`.slice(0, 3_000);
+    results.push(await fillProseText(ctx, { field: "body", elemExpr: EDITOR, text }));
 
-    await attachOptionalMedia({
-      doc,
-      assets,
-      videoSelectors: ["input[type='file'][accept*='video']", "input[type='file']"],
-      imageSelectors: ["input[type='file'][accept*='image']", "input[type='file']"],
-      triggerSelectors: [
-        "button[aria-label*='媒体']",
-        "button[aria-label*='Add media']",
-        "button[aria-label*='Add a video']",
-        "button[aria-label*='Media']",
-      ],
-      maxImages: 9,
-      filled,
-      onUploading: async (isVideo) => {
-        await report(
-          "uploading_assets",
-          isVideo ? "Attaching video to LinkedIn post…" : "Attaching images to LinkedIn post…",
+    const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/") && a.localPath);
+    const images = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/") && a.localPath).slice(0, 9);
+    const chosen = video ? [video] : images;
+    if (chosen.length > 0) {
+      const mediaTrigger = qAny([
+        'button[aria-label*="Add media"]',
+        'button[aria-label*="Add a video"]',
+        'button[aria-label*="媒体"]',
+        'button[aria-label*="Media"]',
+      ]);
+      const inputSel = video
+        ? qAny(['input[type="file"][accept*="video"]', 'input[type="file"]'])
+        : qAny(['input[type="file"][accept*="image"]', 'input[type="file"]']);
+      if (!(await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${inputSel})`))) {
+        await ctx.driver.click(ctx.tabId, mediaTrigger);
+        await sleep(500);
+      }
+      if (await ctx.driver.waitFor(ctx.tabId, `!!(${inputSel})`, { timeoutMs: 6_000 })) {
+        await ctx.driver.setFiles(
+          ctx.tabId,
+          inputSel,
+          chosen.map((a) => a.localPath),
         );
-      },
-    });
-
-    highlightButtonBySelectorOrText(doc, this.publishButtonSelectors, ["Post", "动态", "发布"]);
-    return buildAdapterOutcome(filled, missing, this.displayName);
+        results.push(fieldOk(video ? "video" : "images", `${chosen.length} file(s)`));
+      }
+    }
+    return results;
   },
+  publishButtonExpr: `document.querySelector('button.share-actions__primary-action, button[aria-label="Post"]') || ${anyText(["Post", "发布", "动态"])}`,
 };

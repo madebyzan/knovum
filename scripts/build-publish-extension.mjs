@@ -7,9 +7,9 @@ import { build } from "vite";
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const extRoot = path.join(repoRoot, "browser-extensions", "knovum-publish");
 const distDir = path.join(extRoot, "dist");
-const tauriResourcePath = path.join(repoRoot, "src-tauri", "resources", "publish-adapter-runtime.js");
+const tauriRunnerDir = path.join(repoRoot, "src-tauri", "resources");
 
-async function buildBundle(entry, outDir, fileName, format = "iife") {
+async function buildExtensionBundle(entry, outDir, fileName) {
   await build({
     configFile: false,
     publicDir: false,
@@ -21,9 +21,30 @@ async function buildBundle(entry, outDir, fileName, format = "iife") {
       sourcemap: false,
       lib: {
         entry,
-        name: "KnovumPublishRuntime",
-        formats: [format],
+        formats: ["es"],
         fileName: () => fileName,
+      },
+    },
+  });
+}
+
+async function buildNodeCdpRunner(entry, outDir, fileName) {
+  await build({
+    configFile: false,
+    publicDir: false,
+    logLevel: "silent",
+    build: {
+      emptyOutDir: false,
+      outDir,
+      minify: false,
+      sourcemap: false,
+      ssr: entry,
+      rollupOptions: {
+        external: [/^node:/],
+        output: {
+          format: "es",
+          entryFileNames: fileName,
+        },
       },
     },
   });
@@ -32,16 +53,15 @@ async function buildBundle(entry, outDir, fileName, format = "iife") {
 export async function buildPublishExtension() {
   fs.rmSync(distDir, { recursive: true, force: true });
   fs.mkdirSync(distDir, { recursive: true });
-  fs.mkdirSync(path.dirname(tauriResourcePath), { recursive: true });
+  fs.mkdirSync(tauriRunnerDir, { recursive: true });
 
-  await buildBundle(path.join(extRoot, "src", "adapters", "runner.ts"), distDir, "adapter-runner.js", "iife");
-  await buildBundle(path.join(extRoot, "src", "background.ts"), distDir, "background.js", "es");
-  await buildBundle(path.join(extRoot, "src", "popup.ts"), distDir, "popup.js", "es");
+  await buildExtensionBundle(path.join(extRoot, "src", "background.ts"), distDir, "background.js");
+  await buildExtensionBundle(path.join(extRoot, "src", "popup.ts"), distDir, "popup.js");
+  await buildNodeCdpRunner(path.join(extRoot, "src", "cdp-cli.ts"), tauriRunnerDir, "publish-cdp-runner.mjs");
 
   fs.copyFileSync(path.join(extRoot, "manifest.json"), path.join(distDir, "manifest.json"));
   fs.copyFileSync(path.join(extRoot, "src", "popup.html"), path.join(distDir, "popup.html"));
-  fs.copyFileSync(path.join(distDir, "adapter-runner.js"), tauriResourcePath);
-  console.log("Built Knovum Publish Companion extension and Tauri adapter runtime.");
+  console.log("Built Knovum Publish Companion v2 extension and Managed Chrome CDP runner.");
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

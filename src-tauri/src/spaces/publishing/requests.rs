@@ -1,9 +1,12 @@
 use serde::Deserialize;
 use ts_rs::TS;
 
-use super::contracts::{
-    PublishAssetKind, PublishDeliveryChannel, PublishDispatchPayload, PublishDispatchStatus,
-    PublishRecordSource, SocialPlatformId, StagedPublishAsset,
+use super::{
+    contracts::{
+        PublishAssetKind, PublishDeliveryChannel, PublishDispatchPayload, PublishDispatchStatus,
+        PublishRecordSource, StagedPublishAsset,
+    },
+    platform::SocialPlatformId,
 };
 
 #[derive(Clone, Debug, Deserialize, TS)]
@@ -36,6 +39,14 @@ pub struct StagePublishMediaFileRequest {
 #[derive(Clone, Debug, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(export_to = "spaces/")]
+pub struct PreparePublishCoverRequest {
+    pub source_asset_path: String,
+    pub aspect: String,
+}
+
+#[derive(Clone, Debug, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "spaces/")]
 pub struct CreatePublishDispatchRequest {
     pub space_id: String,
     pub platform_id: SocialPlatformId,
@@ -44,6 +55,8 @@ pub struct CreatePublishDispatchRequest {
     pub sources: Vec<PublishRecordSource>,
     pub approved_assets: Vec<StagedPublishAsset>,
     pub user_confirmed_outbound: bool,
+    #[serde(default)]
+    pub force: bool,
 }
 
 #[derive(Clone, Debug, Deserialize, TS)]
@@ -61,10 +74,26 @@ pub struct UpdatePublishRecordStatusRequest {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(export_to = "spaces/")]
 pub struct ListPublishRecordsRequest {
-    pub space_id: String,
+    pub space_id: Option<String>,
     pub node_id: Option<String>,
     pub platform_id: Option<SocialPlatformId>,
     pub limit: Option<u32>,
+}
+
+#[derive(Clone, Debug, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "spaces/")]
+pub struct ListNodePublishSummariesRequest {
+    pub space_id: String,
+}
+
+#[derive(Clone, Debug, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "spaces/")]
+pub struct StartPublishMetricsSyncRequest {
+    pub space_id: Option<String>,
+    pub record_ids: Option<Vec<String>>,
+    pub delivery_channel: PublishDeliveryChannel,
 }
 
 #[derive(Clone, Debug, Deserialize, TS)]
@@ -75,6 +104,13 @@ pub struct ExportPublishBundleRequest {
     pub platform_id: SocialPlatformId,
     pub payload: PublishDispatchPayload,
     pub approved_assets: Vec<StagedPublishAsset>,
+}
+
+#[derive(Clone, Debug, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "spaces/")]
+pub struct OpenManagedChromeLoginRequest {
+    pub platform_id: SocialPlatformId,
 }
 
 #[derive(Clone, Debug, Deserialize, TS)]
@@ -111,14 +147,4 @@ pub struct SyncEmbeddedPublishBrowserRequest {
 pub struct NavigateEmbeddedPublishBrowserRequest {
     pub tab_id: String,
     pub action: String,
-}
-
-#[derive(Clone, Debug, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "spaces/")]
-pub struct FillEmbeddedPublishBrowserRequest {
-    pub tab_id: String,
-    pub platform_id: SocialPlatformId,
-    pub payload: PublishDispatchPayload,
-    pub approved_assets: Vec<StagedPublishAsset>,
 }

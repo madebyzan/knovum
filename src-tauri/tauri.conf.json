@@ -77,7 +77,7 @@
     "resources": [
       "resources/agent-plugins/**/*",
       "resources/sample-space/**/*",
-      "resources/publish-adapter-runtime.js"
+      "resources/publish-cdp-runner.mjs"
     ]
   }
 }

@@ -1,123 +1,103 @@
-import type { PlatformDomAdapter } from "../adapter-contract";
-import { execRichContent } from "../dom-editors";
-import { fillRichHtmlWithInlineImages, resolveInlineHtmlImages } from "../dom-image-upload";
-import { attachOptionalImages } from "../dom-media";
-import {
-  buildAdapterOutcome,
-  highlightPublishButton,
-  queryFirst,
-  recordFillResult,
-  setControlledInputValue,
-  unwrapSectionContainer,
-  waitForAnySelector,
-} from "../dom-primitives";
+import { type FieldDiagnostic, fieldOk, type PlatformAdapterV2 } from "../../engine/adapter-contract";
+import { qAny } from "../../engine/dom-expr";
+import { fillControlledField, fillProseText, fillRichHtml } from "../../engine/editor-strategies";
+import { resolveInlineImagesToCdn } from "../../engine/image-cdn-upload";
 
-function resolveBodyElement(doc: Document, el: HTMLElement): { targetDoc: Document; targetEl: HTMLElement } {
-  if (el instanceof HTMLIFrameElement && el.contentDocument?.body) {
-    return { targetDoc: el.contentDocument, targetEl: el.contentDocument.body };
+const TITLE_PM = qAny([".title-editor__input .ProseMirror[contenteditable='true']"]);
+const TITLE_INPUT = qAny(["#title", 'input[placeholder*="标题"]']);
+const DIGEST = qAny(["#js_description", 'textarea[name="digest"]', 'textarea[placeholder*="摘要"]']);
+const BODY = `(() => {
+  const selectors = [
+    "#edui1_iframeholder .ProseMirror[contenteditable='true']",
+    ".edui-editor-iframeholder .ProseMirror[contenteditable='true']",
+    ".js_pmEditorArea .ProseMirror[contenteditable='true']",
+    ".edui-editor .ProseMirror[contenteditable='true']",
+    "#edui1_iframeholder iframe",
+    "iframe#ueditor_0",
+    ".edui-body-container[contenteditable='true']",
+  ];
+  for (const s of selectors) {
+    const el = document.querySelector(s);
+    if (el) return el;
   }
-  return { targetDoc: doc, targetEl: el };
-}
+  return [...document.querySelectorAll('.ProseMirror[contenteditable="true"]')].find(
+    (el) => !el.closest('.title-editor__input'),
+  ) || null;
+})()`;
 
-export const wechatOfficialAdapter: PlatformDomAdapter = {
-  platformId: "wechat_official",
+export const wechatOfficialAdapter: PlatformAdapterV2 = {
+  id: "wechat_official",
   displayName: "WeChat Official Account",
-  loginUrlHints: ["/cgi-bin/loginpage", "/cgi-bin/bizlogin"],
-  loginSelectors: [
-    ".login_frame",
-    ".login__type__container__scan",
-    "form[name='login']",
-    ".weui-desktop-account__login",
-  ],
-  publishButtonSelectors: ["button.mass_send", "#js_send button", "#js_submit button"],
-  resolveNextNavigationUrl(_doc, url) {
-    if (!url.includes("mp.weixin.qq.com") || url.includes("appmsg_edit")) return null;
-    const match = /[?&]token=([^&]+)/u.exec(url);
-    if (!match?.[1]) return null;
-    return `https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit_v2&action=edit&isNew=1&type=77&token=${encodeURIComponent(match[1])}&lang=zh_CN`;
+  composeUrl: () => "https://mp.weixin.qq.com/",
+  loginCheck: {
+    urlPatterns: [/\/cgi-bin\/loginpage/iu, /\/cgi-bin\/bizlogin/iu],
+    domExpr: `!!document.querySelector('.login_frame, .login__type__container__scan, form[name="login"], .weui-desktop-account__login')`,
   },
-  async fill(doc, payload, assets, report) {
-    const filled: string[] = [];
-    const missing: string[] = [];
-    await report("filling_content", "Filling WeChat article title, digest, and rich HTML…");
+  async resolveRedirect(_ctx, currentUrl) {
+    if (!currentUrl.includes("mp.weixin.qq.com") || currentUrl.includes("appmsg_edit")) return null;
+    const token = /[?&]token=([^&]+)/u.exec(currentUrl)?.[1];
+    if (!token) return null;
+    return `https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit_v2&action=edit&isNew=1&type=77&token=${encodeURIComponent(token)}&lang=zh_CN`;
+  },
+  readyExpr: () => `!!(${BODY})`,
+  async fillFields(ctx) {
+    const results: FieldDiagnostic[] = [];
+    const { payload } = ctx.job;
 
-    // WeChat's new editor overlays a ProseMirror input inside `.title-editor__input` on top of `#title`.
     if (payload.title) {
-      const titlePm = await waitForAnySelector<HTMLElement>(
-        doc,
-        [".title-editor__input .ProseMirror[contenteditable='true']", "#title"],
-        10_000,
-      );
-      const truncatedTitle = [...payload.title].slice(0, 64).join("");
-      let titleOk = false;
-      if (titlePm instanceof HTMLInputElement || titlePm instanceof HTMLTextAreaElement) {
-        titleOk = setControlledInputValue(titlePm, truncatedTitle);
-      } else if (titlePm) {
-        titleOk = await execRichContent(doc, titlePm, "", truncatedTitle);
+      const hasPmTitle = await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${TITLE_PM})`);
+      if (hasPmTitle) {
+        results.push(
+          await fillProseText(ctx, {
+            field: "title",
+            elemExpr: TITLE_PM,
+            text: [...payload.title].slice(0, 64).join(""),
+            clearFirst: true,
+          }),
+        );
+      } else {
+        results.push(
+          await fillControlledField(ctx, {
+            field: "title",
+            elemExpr: TITLE_INPUT,
+            value: payload.title,
+            maxLength: 64,
+          }),
+        );
       }
-      recordFillResult(titleOk, "title", filled, missing);
     }
 
-    const digestEl = queryFirst<HTMLTextAreaElement>(doc, [
-      "#js_description",
-      "textarea[name='digest']",
-      "textarea[placeholder*='摘要']",
-    ]);
-    if (digestEl && payload.digest) {
-      setControlledInputValue(digestEl, payload.digest);
-      filled.push("digest");
+    if (payload.digest) {
+      results.push(
+        await fillControlledField(ctx, {
+          field: "digest",
+          elemExpr: DIGEST,
+          value: payload.digest,
+          maxLength: 120,
+          preferSetter: true,
+        }),
+      );
     }
 
-    // Scope strictly inside `#edui1_iframeholder` / `.edui-editor-iframeholder` so it never targets the title ProseMirror.
-    const bodyEl = await waitForAnySelector<HTMLElement>(
-      doc,
-      [
-        "#edui1_iframeholder .ProseMirror[contenteditable='true']",
-        ".edui-editor-iframeholder .ProseMirror[contenteditable='true']",
-        "#edui1_iframeholder iframe",
-        "iframe#ueditor_0",
-        ".edui-body-container[contenteditable='true']",
-      ],
-      10_000,
+    const cdn = await resolveInlineImagesToCdn(ctx, "wechat_official", payload.bodyHtml);
+    results.push(
+      await fillRichHtml(ctx, {
+        field: "body",
+        elemExpr: BODY,
+        html: cdn.html,
+        plainText: payload.plainText,
+      }),
     );
-    const bodyOk = bodyEl
-      ? await (async () => {
-          const { targetDoc, targetEl } = resolveBodyElement(doc, bodyEl);
-          const cleanHtml = unwrapSectionContainer(payload.bodyHtml);
-          const resolved = await resolveInlineHtmlImages({
-            platformId: "wechat_official",
-            doc,
-            bodyHtml: cleanHtml,
-            assets,
-            report,
-          });
-          return fillRichHtmlWithInlineImages({
-            doc: targetDoc,
-            el: targetEl,
-            bodyHtml: resolved.html,
-            plainText: payload.plainText,
-            assets,
-            unresolvedCount: resolved.unresolvedCount,
-            pasteFull: execRichContent,
-          });
-        })()
-      : false;
-    recordFillResult(bodyOk, "body", filled, missing);
 
-    const images = assets.filter((a) => a.mimeType.startsWith("image/"));
-    await attachOptionalImages({
-      doc,
-      selectors: ["input[type='file'][accept*='image']", "input[type='file']"],
-      assets: images,
-      maxCount: 1,
-      fieldName: "cover",
-      filled,
-      onUploading: async () => {
-        await report("uploading_assets", "Attaching cover image…");
-      },
-    });
-
-    highlightPublishButton(doc, this.publishButtonSelectors);
-    return buildAdapterOutcome(filled, missing, this.displayName);
+    const cover = ctx.job.assets.find((a) => a.mimeType.startsWith("image/") && a.localPath);
+    if (cover) {
+      const coverInput = qAny(['input[type="file"][accept*="image"]', 'input[type="file"]']);
+      if (await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${coverInput})`)) {
+        await ctx.driver.setFiles(ctx.tabId, coverInput, [cover.localPath]);
+        results.push(fieldOk("cover", cover.fileName));
+      }
+    }
+    return results;
   },
+  publishButtonExpr: qAny(["button.mass_send", "#js_send button", "#js_submit button"]),
 };

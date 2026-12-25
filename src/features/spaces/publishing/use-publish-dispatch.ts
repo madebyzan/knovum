@@ -10,6 +10,7 @@ import type { PublishDispatchStatus } from "../../../shared/contracts/generated/
 import type { PublishJobUpdate } from "../../../shared/contracts/generated/spaces/PublishJobUpdate";
 import type { PublishRecord } from "../../../shared/contracts/generated/spaces/PublishRecord";
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
+import { prepareCoverAssetsForPlatform } from "./cover-prep";
 import { getPlatformSpec } from "./destinations/catalog";
 import { buildDispatchPayload, compileDraftAssets, type PlatformDraftState } from "./draft-state";
 import {
@@ -19,9 +20,25 @@ import {
   getPublishCompanionStatus,
   listPublishRecords,
   listenPublishJobUpdates,
+  openManagedChromeLogin,
   updatePublishRecordStatus,
 } from "./publish-ipc";
 import { buildRecordSources, type SourceInclusionState } from "./source-inclusion";
+
+async function openManagedLogin(platformId: SocialPlatformId): Promise<void> {
+  await openManagedChromeLogin({ platformId });
+}
+
+function assertChannelReady(channel: PublishDeliveryChannel, snap: PublishCompanionSnapshot): void {
+  if (channel === "browser_extension" && !snap.connected) {
+    throw new Error(
+      "Knovum Publish Companion extension is not connected. Pair it or switch to Managed Chrome CDP.",
+    );
+  }
+  if (channel === "managed_chrome_cdp" && !snap.managedChromeAvailable) {
+    throw new Error("No Chromium browser (Chrome/Edge/Brave) found for Managed Chrome CDP.");
+  }
+}
 
 export function usePublishDispatch(options: {
   spaceId: () => string;
@@ -29,34 +46,46 @@ export function usePublishDispatch(options: {
   includeCitations: Ref<boolean>;
   citationsHeading: () => string;
 }) {
-  const deliveryChannel = ref<PublishDeliveryChannel>("clipboard_and_open");
+  const deliveryChannel = ref<PublishDeliveryChannel>("managed_chrome_cdp");
+  const userChoseChannel = ref(false);
   const companion = ref<PublishCompanionSnapshot>({
     connected: false,
     lastHeartbeatAt: null,
     activeClientName: null,
     extensionVersion: null,
     pendingJobCount: 0,
+    managedChromeAvailable: false,
+    managedChromePath: null,
   });
   const history = ref<PublishRecord[]>([]);
   const liveUpdates = ref<Record<string, PublishJobUpdate>>({});
+  const activeRecordId = ref<string | null>(null);
   const dispatching = ref(false);
   const historyLoading = ref(false);
 
   let unlisten: (() => void) | undefined;
   let pollHandle: ReturnType<typeof setInterval> | undefined;
 
-  function payloadFor(draft: PlatformDraftState) {
-    return buildDispatchPayload(
+  const payloadFor = (draft: PlatformDraftState) =>
+    buildDispatchPayload(
       draft,
       options.sources.value,
       options.includeCitations.value,
       options.citationsHeading(),
     );
+
+  function selectChannel(next: PublishDeliveryChannel) {
+    deliveryChannel.value = next;
+    userChoseChannel.value = true;
   }
 
   async function refreshCompanionStatus() {
     try {
-      companion.value = await getPublishCompanionStatus();
+      const snap = await getPublishCompanionStatus();
+      companion.value = snap;
+      if (!userChoseChannel.value) {
+        deliveryChannel.value = snap.connected ? "browser_extension" : "managed_chrome_cdp";
+      }
     } catch {
       // Keep previous snapshot when unavailable.
     }
@@ -84,17 +113,17 @@ export function usePublishDispatch(options: {
       unlisten = await listenPublishJobUpdates((update) => {
         liveUpdates.value = { ...liveUpdates.value, [update.recordId]: update };
         const existing = history.value.find((record) => record.id === update.recordId);
-        if (existing) {
-          existing.status = update.status;
-          existing.externalUrl = update.externalUrl ?? existing.externalUrl;
-          existing.errorMessage = update.errorMessage;
-          existing.updatedAt = update.updatedAt;
-        }
+        if (!existing) return;
+        existing.status = update.status;
+        existing.failureCategory = update.failureCategory;
+        existing.diagnostics = update.diagnostics;
+        existing.screenshotPath = update.screenshotPath ?? existing.screenshotPath;
+        existing.externalUrl = update.externalUrl ?? existing.externalUrl;
+        existing.errorMessage = update.errorMessage;
+        existing.updatedAt = update.updatedAt;
       });
     }
-    if (!pollHandle) {
-      pollHandle = setInterval(() => void refreshCompanionStatus(), 10_000);
-    }
+    if (!pollHandle) pollHandle = setInterval(() => void refreshCompanionStatus(), 10_000);
   }
 
   function stopListeners() {
@@ -112,13 +141,11 @@ export function usePublishDispatch(options: {
     const spec = getPlatformSpec(draft.platformId);
     const payload = payloadFor(draft);
     if (spec.richFormat === "inline_html") {
-      await writeDesktopClipboardHtml(payload.bodyHtml, payload.plainText);
-      return;
+      return writeDesktopClipboardHtml(payload.bodyHtml, payload.plainText);
     }
     if (spec.richFormat === "markdown") {
       const fullMd = payload.title ? `# ${payload.title}\n\n${payload.bodyMarkdown}` : payload.bodyMarkdown;
-      await writeDesktopClipboardText(fullMd);
-      return;
+      return writeDesktopClipboardText(fullMd);
     }
     const text =
       spec.supportsThread && payload.threadItems.length > 0
@@ -154,59 +181,53 @@ export function usePublishDispatch(options: {
     });
   }
 
-  async function dispatchSingleDraft(
-    draft: PlatformDraftState,
-    channel: PublishDeliveryChannel,
-  ): Promise<PublishRecord> {
-    if (channel === "clipboard_and_open") {
-      await copyFormattedDraft(draft);
-      await openComposePage(draft);
-    }
-    return createPublishDispatch({
-      spaceId: options.spaceId(),
-      platformId: draft.platformId,
-      deliveryChannel: channel,
-      payload: payloadFor(draft),
-      sources: buildRecordSources(options.sources.value),
-      approvedAssets: compileDraftAssets(draft, options.sources.value),
-      userConfirmedOutbound: true,
-    });
-  }
-
   async function dispatchDrafts(
     drafts: readonly PlatformDraftState[],
-    channelOverride?: PublishDeliveryChannel,
+    opts?: { channel?: PublishDeliveryChannel; force?: boolean },
   ): Promise<{
     succeeded: PublishRecord[];
     errors: Array<{ platformId: SocialPlatformId; message: string }>;
     actualChannel: PublishDeliveryChannel;
-    fellBackToClipboard: boolean;
   }> {
-    const requested = channelOverride ?? deliveryChannel.value;
-    const fellBackToClipboard = requested === "browser_extension" && !companion.value.connected;
-    const channel: PublishDeliveryChannel = fellBackToClipboard ? "clipboard_and_open" : requested;
+    const channel = opts?.channel ?? deliveryChannel.value;
+    assertChannelReady(channel, companion.value);
+
     const succeeded: PublishRecord[] = [];
     const errors: Array<{ platformId: SocialPlatformId; message: string }> = [];
-
     dispatching.value = true;
     try {
-      const outcomes = await Promise.allSettled(drafts.map((draft) => dispatchSingleDraft(draft, channel)));
+      const outcomes = await Promise.allSettled(
+        drafts.map(async (draft) => {
+          const compiled = compileDraftAssets(draft, options.sources.value);
+          const approvedAssets = await prepareCoverAssetsForPlatform(draft.platformId, compiled);
+          return createPublishDispatch({
+            spaceId: options.spaceId(),
+            platformId: draft.platformId,
+            deliveryChannel: channel,
+            payload: payloadFor(draft),
+            sources: buildRecordSources(options.sources.value),
+            approvedAssets,
+            userConfirmedOutbound: true,
+            force: Boolean(opts?.force),
+          });
+        }),
+      );
       outcomes.forEach((outcome, index) => {
-        if (outcome.status === "fulfilled") succeeded.push(outcome.value);
-        else errors.push({ platformId: drafts[index]!.platformId, message: getErrorMessage(outcome.reason) });
+        if (outcome.status === "fulfilled") {
+          succeeded.push(outcome.value);
+          activeRecordId.value = outcome.value.id;
+        } else {
+          errors.push({ platformId: drafts[index]!.platformId, message: getErrorMessage(outcome.reason) });
+        }
       });
       if (succeeded.length > 0) history.value = [...succeeded, ...history.value];
     } finally {
       dispatching.value = false;
     }
-    return { succeeded, errors, actualChannel: channel, fellBackToClipboard };
+    return { succeeded, errors, actualChannel: channel };
   }
 
-  async function markRecordStatus(
-    recordId: string,
-    status: PublishDispatchStatus,
-    externalUrl?: string,
-  ): Promise<PublishRecord> {
+  async function markRecordStatus(recordId: string, status: PublishDispatchStatus, externalUrl?: string) {
     const updated = await updatePublishRecordStatus({
       spaceId: options.spaceId(),
       recordId,
@@ -221,6 +242,7 @@ export function usePublishDispatch(options: {
   async function removeRecord(recordId: string): Promise<void> {
     await deletePublishRecord(options.spaceId(), recordId);
     history.value = history.value.filter((item) => item.id !== recordId);
+    if (activeRecordId.value === recordId) activeRecordId.value = null;
   }
 
   return {
@@ -228,8 +250,10 @@ export function usePublishDispatch(options: {
     companion,
     history,
     liveUpdates,
+    activeRecordId,
     dispatching,
     historyLoading,
+    selectChannel,
     startListeners,
     stopListeners,
     refreshCompanionStatus,
@@ -237,6 +261,7 @@ export function usePublishDispatch(options: {
     copyFormattedDraft,
     openComposePage,
     exportBundleForDraft,
+    openManagedLogin,
     dispatchDrafts,
     markRecordStatus,
     removeRecord,

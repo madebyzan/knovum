@@ -21,9 +21,7 @@ const coverImage = computed(() => props.assets.find((a) => !isVideoAsset(a)) ?? 
 const hasBody = computed(
   () => props.payload.bodyHtml.trim().length > 0 || props.payload.plainText.trim().length > 0,
 );
-const containerClass = computed(() =>
-  props.viewportMode === "mobile" ? "max-w-[376px]" : "max-w-[680px]",
-);
+const containerClass = computed(() => (props.viewportMode === "mobile" ? "max-w-[376px]" : "max-w-[680px]"));
 </script>
 
 <template>
@@ -98,20 +96,22 @@ const containerClass = computed(() =>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-stroke-divider/70 px-6 py-3 text-caption text-fg-secondary">
+    <div
+      class="flex flex-wrap items-center justify-between gap-2 border-t border-stroke-divider/70 px-6 py-3 text-caption text-fg-secondary"
+    >
       <div class="flex items-center gap-1">
         <button
           type="button"
           class="inline-flex h-8 items-center gap-1 rounded-l-md px-3 font-medium transition-colors"
           :class="
-            upvoted
-              ? 'bg-[#056DE8] text-white'
-              : 'bg-[#056DE8]/10 text-[#056DE8] hover:bg-[#056DE8]/18'
+            upvoted ? 'bg-[#056DE8] text-white' : 'bg-[#056DE8]/10 text-[#056DE8] hover:bg-[#056DE8]/18'
           "
           @click="upvoted = !upvoted"
         >
           <ChevronUp class="size-4" :stroke-width="2.2" />
-          <span class="tabular-nums">{{ t("spaces.publishing.preview.upvote") }} {{ upvoted ? 43 : 42 }}</span>
+          <span class="tabular-nums"
+            >{{ t("spaces.publishing.preview.upvote") }} {{ upvoted ? 43 : 42 }}</span
+          >
         </button>
         <button
           type="button"
@@ -122,10 +122,18 @@ const containerClass = computed(() =>
       </div>
 
       <div class="flex items-center gap-4 text-caption-sm text-fg-tertiary">
-        <span class="inline-flex items-center gap-1"><MessageSquare class="size-3.5" /> {{ t("spaces.publishing.preview.comment") }}</span>
-        <span class="inline-flex items-center gap-1"><Share2 class="size-3.5" /> {{ t("spaces.publishing.preview.share") }}</span>
-        <span class="inline-flex items-center gap-1"><Star class="size-3.5" /> {{ t("spaces.publishing.preview.collect") }}</span>
-        <span class="inline-flex items-center gap-1"><Heart class="size-3.5" /> {{ t("spaces.publishing.preview.like") }}</span>
+        <span class="inline-flex items-center gap-1"
+          ><MessageSquare class="size-3.5" /> {{ t("spaces.publishing.preview.comment") }}</span
+        >
+        <span class="inline-flex items-center gap-1"
+          ><Share2 class="size-3.5" /> {{ t("spaces.publishing.preview.share") }}</span
+        >
+        <span class="inline-flex items-center gap-1"
+          ><Star class="size-3.5" /> {{ t("spaces.publishing.preview.collect") }}</span
+        >
+        <span class="inline-flex items-center gap-1"
+          ><Heart class="size-3.5" /> {{ t("spaces.publishing.preview.like") }}</span
+        >
       </div>
     </div>
   </article>

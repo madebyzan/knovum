@@ -4,7 +4,7 @@ export const DEFAULT_RICH_ARTICLE_THEME_ID: RichArticleThemeId = "knovum-editori
 
 export type CalloutKind = "NOTE" | "TIP" | "IMPORTANT" | "WARNING" | "CAUTION";
 
-export interface CalloutThemeStyle {
+interface CalloutThemeStyle {
   readonly label: string;
   readonly containerStyle: string;
   readonly titleStyle: string;
@@ -77,7 +77,7 @@ function makeCallout(label: string, accent: string): CalloutThemeStyle {
   };
 }
 
-export const KNOVUM_EDITORIAL_THEME: RichArticleTheme = {
+const KNOVUM_EDITORIAL_THEME: RichArticleTheme = {
   id: DEFAULT_RICH_ARTICLE_THEME_ID,
   wrapperStyle: `font-family:${FONT_SANS};font-size:16px;line-height:1.78;letter-spacing:0.02em;color:${INK_BODY};background-color:transparent;word-break:break-word;text-align:left;box-sizing:border-box;`,
   h1Style: `font-size:23px;font-weight:700;line-height:1.35;letter-spacing:-0.02em;color:${INK_PRIMARY};margin:32px 0 18px;padding-bottom:12px;border-bottom:1px solid ${HAIRLINE};text-align:left;`,
@@ -124,8 +124,6 @@ export const KNOVUM_EDITORIAL_THEME: RichArticleTheme = {
     CAUTION: makeCallout("风险", "#CF222E"),
   },
 };
-
-export const RICH_ARTICLE_THEMES: readonly RichArticleTheme[] = [KNOVUM_EDITORIAL_THEME];
 
 export function getRichArticleTheme(): RichArticleTheme {
   return KNOVUM_EDITORIAL_THEME;

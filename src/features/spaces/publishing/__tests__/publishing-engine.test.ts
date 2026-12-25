@@ -6,7 +6,12 @@ import { getPlatformSpec, SOCIAL_PLATFORM_CATALOG } from "../destinations/catalo
 import { measurePlatformTextLength } from "../destinations/destination-spec";
 import { validatePlatformDraft } from "../destinations/validation";
 import { applyGeneratedTextToDraft, buildDispatchPayload, createInitialPlatformDraft } from "../draft-state";
-import { applySlashCommand, detectSlashCommand, toggleInlineWrap, toggleLinePrefix } from "../formatting/markdown-commands";
+import {
+  applySlashCommand,
+  detectSlashCommand,
+  toggleInlineWrap,
+  toggleLinePrefix,
+} from "../formatting/markdown-commands";
 import { markdownToCleanPlainText, renderStyledPublishHtml } from "../formatting/rich-html";
 import { DEFAULT_RICH_ARTICLE_THEME_ID } from "../formatting/themes";
 import { parseStructuredSocialPost, splitIntoThreadSegments } from "../formatting/thread-splitter";
@@ -45,10 +50,10 @@ function sampleSourceNode(overrides: Partial<PublishSourceNode> = {}): PublishSo
 }
 
 describe("social publishing catalog & weighted length", () => {
-  it("registers all 9 China and international platforms", () => {
-    expect(SOCIAL_PLATFORM_CATALOG).toHaveLength(9);
-    expect(SOCIAL_PLATFORM_CATALOG.filter((p) => p.region === "china")).toHaveLength(5);
-    expect(SOCIAL_PLATFORM_CATALOG.filter((p) => p.region === "international")).toHaveLength(4);
+  it("registers all 13 China and international platforms", () => {
+    expect(SOCIAL_PLATFORM_CATALOG).toHaveLength(13);
+    expect(SOCIAL_PLATFORM_CATALOG.filter((p) => p.region === "china")).toHaveLength(8);
+    expect(SOCIAL_PLATFORM_CATALOG.filter((p) => p.region === "international")).toHaveLength(5);
   });
 
   it("measures X weighted length with CJK=2 and URL=23", () => {
@@ -221,9 +226,13 @@ describe("line-safe markdown commands & slash triggers", () => {
   });
 
   it("wraps and cleanly unwraps inline markdown markers", () => {
-    const wrapped = toggleInlineWrap("核心结论", 0, 4, "**", "**");
+    const wrapped = toggleInlineWrap("核心结论", { start: 0, end: 4 }, { open: "**", close: "**" });
     expect(wrapped.nextValue).toBe("**核心结论**");
-    const unwrapped = toggleInlineWrap(wrapped.nextValue, wrapped.selectionStart, wrapped.selectionEnd, "**", "**");
+    const unwrapped = toggleInlineWrap(
+      wrapped.nextValue,
+      { start: wrapped.selectionStart, end: wrapped.selectionEnd },
+      { open: "**", close: "**" },
+    );
     expect(unwrapped.nextValue).toBe("核心结论");
   });
 

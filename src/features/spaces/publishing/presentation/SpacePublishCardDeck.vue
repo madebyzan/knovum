@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import UiSegmentedControl, { type SegmentedOption } from "../../../../shared/ui/UiSegmentedControl.vue";
+import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
 import {
   buildInitialCardSlides,
   getVisualCardTemplate,
@@ -60,8 +60,8 @@ watch(
 const currentSlide = computed(() => props.slides[selectedIndex.value] ?? null);
 const activeTemplate = computed(() => getVisualCardTemplate(props.templateId));
 
-const aspectOptions = computed<SegmentedOption<VisualCardAspectId>[]>(() => {
-  const all: SegmentedOption<VisualCardAspectId>[] = [
+const aspectOptions = computed<Array<{ value: VisualCardAspectId; label: string }>>(() => {
+  const all: Array<{ value: VisualCardAspectId; label: string }> = [
     { value: "3:4", label: "3:4" },
     { value: "4:5", label: "4:5" },
     { value: "16:9", label: "16:9" },
@@ -86,27 +86,22 @@ function autoBuildSlides() {
 }
 
 function addSlide() {
-  const next: ParsedCardSlideDraft[] = [
-    ...props.slides,
-    {
-      id: `card-${Date.now()}-${props.slides.length + 1}`,
-      heading: "",
-      bullets: [""],
-      footer: t("spaces.publishing.cards.defaultFooter"),
-    },
-  ];
-  emit("updateSlides", next);
-  selectSlide(next.length - 1);
+  const slide: ParsedCardSlideDraft = {
+    id: `card-${Date.now()}-${props.slides.length + 1}`,
+    heading: "",
+    bullets: [""],
+    footer: t("spaces.publishing.cards.defaultFooter"),
+  };
+  emit("updateSlides", [...props.slides, slide]);
+  selectSlide(props.slides.length);
 }
 
 function duplicateSlide() {
   const cur = currentSlide.value;
   if (!cur) return;
-  const next: ParsedCardSlideDraft[] = [
-    ...props.slides.slice(0, selectedIndex.value + 1),
-    { ...cur, id: `card-${Date.now()}-copy`, bullets: [...cur.bullets] },
-    ...props.slides.slice(selectedIndex.value + 1),
-  ];
+  const copy: ParsedCardSlideDraft = { ...cur, id: `card-${Date.now()}-copy`, bullets: [...cur.bullets] };
+  const next = [...props.slides];
+  next.splice(selectedIndex.value + 1, 0, copy);
   emit("updateSlides", next);
   selectSlide(selectedIndex.value + 1);
 }
@@ -115,11 +110,7 @@ function moveSlide(delta: -1 | 1) {
   const target = selectedIndex.value + delta;
   if (target < 0 || target >= props.slides.length) return;
   const next = [...props.slides];
-  const moved = next[selectedIndex.value];
-  const swapped = next[target];
-  if (!moved || !swapped) return;
-  next[selectedIndex.value] = swapped;
-  next[target] = moved;
+  [next[selectedIndex.value], next[target]] = [next[target]!, next[selectedIndex.value]!];
   emit("updateSlides", next);
   selectSlide(target);
 }
@@ -131,10 +122,12 @@ function removeSlide(idx: number) {
 }
 
 function updateCurrentSlide(patch: Partial<ParsedCardSlideDraft>) {
-  emit(
-    "updateSlides",
-    props.slides.map((s, i) => (i === selectedIndex.value ? { ...s, ...patch } : s)),
-  );
+  const idx = selectedIndex.value;
+  const current = props.slides[idx];
+  if (!current) return;
+  const next = [...props.slides];
+  next[idx] = { ...current, ...patch };
+  emit("updateSlides", next);
 }
 </script>
 
@@ -193,7 +186,7 @@ function updateCurrentSlide(patch: Partial<ParsedCardSlideDraft>) {
     </div>
 
     <template v-else>
-      <div class="flex items-center gap-2.5 overflow-x-auto px-1 py-2 scrollbar-none">
+      <div class="scrollbar-none flex items-center gap-2.5 overflow-x-auto px-1 py-2">
         <button
           v-for="(slide, idx) in slides"
           :key="slide.id"
@@ -202,7 +195,7 @@ function updateCurrentSlide(patch: Partial<ParsedCardSlideDraft>) {
           :style="{ backgroundColor: activeTemplate.bgTop, color: activeTemplate.titleColor }"
           :class="
             selectedIndex === idx
-              ? 'outline-2 outline-offset-2 outline-stroke-focus shadow-control'
+              ? 'shadow-control outline-2 outline-offset-2 outline-stroke-focus'
               : 'opacity-75 ring-1 ring-stroke-divider hover:opacity-100'
           "
           @click="selectSlide(idx)"
@@ -231,17 +224,35 @@ function updateCurrentSlide(patch: Partial<ParsedCardSlideDraft>) {
       <div v-if="currentSlide" class="space-y-3 border-t border-stroke-divider pt-4">
         <div class="flex items-center justify-between gap-2">
           <span class="text-caption font-medium text-fg-secondary tabular-nums">
-            {{ String(selectedIndex + 1).padStart(2, "0") }} / {{ String(slides.length).padStart(2, "0") }}
-            · {{ selectedIndex === 0 ? t("spaces.publishing.cards.coverLabel") : t("spaces.publishing.cards.pointLabel") }}
+            {{ String(selectedIndex + 1).padStart(2, "0") }} / {{ String(slides.length).padStart(2, "0") }} ·
+            {{
+              selectedIndex === 0
+                ? t("spaces.publishing.cards.coverLabel")
+                : t("spaces.publishing.cards.pointLabel")
+            }}
           </span>
           <div class="flex items-center gap-0.5">
-            <UiIconButton size="sm" :label="t('common.back')" :disabled="selectedIndex === 0" @click="moveSlide(-1)">
+            <UiIconButton
+              size="sm"
+              :label="t('common.back')"
+              :disabled="selectedIndex === 0"
+              @click="moveSlide(-1)"
+            >
               <ChevronLeft class="size-3.5" :stroke-width="1.65" />
             </UiIconButton>
-            <UiIconButton size="sm" :label="t('common.next')" :disabled="selectedIndex >= slides.length - 1" @click="moveSlide(1)">
+            <UiIconButton
+              size="sm"
+              :label="t('spaces.publishing.browser.forward')"
+              :disabled="selectedIndex >= slides.length - 1"
+              @click="moveSlide(1)"
+            >
               <ChevronRight class="size-3.5" :stroke-width="1.65" />
             </UiIconButton>
-            <UiIconButton size="sm" :label="t('spaces.publishing.cards.duplicateSlide')" @click="duplicateSlide">
+            <UiIconButton
+              size="sm"
+              :label="t('spaces.publishing.cards.duplicateSlide')"
+              @click="duplicateSlide"
+            >
               <CopyPlus class="size-3.5" :stroke-width="1.6" />
             </UiIconButton>
             <UiIconButton size="sm" :label="t('common.remove')" @click="removeSlide(selectedIndex)">

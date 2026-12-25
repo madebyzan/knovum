@@ -24,7 +24,6 @@ export type SpaceRightSidebarMode = "chat" | "browser";
 export interface EmbeddedPublishBrowserIntent {
   platformId?: SocialPlatformId | undefined;
   url?: string | undefined;
-  autoFill?: boolean | undefined;
   nonce: number;
 }
 

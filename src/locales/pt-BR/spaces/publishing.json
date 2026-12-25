@@ -1,8 +1,6 @@
 {
   "actionLabel": "Publicar",
-  "title": "Estúdio de publicação social",
   "tabs": {
-    "studio": "Editor",
     "history": "Histórico",
     "edit": "Edit",
     "preview": "Preview"
@@ -20,12 +18,6 @@
     "linkedEvidence": "Evidências vinculadas",
     "relatedNodes": "Adicionar nós vinculados"
   },
-  "destinations": {
-    "title": "Destinos",
-    "china": "Plataformas da China",
-    "international": "Plataformas internacionais",
-    "addPlatform": "Adicionar plataforma"
-  },
   "platforms": {
     "wechatOfficial": "WeChat Official",
     "xiaohongshu": "Xiaohongshu",
@@ -37,10 +29,10 @@
     "reddit": "Reddit",
     "youtube": "YouTube",
     "title": "Platforms",
-    "china": "China",
-    "international": "International",
-    "add": "Add or manage platforms",
-    "manage": "Manage platforms"
+    "bilibili": "Bilibili",
+    "douyin": "Douyin",
+    "wechatChannels": "WeChat Channels",
+    "instagram": "Instagram"
   },
   "ai": {
     "tone": "Tom",
@@ -51,7 +43,6 @@
     "instructionPlaceholder": "Extra guidance (e.g. start with a contrarian hook)",
     "generateCurrent": "Gerar com IA",
     "generateAll": "Gerar tudo ({count})",
-    "generating": "Gerando rascunho…",
     "tones": {
       "insightful": "Insightful",
       "conversational": "Conversational",
@@ -66,15 +57,9 @@
     }
   },
   "composer": {
-    "titleLabel": "Título",
     "titlePlaceholder": "Enter a clear, platform-appropriate title",
-    "subredditLabel": "Subreddit (optional)",
-    "digestLabel": "Resumo",
     "digestPlaceholder": "Short 1–2 sentence abstract",
-    "bodyLabel": "Conteúdo",
     "bodyPlaceholder": "Write or generate your platform-ready content…",
-    "tagsLabel": "Tags",
-    "tagPlaceholder": "Type a tag and press Enter",
     "citationsHeading": "Referências",
     "proseTab": "Post",
     "cardsTab": "Visual Cards",
@@ -83,35 +68,13 @@
     "tagsPlaceholder": "Type a tag and press Enter",
     "linkedinFoldHint": "Posts over 210 chars fold behind \"see more\" in feed",
     "format": {
-      "heading": "Heading 2",
-      "headingPlaceholder": "Section heading",
-      "bold": "Bold",
-      "boldPlaceholder": "bold text",
-      "italic": "Italic",
-      "italicPlaceholder": "italic text",
-      "quote": "Quote",
-      "quotePlaceholder": "Quoted insight",
-      "code": "Code block",
-      "codePlaceholder": "code snippet",
-      "list": "Bullet list",
-      "listPlaceholder": "List item"
-    },
-    "themes": {
-      "editorialMinimal": "Editorial",
-      "techIndigo": "Tech Indigo",
-      "warmPaper": "Warm Paper",
-      "graphiteMono": "Graphite"
+      "boldPlaceholder": "bold text"
     }
   },
   "cards": {
     "title": "Visual Knowledge Cards",
-    "template": "Card Style",
     "aspect": "Aspect Ratio",
     "addSlide": "Add card",
-    "rendering": "Rendering…",
-    "renderAndStage": "Render PNGs",
-    "coverSlide": "Cover Card",
-    "newSlideHeading": "Key Point",
     "headingPlaceholder": "Card headline",
     "bulletsPlaceholder": "One bullet point per line",
     "stagedReady": "{count} PNG card(s) rendered and ready to upload",
@@ -119,11 +82,7 @@
       "minimalPaper": "Minimal Paper",
       "editorialBold": "Editorial Bold",
       "knowledgeGrid": "Knowledge Grid",
-      "darkSlate": "Dark Slate",
-      "minimalEditorial": "Editorial",
-      "warmNote": "Warm Note",
-      "darkTech": "Dark Tech",
-      "magazineBold": "Magazine"
+      "darkSlate": "Dark Slate"
     },
     "autoBuild": "Auto-build from body",
     "emptyHint": "Generate crisp 3:4 knowledge cards and export as PNGs",
@@ -139,24 +98,13 @@
     "title": "Thread Posts",
     "autoSplit": "Auto-split",
     "addPost": "Add post",
-    "placeholder": "Write this post in the thread…",
     "posts": "posts",
     "segmentPlaceholder": "Write this post..."
   },
   "constraints": {
-    "emptyContent": "Post content cannot be empty.",
-    "titleTooLong": "Title exceeds the platform limit ({actual}/{max} characters).",
-    "bodyTooLong": "Body exceeds the platform limit ({actual}/{max}).",
-    "threadSegmentTooLong": "Post #{index} exceeds the limit ({actual}/{max}).",
-    "tooManyTags": "Too many tags ({actual}/{max} recommended).",
-    "tooManyImages": "Too many images attached ({actual}/{max}).",
-    "imageTooLarge": "Image {name} exceeds the {maxMb} MB limit.",
-    "imageAspectMismatch": "Image {name} does not match recommended aspect ratios ({recommended}).",
-    "xiaohongshuNeedsImage": "Xiaohongshu requires at least one image or rendered card.",
-    "unsupportedTableFormatting": "Markdown tables may not render cleanly on this platform."
+    "emptyContent": "Post content cannot be empty."
   },
   "preview": {
-    "title": "Prévia da plataforma",
     "livePreview": "Live preview",
     "downloadPng": "Download PNG",
     "wechatAccount": "Knovum",
@@ -187,41 +135,35 @@
     "youtubeChannel": "Knowledge Channel",
     "desktop": "Desktop",
     "mobile": "Mobile",
-    "original": "Original"
+    "original": "Original",
+    "notePreview": "Prévia da nota",
+    "coverPreview": "Prévia da capa",
+    "discover": "Descobrir",
+    "nearby": "Perto",
+    "recommended": "Para você",
+    "live": "Ao vivo",
+    "shortDrama": "Curtos",
+    "travel": "Viagem",
+    "home": "Início",
+    "market": "Loja",
+    "messages": "Mensagens",
+    "me": "Eu",
+    "coin": "Moeda"
   },
   "actions": {
-    "copyFormatted": "Copiar formatado",
     "exportBundle": "Exportar pacote"
   },
   "delivery": {
-    "channelLabel": "Canal de envio",
-    "companionConnected": "Navegador pronto",
-    "companionPairCta": "Parear navegador",
-    "dispatching": "Enviando ao navegador…",
     "dispatchAction": "Open & Prefill · {platform}",
-    "humanFinalStepHint": "O Knovum nunca clica em Publicar automaticamente — você revisa e publica.",
     "channels": {
-      "browserExtension": "My Browser (Companion Extension)",
-      "browserExtensionDesc": "Opens logged-in tabs in your own Chrome/Edge and prefills everything",
-      "builtinBrowser": "Navegador lateral integrado",
-      "builtinBrowserDesc": "Abre plataformas no painel direito do Knovum mantendo o login",
-      "clipboardAndOpen": "Copy Formatted & Open URL",
-      "clipboardAndOpenDesc": "Copies formatted HTML/text to clipboard and opens the compose page",
-      "inAppBrowser": "Side Browser",
-      "chromeExtension": "Chrome Extension",
-      "clipboardHandoff": "Copy & Open Web"
+      "browserExtension": "Chrome atual (Extensão)",
+      "managedChrome": "Chrome dedicado (Sem extensão)"
     },
-    "fallbackClipboardAction": "Copy & Open · {platform}",
-    "companionFallbackHint": "Desconectado · copiar e abrir",
-    "channel": "Delivery",
-    "openInApp": "Open & Prefill · {platform}",
-    "sendToExtension": "Send to Extension · {platform}",
-    "copyAndOpen": "Copy & Open · {platform}",
+    "channel": "Modo de preenchimento",
     "copyFormatted": "Copy formatted",
     "copied": "Copied formatted content",
-    "openMediaFolder": "Open media folder",
-    "dispatched": "Draft ready for publishing",
-    "humanInLoopHint": "Knovum never clicks publish for you — review and publish directly."
+    "managedChromeLogin": "Entrar no Chrome dedicado",
+    "scheduleAction": "Agendar · {platform}"
   },
   "statuses": {
     "draft": "Draft",
@@ -232,13 +174,15 @@
     "uploadingAssets": "Uploading images",
     "readyToPublish": "Ready — click Publish",
     "published": "Published",
-    "fallbackCopied": "Copied to clipboard",
     "failed": "Failed",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "preflight": "Verificando sessão e editor",
+    "awaitingUpload": "Enviando vídeo",
+    "verifying": "Verificando campos",
+    "partialFilled": "Preenchido parcialmente — revisar",
+    "scheduled": "Agendado"
   },
   "history": {
-    "title": "Histórico e procedência",
-    "description": "Every published draft retains links back to its Knovum source nodes.",
     "empty": "Nenhum registro de publicação neste espaço.",
     "openPost": "Abrir post",
     "urlPlaceholder": "Paste published post URL (optional)",
@@ -247,9 +191,7 @@
   "toasts": {
     "copied": "Conteúdo formatado copiado",
     "bundleExported": "Pacote de publicação exportado",
-    "dispatched": "Opened {platform} — review and click Publish",
-    "markedPublished": "Marcado como publicado",
-    "dispatchedFallback": "Copied & opened {platform} — paste and publish"
+    "dispatched": "Opened {platform} — review and click Publish"
   },
   "media": {
     "addMedia": "Adicionar foto / vídeo",
@@ -262,29 +204,12 @@
     "recommendedRatio": "Recommended {ratios}"
   },
   "browser": {
-    "tabTitle": "Navegador",
     "newTab": "Nova aba",
     "forward": "Avançar",
     "reload": "Recarregar",
     "urlPlaceholder": "Pesquisar ou digitar URL",
     "openPlatform": "Abrir plataforma",
-    "fillDraft": "Preencher rascunho",
-    "filledToast": "Rascunho preenchido — revise e clique em Publicar",
-    "openExternal": "Abrir no navegador externo",
-    "openAndFillAction": "Side Browser · {platform}",
-    "toggle": "Built-in side browser",
-    "refilled": "Refilled active draft into browser"
-  },
-  "themes": {
-    "label": "Article theme",
-    "editorialClean": "Editorial",
-    "editorialCleanHint": "Sans-serif · Clean editorial blue",
-    "techIndigo": "Tech Indigo",
-    "techIndigoHint": "Engineering · Deep indigo",
-    "warmPaper": "Warm Paper",
-    "warmPaperHint": "Warm serif · Paper amber",
-    "graphiteMono": "Graphite",
-    "graphiteMonoHint": "Minimal · Graphite monochrome"
+    "openExternal": "Abrir no navegador externo"
   },
   "validation": {
     "title": "Platform checks",
@@ -301,6 +226,98 @@
     "imageTooLarge": "\"{name}\" exceeds {maxMb}MB limit",
     "imageAspectMismatch": "\"{name}\" recommended ratio: {recommended}",
     "xiaohongshuNeedsImage": "Xiaohongshu notes require at least 1 image or card",
-    "unsupportedTableFormatting": "Markdown tables are not supported here; use bullet points"
+    "unsupportedTableFormatting": "Markdown tables are not supported here; use bullet points",
+    "videoNeedsFaststart": "\"{name}\" não é um MP4 faststart (reempacote com -movflags +faststart)",
+    "scheduleNotSupported": "Esta plataforma não oferece agendamento nativo; será preenchido como rascunho ou imediato",
+    "scheduleXThreadUnsupported": "O X oferece agendamento apenas para post único",
+    "scheduleTooSoon": "O horário agendado deve ser pelo menos {minutes} min à frente",
+    "scheduleTooFar": "O horário agendado não pode passar de {days} dias"
+  },
+  "schedule": {
+    "title": "Agendar publicação",
+    "button": "Agendar",
+    "clear": "Limpar",
+    "unsupportedHint": "Esta plataforma não oferece agendamento nativo.",
+    "inHours": "Em {hours} h",
+    "tonight20": "Hoje 20:00",
+    "tomorrow09": "Amanhã 09:00",
+    "customTime": "Data e hora",
+    "windowHint": "Janela permitida: {minutes} min até {days} dias",
+    "applyToSupported": "Aplicar às plataformas compatíveis"
+  },
+  "document": {
+    "title": "Publicações",
+    "publishAction": "Publicar nas redes",
+    "openCenter": "Abrir central de publicação"
+  },
+  "center": {
+    "title": "Publicação",
+    "description": "Acompanhe distribuição multiplataforma, agendamentos e métricas conectadas às suas notas.",
+    "scope": {
+      "allSpaces": "Todos os espaços",
+      "currentSpace": "Espaço atual"
+    },
+    "kpi": {
+      "published": "Publicados",
+      "pendingInline": "{count} pendentes",
+      "scheduled": "Agendados",
+      "views": "Visualizações",
+      "engagement": "Engajamento",
+      "engagementBreakdown": "{likes} curtidas · {comments} com. · {favorites} salvos"
+    },
+    "filters": {
+      "all": "Todos",
+      "pending": "Pendentes",
+      "allPlatforms": "Todas"
+    },
+    "views": {
+      "byContent": "Por origem",
+      "timeline": "Linha do tempo"
+    },
+    "searchPlaceholder": "Buscar título ou nota…",
+    "emptyHint": "Selecione nós na tela ou publique a partir de qualquer documento.",
+    "sourceDrift": "Origem atualizada",
+    "sourceDriftHint": "A nota de origem foi editada após esta publicação.",
+    "groupPlatformCount": "{count} plataforma(s)",
+    "groupViews": "{count} visualizações",
+    "groupEngagement": "{count} interações",
+    "linkCopied": "Link copiado",
+    "statusUpdated": "Status atualizado",
+    "metrics": {
+      "views": "Visualizações",
+      "likes": "Curtidas",
+      "comments": "Comentários",
+      "favorites": "Salvos",
+      "shares": "Compartilhamentos",
+      "notSynced": "Não sincronizado"
+    },
+    "actions": {
+      "publishMore": "Distribuir mais",
+      "syncRecord": "Sincronizar métricas",
+      "editLinkAndStatus": "Editar link e status",
+      "copyLink": "Copiar link",
+      "viewDiagnostics": "Diagnóstico e captura"
+    },
+    "sync": {
+      "action": "Sincronizar métricas e links",
+      "started": "Sincronizando {count} registro(s)…",
+      "nothingToSync": "Nenhum registro para sincronizar",
+      "summary": "{updated} sincronizado(s), {urls} link(s) preenchido(s)",
+      "outcomeSynced": "{count} sincr.",
+      "outcomeNotLoggedIn": "Não conectado",
+      "outcomeUnsupported": "Não suportado",
+      "outcomeNoMatches": "Sem correspondência"
+    },
+    "diagnostics": {
+      "title": "Diagnóstico e captura",
+      "screenshot": "Captura de verificação",
+      "empty": "Nenhum diagnóstico ou captura."
+    },
+    "confirmDialog": {
+      "title": "Atualizar status e link",
+      "statusLabel": "Status",
+      "urlLabel": "URL publicada",
+      "urlHint": "Opcional — a sincronização pode preencher a URL automaticamente."
+    }
   }
 }

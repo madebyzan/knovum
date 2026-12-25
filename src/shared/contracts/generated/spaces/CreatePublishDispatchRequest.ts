@@ -5,4 +5,4 @@ import type { PublishRecordSource } from "./PublishRecordSource";
 import type { SocialPlatformId } from "./SocialPlatformId";
 import type { StagedPublishAsset } from "./StagedPublishAsset";
 
-export type CreatePublishDispatchRequest = { spaceId: string, platformId: SocialPlatformId, deliveryChannel: PublishDeliveryChannel, payload: PublishDispatchPayload, sources: Array<PublishRecordSource>, approvedAssets: Array<StagedPublishAsset>, userConfirmedOutbound: boolean, };
+export type CreatePublishDispatchRequest = { spaceId: string, platformId: SocialPlatformId, deliveryChannel: PublishDeliveryChannel, payload: PublishDispatchPayload, sources: Array<PublishRecordSource>, approvedAssets: Array<StagedPublishAsset>, userConfirmedOutbound: boolean, force: boolean, };

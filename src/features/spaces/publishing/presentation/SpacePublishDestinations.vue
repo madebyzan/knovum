@@ -34,7 +34,7 @@ function statusDotClass(id: SocialPlatformId): string | null {
   <nav
     role="tablist"
     :aria-label="t('spaces.publishing.platforms.title')"
-    class="flex min-w-0 items-center gap-1 overflow-x-auto rounded-xl bg-surface-muted/70 p-1 scrollbar-none"
+    class="scrollbar-none flex min-w-0 items-center gap-1 overflow-x-auto rounded-xl bg-surface-muted/70 p-1"
   >
     <button
       v-for="spec in chinaPlatforms"
@@ -62,10 +62,7 @@ function statusDotClass(id: SocialPlatformId): string | null {
       <span
         v-if="statusDotClass(spec.id)"
         class="size-1.5 shrink-0 rounded-full"
-        :class="[
-          statusDotClass(spec.id),
-          activePlatform === spec.id ? '' : 'absolute top-1 right-1',
-        ]"
+        :class="[statusDotClass(spec.id), activePlatform === spec.id ? '' : 'absolute top-1 right-1']"
       />
     </button>
 
@@ -97,10 +94,7 @@ function statusDotClass(id: SocialPlatformId): string | null {
       <span
         v-if="statusDotClass(spec.id)"
         class="size-1.5 shrink-0 rounded-full"
-        :class="[
-          statusDotClass(spec.id),
-          activePlatform === spec.id ? '' : 'absolute top-1 right-1',
-        ]"
+        :class="[statusDotClass(spec.id), activePlatform === spec.id ? '' : 'absolute top-1 right-1']"
       />
     </button>
   </nav>

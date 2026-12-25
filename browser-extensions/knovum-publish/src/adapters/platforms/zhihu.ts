@@ -1,79 +1,56 @@
-import type { PlatformDomAdapter } from "../adapter-contract";
-import { pasteRichContent } from "../dom-editors";
-import { fillRichHtmlWithInlineImages, resolveInlineHtmlImages } from "../dom-image-upload";
-import { attachOptionalImages } from "../dom-media";
-import {
-  buildAdapterOutcome,
-  fillControlledTitleField,
-  highlightPublishButton,
-  recordFillResult,
-  waitForAnySelector,
-} from "../dom-primitives";
+import { type FieldDiagnostic, fieldOk, type PlatformAdapterV2 } from "../../engine/adapter-contract";
+import { qAny } from "../../engine/dom-expr";
+import { fillControlledField, fillRichHtml } from "../../engine/editor-strategies";
+import { resolveInlineImagesToCdn } from "../../engine/image-cdn-upload";
 
-export const zhihuAdapter: PlatformDomAdapter = {
-  platformId: "zhihu",
+const TITLE = qAny([".WriteIndex-titleInput textarea", 'textarea[placeholder*="请输入标题"]']);
+const BODY = qAny([
+  ".public-DraftEditor-content[contenteditable='true']",
+  ".ProseMirror[contenteditable='true']",
+  "[contenteditable='true']",
+]);
+
+export const zhihuAdapter: PlatformAdapterV2 = {
+  id: "zhihu",
   displayName: "Zhihu",
-  loginUrlHints: ["/signin"],
-  loginSelectors: [".SignFlow", ".Login-content"],
-  publishButtonSelectors: [".PublishPanel-triggerButton", "button.Button--primary"],
-  async fill(doc, payload, assets, report) {
-    const filled: string[] = [];
-    const missing: string[] = [];
-    await report("filling_content", "Filling Zhihu article title and rich content…");
-
-    await fillControlledTitleField({
-      doc,
-      selectors: [".WriteIndex-titleInput textarea", "textarea[placeholder*='请输入标题']"],
-      title: payload.title,
-      filled,
-      missing,
-    });
-
-    const bodyEl = await waitForAnySelector<HTMLElement>(
-      doc,
-      [
-        ".public-DraftEditor-content[contenteditable='true']",
-        ".ProseMirror[contenteditable='true']",
-        "[contenteditable='true']",
-      ],
-      15_000,
-    );
-    const bodyOk = bodyEl
-      ? await (async () => {
-          const resolved = await resolveInlineHtmlImages({
-            platformId: "zhihu",
-            doc,
-            bodyHtml: payload.bodyHtml,
-            assets,
-            report,
-          });
-          return fillRichHtmlWithInlineImages({
-            doc,
-            el: bodyEl,
-            bodyHtml: resolved.html,
-            plainText: payload.plainText,
-            assets,
-            unresolvedCount: resolved.unresolvedCount,
-            pasteFull: pasteRichContent,
-          });
-        })()
-      : false;
-    recordFillResult(bodyOk, "body", filled, missing);
-
-    const images = assets.filter((a) => a.mimeType.startsWith("image/"));
-    await attachOptionalImages({
-      doc,
-      selectors: [".WriteCoverV2-uploadInput", "input[type='file'][accept*='image']"],
-      assets: images,
-      maxCount: 1,
-      fieldName: "cover",
-      filled,
-      onUploading: async () => {
-        await report("uploading_assets", "Attaching cover image to Zhihu…");
-      },
-    });
-
-    highlightPublishButton(doc, this.publishButtonSelectors);
-    return buildAdapterOutcome(filled, missing, this.displayName);
+  composeUrl: () => "https://zhuanlan.zhihu.com/write",
+  loginCheck: {
+    urlPatterns: [/\/signin/iu],
+    domExpr: `!!document.querySelector('.SignFlow, .Login-content')`,
   },
+  readyExpr: () => `!!(${TITLE}) && !!(${BODY})`,
+  async fillFields(ctx) {
+    const results: FieldDiagnostic[] = [];
+    const { payload } = ctx.job;
+
+    results.push(
+      await fillControlledField(ctx, {
+        field: "title",
+        elemExpr: TITLE,
+        value: payload.title,
+        maxLength: 100,
+      }),
+    );
+
+    const cdn = await resolveInlineImagesToCdn(ctx, "zhihu", payload.bodyHtml);
+    results.push(
+      await fillRichHtml(ctx, {
+        field: "body",
+        elemExpr: BODY,
+        html: cdn.html,
+        plainText: payload.plainText,
+      }),
+    );
+
+    const cover = ctx.job.assets.find((a) => a.mimeType.startsWith("image/") && a.localPath);
+    if (cover) {
+      const coverInput = qAny([".WriteCoverV2-uploadInput", 'input[type="file"][accept*="image"]']);
+      if (await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${coverInput})`)) {
+        await ctx.driver.setFiles(ctx.tabId, coverInput, [cover.localPath]);
+        results.push(fieldOk("cover", cover.fileName));
+      }
+    }
+    return results;
+  },
+  publishButtonExpr: qAny([".PublishPanel-triggerButton", "button.Button--primary"]),
 };

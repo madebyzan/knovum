@@ -27,9 +27,7 @@ const RING_RADIUS = 8;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 const displaySegments = computed<PublishThreadSegment[]>(() =>
-  props.segments.length > 0
-    ? [...props.segments]
-    : [{ id: "seg-1", text: props.bodyMarkdown, assetIds: [] }],
+  props.segments.length > 0 ? [...props.segments] : [{ id: "seg-1", text: props.bodyMarkdown, assetIds: [] }],
 );
 
 function segmentLength(text: string): number {
@@ -161,7 +159,11 @@ function removeSegment(idx: number) {
               </svg>
               <span
                 class="text-caption-sm tabular-nums"
-                :class="segmentLength(seg.text) > spec.maxBodyChars ? 'font-medium text-fg-danger' : 'text-fg-tertiary'"
+                :class="
+                  segmentLength(seg.text) > spec.maxBodyChars
+                    ? 'font-medium text-fg-danger'
+                    : 'text-fg-tertiary'
+                "
               >
                 {{ segmentLength(seg.text) }} / {{ spec.maxBodyChars }}
               </span>

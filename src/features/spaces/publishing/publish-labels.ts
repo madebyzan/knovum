@@ -2,7 +2,6 @@ import type { PublishDispatchStatus } from "../../../shared/contracts/generated/
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { VisualCardTemplateId } from "./cards/card-templates";
 import type { PublishConstraintIssue } from "./destinations/validation";
-import type { RichArticleThemeId } from "./formatting/themes";
 
 export const PUBLISH_PLATFORM_LABEL_KEYS: Record<SocialPlatformId, string> = {
   wechat_official: "spaces.publishing.platforms.wechatOfficial",
@@ -10,10 +9,14 @@ export const PUBLISH_PLATFORM_LABEL_KEYS: Record<SocialPlatformId, string> = {
   zhihu: "spaces.publishing.platforms.zhihu",
   juejin: "spaces.publishing.platforms.juejin",
   csdn: "spaces.publishing.platforms.csdn",
+  bilibili: "spaces.publishing.platforms.bilibili",
+  douyin: "spaces.publishing.platforms.douyin",
+  wechat_channels: "spaces.publishing.platforms.wechatChannels",
   x: "spaces.publishing.platforms.x",
   linkedin: "spaces.publishing.platforms.linkedin",
   reddit: "spaces.publishing.platforms.reddit",
   youtube: "spaces.publishing.platforms.youtube",
+  instagram: "spaces.publishing.platforms.instagram",
 };
 
 export function platformLabelKey(platformId: SocialPlatformId): string {
@@ -25,10 +28,6 @@ export const PUBLISH_CARD_TEMPLATE_LABEL_KEYS: Record<VisualCardTemplateId, stri
   "editorial-bold": "spaces.publishing.cards.templates.editorialBold",
   "knowledge-grid": "spaces.publishing.cards.templates.knowledgeGrid",
   "dark-slate": "spaces.publishing.cards.templates.darkSlate",
-};
-
-export const PUBLISH_ARTICLE_THEME_LABEL_KEYS: Record<RichArticleThemeId, string> = {
-  "knovum-editorial": "spaces.publishing.composer.themes.editorialMinimal",
 };
 
 export const PUBLISH_CONSTRAINT_LABEL_KEYS: Record<PublishConstraintIssue["code"], string> = {
@@ -44,18 +43,27 @@ export const PUBLISH_CONSTRAINT_LABEL_KEYS: Record<PublishConstraintIssue["code"
   "image-aspect-mismatch": "spaces.publishing.validation.imageAspectMismatch",
   "xiaohongshu-needs-image": "spaces.publishing.validation.xiaohongshuNeedsImage",
   "unsupported-table-formatting": "spaces.publishing.validation.unsupportedTableFormatting",
+  "video-needs-faststart": "spaces.publishing.validation.videoNeedsFaststart",
+  "schedule-not-supported": "spaces.publishing.validation.scheduleNotSupported",
+  "schedule-x-thread-unsupported": "spaces.publishing.validation.scheduleXThreadUnsupported",
+  "schedule-too-soon": "spaces.publishing.validation.scheduleTooSoon",
+  "schedule-too-far": "spaces.publishing.validation.scheduleTooFar",
 };
 
 export const PUBLISH_STATUS_LABEL_KEYS: Record<PublishDispatchStatus, string> = {
   draft: "spaces.publishing.statuses.draft",
   queued: "spaces.publishing.statuses.queued",
+  preflight: "spaces.publishing.statuses.preflight",
   opening_browser: "spaces.publishing.statuses.openingBrowser",
   waiting_login: "spaces.publishing.statuses.waitingLogin",
-  filling_content: "spaces.publishing.statuses.fillingContent",
   uploading_assets: "spaces.publishing.statuses.uploadingAssets",
+  filling_content: "spaces.publishing.statuses.fillingContent",
+  awaiting_upload: "spaces.publishing.statuses.awaitingUpload",
+  verifying: "spaces.publishing.statuses.verifying",
   ready_to_publish: "spaces.publishing.statuses.readyToPublish",
+  partial_filled: "spaces.publishing.statuses.partialFilled",
+  scheduled: "spaces.publishing.statuses.scheduled",
   published: "spaces.publishing.statuses.published",
-  fallback_copied: "spaces.publishing.statuses.fallbackCopied",
   failed: "spaces.publishing.statuses.failed",
   cancelled: "spaces.publishing.statuses.cancelled",
 };

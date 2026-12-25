@@ -1,183 +1,169 @@
-import type {
-  AdapterAssetBlob,
-  AdapterProgressReporter,
-  AdapterThreadSegment,
-  PlatformDomAdapter,
-} from "../adapter-contract";
-import { pasteRichContent } from "../dom-editors";
-import { attachFilesToInputAsync } from "../dom-media";
+import { runSequential, sleep } from "../../drivers/driver-contract";
 import {
-  buildAdapterOutcome,
-  highlightButtonBySelectorOrText,
-  queryFirst,
-  recordFillResult,
-  setControlledInputValue,
-  sleep,
-  trustedClick,
-  waitForAnySelector,
-} from "../dom-primitives";
+  type AdapterAsset,
+  type AdapterJob,
+  type AdapterRunContext,
+  type FieldDiagnostic,
+  fieldMismatch,
+  fieldMissing,
+  fieldOk,
+  type PlatformAdapterV2,
+} from "../../engine/adapter-contract";
+import { qAny } from "../../engine/dom-expr";
+import { fillProseText, toBeijingTime } from "../../engine/editor-strategies";
+import { fillXArticle } from "../../engine/x-article-engine";
 
-function selectAssetsByIds(
-  allAssets: readonly AdapterAssetBlob[],
+function isArticleMode(job: AdapterJob): boolean {
+  return job.payload.postMode === "article";
+}
+
+function editorExprAt(idx: number): string {
+  return `(() => {
+    const scope = document.querySelector('[role=dialog]') || document;
+    const testId = scope.querySelector('[data-testid="tweetTextarea_${idx}"]');
+    if (testId) return testId;
+    const areas = scope.querySelectorAll('[role=dialog] textarea, textarea[placeholder*="happening"], textarea[placeholder*="发生"]');
+    return areas[${idx}] || null;
+  })()`;
+}
+
+function pickSegmentAssets(
+  allAssets: readonly AdapterAsset[],
   assetIds: readonly string[],
-  limit: number,
-): AdapterAssetBlob[] {
-  if (assetIds.length === 0) return [];
-  const wanted = new Set(assetIds);
-  return allAssets.filter((a) => wanted.has(a.assetId)).slice(0, limit);
-}
-
-function resolveComposeScope(doc: Document): ParentNode {
-  return doc.querySelector("[role='dialog']") ?? doc;
-}
-
-function findComposerEditorAt(doc: Document, idx: number): HTMLElement | null {
-  const scope = resolveComposeScope(doc);
-  // X's 2026-12 redesign removed data-testid and uses plain dialog textareas (localized placeholders).
-  const textareas = scope.querySelectorAll<HTMLTextAreaElement>(
-    "textarea[placeholder*='happening'], [role='dialog'] textarea, textarea",
-  );
-  if (textareas[idx]) return textareas[idx]!;
-  return queryFirst<HTMLElement>(scope, [
-    `[data-testid='tweetTextarea_${idx}'][contenteditable='true']`,
-    `[data-testid='tweetTextarea_${idx}'] [contenteditable='true']`,
-    `[data-testid='tweetTextarea_${idx}']`,
-    ".public-DraftEditor-content[contenteditable='true']",
-  ]);
-}
-
-function waitUntilXReady<T>(probe: () => T | null, timeoutMs: number): Promise<T | null> {
-  const immediate = probe();
-  if (immediate) return Promise.resolve(immediate);
-  const deadline = Date.now() + timeoutMs;
-  return new Promise((resolve) => {
-    const tick = (): void => {
-      const found = probe();
-      if (found || Date.now() >= deadline) {
-        resolve(found);
-        return;
-      }
-      setTimeout(tick, 100);
-    };
-    setTimeout(tick, 100);
-  });
-}
-
-async function openNextXThreadSlot(doc: Document, idx: number): Promise<boolean> {
-  const addBtn = await waitUntilXReady(() => {
-    const scope = resolveComposeScope(doc);
-    const btn = queryFirst<HTMLButtonElement>(scope, [
-      "button[aria-label='Add another post']",
-      "button[aria-label='Add post']",
-      "button[aria-label='添加另一条帖子']",
-      "[data-testid='addButton']",
-    ]);
-    return btn && !btn.disabled ? btn : null;
-  }, 5_000);
-  if (!addBtn) return false;
-  await trustedClick(addBtn);
-  const nextEditor = await waitUntilXReady(() => findComposerEditorAt(doc, idx), 6_000);
-  return nextEditor !== null;
-}
-
-async function attachXSegmentAssets(ctx: {
-  doc: Document;
-  seg: AdapterThreadSegment;
-  idx: number;
-  assets: readonly AdapterAssetBlob[];
-  report: AdapterProgressReporter;
-  filled: string[];
-}): Promise<void> {
-  const segAssets =
-    ctx.seg.assetIds.length > 0
-      ? selectAssetsByIds(ctx.assets, ctx.seg.assetIds, 4)
-      : ctx.idx === 0
-        ? ctx.assets.slice(0, 4)
+  idx: number,
+): AdapterAsset[] {
+  const matched =
+    assetIds.length > 0
+      ? allAssets.filter((a) => assetIds.includes(a.assetId))
+      : idx === 0
+        ? [...allAssets]
         : [];
-  if (segAssets.length === 0) return;
-  const video = segAssets.find((a) => a.mimeType.startsWith("video/"));
-  const chosen = video ? [video] : segAssets.slice(0, 4);
-  const scope = resolveComposeScope(ctx.doc);
-  const inputs = [
-    ...scope.querySelectorAll<HTMLInputElement>(
-      "input[type='file'][accept*='video'], input[data-testid='fileInput']",
-    ),
-  ];
-  const fileInput = inputs[ctx.idx] ?? inputs.at(-1);
-  if (!fileInput) return;
-  await ctx.report("uploading_assets", `Attaching ${chosen.length} media file(s) to X post #${ctx.idx + 1}…`);
-  await attachFilesToInputAsync(fileInput, chosen);
-  ctx.filled.push(video ? `video_${ctx.idx + 1}` : `images_${ctx.idx + 1}`);
-  await sleep(video ? 800 : 400);
+  const video = matched.find((a) => a.mimeType.startsWith("video/"));
+  return video ? [video] : matched.slice(0, 4);
 }
 
-async function fillXSegment(ctx: {
-  doc: Document;
-  seg: AdapterThreadSegment;
-  idx: number;
-  assets: readonly AdapterAssetBlob[];
-  report: AdapterProgressReporter;
-  filled: string[];
-  missing: string[];
-}): Promise<boolean> {
-  if (ctx.idx > 0) {
-    const opened = await openNextXThreadSlot(ctx.doc, ctx.idx);
-    if (!opened) {
-      ctx.missing.push(`thread_${ctx.idx + 1}`);
+async function applySchedule(ctx: AdapterRunContext, epochMs: number): Promise<FieldDiagnostic> {
+  const s = toBeijingTime(epochMs);
+  const clicked = await ctx.driver.evaluate<boolean>(
+    ctx.tabId,
+    `(() => { const b = document.querySelector('[data-testid=scheduleOption]'); if (!b) return false; b.click(); return true; })()`,
+  );
+  if (
+    !clicked ||
+    !(await ctx.driver.waitFor(ctx.tabId, `document.querySelectorAll('[role=dialog] select').length >= 5`, {
+      timeoutMs: 12_000,
+    }))
+  ) {
+    return fieldMissing("schedule", "X schedule dialog did not open");
+  }
+  await sleep(450);
+  const want = [s.m, s.d, s.y, s.hh, s.mm].map(String);
+  await ctx.driver.evaluate(
+    ctx.tabId,
+    `(() => {
+      const vals = ${JSON.stringify(want)};
+      const selects = [...document.querySelectorAll('[role=dialog] select')].slice(0, 5);
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+      selects.forEach((el, i) => {
+        setter.call(el, vals[i]);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      return true;
+    })()`,
+  );
+  const actual = await ctx.driver.evaluate<string>(
+    ctx.tabId,
+    `[...document.querySelectorAll('[role=dialog] select')].slice(0, 5).map((s) => Number(s.value)).join(',')`,
+  );
+  const expectedNums = [s.m, s.d, s.y, s.hh, s.mm].join(",");
+  if (actual !== expectedNums) return fieldMismatch("schedule", expectedNums, actual || "unset");
+  await sleep(400);
+  await ctx.driver.evaluate(
+    ctx.tabId,
+    `document.querySelector('[data-testid=scheduledConfirmationPrimaryAction]')?.click()`,
+  );
+  await sleep(1_200);
+  const label = await ctx.driver.evaluate<string>(
+    ctx.tabId,
+    `([...document.querySelectorAll('*')].find((e) => e.childElementCount === 0 && /Will send on/.test(e.textContent))?.textContent || '').trim()`,
+  );
+  return label ? fieldOk("schedule", label) : fieldMismatch("schedule", s.text, "not confirmed");
+}
+
+async function fillSingleThreadItem(
+  ctx: AdapterRunContext,
+  seg: { text: string; assetIds: readonly string[] },
+  idx: number,
+  results: FieldDiagnostic[],
+): Promise<boolean> {
+  if (idx > 0) {
+    const addBtn = qAny([
+      '[data-testid="addButton"]',
+      'button[aria-label="Add another post"]',
+      'button[aria-label="Add post"]',
+      'button[aria-label="添加另一条帖子"]',
+    ]);
+    if (!(await ctx.driver.click(ctx.tabId, addBtn))) {
+      results.push(fieldMissing(`thread_${idx + 1}`, "Add post button not found"));
       return false;
     }
-  } else {
-    await waitForAnySelector<HTMLElement>(
-      ctx.doc,
-      [
-        "[role='dialog'] textarea",
-        "textarea[placeholder*='happening']",
-        "[data-testid='tweetTextarea_0'][contenteditable='true']",
-        "[data-testid='tweetTextarea_0']",
-      ],
-      10_000,
-    );
+    if (!(await ctx.driver.waitFor(ctx.tabId, `!!(${editorExprAt(idx)})`, { timeoutMs: 8_000 }))) {
+      results.push(fieldMissing(`thread_${idx + 1}`, "Next thread composer did not open"));
+      return false;
+    }
   }
-  const editor = findComposerEditorAt(ctx.doc, ctx.idx);
-  const fieldName = ctx.idx === 0 ? "post" : `thread_${ctx.idx + 1}`;
-  let ok = false;
-  if (editor instanceof HTMLTextAreaElement) {
-    ok = setControlledInputValue(editor, ctx.seg.text);
-  } else if (editor) {
-    ok = await pasteRichContent(ctx.doc, editor, "", ctx.seg.text);
+  results.push(
+    await fillProseText(ctx, {
+      field: idx === 0 ? "post" : `thread_${idx + 1}`,
+      elemExpr: editorExprAt(idx),
+      text: seg.text,
+    }),
+  );
+  const segAssets = pickSegmentAssets(ctx.job.assets, seg.assetIds, idx);
+  const paths = segAssets.map((a) => a.localPath).filter(Boolean);
+  if (paths.length > 0) {
+    const fileInputExpr = `(() => {
+      const scope = document.querySelector('[role=dialog]') || document;
+      const all = [...scope.querySelectorAll('input[data-testid="fileInput"], input[type=file]')];
+      return all[${idx}] || all.at(-1) || null;
+    })()`;
+    await ctx.driver.setFiles(ctx.tabId, fileInputExpr, paths);
+    results.push(fieldOk(idx === 0 ? "media" : `media_${idx + 1}`, `${paths.length} file(s)`));
+    await sleep(segAssets[0]!.mimeType.startsWith("video/") ? 2_500 : 700);
   }
-  recordFillResult(ok, fieldName, ctx.filled, ctx.missing);
-  await attachXSegmentAssets(ctx);
   return true;
 }
 
-export const xAdapter: PlatformDomAdapter = {
-  platformId: "x",
+export const xAdapter: PlatformAdapterV2 = {
+  id: "x",
   displayName: "X",
-  loginUrlHints: ["/i/flow/login", "/login"],
-  loginSelectors: ["input[autocomplete='username']", "[data-testid='LoginForm_Login_Button']"],
-  publishButtonSelectors: ["[data-testid='tweetButton']", "[data-testid='tweetButtonInline']"],
-  async fill(doc, payload, assets, report) {
-    const filled: string[] = [];
-    const missing: string[] = [];
+  composeUrl: (job) => (isArticleMode(job) ? "https://x.com/compose/articles" : "https://x.com/compose/post"),
+  loginCheck: {
+    urlPatterns: [/\/i\/flow\/login/iu, /\/i\/jf\/onboarding/iu, /mode=login/iu, /\/login/iu],
+    domExpr: `!!document.querySelector('input[autocomplete="username"], [data-testid="LoginForm_Login_Button"]')`,
+  },
+  readyExpr: (job) =>
+    isArticleMode(job) ? `!!document.querySelector('[data-testid="composer"]')` : `!!(${editorExprAt(0)})`,
+  async fillFields(ctx) {
+    if (isArticleMode(ctx.job)) return fillXArticle(ctx);
+    const results: FieldDiagnostic[] = [];
+    const { payload } = ctx.job;
     const segments =
       payload.threadItems.length > 0
         ? payload.threadItems
         : [{ id: "single", text: payload.plainText, assetIds: payload.assetIds }];
 
-    await report(
-      "filling_content",
-      `Filling X composer (${segments.length} post${segments.length > 1 ? "s" : ""})…`,
-    );
-
-    await segments.reduce<Promise<boolean>>(
-      (chain, seg, idx) =>
-        chain.then((ok) => (ok ? fillXSegment({ doc, seg, idx, assets, report, filled, missing }) : false)),
-      Promise.resolve(true),
-    );
-
-    const labels = segments.length > 1 ? ["Post all", "全部发布", "Post", "发布"] : ["Post", "发布"];
-    highlightButtonBySelectorOrText(doc, this.publishButtonSelectors, labels);
-    return buildAdapterOutcome(filled, missing, this.displayName);
+    let stopped = false;
+    await runSequential(segments, async (seg, idx) => {
+      if (stopped) return;
+      if (!(await fillSingleThreadItem(ctx, seg, idx, results))) stopped = true;
+    });
+    if (payload.scheduledAt && segments.length === 1) {
+      results.push(await applySchedule(ctx, payload.scheduledAt));
+    }
+    return results;
   },
+  uploadDoneExpr: `!/Uploading \\(\\d+%\\)/.test(document.body.innerText)`,
+  publishButtonExpr: `document.querySelector('[data-testid="tweetButton"], [data-testid="tweetButtonInline"]') || [...document.querySelectorAll('[role=dialog] button')].filter((b) => !b.getAttribute('aria-label') && /^(Post|Schedule|发布)/.test(b.innerText.trim())).pop() || null`,
 };

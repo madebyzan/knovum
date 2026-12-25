@@ -28,54 +28,54 @@ export const VISUAL_CARD_DIMENSIONS: Record<VisualCardAspectId, { width: number;
 export const VISUAL_CARD_TEMPLATES: readonly VisualCardTemplate[] = [
   {
     id: "minimal-paper",
-    bgTop: "#F8F7F4",
-    bgBottom: "#EFECE6",
-    cardBg: "#FFFFFF",
-    titleColor: "#1F2024",
-    bodyColor: "#3A3C42",
-    mutedColor: "#757882",
-    accentColor: "#2563EB",
-    accentSoft: "#EDF3FE",
-    borderColor: "#E4E1DA",
+    bgTop: "#F6F1E7",
+    bgBottom: "#ECE4D5",
+    cardBg: "#FAF7F1",
+    titleColor: "#1A1816",
+    bodyColor: "#3D3832",
+    mutedColor: "#8A8176",
+    accentColor: "#C84B31",
+    accentSoft: "rgba(200, 75, 49, 0.10)",
+    borderColor: "#DDD3C2",
     showGrid: false,
   },
   {
     id: "editorial-bold",
-    bgTop: "#FFF7ED",
-    bgBottom: "#FFEDD5",
+    bgTop: "#FBF7F0",
+    bgBottom: "#F4ECE0",
     cardBg: "#FFFFFF",
-    titleColor: "#1C1917",
-    bodyColor: "#44403C",
-    mutedColor: "#78716C",
-    accentColor: "#EA580C",
-    accentSoft: "#FFF1E6",
-    borderColor: "#FED7AA",
+    titleColor: "#121212",
+    bodyColor: "#33302C",
+    mutedColor: "#78716A",
+    accentColor: "#D64527",
+    accentSoft: "rgba(214, 69, 39, 0.12)",
+    borderColor: "#E5D8C5",
     showGrid: false,
   },
   {
     id: "knowledge-grid",
-    bgTop: "#F4F7FB",
-    bgBottom: "#EBF1F9",
-    cardBg: "#FFFFFF",
-    titleColor: "#0F172A",
-    bodyColor: "#334155",
-    mutedColor: "#64748B",
-    accentColor: "#0F766E",
-    accentSoft: "#CCFBF1",
-    borderColor: "#CBD5E1",
+    bgTop: "#F3F7F5",
+    bgBottom: "#EAF2EE",
+    cardBg: "rgba(255, 255, 255, 0.88)",
+    titleColor: "#102A23",
+    bodyColor: "#2C4A42",
+    mutedColor: "#638077",
+    accentColor: "#156F5B",
+    accentSoft: "rgba(21, 111, 91, 0.12)",
+    borderColor: "#C8DBD3",
     showGrid: true,
   },
   {
     id: "dark-slate",
-    bgTop: "#111318",
-    bgBottom: "#1B1F2A",
-    cardBg: "#1F2430",
+    bgTop: "#090B10",
+    bgBottom: "#121726",
+    cardBg: "rgba(255, 255, 255, 0.048)",
     titleColor: "#F8FAFC",
     bodyColor: "#CBD5E1",
-    mutedColor: "#94A3B8",
-    accentColor: "#60A5FA",
-    accentSoft: "#1E3A5F",
-    borderColor: "#334155",
+    mutedColor: "#7C8BA1",
+    accentColor: "#818CF8",
+    accentSoft: "rgba(129, 140, 248, 0.16)",
+    borderColor: "rgba(255, 255, 255, 0.11)",
     showGrid: true,
   },
 ];
@@ -92,13 +92,15 @@ function extractCleanBullets(rawBlock: string, maxItems: number): string[] {
     .slice(0, maxItems);
 }
 
+const SECTION_SPLIT_RE = /^(?:##\s+|(?=[一二三四五六七八九十]+、))/gmu;
+
 export function buildInitialCardSlides(
   title: string,
   markdown: string,
   attribution: string,
 ): ParsedCardSlideDraft[] {
   const sections = markdown
-    .split(/^##\s+/gmu)
+    .split(SECTION_SPLIT_RE)
     .map((block) => block.trim())
     .filter(Boolean);
 

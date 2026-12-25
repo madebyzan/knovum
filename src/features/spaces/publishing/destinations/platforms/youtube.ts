@@ -7,6 +7,7 @@ export const youtubeSpec = defineDestinationSpec({
   richFormat: "plain_text",
   supportsTitle: true,
   supportsVideo: true,
+  scheduleConstraint: { minAheadMinutes: 15, maxAheadDays: 365 },
   maxTitleChars: 100,
   maxBodyChars: 5_000,
   maxTags: 15,

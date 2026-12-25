@@ -158,6 +158,20 @@ export function usePublishWorkbench(options: {
     activePlatform.value = platformId;
   }
 
+  function setActiveSchedule(epochMs: number | null) {
+    activeDraft.value.scheduledAt = epochMs;
+    activeDraft.value.userEdited = true;
+  }
+
+  function applyScheduleToSupportedPlatforms(epochMs: number | null) {
+    for (const id of selectedPlatforms.value) {
+      if (!getPlatformSpec(id).scheduleConstraint) continue;
+      const d = ensureDraft(id);
+      d.scheduledAt = epochMs;
+      d.userEdited = true;
+    }
+  }
+
   function autoSplitActiveThread() {
     const draft = activeDraft.value;
     draft.threadItems = splitIntoThreadSegments(draft.bodyMarkdown || draft.title);
@@ -243,6 +257,8 @@ export function usePublishWorkbench(options: {
     generateForAllSelected: () => generation.generateForPlatforms(selectedPlatforms.value),
     cancelGeneration: generation.cancelGeneration,
     autoSplitActiveThread,
+    setActiveSchedule,
+    applyScheduleToSupportedPlatforms,
     pickLocalMediaFiles,
     removeDraftAsset,
     initCardSlidesForActiveDraft,

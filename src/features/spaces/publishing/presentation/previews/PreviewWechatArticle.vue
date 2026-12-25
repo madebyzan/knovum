@@ -28,7 +28,9 @@ const hasBody = computed(
 
 <template>
   <PreviewPhoneChrome v-if="viewportMode === 'mobile'" width-class="w-[368px]">
-    <div class="flex h-10 shrink-0 items-center justify-between border-b border-stroke-divider bg-surface-raised px-3.5 text-fg-primary">
+    <div
+      class="flex h-10 shrink-0 items-center justify-between border-b border-stroke-divider bg-surface-raised px-3.5 text-fg-primary"
+    >
       <ChevronLeft class="size-4.5" :stroke-width="1.8" />
       <span class="truncate text-caption font-medium">
         {{ t("spaces.publishing.preview.wechatAccount") }}
@@ -36,7 +38,9 @@ const hasBody = computed(
       <MoreHorizontal class="size-4.5" :stroke-width="1.8" />
     </div>
 
-    <div class="min-h-0 flex-1 overflow-y-auto bg-surface-raised px-5 py-6 text-fg-primary">
+    <div
+      class="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto bg-surface-raised px-5 py-6 text-fg-primary [&::-webkit-scrollbar]:hidden"
+    >
       <h1 class="text-[21px] leading-[1.36] font-semibold tracking-tight text-fg-primary">
         {{ payload.title || t("spaces.publishing.composer.titlePlaceholder") }}
       </h1>
@@ -75,7 +79,10 @@ const hasBody = computed(
         </p>
       </div>
 
-      <div v-if="payload.tags.length > 0" class="mt-6 flex flex-wrap gap-1.5 border-t border-stroke-divider pt-3.5">
+      <div
+        v-if="payload.tags.length > 0"
+        class="mt-6 flex flex-wrap gap-1.5 border-t border-stroke-divider pt-3.5"
+      >
         <span
           v-for="tag in payload.tags"
           :key="tag"
@@ -86,8 +93,12 @@ const hasBody = computed(
       </div>
     </div>
 
-    <div class="flex h-12 shrink-0 items-center justify-between border-t border-stroke-divider bg-surface-raised px-4 text-fg-secondary">
-      <div class="flex h-7 items-center rounded-full border border-stroke-divider bg-surface-muted px-3 text-[12px] text-fg-tertiary">
+    <div
+      class="flex h-12 shrink-0 items-center justify-between border-t border-stroke-divider bg-surface-raised px-4 text-fg-secondary"
+    >
+      <div
+        class="flex h-7 items-center rounded-full border border-stroke-divider bg-surface-muted px-3 text-[12px] text-fg-tertiary"
+      >
         {{ t("spaces.publishing.preview.writeComment") }}
       </div>
       <div class="flex items-center gap-4">
@@ -148,7 +159,7 @@ const hasBody = computed(
 
     <p
       v-if="payload.digest"
-      class="mt-6 border-l-2 border-stroke-divider pl-4 text-body-sm leading-[1.75] text-fg-secondary"
+      class="text-body-sm mt-6 border-l-2 border-stroke-divider pl-4 leading-[1.75] text-fg-secondary"
     >
       {{ payload.digest }}
     </p>

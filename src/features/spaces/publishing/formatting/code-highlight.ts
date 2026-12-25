@@ -103,52 +103,40 @@ function span(color: string, text: string, italic = false): string {
   return `<span style="${style}">${escapeCodeHtml(text)}</span>`;
 }
 
-export function highlightCodeInline(code: string): string {
+function formatCodeToken(match: RegExpMatchArray): string {
+  const [full, comment, str, num, fnName, typeName, ident] = match;
+  if (comment) return span(TOKEN_COLORS.comment, comment, true);
+  if (str) return span(TOKEN_COLORS.string, str);
+  if (num) return span(TOKEN_COLORS.number, num);
+  if (fnName) {
+    return span(KEYWORDS.has(fnName) ? TOKEN_COLORS.keyword : TOKEN_COLORS.func, fnName);
+  }
+  if (typeName) {
+    return span(KEYWORDS.has(typeName) ? TOKEN_COLORS.keyword : TOKEN_COLORS.type, typeName);
+  }
+  if (ident) return KEYWORDS.has(ident) ? span(TOKEN_COLORS.keyword, ident) : escapeCodeHtml(ident);
+  return escapeCodeHtml(full);
+}
+
+function highlightCodeInline(code: string): string {
   let result = "";
   let lastIndex = 0;
 
   for (const match of code.matchAll(TOKEN_PATTERN)) {
     const start = match.index ?? 0;
     if (start > lastIndex) result += escapeCodeHtml(code.slice(lastIndex, start));
-
-    const [full, comment, str, num, fnName, typeName, ident] = match;
-    if (comment) {
-      result += span(TOKEN_COLORS.comment, comment, true);
-    } else if (str) {
-      result += span(TOKEN_COLORS.string, str);
-    } else if (num) {
-      result += span(TOKEN_COLORS.number, num);
-    } else if (fnName) {
-      result += KEYWORDS.has(fnName)
-        ? span(TOKEN_COLORS.keyword, fnName)
-        : span(TOKEN_COLORS.func, fnName);
-    } else if (typeName) {
-      result += KEYWORDS.has(typeName)
-        ? span(TOKEN_COLORS.keyword, typeName)
-        : span(TOKEN_COLORS.type, typeName);
-    } else if (ident) {
-      result += KEYWORDS.has(ident) ? span(TOKEN_COLORS.keyword, ident) : escapeCodeHtml(ident);
-    } else {
-      result += escapeCodeHtml(full);
-    }
-
-    lastIndex = start + full.length;
+    result += formatCodeToken(match);
+    lastIndex = start + match[0].length;
   }
 
   if (lastIndex < code.length) result += escapeCodeHtml(code.slice(lastIndex));
   return result;
 }
 
-export function renderCodeWindowHtml(
-  code: string,
-  lang: string,
-  theme: RichArticleTheme,
-): string {
+export function renderCodeWindowHtml(code: string, lang: string, theme: RichArticleTheme): string {
   const trimmed = code.replace(/\n$/u, "");
   const cleanLang = (lang.trim().split(/\s+/u)[0] ?? "").toLowerCase();
-  const langHeader = cleanLang
-    ? `<p style="${theme.codeLangStyle}">${escapeCodeHtml(cleanLang)}</p>`
-    : "";
+  const langHeader = cleanLang ? `<p style="${theme.codeLangStyle}">${escapeCodeHtml(cleanLang)}</p>` : "";
   const highlighted = highlightCodeInline(trimmed);
   return (
     `<section style="${theme.codeWindowStyle}">` +

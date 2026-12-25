@@ -1,8 +1,6 @@
 {
   "actionLabel": "게시",
-  "title": "소셜 퍼블리싱 스튜디오",
   "tabs": {
-    "studio": "편집기",
     "history": "게시 기록",
     "edit": "Edit",
     "preview": "Preview"
@@ -20,12 +18,6 @@
     "linkedEvidence": "연결된 근거",
     "relatedNodes": "연결 노드 추가"
   },
-  "destinations": {
-    "title": "게시 플랫폼",
-    "china": "중국 플랫폼",
-    "international": "글로벌 플랫폼",
-    "addPlatform": "플랫폼 추가"
-  },
   "platforms": {
     "wechatOfficial": "WeChat Official",
     "xiaohongshu": "Xiaohongshu",
@@ -37,10 +29,10 @@
     "reddit": "Reddit",
     "youtube": "YouTube",
     "title": "Platforms",
-    "china": "China",
-    "international": "International",
-    "add": "Add or manage platforms",
-    "manage": "Manage platforms"
+    "bilibili": "Bilibili",
+    "douyin": "Douyin",
+    "wechatChannels": "WeChat 채널",
+    "instagram": "Instagram"
   },
   "ai": {
     "tone": "어조",
@@ -51,7 +43,6 @@
     "instructionPlaceholder": "Extra guidance (e.g. start with a contrarian hook)",
     "generateCurrent": "AI 초안 작성",
     "generateAll": "전체 작성 ({count})",
-    "generating": "플랫폼 맞춤 초안 작성 중…",
     "tones": {
       "insightful": "Insightful",
       "conversational": "Conversational",
@@ -66,15 +57,9 @@
     }
   },
   "composer": {
-    "titleLabel": "제목",
     "titlePlaceholder": "Enter a clear, platform-appropriate title",
-    "subredditLabel": "Subreddit (optional)",
-    "digestLabel": "요약",
     "digestPlaceholder": "Short 1–2 sentence abstract",
-    "bodyLabel": "본문",
     "bodyPlaceholder": "Write or generate your platform-ready content…",
-    "tagsLabel": "태그",
-    "tagPlaceholder": "Type a tag and press Enter",
     "citationsHeading": "참고 출처",
     "proseTab": "Post",
     "cardsTab": "Visual Cards",
@@ -83,35 +68,13 @@
     "tagsPlaceholder": "Type a tag and press Enter",
     "linkedinFoldHint": "Posts over 210 chars fold behind \"see more\" in feed",
     "format": {
-      "heading": "Heading 2",
-      "headingPlaceholder": "Section heading",
-      "bold": "Bold",
-      "boldPlaceholder": "bold text",
-      "italic": "Italic",
-      "italicPlaceholder": "italic text",
-      "quote": "Quote",
-      "quotePlaceholder": "Quoted insight",
-      "code": "Code block",
-      "codePlaceholder": "code snippet",
-      "list": "Bullet list",
-      "listPlaceholder": "List item"
-    },
-    "themes": {
-      "editorialMinimal": "Editorial",
-      "techIndigo": "Tech Indigo",
-      "warmPaper": "Warm Paper",
-      "graphiteMono": "Graphite"
+      "boldPlaceholder": "bold text"
     }
   },
   "cards": {
     "title": "Visual Knowledge Cards",
-    "template": "Card Style",
     "aspect": "Aspect Ratio",
     "addSlide": "Add card",
-    "rendering": "Rendering…",
-    "renderAndStage": "Render PNGs",
-    "coverSlide": "Cover Card",
-    "newSlideHeading": "Key Point",
     "headingPlaceholder": "Card headline",
     "bulletsPlaceholder": "One bullet point per line",
     "stagedReady": "{count} PNG card(s) rendered and ready to upload",
@@ -119,11 +82,7 @@
       "minimalPaper": "Minimal Paper",
       "editorialBold": "Editorial Bold",
       "knowledgeGrid": "Knowledge Grid",
-      "darkSlate": "Dark Slate",
-      "minimalEditorial": "Editorial",
-      "warmNote": "Warm Note",
-      "darkTech": "Dark Tech",
-      "magazineBold": "Magazine"
+      "darkSlate": "Dark Slate"
     },
     "autoBuild": "Auto-build from body",
     "emptyHint": "Generate crisp 3:4 knowledge cards and export as PNGs",
@@ -139,24 +98,13 @@
     "title": "Thread Posts",
     "autoSplit": "Auto-split",
     "addPost": "Add post",
-    "placeholder": "Write this post in the thread…",
     "posts": "posts",
     "segmentPlaceholder": "Write this post..."
   },
   "constraints": {
-    "emptyContent": "Post content cannot be empty.",
-    "titleTooLong": "Title exceeds the platform limit ({actual}/{max} characters).",
-    "bodyTooLong": "Body exceeds the platform limit ({actual}/{max}).",
-    "threadSegmentTooLong": "Post #{index} exceeds the limit ({actual}/{max}).",
-    "tooManyTags": "Too many tags ({actual}/{max} recommended).",
-    "tooManyImages": "Too many images attached ({actual}/{max}).",
-    "imageTooLarge": "Image {name} exceeds the {maxMb} MB limit.",
-    "imageAspectMismatch": "Image {name} does not match recommended aspect ratios ({recommended}).",
-    "xiaohongshuNeedsImage": "Xiaohongshu requires at least one image or rendered card.",
-    "unsupportedTableFormatting": "Markdown tables may not render cleanly on this platform."
+    "emptyContent": "Post content cannot be empty."
   },
   "preview": {
-    "title": "플랫폼 미리보기",
     "livePreview": "Live preview",
     "downloadPng": "Download PNG",
     "wechatAccount": "Knovum",
@@ -187,41 +135,35 @@
     "youtubeChannel": "Knowledge Channel",
     "desktop": "Desktop",
     "mobile": "Mobile",
-    "original": "Original"
+    "original": "Original",
+    "notePreview": "노트 미리보기",
+    "coverPreview": "커버 미리보기",
+    "discover": "발견",
+    "nearby": "주변",
+    "recommended": "추천",
+    "live": "라이브",
+    "shortDrama": "쇼츠",
+    "travel": "여행",
+    "home": "홈",
+    "market": "마켓",
+    "messages": "메시지",
+    "me": "나",
+    "coin": "코인"
   },
   "actions": {
-    "copyFormatted": "서식 복사",
     "exportBundle": "번들 내보내기"
   },
   "delivery": {
-    "channelLabel": "전달 방식",
-    "companionConnected": "브라우저 연결됨",
-    "companionPairCta": "브라우저 페어링",
-    "dispatching": "브라우저로 전송 중…",
     "dispatchAction": "Open & Prefill · {platform}",
-    "humanFinalStepHint": "Knovum은 게시 버튼을 자동으로 누르지 않습니다. 확인 후 직접 게시하세요.",
     "channels": {
-      "browserExtension": "My Browser (Companion Extension)",
-      "browserExtensionDesc": "Opens logged-in tabs in your own Chrome/Edge and prefills everything",
-      "builtinBrowser": "오른쪽 내장 브라우저",
-      "builtinBrowserDesc": "Knovum 오른쪽 패널에서 로그인 유지 상태로 열어 자동 입력",
-      "clipboardAndOpen": "Copy Formatted & Open URL",
-      "clipboardAndOpenDesc": "Copies formatted HTML/text to clipboard and opens the compose page",
-      "inAppBrowser": "Side Browser",
-      "chromeExtension": "Chrome Extension",
-      "clipboardHandoff": "Copy & Open Web"
+      "browserExtension": "현재 Chrome (확장 프로그램)",
+      "managedChrome": "전용 Chrome (확장 불필요)"
     },
-    "fallbackClipboardAction": "Copy & Open · {platform}",
-    "companionFallbackHint": "미연결 · 복사 후 열기",
-    "channel": "Delivery",
-    "openInApp": "Open & Prefill · {platform}",
-    "sendToExtension": "Send to Extension · {platform}",
-    "copyAndOpen": "Copy & Open · {platform}",
+    "channel": "자동 입력 방식",
     "copyFormatted": "Copy formatted",
     "copied": "Copied formatted content",
-    "openMediaFolder": "Open media folder",
-    "dispatched": "Draft ready for publishing",
-    "humanInLoopHint": "Knovum never clicks publish for you — review and publish directly."
+    "managedChromeLogin": "전용 Chrome에서 로그인",
+    "scheduleAction": "예약 발행 · {platform}"
   },
   "statuses": {
     "draft": "Draft",
@@ -232,13 +174,15 @@
     "uploadingAssets": "Uploading images",
     "readyToPublish": "Ready — click Publish",
     "published": "Published",
-    "fallbackCopied": "Copied to clipboard",
     "failed": "Failed",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "preflight": "로그인 및 편집기 확인 중",
+    "awaitingUpload": "동영상 업로드 중",
+    "verifying": "입력 필드 검증 중",
+    "partialFilled": "일부 항목 확인 필요",
+    "scheduled": "예약됨"
   },
   "history": {
-    "title": "게시 기록 및 출처",
-    "description": "Every published draft retains links back to its Knovum source nodes.",
     "empty": "이 스페이스에 아직 게시 기록이 없습니다.",
     "openPost": "게시물 열기",
     "urlPlaceholder": "Paste published post URL (optional)",
@@ -247,9 +191,7 @@
   "toasts": {
     "copied": "서식이 적용된 콘텐츠를 복사했습니다",
     "bundleExported": "게시 번들을 내보냈습니다",
-    "dispatched": "Opened {platform} — review and click Publish",
-    "markedPublished": "게시 완료로 표시했습니다",
-    "dispatchedFallback": "Copied & opened {platform} — paste and publish"
+    "dispatched": "Opened {platform} — review and click Publish"
   },
   "media": {
     "addMedia": "사진 / 동영상 추가",
@@ -262,29 +204,12 @@
     "recommendedRatio": "Recommended {ratios}"
   },
   "browser": {
-    "tabTitle": "브라우저",
     "newTab": "새 탭",
     "forward": "앞으로",
     "reload": "새로고침",
     "urlPlaceholder": "검색 또는 URL 입력",
     "openPlatform": "플랫폼 열기",
-    "fillDraft": "초안 채우기",
-    "filledToast": "내용을 입력했습니다 — 확인 후 게시를 클릭하세요",
-    "openExternal": "외부 브라우저에서 열기",
-    "openAndFillAction": "Side Browser · {platform}",
-    "toggle": "Built-in side browser",
-    "refilled": "Refilled active draft into browser"
-  },
-  "themes": {
-    "label": "Article theme",
-    "editorialClean": "Editorial",
-    "editorialCleanHint": "Sans-serif · Clean editorial blue",
-    "techIndigo": "Tech Indigo",
-    "techIndigoHint": "Engineering · Deep indigo",
-    "warmPaper": "Warm Paper",
-    "warmPaperHint": "Warm serif · Paper amber",
-    "graphiteMono": "Graphite",
-    "graphiteMonoHint": "Minimal · Graphite monochrome"
+    "openExternal": "외부 브라우저에서 열기"
   },
   "validation": {
     "title": "Platform checks",
@@ -301,6 +226,98 @@
     "imageTooLarge": "\"{name}\" exceeds {maxMb}MB limit",
     "imageAspectMismatch": "\"{name}\" recommended ratio: {recommended}",
     "xiaohongshuNeedsImage": "Xiaohongshu notes require at least 1 image or card",
-    "unsupportedTableFormatting": "Markdown tables are not supported here; use bullet points"
+    "unsupportedTableFormatting": "Markdown tables are not supported here; use bullet points",
+    "videoNeedsFaststart": "\"{name}\" 파일이 faststart MP4가 아닙니다 (-movflags +faststart 권장)",
+    "scheduleNotSupported": "이 플랫폼은 기본 예약 발행을 지원하지 않아 초안 또는 즉시 발행 모드로 입력됩니다",
+    "scheduleXThreadUnsupported": "X는 단일 게시물만 예약을 지원합니다. 예약을 해제하거나 하나로 합쳐 주세요",
+    "scheduleTooSoon": "예약 시간은 최소 {minutes}분 이후여야 합니다",
+    "scheduleTooFar": "예약 시간은 {days}일 이내여야 합니다"
+  },
+  "schedule": {
+    "title": "예약 발행",
+    "button": "예약",
+    "clear": "해제",
+    "unsupportedHint": "이 플랫폼은 기본 예약 발행을 지원하지 않습니다. 초안 또는 즉시 발행용으로 자동 입력됩니다.",
+    "inHours": "{hours}시간 후",
+    "tonight20": "오늘 20:00",
+    "tomorrow09": "내일 09:00",
+    "customTime": "직접 설정",
+    "windowHint": "예약 가능 범위: {minutes}분 후 ~ {days}일 이내",
+    "applyToSupported": "예약 가능한 선택한 플랫폼 전체에 적용"
+  },
+  "document": {
+    "title": "발행 기록",
+    "publishAction": "SNS에 발행",
+    "openCenter": "발행 센터 열기"
+  },
+  "center": {
+    "title": "발행 센터",
+    "description": "멀티 플랫폼 배포, 예약 및 크리에이터 스튜디오 지표를 한눈에 관리하고 지식 노드와 연결합니다.",
+    "scope": {
+      "allSpaces": "전체 스페이스",
+      "currentSpace": "현재 스페이스"
+    },
+    "kpi": {
+      "published": "발행됨",
+      "pendingInline": "대기 {count}",
+      "scheduled": "예약 대기",
+      "views": "누적 조회수",
+      "engagement": "누적 반응",
+      "engagementBreakdown": "좋아요 {likes} · 댓글 {comments} · 저장 {favorites}"
+    },
+    "filters": {
+      "all": "전체",
+      "pending": "대기 중",
+      "allPlatforms": "전체 플랫폼"
+    },
+    "views": {
+      "byContent": "노트별",
+      "timeline": "시간순"
+    },
+    "searchPlaceholder": "제목 또는 원본 노트 검색…",
+    "emptyHint": "캔버스에서 노드를 선택하거나 문서 메뉴에서 발행을 누르면 기록이 여기에 모입니다.",
+    "sourceDrift": "원본 노트 수정됨",
+    "sourceDriftHint": "발행 이후 원본 지식 노드가 수정되었습니다.",
+    "groupPlatformCount": "{count}개 플랫폼",
+    "groupViews": "조회 {count}",
+    "groupEngagement": "반응 {count}",
+    "linkCopied": "게시물 링크를 복사했습니다",
+    "statusUpdated": "발행 상태를 업데이트했습니다",
+    "metrics": {
+      "views": "조회",
+      "likes": "좋아요",
+      "comments": "댓글",
+      "favorites": "저장",
+      "shares": "공유",
+      "notSynced": "미동기화"
+    },
+    "actions": {
+      "publishMore": "추가 발행",
+      "syncRecord": "지표 동기화",
+      "editLinkAndStatus": "링크 및 상태 편집",
+      "copyLink": "게시물 링크 복사",
+      "viewDiagnostics": "진단 및 스크린샷 보기"
+    },
+    "sync": {
+      "action": "지표 및 링크 동기화",
+      "started": "크리에이터 스튜디오에서 {count}건의 기록을 동기화합니다",
+      "nothingToSync": "동기화할 발행 기록이 없습니다",
+      "summary": "{updated}건 동기화 완료, 링크 {urls}건 자동 보완",
+      "outcomeSynced": "{count}건 동기화",
+      "outcomeNotLoggedIn": "로그인 필요",
+      "outcomeUnsupported": "미지원",
+      "outcomeNoMatches": "일치 항목 없음"
+    },
+    "diagnostics": {
+      "title": "자동 입력 진단 및 스크린샷",
+      "screenshot": "확인 스크린샷",
+      "empty": "기록된 진단 정보나 스크린샷이 없습니다."
+    },
+    "confirmDialog": {
+      "title": "발행 상태 및 링크 업데이트",
+      "statusLabel": "상태",
+      "urlLabel": "게시물 URL",
+      "urlHint": "비워 두어도 됩니다. 이후 지표 동기화 시 자동으로 채워집니다."
+    }
   }
 }

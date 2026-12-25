@@ -1278,3 +1278,76 @@ async fn upgrading_adds_social_publishing_history_tables() {
     .await
     .expect("insert publish record after upgrade");
 }
+
+#[tokio::test]
+async fn upgrading_adds_social_publishing_v2_diagnostic_columns() {
+    let pool = shipped(20).await;
+    sqlx::query(
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s','space','S',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .expect("space");
+    sqlx::query(
+        "INSERT INTO spaces_publish_records(id,space_id,platform_id,delivery_channel,status,payload_json,created_at,updated_at)
+         VALUES('p-v1','s','xiaohongshu','browser_extension','ready_to_publish','{}',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .expect("v1 row");
+
+    crate::spaces::db::migrate(&pool).await.expect("upgrade");
+    assert_eq!(schema(&pool).await, schema(&migrated().await).await);
+
+    let (diag, hash): (String, String) = sqlx::query_as(
+        "SELECT diagnostics_json, content_hash FROM spaces_publish_records WHERE id = 'p-v1'",
+    )
+    .fetch_one(&pool)
+    .await
+    .expect("v2 columns");
+    assert_eq!(diag, "[]");
+    assert_eq!(hash, "");
+}
+
+#[tokio::test]
+async fn upgrading_adds_social_publishing_v3_metrics_and_drift_columns() {
+    let pool = shipped(21).await;
+    sqlx::query(
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s','space','S',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .expect("space");
+    sqlx::query(
+        "INSERT INTO spaces_publish_records(id,space_id,platform_id,delivery_channel,status,payload_json,created_at,updated_at)
+         VALUES('p-v2','s','juejin','browser_extension','published','{}',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .expect("v2 row");
+    sqlx::query(
+        "INSERT INTO spaces_publish_record_sources(record_id,node_id,sort_order,source_kind,source_title)
+         VALUES('p-v2','n1',0,'markdown','Note')",
+    )
+    .execute(&pool)
+    .await
+    .expect("v2 source row");
+
+    crate::spaces::db::migrate(&pool).await.expect("upgrade");
+    assert_eq!(schema(&pool).await, schema(&migrated().await).await);
+
+    sqlx::query(
+        "INSERT INTO spaces_publish_metrics_daily(record_id,day,views,likes,collected_at)
+         VALUES('p-v2','2026-12-26',100,12,1000)",
+    )
+    .execute(&pool)
+    .await
+    .expect("v3 metrics daily row");
+    let source_updated: Option<i64> = sqlx::query_scalar(
+        "SELECT source_updated_at FROM spaces_publish_record_sources WHERE record_id = 'p-v2'",
+    )
+    .fetch_one(&pool)
+    .await
+    .expect("v3 source_updated_at column");
+    assert!(source_updated.is_none());
+}

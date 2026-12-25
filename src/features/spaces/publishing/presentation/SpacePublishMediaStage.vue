@@ -100,7 +100,7 @@ function formatSizeMb(bytes: number): string {
       </button>
     </div>
 
-    <div v-if="imageAssets.length > 0" class="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none">
+    <div v-if="imageAssets.length > 0" class="scrollbar-none flex items-center gap-2 overflow-x-auto pb-0.5">
       <div
         v-for="img in imageAssets"
         :key="img.assetId"

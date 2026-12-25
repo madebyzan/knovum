@@ -1,6 +1,6 @@
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 
-export interface PlatformBrandSvgLayer {
+interface PlatformBrandSvgLayer {
   readonly kind: "path" | "rect" | "circle" | "text";
   readonly fill: string;
   readonly monoFill?: string;
@@ -146,6 +146,87 @@ export const PLATFORM_BRAND_MARKS: Record<SocialPlatformId, PlatformBrandMark> =
         fill: "#1E80FF",
         monoFill: "currentColor",
         d: "M12 14.316l7.454-5.88-2.022-1.625L12 11.1l-.004.003-5.432-4.288-2.02 1.624 7.452 5.88zm0-7.247l2.89-2.298L12 2.453 9.11 4.77 12 7.07zm0 11.453l-7.454-5.88-2.022 1.625L12 21.747l9.476-7.48-2.022-1.625L12 18.522z",
+      },
+    ],
+  },
+  bilibili: {
+    color: "#00A1D6",
+    layers: [
+      {
+        kind: "rect",
+        x: 1,
+        y: 4.5,
+        width: 22,
+        height: 16.5,
+        rx: 4,
+        fill: "#00A1D6",
+        monoFill: "currentColor",
+      },
+      {
+        kind: "path",
+        fill: "#00A1D6",
+        monoFill: "currentColor",
+        d: "M7.4 2.2a1 1 0 0 1 1.4 0l2.1 2.1H7.9L6 2.9a1 1 0 0 1 1.4-.7zm9.2 0a1 1 0 0 1 1.4.7l-1.9 1.4h-3l2.1-2.1a1 1 0 0 1 1.4 0z",
+      },
+      {
+        kind: "rect",
+        x: 6.5,
+        y: 10.5,
+        width: 2.5,
+        height: 4.2,
+        rx: 1.2,
+        fill: "#FFFFFF",
+        monoFill: "var(--color-surface-inverse)",
+      },
+      {
+        kind: "rect",
+        x: 15,
+        y: 10.5,
+        width: 2.5,
+        height: 4.2,
+        rx: 1.2,
+        fill: "#FFFFFF",
+        monoFill: "var(--color-surface-inverse)",
+      },
+    ],
+  },
+  douyin: {
+    color: "#111111",
+    layers: [
+      { kind: "rect", x: 0, y: 0, width: 24, height: 24, rx: 5.5, fill: "#111111", monoFill: "currentColor" },
+      {
+        kind: "path",
+        fill: "#FFFFFF",
+        monoFill: "var(--color-surface-inverse)",
+        d: "M15.4 5.2c.6 1.5 1.8 2.5 3.3 2.8v2.4c-1.3-.1-2.4-.5-3.3-1.2v5.4a4.5 4.5 0 1 1-4.5-4.5c.3 0 .6 0 .9.1v2.5a2 2 0 1 0 1.2 1.9V5.2h2.4z",
+      },
+    ],
+  },
+  wechat_channels: {
+    color: "#FA9D3B",
+    layers: [
+      { kind: "circle", cx: 12, cy: 12, r: 11, fill: "#FA9D3B", monoFill: "currentColor" },
+      {
+        kind: "path",
+        fill: "#FFFFFF",
+        monoFill: "var(--color-surface-inverse)",
+        d: "M8.8 7.6c-.8 0-1.4.6-1.4 1.4v6c0 .8.6 1.4 1.4 1.4.3 0 .6-.1.9-.3l5.5-3a1.4 1.4 0 0 0 0-2.4l-5.5-3a1.6 1.6 0 0 0-.9-.1z",
+      },
+    ],
+  },
+  instagram: {
+    color: "#E4405F",
+    layers: [
+      { kind: "rect", x: 1, y: 1, width: 22, height: 22, rx: 6, fill: "#E4405F", monoFill: "currentColor" },
+      { kind: "circle", cx: 12, cy: 12, r: 4.5, fill: "#FFFFFF", monoFill: "var(--color-surface-inverse)" },
+      { kind: "circle", cx: 12, cy: 12, r: 2.6, fill: "#E4405F", monoFill: "currentColor" },
+      {
+        kind: "circle",
+        cx: 17.5,
+        cy: 6.5,
+        r: 1.3,
+        fill: "#FFFFFF",
+        monoFill: "var(--color-surface-inverse)",
       },
     ],
   },

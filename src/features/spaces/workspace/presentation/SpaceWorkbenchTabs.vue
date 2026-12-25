@@ -121,7 +121,7 @@ watchEffect(() => {
     >
       <div
         ref="tabsViewport"
-        class="pointer-events-auto flex max-w-full min-w-0 scrollbar-none items-center overflow-x-auto py-1 [&::-webkit-scrollbar]:hidden"
+        class="pointer-events-auto scrollbar-none flex max-w-full min-w-0 items-center overflow-x-auto py-1 [&::-webkit-scrollbar]:hidden"
         :style="tabEdgeMaskStyle"
         @scroll.passive="syncTabScrollEdges"
         @wheel="handleTabsWheel"

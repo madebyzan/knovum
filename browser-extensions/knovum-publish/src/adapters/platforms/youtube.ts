@@ -1,248 +1,208 @@
-import type {
-  AdapterAssetBlob,
-  AdapterFillOutcome,
-  AdapterPayload,
-  AdapterProgressReporter,
-  PlatformDomAdapter,
-} from "../adapter-contract";
-import { hasCdpBridge, invokeCdp } from "../cdp-bridge";
-import { execRichContent } from "../dom-editors";
-import { attachFilesToInputAsync, attachOptionalImages } from "../dom-media";
+import { runSequential, sleep } from "../../drivers/driver-contract";
 import {
-  buildAdapterOutcome,
-  highlightButtonBySelectorOrText,
-  queryFirst,
-  recordFillResult,
-  setControlledInputValue,
-  sleep,
-  trustedClick,
-  waitForAnySelector,
-} from "../dom-primitives";
+  type AdapterJob,
+  type AdapterRunContext,
+  type FieldDiagnostic,
+  fieldMismatch,
+  fieldMissing,
+  fieldOk,
+  type PlatformAdapterV2,
+} from "../../engine/adapter-contract";
+import { deepQ, deepQAll, deepQAny } from "../../engine/dom-expr";
+import { fillProseText, sliceCodePoints, toBeijingTime } from "../../engine/editor-strategies";
 
-const SHADOW_OPTS = { shadow: true } as const;
-const TAG_INPUT_SELECTORS = ["input[aria-label='标签']", "input[aria-label='Tags']"] as const;
-
-function buildYoutubeDescription(payload: AdapterPayload): string {
-  const tagsLine = payload.tags.length > 0 ? `\n\n${payload.tags.map((t) => `#${t}`).join(" ")}` : "";
-  // YouTube Studio rejects angle brackets (< >) in video descriptions.
-  const sanitized = `${payload.plainText.trim()}${tagsLine}`.replace(/</gu, "‹").replace(/>/gu, "›");
-  return [...sanitized].slice(0, 5_000).join("").trim();
+function hasVideo(job: AdapterJob): boolean {
+  return job.assets.some((a) => a.mimeType.startsWith("video/"));
 }
 
-async function fillStudioTags(doc: Document, tags: readonly string[], filled: string[]): Promise<void> {
-  if (tags.length === 0) return;
-  let tagInput = queryFirst<HTMLInputElement>(doc, TAG_INPUT_SELECTORS, SHADOW_OPTS);
-  if (!tagInput) {
-    const showMore = queryFirst<HTMLElement>(doc, ["#toggle-button"], SHADOW_OPTS);
-    if (showMore) {
-      await trustedClick(showMore);
-      tagInput = await waitForAnySelector<HTMLInputElement>(doc, TAG_INPUT_SELECTORS, 4_000, SHADOW_OPTS);
-    }
-  }
-  if (!tagInput) return;
-  tagInput.focus();
-  let added = 0;
-  for (const rawTag of tags.slice(0, 15)) {
-    const clean = rawTag.replace(/^#+/u, "").replace(/[<>]/gu, "").trim();
-    if (!clean) continue;
-    if (hasCdpBridge()) {
-      await invokeCdp({ kind: "insertText", text: clean });
-      await sleep(100);
-      await invokeCdp({ kind: "pressKey", key: "Enter" });
-      await sleep(150);
-    } else {
-      setControlledInputValue(tagInput, clean);
-      tagInput.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
-    }
-    added += 1;
-  }
-  if (added > 0) filled.push("tags");
+function sanitizeYoutubeText(raw: string): string {
+  return raw.replace(/</gu, "‹").replace(/>/gu, "›");
 }
 
-async function fillStudioVideoUpload(ctx: {
-  doc: Document;
-  payload: AdapterPayload;
-  video: AdapterAssetBlob;
-  images: readonly AdapterAssetBlob[];
-  report: AdapterProgressReporter;
-}): Promise<AdapterFillOutcome> {
-  const filled: string[] = [];
-  const missing: string[] = [];
-  const { doc, payload } = ctx;
+const STUDIO_BOX = (idx: number) => `${deepQAll("#textbox[contenteditable]")}[${idx}] || null`;
+const TAG_INPUT = deepQAny(['input[aria-label="标签"]', 'input[aria-label="Tags"]']);
 
-  if (
-    !queryFirst(
-      doc,
-      ["ytcp-uploads-file-picker input[type='file']", "ytcp-uploads-dialog input[name='Filedata']"],
-      SHADOW_OPTS,
-    )
-  ) {
-    await ctx.report("opening_browser", "Opening YouTube Studio upload dialog…");
-    const trigger = await waitForAnySelector<HTMLElement>(
-      doc,
-      ["ytcp-icon-button[aria-label='上传视频']", "ytcp-icon-button[aria-label='Upload videos']", "#upload-icon", "#create-icon"],
-      8_000,
-      SHADOW_OPTS,
+async function applySchedule(ctx: AdapterRunContext, epochMs: number): Promise<FieldDiagnostic> {
+  const s = toBeijingTime(epochMs);
+  await ctx.driver.evaluate(
+    ctx.tabId,
+    `(() => { const r = ${deepQ("tp-yt-paper-radio-button[name=VIDEO_MADE_FOR_KIDS_NOT_MFK]")}; if (r && r.getAttribute('aria-checked') !== 'true') r.click(); return true; })()`,
+  );
+  await sleep(700);
+  await ctx.driver.evaluate(ctx.tabId, `(${deepQ("button[test-id=REVIEW]")})?.click()`);
+  const expandBtn = deepQ("#second-container-expand-button");
+  if (!(await ctx.driver.waitFor(ctx.tabId, `!!(${expandBtn})`, { timeoutMs: 10_000 }))) {
+    return fieldMissing("schedule", "YouTube Visibility step did not open");
+  }
+  await sleep(700);
+  const trigger = deepQ("#datepicker-trigger");
+  if (!(await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${trigger})`))) {
+    await ctx.driver.evaluate(ctx.tabId, `(${expandBtn})?.click()`);
+  }
+  if (!(await ctx.driver.waitFor(ctx.tabId, `!!(${trigger})`, { timeoutMs: 5_000 }))) {
+    return fieldMissing("schedule", "YouTube scheduler did not expand");
+  }
+  const dateText = `${s.y}年${s.m}月${s.d}日`;
+  const curDate = await ctx.driver.evaluate<string>(ctx.tabId, `((${trigger})?.innerText || '').trim()`);
+  if (curDate !== dateText) {
+    await ctx.driver.evaluate(ctx.tabId, `(${trigger})?.click()`);
+    await sleep(900);
+    const dateInput = `${deepQAll("ytcp-date-picker input, tp-yt-paper-dialog input")}.find((i) => i.getClientRects().length > 0 && /年/.test(i.value)) || null`;
+    await ctx.driver.evaluate(
+      ctx.tabId,
+      `(() => { const i = ${dateInput}; if (i) { i.focus(); i.select(); } return true; })()`,
     );
-    if (trigger) {
-      await trustedClick(trigger);
-      await sleep(350);
-    }
+    await ctx.driver.insertText(ctx.tabId, dateText);
+    await sleep(300);
+    await ctx.driver.pressKey(ctx.tabId, "Enter");
+    await sleep(500);
+    await ctx.driver.pressKey(ctx.tabId, "Escape");
+    await sleep(350);
   }
-
-  const fileInput = await waitForAnySelector<HTMLInputElement>(
-    doc,
-    ["ytcp-uploads-file-picker input[type='file'][name='Filedata']", "ytcp-uploads-dialog input[type='file'][name='Filedata']", "ytcp-uploads-dialog input[type='file']"],
-    10_000,
-    SHADOW_OPTS,
+  const timeInput = deepQ("ytcp-visibility-scheduler input, ytcp-datetime-picker input");
+  await ctx.driver.evaluate(
+    ctx.tabId,
+    `(() => { const i = ${timeInput}; if (i) { i.focus(); i.select(); } return true; })()`,
   );
-  if (!fileInput) {
-    return buildAdapterOutcome(filled, ["video"], "YouTube");
-  }
-
-  await ctx.report("uploading_assets", `Uploading video ${ctx.video.fileName} to YouTube Studio…`);
-  await attachFilesToInputAsync(fileInput, [ctx.video]);
-  filled.push("video");
-
-  await ctx.report("filling_content", "Filling YouTube video title, description, tags, and thumbnail…");
-  const titleBox = await waitForAnySelector<HTMLElement>(
-    doc,
-    ["#title-textarea #textbox[contenteditable='true']", "ytcp-video-title #textbox[contenteditable='true']"],
-    12_000,
-    SHADOW_OPTS,
+  await ctx.driver.insertText(ctx.tabId, s.hm);
+  await sleep(300);
+  await ctx.driver.pressKey(ctx.tabId, "Enter");
+  await sleep(500);
+  const got = await ctx.driver.evaluate<string>(
+    ctx.tabId,
+    `(((${trigger})?.innerText || '').trim() + ' ' + ((${timeInput})?.value || '').trim()).trim()`,
   );
-  if (payload.title) {
-    const safeTitle = [...payload.title.replace(/[<>]/gu, "")].slice(0, 100).join("");
-    const ok = titleBox ? await execRichContent(doc, titleBox, "", safeTitle) : false;
-    recordFillResult(ok, "title", filled, missing);
-  }
-
-  const descBox = await waitForAnySelector<HTMLElement>(
-    doc,
-    ["#description-textarea #textbox[contenteditable='true']", "ytcp-video-description #textbox[contenteditable='true']"],
-    8_000,
-    SHADOW_OPTS,
-  );
-  const descText = buildYoutubeDescription(payload);
-  if (descText) {
-    const ok = descBox ? await execRichContent(doc, descBox, "", descText) : false;
-    recordFillResult(ok, "description", filled, missing);
-  }
-
-  await attachOptionalImages({
-    doc,
-    selectors: ["ytcp-uploads-dialog input#file-loader[type='file']", "input#file-loader[type='file'][accept*='image']"],
-    assets: ctx.images,
-    maxCount: 1,
-    fieldName: "thumbnail",
-    filled,
-    onUploading: async () => { await ctx.report("uploading_assets", "Attaching custom thumbnail in YouTube Studio…"); },
-  });
-
-  await fillStudioTags(doc, payload.tags, filled);
-
-  highlightButtonBySelectorOrText(
-    doc,
-    ["ytcp-uploads-dialog #done-button", "ytcp-uploads-dialog #next-button"],
-    [],
-    SHADOW_OPTS,
-  );
-  return buildAdapterOutcome(filled, missing, "YouTube");
+  return got === `${dateText} ${s.hm}`
+    ? fieldOk("schedule", got)
+    : fieldMismatch("schedule", `${dateText} ${s.hm}`, got || "unset");
 }
 
-async function fillCommunityPost(ctx: {
-  doc: Document;
-  payload: AdapterPayload;
-  images: readonly AdapterAssetBlob[];
-  report: AdapterProgressReporter;
-}): Promise<AdapterFillOutcome> {
-  const filled: string[] = [];
-  const missing: string[] = [];
-  const { doc, payload } = ctx;
-  await ctx.report("filling_content", "Filling YouTube community post…");
-
-  const placeholder = queryFirst<HTMLElement>(
-    doc,
-    ["ytd-backstage-post-dialog-renderer #commentbox-placeholder", "#commentbox-placeholder"],
-    SHADOW_OPTS,
+async function fillStudioTags(
+  ctx: AdapterRunContext,
+  rawTags: readonly string[],
+): Promise<FieldDiagnostic | null> {
+  const tags = rawTags
+    .slice(0, 15)
+    .map((raw) => sanitizeYoutubeText(raw.replace(/^#+/u, "").trim()))
+    .filter(Boolean);
+  if (tags.length === 0) return null;
+  await ctx.driver.evaluate(
+    ctx.tabId,
+    `(() => { const b = ${deepQ("#toggle-button")}; if (b && !(${TAG_INPUT})) b.click(); return true; })()`,
   );
-  if (placeholder) {
-    await trustedClick(placeholder);
+  if (!(await ctx.driver.waitFor(ctx.tabId, `!!(${TAG_INPUT})`, { timeoutMs: 8_000 }))) return null;
+  await ctx.driver.evaluate(ctx.tabId, `(${TAG_INPUT})?.focus()`);
+  await runSequential(tags, async (clean) => {
+    await ctx.driver.insertText(ctx.tabId, clean);
+    await sleep(180);
+    await ctx.driver.pressKey(ctx.tabId, "Enter");
     await sleep(250);
-  }
-
-  const editor = await waitForAnySelector<HTMLElement>(
-    doc,
-    [
-      "ytd-backstage-post-dialog-renderer #contenteditable-root[contenteditable='true']",
-      "#contenteditable-root[contenteditable='true']",
-      "ytcp-post-creation #textbox[contenteditable='true']",
-      "[role='textbox'][contenteditable='true']",
-    ],
-    10_000,
-    SHADOW_OPTS,
-  );
-  const text = buildYoutubeDescription({
-    ...payload,
-    plainText: payload.title ? `${payload.title}\n\n${payload.plainText}` : payload.plainText,
   });
-  const ok = editor ? await execRichContent(doc, editor, "", text) : false;
-  recordFillResult(ok, "body", filled, missing);
-
-  if (ctx.images.length > 0) {
-    let imgInput = queryFirst<HTMLInputElement>(doc, ["input[type='file'][accept*='image']"], SHADOW_OPTS);
-    if (!imgInput) {
-      const addImgBtn = queryFirst<HTMLElement>(
-        doc,
-        ["button[aria-label='添加图片']", "button[aria-label='Add image']"],
-        SHADOW_OPTS,
-      );
-      if (addImgBtn) {
-        await trustedClick(addImgBtn);
-        await sleep(250);
-      }
-      imgInput = await waitForAnySelector<HTMLInputElement>(
-        doc,
-        ["input[type='file'][accept*='image']"],
-        5_000,
-        SHADOW_OPTS,
-      );
-    }
-    if (imgInput) {
-      await ctx.report("uploading_assets", "Attaching image to YouTube community post…");
-      await attachFilesToInputAsync(imgInput, [ctx.images[0]!]);
-      filled.push("images");
-    }
-  }
-
-  highlightButtonBySelectorOrText(
-    doc,
-    ["#submit-button button", "button[aria-label='发布']", "button[aria-label='Post']"],
-    ["发布", "Post"],
-    SHADOW_OPTS,
-  );
-  return buildAdapterOutcome(filled, missing, "YouTube");
+  return fieldOk("tags", `${tags.length} tags`);
 }
 
-export const youtubeAdapter: PlatformDomAdapter = {
-  platformId: "youtube",
+async function fillStudioVideoFields(ctx: AdapterRunContext): Promise<FieldDiagnostic[]> {
+  const { payload } = ctx.job;
+  const thumb = ctx.job.assets.find((a) => a.mimeType.startsWith("image/"));
+  const safeTitle = sliceCodePoints(sanitizeYoutubeText(payload.title), 100);
+  const tagsLine = payload.tags.length > 0 ? `\n\n${payload.tags.map((t) => `#${t}`).join(" ")}` : "";
+  const safeDesc = sliceCodePoints(sanitizeYoutubeText(`${payload.plainText.trim()}${tagsLine}`), 5_000);
+
+  const results: FieldDiagnostic[] = [
+    await fillProseText(ctx, {
+      field: "title",
+      elemExpr: STUDIO_BOX(0),
+      text: safeTitle,
+      clearFirst: true,
+      directNewlines: true,
+    }),
+    await fillProseText(ctx, {
+      field: "body",
+      elemExpr: STUDIO_BOX(1),
+      text: safeDesc,
+      clearFirst: true,
+      directNewlines: true,
+    }),
+  ];
+  if (thumb?.localPath) {
+    const thumbInput = `${deepQAll("input[type=file]")}.find((i) => /image/.test(i.accept)) || null`;
+    if (await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${thumbInput})`)) {
+      await ctx.driver.setFiles(ctx.tabId, thumbInput, [thumb.localPath]);
+      await sleep(2_500);
+      results.push(fieldOk("cover", thumb.fileName));
+    }
+  }
+  const tagDiag = await fillStudioTags(ctx, payload.tags);
+  if (tagDiag) results.push(tagDiag);
+  if (payload.scheduledAt) results.push(await applySchedule(ctx, payload.scheduledAt));
+  return results;
+}
+
+async function fillCommunityPostFields(ctx: AdapterRunContext): Promise<FieldDiagnostic[]> {
+  const { payload } = ctx.job;
+  const firstImg = ctx.job.assets.find((a) => a.mimeType.startsWith("image/"));
+  const placeholder = deepQ("#commentbox-placeholder");
+  if (await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${placeholder})`)) {
+    await ctx.driver.click(ctx.tabId, placeholder);
+    await sleep(350);
+  }
+  const editor = deepQAny([
+    "ytd-backstage-post-dialog-renderer #contenteditable-root[contenteditable='true']",
+    "#contenteditable-root[contenteditable='true']",
+  ]);
+  const postText = sanitizeYoutubeText(
+    payload.title ? `${payload.title}\n\n${payload.plainText}` : payload.plainText,
+  );
+  const results: FieldDiagnostic[] = [
+    await fillProseText(ctx, { field: "body", elemExpr: editor, text: postText }),
+  ];
+  if (firstImg?.localPath) {
+    const addBtn = deepQAny(['button[aria-label="添加图片"]', 'button[aria-label="Add image"]']);
+    await ctx.driver.click(ctx.tabId, addBtn);
+    await sleep(300);
+    const imgInput = deepQ("input[type=file][accept*=image]");
+    if (await ctx.driver.waitFor(ctx.tabId, `!!(${imgInput})`, { timeoutMs: 5_000 })) {
+      await ctx.driver.setFiles(ctx.tabId, imgInput, [firstImg.localPath]);
+      results.push(fieldOk("images", firstImg.fileName));
+    }
+  }
+  return results;
+}
+
+export const youtubeAdapter: PlatformAdapterV2 = {
+  id: "youtube",
   displayName: "YouTube",
-  loginUrlHints: ["accounts.google.com"],
-  loginSelectors: ["input[type='email']", "form[action*='signin']"],
-  publishButtonSelectors: ["ytcp-uploads-dialog #done-button", "ytcp-uploads-dialog #next-button", "button[aria-label='发布']", "button[aria-label='Post']"],
-  resolveNextNavigationUrl(_doc, url, job) {
-    const hasVideo = job.assets.some((a) => a.mimeType.startsWith("video/"));
-    if (!hasVideo && url.includes("studio.youtube.com")) {
-      return "https://www.youtube.com/my_community";
-    }
-    return null;
+  composeUrl: () => "https://www.youtube.com/upload",
+  loginCheck: {
+    urlPatterns: [/accounts\.google\.com/iu],
+    domExpr: `!!document.querySelector('input[type="email"], form[action*="signin"]')`,
   },
-  async fill(doc, payload, assets, report) {
-    const video = assets.find((a) => a.mimeType.startsWith("video/"));
-    const images = assets.filter((a) => a.mimeType.startsWith("image/"));
-    if (video) {
-      return fillStudioVideoUpload({ doc, payload, video, images, report });
-    }
-    return fillCommunityPost({ doc, payload, images, report });
+  readyExpr: (job) =>
+    hasVideo(job)
+      ? `!!(${deepQ("input[type=file][name=Filedata]")})`
+      : `!!(${deepQAny(["#create-icon", "#commentbox-placeholder", "#contenteditable-root[contenteditable='true']"])})`,
+  async uploadInitialMedia(ctx) {
+    if (!hasVideo(ctx.job)) return [];
+    const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/"))!;
+    await ctx.driver.setFiles(ctx.tabId, deepQ("input[type=file][name=Filedata]"), [video.localPath]);
+    const formReady = await ctx.driver.waitFor(
+      ctx.tabId,
+      `${deepQAll("#textbox[contenteditable]")}.length >= 2`,
+      { timeoutMs: 30_000 },
+    );
+    if (!formReady) return [fieldMissing("video", "YouTube details form did not appear")];
+    await sleep(1_500);
+    return [fieldOk("video", video.fileName)];
   },
+  fillFields: (ctx) => (hasVideo(ctx.job) ? fillStudioVideoFields(ctx) : fillCommunityPostFields(ctx)),
+  uploadDoneExpr: `(() => {
+    const p = document.querySelector('ytcp-video-upload-progress');
+    const t = (p && p.offsetParent ? p.innerText : '') || (document.querySelector('ytcp-multi-progress-monitor')?.innerText || '');
+    return /上传完毕|Upload complete|处理|Processing|检查完毕|Checks complete/.test(t) && !/正在上传|Uploading/.test(t);
+  })()`,
+  publishButtonExpr: deepQAny([
+    "ytcp-uploads-dialog #done-button",
+    "ytcp-uploads-dialog #next-button",
+    "#submit-button button",
+  ]),
 };

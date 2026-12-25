@@ -97,7 +97,12 @@ function triggerGenerateAll() {
         <div class="grid grid-cols-2 gap-2">
           <div>
             <p class="mb-1 text-caption-sm text-fg-secondary">{{ t("spaces.publishing.ai.tone") }}</p>
-            <UiSelect v-model="tone" size="sm" :label="t('spaces.publishing.ai.tone')" :options="toneOptions" />
+            <UiSelect
+              v-model="tone"
+              size="sm"
+              :label="t('spaces.publishing.ai.tone')"
+              :options="toneOptions"
+            />
           </div>
           <div>
             <p class="mb-1 text-caption-sm text-fg-secondary">{{ t("spaces.publishing.ai.length") }}</p>

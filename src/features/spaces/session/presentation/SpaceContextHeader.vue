@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-  ArrowLeft,
-  ChevronRight,
-  LayoutGrid,
-  Maximize2,
-  Minimize2,
-  X,
-} from "@lucide/vue";
+import { ArrowLeft, ChevronRight, LayoutGrid, Maximize2, Minimize2, X } from "@lucide/vue";
 import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 

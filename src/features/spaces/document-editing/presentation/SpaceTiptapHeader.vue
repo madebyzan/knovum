@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Check, Code2, Download, Eye, Link2, MessageSquareQuote, MoreHorizontal } from "@lucide/vue";
+import { Check, Code2, Download, Eye, Link2, MessageSquareQuote, MoreHorizontal, Send } from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
 import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { NodePublishSummary } from "../../../../shared/contracts/generated/spaces/NodePublishSummary";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
@@ -29,6 +30,7 @@ const props = defineProps<{
   wordCount: number;
   characterCount: number;
   backlinkCount?: number;
+  publishSummary?: NodePublishSummary | undefined;
 }>();
 
 const emit = defineEmits<{
@@ -39,7 +41,9 @@ const emit = defineEmits<{
   setViewMode: [mode: MindMapViewMode];
   toggleSourceMode: [];
   exportMarkdown: [];
+  publishDocument: [];
   jumpToBacklinks: [];
+  jumpToPublications: [];
 }>();
 
 const { t } = useI18n();
@@ -78,6 +82,18 @@ defineExpose({
     <div class="flex shrink-0 items-center gap-2">
       <SpaceMindMapViewToggle :view-mode="viewMode" @select="emit('setViewMode', $event)" />
       <template v-if="viewMode === 'document'">
+        <button
+          v-if="publishSummary && publishSummary.totalCount > 0"
+          type="button"
+          data-testid="editor-publications-pill"
+          :title="t('spaces.publishing.document.title')"
+          class="inline-flex h-6 items-center gap-1 rounded-md bg-surface-control px-2 text-caption-sm font-medium text-fg-secondary tabular-nums transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          @click="emit('jumpToPublications')"
+        >
+          <Send class="size-3 text-fg-tertiary" :stroke-width="1.6" />
+          <span>{{ publishSummary.totalCount }}</span>
+          <span v-if="publishSummary.hasSourceDrift" class="size-1.5 rounded-full bg-fg-warning" />
+        </button>
         <button
           v-if="backlinkCount"
           type="button"
@@ -137,6 +153,10 @@ defineExpose({
             }}</span>
           </UiDropdownMenuItem>
           <UiSeparator class="my-1" />
+          <UiDropdownMenuItem @select="emit('publishDocument')">
+            <Send class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
+            <span class="min-w-0 flex-1">{{ t("spaces.publishing.document.publishAction") }}</span>
+          </UiDropdownMenuItem>
           <UiDropdownMenuItem @select="emit('exportMarkdown')">
             <Download class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
             <span class="min-w-0 flex-1">{{ t("spaces.importExport.markdown.export") }}</span>

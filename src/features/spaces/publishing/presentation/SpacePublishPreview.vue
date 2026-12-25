@@ -6,16 +6,18 @@ import { useI18n } from "vue-i18n";
 import type { PublishDispatchPayload } from "../../../../shared/contracts/generated/spaces/PublishDispatchPayload";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { StagedPublishAsset } from "../../../../shared/contracts/generated/spaces/StagedPublishAsset";
-import UiSegmentedControl, { type SegmentedOption } from "../../../../shared/ui/UiSegmentedControl.vue";
+import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
 import { renderCardSlideToPng } from "../cards/card-renderer";
 import type { VisualCardAspectId, VisualCardTemplateId } from "../cards/card-templates";
 import type { ParsedCardSlideDraft } from "../formatting/thread-splitter";
+import PreviewInstagramPost from "./previews/PreviewInstagramPost.vue";
 import PreviewLinkedinReddit from "./previews/PreviewLinkedinReddit.vue";
+import PreviewShortVideo from "./previews/PreviewShortVideo.vue";
 import PreviewTechArticle from "./previews/PreviewTechArticle.vue";
+import PreviewVideoWatch from "./previews/PreviewVideoWatch.vue";
 import PreviewWechatArticle from "./previews/PreviewWechatArticle.vue";
 import PreviewXiaohongshuNote from "./previews/PreviewXiaohongshuNote.vue";
 import PreviewXThread from "./previews/PreviewXThread.vue";
-import PreviewYoutubeCard from "./previews/PreviewYoutubeCard.vue";
 import PreviewZhihuArticle from "./previews/PreviewZhihuArticle.vue";
 
 const props = defineProps<{
@@ -42,9 +44,9 @@ const supportsViewportToggle = computed(
     props.platformId === "csdn",
 );
 
-const viewportOptions = computed<SegmentedOption<"mobile" | "desktop">[]>(() => [
-  { value: "mobile", label: t("spaces.publishing.preview.mobile"), icon: Smartphone },
-  { value: "desktop", label: t("spaces.publishing.preview.desktop"), icon: Monitor },
+const viewportOptions = computed(() => [
+  { value: "mobile" as const, label: t("spaces.publishing.preview.mobile"), icon: Smartphone },
+  { value: "desktop" as const, label: t("spaces.publishing.preview.desktop"), icon: Monitor },
 ]);
 
 watch(
@@ -80,9 +82,7 @@ watch(
   { deep: true, immediate: true },
 );
 
-const canDownloadCard = computed(
-  () => props.platformId === "xiaohongshu" && cardPreviews.value.length > 0,
-);
+const canDownloadCard = computed(() => props.platformId === "xiaohongshu" && cardPreviews.value.length > 0);
 
 function downloadCurrentCard() {
   const safeIdx = Math.min(activeSlideIndex.value, cardPreviews.value.length - 1);
@@ -121,7 +121,7 @@ function downloadCurrentCard() {
       />
     </div>
 
-    <div class="preview-stage min-h-0 flex-1 overflow-y-auto px-6 pt-12 pb-8">
+    <div class="preview-stage min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pt-11 pb-6">
       <Transition name="preview-swap" mode="out-in">
         <PreviewWechatArticle
           v-if="platformId === 'wechat_official'"
@@ -166,9 +166,25 @@ function downloadCurrentCard() {
           :viewport-mode="viewportMode"
         />
 
-        <PreviewYoutubeCard
-          v-else-if="platformId === 'youtube'"
-          key="youtube"
+        <PreviewShortVideo
+          v-else-if="platformId === 'douyin' || platformId === 'wechat_channels'"
+          :key="platformId"
+          :platform-id="platformId"
+          :payload="payload"
+          :assets="assets"
+        />
+
+        <PreviewVideoWatch
+          v-else-if="platformId === 'youtube' || platformId === 'bilibili'"
+          :key="platformId"
+          :platform-id="platformId"
+          :payload="payload"
+          :assets="assets"
+        />
+
+        <PreviewInstagramPost
+          v-else-if="platformId === 'instagram'"
+          key="instagram"
           :payload="payload"
           :assets="assets"
         />

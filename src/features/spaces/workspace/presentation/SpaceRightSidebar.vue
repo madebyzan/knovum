@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref, watch } from "vue";
 
+import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import SpaceConversation from "../../conversations/presentation/SpaceConversation.vue";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceRightSidebarHeader from "./SpaceRightSidebarHeader.vue";
@@ -10,7 +11,13 @@ const SpacePublishBrowserStage = defineAsyncComponent(
 );
 
 const store = useSpaceStore();
+const session = useConversationSessionStore();
 const browserMounted = ref(false);
+
+function handleOpenNewChat() {
+  void session.selectConversation("");
+  store.rightSidebarMode = "chat";
+}
 
 watch(
   () => store.rightSidebarMode,
@@ -37,7 +44,11 @@ watch(
       v-show="store.rightSidebarMode === 'browser'"
       class="dock-pane min-h-0 flex-1 overflow-hidden select-text"
     >
-      <SpacePublishBrowserStage :active="store.rightSidebarMode === 'browser'" class="h-full" />
+      <SpacePublishBrowserStage
+        :active="store.rightSidebarMode === 'browser'"
+        class="h-full"
+        @open-chat="handleOpenNewChat"
+      />
     </div>
   </aside>
 </template>

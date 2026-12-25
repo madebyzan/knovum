@@ -1,192 +1,160 @@
-import type {
-  AdapterAssetBlob,
-  AdapterFillOutcome,
-  AdapterProgressReporter,
-  PlatformDomAdapter,
-} from "../adapter-contract";
-import { hasCdpBridge, invokeCdp } from "../cdp-bridge";
-import { execRichContent } from "../dom-editors";
-import { attachFilesToInputAsync } from "../dom-media";
+import { sleep } from "../../drivers/driver-contract";
 import {
-  buildAdapterOutcome,
-  fillControlledTitleField,
-  highlightPublishButton,
-  queryFirst,
-  recordFillResult,
-  sleep,
-  trustedClick,
-  waitForAnySelector,
-} from "../dom-primitives";
+  type AdapterJob,
+  type AdapterRunContext,
+  type FieldDiagnostic,
+  fieldMismatch,
+  fieldMissing,
+  fieldOk,
+  type PlatformAdapterV2,
+} from "../../engine/adapter-contract";
+import { byText, qAny } from "../../engine/dom-expr";
+import { fillControlledField, fillProseText, toBeijingTime } from "../../engine/editor-strategies";
+import { pickTopicsAutocomplete } from "../../engine/topic-helpers";
 
-const XHS_TITLE_SELECTORS = [
-  "input[placeholder*='填写标题']",
-  ".d-text input",
+const TITLE = qAny([
+  'input[placeholder="填写标题会有更多赞哦"]',
+  'input[placeholder*="填写标题"]',
   "input.d-text",
-  "input[maxlength='20']",
-] as const;
+]);
+const EDITOR = qAny([".tiptap.ProseMirror", "#quillEditor .ql-editor", "#post-textarea"]);
 
-const XHS_BODY_SELECTORS = [
-  ".tiptap.ProseMirror[contenteditable='true']",
-  ".tiptap.ProseMirror",
-  "#quillEditor .ql-editor",
-  "#post-textarea",
-  "[contenteditable='true'][data-placeholder*='正文']",
-] as const;
+function isVideoJob(job: AdapterJob): boolean {
+  return job.assets.some((a) => a.mimeType.startsWith("video/"));
+}
 
-async function switchCreatorTab(doc: Document, labelKeyword: string): Promise<boolean> {
-  await waitForAnySelector(doc, [".creator-tab", "[role='tab']", ".tab-item", "span.title"], 8_000);
-  const candidates = doc.querySelectorAll<HTMLElement>(
-    ".creator-tab, [role='tab'], .tab-item, span.title, div.title",
+async function applySchedule(ctx: AdapterRunContext, epochMs: number): Promise<FieldDiagnostic> {
+  const s = toBeijingTime(epochMs);
+  const sw = `document.querySelector('.post-time-switch-container .d-switch-simulator')`;
+  const input = `document.querySelector('.post-time-wrapper .d-datepicker-input-filter input')`;
+  if (!(await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${sw})`))) {
+    return fieldMissing("schedule", "Xiaohongshu schedule switch not found");
+  }
+  const checked = await ctx.driver.evaluate<boolean>(ctx.tabId, `(${sw}).classList.contains('checked')`);
+  if (!checked) await ctx.driver.fireMouseSeq(ctx.tabId, sw);
+  if (!(await ctx.driver.waitFor(ctx.tabId, `!!(${input})`, { timeoutMs: 5_000 }))) {
+    return fieldMissing("schedule", "Schedule datetime input did not appear");
+  }
+  await ctx.driver.evaluate(
+    ctx.tabId,
+    `(() => { const i = ${input}; i.focus(); i.select(); return true; })()`,
   );
-  for (let i = 0; i < candidates.length; i += 1) {
-    const el = candidates[i]!;
-    if ((el.textContent ?? "").trim() === labelKeyword || (el.textContent ?? "").includes(labelKeyword)) {
-      const clickable = el.closest<HTMLElement>(".creator-tab, [role='tab'], .tab-item, button") ?? el;
-      await trustedClick(clickable);
-      return true;
-    }
-  }
-  return false;
+  await ctx.driver.insertText(ctx.tabId, s.text);
+  await sleep(350);
+  await ctx.driver.pressKey(ctx.tabId, "Enter");
+  await sleep(450);
+  await ctx.driver.evaluate(ctx.tabId, `(${input}).blur()`);
+  await sleep(400);
+  const got = await ctx.driver.evaluate<string>(ctx.tabId, `(${input}).value || ''`);
+  return got === s.text ? fieldOk("schedule", got) : fieldMismatch("schedule", s.text, got || "unset");
 }
 
-async function dismissGuidePopup(doc: Document): Promise<void> {
-  const buttons = doc.querySelectorAll<HTMLElement>("button, [role='button']");
-  for (let i = 0; i < buttons.length; i += 1) {
-    const btn = buttons[i]!;
-    if ((btn.textContent ?? "").trim() === "我知道了") {
-      await trustedClick(btn);
-      await sleep(200);
-      return;
-    }
-  }
-}
-
-async function selectTopicChips(doc: Document, bodyEl: HTMLElement, tags: readonly string[]): Promise<void> {
-  if (!hasCdpBridge() || tags.length === 0) return;
-  bodyEl.focus();
-  await invokeCdp({ kind: "pressKey", key: "Enter" });
-  for (const rawTag of tags.slice(0, 8)) {
-    const tag = rawTag.replace(/^#+/u, "").trim();
-    if (!tag) continue;
-    const hashTag = `#${tag}`;
-    await invokeCdp({ kind: "insertText", text: hashTag });
-    await sleep(900);
-    const items = doc.querySelectorAll<HTMLElement>(".item, [class*='topic'] [class*='item']");
-    let matched: HTMLElement | null = null;
-    for (let i = 0; i < items.length; i += 1) {
-      const item = items[i]!;
-      const firstLine = (item.innerText || item.textContent || "").split("\n")[0]?.trim() ?? "";
-      if (firstLine === hashTag) {
-        matched = item;
-        break;
-      }
-    }
-    if (matched) {
-      await trustedClick(matched);
-      await sleep(300);
-    } else {
-      await invokeCdp({ kind: "insertText", text: " " });
-      await sleep(150);
-    }
-  }
-}
-
-async function uploadInitialMedia(ctx: {
-  doc: Document;
-  assets: readonly AdapterAssetBlob[];
-  report: AdapterProgressReporter;
-  filled: string[];
-  missing: string[];
-}): Promise<AdapterFillOutcome | null> {
-  const videoAsset = ctx.assets.find((a) => a.mimeType.startsWith("video/"));
-  const imageAssets = ctx.assets.filter((a) => a.mimeType.startsWith("image/"));
-  if (!videoAsset && imageAssets.length === 0) {
-    await switchCreatorTab(ctx.doc, "上传图文");
-    return {
-      status: "fallback_copied",
-      filledFields: [],
-      missingFields: ["images", "title", "body"],
-      stepMessage:
-        "Xiaohongshu requires at least 1 image or video before title/body fields appear; text copied to clipboard.",
-    };
-  }
-  const mode = videoAsset
-    ? {
-        tab: "上传视频",
-        acceptSel: "input[type='file'][accept*='mp4']",
-        field: "video",
-        chosen: [videoAsset],
-        message: `Uploading video ${videoAsset.fileName} to Xiaohongshu…`,
-      }
-    : {
-        tab: "上传图文",
-        acceptSel: "input[type='file'][accept*='image']",
-        field: "images",
-        chosen: imageAssets.slice(0, 18),
-        message: `Uploading ${Math.min(imageAssets.length, 18)} image(s) to Xiaohongshu…`,
-      };
-  await switchCreatorTab(ctx.doc, mode.tab);
-  await sleep(250);
-  const fileInput = await waitForAnySelector<HTMLInputElement>(
-    ctx.doc,
-    ["input.upload-input[type='file']", mode.acceptSel, "input[type='file']"],
-    10_000,
-  );
-  if (!fileInput) {
-    ctx.missing.push(mode.field);
-    return null;
-  }
-  await ctx.report("uploading_assets", mode.message);
-  await attachFilesToInputAsync(fileInput, mode.chosen);
-  ctx.filled.push(mode.field);
-  return null;
-}
-
-export const xiaohongshuAdapter: PlatformDomAdapter = {
-  platformId: "xiaohongshu",
+export const xiaohongshuAdapter: PlatformAdapterV2 = {
+  id: "xiaohongshu",
   displayName: "Xiaohongshu",
-  loginUrlHints: ["/login"],
-  loginSelectors: [".login-box-container", ".qrcode-img", "input[placeholder*='手机号']"],
-  publishButtonSelectors: ["button.publishBtn", "button[class*='publish']", "button[class*='submit']"],
-  async fill(doc, payload, assets, report) {
-    const filled: string[] = [];
-    const missing: string[] = [];
-    const formAlreadyOpen = Boolean(
-      queryFirst(doc, XHS_TITLE_SELECTORS) || queryFirst(doc, XHS_BODY_SELECTORS),
-    );
-    if (!formAlreadyOpen) {
-      const blocked = await uploadInitialMedia({ doc, assets, report, filled, missing });
-      if (blocked) return blocked;
-    }
-
-    await report("filling_content", "Filling Xiaohongshu title, body, and topics…");
-    await fillControlledTitleField({
-      doc,
-      selectors: XHS_TITLE_SELECTORS,
-      title: payload.title,
-      maxLength: 20,
-      filled,
-      missing,
-      timeoutMs: 12_000,
-    });
-    await dismissGuidePopup(doc);
-
-    const bodyEl = await waitForAnySelector<HTMLElement>(doc, XHS_BODY_SELECTORS, 10_000);
-    const useTopicDropdown = hasCdpBridge() && payload.tags.length > 0;
-    const tagsSuffix =
-      !useTopicDropdown && payload.tags.length > 0
-        ? `\n${payload.tags.map((t) => `#${t}`).join(" ")}`
-        : "";
-    const fullText = `${payload.plainText.trim()}${tagsSuffix}`.trim();
-    if (fullText) {
-      const ok = bodyEl ? await execRichContent(doc, bodyEl, "", fullText) : false;
-      recordFillResult(ok, "body", filled, missing);
-      if (ok && bodyEl && useTopicDropdown) {
-        await selectTopicChips(doc, bodyEl, payload.tags);
-      }
-    }
-
-    highlightPublishButton(doc, this.publishButtonSelectors);
-    return buildAdapterOutcome(filled, missing, this.displayName);
+  composeUrl: (job) =>
+    isVideoJob(job)
+      ? "https://creator.xiaohongshu.com/publish/publish?source=official&target=video"
+      : "https://creator.xiaohongshu.com/publish/publish?from=tab_switch&target=image",
+  loginCheck: {
+    urlPatterns: [/\/login/iu],
+    domExpr: `!!document.querySelector('.login-box-container, .qrcode-img, input[placeholder*="手机号"]')`,
   },
+  readyExpr: () => `!!document.querySelector('input[type=file]') || !!(${TITLE})`,
+  async uploadInitialMedia(ctx) {
+    const formOpen = await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${TITLE})`);
+    if (formOpen) return [];
+    const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/"));
+    const images = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/")).slice(0, 18);
+    const chosen = video ? [video] : images;
+    if (chosen.length === 0) {
+      return [fieldMissing("media", "Xiaohongshu requires at least 1 image or video before form appears")];
+    }
+    const paths = chosen.map((a) => a.localPath).filter(Boolean);
+    const fileInputExpr = video
+      ? `document.querySelector('input.upload-input[type=file], input[type=file][accept*=mp4], input[type=file]')`
+      : `document.querySelector('input.upload-input[type=file], input[type=file][accept*=image], input[type=file]')`;
+    await ctx.driver.setFiles(ctx.tabId, fileInputExpr, paths);
+    const formReady = await ctx.driver.waitFor(ctx.tabId, `!!(${TITLE})`, { timeoutMs: 30_000 });
+    if (!formReady) {
+      return [fieldMissing(video ? "video" : "images", "Note editor did not appear after media upload")];
+    }
+    await sleep(1_200);
+    await ctx.driver.click(ctx.tabId, byText("我知道了"));
+    return [fieldOk(video ? "video" : "images", `${paths.length} file(s)`)];
+  },
+  async fillFields(ctx) {
+    const results: FieldDiagnostic[] = [];
+    const { payload } = ctx.job;
+    results.push(
+      await fillControlledField(ctx, {
+        field: "title",
+        elemExpr: TITLE,
+        value: payload.title,
+        maxLength: 20,
+        preferSetter: true,
+      }),
+    );
+    results.push(
+      await fillProseText(ctx, {
+        field: "body",
+        elemExpr: EDITOR,
+        text: payload.plainText.slice(0, 1_000),
+      }),
+    );
+
+    if (payload.tags.length > 0) {
+      await ctx.driver.pressKey(ctx.tabId, "Enter");
+      await ctx.driver.pressKey(ctx.tabId, "Enter");
+      const { picked, plain } = await pickTopicsAutocomplete(ctx, {
+        topics: payload.tags,
+        itemsExpr: `[...document.querySelectorAll('.item')]`,
+        maxTopics: 10,
+      });
+      results.push(
+        fieldOk("tags", `${picked.length} linked${plain.length > 0 ? `, ${plain.length} plain` : ""}`),
+      );
+    }
+
+    if (payload.scheduledAt) {
+      results.push(await applySchedule(ctx, payload.scheduledAt));
+    }
+    return results;
+  },
+  uploadDoneExpr: (job) =>
+    isVideoJob(job)
+      ? `(() => {
+    const t = document.body.innerText;
+    return !t.includes('上传中') && !t.includes('取消上传') && !!document.querySelector('.cover .default');
+  })()`
+      : null,
+  async afterUpload(ctx) {
+    if (!isVideoJob(ctx.job)) return [];
+    const cover = ctx.job.assets.find((a) => a.mimeType.startsWith("image/"));
+    if (!cover?.localPath) return [];
+    await ctx.driver.hover(ctx.tabId, `document.querySelector('.cover .default')`);
+    await sleep(600);
+    if (!(await ctx.driver.click(ctx.tabId, `document.querySelector('.cover-edit-entry-text')`))) {
+      return [fieldMissing("cover", "Cover edit button not found")];
+    }
+    const imgInput = `[...document.querySelectorAll('input[type=file]')].find((i) => /image/.test(i.accept)) || null`;
+    if (!(await ctx.driver.waitFor(ctx.tabId, `!!(${imgInput})`, { timeoutMs: 20_000 }))) {
+      return [fieldMissing("cover", "Cover modal did not open")];
+    }
+    await sleep(1_200);
+    await ctx.driver.setFiles(ctx.tabId, imgInput, [cover.localPath]);
+    await sleep(3_000);
+    await ctx.driver.click(ctx.tabId, byText("裁剪"));
+    await sleep(800);
+    await ctx.driver.click(ctx.tabId, `(${byText("3:4")})?.parentElement || null`);
+    await sleep(1_000);
+    await ctx.driver.click(ctx.tabId, byText("完成"));
+    await sleep(2_000);
+    const passed = await ctx.driver.evaluate<boolean>(
+      ctx.tabId,
+      `document.body.innerText.includes('封面效果评估通过')`,
+    );
+    return [fieldOk("cover", passed ? "3:4 passed" : "3:4 applied")];
+  },
+  publishButtonExpr: `document.querySelector('button.publishBtn, button[class*="publish"]') || ${byText("发布")}`,
 };

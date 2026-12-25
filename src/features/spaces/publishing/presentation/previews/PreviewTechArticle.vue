@@ -25,18 +25,12 @@ const hasBody = computed(
   () => props.payload.bodyHtml.trim().length > 0 || props.payload.plainText.trim().length > 0,
 );
 const readMinutes = computed(() => Math.max(1, Math.ceil(props.payload.plainText.length / 400)));
-const containerClass = computed(() =>
-  props.viewportMode === "mobile" ? "max-w-[376px]" : "max-w-[680px]",
-);
+const containerClass = computed(() => (props.viewportMode === "mobile" ? "max-w-[376px]" : "max-w-[680px]"));
 </script>
 
 <template>
   <!-- 掘金 -->
-  <div
-    v-if="platformId === 'juejin'"
-    class="mx-auto flex w-full items-start gap-3"
-    :class="containerClass"
-  >
+  <div v-if="platformId === 'juejin'" class="mx-auto flex w-full items-start gap-3" :class="containerClass">
     <div v-if="viewportMode === 'desktop'" class="sticky top-6 hidden shrink-0 flex-col gap-2.5 sm:flex">
       <button
         type="button"
@@ -46,7 +40,9 @@ const containerClass = computed(() =>
       >
         <ThumbsUp class="size-4" :stroke-width="1.65" />
       </button>
-      <div class="grid size-10 place-items-center rounded-full border border-stroke-divider bg-surface-raised text-fg-secondary shadow-control">
+      <div
+        class="grid size-10 place-items-center rounded-full border border-stroke-divider bg-surface-raised text-fg-secondary shadow-control"
+      >
         <MessageSquare class="size-4" :stroke-width="1.65" />
       </div>
       <button
@@ -57,12 +53,16 @@ const containerClass = computed(() =>
       >
         <Bookmark class="size-4" :stroke-width="1.65" :class="starred ? 'fill-[#1E80FF]' : ''" />
       </button>
-      <div class="grid size-10 place-items-center rounded-full border border-stroke-divider bg-surface-raised text-fg-secondary shadow-control">
+      <div
+        class="grid size-10 place-items-center rounded-full border border-stroke-divider bg-surface-raised text-fg-secondary shadow-control"
+      >
         <Share2 class="size-4" :stroke-width="1.65" />
       </div>
     </div>
 
-    <article class="min-w-0 flex-1 overflow-hidden rounded-2xl border border-stroke-divider bg-surface-raised shadow-panel">
+    <article
+      class="min-w-0 flex-1 overflow-hidden rounded-2xl border border-stroke-divider bg-surface-raised shadow-panel"
+    >
       <div class="space-y-4 px-6 py-5">
         <h1 class="text-[24px] leading-[1.35] font-bold tracking-tight text-fg-primary">
           {{ payload.title || t("spaces.publishing.composer.titlePlaceholder") }}
@@ -70,7 +70,9 @@ const containerClass = computed(() =>
 
         <div class="flex items-center justify-between gap-2">
           <div class="flex min-w-0 items-center gap-2.5">
-            <div class="grid size-9 shrink-0 place-items-center rounded-full bg-[#1E80FF]/12 text-caption font-semibold text-[#1E80FF]">
+            <div
+              class="grid size-9 shrink-0 place-items-center rounded-full bg-[#1E80FF]/12 text-caption font-semibold text-[#1E80FF]"
+            >
               K
             </div>
             <div class="min-w-0">
@@ -83,12 +85,17 @@ const containerClass = computed(() =>
               </p>
             </div>
           </div>
-          <span class="shrink-0 rounded-md border border-[#1E80FF]/35 bg-[#1E80FF]/8 px-3 py-1 text-caption-sm font-medium text-[#1E80FF]">
+          <span
+            class="shrink-0 rounded-md border border-[#1E80FF]/35 bg-[#1E80FF]/8 px-3 py-1 text-caption-sm font-medium text-[#1E80FF]"
+          >
             + {{ t("spaces.publishing.preview.follow") }}
           </span>
         </div>
 
-        <div v-if="coverImage" class="overflow-hidden rounded-xl border border-stroke-divider/60 bg-surface-muted">
+        <div
+          v-if="coverImage"
+          class="overflow-hidden rounded-xl border border-stroke-divider/60 bg-surface-muted"
+        >
           <img
             :src="toDesktopAssetUrl(coverImage.assetPath)"
             :alt="coverImage.fileName"
@@ -96,31 +103,58 @@ const containerClass = computed(() =>
           />
         </div>
 
-        <p v-if="payload.digest" class="rounded-lg bg-surface-muted/70 px-3.5 py-2.5 text-caption leading-relaxed text-fg-secondary">
+        <p
+          v-if="payload.digest"
+          class="rounded-lg bg-surface-muted/70 px-3.5 py-2.5 text-caption leading-relaxed text-fg-secondary"
+        >
           {{ payload.digest }}
         </p>
 
-        <div v-if="hasBody" class="publish-html-preview text-[15px] leading-[1.78] text-fg-primary" v-html="payload.bodyHtml" />
+        <div
+          v-if="hasBody"
+          class="publish-html-preview text-[15px] leading-[1.78] text-fg-primary"
+          v-html="payload.bodyHtml"
+        />
         <div v-else class="space-y-2.5 py-4">
           <div class="h-2.5 w-11/12 rounded-full bg-surface-muted" />
           <div class="h-2.5 w-full rounded-full bg-surface-muted" />
           <div class="h-2.5 w-2/3 rounded-full bg-surface-muted" />
-          <p class="pt-2 text-center text-caption-sm text-fg-tertiary">{{ t("spaces.publishing.preview.emptyBodyHint") }}</p>
+          <p class="pt-2 text-center text-caption-sm text-fg-tertiary">
+            {{ t("spaces.publishing.preview.emptyBodyHint") }}
+          </p>
         </div>
 
-        <div v-if="payload.tags.length > 0" class="flex flex-wrap items-center gap-1.5 border-t border-stroke-divider/70 pt-4">
+        <div
+          v-if="payload.tags.length > 0"
+          class="flex flex-wrap items-center gap-1.5 border-t border-stroke-divider/70 pt-4"
+        >
           <span class="text-caption-sm text-fg-tertiary">{{ t("spaces.publishing.preview.tagsLabel") }}</span>
-          <span v-for="tag in payload.tags" :key="tag" class="rounded-md bg-surface-control px-2.5 py-0.5 text-caption-sm text-fg-secondary">
+          <span
+            v-for="tag in payload.tags"
+            :key="tag"
+            class="rounded-md bg-surface-control px-2.5 py-0.5 text-caption-sm text-fg-secondary"
+          >
             {{ tag }}
           </span>
         </div>
       </div>
 
-      <div v-if="viewportMode === 'mobile'" class="flex items-center justify-around border-t border-stroke-divider py-2.5 text-caption-sm text-fg-secondary">
-        <span class="inline-flex items-center gap-1"><ThumbsUp class="size-3.5" /> {{ t("spaces.publishing.preview.like") }}</span>
-        <span class="inline-flex items-center gap-1"><MessageSquare class="size-3.5" /> {{ t("spaces.publishing.preview.comment") }}</span>
-        <span class="inline-flex items-center gap-1"><Bookmark class="size-3.5" /> {{ t("spaces.publishing.preview.collect") }}</span>
-        <span class="inline-flex items-center gap-1"><Share2 class="size-3.5" /> {{ t("spaces.publishing.preview.share") }}</span>
+      <div
+        v-if="viewportMode === 'mobile'"
+        class="flex items-center justify-around border-t border-stroke-divider py-2.5 text-caption-sm text-fg-secondary"
+      >
+        <span class="inline-flex items-center gap-1"
+          ><ThumbsUp class="size-3.5" /> {{ t("spaces.publishing.preview.like") }}</span
+        >
+        <span class="inline-flex items-center gap-1"
+          ><MessageSquare class="size-3.5" /> {{ t("spaces.publishing.preview.comment") }}</span
+        >
+        <span class="inline-flex items-center gap-1"
+          ><Bookmark class="size-3.5" /> {{ t("spaces.publishing.preview.collect") }}</span
+        >
+        <span class="inline-flex items-center gap-1"
+          ><Share2 class="size-3.5" /> {{ t("spaces.publishing.preview.share") }}</span
+        >
       </div>
     </article>
   </div>
@@ -144,23 +178,42 @@ const containerClass = computed(() =>
         <span class="text-fg-tertiary">{{ t("spaces.publishing.preview.publishedJustNow") }}</span>
       </div>
 
-      <div v-if="coverImage" class="overflow-hidden rounded-xl border border-stroke-divider/60 bg-surface-muted">
-        <img :src="toDesktopAssetUrl(coverImage.assetPath)" :alt="coverImage.fileName" class="aspect-video w-full object-cover" />
+      <div
+        v-if="coverImage"
+        class="overflow-hidden rounded-xl border border-stroke-divider/60 bg-surface-muted"
+      >
+        <img
+          :src="toDesktopAssetUrl(coverImage.assetPath)"
+          :alt="coverImage.fileName"
+          class="aspect-video w-full object-cover"
+        />
       </div>
 
-      <p v-if="payload.digest" class="border-l-2 border-[#FC5531]/55 pl-3 text-caption leading-relaxed text-fg-secondary">
+      <p
+        v-if="payload.digest"
+        class="border-l-2 border-[#FC5531]/55 pl-3 text-caption leading-relaxed text-fg-secondary"
+      >
         {{ payload.digest }}
       </p>
 
-      <div v-if="hasBody" class="publish-html-preview text-[15px] leading-[1.78] text-fg-primary" v-html="payload.bodyHtml" />
+      <div
+        v-if="hasBody"
+        class="publish-html-preview text-[15px] leading-[1.78] text-fg-primary"
+        v-html="payload.bodyHtml"
+      />
       <div v-else class="space-y-2.5 py-4">
         <div class="h-2.5 w-11/12 rounded-full bg-surface-muted" />
         <div class="h-2.5 w-full rounded-full bg-surface-muted" />
         <div class="h-2.5 w-3/4 rounded-full bg-surface-muted" />
-        <p class="pt-2 text-center text-caption-sm text-fg-tertiary">{{ t("spaces.publishing.preview.emptyBodyHint") }}</p>
+        <p class="pt-2 text-center text-caption-sm text-fg-tertiary">
+          {{ t("spaces.publishing.preview.emptyBodyHint") }}
+        </p>
       </div>
 
-      <div v-if="payload.tags.length > 0" class="flex flex-wrap items-center gap-1.5 border-t border-stroke-divider/70 pt-3">
+      <div
+        v-if="payload.tags.length > 0"
+        class="flex flex-wrap items-center gap-1.5 border-t border-stroke-divider/70 pt-3"
+      >
         <span class="text-caption-sm text-fg-tertiary">{{ t("spaces.publishing.preview.articleTags") }}</span>
         <span
           v-for="tag in payload.tags"
@@ -172,18 +225,28 @@ const containerClass = computed(() =>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-stroke-divider bg-surface-panel px-6 py-3 text-caption-sm text-fg-secondary">
+    <div
+      class="flex flex-wrap items-center justify-between gap-2 border-t border-stroke-divider bg-surface-panel px-6 py-3 text-caption-sm text-fg-secondary"
+    >
       <div class="flex items-center gap-2">
         <span class="font-medium text-fg-primary">{{ t("spaces.publishing.preview.authorName") }}</span>
-        <span class="rounded-full border border-[#FC5531] px-2.5 py-0.5 text-[11px] font-medium text-[#FC5531]">
+        <span
+          class="rounded-full border border-[#FC5531] px-2.5 py-0.5 text-[11px] font-medium text-[#FC5531]"
+        >
           + {{ t("spaces.publishing.preview.follow") }}
         </span>
       </div>
       <div class="flex items-center gap-4">
-        <span class="inline-flex items-center gap-1"><ThumbsUp class="size-3.5" /> {{ t("spaces.publishing.preview.like") }}</span>
+        <span class="inline-flex items-center gap-1"
+          ><ThumbsUp class="size-3.5" /> {{ t("spaces.publishing.preview.like") }}</span
+        >
         <span class="inline-flex items-center gap-1"><ThumbsDown class="size-3.5" /></span>
-        <span class="inline-flex items-center gap-1"><Star class="size-3.5" /> {{ t("spaces.publishing.preview.collect") }}</span>
-        <span class="inline-flex items-center gap-1"><MessageSquare class="size-3.5" /> {{ t("spaces.publishing.preview.comment") }}</span>
+        <span class="inline-flex items-center gap-1"
+          ><Star class="size-3.5" /> {{ t("spaces.publishing.preview.collect") }}</span
+        >
+        <span class="inline-flex items-center gap-1"
+          ><MessageSquare class="size-3.5" /> {{ t("spaces.publishing.preview.comment") }}</span
+        >
       </div>
     </div>
   </article>

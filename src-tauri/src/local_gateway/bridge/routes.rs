@@ -28,8 +28,11 @@ use super::{
     },
     knowledge::{search_handler, space_structure_handler, spaces_handler},
     publish::{
+        clipboard_restore_handler as publish_clipboard_restore_handler,
+        clipboard_stage_handler as publish_clipboard_stage_handler,
         heartbeat_handler as publish_heartbeat_handler,
         job_asset_handler as publish_job_asset_handler, job_handler as publish_job_handler,
+        metrics_report_handler as publish_metrics_report_handler,
         pending_handler as publish_pending_handler, report_handler as publish_report_handler,
     },
 };
@@ -101,6 +104,18 @@ pub(in crate::local_gateway) fn router() -> Router<Arc<GatewayHttpState>> {
         .route(
             "/api/v1/publish/jobs/{job_id}/report",
             post(publish_report_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/publish/jobs/{job_id}/clipboard",
+            post(publish_clipboard_stage_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/publish/jobs/{job_id}/clipboard/restore",
+            post(publish_clipboard_restore_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/publish/metrics/{sync_id}/report",
+            post(publish_metrics_report_handler).options(preflight_handler),
         )
 }
 

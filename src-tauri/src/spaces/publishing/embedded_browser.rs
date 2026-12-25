@@ -1,38 +1,10 @@
-use std::{fs, path::PathBuf};
-
-use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
-use serde_json::json;
 use tauri::{
     webview::WebviewBuilder, AppHandle, LogicalPosition, LogicalSize, Manager, Url, WebviewUrl,
 };
 
-use super::{
-    contracts::{PublishDispatchPayload, SocialPlatformId, StagedPublishAsset},
-    requests::EmbeddedPublishBounds,
-};
+use super::requests::EmbeddedPublishBounds;
 
 const MAIN_WINDOW_LABEL: &str = "main";
-const MAX_INLINE_EMBED_BYTES: u64 = 48 * 1024 * 1024;
-
-fn load_adapter_runtime_script(app: &AppHandle) -> Option<String> {
-    let mut candidates = Vec::new();
-    if let Ok(resource_dir) = app.path().resource_dir() {
-        candidates.push(resource_dir.join("publish-adapter-runtime.js"));
-    }
-    candidates.push(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("resources")
-            .join("publish-adapter-runtime.js"),
-    );
-    for path in candidates {
-        if let Ok(script) = fs::read_to_string(&path) {
-            if !script.trim().is_empty() {
-                return Some(script);
-            }
-        }
-    }
-    None
-}
 
 pub(crate) fn embedded_label(tab_id: &str) -> String {
     let clean: String = tab_id
@@ -80,7 +52,6 @@ fn resolve_bounds(
 
 #[cfg(target_os = "macos")]
 fn dock_store_identifier() -> [u8; 16] {
-    // Shared persistent cookie jar across the right-side browser tabs so logged-in sessions stick.
     *b"knovum-pub-dock1"
 }
 
@@ -122,7 +93,7 @@ pub(crate) fn show_child_webview(
             .map_err(|e| e.to_string())?
             .join("publish-profiles")
             .join("dock");
-        let _ = fs::create_dir_all(&profile_dir);
+        let _ = std::fs::create_dir_all(&profile_dir);
         builder = builder.data_directory(profile_dir);
     }
 
@@ -151,45 +122,4 @@ pub(crate) fn sync_embedded_bounds(
     webview.set_size(size).map_err(|e| e.to_string())?;
     webview.show().map_err(|e| e.to_string())?;
     Ok(())
-}
-
-pub(crate) fn fill_embedded_webview(
-    app: &AppHandle,
-    tab_id: &str,
-    platform_id: SocialPlatformId,
-    payload: &PublishDispatchPayload,
-    assets: &[StagedPublishAsset],
-) -> Result<(), String> {
-    let label = embedded_label(tab_id);
-    let webview = app
-        .get_webview(&label)
-        .ok_or_else(|| "Embedded browser tab is not open".to_owned())?;
-    let runtime_js = load_adapter_runtime_script(app)
-        .ok_or_else(|| "Publish adapter runtime script is missing".to_owned())?;
-
-    let mut encoded_assets = Vec::with_capacity(assets.len());
-    for asset in assets {
-        if asset.byte_size > MAX_INLINE_EMBED_BYTES {
-            continue;
-        }
-        if let Ok(bytes) = fs::read(&asset.asset_path) {
-            encoded_assets.push(json!({
-                "assetId": asset.asset_id,
-                "fileName": asset.file_name,
-                "mimeType": asset.mime_type,
-                "base64": BASE64.encode(&bytes),
-            }));
-        }
-    }
-    let job_json = serde_json::to_string(&json!({
-        "platformId": platform_id.as_str(),
-        "payload": payload,
-        "assets": encoded_assets,
-    }))
-    .map_err(|e| e.to_string())?;
-
-    let script = format!(
-        "(function(){{\n{runtime_js}\nconst job = {job_json};\nconst launch = () => {{\n  if (globalThis.knovumRunPublishAdapter) {{\n    globalThis.knovumRunPublishAdapter(job);\n  }}\n}};\nif (document.readyState === 'complete') {{\n  setTimeout(launch, 350);\n}} else {{\n  let fired = false;\n  const once = () => {{ if (fired) return; fired = true; setTimeout(launch, 450); }};\n  window.addEventListener('load', once, {{ once: true }});\n  setTimeout(once, 4500);\n}}\n}})();"
-    );
-    webview.eval(&script).map_err(|e| e.to_string())
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, ExternalLink, RotateCw, Search, Sparkles } from "@lucide/vue";
+import { ArrowLeft, ArrowRight, ExternalLink, RotateCw, Search } from "@lucide/vue";
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -8,10 +8,8 @@ import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { EmbeddedPublishBounds } from "../../../../shared/contracts/generated/spaces/EmbeddedPublishBounds";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
-import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
-import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import { useSpaceStore } from "../../session/space-store";
 import { SOCIAL_PLATFORM_CATALOG } from "../destinations/catalog";
 import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
@@ -22,9 +20,10 @@ const props = defineProps<{
   active: boolean;
 }>();
 
+const emit = defineEmits<{ openChat: [] }>();
+
 const { t } = useI18n();
 const store = useSpaceStore();
-const session = useConversationSessionStore();
 const browser = usePublishBrowser();
 const scopeVisible = inject(overlayScopeVisibleKey, undefined);
 const viewportRef = useTemplateRef<HTMLDivElement>("viewportRef");
@@ -74,8 +73,7 @@ async function openPlatform(platformId: SocialPlatformId, customUrl?: string) {
 }
 
 function openNewChat() {
-  void session.selectConversation("");
-  store.rightSidebarMode = "chat";
+  emit("openChat");
 }
 
 async function submitUrl() {
@@ -92,15 +90,6 @@ async function submitUrl() {
   }
 }
 
-async function handleFillActive() {
-  try {
-    const ok = await browser.fillActiveTab();
-    if (ok) toast.success(t("spaces.publishing.browser.filledToast"));
-  } catch (caught) {
-    toast.error(getErrorMessage(caught));
-  }
-}
-
 watch(
   () => store.publishBrowserIntent?.nonce,
   async () => {
@@ -112,9 +101,6 @@ watch(
     } else if (intent.url) {
       await browser.openTab({ url: intent.url }, measureBounds());
       urlInput.value = browser.activeTab()?.url ?? intent.url;
-    }
-    if (intent.autoFill) {
-      setTimeout(() => void handleFillActive(), 1_600);
     }
   },
   { immediate: true },
@@ -190,18 +176,6 @@ onBeforeUnmount(() => {
           :placeholder="t('spaces.publishing.browser.urlPlaceholder')"
         />
       </form>
-
-      <UiButton
-        v-if="browser.lastFillSnapshot.value"
-        size="sm"
-        variant="primary"
-        :disabled="browser.filling.value"
-        class="shrink-0 rounded-full px-2.5"
-        @click="void handleFillActive()"
-      >
-        <Sparkles class="size-3" />
-        <span>{{ t("spaces.publishing.browser.fillDraft") }}</span>
-      </UiButton>
 
       <UiIconButton
         size="sm"

@@ -2,100 +2,33 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::{metrics_contracts::PublishMetricsSnapshot, platform::SocialPlatformId};
+
 pub(crate) const MAX_PUBLISH_ASSET_BYTES: usize = 20 * 1024 * 1024;
-pub(crate) const MAX_PUBLISH_VIDEO_BYTES: usize = 500 * 1024 * 1024;
+pub(crate) const MAX_PUBLISH_VIDEO_BYTES: usize = 2 * 1024 * 1024 * 1024;
 pub(crate) const MAX_PUBLISH_SOURCES: usize = 24;
-pub(crate) const MAX_PUBLISH_TAGS: usize = 20;
-
-#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Hash, Serialize, JsonSchema, TS)]
-#[serde(rename_all = "snake_case")]
-#[ts(export_to = "spaces/")]
-pub enum SocialPlatformId {
-    WechatOfficial,
-    Xiaohongshu,
-    Zhihu,
-    Juejin,
-    Csdn,
-    X,
-    Linkedin,
-    Reddit,
-    Youtube,
-}
-
-impl SocialPlatformId {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::WechatOfficial => "wechat_official",
-            Self::Xiaohongshu => "xiaohongshu",
-            Self::Zhihu => "zhihu",
-            Self::Juejin => "juejin",
-            Self::Csdn => "csdn",
-            Self::X => "x",
-            Self::Linkedin => "linkedin",
-            Self::Reddit => "reddit",
-            Self::Youtube => "youtube",
-        }
-    }
-
-    pub fn parse(raw: &str) -> Result<Self, String> {
-        match raw {
-            "wechat_official" => Ok(Self::WechatOfficial),
-            "xiaohongshu" => Ok(Self::Xiaohongshu),
-            "zhihu" => Ok(Self::Zhihu),
-            "juejin" => Ok(Self::Juejin),
-            "csdn" => Ok(Self::Csdn),
-            "x" => Ok(Self::X),
-            "linkedin" => Ok(Self::Linkedin),
-            "reddit" => Ok(Self::Reddit),
-            "youtube" => Ok(Self::Youtube),
-            _ => Err(format!("Unsupported social platform: {raw}")),
-        }
-    }
-
-    pub fn compose_url(self, subreddit: Option<&str>) -> String {
-        match self {
-            Self::WechatOfficial => "https://mp.weixin.qq.com/".to_owned(),
-            Self::Xiaohongshu => "https://creator.xiaohongshu.com/publish/publish".to_owned(),
-            Self::Zhihu => "https://zhuanlan.zhihu.com/write".to_owned(),
-            Self::Juejin => "https://juejin.cn/editor/drafts/new?v=2".to_owned(),
-            Self::Csdn => "https://editor.csdn.net/md/".to_owned(),
-            Self::X => "https://x.com/compose/post".to_owned(),
-            Self::Linkedin => "https://www.linkedin.com/feed/?shareActive=true".to_owned(),
-            Self::Reddit => match subreddit.map(str::trim).filter(|s| !s.is_empty()) {
-                Some(sub) => format!(
-                    "https://www.reddit.com/r/{}/submit",
-                    sub.trim_start_matches("r/")
-                ),
-                None => "https://www.reddit.com/submit".to_owned(),
-            },
-            Self::Youtube => "https://studio.youtube.com/".to_owned(),
-        }
-    }
-}
+pub(crate) const MAX_PUBLISH_TAGS: usize = 30;
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema, TS)]
 #[serde(rename_all = "snake_case")]
 #[ts(export_to = "spaces/")]
 pub enum PublishDeliveryChannel {
     BrowserExtension,
-    BuiltinBrowser,
-    ClipboardAndOpen,
+    ManagedChromeCdp,
 }
 
 impl PublishDeliveryChannel {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::BrowserExtension => "browser_extension",
-            Self::BuiltinBrowser => "builtin_browser",
-            Self::ClipboardAndOpen => "clipboard_and_open",
+            Self::ManagedChromeCdp => "managed_chrome_cdp",
         }
     }
 
     pub fn parse(raw: &str) -> Result<Self, String> {
         match raw {
             "browser_extension" => Ok(Self::BrowserExtension),
-            "builtin_browser" => Ok(Self::BuiltinBrowser),
-            "clipboard_and_open" => Ok(Self::ClipboardAndOpen),
+            "managed_chrome_cdp" => Ok(Self::ManagedChromeCdp),
             _ => Err(format!("Unsupported publish channel: {raw}")),
         }
     }
@@ -107,13 +40,17 @@ impl PublishDeliveryChannel {
 pub enum PublishDispatchStatus {
     Draft,
     Queued,
+    Preflight,
     OpeningBrowser,
     WaitingLogin,
-    FillingContent,
     UploadingAssets,
+    FillingContent,
+    AwaitingUpload,
+    Verifying,
     ReadyToPublish,
+    PartialFilled,
+    Scheduled,
     Published,
-    FallbackCopied,
     Failed,
     Cancelled,
 }
@@ -123,13 +60,17 @@ impl PublishDispatchStatus {
         match self {
             Self::Draft => "draft",
             Self::Queued => "queued",
+            Self::Preflight => "preflight",
             Self::OpeningBrowser => "opening_browser",
             Self::WaitingLogin => "waiting_login",
-            Self::FillingContent => "filling_content",
             Self::UploadingAssets => "uploading_assets",
+            Self::FillingContent => "filling_content",
+            Self::AwaitingUpload => "awaiting_upload",
+            Self::Verifying => "verifying",
             Self::ReadyToPublish => "ready_to_publish",
+            Self::PartialFilled => "partial_filled",
+            Self::Scheduled => "scheduled",
             Self::Published => "published",
-            Self::FallbackCopied => "fallback_copied",
             Self::Failed => "failed",
             Self::Cancelled => "cancelled",
         }
@@ -139,18 +80,101 @@ impl PublishDispatchStatus {
         match raw {
             "draft" => Ok(Self::Draft),
             "queued" => Ok(Self::Queued),
+            "preflight" => Ok(Self::Preflight),
             "opening_browser" => Ok(Self::OpeningBrowser),
             "waiting_login" => Ok(Self::WaitingLogin),
-            "filling_content" => Ok(Self::FillingContent),
             "uploading_assets" => Ok(Self::UploadingAssets),
+            "filling_content" => Ok(Self::FillingContent),
+            "awaiting_upload" => Ok(Self::AwaitingUpload),
+            "verifying" => Ok(Self::Verifying),
             "ready_to_publish" => Ok(Self::ReadyToPublish),
+            "partial_filled" => Ok(Self::PartialFilled),
+            "scheduled" => Ok(Self::Scheduled),
             "published" => Ok(Self::Published),
-            "fallback_copied" => Ok(Self::FallbackCopied),
             "failed" => Ok(Self::Failed),
             "cancelled" => Ok(Self::Cancelled),
             _ => Err(format!("Unsupported publish status: {raw}")),
         }
     }
+
+    pub fn is_terminal(self) -> bool {
+        matches!(self, Self::Published | Self::Failed | Self::Cancelled)
+    }
+
+    pub fn is_active_lock(self) -> bool {
+        matches!(
+            self,
+            Self::Queued
+                | Self::Preflight
+                | Self::OpeningBrowser
+                | Self::WaitingLogin
+                | Self::UploadingAssets
+                | Self::FillingContent
+                | Self::AwaitingUpload
+                | Self::Verifying
+        )
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export_to = "spaces/")]
+pub enum PublishFailureCategory {
+    NotLoggedIn,
+    SelectorChanged,
+    EditorRejected,
+    UploadFailed,
+    DriverOffline,
+    Timeout,
+    Unknown,
+}
+
+impl PublishFailureCategory {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::NotLoggedIn => "not_logged_in",
+            Self::SelectorChanged => "selector_changed",
+            Self::EditorRejected => "editor_rejected",
+            Self::UploadFailed => "upload_failed",
+            Self::DriverOffline => "driver_offline",
+            Self::Timeout => "timeout",
+            Self::Unknown => "unknown",
+        }
+    }
+
+    pub fn parse(raw: &str) -> Option<Self> {
+        match raw {
+            "not_logged_in" => Some(Self::NotLoggedIn),
+            "selector_changed" => Some(Self::SelectorChanged),
+            "editor_rejected" => Some(Self::EditorRejected),
+            "upload_failed" => Some(Self::UploadFailed),
+            "driver_offline" => Some(Self::DriverOffline),
+            "timeout" => Some(Self::Timeout),
+            "unknown" => Some(Self::Unknown),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export_to = "spaces/")]
+pub enum PublishFieldStatus {
+    Verified,
+    Missing,
+    Mismatch,
+    Skipped,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "spaces/")]
+pub struct PublishFieldDiagnostic {
+    pub field: String,
+    pub status: PublishFieldStatus,
+    pub expected_summary: Option<String>,
+    pub actual_summary: Option<String>,
+    pub message: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema, TS)]
@@ -244,6 +268,10 @@ pub struct PublishDispatchPayload {
     pub theme_id: Option<String>,
     pub cover_asset_id: Option<String>,
     pub subreddit: Option<String>,
+    #[serde(default)]
+    pub scheduled_at: Option<i64>,
+    #[serde(default)]
+    pub post_mode: Option<String>,
     pub asset_ids: Vec<String>,
 }
 
@@ -258,6 +286,10 @@ pub struct PublishRecordSource {
     pub included_evidence: bool,
     pub included_assets: bool,
     pub included_citations: bool,
+    #[serde(default)]
+    pub source_updated_at: Option<i64>,
+    #[serde(default)]
+    pub has_source_drift: bool,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
@@ -266,13 +298,24 @@ pub struct PublishRecordSource {
 pub struct PublishRecord {
     pub id: String,
     pub space_id: String,
+    #[serde(default)]
+    pub space_title: Option<String>,
     pub platform_id: SocialPlatformId,
     pub delivery_channel: PublishDeliveryChannel,
     pub status: PublishDispatchStatus,
+    pub failure_category: Option<PublishFailureCategory>,
+    pub diagnostics: Vec<PublishFieldDiagnostic>,
+    pub screenshot_path: Option<String>,
+    pub content_hash: String,
+    pub scheduled_at: Option<i64>,
     pub payload: PublishDispatchPayload,
     pub external_url: Option<String>,
     pub error_message: Option<String>,
     pub sources: Vec<PublishRecordSource>,
+    #[serde(default)]
+    pub latest_metrics: Option<PublishMetricsSnapshot>,
+    #[serde(default)]
+    pub has_source_drift: bool,
     pub created_at: i64,
     pub updated_at: i64,
     pub published_at: Option<i64>,
@@ -287,6 +330,9 @@ pub struct PublishJobUpdate {
     pub platform_id: SocialPlatformId,
     pub delivery_channel: PublishDeliveryChannel,
     pub status: PublishDispatchStatus,
+    pub failure_category: Option<PublishFailureCategory>,
+    pub diagnostics: Vec<PublishFieldDiagnostic>,
+    pub screenshot_path: Option<String>,
     pub step_message: Option<String>,
     pub external_url: Option<String>,
     pub error_message: Option<String>,
@@ -302,6 +348,8 @@ pub struct PublishCompanionSnapshot {
     pub active_client_name: Option<String>,
     pub extension_version: Option<String>,
     pub pending_job_count: u32,
+    pub managed_chrome_available: bool,
+    pub managed_chrome_path: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
@@ -315,6 +363,8 @@ pub struct StagedPublishAsset {
     pub height: Option<u32>,
     pub duration_seconds: Option<u64>,
     pub thumbnail_path: Option<String>,
+    #[serde(default)]
+    pub faststart_ok: Option<bool>,
     pub byte_size: u64,
     pub asset_path: String,
     pub kind: PublishAssetKind,

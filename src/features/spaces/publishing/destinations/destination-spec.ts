@@ -6,6 +6,12 @@ type PlatformRichFormat = "inline_html" | "markdown" | "plain_text";
 
 export const PUBLISH_MB = 1024 * 1024;
 
+interface PlatformScheduleConstraint {
+  readonly minAheadMinutes: number;
+  readonly maxAheadDays: number;
+  readonly singlePostOnly?: boolean;
+}
+
 export interface PlatformDestinationSpec {
   readonly id: SocialPlatformId;
   readonly region: PlatformRegion;
@@ -17,6 +23,7 @@ export interface PlatformDestinationSpec {
   readonly supportsCards: boolean;
   readonly supportsSubreddit: boolean;
   readonly supportsVideo: boolean;
+  readonly scheduleConstraint: PlatformScheduleConstraint | null;
   readonly maxTitleChars: number;
   readonly maxDigestChars: number;
   readonly maxBodyChars: number;
@@ -45,6 +52,7 @@ interface DestinationSpecInput {
   supportsCards?: boolean;
   supportsSubreddit?: boolean;
   supportsVideo?: boolean;
+  scheduleConstraint?: PlatformScheduleConstraint | null;
   maxTitleChars?: number;
   maxDigestChars?: number;
   maxBodyChars: number;
@@ -68,6 +76,7 @@ export function defineDestinationSpec(input: DestinationSpecInput): PlatformDest
     supportsCards: false,
     supportsSubreddit: false,
     supportsVideo: false,
+    scheduleConstraint: null,
     maxTitleChars: 0,
     maxDigestChars: 0,
     maxVideoBytes: 0,

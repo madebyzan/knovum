@@ -1,9 +1,13 @@
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { PlatformDestinationSpec, PlatformRegion } from "./destination-spec";
+import { bilibiliSpec } from "./platforms/bilibili";
 import { csdnSpec } from "./platforms/csdn";
+import { douyinSpec } from "./platforms/douyin";
+import { instagramSpec } from "./platforms/instagram";
 import { juejinSpec } from "./platforms/juejin";
 import { linkedinSpec } from "./platforms/linkedin";
 import { redditSpec } from "./platforms/reddit";
+import { wechatChannelsSpec } from "./platforms/wechat-channels";
 import { wechatOfficialSpec } from "./platforms/wechat-official";
 import { xSpec } from "./platforms/x";
 import { xiaohongshuSpec } from "./platforms/xiaohongshu";
@@ -16,10 +20,14 @@ export const SOCIAL_PLATFORM_CATALOG: readonly PlatformDestinationSpec[] = [
   zhihuSpec,
   juejinSpec,
   csdnSpec,
+  bilibiliSpec,
+  douyinSpec,
+  wechatChannelsSpec,
   xSpec,
   linkedinSpec,
   redditSpec,
   youtubeSpec,
+  instagramSpec,
 ];
 
 const PLATFORM_BY_ID = new Map<SocialPlatformId, PlatformDestinationSpec>(

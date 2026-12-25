@@ -7,6 +7,7 @@ export const xSpec = defineDestinationSpec({
   richFormat: "plain_text",
   supportsThread: true,
   supportsVideo: true,
+  scheduleConstraint: { minAheadMinutes: 5, maxAheadDays: 540, singlePostOnly: true },
   maxBodyChars: 280,
   maxTags: 3,
   maxImages: 4,

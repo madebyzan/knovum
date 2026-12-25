@@ -2,13 +2,10 @@ import { ref } from "vue";
 
 import { openExternalUrl } from "../../../foundation/desktop/opener";
 import type { EmbeddedPublishBounds } from "../../../shared/contracts/generated/spaces/EmbeddedPublishBounds";
-import type { PublishDispatchPayload } from "../../../shared/contracts/generated/spaces/PublishDispatchPayload";
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
-import type { StagedPublishAsset } from "../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import { getPlatformSpec } from "./destinations/catalog";
 import {
   closeEmbeddedPublishBrowser,
-  fillEmbeddedPublishBrowser,
   navigateEmbeddedPublishBrowser,
   openEmbeddedPublishBrowser,
   syncEmbeddedPublishBrowser,
@@ -21,16 +18,8 @@ export interface EmbeddedBrowserTab {
   url: string;
 }
 
-export interface ActiveDraftFillSnapshot {
-  platformId: SocialPlatformId;
-  payload: PublishDispatchPayload;
-  assets: StagedPublishAsset[];
-}
-
 const tabs = ref<EmbeddedBrowserTab[]>([]);
 const activeTabId = ref<string | null>(null);
-const lastFillSnapshot = ref<ActiveDraftFillSnapshot | null>(null);
-const filling = ref(false);
 
 function normalizeInputUrl(raw: string): string {
   const trimmed = raw.trim();
@@ -46,10 +35,6 @@ function labelFromUrl(url: string): string {
   } catch {
     return url.slice(0, 24);
   }
-}
-
-export function setLatestPublishFillSnapshot(snapshot: ActiveDraftFillSnapshot | null): void {
-  lastFillSnapshot.value = snapshot;
 }
 
 export function usePublishBrowser() {
@@ -144,25 +129,6 @@ export function usePublishBrowser() {
     await openEmbeddedPublishBrowser({ tabId: current.id, url: resolvedUrl, bounds });
   }
 
-  async function fillActiveTab(override?: ActiveDraftFillSnapshot): Promise<boolean> {
-    const current = activeTab();
-    const snap = override ?? lastFillSnapshot.value;
-    if (!current || !snap) return false;
-    const targetPlatform = current.platformId ?? snap.platformId;
-    filling.value = true;
-    try {
-      await fillEmbeddedPublishBrowser({
-        tabId: current.id,
-        platformId: targetPlatform,
-        payload: snap.payload,
-        approvedAssets: snap.assets,
-      });
-      return true;
-    } finally {
-      filling.value = false;
-    }
-  }
-
   async function openActiveInExternalBrowser(): Promise<void> {
     const current = activeTab();
     if (!current) return;
@@ -172,8 +138,6 @@ export function usePublishBrowser() {
   return {
     tabs,
     activeTabId,
-    lastFillSnapshot,
-    filling,
     activeTab,
     openTab,
     openPlatformTab,
@@ -183,7 +147,6 @@ export function usePublishBrowser() {
     hideAllTabs,
     navigateActive,
     navigateActiveToUrl,
-    fillActiveTab,
     openActiveInExternalBrowser,
   };
 }

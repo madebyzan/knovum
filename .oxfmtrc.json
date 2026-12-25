@@ -15,7 +15,7 @@
     "dist/**",
     "browser-extensions/*/dist/**",
     "src-tauri/resources/*-runtime/**",
-    "src-tauri/resources/publish-adapter-runtime.js",
+    "src-tauri/resources/publish-cdp-runner.mjs",
     "node_modules/**",
     "src-tauri/target/**",
     "src-tauri/gen/**",
