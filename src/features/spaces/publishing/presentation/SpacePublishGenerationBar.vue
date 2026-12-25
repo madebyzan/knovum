@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { SlidersHorizontal, Square } from "@lucide/vue";
+import { ChevronDown, Square } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { SocialPostLength } from "../../../../shared/contracts/generated/ai/SocialPostLength";
 import type { SocialPostTone } from "../../../../shared/contracts/generated/ai/SocialPostTone";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiSelect, { type SelectOption } from "../../../../shared/ui/UiSelect.vue";
@@ -64,79 +63,91 @@ function triggerGenerateAll() {
 </script>
 
 <template>
-  <div class="flex items-center gap-1">
+  <div class="inline-flex items-center">
     <UiButton v-if="generating" size="sm" variant="dangerSubtle" @click="emit('cancel')">
       <Square class="size-3" :stroke-width="1.8" />
       <span>{{ t("common.cancel") }}</span>
     </UiButton>
-    <UiButton v-else size="sm" variant="secondary" @click="emit('generateCurrent')">
-      <UiKnovumAiIcon class="size-3.5 text-fg-accent" />
-      <span>{{ t("spaces.publishing.ai.generateCurrent") }}</span>
-    </UiButton>
 
-    <UiPopover v-model:open="styleOpen" align="end" class="w-80 space-y-3 p-3.5">
-      <template #trigger>
-        <UiIconButton size="sm" :label="t('spaces.publishing.ai.tone')" tooltip>
-          <SlidersHorizontal class="size-3.5" :stroke-width="1.55" />
-        </UiIconButton>
-      </template>
+    <div
+      v-else
+      class="inline-flex items-center overflow-hidden rounded-lg border border-stroke-divider bg-surface-raised shadow-xs"
+    >
+      <button
+        type="button"
+        class="inline-flex h-7 items-center gap-1.5 px-2.5 text-caption font-medium text-fg-primary transition-colors duration-120 hover:bg-surface-control-hover"
+        @click="emit('generateCurrent')"
+      >
+        <UiKnovumAiIcon class="size-3.5 text-fg-accent" />
+        <span>{{ t("spaces.publishing.ai.generateCurrent") }}</span>
+      </button>
 
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <p class="mb-1 text-caption-sm text-fg-secondary">{{ t("spaces.publishing.ai.tone") }}</p>
-          <UiSelect v-model="tone" size="sm" :label="t('spaces.publishing.ai.tone')" :options="toneOptions" />
+      <UiPopover v-model:open="styleOpen" align="end" class="w-80 space-y-3 p-3.5">
+        <template #trigger>
+          <button
+            type="button"
+            class="grid h-7 w-6 place-items-center border-l border-stroke-divider text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
+            :aria-label="t('spaces.publishing.ai.tone')"
+            :title="t('spaces.publishing.ai.tone')"
+          >
+            <ChevronDown class="size-3" :stroke-width="1.8" />
+          </button>
+        </template>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <p class="mb-1 text-caption-sm text-fg-secondary">{{ t("spaces.publishing.ai.tone") }}</p>
+            <UiSelect v-model="tone" size="sm" :label="t('spaces.publishing.ai.tone')" :options="toneOptions" />
+          </div>
+          <div>
+            <p class="mb-1 text-caption-sm text-fg-secondary">{{ t("spaces.publishing.ai.length") }}</p>
+            <UiSelect
+              v-model="length"
+              size="sm"
+              :label="t('spaces.publishing.ai.length')"
+              :options="lengthOptions"
+            />
+          </div>
         </div>
+
         <div>
-          <p class="mb-1 text-caption-sm text-fg-secondary">{{ t("spaces.publishing.ai.length") }}</p>
+          <p class="mb-1 text-caption-sm text-fg-secondary">{{ t("spaces.publishing.ai.language") }}</p>
           <UiSelect
-            v-model="length"
+            v-model="targetLanguage"
             size="sm"
-            :label="t('spaces.publishing.ai.length')"
-            :options="lengthOptions"
+            :label="t('spaces.publishing.ai.language')"
+            :options="languageOptions"
           />
         </div>
-      </div>
 
-      <div>
-        <p class="mb-1 text-caption-sm text-fg-secondary">{{ t("spaces.publishing.ai.language") }}</p>
-        <UiSelect
-          v-model="targetLanguage"
-          size="sm"
-          :label="t('spaces.publishing.ai.language')"
-          :options="languageOptions"
+        <input
+          v-model="audience"
+          type="text"
+          class="h-(--knovum-control-height-sm) w-full rounded-md border border-stroke-default bg-surface-canvas px-2.5 text-caption text-fg-primary placeholder:text-fg-tertiary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          :placeholder="t('spaces.publishing.ai.audiencePlaceholder')"
         />
-      </div>
 
-      <input
-        v-model="audience"
-        type="text"
-        class="h-(--knovum-control-height-sm) w-full rounded-md border border-stroke-default bg-surface-canvas px-2.5 text-caption text-fg-primary placeholder:text-fg-tertiary focus-visible:outline-2 focus-visible:outline-stroke-focus"
-        :placeholder="t('spaces.publishing.ai.audiencePlaceholder')"
-      />
+        <input
+          v-model="customInstruction"
+          type="text"
+          class="h-(--knovum-control-height-sm) w-full rounded-md border border-stroke-default bg-surface-canvas px-2.5 text-caption text-fg-primary placeholder:text-fg-tertiary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          :placeholder="t('spaces.publishing.ai.instructionPlaceholder')"
+        />
 
-      <input
-        v-model="customInstruction"
-        type="text"
-        class="h-(--knovum-control-height-sm) w-full rounded-md border border-stroke-default bg-surface-canvas px-2.5 text-caption text-fg-primary placeholder:text-fg-tertiary focus-visible:outline-2 focus-visible:outline-stroke-focus"
-        :placeholder="t('spaces.publishing.ai.instructionPlaceholder')"
-      />
+        <div class="flex items-center justify-between pt-0.5">
+          <span class="text-caption text-fg-secondary">{{ t("spaces.publishing.ai.includeCitations") }}</span>
+          <UiSwitch v-model="includeCitations" :label="t('spaces.publishing.ai.includeCitations')" />
+        </div>
 
-      <div class="flex items-center justify-between pt-0.5">
-        <span class="text-caption text-fg-secondary">{{ t("spaces.publishing.ai.includeCitations") }}</span>
-        <UiSwitch v-model="includeCitations" :label="t('spaces.publishing.ai.includeCitations')" />
-      </div>
+        <div v-if="selectedCount > 1" class="border-t border-stroke-divider pt-2.5">
+          <UiButton size="sm" variant="secondary" class="w-full" @click="triggerGenerateAll">
+            <UiKnovumAiIcon class="size-3.5 text-fg-accent" />
+            <span>{{ t("spaces.publishing.ai.generateAll", { count: selectedCount }) }}</span>
+          </UiButton>
+        </div>
 
-      <div v-if="selectedCount > 1 && !generating" class="border-t border-stroke-divider pt-2.5">
-        <UiButton size="sm" variant="secondary" class="w-full" @click="triggerGenerateAll">
-          <UiKnovumAiIcon class="size-3.5 text-fg-accent" />
-          <span>{{ t("spaces.publishing.ai.generateAll", { count: selectedCount }) }}</span>
-        </UiButton>
-      </div>
-
-      <p v-if="generating" class="truncate text-caption-sm text-fg-accent">
-        {{ t("spaces.publishing.ai.generating") }} {{ streamBuffer.slice(-48) }}
-      </p>
-      <p v-else-if="lastError" class="text-caption-sm text-fg-danger">{{ lastError }}</p>
-    </UiPopover>
+        <p v-if="lastError" class="text-caption-sm text-fg-danger">{{ lastError }}</p>
+      </UiPopover>
+    </div>
   </div>
 </template>

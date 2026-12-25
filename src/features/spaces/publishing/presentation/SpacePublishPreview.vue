@@ -96,37 +96,32 @@ function downloadCurrentCard() {
 </script>
 
 <template>
-  <div class="flex h-full min-h-0 flex-col bg-surface-canvas">
+  <div class="relative flex h-full min-h-0 flex-col bg-surface-canvas">
     <div
-      class="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-stroke-divider bg-surface-panel/95 px-4 backdrop-blur-md"
+      v-if="canDownloadCard || supportsViewportToggle"
+      class="absolute top-3 right-4 z-10 flex items-center gap-1.5"
     >
-      <span class="truncate text-caption font-medium text-fg-secondary">
-        {{ t("spaces.publishing.preview.livePreview") }}
-      </span>
+      <button
+        v-if="canDownloadCard"
+        type="button"
+        class="inline-flex h-7 items-center gap-1 rounded-md border border-stroke-divider bg-surface-raised/90 px-2.5 text-caption-sm font-medium text-fg-secondary shadow-xs backdrop-blur-md transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
+        @click="downloadCurrentCard"
+      >
+        <Download class="size-3.5" :stroke-width="1.65" />
+        <span>{{ t("spaces.publishing.preview.downloadPng") }}</span>
+      </button>
 
-      <div class="flex shrink-0 items-center gap-1.5">
-        <button
-          v-if="canDownloadCard"
-          type="button"
-          class="inline-flex h-7 items-center gap-1 rounded-md px-2 text-caption-sm font-medium text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
-          @click="downloadCurrentCard"
-        >
-          <Download class="size-3.5" :stroke-width="1.65" />
-          <span>{{ t("spaces.publishing.preview.downloadPng") }}</span>
-        </button>
-
-        <UiSegmentedControl
-          v-if="supportsViewportToggle"
-          v-model="viewportMode"
-          size="sm"
-          icon-only
-          :options="viewportOptions"
-          :aria-label="t('spaces.publishing.preview.livePreview')"
-        />
-      </div>
+      <UiSegmentedControl
+        v-if="supportsViewportToggle"
+        v-model="viewportMode"
+        size="sm"
+        icon-only
+        :options="viewportOptions"
+        :aria-label="t('spaces.publishing.preview.livePreview')"
+      />
     </div>
 
-    <div class="preview-stage min-h-0 flex-1 overflow-y-auto px-6 py-7">
+    <div class="preview-stage min-h-0 flex-1 overflow-y-auto px-6 pt-12 pb-8">
       <Transition name="preview-swap" mode="out-in">
         <PreviewWechatArticle
           v-if="platformId === 'wechat_official'"

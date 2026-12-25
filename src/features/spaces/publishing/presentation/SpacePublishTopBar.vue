@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Columns2, Compass, Layers } from "@lucide/vue";
+import { ArrowLeft, Columns2, Layers } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -60,14 +60,12 @@ const narrowPaneOptions = computed<SegmentedOption<"edit" | "preview">[]>(() => 
 
 <template>
   <header
-    class="flex h-11 min-w-0 shrink-0 items-center justify-between gap-2 border-b border-stroke-divider bg-surface-panel/95 px-3 backdrop-blur-md select-none"
+    class="flex h-12 min-w-0 shrink-0 items-center justify-between gap-3 border-b border-stroke-divider bg-surface-canvas px-4 select-none"
   >
-    <div class="flex min-w-0 flex-1 items-center gap-2">
+    <div class="flex min-w-0 items-center gap-2">
       <UiIconButton size="sm" :label="t('common.back')" tooltip @click="emit('back')">
-        <ArrowLeft class="size-3.5" :stroke-width="1.65" />
+        <ArrowLeft class="size-3.5" :stroke-width="1.75" />
       </UiIconButton>
-
-      <div class="h-4 w-px shrink-0 bg-stroke-divider" />
 
       <SpacePublishDestinations
         :selected="selectedPlatforms"
@@ -78,16 +76,16 @@ const narrowPaneOptions = computed<SegmentedOption<"edit" | "preview">[]>(() => 
       />
     </div>
 
-    <div class="flex shrink-0 items-center gap-1.5">
+    <div class="flex shrink-0 items-center gap-2">
       <UiPopover v-model:open="sourcesOpen" align="end" class="w-80 p-3">
         <template #trigger>
           <button
             type="button"
-            class="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-caption text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
+            class="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-caption text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
             :class="sourcesOpen ? 'bg-surface-control text-fg-primary' : ''"
             :title="t('spaces.publishing.sources.title')"
           >
-            <Layers class="size-3.5" :stroke-width="1.55" />
+            <Layers class="size-3.5" :stroke-width="1.6" />
             <span class="tabular-nums">{{ sources.length }}</span>
           </button>
         </template>
@@ -116,20 +114,8 @@ const narrowPaneOptions = computed<SegmentedOption<"edit" | "preview">[]>(() => 
         tooltip
         @click="showPreview = !showPreview"
       >
-        <Columns2 class="size-3.5" :stroke-width="1.55" />
+        <Columns2 class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
-
-      <UiIconButton
-        size="sm"
-        :active="browserOpen"
-        :label="t('spaces.publishing.browser.toggle')"
-        tooltip
-        @click="emit('toggleBrowser')"
-      >
-        <Compass class="size-3.5" :stroke-width="1.55" />
-      </UiIconButton>
-
-      <div class="mx-0.5 h-4 w-px bg-stroke-divider" />
 
       <SpacePublishGenerationBar
         v-model:tone="tone"

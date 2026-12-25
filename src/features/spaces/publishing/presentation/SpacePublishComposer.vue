@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronDown } from "@lucide/vue";
 import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -37,6 +38,7 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const bodyTextareaRef = ref<HTMLTextAreaElement | null>(null);
 const subMode = ref<"prose" | "cards">("prose");
+const extrasOpen = ref(false);
 
 const spec = computed(() => getPlatformSpec(props.draft.platformId));
 const titleLength = computed(() => props.draft.title.trim().length);
@@ -48,6 +50,11 @@ const showMarkdownAssist = computed(
     !spec.value.supportsThread &&
     (spec.value.richFormat === "markdown" || spec.value.richFormat === "inline_html"),
 );
+const hasOptionalMeta = computed(() => spec.value.supportsDigest || spec.value.maxTags > 0);
+const hasFilledMeta = computed(
+  () => props.draft.digest.trim().length > 0 || props.draft.tags.length > 0,
+);
+const showExtras = computed(() => extrasOpen.value || hasFilledMeta.value);
 const showLinkedInFoldHint = computed(() => props.draft.platformId === "linkedin" && bodyLength.value > 210);
 
 const mediaSectionLabel = computed(() => {
@@ -70,13 +77,14 @@ function syncTextareaHeight() {
   const el = bodyTextareaRef.value;
   if (!el) return;
   el.style.height = "auto";
-  el.style.height = `${Math.max(176, el.scrollHeight)}px`;
+  el.style.height = `${Math.max(220, el.scrollHeight)}px`;
 }
 
 watch(
   () => props.draft.platformId,
   () => {
     subMode.value = "prose";
+    extrasOpen.value = false;
     void nextTick(syncTextareaHeight);
   },
 );
@@ -101,15 +109,9 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
         @input="emit('updateField', { title: ($event.target as HTMLInputElement).value })"
       />
       <span
-        v-if="spec.maxTitleChars > 0"
+        v-if="spec.maxTitleChars > 0 && titleLength >= spec.maxTitleChars * 0.8"
         class="shrink-0 text-caption-sm tabular-nums transition-colors duration-120"
-        :class="
-          titleLength > spec.maxTitleChars
-            ? 'font-medium text-fg-danger'
-            : titleLength >= spec.maxTitleChars * 0.9
-              ? 'text-fg-warning'
-              : 'text-fg-tertiary'
-        "
+        :class="titleLength > spec.maxTitleChars ? 'font-medium text-fg-danger' : 'text-fg-warning'"
       >
         {{ titleLength }}/{{ spec.maxTitleChars }}
       </span>
@@ -133,7 +135,7 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
       >
         {{ t("spaces.publishing.composer.cardsTab") }}
         <span v-if="draft.cardSlides.length > 0" class="ml-1 text-caption-sm text-fg-tertiary tabular-nums">
-          · {{ draft.cardSlides.length }}
+          {{ draft.cardSlides.length }}
         </span>
         <span v-if="subMode === 'cards'" class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-fg-primary" />
       </button>
@@ -183,7 +185,7 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
           @focus-segment="focusedThreadIndex = $event"
         />
 
-        <div v-else class="relative space-y-1.5 border-t border-stroke-divider/60 pt-4">
+        <div v-else class="relative space-y-2 border-t border-stroke-divider/50 pt-4">
           <SpacePublishMarkdownToolbar
             v-if="showMarkdownAssist"
             :textarea-el="bodyTextareaRef"
@@ -194,26 +196,23 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
           <textarea
             ref="bodyTextareaRef"
             :value="draft.bodyMarkdown"
-            class="min-h-44 w-full resize-none bg-transparent text-body-lg leading-[1.78] text-fg-primary placeholder:text-fg-tertiary/70 focus:outline-none"
+            class="min-h-56 w-full resize-none bg-transparent text-body-lg leading-[1.8] text-fg-primary placeholder:text-fg-tertiary/70 focus:outline-none"
             :placeholder="t('spaces.publishing.composer.bodyPlaceholder')"
             @input="emit('updateField', { bodyMarkdown: ($event.target as HTMLTextAreaElement).value })"
           />
-          <div class="flex items-center justify-between gap-2 text-caption-sm">
-            <span v-if="showLinkedInFoldHint" class="text-fg-tertiary">
-              {{ t("spaces.publishing.composer.linkedinFoldHint") }}
-            </span>
-            <span v-else-if="showMarkdownAssist" class="text-fg-tertiary/80">
-              行首输入 / 插入排版块，选中文字快捷排版
-            </span>
+
+          <div class="flex items-center justify-between gap-2 text-caption-sm text-fg-tertiary">
+            <span v-if="showLinkedInFoldHint">{{ t("spaces.publishing.composer.linkedinFoldHint") }}</span>
+            <span v-else-if="showMarkdownAssist" class="opacity-75">行首 / 插入块，划词快捷排版</span>
             <span v-else />
             <span
-              class="tabular-nums transition-colors duration-120"
+              class="tabular-nums"
               :class="
                 bodyLength > spec.maxBodyChars
                   ? 'font-medium text-fg-danger'
                   : bodyLength >= spec.maxBodyChars * 0.9
                     ? 'text-fg-warning'
-                    : 'text-fg-tertiary'
+                    : ''
               "
             >
               {{ bodyLength.toLocaleString() }} / {{ spec.maxBodyChars.toLocaleString() }}
@@ -235,39 +234,55 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
           @open-cards="subMode = 'cards'"
         />
 
-        <div
-          v-if="spec.supportsDigest"
-          class="space-y-1.5 rounded-panel border border-stroke-divider/60 bg-surface-muted/50 px-3.5 py-2.5 transition-colors duration-150 focus-within:border-stroke-focus/70"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-caption-sm font-medium text-fg-tertiary">
-              {{ t("spaces.publishing.composer.digest") }}
-            </span>
-            <span
-              v-if="spec.maxDigestChars > 0"
-              class="text-caption-sm tabular-nums"
-              :class="digestLength > spec.maxDigestChars ? 'font-medium text-fg-warning' : 'text-fg-tertiary'"
-            >
-              {{ digestLength }}/{{ spec.maxDigestChars }}
-            </span>
-          </div>
-          <textarea
-            :value="draft.digest"
-            rows="2"
-            class="w-full resize-none bg-transparent text-caption leading-relaxed text-fg-primary placeholder:text-fg-tertiary focus:outline-none"
-            :placeholder="t('spaces.publishing.composer.digestPlaceholder')"
-            @input="emit('updateField', { digest: ($event.target as HTMLTextAreaElement).value })"
-          />
-        </div>
+        <div v-if="hasOptionalMeta" class="space-y-3 border-t border-stroke-divider/50 pt-3">
+          <button
+            v-if="!hasFilledMeta"
+            type="button"
+            class="inline-flex items-center gap-1.5 text-caption text-fg-tertiary transition-colors duration-120 hover:text-fg-primary"
+            @click="extrasOpen = !extrasOpen"
+          >
+            <span>摘要与标签</span>
+            <ChevronDown
+              class="size-3.5 transition-transform duration-150"
+              :class="showExtras ? 'rotate-180' : ''"
+              :stroke-width="1.7"
+            />
+          </button>
 
-        <SpacePublishTagInput
-          v-if="spec.maxTags > 0"
-          :platform-id="draft.platformId"
-          :tags="draft.tags"
-          :max-tags="spec.maxTags"
-          @add-tag="emit('addTag', $event)"
-          @remove-tag="emit('removeTag', $event)"
-        />
+          <template v-if="showExtras">
+            <div
+              v-if="spec.supportsDigest"
+              class="space-y-1.5 rounded-lg border border-stroke-divider/60 bg-surface-muted/40 px-3.5 py-2.5 focus-within:border-stroke-focus/70"
+            >
+              <div class="flex items-center justify-between gap-2 text-caption-sm text-fg-tertiary">
+                <span>{{ t("spaces.publishing.composer.digest") }}</span>
+                <span
+                  v-if="spec.maxDigestChars > 0"
+                  class="tabular-nums"
+                  :class="digestLength > spec.maxDigestChars ? 'font-medium text-fg-warning' : ''"
+                >
+                  {{ digestLength }}/{{ spec.maxDigestChars }}
+                </span>
+              </div>
+              <textarea
+                :value="draft.digest"
+                rows="2"
+                class="w-full resize-none bg-transparent text-caption leading-relaxed text-fg-primary placeholder:text-fg-tertiary focus:outline-none"
+                :placeholder="t('spaces.publishing.composer.digestPlaceholder')"
+                @input="emit('updateField', { digest: ($event.target as HTMLTextAreaElement).value })"
+              />
+            </div>
+
+            <SpacePublishTagInput
+              v-if="spec.maxTags > 0"
+              :platform-id="draft.platformId"
+              :tags="draft.tags"
+              :max-tags="spec.maxTags"
+              @add-tag="emit('addTag', $event)"
+              @remove-tag="emit('removeTag', $event)"
+            />
+          </template>
+        </div>
       </div>
     </Transition>
   </div>
