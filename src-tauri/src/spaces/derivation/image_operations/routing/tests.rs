@@ -28,7 +28,7 @@ fn remote_operations_follow_the_catalogued_image_spec() {
             model_pattern: "gemini-2.5-flash-image".to_owned(),
             kind: ModelKind::Image,
             traits: Vec::new(),
-            context_window: None,
+            context_window_tokens: None,
             max_output_tokens: None,
             image_spec: Some(ImageModelSpec::with_references(
                 3,
@@ -42,7 +42,7 @@ fn remote_operations_follow_the_catalogued_image_spec() {
             model_pattern: "gpt-image-2.6".to_owned(),
             kind: ModelKind::Image,
             traits: Vec::new(),
-            context_window: None,
+            context_window_tokens: None,
             max_output_tokens: None,
             image_spec: Some(ImageModelSpec::prompt_only(ImageAspectRatio::ALL.to_vec())),
             video_spec: None,

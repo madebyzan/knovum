@@ -47,7 +47,7 @@ fn install_sample_catalog() {
             model_pattern: "gemini-2.5-flash-image".to_owned(),
             kind: ModelKind::Image,
             traits: Vec::new(),
-            context_window: None,
+            context_window_tokens: None,
             max_output_tokens: None,
             image_spec: Some(ImageModelSpec::with_references(
                 3,
@@ -61,7 +61,7 @@ fn install_sample_catalog() {
             model_pattern: "veo-3.0".to_owned(),
             kind: ModelKind::Video,
             traits: Vec::new(),
-            context_window: None,
+            context_window_tokens: None,
             max_output_tokens: None,
             image_spec: None,
             video_spec: Some(VideoModelSpec {

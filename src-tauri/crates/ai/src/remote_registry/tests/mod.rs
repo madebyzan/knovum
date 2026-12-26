@@ -48,7 +48,7 @@ fn sample_snapshot(version: u64, keypair: Option<&Ed25519KeyPair>) -> Vec<u8> {
                 "displayName": "Llama 4",
                 "kind": "chat",
                 "traits": ["tools", "reasoning"],
-                "contextWindow": 256000,
+                "contextWindowTokens": 256000,
                 "maxOutputTokens": 16384,
                 "imageSpec": null,
                 "videoSpec": null,

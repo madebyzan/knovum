@@ -29,7 +29,7 @@ pub struct SnapshotModelSpec {
     #[serde(default)]
     pub traits: Vec<ChatModelTrait>,
     #[serde(default)]
-    pub context_window: Option<u32>,
+    pub context_window_tokens: Option<u32>,
     #[serde(default)]
     pub max_output_tokens: Option<u32>,
     #[serde(default)]
@@ -58,12 +58,11 @@ fn validate_model(entry: SnapshotModelSpec) -> Option<CatalogEntry> {
     if entry.kind != ModelKind::Chat && !entry.traits.is_empty() {
         return None;
     }
-    let profile = (entry.context_window.is_some() || entry.max_output_tokens.is_some()).then_some(
-        ModelProfile {
-            max_input_tokens: entry.context_window,
+    let profile = (entry.context_window_tokens.is_some() || entry.max_output_tokens.is_some())
+        .then_some(ModelProfile {
+            max_input_tokens: entry.context_window_tokens,
             max_output_tokens: entry.max_output_tokens,
-        },
-    );
+        });
     Some(CatalogEntry {
         provider_id: entry.provider_id,
         pattern: pattern.to_owned(),

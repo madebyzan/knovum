@@ -14,7 +14,7 @@ fn resolves_token_limits_from_verified_cloud_catalog() {
         model_pattern: "gpt-5".to_owned(),
         kind: ModelKind::Chat,
         traits: vec![ChatModelTrait::Tools, ChatModelTrait::Reasoning],
-        context_window: Some(400_000),
+        context_window_tokens: Some(400_000),
         max_output_tokens: Some(128_000),
         image_spec: None,
         video_spec: None,

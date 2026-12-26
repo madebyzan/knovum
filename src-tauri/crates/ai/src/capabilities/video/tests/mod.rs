@@ -164,7 +164,7 @@ fn the_catalog_is_the_spec_of_a_configured_model() {
             model_pattern: "wan3.0-video".to_owned(),
             kind: crate::contracts::ModelKind::Video,
             traits: Vec::new(),
-            context_window: None,
+            context_window_tokens: None,
             max_output_tokens: None,
             image_spec: None,
             video_spec: Some(VideoModelSpec {
