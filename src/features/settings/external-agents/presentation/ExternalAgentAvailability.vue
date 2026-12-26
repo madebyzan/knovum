@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Film, Image as ImageIcon, ShieldAlert, ShieldCheck, Terminal } from "@lucide/vue";
+import { Check, Film, Image as ImageIcon, ShieldAlert, ShieldCheck, Terminal } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -148,60 +148,66 @@ function toggleDeliverable(deliverable: ArtifactDeliverable) {
       </div>
     </div>
 
-    <div
-      v-if="enabled"
-      class="divide-y divide-stroke-divider border-t border-stroke-divider bg-surface-panel/45 pr-4 pl-11"
-    >
-      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5">
-        <div class="min-w-40 flex-1">
-          <p class="text-label font-medium text-fg-primary">
-            {{ t("settings.agents.policy.permissions.label") }}
-          </p>
-          <p class="mt-0.5 text-caption-sm text-fg-secondary">
-            {{ t("settings.agents.policy.permissions.description") }}
-          </p>
+    <div v-if="enabled" class="px-4 pb-3.5">
+      <div
+        class="divide-y divide-stroke-divider rounded-section-inner border border-stroke-divider bg-surface-panel"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-3.5 py-2.5">
+          <div class="min-w-40 flex-1">
+            <p class="text-caption font-medium text-fg-primary">
+              {{ t("settings.agents.policy.permissions.label") }}
+            </p>
+            <p class="mt-0.5 text-caption-sm text-fg-secondary">
+              {{ t("settings.agents.policy.permissions.description") }}
+            </p>
+          </div>
+          <UiSelect
+            :model-value="currentApprovalMode"
+            :label="t('settings.agents.policy.permissions.label')"
+            :options="approvalModeOptions"
+            class="w-44 shrink-0"
+            size="sm"
+            @update:model-value="emit('updatePolicy', { approvalMode: $event as AgentApprovalMode })"
+          />
         </div>
-        <UiSelect
-          :model-value="currentApprovalMode"
-          :label="t('settings.agents.policy.permissions.label')"
-          :options="approvalModeOptions"
-          class="w-48 shrink-0"
-          size="sm"
-          @update:model-value="emit('updatePolicy', { approvalMode: $event as AgentApprovalMode })"
-        />
-      </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5">
-        <div class="min-w-40 flex-1">
-          <p class="text-label font-medium text-fg-primary">
-            {{ t("settings.agents.policy.deliverables.label") }}
-          </p>
-          <p class="mt-0.5 text-caption-sm text-fg-secondary">
-            {{ t("settings.agents.policy.deliverables.description") }}
-          </p>
-        </div>
-        <div
-          class="grid w-48 shrink-0 grid-cols-2 gap-1.5"
-          role="group"
-          :aria-label="t('settings.agents.policy.deliverables.label')"
-        >
-          <button
-            v-for="item in deliverableChoices"
-            :key="item.value"
-            type="button"
-            role="checkbox"
-            :aria-checked="declaredDeliverables.includes(item.value)"
-            class="rounded-control inline-flex h-(--knovum-control-height-sm) items-center justify-center gap-1.5 border px-2.5 text-caption font-medium transition-colors duration-120 ease-standard focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stroke-focus"
-            :class="
-              declaredDeliverables.includes(item.value)
-                ? 'border-stroke-accent bg-surface-accent-subtle text-fg-accent'
-                : 'border-stroke-default bg-surface-raised text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
-            "
-            @click="toggleDeliverable(item.value)"
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-3.5 py-2.5">
+          <div class="min-w-40 flex-1">
+            <p class="text-caption font-medium text-fg-primary">
+              {{ t("settings.agents.policy.deliverables.label") }}
+            </p>
+            <p class="mt-0.5 text-caption-sm text-fg-secondary">
+              {{ t("settings.agents.policy.deliverables.description") }}
+            </p>
+          </div>
+          <div
+            class="flex shrink-0 items-center justify-end gap-1.5"
+            role="group"
+            :aria-label="t('settings.agents.policy.deliverables.label')"
           >
-            <component :is="item.icon" class="size-3.5 shrink-0" />
-            <span class="truncate">{{ item.label }}</span>
-          </button>
+            <button
+              v-for="item in deliverableChoices"
+              :key="item.value"
+              type="button"
+              role="checkbox"
+              :aria-checked="declaredDeliverables.includes(item.value)"
+              class="rounded-pill inline-flex h-(--knovum-control-height-sm) items-center gap-1.5 border px-3 text-caption font-medium transition-colors duration-120 ease-standard focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stroke-focus"
+              :class="
+                declaredDeliverables.includes(item.value)
+                  ? 'border-stroke-accent bg-surface-accent-subtle text-fg-accent'
+                  : 'border-stroke-default bg-surface-raised text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
+              "
+              @click="toggleDeliverable(item.value)"
+            >
+              <Check
+                v-if="declaredDeliverables.includes(item.value)"
+                class="size-3 shrink-0"
+                aria-hidden="true"
+              />
+              <component v-else :is="item.icon" class="size-3.5 shrink-0" aria-hidden="true" />
+              <span>{{ item.label }}</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

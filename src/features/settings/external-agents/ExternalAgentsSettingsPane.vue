@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bot, CloudOff, RefreshCw } from "@lucide/vue";
+import { CloudOff, RefreshCw } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
@@ -32,7 +32,8 @@ import ExternalAgentAvailability from "./presentation/ExternalAgentAvailability.
 const { t } = useI18n();
 const aiStore = useAiSettingsStore();
 const { settings, ready: aiReady, loadError: aiLoadError } = storeToRefs(aiStore);
-const saving = shallowRef(false);
+const savingBuiltin = shallowRef(false);
+const savingAgents = shallowRef<ReadonlySet<string>>(new Set());
 const syncingRegistry = shallowRef(false);
 const {
   data: executionCatalog,
@@ -67,40 +68,39 @@ function isEnabled(kind: ExternalAgentKind) {
 }
 
 async function updateBuiltinApproval(mode: string) {
-  if (!ready.value || saving.value) return;
-  saving.value = true;
+  if (!ready.value || savingBuiltin.value) return;
+  savingBuiltin.value = true;
   try {
     await setBuiltinAgentApprovalMode(mode as AgentApprovalMode);
   } catch (error) {
     toast.error(`${t("settings.general.saveFailed")}: ${getErrorMessage(error)}`);
   } finally {
-    saving.value = false;
+    savingBuiltin.value = false;
   }
 }
 
-async function setEnabled(kind: ExternalAgentKind, enabled: boolean) {
-  if (!ready.value || saving.value) return;
-  saving.value = true;
+async function runAgentMutation(kind: ExternalAgentKind, task: () => Promise<void>) {
+  if (!ready.value || savingAgents.value.has(kind)) return;
+  const next = new Set(savingAgents.value);
+  next.add(kind);
+  savingAgents.value = next;
   try {
-    if (enabled) await enableExternalAgent(kind);
-    else await disableExternalAgent(kind);
+    await task();
   } catch (error) {
     toast.error(`${t("settings.general.saveFailed")}: ${getErrorMessage(error)}`);
   } finally {
-    saving.value = false;
+    const after = new Set(savingAgents.value);
+    after.delete(kind);
+    savingAgents.value = after;
   }
 }
 
-async function patchPolicy(kind: ExternalAgentKind, patch: ExternalAgentPolicyPatch) {
-  if (!ready.value || saving.value) return;
-  saving.value = true;
-  try {
-    await updateExternalAgent(kind, patch);
-  } catch (error) {
-    toast.error(`${t("settings.general.saveFailed")}: ${getErrorMessage(error)}`);
-  } finally {
-    saving.value = false;
-  }
+function setEnabled(kind: ExternalAgentKind, enabled: boolean) {
+  return runAgentMutation(kind, () => (enabled ? enableExternalAgent(kind) : disableExternalAgent(kind)));
+}
+
+function patchPolicy(kind: ExternalAgentKind, patch: ExternalAgentPolicyPatch) {
+  return runAgentMutation(kind, () => updateExternalAgent(kind, patch));
 }
 
 async function syncAgentCatalog() {
@@ -155,12 +155,7 @@ onMounted(load);
       @retry="load"
       @reset="resetSection"
     />
-    <div
-      v-else
-      class="grid gap-5"
-      :class="(!ready || saving) && 'pointer-events-none opacity-60'"
-      :inert="!ready || saving"
-    >
+    <div v-else class="grid gap-5" :class="!ready && 'pointer-events-none opacity-60'" :inert="!ready">
       <UiSettingsSection
         id="settings-builtin-agent"
         tabindex="-1"
@@ -168,7 +163,6 @@ onMounted(load);
         :description="t('settings.agents.builtin.description')"
       >
         <PreferenceField
-          :icon="Bot"
           :label="t('settings.agents.policy.permissions.label')"
           :description="t('settings.agents.policy.permissions.description')"
         >

@@ -82,7 +82,8 @@ async function testConnection() {
       role="button"
       tabindex="0"
       :aria-expanded="expanded"
-      class="focus-visible:outline-inset flex cursor-pointer items-center justify-between gap-4 px-4 py-3 transition-colors duration-100 ease-standard hover:bg-surface-control-hover/40 focus-visible:outline-2 focus-visible:outline-stroke-focus"
+      class="focus-visible:outline-inset group flex cursor-pointer items-center justify-between gap-4 px-4 py-3 transition-colors duration-100 ease-standard focus-visible:outline-2 focus-visible:outline-stroke-focus"
+      :class="!expanded && 'hover:bg-surface-muted/70'"
       @click="emit('toggleExpand')"
       @keydown.enter.prevent="emit('toggleExpand')"
       @keydown.space.prevent="emit('toggleExpand')"
@@ -90,7 +91,7 @@ async function testConnection() {
       <div class="flex min-w-0 flex-1 items-center gap-3">
         <component
           :is="expanded ? ChevronDown : ChevronRight"
-          class="size-3.5 shrink-0 text-fg-tertiary"
+          class="size-3.5 shrink-0 text-fg-tertiary transition-colors duration-100 group-hover:text-fg-primary"
           aria-hidden="true"
         />
         <span
@@ -111,13 +112,49 @@ async function testConnection() {
               {{ t("settings.ai.models.count", { count: connection.models.length }) }}
             </span>
           </div>
-          <p class="truncate text-caption text-fg-secondary">
-            {{ connection.name !== provider.displayName ? provider.displayName : connection.baseUrl }}
+          <p class="truncate font-mono text-caption-sm text-fg-tertiary" :title="connection.baseUrl">
+            <template v-if="connection.name !== provider.displayName">
+              <span class="font-sans text-fg-secondary">{{ provider.displayName }}</span>
+              <span class="mx-1.5 text-fg-tertiary">·</span>
+            </template>
+            {{ connection.baseUrl }}
           </p>
         </div>
       </div>
 
-      <div class="flex shrink-0 items-center gap-2" @click.stop>
+      <div class="flex shrink-0 items-center gap-1" @click.stop>
+        <span
+          v-if="probeReceipt"
+          data-testid="connection-probe-success"
+          class="mr-1 inline-flex items-center gap-1 text-caption text-fg-success tabular-nums"
+        >
+          <CheckCircle2 class="size-3.5" />
+          {{ t("settings.ai.connections.probe.ok", { ms: probeReceipt.latencyMs }) }}
+        </span>
+        <UiButton
+          size="sm"
+          variant="ghost"
+          :disabled="busy || probing || !connection.enabled"
+          data-testid="connection-probe-trigger"
+          @click="testConnection"
+        >
+          <UiSpinner v-if="probing" size="sm" />
+          <Activity v-else class="size-3.5" />
+          {{ t("settings.ai.connections.probe.action") }}
+        </UiButton>
+        <UiIconButton :label="t('common.settings')" size="sm" :disabled="busy" @click="emit('edit')">
+          <Settings class="size-3.5" />
+        </UiIconButton>
+        <UiIconButton
+          :label="t('settings.ai.connections.delete.action')"
+          size="sm"
+          class="hover:text-fg-danger"
+          :disabled="busy"
+          @click="emit('remove')"
+        >
+          <Trash2 class="size-3.5" />
+        </UiIconButton>
+        <span aria-hidden="true" class="mx-1.5 h-4 w-px bg-stroke-divider" />
         <UiSwitch
           :model-value="connection.enabled"
           :disabled="busy"
@@ -127,57 +164,17 @@ async function testConnection() {
       </div>
     </div>
 
-    <div v-if="expanded" class="min-w-0 border-t border-stroke-divider bg-surface-panel/45 pr-4 pl-10">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stroke-divider/70 py-2.5">
-        <div class="min-w-0 flex-1 space-y-1">
-          <p class="truncate font-mono text-caption text-fg-secondary" :title="connection.baseUrl">
-            {{ connection.baseUrl }}
-          </p>
-          <p
-            v-if="probeError"
-            data-testid="connection-probe-error"
-            role="alert"
-            class="flex items-start gap-1.5 text-caption text-fg-danger"
-          >
-            <CircleAlert class="mt-0.5 size-3.5 shrink-0" />
-            <span class="min-w-0 break-words">{{ probeError }}</span>
-          </p>
-        </div>
-        <div class="flex shrink-0 items-center gap-1.5">
-          <span
-            v-if="probeReceipt"
-            data-testid="connection-probe-success"
-            class="inline-flex items-center gap-1 text-caption text-fg-success tabular-nums"
-          >
-            <CheckCircle2 class="size-3.5" />
-            {{ t("settings.ai.connections.probe.ok", { ms: probeReceipt.latencyMs }) }}
-          </span>
-          <UiButton
-            size="sm"
-            variant="ghost"
-            :disabled="busy || probing || !connection.enabled"
-            data-testid="connection-probe-trigger"
-            @click="testConnection"
-          >
-            <UiSpinner v-if="probing" size="sm" />
-            <Activity v-else class="size-3.5" />
-            {{ t("settings.ai.connections.probe.action") }}
-          </UiButton>
-          <UiIconButton :label="t('common.settings')" size="sm" :disabled="busy" @click="emit('edit')">
-            <Settings class="size-4" />
-          </UiIconButton>
-          <UiIconButton
-            :label="t('settings.ai.connections.delete.action')"
-            size="sm"
-            class="hover:text-fg-danger"
-            :disabled="busy"
-            @click="emit('remove')"
-          >
-            <Trash2 class="size-4" />
-          </UiIconButton>
-        </div>
-      </div>
+    <p
+      v-if="probeError"
+      data-testid="connection-probe-error"
+      role="alert"
+      class="rounded-control mx-4 mb-3 flex items-start gap-1.5 border border-stroke-danger/25 bg-surface-danger-subtle px-3 py-2 text-caption text-fg-danger"
+    >
+      <CircleAlert class="mt-0.5 size-3.5 shrink-0" />
+      <span class="min-w-0 break-words">{{ probeError }}</span>
+    </p>
 
+    <div v-if="expanded" class="min-w-0 border-t border-stroke-divider bg-surface-panel px-4 py-3">
       <AiConnectionModels
         :connection="connection"
         :all-connections="allConnections"
