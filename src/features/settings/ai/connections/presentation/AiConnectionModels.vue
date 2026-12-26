@@ -172,11 +172,10 @@ async function syncFromEndpoint() {
 </script>
 
 <template>
-  <div class="pb-3.5">
-    <div class="flex items-center justify-between gap-3 py-2.5">
+  <div>
+    <div class="mb-2 flex items-center justify-between gap-3">
       <p class="text-caption font-medium text-fg-secondary">
-        {{ t("settings.ai.models.title") }} ·
-        {{ t("settings.ai.models.count", { count: connection.models.length }) }}
+        {{ t("settings.ai.models.title") }}
       </p>
       <div class="flex items-center gap-1.5">
         <UiButton
@@ -196,56 +195,55 @@ async function syncFromEndpoint() {
       </div>
     </div>
 
-    <p v-if="!connection.models.length" class="py-3 text-caption text-fg-secondary">
-      {{ t("settings.ai.models.empty") }}
-    </p>
-    <div
-      v-else
-      class="rounded-control divide-y divide-stroke-divider overflow-hidden border border-stroke-divider bg-surface-raised"
-    >
-      <div
-        v-for="model in connection.models"
-        :key="model.id"
-        class="flex min-h-11 items-center gap-3 px-3 py-2"
-      >
-        <div class="min-w-0 flex-1">
-          <div class="flex min-w-0 items-center gap-2">
-            <span class="truncate text-label font-medium text-fg-primary">{{ model.name }}</span>
-            <span
-              v-if="model.model !== model.name"
-              class="truncate font-mono text-caption-sm text-fg-tertiary"
-            >
-              {{ model.model }}
-            </span>
-          </div>
-          <div class="mt-1 flex flex-wrap items-center gap-1">
-            <UiBadge
-              v-for="badge in deriveModelBadges(model)"
-              :key="badge.key"
-              size="sm"
-              :variant="badge.accent ? 'accent' : 'neutral'"
-              :class="!badge.accent && 'border border-stroke-divider bg-surface-panel'"
-            >
-              {{ t(badge.labelKey) }}
-            </UiBadge>
-          </div>
-        </div>
-        <UiIconButton :label="t('common.edit')" size="sm" :disabled="busy" @click="openModel(model.id)">
-          <Pencil class="size-3.5" />
-        </UiIconButton>
-        <UiIconButton
-          :label="t('common.delete')"
-          size="sm"
-          class="hover:text-fg-danger"
-          :disabled="busy"
-          @click="removeModel(model)"
+    <div class="overflow-hidden rounded-section-inner border border-stroke-divider bg-surface-raised">
+      <p v-if="!connection.models.length" class="px-3.5 py-4 text-caption text-fg-secondary">
+        {{ t("settings.ai.models.empty") }}
+      </p>
+      <div v-else class="divide-y divide-stroke-divider">
+        <div
+          v-for="model in connection.models"
+          :key="model.id"
+          class="flex min-h-11 items-center gap-3 px-3.5 py-2.5 transition-colors duration-100 hover:bg-surface-muted/50"
         >
-          <Trash2 class="size-3.5" />
-        </UiIconButton>
+          <div class="min-w-0 flex-1">
+            <div class="flex min-w-0 items-center gap-2">
+              <span class="truncate text-label font-medium text-fg-primary">{{ model.name }}</span>
+              <span
+                v-if="model.model !== model.name"
+                class="truncate font-mono text-caption-sm text-fg-tertiary"
+              >
+                {{ model.model }}
+              </span>
+            </div>
+            <div class="mt-1 flex flex-wrap items-center gap-1">
+              <UiBadge
+                v-for="badge in deriveModelBadges(model)"
+                :key="badge.key"
+                size="sm"
+                :variant="badge.accent ? 'accent' : 'neutral'"
+                :class="!badge.accent && 'border border-stroke-divider bg-surface-panel'"
+              >
+                {{ t(badge.labelKey) }}
+              </UiBadge>
+            </div>
+          </div>
+          <UiIconButton :label="t('common.edit')" size="sm" :disabled="busy" @click="openModel(model.id)">
+            <Pencil class="size-3.5" />
+          </UiIconButton>
+          <UiIconButton
+            :label="t('common.delete')"
+            size="sm"
+            class="hover:text-fg-danger"
+            :disabled="busy"
+            @click="removeModel(model)"
+          >
+            <Trash2 class="size-3.5" />
+          </UiIconButton>
+        </div>
       </div>
     </div>
 
-    <p v-if="error && selected === undefined" class="py-2 text-caption text-fg-danger" role="alert">
+    <p v-if="error && selected === undefined" class="px-1 pt-2 text-caption text-fg-danger" role="alert">
       {{ error }}
     </p>
 

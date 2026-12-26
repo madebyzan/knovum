@@ -157,10 +157,10 @@ watch(
 
 <template>
   <section id="settings-ai-providers" tabindex="-1" class="min-w-0 outline-none">
-    <div class="mb-4 flex items-center justify-between gap-4">
-      <h2 class="text-title-sm font-semibold tracking-title text-fg-primary">
-        {{ t("settings.ai.connections.title") }}
-      </h2>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+      <p class="max-w-xl text-body text-fg-secondary">
+        {{ t("settings.ai.overview.description") }}
+      </p>
       <div class="flex shrink-0 items-center gap-2">
         <UiButton
           v-if="!hasOllamaConnection && detectedOllamaModels.length"

@@ -108,7 +108,6 @@ onMounted(reload);
       @reset="resetSection"
     />
     <div v-else-if="ready">
-      <p class="mb-4 max-w-2xl text-body text-fg-secondary">{{ t("settings.ai.overview.description") }}</p>
       <AiConnectionsSettings
         :connections="settings.connections"
         :desktop-agents="settings.desktopAgents"
