@@ -14,6 +14,7 @@ pub(crate) use crate::spaces::assets::image_tensors;
 pub(crate) mod inheritance;
 pub(crate) use crate::spaces::knowledge::input_revision;
 pub(crate) mod inputs;
+pub(crate) mod media_import;
 pub(crate) mod output_paths;
 pub(crate) mod pending_output;
 pub(super) mod placement;

@@ -235,7 +235,7 @@ fn query_action_tool() -> ModelToolDefinition {
 fn run_action_tool() -> ModelToolDefinition {
     ModelToolDefinition {
         name: "run_action".into(),
-        description: "Execute a state-changing or generative Space Action (such as update-node, delete-nodes, capture-webpage, create-section, update-section, dissolve-section, move-nodes-to-section, create-group, update-group, dissolve-group, arrange-nodes, review-provenance, commit-knowledge-changes, render-document, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_actions first.".into(),
+        description: "Execute a state-changing or generative Space Action (such as update-node, delete-nodes, capture-webpage, import-resource, import-media, create-section, update-section, dissolve-section, move-nodes-to-section, create-group, update-group, dissolve-group, arrange-nodes, review-provenance, commit-knowledge-changes, render-document, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_actions first.".into(),
         input_schema: json!({
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",

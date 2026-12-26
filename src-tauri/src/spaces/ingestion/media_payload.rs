@@ -38,29 +38,26 @@ pub(crate) async fn prepare_image_from_url(
         "svg+xml" => "svg",
         _ => "png",
     };
-    let display_name = sanitize_file_name(file_name.as_deref(), &format!("capture.{ext}"));
-    let title = pick_title(title_override, Some(&display_name), "Captured Image");
     let (asset_path, source_revision, size) =
         persist_asset_bytes(app.clone(), bytes, ext.to_owned()).await?;
-    let path_for_dims = asset_path.clone();
-    let ext_owned = ext.to_owned();
-    let dims = crate::foundation::blocking::run(move || {
-        let target = Path::new(&path_for_dims);
-        let result = optional_image_dimensions(target, &ext_owned);
-        if result.is_err() {
+    let title_owned = title_override.map(str::to_owned);
+    let mime = media_type.essence_str().to_owned();
+    Ok(crate::foundation::blocking::run(move || {
+        let target = Path::new(&asset_path);
+        build_capture_payload(
+            target,
+            size as u64,
+            source_revision,
+            title_owned.as_deref(),
+            file_name.as_deref(),
+            ext,
+            &mime,
+        )
+        .inspect_err(|_| {
             let _ = fs::remove_file(target);
-        }
-        result
+        })
     })
-    .await?;
-    Ok(build_image_capture(
-        title,
-        asset_path,
-        display_name,
-        size,
-        dims,
-        source_revision,
-    ))
+    .await?)
 }
 
 pub(crate) async fn finalize_streamed_capture(
@@ -124,7 +121,7 @@ fn finalize_streamed_capture_sync(
     result
 }
 
-fn build_capture_payload(
+pub(super) fn build_capture_payload(
     target: &Path,
     size_u64: u64,
     source_revision: String,
@@ -222,7 +219,7 @@ fn build_capture_payload(
     ))
 }
 
-fn build_image_capture(
+pub(super) fn build_image_capture(
     title: String,
     asset_path: String,
     display_name: String,
@@ -275,7 +272,10 @@ fn build_asset_capture(
 /// Reads EXIF-adjusted dimensions from the header without decoding pixels into RAM.
 /// Rejects corrupt files for natively decoded raster formats, and omits dimensions gracefully
 /// for valid formats not enabled in the `image` crate (e.g. SVG, GIF, AVIF, HEIC, ICO).
-fn optional_image_dimensions(path: &Path, ext: &str) -> Result<Option<(i64, i64)>, String> {
+pub(super) fn optional_image_dimensions(
+    path: &Path,
+    ext: &str,
+) -> Result<Option<(i64, i64)>, String> {
     let natively_decoded = matches!(
         ext,
         "png" | "jpg" | "jpeg" | "webp" | "bmp" | "tiff" | "tif"
@@ -338,7 +338,11 @@ pub(super) fn truncate_utf8(input: &str, max_bytes: usize) -> String {
 
 /// Resolves the storage extension with binary magic-byte sniffing taking priority over untrusted
 /// client filenames (preventing extension spoofing like `image.php` for PNG payloads).
-fn infer_file_extension(head_bytes: &[u8], mime: &str, file_name: Option<&str>) -> String {
+pub(super) fn infer_file_extension(
+    head_bytes: &[u8],
+    mime: &str,
+    file_name: Option<&str>,
+) -> String {
     if let Some(kind) = infer::get(head_bytes) {
         return kind.extension().to_owned();
     }

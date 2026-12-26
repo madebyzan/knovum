@@ -20,7 +20,6 @@ use crate::{
         },
         ingestion::{
             contracts::{sanitize_tags, PreparedCapture},
-            media_payload::prepare_image_from_url,
             payload::prepare_code,
         },
         nodes::{self, InsertNode},
@@ -28,14 +27,14 @@ use crate::{
     },
 };
 
-struct PreparedNode {
-    kind: &'static str,
-    width: f64,
-    height: f64,
-    data: Value,
-    embedded_node_ids: Vec<String>,
-    cited_node_ids: Vec<String>,
-    citations: Vec<Value>,
+pub(super) struct PreparedNode {
+    pub(super) kind: &'static str,
+    pub(super) width: f64,
+    pub(super) height: f64,
+    pub(super) data: Value,
+    pub(super) embedded_node_ids: Vec<String>,
+    pub(super) cited_node_ids: Vec<String>,
+    pub(super) citations: Vec<Value>,
 }
 
 struct NodeGeometry {
@@ -46,8 +45,8 @@ struct NodeGeometry {
     sizing_mode: SizingMode,
 }
 
-/// Pre-transaction asset preparation for `create-node` (`code` and `image`) so SQLite's write
-/// lock is never held during remote image downloads or managed asset file writes.
+/// Pre-transaction asset preparation for `create-node` (`code`) so SQLite's write lock is never
+/// held during managed asset file writes.
 pub(crate) async fn prepare_external_asset(
     app: &AppHandle,
     parameters: &Value,
@@ -65,15 +64,6 @@ pub(crate) async fn prepare_external_asset(
                 .ok_or_else(|| AppError::invalid("create-node (code) requires language"))?;
             let prepared =
                 prepare_code(app, input.title.as_deref(), code, language, input.file_name).await?;
-            Ok(Some(prepared))
-        }
-        CreateNodeKind::Image => {
-            let image_url = input
-                .image_url
-                .ok_or_else(|| AppError::invalid("create-node (image) requires imageUrl"))?;
-            let prepared =
-                prepare_image_from_url(app, input.title.as_deref(), image_url, input.file_name)
-                    .await?;
             Ok(Some(prepared))
         }
     }
@@ -151,13 +141,13 @@ pub(crate) async fn execute(
                 citations: doc.citations,
             }
         }
-        CreateNodeKind::Code | CreateNodeKind::Image => {
+        CreateNodeKind::Code => {
             let capture = match pre_prepared {
                 Some(existing) => existing,
                 None => {
                     let app = app.ok_or_else(|| {
                         AppError::internal(
-                            "create-node (code/image) requires an active desktop AppHandle",
+                            "create-node (code) requires an active desktop AppHandle",
                         )
                     })?;
                     prepare_external_asset(app, parameters)
@@ -193,7 +183,7 @@ pub(crate) async fn execute(
     .await
 }
 
-async fn commit_node(
+pub(super) async fn commit_node(
     tx: &mut Transaction<'_, Sqlite>,
     principal: &Principal,
     run_id: Option<&str>,

@@ -1,6 +1,7 @@
 pub(crate) mod capture_webpage;
 pub(crate) mod create;
 pub(crate) mod delete;
+pub(crate) mod import_resource;
 mod markdown;
 pub(crate) mod move_space;
 mod note;

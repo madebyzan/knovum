@@ -5,8 +5,8 @@ use tauri::{ipc::Channel, AppHandle};
 
 pub(crate) use super::contracts::ExecutionAuthority;
 use super::{
-    document_rendering, document_translation, grounded_document, subtitled_video, video_generation,
-    visualization,
+    document_rendering, document_translation, grounded_document, media_import, subtitled_video,
+    video_generation, visualization,
 };
 use crate::foundation::app_error::AppError;
 
@@ -15,6 +15,7 @@ enum Handler {
     Text,
     DocumentRender,
     DocumentTranslation,
+    MediaImport,
     Image,
     Video,
     Subtitles,
@@ -31,6 +32,7 @@ fn handler(action_id: &str) -> Option<Handler> {
         "generate-document" => Some(Handler::Text),
         "render-document" => Some(Handler::DocumentRender),
         "translate-document" => Some(Handler::DocumentTranslation),
+        "import-media" => Some(Handler::MediaImport),
         "generate-image" => Some(Handler::Image),
         "generate-video" => Some(Handler::Video),
         "add-video-subtitles" => Some(Handler::Subtitles),
@@ -107,6 +109,16 @@ pub(crate) async fn execute(
             )
             .await?,
         )?),
+        Some(Handler::MediaImport) => Ok(serialize(
+            media_import::import_for_action(
+                authority.clone(),
+                app.clone(),
+                decode(request)?,
+                stages(),
+                cancellation,
+            )
+            .await?,
+        )?),
         Some(Handler::Image) => Ok(serialize(
             visualization::generate_for_action(
                 authority.clone(),
@@ -173,7 +185,12 @@ fn request_value(
         .as_object()
         .ok_or_else(|| AppError::action_input_invalid("parameters must be an object"))?;
     for (key, value) in values {
-        if key != "title" || matches!(action_id, "render-document" | "translate-document") {
+        if key != "title"
+            || matches!(
+                action_id,
+                "render-document" | "translate-document" | "import-media"
+            )
+        {
             request.insert(key.clone(), value.clone());
         }
     }

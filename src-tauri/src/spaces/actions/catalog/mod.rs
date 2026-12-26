@@ -15,10 +15,10 @@ use definition::{
 use parameters::{
     ai_models, arrange_nodes, capture_webpage, create_group, create_node, create_section,
     delete_nodes, dissolve_group, dissolve_section, empty, image, image_layers, image_transform,
-    knowledge_changes, knowledge_events, knowledge_health, list_nodes, move_nodes_to_section,
-    move_nodes_to_space, node, node_chunks, provenance, purpose, relation_path, relations,
-    render_document, review_provenance, search_nodes, subtitles, translate_document, update_group,
-    update_node, update_section, video,
+    import_media, import_resource, knowledge_changes, knowledge_events, knowledge_health,
+    list_nodes, move_nodes_to_section, move_nodes_to_space, node, node_chunks, provenance, purpose,
+    relation_path, relations, render_document, review_provenance, search_nodes, subtitles,
+    translate_document, update_group, update_node, update_section, video,
 };
 
 pub(super) const ACTIONS: &[SpaceActionDefinition] = &[
@@ -99,6 +99,22 @@ pub(super) const ACTIONS: &[SpaceActionDefinition] = &[
         Tier::OnDemand,
         capture_webpage,
         Out::WebpageCaptureReceipt,
+    ),
+    create(
+        "import-resource",
+        Cat::Content,
+        Tier::OnDemand,
+        import_resource,
+        Out::ResourceReceipt,
+    ),
+    durable(
+        "import-media",
+        Cat::Content,
+        Tier::OnDemand,
+        None,
+        &[],
+        import_media,
+        Out::Video,
     ),
     // Explicit Sections, Groups & Arrangement
     create(

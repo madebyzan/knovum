@@ -63,4 +63,26 @@ fn image_and_video_actions_project_to_strict_engine_requests() {
     )
     .unwrap();
     decode::<video_generation::GenerateVideoRequest>(value).unwrap();
+
+    let media = request_value(
+        "import-media",
+        "run",
+        "space",
+        &json!({"url":"https://www.youtube.com/watch?v=KFhJf78JTEU","kind":"video","title":"Helix 02","tags":["figure-ai"],"sectionId":"sec-1"}),
+        &json!({"outputNodeId":"output","inputs":[]}),
+    )
+    .unwrap();
+    let decoded_media = decode::<media_import::ImportMediaRequest>(media).unwrap();
+    assert!(media_import::validate_request(&decoded_media).is_ok());
+
+    let bad_media = request_value(
+        "import-media",
+        "run",
+        "space",
+        &json!({"url":"file:///etc/passwd"}),
+        &json!({"outputNodeId":"output","inputs":[]}),
+    )
+    .unwrap();
+    let decoded_bad = decode::<media_import::ImportMediaRequest>(bad_media).unwrap();
+    assert!(media_import::validate_request(&decoded_bad).is_err());
 }

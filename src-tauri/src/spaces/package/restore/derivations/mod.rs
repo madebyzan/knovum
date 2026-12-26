@@ -92,6 +92,7 @@ fn validate(row: &PackageDerivation) -> Result<(), String> {
             | "render-video-edit"
             | "generate-document"
             | "render-document"
+            | "import-media"
             | "generate-video"
     ) && row.action_version == 1;
     let state = (row.status == "completed" && row.error.is_empty())
@@ -103,7 +104,7 @@ fn validate(row: &PackageDerivation) -> Result<(), String> {
         .count();
     let allows_empty_inputs = matches!(
         row.action_kind.as_str(),
-        "generate-document" | "render-document"
+        "generate-document" | "render-document" | "import-media"
     );
     let inputs = (allows_empty_inputs && row.inputs.is_empty())
         || (primary == 1

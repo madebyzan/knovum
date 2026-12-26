@@ -2,7 +2,6 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-use tauri::ipc::Channel;
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
@@ -33,7 +32,7 @@ pub(super) fn commit(
     job_id: Uuid,
     kind: MediaKind,
     ffmpeg: &Path,
-    progress: &Channel<AcquisitionProgress>,
+    on_progress: &(dyn Fn(AcquisitionProgress) -> Result<(), String> + Sync),
     cancellation: &CancellationToken,
 ) -> Result<ImportedMedia, String> {
     let metadata = output::load_metadata(workspace)?;
@@ -46,7 +45,7 @@ pub(super) fn commit(
         metadata: &metadata,
         kind,
         extension: &downloaded_extension,
-        progress: &|update| progress.send(update).map_err(|error| error.to_string()),
+        progress: on_progress,
         cancellation,
     })?;
     let target = reserved_asset(assets, job_id, kind);

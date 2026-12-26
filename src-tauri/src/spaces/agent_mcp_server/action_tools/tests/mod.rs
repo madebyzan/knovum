@@ -162,6 +162,7 @@ fn external_mcp_surface_projects_declaratively_from_action_metadata_and_policy()
     for blocked in [
         "create-node",
         "capture-webpage",
+        "import-resource",
         "update-node",
         "create-section",
         "delete-nodes",
@@ -184,11 +185,16 @@ fn external_mcp_surface_projects_declaratively_from_action_metadata_and_policy()
         require_on_demand_action("capture-webpage", AgentSurface::ExternalMcp(&capture), both)
             .is_ok()
     );
+    assert!(
+        require_on_demand_action("import-resource", AgentSurface::ExternalMcp(&capture), both)
+            .is_ok()
+    );
     for blocked in [
         "update-node",
         "delete-nodes",
         "create-section",
         "render-document",
+        "import-media",
         "commit-knowledge-changes",
     ] {
         assert!(
@@ -205,6 +211,7 @@ fn external_mcp_surface_projects_declaratively_from_action_metadata_and_policy()
         "create-node",
         "update-node",
         "capture-webpage",
+        "import-resource",
         "move-nodes-to-space",
         "create-section",
         "move-nodes-to-section",
@@ -212,6 +219,7 @@ fn external_mcp_surface_projects_declaratively_from_action_metadata_and_policy()
         "review-provenance",
         "commit-knowledge-changes",
         "render-document",
+        "import-media",
         "generate-image",
         "generate-video",
     ] {

@@ -1,5 +1,4 @@
 use std::{fs, path::Path};
-use tauri::ipc::Channel;
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
@@ -18,7 +17,7 @@ pub(super) fn run(
     kind: MediaKind,
     source_url: String,
     tools: AcquisitionTools,
-    progress: &Channel<AcquisitionProgress>,
+    on_progress: &(dyn Fn(AcquisitionProgress) -> Result<(), String> + Sync),
     cancellation: &CancellationToken,
 ) -> Result<Option<ImportedMedia>, String> {
     let assets = asset_directory(app)?;
@@ -32,7 +31,7 @@ pub(super) fn run(
         kind,
         source_url,
         tools,
-        progress,
+        on_progress,
         cancellation,
     );
     if let Err(error) = fs::remove_dir_all(&workspace) {
@@ -52,7 +51,7 @@ fn execute(
     kind: MediaKind,
     source_url: String,
     tools: AcquisitionTools,
-    progress: &Channel<AcquisitionProgress>,
+    on_progress: &(dyn Fn(AcquisitionProgress) -> Result<(), String> + Sync),
     cancellation: &CancellationToken,
 ) -> Result<Option<ImportedMedia>, String> {
     match yt_dlp::acquire(
@@ -62,29 +61,27 @@ fn execute(
         &source_url,
         kind,
         workspace,
-        &|update| progress.send(update).map_err(|error| error.to_string()),
+        on_progress,
         cancellation,
     ) {
         Ok(()) => {}
         Err(AcquisitionError::Unsupported) => return Ok(None),
         Err(AcquisitionError::Failed(error)) => return Err(error),
     }
-    progress
-        .send(AcquisitionProgress {
-            stage: "finalizing",
-            downloaded_bytes: 0,
-            total_bytes: None,
-            processed_ms: None,
-            duration_ms: None,
-        })
-        .map_err(|error| error.to_string())?;
+    on_progress(AcquisitionProgress {
+        stage: "finalizing",
+        downloaded_bytes: 0,
+        total_bytes: None,
+        processed_ms: None,
+        duration_ms: None,
+    })?;
     publish::commit(
         assets,
         workspace,
         job_id,
         kind,
         &tools.ffmpeg,
-        progress,
+        on_progress,
         cancellation,
     )
     .map(Some)

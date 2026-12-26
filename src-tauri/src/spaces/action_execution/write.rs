@@ -12,6 +12,7 @@ pub(super) fn handles(action_id: &str) -> bool {
             | "delete-nodes"
             | "move-nodes-to-space"
             | "capture-webpage"
+            | "import-resource"
             | "create-section"
             | "update-section"
             | "dissolve-section"
@@ -84,6 +85,19 @@ pub(super) async fn execute(
         "capture-webpage" => {
             crate::spaces::action_execution::node_actions::capture_webpage::execute(
                 tx, principal, space_id, parameters, now,
+            )
+            .await
+        }
+        "import-resource" => {
+            crate::spaces::action_execution::node_actions::import_resource::execute(
+                tx,
+                app,
+                principal,
+                run_id,
+                space_id,
+                parameters,
+                pre_tx.prepared_capture,
+                now,
             )
             .await
         }

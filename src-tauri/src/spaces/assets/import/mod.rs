@@ -1,8 +1,8 @@
 pub(crate) mod commands;
 pub(crate) mod commit;
-pub(super) mod copy;
+pub(in crate::spaces) mod copy;
 pub(in crate::spaces) mod geometry;
-mod markdown;
+pub(in crate::spaces) mod markdown;
 pub(crate) mod mcp_resource;
 pub(crate) mod media;
 pub(crate) mod prepare;
