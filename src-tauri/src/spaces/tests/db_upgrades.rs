@@ -1256,3 +1256,47 @@ async fn upgrading_drops_legacy_video_edit_project_payload() {
         .expect("upgraded video node passes strict validation");
     tx.rollback().await.expect("rollback");
 }
+
+#[tokio::test]
+async fn upgrading_adds_space_ai_policies_table_with_cascade_and_checks() {
+    let pool = shipped(19).await;
+    sqlx::query(
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s','space','S',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .expect("fixture");
+
+    crate::spaces::db::migrate(&pool).await.expect("upgrade");
+    assert_eq!(schema(&pool).await, schema(&migrated().await).await);
+
+    sqlx::query(
+        "INSERT INTO spaces_ai_policies(space_id,privacy_tier,purpose_targets_json,updated_at) \
+         VALUES('s','local_only','{\"chat\":\"ollama\"}',2)",
+    )
+    .execute(&pool)
+    .await
+    .expect("valid ai policy inserts cleanly");
+
+    assert!(
+        sqlx::query(
+            "INSERT INTO spaces_ai_policies(space_id,privacy_tier,purpose_targets_json,updated_at) \
+             VALUES('s','invalid_tier','{}',2)",
+        )
+        .execute(&pool)
+        .await
+        .is_err(),
+        "invalid privacy_tier must fail CHECK constraint"
+    );
+
+    sqlx::query("DELETE FROM spaces WHERE id='s'")
+        .execute(&pool)
+        .await
+        .expect("delete space");
+    let remaining: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM spaces_ai_policies WHERE space_id='s'")
+            .fetch_one(&pool)
+            .await
+            .expect("count");
+    assert_eq!(remaining, 0);
+}

@@ -24,7 +24,7 @@ pub enum ListingScheme {
     Unsupported,
 }
 
-/// Standard image-generation wire protocols implemented by Knovum Desktop.
+/// Canonical image-generation wire protocols implemented by Knovum Desktop.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ImageProtocol {
@@ -33,15 +33,20 @@ pub enum ImageProtocol {
     #[serde(rename = "openai_chat_images")]
     OpenAiChatImages,
     GeminiImages,
+    DashscopeImages,
 }
 
-/// Standard video-generation wire protocols implemented by Knovum Desktop.
+/// Canonical video-generation wire protocols implemented by Knovum Desktop (standard + top BYOK).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum VideoProtocol {
     #[serde(rename = "openai_videos")]
     OpenAiVideos,
     GeminiInteractions,
+    DashscopeVideos,
+    ArkVideos,
+    MinimaxVideos,
+    XaiVideos,
 }
 
 pub fn adapter_for_protocol(protocol: Option<ChatModelProtocol>) -> Option<AdapterKind> {
