@@ -9,7 +9,13 @@
     "desktop": "デスクトップ エージェント",
     "select": "エージェントの選択",
     "noModel": "AI設定でツール呼び出しをサポートするモデルを有効にしてください。",
-    "manage": "モデルとエージェントを構成します…"
+    "manage": "モデルとエージェントを構成します…",
+    "scopeSession": "セッション",
+    "scopeSpace": "スペース",
+    "promoteSpace": "このスペースのデフォルトに設定",
+    "promoteGlobal": "グローバルデフォルトに設定",
+    "promotedToSpace": "このスペースのデフォルトとして保存しました",
+    "promotedToGlobal": "グローバルデフォルトとして保存しました"
   },
   "empty": {
     "title": "このスペースから始める",

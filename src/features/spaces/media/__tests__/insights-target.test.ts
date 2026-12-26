@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 
 import { useAiSettingsStore } from "../../../../foundation/ai/ai-settings-store";
+import { createDefaultExternalAgentSettings } from "../../../../foundation/ai/schema/external-agents";
 import {
   DEFAULT_AI_MODEL_SETTINGS,
   type AiModelSettings,
@@ -69,16 +70,17 @@ function configuredSettings() {
       name: "Provider",
       provider: "openai",
       baseUrl: "https://api.example.com/v1/",
+      enabled: true,
       models: ["model-a", "model-b"].map((modelId) => ({
         id: modelId,
         name: modelId,
         model: modelId,
-        capabilities: ["text-generation"],
-        builtinAgent: false,
+        kind: "chat" as const,
+        traits: ["tools" as const],
       })),
     },
   ];
-  settings.desktopAgents = [{ kind: "codex", enabled: true }];
+  settings.desktopAgents = [createDefaultExternalAgentSettings("codex", true)];
   settings.defaults.agent = TARGET_A;
   return settings;
 }
@@ -122,7 +124,9 @@ describe("media insights execution target", () => {
       }),
     );
 
-    useAiSettingsStore().settings.defaults.agent = AGENT_TARGET;
+    await useAiSettingsStore().commit((draft) => {
+      draft.defaults.agent = AGENT_TARGET;
+    });
     mocks.invoke.mockResolvedValueOnce(node.data);
     await tasks.retry(jobId);
 

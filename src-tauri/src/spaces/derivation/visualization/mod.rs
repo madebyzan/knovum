@@ -46,14 +46,16 @@ pub(super) async fn generate_for_action(
     stages: Channel<String>,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<VisualizationOutput, AppError> {
-    let target = settings::resolve_task(
-        &crate::ai::runtime(&app),
+    let pool = crate::spaces::db::pool(&app).await?;
+    let target = crate::spaces::ai_policy::resolve_task(
+        &app,
+        pool,
+        &request.space_id,
         request.target.clone(),
         ExecutionCapability::ImageGeneration,
-    )?;
-    authority
-        .require_active(crate::spaces::db::pool(&app).await?)
-        .await?;
+    )
+    .await?;
+    authority.require_active(pool).await?;
     if let Err(error) = persistence::start(&app, &request, &target, &authority).await {
         let settlement = super::failure::fail_pending(&app, &request.output_node_id).await;
         return Err(super::failure::with_settlement(error, settlement));
@@ -110,15 +112,19 @@ async fn execute(
             attachments,
             _files,
         } => {
+            let policy = settings::external_agent_policy(&crate::ai::runtime(app), &runtime_kind)?;
             let bytes = crate::external_agents::task::artifact(
                 app,
-                runtime_kind,
-                format!(
-                    "Create the requested image as PNG with aspect ratio {}. Use your own available tools/Skills.\n{prompt}",
-                    request.aspect_ratio.as_str()
-                ),
-                attachments,
-                crate::external_agents::task::ArtifactFormat::Png,
+                crate::external_agents::task::ArtifactTaskRequest {
+                    kind: runtime_kind.clone(),
+                    policy,
+                    instruction: format!(
+                        "Create the requested image as PNG with aspect ratio {}. Use your own available tools/Skills.\n{prompt}",
+                        request.aspect_ratio.as_str()
+                    ),
+                    sources: attachments,
+                    format: crate::external_agents::task::ArtifactFormat::Png,
+                },
                 cancellation.clone(),
                 Some(crate::spaces::runs::live_activity::progress_callback(
                     request.id.clone(),

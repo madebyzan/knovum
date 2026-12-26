@@ -6,17 +6,9 @@
   },
   "duplicateIdentifier": "Este identificador de modelo já foi adicionado a esta conexão",
   "capabilities": {
-    "label": "Recursos suportados",
-    "required": "Selecione pelo menos um recurso",
-    "text": "Geração de texto",
-    "vision": "Compreensão visual",
-    "image": "Geração de imagem",
-    "video": "Geração de vídeo",
     "matchCatalog": "Usar o catálogo",
     "notInCatalog": "O catálogo não inclui {capabilities}; as chamadas podem falhar.",
-    "notInCatalogHint": "O catálogo indica que este modelo não oferece este recurso.",
-    "releasesDefaults": "Ao salvar, o modelo padrão de {purposes} será removido.",
-    "embedding": "Embedding"
+    "releasesDefaults": "Ao salvar, o modelo padrão de {purposes} será removido."
   },
   "spec": {
     "title": "Especificações do modelo",
@@ -42,13 +34,34 @@
   "add": "Adicionar modelo",
   "displayName": "Nome de exibição do modelo",
   "identifier": "Identificador do modelo do provedor",
-  "builtinAgent": {
-    "enabled": "Use para o Agente integrado",
-    "help": "Somente modelos com chamada de ferramentas podem ser ativados. Os limites de contexto e de saída são detectados automaticamente a partir do modelo."
-  },
   "fetchModels": "Buscar modelos disponíveis",
   "selectModel": "Escolher um modelo",
   "fetchingModels": "Carregando modelos disponíveis…",
   "noModelsFound": "Nenhum modelo retornado por este endpoint.",
-  "noMatchingModels": "Nenhum modelo correspondente. Você pode digitar um ID personalizado."
+  "noMatchingModels": "Nenhum modelo correspondente. Você pode digitar um ID personalizado.",
+  "syncModels": "Sincronizar modelos",
+  "syncUpToDate": "Todos os modelos do endpoint já estão listados.",
+  "syncedCount": "{count} modelo adicionado do endpoint | {count} modelos adicionados do endpoint",
+  "deleteCascade": {
+    "title": "Excluir {name}?",
+    "description": "Este destino está atribuído a rotas padrão. Escolha um substituto ou limpe essas rotas antes de excluir.",
+    "affectedHeading": "Rotas afetadas",
+    "replacementLabel": "Reatribuir rotas afetadas",
+    "clearSlots": "Limpar rotas afetadas",
+    "confirmAction": "Reatribuir e excluir"
+  },
+  "kinds": {
+    "label": "Tipo de modelo",
+    "chat": "Chat",
+    "image": "Imagem",
+    "video": "Vídeo"
+  },
+  "traits": {
+    "label": "Recursos de chat",
+    "tools": "Ferramentas",
+    "vision": "Visão",
+    "reasoning": "Raciocínio"
+  },
+  "syncTruncated": "Os primeiros {limit} modelos foram sincronizados; mais {count} foram omitidos.",
+  "syncSkipped": "{count} modelo incompatível deste endpoint foi ignorado. | {count} modelos incompatíveis deste endpoint foram ignorados."
 }

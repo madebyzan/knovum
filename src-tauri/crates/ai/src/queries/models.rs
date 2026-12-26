@@ -4,10 +4,10 @@ use crate::AiRuntime;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    contracts::ProviderKind,
-    transport::{http_client, response, validate_endpoint},
+    registry::{self, AuthScheme, ListingScheme},
+    transport::{http_client, is_loopback_url, response, validate_endpoint},
 };
-use knovum_foundation::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 
 const MODEL_LIST_TIMEOUT: Duration = Duration::from_secs(15);
 const MAX_MODEL_LIST_BYTES: usize = 4 * 1024 * 1024;
@@ -63,42 +63,48 @@ struct OllamaTagsEnvelope {
 struct OllamaTagEntry {
     name: String,
 }
+
 pub async fn fetch_provider_models(
     app: AiRuntime,
     connection_id: String,
 ) -> Result<Vec<ProviderModelOption>, AppError> {
     let connection = crate::settings::load_connection(&app, &connection_id)?;
-    if matches!(connection.provider, ProviderKind::Kling) {
-        return Err(AppError::unsupported(
-            "Kling AI does not expose a model listing endpoint",
-        ));
+    let profile = registry::listing_profile(&connection.provider);
+    if profile.listing_scheme == ListingScheme::Unsupported {
+        return Err(AppError::unsupported(format!(
+            "{} does not expose a model listing endpoint",
+            profile.display_name
+        )));
     }
     let endpoint_url = validate_endpoint(&connection.base_url)?;
     let secret_key = format!("integrations.ai.connections.{connection_id}.api-key");
-    let api_key = resolve_listing_key(connection.provider, &secret_key).await?;
-    let url = models_endpoint(connection.provider, &connection.base_url);
+    let api_key = resolve_listing_key(&connection.provider, profile.is_local, &secret_key).await?;
+    let url = models_endpoint(profile.listing_scheme, &connection.base_url);
     let client = listing_client(&endpoint_url)?;
-    let mut request = client.get(&url).timeout(MODEL_LIST_TIMEOUT);
-    request = apply_auth(request, connection.provider, api_key.as_deref());
+    let request = apply_auth(
+        client.get(&url).timeout(MODEL_LIST_TIMEOUT),
+        profile.auth_scheme,
+        api_key.as_deref(),
+    );
     let raw = request.send().await.map_err(|error| {
         AppError::new(
-            knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
-            format_transport_error(connection.provider, error),
+            AppErrorCode::ProviderRequestFailed,
+            format_transport_error(profile.is_local, error),
         )
     })?;
     let status = raw.status();
     let bytes = response::read_bytes(raw, MAX_MODEL_LIST_BYTES).await?;
     if !status.is_success() {
         return Err(AppError::new(
-            knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
+            AppErrorCode::ProviderRequestFailed,
             format_http_error(status.as_u16(), &bytes),
         ));
     }
-    parse_models(connection.provider, &bytes)
+    parse_models(profile.listing_scheme, &bytes)
 }
 
 fn listing_client(endpoint: &reqwest::Url) -> AppResult<reqwest::Client> {
-    if is_loopback(endpoint) {
+    if is_loopback_url(endpoint) {
         return reqwest::Client::builder()
             .no_proxy()
             .redirect(reqwest::redirect::Policy::none())
@@ -109,22 +115,13 @@ fn listing_client(endpoint: &reqwest::Url) -> AppResult<reqwest::Client> {
     Ok(http_client().clone())
 }
 
-fn is_loopback(url: &reqwest::Url) -> bool {
-    match url.host() {
-        Some(url::Host::Domain(host)) => host.eq_ignore_ascii_case("localhost"),
-        Some(url::Host::Ipv4(ip)) => ip.is_loopback(),
-        Some(url::Host::Ipv6(ip)) => ip.is_loopback(),
-        None => false,
-    }
-}
-
-fn format_transport_error(provider: ProviderKind, error: reqwest::Error) -> String {
+fn format_transport_error(is_local: bool, error: reqwest::Error) -> String {
     if error.is_timeout() {
         return "Timed out while fetching models. Check your network connection or enter the model ID manually."
             .to_owned();
     }
     if error.is_connect() {
-        return if matches!(provider, ProviderKind::Ollama | ProviderKind::LmStudio) {
+        return if is_local {
             "Could not connect to the local model service. Ensure it is running and verify the API base URL."
                 .to_owned()
         } else {
@@ -137,74 +134,68 @@ fn format_transport_error(provider: ProviderKind, error: reqwest::Error) -> Stri
 }
 
 async fn resolve_listing_key(
-    provider: ProviderKind,
+    provider: &str,
+    is_local: bool,
     secret_key: &str,
 ) -> AppResult<Option<String>> {
-    let is_local = matches!(provider, ProviderKind::Ollama | ProviderKind::LmStudio);
     let secret = crate::host::read_secret(secret_key)
         .await
-        .map_err(|error| {
-            AppError::new(
-                knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
-                error.to_string(),
-            )
-        })?;
+        .map_err(|error| AppError::new(AppErrorCode::ProviderRequestFailed, error.to_string()))?;
     match secret.filter(|value| !value.trim().is_empty()) {
         Some(value) => Ok(Some(value)),
         None if is_local => Ok(None),
         None => Err(AppError::not_configured(format!(
-            "API key is missing for provider '{}'.",
-            provider.as_str()
+            "API key is missing for provider '{provider}'."
         ))),
     }
 }
 
-fn models_endpoint(provider: ProviderKind, base_url: &str) -> String {
+pub(super) fn models_endpoint(scheme: ListingScheme, base_url: &str) -> String {
     let trimmed = base_url.trim().trim_end_matches('/');
-    match provider {
-        ProviderKind::Anthropic => {
+    match scheme {
+        ListingScheme::AnthropicModels => {
             if trimmed.ends_with("/v1") {
                 format!("{trimmed}/models")
             } else {
                 format!("{trimmed}/v1/models")
             }
         }
-        ProviderKind::Ollama => {
+        ListingScheme::OllamaTags => {
             let root = trimmed.strip_suffix("/v1").unwrap_or(trimmed);
             format!("{root}/api/tags")
         }
-        _ => format!("{trimmed}/models"),
+        ListingScheme::OpenAiModels | ListingScheme::GeminiModels | ListingScheme::Unsupported => {
+            format!("{trimmed}/models")
+        }
     }
 }
 
 fn apply_auth(
     request: reqwest::RequestBuilder,
-    provider: ProviderKind,
+    scheme: AuthScheme,
     api_key: Option<&str>,
 ) -> reqwest::RequestBuilder {
     let Some(key) = api_key else {
         return request;
     };
-    match provider {
-        ProviderKind::Anthropic => request
+    match scheme {
+        AuthScheme::AnthropicApiKey => request
             .header("x-api-key", key)
             .header("anthropic-version", ANTHROPIC_VERSION),
-        ProviderKind::Gemini => request.header("x-goog-api-key", key),
-        ProviderKind::Ollama => request,
-        _ => request.bearer_auth(key),
+        AuthScheme::GeminiApiKey => request.header("x-goog-api-key", key),
+        AuthScheme::None => request,
+        AuthScheme::Bearer => request.bearer_auth(key),
     }
 }
 
-fn parse_models(provider: ProviderKind, bytes: &[u8]) -> AppResult<Vec<ProviderModelOption>> {
-    let parsed: Vec<ProviderModelOption> = match provider {
-        ProviderKind::Gemini => {
-            let envelope: GeminiModelsEnvelope =
-                serde_json::from_slice(bytes).map_err(|error| {
-                    AppError::new(
-                        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
-                        error.to_string(),
-                    )
-                })?;
+pub(super) fn parse_models(
+    scheme: ListingScheme,
+    bytes: &[u8],
+) -> AppResult<Vec<ProviderModelOption>> {
+    let parsed: Vec<ProviderModelOption> = match scheme {
+        ListingScheme::GeminiModels => {
+            let envelope: GeminiModelsEnvelope = serde_json::from_slice(bytes)
+                .map_err(|error| AppError::new(AppErrorCode::InvalidResponse, error.to_string()))?;
             envelope
                 .models
                 .into_iter()
@@ -221,13 +212,9 @@ fn parse_models(provider: ProviderKind, bytes: &[u8]) -> AppResult<Vec<ProviderM
                 })
                 .collect()
         }
-        ProviderKind::Ollama => {
-            let envelope: OllamaTagsEnvelope = serde_json::from_slice(bytes).map_err(|error| {
-                AppError::new(
-                    knovum_foundation::app_error::AppErrorCode::InvalidResponse,
-                    error.to_string(),
-                )
-            })?;
+        ListingScheme::OllamaTags => {
+            let envelope: OllamaTagsEnvelope = serde_json::from_slice(bytes)
+                .map_err(|error| AppError::new(AppErrorCode::InvalidResponse, error.to_string()))?;
             envelope
                 .models
                 .into_iter()
@@ -237,14 +224,11 @@ fn parse_models(provider: ProviderKind, bytes: &[u8]) -> AppResult<Vec<ProviderM
                 })
                 .collect()
         }
-        _ => {
-            let envelope: OpenAiModelsEnvelope =
-                serde_json::from_slice(bytes).map_err(|error| {
-                    AppError::new(
-                        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
-                        error.to_string(),
-                    )
-                })?;
+        ListingScheme::OpenAiModels
+        | ListingScheme::AnthropicModels
+        | ListingScheme::Unsupported => {
+            let envelope: OpenAiModelsEnvelope = serde_json::from_slice(bytes)
+                .map_err(|error| AppError::new(AppErrorCode::InvalidResponse, error.to_string()))?;
             let entries = match envelope {
                 OpenAiModelsEnvelope::Wrapped { data } => data,
                 OpenAiModelsEnvelope::Direct(items) => items,

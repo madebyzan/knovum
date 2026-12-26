@@ -34,8 +34,9 @@ pub(crate) async fn start_action(
 ) -> Result<RunObservation, AppError> {
     let definition = actions::require(&request.action_id)?;
     let mut invocation = invocation(&request, definition)?;
-    super::resolve_target(&app, &mut invocation)?;
-    accept(db::pool(&app).await?, &request, invocation).await
+    let pool = db::pool(&app).await?;
+    super::resolve_target(&app, pool, &mut invocation).await?;
+    accept(pool, &request, invocation).await
 }
 
 fn invocation(

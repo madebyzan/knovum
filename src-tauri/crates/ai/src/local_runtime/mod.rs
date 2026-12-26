@@ -70,6 +70,10 @@ fn clean_stale_inference_sessions(root: &std::path::Path) -> Result<(), String> 
         let name = name
             .to_str()
             .ok_or("invalid_output: stale inference entry has invalid name")?;
+        if name == ".DS_Store" || name == "Thumbs.db" {
+            let _ = std::fs::remove_file(&path);
+            continue;
+        }
         let metadata = std::fs::symlink_metadata(&path).map_err(|error| error.to_string())?;
         if uuid::Uuid::parse_str(name).is_err()
             || !metadata.is_dir()
@@ -170,6 +174,7 @@ fn reclaim_when_idle(slot: WorkerSlot) {
                 None => {}
             }
             IDLE_RECLAIM_SCHEDULED.store(false, Ordering::Release);
+            drop(guard);
             break;
         }
     });

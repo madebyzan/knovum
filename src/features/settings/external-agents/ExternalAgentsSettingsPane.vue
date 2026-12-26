@@ -1,18 +1,31 @@
 <script setup lang="ts">
+import { Bot, CloudOff, RefreshCw } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
+import { syncRemoteRegistry } from "../../../foundation/ai/remote-registry";
 import { resetAiSettings } from "../../../foundation/ai/settings-mutations";
 import { useExecutionCatalogQuery } from "../../../foundation/ai/use-execution-catalog-query";
 import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import type { AgentApprovalMode } from "../../../shared/contracts/generated/ai/AgentApprovalMode";
 import type { ExternalAgentKind } from "../../../shared/contracts/generated/ai/ExternalAgentKind";
+import UiButton from "../../../shared/ui/UiButton.vue";
+import UiSelect from "../../../shared/ui/UiSelect.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
-import { disableExternalAgent, enableExternalAgent } from "../ai/execution-settings";
+import {
+  disableExternalAgent,
+  enableExternalAgent,
+  setBuiltinAgentApprovalMode,
+  updateExternalAgent,
+  type ExternalAgentPolicyPatch,
+} from "../ai/execution-settings";
+import PreferenceField from "../presentation/PreferenceField.vue";
 import SettingsLoadFailure from "../presentation/SettingsLoadFailure.vue";
+import { buildApprovalModeOptions } from "./approval-options";
 import ExternalAgentsSettingsAction from "./ExternalAgentsSettingsAction.vue";
 import ExternalAgentAvailability from "./presentation/ExternalAgentAvailability.vue";
 
@@ -20,6 +33,7 @@ const { t } = useI18n();
 const aiStore = useAiSettingsStore();
 const { settings, ready: aiReady, loadError: aiLoadError } = storeToRefs(aiStore);
 const saving = shallowRef(false);
+const syncingRegistry = shallowRef(false);
 const {
   data: executionCatalog,
   installationFetching: inspecting,
@@ -27,6 +41,7 @@ const {
   descriptorError,
   installationError,
   refetchDescriptors,
+  refreshInstallations,
 } = useExecutionCatalogQuery({ detectInstallations: true });
 const agents = computed(() => executionCatalog.value?.agents ?? []);
 const installations = computed(() => executionCatalog.value?.installations ?? []);
@@ -39,11 +54,28 @@ const failure = computed(() =>
       : undefined,
 );
 
+const approvalModeOptions = computed(() => buildApprovalModeOptions(t));
+
 function findInstallation(kind: ExternalAgentKind) {
   return installations.value.find((agentInstallation) => agentInstallation.kind === kind);
 }
+function findConfigured(kind: ExternalAgentKind) {
+  return settings.value.desktopAgents.find((agent) => agent.kind === kind);
+}
 function isEnabled(kind: ExternalAgentKind) {
-  return settings.value.desktopAgents.some((agent) => agent.kind === kind);
+  return Boolean(findConfigured(kind)?.enabled);
+}
+
+async function updateBuiltinApproval(mode: string) {
+  if (!ready.value || saving.value) return;
+  saving.value = true;
+  try {
+    await setBuiltinAgentApprovalMode(mode as AgentApprovalMode);
+  } catch (error) {
+    toast.error(`${t("settings.general.saveFailed")}: ${getErrorMessage(error)}`);
+  } finally {
+    saving.value = false;
+  }
 }
 
 async function setEnabled(kind: ExternalAgentKind, enabled: boolean) {
@@ -56,6 +88,41 @@ async function setEnabled(kind: ExternalAgentKind, enabled: boolean) {
     toast.error(`${t("settings.general.saveFailed")}: ${getErrorMessage(error)}`);
   } finally {
     saving.value = false;
+  }
+}
+
+async function patchPolicy(kind: ExternalAgentKind, patch: ExternalAgentPolicyPatch) {
+  if (!ready.value || saving.value) return;
+  saving.value = true;
+  try {
+    await updateExternalAgent(kind, patch);
+  } catch (error) {
+    toast.error(`${t("settings.general.saveFailed")}: ${getErrorMessage(error)}`);
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function syncAgentCatalog() {
+  if (syncingRegistry.value) return;
+  syncingRegistry.value = true;
+  try {
+    const outcome = await syncRemoteRegistry();
+    if (outcome.status === "failed") {
+      toast.error(outcome.error ?? t("settings.general.saveFailed"));
+      return;
+    }
+    if (outcome.status === "disabled") {
+      toast.info(t("settings.ai.connections.syncCatalogDisabled"));
+      return;
+    }
+    await refetchDescriptors();
+    const installationRefresh = await refreshInstallations();
+    if (installationRefresh.error) toast.error(getErrorMessage(installationRefresh.error));
+  } catch (error) {
+    toast.error(getErrorMessage(error));
+  } finally {
+    syncingRegistry.value = false;
   }
 }
 
@@ -94,26 +161,81 @@ onMounted(load);
       :class="(!ready || saving) && 'pointer-events-none opacity-60'"
       :inert="!ready || saving"
     >
-      <p class="max-w-2xl text-body text-fg-secondary">
-        {{ t("settings.agents.description") }}
-      </p>
-      <UiSettingsSection id="settings-desktop-agents" tabindex="-1">
+      <UiSettingsSection
+        id="settings-builtin-agent"
+        tabindex="-1"
+        :title="t('settings.agents.builtin.title')"
+        :description="t('settings.agents.builtin.description')"
+      >
+        <PreferenceField
+          :icon="Bot"
+          :label="t('settings.agents.policy.permissions.label')"
+          :description="t('settings.agents.policy.permissions.description')"
+        >
+          <UiSelect
+            :model-value="settings.builtinAgent.approvalMode"
+            :label="t('settings.agents.policy.permissions.label')"
+            :options="[...approvalModeOptions]"
+            class="w-48"
+            size="sm"
+            data-testid="builtin-agent-approval-mode"
+            @update:model-value="updateBuiltinApproval"
+          />
+        </PreferenceField>
+      </UiSettingsSection>
+
+      <UiSettingsSection
+        id="settings-desktop-agents"
+        tabindex="-1"
+        :title="t('settings.agents.external.title')"
+        :description="t('settings.agents.external.description')"
+      >
         <div
           v-if="installationError"
           class="border-b border-stroke-warning/30 bg-surface-warning-subtle px-4 py-3"
         >
           <p class="text-caption text-fg-warning">{{ getErrorMessage(installationError) }}</p>
         </div>
-        <div class="divide-y divide-stroke-divider">
+        <div
+          v-if="ready && !agents.length"
+          data-testid="agents-registry-empty"
+          role="status"
+          class="flex flex-wrap items-center justify-between gap-3 px-4 py-4"
+        >
+          <div class="flex min-w-0 flex-1 items-start gap-2.5">
+            <CloudOff class="mt-0.5 size-4 shrink-0 text-fg-tertiary" aria-hidden="true" />
+            <div class="min-w-0 space-y-0.5">
+              <p class="text-label font-medium text-fg-primary">
+                {{ t("settings.agents.catalogUnavailable.title") }}
+              </p>
+              <p class="text-caption text-fg-secondary">
+                {{ t("settings.agents.catalogUnavailable.description") }}
+              </p>
+            </div>
+          </div>
+          <UiButton
+            size="sm"
+            variant="secondary"
+            :disabled="syncingRegistry"
+            data-testid="agents-registry-sync-trigger"
+            @click="syncAgentCatalog"
+          >
+            <RefreshCw class="size-3.5" :class="syncingRegistry && 'animate-spin'" />
+            {{ t("settings.ai.connections.syncCatalog") }}
+          </UiButton>
+        </div>
+        <div v-else class="divide-y divide-stroke-divider">
           <ExternalAgentAvailability
             v-for="agent in agents"
             :key="agent.kind"
             :agent="agent"
             :installation="findInstallation(agent.kind)"
+            :configured="findConfigured(agent.kind)"
             :enabled="isEnabled(agent.kind)"
             :checking="inspecting"
             :check-failed="Boolean(installationError)"
             @toggle="setEnabled(agent.kind, $event)"
+            @update-policy="patchPolicy(agent.kind, $event)"
           />
         </div>
       </UiSettingsSection>

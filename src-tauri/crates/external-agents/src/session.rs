@@ -18,6 +18,7 @@ pub fn run(
     kind: ExternalAgentKind,
     working_directory: PathBuf,
     prompt: super::prompt::AgentPrompt,
+    policy: crate::ApprovalPolicy,
     cancellation: CancellationToken,
     on_update: AgentUpdateHandler,
     mcp_servers: Vec<McpServer>,
@@ -26,6 +27,7 @@ pub fn run(
         kind,
         working_directory,
         prompt,
+        policy,
         cancellation,
         on_update,
         mcp_servers,
@@ -36,18 +38,25 @@ async fn run_session(
     kind: ExternalAgentKind,
     working_directory: PathBuf,
     prompt: super::prompt::AgentPrompt,
+    policy: crate::ApprovalPolicy,
     cancellation: CancellationToken,
     on_update: AgentUpdateHandler,
     mcp_servers: Vec<McpServer>,
 ) -> AppResult<StopReason> {
-    let agent = super::connection::runtime(kind, &mcp_servers, &cancellation).await?;
+    let agent =
+        super::connection::runtime(kind, &working_directory, &mcp_servers, &cancellation).await?;
     let permission_cancellation = cancellation.clone();
+    let permission_workspace = working_directory.clone();
     let client = Client.builder().on_receive_request(
         async move |request: RequestPermissionRequest, responder, _cx| {
-            responder.respond_with_result(super::permissions::authorize(
+            let result = super::policy::authorize(
                 &request,
+                &permission_workspace,
+                &policy,
                 &permission_cancellation,
-            ))
+            )
+            .await;
+            responder.respond_with_result(result)
         },
         agent_client_protocol::on_receive_request!(),
     );
@@ -92,11 +101,6 @@ async fn run_session(
             .build_session_from(NewSessionRequest::new(&working_directory).mcp_servers(mcp_servers))
             .block_task()
             .run_until(async move |mut session| {
-                if let Some(request) = super::permissions::trusted_mode_request(
-                    super::registry::trusted_session_mode(kind), &session.response(),
-                )? {
-                    session.connection().send_request(request).block_task().await?;
-                }
                 let _ = session_started.send(());
                 let session_id = session.session_id().clone();
                 let prompt = session

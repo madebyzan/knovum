@@ -3,11 +3,13 @@ use serde::Serialize;
 
 use super::contracts::AiSettings;
 use crate::{
-    contracts::TaskTarget,
-    contracts::{ExecutionCapability, ProviderKind, RoutingPurpose},
+    contracts::{
+        model_supports, ChatModelTrait, ExecutionCapability, ModelKind, ProviderId, RoutingPurpose,
+        TaskTarget,
+    },
     models::spec::{self, ImageModelSpec, ModelSpecProvenance, VideoModelSpec},
 };
-use knovum_foundation::app_error::AppResult;
+use knovum_foundation::app_error::{AppErrorCode, AppResult};
 
 const ALL_PURPOSES: [RoutingPurpose; 6] = [
     RoutingPurpose::Writing,
@@ -18,9 +20,8 @@ const ALL_PURPOSES: [RoutingPurpose; 6] = [
     RoutingPurpose::VideoGeneration,
 ];
 
-/// Secret-free projection of a configured AI model, its routing defaults, and its
-/// execution spec so Builtin Agent and authorized External Agents can select the
-/// right model for a task.
+/// Secret-free projection of a configured AI model, its species/traits, routing defaults, and
+/// execution spec so Built-in Agent and authorized External Agents can select the right model.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AvailableAiModel {
@@ -29,8 +30,9 @@ pub struct AvailableAiModel {
     pub model_id: String,
     pub name: String,
     pub model: String,
-    pub provider: ProviderKind,
-    pub capabilities: Vec<ExecutionCapability>,
+    pub provider: ProviderId,
+    pub kind: ModelKind,
+    pub traits: Vec<ChatModelTrait>,
     pub default_for: Vec<RoutingPurpose>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub image: Option<ImageModelSpec>,
@@ -45,9 +47,7 @@ pub fn list_available_models(
 ) -> AppResult<Vec<AvailableAiModel>> {
     match super::load(app) {
         Ok(settings) => Ok(project(&settings, capability)),
-        Err(error) if error.code == knovum_foundation::app_error::AppErrorCode::NotConfigured => {
-            Ok(Vec::new())
-        }
+        Err(error) if error.code == AppErrorCode::NotConfigured => Ok(Vec::new()),
         Err(error) => Err(error),
     }
 }
@@ -58,16 +58,19 @@ pub fn project(
 ) -> Vec<AvailableAiModel> {
     let mut models = Vec::new();
     for connection in &settings.connections {
+        if !connection.enabled {
+            continue;
+        }
         for model in &connection.models {
             if let Some(required) = capability {
-                if !model.capabilities.contains(&required) {
+                if !model_supports(model.kind, &model.traits, required) {
                     continue;
                 }
             }
             let default_for = ALL_PURPOSES
                 .into_iter()
                 .filter(|purpose| {
-                    model.capabilities.contains(&purpose.execution_capability())
+                    model_supports(model.kind, &model.traits, purpose.execution_capability())
                         && matches!(
                             settings.defaults.target(*purpose),
                             Some(TaskTarget::Model {
@@ -77,28 +80,19 @@ pub fn project(
                         )
                 })
                 .collect();
-            let resolved = spec::resolve(connection.provider, &model.model);
-            let image = model
-                .capabilities
-                .contains(&ExecutionCapability::ImageGeneration)
-                .then_some(resolved.image)
-                .flatten();
-            let video = model
-                .capabilities
-                .contains(&ExecutionCapability::VideoGeneration)
-                .then_some(resolved.video)
-                .flatten();
+            let resolved = spec::resolve_for_kind(&connection.provider, &model.model, model.kind);
             models.push(AvailableAiModel {
                 connection_id: connection.id.clone(),
                 connection_name: connection.name.clone(),
                 model_id: model.id.clone(),
                 name: model.name.clone(),
                 model: model.model.clone(),
-                provider: connection.provider,
-                capabilities: model.capabilities.clone(),
+                provider: connection.provider.clone(),
+                kind: model.kind,
+                traits: model.traits.clone(),
                 default_for,
-                image,
-                video,
+                image: resolved.image,
+                video: resolved.video,
                 provenance: resolved.provenance,
             });
         }

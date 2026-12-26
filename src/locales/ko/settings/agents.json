@@ -1,6 +1,6 @@
 {
-  "title": "데스크톱 에이전트",
-  "description": "이 컴퓨터에 이미 설치되어 로그인되어 있는 지원되는 AI 에이전트를 사용하세요. 활성화된 에이전트는 작업별 확인 없이 사용 가능한 도구, MCP 서버 및 스킬을 사용하여 실행됩니다.",
+  "title": "AI 에이전트",
+  "description": "내장 에이전트 및 로컬에 설치된 외부 에이전트의 승인 정책과 기능을 관리합니다.",
   "check": "에이전트 확인",
   "enable": "활성화",
   "disable": "비활성화",
@@ -31,5 +31,44 @@
       "title": "독립형 ACP 서버",
       "requirements": "공식 ACP 아카이브를 다운로드하고, 관련 파일을 유지하고, 서버 디렉터리를 PATH에 추가하세요."
     }
+  },
+  "sandbox": {
+    "enforced": "샌드박스: {backend}",
+    "unavailable": "샌드박스 불가"
+  },
+  "policy": {
+    "permissions": {
+      "label": "승인 모드",
+      "description": "파일 수정이나 명령 실행 전에 확인을 요청할 시점을 제어합니다.",
+      "readOnly": "읽기 전용",
+      "readOnlyDesc": "모든 편집, 쓰기 또는 명령 실행 전에 확인을 요청합니다.",
+      "workspaceAuto": "워크스페이스 자동",
+      "workspaceAutoDesc": "현재 스페이스 내 편집은 자동 승인하고, 외부 경로나 명령 실행은 확인합니다.",
+      "fullAccess": "전체 권한",
+      "fullAccessDesc": "확인 없이 모든 작업을 자동 승인합니다(고위험)."
+    },
+    "deliverables": {
+      "label": "미디어 결과물 생성",
+      "description": "이미지 또는 비디오 생성 도구/MCP가 있는 경우 해당 라우팅 슬롯에 표시합니다."
+    }
+  },
+  "builtin": {
+    "title": "Knovum 내장 에이전트",
+    "description": "도구 호출을 지원하는 채팅 모델과 Knovum 스페이스 컨텍스트로 실행됩니다."
+  },
+  "external": {
+    "title": "외부 에이전트",
+    "description": "이 컴퓨터에 설치 및 로그인된 AI 에이전트를 사용합니다(API 키 불필요)."
+  },
+  "approvalPrompt": {
+    "title": "{agent} 승인 요청",
+    "description": "에이전트가 진행하기 전에 요청된 작업을 검토하세요.",
+    "allowOnce": "한 번 허용",
+    "reject": "거부",
+    "queueCount": "{current} / {total}"
+  },
+  "catalogUnavailable": {
+    "title": "에이전트 카탈로그가 아직 동기화되지 않았습니다",
+    "description": "카탈로그를 동기화하여 지원되는 외부 에이전트를 감지하고 활성화하세요."
   }
 }

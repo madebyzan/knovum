@@ -109,16 +109,13 @@ async fn deliver(
     target: &ModelExecutionTarget,
     media: &mut Vec<AgentContentPart>,
 ) -> Result<(), String> {
-    if !target
-        .capabilities
-        .contains(&ExecutionCapability::VisionUnderstanding)
-    {
+    if !target.supports(ExecutionCapability::VisionUnderstanding) {
         return Err("The frozen model does not support image input".to_owned());
     }
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(&data)
         .map_err(|_| "MCP image base64 is invalid".to_owned())?;
     super::super::upload::validate_image(&bytes, mime).map_err(|error| error.to_string())?;
-    media.push(super::super::context::image_part(bytes, mime).await?);
+    media.push(super::super::context::image_part(bytes, mime, target.privacy_tier).await?);
     Ok(())
 }

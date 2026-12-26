@@ -77,14 +77,14 @@ pub async fn execute(
     }
     let completion = match target {
         TaskExecutionTarget::Model(target) => {
-            executor.model(target, input, cancellation.clone()).await
+            executor.model(target, input, cancellation.clone()).await?
         }
         TaskExecutionTarget::Agent { runtime_kind } => {
             executor
                 .agent(runtime_kind, input, cancellation.clone())
-                .await
+                .await?
         }
-    }?;
+    };
     if cancellation.is_cancelled() {
         return Err(AppError::cancelled("AI task was cancelled"));
     }
@@ -148,9 +148,11 @@ async fn execute_agent_task(
         image: input.image,
     };
     app.external_agent_ready().await?;
+    let policy = crate::settings::external_agent_policy(app, &kind)?;
     let text = knovum_external_agents::task::complete(
         app.paths(),
-        kind,
+        kind.clone(),
+        policy,
         agent_input,
         cancellation,
         on_progress,

@@ -1,9 +1,9 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::contracts::{ImageAspectRatio, ImageInputMode};
 
 /// What one image model accepts, and how much of it.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct ImageModelSpec {

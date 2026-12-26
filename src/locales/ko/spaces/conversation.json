@@ -9,7 +9,13 @@
     "desktop": "데스크톱 에이전트",
     "select": "에이전트 선택",
     "noModel": "AI 설정에서 공구 호출을 지원하는 모델을 활성화합니다.",
-    "manage": "모델 및 에이전트 구성…"
+    "manage": "모델 및 에이전트 구성…",
+    "scopeSession": "세션",
+    "scopeSpace": "스페이스",
+    "promoteSpace": "이 스페이스 기본값으로 설정",
+    "promoteGlobal": "전역 기본값으로 설정",
+    "promotedToSpace": "이 스페이스 기본값으로 저장했습니다",
+    "promotedToGlobal": "전역 기본 에이전트로 저장했습니다"
   },
   "empty": {
     "title": "이 스페이스에서 시작하기",

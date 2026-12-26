@@ -2,6 +2,7 @@ pub(crate) mod action_execution;
 pub(crate) mod actions;
 pub(crate) mod agent_artifacts;
 pub(crate) mod agent_mcp_server;
+pub(crate) mod ai_policy;
 pub(crate) mod assets;
 pub(crate) mod authorization;
 pub(crate) mod backup;

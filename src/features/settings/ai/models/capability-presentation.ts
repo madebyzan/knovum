@@ -1,58 +1,84 @@
-import { Image, PenLine, ScanSearch, Video } from "@lucide/vue";
+import { Brain, Image, MessageSquareText, ScanSearch, Video, Wrench } from "@lucide/vue";
 import type { Component } from "vue";
 
-import type { ExecutionCapability } from "../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { AiModelDefinition } from "../../../../shared/contracts/generated/ai/AiModelDefinition";
+import type { ChatModelTrait } from "../../../../shared/contracts/generated/ai/ChatModelTrait";
+import type { ModelKind } from "../../../../shared/contracts/generated/ai/ModelKind";
 import type { ModelSpec } from "../../../../shared/contracts/generated/ai/ModelSpec";
 
-/** The label every capability carries, including the embedding capability this editor does not offer. */
-export const CAPABILITY_LABEL_KEYS: Record<ExecutionCapability, string> = {
-  "text-generation": "settings.ai.models.capabilities.text",
-  "vision-understanding": "settings.ai.models.capabilities.vision",
-  "image-generation": "settings.ai.models.capabilities.image",
-  "video-generation": "settings.ai.models.capabilities.video",
-  embedding: "settings.ai.models.capabilities.embedding",
+const MODEL_KIND_LABEL_KEYS: Record<ModelKind, string> = {
+  chat: "settings.ai.models.kinds.chat",
+  image: "settings.ai.models.kinds.image",
+  video: "settings.ai.models.kinds.video",
 };
 
-/** The capabilities a model definition can be given here, in the order the editor shows them. */
-export const SELECTABLE_CAPABILITIES: readonly {
-  value: ExecutionCapability;
+const CHAT_TRAIT_LABEL_KEYS: Record<ChatModelTrait, string> = {
+  tools: "settings.ai.models.traits.tools",
+  vision: "settings.ai.models.traits.vision",
+  reasoning: "settings.ai.models.traits.reasoning",
+};
+
+export const SELECTABLE_MODEL_KINDS: readonly {
+  value: ModelKind;
   labelKey: string;
   icon: Component;
 }[] = [
-  {
-    value: "text-generation",
-    labelKey: CAPABILITY_LABEL_KEYS["text-generation"],
-    icon: PenLine,
-  },
-  {
-    value: "vision-understanding",
-    labelKey: CAPABILITY_LABEL_KEYS["vision-understanding"],
-    icon: ScanSearch,
-  },
-  {
-    value: "image-generation",
-    labelKey: CAPABILITY_LABEL_KEYS["image-generation"],
-    icon: Image,
-  },
-  {
-    value: "video-generation",
-    labelKey: CAPABILITY_LABEL_KEYS["video-generation"],
-    icon: Video,
-  },
+  { value: "chat", labelKey: MODEL_KIND_LABEL_KEYS.chat, icon: MessageSquareText },
+  { value: "image", labelKey: MODEL_KIND_LABEL_KEYS.image, icon: Image },
+  { value: "video", labelKey: MODEL_KIND_LABEL_KEYS.video, icon: Video },
 ];
 
-const SELECTABLE_VALUES = SELECTABLE_CAPABILITIES.map(({ value }) => value);
+export const SELECTABLE_CHAT_TRAITS: readonly {
+  value: ChatModelTrait;
+  labelKey: string;
+  icon: Component;
+}[] = [
+  { value: "tools", labelKey: CHAT_TRAIT_LABEL_KEYS.tools, icon: Wrench },
+  { value: "vision", labelKey: CHAT_TRAIT_LABEL_KEYS.vision, icon: ScanSearch },
+  { value: "reasoning", labelKey: CHAT_TRAIT_LABEL_KEYS.reasoning, icon: Brain },
+];
+
+export interface ModelBadgeDescriptor {
+  readonly key: string;
+  readonly labelKey: string;
+  readonly accent: boolean;
+}
+
+/** Derives concise badges: species pill + up to 2 chat traits (3 pills max). */
+export function deriveModelBadges(model: Pick<AiModelDefinition, "kind" | "traits">): ModelBadgeDescriptor[] {
+  const badges: ModelBadgeDescriptor[] = [
+    {
+      key: `kind:${model.kind}`,
+      labelKey: MODEL_KIND_LABEL_KEYS[model.kind],
+      accent: model.kind !== "chat",
+    },
+  ];
+  if (model.kind === "chat") {
+    for (const trait of ["tools", "vision", "reasoning"] as const) {
+      if (model.traits.includes(trait) && badges.length < 3) {
+        badges.push({
+          key: `trait:${trait}`,
+          labelKey: CHAT_TRAIT_LABEL_KEYS[trait],
+          accent: trait === "tools",
+        });
+      }
+    }
+  }
+  return badges;
+}
 
 /**
- * The capabilities the catalog publishes that this editor manages, narrowed to what the connection
- * offers. Undefined for a provider-protocol spec, which is a weaker claim than a catalogued model's.
+ * Authoritative model species and traits published by the catalog, narrowed to what the provider
+ * supports. Undefined for provider-protocol fallbacks so explicit user choices are preserved.
  */
-export function catalogCapabilities(
+export function catalogModelShape(
   spec: ModelSpec | undefined,
-  allowed: readonly ExecutionCapability[],
-): ExecutionCapability[] | undefined {
+  allowedKinds: readonly ModelKind[],
+): { kind: ModelKind; traits: ChatModelTrait[] } | undefined {
   if (spec?.provenance !== "catalog") return undefined;
-  return SELECTABLE_VALUES.filter(
-    (capability) => spec.capabilities.includes(capability) && allowed.includes(capability),
-  );
+  if (!allowedKinds.includes(spec.kind)) return undefined;
+  return {
+    kind: spec.kind,
+    traits: spec.kind === "chat" ? [...spec.traits] : [],
+  };
 }

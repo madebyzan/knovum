@@ -170,6 +170,8 @@ class Peer:
         except (asyncio.CancelledError, ProtocolClosedError):
             raise
         except HostRejectedError as error:
+            if request_id is None:
+                failure = error
             response = {"jsonrpc": "2.0", "id": request_id, "error": {"code": error.code, "message": str(error)}}
         except Exception as error:
             # Pydantic and provider exception text can contain credentials/input.

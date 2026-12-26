@@ -247,13 +247,11 @@ class AgentProjection(WireModel):
 
 
 class ChatModelProtocol(StrEnum):
-    open_ai_chat = "open_ai_chat"
-    open_ai_responses = "open_ai_responses"
+    openai_chat = "openai_chat"
+    openai_responses = "openai_responses"
     anthropic = "anthropic"
     gemini = "gemini"
     ollama = "ollama"
-    deep_seek = "deep_seek"
-    groq = "groq"
 
 
 class AgentModelCheckpoint(WireModel):
@@ -394,3 +392,7 @@ class AgentToolAdmission(WireModel):
     message_id: Annotated[str, Field(alias="messageId")]
     tool_call_id: Annotated[str, Field(alias="toolCallId")]
     name: str
+
+
+AgentExecute.model_rebuild()
+AgentProjection.model_rebuild()

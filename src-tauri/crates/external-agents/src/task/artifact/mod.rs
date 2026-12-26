@@ -1,75 +1,48 @@
-use std::{fs, io::Read, path::Path, time::SystemTime};
+use std::{fs, io::Read, path::Path};
 
 use sha2::{Digest, Sha256};
 
 use crate::artifacts;
-use knovum_foundation::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 
 #[cfg(test)]
 pub(super) fn read(root: &Path, name: &str, limit: u64) -> AppResult<Vec<u8>> {
-    let invalid = |message| {
-        AppError::new(
-            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
-            message,
-        )
-    };
-    let path = artifacts::resolve(root, name).map_err(|e| {
-        invalid(format!(
-            "Desktop Agent did not submit a valid task result: {e}"
-        ))
-    })?;
-    read_verified_file(&path, limit)
+    read_staged(root, name, None, limit)
 }
 
-/// Resolves a media deliverable from the task workspace. Checks `preferred_name` first; when the
-/// agent wrote a differently named or alternate-format file (or returned an embedded media block
-/// persisted by the ACP receiver), picks the newest regular non-empty file matching
-/// `allowed_extensions` within the byte budget.
-pub(super) fn read_media(
-    root: &Path,
-    preferred_name: &str,
-    allowed_extensions: &[&str],
+/// Reads an explicitly named deliverable from `stage_root` (no directory wildcard scanning).
+/// Enforces canonical containment, symlink refusal (`O_NOFOLLOW` on Unix), extension match,
+/// byte budget, and SHA-256 read stability.
+pub(super) fn read_staged(
+    stage_root: &Path,
+    relative_name: &str,
+    allowed_extensions: Option<&[&str]>,
     limit: u64,
 ) -> AppResult<Vec<u8>> {
-    let collected = artifacts::collect(root)?;
-    if collected.iter().any(|item| item == preferred_name) {
-        let path = artifacts::resolve_collected(root, preferred_name)?;
-        return read_verified_file(&path, limit);
-    }
-
-    let mut best: Option<(SystemTime, String, std::path::PathBuf)> = None;
-    for relative in collected {
-        if !has_allowed_extension(&relative, allowed_extensions) {
-            continue;
-        }
-        let Ok(path) = artifacts::resolve_collected(root, &relative) else {
-            continue;
-        };
-        let Ok(metadata) = fs::metadata(&path) else {
-            continue;
-        };
-        if !metadata.is_file() || metadata.len() == 0 || metadata.len() > limit {
-            continue;
-        }
-        let modified = metadata.modified().unwrap_or(SystemTime::UNIX_EPOCH);
-        let replace = match &best {
-            None => true,
-            Some((best_time, best_name, _)) => {
-                modified > *best_time || (modified == *best_time && relative > *best_name)
-            }
-        };
-        if replace {
-            best = Some((modified, relative, path));
+    let invalid = |message: String| AppError::new(AppErrorCode::InvalidResponse, message);
+    if let Some(extensions) = allowed_extensions {
+        if !has_allowed_extension(relative_name, extensions) {
+            return Err(invalid(format!(
+                "Desktop Agent deliverable '{relative_name}' has an unsupported extension"
+            )));
         }
     }
-
-    let Some((_, _, path)) = best else {
-        return Err(AppError::new(knovum_foundation::app_error::AppErrorCode::InvalidResponse,
-            format!(
-                "Desktop Agent did not produce a valid deliverable ({preferred_name}) in its task workspace"
-            ),
+    let candidate = stage_root.join(relative_name);
+    let link_meta = fs::symlink_metadata(&candidate).map_err(|error| {
+        invalid(format!(
+            "Desktop Agent did not submit a valid deliverable: {error}"
+        ))
+    })?;
+    if link_meta.file_type().is_symlink() {
+        return Err(invalid(
+            "Desktop Agent deliverable must be a regular file, not a symlink".into(),
         ));
-    };
+    }
+    let path = artifacts::resolve_collected(stage_root, relative_name).map_err(|error| {
+        invalid(format!(
+            "Desktop Agent did not submit a valid deliverable: {error}"
+        ))
+    })?;
     read_verified_file(&path, limit)
 }
 
@@ -84,15 +57,34 @@ fn has_allowed_extension(relative_path: &str, allowed_extensions: &[&str]) -> bo
         })
 }
 
+fn open_nofollow(path: &Path) -> std::io::Result<fs::File> {
+    let mut options = fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(target_os = "macos")]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(0x0100 /* O_NOFOLLOW on macOS */);
+    }
+    #[cfg(target_os = "linux")]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(0o400_000 /* O_NOFOLLOW on Linux */);
+    }
+    options.open(path)
+}
+
 fn read_verified_file(path: &Path, limit: u64) -> AppResult<Vec<u8>> {
-    let invalid = |message| {
-        AppError::new(
-            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
-            message,
-        )
-    };
-    let file = fs::File::open(path).map_err(|e| invalid(e.to_string()))?;
-    let metadata = file.metadata().map_err(|e| invalid(e.to_string()))?;
+    let invalid = |message: String| AppError::new(AppErrorCode::InvalidResponse, message);
+    let link_meta = fs::symlink_metadata(path).map_err(|error| invalid(error.to_string()))?;
+    if link_meta.file_type().is_symlink() {
+        return Err(invalid(
+            "Desktop Agent deliverable must be a regular file, not a symlink".into(),
+        ));
+    }
+    let file = open_nofollow(path).map_err(|error| invalid(error.to_string()))?;
+    let metadata = file
+        .metadata()
+        .map_err(|error| invalid(error.to_string()))?;
     if !metadata.is_file() || metadata.len() == 0 || metadata.len() > limit {
         return Err(invalid(
             "Desktop Agent result is not a nonempty regular file within its task byte budget"
@@ -103,7 +95,7 @@ fn read_verified_file(path: &Path, limit: u64) -> AppResult<Vec<u8>> {
     let mut bytes = Vec::new();
     file.take(limit + 1)
         .read_to_end(&mut bytes)
-        .map_err(|e| invalid(e.to_string()))?;
+        .map_err(|error| invalid(error.to_string()))?;
     if bytes.is_empty() || bytes.len() as u64 > limit {
         return Err(invalid(
             "Desktop Agent result is empty or exceeds its task byte budget".into(),
@@ -113,7 +105,7 @@ fn read_verified_file(path: &Path, limit: u64) -> AppResult<Vec<u8>> {
         return Err(invalid("Desktop Agent result changed while reading".into()));
     }
     if fs::metadata(path)
-        .map_err(|e| invalid(e.to_string()))?
+        .map_err(|error| invalid(error.to_string()))?
         .len()
         != bytes.len() as u64
     {
@@ -126,4 +118,5 @@ fn read_verified_file(path: &Path, limit: u64) -> AppResult<Vec<u8>> {
 }
 
 #[cfg(test)]
+#[path = "tests/mod.rs"]
 mod tests;

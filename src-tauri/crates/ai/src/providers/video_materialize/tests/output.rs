@@ -45,6 +45,7 @@ async fn cancelled_download_never_resolves_or_decodes_its_source() {
         endpoint: "https://example.com/v1".into(),
         api_key: None,
         temperature: 1.0,
+        privacy_tier: crate::contracts::PrivacyTier::Standard,
     };
     assert_eq!(
         materialize(&PublicResultAdapter, &ctx, "invalid-url", &cancellation)

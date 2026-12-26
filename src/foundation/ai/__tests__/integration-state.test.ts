@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { effectScope } from "vue";
 
 import { useIntegrationSettingsState } from "../use-integration-settings-state";
@@ -10,14 +10,12 @@ function integrationState(options: Parameters<typeof useIntegrationSettingsState
   return scope.run(() => useIntegrationSettingsState(options))!;
 }
 
-describe("integration state persistence", () => {
-  beforeEach(() => vi.useFakeTimers());
+describe("integration state transactional commits", () => {
   afterEach(() => {
     for (const scope of scopes.splice(0)) scope.stop();
-    vi.useRealTimers();
   });
 
-  it("does not save a revision again after an explicit flush", async () => {
+  it("commits updates atomically once without redundant saves", async () => {
     const save = vi.fn<(_value: { count: number }) => Promise<void>>().mockResolvedValue(undefined);
     const state = integrationState({
       initial: { count: 0 },
@@ -27,30 +25,35 @@ describe("integration state persistence", () => {
     });
     await state.ensureLoaded();
 
-    state.value.value.count = 1;
-    await state.flush();
-    await vi.advanceTimersByTimeAsync(1200);
+    await state.commit((draft) => {
+      draft.count = 1;
+    });
 
     expect(save).toHaveBeenCalledOnce();
     expect(save).toHaveBeenCalledWith({ count: 1 });
+    expect(state.value.value.count).toBe(1);
   });
 
-  it("reports a failed explicit flush to its caller", async () => {
+  it("rolls back reactive state automatically when persistence fails", async () => {
     const failure = new Error("save failed");
     const state = integrationState({
       initial: { count: 0 },
-      load: async () => ({ count: 0 }),
+      load: async () => ({ count: 5 }),
       save: vi.fn<() => Promise<void>>().mockRejectedValue(failure),
       reset: async () => {},
     });
     await state.ensureLoaded();
 
-    state.value.value.count = 1;
-    await expect(state.flush()).rejects.toBe(failure);
+    await expect(
+      state.commit((draft) => {
+        draft.count = 99;
+      }),
+    ).rejects.toBe(failure);
+    expect(state.value.value.count).toBe(5);
     expect(state.saveError.value).toBe(failure);
   });
 
-  it("settles an older save before resetting and persists the next edit", async () => {
+  it("settles an in-flight commit before resetting and persists subsequent commits", async () => {
     let release!: () => void;
     const save = vi.fn<(_value: { count: number }) => Promise<void>>().mockResolvedValue(undefined);
     save.mockImplementationOnce(
@@ -67,16 +70,17 @@ describe("integration state persistence", () => {
       reset,
     });
     await state.ensureLoaded();
-    state.value.value.count = 1;
-    const saving = state.flush();
-    await vi.advanceTimersByTimeAsync(0);
+    const saving = state.commit((draft) => {
+      draft.count = 1;
+    });
+    await vi.waitFor(() => expect(save).toHaveBeenCalledOnce());
     const resetting = state.reset();
-    const closing = state.flush();
     expect(reset).not.toHaveBeenCalled();
     release();
-    await Promise.all([saving, resetting, closing]);
-    state.value.value.count = 2;
-    await state.flush();
+    await Promise.all([saving, resetting]);
+    await state.commit((draft) => {
+      draft.count = 2;
+    });
     expect(save).toHaveBeenLastCalledWith({ count: 2 });
     expect(reset).toHaveBeenCalledOnce();
   });
@@ -98,27 +102,6 @@ describe("integration state persistence", () => {
     expect(state.saveError.value).toBeUndefined();
   });
 
-  it("clears a failed save after resetting and preserves the next saved revision", async () => {
-    const save = vi
-      .fn<(_value: { count: number }) => Promise<void>>()
-      .mockRejectedValueOnce(new Error("write failed"))
-      .mockResolvedValue(undefined);
-    const state = integrationState({
-      initial: { count: 0 },
-      load: async () => ({ count: 0 }),
-      save,
-      reset: async () => {},
-    });
-    await state.ensureLoaded();
-    state.value.value.count = 1;
-    await expect(state.flush()).rejects.toThrow("write failed");
-    await state.reset();
-    expect(state.saveError.value).toBeUndefined();
-    state.value.value.count = 2;
-    await state.flush();
-    expect(save).toHaveBeenLastCalledWith({ count: 2 });
-  });
-
   it("retains a usable value and exposes reset failures", async () => {
     const failure = new Error("reset failed");
     const state = integrationState({
@@ -134,20 +117,5 @@ describe("integration state persistence", () => {
     expect(state.value.value.count).toBe(1);
     expect(state.loading.value).toBe(false);
     expect(state.loadError.value).toBe(failure);
-  });
-
-  it("reports a failed reload with unsaved edits instead of looping its save barrier", async () => {
-    const failure = new Error("reload failed");
-    const load = vi
-      .fn<() => Promise<{ count: number }>>()
-      .mockResolvedValueOnce({ count: 0 })
-      .mockRejectedValueOnce(failure);
-    const save = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
-    const state = integrationState({ initial: { count: 0 }, load, save, reset: async () => {} });
-    await state.ensureLoaded();
-    state.value.value.count = 1;
-    await state.reload();
-    await expect(state.flush()).rejects.toBe(failure);
-    expect(save).not.toHaveBeenCalled();
   });
 });

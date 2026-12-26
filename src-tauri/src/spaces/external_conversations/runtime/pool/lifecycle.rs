@@ -138,12 +138,16 @@ async fn start(app: &AppHandle, id: String, wanted: &Wanted<'_>) -> Result<Runti
         wanted.extensions.clone(),
     )
     .await?;
+    let policy = knovum_ai::settings::external_agent_policy(&crate::ai::runtime(app), &wanted.kind)
+        .map_err(|error| error.to_string())?
+        .with_handler(crate::ai::approvals::handler(app.clone()));
     let keepalive: Arc<dyn Send + Sync> = Arc::new(mcp.clone());
     let session = crate::external_agents::conversation::start(
         id.clone(),
-        wanted.kind,
+        wanted.kind.clone(),
         workspace.clone(),
         vec![mcp.server()],
+        policy,
         keepalive,
     )
     .await
@@ -163,7 +167,7 @@ async fn start(app: &AppHandle, id: String, wanted: &Wanted<'_>) -> Result<Runti
     Ok(Runtime {
         id,
         conversation_id,
-        kind: wanted.kind,
+        kind: wanted.kind.clone(),
         branch_id: wanted.branch_id.to_owned(),
         digest: wanted.extensions.digest.clone(),
         workspace,

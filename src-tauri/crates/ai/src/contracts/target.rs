@@ -3,8 +3,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::contracts::ProviderKind;
-use knovum_foundation::app_error::{AppError, AppResult};
+use crate::contracts::{
+    model_supports, ChatModelTrait, ExecutionCapability, ModelKind, PrivacyTier, ProviderId,
+};
+use knovum_foundation::app_error::AppResult;
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, ts_rs::TS)]
 #[ts(export_to = "ai/")]
@@ -30,14 +32,17 @@ pub struct ModelExecutionTarget {
     pub base_url: String,
     pub temperature: f64,
     pub secret_key: String,
-    pub capabilities: Vec<crate::contracts::ExecutionCapability>,
+    #[serde(default)]
+    pub kind: ModelKind,
+    #[serde(default)]
+    pub traits: Vec<ChatModelTrait>,
+    #[serde(default)]
+    pub privacy_tier: PrivacyTier,
 }
 
 impl ModelExecutionTarget {
-    pub fn model_provider_kind(&self) -> AppResult<ProviderKind> {
-        ProviderKind::parse(&self.provider).ok_or_else(|| {
-            AppError::unsupported(format!("Unsupported AI provider: {}", self.provider))
-        })
+    pub fn provider_id(&self) -> AppResult<ProviderId> {
+        ProviderId::parse(&self.provider)
     }
 
     pub fn provider(&self) -> &str {
@@ -50,5 +55,9 @@ impl ModelExecutionTarget {
 
     pub fn temperature(&self) -> Option<f64> {
         Some(self.temperature)
+    }
+
+    pub fn supports(&self, capability: ExecutionCapability) -> bool {
+        model_supports(self.kind, &self.traits, capability)
     }
 }

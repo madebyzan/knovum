@@ -9,7 +9,13 @@
     "desktop": "Agents de bureau",
     "select": "Choisir un agent",
     "noModel": "Activez un modèle qui prend en charge l'appel d'outil dans les paramètres AI.",
-    "manage": "Configurer les modèles et les agents…"
+    "manage": "Configurer les modèles et les agents…",
+    "scopeSession": "Session",
+    "scopeSpace": "Espace",
+    "promoteSpace": "Définir par défaut pour cet Espace",
+    "promoteGlobal": "Définir par défaut globalement",
+    "promotedToSpace": "Enregistré par défaut pour cet Espace",
+    "promotedToGlobal": "Enregistré comme défaut global"
   },
   "empty": {
     "title": "Commencer dans cet espace",

@@ -20,7 +20,7 @@ use crate::{
     foundation::app_error::AppError,
     spaces::{actions::catalog::parameters::RenderDocumentFormat, db},
 };
-use knovum_ai::{contracts::ExecutionCapability, contracts::TaskTargetSelection, settings};
+use knovum_ai::contracts::{ExecutionCapability, TaskTargetSelection};
 
 /// Resolves the translated output's rendered file format directly from the source node so every
 /// translation preserves its original document format (`.pdf` -> PDF, `.docx` -> DOCX, `.pptx` ->
@@ -82,12 +82,15 @@ pub(super) async fn translate_for_action(
     stages: Channel<String>,
     cancellation: &CancellationToken,
 ) -> Result<TranslatedDocumentOutput, AppError> {
-    let execution_target = settings::resolve_task(
-        &crate::ai::runtime(&app),
+    let pool = db::pool(&app).await?;
+    let execution_target = crate::spaces::ai_policy::resolve_task(
+        &app,
+        pool,
+        &request.space_id,
         request.target.clone(),
         ExecutionCapability::TextGeneration,
-    )?;
-    let pool = db::pool(&app).await?;
+    )
+    .await?;
     authority.require_active(pool).await?;
     if let Err(error) = persistence::start_derivation(&app, &request, &authority).await {
         let settlement = failure::fail_pending(&app, &request.output_node_id).await;

@@ -38,6 +38,7 @@ async fn space_snapshot_remains_distinct_from_the_user_input() {
             "input:test".into(),
             "What is in this Space?",
             Some("Created Girl earlier"),
+            knovum_ai::contracts::PrivacyTier::Standard,
         )
         .await
         .expect("initial message");

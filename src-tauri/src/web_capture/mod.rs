@@ -107,66 +107,6 @@ pub(crate) async fn capture_derived_image(
     read_image_response(response, MAX_IMAGE_BYTES).await
 }
 
-pub(crate) async fn capture_image_bounded(
-    raw_url: &str,
-    max_bytes: usize,
-    allowed_host_suffix: &'static str,
-) -> Result<(Url, mime::Mime, Vec<u8>), String> {
-    if max_bytes == 0 {
-        return Err("Web image size limit must be positive".into());
-    }
-    let url = parse_url(raw_url)?;
-    validate_asset_url(&url)?;
-    validate_host_suffix(&url, allowed_host_suffix)?;
-    let client = Client::builder()
-        .timeout(Duration::from_secs(180))
-        .redirect(reqwest::redirect::Policy::custom(move |attempt| {
-            if attempt.previous().len() >= 10
-                || validate_asset_url(attempt.url()).is_err()
-                || validate_host_suffix(attempt.url(), allowed_host_suffix).is_err()
-            {
-                attempt.error("Web image redirect target is not allowed")
-            } else {
-                attempt.follow()
-            }
-        }))
-        .build()
-        .map_err(|error| error.to_string())?;
-    let response = client
-        .get(url)
-        .header(ACCEPT_ENCODING, "identity")
-        .send()
-        .await
-        .map_err(|error| error.to_string())?
-        .error_for_status()
-        .map_err(|error| error.to_string())?;
-    let final_url = response.url().clone();
-    validate_asset_url(&final_url)?;
-    validate_host_suffix(&final_url, allowed_host_suffix)?;
-    read_image_response(response, max_bytes).await
-}
-
-fn validate_host_suffix(url: &Url, suffix: &str) -> Result<(), String> {
-    let host = url.host_str().ok_or("Web image URL has no host")?;
-    let suffix = suffix.trim_start_matches('.');
-    if host == suffix || host.ends_with(&format!(".{suffix}")) {
-        Ok(())
-    } else {
-        Err("Web image URL host is not approved".into())
-    }
-}
-
-fn validate_asset_url(url: &Url) -> Result<(), String> {
-    if url.scheme() != "https"
-        || url.host_str().is_none()
-        || !url.username().is_empty()
-        || url.password().is_some()
-    {
-        return Err("Web image URL must be credential-free HTTPS".into());
-    }
-    Ok(())
-}
-
 async fn public_response(mut url: Url) -> Result<Response, String> {
     for redirect_count in 0..=MAX_DERIVED_REDIRECTS {
         validate_derived_url(&url)?;

@@ -1,7 +1,8 @@
 import { z } from "zod";
 
-import { aiCapabilitySchema, aiProviderSchema } from "../../../foundation/ai/schema/models";
+import { aiModelKindSchema, aiProviderIdSchema } from "../../../foundation/ai/schema/models";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
+import type { ProviderConnectionProbe } from "../../../shared/contracts/generated/ai/ProviderConnectionProbe";
 import type { ProviderDescriptor } from "../../../shared/contracts/generated/ai/ProviderDescriptor";
 import type { ProviderEndpointPreset } from "../../../shared/contracts/generated/ai/ProviderEndpointPreset";
 import type { ProviderModelOption } from "../../../shared/contracts/generated/ai/ProviderModelOption";
@@ -17,12 +18,15 @@ const providerEndpointPresetSchema: z.ZodType<ProviderEndpointPreset> = z
 
 const providerDescriptorSchema: z.ZodType<ProviderDescriptor> = z
   .object({
-    id: aiProviderSchema,
+    id: aiProviderIdSchema,
     displayName: z.string().min(1),
+    logoUrl: z.url().nullable(),
+    logoMonochrome: z.boolean(),
     defaultBaseUrl: z.union([z.literal(""), z.url()]),
     endpointPresets: z.array(providerEndpointPresetSchema),
-    capabilities: z.array(aiCapabilitySchema).min(1),
-    builtinAgentProtocol: z.enum(chatModelProtocols).nullable(),
+    supportedModelKinds: z.array(aiModelKindSchema).min(1),
+    chatProtocol: z.enum(chatModelProtocols).nullable(),
+    isLocal: z.boolean(),
     supportsModelListing: z.boolean(),
   })
   .strict();
@@ -37,6 +41,16 @@ const providerModelOptionSchema: z.ZodType<ProviderModelOption> = z
     displayName !== undefined ? { id, displayName } : { id },
   );
 
+const providerConnectionProbeSchema = z
+  .object({
+    reachable: z.boolean(),
+    latencyMs: z.coerce.number().int().min(0),
+    modelCount: z.number().int().min(0),
+  })
+  .strict();
+
+export type ConnectionProbeReceipt = z.infer<typeof providerConnectionProbeSchema>;
+
 export async function loadProviderDescriptors(): Promise<ProviderDescriptor[]> {
   return z
     .array(providerDescriptorSchema)
@@ -49,17 +63,34 @@ export async function fetchProviderModels(connectionId: string): Promise<Provide
     .parse(await invokeCommand<ProviderModelOption[]>("plugin:ai|fetch_provider_models", { connectionId }));
 }
 
+export async function probeProviderConnection(connectionId: string): Promise<ConnectionProbeReceipt> {
+  return providerConnectionProbeSchema.parse(
+    await invokeCommand<ProviderConnectionProbe>("plugin:ai|probe_provider_connection", { connectionId }),
+  );
+}
+
 export async function detectLocalOllamaModels(): Promise<string[]> {
   return z
     .array(z.string().min(1))
     .parse(await invokeCommand<string[]>("plugin:ai|detect_local_ollama_models"));
 }
 
-export function requireProvider(
+export function resolveProviderDescriptor(
   providers: readonly ProviderDescriptor[],
-  providerKind: ProviderDescriptor["id"],
+  providerId: ProviderDescriptor["id"],
 ): ProviderDescriptor {
-  const provider = providers.find((candidate) => candidate.id === providerKind);
-  if (!provider) throw new Error(`Provider is not registered: ${providerKind}`);
-  return provider;
+  const exact = providers.find((candidate) => candidate.id === providerId);
+  if (exact) return exact;
+  return {
+    id: providerId,
+    displayName: providerId,
+    logoUrl: null,
+    logoMonochrome: false,
+    defaultBaseUrl: "",
+    endpointPresets: [],
+    supportedModelKinds: ["chat"],
+    chatProtocol: "openai_chat",
+    isLocal: false,
+    supportsModelListing: true,
+  };
 }

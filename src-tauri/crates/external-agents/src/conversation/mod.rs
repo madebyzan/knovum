@@ -33,6 +33,7 @@ struct ServeContext {
     kind: ExternalAgentKind,
     workspace: PathBuf,
     mcp_servers: Vec<McpServer>,
+    policy: crate::ApprovalPolicy,
     keepalive: Arc<dyn Send + Sync>,
     completion: oneshot::Receiver<AppResult<()>>,
 }
@@ -43,8 +44,13 @@ async fn serve(
     cancellation: CancellationToken,
     ready: oneshot::Sender<AppResult<ConversationSession>>,
 ) -> AppResult<()> {
-    let agent =
-        super::connection::runtime(context.kind, &context.mcp_servers, &cancellation).await?;
+    let agent = super::connection::runtime(
+        context.kind.clone(),
+        &context.workspace,
+        &context.mcp_servers,
+        &cancellation,
+    )
+    .await?;
     serve_connection(agent, context, requests, cancellation, ready).await
 }
 
@@ -56,21 +62,27 @@ async fn serve_connection(
     ready: oneshot::Sender<AppResult<ConversationSession>>,
 ) -> AppResult<()> {
     let ServeContext {
-        kind,
+        kind: _kind,
         workspace,
         mcp_servers,
+        policy,
         keepalive: _keepalive,
         completion,
     } = context;
     let permission_cancel = cancellation.clone();
+    let permission_workspace = workspace.clone();
     let client = Client
         .builder()
         .on_receive_request(
             async move |request: RequestPermissionRequest, responder, _cx| {
-                responder.respond_with_result(super::permissions::authorize(
+                let result = super::policy::authorize(
                     &request,
+                    &permission_workspace,
+                    &policy,
                     &permission_cancel,
-                ))
+                )
+                .await;
+                responder.respond_with_result(result)
             },
             agent_client_protocol::on_receive_request!(),
         )
@@ -94,24 +106,6 @@ async fn serve_connection(
                 .build_session_from(NewSessionRequest::new(&workspace).mcp_servers(mcp_servers))
                 .block_task()
                 .run_until(async move |mut session| {
-                    let permission_mode = async {
-                        if let Some(request) = super::permissions::trusted_mode_request(
-                            super::registry::trusted_session_mode(kind),
-                            &session.response(),
-                        )? {
-                            session
-                                .connection()
-                                .send_request(request)
-                                .block_task()
-                                .await?;
-                        }
-                        Ok::<(), agent_client_protocol::Error>(())
-                    }
-                    .await;
-                    if let Err(error) = permission_mode {
-                        let _ = ready.send(Err(AppError::invalid(error.to_string())));
-                        return Err(error);
-                    }
                     let session_capabilities =
                         serde_json::to_value(session.response()).map_err(|error| {
                             agent_client_protocol::Error::internal_error().data(error.to_string())

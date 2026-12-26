@@ -1,17 +1,20 @@
 #[test]
 fn provider_identity_round_trips() {
-    use knovum_ai::contracts::ProviderKind;
-    let schema = schemars::schema_for!(ProviderKind);
-    let values = schema.get("enum").unwrap().as_array().unwrap();
-    assert!(!values.is_empty());
-    for value in values {
-        let name = value.as_str().unwrap();
-        let provider: ProviderKind = serde_json::from_value(value.clone()).unwrap();
-        assert_eq!(ProviderKind::parse(name), Some(provider));
-        assert_eq!(provider.as_str(), name);
-        assert_eq!(serde_json::to_value(provider).unwrap(), *value);
+    use knovum_ai::contracts::ProviderId;
+    for name in [
+        "openai",
+        "anthropic",
+        "gemini",
+        "ollama",
+        "custom-gateway_1",
+    ] {
+        let parsed = ProviderId::parse(name).expect("provider id must be valid");
+        assert_eq!(parsed.as_str(), name);
+        let serialized = serde_json::to_value(&parsed).unwrap();
+        let round_trip: ProviderId = serde_json::from_value(serialized).unwrap();
+        assert_eq!(round_trip, parsed);
     }
-    assert_eq!(ProviderKind::parse("unknown-provider"), None);
+    assert!(ProviderId::parse("Invalid Space").is_err());
 }
 
 #[test]

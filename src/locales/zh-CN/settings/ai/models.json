@@ -6,17 +6,9 @@
   },
   "duplicateIdentifier": "此连接中已添加该模型标识",
   "capabilities": {
-    "label": "支持的能力",
-    "required": "至少选择一项能力",
-    "text": "文本生成",
-    "vision": "视觉理解",
-    "image": "图片生成",
-    "video": "视频生成",
     "matchCatalog": "按目录设置",
     "notInCatalog": "目录未收录{capabilities}，调用可能失败。",
-    "notInCatalogHint": "目录显示此模型不支持该能力。",
-    "releasesDefaults": "保存后将解除以下任务的默认模型：{purposes}。",
-    "embedding": "向量嵌入"
+    "releasesDefaults": "保存后将解除以下任务的默认模型：{purposes}。"
   },
   "spec": {
     "title": "模型规格",
@@ -42,13 +34,34 @@
   "add": "添加模型",
   "displayName": "模型显示名称",
   "identifier": "服务商模型标识",
-  "builtinAgent": {
-    "enabled": "用于内置 Agent",
-    "help": "仅可启用支持工具调用的模型。上下文和输出上限会按模型自动识别。"
-  },
   "fetchModels": "拉取可用模型",
   "selectModel": "选择模型",
   "fetchingModels": "正在获取可用模型…",
   "noModelsFound": "该接口未返回可用模型。",
-  "noMatchingModels": "无匹配模型，可直接输入自定义模型标识。"
+  "noMatchingModels": "无匹配模型，可直接输入自定义模型标识。",
+  "syncModels": "同步模型",
+  "syncUpToDate": "该端点下的模型均已添加。",
+  "syncedCount": "已从端点同步 {count} 个模型",
+  "deleteCascade": {
+    "title": "删除 {name}？",
+    "description": "该目标正被默认路由引用。请先选择替代目标或清空受影响槽位，再原子完成删除。",
+    "affectedHeading": "受影响的路由槽位",
+    "replacementLabel": "将受影响槽位改绑到",
+    "clearSlots": "清空受影响的槽位",
+    "confirmAction": "改绑并删除"
+  },
+  "kinds": {
+    "label": "模型类型",
+    "chat": "对话",
+    "image": "图像",
+    "video": "视频"
+  },
+  "traits": {
+    "label": "对话特性",
+    "tools": "工具调用",
+    "vision": "视觉理解",
+    "reasoning": "深度思考"
+  },
+  "syncTruncated": "已同步前 {limit} 个模型，其余 {count} 个已略过。",
+  "syncSkipped": "已跳过此端点不支持的 {count} 个模型。"
 }

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Generator
 from typing import Any, cast
 
 import httpx
@@ -43,26 +44,36 @@ def request_timeout_seconds(protocol: ChatModelProtocol, configured: int | None 
     return DEFAULT_LOCAL_TIMEOUT_SECONDS if protocol == ChatModelProtocol.ollama else DEFAULT_CLOUD_TIMEOUT_SECONDS
 
 
+class _BearerAuth(httpx.Auth):
+    """Attaches a Bearer token without placing plaintext credentials into client_kwargs or reprs."""
+
+    def __init__(self, api_key: SecretStr) -> None:
+        self._api_key = api_key
+
+    def auth_flow(self, request: httpx.Request) -> Generator[httpx.Request, httpx.Response, None]:
+        request.headers["Authorization"] = f"Bearer {self._api_key.get_secret_value()}"
+        yield request
+
+    def __repr__(self) -> str:
+        return "_BearerAuth(***)"
+
+
 # Each client's own name for the per-request output limit. It is set only when the limit is
 # published: an explicit `None` would override a client's default (Anthropic requires one).
 OUTPUT_LIMIT_PARAMETER = {
-    ChatModelProtocol.open_ai_chat: "max_completion_tokens",
-    ChatModelProtocol.open_ai_responses: "max_completion_tokens",
-    ChatModelProtocol.anthropic: "max_tokens_to_sample",
+    ChatModelProtocol.openai_chat: "max_completion_tokens",
+    ChatModelProtocol.openai_responses: "max_completion_tokens",
+    ChatModelProtocol.anthropic: "max_tokens",
     ChatModelProtocol.gemini: "max_tokens",
     ChatModelProtocol.ollama: "num_predict",
-    ChatModelProtocol.deep_seek: "max_tokens",
-    ChatModelProtocol.groq: "max_tokens",
 }
 
 MODEL_PROVIDERS = {
-    ChatModelProtocol.open_ai_chat: "openai",
-    ChatModelProtocol.open_ai_responses: "openai",
+    ChatModelProtocol.openai_chat: "openai",
+    ChatModelProtocol.openai_responses: "openai",
     ChatModelProtocol.anthropic: "anthropic",
     ChatModelProtocol.gemini: "google_genai",
     ChatModelProtocol.ollama: "ollama",
-    ChatModelProtocol.deep_seek: "deepseek",
-    ChatModelProtocol.groq: "groq",
 }
 
 
@@ -95,10 +106,10 @@ def create_model(binding: AgentModelBinding, purpose: AgentModelPurpose) -> Base
     if binding.max_output_tokens is not None:
         parameters[OUTPUT_LIMIT_PARAMETER[binding.protocol]] = binding.max_output_tokens
     if binding.protocol == ChatModelProtocol.ollama:
-        parameters["client_kwargs"] = {
-            "timeout": timeout_seconds,
-            **({"headers": {"Authorization": f"Bearer {binding.api_key}"}} if binding.api_key else {}),
-        }
+        client_kwargs: dict[str, Any] = {"timeout": timeout_seconds}
+        if binding.api_key:
+            client_kwargs["auth"] = _BearerAuth(SecretStr(binding.api_key))
+        parameters["client_kwargs"] = client_kwargs
     else:
         parameters["api_key"] = SecretStr(binding.api_key) if binding.api_key is not None else None
         parameters["timeout"] = timeout_seconds
@@ -110,8 +121,8 @@ def create_model(binding: AgentModelBinding, purpose: AgentModelPurpose) -> Base
         else:
             parameters["http_async_client"] = _shared_http_client(timeout_seconds)
             parameters["max_retries"] = 0
-            if binding.protocol in (ChatModelProtocol.open_ai_chat, ChatModelProtocol.open_ai_responses):
-                responses = binding.protocol == ChatModelProtocol.open_ai_responses
+            if binding.protocol in (ChatModelProtocol.openai_chat, ChatModelProtocol.openai_responses):
+                responses = binding.protocol == ChatModelProtocol.openai_responses
                 parameters["stream_usage"] = True
                 parameters["use_responses_api"] = responses
                 parameters["use_previous_response_id"] = False

@@ -36,13 +36,14 @@ export const writer = (settings: AiModelSettings) =>
     name: "Provider",
     provider: "openai",
     baseUrl: "https://api.openai.com/v1/",
+    enabled: true,
     models: [
       {
         id: "writer",
         name: "Writer",
         model: "writer",
-        capabilities: ["text-generation"],
-        builtinAgent: false,
+        kind: "chat",
+        traits: ["tools"],
       },
     ],
   });

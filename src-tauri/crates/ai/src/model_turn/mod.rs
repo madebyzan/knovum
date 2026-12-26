@@ -3,11 +3,11 @@ mod text_stream;
 mod wire;
 
 use crate::{
-    contracts::ModelExecutionTarget,
-    contracts::{ModelTurnCapability, ModelTurnRequest, ModelTurnResponse, ProviderKind},
+    contracts::{ModelExecutionTarget, ModelTurnCapability, ModelTurnRequest, ModelTurnResponse},
+    registry,
     transport::SecurityContext,
 };
-use knovum_foundation::app_error::AppResult;
+use knovum_foundation::app_error::{AppError, AppResult};
 
 use std::sync::LazyLock;
 
@@ -36,11 +36,9 @@ pub fn genai_streaming_client() -> &'static Client {
 }
 
 static OPENAI: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::OpenAI);
+static OPENAI_RESP: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::OpenAIResp);
 static ANTHROPIC: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::Anthropic);
 static GEMINI: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::Gemini);
-static ALIYUN: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::Aliyun);
-static DEEPSEEK: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::DeepSeek);
-static GROQ: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::Groq);
 static OLLAMA: GenAiModelTurnAdapter = GenAiModelTurnAdapter::new(AdapterKind::Ollama);
 
 pub async fn execute(
@@ -49,10 +47,10 @@ pub async fn execute(
     cancellation: &CancellationToken,
 ) -> AppResult<ModelTurnResponse> {
     let context = SecurityContext::from_target(target).await?;
-    let capability = adapter(target.model_provider_kind()?)?;
+    let capability = adapter(target.provider())?;
     let response = tokio::select! {
         biased;
-        _ = cancellation.cancelled() => return Err(knovum_foundation::app_error::AppError::cancelled("Model task was cancelled")),
+        _ = cancellation.cancelled() => return Err(AppError::cancelled("Model task was cancelled")),
         turn = capability.execute_turn(&context, request) => turn?,
     };
     crate::usage::record_turn(request.purpose, &response).await?;
@@ -65,68 +63,29 @@ pub async fn stream_text(
     cancellation: CancellationToken,
 ) -> AppResult<crate::contracts::StreamFrameStream> {
     let context = SecurityContext::from_target(target).await?;
-    let adapter = adapter_kind(target.model_provider_kind()?)?;
+    let adapter = adapter_kind(target.provider())?;
     text_stream::stream_text(adapter, context, request.clone(), cancellation).await
 }
 
-fn adapter(provider: ProviderKind) -> AppResult<&'static dyn ModelTurnCapability> {
+fn adapter(provider: &str) -> AppResult<&'static dyn ModelTurnCapability> {
     let adapter = match adapter_kind(provider)? {
         AdapterKind::OpenAI => &OPENAI as &dyn ModelTurnCapability,
+        AdapterKind::OpenAIResp => &OPENAI_RESP,
         AdapterKind::Anthropic => &ANTHROPIC,
         AdapterKind::Gemini => &GEMINI,
-        AdapterKind::Aliyun => &ALIYUN,
-        AdapterKind::DeepSeek => &DEEPSEEK,
-        AdapterKind::Groq => &GROQ,
         AdapterKind::Ollama => &OLLAMA,
-        _ => {
-            return Err(knovum_foundation::app_error::AppError::unsupported(
-                "Unsupported ModelTurn adapter",
-            ))
-        }
+        _ => return Err(AppError::unsupported("Unsupported ModelTurn adapter")),
     };
     Ok(adapter)
 }
 
-/// The genai adapter that speaks the provider's chat wire protocol; `None` when the
-/// provider has no chat protocol. Text turns and visual analysis share this mapping so
-/// one provider never speaks two different protocols.
-pub fn genai_adapter(provider: ProviderKind) -> Option<AdapterKind> {
-    match provider {
-        ProviderKind::Anthropic => Some(AdapterKind::Anthropic),
-        ProviderKind::Gemini => Some(AdapterKind::Gemini),
-        ProviderKind::DashScope | ProviderKind::QianwenAi => Some(AdapterKind::Aliyun),
-        ProviderKind::DeepSeek => Some(AdapterKind::DeepSeek),
-        ProviderKind::Groq => Some(AdapterKind::Groq),
-        ProviderKind::Ollama => Some(AdapterKind::Ollama),
-        ProviderKind::Kling => None,
-        ProviderKind::OpenAi
-        | ProviderKind::OpenAiCompatible
-        | ProviderKind::OpenRouter
-        | ProviderKind::Zhipu
-        | ProviderKind::SiliconFlow
-        | ProviderKind::Grok
-        | ProviderKind::Mistral
-        | ProviderKind::Together
-        | ProviderKind::StepFun
-        | ProviderKind::Moonshot
-        | ProviderKind::Doubao
-        | ProviderKind::MiniMax
-        | ProviderKind::Perplexity
-        | ProviderKind::Cohere
-        | ProviderKind::Baidu
-        | ProviderKind::Hunyuan
-        | ProviderKind::Baichuan
-        | ProviderKind::SenseNova
-        | ProviderKind::Spark
-        | ProviderKind::Cerebras
-        | ProviderKind::Fireworks
-        | ProviderKind::LmStudio => Some(AdapterKind::OpenAI),
-    }
+pub fn genai_adapter(provider: &str) -> Option<AdapterKind> {
+    registry::genai_adapter(provider)
 }
 
-fn adapter_kind(provider: ProviderKind) -> AppResult<AdapterKind> {
+fn adapter_kind(provider: &str) -> AppResult<AdapterKind> {
     genai_adapter(provider).ok_or_else(|| {
-        knovum_foundation::app_error::AppError::unsupported(format!(
+        AppError::unsupported(format!(
             "{provider} does not provide the ModelTurn text protocol"
         ))
     })

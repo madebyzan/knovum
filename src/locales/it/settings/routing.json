@@ -1,21 +1,18 @@
 {
-  "defaults": {
-    "title": "Predefinito globale"
-  },
-  "unassigned": "Usa predefinito globale",
-  "noCompatibleModel": "Configura un modello compatibile per questa attività",
+  "unassigned": "Non selezionato",
+  "noCompatibleModel": "Configura un modello compatibile",
   "routes": {
     "writing": {
       "label": "Scrittura",
       "description": "Redazione, riscrittura e assistenza editoriale."
     },
     "agent": {
-      "label": "Agente integrato",
+      "label": "Assistente",
       "description": "Conversazioni, pianificazione delle attività, utilizzo degli strumenti e organizzazione della conoscenza."
     },
     "visualUnderstanding": {
       "label": "Comprensione visiva",
-      "description": "Comprendere immagini, immagini di documenti e immagini di anteprima video per il recupero."
+      "description": "Comprende immagini, elementi visivi dei documenti e fotogrammi video per il recupero."
     },
     "translation": {
       "label": "Traduzione",
@@ -28,17 +25,19 @@
     "videoGeneration": {
       "label": "Creazione video",
       "description": "Crea video partendo da istruzioni e materiale originale."
-    },
-    "defaultTarget": {
-      "label": "Modello predefinito",
-      "description": "Utilizzato dalle funzionalità senza un'assegnazione specifica."
     }
   },
-  "unselected": "Nessun modello selezionato",
   "capabilities": {
-    "title": "Per funzionalità",
-    "description": "Assegna modelli o Agent specifici a ogni funzione, con fallback sul predefinito globale."
+    "title": "Dialogo e comprensione",
+    "description": "Assegna direttamente un modello API o AI Agent dedicato a ciascuna funzione."
+  },
+  "media": {
+    "title": "Creazione media",
+    "description": "Richiede un modello media compatibile o un AI Agent con consegna artefatti abilitata."
   },
   "title": "Routing dei modelli",
-  "description": "Assegna modelli o Agent a scrittura, assistente, comprensione visiva e traduzione."
+  "description": "Assegna modelli o AI Agent alle capacità AI e alle attività di creazione media.",
+  "apiModel": "Modello API",
+  "subscriptionAgent": "AI Agent (senza chiave API)",
+  "externalDeliverable": "Output artefatti Agent"
 }

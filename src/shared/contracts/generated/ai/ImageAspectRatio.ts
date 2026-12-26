@@ -4,4 +4,4 @@
  * The frame a generated image is asked for. Owned here because it is part of
  * what a model contract says, and every product surface offers the same five.
  */
-export type ImageAspectRatio = "1:1" | "3:2" | "2:3" | "16:9" | "9:16";
+export type ImageAspectRatio = "1:1" | "3:2" | "2:3" | "4:3" | "3:4" | "16:9" | "9:16" | "21:9";

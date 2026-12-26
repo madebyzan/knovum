@@ -5,6 +5,7 @@ import type { LocalModelAvailability } from "../../../shared/contracts/generated
 import { queryClient } from "../../query/query-client";
 import { admitAiRequirements, openAiRequirementSettings } from "../ai-readiness-admission";
 import { installAiSettingsNavigation } from "../ai-settings-navigation";
+import { createDefaultExternalAgentSettings } from "../schema/external-agents";
 import { DEFAULT_AI_MODEL_SETTINGS } from "../schema/model-settings";
 
 const mocks = vi.hoisted(() => ({
@@ -21,7 +22,16 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../runtime/local-resources", () => ({ loadLocalModelCatalog: mocks.catalog }));
 vi.mock("../external-agents", () => ({
   loadExternalAgentDescriptors: () =>
-    Promise.resolve([{ kind: "codex", displayName: "Codex", executableNames: ["codex"], help: {} }]),
+    Promise.resolve([
+      {
+        kind: "codex",
+        displayName: "Codex",
+        logoUrl: null,
+        logoMonochrome: true,
+        executableNames: ["codex"],
+        help: {},
+      },
+    ]),
   detectExternalAgentInstallations: mocks.installations,
 }));
 vi.mock("vue-sonner", () => ({ toast: { info: mocks.info, warning: mocks.warning } }));
@@ -119,9 +129,16 @@ describe("admitAiRequirements", () => {
     installAiSettingsNavigation(navigate);
     mocks.settings.settings = {
       ...DEFAULT_AI_MODEL_SETTINGS,
-      desktopAgents: [{ kind: "codex", enabled: true }],
+      desktopAgents: [createDefaultExternalAgentSettings("codex", true)],
     };
-    mocks.installations.mockResolvedValue([{ kind: "codex", detected: true, executablePath: null }]);
+    mocks.installations.mockResolvedValue([
+      {
+        kind: "codex",
+        detected: true,
+        executablePath: null,
+        sandboxStatus: { status: "enforced", backend: "macos-seatbelt" },
+      },
+    ]);
 
     await expect(
       admitAiRequirements([
@@ -159,15 +176,29 @@ describe("admitAiRequirements", () => {
   it("reuses a ready desktop Agent probe across sends and re-probes immediately after a missing-CLI cache", async () => {
     mocks.settings.settings = {
       ...DEFAULT_AI_MODEL_SETTINGS,
-      desktopAgents: [{ kind: "codex", enabled: true }],
+      desktopAgents: [createDefaultExternalAgentSettings("codex", true)],
     };
     const codexTarget = [
       { kind: "routed", purpose: "agent", target: { type: "agent", runtimeKind: "codex" } },
     ] as const;
 
     mocks.installations
-      .mockResolvedValueOnce([{ kind: "codex", detected: true, executablePath: null }])
-      .mockResolvedValueOnce([{ kind: "codex", detected: true, executablePath: "/usr/local/bin/codex" }]);
+      .mockResolvedValueOnce([
+        {
+          kind: "codex",
+          detected: true,
+          executablePath: null,
+          sandboxStatus: { status: "enforced", backend: "macos-seatbelt" },
+        },
+      ])
+      .mockResolvedValueOnce([
+        {
+          kind: "codex",
+          detected: true,
+          executablePath: "/usr/local/bin/codex",
+          sandboxStatus: { status: "enforced", backend: "macos-seatbelt" },
+        },
+      ]);
 
     await expect(admitAiRequirements(codexTarget)).resolves.toBe(false);
     await expect(admitAiRequirements(codexTarget)).resolves.toBe(true);

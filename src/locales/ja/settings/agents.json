@@ -1,6 +1,6 @@
 {
-  "title": "デスクトップ エージェント",
-  "description": "このコンピューターに既にインストールされサインインしている、サポートされている AI エージェントを使用します。有効なエージェントは、アクションごとの確認なしで、利用可能なツール、MCP サーバー、およびスキルを使用して実行されます。",
+  "title": "AI エージェント",
+  "description": "内蔵エージェントおよびローカルにインストールされた外部エージェントの承認ポリシーと機能を管理します。",
   "check": "エージェントをチェックする",
   "enable": "有効",
   "disable": "無効",
@@ -31,5 +31,44 @@
       "title": "スタンドアロン ACP サーバー",
       "requirements": "公式 ACP アーカイブをダウンロードし、その関連ファイルを保存し、サーバー ディレクトリを PATH に追加します。"
     }
+  },
+  "sandbox": {
+    "enforced": "サンドボックス: {backend}",
+    "unavailable": "サンドボックス無効"
+  },
+  "policy": {
+    "permissions": {
+      "label": "承認モード",
+      "description": "ファイル変更やコマンド実行の前に確認を求める条件を設定します。",
+      "readOnly": "読み取り専用",
+      "readOnlyDesc": "すべての編集・書き込み・コマンド実行の前に確認します。",
+      "workspaceAuto": "ワークスペース自動",
+      "workspaceAutoDesc": "現在のスペース内の編集は自動承認し、外部操作やコマンド実行は確認します。",
+      "fullAccess": "フルアクセス",
+      "fullAccessDesc": "すべての操作を確認なしで自動承認します（高リスク）。"
+    },
+    "deliverables": {
+      "label": "メディア成果物の生成",
+      "description": "画像・動画生成ツールや MCP を持つ場合、対応スロットの選択肢に含めます。"
+    }
+  },
+  "builtin": {
+    "title": "Knovum 内蔵エージェント",
+    "description": "ツール対応チャットモデルと Knovum スペース連携で動作します。"
+  },
+  "external": {
+    "title": "外部エージェント",
+    "description": "PC にインストール・ログイン済みの AI エージェントを利用します（API キー不要）。"
+  },
+  "approvalPrompt": {
+    "title": "{agent} が承認を求めています",
+    "description": "続行を許可する前に操作内容を確認してください。",
+    "allowOnce": "今回のみ許可",
+    "reject": "拒否",
+    "queueCount": "{current} / {total}"
+  },
+  "catalogUnavailable": {
+    "title": "エージェントカタログが未同期です",
+    "description": "カタログを同期して対応する外部エージェントを検出し、有効化してください。"
   }
 }

@@ -1,5 +1,5 @@
-use crate::contracts::ModelExecutionTarget;
-use knovum_foundation::app_error::{AppError, AppResult};
+use crate::contracts::{ModelExecutionTarget, PrivacyTier};
+use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 
 pub use crate::contracts::SecurityContext;
 
@@ -11,13 +11,14 @@ impl SecurityContext {
             base_url,
             temperature,
             secret_key,
+            privacy_tier,
             ..
         } = target;
         let model = model.trim();
         if model.is_empty() {
             return Err(AppError::not_configured("AI model is not configured."));
         }
-        let endpoint = normalize_endpoint(base_url)?;
+        let endpoint = normalize_endpoint(base_url, *privacy_tier)?;
         let api_key = resolve_secret(provider, secret_key).await?;
         Ok(Self {
             provider: provider.clone(),
@@ -25,26 +26,33 @@ impl SecurityContext {
             endpoint,
             api_key,
             temperature: *temperature,
+            privacy_tier: *privacy_tier,
         })
     }
 
     pub fn require_api_key(&self) -> AppResult<&str> {
         self.api_key.as_deref().ok_or_else(|| {
             AppError::new(
-                knovum_foundation::app_error::AppErrorCode::NotConfigured,
+                AppErrorCode::NotConfigured,
                 format!("API key is missing for provider '{}'.", self.provider),
             )
         })
     }
 }
 
-fn normalize_endpoint(base_url: &str) -> AppResult<String> {
+fn normalize_endpoint(base_url: &str, privacy_tier: PrivacyTier) -> AppResult<String> {
     if base_url.trim().is_empty() {
         return Err(AppError::not_configured(
             "AI provider base URL is not configured.",
         ));
     }
-    validate_endpoint(base_url)?;
+    let parsed = validate_endpoint(base_url)?;
+    if privacy_tier == PrivacyTier::LocalOnly && !is_loopback_url(&parsed) {
+        return Err(AppError::new(
+            AppErrorCode::InvalidRequest,
+            "Local-only privacy tier requires a loopback AI endpoint (localhost, 127.0.0.1, or ::1)",
+        ));
+    }
     Ok(base_url.trim().trim_end_matches('/').to_string())
 }
 
@@ -61,6 +69,14 @@ pub fn validate_endpoint(base_url: &str) -> AppResult<reqwest::Url> {
     Ok(endpoint)
 }
 
+pub fn is_loopback_endpoint(base_url: &str) -> bool {
+    validate_endpoint(base_url)
+        .map(|url| is_loopback_url(&url))
+        .unwrap_or(false)
+}
+
+pub use crate::contracts::provider::is_loopback_url;
+
 /// Normalizes a provider base URL to a fixed API suffix, leaving bases that
 /// already point at that suffix untouched.
 pub fn endpoint_with_suffix(raw: &str, suffix: &str) -> String {
@@ -74,16 +90,13 @@ pub fn endpoint_with_suffix(raw: &str, suffix: &str) -> String {
 
 async fn resolve_secret(provider: &str, secret_key: &str) -> AppResult<Option<String>> {
     let key_name = secret_key.trim();
-    let is_local = matches!(provider, "ollama" | "lmstudio");
+    let is_local = crate::registry::is_local(provider);
     if is_local && key_name.is_empty() {
         return Ok(None);
     }
-    let secret = crate::host::read_secret(key_name).await.map_err(|err| {
-        AppError::new(
-            knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
-            err.to_string(),
-        )
-    })?;
+    let secret = crate::host::read_secret(key_name)
+        .await
+        .map_err(|err| AppError::new(AppErrorCode::ProviderRequestFailed, err.to_string()))?;
     match secret.filter(|v| !v.trim().is_empty()) {
         Some(val) => Ok(Some(val)),
         None if is_local => Ok(None),

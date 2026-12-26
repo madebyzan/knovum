@@ -34,6 +34,10 @@ pub enum ModelContentPart {
     Text {
         text: String,
     },
+    Reasoning {
+        text: Option<String>,
+        opaque_signature: Option<String>,
+    },
     Binary {
         media_type: String,
         source: ModelBinarySource,

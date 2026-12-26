@@ -1,6 +1,6 @@
 {
-  "title": "Agenti desktop",
-  "description": "Utilizza gli agenti AI supportati già installati e registrati su questo computer. Gli agenti abilitati funzionano con gli strumenti disponibili, i server MCP e le competenze senza conferma per azione.",
+  "title": "Agenti IA",
+  "description": "Gestisci le policy di approvazione e le capacità dell’agente integrato e degli agenti esterni installati in locale.",
   "check": "Verifica agenti",
   "enable": "Abilita",
   "disable": "Disabilita",
@@ -31,5 +31,44 @@
       "title": "Server ACP autonomo",
       "requirements": "Scarica l'archivio ufficiale ACP, conserva i file associati e aggiungi la directory del server a PATH."
     }
+  },
+  "sandbox": {
+    "enforced": "Sandbox: {backend}",
+    "unavailable": "Sandbox non disponibile"
+  },
+  "policy": {
+    "permissions": {
+      "label": "Modalità di approvazione",
+      "description": "Controlla quando chiedere conferma prima di modificare file o eseguire comandi.",
+      "readOnly": "Solo lettura",
+      "readOnlyDesc": "Chiedi conferma prima di qualsiasi modifica, scrittura o comando.",
+      "workspaceAuto": "Automatico nello spazio",
+      "workspaceAutoDesc": "Approva automaticamente le modifiche nello spazio corrente; chiedi per comandi o percorsi esterni.",
+      "fullAccess": "Accesso completo",
+      "fullAccessDesc": "Approva automaticamente tutte le azioni senza conferma (rischio elevato)."
+    },
+    "deliverables": {
+      "label": "Output multimediali",
+      "description": "Attiva se questo agente dispone di strumenti o MCP per generare immagini o video."
+    }
+  },
+  "builtin": {
+    "title": "Agente integrato Knovum",
+    "description": "Basato sul modello chat configurato con strumenti e accesso allo spazio."
+  },
+  "external": {
+    "title": "Agenti esterni",
+    "description": "Riutilizza gli agenti AI installati e connessi su questo computer (senza chiave API)."
+  },
+  "approvalPrompt": {
+    "title": "{agent} richiede approvazione",
+    "description": "Verifica l’azione richiesta prima di consentire la prosecuzione.",
+    "allowOnce": "Consenti una volta",
+    "reject": "Rifiuta",
+    "queueCount": "{current} / {total}"
+  },
+  "catalogUnavailable": {
+    "title": "Il catalogo degli agenti non è ancora sincronizzato",
+    "description": "Sincronizza il catalogo per rilevare e attivare gli agenti esterni supportati."
   }
 }

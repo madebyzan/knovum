@@ -6,17 +6,9 @@
   },
   "duplicateIdentifier": "이 모델 식별자는 이미 이 연결에 추가되었습니다.",
   "capabilities": {
-    "label": "지원되는 기능",
-    "required": "기능을 하나 이상 선택하세요.",
-    "text": "텍스트 생성",
-    "vision": "시각적 이해",
-    "image": "이미지 생성",
-    "video": "비디오 생성",
     "matchCatalog": "카탈로그에 맞추기",
     "notInCatalog": "카탈로그에 {capabilities}이(가) 없어 호출이 실패할 수 있습니다.",
-    "notInCatalogHint": "카탈로그에 따르면 이 모델은 이 기능을 지원하지 않습니다.",
-    "releasesDefaults": "저장하면 {purposes}의 기본 모델이 해제됩니다.",
-    "embedding": "임베딩"
+    "releasesDefaults": "저장하면 {purposes}의 기본 모델이 해제됩니다."
   },
   "spec": {
     "title": "모델 사양",
@@ -42,13 +34,34 @@
   "add": "모델 추가",
   "displayName": "모델 표시 이름",
   "identifier": "공급자 모델 식별자",
-  "builtinAgent": {
-    "enabled": "내장 Agent에 사용",
-    "help": "도구 호출을 지원하는 모델만 사용할 수 있습니다. 컨텍스트 및 출력 한도는 모델에 따라 자동으로 감지됩니다."
-  },
   "fetchModels": "사용 가능한 모델 가져오기",
   "selectModel": "모델 선택",
   "fetchingModels": "모델 목록을 불러오는 중…",
   "noModelsFound": "이 엔드포인트에서 반환된 모델이 없습니다.",
-  "noMatchingModels": "일치하는 모델이 없습니다. 사용자 지정 ID를 직접 입력할 수 있습니다."
+  "noMatchingModels": "일치하는 모델이 없습니다. 사용자 지정 ID를 직접 입력할 수 있습니다.",
+  "syncModels": "모델 동기화",
+  "syncUpToDate": "엔드포인트의 모든 모델이 이미 등록되어 있습니다.",
+  "syncedCount": "엔드포인트에서 모델 {count}개를 추가했습니다",
+  "deleteCascade": {
+    "title": "{name}을(를) 삭제하시겠습니까?",
+    "description": "이 대상은 기본 라우팅에 할당되어 있습니다. 삭제 전에 대체 대상을 선택하거나 해당 슬롯을 비워 주세요.",
+    "affectedHeading": "영향받는 라우팅 슬롯",
+    "replacementLabel": "영향받는 슬롯 재할당",
+    "clearSlots": "영향받는 슬롯 비우기",
+    "confirmAction": "재할당 후 삭제"
+  },
+  "kinds": {
+    "label": "모델 유형",
+    "chat": "채팅",
+    "image": "이미지",
+    "video": "비디오"
+  },
+  "traits": {
+    "label": "채팅 특성",
+    "tools": "도구",
+    "vision": "비전",
+    "reasoning": "추론"
+  },
+  "syncTruncated": "처음 {limit}개의 모델만 동기화했으며 나머지 {count}개는 제외되었습니다.",
+  "syncSkipped": "이 엔드포인트에서 지원하지 않는 모델 {count}개를 건너뛰었습니다."
 }

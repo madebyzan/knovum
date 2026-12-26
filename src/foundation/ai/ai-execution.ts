@@ -1,14 +1,26 @@
-import type { ExecutionCapability } from "../../shared/contracts/generated/ai/ExecutionCapability";
+import type { AiModelDefinition } from "../../shared/contracts/generated/ai/AiModelDefinition";
+import type { AiRoutingDefaults } from "../../shared/contracts/generated/ai/AiRoutingDefaults";
+import type { ExternalAgentSettings } from "../../shared/contracts/generated/ai/ExternalAgentSettings";
+import type { ProviderDescriptor } from "../../shared/contracts/generated/ai/ProviderDescriptor";
 import type { RoutingPurpose } from "../../shared/contracts/generated/ai/RoutingPurpose";
 import type { TaskTarget } from "../../shared/contracts/generated/ai/TaskTarget";
 import { routingCapabilities } from "../../shared/contracts/generated/core/contract-values";
 import type { StrictOmit } from "../../shared/contracts/strict-omit";
 import { createAppError } from "../errors/app-error";
 import { useAiSettingsStore } from "./ai-settings-store";
-import type { AiModelSettings } from "./schema/model-settings";
+import { modelSupportsCapability, type AiModelSettings } from "./schema/model-settings";
 import type { ResolvedAiModelTarget, ResolvedAiTaskTarget } from "./schema/models";
+import { formatTargetKey } from "./target-key";
 
-const DEFAULT_TARGET_FIELD_BY_PURPOSE: Record<RoutingPurpose, keyof AiModelSettings["defaults"]> = {
+export interface ExecutionTargetOption {
+  value: string;
+  label: string;
+  target: TaskTarget;
+}
+
+export type RoutingSlotKey = keyof AiRoutingDefaults;
+
+const DEFAULT_TARGET_FIELD_BY_PURPOSE: Record<RoutingPurpose, RoutingSlotKey> = {
   writing: "writing",
   agent: "agent",
   "visual-understanding": "visualUnderstanding",
@@ -17,37 +29,57 @@ const DEFAULT_TARGET_FIELD_BY_PURPOSE: Record<RoutingPurpose, keyof AiModelSetti
   "video-generation": "videoGeneration",
 };
 
-interface ExecutionTargetOption {
-  value: string;
-  label: string;
-  target: TaskTarget;
+export const ROUTING_PURPOSES = Object.keys(DEFAULT_TARGET_FIELD_BY_PURPOSE) as readonly RoutingPurpose[];
+export const ALL_ROUTING_SLOTS = Object.values(DEFAULT_TARGET_FIELD_BY_PURPOSE) as readonly RoutingSlotKey[];
+
+export function routingDefaultsKey(purpose: RoutingPurpose): RoutingSlotKey {
+  return DEFAULT_TARGET_FIELD_BY_PURPOSE[purpose];
 }
 
-/** Every purpose with its own routing default, in the order Settings lists them. */
-const ROUTING_PURPOSES = Object.keys(DEFAULT_TARGET_FIELD_BY_PURPOSE) as readonly RoutingPurpose[];
+export function routingPurposeForSlot(slot: RoutingSlotKey): RoutingPurpose {
+  return ROUTING_PURPOSES.find((purpose) => DEFAULT_TARGET_FIELD_BY_PURPOSE[purpose] === slot)!;
+}
 
-/** The routing default that assigns an executor to `purpose`; Settings names its route by it. */
-export function routingDefaultsKey(purpose: RoutingPurpose): keyof AiModelSettings["defaults"] {
-  return DEFAULT_TARGET_FIELD_BY_PURPOSE[purpose];
+export function modelSupportsPurpose(
+  model: Pick<AiModelDefinition, "kind" | "traits">,
+  purpose: RoutingPurpose,
+): boolean {
+  return modelSupportsCapability(model, routingCapabilities[purpose]);
+}
+
+function providerSupportsPurpose(
+  providerId: string,
+  purpose: RoutingPurpose,
+  providers?: readonly ProviderDescriptor[],
+): boolean {
+  if (purpose !== "agent" || !providers?.length) return true;
+  const descriptor = providers.find((provider) => provider.id === providerId);
+  return !descriptor || descriptor.chatProtocol !== null;
 }
 
 function targetNamesModel(target: TaskTarget | null | undefined, connectionId: string, modelId: string) {
   return target?.type === "model" && target.connectionId === connectionId && target.modelId === modelId;
 }
 
-/** Whether any routing default, the global one included, runs on this model. */
-export function isDefaultModelTarget(
+function targetNamesConnection(target: TaskTarget | null | undefined, connectionId: string) {
+  return target?.type === "model" && target.connectionId === connectionId;
+}
+
+export function routingSlotsUsingModel(
   defaults: AiModelSettings["defaults"],
   connectionId: string,
   modelId: string,
-): boolean {
-  return (
-    targetNamesModel(defaults.defaultTarget, connectionId, modelId) ||
-    defaultPurposesOfModel(defaults, connectionId, modelId).length > 0
-  );
+): RoutingSlotKey[] {
+  return ALL_ROUTING_SLOTS.filter((slot) => targetNamesModel(defaults[slot], connectionId, modelId));
 }
 
-/** The purposes whose own default runs on this model, so saving can say what a change releases. */
+export function routingSlotsUsingConnection(
+  defaults: AiModelSettings["defaults"],
+  connectionId: string,
+): RoutingSlotKey[] {
+  return ALL_ROUTING_SLOTS.filter((slot) => targetNamesConnection(defaults[slot], connectionId));
+}
+
 export function defaultPurposesOfModel(
   defaults: AiModelSettings["defaults"],
   connectionId: string,
@@ -58,50 +90,68 @@ export function defaultPurposesOfModel(
   );
 }
 
-/** The purposes whose executor must carry a capability this model no longer has. */
-export function purposesWithoutCapability(
+export function purposesUnsupportedByModel(
   purposes: readonly RoutingPurpose[],
-  capabilities: readonly ExecutionCapability[],
+  model: Pick<AiModelDefinition, "kind" | "traits">,
 ): RoutingPurpose[] {
-  return purposes.filter((purpose) => !capabilities.includes(routingCapabilities[purpose]));
+  return purposes.filter((purpose) => !modelSupportsPurpose(model, purpose));
 }
 
 export function defaultExecutionTarget(
   settings: AiModelSettings,
   purpose: RoutingPurpose,
 ): TaskTarget | null {
-  const target = settings.defaults[routingDefaultsKey(purpose)] ?? settings.defaults.defaultTarget;
+  const target = settings.defaults[routingDefaultsKey(purpose)];
   return target ? { ...target } : null;
 }
 
 const AI_TARGET_UNCONFIGURED = "ai_target_unconfigured";
 
+/**
+ * Subscription-first Desktop Agents natively support Agent, Writing, Translation, and Visual
+ * Understanding using the user's existing CLI membership. Image and video slots require explicit
+ * opt-in via `deliverables`.
+ */
+function agentSupportsPurpose(
+  agent: Pick<ExternalAgentSettings, "enabled" | "deliverables">,
+  purpose?: RoutingPurpose,
+): boolean {
+  if (!agent.enabled) return false;
+  if (purpose === "image-generation") return agent.deliverables.includes("image");
+  if (purpose === "video-generation") return agent.deliverables.includes("video");
+  return true;
+}
+
 function resolveModelTarget(
   settings: AiModelSettings,
   purpose: RoutingPurpose,
   target: Extract<TaskTarget, { type: "model" }>,
+  providers?: readonly ProviderDescriptor[],
 ): ResolvedAiModelTarget | undefined {
   const connection = settings.connections.find(({ id }) => id === target.connectionId);
-  const model = connection?.models.find(({ id }) => id === target.modelId);
-  if (!connection || !model?.capabilities.includes(routingCapabilities[purpose])) return undefined;
+  if (!connection?.enabled) return undefined;
+  const model = connection.models.find(({ id }) => id === target.modelId);
+  if (
+    !model ||
+    !modelSupportsPurpose(model, purpose) ||
+    !providerSupportsPurpose(connection.provider, purpose, providers)
+  ) {
+    return undefined;
+  }
   return { type: "model", connection, model };
 }
 
-/**
- * The executor `purpose` runs on: `target` when given, otherwise the routed default. Undefined when
- * that executor is missing, cannot serve `purpose` or is a desktop Agent that is not enabled.
- */
 export function resolveExecutionTarget(
   settings: AiModelSettings,
   purpose: RoutingPurpose,
   target?: TaskTarget,
+  providers?: readonly ProviderDescriptor[],
 ): ResolvedAiTaskTarget | undefined {
   const selected = target ?? defaultExecutionTarget(settings, purpose);
   if (!selected) return undefined;
-  if (selected.type === "model") return resolveModelTarget(settings, purpose, selected);
-  return settings.desktopAgents.some(({ kind, enabled }) => kind === selected.runtimeKind && enabled)
-    ? selected
-    : undefined;
+  if (selected.type === "model") return resolveModelTarget(settings, purpose, selected, providers);
+  const agent = settings.desktopAgents.find(({ kind }) => kind === selected.runtimeKind);
+  return agent && agentSupportsPurpose(agent, purpose) ? selected : undefined;
 }
 
 export async function loadAiExecutionTarget(
@@ -131,26 +181,79 @@ export function aiExecutionTargetPayload(target: ResolvedAiTaskTarget, temperatu
 export function availableModelTargets(
   settings: Pick<AiModelSettings, "connections">,
   purpose?: RoutingPurpose,
+  providers?: readonly ProviderDescriptor[],
 ): (StrictOmit<ExecutionTargetOption, "target"> & { target: Extract<TaskTarget, { type: "model" }> })[] {
-  return settings.connections.flatMap((connection) =>
-    connection.models
-      .filter((model) => !purpose || model.capabilities.includes(routingCapabilities[purpose]))
-      .map((model) => {
-        const target: TaskTarget = { type: "model", connectionId: connection.id, modelId: model.id };
-        return { value: JSON.stringify(target), label: `${model.name} · ${connection.name}`, target };
-      }),
-  );
+  return settings.connections
+    .filter((connection) => connection.enabled)
+    .flatMap((connection) =>
+      connection.models
+        .filter(
+          (model) =>
+            !purpose ||
+            (modelSupportsPurpose(model, purpose) &&
+              providerSupportsPurpose(connection.provider, purpose, providers)),
+        )
+        .map((model) => {
+          const target: Extract<TaskTarget, { type: "model" }> = {
+            type: "model",
+            connectionId: connection.id,
+            modelId: model.id,
+          };
+          return {
+            value: formatTargetKey(target),
+            label: `${model.name} · ${connection.name}`,
+            target,
+          };
+        }),
+    );
 }
 
 export function availableExecutionTargets(
   settings: Pick<AiModelSettings, "connections" | "desktopAgents">,
   purpose?: RoutingPurpose,
+  providers?: readonly ProviderDescriptor[],
 ): ExecutionTargetOption[] {
   const agents = settings.desktopAgents
-    .filter(({ enabled }) => enabled)
+    .filter((agent) => agentSupportsPurpose(agent, purpose))
     .map(({ kind }) => {
       const target: TaskTarget = { type: "agent", runtimeKind: kind };
-      return { value: JSON.stringify(target), label: kind, target };
+      return { value: formatTargetKey(target), label: kind, target };
     });
-  return [...availableModelTargets(settings, purpose), ...agents];
+  return [...availableModelTargets(settings, purpose, providers), ...agents];
+}
+
+export function compatibleReplacementTargets(
+  settings: Pick<AiModelSettings, "connections" | "desktopAgents">,
+  affectedSlots: readonly RoutingSlotKey[],
+  options: {
+    readonly excludeConnectionId?: string | undefined;
+    readonly excludeModel?: { readonly connectionId: string; readonly modelId: string } | undefined;
+    readonly providers?: readonly ProviderDescriptor[] | undefined;
+  } = {},
+): ExecutionTargetOption[] {
+  const purposes = affectedSlots.map(routingPurposeForSlot);
+  const models: ExecutionTargetOption[] = [];
+  for (const conn of settings.connections) {
+    if (!conn.enabled || conn.id === options.excludeConnectionId) continue;
+    for (const model of conn.models) {
+      if (options.excludeModel?.connectionId === conn.id && options.excludeModel.modelId === model.id) {
+        continue;
+      }
+      const compatible = purposes.every(
+        (purpose) =>
+          modelSupportsPurpose(model, purpose) &&
+          providerSupportsPurpose(conn.provider, purpose, options.providers),
+      );
+      if (!compatible) continue;
+      const target: TaskTarget = { type: "model", connectionId: conn.id, modelId: model.id };
+      models.push({ value: formatTargetKey(target), label: `${model.name} · ${conn.name}`, target });
+    }
+  }
+  const agents = settings.desktopAgents
+    .filter((agent) => purposes.every((purpose) => agentSupportsPurpose(agent, purpose)))
+    .map(({ kind }) => {
+      const target: TaskTarget = { type: "agent", runtimeKind: kind };
+      return { value: formatTargetKey(target), label: kind, target };
+    });
+  return [...models, ...agents];
 }

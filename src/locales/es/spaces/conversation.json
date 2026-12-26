@@ -9,7 +9,13 @@
     "desktop": "Agentes de escritorio",
     "select": "Elija un agente",
     "noModel": "Habilite un modelo que admita la llamada de herramientas en la configuración de AI.",
-    "manage": "Configurar modelos y agentes…"
+    "manage": "Configurar modelos y agentes…",
+    "scopeSession": "Sesión",
+    "scopeSpace": "Espacio",
+    "promoteSpace": "Establecer como predeterminado del Espacio",
+    "promoteGlobal": "Establecer como predeterminado global",
+    "promotedToSpace": "Guardado como predeterminado de este Espacio",
+    "promotedToGlobal": "Guardado como predeterminado global"
   },
   "empty": {
     "title": "Empieza en este espacio",

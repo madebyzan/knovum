@@ -16,22 +16,28 @@ const providers: ProviderDescriptor[] = [
   {
     id: "openai",
     displayName: "OpenAI",
+    logoUrl: null,
+    logoMonochrome: true,
     defaultBaseUrl: "https://api.openai.com/v1",
     endpointPresets: [],
-    capabilities: ["text-generation"],
-    builtinAgentProtocol: "open_ai_responses",
+    supportedModelKinds: ["chat"],
+    chatProtocol: "openai_responses",
+    isLocal: false,
     supportsModelListing: true,
   },
   {
     id: "anthropic",
     displayName: "Anthropic",
+    logoUrl: null,
+    logoMonochrome: true,
     defaultBaseUrl: "https://api.anthropic.com",
     endpointPresets: [
       { id: "standard", label: "Standard", baseUrl: "https://api.anthropic.com/" },
       { id: "plan", label: "Plan", baseUrl: "https://plan.anthropic.com/" },
     ],
-    capabilities: ["text-generation"],
-    builtinAgentProtocol: "anthropic",
+    supportedModelKinds: ["chat"],
+    chatProtocol: "anthropic",
+    isLocal: false,
     supportsModelListing: true,
   },
 ];
@@ -40,9 +46,8 @@ const connection: AiConnectionSettings = {
   name: "Primary",
   provider: "openai",
   baseUrl: providers[0]!.defaultBaseUrl,
-  models: [
-    { id: "text", name: "Text", model: "example", capabilities: ["text-generation"], builtinAgent: false },
-  ],
+  enabled: true,
+  models: [{ id: "text", name: "Text", model: "example", kind: "chat", traits: [] }],
 };
 function open(existing = true) {
   return shallowMount(AiConnectionEditor, {

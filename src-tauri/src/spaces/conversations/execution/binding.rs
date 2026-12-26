@@ -5,12 +5,8 @@ pub(in crate::spaces::conversations) async fn resolve(
     target: &ModelExecutionTarget,
     profile: &knovum_ai::models::profile::ModelProfile,
 ) -> Result<AgentModelBinding, String> {
-    let protocol = knovum_ai::providers::registry::builtin_agent_protocol(
-        target
-            .model_provider_kind()
-            .map_err(|error| error.to_string())?,
-    )
-    .ok_or("builtin-agent-provider-unsupported")?;
+    let protocol = knovum_ai::registry::chat_protocol(target.provider())
+        .ok_or("builtin-agent-provider-unsupported")?;
     let security = knovum_ai::transport::SecurityContext::from_target(target)
         .await
         .map_err(|error| error.to_string())?;

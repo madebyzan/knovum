@@ -9,7 +9,13 @@
     "desktop": "Desktop Agents",
     "select": "Choose an Agent",
     "noModel": "Enable a model that supports tool calling in AI settings.",
-    "manage": "Configure models and Agents…"
+    "manage": "Configure models and Agents…",
+    "scopeSession": "Session",
+    "scopeSpace": "Space",
+    "promoteSpace": "Set as Space default",
+    "promoteGlobal": "Set as global default",
+    "promotedToSpace": "Saved as default for this Space",
+    "promotedToGlobal": "Saved as global Agent default"
   },
   "empty": {
     "title": "Start with this Space",

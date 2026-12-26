@@ -6,6 +6,7 @@ import { useI18n } from "vue-i18n";
 import { availableExecutionTargets, defaultExecutionTarget } from "../../../../foundation/ai/ai-execution";
 import { openAiSettings } from "../../../../foundation/ai/ai-settings-navigation";
 import { useAiSettingsStore } from "../../../../foundation/ai/ai-settings-store";
+import { formatTargetKey } from "../../../../foundation/ai/target-key";
 import { useExecutionCatalogQuery } from "../../../../foundation/ai/use-execution-catalog-query";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { RoutingPurpose } from "../../../../shared/contracts/generated/ai/RoutingPurpose";
@@ -19,9 +20,7 @@ const props = withDefaults(
     disabled?: boolean | undefined;
     compact?: boolean | undefined;
     showWhenSingle?: boolean | undefined;
-    /** Nothing to choose: the surface's own notice already explains what is missing. */
     showWhenEmpty?: boolean | undefined;
-    /** `ghost` sits in a composer toolbar: no box of its own, only a hover wash. */
     ghost?: boolean | undefined;
     class?: HTMLAttributes["class"];
   }>(),
@@ -48,7 +47,7 @@ const options = computed(() =>
     }),
   ),
 );
-const value = computed(() => (target.value ? JSON.stringify(target.value) : ""));
+const value = computed(() => (target.value ? formatTargetKey(target.value) : ""));
 const showSelect = computed(
   () => props.showWhenSingle || !ready.value || Boolean(loadError.value) || options.value.length !== 1,
 );
@@ -71,13 +70,13 @@ function selectTarget(selectedValue: string) {
 }
 
 function currentTargetIsSelectable(): boolean {
-  return target.value !== undefined && isSelectableExecutionTarget(JSON.stringify(target.value));
+  return target.value !== undefined && isSelectableExecutionTarget(formatTargetKey(target.value));
 }
 
 function resolveConfiguredTarget(): TaskTarget | undefined {
   const configured = defaultExecutionTarget(settings.value, props.purpose) ?? undefined;
   if (!configured) return;
-  return isSelectableExecutionTarget(JSON.stringify(configured)) ? configured : undefined;
+  return isSelectableExecutionTarget(formatTargetKey(configured)) ? configured : undefined;
 }
 
 function synchronizeTarget() {

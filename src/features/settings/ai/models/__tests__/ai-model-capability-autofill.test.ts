@@ -5,29 +5,23 @@ import { computed, reactive, shallowRef, toValue, type MaybeRefOrGetter } from "
 
 import { i18n } from "../../../../../foundation/i18n/instance";
 import type { AiModelDefinition } from "../../../../../shared/contracts/generated/ai/AiModelDefinition";
-import type { ExecutionCapability } from "../../../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ModelKind } from "../../../../../shared/contracts/generated/ai/ModelKind";
 import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
-import type { ProviderKind } from "../../../../../shared/contracts/generated/ai/ProviderKind";
+import type { ProviderId } from "../../../../../shared/contracts/generated/ai/ProviderId";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import SettingsLoadFailure from "../../../presentation/SettingsLoadFailure.vue";
 import AiModelDefinitionEditor from "../presentation/AiModelDefinitionEditor.vue";
 import AiModelEditor from "../presentation/AiModelEditor.vue";
-import { CATALOG_MEDIA_SPEC, PROTOCOL_MEDIA_SPEC } from "./support/model-specs";
+import { CATALOG_IMAGE_SPEC, CATALOG_VIDEO_SPEC, PROTOCOL_MEDIA_SPEC } from "./support/model-specs";
 
-const ALL_CAPABILITIES: readonly ExecutionCapability[] = [
-  "text-generation",
-  "vision-understanding",
-  "image-generation",
-  "video-generation",
-];
+const ALL_KINDS: readonly ModelKind[] = ["chat", "image", "video"];
 const IDENTIFIER_STUB = {
   props: { modelValue: { type: String, required: true } },
   emits: ["update:modelValue"],
   template:
     '<input data-testid="identifier" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 };
-/** What the catalog answers with, so a test owns the spec instead of the IPC boundary. */
 const catalog = {
   spec: shallowRef<ModelSpec | undefined>(undefined),
   failure: shallowRef<Error | undefined>(undefined),
@@ -36,7 +30,7 @@ const catalog = {
 
 vi.mock("../../../../../foundation/ai/model-spec", () => ({
   modelSpecQueryOptions: (
-    provider: MaybeRefOrGetter<ProviderKind | undefined>,
+    provider: MaybeRefOrGetter<ProviderId | undefined>,
     model: MaybeRefOrGetter<string | undefined>,
   ) => ({
     queryKey: computed(() => ["ai", "model-spec", toValue(provider), toValue(model)]),
@@ -53,16 +47,13 @@ vi.mock("../../../../../foundation/ai/model-spec", () => ({
 }));
 
 function newDraft(): AiModelDefinition {
-  return { id: "model-1", name: "", model: "", capabilities: [], builtinAgent: false };
+  return { id: "model-1", name: "", model: "", kind: "chat", traits: ["tools"] };
 }
 
-function renderDefinitionEditor(
-  allowedCapabilities: readonly ExecutionCapability[] = ALL_CAPABILITIES,
-  definition = newDraft(),
-) {
+function renderDefinitionEditor(allowedKinds: readonly ModelKind[] = ALL_KINDS, definition = newDraft()) {
   const draft = reactive<AiModelDefinition>(definition);
   const wrapper = mount(AiModelDefinitionEditor, {
-    props: { modelValue: draft, provider: "openai", allowedCapabilities },
+    props: { modelValue: draft, provider: "openai", allowedKinds },
     global: {
       plugins: [i18n, [VueQueryPlugin, { queryClient: new QueryClient() }]],
       stubs: { AiModelIdentifierField: true },
@@ -77,52 +68,53 @@ async function resolveAs(identifier: string, draft: AiModelDefinition, spec: Mod
   await flushPromises();
 }
 
-describe("model capability prefill", () => {
+describe("model species & trait prefill", () => {
   beforeEach(() => {
     catalog.spec.value = undefined;
     catalog.failure.value = undefined;
     catalog.gate.value = undefined;
   });
 
-  it("fills an untouched draft from a catalogued spec, narrowed to the provider's capabilities", async () => {
-    const { wrapper, draft } = renderDefinitionEditor(["text-generation", "image-generation"]);
-    await resolveAs("gpt-image-1.5", draft, CATALOG_MEDIA_SPEC);
+  it("fills an untouched draft from a catalogued spec", async () => {
+    const { wrapper, draft } = renderDefinitionEditor(["chat", "image"]);
+    await resolveAs("gpt-image-2.6", draft, CATALOG_IMAGE_SPEC);
 
-    expect(draft.capabilities).toEqual(["text-generation", "image-generation"]);
+    expect(draft.kind).toBe("image");
+    expect(draft.traits).toEqual([]);
     wrapper.unmount();
   });
 
-  it("leaves a draft alone once a capability has been toggled by hand", async () => {
+  it("leaves a draft alone once kind has been selected by hand", async () => {
     const { wrapper, draft } = renderDefinitionEditor();
-    await wrapper.get('[data-testid="capability-text-generation"]').trigger("click");
-    expect(draft.capabilities).toEqual(["text-generation"]);
+    await wrapper.get('[data-testid="model-kind-video"]').trigger("click");
+    expect(draft.kind).toBe("video");
 
-    await resolveAs("gpt-image-1.5", draft, CATALOG_MEDIA_SPEC);
+    await resolveAs("gpt-image-2.6", draft, CATALOG_IMAGE_SPEC);
 
-    expect(draft.capabilities).toEqual(["text-generation"]);
+    expect(draft.kind).toBe("video");
     wrapper.unmount();
   });
 
-  it("stops refilling when the person changes what the catalog filled", async () => {
+  it("stops refilling when the person overrides what the catalog filled", async () => {
     const { wrapper, draft } = renderDefinitionEditor();
-    await resolveAs("gpt-image-1.5", draft, CATALOG_MEDIA_SPEC);
-    expect(draft.capabilities).toEqual(["text-generation", "vision-understanding", "image-generation"]);
+    await resolveAs("gpt-image-2.6", draft, CATALOG_IMAGE_SPEC);
+    expect(draft.kind).toBe("image");
 
-    await wrapper.get('[data-testid="capability-image-generation"]').trigger("click");
-    await resolveAs("kling-v1", draft, { ...CATALOG_MEDIA_SPEC, capabilities: ["video-generation"] });
+    await wrapper.get('[data-testid="model-kind-chat"]').trigger("click");
+    await resolveAs("kling-v2", draft, CATALOG_VIDEO_SPEC);
 
-    expect(draft.capabilities).toEqual(["text-generation", "vision-understanding"]);
+    expect(draft.kind).toBe("chat");
     wrapper.unmount();
   });
 
-  it("does not fill from an uncatalogued model before a capability is chosen", async () => {
+  it("does not overwrite an uncatalogued model from protocol fallback", async () => {
     const { wrapper, draft } = renderDefinitionEditor();
     await resolveAs("acme-custom-chat", draft, PROTOCOL_MEDIA_SPEC);
 
-    expect(draft.capabilities).toEqual([]);
+    expect(draft.kind).toBe("chat");
     expect(wrapper.find('[data-testid="model-spec-toggle"]').exists()).toBe(false);
 
-    await wrapper.get('[data-testid="capability-image-generation"]').trigger("click");
+    await wrapper.get('[data-testid="model-kind-image"]').trigger("click");
     expect(wrapper.find('[data-testid="model-spec-toggle"]').exists()).toBe(true);
     wrapper.unmount();
   });
@@ -130,13 +122,12 @@ describe("model capability prefill", () => {
   it("shows the shared pending affordance while the spec is looked up", async () => {
     const { wrapper, draft } = renderDefinitionEditor();
     catalog.gate.value = new Promise<void>(() => {});
-    catalog.spec.value = CATALOG_MEDIA_SPEC;
-    draft.model = "gpt-image-1.5";
+    catalog.spec.value = CATALOG_IMAGE_SPEC;
+    draft.model = "gpt-image-2.6";
     await flushPromises();
 
     expect(wrapper.find('[role="status"]').exists()).toBe(true);
     expect(wrapper.findComponent(SettingsLoadFailure).exists()).toBe(false);
-    expect(draft.capabilities).toEqual([]);
     wrapper.unmount();
   });
 
@@ -147,8 +138,7 @@ describe("model capability prefill", () => {
         open: true,
         provider: "openai",
         connectionName: "Primary",
-        builtinAgentSupported: false,
-        allowedCapabilities: ["text-generation", "image-generation"],
+        allowedKinds: ["chat", "image"],
         busy: false,
       },
       global: {
@@ -161,17 +151,17 @@ describe("model capability prefill", () => {
     });
 
     await wrapper.findComponent(UiInput).setValue("Text model");
-    await wrapper.get('[data-testid="identifier"]').setValue("gpt-image-1.5");
+    await wrapper.get('[data-testid="identifier"]').setValue("custom-chat");
     await flushPromises();
     expect(wrapper.findComponent(SettingsLoadFailure).exists()).toBe(true);
 
-    await wrapper.get('[data-testid="capability-text-generation"]').trigger("click");
     await wrapper.findAllComponents(UiButton).at(-1)!.trigger("click");
 
     expect(wrapper.emitted("save")?.[0]?.[0]).toMatchObject({
       name: "Text model",
-      model: "gpt-image-1.5",
-      capabilities: ["text-generation"],
+      model: "custom-chat",
+      kind: "chat",
+      traits: ["tools"],
     });
     wrapper.unmount();
   });

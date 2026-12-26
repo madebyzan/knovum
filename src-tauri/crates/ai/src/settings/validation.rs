@@ -1,6 +1,10 @@
 use std::collections::HashSet;
 
-use crate::{contracts::RoutingPurpose, contracts::TaskTarget};
+use crate::{
+    contracts::{model_supports, ModelKind, ProviderId, RoutingPurpose, TaskTarget},
+    registry,
+};
+use knovum_external_agents::ArtifactDeliverable;
 use knovum_foundation::app_error::{AppError, AppResult};
 
 use super::contracts::AiSettings;
@@ -15,97 +19,84 @@ pub(super) fn validate(settings: &AiSettings) -> AppResult<()> {
         {
             return Err(AppError::invalid("AI connection settings are invalid"));
         }
+        ProviderId::parse(&connection.provider)?;
         crate::transport::validate_endpoint(&connection.base_url)?;
-        let provider = connection.provider;
-        let descriptor = crate::providers::registry::descriptor(provider)
-            .ok_or_else(|| AppError::unsupported("AI provider is not configurable"))?;
-        for model in &connection.models {
-            if model.builtin_agent {
-                if !model
-                    .capabilities
-                    .contains(&crate::contracts::ExecutionCapability::TextGeneration)
-                {
-                    return Err(AppError::invalid(
-                        "Builtin Agent models must support text generation",
-                    ));
-                }
-                super::builtin_agent::validate(provider)?;
-            }
-        }
+        let declared_kinds = registry::declared_model_kinds(&connection.provider);
         let mut model_ids = HashSet::new();
         let mut provider_model_ids = HashSet::new();
-        if connection.models.iter().any(|model| {
-            model.id.trim().is_empty()
+        for model in &connection.models {
+            if model.id.trim().is_empty()
                 || model.name.trim().is_empty()
                 || model.model.trim().is_empty()
-                || model.capabilities.is_empty()
                 || !model_ids.insert(model.id.as_str())
                 || !provider_model_ids.insert(model.model.as_str())
-                || model.capabilities.iter().collect::<HashSet<_>>().len()
-                    != model.capabilities.len()
-                || model
-                    .capabilities
-                    .iter()
-                    .any(|capability| !descriptor.capabilities.contains(capability))
-        }) {
-            return Err(AppError::invalid("AI model settings are invalid"));
+                || declared_kinds
+                    .as_ref()
+                    .is_some_and(|allowed| !allowed.contains(&model.kind))
+                || model.traits.iter().collect::<HashSet<_>>().len() != model.traits.len()
+            {
+                return Err(AppError::invalid("AI model settings are invalid"));
+            }
+            if model.kind != ModelKind::Chat && !model.traits.is_empty() {
+                return Err(AppError::invalid(
+                    "Only chat models may declare vision, tools, or reasoning traits",
+                ));
+            }
         }
     }
+
     let mut agent_kinds = HashSet::new();
-    if settings
-        .desktop_agents
-        .iter()
-        .any(|agent| !agent.enabled || !agent_kinds.insert(agent.kind))
-    {
-        return Err(AppError::invalid("Desktop Agent settings are invalid"));
+    for agent in &settings.desktop_agents {
+        if !agent_kinds.insert(agent.kind.as_str())
+            || agent.deliverables.iter().collect::<HashSet<_>>().len() != agent.deliverables.len()
+        {
+            return Err(AppError::invalid("Desktop Agent settings are invalid"));
+        }
     }
+
     validate_defaults(settings)
 }
 
 fn validate_defaults(settings: &AiSettings) -> AppResult<()> {
-    validate_default(settings, settings.defaults.default_target.as_ref(), None)?;
-    validate_default(
-        settings,
-        settings.defaults.writing.as_ref(),
-        Some(RoutingPurpose::Writing),
-    )?;
-    validate_default(
-        settings,
-        settings.defaults.agent.as_ref(),
-        Some(RoutingPurpose::Agent),
-    )?;
-    validate_default(
-        settings,
-        settings.defaults.translation.as_ref(),
-        Some(RoutingPurpose::Translation),
-    )?;
-    validate_default(
-        settings,
-        settings.defaults.visual_understanding.as_ref(),
-        Some(RoutingPurpose::VisualUnderstanding),
-    )?;
-    validate_default(
-        settings,
-        settings.defaults.image_generation.as_ref(),
-        Some(RoutingPurpose::ImageGeneration),
-    )?;
-    validate_default(
-        settings,
-        settings.defaults.video_generation.as_ref(),
-        Some(RoutingPurpose::VideoGeneration),
-    )
+    for (target, purpose) in [
+        (settings.defaults.writing.as_ref(), RoutingPurpose::Writing),
+        (settings.defaults.agent.as_ref(), RoutingPurpose::Agent),
+        (
+            settings.defaults.translation.as_ref(),
+            RoutingPurpose::Translation,
+        ),
+        (
+            settings.defaults.visual_understanding.as_ref(),
+            RoutingPurpose::VisualUnderstanding,
+        ),
+        (
+            settings.defaults.image_generation.as_ref(),
+            RoutingPurpose::ImageGeneration,
+        ),
+        (
+            settings.defaults.video_generation.as_ref(),
+            RoutingPurpose::VideoGeneration,
+        ),
+    ] {
+        validate_default(settings, target, purpose)?;
+    }
+    Ok(())
 }
 
 fn validate_default(
     settings: &AiSettings,
     target: Option<&TaskTarget>,
-    purpose: Option<RoutingPurpose>,
+    purpose: RoutingPurpose,
 ) -> AppResult<()> {
     let Some(target) = target else {
         return Ok(());
     };
     if let TaskTarget::Agent { runtime_kind } = target {
-        return super::ensure_enabled(settings, *runtime_kind);
+        super::ensure_enabled(settings, runtime_kind)?;
+        if let Some(required) = required_agent_deliverable(purpose) {
+            super::ensure_agent_deliverable(settings, runtime_kind, required)?;
+        }
+        return Ok(());
     }
     let TaskTarget::Model {
         connection_id,
@@ -114,15 +105,32 @@ fn validate_default(
     else {
         unreachable!()
     };
-    let model = settings
+    let connection = settings
         .connections
         .iter()
-        .find(|connection| connection.id == *connection_id)
-        .and_then(|connection| connection.models.iter().find(|model| model.id == *model_id));
-    if model.is_none_or(|model| {
-        purpose.is_some_and(|purpose| !model.capabilities.contains(&purpose.execution_capability()))
-    }) {
+        .find(|candidate| candidate.id == *connection_id && candidate.enabled);
+    let model = connection.and_then(|conn| conn.models.iter().find(|model| model.id == *model_id));
+    let valid = model.is_some_and(|model| {
+        model_supports(model.kind, &model.traits, purpose.execution_capability())
+            && (purpose != RoutingPurpose::Agent
+                || connection.is_some_and(|conn| {
+                    registry::descriptor(&conn.provider)
+                        .is_none_or(|desc| desc.chat_protocol.is_some())
+                }))
+    });
+    if !valid {
         return Err(AppError::invalid("AI default references an invalid model"));
     }
     Ok(())
+}
+
+fn required_agent_deliverable(purpose: RoutingPurpose) -> Option<ArtifactDeliverable> {
+    match purpose {
+        RoutingPurpose::ImageGeneration => Some(ArtifactDeliverable::Image),
+        RoutingPurpose::VideoGeneration => Some(ArtifactDeliverable::Video),
+        RoutingPurpose::Writing
+        | RoutingPurpose::Agent
+        | RoutingPurpose::Translation
+        | RoutingPurpose::VisualUnderstanding => None,
+    }
 }

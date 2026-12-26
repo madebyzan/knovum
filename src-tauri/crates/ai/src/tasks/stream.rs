@@ -86,16 +86,20 @@ pub async fn complete(
             send_channel_event(
                 &events,
                 TaskStreamEvent::Started {
-                    execution_source: ExecutionSource::Agent { runtime_kind },
+                    execution_source: ExecutionSource::Agent {
+                        runtime_kind: runtime_kind.clone(),
+                    },
                 },
             )?;
             if input.image.is_none() {
                 let delta_events = events.clone();
                 let thinking_events = events.clone();
                 app.external_agent_ready().await?;
+                let policy = crate::settings::external_agent_policy(app, &runtime_kind)?;
                 let text = knovum_external_agents::task::complete_stream(
                     app.shared_paths(),
-                    runtime_kind,
+                    runtime_kind.clone(),
+                    policy,
                     knovum_external_agents::task::ExternalAgentTaskInput {
                         system_prompt: input.system_prompt,
                         instruction: input.instruction,

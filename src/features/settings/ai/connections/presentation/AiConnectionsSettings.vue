@@ -1,57 +1,78 @@
 <script setup lang="ts">
-import { Plus, Sparkles } from "@lucide/vue";
+import { CloudOff, Plus, RefreshCw, Sparkles } from "@lucide/vue";
 import { useQuery } from "@tanstack/vue-query";
 import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import {
+  compatibleReplacementTargets,
+  type ExecutionTargetOption,
+  type RoutingSlotKey,
+} from "../../../../../foundation/ai/ai-execution";
 import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { ExternalAgentSettings } from "../../../../../shared/contracts/generated/ai/ExternalAgentSettings";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
-import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
-import { routingCapabilities } from "../../../../../shared/contracts/generated/core/contract-values";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
-import { detectLocalOllamaModels, requireProvider } from "../../providers";
-import { buildOllamaDetectedModels, filterOllamaChatModelNames } from "../ollama-detected-models";
+import UiSettingsSection from "../../../../../shared/ui/UiSettingsSection.vue";
+import AiTargetDeleteCascadeDialog from "../../models/presentation/AiTargetDeleteCascadeDialog.vue";
+import { detectLocalOllamaModels, resolveProviderDescriptor } from "../../providers";
 import { useAiConnectionEditing } from "../use-ai-connection-editing";
 import AiConnectionConfiguration from "./AiConnectionConfiguration.vue";
 import AiConnectionEditor from "./AiConnectionEditor.vue";
 
 const props = defineProps<{
   connections: readonly AiConnectionSettings[];
-  protectedConnectionIds: readonly string[];
+  desktopAgents?: readonly ExternalAgentSettings[] | undefined;
   defaults: AiModelSettings["defaults"];
   providers: readonly ProviderDescriptor[];
-  createModelRequest?: { purpose: RoutingPurpose } | undefined;
+  syncingCatalog?: boolean | undefined;
 }>();
+const emit = defineEmits<{ syncCatalog: [] }>();
 const { t } = useI18n();
+
 const {
   selectedId,
+  activeConnectionId,
   dirty,
   busy,
   error,
-  expandedId,
   editing,
+  pendingDelete,
+  connectionRevisions,
   openConnection,
   requestClose,
   saveConnection,
+  toggleEnabled,
   removeConnection,
+  confirmCascadeDelete,
 } = useAiConnectionEditing({
   connections: () => props.connections,
-  protectedConnectionIds: () => props.protectedConnectionIds,
+  defaults: () => props.defaults,
   providersAvailable: () => Boolean(props.providers.length),
 });
-const requestedConnectionId = computed(() => {
-  const purpose = props.createModelRequest?.purpose;
-  return purpose
-    ? props.connections.find(({ provider }) =>
-        requireProvider(props.providers, provider).capabilities.includes(routingCapabilities[purpose]),
-      )?.id
-    : undefined;
+
+const connectionPlanes = computed(() => {
+  const cloud = props.connections.filter(
+    (connection) => !resolveProviderDescriptor(props.providers, connection.provider).isLocal,
+  );
+  const local = props.connections.filter(
+    (connection) => resolveProviderDescriptor(props.providers, connection.provider).isLocal,
+  );
+  return [
+    { key: "cloud", labelKey: "settings.ai.connections.planes.cloud", items: cloud },
+    { key: "local", labelKey: "settings.ai.connections.planes.local", items: local },
+  ].filter((group) => group.items.length > 0);
 });
-const ollamaProvider = computed(() => props.providers.find(({ id }) => id === "ollama"));
-const hasOllamaConnection = computed(() => props.connections.some(({ provider }) => provider === "ollama"));
+
+const ollamaProvider = computed(() => props.providers.find((provider) => provider.chatProtocol === "ollama"));
+const hasOllamaConnection = computed(() =>
+  props.connections.some(
+    ({ provider }) => resolveProviderDescriptor(props.providers, provider).chatProtocol === "ollama",
+  ),
+);
 const ollamaProbe = useQuery({
   queryKey: ["integrations", "local-ollama-models"] as const,
   queryFn: detectLocalOllamaModels,
@@ -59,20 +80,30 @@ const ollamaProbe = useQuery({
   staleTime: 30_000,
   retry: false,
 });
-const detectedOllamaModels = computed(() => filterOllamaChatModelNames(ollamaProbe.data.value ?? []));
+const detectedOllamaModels = computed(() => ollamaProbe.data.value ?? []);
+
+function toggleExpanded(connectionId: string) {
+  activeConnectionId.value = activeConnectionId.value === connectionId ? undefined : connectionId;
+}
 
 async function connectDetectedOllama() {
   const provider = ollamaProvider.value;
   if (!provider || !detectedOllamaModels.value.length || busy.value) return;
-  const models = buildOllamaDetectedModels(detectedOllamaModels.value, provider);
-  if (!models.length) return;
+  const models = detectedOllamaModels.value.map((name) => ({
+    id: crypto.randomUUID(),
+    name,
+    model: name,
+    kind: "chat" as const,
+    traits: ["tools"] as const,
+  }));
   await saveConnection({
     connection: {
       id: crypto.randomUUID(),
       name: provider.displayName,
-      provider: "ollama",
+      provider: provider.id,
       baseUrl: provider.defaultBaseUrl,
-      models,
+      enabled: true,
+      models: models.map((item) => ({ ...item, traits: [...item.traits] })),
     },
     secret: undefined,
   });
@@ -87,36 +118,53 @@ const dialogOpen = computed({
     if (!value) void requestClose();
   },
 });
-watch(
-  () => props.connections.map(({ id }) => id),
-  (ids) => {
-    if (!expandedId.value || !ids.includes(expandedId.value)) expandedId.value = ids[0];
+const cascadeOpen = computed({
+  get: () => pendingDelete.value !== undefined,
+  set: (value: boolean) => {
+    if (!value) pendingDelete.value = undefined;
   },
-  { immediate: true },
+});
+
+const slotReplacementOptions = computed<Partial<Record<RoutingSlotKey, readonly ExecutionTargetOption[]>>>(
+  () => {
+    const pending = pendingDelete.value;
+    if (!pending) return {};
+    const result: Partial<Record<RoutingSlotKey, readonly ExecutionTargetOption[]>> = {};
+    for (const slot of pending.affectedSlots) {
+      result[slot] = compatibleReplacementTargets(
+        { connections: [...props.connections], desktopAgents: [...(props.desktopAgents ?? [])] },
+        [slot],
+        { excludeConnectionId: pending.connection.id, providers: props.providers },
+      );
+    }
+    return result;
+  },
 );
 
 watch(
-  () => props.createModelRequest,
-  (request) => {
-    if (!request) return;
-    if (requestedConnectionId.value) expandedId.value = requestedConnectionId.value;
-    else openConnection(null);
+  () => props.connections.map(({ id }) => id),
+  (ids) => {
+    if (activeConnectionId.value === undefined && ids.length) {
+      activeConnectionId.value =
+        props.connections.find((connection) => connection.models.length > 0)?.id ?? ids[0];
+    } else if (activeConnectionId.value && !ids.includes(activeConnectionId.value)) {
+      activeConnectionId.value = ids[0];
+    }
   },
+  { immediate: true },
 );
 </script>
 
 <template>
   <section id="settings-ai-providers" tabindex="-1" class="min-w-0 outline-none">
-    <header class="mb-3 flex items-end justify-between gap-4 px-0.5">
-      <div>
-        <h2 class="text-title-sm font-semibold tracking-title text-fg-primary">
-          {{ t("settings.ai.connections.title") }}
-        </h2>
-        <p class="mt-1 text-caption text-fg-secondary">{{ t("settings.ai.connections.description") }}</p>
-      </div>
+    <div class="mb-4 flex items-center justify-between gap-4">
+      <h2 class="text-title-sm font-semibold tracking-title text-fg-primary">
+        {{ t("settings.ai.connections.title") }}
+      </h2>
       <div class="flex shrink-0 items-center gap-2">
         <UiButton
           v-if="!hasOllamaConnection && detectedOllamaModels.length"
+          size="sm"
           variant="secondary"
           :disabled="busy"
           @click="connectDetectedOllama"
@@ -127,47 +175,89 @@ watch(
         </UiButton>
         <UiButton
           id="settings-ai-create-trigger"
+          size="sm"
           variant="secondary"
           :disabled="busy || !providers.length"
           @click="openConnection(null)"
-          ><Plus class="size-4" />{{ t("settings.ai.connections.add") }}</UiButton
         >
+          <Plus class="size-3.5" />{{ t("settings.ai.connections.add") }}
+        </UiButton>
       </div>
-    </header>
+    </div>
+
+    <div
+      v-if="!providers.length"
+      data-testid="providers-registry-empty"
+      role="status"
+      class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-stroke-default bg-surface-raised px-4 py-3.5"
+    >
+      <div class="flex min-w-0 flex-1 items-start gap-2.5">
+        <CloudOff class="mt-0.5 size-4 shrink-0 text-fg-tertiary" aria-hidden="true" />
+        <div class="min-w-0 space-y-0.5">
+          <p class="text-label font-medium text-fg-primary">
+            {{ t("settings.ai.connections.catalogUnavailable.title") }}
+          </p>
+          <p class="text-caption text-fg-secondary">
+            {{ t("settings.ai.connections.catalogUnavailable.description") }}
+          </p>
+        </div>
+      </div>
+      <UiButton
+        size="sm"
+        variant="secondary"
+        :disabled="syncingCatalog ?? false"
+        data-testid="providers-registry-sync-trigger"
+        @click="emit('syncCatalog')"
+      >
+        <RefreshCw class="size-3.5" :class="syncingCatalog && 'animate-spin'" />
+        {{ t("settings.ai.connections.syncCatalog") }}
+      </UiButton>
+    </div>
+
     <p
       v-if="ollamaProbe.isError.value"
       data-testid="ollama-detect-error"
       role="alert"
-      class="mb-2.5 px-0.5 text-caption text-fg-danger"
+      class="mb-3 px-0.5 text-caption text-fg-danger"
     >
       {{ getErrorMessage(ollamaProbe.error.value) }}
     </p>
-    <div v-if="connections.length" class="grid gap-2.5">
-      <AiConnectionConfiguration
-        v-for="connection in connections"
-        :key="connection.id"
-        :connection="connection"
-        :provider="requireProvider(providers, connection.provider)"
-        :providers="providers"
-        :expanded="expandedId === connection.id"
-        :busy="busy"
-        :protected="protectedConnectionIds.includes(connection.id)"
-        :defaults="defaults"
-        :create-model-request="requestedConnectionId === connection.id ? createModelRequest : undefined"
-        @toggle="expandedId = expandedId === connection.id ? undefined : connection.id"
-        @edit="openConnection(connection.id)"
-        @remove="removeConnection(connection)"
-      />
+
+    <div v-if="connections.length" class="space-y-5">
+      <UiSettingsSection v-for="plane in connectionPlanes" :key="plane.key" :title="t(plane.labelKey)">
+        <div class="divide-y divide-stroke-divider">
+          <AiConnectionConfiguration
+            v-for="connection in plane.items"
+            :key="connection.id"
+            :connection="connection"
+            :all-connections="connections"
+            :desktop-agents="desktopAgents"
+            :provider="resolveProviderDescriptor(providers, connection.provider)"
+            :providers="providers"
+            :expanded="activeConnectionId === connection.id"
+            :busy="busy"
+            :defaults="defaults"
+            :credential-revision="connectionRevisions[connection.id] ?? 0"
+            @toggle-expand="toggleExpanded(connection.id)"
+            @edit="openConnection(connection.id)"
+            @remove="removeConnection(connection)"
+            @toggle-enabled="toggleEnabled(connection, $event)"
+          />
+        </div>
+      </UiSettingsSection>
     </div>
+
     <p
-      v-else
+      v-else-if="providers.length"
       class="rounded-panel border border-stroke-default bg-surface-raised px-5 py-6 text-caption text-fg-secondary"
     >
       {{ t("settings.ai.connections.empty") }}
     </p>
+
     <p v-if="error && selectedId === undefined" class="px-1 py-2 text-caption text-fg-danger" role="alert">
       {{ error }}
     </p>
+
     <AiConnectionEditor
       v-if="selectedId === null || editing"
       :key="selectedId ?? 'new'"
@@ -178,6 +268,16 @@ watch(
       :error="error"
       @dirty="dirty = $event"
       @save="saveConnection"
+    />
+
+    <AiTargetDeleteCascadeDialog
+      v-if="pendingDelete"
+      v-model:open="cascadeOpen"
+      :target-name="pendingDelete.connection.name"
+      :affected-slots="pendingDelete.affectedSlots"
+      :slot-replacement-options="slotReplacementOptions"
+      :busy="busy"
+      @confirm="confirmCascadeDelete"
     />
   </section>
 </template>

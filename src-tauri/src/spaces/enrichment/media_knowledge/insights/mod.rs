@@ -12,17 +12,22 @@ use knovum_ai::{
 
 pub(super) async fn generate(
     app: &AppHandle,
+    space_id: &str,
     selection: ai::contracts::TaskTargetSelection,
     knowledge: &Value,
     progress: &Channel<MediaTranscriptionProgress>,
     cancellation: &CancellationToken,
 ) -> Result<Value, AppError> {
     let ai_runtime = crate::ai::runtime(app);
-    let target = ai::settings::resolve_task(
-        &ai_runtime,
+    let pool = crate::spaces::db::pool(app).await?;
+    let target = crate::spaces::ai_policy::resolve_task(
+        app,
+        pool,
+        space_id,
         selection,
         ai::contracts::ExecutionCapability::TextGeneration,
-    )?;
+    )
+    .await?;
     generate_with(
         &ProductExecutor(&ai_runtime),
         target,

@@ -177,3 +177,84 @@ async fn restart_records_uncertainty_without_resuming_a_paused_run() {
     assert_eq!(state, "paused");
     assert!(super::require_reconciled(&pool, "run").await.is_err());
 }
+
+#[test]
+fn builtin_agent_approval_mode_governs_tool_auto_approval() {
+    use knovum_extensions::contracts::McpToolPolicy;
+    use knovum_external_agents::AgentApprovalMode;
+
+    // FullAccess auto-approves both read-only and mutating non-denied tools (including commands).
+    assert_eq!(
+        super::operation::initial_approval(
+            AgentApprovalMode::FullAccess,
+            McpToolPolicy::Confirm,
+            false
+        ),
+        Some("allow")
+    );
+    // WorkspaceAuto auto-approves read-only tools and Allow-policy tools, but prompts on shell commands.
+    assert_eq!(
+        super::operation::initial_approval(
+            AgentApprovalMode::WorkspaceAuto,
+            McpToolPolicy::Confirm,
+            true
+        ),
+        Some("allow")
+    );
+    assert_eq!(
+        super::operation::initial_approval(
+            AgentApprovalMode::WorkspaceAuto,
+            McpToolPolicy::Confirm,
+            false
+        ),
+        None
+    );
+    // ReadOnly requires explicit user approval on mutating tools even when tool policy is Allow.
+    assert_eq!(
+        super::operation::initial_approval(
+            AgentApprovalMode::ReadOnly,
+            McpToolPolicy::Allow,
+            false
+        ),
+        None
+    );
+    assert_eq!(
+        super::operation::initial_approval(AgentApprovalMode::ReadOnly, McpToolPolicy::Allow, true),
+        Some("allow")
+    );
+}
+
+#[tokio::test]
+async fn space_ai_policy_persists_and_blocks_external_agents_under_local_only() {
+    use knovum_ai::contracts::PrivacyTier;
+    let pool = fixture::database().await;
+    let space_id: String = sqlx::query_scalar("SELECT id FROM spaces LIMIT 1")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+
+    let default_policy = crate::spaces::ai_policy::load(&pool, &space_id)
+        .await
+        .unwrap();
+    assert_eq!(default_policy.privacy_tier, PrivacyTier::Standard);
+    crate::spaces::ai_policy::ensure_external_agent_allowed(&pool, &space_id)
+        .await
+        .unwrap();
+
+    let saved = crate::spaces::ai_policy::save(
+        &pool,
+        crate::spaces::ai_policy::SpaceAiPolicy {
+            space_id: space_id.clone(),
+            privacy_tier: PrivacyTier::LocalOnly,
+            purpose_targets: Default::default(),
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(saved.privacy_tier, PrivacyTier::LocalOnly);
+
+    let err = crate::spaces::ai_policy::ensure_external_agent_allowed(&pool, &space_id)
+        .await
+        .unwrap_err();
+    assert!(err.message.contains("Local-only"));
+}

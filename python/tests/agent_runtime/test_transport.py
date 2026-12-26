@@ -108,6 +108,25 @@ def test_unexpected_exception_does_not_disclose_credentials(capsys: pytest.Captu
     assert all(isinstance(frame["line"], int) for frame in diagnostic["frames"])
 
 
+def test_notification_host_rejected_error_is_reported_to_stderr(capsys: pytest.CaptureFixture[str]) -> None:
+    async def run() -> None:
+        source = io.BytesIO(b'{"jsonrpc":"2.0","method":"agentRuntime.control","params":{}}\n')
+        sink = io.BytesIO()
+        peer = Peer(source, sink)
+
+        async def dispatch(_method: str, _value: Any) -> Any:
+            raise HostRejectedError(-32000, "agent-runtime-execution-identity-mismatch")
+
+        await peer.run(dispatch)
+        assert sink.getvalue() == b""
+
+    asyncio.run(run())
+    diagnostic = json.loads(capsys.readouterr().err)
+    assert diagnostic["event"] == "agent_runtime_request_failed"
+    assert diagnostic["method"] == "agentRuntime.control"
+    assert diagnostic["exceptionType"] == "knovum_agent_runtime.transport.HostRejectedError"
+
+
 def test_error_response_is_written_before_diagnostic_channel_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     class FailedDiagnosticStream:
         def write(self, _value: str) -> int:

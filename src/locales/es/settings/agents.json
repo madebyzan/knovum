@@ -1,6 +1,6 @@
 {
-  "title": "Agentes de escritorio",
-  "description": "Utilice agentes AI compatibles que ya estén instalados e iniciados sesión en esta computadora. Los agentes habilitados se ejecutan con sus herramientas disponibles, servidores MCP y habilidades sin confirmación por acción.",
+  "title": "Agentes IA",
+  "description": "Administra políticas de aprobación y capacidades para el agente integrado y los agentes externos instalados localmente.",
   "check": "Comprobar agentes",
   "enable": "Habilitar",
   "disable": "Desactivar",
@@ -31,5 +31,44 @@
       "title": "Servidor ACP independiente",
       "requirements": "Descargue el archivo oficial ACP, conserve sus archivos complementarios y agregue el directorio del servidor a PATH."
     }
+  },
+  "sandbox": {
+    "enforced": "Sandbox: {backend}",
+    "unavailable": "Sandbox no disponible"
+  },
+  "policy": {
+    "permissions": {
+      "label": "Modo de aprobación",
+      "description": "Controla cuándo pedir confirmación antes de modificar archivos o ejecutar comandos.",
+      "readOnly": "Solo lectura",
+      "readOnlyDesc": "Preguntar antes de cualquier edición, escritura o comando.",
+      "workspaceAuto": "Automático en espacio",
+      "workspaceAutoDesc": "Aprobar cambios dentro del espacio actual; preguntar en comandos o rutas externas.",
+      "fullAccess": "Acceso completo",
+      "fullAccessDesc": "Aprobar todas las acciones automáticamente sin preguntar (alto riesgo)."
+    },
+    "deliverables": {
+      "label": "Entregables multimedia",
+      "description": "Actívalo si este agente tiene herramientas o MCP capaces de generar imágenes o videos."
+    }
+  },
+  "builtin": {
+    "title": "Agente integrado de Knovum",
+    "description": "Impulsado por tu modelo de chat con herramientas y acceso al espacio."
+  },
+  "external": {
+    "title": "Agentes externos",
+    "description": "Reutiliza agentes de IA instalados con tu suscripción actual (sin clave API)."
+  },
+  "approvalPrompt": {
+    "title": "{agent} solicita aprobación",
+    "description": "Revisa la acción solicitada antes de permitir continuar.",
+    "allowOnce": "Permitir una vez",
+    "reject": "Rechazar",
+    "queueCount": "{current} / {total}"
+  },
+  "catalogUnavailable": {
+    "title": "El catálogo de agentes aún no se ha sincronizado",
+    "description": "Sincroniza el catálogo para detectar y habilitar agentes externos compatibles."
   }
 }

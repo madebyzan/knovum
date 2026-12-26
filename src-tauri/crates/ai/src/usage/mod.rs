@@ -33,15 +33,17 @@ pub async fn record(
     model: &str,
     usage: &TokenUsage,
 ) -> AppResult<()> {
-    repository::insert(
-        db::initialized_pool().map_err(AppError::internal)?,
-        purpose,
-        provider,
-        model,
-        usage,
-    )
-    .await
-    .map_err(AppError::internal)
+    let pool = match db::initialized_pool() {
+        Ok(pool) => pool,
+        Err(error) => {
+            log::warn!("Skipping AI token usage record (usage DB not ready): {error}");
+            return Ok(());
+        }
+    };
+    if let Err(error) = repository::insert(pool, purpose, provider, model, usage).await {
+        log::warn!("Failed to persist AI token usage record: {error}");
+    }
+    Ok(())
 }
 
 pub fn from_provider_usage(usage: genai::chat::Usage) -> Option<TokenUsage> {

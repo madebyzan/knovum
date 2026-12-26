@@ -10,6 +10,8 @@ vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 const agent: ExternalAgentDescriptor = {
   kind: "claude_code",
   displayName: "Claude Code",
+  logoUrl: null,
+  logoMonochrome: true,
   executableNames: ["claude"],
   help: {
     connection: "executable_cli",
@@ -32,22 +34,27 @@ function mountAgent(
       enabled: false,
       checking: false,
       checkFailed: false,
-      installation: { kind: "claude_code", detected: true, executablePath: "/bin/claude" },
+      installation: {
+        kind: "claude_code",
+        detected: true,
+        executablePath: "/bin/claude",
+        sandboxStatus: { status: "enforced", backend: "macos-seatbelt" },
+      },
       ...overrides,
     },
   });
 }
 
 function toggleButton(wrapper: VueWrapper) {
-  return wrapper.findAll("button").find((button) => /settings\.agents\.(enable|disable)/.test(button.text()));
+  return wrapper.find('button[role="switch"]');
 }
 
 describe("ExternalAgentAvailability", () => {
   it("renders agent display name and enables toggle", async () => {
     const wrapper = mountAgent({});
     expect(wrapper.text()).toContain("Claude Code");
-    const button = toggleButton(wrapper)!;
-    expect(button.text()).toContain("settings.agents.enable");
+    const button = toggleButton(wrapper);
+    expect(button.attributes("aria-label")).toBe("settings.agents.enable");
     await button.trigger("click");
     expect(wrapper.emitted("toggle")).toEqual([[true]]);
     wrapper.unmount();
@@ -55,8 +62,8 @@ describe("ExternalAgentAvailability", () => {
 
   it("emits disable when already enabled", async () => {
     const wrapper = mountAgent({ enabled: true });
-    const button = toggleButton(wrapper)!;
-    expect(button.text()).toContain("settings.agents.disable");
+    const button = toggleButton(wrapper);
+    expect(button.attributes("aria-label")).toBe("settings.agents.disable");
     await button.trigger("click");
     expect(wrapper.emitted("toggle")).toEqual([[false]]);
     wrapper.unmount();
@@ -64,7 +71,12 @@ describe("ExternalAgentAvailability", () => {
 
   it("blocks enabling an agent without a command entry and shows connection help", () => {
     const wrapper = mountAgent({
-      installation: { kind: "claude_code", detected: false, executablePath: null },
+      installation: {
+        kind: "claude_code",
+        detected: false,
+        executablePath: null,
+        sandboxStatus: { status: "enforced", backend: "macos-seatbelt" },
+      },
     });
     expect(toggleButton(wrapper)!.attributes("disabled")).toBeDefined();
     expect(wrapper.text()).toContain("settings.agents.entry.missing");
@@ -73,7 +85,12 @@ describe("ExternalAgentAvailability", () => {
 
   it("blocks enabling when only the application was found", () => {
     const wrapper = mountAgent({
-      installation: { kind: "claude_code", detected: true, executablePath: null },
+      installation: {
+        kind: "claude_code",
+        detected: true,
+        executablePath: null,
+        sandboxStatus: { status: "enforced", backend: "macos-seatbelt" },
+      },
     });
     expect(toggleButton(wrapper)!.attributes("disabled")).toBeDefined();
     expect(wrapper.text()).toContain("settings.agents.entry.applicationOnly");
@@ -83,7 +100,12 @@ describe("ExternalAgentAvailability", () => {
   it("keeps disable available for an enabled agent that lost its command entry", async () => {
     const wrapper = mountAgent({
       enabled: true,
-      installation: { kind: "claude_code", detected: false, executablePath: null },
+      installation: {
+        kind: "claude_code",
+        detected: false,
+        executablePath: null,
+        sandboxStatus: { status: "enforced", backend: "macos-seatbelt" },
+      },
     });
     const button = toggleButton(wrapper)!;
     expect(button.attributes("disabled")).toBeUndefined();

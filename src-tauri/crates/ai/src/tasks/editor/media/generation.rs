@@ -149,15 +149,19 @@ async fn generate_image_bytes(
         }
         TaskExecutionTarget::Agent { runtime_kind } => {
             app.external_agent_ready().await?;
+            let policy = crate::settings::external_agent_policy(app, runtime_kind)?;
             knovum_external_agents::task::artifact(
                 app.paths(),
-                *runtime_kind,
-                format!(
-                    "Create the requested illustration as PNG with aspect ratio {}.\n{prompt}",
-                    aspect_ratio.as_str()
-                ),
-                Vec::new(),
-                knovum_external_agents::task::ArtifactFormat::Png,
+                knovum_external_agents::task::ArtifactTaskRequest {
+                    kind: runtime_kind.clone(),
+                    policy,
+                    instruction: format!(
+                        "Create the requested illustration as PNG with aspect ratio {}.\n{prompt}",
+                        aspect_ratio.as_str()
+                    ),
+                    sources: Vec::new(),
+                    format: knovum_external_agents::task::ArtifactFormat::Png,
+                },
                 cancellation.clone(),
                 Some(stream_progress(events)),
             )
@@ -195,15 +199,19 @@ async fn generate_video_bytes(
         }
         TaskExecutionTarget::Agent { runtime_kind } => {
             app.external_agent_ready().await?;
+            let policy = crate::settings::external_agent_policy(app, runtime_kind)?;
             knovum_external_agents::task::artifact(
                 app.paths(),
-                *runtime_kind,
-                format!(
-                    "Create a {duration_seconds} second MP4 video with aspect ratio {}.\n{prompt}",
-                    aspect_ratio.as_str()
-                ),
-                Vec::new(),
-                knovum_external_agents::task::ArtifactFormat::Mp4,
+                knovum_external_agents::task::ArtifactTaskRequest {
+                    kind: runtime_kind.clone(),
+                    policy,
+                    instruction: format!(
+                        "Create a {duration_seconds} second MP4 video with aspect ratio {}.\n{prompt}",
+                        aspect_ratio.as_str()
+                    ),
+                    sources: Vec::new(),
+                    format: knovum_external_agents::task::ArtifactFormat::Mp4,
+                },
                 cancellation.clone(),
                 Some(stream_progress(events)),
             )

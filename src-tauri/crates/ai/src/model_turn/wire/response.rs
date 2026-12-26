@@ -63,8 +63,14 @@ fn from_part(part: ContentPart) -> AppResult<ModelContentPart> {
             result: serde_json::from_str(&tool_reply.content)
                 .unwrap_or(serde_json::Value::String(tool_reply.content)),
         }),
-        ContentPart::ThoughtSignature(_) => Err(unsupported("standalone thought signature")),
-        ContentPart::ReasoningContent(_) => Err(unsupported("reasoning content")),
+        ContentPart::ThoughtSignature(signature) => Ok(ModelContentPart::Reasoning {
+            text: None,
+            opaque_signature: Some(signature),
+        }),
+        ContentPart::ReasoningContent(text) => Ok(ModelContentPart::Reasoning {
+            text: Some(text),
+            opaque_signature: None,
+        }),
         ContentPart::Custom(_) => Err(unsupported("provider-specific custom content")),
     }
 }

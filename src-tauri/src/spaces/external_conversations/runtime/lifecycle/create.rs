@@ -23,6 +23,9 @@ pub(crate) async fn create_records(
         space_id: request.space_id.clone(),
     };
     let pool = db::pool(app).await?;
+    crate::spaces::ai_policy::ensure_external_agent_allowed(pool, &request.space_id)
+        .await
+        .map_err(|error| error.to_string())?;
     let mut tx = db::begin_write(pool).await?;
     let (conversation_id, branch_id) = conversation.unwrap_or((binding_id, binding_id));
     if conversation.is_some() {

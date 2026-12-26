@@ -14,7 +14,7 @@ use super::{
     SpaceActionCategory, SpaceActionDefinition, SpaceActionImpact, SpaceActionScope,
     SpaceActionTier,
 };
-use knovum_ai::contracts::{ExecutionCapability, RoutingPurpose};
+use knovum_ai::contracts::{ModelKind, RoutingPurpose};
 
 /// Which cloud media generation modalities are configured in Knovum AI settings.
 /// Shared across Built-in Agent, Desktop ACP MCP, and External MCP so unconfigured
@@ -32,16 +32,8 @@ impl ConfiguredMedia {
             return Self::default();
         };
         Self {
-            image: models.iter().any(|model| {
-                model
-                    .capabilities
-                    .contains(&ExecutionCapability::ImageGeneration)
-            }),
-            video: models.iter().any(|model| {
-                model
-                    .capabilities
-                    .contains(&ExecutionCapability::VideoGeneration)
-            }),
+            image: models.iter().any(|model| model.kind == ModelKind::Image),
+            video: models.iter().any(|model| model.kind == ModelKind::Video),
         }
     }
 

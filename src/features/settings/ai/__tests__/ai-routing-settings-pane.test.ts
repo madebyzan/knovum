@@ -26,7 +26,7 @@ vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 const loadError = ref<Error>();
 const aiStore = reactive({
   settings: ref({
-    defaults: { defaultTarget: null },
+    defaults: { writing: null },
     connections: [],
     desktopAgents: [],
   }),

@@ -69,7 +69,7 @@ impl VideoDuration {
 }
 
 /// What one video model accepts, and how much of it.
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, ts_rs::TS)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "camelCase")]
 pub struct VideoModelSpec {

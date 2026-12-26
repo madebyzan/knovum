@@ -66,7 +66,11 @@ class ScriptedModel(ChatOpenAI):
     ) -> AsyncIterator[ChatGenerationChunk]:
         completion = await self._agenerate(messages, stop=stop, **kwargs)
         message = completion.generations[0].message
-        yield ChatGenerationChunk(message=AIMessageChunk(**message.model_dump(exclude={"type"})))
+        payload = message.model_dump(exclude={"type"})
+        response_metadata = dict(payload.get("response_metadata") or {})
+        response_metadata.setdefault("finish_reason", "tool_calls" if getattr(message, "tool_calls", None) else "stop")
+        payload["response_metadata"] = response_metadata
+        yield ChatGenerationChunk(message=AIMessageChunk(**payload))
 
 
 def scripted_model(script: list[AIMessage], recorder: AdmissionRecorder | None = None) -> ScriptedModel:

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from operator import add
 from typing import Annotated, Any, cast
@@ -14,7 +14,7 @@ from langchain.agents.middleware import (
     ModelResponse,
     ToolCallRequest,
 )
-from langchain_core.messages import AIMessage, ToolMessage
+from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langchain_core.tools import BaseTool
 from langgraph.config import get_config
 from langgraph.graph.state import CompiledStateGraph
@@ -58,6 +58,15 @@ def checkpoint_root_namespace(raw_namespace: str) -> str:
     return raw_namespace.rpartition("|")[0]
 
 
+def find_tool_call_message(messages: Sequence[BaseMessage], tool_call_id: str | None) -> AIMessage:
+    if not tool_call_id:
+        raise RuntimeError("agent-runtime-tool-intent-not-durable")
+    for message in reversed(messages):
+        if isinstance(message, AIMessage) and any(call.get("id") == tool_call_id for call in message.tool_calls):
+            return message
+    raise RuntimeError("agent-runtime-tool-intent-not-durable")
+
+
 class ControlMiddleware(AgentMiddleware[CheckpointState, ExecutionContext]):
     state_schema = CheckpointState
 
@@ -96,8 +105,9 @@ class ControlMiddleware(AgentMiddleware[CheckpointState, ExecutionContext]):
     ) -> ToolMessage | Command[Any]:
         context = cast(ExecutionContext, request.runtime.context)
         context.check_control_point()
-        message = next(message for message in reversed(request.state["messages"]) if isinstance(message, AIMessage))
-        if message.id is None or request.tool_call["id"] is None:
+        tool_call_id = request.tool_call.get("id")
+        message = find_tool_call_message(request.state["messages"], tool_call_id)
+        if message.id is None or tool_call_id is None:
             raise RuntimeError("agent-runtime-tool-intent-not-durable")
         await context.peer.request(
             "agentRuntime.admitTool",
@@ -106,7 +116,7 @@ class ControlMiddleware(AgentMiddleware[CheckpointState, ExecutionContext]):
                 identity=context.identity,
                 graph_namespace=request.runtime.config["configurable"].get("checkpoint_ns", ""),
                 message_id=message.id,
-                tool_call_id=request.tool_call["id"],
+                tool_call_id=tool_call_id,
                 name=request.tool_call["name"],
             ),
         )

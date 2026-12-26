@@ -4,6 +4,7 @@ import { computed, onMounted, shallowRef, watch } from "vue";
 import { availableExecutionTargets, defaultExecutionTarget } from "../../../../foundation/ai/ai-execution";
 import { canStartWith } from "../../../../foundation/ai/ai-readiness";
 import { useAiSettingsStore } from "../../../../foundation/ai/ai-settings-store";
+import { formatTargetKey } from "../../../../foundation/ai/target-key";
 import { useAiReadiness } from "../../../../foundation/ai/use-ai-readiness";
 import { useExecutionCatalogQuery } from "../../../../foundation/ai/use-execution-catalog-query";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
@@ -40,7 +41,7 @@ export function useNarrationTarget() {
       if (!settingsReady.value) return;
       if (selectedValue.value && targets.value.some(({ value }) => value === selectedValue.value)) return;
       const preferred = defaultExecutionTarget(settings.value, "writing");
-      const preferredValue = preferred ? JSON.stringify(preferred) : "";
+      const preferredValue = preferred ? formatTargetKey(preferred) : "";
       const matched = targets.value.find(({ value }) => value === preferredValue) ?? targets.value[0];
       selectedValue.value = matched?.value ?? "";
     },

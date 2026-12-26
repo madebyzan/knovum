@@ -52,12 +52,15 @@ pub async fn start(
     } else {
         knovum_ai::contracts::ExecutionCapability::TextGeneration
     };
-    let ai_rt = crate::ai::runtime(&app);
-    let target =
-        knovum_ai::settings::resolve_builtin_agent(&ai_rt, request.target.clone(), capability)?;
-    let profile =
-        knovum_ai::models::profile::resolve(&ai_rt, target.model_provider_kind()?, &target.model)
-            .await;
+    let target = crate::spaces::ai_policy::resolve_builtin_agent(
+        &app,
+        pool,
+        &request.space_id,
+        request.target.clone(),
+        capability,
+    )
+    .await?;
+    let profile = knovum_ai::models::profile::resolve(target.provider(), &target.model);
     let mut catalog = tools::project()?;
     let local_tools = catalog
         .tools
@@ -79,7 +82,7 @@ pub async fn start(
         let grant = identity::grant(&request, &ids, now);
         let messages = vec![
             context
-                .initial_message(ids.input_id(), &request.prompt, None)
+                .initial_message(ids.input_id(), &request.prompt, None, target.privacy_tier)
                 .await?,
         ];
         let (session, messages) = persistence::persist_task(

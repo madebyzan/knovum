@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import time
 from typing import Any, cast
 
@@ -107,30 +108,41 @@ class Execution:
             await self.peer.request("agentRuntime.requireRecovery", self.request.identity)
             inputs = await execution_input(self.request, self.graph, latest_state=previous)
             deltas = _DeltaCoalescer(self.peer, self.request.identity)
-            async for event in self.graph.astream(
-                inputs,
-                config,
-                context=self.context,
-                stream_mode=["messages", "updates"],
-                subgraphs=True,
-                durability="sync",
-            ):
-                namespace, mode, payload = cast(tuple[tuple[str, ...], str, Any], event)
-                if namespace:
-                    continue
-                if mode == "messages":
-                    message, metadata = cast(tuple[BaseMessage, dict[str, Any]], payload)
-                    if "knovum:model:main" in metadata.get("tags", []) and message.id:
-                        thinking = reasoning_text(message)
-                        if thinking:
-                            await deltas.push("agentRuntime.reasoningDelta", message.id, thinking)
-                        text = visible_text(message)
-                        if text:
-                            await deltas.push("agentRuntime.contentDelta", message.id, text)
-                elif mode == "updates":
+            stream_failed = False
+            try:
+                async for event in self.graph.astream(
+                    inputs,
+                    config,
+                    context=self.context,
+                    stream_mode=["messages", "updates"],
+                    subgraphs=True,
+                    durability="sync",
+                ):
+                    namespace, mode, payload = cast(tuple[tuple[str, ...], str, Any], event)
+                    if mode == "messages":
+                        if namespace:
+                            continue
+                        message, metadata = cast(tuple[BaseMessage, dict[str, Any]], payload)
+                        if "knovum:model:main" in metadata.get("tags", []) and message.id:
+                            thinking = reasoning_text(message)
+                            if thinking:
+                                await deltas.push("agentRuntime.reasoningDelta", message.id, thinking)
+                            text = visible_text(message)
+                            if text:
+                                await deltas.push("agentRuntime.contentDelta", message.id, text)
+                    elif mode == "updates":
+                        if not namespace:
+                            await deltas.flush()
+                        await self.publisher.commit()
+            except BaseException:
+                stream_failed = True
+                raise
+            finally:
+                if stream_failed:
+                    with contextlib.suppress(Exception, asyncio.CancelledError):
+                        await deltas.flush()
+                else:
                     await deltas.flush()
-                    await self.publisher.commit()
-            await deltas.flush()
             snapshot = await self.graph.aget_state(config)
             await self.publisher.commit()
             interrupts = [

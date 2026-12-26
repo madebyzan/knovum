@@ -9,7 +9,13 @@
     "desktop": "Agenti desktop",
     "select": "Scegli un agente",
     "noModel": "Abilita un modello che supporti la chiamata degli strumenti nelle impostazioni AI.",
-    "manage": "Configura modelli e agenti..."
+    "manage": "Configura modelli e agenti...",
+    "scopeSession": "Sessione",
+    "scopeSpace": "Spazio",
+    "promoteSpace": "Imposta come predefinito dello Spazio",
+    "promoteGlobal": "Imposta come predefinito globale",
+    "promotedToSpace": "Salvato come predefinito per questo Spazio",
+    "promotedToGlobal": "Salvato come predefinito globale"
   },
   "empty": {
     "title": "Inizia da questo spazio",

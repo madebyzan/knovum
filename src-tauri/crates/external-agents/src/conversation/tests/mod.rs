@@ -344,9 +344,10 @@ async fn disconnect_during_initialization_fails_without_a_ready_session() {
 
 fn context(completion: oneshot::Receiver<AppResult<()>>) -> ServeContext {
     ServeContext {
-        kind: ExternalAgentKind::GeminiCli,
+        kind: ExternalAgentKind::from_static("gemini_cli"),
         workspace: std::env::current_dir().unwrap(),
         mcp_servers: vec![],
+        policy: crate::ApprovalPolicy::new(crate::AgentApprovalMode::WorkspaceAuto),
         keepalive: Arc::new(()),
         completion,
     }

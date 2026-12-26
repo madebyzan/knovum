@@ -65,12 +65,12 @@ impl EditorMediaCapabilities {
         ];
         if self.image {
             lines.push(
-                "- Images: `![descriptive caption](knovum-gen://image?prompt=<URL-encoded detailed visual prompt>&aspect=16:9)` (supported aspect ratios: `1:1`, `3:2`, `2:3`, `16:9`, `9:16`).".to_owned(),
+                "- Images: `![descriptive caption](knovum-gen://image?prompt=<URL-encoded detailed visual prompt>&aspect=16:9)` (supported aspect ratios: `1:1`, `3:2`, `2:3`, `4:3`, `3:4`, `16:9`, `9:16`, `21:9`).".to_owned(),
             );
         }
         if self.video {
             lines.push(
-                "- Videos: `![descriptive caption](knovum-gen://video?prompt=<URL-encoded detailed motion prompt>&aspect=16:9&duration=5)` (supported aspect ratios: `1:1`, `16:9`, `9:16`; duration: `4`–`10` seconds).".to_owned(),
+                "- Videos: `![descriptive caption](knovum-gen://video?prompt=<URL-encoded detailed motion prompt>&aspect=16:9&duration=5)` (supported aspect ratios: `1:1`, `16:9`, `9:16`, `4:3`, `3:4`; duration: `4`–`10` seconds).".to_owned(),
             );
         }
         lines.push(

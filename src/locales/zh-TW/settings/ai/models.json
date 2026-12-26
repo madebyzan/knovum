@@ -6,17 +6,9 @@
   },
   "duplicateIdentifier": "此連線中已新增此模型標識",
   "capabilities": {
-    "label": "支持的能力",
-    "required": "至少選擇一項能力",
-    "text": "文字生成",
-    "vision": "視覺理解",
-    "image": "圖片生成",
-    "video": "影片生成",
     "matchCatalog": "依目錄設定",
     "notInCatalog": "目錄未收錄{capabilities}，呼叫可能失敗。",
-    "notInCatalogHint": "目錄顯示此模型不支援此能力。",
-    "releasesDefaults": "儲存後將解除以下任務的預設模型：{purposes}。",
-    "embedding": "向量嵌入"
+    "releasesDefaults": "儲存後將解除以下任務的預設模型：{purposes}。"
   },
   "spec": {
     "title": "模型規格",
@@ -42,13 +34,34 @@
   "add": "新增模型",
   "displayName": "模型顯示名稱",
   "identifier": "服務商模型標識",
-  "builtinAgent": {
-    "enabled": "用於內建 Agent",
-    "help": "僅可啟用支援工具呼叫的模型。上下文與輸出上限會依模型自動識別。"
-  },
   "fetchModels": "取得可用模型",
   "selectModel": "選擇模型",
   "fetchingModels": "正在取得可用模型…",
   "noModelsFound": "此端點未回傳可用模型。",
-  "noMatchingModels": "無符合的模型，可直接輸入自訂模型識別碼。"
+  "noMatchingModels": "無符合的模型，可直接輸入自訂模型識別碼。",
+  "syncModels": "同步模型",
+  "syncUpToDate": "此端點下的模型均已加入。",
+  "syncedCount": "已從端點同步 {count} 個模型",
+  "deleteCascade": {
+    "title": "刪除 {name}？",
+    "description": "此目標正被預設路由引用。請先選擇替代目標或清空受影響槽位，再原子完成刪除。",
+    "affectedHeading": "受影響的路由槽位",
+    "replacementLabel": "將受影響槽位重新綁定至",
+    "clearSlots": "清空受影響的槽位",
+    "confirmAction": "重新綁定並刪除"
+  },
+  "kinds": {
+    "label": "模型類型",
+    "chat": "對話",
+    "image": "圖像",
+    "video": "影片"
+  },
+  "traits": {
+    "label": "對話特性",
+    "tools": "工具呼叫",
+    "vision": "視覺理解",
+    "reasoning": "深度思考"
+  },
+  "syncTruncated": "已同步前 {limit} 個模型，其餘 {count} 個已略過。",
+  "syncSkipped": "已略過此端點不支援的 {count} 個模型。"
 }

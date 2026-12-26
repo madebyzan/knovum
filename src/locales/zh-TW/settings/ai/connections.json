@@ -18,5 +18,21 @@
   "connectOllama": "連線本機 Ollama（{count}）",
   "ollamaConnected": "已連線本機 Ollama（{count} 個模型）",
   "endpointPreset": "接入版本",
-  "customEndpoint": "選擇或輸入接入位址"
+  "customEndpoint": "選擇或輸入接入位址",
+  "planes": {
+    "cloud": "雲端供應商",
+    "local": "本機執行環境"
+  },
+  "probe": {
+    "action": "測試連線",
+    "ok": "連線正常 · {ms} ms"
+  },
+  "syncCatalog": "同步目錄",
+  "syncCatalogDone": "目錄已更新（{providers} 個服務商，{models} 個模型）",
+  "syncCatalogUpToDate": "目錄已是最新",
+  "syncCatalogDisabled": "遠端目錄同步已停用。",
+  "catalogUnavailable": {
+    "title": "模型服務目錄尚未同步",
+    "description": "同步目錄以瀏覽可用服務商並新增連線。"
+  }
 }

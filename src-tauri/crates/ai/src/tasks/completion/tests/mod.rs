@@ -72,12 +72,12 @@ impl TaskExecutor for ExecutorSpy {
 pub(crate) fn agent_target(capability: ExecutionCapability) -> TaskExecutionTarget {
     let settings = serde_json::from_value(json!({
         "connections":[], "desktopAgents":[{"kind":"codex","enabled":true}],
-        "defaults":{"defaultTarget":{"type":"agent","runtimeKind":"codex"}, "writing":null,"agent":null,"visualUnderstanding":null,"translation":null,"imageGeneration":null,"videoGeneration":null}
+        "defaults":{"writing":null,"agent":null,"visualUnderstanding":null,"translation":null,"imageGeneration":null,"videoGeneration":null}
     })).unwrap();
     settings::resolve_task_settings(
         settings,
         TaskTargetSelection::Agent {
-            runtime_kind: ExternalAgentKind::Codex,
+            runtime_kind: ExternalAgentKind::from_static("codex"),
         },
         capability,
     )
@@ -167,12 +167,14 @@ async fn pre_cancelled_task_does_not_start_an_executor() {
 async fn direct_model_dispatch_still_uses_the_explicit_user_account() {
     let spy = ExecutorSpy::returns("model result");
     let target = TaskExecutionTarget::Model(ModelExecutionTarget {
-        capabilities: vec![crate::contracts::ExecutionCapability::TextGeneration],
+        kind: crate::contracts::ModelKind::Chat,
+        traits: Vec::new(),
         provider: "openai".into(),
         model: "text".into(),
         base_url: "https://api.openai.com/v1".into(),
         secret_key: "integrations.ai.connections.user.api-key".into(),
         temperature: 0.2,
+        privacy_tier: crate::contracts::PrivacyTier::Standard,
     });
     let completion = execute(&spy, target, input(), CancellationToken::new())
         .await

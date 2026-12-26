@@ -6,17 +6,9 @@
   },
   "duplicateIdentifier": "This model identifier is already added to this connection",
   "capabilities": {
-    "label": "Supported capabilities",
-    "required": "Select at least one capability",
-    "text": "Text generation",
-    "vision": "Visual understanding",
-    "image": "Image generation",
-    "video": "Video generation",
     "matchCatalog": "Use catalog",
     "notInCatalog": "The catalog has no {capabilities}; calls may fail.",
-    "notInCatalogHint": "The catalog says this model does not support this capability.",
-    "releasesDefaults": "Saving will clear the default for {purposes}.",
-    "embedding": "Embedding"
+    "releasesDefaults": "Saving will clear the default for {purposes}."
   },
   "spec": {
     "title": "Model spec",
@@ -42,13 +34,34 @@
   "add": "Add model",
   "displayName": "Model display name",
   "identifier": "Provider model identifier",
-  "builtinAgent": {
-    "enabled": "Use for the built-in Agent",
-    "help": "Only models with tool calling can be enabled. Context and output limits are detected from the model automatically."
-  },
   "fetchModels": "Fetch available models",
   "selectModel": "Choose a model",
   "fetchingModels": "Loading available models…",
   "noModelsFound": "No models returned by this endpoint.",
-  "noMatchingModels": "No matching models. You can enter a custom ID directly."
+  "noMatchingModels": "No matching models. You can enter a custom ID directly.",
+  "syncModels": "Sync models",
+  "syncUpToDate": "All endpoint models are already listed.",
+  "syncedCount": "Added {count} model from endpoint | Added {count} models from endpoint",
+  "deleteCascade": {
+    "title": "Delete {name}?",
+    "description": "This target is assigned to default routes. Choose a replacement or clear those routes before deleting.",
+    "affectedHeading": "Affected routing slots",
+    "replacementLabel": "Reassign affected routes",
+    "clearSlots": "Clear affected routes",
+    "confirmAction": "Reassign & delete"
+  },
+  "kinds": {
+    "label": "Model type",
+    "chat": "Chat",
+    "image": "Image",
+    "video": "Video"
+  },
+  "traits": {
+    "label": "Chat traits",
+    "tools": "Tools",
+    "vision": "Vision",
+    "reasoning": "Reasoning"
+  },
+  "syncTruncated": "Synced the first {limit} models; {count} more were omitted.",
+  "syncSkipped": "Skipped {count} unsupported model from this endpoint. | Skipped {count} unsupported models from this endpoint."
 }

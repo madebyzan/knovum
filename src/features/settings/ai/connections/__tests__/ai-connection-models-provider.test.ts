@@ -1,33 +1,84 @@
 import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_AI_MODEL_SETTINGS } from "../../../../../foundation/ai/schema/model-settings";
 import { i18n } from "../../../../../foundation/i18n/instance";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { AiModelDefinition } from "../../../../../shared/contracts/generated/ai/AiModelDefinition";
+import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
+import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ai/ProviderModelOption";
 import {
   settingsLeaveCoordinatorKey,
   type SettingsLeaveCoordinator,
 } from "../../../../../shared/contracts/settings-leave";
+import type * as ConnectionSettingsModule from "../../connection-settings";
 import AiModelEditor from "../../models/presentation/AiModelEditor.vue";
+import type * as ProvidersModule from "../../providers";
 import AiConnectionModels from "../presentation/AiConnectionModels.vue";
 
-// The editor looks the model spec up; this wiring test only asserts which provider it asks about.
+const mocks = vi.hoisted(() => ({
+  describeModelSpec: vi.fn<(provider: string, model: string) => Promise<ModelSpec>>(),
+  fetchProviderModels: vi.fn<(connectionId: string) => Promise<ProviderModelOption[]>>(),
+  addAiConnectionModels:
+    vi.fn<(connectionId: string, models: readonly AiModelDefinition[]) => Promise<number>>(),
+  toastSuccess: vi.fn<(msg: string) => void>(),
+  toastInfo: vi.fn<(msg: string) => void>(),
+  toastError: vi.fn<(msg: string) => void>(),
+}));
+
+vi.mock("vue-sonner", () => ({
+  toast: {
+    success: mocks.toastSuccess,
+    info: mocks.toastInfo,
+    error: mocks.toastError,
+  },
+}));
 vi.mock("../../../../../foundation/ai/model-spec", () => ({
+  describeModelSpec: mocks.describeModelSpec,
   modelSpecQueryOptions: () => ({
     queryKey: ["ai", "model-spec"],
-    queryFn: async () => ({ capabilities: [], image: null, video: null, provenance: "protocol" }),
+    queryFn: async () => ({ kind: "image", traits: [], image: null, video: null, provenance: "protocol" }),
     enabled: false,
   }),
 }));
+vi.mock("../../providers", async (importOriginal) => {
+  const actual = await importOriginal<typeof ProvidersModule>();
+  return {
+    ...actual,
+    fetchProviderModels: mocks.fetchProviderModels,
+  };
+});
+vi.mock("../../connection-settings", async (importOriginal) => {
+  const actual = await importOriginal<typeof ConnectionSettingsModule>();
+  return {
+    ...actual,
+    addAiConnectionModels: mocks.addAiConnectionModels,
+  };
+});
 
 const KLING: ProviderDescriptor = {
   id: "kling",
   displayName: "Kling AI",
+  logoUrl: null,
+  logoMonochrome: false,
   defaultBaseUrl: "https://api.klingai.com",
   endpointPresets: [],
-  capabilities: ["image-generation", "video-generation"],
-  builtinAgentProtocol: null,
+  supportedModelKinds: ["image", "video"],
+  chatProtocol: null,
+  isLocal: false,
+  supportsModelListing: false,
+};
+const OPENAI: ProviderDescriptor = {
+  id: "openai",
+  displayName: "OpenAI",
+  logoUrl: null,
+  logoMonochrome: false,
+  defaultBaseUrl: "https://api.openai.com/v1",
+  endpointPresets: [],
+  supportedModelKinds: ["chat", "image"],
+  chatProtocol: "openai_responses",
+  isLocal: false,
   supportsModelListing: true,
 };
 const connection: AiConnectionSettings = {
@@ -35,6 +86,7 @@ const connection: AiConnectionSettings = {
   name: "Kling AI",
   provider: "kling",
   baseUrl: KLING.defaultBaseUrl,
+  enabled: true,
   models: [],
 };
 const leaveCoordinator: SettingsLeaveCoordinator = {
@@ -43,9 +95,18 @@ const leaveCoordinator: SettingsLeaveCoordinator = {
 };
 
 describe("connection model editor wiring", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("opens the model editor against the connection's own provider", async () => {
     const wrapper = mount(AiConnectionModels, {
-      props: { connection, providers: [KLING], defaults: DEFAULT_AI_MODEL_SETTINGS.defaults },
+      props: {
+        connection,
+        allConnections: [connection],
+        providers: [KLING],
+        defaults: DEFAULT_AI_MODEL_SETTINGS.defaults,
+      },
       global: {
         plugins: [i18n],
         provide: { [settingsLeaveCoordinatorKey as symbol]: leaveCoordinator },
@@ -59,7 +120,85 @@ describe("connection model editor wiring", () => {
 
     const editor = wrapper.findComponent(AiModelEditor);
     expect(editor.props("provider")).toBe("kling");
-    expect(editor.props("allowedCapabilities")).toEqual(["image-generation", "video-generation"]);
+    expect(editor.props("allowedKinds")).toEqual(["image", "video"]);
+    wrapper.unmount();
+  });
+
+  it("consults model spec during bulk sync, avoids blind traits, skips unsupported kinds, and notifies on truncation", async () => {
+    const openaiConn: AiConnectionSettings = {
+      id: "conn-openai",
+      name: "OpenAI",
+      provider: "openai",
+      baseUrl: OPENAI.defaultBaseUrl,
+      enabled: true,
+      models: [],
+    };
+    const remoteModels: ProviderModelOption[] = [
+      { id: "gpt-5", displayName: "GPT-5" },
+      { id: "gpt-image-1", displayName: "GPT Image" },
+      { id: "veo-unsupported", displayName: "Veo" },
+      { id: "custom-unknown", displayName: "Custom Unknown" },
+      ...Array.from({ length: 18 }, (_, i) => ({ id: `extra-${i}` })),
+    ];
+    mocks.fetchProviderModels.mockResolvedValueOnce(remoteModels);
+    mocks.describeModelSpec.mockImplementation(async (_provider, id) => {
+      if (id === "gpt-5") {
+        return {
+          kind: "chat",
+          traits: ["reasoning", "tools"],
+          image: null,
+          video: null,
+          provenance: "catalog",
+        };
+      }
+      if (id === "gpt-image-1") {
+        return { kind: "image", traits: [], image: null, video: null, provenance: "catalog" };
+      }
+      if (id === "veo-unsupported") {
+        return { kind: "video", traits: [], image: null, video: null, provenance: "catalog" };
+      }
+      return { kind: "chat", traits: ["tools", "vision"], image: null, video: null, provenance: "protocol" };
+    });
+    mocks.addAiConnectionModels.mockImplementation(async (_id, models) => models.length);
+
+    const wrapper = mount(AiConnectionModels, {
+      props: {
+        connection: openaiConn,
+        allConnections: [openaiConn],
+        providers: [OPENAI],
+        defaults: DEFAULT_AI_MODEL_SETTINGS.defaults,
+      },
+      global: {
+        plugins: [i18n],
+        provide: { [settingsLeaveCoordinatorKey as symbol]: leaveCoordinator },
+        stubs: { AiModelEditor: true },
+      },
+    });
+
+    await wrapper.get('[data-testid="connection-models-sync"]').trigger("click");
+    await flushPromises();
+
+    expect(mocks.addAiConnectionModels).toHaveBeenCalledOnce();
+    const added = mocks.addAiConnectionModels.mock.calls[0]![1];
+    // Batch is capped at 20, minus 1 unsupported video model = 19 models added
+    expect(added).toHaveLength(19);
+    expect(added.find((m) => m.model === "gpt-5")).toMatchObject({
+      kind: "chat",
+      traits: ["reasoning", "tools"],
+    });
+    expect(added.find((m) => m.model === "gpt-image-1")).toMatchObject({
+      kind: "image",
+      traits: [],
+    });
+    expect(added.find((m) => m.model === "veo-unsupported")).toBeUndefined();
+    // Unknown/protocol-fallback models must NOT blindly receive ["tools", "vision"]
+    expect(added.find((m) => m.model === "custom-unknown")).toMatchObject({
+      kind: "chat",
+      traits: [],
+    });
+    expect(mocks.toastSuccess).toHaveBeenCalledOnce();
+    // Both skipped (1) and truncated (2) notices fired
+    expect(mocks.toastInfo).toHaveBeenCalledTimes(2);
     wrapper.unmount();
   });
 });

@@ -1,36 +1,16 @@
+pub mod chat_image;
 pub mod image;
+pub mod video;
 
 #[cfg(test)]
 mod tests;
 
+pub use chat_image::OpenAiChatImageAdapter;
 pub use image::OpenAiImageAdapter;
+pub use video::OpenAiVideoAdapter;
 
-use crate::contracts::{AiProvider, ExecutionCapability, ImageGenerationCapability, ProviderKind};
-use crate::providers::registry;
-
-pub struct OpenAiProvider {
-    kind: ProviderKind,
-    image: OpenAiImageAdapter,
-}
-
-impl OpenAiProvider {
-    pub fn new(kind: ProviderKind) -> Self {
-        Self {
-            kind,
-            image: OpenAiImageAdapter,
-        }
-    }
-}
-
-impl AiProvider for OpenAiProvider {
-    fn as_image_generation(&self) -> Option<&dyn ImageGenerationCapability> {
-        // This adapter serves every OpenAI-compatible vendor, but only the
-        // ones whose descriptor declares image generation actually offer it.
-        let declares_image = registry::descriptor(self.kind).is_some_and(|descriptor| {
-            descriptor
-                .capabilities
-                .contains(&ExecutionCapability::ImageGeneration)
-        });
-        declares_image.then_some(&self.image as &dyn ImageGenerationCapability)
-    }
+/// Normalizes an OpenAI-standard base URL by trimming whitespace and trailing slashes without
+/// mutating path prefixes (respecting `/v1`, `/v1/ai`, `/api/v3`, and custom reverse proxies).
+pub(crate) fn openai_endpoint(raw: &str) -> &str {
+    raw.trim().trim_end_matches('/')
 }

@@ -7,7 +7,7 @@ use crate::{
         VideoTaskInput,
     },
     models::spec::{self, VideoModelSpec},
-    providers::{reference_delivery, resolve_provider},
+    providers::{reference_delivery, resolve_video_capability},
     transport::SecurityContext,
 };
 use knovum_foundation::app_error::{AppError, AppResult};
@@ -36,17 +36,17 @@ pub async fn generate(
     cancellation: &CancellationToken,
     stage: impl Fn(&str) -> Result<(), String> + Send + Sync + 'static,
 ) -> AppResult<GeneratedVideo> {
-    let kind = request.target.model_provider_kind()?;
-    let provider = resolve_provider(kind);
-    let video_generation = provider.as_video_generation().ok_or_else(|| {
-        AppError::capability_not_supported(request.target.provider(), "video generation")
-    })?;
+    let video_generation =
+        resolve_video_capability(request.target.provider()).ok_or_else(|| {
+            AppError::capability_not_supported(request.target.provider(), "video generation")
+        })?;
     let spec = model_spec(&request.target)?;
     validate(&request, &spec)?;
 
     let task = reference_delivery::deliver_task(
         request.task,
         video_generation.reference_forms(),
+        request.target.privacy_tier,
         cancellation,
     )
     .await?;

@@ -1,58 +1,97 @@
-import { cloneDeep } from "es-toolkit";
-
+import { ALL_ROUTING_SLOTS, type RoutingSlotKey } from "../../../foundation/ai/ai-execution";
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
+import { createDefaultExternalAgentSettings } from "../../../foundation/ai/schema/external-agents";
+import type { AiModelSettings } from "../../../foundation/ai/schema/model-settings";
 import { mutateAiSettings } from "../../../foundation/ai/settings-mutations";
-import type { AiRoutingDefaults } from "../../../shared/contracts/generated/ai/AiRoutingDefaults";
+import type { AgentApprovalMode } from "../../../shared/contracts/generated/ai/AgentApprovalMode";
+import type { ArtifactDeliverable } from "../../../shared/contracts/generated/ai/ArtifactDeliverable";
 import type { ExternalAgentKind } from "../../../shared/contracts/generated/ai/ExternalAgentKind";
+import type { ExternalAgentSettings } from "../../../shared/contracts/generated/ai/ExternalAgentSettings";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 
-export function setDefaultExecutionTarget(
-  key: keyof AiRoutingDefaults,
-  target: TaskTarget | null,
-): Promise<void> {
-  return mutateAiSettings(async () => {
-    const store = useAiSettingsStore();
-    const previous = store.settings.defaults[key];
-    store.settings.defaults[key] = target;
-    try {
-      await store.flush();
-    } catch (error) {
-      store.settings.defaults[key] = previous;
-      throw error;
+const MEDIA_SLOT_BY_DELIVERABLE: ReadonlyArray<
+  readonly [Extract<RoutingSlotKey, "imageGeneration" | "videoGeneration">, ArtifactDeliverable]
+> = [
+  ["imageGeneration", "image"],
+  ["videoGeneration", "video"],
+];
+
+export interface ExternalAgentPolicyPatch {
+  readonly enabled?: boolean | undefined;
+  readonly deliverables?: readonly ArtifactDeliverable[] | undefined;
+  readonly approvalMode?: AgentApprovalMode | undefined;
+}
+
+function clearDisabledAgentReferences(draft: AiModelSettings, kind: ExternalAgentKind) {
+  for (const slot of ALL_ROUTING_SLOTS) {
+    const target = draft.defaults[slot];
+    if (target?.type === "agent" && target.runtimeKind === kind) {
+      draft.defaults[slot] = null;
     }
-  });
+  }
+}
+
+function clearRevokedDeliverableSlots(
+  draft: AiModelSettings,
+  kind: ExternalAgentKind,
+  deliverables: readonly ArtifactDeliverable[],
+) {
+  for (const [slot, deliverable] of MEDIA_SLOT_BY_DELIVERABLE) {
+    const target = draft.defaults[slot];
+    if (target?.type === "agent" && target.runtimeKind === kind && !deliverables.includes(deliverable)) {
+      draft.defaults[slot] = null;
+    }
+  }
+}
+
+function mergeExternalAgentSettings(
+  current: ExternalAgentSettings,
+  patch: ExternalAgentPolicyPatch,
+): ExternalAgentSettings {
+  return {
+    ...current,
+    enabled: patch.enabled ?? current.enabled,
+    deliverables: patch.deliverables ? [...patch.deliverables] : [...current.deliverables],
+    approvalMode: patch.approvalMode ?? current.approvalMode,
+  };
+}
+
+export function setDefaultExecutionTarget(key: RoutingSlotKey, target: TaskTarget | null): Promise<void> {
+  return mutateAiSettings(() =>
+    useAiSettingsStore().commit((draft) => {
+      draft.defaults[key] = target ? { ...target } : null;
+    }),
+  );
+}
+
+export function setBuiltinAgentApprovalMode(approvalMode: AgentApprovalMode): Promise<void> {
+  return mutateAiSettings(() =>
+    useAiSettingsStore().commit((draft) => {
+      draft.builtinAgent = { ...draft.builtinAgent, approvalMode };
+    }),
+  );
 }
 
 export function enableExternalAgent(kind: ExternalAgentKind): Promise<void> {
-  return setExternalAgentEnabled(kind, true);
+  return updateExternalAgent(kind, { enabled: true });
 }
 
 export function disableExternalAgent(kind: ExternalAgentKind): Promise<void> {
-  return setExternalAgentEnabled(kind, false);
+  return updateExternalAgent(kind, { enabled: false });
 }
 
-function setExternalAgentEnabled(kind: ExternalAgentKind, enabled: boolean): Promise<void> {
-  return mutateAiSettings(async () => {
-    const store = useAiSettingsStore();
-    const previousAgents = cloneDeep(store.settings.desktopAgents);
-    const previousDefaults = cloneDeep(store.settings.defaults);
-    const index = store.settings.desktopAgents.findIndex((agent) => agent.kind === kind);
-    if (enabled && index === -1) store.settings.desktopAgents.push({ kind, enabled: true });
-    else if (!enabled && index >= 0) {
-      store.settings.desktopAgents.splice(index, 1);
-      for (const purpose of Object.keys(store.settings.defaults) as Array<
-        keyof typeof store.settings.defaults
-      >) {
-        const target = store.settings.defaults[purpose];
-        if (target?.type === "agent" && target.runtimeKind === kind) store.settings.defaults[purpose] = null;
-      }
-    }
-    try {
-      await store.flush();
-    } catch (error) {
-      store.settings.desktopAgents = previousAgents;
-      store.settings.defaults = previousDefaults;
-      throw error;
-    }
-  });
+export function updateExternalAgent(kind: ExternalAgentKind, patch: ExternalAgentPolicyPatch): Promise<void> {
+  return mutateAiSettings(() =>
+    useAiSettingsStore().commit((draft) => {
+      const index = draft.desktopAgents.findIndex((agent) => agent.kind === kind);
+      const current =
+        index >= 0 ? draft.desktopAgents[index]! : createDefaultExternalAgentSettings(kind, false);
+      const next = mergeExternalAgentSettings(current, patch);
+      if (index >= 0) draft.desktopAgents[index] = next;
+      else draft.desktopAgents.push(next);
+
+      if (!next.enabled) clearDisabledAgentReferences(draft, kind);
+      else clearRevokedDeliverableSlots(draft, kind, next.deliverables);
+    }),
+  );
 }

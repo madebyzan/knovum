@@ -1,6 +1,6 @@
 {
-  "title": "Desktop Agents",
-  "description": "Use supported AI agents already installed and signed in on this computer. Enabled agents run with their available tools, MCP servers, and skills without per-action confirmation.",
+  "title": "AI Agents",
+  "description": "Manage approval policies and capabilities for the built-in Agent and locally installed external agents.",
   "check": "Check Agents",
   "enable": "Enable",
   "disable": "Disable",
@@ -31,5 +31,44 @@
       "title": "Standalone ACP server",
       "requirements": "Download the official ACP archive, keep its companion files, and add the server directory to PATH."
     }
+  },
+  "sandbox": {
+    "enforced": "Sandbox: {backend}",
+    "unavailable": "Sandbox unavailable"
+  },
+  "policy": {
+    "permissions": {
+      "label": "Approval mode",
+      "description": "Controls when this agent asks for confirmation before changing files or running commands.",
+      "readOnly": "Read-only",
+      "readOnlyDesc": "Ask before any edit, write, or command.",
+      "workspaceAuto": "Workspace auto",
+      "workspaceAutoDesc": "Auto-approve edits inside the current space; ask for shell or out-of-space actions.",
+      "fullAccess": "Full access",
+      "fullAccessDesc": "Auto-approve all actions without prompting (high risk)."
+    },
+    "deliverables": {
+      "label": "Media artifact deliverables",
+      "description": "Opt in if this agent has tools or MCP servers that can deliver generated images or videos."
+    }
+  },
+  "builtin": {
+    "title": "Knovum Built-in Agent",
+    "description": "Powered by your configured chat model with tools and Knovum space access."
+  },
+  "external": {
+    "title": "External Agents",
+    "description": "Reuse AI agents installed and signed in on this computer (no API key required)."
+  },
+  "approvalPrompt": {
+    "title": "{agent} requests approval",
+    "description": "Review the requested action before allowing this agent to proceed.",
+    "allowOnce": "Allow once",
+    "reject": "Reject",
+    "queueCount": "{current} / {total}"
+  },
+  "catalogUnavailable": {
+    "title": "Agent catalog is not synced yet",
+    "description": "Sync the catalog to detect and enable supported external agents."
   }
 }

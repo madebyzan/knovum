@@ -29,19 +29,24 @@ pub(super) async fn thumbnail(path: std::path::PathBuf) -> Result<String, String
 
 pub(in crate::spaces::conversations) async fn image_input_from_file(
     path: &std::path::Path,
+    privacy_tier: knovum_ai::contracts::PrivacyTier,
 ) -> Result<crate::agent_runtime::protocol::messages::AgentContentPart, String> {
     let image = read_image_attachment(path).await?;
-    image_part(image.bytes, image.media_type).await
+    image_part(image.bytes, image.media_type, privacy_tier).await
 }
 
 /// Conversation images follow one delivery rule: with user-configured object
-/// storage the model receives a URL; without it the pixels travel inline.
+/// storage the model receives a URL; under `LocalOnly` privacy tier or without
+/// object storage, pixels travel inline and are never uploaded externally.
 pub(in crate::spaces::conversations) async fn image_part(
     bytes: Vec<u8>,
     media_type: &str,
+    privacy_tier: knovum_ai::contracts::PrivacyTier,
 ) -> Result<crate::agent_runtime::protocol::messages::AgentContentPart, String> {
     use crate::agent_runtime::protocol::messages::AgentContentPart;
-    if crate::object_storage::available().await {
+    if privacy_tier != knovum_ai::contracts::PrivacyTier::LocalOnly
+        && crate::object_storage::available().await
+    {
         let url = crate::object_storage::upload_media(bytes, media_type)
             .await
             .map_err(|error| error.to_string())?;

@@ -79,12 +79,13 @@ function settingsWith(modelIds: string[]) {
       name: "Provider",
       provider: "openai",
       baseUrl: "https://api.example.com/v1/",
+      enabled: true,
       models: modelIds.map((modelId) => ({
         id: modelId,
         name: modelId,
         model: modelId,
-        capabilities: ["vision-understanding"],
-        builtinAgent: false,
+        kind: "chat" as const,
+        traits: ["vision" as const],
       })),
     },
   ];

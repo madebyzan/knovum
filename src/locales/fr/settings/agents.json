@@ -1,6 +1,6 @@
 {
-  "title": "Agents de bureau",
-  "description": "Utilisez les agents AI pris en charge déjà installés et connectés sur cet ordinateur. Les agents activés s'exécutent avec leurs outils disponibles, leurs serveurs MCP et leurs compétences sans confirmation par action.",
+  "title": "Agents IA",
+  "description": "Gérez les règles d’approbation et les capacités de l’agent intégré et des agents externes installés localement.",
   "check": "Vérifier les agents",
   "enable": "Activer",
   "disable": "Désactiver",
@@ -31,5 +31,44 @@
       "title": "Serveur ACP autonome",
       "requirements": "Téléchargez l'archive officielle ACP, conservez ses fichiers compagnon et ajoutez le répertoire du serveur à PATH."
     }
+  },
+  "sandbox": {
+    "enforced": "Bac à sable : {backend}",
+    "unavailable": "Bac à sable indisponible"
+  },
+  "policy": {
+    "permissions": {
+      "label": "Mode d’approbation",
+      "description": "Définit quand demander confirmation avant de modifier des fichiers ou lancer des commandes.",
+      "readOnly": "Lecture seule",
+      "readOnlyDesc": "Demander confirmation avant toute modification, écriture ou commande.",
+      "workspaceAuto": "Espace automatique",
+      "workspaceAutoDesc": "Approuver automatiquement dans l’espace courant ; demander pour les commandes ou chemins externes.",
+      "fullAccess": "Accès complet",
+      "fullAccessDesc": "Approuver automatiquement toutes les actions sans confirmation (risque élevé)."
+    },
+    "deliverables": {
+      "label": "Livrables multimédias",
+      "description": "Activez cette option si cet agent dispose d’outils ou MCP pour générer des images ou vidéos."
+    }
+  },
+  "builtin": {
+    "title": "Agent intégré Knovum",
+    "description": "Propulsé par votre modèle de discussion avec outils et accès à l’espace."
+  },
+  "external": {
+    "title": "Agents externes",
+    "description": "Réutilisez des agents IA déjà installés et connectés (sans clé API)."
+  },
+  "approvalPrompt": {
+    "title": "{agent} demande une approbation",
+    "description": "Vérifiez l’action demandée avant d’autoriser la suite.",
+    "allowOnce": "Autoriser une fois",
+    "reject": "Refuser",
+    "queueCount": "{current} / {total}"
+  },
+  "catalogUnavailable": {
+    "title": "Le catalogue d’agents n’est pas encore synchronisé",
+    "description": "Synchronisez le catalogue pour détecter et activer les agents externes pris en charge."
   }
 }

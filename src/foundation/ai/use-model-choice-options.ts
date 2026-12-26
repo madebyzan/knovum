@@ -11,12 +11,9 @@ import { availableExecutionTargets, defaultExecutionTarget } from "./ai-executio
 import { useAiSettingsStore } from "./ai-settings-store";
 import { localModelChoiceOptions } from "./local-model-choice";
 import { decideModelChoice, preferredChoiceId, type ModelChoiceOption } from "./model-choice";
+import { formatTargetKey, parseTargetKey } from "./target-key";
 import { useExecutionCatalogQuery } from "./use-execution-catalog-query";
 
-/**
- * Local models ready to run for `capability`. `options` is non-empty only when 2+ models can run,
- * so single-click triggers can decide whether to run immediately or ask.
- */
 export function useLocalModelOptions(
   capability: () => LocalModelCapability,
   enabled: () => boolean = () => true,
@@ -37,10 +34,6 @@ export function useLocalModelOptions(
   return { options, defaultId };
 }
 
-/**
- * Routed AI targets available for `purpose`. `options` is non-empty only when 2+ targets exist,
- * keeping single-target actions one-click.
- */
 export function useRoutedTargetOptions(purpose: () => RoutingPurpose) {
   const { t } = useI18n();
   const store = useAiSettingsStore();
@@ -52,7 +45,7 @@ export function useRoutedTargetOptions(purpose: () => RoutingPurpose) {
     if (!ready.value) return [];
     const currentPurpose = purpose();
     const configured = defaultExecutionTarget(settings.value, currentPurpose);
-    const configuredKey = configured ? JSON.stringify(configured) : undefined;
+    const configuredKey = configured ? formatTargetKey(configured) : undefined;
     return availableExecutionTargets(settings.value, currentPurpose).map((option) => {
       const name =
         option.target.type === "agent"
@@ -75,10 +68,10 @@ export function useRoutedTargetOptions(purpose: () => RoutingPurpose) {
   );
   const defaultTarget = computed<TaskTarget | undefined>(() => {
     const id = preferredChoiceId(allOptions.value);
-    return id ? (JSON.parse(id) as TaskTarget) : undefined;
+    return id ? parseTargetKey(id) : undefined;
   });
   function targetForId(id: string): TaskTarget | undefined {
-    return allOptions.value.some((option) => option.id === id) ? (JSON.parse(id) as TaskTarget) : undefined;
+    return allOptions.value.some((option) => option.id === id) ? parseTargetKey(id) : undefined;
   }
 
   return { options, defaultTarget, targetForId };

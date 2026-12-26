@@ -70,11 +70,13 @@ fn installed_agent(hive: HKEY, key: &str) -> AppResult<Option<ExternalAgentKind>
     let Some(name) = read_string(hive, key, "DisplayName")? else {
         return Ok(None);
     };
-    let agent = super::super::catalog::AGENTS.iter().find(|agent| {
+    let agents = super::super::catalog::all_agents();
+    let agent = agents.iter().find(|agent| {
         agent
             .desktop_client
-            .as_ref()
-            .is_some_and(|client| client.display_names.contains(&name.as_str()))
+            .windows_display_names
+            .iter()
+            .any(|candidate| candidate == &name)
     });
     let Some(agent) = agent else { return Ok(None) };
     // InstallLocation is optional in Windows application registration. When
@@ -83,7 +85,7 @@ fn installed_agent(hive: HKEY, key: &str) -> AppResult<Option<ExternalAgentKind>
     Ok(location
         .filter(|path| !path.is_empty())
         .is_none_or(|path| std::path::Path::new(&path).is_dir())
-        .then_some(agent.descriptor.kind))
+        .then_some(agent.descriptor.kind.clone()))
 }
 
 fn open(hive: HKEY, path: &str, view: REG_SAM_FLAGS) -> AppResult<Option<RegistryKey>> {

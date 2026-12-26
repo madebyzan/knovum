@@ -35,7 +35,8 @@ pub async fn detect_external_agent_installations() -> AppResult<Vec<ExternalAgen
     let path = system_path().await?;
     tokio::task::spawn_blocking(move || -> AppResult<Vec<ExternalAgentInstallation>> {
         let installed_clients = os::detect_installed_clients()?;
-        Ok(super::catalog::AGENTS
+        let sandbox_status = crate::sandbox::probe_status();
+        Ok(super::catalog::all_agents()
             .iter()
             .map(|agent| {
                 let descriptor = &agent.descriptor;
@@ -44,11 +45,13 @@ pub async fn detect_external_agent_installations() -> AppResult<Vec<ExternalAgen
                     .iter()
                     .find_map(|name| find_executable(name, &path))
                     .map(|path| path.to_string_lossy().into_owned());
+                let detected =
+                    executable_path.is_some() || installed_clients.contains(&descriptor.kind);
                 ExternalAgentInstallation {
-                    kind: descriptor.kind,
-                    detected: executable_path.is_some()
-                        || installed_clients.contains(&descriptor.kind),
+                    kind: descriptor.kind.clone(),
+                    detected,
                     executable_path,
+                    sandbox_status: sandbox_status.clone(),
                 }
             })
             .collect())

@@ -18,5 +18,21 @@
   "connectOllama": "Ollama verbinden ({count})",
   "ollamaConnected": "Lokales Ollama verbunden ({count} Modelle)",
   "endpointPreset": "Endpunkt-Version",
-  "customEndpoint": "Basis-URL auswählen oder eingeben"
+  "customEndpoint": "Basis-URL auswählen oder eingeben",
+  "planes": {
+    "cloud": "Cloud-Anbieter",
+    "local": "Lokale Laufzeiten"
+  },
+  "probe": {
+    "action": "Verbindung testen",
+    "ok": "Verbunden · {ms} ms"
+  },
+  "syncCatalog": "Katalog synchronisieren",
+  "syncCatalogDone": "Katalog aktualisiert ({providers} Anbieter, {models} Modelle)",
+  "syncCatalogUpToDate": "Katalog ist bereits aktuell",
+  "syncCatalogDisabled": "Die Synchronisierung des Remote-Katalogs ist deaktiviert.",
+  "catalogUnavailable": {
+    "title": "Anbieterkatalog noch nicht synchronisiert",
+    "description": "Synchronisieren Sie den Katalog, um Anbieter anzuzeigen und neue Verbindungen hinzuzufügen."
+  }
 }

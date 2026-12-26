@@ -89,7 +89,6 @@ pub(crate) fn agent_target(capability: ExecutionCapability) -> TaskExecutionTarg
         "connections": [],
         "desktopAgents": [{ "kind": "codex", "enabled": true }],
         "defaults": {
-            "defaultTarget": { "type": "agent", "runtimeKind": "codex" },
             "writing": null,
             "agent": null,
             "visualUnderstanding": null,
@@ -102,7 +101,7 @@ pub(crate) fn agent_target(capability: ExecutionCapability) -> TaskExecutionTarg
     settings::resolve_task_settings(
         settings,
         TaskTargetSelection::Agent {
-            runtime_kind: ExternalAgentKind::Codex,
+            runtime_kind: ExternalAgentKind::from_static("codex"),
         },
         capability,
     )

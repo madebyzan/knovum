@@ -1,13 +1,21 @@
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { defaultPurposesOfModel, isDefaultModelTarget } from "../../../../foundation/ai/ai-execution";
+import {
+  defaultPurposesOfModel,
+  routingSlotsUsingModel,
+  type RoutingSlotKey,
+} from "../../../../foundation/ai/ai-execution";
 import type { AiModelSettings } from "../../../../foundation/ai/schema/model-settings";
 import { confirmAction } from "../../../../foundation/confirm-action/confirm-action";
 import { useSettingsEditorLeave } from "../../../../foundation/lifecycle/use-settings-editor-leave";
 import type { AiConnectionSettings } from "../../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { AiModelDefinition } from "../../../../shared/contracts/generated/ai/AiModelDefinition";
-import { removeAiConnectionModel, saveAiConnectionModel } from "../connection-settings";
+import {
+  removeAiConnectionModel,
+  saveAiConnectionModel,
+  type CascadeSlotReplacement,
+} from "../connection-settings";
 import { useAiEditorMutation } from "../use-ai-editor-mutation";
 
 interface ModelEditingOptions {
@@ -15,17 +23,19 @@ interface ModelEditingOptions {
   defaults: () => AiModelSettings["defaults"];
 }
 
+interface PendingModelCascadeDelete {
+  readonly model: AiModelDefinition;
+  readonly affectedSlots: readonly RoutingSlotKey[];
+}
+
 export function useAiModelEditing(options: ModelEditingOptions) {
   const { t } = useI18n();
   const selected = shallowRef<string | null>();
   const dirty = shallowRef(false);
+  const pendingDelete = shallowRef<PendingModelCascadeDelete>();
   const mutation = useAiEditorMutation();
   const { busy, error } = mutation;
   const editingModel = computed(() => options.connection().models.find(({ id }) => id === selected.value));
-
-  function modelInUse(modelId: string) {
-    return isDefaultModelTarget(options.defaults(), options.connection().id, modelId);
-  }
 
   function defaultPurposes(modelId: string) {
     return defaultPurposesOfModel(options.defaults(), options.connection().id, modelId);
@@ -69,7 +79,12 @@ export function useAiModelEditing(options: ModelEditingOptions) {
 
   async function removeModel(model: AiModelDefinition) {
     const connection = options.connection();
-    if (busy.value || modelInUse(model.id)) return;
+    if (busy.value) return;
+    const affectedSlots = routingSlotsUsingModel(options.defaults(), connection.id, model.id);
+    if (affectedSlots.length > 0) {
+      pendingDelete.value = { model, affectedSlots };
+      return;
+    }
     if (
       !(await confirmAction({
         title: t("common.delete"),
@@ -80,7 +95,18 @@ export function useAiModelEditing(options: ModelEditingOptions) {
     )
       return;
     await mutation.run(async () => {
-      await removeAiConnectionModel(connection.id, model.id);
+      await removeAiConnectionModel(connection.id, model.id, null);
+      return true;
+    });
+  }
+
+  async function confirmCascadeDelete(replacement: CascadeSlotReplacement) {
+    const pending = pendingDelete.value;
+    if (!pending || busy.value) return;
+    const connection = options.connection();
+    await mutation.run(async () => {
+      await removeAiConnectionModel(connection.id, pending.model.id, replacement);
+      pendingDelete.value = undefined;
       return true;
     });
   }
@@ -93,17 +119,19 @@ export function useAiModelEditing(options: ModelEditingOptions) {
       danger: true,
     });
   }
+
   return {
     selected,
     dirty,
     busy,
     error,
     editingModel,
-    modelInUse,
+    pendingDelete,
     defaultPurposes,
     openModel,
     requestClose,
     saveModel,
     removeModel,
+    confirmCascadeDelete,
   };
 }

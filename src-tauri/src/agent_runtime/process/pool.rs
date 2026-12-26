@@ -135,23 +135,28 @@ pub(crate) struct LeasedProcess {
 }
 
 impl LeasedProcess {
-    fn new(resident: ResidentProcess) -> Self {
+    fn new(resident: ResidentProcess) -> Result<Self, String> {
         let handle = resident.process.kill_handle();
-        let lease_id = handle.map(|handle| {
-            let mut state = pool_state();
-            if state.shutting_down {
-                handle.terminate();
-                return 0;
+        let lease_id = match handle {
+            Some(handle) => {
+                let mut state = pool_state();
+                if state.shutting_down {
+                    drop(state);
+                    resident.slot.unbind();
+                    handle.terminate();
+                    return Err("agent-runtime-pool-shutting-down".to_owned());
+                }
+                state.next_lease_id = state.next_lease_id.wrapping_add(1).max(1);
+                let id = state.next_lease_id;
+                state.active_leases.insert(id, handle);
+                Some(id)
             }
-            state.next_lease_id = state.next_lease_id.wrapping_add(1).max(1);
-            let id = state.next_lease_id;
-            state.active_leases.insert(id, handle);
-            id
-        });
-        Self {
-            lease_id: lease_id.filter(|id| *id != 0),
+            None => None,
+        };
+        Ok(Self {
+            lease_id,
             resident: Some(resident),
-        }
+        })
     }
 
     fn unregister_lease(&mut self) {
@@ -245,7 +250,7 @@ pub(crate) async fn acquire(
     if let Some(mut resident) = cached {
         if resident.checkpoint_path == checkpoint_path && resident.process.is_alive() {
             resident.slot.bind(host);
-            return Ok(LeasedProcess::new(resident));
+            return LeasedProcess::new(resident);
         }
         resident.slot.unbind();
         resident.process.terminate().await;
@@ -254,11 +259,11 @@ pub(crate) async fn acquire(
     let slot = Arc::new(HostSlot::new());
     slot.bind(host);
     let process = Process::start(app, checkpoint_path, slot.clone()).await?;
-    Ok(LeasedProcess::new(ResidentProcess {
+    LeasedProcess::new(ResidentProcess {
         checkpoint_path: checkpoint_path.to_path_buf(),
         slot,
         process,
-    }))
+    })
 }
 
 /// Lazily prepares one idle built-in Agent process in the background when none is cached.

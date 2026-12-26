@@ -13,6 +13,7 @@ pub async fn start(
     kind: ExternalAgentKind,
     workspace: PathBuf,
     mcp_servers: Vec<McpServer>,
+    policy: crate::ApprovalPolicy,
     keepalive: Arc<dyn Send + Sync>,
 ) -> AppResult<ConversationSession> {
     let cancellation = CancellationToken::new();
@@ -28,6 +29,7 @@ pub async fn start(
             kind,
             workspace,
             mcp_servers,
+            policy,
             keepalive,
             completion,
         };

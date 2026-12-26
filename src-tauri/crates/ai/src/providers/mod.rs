@@ -1,106 +1,52 @@
-use std::sync::LazyLock;
+//! Pure industry-standard + top high-frequency BYOK video wire-protocol adapters dispatched
+//! strictly by `ImageProtocol` and `VideoProtocol` declared in Knovum Cloud's signed snapshot.
 
-pub mod dashscope;
-mod descriptors;
-pub mod doubao;
+pub mod dashscope_image;
 pub mod gemini;
-pub mod grok;
-pub mod hunyuan;
-pub mod image_references;
-pub mod kling;
-pub mod minimax;
-pub mod moonshot;
 pub mod openai;
-pub mod openrouter;
-mod presets;
-pub mod qianwenai;
 pub mod reference_delivery;
-pub mod registry;
-pub mod siliconflow;
-pub mod together;
 pub mod video_materialize;
-pub mod zhipu;
+pub mod video_protocols;
 
-use dashscope::DashScopeProvider;
-use doubao::DoubaoProvider;
-use gemini::GeminiProvider;
-use grok::GrokProvider;
-use hunyuan::HunyuanProvider;
-use kling::KlingProvider;
-use minimax::MiniMaxProvider;
-use moonshot::MoonshotProvider;
-use openai::OpenAiProvider;
-use openrouter::OpenRouterProvider;
-use qianwenai::QianwenAiProvider;
-use siliconflow::SiliconFlowProvider;
-use together::TogetherProvider;
-use zhipu::ZhipuProvider;
+use crate::{
+    contracts::{ImageGenerationCapability, VideoGenerationCapability},
+    registry::{self, ImageProtocol, VideoProtocol},
+};
 
-use super::contracts::{AiProvider, ProviderKind};
+pub fn resolve_image_capability(
+    provider_id: &str,
+) -> Option<&'static dyn ImageGenerationCapability> {
+    static OPENAI: openai::OpenAiImageAdapter = openai::OpenAiImageAdapter;
+    static OPENAI_CHAT: openai::OpenAiChatImageAdapter = openai::OpenAiChatImageAdapter;
+    static GEMINI: gemini::GeminiImageAdapter = gemini::GeminiImageAdapter;
+    static DASHSCOPE: dashscope_image::DashscopeImageAdapter =
+        dashscope_image::DashscopeImageAdapter;
 
-struct NoMediaProvider;
-impl AiProvider for NoMediaProvider {}
-static NO_MEDIA: NoMediaProvider = NoMediaProvider;
+    match registry::image_protocol(provider_id)? {
+        ImageProtocol::OpenAiImages => Some(&OPENAI),
+        ImageProtocol::OpenAiChatImages => Some(&OPENAI_CHAT),
+        ImageProtocol::GeminiImages => Some(&GEMINI),
+        ImageProtocol::DashscopeImages => Some(&DASHSCOPE),
+    }
+}
 
-pub fn resolve_provider(kind: ProviderKind) -> &'static dyn AiProvider {
-    static OPENAI: LazyLock<OpenAiProvider> =
-        LazyLock::new(|| OpenAiProvider::new(ProviderKind::OpenAi));
-    static OPENAI_COMPATIBLE: LazyLock<OpenAiProvider> =
-        LazyLock::new(|| OpenAiProvider::new(ProviderKind::OpenAiCompatible));
-    static OPENROUTER: LazyLock<OpenRouterProvider> = LazyLock::new(OpenRouterProvider::new);
-    static GEMINI: LazyLock<GeminiProvider> = LazyLock::new(GeminiProvider::new);
-    static DASHSCOPE: LazyLock<DashScopeProvider> = LazyLock::new(DashScopeProvider::new);
-    static QIANWENAI: LazyLock<QianwenAiProvider> = LazyLock::new(QianwenAiProvider::new);
-    static ZHIPU: LazyLock<ZhipuProvider> = LazyLock::new(ZhipuProvider::new);
-    static SILICONFLOW: LazyLock<SiliconFlowProvider> = LazyLock::new(SiliconFlowProvider::new);
-    static KLING: LazyLock<KlingProvider> = LazyLock::new(KlingProvider::new);
-    static GROK: LazyLock<GrokProvider> = LazyLock::new(GrokProvider::new);
-    static HUNYUAN: LazyLock<HunyuanProvider> = LazyLock::new(HunyuanProvider::new);
-    static GROQ: LazyLock<OpenAiProvider> =
-        LazyLock::new(|| OpenAiProvider::new(ProviderKind::Groq));
-    static MISTRAL: LazyLock<OpenAiProvider> =
-        LazyLock::new(|| OpenAiProvider::new(ProviderKind::Mistral));
-    static TOGETHER: LazyLock<TogetherProvider> = LazyLock::new(TogetherProvider::new);
-    static STEPFUN: LazyLock<OpenAiProvider> =
-        LazyLock::new(|| OpenAiProvider::new(ProviderKind::StepFun));
-    static MOONSHOT: LazyLock<MoonshotProvider> = LazyLock::new(MoonshotProvider::new);
-    static DOUBAO: LazyLock<DoubaoProvider> = LazyLock::new(DoubaoProvider::new);
-    static MINIMAX: LazyLock<MiniMaxProvider> = LazyLock::new(MiniMaxProvider::new);
-    static BAIDU: LazyLock<OpenAiProvider> =
-        LazyLock::new(|| OpenAiProvider::new(ProviderKind::Baidu));
-    static SENSENOVA: LazyLock<OpenAiProvider> =
-        LazyLock::new(|| OpenAiProvider::new(ProviderKind::SenseNova));
+pub fn resolve_video_capability(
+    provider_id: &str,
+) -> Option<&'static dyn VideoGenerationCapability> {
+    static OPENAI: openai::OpenAiVideoAdapter = openai::OpenAiVideoAdapter;
+    static GEMINI: gemini::GeminiVideoAdapter = gemini::GeminiVideoAdapter;
+    static DASHSCOPE: video_protocols::DashscopeVideoAdapter =
+        video_protocols::DashscopeVideoAdapter;
+    static ARK: video_protocols::ArkVideoAdapter = video_protocols::ArkVideoAdapter;
+    static MINIMAX: video_protocols::MinimaxVideoAdapter = video_protocols::MinimaxVideoAdapter;
+    static XAI: video_protocols::XaiVideoAdapter = video_protocols::XaiVideoAdapter;
 
-    match kind {
-        ProviderKind::OpenAi => &*OPENAI,
-        ProviderKind::OpenAiCompatible => &*OPENAI_COMPATIBLE,
-        ProviderKind::OpenRouter => &*OPENROUTER,
-        ProviderKind::Gemini => &*GEMINI,
-        ProviderKind::DashScope => &*DASHSCOPE,
-        ProviderKind::QianwenAi => &*QIANWENAI,
-        ProviderKind::Zhipu => &*ZHIPU,
-        ProviderKind::SiliconFlow => &*SILICONFLOW,
-        ProviderKind::Kling => &*KLING,
-        ProviderKind::Grok => &*GROK,
-        ProviderKind::Groq => &*GROQ,
-        ProviderKind::Mistral => &*MISTRAL,
-        ProviderKind::Together => &*TOGETHER,
-        ProviderKind::StepFun => &*STEPFUN,
-        ProviderKind::Moonshot => &*MOONSHOT,
-        ProviderKind::Doubao => &*DOUBAO,
-        ProviderKind::MiniMax => &*MINIMAX,
-        ProviderKind::Baidu => &*BAIDU,
-        ProviderKind::SenseNova => &*SENSENOVA,
-        ProviderKind::Hunyuan => &*HUNYUAN,
-        ProviderKind::Anthropic
-        | ProviderKind::DeepSeek
-        | ProviderKind::Ollama
-        | ProviderKind::Perplexity
-        | ProviderKind::Cohere
-        | ProviderKind::Baichuan
-        | ProviderKind::Spark
-        | ProviderKind::Cerebras
-        | ProviderKind::Fireworks
-        | ProviderKind::LmStudio => &NO_MEDIA,
+    match registry::video_protocol(provider_id)? {
+        VideoProtocol::OpenAiVideos => Some(&OPENAI),
+        VideoProtocol::GeminiInteractions => Some(&GEMINI),
+        VideoProtocol::DashscopeVideos => Some(&DASHSCOPE),
+        VideoProtocol::ArkVideos => Some(&ARK),
+        VideoProtocol::MinimaxVideos => Some(&MINIMAX),
+        VideoProtocol::XaiVideos => Some(&XAI),
     }
 }

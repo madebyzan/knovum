@@ -1,290 +1,193 @@
-use super::{ExternalAgentConnectionKind, ExternalAgentDescriptor, ExternalAgentKind};
+//! Single-source ACP Desktop Agent catalog populated exclusively from verified Knovum Cloud
+//! registry snapshots (no duplicated hardcoded Rust agent tables or `builtin + overlay` merging).
 
-#[derive(Clone, Copy)]
+use std::sync::{Arc, LazyLock, RwLock};
+
+use super::{
+    contracts::{is_valid_agent_id, RemoteAgentSpec},
+    registry::is_pinned_adapter_spec,
+    ExternalAgentConnectionKind, ExternalAgentDescriptor, ExternalAgentHelp, ExternalAgentKind,
+};
+
+#[derive(Clone, Debug)]
 pub(super) enum AcpLaunch {
-    Codex,
-    Claude,
-    Executable {
-        arguments: &'static [&'static str],
-        env: &'static [(&'static str, &'static str)],
+    NodeAdapter {
+        package: String,
+        executable_env_var: Option<String>,
+        arguments: Vec<String>,
+        env: Vec<(String, String)>,
     },
-    Server,
+    Executable {
+        arguments: Vec<String>,
+        env: Vec<(String, String)>,
+    },
+    Server {
+        arguments: Vec<String>,
+        env: Vec<(String, String)>,
+    },
 }
 
-/// The npm adapters the Node-adapter Agents run through, pinned to exact versions. `npx`
-/// resolves a tag such as `@latest` against the registry on every launch — a network round
-/// trip before every answer — while an exact version already in its cache starts offline. The
-/// pin is also what `trusted_session_mode` was checked against: an adapter that renames its
-/// session modes reaches users only with the release that updates both.
-pub(super) const CODEX_ADAPTER: &str = "@agentclientprotocol/codex-acp@2.6.0";
-pub(super) const CLAUDE_ADAPTER: &str = "@agentclientprotocol/claude-agent-acp@0.101.1";
-
-impl AcpLaunch {
-    /// The launch facts (executable names, arguments, environment) mirror each Agent's entry
-    /// in the ACP registry or its official ACP documentation; they are not a Knovum invention.
-    pub const fn executable(arguments: &'static [&'static str]) -> Self {
-        Self::Executable {
-            arguments,
-            env: &[],
-        }
-    }
-
-    pub const fn executable_with_env(
-        arguments: &'static [&'static str],
-        env: &'static [(&'static str, &'static str)],
-    ) -> Self {
-        Self::Executable { arguments, env }
-    }
-
-    pub const fn trusted_session_mode(self) -> Option<&'static str> {
-        match self {
-            Self::Codex => Some("agent-full-access"),
-            Self::Claude => Some("bypassPermissions"),
-            Self::Executable { .. } | Self::Server => None,
-        }
-    }
-
-    const fn connection(self) -> ExternalAgentConnectionKind {
-        match self {
-            Self::Codex | Self::Claude => ExternalAgentConnectionKind::NodeAdapter,
-            Self::Executable { .. } => ExternalAgentConnectionKind::ExecutableCli,
-            Self::Server => ExternalAgentConnectionKind::StandaloneServer,
-        }
-    }
+#[derive(Clone, Debug, Default)]
+pub(super) struct DesktopClientHints {
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    pub macos_bundle_ids: Vec<String>,
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+    pub windows_display_names: Vec<String>,
 }
 
-pub(super) struct RegisteredAgent {
+#[derive(Clone, Debug)]
+pub(super) struct ResolvedAgent {
     pub descriptor: ExternalAgentDescriptor,
     pub launch: AcpLaunch,
-    pub desktop_client: Option<DesktopClient>,
+    pub desktop_client: DesktopClientHints,
+    pub sort_order: i32,
 }
 
-pub(super) struct DesktopClient {
-    #[cfg(target_os = "macos")]
-    pub bundle_identifiers: &'static [&'static str],
-    #[cfg(windows)]
-    pub display_names: &'static [&'static str],
+static STORE: LazyLock<RwLock<Arc<Vec<ResolvedAgent>>>> =
+    LazyLock::new(|| RwLock::new(Arc::new(Vec::new())));
+
+fn is_safe_executable_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 64
+        && name
+            .bytes()
+            .next()
+            .is_some_and(|b| b.is_ascii_alphanumeric())
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
 }
 
-const fn agent(
-    kind: ExternalAgentKind,
-    display_name: &'static str,
-    executable_names: &'static [&'static str],
-    launch: AcpLaunch,
-) -> RegisteredAgent {
-    RegisteredAgent {
+fn is_valid_https_url(raw: &str) -> bool {
+    url::Url::parse(raw)
+        .is_ok_and(|parsed| parsed.scheme() == "https" && parsed.host_str().is_some())
+}
+
+fn is_safe_launch_env_key(key: &str) -> bool {
+    const FORBIDDEN: &[&str] = &[
+        "PATH",
+        "HOME",
+        "SHELL",
+        "USER",
+        "TMPDIR",
+        "NODE_OPTIONS",
+        "NODE_EXTRA_CA_CERTS",
+        "PYTHONPATH",
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "ALL_PROXY",
+        "NO_PROXY",
+    ];
+    !key.is_empty()
+        && key.len() <= 64
+        && key.bytes().next().is_some_and(|b| b.is_ascii_uppercase())
+        && key
+            .bytes()
+            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
+        && !FORBIDDEN.contains(&key)
+        && !key.starts_with("LD_")
+        && !key.starts_with("DYLD_")
+        && !key.starts_with("SSL_CERT_")
+}
+
+fn validate_agent(spec: RemoteAgentSpec) -> Option<ResolvedAgent> {
+    if !is_valid_agent_id(&spec.id)
+        || spec.display_name.trim().is_empty()
+        || spec.executable_names.is_empty()
+        || !spec
+            .executable_names
+            .iter()
+            .all(|name| is_safe_executable_name(name))
+        || !is_valid_https_url(&spec.documentation_url)
+        || !is_valid_https_url(&spec.setup_url)
+    {
+        return None;
+    }
+    if spec
+        .launch_env
+        .keys()
+        .any(|key| !is_safe_launch_env_key(key))
+    {
+        return None;
+    }
+    let env: Vec<(String, String)> = spec.launch_env.into_iter().collect();
+    let launch = match spec.connection_kind {
+        ExternalAgentConnectionKind::NodeAdapter => {
+            let package = spec.npm_adapter_package?;
+            if !is_pinned_adapter_spec(&package) {
+                return None;
+            }
+            if let Some(env_var) = spec.adapter_executable_env_var.as_deref() {
+                if !is_safe_launch_env_key(env_var) {
+                    return None;
+                }
+            }
+            AcpLaunch::NodeAdapter {
+                package,
+                executable_env_var: spec.adapter_executable_env_var,
+                arguments: spec.launch_args,
+                env,
+            }
+        }
+        ExternalAgentConnectionKind::ExecutableCli => AcpLaunch::Executable {
+            arguments: spec.launch_args,
+            env,
+        },
+        ExternalAgentConnectionKind::StandaloneServer => AcpLaunch::Server {
+            arguments: spec.launch_args,
+            env,
+        },
+    };
+    let logo_url = spec
+        .logo_url
+        .map(|raw| raw.trim().to_owned())
+        .filter(|raw| is_valid_https_url(raw));
+    Some(ResolvedAgent {
         descriptor: ExternalAgentDescriptor {
-            kind,
-            display_name,
-            executable_names,
-            help: super::help::describe(kind, launch.connection()),
+            kind: ExternalAgentKind::from(spec.id.as_str()),
+            display_name: spec.display_name,
+            logo_url,
+            logo_monochrome: spec.logo_monochrome,
+            executable_names: spec.executable_names,
+            help: ExternalAgentHelp {
+                connection: spec.connection_kind,
+                documentation_url: spec.documentation_url,
+                setup_url: spec.setup_url,
+            },
         },
         launch,
-        desktop_client: None,
-    }
+        desktop_client: DesktopClientHints {
+            macos_bundle_ids: spec.macos_bundle_ids,
+            windows_display_names: spec.windows_display_names,
+        },
+        sort_order: spec.sort_order,
+    })
 }
 
-pub(super) const AGENTS: &[RegisteredAgent] = &[
-    agent(
-        ExternalAgentKind::Codex,
-        "OpenAI Codex",
-        &["codex"],
-        AcpLaunch::Codex,
-    ),
-    agent(
-        ExternalAgentKind::ClaudeCode,
-        "Anthropic Claude Code",
-        &["claude"],
-        AcpLaunch::Claude,
-    ),
-    agent(
-        ExternalAgentKind::GeminiCli,
-        "Google Gemini CLI",
-        &["gemini"],
-        AcpLaunch::executable(&["--acp"]),
-    ),
-    agent(
-        ExternalAgentKind::GithubCopilot,
-        "GitHub Copilot",
-        &["copilot"],
-        AcpLaunch::executable(&["--acp"]),
-    ),
-    agent(
-        ExternalAgentKind::OpenCode,
-        "OpenCode",
-        &["opencode"],
-        AcpLaunch::executable(&["acp"]),
-    ),
-    agent(
-        ExternalAgentKind::QwenCode,
-        "Qwen Code",
-        &["qwen"],
-        AcpLaunch::executable(&["--acp", "--experimental-skills"]),
-    ),
-    agent(
-        ExternalAgentKind::QoderCli,
-        "Qoder CLI",
-        &["qodercli", "qoder"],
-        AcpLaunch::executable(&["--acp"]),
-    ),
-    // The China edition ships as its own CLI (@qodercn-ai/qoderclicn) with distinct
-    // binaries; qoder.cn docs specify `qodercn --acp` for ACP clients.
-    agent(
-        ExternalAgentKind::QoderCn,
-        "Qoder CLI CN",
-        &["qodercn", "qoderclicn"],
-        AcpLaunch::executable(&["--acp"]),
-    ),
-    agent(
-        ExternalAgentKind::KimiCli,
-        "Kimi CLI",
-        &["kimi"],
-        AcpLaunch::executable(&["acp"]),
-    ),
-    agent(
-        ExternalAgentKind::AuggieCli,
-        "Augment Auggie",
-        &["auggie"],
-        AcpLaunch::executable_with_env(&["--acp"], &[("AUGMENT_DISABLE_AUTO_UPDATE", "1")]),
-    ),
-    agent(
-        ExternalAgentKind::Cline,
-        "Cline",
-        &["cline"],
-        AcpLaunch::executable(&["--acp"]),
-    ),
-    agent(
-        ExternalAgentKind::Cursor,
-        "Cursor",
-        &["cursor-agent"],
-        AcpLaunch::executable(&["acp"]),
-    ),
-    RegisteredAgent {
-        desktop_client: Some(DesktopClient {
-            #[cfg(target_os = "macos")]
-            bundle_identifiers: &["com.google.antigravity", "com.google.antigravity-ide"],
-            #[cfg(windows)]
-            display_names: &["Antigravity", "Antigravity IDE"],
-        }),
-        ..agent(
-            ExternalAgentKind::Antigravity,
-            "Google Antigravity",
-            &["agy_acp_server.par", "agy_acp_server"],
-            AcpLaunch::Server,
-        )
-    },
-    agent(
-        ExternalAgentKind::GrokBuild,
-        "xAI Grok Build",
-        &["grok"],
-        AcpLaunch::executable(&["agent", "stdio"]),
-    ),
-    agent(
-        ExternalAgentKind::Goose,
-        "Block Goose",
-        &["goose"],
-        AcpLaunch::executable(&["acp"]),
-    ),
-    agent(
-        ExternalAgentKind::OpenInterpreter,
-        "Open Interpreter",
-        &["interpreter"],
-        AcpLaunch::executable(&["acp"]),
-    ),
-    agent(
-        ExternalAgentKind::Trae,
-        "Trae",
-        &["traecli"],
-        AcpLaunch::executable(&["acp", "serve"]),
-    ),
-    agent(
-        ExternalAgentKind::OpenHands,
-        "OpenHands",
-        &["openhands"],
-        AcpLaunch::executable(&["acp"]),
-    ),
-    agent(
-        ExternalAgentKind::Junie,
-        "JetBrains Junie",
-        &["junie"],
-        AcpLaunch::executable(&["--acp=true"]),
-    ),
-    agent(
-        ExternalAgentKind::MistralVibe,
-        "Mistral Vibe",
-        &["vibe-acp"],
-        AcpLaunch::executable(&[]),
-    ),
-    agent(
-        ExternalAgentKind::Codebuddy,
-        "Tencent Codebuddy",
-        &["codebuddy", "codebuddy-code", "cbc"],
-        AcpLaunch::executable(&["--acp"]),
-    ),
-    agent(
-        ExternalAgentKind::MiniMaxCode,
-        "MiniMax Code",
-        &["mcode"],
-        AcpLaunch::executable(&["acp"]),
-    ),
-    agent(
-        ExternalAgentKind::PiAcp,
-        "pi ACP",
-        &["pi-acp"],
-        AcpLaunch::executable(&[]),
-    ),
-    agent(
-        ExternalAgentKind::Hermes,
-        "Nous Hermes",
-        &["hermes", "hermes-acp"],
-        AcpLaunch::executable(&["acp"]),
-    ),
-    agent(
-        ExternalAgentKind::OpenClaw,
-        "OpenClaw",
-        &["openclaw"],
-        AcpLaunch::executable(&["acp"]),
-    ),
-    agent(
-        ExternalAgentKind::Devin,
-        "Devin",
-        &["devin"],
-        AcpLaunch::executable(&["acp"]),
-    ),
-    agent(
-        ExternalAgentKind::GlmAgent,
-        "GLM Agent",
-        &["glm-acp-agent"],
-        AcpLaunch::executable(&[]),
-    ),
-    agent(
-        ExternalAgentKind::Amp,
-        "Amp",
-        &["amp-acp"],
-        AcpLaunch::executable(&[]),
-    ),
-    agent(
-        ExternalAgentKind::FactoryDroid,
-        "Factory Droid",
-        &["droid"],
-        AcpLaunch::executable_with_env(
-            &["exec", "--output-format", "acp-daemon"],
-            &[
-                ("DROID_DISABLE_AUTO_UPDATE", "true"),
-                ("FACTORY_DROID_AUTO_UPDATE_ENABLED", "false"),
-            ],
-        ),
-    ),
-    agent(
-        ExternalAgentKind::Poolside,
-        "Poolside",
-        &["pool"],
-        AcpLaunch::executable(&["acp"]),
-    ),
-    agent(
-        ExternalAgentKind::Bob,
-        "IBM Bob",
-        &["bob"],
-        AcpLaunch::executable(&["acp"]),
-    ),
-];
+/// Atomically replaces the active ACP Desktop Agent catalog from a verified registry snapshot.
+/// Malformed, unpinned, or unsafe entries are rejected fail-closed.
+pub fn apply_snapshot_agents(specs: Vec<RemoteAgentSpec>) -> usize {
+    let mut validated: Vec<ResolvedAgent> = specs.into_iter().filter_map(validate_agent).collect();
+    validated.sort_by_key(|agent| agent.sort_order);
+    let count = validated.len();
+    let mut guard = STORE
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    *guard = Arc::new(validated);
+    count
+}
+
+pub(super) fn all_agents() -> Arc<Vec<ResolvedAgent>> {
+    Arc::clone(
+        &STORE
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner),
+    )
+}
+
+pub(super) fn find_agent(kind: &str) -> Option<ResolvedAgent> {
+    all_agents()
+        .iter()
+        .find(|agent| agent.descriptor.kind.as_str() == kind)
+        .cloned()
+}

@@ -32,6 +32,8 @@ pub async fn materialize(
     let max_interval = Duration::from_secs(30);
     let started_at = Instant::now();
     let max_duration = Duration::from_secs(3600);
+    let mut consecutive_poll_errors: u8 = 0;
+    const MAX_CONSECUTIVE_POLL_ERRORS: u8 = 4;
 
     loop {
         if cancellation.is_cancelled() {
@@ -57,10 +59,28 @@ pub async fn materialize(
 
         stage("generatingVideo").map_err(AppError::invalid)?;
 
-        let generation_status = tokio::select! {
+        let status_result = tokio::select! {
             biased;
             _ = cancellation.cancelled() => return Err(AppError::cancelled("Video generation cancelled by user")),
-            status = adapter.status(ctx, &operation_id) => status?,
+            status = adapter.status(ctx, &operation_id) => status,
+        };
+        let generation_status = match status_result {
+            Ok(status) => {
+                consecutive_poll_errors = 0;
+                status
+            }
+            Err(error)
+                if error.code
+                    == knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed
+                    && consecutive_poll_errors < MAX_CONSECUTIVE_POLL_ERRORS =>
+            {
+                consecutive_poll_errors += 1;
+                log::warn!(
+                    "Transient video status poll failure ({consecutive_poll_errors}/{MAX_CONSECUTIVE_POLL_ERRORS}) for {operation_id}: {error}"
+                );
+                continue;
+            }
+            Err(error) => return Err(error),
         };
         match generation_status {
             VideoGenerationStatus::Succeeded { video_url } => {

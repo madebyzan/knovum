@@ -9,7 +9,13 @@
     "desktop": "Agentes de Desktop",
     "select": "Escolha um Agente",
     "noModel": "Habilite um modelo que suporte chamada de ferramenta nas configurações AI.",
-    "manage": "Configurar modelos e agentes…"
+    "manage": "Configurar modelos e agentes…",
+    "scopeSession": "Sessão",
+    "scopeSpace": "Espaço",
+    "promoteSpace": "Definir como padrão do Espaço",
+    "promoteGlobal": "Definir como padrão global",
+    "promotedToSpace": "Salvo como padrão deste Espaço",
+    "promotedToGlobal": "Salvo como padrão global"
   },
   "empty": {
     "title": "Comece por este espaço",

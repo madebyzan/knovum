@@ -15,11 +15,16 @@ pub(crate) async fn invoke_with_app(
     app: &AppHandle,
     mut request: ActionInvocationRequest,
 ) -> Result<ActionInvocationOutcome, AppError> {
-    resolve_target(app, &mut request)?;
-    invocation::invoke_with_app(app, crate::spaces::db::pool(app).await?, request).await
+    let pool = crate::spaces::db::pool(app).await?;
+    resolve_target(app, pool, &mut request).await?;
+    invocation::invoke_with_app(app, pool, request).await
 }
 
-fn resolve_target(app: &AppHandle, request: &mut ActionInvocationRequest) -> Result<(), AppError> {
+async fn resolve_target(
+    app: &AppHandle,
+    pool: &sqlx::SqlitePool,
+    request: &mut ActionInvocationRequest,
+) -> Result<(), AppError> {
     let definition = crate::spaces::actions::require(&request.action_id)?;
     if let Some(purpose) = definition.routing_purpose {
         let inputs = request
@@ -37,13 +42,16 @@ fn resolve_target(app: &AppHandle, request: &mut ActionInvocationRequest) -> Res
             }
             None => knovum_ai::settings::default_selection(&crate::ai::runtime(app), purpose)?,
         };
-        knovum_ai::settings::resolve_task(
-            &crate::ai::runtime(app),
+        crate::spaces::ai_policy::resolve_task(
+            app,
+            pool,
+            &request.space_id,
             target.clone(),
             definition
                 .execution_capability
                 .ok_or("action-target-invalid: execution capability missing")?,
-        )?;
+        )
+        .await?;
         targets.insert(
             definition.id.into(),
             serde_json::to_value(target).map_err(crate::spaces::db::json_error)?,

@@ -86,7 +86,7 @@ pub async fn capabilities(app: &AppHandle) -> ImageOperationCapabilities {
             model_id: model_id.clone(),
         },
         TaskTargetSelection::Agent { runtime_kind } => TaskTarget::Agent {
-            runtime_kind: *runtime_kind,
+            runtime_kind: runtime_kind.clone(),
         },
     };
     let Ok(target) = settings::resolve_task(

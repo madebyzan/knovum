@@ -5,10 +5,12 @@ use genai::chat::{
 use tokio_util::sync::CancellationToken;
 
 use crate::{
-    contracts::{CompletionOutput, ImageAnalysisRequest},
+    contracts::{CompletionOutput, ImageAnalysisRequest, PrivacyTier},
     transport::SecurityContext,
 };
 use knovum_foundation::app_error::{AppError, AppResult};
+
+const MAX_VISION_IMAGE_BYTES: u64 = 20 * 1024 * 1024;
 
 pub async fn analyze_image(
     _app: &AiRuntime,
@@ -17,14 +19,29 @@ pub async fn analyze_image(
 ) -> AppResult<CompletionOutput> {
     validate(&request)?;
     let ctx = SecurityContext::from_target(&request.target).await?;
-    let adapter = crate::model_turn::genai_adapter(request.target.model_provider_kind()?)
+    let adapter = crate::model_turn::genai_adapter(request.target.provider())
         .ok_or_else(|| AppError::unsupported("Vision is not supported on this provider"))?;
     let target = crate::model_turn::service_target(adapter, &ctx);
 
-    // The image is read once, off the async runtime. `genai::Binary::from_file` reported an
-    // unreadable file through its own message, so the same text is kept here.
+    // The image is bounded and read once, off the async runtime.
     let source = request.source.clone();
     let bytes = knovum_foundation::blocking::run(move || {
+        let meta = std::fs::metadata(&source).map_err(|error| {
+            AppError::invalid(
+                genai::Error::Internal(format!(
+                    "Failed to inspect file '{}': {}",
+                    source.display(),
+                    error
+                ))
+                .to_string(),
+            )
+        })?;
+        if meta.len() > MAX_VISION_IMAGE_BYTES {
+            return Err(AppError::invalid(format!(
+                "Vision image exceeds maximum size of {} bytes",
+                MAX_VISION_IMAGE_BYTES
+            )));
+        }
         std::fs::read(&source).map_err(|error| {
             AppError::invalid(
                 genai::Error::Internal(format!(
@@ -54,8 +71,10 @@ pub async fn analyze_image(
         .and_then(|n| n.to_str())
         .map(String::from);
     // With user-configured object storage the provider fetches the image by
-    // URL; without it the pixels travel inline as the file was read.
-    let image = if crate::host::media_host_available().await {
+    // URL; LocalOnly privacy tier forbids public media uploads and keeps pixels inline.
+    let image = if request.target.privacy_tier != PrivacyTier::LocalOnly
+        && crate::host::media_host_available().await
+    {
         let url = crate::host::upload_public_media(bytes, &content_type).await?;
         Binary::from_url(content_type, url, name)
     } else {
@@ -75,17 +94,17 @@ pub async fn analyze_image(
         .with_system(request.system_prompt.trim());
     let mut options = ChatOptions::default();
     options = options.with_temperature(ctx.temperature);
-    if matches!(
-        request.target.provider(),
-        "openai"
-            | "openai-compatible"
-            | "deepseek"
-            | "groq"
-            | "openrouter"
-            | "siliconflow"
-            | "zhipu"
-            | "moonshot"
-    ) {
+    let expects_json = request.system_prompt.to_ascii_lowercase().contains("json")
+        || request.instruction.to_ascii_lowercase().contains("json");
+    if expects_json
+        && matches!(
+            crate::registry::chat_protocol(request.target.provider()),
+            Some(
+                crate::contracts::ChatModelProtocol::OpenAiChat
+                    | crate::contracts::ChatModelProtocol::OpenAiResponses
+            )
+        )
+    {
         options = options.with_response_format(ChatResponseFormat::JsonMode);
     }
     if let Some(max) = request.max_tokens {

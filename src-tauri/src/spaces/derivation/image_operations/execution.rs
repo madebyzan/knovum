@@ -71,7 +71,7 @@ pub(crate) async fn derive_for_action(
                     knovum_ai::contracts::TaskExecutionTarget::Agent { runtime_kind } => {
                         agent::execute(
                             &app,
-                            *runtime_kind,
+                            runtime_kind.clone(),
                             &request.operation,
                             &source,
                             &request.id,

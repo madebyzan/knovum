@@ -119,7 +119,7 @@ impl TaskExecutionTarget {
                 model: target.model.clone(),
             },
             Self::Agent { runtime_kind } => ExecutionSource::Agent {
-                runtime_kind: *runtime_kind,
+                runtime_kind: runtime_kind.clone(),
             },
         }
     }

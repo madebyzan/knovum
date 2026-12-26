@@ -65,7 +65,10 @@ async fn transport_errors_keep_the_origin_and_drop_the_path_and_query() {
         let server = TcpListener::bind("127.0.0.1:0").expect("local port");
         server.local_addr().expect("local address")
     };
-    let error = reqwest::Client::new()
+    let error = reqwest::Client::builder()
+        .no_proxy()
+        .build()
+        .expect("direct test client")
         .get(format!(
             "http://{address}/files/retrieve?file_id=7&q-signature=not-a-credential"
         ))

@@ -128,7 +128,7 @@ async fn prepare_delivery(
             let (paths, files) =
                 source_inputs::write_png_files(&rendered, directory, "video-reference").await?;
             Ok(Delivery::Agent {
-                runtime_kind: *runtime_kind,
+                runtime_kind: runtime_kind.clone(),
                 task: task_from_selection(mode, paths)?,
                 _files: files,
             })

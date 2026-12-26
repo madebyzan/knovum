@@ -78,7 +78,7 @@ impl VideoGenerationCapability for GeminiVideoAdapter {
 
             Ok(VideoGenerationSubmission {
                 operation_id: interaction_id,
-                provider: "gemini".to_string(),
+                provider: ctx.provider.clone(),
                 model: ctx.model.clone(),
             })
         })

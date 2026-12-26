@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { BookOpen, Bot, Image, Languages, PenLine, ScanSearch, Video } from "@lucide/vue";
+import { Bot, Image, Languages, PenLine, ScanSearch, Video } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { availableExecutionTargets } from "../../../../../foundation/ai/ai-execution";
+import { availableExecutionTargets, type RoutingSlotKey } from "../../../../../foundation/ai/ai-execution";
+import { formatTargetKey } from "../../../../../foundation/ai/target-key";
 import { useExecutionCatalogQuery } from "../../../../../foundation/ai/use-execution-catalog-query";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { AiRoutingDefaults } from "../../../../../shared/contracts/generated/ai/AiRoutingDefaults";
@@ -17,25 +18,27 @@ import PreferenceField from "../../../presentation/PreferenceField.vue";
 
 const props = defineProps<{
   defaults: AiRoutingDefaults;
-  connections: AiConnectionSettings[];
-  desktopAgents: ExternalAgentSettings[];
+  connections: readonly AiConnectionSettings[];
+  desktopAgents: readonly ExternalAgentSettings[];
 }>();
 const emit = defineEmits<{
   requestModelCreation: [purpose: RoutingPurpose];
-  updateRoute: [key: keyof AiRoutingDefaults, target: TaskTarget | null];
+  updateRoute: [key: RoutingSlotKey, target: TaskTarget | null];
 }>();
 const { t } = useI18n();
 const UNASSIGNED = "__unassigned__";
 const catalog = useExecutionCatalogQuery({ detectInstallations: false });
+
+/** Six explicit capability slots (local embedding stays dedicated and is never routed here). */
 const ROUTE_DEFINITIONS = [
-  ["defaultTarget", undefined, Bot],
+  ["agent", "agent", Bot],
   ["writing", "writing", PenLine],
-  ["agent", "agent", BookOpen],
-  ["visualUnderstanding", "visual-understanding", ScanSearch],
   ["translation", "translation", Languages],
+  ["visualUnderstanding", "visual-understanding", ScanSearch],
   ["imageGeneration", "image-generation", Image],
   ["videoGeneration", "video-generation", Video],
 ] as const;
+
 const routeRows = computed(() =>
   ROUTE_DEFINITIONS.map(([key, purpose, icon]) => ({
     key,
@@ -43,7 +46,10 @@ const routeRows = computed(() =>
     icon,
     label: t(`settings.routing.routes.${key}.label`),
     description: t(`settings.routing.routes.${key}.description`),
-    options: availableExecutionTargets(props, purpose).map(({ value, label, target }) => ({
+    options: availableExecutionTargets(
+      { connections: [...props.connections], desktopAgents: [...props.desktopAgents] },
+      purpose,
+    ).map(({ value, label, target }) => ({
       value,
       target,
       label:
@@ -51,24 +57,31 @@ const routeRows = computed(() =>
           ? (catalog.data.value?.agents.find(({ kind }) => kind === target.runtimeKind)?.displayName ?? label)
           : label,
       description:
-        target.type === "agent" ? t("settings.agents.title") : t("settings.ai.connections.provider"),
+        target.type === "agent"
+          ? purpose === "image-generation" || purpose === "video-generation"
+            ? t("settings.routing.externalDeliverable")
+            : t("settings.routing.subscriptionAgent")
+          : t("settings.routing.apiModel"),
     })),
   })),
 );
+
 const routeGroups = computed(() => [
-  {
-    id: "settings-ai-default-route",
-    title: t("settings.routing.defaults.title"),
-    rows: routeRows.value.slice(0, 1),
-  },
   {
     id: "settings-ai-routing",
     title: t("settings.routing.capabilities.title"),
     description: t("settings.routing.capabilities.description"),
-    rows: routeRows.value.slice(1),
+    rows: routeRows.value.slice(0, 4),
+  },
+  {
+    id: "settings-ai-media-routing",
+    title: t("settings.routing.media.title"),
+    description: t("settings.routing.media.description"),
+    rows: routeRows.value.slice(4),
   },
 ]);
-function update(key: keyof AiRoutingDefaults, value: string) {
+
+function update(key: RoutingSlotKey, value: string) {
   if (value === UNASSIGNED) {
     emit("updateRoute", key, null);
     return;
@@ -78,8 +91,9 @@ function update(key: keyof AiRoutingDefaults, value: string) {
   if (!option) throw new Error("AI routing target is unavailable");
   emit("updateRoute", key, { ...option.target });
 }
-function serializeTarget(target: AiRoutingDefaults[keyof AiRoutingDefaults]) {
-  return target ? JSON.stringify(target) : UNASSIGNED;
+
+function serializeTarget(target: AiRoutingDefaults[RoutingSlotKey]) {
+  return target ? formatTargetKey(target) : UNASSIGNED;
 }
 </script>
 
@@ -104,24 +118,11 @@ function serializeTarget(target: AiRoutingDefaults[keyof AiRoutingDefaults]) {
           v-if="row.options.length"
           :model-value="serializeTarget(defaults[row.key])"
           :label="row.label"
-          :options="[
-            {
-              value: UNASSIGNED,
-              label: t(
-                row.key === 'defaultTarget' ? 'settings.routing.unselected' : 'settings.routing.unassigned',
-              ),
-            },
-            ...row.options,
-          ]"
-          class="w-52"
+          :options="[{ value: UNASSIGNED, label: t('settings.routing.unassigned') }, ...row.options]"
+          class="w-56"
           @update:model-value="update(row.key, $event)"
         />
-        <UiButton
-          v-else
-          size="sm"
-          variant="ghost"
-          @click="emit('requestModelCreation', row.purpose ?? 'agent')"
-        >
+        <UiButton v-else size="sm" variant="ghost" @click="emit('requestModelCreation', row.purpose)">
           {{ t(connections.length ? "settings.routing.noCompatibleModel" : "settings.ai.connections.add") }}
         </UiButton>
       </PreferenceField>

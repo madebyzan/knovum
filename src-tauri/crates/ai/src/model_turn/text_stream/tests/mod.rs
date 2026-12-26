@@ -12,6 +12,7 @@ fn context() -> SecurityContext {
         endpoint: "https://unused.invalid".into(),
         api_key: None,
         temperature: 0.0,
+        privacy_tier: crate::contracts::PrivacyTier::Standard,
     }
 }
 fn chunk() -> genai::Result<ChatStreamEvent> {

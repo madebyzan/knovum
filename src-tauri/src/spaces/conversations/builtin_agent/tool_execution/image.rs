@@ -12,16 +12,14 @@ pub(super) async fn read_node(
     if action_id != "read-node" || node["kind"] != "image" {
         return Ok(Vec::new());
     }
-    if !target
-        .capabilities
-        .contains(&ExecutionCapability::VisionUnderstanding)
-    {
+    if !target.supports(ExecutionCapability::VisionUnderstanding) {
         return Ok(Vec::new());
     }
     let Some(revision) = node["assetRevision"].as_str() else {
         return Ok(Vec::new());
     };
     let asset = crate::spaces::assets::resolved_node_asset::resolve(app, node, revision).await?;
-    let image = super::super::context::image_input_from_file(&asset.path).await?;
+    let image =
+        super::super::context::image_input_from_file(&asset.path, target.privacy_tier).await?;
     Ok(vec![image])
 }

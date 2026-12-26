@@ -64,9 +64,15 @@ class Server:
                     self.lifetime.push_async_callback(close_execution_resources)
                     self._execution_cleanup_registered = True
 
-                self.execution = Execution(request, self.saver, self.peer)
-                observation = await self.execution.run()
-                if observation.state == AgentExecutionState.completed:
+                execution = Execution(request, self.saver, self.peer)
+                self.execution = execution
+                try:
+                    observation = await execution.run()
+                except BaseException:
+                    if self.execution is execution:
+                        self.execution = None
+                    raise
+                if observation.state == AgentExecutionState.completed and self.execution is execution:
                     self.execution = None
                 return observation
             case "agentRuntime.control":

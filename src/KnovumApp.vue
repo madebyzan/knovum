@@ -5,6 +5,7 @@ import { computed, nextTick, onScopeDispose, provide, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { toast, Toaster } from "vue-sonner";
 
+import AgentApprovalHost from "./app/AgentApprovalHost.vue";
 import ApplicationUpdates from "./app/ApplicationUpdates.vue";
 
 // oxlint-disable-next-line import/no-unassigned-import
@@ -77,6 +78,7 @@ watch(
       />
       <ApplicationUpdates />
       <DictationOverlay v-if="dictationSupported" />
+      <AgentApprovalHost />
       <LocalGatewayOAuthHost />
       <UiConfirmAction />
       <Toaster :theme="theme" position="bottom-right" :visible-toasts="4" close-button />

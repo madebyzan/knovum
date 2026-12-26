@@ -9,13 +9,14 @@ const connection: AiConnectionSettings = {
   name: "OpenAI",
   provider: "openai",
   baseUrl: "https://api.openai.com/v1",
+  enabled: true,
   models: [
     {
       id: "gpt",
       name: "GPT",
       model: "gpt-5",
-      capabilities: ["text-generation"],
-      builtinAgent: false,
+      kind: "chat",
+      traits: [],
     },
   ],
 };

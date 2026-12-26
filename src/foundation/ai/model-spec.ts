@@ -4,12 +4,13 @@ import { z } from "zod";
 
 import type { ImageModelSpec } from "../../shared/contracts/generated/ai/ImageModelSpec";
 import type { ModelSpec } from "../../shared/contracts/generated/ai/ModelSpec";
-import type { ProviderKind } from "../../shared/contracts/generated/ai/ProviderKind";
+import type { ProviderId } from "../../shared/contracts/generated/ai/ProviderId";
 import type { VideoModelSpec } from "../../shared/contracts/generated/ai/VideoModelSpec";
 import {
-  executionCapabilities,
+  chatModelTraits,
   imageAspectRatios,
   imageInputModes,
+  modelKinds,
   modelSpecProvenances,
   videoAspectRatios,
   videoInputModes,
@@ -37,26 +38,22 @@ const videoModelSpecSchema: z.ZodType<VideoModelSpec> = z
 
 const modelSpecSchema: z.ZodType<ModelSpec> = z
   .object({
-    capabilities: z.array(z.enum(executionCapabilities)),
+    kind: z.enum(modelKinds),
+    traits: z.array(z.enum(chatModelTraits)),
     image: imageModelSpecSchema.nullable(),
     video: videoModelSpecSchema.nullable(),
     provenance: z.enum(modelSpecProvenances),
   })
   .strict();
 
-/**
- * What one model accepts, as the Rust catalog publishes it. The catalog is
- * static for the life of the process, so a spec is asked for once per provider
- * and identifier and never goes stale.
- */
-async function describeModelSpec(provider: ProviderKind, model: string): Promise<ModelSpec> {
+export async function describeModelSpec(provider: ProviderId, model: string): Promise<ModelSpec> {
   return modelSpecSchema.parse(
     await invokeCommand<ModelSpec>("plugin:ai|get_model_spec", { provider, model }),
   );
 }
 
 export function modelSpecQueryOptions(
-  provider: MaybeRefOrGetter<ProviderKind | undefined>,
+  provider: MaybeRefOrGetter<ProviderId | undefined>,
   model: MaybeRefOrGetter<string | undefined>,
 ) {
   return queryOptions({

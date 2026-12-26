@@ -68,7 +68,7 @@ fn local_operations_reject_provider_and_agent_execution_targets() {
             model_id: "model".into(),
         },
         TaskTarget::Agent {
-            runtime_kind: ExternalAgentKind::QoderCli,
+            runtime_kind: ExternalAgentKind::from_static("qoder_cli"),
         },
     ] {
         let execution = ImageExecutionTarget::Remote { target };

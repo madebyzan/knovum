@@ -20,12 +20,13 @@ export function finalizeAiConnectionDraft(draft: AiConnectionSettings): AiConnec
     name: draft.name.trim(),
     provider: draft.provider,
     baseUrl: draft.baseUrl.trim(),
+    enabled: draft.enabled,
     models: draft.models.map((model) => ({
       id: model.id,
       name: model.name.trim(),
       model: model.model.trim(),
-      capabilities: [...model.capabilities],
-      builtinAgent: model.builtinAgent,
+      kind: model.kind,
+      traits: model.kind === "chat" ? [...model.traits] : [],
     })),
   };
 }

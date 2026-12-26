@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from typing import Any, cast
 from uuid import UUID
 
@@ -15,6 +16,8 @@ from knovum_agent_runtime.contracts.generated.models import (
     AgentModelPurpose,
 )
 from knovum_agent_runtime.control import ExecutionContext, checkpoint_root_namespace
+
+FAIL_MODEL_TIMEOUT_SECONDS = 2.0
 
 
 class ModelBudget(AsyncCallbackHandler):
@@ -54,8 +57,13 @@ class ModelBudget(AsyncCallbackHandler):
 
     async def on_llm_end(self, response: LLMResult, *, run_id: UUID, **kwargs: Any) -> None:
         context = cast(ExecutionContext, get_runtime().context)
-        message = cast(AIMessage, cast(ChatGeneration, response.generations[0][0]).message)
-        usage = message.usage_metadata
+        generation = response.generations[0][0] if response.generations and response.generations[0] else None
+        message = (
+            generation.message
+            if isinstance(generation, ChatGeneration) and isinstance(generation.message, AIMessage)
+            else None
+        )
+        usage = message.usage_metadata if message is not None else None
         request_id = str(run_id)
         await context.peer.request(
             "agentRuntime.completeModel",
@@ -64,18 +72,36 @@ class ModelBudget(AsyncCallbackHandler):
                 request_id=request_id,
                 input_tokens=usage["input_tokens"] if usage is not None else None,
                 output_tokens=usage["output_tokens"] if usage is not None else None,
-                message_id=message.id,
+                message_id=message.id if message is not None else None,
             ),
         )
-        namespace = context.admitted_requests.pop(request_id)
-        context.completed_requests.setdefault(namespace, []).append(request_id)
+        namespace = context.admitted_requests.pop(request_id, None)
+        if namespace is not None:
+            context.completed_requests.setdefault(namespace, []).append(request_id)
 
     async def on_llm_error(self, error: BaseException, *, run_id: UUID, **kwargs: Any) -> None:
         context = cast(ExecutionContext, get_runtime().context)
         request_id = str(run_id)
-        if request_id in context.admitted_requests:
-            await context.peer.request(
-                "agentRuntime.failModel",
-                AgentModelFailure(identity=context.identity, request_id=request_id),
+        if context.admitted_requests.pop(request_id, None) is None:
+            return
+        delivery = asyncio.create_task(
+            asyncio.wait_for(
+                context.peer.request(
+                    "agentRuntime.failModel",
+                    AgentModelFailure(identity=context.identity, request_id=request_id),
+                ),
+                timeout=FAIL_MODEL_TIMEOUT_SECONDS,
             )
-            context.admitted_requests.pop(request_id)
+        )
+        delivery.add_done_callback(lambda task: task.exception() if not task.cancelled() else None)
+        try:
+            await asyncio.shield(delivery)
+        except asyncio.CancelledError:
+            try:
+                await delivery
+            except (Exception, asyncio.CancelledError):
+                if not delivery.done():
+                    delivery.cancel()
+            raise
+        except Exception:
+            pass

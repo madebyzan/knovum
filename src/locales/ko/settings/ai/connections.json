@@ -18,5 +18,21 @@
   "connectOllama": "Ollama 연결 ({count})",
   "ollamaConnected": "로컬 Ollama에 연결했습니다 ({count}개 모델)",
   "endpointPreset": "엔드포인트 버전",
-  "customEndpoint": "기본 URL 선택 또는 입력"
+  "customEndpoint": "기본 URL 선택 또는 입력",
+  "planes": {
+    "cloud": "클라우드 제공자",
+    "local": "로컬 런타임"
+  },
+  "probe": {
+    "action": "연결 테스트",
+    "ok": "연결됨 · {ms} ms"
+  },
+  "syncCatalog": "카탈로그 동기화",
+  "syncCatalogDone": "카탈로그가 업데이트되었습니다 ({providers}개 공급자, {models}개 모델)",
+  "syncCatalogUpToDate": "카탈로그가 이미 최신 상태입니다",
+  "syncCatalogDisabled": "원격 카탈로그 동기화가 비활성화되어 있습니다.",
+  "catalogUnavailable": {
+    "title": "공급자 카탈로그가 아직 동기화되지 않았습니다",
+    "description": "카탈로그를 동기화하여 공급자를 살펴보고 새 연결을 추가하세요."
+  }
 }

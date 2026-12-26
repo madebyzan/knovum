@@ -12,3 +12,5 @@ pub const QUICK_CAPTURE_OPENED: &str = "knovum://quick-capture/opened";
 pub const QUICK_CAPTURE_NAVIGATE: &str = "knovum://quick-capture/navigate";
 pub const NOTIFICATION_NAVIGATE: &str = "knovum://notifications/navigate";
 pub const NOTIFICATION_ALERT: &str = "knovum://notifications/alert";
+pub const AGENT_APPROVAL_REQUESTED: &str = "knovum://ai/agent-approval-requested";
+pub const AGENT_APPROVAL_RESOLVED: &str = "knovum://ai/agent-approval-resolved";

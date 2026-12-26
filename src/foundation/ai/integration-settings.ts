@@ -14,14 +14,14 @@ import {
 
 const SETTINGS_FILE = "settings.json";
 const SETTING_KEYS = { aiModels: "ai.models" } as const;
-const SETTINGS_SCHEMA_VERSION = 1;
+export const AI_SETTINGS_SCHEMA_VERSION = 1;
 const settingsStore = createDesktopStore(SETTINGS_FILE, { autoSave: false });
 
 const serialize = pLimit(1);
 
 function decodeSetting<T>(raw: unknown, schema: z.ZodType<T>): T {
   return z
-    .object({ schemaVersion: z.literal(SETTINGS_SCHEMA_VERSION), value: schema })
+    .object({ schemaVersion: z.literal(AI_SETTINGS_SCHEMA_VERSION), value: schema })
     .strict()
     .parse(raw).value;
 }
@@ -37,7 +37,7 @@ async function readSetting<T>(key: string, schema: z.ZodType<T>, defaultValue: T
 }
 function persistSetting<T>(key: string, value: T): Promise<void> {
   return serialize(async () => {
-    await settingsStore.set(key, { schemaVersion: SETTINGS_SCHEMA_VERSION, value });
+    await settingsStore.set(key, { schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value });
     await settingsStore.save();
   }).catch((error) => {
     void logDesktopError(`Integration settings mutation failed: ${formatErrorDiagnostic(error)}`);

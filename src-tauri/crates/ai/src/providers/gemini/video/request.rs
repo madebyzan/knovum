@@ -36,10 +36,12 @@ pub fn submission_payload(model: &str, req: &VideoGenerationInput) -> AppResult<
         // model takes; asking the video API for one would be refused, so the
         // request is refused here instead of being sent as something else.
         VideoAspectRatio::Widescreen | VideoAspectRatio::Vertical => req.aspect_ratio.as_str(),
-        VideoAspectRatio::Square => {
+        VideoAspectRatio::Square
+        | VideoAspectRatio::Standard
+        | VideoAspectRatio::ClassicPortrait => {
             return Err(AppError::capability_not_supported(
                 model,
-                "generating a 1:1 video",
+                &format!("generating a {} video", req.aspect_ratio.as_str()),
             ))
         }
     };

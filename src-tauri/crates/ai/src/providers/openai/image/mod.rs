@@ -1,24 +1,19 @@
-//! The OpenAI-family image API: one synchronous `/images/generations` call, in
-//! the shape each vendor connected through it documents.
-//!
-//! The shared layer has already checked the mode, the frame and every picture's
-//! size against the model's catalogued spec, and already delivered the pictures
-//! in a form an adapter declared, so this module only names fields and reads the
-//! reply back.
+//! Standard OpenAI Images API adapter:
+//! - Text-to-image via `POST {endpoint}/images/generations` (JSON)
+//! - Reference-guided edits via `POST {endpoint}/images/edits` (`multipart/form-data`)
 
 use futures::future::BoxFuture;
+use reqwest::multipart::{Form, Part};
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
 use crate::{
-    contracts::{
-        GeneratedImage, ImageGenerationCapability, ImageGenerationInput, ImageInputMode, MediaForm,
-        ProviderKind,
-    },
-    providers::image_references::{self, ReferenceApi},
-    transport::{endpoint_with_suffix, http_client, response, SecurityContext},
+    contracts::{GeneratedImage, ImageGenerationCapability, ImageGenerationInput, MediaForm},
+    transport::{http_client, response, SecurityContext},
 };
-use knovum_foundation::app_error::{AppError, AppResult};
+use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
+
+use super::openai_endpoint;
 
 pub mod request;
 
@@ -28,8 +23,6 @@ pub struct OpenAiImageAdapter;
 struct ImageResponse {
     #[serde(default)]
     data: Vec<GeneratedImageSource>,
-    #[serde(default)]
-    images: Vec<GeneratedImageSource>,
 }
 
 #[derive(Deserialize)]
@@ -40,107 +33,59 @@ struct GeneratedImageSource {
 }
 
 impl ImageGenerationCapability for OpenAiImageAdapter {
-    /// Grok, Doubao and SiliconFlow read a reference as an https URL or a
-    /// `data:` URI, so a configured object storage keeps the body short.
-    ///
-    /// OpenAI proper, which shares this adapter, is not one of them: its Images
-    /// API takes a picture only as multipart bytes, never as a URL, and Knovum
-    /// does not send multipart - a decision the catalog states by listing every
-    /// OpenAI model as prompt-only, and which `ReferenceApi::for_provider`
-    /// repeats at the request itself. The list here is what the other vendors of
-    /// this adapter need, not a claim that OpenAI reads a URL.
     fn reference_forms(&self) -> &'static [MediaForm] {
-        &[MediaForm::PublicUrl, MediaForm::InlineBase64]
+        &[MediaForm::InlineBase64]
     }
 
     fn generate<'a>(
         &'a self,
         ctx: &'a SecurityContext,
         req: &'a ImageGenerationInput,
-        cancellation: &'a CancellationToken,
+        _cancellation: &'a CancellationToken,
     ) -> BoxFuture<'a, AppResult<GeneratedImage>> {
         Box::pin(async move {
-            // An edit is the same prompt with a picture attached, and where that
-            // picture's field lives is each vendor's own naming. A provider on
-            // this adapter without such a shape has none to be sent to.
-            if !req.references.is_empty() {
-                let api = ProviderKind::parse(&ctx.provider)
-                    .and_then(ReferenceApi::for_provider)
-                    .ok_or_else(|| {
-                        AppError::capability_not_supported(
-                            &ctx.model,
-                            ImageInputMode::of(req.references.len()).label(),
-                        )
-                    })?;
-                let bytes = image_references::generate_from_reference(
-                    api,
-                    ctx,
-                    &req.references,
-                    req.aspect_ratio,
-                    &req.prompt,
-                    cancellation,
-                )
-                .await
-                .map_err(|error| {
-                    AppError::new(
-                        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
-                        error,
-                    )
-                })?;
-                return Ok(GeneratedImage {
-                    bytes,
-                    provider: ctx.provider.clone(),
-                    model: ctx.model.clone(),
-                    revised_prompt: None,
-                });
-            }
-
             let api_key = ctx.require_api_key()?;
-            let body = request::generation_payload(&ctx.provider, &ctx.model, req)?;
-            let url = format!(
-                "{}/images/generations",
-                image_endpoint(&ctx.provider, &ctx.endpoint)
-            );
-            let response = http_client()
-                .post(url)
-                .bearer_auth(api_key)
-                .json(&body)
-                .send()
-                .await
-                .map_err(|error| {
-                    AppError::new(
-                        knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
-                        error.to_string(),
-                    )
-                })?;
-            if !response.status().is_success() {
+            let endpoint = openai_endpoint(&ctx.endpoint);
+            let http_response = if req.references.is_empty() {
+                let body = request::generation_payload(&ctx.model, req)?;
+                http_client()
+                    .post(format!("{endpoint}/images/generations"))
+                    .bearer_auth(api_key)
+                    .json(&body)
+                    .send()
+                    .await
+            } else {
+                let form = build_edit_form(&ctx.model, req)?;
+                http_client()
+                    .post(format!("{endpoint}/images/edits"))
+                    .bearer_auth(api_key)
+                    .multipart(form)
+                    .send()
+                    .await
+            }
+            .map_err(response::provider_error)?;
+
+            if !http_response.status().is_success() {
                 return Err(AppError::new(
-                    knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
-                    response::read_text(response).await?,
+                    AppErrorCode::ProviderRequestFailed,
+                    response::read_text(http_response).await?,
                 ));
             }
 
             let body: ImageResponse =
-                response::read_json(response, response::MAX_IMAGE_JSON_BYTES).await?;
-            let item = body
-                .data
-                .into_iter()
-                .chain(body.images)
-                .next()
-                .ok_or_else(|| {
-                    AppError::new(
-                        knovum_foundation::app_error::AppErrorCode::EmptyResponse,
-                        "AI image provider returned no image",
-                    )
-                })?;
-            // GPT image models always answer base64; the vendors that answer a
-            // URL are fetched before the short-lived link expires.
+                response::read_json(http_response, response::MAX_IMAGE_JSON_BYTES).await?;
+            let item = body.data.into_iter().next().ok_or_else(|| {
+                AppError::new(
+                    AppErrorCode::EmptyResponse,
+                    "AI image provider returned no image",
+                )
+            })?;
             let bytes = match (item.b64_json, item.url) {
                 (Some(encoded), _) => response::decode_image(&encoded)?,
                 (None, Some(image_url)) => response::download_image(&image_url).await?,
                 (None, None) => {
                     return Err(AppError::new(
-                        knovum_foundation::app_error::AppErrorCode::InvalidResponse,
+                        AppErrorCode::InvalidResponse,
                         "Image response contained neither b64_json nor url",
                     ));
                 }
@@ -156,28 +101,29 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
     }
 }
 
-fn image_endpoint(provider: &str, raw: &str) -> String {
-    let trimmed = raw.trim().trim_end_matches('/');
-    match provider {
-        "zhipu" => endpoint_with_suffix(trimmed, "/api/paas/v4"),
-        "doubao" => endpoint_with_suffix(trimmed, "/api/v3"),
-        _ => {
-            if has_version_segment(trimmed) {
-                trimmed.to_string()
-            } else {
-                format!("{trimmed}/v1")
-            }
-        }
+fn build_edit_form(model: &str, req: &ImageGenerationInput) -> AppResult<Form> {
+    let mut form = Form::new()
+        .text("model", model.to_owned())
+        .text("prompt", req.prompt.clone());
+    if let Some(ratio) = req.aspect_ratio {
+        let (width, height) = request::size_for_aspect_ratio(ratio);
+        form = form.text("size", format!("{width}x{height}"));
     }
-}
-
-/// Bases such as Baidu's `/v2` already carry their API version; appending `/v1`
-/// there would address a nonexistent endpoint.
-fn has_version_segment(base: &str) -> bool {
-    match base.rsplit_once('/') {
-        Some((_, last)) => {
-            last.len() > 1 && last.starts_with('v') && last[1..].chars().all(|c| c.is_ascii_digit())
-        }
-        None => false,
+    let field_name = if req.references.len() == 1 {
+        "image"
+    } else {
+        "image[]"
+    };
+    for (index, reference) in req.references.iter().enumerate() {
+        let payload = reference.base64_payload().ok_or_else(|| {
+            AppError::invalid("OpenAI image edit requires inline base64 PNG references")
+        })?;
+        let png_bytes = response::decode_image(payload)?;
+        let part = Part::bytes(png_bytes)
+            .file_name(format!("reference-{index}.png"))
+            .mime_str("image/png")
+            .map_err(|error| AppError::invalid(error.to_string()))?;
+        form = form.part(field_name, part);
     }
+    Ok(form)
 }

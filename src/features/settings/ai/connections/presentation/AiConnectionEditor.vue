@@ -8,12 +8,12 @@ import {
 } from "../../../../../foundation/ai/schema/models";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
-import type { ProviderKind } from "../../../../../shared/contracts/generated/ai/ProviderKind";
+import type { ProviderId } from "../../../../../shared/contracts/generated/ai/ProviderId";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiDialog from "../../../../../shared/ui/UiDialog.vue";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
-import { requireProvider } from "../../providers";
+import { resolveProviderDescriptor } from "../../providers";
 import {
   createAiConnectionDraft,
   finalizeAiConnectionDraft,
@@ -34,7 +34,7 @@ const props = defineProps<{
 const emit = defineEmits<{ save: [submission: AiConnectionSubmission]; dirty: [value: boolean] }>();
 const { t } = useI18n();
 const firstProvider = props.connection
-  ? requireProvider(props.providers, props.connection.provider)
+  ? resolveProviderDescriptor(props.providers, props.connection.provider)
   : props.providers[0]!;
 const draft = reactive<AiConnectionSettings>(
   props.connection
@@ -44,12 +44,13 @@ const draft = reactive<AiConnectionSettings>(
         name: firstProvider.displayName,
         provider: firstProvider.id,
         baseUrl: firstProvider.defaultBaseUrl,
+        enabled: true,
         models: [],
       },
 );
 const attempted = shallowRef(false);
 const secret = shallowRef<AiConnectionSecretChange>();
-const provider = computed(() => requireProvider(props.providers, draft.provider));
+const provider = computed(() => resolveProviderDescriptor(props.providers, draft.provider));
 const options = computed(() => providerOptions(props.providers));
 const validUrl = computed(() => aiConnectionBaseUrlSchema.safeParse(draft.baseUrl).success);
 const valid = computed(() => aiConnectionSettingsSchema.safeParse(draft).success && validUrl.value);
@@ -66,11 +67,11 @@ const changed = computed(
 );
 watch(changed, (value) => emit("dirty", value), { immediate: true });
 
-function selectProvider(providerKind: ProviderKind) {
+function selectProvider(providerId: ProviderId) {
   const previous = provider.value;
-  const next = requireProvider(props.providers, providerKind);
+  const next = resolveProviderDescriptor(props.providers, providerId);
   if (draft.name === previous.displayName) draft.name = next.displayName;
-  draft.provider = providerKind;
+  draft.provider = providerId;
   draft.baseUrl = next.defaultBaseUrl;
 }
 
@@ -126,6 +127,7 @@ function save() {
           }}</span>
         </label>
         <AiConnectionCredentialField
+          v-if="!provider.isLocal"
           v-model="secret"
           :connection-id="draft.id"
           :existing="Boolean(props.connection)"
