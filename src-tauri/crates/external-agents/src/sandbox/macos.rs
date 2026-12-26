@@ -41,6 +41,7 @@ pub(super) fn wrap_command(
     for (key, value) in env {
         wrapped_args.push(format!("{key}={value}"));
     }
+    wrapped_args.push("--".to_owned());
     wrapped_args.push(executable.to_string_lossy().into_owned());
     wrapped_args.extend(args.iter().cloned());
     Ok((PathBuf::from(SANDBOX_EXEC), wrapped_args))
@@ -50,18 +51,28 @@ pub(super) fn wrap_command(
 /// local SQLite Vault while permitting read-only access to `workspace/ro` and writes to `workspace/stage`.
 pub(super) fn seatbelt_profile(home: &str, workspace: &Path) -> String {
     let mut rules = String::from("(version 1)\n(allow default)\n");
+    let home = home.trim_end_matches('/');
     if !home.is_empty() {
-        for sensitive in [
+        for sensitive_dir in [
             ".ssh",
             ".gnupg",
             ".aws",
             ".kube",
+            ".config/gh",
+            ".docker",
             "Library/Keychains",
+            "Library/Cookies",
             "Library/Application Support/com.zand.knovum",
         ] {
-            let escaped = escape_sb(&format!("{home}/{sensitive}"));
+            let escaped = escape_sb(&format!("{home}/{sensitive_dir}"));
             rules.push_str(&format!(
                 "(deny file-read* file-write* (subpath \"{escaped}\"))\n"
+            ));
+        }
+        for sensitive_file in [".netrc", ".npmrc"] {
+            let escaped = escape_sb(&format!("{home}/{sensitive_file}"));
+            rules.push_str(&format!(
+                "(deny file-read* file-write* (literal \"{escaped}\"))\n"
             ));
         }
     }

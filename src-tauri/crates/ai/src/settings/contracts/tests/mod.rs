@@ -56,7 +56,10 @@ fn absent_slot_preferences_stay_unassigned() {
     let envelope: Envelope<AiSettings> = serde_json::from_value(raw).unwrap();
     validation::validate(&envelope.value).unwrap();
     assert_eq!(envelope.value.defaults.target(RoutingPurpose::Agent), None);
-    assert_eq!(envelope.value.defaults.target(RoutingPurpose::Writing), None);
+    assert_eq!(
+        envelope.value.defaults.target(RoutingPurpose::Writing),
+        None
+    );
 }
 
 #[test]

@@ -18,7 +18,14 @@ async function refresh() {
   if (refreshing.value) return;
   refreshing.value = true;
   try {
-    await syncRemoteRegistry().catch(() => undefined);
+    try {
+      const outcome = await syncRemoteRegistry();
+      if (outcome.status === "failed") {
+        toast.error(outcome.error ?? t("settings.general.saveFailed"));
+      }
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
     await catalog.refetchDescriptors();
     const installationRefresh = await catalog.refreshInstallations();
     if (installationRefresh.error) toast.error(getErrorMessage(installationRefresh.error));

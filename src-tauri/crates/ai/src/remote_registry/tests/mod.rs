@@ -181,7 +181,8 @@ fn enforces_min_app_version_and_skips_unrecognized_future_protocols_per_entry() 
     payload["sha256"] = json!(compute_content_digest(&payload).expect("digest"));
     let updated = serde_json::to_vec(&payload).unwrap();
 
-    let verified = parse_and_verify(&updated, None).expect("future entry should not brick snapshot");
+    let verified =
+        parse_and_verify(&updated, None).expect("future entry should not brick snapshot");
     assert_eq!(verified.providers.len(), 1);
     assert_eq!(verified.providers[0].id, "fireworks-test");
 }

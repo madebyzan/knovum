@@ -79,9 +79,14 @@ async fn workspace_auto_approves_in_workspace_edit_and_prompts_for_execute() {
         assert_eq!(req.tool_kind, "execute");
         Box::pin(async { AgentApprovalDecision::AllowOnce })
     }));
-    let approved_resp = authorize(&exec_req, workspace, &interactive, &CancellationToken::new())
-        .await
-        .unwrap();
+    let approved_resp = authorize(
+        &exec_req,
+        workspace,
+        &interactive,
+        &CancellationToken::new(),
+    )
+    .await
+    .unwrap();
     assert!(matches!(
         approved_resp.outcome,
         RequestPermissionOutcome::Selected(sel) if sel.option_id.to_string() == "once"

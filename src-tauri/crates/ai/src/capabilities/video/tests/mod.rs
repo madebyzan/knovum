@@ -1,8 +1,6 @@
 use super::{model_spec, validate, VideoGenerationRequest};
 use crate::contracts::ModelExecutionTarget;
-use crate::contracts::{
-    ImageReference, VideoAspectRatio, VideoInputMode, VideoTaskInput,
-};
+use crate::contracts::{ImageReference, VideoAspectRatio, VideoInputMode, VideoTaskInput};
 use crate::models::spec::{VideoDuration, VideoModelSpec};
 
 #[test]

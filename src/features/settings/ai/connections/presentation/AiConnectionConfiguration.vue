@@ -14,8 +14,8 @@ import { useI18n } from "vue-i18n";
 import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { ExternalAgentSettings } from "../../../../../shared/contracts/generated/ai/ExternalAgentSettings";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
-import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import UiSpinner from "../../../../../shared/ui/UiSpinner.vue";
@@ -27,12 +27,13 @@ import AiProviderLogo from "./AiProviderLogo.vue";
 const props = defineProps<{
   connection: AiConnectionSettings;
   allConnections: readonly AiConnectionSettings[];
+  desktopAgents?: readonly ExternalAgentSettings[] | undefined;
   provider: ProviderDescriptor;
   providers: readonly ProviderDescriptor[];
   expanded: boolean;
   busy: boolean;
   defaults: AiModelSettings["defaults"];
-  createModelRequest?: { purpose: RoutingPurpose } | undefined;
+  credentialRevision?: number | undefined;
 }>();
 const emit = defineEmits<{
   toggleExpand: [];
@@ -47,7 +48,13 @@ const probeReceipt = shallowRef<ConnectionProbeReceipt>();
 const probeError = shallowRef<string>();
 
 watch(
-  () => props.connection.id,
+  () => [
+    props.connection.id,
+    props.connection.baseUrl,
+    props.connection.provider,
+    props.connection.enabled,
+    props.credentialRevision,
+  ],
   () => {
     probeReceipt.value = undefined;
     probeError.value = undefined;
@@ -75,7 +82,7 @@ async function testConnection() {
       role="button"
       tabindex="0"
       :aria-expanded="expanded"
-      class="flex cursor-pointer items-center justify-between gap-4 px-4 py-3 transition-colors duration-100 ease-standard hover:bg-surface-control-hover/40 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-stroke-focus"
+      class="focus-visible:outline-inset flex cursor-pointer items-center justify-between gap-4 px-4 py-3 transition-colors duration-100 ease-standard hover:bg-surface-control-hover/40 focus-visible:outline-2 focus-visible:outline-stroke-focus"
       @click="emit('toggleExpand')"
       @keydown.enter.prevent="emit('toggleExpand')"
       @keydown.space.prevent="emit('toggleExpand')"
@@ -120,10 +127,7 @@ async function testConnection() {
       </div>
     </div>
 
-    <div
-      v-if="expanded"
-      class="min-w-0 border-t border-stroke-divider bg-surface-panel/45 pr-4 pl-10"
-    >
+    <div v-if="expanded" class="min-w-0 border-t border-stroke-divider bg-surface-panel/45 pr-4 pl-10">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stroke-divider/70 py-2.5">
         <div class="min-w-0 flex-1 space-y-1">
           <p class="truncate font-mono text-caption text-fg-secondary" :title="connection.baseUrl">
@@ -177,9 +181,9 @@ async function testConnection() {
       <AiConnectionModels
         :connection="connection"
         :all-connections="allConnections"
+        :desktop-agents="desktopAgents"
         :providers="providers"
         :defaults="defaults"
-        :create-request="createModelRequest"
       />
     </div>
   </div>

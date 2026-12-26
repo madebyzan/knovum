@@ -61,5 +61,7 @@
     "tools": "ツール",
     "vision": "視覚",
     "reasoning": "推論"
-  }
+  },
+  "syncTruncated": "先頭 {limit} 件のモデルを同期しました（残り {count} 件は省略）。",
+  "syncSkipped": "このエンドポイントで非対応のモデル {count} 件をスキップしました。"
 }

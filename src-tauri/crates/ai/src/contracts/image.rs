@@ -32,19 +32,28 @@ pub enum ImageAspectRatio {
     Landscape,
     #[serde(rename = "2:3")]
     Portrait,
+    #[serde(rename = "4:3")]
+    Standard,
+    #[serde(rename = "3:4")]
+    ClassicPortrait,
     #[serde(rename = "16:9")]
     Widescreen,
     #[serde(rename = "9:16")]
     Vertical,
+    #[serde(rename = "21:9")]
+    Ultrawide,
 }
 
 impl ImageAspectRatio {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 8] = [
         Self::Square,
         Self::Landscape,
         Self::Portrait,
+        Self::Standard,
+        Self::ClassicPortrait,
         Self::Widescreen,
         Self::Vertical,
+        Self::Ultrawide,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -52,8 +61,11 @@ impl ImageAspectRatio {
             Self::Square => "1:1",
             Self::Landscape => "3:2",
             Self::Portrait => "2:3",
+            Self::Standard => "4:3",
+            Self::ClassicPortrait => "3:4",
             Self::Widescreen => "16:9",
             Self::Vertical => "9:16",
+            Self::Ultrawide => "21:9",
         }
     }
 }

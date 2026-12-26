@@ -29,5 +29,10 @@
   },
   "syncCatalog": "Synchroniser le catalogue",
   "syncCatalogDone": "Catalogue mis à jour ({providers} fournisseurs, {models} modèles)",
-  "syncCatalogUpToDate": "Le catalogue est déjà à jour"
+  "syncCatalogUpToDate": "Le catalogue est déjà à jour",
+  "syncCatalogDisabled": "La synchronisation du catalogue distant est désactivée.",
+  "catalogUnavailable": {
+    "title": "Le catalogue des fournisseurs n’est pas encore synchronisé",
+    "description": "Synchronisez le catalogue pour parcourir les fournisseurs et ajouter des connexions."
+  }
 }

@@ -61,5 +61,7 @@
     "tools": "Tools",
     "vision": "Vision",
     "reasoning": "Reasoning"
-  }
+  },
+  "syncTruncated": "Die ersten {limit} Modelle wurden synchronisiert; {count} weitere wurden ausgelassen.",
+  "syncSkipped": "{count} nicht unterstütztes Modell dieses Endpunkts übersprungen. | {count} nicht unterstützte Modelle dieses Endpunkts übersprungen."
 }

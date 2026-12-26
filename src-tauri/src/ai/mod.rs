@@ -66,6 +66,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
             knovum_ai::configure_host(AiHostHooks {
                 secrets: HostSecretStore::shared(),
                 media_host: Arc::new(HostPublicMedia),
+                approval_handler: Some(approvals::handler(app.clone())),
             });
             app.manage(AiRuntime::new(
                 OwnedTauriAppPaths::shared(app),

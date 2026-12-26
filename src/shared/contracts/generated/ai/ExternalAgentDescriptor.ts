@@ -2,4 +2,4 @@
 import type { ExternalAgentHelp } from "./ExternalAgentHelp";
 import type { ExternalAgentKind } from "./ExternalAgentKind";
 
-export type ExternalAgentDescriptor = { kind: ExternalAgentKind, displayName: string, executableNames: Array<string>, help: ExternalAgentHelp, };
+export type ExternalAgentDescriptor = { kind: ExternalAgentKind, displayName: string, logoUrl: string | null, logoMonochrome: boolean, executableNames: Array<string>, help: ExternalAgentHelp, };

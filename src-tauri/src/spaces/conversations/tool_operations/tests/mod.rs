@@ -219,11 +219,7 @@ fn builtin_agent_approval_mode_governs_tool_auto_approval() {
         None
     );
     assert_eq!(
-        super::operation::initial_approval(
-            AgentApprovalMode::ReadOnly,
-            McpToolPolicy::Allow,
-            true
-        ),
+        super::operation::initial_approval(AgentApprovalMode::ReadOnly, McpToolPolicy::Allow, true),
         Some("allow")
     );
 }

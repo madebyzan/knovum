@@ -14,12 +14,17 @@ pub(super) enum AcpLaunch {
     NodeAdapter {
         package: String,
         executable_env_var: Option<String>,
+        arguments: Vec<String>,
+        env: Vec<(String, String)>,
     },
     Executable {
         arguments: Vec<String>,
         env: Vec<(String, String)>,
     },
-    Server,
+    Server {
+        arguments: Vec<String>,
+        env: Vec<(String, String)>,
+    },
 }
 
 #[derive(Clone, Debug, Default)]
@@ -46,7 +51,16 @@ fn is_safe_executable_name(name: &str) -> bool {
         && name.len() <= 64
         && name
             .bytes()
+            .next()
+            .is_some_and(|b| b.is_ascii_alphanumeric())
+        && name
+            .bytes()
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'))
+}
+
+fn is_valid_https_url(raw: &str) -> bool {
+    url::Url::parse(raw)
+        .is_ok_and(|parsed| parsed.scheme() == "https" && parsed.host_str().is_some())
 }
 
 fn is_safe_launch_env_key(key: &str) -> bool {
@@ -84,8 +98,8 @@ fn validate_agent(spec: RemoteAgentSpec) -> Option<ResolvedAgent> {
             .executable_names
             .iter()
             .all(|name| is_safe_executable_name(name))
-        || !spec.documentation_url.starts_with("https://")
-        || !spec.setup_url.starts_with("https://")
+        || !is_valid_https_url(&spec.documentation_url)
+        || !is_valid_https_url(&spec.setup_url)
     {
         return None;
     }
@@ -96,6 +110,7 @@ fn validate_agent(spec: RemoteAgentSpec) -> Option<ResolvedAgent> {
     {
         return None;
     }
+    let env: Vec<(String, String)> = spec.launch_env.into_iter().collect();
     let launch = match spec.connection_kind {
         ExternalAgentConnectionKind::NodeAdapter => {
             let package = spec.npm_adapter_package?;
@@ -110,18 +125,29 @@ fn validate_agent(spec: RemoteAgentSpec) -> Option<ResolvedAgent> {
             AcpLaunch::NodeAdapter {
                 package,
                 executable_env_var: spec.adapter_executable_env_var,
+                arguments: spec.launch_args,
+                env,
             }
         }
         ExternalAgentConnectionKind::ExecutableCli => AcpLaunch::Executable {
             arguments: spec.launch_args,
-            env: spec.launch_env.into_iter().collect(),
+            env,
         },
-        ExternalAgentConnectionKind::StandaloneServer => AcpLaunch::Server,
+        ExternalAgentConnectionKind::StandaloneServer => AcpLaunch::Server {
+            arguments: spec.launch_args,
+            env,
+        },
     };
+    let logo_url = spec
+        .logo_url
+        .map(|raw| raw.trim().to_owned())
+        .filter(|raw| is_valid_https_url(raw));
     Some(ResolvedAgent {
         descriptor: ExternalAgentDescriptor {
             kind: ExternalAgentKind::from(spec.id.as_str()),
             display_name: spec.display_name,
+            logo_url,
+            logo_monochrome: spec.logo_monochrome,
             executable_names: spec.executable_names,
             help: ExternalAgentHelp {
                 connection: spec.connection_kind,

@@ -85,19 +85,55 @@ fn export_tauri_events(core_output: &Path) -> Result<(), String> {
     use crate::foundation::tauri_events as ev;
     const EVENTS: &[(&str, &str, &str)] = &[
         ("commandsRun", ev::COMMANDS_RUN, "string"),
-        ("enrichmentUpdated", ev::ENRICHMENT_UPDATED, "EnrichmentJobUpdate"),
+        (
+            "enrichmentUpdated",
+            ev::ENRICHMENT_UPDATED,
+            "EnrichmentJobUpdate",
+        ),
         ("enrichmentFailed", ev::ENRICHMENT_FAILED, "string"),
         ("dictationState", ev::DICTATION_STATE, "DictationSnapshot"),
         ("appExitRequested", ev::APP_EXIT_REQUESTED, "AppExitRequest"),
         ("updaterState", ev::UPDATER_STATE, "UpdateSnapshot"),
-        ("spacesExternalChanged", ev::SPACES_EXTERNAL_CHANGED, "string"),
-        ("localGatewayChanged", ev::LOCAL_GATEWAY_CHANGED, "LocalGatewayChangeEvent"),
-        ("quickCaptureOpened", ev::QUICK_CAPTURE_OPENED, "QuickCaptureOpenedPayload"),
-        ("quickCaptureNavigate", ev::QUICK_CAPTURE_NAVIGATE, "QuickCaptureNavigatePayload"),
-        ("notificationNavigate", ev::NOTIFICATION_NAVIGATE, "DesktopNotificationTarget"),
-        ("notificationAlert", ev::NOTIFICATION_ALERT, "DesktopNotificationAlert"),
-        ("agentApprovalRequested", ev::AGENT_APPROVAL_REQUESTED, "AgentApprovalRequest"),
-        ("agentApprovalResolved", ev::AGENT_APPROVAL_RESOLVED, "string"),
+        (
+            "spacesExternalChanged",
+            ev::SPACES_EXTERNAL_CHANGED,
+            "string",
+        ),
+        (
+            "localGatewayChanged",
+            ev::LOCAL_GATEWAY_CHANGED,
+            "LocalGatewayChangeEvent",
+        ),
+        (
+            "quickCaptureOpened",
+            ev::QUICK_CAPTURE_OPENED,
+            "QuickCaptureOpenedPayload",
+        ),
+        (
+            "quickCaptureNavigate",
+            ev::QUICK_CAPTURE_NAVIGATE,
+            "QuickCaptureNavigatePayload",
+        ),
+        (
+            "notificationNavigate",
+            ev::NOTIFICATION_NAVIGATE,
+            "DesktopNotificationTarget",
+        ),
+        (
+            "notificationAlert",
+            ev::NOTIFICATION_ALERT,
+            "DesktopNotificationAlert",
+        ),
+        (
+            "agentApprovalRequested",
+            ev::AGENT_APPROVAL_REQUESTED,
+            "AgentApprovalRequest",
+        ),
+        (
+            "agentApprovalResolved",
+            ev::AGENT_APPROVAL_RESOLVED,
+            "string",
+        ),
     ];
     let mut source = String::from(concat!(
         "// Generated from Rust contracts. Do not edit.\n",
@@ -191,10 +227,7 @@ fn export_runtime_values(output: &Path) -> Result<(), String> {
             "executionCapabilities",
             schema_for!(knovum_ai::contracts::ExecutionCapability),
         ),
-        (
-            "modelKinds",
-            schema_for!(knovum_ai::contracts::ModelKind),
-        ),
+        ("modelKinds", schema_for!(knovum_ai::contracts::ModelKind)),
         (
             "chatModelTraits",
             schema_for!(knovum_ai::contracts::ChatModelTrait),

@@ -26,7 +26,10 @@ pub fn size_for_aspect_ratio(aspect_ratio: ImageAspectRatio) -> (u32, u32) {
         ImageAspectRatio::Square => (1024, 1024),
         ImageAspectRatio::Landscape => (1536, 1024),
         ImageAspectRatio::Portrait => (1024, 1536),
+        ImageAspectRatio::Standard => (1344, 1008),
+        ImageAspectRatio::ClassicPortrait => (1008, 1344),
         ImageAspectRatio::Widescreen => (1536, 864),
         ImageAspectRatio::Vertical => (864, 1536),
+        ImageAspectRatio::Ultrawide => (1792, 768),
     }
 }

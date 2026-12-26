@@ -46,6 +46,28 @@ def test_corrupt_binary_or_digest_is_rejected_before_the_skill_is_exposed() -> N
         skill_files([selected.model_copy(update={"content": "invalid*"})])
 
 
+@pytest.mark.parametrize(
+    "invalid_path",
+    [
+        "/escape.txt",
+        "skills/example/SKILL.md",
+        "/skills",
+        "/skills/",
+        "/skills/../escape.txt",
+        "/skills/example/../../escape.txt",
+        "/skills/example/./SKILL.md",
+        "/skills/example//SKILL.md",
+        "/skills/example/",
+        "/skills/example\\..\\escape.txt",
+        "/skills/example/SKILL.md\x00.txt",
+    ],
+)
+def test_skill_paths_outside_skills_namespace_or_with_traversal_are_rejected(invalid_path: str) -> None:
+    malicious = resource(invalid_path, b"payload")
+    with pytest.raises(ValueError, match="agent-runtime-skill-path-invalid"):
+        skill_files([malicious])
+
+
 def test_skill_aliases_cannot_restore_write_tools_removed_from_a_readonly_graph() -> None:
     @tool
     def read_selected() -> str:

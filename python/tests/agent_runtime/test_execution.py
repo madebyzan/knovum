@@ -173,3 +173,68 @@ def test_reasoning_extraction_separates_provider_thoughts_from_visible_text() ->
     )
     assert reasoning_text(gemini) == "hidden thought"
     assert visible_text(gemini) == "visible reply"
+
+
+def test_execution_flushes_buffered_deltas_on_error_and_commits_subgraph_updates(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    from langchain_core.messages import AIMessageChunk
+
+    async def run() -> None:
+        commits = 0
+
+        class FakeGraph:
+            async def aget_state(self, _config: Any) -> Any:
+                return SimpleNamespace(config={"configurable": {}}, values={}, tasks=[])
+
+            async def astream(self, *_args: Any, **_kwargs: Any) -> Any:
+                # Subgraph message must not leak into UI deltas.
+                yield (
+                    ("tools:1",),
+                    "messages",
+                    (AIMessageChunk(id="sub-1", content="internal research"), {"tags": ["knovum:model:main"]}),
+                )
+                # Subgraph updates must still commit durable receipts.
+                yield (("tools:1",), "updates", {"model": {"model_receipts": ["req-sub"]}})
+                # Root message buffered in _DeltaCoalescer before failure must be flushed in finally.
+                yield (
+                    (),
+                    "messages",
+                    (AIMessageChunk(id="main-1", content="partial "), {"tags": ["knovum:model:main"]}),
+                )
+                raise RuntimeError("stream-interrupted")
+
+        monkeypatch.setattr("knovum_agent_runtime.execution.create_agent_graph", lambda *_a, **_kw: FakeGraph())
+        host = Host()
+        async with AsyncSqliteSaver.from_conn_string(str(tmp_path / "checkpoints.db")) as saver:
+            execute = AgentExecute.model_validate_json(json.dumps(request_value(tmp_path)))
+            execution = Execution(execute, saver, host)  # type: ignore[arg-type]
+
+            async def count_commit() -> None:
+                nonlocal commits
+                commits += 1
+
+            execution.publisher.commit = count_commit  # type: ignore[method-assign]
+            with pytest.raises(RuntimeError, match="stream-interrupted"):
+                await execution.run()
+
+        assert commits == 1
+        assert host.notifications == [
+            (
+                "agentRuntime.contentDelta",
+                {
+                    "identity": {
+                        "runId": "run-1",
+                        "threadId": "thread-1",
+                        "executionRevision": "revision-1",
+                        "controlEpoch": 0,
+                    },
+                    "messageId": "main-1",
+                    "text": "partial ",
+                },
+            )
+        ]
+
+    asyncio.run(run())

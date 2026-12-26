@@ -113,7 +113,10 @@ fn validate_default(
     let valid = model.is_some_and(|model| {
         model_supports(model.kind, &model.traits, purpose.execution_capability())
             && (purpose != RoutingPurpose::Agent
-                || connection.is_some_and(|conn| registry::chat_protocol(&conn.provider).is_some()))
+                || connection.is_some_and(|conn| {
+                    registry::descriptor(&conn.provider)
+                        .is_none_or(|desc| desc.chat_protocol.is_some())
+                }))
     });
     if !valid {
         return Err(AppError::invalid("AI default references an invalid model"));

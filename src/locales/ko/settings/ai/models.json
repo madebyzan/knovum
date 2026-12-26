@@ -61,5 +61,7 @@
     "tools": "도구",
     "vision": "비전",
     "reasoning": "추론"
-  }
+  },
+  "syncTruncated": "처음 {limit}개의 모델만 동기화했으며 나머지 {count}개는 제외되었습니다.",
+  "syncSkipped": "이 엔드포인트에서 지원하지 않는 모델 {count}개를 건너뛰었습니다."
 }

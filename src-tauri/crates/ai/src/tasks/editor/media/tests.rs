@@ -28,8 +28,8 @@ fn parses_multimodal_image_and_video_directives_deduplicates_and_ignores_code() 
             image("little fox with lantern", ImageAspectRatio::Landscape),
             // A value the frame vocabulary does not have keeps the default.
             image("starry sky", ImageAspectRatio::Widescreen),
-            // 4:3 is no longer a frame the product offers.
-            image("forest stream", ImageAspectRatio::Widescreen),
+            // 4:3 is now part of the canonical 8-ratio image vocabulary shared with Knovum Cloud.
+            image("forest stream", ImageAspectRatio::Standard),
             image("mountain dawn", ImageAspectRatio::Square),
             video(
                 "lantern floating in night wind",
@@ -109,8 +109,8 @@ fn prompt_guidance_advertises_only_enabled_modalities() {
             ratio.as_str()
         );
     }
-    assert!(!both.contains("4:3"));
-    assert!(!both.contains("3:4"));
+    assert!(!both.contains("5:4"));
+    assert!(!both.contains("7:5"));
 }
 
 fn image(prompt: &str, aspect_ratio: ImageAspectRatio) -> MediaGenerationDirective {

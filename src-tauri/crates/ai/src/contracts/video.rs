@@ -33,16 +33,28 @@ pub enum VideoAspectRatio {
     Widescreen,
     #[serde(rename = "9:16")]
     Vertical,
+    #[serde(rename = "4:3")]
+    Standard,
+    #[serde(rename = "3:4")]
+    ClassicPortrait,
 }
 
 impl VideoAspectRatio {
-    pub const ALL: [Self; 3] = [Self::Widescreen, Self::Vertical, Self::Square];
+    pub const ALL: [Self; 5] = [
+        Self::Widescreen,
+        Self::Vertical,
+        Self::Square,
+        Self::Standard,
+        Self::ClassicPortrait,
+    ];
 
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Square => "1:1",
             Self::Widescreen => "16:9",
             Self::Vertical => "9:16",
+            Self::Standard => "4:3",
+            Self::ClassicPortrait => "3:4",
         }
     }
 }

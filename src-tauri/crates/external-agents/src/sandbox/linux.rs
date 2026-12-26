@@ -55,8 +55,36 @@ pub(super) fn wrap_command(
         wrapped.extend(["--ro-bind".to_owned(), ro_str.clone(), ro_str]);
     }
     if let Ok(home) = std::env::var("HOME") {
-        for sensitive in [".ssh", ".gnupg", ".aws", ".kube"] {
+        for sensitive in [
+            ".ssh",
+            ".gnupg",
+            ".aws",
+            ".kube",
+            ".config/gh",
+            ".docker",
+            ".netrc",
+            ".npmrc",
+            ".local/share/com.zand.knovum",
+            ".config/com.zand.knovum",
+        ] {
             let candidate = Path::new(&home).join(sensitive);
+            if candidate.is_dir() {
+                wrapped.extend([
+                    "--tmpfs".to_owned(),
+                    candidate.to_string_lossy().into_owned(),
+                ]);
+            } else if candidate.is_file() {
+                wrapped.extend([
+                    "--ro-bind".to_owned(),
+                    "/dev/null".to_owned(),
+                    candidate.to_string_lossy().into_owned(),
+                ]);
+            }
+        }
+    }
+    for xdg_var in ["XDG_DATA_HOME", "XDG_CONFIG_HOME"] {
+        if let Ok(base) = std::env::var(xdg_var) {
+            let candidate = Path::new(&base).join("com.zand.knovum");
             if candidate.exists() {
                 wrapped.extend([
                     "--tmpfs".to_owned(),

@@ -6,13 +6,13 @@ import type { ChatModelTrait } from "../../../../shared/contracts/generated/ai/C
 import type { ModelKind } from "../../../../shared/contracts/generated/ai/ModelKind";
 import type { ModelSpec } from "../../../../shared/contracts/generated/ai/ModelSpec";
 
-export const MODEL_KIND_LABEL_KEYS: Record<ModelKind, string> = {
+const MODEL_KIND_LABEL_KEYS: Record<ModelKind, string> = {
   chat: "settings.ai.models.kinds.chat",
   image: "settings.ai.models.kinds.image",
   video: "settings.ai.models.kinds.video",
 };
 
-export const CHAT_TRAIT_LABEL_KEYS: Record<ChatModelTrait, string> = {
+const CHAT_TRAIT_LABEL_KEYS: Record<ChatModelTrait, string> = {
   tools: "settings.ai.models.traits.tools",
   vision: "settings.ai.models.traits.vision",
   reasoning: "settings.ai.models.traits.reasoning",

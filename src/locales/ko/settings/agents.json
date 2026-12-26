@@ -64,6 +64,11 @@
     "title": "{agent} 승인 요청",
     "description": "에이전트가 진행하기 전에 요청된 작업을 검토하세요.",
     "allowOnce": "한 번 허용",
-    "reject": "거부"
+    "reject": "거부",
+    "queueCount": "{current} / {total}"
+  },
+  "catalogUnavailable": {
+    "title": "에이전트 카탈로그가 아직 동기화되지 않았습니다",
+    "description": "카탈로그를 동기화하여 지원되는 외부 에이전트를 감지하고 활성화하세요."
   }
 }

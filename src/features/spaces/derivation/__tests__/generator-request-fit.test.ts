@@ -18,7 +18,8 @@ function request(overrides: Partial<GeneratorRequest> = {}): GeneratorRequest {
 
 function spec(video: Partial<VideoModelSpec>) {
   return generatorSpec("video", {
-    capabilities: ["video-generation"],
+    kind: "video",
+    traits: [],
     image: null,
     video: {
       inputModes: ["text-to-video", "image-to-video", "reference-images"],

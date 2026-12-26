@@ -29,5 +29,10 @@
   },
   "syncCatalog": "Katalog synchronisieren",
   "syncCatalogDone": "Katalog aktualisiert ({providers} Anbieter, {models} Modelle)",
-  "syncCatalogUpToDate": "Katalog ist bereits aktuell"
+  "syncCatalogUpToDate": "Katalog ist bereits aktuell",
+  "syncCatalogDisabled": "Die Synchronisierung des Remote-Katalogs ist deaktiviert.",
+  "catalogUnavailable": {
+    "title": "Anbieterkatalog noch nicht synchronisiert",
+    "description": "Synchronisieren Sie den Katalog, um Anbieter anzuzeigen und neue Verbindungen hinzuzufügen."
+  }
 }

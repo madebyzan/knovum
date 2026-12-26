@@ -4,7 +4,7 @@ pub(crate) mod models;
 pub(crate) mod tools;
 
 pub(crate) const PROTOCOL_VERSION: u16 = 1;
-pub(crate) const GRAPH_VERSION: &str = "knovum-agent-v2/deepagents-0.7.46/langgraph-1.2.25";
+pub(crate) const GRAPH_VERSION: &str = "knovum-agent-v2/deepagents-0.7.46/langgraph-1.3.5";
 pub(crate) const MAX_FRAME_BYTES: usize = 32 * 1024 * 1024;
 pub(crate) const MAX_PENDING_REQUESTS: usize = 64;
 pub(crate) const RPC_METHODS: &[&str] = &[

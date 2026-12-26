@@ -48,8 +48,35 @@ pub fn probe_status() -> SandboxStatus {
     }
 }
 
+const BLOCKED_EXTRA_ENV: &[&str] = &[
+    "LD_PRELOAD",
+    "LD_LIBRARY_PATH",
+    "LD_AUDIT",
+    "DYLD_INSERT_LIBRARIES",
+    "DYLD_LIBRARY_PATH",
+    "DYLD_FRAMEWORK_PATH",
+    "DYLD_FALLBACK_LIBRARY_PATH",
+    "NODE_OPTIONS",
+    "PYTHONSTARTUP",
+    "PYTHONPATH",
+    "BASH_ENV",
+    "ENV",
+    "PROMPT_COMMAND",
+    "IFS",
+];
+
+fn is_safe_extra_env_key(name: &str) -> bool {
+    !name.is_empty()
+        && !name.starts_with('-')
+        && !name.contains('=')
+        && !name.contains('\0')
+        && !BLOCKED_EXTRA_ENV
+            .iter()
+            .any(|blocked| blocked.eq_ignore_ascii_case(name))
+}
+
 /// Builds a scrubbed subprocess environment containing only minimal OS runtime variables plus
-/// explicit allowlisted `extra` pairs (never leaking Knovum secrets or unrelated host tokens).
+/// explicit allowlisted `extra` pairs (never leaking Knovum secrets or permitting loader hijacking).
 pub fn build_scrubbed_env(path: &str, extra: &[(String, String)]) -> Vec<(String, String)> {
     let mut env = Vec::new();
     for name in ALLOWED_INHERITED_ENV {
@@ -61,6 +88,9 @@ pub fn build_scrubbed_env(path: &str, extra: &[(String, String)]) -> Vec<(String
     }
     env.push(("PATH".to_owned(), path.to_owned()));
     for (name, value) in extra {
+        if !is_safe_extra_env_key(name) || value.contains('\0') {
+            continue;
+        }
         if let Some(existing) = env.iter_mut().find(|(k, _)| k == name) {
             existing.1 = value.clone();
         } else {

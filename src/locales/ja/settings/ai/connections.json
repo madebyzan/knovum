@@ -29,5 +29,10 @@
   },
   "syncCatalog": "カタログを同期",
   "syncCatalogDone": "カタログを更新しました（{providers} プロバイダー、{models} モデル）",
-  "syncCatalogUpToDate": "カタログは最新です"
+  "syncCatalogUpToDate": "カタログは最新です",
+  "syncCatalogDisabled": "リモートカタログの同期は無効になっています。",
+  "catalogUnavailable": {
+    "title": "プロバイダーカタログが未同期です",
+    "description": "カタログを同期してプロバイダーを確認し、新しい接続を追加してください。"
+  }
 }

@@ -34,14 +34,8 @@ fn resolves_token_limits_from_verified_cloud_catalog() {
             max_output_tokens: Some(128_000),
         }
     );
-    assert_eq!(
-        resolve("openai", "unlisted-model"),
-        ModelProfile::default()
-    );
-    assert_eq!(
-        resolve("ollama", "gpt-5"),
-        ModelProfile::default()
-    );
+    assert_eq!(resolve("openai", "unlisted-model"), ModelProfile::default());
+    assert_eq!(resolve("ollama", "gpt-5"), ModelProfile::default());
 
     catalog::apply_snapshot_models(Vec::new());
 }

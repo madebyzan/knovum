@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+import httpx
+
 from knovum_agent_runtime.contracts.generated.models import AgentModelBinding, AgentModelPurpose, ChatModelProtocol
 from knovum_agent_runtime.model_binding import (
     DEFAULT_CLOUD_TIMEOUT_SECONDS,
@@ -55,3 +57,34 @@ def test_request_timeout_supports_reasoning_models_local_ollama_and_binding_over
     assert request_timeout_seconds(ChatModelProtocol.openai_chat, 900) == 900
     assert request_timeout_seconds(ChatModelProtocol.openai_chat, 5) == 30
     assert request_timeout_seconds(ChatModelProtocol.anthropic, 99_999) == 3600
+
+
+def test_anthropic_uses_max_tokens_and_ollama_hides_api_key_from_repr() -> None:
+    assert OUTPUT_LIMIT_PARAMETER[ChatModelProtocol.anthropic] == "max_tokens"
+    anthropic = create_model(
+        binding("anthropic", "claude-3-5-sonnet-latest", maxOutputTokens=2048),
+        AgentModelPurpose.main,
+    )
+    assert anthropic.max_tokens == 2048
+
+    ollama_binding = AgentModelBinding.model_validate_json(
+        json.dumps(
+            {
+                "protocol": "ollama",
+                "model": "llama3.2",
+                "baseUrl": "http://localhost:11434",
+                "apiVersion": None,
+                "apiKey": "ollama-secret-token",
+                "temperature": 0.0,
+            }
+        )
+    )
+    ollama_model = create_model(ollama_binding, AgentModelPurpose.main)
+    assert "ollama-secret-token" not in repr(ollama_model)
+    assert "ollama-secret-token" not in str(ollama_model)
+    assert "headers" not in (ollama_model.client_kwargs or {})
+    auth = (ollama_model.client_kwargs or {})["auth"]
+    assert isinstance(auth, httpx.Auth)
+    request = httpx.Request("POST", "http://localhost:11434/api/chat")
+    signed = next(auth.auth_flow(request))
+    assert signed.headers["Authorization"] == "Bearer ollama-secret-token"

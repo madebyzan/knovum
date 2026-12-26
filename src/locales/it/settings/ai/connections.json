@@ -29,5 +29,10 @@
   },
   "syncCatalog": "Sincronizza catalogo",
   "syncCatalogDone": "Catalogo aggiornato ({providers} provider, {models} modelli)",
-  "syncCatalogUpToDate": "Il catalogo è già aggiornato"
+  "syncCatalogUpToDate": "Il catalogo è già aggiornato",
+  "syncCatalogDisabled": "La sincronizzazione del catalogo remoto è disattivata.",
+  "catalogUnavailable": {
+    "title": "Il catalogo dei provider non è ancora sincronizzato",
+    "description": "Sincronizza il catalogo per sfogliare i provider e aggiungere nuove connessioni."
+  }
 }

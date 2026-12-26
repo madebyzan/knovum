@@ -16,6 +16,7 @@ pub trait PublicMediaHost: Send + Sync {
 pub struct AiHostHooks {
     pub secrets: Arc<dyn SecretStore>,
     pub media_host: Arc<dyn PublicMediaHost>,
+    pub approval_handler: Option<knovum_external_agents::ApprovalHandler>,
 }
 
 static HOST_HOOKS: OnceLock<AiHostHooks> = OnceLock::new();
@@ -46,6 +47,12 @@ pub(crate) async fn media_host_available() -> bool {
 pub(crate) async fn upload_public_media(bytes: Vec<u8>, content_type: &str) -> AppResult<String> {
     let hooks = host_hooks().map_err(AppError::internal)?;
     hooks.media_host.upload_media(bytes, content_type).await
+}
+
+pub(crate) fn approval_handler() -> Option<knovum_external_agents::ApprovalHandler> {
+    host_hooks()
+        .ok()
+        .and_then(|hooks| hooks.approval_handler.clone())
 }
 
 #[derive(Clone)]

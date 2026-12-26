@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { externalAgentInstallationSchema, externalAgentKindSchema } from "../external-agents";
+import {
+  externalAgentInstallationSchema,
+  externalAgentKindSchema,
+  externalAgentSettingsSchema,
+} from "../external-agents";
 
 describe("agent-models schema", () => {
   it("validates supported and remote-catalog agent kinds", () => {
@@ -33,5 +37,16 @@ describe("agent-models schema", () => {
       sandboxStatus: { status: "unavailable" as const, reason: "sandbox-exec not found" },
     };
     expect(externalAgentInstallationSchema.parse(installed)).toEqual(installed);
+  });
+
+  it("rejects duplicate deliverables on desktop agent settings", () => {
+    expect(() =>
+      externalAgentSettingsSchema.parse({
+        kind: "codex",
+        enabled: true,
+        deliverables: ["image", "image"],
+        approvalMode: "workspace_auto",
+      }),
+    ).toThrow(/Duplicate desktop agent deliverable/u);
   });
 });

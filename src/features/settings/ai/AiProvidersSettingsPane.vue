@@ -68,6 +68,8 @@ async function syncCatalog() {
       );
     } else if (outcome.status === "up_to_date") {
       toast.success(t("settings.ai.connections.syncCatalogUpToDate"));
+    } else if (outcome.status === "disabled") {
+      toast.info(t("settings.ai.connections.syncCatalogDisabled"));
     }
   } catch (error) {
     toast.error(getErrorMessage(error));
@@ -109,8 +111,11 @@ onMounted(reload);
       <p class="mb-4 max-w-2xl text-body text-fg-secondary">{{ t("settings.ai.overview.description") }}</p>
       <AiConnectionsSettings
         :connections="settings.connections"
+        :desktop-agents="settings.desktopAgents"
         :providers="providers"
         :defaults="settings.defaults"
+        :syncing-catalog="syncing"
+        @sync-catalog="syncCatalog"
       />
     </div>
     <div v-else class="flex items-center gap-2 text-caption text-fg-secondary" role="status">

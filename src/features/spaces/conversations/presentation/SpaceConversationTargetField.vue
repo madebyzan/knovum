@@ -15,6 +15,7 @@ import { availableModelTargets } from "../../../../foundation/ai/ai-execution";
 import { useAiScopeStore } from "../../../../foundation/ai/ai-scope-store";
 import { openAiSettings } from "../../../../foundation/ai/ai-settings-navigation";
 import { useAiSettingsStore } from "../../../../foundation/ai/ai-settings-store";
+import { isLoopbackEndpoint } from "../../../../foundation/ai/schema/models";
 import { mutateAiSettings } from "../../../../foundation/ai/settings-mutations";
 import { formatTargetKey } from "../../../../foundation/ai/target-key";
 import { useExecutionCatalogQuery } from "../../../../foundation/ai/use-execution-catalog-query";
@@ -38,7 +39,14 @@ const scopeStore = useAiScopeStore();
 const catalog = useExecutionCatalogQuery({ detectInstallations: false });
 
 /** Built-in Knovum Agent models: enabled connections + models carrying text-generation + tool-calling. */
-const models = computed(() => availableModelTargets(settings.settings, "agent"));
+const isLocalOnly = computed(() => scopeStore.getSpacePrivacyTier(props.spaceId) === "local_only");
+const models = computed(() =>
+  availableModelTargets(settings.settings, "agent").filter(({ target: item }) => {
+    if (!isLocalOnly.value) return true;
+    const conn = settings.settings.connections.find(({ id }) => id === item.connectionId);
+    return Boolean(conn && isLoopbackEndpoint(conn.baseUrl));
+  }),
+);
 const modelChoices = computed(() =>
   models.value.map((option) => {
     const selected = option.target;
@@ -51,11 +59,13 @@ const modelChoices = computed(() =>
   }),
 );
 const desktopAgents = computed(() =>
-  (catalog.data.value?.agents ?? []).filter((agent) =>
-    settings.settings.desktopAgents.some(
-      (configured) => configured.kind === agent.kind && configured.enabled,
-    ),
-  ),
+  isLocalOnly.value
+    ? []
+    : (catalog.data.value?.agents ?? []).filter((agent) =>
+        settings.settings.desktopAgents.some(
+          (configured) => configured.kind === agent.kind && configured.enabled,
+        ),
+      ),
 );
 
 const effective = computed(() =>
@@ -100,9 +110,7 @@ watch(
 watch(
   [() => effective.value.target, () => props.sessionId, () => props.spaceId],
   () => {
-    if (effective.value.target) {
-      target.value = { ...effective.value.target };
-    }
+    target.value = effective.value.target ? { ...effective.value.target } : undefined;
   },
   { immediate: true },
 );
@@ -116,10 +124,13 @@ function select(selected: TaskTarget) {
 }
 
 async function promoteToSpace() {
-  if (!props.spaceId || !target.value) return;
+  const spaceId = props.spaceId;
+  const sessionId = props.sessionId;
+  if (!spaceId || !target.value) return;
+  const promoted = { ...target.value };
   try {
-    await scopeStore.setSpacePolicy(props.spaceId, "agent", target.value);
-    if (props.sessionId) scopeStore.setSessionOverride(props.sessionId, "agent", undefined);
+    await scopeStore.setSpacePolicy(spaceId, "agent", promoted);
+    if (sessionId) scopeStore.setSessionOverride(sessionId, "agent", undefined);
     toast.success(t("spaces.conversation.agents.promotedToSpace"));
   } catch (error) {
     toast.error(getErrorMessage(error));
@@ -128,6 +139,8 @@ async function promoteToSpace() {
 
 async function promoteToGlobal() {
   if (!target.value) return;
+  const spaceId = props.spaceId;
+  const sessionId = props.sessionId;
   const promoted = { ...target.value };
   try {
     await mutateAiSettings(() =>
@@ -135,7 +148,10 @@ async function promoteToGlobal() {
         draft.defaults.agent = promoted;
       }),
     );
-    if (props.sessionId) scopeStore.setSessionOverride(props.sessionId, "agent", undefined);
+    if (sessionId) scopeStore.setSessionOverride(sessionId, "agent", undefined);
+    if (spaceId && scopeStore.getSpacePolicy(spaceId, "agent")) {
+      await scopeStore.setSpacePolicy(spaceId, "agent", undefined);
+    }
     toast.success(t("spaces.conversation.agents.promotedToGlobal"));
   } catch (error) {
     toast.error(getErrorMessage(error));
@@ -145,7 +161,7 @@ async function promoteToGlobal() {
 watch(
   () => props.spaceId,
   (spaceId) => {
-    void scopeStore.ensureSpacePolicyLoaded(spaceId);
+    void scopeStore.ensureSpacePolicyLoaded(spaceId).catch(() => undefined);
   },
   { immediate: true },
 );

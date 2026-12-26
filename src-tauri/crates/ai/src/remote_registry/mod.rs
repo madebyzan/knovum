@@ -59,6 +59,7 @@ struct ActiveState {
 
 static ACTIVE_STATE: LazyLock<RwLock<ActiveState>> =
     LazyLock::new(|| RwLock::new(ActiveState::default()));
+static SYNC_LOCK: LazyLock<tokio::sync::Mutex<()>> = LazyLock::new(|| tokio::sync::Mutex::new(()));
 
 /// Loads the last verified registry snapshot from disk cache if present. Never performs network I/O.
 pub fn load_cached(app: &AiRuntime) -> Option<RemoteRegistrySyncOutcome> {
@@ -84,6 +85,7 @@ pub fn load_cached(app: &AiRuntime) -> Option<RemoteRegistrySyncOutcome> {
 /// Fetches the latest signed registry snapshot from Knovum Cloud using ETag conditional requests,
 /// verifies it fail-closed, caches it atomically, and swaps all three catalog stores.
 pub async fn sync(app: &AiRuntime) -> RemoteRegistrySyncOutcome {
+    let _sync_guard = SYNC_LOCK.lock().await;
     let Some(url) = configured_registry_url() else {
         return current_outcome(RemoteRegistrySyncStatus::Disabled, None);
     };
@@ -99,17 +101,23 @@ pub async fn sync(app: &AiRuntime) -> RemoteRegistrySyncOutcome {
         Err(error) => return current_outcome(RemoteRegistrySyncStatus::Failed, Some(error)),
     };
 
-    let current_etag = ACTIVE_STATE
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-        .sha256
-        .clone();
+    let (current_version, current_sha) = {
+        let state = ACTIVE_STATE
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        (state.version, state.sha256.clone())
+    };
     let mut request = client.get(parsed_url).timeout(SYNC_TIMEOUT);
-    if let Some(etag) = current_etag {
-        request = request.header(reqwest::header::IF_NONE_MATCH, format!("\"{etag}\""));
+    if let Some(sha) = current_sha.as_deref() {
+        let etag = if current_version > 0 {
+            format!("\"v{current_version}-{sha}\"")
+        } else {
+            format!("\"{sha}\"")
+        };
+        request = request.header(reqwest::header::IF_NONE_MATCH, etag);
     }
 
-    let response = match request.send().await {
+    let mut response = match request.send().await {
         Ok(response) => response,
         Err(error) => {
             let detail = error.without_url().to_string();
@@ -139,18 +147,9 @@ pub async fn sync(app: &AiRuntime) -> RemoteRegistrySyncOutcome {
         );
     }
 
-    let bytes = match response.bytes().await {
-        Ok(bytes) if bytes.len() <= MAX_SNAPSHOT_BYTES => bytes,
-        Ok(_) => {
-            return current_outcome(
-                RemoteRegistrySyncStatus::Failed,
-                Some("registry snapshot exceeds size limit".to_owned()),
-            )
-        }
-        Err(error) => {
-            let detail = error.without_url().to_string();
-            return current_outcome(RemoteRegistrySyncStatus::Failed, Some(detail));
-        }
+    let bytes = match read_bounded_bytes(&mut response, MAX_SNAPSHOT_BYTES).await {
+        Ok(bytes) => bytes,
+        Err(detail) => return current_outcome(RemoteRegistrySyncStatus::Failed, Some(detail)),
     };
 
     let public_key = configured_public_key();
@@ -162,14 +161,28 @@ pub async fn sync(app: &AiRuntime) -> RemoteRegistrySyncOutcome {
         }
     };
 
-    let active_version = ACTIVE_STATE
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-        .version;
+    let (active_version, active_sha) = {
+        let state = ACTIVE_STATE
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        (state.version, state.sha256.clone())
+    };
     if active_version > 0 && snapshot.version < active_version {
         let error = format!(
             "rejected registry snapshot downgrade: v{} < active v{active_version}",
             snapshot.version
+        );
+        log::warn!("{error}");
+        return current_outcome(RemoteRegistrySyncStatus::Failed, Some(error));
+    }
+    if active_version > 0
+        && snapshot.version == active_version
+        && active_sha
+            .as_deref()
+            .is_some_and(|sha| !sha.eq_ignore_ascii_case(&snapshot.sha256))
+    {
+        let error = format!(
+            "rejected registry snapshot substitution at v{active_version}: sha256 mismatch"
         );
         log::warn!("{error}");
         return current_outcome(RemoteRegistrySyncStatus::Failed, Some(error));
@@ -279,6 +292,28 @@ fn build_client(url: &reqwest::Url) -> Result<reqwest::Client, String> {
         .map_err(|error| error.to_string())
 }
 
+async fn read_bounded_bytes(
+    response: &mut reqwest::Response,
+    max_bytes: usize,
+) -> Result<Vec<u8>, String> {
+    let initial_cap = response
+        .content_length()
+        .and_then(|len| usize::try_from(len).ok())
+        .map_or(0, |len| len.min(max_bytes));
+    let mut buffer = Vec::with_capacity(initial_cap);
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|error| error.without_url().to_string())?
+    {
+        if buffer.len().saturating_add(chunk.len()) > max_bytes {
+            return Err("registry snapshot exceeds size limit".to_owned());
+        }
+        buffer.extend_from_slice(&chunk);
+    }
+    Ok(buffer)
+}
+
 fn cache_path(app: &AiRuntime) -> Result<PathBuf, String> {
     Ok(app
         .paths()
@@ -292,7 +327,7 @@ async fn write_cache_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
             .await
             .map_err(|error| error.to_string())?;
     }
-    let part = path.with_extension("json.part");
+    let part = path.with_extension(format!("json.{}.part", uuid::Uuid::new_v4()));
     tokio::fs::write(&part, bytes)
         .await
         .map_err(|error| error.to_string())?;

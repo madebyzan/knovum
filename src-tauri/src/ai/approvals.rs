@@ -4,9 +4,7 @@ use std::{
     time::Duration,
 };
 
-use knovum_external_agents::{
-    AgentApprovalDecision, AgentApprovalRequest, ApprovalHandler,
-};
+use knovum_external_agents::{AgentApprovalDecision, AgentApprovalRequest, ApprovalHandler};
 use knovum_foundation::app_error::{AppError, AppResult};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::oneshot;

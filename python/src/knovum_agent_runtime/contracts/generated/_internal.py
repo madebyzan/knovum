@@ -392,3 +392,7 @@ class AgentToolAdmission(WireModel):
     message_id: Annotated[str, Field(alias="messageId")]
     tool_call_id: Annotated[str, Field(alias="toolCallId")]
     name: str
+
+
+AgentExecute.model_rebuild()
+AgentProjection.model_rebuild()

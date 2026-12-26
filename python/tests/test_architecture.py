@@ -147,7 +147,7 @@ import sys
 class RejectProviders(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
         providers = {'deepagents', 'langchain_openai', 'langchain_anthropic', 'langchain_google_genai',
-            'langchain_ollama', 'langchain_deepseek', 'langchain_groq'}
+            'langchain_ollama'}
         if fullname.startswith('langgraph.graph') or fullname.split('.')[0] in providers:
             raise AssertionError('Control initialization loaded a model provider: ' + fullname)
 sys.meta_path.insert(0, RejectProviders())

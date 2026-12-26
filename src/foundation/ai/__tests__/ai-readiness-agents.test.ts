@@ -8,7 +8,16 @@ import { settingsWith, sources } from "./support/ai-readiness-fixtures";
 /** Codex as detection reports it: the app may be present while its command line is not. */
 function presence(executablePath: string | null) {
   return externalAgentPresence(
-    [{ kind: "codex", displayName: "Codex", executableNames: ["codex"], help: {} as never }],
+    [
+      {
+        kind: "codex",
+        displayName: "Codex",
+        logoUrl: null,
+        logoMonochrome: true,
+        executableNames: ["codex"],
+        help: {} as never,
+      },
+    ],
     [
       {
         kind: "codex",

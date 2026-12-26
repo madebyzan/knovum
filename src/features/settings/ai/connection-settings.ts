@@ -1,9 +1,13 @@
+import { cloneDeep } from "es-toolkit";
+
 import {
   defaultPurposesOfModel,
   modelSupportsPurpose,
   purposesUnsupportedByModel,
+  resolveExecutionTarget,
   ROUTING_PURPOSES,
   routingDefaultsKey,
+  routingPurposeForSlot,
   routingSlotsUsingConnection,
   routingSlotsUsingModel,
   type RoutingSlotKey,
@@ -18,6 +22,8 @@ import type { AiModelDefinition } from "../../../shared/contracts/generated/ai/A
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 
 type AiConnectionSaveOutcome = { status: "saved" } | { status: "credential-failed"; cause: unknown };
+
+export type CascadeSlotReplacement = TaskTarget | null | Partial<Record<RoutingSlotKey, TaskTarget | null>>;
 
 function autoAssignCompatibleSlots(
   draft: AiModelSettings,
@@ -34,13 +40,35 @@ function autoAssignCompatibleSlots(
   }
 }
 
+function isTaskTarget(value: CascadeSlotReplacement): value is TaskTarget {
+  return value !== null && typeof value === "object" && "type" in value;
+}
+
+function resolveSlotReplacement(
+  replacement: CascadeSlotReplacement,
+  slot: RoutingSlotKey,
+): TaskTarget | null {
+  if (replacement === null) return null;
+  if (isTaskTarget(replacement)) return replacement;
+  return replacement[slot] ?? null;
+}
+
 function rebindRoutingSlots(
   draft: AiModelSettings,
   slots: readonly RoutingSlotKey[],
-  replacement: TaskTarget | null,
+  replacement: CascadeSlotReplacement,
 ) {
   for (const slot of slots) {
-    draft.defaults[slot] = replacement ? { ...replacement } : null;
+    const next = resolveSlotReplacement(replacement, slot);
+    if (!next) {
+      draft.defaults[slot] = null;
+      continue;
+    }
+    const purpose = routingPurposeForSlot(slot);
+    if (!resolveExecutionTarget(draft, purpose, next)) {
+      throw new Error(`Replacement target is not compatible with routing slot '${slot}'`);
+    }
+    draft.defaults[slot] = { ...next };
   }
 }
 
@@ -83,17 +111,26 @@ async function setAiConnectionEnabledChange(connectionId: string, enabled: boole
 
 async function removeAiConnectionChange(
   connectionId: string,
-  replacement: TaskTarget | null = null,
+  replacement: CascadeSlotReplacement = null,
 ): Promise<void> {
   const store = useAiSettingsStore();
-  const previousConnection = store.settings.connections.find(({ id }) => id === connectionId);
-  if (!previousConnection) throw new Error("AI connection does not exist");
+  if (!store.settings.connections.some(({ id }) => id === connectionId)) {
+    throw new Error("AI connection does not exist");
+  }
+
+  let previousIndex = -1;
+  let previousConnection: AiConnectionSettings | undefined;
+  let previousDefaults: AiModelSettings["defaults"] | undefined;
 
   await store.commit((draft) => {
     const index = draft.connections.findIndex(({ id }) => id === connectionId);
     if (index < 0) throw new Error("AI connection does not exist");
-    rebindRoutingSlots(draft, routingSlotsUsingConnection(draft.defaults, connectionId), replacement);
+    previousIndex = index;
+    previousConnection = cloneDeep(draft.connections[index]!);
+    previousDefaults = cloneDeep(draft.defaults);
+    const affectedSlots = routingSlotsUsingConnection(draft.defaults, connectionId);
     draft.connections.splice(index, 1);
+    rebindRoutingSlots(draft, affectedSlots, replacement);
   });
 
   try {
@@ -101,7 +138,13 @@ async function removeAiConnectionChange(
   } catch (cause) {
     try {
       await store.commit((draft) => {
-        draft.connections.push(previousConnection as AiConnectionSettings);
+        if (previousConnection && !draft.connections.some(({ id }) => id === connectionId)) {
+          const insertAt = Math.min(Math.max(previousIndex, 0), draft.connections.length);
+          draft.connections.splice(insertAt, 0, cloneDeep(previousConnection));
+        }
+        if (previousDefaults) {
+          draft.defaults = cloneDeep(previousDefaults);
+        }
       });
     } catch (rollbackError) {
       throw new AggregateError(
@@ -134,7 +177,7 @@ async function saveAiConnectionModelChange(connectionId: string, model: AiModelD
 async function removeAiConnectionModelChange(
   connectionId: string,
   modelId: string,
-  replacement: TaskTarget | null = null,
+  replacement: CascadeSlotReplacement = null,
 ): Promise<void> {
   const store = useAiSettingsStore();
   await store.commit((draft) => {
@@ -142,8 +185,9 @@ async function removeAiConnectionModelChange(
     if (!connection) throw new Error("AI connection does not exist");
     const index = connection.models.findIndex(({ id }) => id === modelId);
     if (index < 0) throw new Error("AI connection model does not exist");
-    rebindRoutingSlots(draft, routingSlotsUsingModel(draft.defaults, connectionId, modelId), replacement);
+    const affectedSlots = routingSlotsUsingModel(draft.defaults, connectionId, modelId);
     connection.models.splice(index, 1);
+    rebindRoutingSlots(draft, affectedSlots, replacement);
   });
 }
 
@@ -177,7 +221,7 @@ export function saveAiConnection(connection: AiConnectionSettings, secret: strin
 export function setAiConnectionEnabled(connectionId: string, enabled: boolean) {
   return mutateAiSettings(() => setAiConnectionEnabledChange(connectionId, enabled));
 }
-export function removeAiConnection(connectionId: string, replacement: TaskTarget | null = null) {
+export function removeAiConnection(connectionId: string, replacement: CascadeSlotReplacement = null) {
   return mutateAiSettings(() => removeAiConnectionChange(connectionId, replacement));
 }
 export function saveAiConnectionModel(connectionId: string, model: AiModelDefinition) {
@@ -189,7 +233,7 @@ export function addAiConnectionModels(connectionId: string, models: readonly AiM
 export function removeAiConnectionModel(
   connectionId: string,
   modelId: string,
-  replacement: TaskTarget | null = null,
+  replacement: CascadeSlotReplacement = null,
 ) {
   return mutateAiSettings(() => removeAiConnectionModelChange(connectionId, modelId, replacement));
 }

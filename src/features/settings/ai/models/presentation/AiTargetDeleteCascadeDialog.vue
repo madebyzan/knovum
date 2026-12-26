@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { AlertTriangle } from "@lucide/vue";
-import { computed, shallowRef, watch } from "vue";
+import { reactive, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { ExecutionTargetOption, RoutingSlotKey } from "../../../../../foundation/ai/ai-execution";
@@ -14,32 +14,42 @@ const open = defineModel<boolean>("open", { required: true });
 const props = defineProps<{
   targetName: string;
   affectedSlots: readonly RoutingSlotKey[];
-  replacementOptions: readonly ExecutionTargetOption[];
+  slotReplacementOptions: Partial<Record<RoutingSlotKey, readonly ExecutionTargetOption[]>>;
   busy: boolean;
 }>();
-const emit = defineEmits<{ confirm: [replacement: TaskTarget | null] }>();
+const emit = defineEmits<{ confirm: [replacements: Partial<Record<RoutingSlotKey, TaskTarget | null>>] }>();
 const { t } = useI18n();
 const CLEAR_VALUE = "__clear__";
-const selectedKey = shallowRef<string>(CLEAR_VALUE);
+const selectedBySlot = reactive<Partial<Record<RoutingSlotKey, string>>>({});
+
+function optionsForSlot(slot: RoutingSlotKey) {
+  const compatible = props.slotReplacementOptions[slot] ?? [];
+  return [
+    { value: CLEAR_VALUE, label: t("settings.ai.models.deleteCascade.clearSlots") },
+    ...compatible.map(({ value, label }) => ({ value, label })),
+  ];
+}
 
 watch(
-  () => [open.value, props.replacementOptions] as const,
-  ([isOpen, options]) => {
+  () => [open.value, props.affectedSlots, props.slotReplacementOptions] as const,
+  ([isOpen, slots, optionMap]) => {
     if (!isOpen) return;
-    selectedKey.value = options[0]?.value ?? CLEAR_VALUE;
+    for (const slot of slots) {
+      const compatible = optionMap[slot] ?? [];
+      selectedBySlot[slot] = compatible[0]?.value ?? CLEAR_VALUE;
+    }
   },
   { immediate: true },
 );
 
-const selectOptions = computed(() => [
-  { value: CLEAR_VALUE, label: t("settings.ai.models.deleteCascade.clearSlots") },
-  ...props.replacementOptions.map(({ value, label }) => ({ value, label })),
-]);
-
 function confirmDelete() {
   if (props.busy) return;
-  const replacement = selectedKey.value === CLEAR_VALUE ? null : (parseTargetKey(selectedKey.value) ?? null);
-  emit("confirm", replacement);
+  const replacements: Partial<Record<RoutingSlotKey, TaskTarget | null>> = {};
+  for (const slot of props.affectedSlots) {
+    const selected = selectedBySlot[slot] ?? CLEAR_VALUE;
+    replacements[slot] = selected === CLEAR_VALUE ? null : (parseTargetKey(selected) ?? null);
+  }
+  emit("confirm", replacements);
 }
 </script>
 
@@ -64,16 +74,28 @@ function confirmDelete() {
         </div>
       </div>
 
-      <div class="space-y-1.5">
-        <span class="block text-caption font-medium text-fg-secondary">
-          {{ t("settings.ai.models.deleteCascade.replacementLabel") }}
-        </span>
-        <UiSelect
-          v-model="selectedKey"
-          :label="t('settings.ai.models.deleteCascade.replacementLabel')"
-          :options="selectOptions"
-          :disabled="busy"
-        />
+      <div class="space-y-3">
+        <div v-for="slot in affectedSlots" :key="slot" class="space-y-1.5">
+          <span class="block text-caption font-medium text-fg-secondary">
+            {{
+              affectedSlots.length > 1
+                ? t(`settings.routing.routes.${slot}.label`)
+                : t("settings.ai.models.deleteCascade.replacementLabel")
+            }}
+          </span>
+          <UiSelect
+            :model-value="selectedBySlot[slot] ?? CLEAR_VALUE"
+            :label="
+              affectedSlots.length > 1
+                ? t(`settings.routing.routes.${slot}.label`)
+                : t('settings.ai.models.deleteCascade.replacementLabel')
+            "
+            :options="optionsForSlot(slot)"
+            :disabled="busy"
+            :data-testid="`cascade-replacement-${slot}`"
+            @update:model-value="selectedBySlot[slot] = $event"
+          />
+        </div>
       </div>
     </div>
 

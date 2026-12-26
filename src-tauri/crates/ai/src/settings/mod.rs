@@ -209,7 +209,11 @@ pub fn external_agent_policy(
         .find(|desc| &desc.kind == kind)
         .map(|desc| desc.display_name)
         .unwrap_or_else(|| kind.as_str().to_owned());
-    Ok(ApprovalPolicy::new(agent.approval_mode).with_agent_label(label))
+    let mut policy = ApprovalPolicy::new(agent.approval_mode).with_agent_label(label);
+    if let Some(handler) = crate::host::approval_handler() {
+        policy = policy.with_handler(handler);
+    }
+    Ok(policy)
 }
 
 fn ensure_enabled(settings: &AiSettings, kind: &ExternalAgentKind) -> AppResult<()> {

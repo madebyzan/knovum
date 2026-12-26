@@ -132,6 +132,8 @@ impl PartialEq<&str> for ExternalAgentKind {
 pub struct ExternalAgentDescriptor {
     pub kind: ExternalAgentKind,
     pub display_name: String,
+    pub logo_url: Option<String>,
+    pub logo_monochrome: bool,
     pub executable_names: Vec<String>,
     pub help: ExternalAgentHelp,
 }
@@ -161,6 +163,10 @@ pub struct ExternalAgentHelp {
 pub struct RemoteAgentSpec {
     pub id: String,
     pub display_name: String,
+    #[serde(default)]
+    pub logo_url: Option<String>,
+    #[serde(default)]
+    pub logo_monochrome: bool,
     pub connection_kind: ExternalAgentConnectionKind,
     pub executable_names: Vec<String>,
     #[serde(default)]

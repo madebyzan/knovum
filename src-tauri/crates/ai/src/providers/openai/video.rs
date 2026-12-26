@@ -193,6 +193,8 @@ pub(crate) fn video_size(aspect_ratio: VideoAspectRatio) -> &'static str {
         VideoAspectRatio::Widescreen => "1280x720",
         VideoAspectRatio::Vertical => "720x1280",
         VideoAspectRatio::Square => "1024x1024",
+        VideoAspectRatio::Standard => "1024x768",
+        VideoAspectRatio::ClassicPortrait => "768x1024",
     }
 }
 
@@ -220,7 +222,10 @@ fn parse_status(
         }),
         other => Err(AppError::new(
             AppErrorCode::InvalidResponse,
-            format!("Unexpected OpenAI video status: {}", other.unwrap_or("missing")),
+            format!(
+                "Unexpected OpenAI video status: {}",
+                other.unwrap_or("missing")
+            ),
         )),
     }
 }
@@ -233,9 +238,11 @@ pub(crate) fn video_status_url(endpoint: &str, id: &str) -> AppResult<reqwest::U
             "OpenAI API endpoint cannot contain a query or fragment",
         ));
     }
-    reqwest::Url::parse(&format!("{}/videos/{id}", base.as_str().trim_end_matches('/'))).map_err(
-        |error| AppError::new(AppErrorCode::InvalidResponse, error.to_string()),
-    )
+    reqwest::Url::parse(&format!(
+        "{}/videos/{id}",
+        base.as_str().trim_end_matches('/')
+    ))
+    .map_err(|error| AppError::new(AppErrorCode::InvalidResponse, error.to_string()))
 }
 
 pub(crate) fn video_content_url(endpoint: &str, id: &str) -> AppResult<reqwest::Url> {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Film, Image as ImageIcon, ShieldAlert, ShieldCheck, Terminal } from "@lucide/vue";
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { AgentApprovalMode } from "../../../../shared/contracts/generated/ai/AgentApprovalMode";
@@ -28,6 +28,13 @@ const emit = defineEmits<{
   updatePolicy: [patch: ExternalAgentPolicyPatch];
 }>();
 const { t } = useI18n();
+const logoFailed = ref(false);
+watch(
+  () => props.agent.logoUrl,
+  () => {
+    logoFailed.value = false;
+  },
+);
 
 const SANDBOX_LABELS: Record<string, string> = {
   "macos-seatbelt": "macOS Seatbelt",
@@ -85,7 +92,15 @@ function toggleDeliverable(deliverable: ArtifactDeliverable) {
   <div>
     <div class="flex items-center justify-between gap-4 px-4 py-3">
       <div class="flex min-w-0 items-center gap-2.5">
-        <Terminal class="size-4 shrink-0 text-fg-secondary" />
+        <img
+          v-if="agent.logoUrl && !logoFailed"
+          :src="agent.logoUrl"
+          alt=""
+          class="size-4 shrink-0 object-contain"
+          :class="agent.logoMonochrome && 'dark:invert'"
+          @error="logoFailed = true"
+        />
+        <Terminal v-else class="size-4 shrink-0 text-fg-secondary" />
         <span class="truncate text-body-lg font-medium text-fg-primary">{{ agent.displayName }}</span>
         <UiBadge
           v-if="enabled && sandboxStatus?.status === 'enforced'"
@@ -120,9 +135,7 @@ function toggleDeliverable(deliverable: ArtifactDeliverable) {
           <span
             aria-hidden="true"
             class="size-1.5 shrink-0 rounded-full"
-            :class="
-              available ? 'bg-fg-success' : checkFailed ? 'bg-surface-danger' : 'bg-fg-tertiary'
-            "
+            :class="available ? 'bg-fg-success' : checkFailed ? 'bg-surface-danger' : 'bg-fg-tertiary'"
           />
           {{ t(statusMessageKey) }}
         </span>
@@ -178,7 +191,7 @@ function toggleDeliverable(deliverable: ArtifactDeliverable) {
             type="button"
             role="checkbox"
             :aria-checked="declaredDeliverables.includes(item.value)"
-            class="inline-flex h-(--knovum-control-height-sm) items-center justify-center gap-1.5 rounded-control border px-2.5 text-caption font-medium transition-colors duration-120 ease-standard focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stroke-focus"
+            class="rounded-control inline-flex h-(--knovum-control-height-sm) items-center justify-center gap-1.5 border px-2.5 text-caption font-medium transition-colors duration-120 ease-standard focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stroke-focus"
             :class="
               declaredDeliverables.includes(item.value)
                 ? 'border-stroke-accent bg-surface-accent-subtle text-fg-accent'

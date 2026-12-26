@@ -122,12 +122,7 @@ function serializeTarget(target: AiRoutingDefaults[RoutingSlotKey]) {
           class="w-56"
           @update:model-value="update(row.key, $event)"
         />
-        <UiButton
-          v-else
-          size="sm"
-          variant="ghost"
-          @click="emit('requestModelCreation', row.purpose)"
-        >
+        <UiButton v-else size="sm" variant="ghost" @click="emit('requestModelCreation', row.purpose)">
           {{ t(connections.length ? "settings.routing.noCompatibleModel" : "settings.ai.connections.add") }}
         </UiButton>
       </PreferenceField>

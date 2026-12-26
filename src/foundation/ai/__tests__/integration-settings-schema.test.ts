@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import type { ProviderDescriptor } from "../../../shared/contracts/generated/ai/ProviderDescriptor";
+import { executionCapabilities } from "../../../shared/contracts/generated/core/contract-values";
 import { AI_SETTINGS_SCHEMA_VERSION, decodeAiModelSettings } from "../integration-settings";
 import { createDefaultExternalAgentSettings } from "../schema/external-agents";
-import { DEFAULT_AI_MODEL_SETTINGS } from "../schema/model-settings";
+import {
+  createAiModelSettingsSchema,
+  DEFAULT_AI_MODEL_SETTINGS,
+  modelSupportsCapability,
+} from "../schema/model-settings";
 
 describe("integration settings persisted contracts", () => {
   it("defaults without built-in AI models or connections", () => {
@@ -116,4 +122,98 @@ describe("integration settings persisted contracts", () => {
       expect(String(error)).not.toContain("secret");
     },
   );
+
+  it("rejects duplicate traits and traits on non-chat models", () => {
+    const duplicateTraits = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
+    duplicateTraits.connections.push({
+      id: "c1",
+      name: "OpenAI",
+      provider: "openai",
+      baseUrl: "https://api.openai.com/v1",
+      enabled: true,
+      models: [{ id: "m1", name: "M1", model: "gpt-5", kind: "chat", traits: ["tools", "tools"] }],
+    });
+    expect(() =>
+      decodeAiModelSettings({ schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value: duplicateTraits }),
+    ).toThrow(/Duplicate chat model trait/u);
+
+    const imageWithTraits = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
+    imageWithTraits.connections.push({
+      id: "c2",
+      name: "OpenAI",
+      provider: "openai",
+      baseUrl: "https://api.openai.com/v1",
+      enabled: true,
+      models: [{ id: "m2", name: "M2", model: "gpt-image", kind: "image", traits: ["vision"] }],
+    });
+    expect(() =>
+      decodeAiModelSettings({ schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value: imageWithTraits }),
+    ).toThrow(/Only chat models/u);
+  });
+
+  it("enforces provider supportedModelKinds and non-null chatProtocol for agent default when descriptors are loaded", () => {
+    const providers: ProviderDescriptor[] = [
+      {
+        id: "kling",
+        displayName: "Kling",
+        logoUrl: null,
+        logoMonochrome: false,
+        defaultBaseUrl: "https://api.klingai.com",
+        endpointPresets: [],
+        supportedModelKinds: ["image", "video"],
+        chatProtocol: null,
+        isLocal: false,
+        supportsModelListing: false,
+      },
+      {
+        id: "media-no-chat",
+        displayName: "MediaOnly",
+        logoUrl: null,
+        logoMonochrome: false,
+        defaultBaseUrl: "https://media.example.test",
+        endpointPresets: [],
+        supportedModelKinds: ["chat", "image"],
+        chatProtocol: null,
+        isLocal: false,
+        supportsModelListing: false,
+      },
+    ];
+    const schema = createAiModelSettingsSchema(providers);
+
+    const wrongKind = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
+    wrongKind.connections.push({
+      id: "k1",
+      name: "Kling",
+      provider: "kling",
+      baseUrl: "https://api.klingai.com",
+      enabled: true,
+      models: [{ id: "m1", name: "Chat", model: "chat", kind: "chat", traits: ["tools"] }],
+    });
+    expect(() => schema.parse(wrongKind)).toThrow(/does not support chat models/u);
+
+    const noChatProtocolAgent = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
+    noChatProtocolAgent.connections.push({
+      id: "m1",
+      name: "MediaOnly",
+      provider: "media-no-chat",
+      baseUrl: "https://media.example.test",
+      enabled: true,
+      models: [{ id: "chat-1", name: "Chat", model: "chat-1", kind: "chat", traits: ["tools"] }],
+    });
+    noChatProtocolAgent.defaults.agent = { type: "model", connectionId: "m1", modelId: "chat-1" };
+    expect(() => schema.parse(noChatProtocolAgent)).toThrow(/Invalid tool-calling model target/u);
+  });
+
+  it("maps every generated execution capability cleanly across model kinds and traits", () => {
+    const fullChat = { kind: "chat" as const, traits: ["tools" as const, "vision" as const] };
+    const imageModel = { kind: "image" as const, traits: [] };
+    const videoModel = { kind: "video" as const, traits: [] };
+    const supported = executionCapabilities.filter(
+      (capability) =>
+        modelSupportsCapability(fullChat, capability) ||
+        modelSupportsCapability(imageModel, capability) ||
+        modelSupportsCapability(videoModel, capability),
+    );
+    expect(supported).toEqual([...executionCapabilities]);
+  });
 });

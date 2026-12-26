@@ -3,12 +3,22 @@ use std::{borrow::Borrow, fmt, ops::Deref};
 
 use knovum_foundation::app_error::{AppError, AppResult};
 
+/// Returns whether a parsed URL targets a local loopback host (`localhost`, `127.0.0.0/8`, or `::1`).
+pub fn is_loopback_url(url: &reqwest::Url) -> bool {
+    match url.host() {
+        Some(url::Host::Domain(host)) => host.eq_ignore_ascii_case("localhost"),
+        Some(url::Host::Ipv4(ip)) => ip.is_loopback(),
+        Some(url::Host::Ipv6(ip)) => ip.is_loopback(),
+        None => false,
+    }
+}
+
 /// Data-driven AI provider identifier (e.g. `"openai"`, `"anthropic"`, `"qwen"`, `"ollama"`,
 /// or any custom OpenAI-compatible provider key). Replaces the old 30-variant enum fan-out.
 #[derive(
     Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, schemars::JsonSchema,
 )]
-#[serde(transparent)]
+#[serde(try_from = "String", into = "String")]
 pub struct ProviderId(String);
 
 impl ts_rs::TS for ProviderId {
@@ -41,14 +51,17 @@ impl ts_rs::TS for ProviderId {
 }
 
 impl ProviderId {
+    /// Matches Knovum Cloud's canonical provider identifier regex: `/^[a-z0-9][a-z0-9._-]{0,63}$/`.
     pub fn parse(raw: impl AsRef<str>) -> AppResult<Self> {
         let trimmed = raw.as_ref().trim();
-        if trimmed.is_empty()
-            || trimmed.len() > 64
-            || !trimmed
-                .bytes()
-                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_')
-        {
+        let bytes = trimmed.as_bytes();
+        let valid_first = bytes
+            .first()
+            .is_some_and(|b| b.is_ascii_lowercase() || b.is_ascii_digit());
+        let valid_rest = bytes.iter().all(|b| {
+            b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'-' | b'_')
+        });
+        if trimmed.is_empty() || trimmed.len() > 64 || !valid_first || !valid_rest {
             return Err(AppError::invalid(format!(
                 "AI provider identifier '{trimmed}' is invalid"
             )));
@@ -62,6 +75,20 @@ impl ProviderId {
 
     pub fn as_str(&self) -> &str {
         &self.0
+    }
+}
+
+impl TryFrom<String> for ProviderId {
+    type Error = AppError;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        Self::parse(value)
+    }
+}
+
+impl From<ProviderId> for String {
+    fn from(value: ProviderId) -> Self {
+        value.0
     }
 }
 

@@ -102,12 +102,7 @@ fn is_allowed_provider_url(raw: &str, is_local: bool) -> bool {
     };
     match parsed.scheme() {
         "https" => true,
-        "http" if is_local => match parsed.host() {
-            Some(url::Host::Domain(host)) => host.eq_ignore_ascii_case("localhost"),
-            Some(url::Host::Ipv4(ip)) => ip.is_loopback(),
-            Some(url::Host::Ipv6(ip)) => ip.is_loopback(),
-            None => false,
-        },
+        "http" if is_local => crate::contracts::provider::is_loopback_url(&parsed),
         _ => false,
     }
 }
@@ -223,10 +218,7 @@ pub fn supported_model_kinds(provider_id: &str) -> Vec<ModelKind> {
 }
 
 pub fn chat_protocol(provider_id: &str) -> Option<ChatModelProtocol> {
-    match find_entry(provider_id) {
-        Some(entry) => entry.descriptor.chat_protocol,
-        None => Some(ChatModelProtocol::OpenAiChat),
-    }
+    find_entry(provider_id).and_then(|entry| entry.descriptor.chat_protocol)
 }
 
 pub fn image_protocol(provider_id: &str) -> Option<ImageProtocol> {
@@ -246,7 +238,7 @@ pub fn is_local(provider_id: &str) -> bool {
 }
 
 pub fn supports_model_listing(provider_id: &str) -> bool {
-    find_entry(provider_id).is_none_or(|entry| entry.descriptor.supports_model_listing)
+    find_entry(provider_id).is_some_and(|entry| entry.descriptor.supports_model_listing)
 }
 
 pub fn listing_profile(provider_id: &str) -> ProviderListingProfile {
@@ -257,12 +249,11 @@ pub fn listing_profile(provider_id: &str) -> ProviderListingProfile {
         .unwrap_or_else(|| provider_id.to_owned());
     let protocol = entry
         .as_ref()
-        .map(|item| item.descriptor.chat_protocol)
-        .unwrap_or(Some(ChatModelProtocol::OpenAiChat));
+        .and_then(|item| item.descriptor.chat_protocol);
     let is_local = entry.as_ref().is_some_and(|item| item.descriptor.is_local);
     let supports_listing = entry
         .as_ref()
-        .is_none_or(|item| item.descriptor.supports_model_listing);
+        .is_some_and(|item| item.descriptor.supports_model_listing);
     ProviderListingProfile {
         display_name,
         auth_scheme: drivers::auth_for_protocol(protocol, is_local),

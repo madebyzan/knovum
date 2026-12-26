@@ -64,6 +64,11 @@
     "title": "{agent} が承認を求めています",
     "description": "続行を許可する前に操作内容を確認してください。",
     "allowOnce": "今回のみ許可",
-    "reject": "拒否"
+    "reject": "拒否",
+    "queueCount": "{current} / {total}"
+  },
+  "catalogUnavailable": {
+    "title": "エージェントカタログが未同期です",
+    "description": "カタログを同期して対応する外部エージェントを検出し、有効化してください。"
   }
 }

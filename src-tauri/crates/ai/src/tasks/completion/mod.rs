@@ -76,9 +76,13 @@ pub async fn execute(
         return Err(AppError::cancelled("AI task was cancelled"));
     }
     let completion = match target {
-        TaskExecutionTarget::Model(target) => executor.model(target, input, cancellation.clone()).await?,
+        TaskExecutionTarget::Model(target) => {
+            executor.model(target, input, cancellation.clone()).await?
+        }
         TaskExecutionTarget::Agent { runtime_kind } => {
-            executor.agent(runtime_kind, input, cancellation.clone()).await?
+            executor
+                .agent(runtime_kind, input, cancellation.clone())
+                .await?
         }
     };
     if cancellation.is_cancelled() {

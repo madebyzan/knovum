@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { isProxy, reactive } from "vue";
 
-import { availableExecutionTargets, availableModelTargets, defaultExecutionTarget } from "../ai-execution";
+import type { ProviderDescriptor } from "../../../shared/contracts/generated/ai/ProviderDescriptor";
+import {
+  availableExecutionTargets,
+  availableModelTargets,
+  compatibleReplacementTargets,
+  defaultExecutionTarget,
+} from "../ai-execution";
 import { createDefaultExternalAgentSettings } from "../schema/external-agents";
 import { DEFAULT_AI_MODEL_SETTINGS } from "../schema/model-settings";
+import { isLoopbackEndpoint } from "../schema/models";
 import { formatTargetKey, parseTargetKey } from "../target-key";
 
 describe("execution target options", () => {
@@ -106,4 +113,99 @@ it("does not choose an executor just because it was enabled", () => {
   const settings = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
   settings.desktopAgents = [createDefaultExternalAgentSettings("codex", true)];
   expect(defaultExecutionTarget(settings, "agent")).toBeNull();
+});
+
+it("filters compatible cascade replacement targets across slots and provider chatProtocol", () => {
+  const providers: ProviderDescriptor[] = [
+    {
+      id: "openai",
+      displayName: "OpenAI",
+      logoUrl: null,
+      logoMonochrome: false,
+      defaultBaseUrl: "https://api.openai.com/v1",
+      endpointPresets: [],
+      supportedModelKinds: ["chat", "image"],
+      chatProtocol: "openai_responses",
+      isLocal: false,
+      supportsModelListing: true,
+    },
+    {
+      id: "media-only",
+      displayName: "Media",
+      logoUrl: null,
+      logoMonochrome: false,
+      defaultBaseUrl: "https://media.example.test",
+      endpointPresets: [],
+      supportedModelKinds: ["chat", "image"],
+      chatProtocol: null,
+      isLocal: false,
+      supportsModelListing: false,
+    },
+  ];
+  const settings = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
+  settings.connections = [
+    {
+      id: "deleting",
+      name: "Deleting",
+      provider: "openai",
+      baseUrl: "https://api.openai.com/v1",
+      enabled: true,
+      models: [{ id: "m0", name: "M0", model: "gpt-5", kind: "chat", traits: ["tools", "vision"] }],
+    },
+    {
+      id: "surviving",
+      name: "Surviving",
+      provider: "openai",
+      baseUrl: "https://api.openai.com/v1",
+      enabled: true,
+      models: [
+        { id: "chat-only", name: "Chat Only", model: "gpt-4.1", kind: "chat", traits: [] },
+        { id: "full-chat", name: "Full Chat", model: "gpt-5", kind: "chat", traits: ["tools", "vision"] },
+        { id: "img", name: "Img", model: "gpt-image", kind: "image", traits: [] },
+      ],
+    },
+    {
+      id: "no-chat-proto",
+      name: "NoChatProto",
+      provider: "media-only",
+      baseUrl: "https://media.example.test",
+      enabled: true,
+      models: [{ id: "fake-chat", name: "Fake", model: "fake", kind: "chat", traits: ["tools"] }],
+    },
+  ];
+
+  // Agent + visualUnderstanding requires tools + vision + non-null chatProtocol
+  expect(
+    compatibleReplacementTargets(settings, ["agent", "visualUnderstanding"], {
+      excludeConnectionId: "deleting",
+      providers,
+    }),
+  ).toMatchObject([{ target: { type: "model", connectionId: "surviving", modelId: "full-chat" } }]);
+
+  // Heterogeneous chat + image has no single compatible model
+  expect(
+    compatibleReplacementTargets(settings, ["writing", "imageGeneration"], {
+      excludeConnectionId: "deleting",
+      providers,
+    }),
+  ).toEqual([]);
+
+  // Image slot only offers image model
+  expect(
+    compatibleReplacementTargets(settings, ["imageGeneration"], {
+      excludeConnectionId: "deleting",
+      providers,
+    }),
+  ).toMatchObject([{ target: { type: "model", connectionId: "surviving", modelId: "img" } }]);
+});
+
+it("classifies loopback endpoints accurately for local-only privacy enforcement", () => {
+  expect(isLoopbackEndpoint("http://localhost:11434")).toBe(true);
+  expect(isLoopbackEndpoint("http://127.0.0.1:8080/v1")).toBe(true);
+  expect(isLoopbackEndpoint("http://127.10.20.30:8000")).toBe(true);
+  expect(isLoopbackEndpoint("http://[::1]:11434/v1")).toBe(true);
+  expect(isLoopbackEndpoint("https://api.openai.com/v1")).toBe(false);
+  expect(isLoopbackEndpoint("http://192.168.1.5:11434")).toBe(false);
+  expect(isLoopbackEndpoint("http://user:pass@localhost:11434")).toBe(false);
+  expect(isLoopbackEndpoint("ftp://localhost:21")).toBe(false);
 });

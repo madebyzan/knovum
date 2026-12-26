@@ -108,8 +108,10 @@ impl Parser<'_> {
                 let name = self.read_command_name();
                 match name.as_str() {
                     "{" | "}" | "|" => name,
-                    _ => symbols::lookup(&name)
-                        .map_or_else(|| name, |symbol| symbol.unicode.to_owned()),
+                    _ => {
+                        let resolved = symbols::lookup(&name).map(|symbol| symbol.unicode);
+                        resolved.map_or(name, str::to_owned)
+                    }
                 }
             }
             Some(ch) => {

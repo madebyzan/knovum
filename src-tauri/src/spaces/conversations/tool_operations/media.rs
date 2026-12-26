@@ -116,6 +116,6 @@ async fn deliver(
         .decode(&data)
         .map_err(|_| "MCP image base64 is invalid".to_owned())?;
     super::super::upload::validate_image(&bytes, mime).map_err(|error| error.to_string())?;
-    media.push(super::super::context::image_part(bytes, mime).await?);
+    media.push(super::super::context::image_part(bytes, mime, target.privacy_tier).await?);
     Ok(())
 }

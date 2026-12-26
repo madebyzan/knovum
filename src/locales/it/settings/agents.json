@@ -64,6 +64,11 @@
     "title": "{agent} richiede approvazione",
     "description": "Verifica l’azione richiesta prima di consentire la prosecuzione.",
     "allowOnce": "Consenti una volta",
-    "reject": "Rifiuta"
+    "reject": "Rifiuta",
+    "queueCount": "{current} / {total}"
+  },
+  "catalogUnavailable": {
+    "title": "Il catalogo degli agenti non è ancora sincronizzato",
+    "description": "Sincronizza il catalogo per rilevare e attivare gli agenti esterni supportati."
   }
 }

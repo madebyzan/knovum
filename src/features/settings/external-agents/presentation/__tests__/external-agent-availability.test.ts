@@ -10,6 +10,8 @@ vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 const agent: ExternalAgentDescriptor = {
   kind: "claude_code",
   displayName: "Claude Code",
+  logoUrl: null,
+  logoMonochrome: true,
   executableNames: ["claude"],
   help: {
     connection: "executable_cli",

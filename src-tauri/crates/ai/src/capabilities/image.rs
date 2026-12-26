@@ -41,9 +41,10 @@ pub async fn generate(
     request: ImageGenerationRequest,
     cancellation: &CancellationToken,
 ) -> AppResult<GeneratedImage> {
-    let image_generation = resolve_image_capability(request.target.provider()).ok_or_else(|| {
-        AppError::capability_not_supported(request.target.provider(), "image generation")
-    })?;
+    let image_generation =
+        resolve_image_capability(request.target.provider()).ok_or_else(|| {
+            AppError::capability_not_supported(request.target.provider(), "image generation")
+        })?;
     let spec = model_spec(&request.target)?.image.ok_or_else(|| {
         AppError::capability_not_supported(request.target.model(), "image generation")
     })?;
@@ -52,6 +53,7 @@ pub async fn generate(
     let references = reference_delivery::deliver(
         request.references,
         image_generation.reference_forms(),
+        request.target.privacy_tier,
         cancellation,
     )
     .await?;

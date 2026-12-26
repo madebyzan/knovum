@@ -61,5 +61,7 @@
     "tools": "Strumenti",
     "vision": "Visione",
     "reasoning": "Ragionamento"
-  }
+  },
+  "syncTruncated": "Sincronizzati i primi {limit} modelli; altri {count} sono stati omessi.",
+  "syncSkipped": "Ignorato {count} modello non supportato da questo endpoint. | Ignorati {count} modelli non supportati da questo endpoint."
 }

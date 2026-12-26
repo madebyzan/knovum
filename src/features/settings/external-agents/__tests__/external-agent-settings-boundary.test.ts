@@ -10,9 +10,19 @@ const calls = vi.hoisted(() => ({
   disableExternalAgent: vi.fn<() => Promise<void>>(),
   setBuiltinAgentApprovalMode: vi.fn<() => Promise<void>>(),
   updateExternalAgent: vi.fn<() => Promise<void>>(),
+  syncRemoteRegistry: vi.fn<() => Promise<{ status: string }>>(),
+  refetchDescriptors: vi.fn<() => Promise<void>>(),
+  refreshInstallations: vi.fn<() => Promise<{ error?: Error }>>(),
 }));
 vi.mock("vue-sonner", () => ({
-  toast: { success: vi.fn<(msg: string) => void>(), error: vi.fn<(msg: string) => void>() },
+  toast: {
+    success: vi.fn<(msg: string) => void>(),
+    error: vi.fn<(msg: string) => void>(),
+    info: vi.fn<(msg: string) => void>(),
+  },
+}));
+vi.mock("../../../../foundation/ai/remote-registry", () => ({
+  syncRemoteRegistry: calls.syncRemoteRegistry,
 }));
 vi.mock("../../ai/execution-settings", () => ({
   enableExternalAgent: calls.enableExternalAgent,
@@ -87,6 +97,8 @@ const catalog = {
   descriptorPending: ref(false),
   descriptorError: ref(),
   installationError: ref(),
+  refetchDescriptors: calls.refetchDescriptors,
+  refreshInstallations: calls.refreshInstallations,
 };
 const global = {
   stubs: {
@@ -103,6 +115,9 @@ describe("desktop Agent settings ownership", () => {
     calls.loadAi.mockResolvedValue();
     calls.enableExternalAgent.mockResolvedValue();
     calls.disableExternalAgent.mockResolvedValue();
+    calls.syncRemoteRegistry.mockResolvedValue({ status: "updated" });
+    calls.refetchDescriptors.mockResolvedValue();
+    calls.refreshInstallations.mockResolvedValue({});
   });
   it("renders once the owning AI settings are ready", async () => {
     const wrapper = mount(ExternalAgentsSettingsPane, { global });
@@ -145,5 +160,21 @@ describe("desktop Agent settings ownership", () => {
     expect(calls.enableExternalAgent).toHaveBeenCalledWith("codex");
     expect(calls.disableExternalAgent).not.toHaveBeenCalled();
     wrapper.unmount();
+  });
+  it("shows an actionable offline catalog state with sync retry when no external agents are loaded", async () => {
+    const previousAgents = catalog.data.value.agents;
+    catalog.data.value = { ...catalog.data.value, agents: [] };
+    try {
+      const wrapper = mount(ExternalAgentsSettingsPane, { global });
+      await flushPromises();
+      expect(wrapper.find('[data-testid="agents-registry-empty"]').exists()).toBe(true);
+      await wrapper.get('[data-testid="agents-registry-sync-trigger"]').trigger("click");
+      await flushPromises();
+      expect(calls.syncRemoteRegistry).toHaveBeenCalledOnce();
+      expect(calls.refetchDescriptors).toHaveBeenCalledOnce();
+      wrapper.unmount();
+    } finally {
+      catalog.data.value = { ...catalog.data.value, agents: previousAgents };
+    }
   });
 });

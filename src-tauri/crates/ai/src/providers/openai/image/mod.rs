@@ -63,7 +63,7 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
                     .send()
                     .await
             }
-            .map_err(|error| AppError::new(AppErrorCode::ProviderRequestFailed, error.to_string()))?;
+            .map_err(response::provider_error)?;
 
             if !http_response.status().is_success() {
                 return Err(AppError::new(

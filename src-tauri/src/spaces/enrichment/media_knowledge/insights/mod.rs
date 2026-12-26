@@ -28,7 +28,14 @@ pub(super) async fn generate(
         ai::contracts::ExecutionCapability::TextGeneration,
     )
     .await?;
-    generate_with(&ProductExecutor(&ai_runtime), target, knowledge, progress, cancellation).await
+    generate_with(
+        &ProductExecutor(&ai_runtime),
+        target,
+        knowledge,
+        progress,
+        cancellation,
+    )
+    .await
 }
 
 pub(super) async fn generate_with(

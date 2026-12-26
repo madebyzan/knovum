@@ -82,7 +82,7 @@ pub async fn start(
         let grant = identity::grant(&request, &ids, now);
         let messages = vec![
             context
-                .initial_message(ids.input_id(), &request.prompt, None)
+                .initial_message(ids.input_id(), &request.prompt, None, target.privacy_tier)
                 .await?,
         ];
         let (session, messages) = persistence::persist_task(

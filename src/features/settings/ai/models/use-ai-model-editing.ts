@@ -11,8 +11,11 @@ import { confirmAction } from "../../../../foundation/confirm-action/confirm-act
 import { useSettingsEditorLeave } from "../../../../foundation/lifecycle/use-settings-editor-leave";
 import type { AiConnectionSettings } from "../../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { AiModelDefinition } from "../../../../shared/contracts/generated/ai/AiModelDefinition";
-import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
-import { removeAiConnectionModel, saveAiConnectionModel } from "../connection-settings";
+import {
+  removeAiConnectionModel,
+  saveAiConnectionModel,
+  type CascadeSlotReplacement,
+} from "../connection-settings";
 import { useAiEditorMutation } from "../use-ai-editor-mutation";
 
 interface ModelEditingOptions {
@@ -20,7 +23,7 @@ interface ModelEditingOptions {
   defaults: () => AiModelSettings["defaults"];
 }
 
-export interface PendingModelCascadeDelete {
+interface PendingModelCascadeDelete {
   readonly model: AiModelDefinition;
   readonly affectedSlots: readonly RoutingSlotKey[];
 }
@@ -97,7 +100,7 @@ export function useAiModelEditing(options: ModelEditingOptions) {
     });
   }
 
-  async function confirmCascadeDelete(replacement: TaskTarget | null) {
+  async function confirmCascadeDelete(replacement: CascadeSlotReplacement) {
     const pending = pendingDelete.value;
     if (!pending || busy.value) return;
     const connection = options.connection();

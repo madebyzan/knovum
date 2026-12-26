@@ -34,8 +34,3 @@ export function parseTargetKey(key: string): TaskTarget | undefined {
   }
   return undefined;
 }
-
-export function targetsEqual(a: TaskTarget | null | undefined, b: TaskTarget | null | undefined): boolean {
-  if (!a || !b) return a === b;
-  return formatTargetKey(a) === formatTargetKey(b);
-}

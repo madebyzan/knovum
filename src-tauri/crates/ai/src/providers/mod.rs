@@ -11,7 +11,9 @@ use crate::{
     registry::{self, ImageProtocol, VideoProtocol},
 };
 
-pub fn resolve_image_capability(provider_id: &str) -> Option<&'static dyn ImageGenerationCapability> {
+pub fn resolve_image_capability(
+    provider_id: &str,
+) -> Option<&'static dyn ImageGenerationCapability> {
     static OPENAI: openai::OpenAiImageAdapter = openai::OpenAiImageAdapter;
     static OPENAI_CHAT: openai::OpenAiChatImageAdapter = openai::OpenAiChatImageAdapter;
     static GEMINI: gemini::GeminiImageAdapter = gemini::GeminiImageAdapter;
@@ -23,7 +25,9 @@ pub fn resolve_image_capability(provider_id: &str) -> Option<&'static dyn ImageG
     }
 }
 
-pub fn resolve_video_capability(provider_id: &str) -> Option<&'static dyn VideoGenerationCapability> {
+pub fn resolve_video_capability(
+    provider_id: &str,
+) -> Option<&'static dyn VideoGenerationCapability> {
     static OPENAI: openai::OpenAiVideoAdapter = openai::OpenAiVideoAdapter;
     static GEMINI: gemini::GeminiVideoAdapter = gemini::GeminiVideoAdapter;
 

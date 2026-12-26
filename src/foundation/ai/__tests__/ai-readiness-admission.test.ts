@@ -22,7 +22,16 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../runtime/local-resources", () => ({ loadLocalModelCatalog: mocks.catalog }));
 vi.mock("../external-agents", () => ({
   loadExternalAgentDescriptors: () =>
-    Promise.resolve([{ kind: "codex", displayName: "Codex", executableNames: ["codex"], help: {} }]),
+    Promise.resolve([
+      {
+        kind: "codex",
+        displayName: "Codex",
+        logoUrl: null,
+        logoMonochrome: true,
+        executableNames: ["codex"],
+        help: {},
+      },
+    ]),
   detectExternalAgentInstallations: mocks.installations,
 }));
 vi.mock("vue-sonner", () => ({ toast: { info: mocks.info, warning: mocks.warning } }));

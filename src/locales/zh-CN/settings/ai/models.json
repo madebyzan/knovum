@@ -61,5 +61,7 @@
     "tools": "工具调用",
     "vision": "视觉理解",
     "reasoning": "深度思考"
-  }
+  },
+  "syncTruncated": "已同步前 {limit} 个模型，其余 {count} 个已略过。",
+  "syncSkipped": "已跳过此端点不支持的 {count} 个模型。"
 }

@@ -1,4 +1,4 @@
-import { computed, shallowRef } from "vue";
+import { computed, reactive, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { routingSlotsUsingConnection, type RoutingSlotKey } from "../../../../foundation/ai/ai-execution";
@@ -7,8 +7,12 @@ import { confirmAction } from "../../../../foundation/confirm-action/confirm-act
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useSettingsEditorLeave } from "../../../../foundation/lifecycle/use-settings-editor-leave";
 import type { AiConnectionSettings } from "../../../../shared/contracts/generated/ai/AiConnectionSettings";
-import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
-import { removeAiConnection, saveAiConnection, setAiConnectionEnabled } from "../connection-settings";
+import {
+  removeAiConnection,
+  saveAiConnection,
+  setAiConnectionEnabled,
+  type CascadeSlotReplacement,
+} from "../connection-settings";
 import { useAiEditorMutation } from "../use-ai-editor-mutation";
 import type { AiConnectionSubmission } from "./draft";
 
@@ -18,7 +22,7 @@ interface ConnectionEditingOptions {
   providersAvailable: () => boolean;
 }
 
-export interface PendingConnectionCascadeDelete {
+interface PendingConnectionCascadeDelete {
   readonly connection: AiConnectionSettings;
   readonly affectedSlots: readonly RoutingSlotKey[];
 }
@@ -29,6 +33,7 @@ export function useAiConnectionEditing(options: ConnectionEditingOptions) {
   const activeConnectionId = shallowRef<string>();
   const dirty = shallowRef(false);
   const pendingDelete = shallowRef<PendingConnectionCascadeDelete>();
+  const connectionRevisions = reactive<Record<string, number>>({});
   const mutation = useAiEditorMutation();
   const { busy, error } = mutation;
   const editing = computed(() => options.connections().find(({ id }) => id === selectedId.value));
@@ -57,6 +62,8 @@ export function useAiConnectionEditing(options: ConnectionEditingOptions) {
     if (busy.value) return;
     await mutation.run(async () => {
       const receipt = await saveAiConnection(submission.connection, submission.secret);
+      connectionRevisions[submission.connection.id] =
+        (connectionRevisions[submission.connection.id] ?? 0) + 1;
       if (receipt.status === "credential-failed") {
         error.value = `${t("settings.ai.connections.credentials.saveFailed")}: ${getErrorMessage(receipt.cause)}`;
         return false;
@@ -98,7 +105,7 @@ export function useAiConnectionEditing(options: ConnectionEditingOptions) {
     });
   }
 
-  async function confirmCascadeDelete(replacement: TaskTarget | null) {
+  async function confirmCascadeDelete(replacement: CascadeSlotReplacement) {
     const pending = pendingDelete.value;
     if (!pending || busy.value) return;
     await mutation.run(async () => {
@@ -126,6 +133,7 @@ export function useAiConnectionEditing(options: ConnectionEditingOptions) {
     error,
     editing,
     pendingDelete,
+    connectionRevisions,
     openConnection,
     requestClose,
     saveConnection,

@@ -29,5 +29,10 @@
   },
   "syncCatalog": "Sync catalog",
   "syncCatalogDone": "Catalog updated ({providers} providers, {models} models)",
-  "syncCatalogUpToDate": "Catalog is already up to date"
+  "syncCatalogUpToDate": "Catalog is already up to date",
+  "syncCatalogDisabled": "Remote catalog sync is disabled.",
+  "catalogUnavailable": {
+    "title": "Provider catalog is not synced yet",
+    "description": "Sync the catalog to browse providers and add new connections."
+  }
 }

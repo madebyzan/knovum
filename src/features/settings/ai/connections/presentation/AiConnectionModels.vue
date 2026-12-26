@@ -1,31 +1,42 @@
 <script setup lang="ts">
 import { Pencil, Plus, RefreshCw, Trash2 } from "@lucide/vue";
-import { computed, shallowRef, watch } from "vue";
+import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
-import { availableModelTargets } from "../../../../../foundation/ai/ai-execution";
+import {
+  compatibleReplacementTargets,
+  type ExecutionTargetOption,
+  type RoutingSlotKey,
+} from "../../../../../foundation/ai/ai-execution";
+import { describeModelSpec } from "../../../../../foundation/ai/model-spec";
 import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
+import type { AiModelDefinition } from "../../../../../shared/contracts/generated/ai/AiModelDefinition";
+import type { ExternalAgentSettings } from "../../../../../shared/contracts/generated/ai/ExternalAgentSettings";
+import type { ModelKind } from "../../../../../shared/contracts/generated/ai/ModelKind";
+import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
-import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
+import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ai/ProviderModelOption";
 import UiBadge from "../../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import { addAiConnectionModels } from "../../connection-settings";
-import { deriveModelBadges } from "../../models/capability-presentation";
+import { catalogModelShape, deriveModelBadges } from "../../models/capability-presentation";
 import AiModelEditor from "../../models/presentation/AiModelEditor.vue";
 import AiTargetDeleteCascadeDialog from "../../models/presentation/AiTargetDeleteCascadeDialog.vue";
 import { useAiModelEditing } from "../../models/use-ai-model-editing";
 import { fetchProviderModels, resolveProviderDescriptor } from "../../providers";
 
+const MAX_SYNC_BATCH = 20;
+
 const props = defineProps<{
   connection: AiConnectionSettings;
   allConnections: readonly AiConnectionSettings[];
+  desktopAgents?: readonly ExternalAgentSettings[] | undefined;
   providers: readonly ProviderDescriptor[];
   defaults: AiModelSettings["defaults"];
-  createRequest?: { purpose: RoutingPurpose } | undefined;
 }>();
 const { t } = useI18n();
 const provider = computed(() => resolveProviderDescriptor(props.providers, props.connection.provider));
@@ -67,12 +78,68 @@ const cascadeOpen = computed({
   },
 });
 
-const replacementOptions = computed(() => {
-  const deletingId = pendingDelete.value?.model.id;
-  return availableModelTargets({ connections: [...props.allConnections] }).filter(
-    ({ target }) => !(target.connectionId === props.connection.id && target.modelId === deletingId),
-  );
-});
+const slotReplacementOptions = computed<Partial<Record<RoutingSlotKey, readonly ExecutionTargetOption[]>>>(
+  () => {
+    const pending = pendingDelete.value;
+    if (!pending) return {};
+    const result: Partial<Record<RoutingSlotKey, readonly ExecutionTargetOption[]>> = {};
+    for (const slot of pending.affectedSlots) {
+      result[slot] = compatibleReplacementTargets(
+        { connections: [...props.allConnections], desktopAgents: [...(props.desktopAgents ?? [])] },
+        [slot],
+        {
+          excludeModel: { connectionId: props.connection.id, modelId: pending.model.id },
+          providers: props.providers,
+        },
+      );
+    }
+    return result;
+  },
+);
+
+function prepareSyncedModels(
+  batch: readonly ProviderModelOption[],
+  specs: readonly (ModelSpec | undefined)[],
+  allowedKinds: readonly ModelKind[],
+) {
+  const defaultKind = allowedKinds[0] ?? "chat";
+  const prepared: AiModelDefinition[] = [];
+  let skippedCount = 0;
+  for (let index = 0; index < batch.length; index++) {
+    const option = batch[index]!;
+    const spec = specs[index];
+    if (spec?.provenance === "catalog" && !allowedKinds.includes(spec.kind)) {
+      skippedCount++;
+      continue;
+    }
+    const catalogShape = catalogModelShape(spec, allowedKinds);
+    prepared.push({
+      id: crypto.randomUUID(),
+      name: option.displayName ?? option.id,
+      model: option.id,
+      kind: catalogShape?.kind ?? defaultKind,
+      traits: catalogShape ? [...new Set(catalogShape.traits)] : [],
+    });
+  }
+  return { prepared, skippedCount };
+}
+
+function notifySyncOutcome(counts: { addedCount: number; skippedCount: number; truncatedCount: number }) {
+  if (counts.addedCount > 0) {
+    toast.success(t("settings.ai.models.syncedCount", { count: counts.addedCount }));
+  }
+  if (counts.skippedCount > 0) {
+    toast.info(t("settings.ai.models.syncSkipped", { count: counts.skippedCount }));
+  }
+  if (counts.truncatedCount > 0) {
+    toast.info(
+      t("settings.ai.models.syncTruncated", { count: counts.truncatedCount, limit: MAX_SYNC_BATCH }),
+    );
+  }
+  if (counts.addedCount === 0 && counts.skippedCount === 0 && counts.truncatedCount === 0) {
+    toast.info(t("settings.ai.models.syncUpToDate"));
+  }
+}
 
 async function syncFromEndpoint() {
   if (syncing.value || busy.value || !provider.value.supportsModelListing) return;
@@ -85,32 +152,23 @@ async function syncFromEndpoint() {
       toast.info(t("settings.ai.models.syncUpToDate"));
       return;
     }
-    const defaultKind = provider.value.supportedModelKinds[0] ?? "chat";
-    const defaultTraits = defaultKind === "chat" ? (["tools", "vision"] as const) : ([] as const);
-    const addedCount = await addAiConnectionModels(
-      props.connection.id,
-      additions.slice(0, 20).map((option) => ({
-        id: crypto.randomUUID(),
-        name: option.displayName ?? option.id,
-        model: option.id,
-        kind: defaultKind,
-        traits: [...defaultTraits],
-      })),
+    const batch = additions.slice(0, MAX_SYNC_BATCH);
+    const specs = await Promise.all(
+      batch.map((option) => describeModelSpec(props.connection.provider, option.id).catch(() => undefined)),
     );
-    toast.success(t("settings.ai.models.syncedCount", { count: addedCount }));
+    const { prepared, skippedCount } = prepareSyncedModels(batch, specs, provider.value.supportedModelKinds);
+    const addedCount = prepared.length ? await addAiConnectionModels(props.connection.id, prepared) : 0;
+    notifySyncOutcome({
+      addedCount,
+      skippedCount,
+      truncatedCount: Math.max(0, additions.length - MAX_SYNC_BATCH),
+    });
   } catch (cause) {
     toast.error(getErrorMessage(cause));
   } finally {
     syncing.value = false;
   }
 }
-
-watch(
-  () => props.createRequest,
-  (request) => {
-    if (request) openModel();
-  },
-);
 </script>
 
 <template>
@@ -126,6 +184,7 @@ watch(
           size="sm"
           variant="ghost"
           :disabled="busy || syncing"
+          data-testid="connection-models-sync"
           @click="syncFromEndpoint"
         >
           <RefreshCw class="size-3.5" :class="syncing && 'animate-spin'" />
@@ -142,7 +201,7 @@ watch(
     </p>
     <div
       v-else
-      class="divide-y divide-stroke-divider overflow-hidden rounded-control border border-stroke-divider bg-surface-raised"
+      class="rounded-control divide-y divide-stroke-divider overflow-hidden border border-stroke-divider bg-surface-raised"
     >
       <div
         v-for="model in connection.models"
@@ -213,7 +272,7 @@ watch(
       v-model:open="cascadeOpen"
       :target-name="pendingDelete.model.name"
       :affected-slots="pendingDelete.affectedSlots"
-      :replacement-options="replacementOptions"
+      :slot-replacement-options="slotReplacementOptions"
       :busy="busy"
       @confirm="confirmCascadeDelete"
     />

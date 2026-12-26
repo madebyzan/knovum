@@ -61,7 +61,10 @@ fn openai_videos_builds_standard_submission_payload_and_validates_ids() {
 
     let status =
         video_status_url("https://api.openai.com/v1/", "video_abc-123").expect("status url");
-    assert_eq!(status.as_str(), "https://api.openai.com/v1/videos/video_abc-123");
+    assert_eq!(
+        status.as_str(),
+        "https://api.openai.com/v1/videos/video_abc-123"
+    );
     let content =
         video_content_url("https://api.knovum.app/v1/ai/", "video_abc-123").expect("content url");
     assert_eq!(
@@ -85,7 +88,9 @@ fn openai_chat_images_builds_standard_multimodal_payload() {
     let body = chat_image_payload("google/gemini-2.5-flash-image", &req);
     assert_eq!(body["modalities"], serde_json::json!(["image", "text"]));
     assert_eq!(body["image_config"]["aspect_ratio"], "16:9");
-    let parts = body["messages"][0]["content"].as_array().expect("parts array");
+    let parts = body["messages"][0]["content"]
+        .as_array()
+        .expect("parts array");
     assert_eq!(parts.len(), 2);
     assert_eq!(parts[0]["type"], "text");
     assert_eq!(parts[1]["type"], "image_url");

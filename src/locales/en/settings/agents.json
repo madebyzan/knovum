@@ -64,6 +64,11 @@
     "title": "{agent} requests approval",
     "description": "Review the requested action before allowing this agent to proceed.",
     "allowOnce": "Allow once",
-    "reject": "Reject"
+    "reject": "Reject",
+    "queueCount": "{current} / {total}"
+  },
+  "catalogUnavailable": {
+    "title": "Agent catalog is not synced yet",
+    "description": "Sync the catalog to detect and enable supported external agents."
   }
 }

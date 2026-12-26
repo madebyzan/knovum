@@ -64,6 +64,11 @@
     "title": "{agent} bittet um Freigabe",
     "description": "Prüfe die angeforderte Aktion, bevor der Agent fortfährt.",
     "allowOnce": "Einmal erlauben",
-    "reject": "Ablehnen"
+    "reject": "Ablehnen",
+    "queueCount": "{current} / {total}"
+  },
+  "catalogUnavailable": {
+    "title": "Agenten-Katalog noch nicht synchronisiert",
+    "description": "Synchronisieren Sie den Katalog, um unterstützte externe Agenten zu erkennen und zu aktivieren."
   }
 }

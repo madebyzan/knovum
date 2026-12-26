@@ -4,4 +4,4 @@
  * The frame a generated video is asked for. A narrower vocabulary than an
  * image's, because a video is played: the three frames a player fills.
  */
-export type VideoAspectRatio = "1:1" | "16:9" | "9:16";
+export type VideoAspectRatio = "1:1" | "16:9" | "9:16" | "4:3" | "3:4";

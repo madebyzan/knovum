@@ -4,6 +4,7 @@ import type { AiModelDefinition } from "../../../shared/contracts/generated/ai/A
 import type { AiSettings } from "../../../shared/contracts/generated/ai/AiSettings";
 import type { ArtifactDeliverable } from "../../../shared/contracts/generated/ai/ArtifactDeliverable";
 import type { ExecutionCapability } from "../../../shared/contracts/generated/ai/ExecutionCapability";
+import type { ProviderDescriptor } from "../../../shared/contracts/generated/ai/ProviderDescriptor";
 import type { RoutingPurpose } from "../../../shared/contracts/generated/ai/RoutingPurpose";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 import { routingCapabilities } from "../../../shared/contracts/generated/core/contract-values";
@@ -12,19 +13,29 @@ import { aiConnectionSettingsSchema, aiDefaultsSchema, builtinAgentSettingsSchem
 
 type SettingsRefinement = z.core.$RefinementCtx<AiSettings>;
 
-export const aiModelSettingsSchema = z
+const baseAiModelSettingsSchema = z
   .object({
     connections: z.array(aiConnectionSettingsSchema),
     builtinAgent: builtinAgentSettingsSchema.default({ approvalMode: "workspace_auto" }),
     desktopAgents: z.array(externalAgentSettingsSchema),
     defaults: aiDefaultsSchema,
   })
-  .strict()
-  .superRefine((settings, context) => {
+  .strict();
+
+export function createAiModelSettingsSchema(
+  providers?: readonly ProviderDescriptor[],
+): z.ZodType<AiSettings> {
+  return baseAiModelSettingsSchema.superRefine((settings, context) => {
     rejectDuplicateConnections(settings, context);
     rejectDuplicateDesktopAgents(settings, context);
-    rejectInvalidDefaultTargets(settings, context);
+    if (providers?.length) {
+      rejectUnsupportedProviderModelKinds(settings, providers, context);
+    }
+    rejectInvalidDefaultTargets(settings, context, providers);
   });
+}
+
+export const aiModelSettingsSchema = createAiModelSettingsSchema();
 
 export type AiModelSettings = z.infer<typeof aiModelSettingsSchema>;
 
@@ -65,6 +76,28 @@ function rejectDuplicateDesktopAgents(settings: AiSettings, context: SettingsRef
   }
 }
 
+function rejectUnsupportedProviderModelKinds(
+  settings: AiSettings,
+  providers: readonly ProviderDescriptor[],
+  context: SettingsRefinement,
+) {
+  for (let connIndex = 0; connIndex < settings.connections.length; connIndex++) {
+    const connection = settings.connections[connIndex]!;
+    const descriptor = providers.find((provider) => provider.id === connection.provider);
+    if (!descriptor) continue;
+    for (let modelIndex = 0; modelIndex < connection.models.length; modelIndex++) {
+      const model = connection.models[modelIndex]!;
+      if (!descriptor.supportedModelKinds.includes(model.kind)) {
+        context.addIssue({
+          code: "custom",
+          path: ["connections", connIndex, "models", modelIndex, "kind"],
+          message: `Provider ${descriptor.id} does not support ${model.kind} models`,
+        });
+      }
+    }
+  }
+}
+
 function requiredAgentDeliverable(purpose: RoutingPurpose): ArtifactDeliverable | undefined {
   if (purpose === "image-generation") return "image";
   if (purpose === "video-generation") return "video";
@@ -73,10 +106,11 @@ function requiredAgentDeliverable(purpose: RoutingPurpose): ArtifactDeliverable 
 
 function validateTarget(
   settings: AiSettings,
-  target: TaskTarget,
-  purpose: RoutingPurpose,
+  entry: readonly [TaskTarget, RoutingPurpose],
   context: SettingsRefinement,
+  providers?: readonly ProviderDescriptor[],
 ) {
+  const [target, purpose] = entry;
   if (target.type === "agent") {
     const configured = settings.desktopAgents.find(({ kind }) => kind === target.runtimeKind);
     if (!configured?.enabled) {
@@ -93,12 +127,16 @@ function validateTarget(
     return;
   }
   const capability = routingCapabilities[purpose];
-  if (!resolvesToCapability(settings.connections, target, capability)) {
+  if (!resolvesToPurpose(settings.connections, target, purpose, providers)) {
     context.addIssue({ code: "custom", message: `Invalid ${capability} model target` });
   }
 }
 
-function rejectInvalidDefaultTargets(settings: AiSettings, context: SettingsRefinement) {
+function rejectInvalidDefaultTargets(
+  settings: AiSettings,
+  context: SettingsRefinement,
+  providers?: readonly ProviderDescriptor[],
+) {
   const targets: ReadonlyArray<readonly [TaskTarget | null, RoutingPurpose]> = [
     [settings.defaults.writing, "writing"],
     [settings.defaults.agent, "agent"],
@@ -109,17 +147,23 @@ function rejectInvalidDefaultTargets(settings: AiSettings, context: SettingsRefi
   ];
 
   for (const [target, purpose] of targets) {
-    if (target) validateTarget(settings, target, purpose, context);
+    if (target) validateTarget(settings, [target, purpose], context, providers);
   }
 }
 
-function resolvesToCapability(
+function resolvesToPurpose(
   connections: AiSettings["connections"],
   target: Extract<TaskTarget, { type: "model" }>,
-  capability: ExecutionCapability,
+  purpose: RoutingPurpose,
+  providers?: readonly ProviderDescriptor[],
 ) {
   const connection = connections.find(({ id }) => id === target.connectionId);
   if (!connection?.enabled) return false;
   const model = connection.models.find(({ id }) => id === target.modelId);
-  return Boolean(model && modelSupportsCapability(model, capability));
+  if (!model || !modelSupportsCapability(model, routingCapabilities[purpose])) return false;
+  if (purpose === "agent" && providers?.length) {
+    const descriptor = providers.find((provider) => provider.id === connection.provider);
+    if (descriptor && descriptor.chatProtocol === null) return false;
+  }
+  return true;
 }

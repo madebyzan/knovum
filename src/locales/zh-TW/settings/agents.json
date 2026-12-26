@@ -64,6 +64,11 @@
     "title": "{agent} 請求操作確認",
     "description": "請確認是否允許此 Agent 執行本次操作。",
     "allowOnce": "本次允許",
-    "reject": "拒絕"
+    "reject": "拒絕",
+    "queueCount": "{current} / {total}"
+  },
+  "catalogUnavailable": {
+    "title": "Agent 目錄尚未同步",
+    "description": "同步目錄以偵測並啟用支援的外部 Agent。"
   }
 }

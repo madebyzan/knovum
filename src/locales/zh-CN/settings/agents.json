@@ -64,6 +64,11 @@
     "title": "{agent} 请求操作确认",
     "description": "请确认是否允许该 Agent 执行本次操作。",
     "allowOnce": "本次允许",
-    "reject": "拒绝"
+    "reject": "拒绝",
+    "queueCount": "{current} / {total}"
+  },
+  "catalogUnavailable": {
+    "title": "Agent 目录尚未同步",
+    "description": "同步目录以检测并启用受支持的外部 Agent。"
   }
 }

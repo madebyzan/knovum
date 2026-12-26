@@ -61,5 +61,7 @@
     "tools": "Outils",
     "vision": "Vision",
     "reasoning": "Raisonnement"
-  }
+  },
+  "syncTruncated": "Les {limit} premiers modèles ont été synchronisés ; {count} autres ont été omis.",
+  "syncSkipped": "{count} modèle non pris en charge ignoré sur ce point de terminaison. | {count} modèles non pris en charge ignorés sur ce point de terminaison."
 }

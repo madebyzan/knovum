@@ -64,6 +64,11 @@
     "title": "{agent} demande une approbation",
     "description": "Vérifiez l’action demandée avant d’autoriser la suite.",
     "allowOnce": "Autoriser une fois",
-    "reject": "Refuser"
+    "reject": "Refuser",
+    "queueCount": "{current} / {total}"
+  },
+  "catalogUnavailable": {
+    "title": "Le catalogue d’agents n’est pas encore synchronisé",
+    "description": "Synchronisez le catalogue pour détecter et activer les agents externes pris en charge."
   }
 }

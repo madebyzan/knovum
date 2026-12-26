@@ -29,5 +29,10 @@
   },
   "syncCatalog": "同步目錄",
   "syncCatalogDone": "目錄已更新（{providers} 個服務商，{models} 個模型）",
-  "syncCatalogUpToDate": "目錄已是最新"
+  "syncCatalogUpToDate": "目錄已是最新",
+  "syncCatalogDisabled": "遠端目錄同步已停用。",
+  "catalogUnavailable": {
+    "title": "模型服務目錄尚未同步",
+    "description": "同步目錄以瀏覽可用服務商並新增連線。"
+  }
 }

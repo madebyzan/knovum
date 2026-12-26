@@ -75,14 +75,7 @@ pub fn is_loopback_endpoint(base_url: &str) -> bool {
         .unwrap_or(false)
 }
 
-pub fn is_loopback_url(url: &reqwest::Url) -> bool {
-    match url.host() {
-        Some(url::Host::Domain(host)) => host.eq_ignore_ascii_case("localhost"),
-        Some(url::Host::Ipv4(ip)) => ip.is_loopback(),
-        Some(url::Host::Ipv6(ip)) => ip.is_loopback(),
-        None => false,
-    }
-}
+pub use crate::contracts::provider::is_loopback_url;
 
 /// Normalizes a provider base URL to a fixed API suffix, leaving bases that
 /// already point at that suffix untouched.

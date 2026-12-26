@@ -7,7 +7,7 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 from knovum_agent_runtime.contracts.generated.control import AgentPruneThreads
 
-MAX_ORPHAN_DIRS_TO_INSPECT = 100
+MAX_ORPHAN_THREADS_TO_INSPECT = 100
 
 
 async def prune_checkpoints(saver: AsyncSqliteSaver, request: AgentPruneThreads) -> None:
@@ -23,7 +23,7 @@ async def prune_checkpoints(saver: AsyncSqliteSaver, request: AgentPruneThreads)
                  FROM orphan_heads h JOIN checkpoints c
                    ON c.thread_id=h.thread_id AND c.checkpoint_id=h.checkpoint_id
                  GROUP BY c.thread_id,c.checkpoint_id ORDER BY c.checkpoint_id,c.thread_id LIMIT ?""",
-            (json.dumps(request.retained_thread_ids), MAX_ORPHAN_DIRS_TO_INSPECT),
+            (json.dumps(request.retained_thread_ids), MAX_ORPHAN_THREADS_TO_INSPECT),
         ) as cursor,
     ):
         identities = await cursor.fetchall()

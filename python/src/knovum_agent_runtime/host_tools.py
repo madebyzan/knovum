@@ -4,13 +4,13 @@ import json
 from typing import Any
 
 from langchain.tools import ToolRuntime
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
+from langchain_core.messages import BaseMessage, HumanMessage, ToolMessage
 from langchain_core.tools import StructuredTool
 from langgraph.types import Command, interrupt
 
 from knovum_agent_runtime.contracts.generated.messages import AgentContentPart
 from knovum_agent_runtime.contracts.generated.tools import AgentToolDefinition, AgentToolInvocation, AgentToolOutcome
-from knovum_agent_runtime.control import ExecutionContext
+from knovum_agent_runtime.control import ExecutionContext, find_tool_call_message
 
 
 def content_blocks(parts: list[AgentContentPart]) -> list[str | dict[str, Any]]:
@@ -29,16 +29,17 @@ def content_blocks(parts: list[AgentContentPart]) -> list[str | dict[str, Any]]:
 def create_tool(definition: AgentToolDefinition) -> StructuredTool:
     async def invoke(runtime: ToolRuntime[ExecutionContext, dict[str, Any]], **arguments: Any) -> Command[Any]:
         context = runtime.context
-        message = next(message for message in reversed(runtime.state["messages"]) if isinstance(message, AIMessage))
+        tool_call_id = runtime.tool_call_id
+        message = find_tool_call_message(runtime.state["messages"], tool_call_id)
         checkpoint_id = await context.checkpoint_id()
-        if checkpoint_id is None or message.id is None or runtime.tool_call_id is None:
+        if checkpoint_id is None or message.id is None or tool_call_id is None:
             raise RuntimeError("agent-runtime-tool-intent-not-durable")
         invocation = AgentToolInvocation(
             identity=context.identity,
             graph_namespace=runtime.config["configurable"].get("checkpoint_ns", ""),
             checkpoint_id=checkpoint_id,
             message_id=message.id,
-            tool_call_id=runtime.tool_call_id,
+            tool_call_id=tool_call_id,
             name=definition.name,
             arguments=arguments,
         )

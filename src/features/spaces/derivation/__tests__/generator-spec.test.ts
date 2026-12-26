@@ -12,7 +12,8 @@ import {
 
 function published(video: Partial<VideoModelSpec>, image: ModelSpec["image"] = null): ModelSpec {
   return {
-    capabilities: ["video-generation", "image-generation"],
+    kind: image ? "image" : "video",
+    traits: [],
     video: {
       inputModes: ["text-to-video", "first-last-frame"],
       aspectRatios: ["16:9", "9:16"],
@@ -48,7 +49,7 @@ describe("generatorSpec", () => {
       "first-last-frame",
       "reference-images",
     ]);
-    expect(spec.aspectRatios).toEqual(["1:1", "16:9", "9:16"]);
+    expect(spec.aspectRatios).toEqual(["1:1", "16:9", "9:16", "4:3", "3:4"]);
     expect(spec.durationsSeconds).toEqual([5, 10, 15]);
     expect(spec.maxReferenceImages).toBe(10);
   });
