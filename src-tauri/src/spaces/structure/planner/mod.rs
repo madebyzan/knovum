@@ -130,7 +130,8 @@ pub(in crate::spaces) fn plan(
             root_ids,
             flow,
             gap,
-        } => self::arrangement::auto_layout(snapshot, root_ids, *flow, *gap),
+            order,
+        } => self::arrangement::auto_layout(snapshot, root_ids, *flow, *gap, *order),
         SpaceEditCommand::StructureClone { .. } => {
             Err("structure.clone requires a database transaction".into())
         }

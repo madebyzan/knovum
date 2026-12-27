@@ -16,11 +16,16 @@ use crate::{
         },
         db,
         ingestion::contracts::sanitize_tags,
+        knowledge::validation as node_validation,
         structure,
     },
 };
 
 const ENGINE_ID: &str = "knovum-yt-dlp:1";
+
+fn trimmed_non_empty(value: Option<&str>) -> Option<&str> {
+    value.map(str::trim).filter(|v| !v.is_empty())
+}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -55,18 +60,48 @@ pub(crate) async fn import_for_action(
     stages: Channel<String>,
     cancellation: &CancellationToken,
 ) -> Result<ImportedMediaOutput, AppError> {
-    validate_request(&request)?;
-    if let Err(error) = start_derivation(&app, &request, &authority).await {
-        let settlement = failure::fail_message(&app, &request.id, &error.message).await;
-        return Err(failure::with_settlement(error, settlement));
-    }
-    match execute(&app, &request, &authority, &stages, cancellation).await {
+    match run_pipeline(&authority, &app, &request, &stages, cancellation).await {
         Ok(output) => Ok(output),
-        Err(error) => {
-            let settlement = failure::fail_message(&app, &request.id, &error.message).await;
-            Err(failure::with_settlement(error, settlement))
-        }
+        Err(error) => Err(fail_and_discard(&app, &request, error).await),
     }
+}
+
+async fn run_pipeline(
+    authority: &ExecutionAuthority,
+    app: &AppHandle,
+    request: &ImportMediaRequest,
+    stages: &Channel<String>,
+    cancellation: &CancellationToken,
+) -> Result<ImportedMediaOutput, AppError> {
+    validate_request(request)?;
+    start_derivation(app, request, authority).await?;
+    execute(app, request, authority, stages, cancellation).await
+}
+
+async fn fail_and_discard(
+    app: &AppHandle,
+    request: &ImportMediaRequest,
+    primary: AppError,
+) -> AppError {
+    let settlement = failure::fail_message(app, &request.id, &primary.message).await;
+    let _ = failure::fail_pending(app, &request.output_node_id).await;
+    if let Err(err) = structure::deletion::discard_pending_content(
+        app,
+        structure::deletion::DiscardPendingContentRequest {
+            space_id: request.space_id.clone(),
+            node_id: request.output_node_id.clone(),
+            mutation_id: format!("import-media-discard:{}", request.id),
+        },
+    )
+    .await
+    {
+        log::debug!(
+            "import-media discard skipped for {}: {}",
+            request.output_node_id,
+            err.message
+        );
+    }
+    failure::with_settlement(primary, settlement)
 }
 
 pub(crate) fn validate_request(request: &ImportMediaRequest) -> Result<(), AppError> {
@@ -96,12 +131,7 @@ async fn start_derivation(
     let pool = db::pool(app).await?;
     let mut tx = db::begin_write(pool).await?;
     authority.require_active(&mut *tx).await?;
-    if let Some(sec_id) = request
-        .section_id
-        .as_deref()
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-    {
+    if let Some(sec_id) = trimmed_non_empty(request.section_id.as_deref()) {
         let (snapshot, _) =
             structure::repository::load_in_transaction(&mut tx, &request.space_id).await?;
         let exists = snapshot.structure.iter().any(
@@ -138,26 +168,17 @@ async fn execute(
     stages: &Channel<String>,
     cancellation: &CancellationToken,
 ) -> Result<ImportedMediaOutput, AppError> {
-    let media_kind = match request.kind {
-        ImportMediaKind::Video => MediaKind::Video,
-        ImportMediaKind::Audio => MediaKind::Audio,
+    let (media_kind, node_kind) = match request.kind {
+        ImportMediaKind::Video => (MediaKind::Video, "video"),
+        ImportMediaKind::Audio => (MediaKind::Audio, "audio"),
     };
-    let node_kind = match request.kind {
-        ImportMediaKind::Video => "video",
-        ImportMediaKind::Audio => "audio",
-    };
-    let job_id = Uuid::new_v4().to_string();
-    let display_title = request
-        .title
-        .as_deref()
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
+    let display_title = trimmed_non_empty(request.title.as_deref())
         .unwrap_or(request.url.trim())
         .to_owned();
     let stage_channel = stages.clone();
     let imported = acquire_url_media(
         app.clone(),
-        job_id,
+        Uuid::new_v4().to_string(),
         display_title,
         media_kind,
         request.url.trim().to_owned(),
@@ -218,27 +239,10 @@ async fn settle(
         imported,
         &clean_tags,
     )?;
-    crate::spaces::knowledge::validation::normalize_node(
-        &mut tx,
-        &request.space_id,
-        node_kind,
-        &mut data,
-    )
-    .await?;
-    crate::spaces::knowledge::validation::validate_node(
-        &mut tx,
-        &request.space_id,
-        node_kind,
-        &data,
-    )
-    .await?;
+    node_validation::normalize_node(&mut tx, &request.space_id, node_kind, &mut data).await?;
+    node_validation::validate_node(&mut tx, &request.space_id, node_kind, &data).await?;
     persist_output_node(&mut tx, &request.output_node_id, &data, now).await?;
-    if let Some(sec_id) = request
-        .section_id
-        .as_deref()
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-    {
+    if let Some(sec_id) = trimmed_non_empty(request.section_id.as_deref()) {
         move_into_section(&mut tx, &request.space_id, &request.output_node_id, sec_id).await?;
     }
     sqlx::query(
@@ -305,41 +309,45 @@ fn apply_imported_media(
         "origin".into(),
         serde_json::to_value(&imported.origin).map_err(db::json_error)?,
     );
-    if let Some(creator) = &imported.creator {
-        map.insert("creator".into(), json!(creator));
-    }
-    if let Some(duration) = imported.duration_seconds {
-        map.insert("durationSeconds".into(), json!(duration));
-    }
-    if let Some(width) = imported.intrinsic_width {
-        map.insert("intrinsicWidth".into(), json!(width));
-    }
-    if let Some(height) = imported.intrinsic_height {
-        map.insert("intrinsicHeight".into(), json!(height));
-    }
-    if let Some(preview) = &imported.preview_path {
-        map.insert("previewPath".into(), json!(preview));
+    for (key, value) in [
+        ("creator", imported.creator.as_deref().map(|v| json!(v))),
+        (
+            "durationSeconds",
+            imported.duration_seconds.map(|v| json!(v)),
+        ),
+        ("intrinsicWidth", imported.intrinsic_width.map(|v| json!(v))),
+        (
+            "intrinsicHeight",
+            imported.intrinsic_height.map(|v| json!(v)),
+        ),
+        (
+            "previewPath",
+            imported.preview_path.as_deref().map(|v| json!(v)),
+        ),
+    ] {
+        if let Some(v) = value {
+            map.insert(key.into(), v);
+        }
     }
     if !tags.is_empty() {
         map.insert("tags".into(), json!(tags));
     }
-    map.remove("processingState");
-    map.remove("derivationState");
-    map.remove("derivationError");
+    for key in ["processingState", "derivationState", "derivationError"] {
+        map.remove(key);
+    }
     Ok(())
 }
 
 async fn cleanup_imported(app: &AppHandle, imported: &ImportedMedia) {
-    let app_a = app.clone();
-    let asset = imported.asset_path.clone();
-    let _ =
-        crate::foundation::blocking::run(move || assets::files::remove_asset(&app_a, asset.into()))
-            .await;
-    if let Some(preview) = imported.preview_path.clone() {
-        let app_p = app.clone();
-        let _ = crate::foundation::blocking::run(move || {
-            assets::files::remove_asset(&app_p, preview.into())
-        })
-        .await;
-    }
+    let paths: Vec<String> = std::iter::once(imported.asset_path.clone())
+        .chain(imported.preview_path.clone())
+        .collect();
+    let app_clone = app.clone();
+    let _ = crate::foundation::blocking::run(move || {
+        for path in paths {
+            let _ = assets::files::remove_asset(&app_clone, path.into());
+        }
+        Ok::<(), String>(())
+    })
+    .await;
 }

@@ -242,6 +242,17 @@ pub fn validate_parameters(
     if let Err(error) = validator.validate(value) {
         return Err(format!("SpaceAction parameters are invalid: {error}"));
     }
+    if definition.id == "import-media" {
+        let parameters: catalog::parameters::ImportMediaParameters =
+            serde_json::from_value(value.clone()).map_err(crate::spaces::db::json_error)?;
+        let url = parameters.url.trim();
+        if url.is_empty() || !knovum_media::acquisition::probe::is_http_url(url) {
+            return Err("import-media requires a valid HTTP(S) URL".into());
+        }
+        if let Some(tags) = parameters.tags.as_deref() {
+            crate::spaces::ingestion::contracts::sanitize_tags(tags)?;
+        }
+    }
     if is_image_transform(definition.id) {
         let parameters: image_contracts::ImageTransformParameters =
             serde_json::from_value(value.clone()).map_err(crate::spaces::db::json_error)?;

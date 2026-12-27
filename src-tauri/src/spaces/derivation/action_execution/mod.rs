@@ -59,6 +59,11 @@ pub(crate) async fn execute(
     let prepared =
         super::action_request::prepare(app, action_id, space_id, parameters, inputs, &authority)
             .await?;
+    let _ = tauri::Emitter::emit(
+        app,
+        crate::foundation::tauri_events::SPACES_EXTERNAL_CHANGED,
+        space_id,
+    );
     let request = request_value(
         action_id,
         &authority.run_id,
@@ -68,7 +73,7 @@ pub(crate) async fn execute(
     )?;
     let _activity = crate::spaces::runs::live_activity::track(&authority.run_id);
     let stages = || crate::spaces::runs::live_activity::stage_channel(authority.run_id.clone());
-    match handler(action_id) {
+    let outcome = match handler(action_id) {
         Some(Handler::ImageTransform) => Ok(serialize(
             super::image_operations::derive_for_action(
                 app.clone(),
@@ -161,7 +166,13 @@ pub(crate) async fn execute(
             crate::foundation::app_error::AppErrorCode::OperationFailed,
             format!("Durable Action {action_id} has no registered handler"),
         )),
-    }
+    };
+    let _ = tauri::Emitter::emit(
+        app,
+        crate::foundation::tauri_events::SPACES_EXTERNAL_CHANGED,
+        space_id,
+    );
+    outcome
 }
 
 fn request_value(

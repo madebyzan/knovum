@@ -174,7 +174,9 @@ async fn prepare_remote_url_resource(
         .as_deref()
         .unwrap_or("")
         .to_ascii_lowercase();
-    if mime == "text/html" || mime == "application/xhtml+xml" {
+    let head = &fetched.bytes[..fetched.bytes.len().min(HEAD_SNIFF_BYTES)];
+    let sniffed_html = infer::get(head).is_some_and(|kind| kind.mime_type() == "text/html");
+    if mime == "text/html" || mime == "application/xhtml+xml" || sniffed_html {
         return Err(AppError::invalid(
             "import-resource url returned an HTML webpage; use capture-webpage for webpages",
         ));
@@ -187,7 +189,6 @@ async fn prepare_remote_url_resource(
         .map(str::trim)
         .filter(|value| !value.is_empty());
     let effective_name = file_name.as_deref().or(url_file_name);
-    let head = &fetched.bytes[..fetched.bytes.len().min(HEAD_SNIFF_BYTES)];
     let ext = infer_file_extension(head, &mime, effective_name);
     validate_svg_if_claimed(&ext, effective_name, head)?;
     if (ext == "md" || ext == "markdown" || mime == "text/markdown")

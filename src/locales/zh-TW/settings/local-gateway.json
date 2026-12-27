@@ -35,7 +35,7 @@
     "capture": "讀取與採集",
     "captureDescription": "可讀取知識並寫入新採集內容（網頁、節錄、筆記、程式碼、圖片）。",
     "readWrite": "讀寫與圖譜",
-    "readWriteDescription": "支援完整知識讀取、採集、編輯節點與提交結構化知識圖譜變更。"
+    "readWriteDescription": "支援完整知識讀取、採集、編輯、整理排版、可復原刪除節點與提交結構化知識圖譜變更。"
   },
   "scope": {
     "label": "授權空間範圍",

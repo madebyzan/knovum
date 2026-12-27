@@ -4,9 +4,9 @@ use serde_json::Value;
 
 mod contracts;
 pub(crate) use contracts::{
-    AlignmentEdge, AutoLayoutFlow, DistributionAxis, ExecuteSpaceEditRequest, FieldUpdate,
-    ReorderDirection, SpaceEditHistoryReceipt, SpaceEditHistoryRequest, SpaceEditReceipt,
-    SpaceEditSnapshotResponse, SpacePoint, SpaceRect,
+    AlignmentEdge, AutoLayoutFlow, AutoLayoutOrder, DistributionAxis, ExecuteSpaceEditRequest,
+    FieldUpdate, ReorderDirection, SpaceEditHistoryReceipt, SpaceEditHistoryRequest,
+    SpaceEditReceipt, SpaceEditSnapshotResponse, SpacePoint, SpaceRect,
 };
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]
@@ -114,6 +114,9 @@ pub(crate) enum SpaceEditCommand {
         root_ids: Vec<String>,
         flow: AutoLayoutFlow,
         gap: f64,
+        #[serde(default)]
+        #[ts(optional, as = "Option<_>")]
+        order: AutoLayoutOrder,
     },
     #[serde(rename = "structure.clone", rename_all = "camelCase")]
     StructureClone {

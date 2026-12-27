@@ -109,6 +109,18 @@ pub(crate) enum AutoLayoutFlow {
     Grid,
 }
 
+/// Ordering strategy used by `structure.auto-layout` when assigning roots into packed cells.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Deserialize, Serialize, ts_rs::TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export_to = "spaces/")]
+pub(crate) enum AutoLayoutOrder {
+    /// Sort roots by visual top-to-bottom, left-to-right reading order (canvas selection Tidy up).
+    #[default]
+    ReadingOrder,
+    /// Preserve the exact order of `rootIds` supplied by the caller.
+    Explicit,
+}
+
 #[derive(Clone, Deserialize, Serialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(export_to = "spaces/")]

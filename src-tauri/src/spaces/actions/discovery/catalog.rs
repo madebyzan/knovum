@@ -65,7 +65,7 @@ pub(crate) fn summary(action_id: &str) -> &'static str {
             "Dissolve a Group by `groupId`, preserving all member nodes under the Group's parent (undoable)."
         }
         "arrange-nodes" => {
-            "Arrange sibling `nodeIds` or all direct children of `sectionId` into a clean `grid`, `row`, or `column` layout (auto-fitting the Section frame when `sectionId` is given)."
+            "Arrange sibling `nodeIds`, sibling `sectionIds` (in exact caller order), or all direct children of a single `sectionId` into a clean `grid`, `row`, or `column` layout (auto-fitting the Section frame when `sectionId` is given)."
         }
         "list-object-types" => {
             "List system and custom structured knowledge object types (Claim, Decision, Question, Evidence, Concept, Experiment), required fields, valid statuses, and relation kinds for commit-knowledge-changes."

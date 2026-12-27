@@ -1,4 +1,4 @@
-use serde_json::{json, Value};
+use serde_json::Value;
 use sqlx::{Sqlite, Transaction};
 use tauri::AppHandle;
 
@@ -10,7 +10,7 @@ use crate::{
         authorization::Principal,
         db,
         ingestion::{
-            contracts::{sanitize_tags, PreparedCapture},
+            contracts::PreparedCapture,
             resource_import::{prepare_resource_import, ResourceImportSource},
         },
     },
@@ -42,10 +42,6 @@ pub(crate) async fn execute(
 ) -> Result<Value, AppError> {
     let input: ImportResourceParameters =
         serde_json::from_value(parameters.clone()).map_err(db::json_error)?;
-    let clean_tags = match input.tags.as_deref() {
-        Some(tags) => sanitize_tags(tags)?,
-        None => Vec::new(),
-    };
     let section_id = input
         .section_id
         .as_deref()
@@ -63,7 +59,7 @@ pub(crate) async fn execute(
         }
     };
 
-    let mut prepared = PreparedNode {
+    let prepared = PreparedNode {
         kind: capture.kind,
         width: capture.width,
         height: capture.height,
@@ -72,9 +68,6 @@ pub(crate) async fn execute(
         cited_node_ids: Vec::new(),
         citations: Vec::new(),
     };
-    if !clean_tags.is_empty() {
-        prepared.data["tags"] = json!(clean_tags);
-    }
 
     commit_node(
         tx,

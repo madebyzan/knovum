@@ -18,7 +18,9 @@ use crate::{
         authorization::Principal,
         db,
         structure::{
-            self, edit_contract::SpaceEditCommand, history, repository, StructureNode, CONTENT_GAP,
+            self,
+            edit_contract::{AutoLayoutOrder, SpaceEditCommand},
+            history, repository, StructureNode, CONTENT_GAP,
         },
     },
 };
@@ -174,14 +176,19 @@ pub(crate) async fn arrange_nodes(
         .map(str::trim)
         .filter(|value| !value.is_empty())
         .map(str::to_owned);
-    if input.node_ids.is_some() == section_id.is_some() {
+    let target_count = usize::from(input.node_ids.is_some())
+        + usize::from(section_id.is_some())
+        + usize::from(input.section_ids.is_some());
+    if target_count != 1 {
         return Err(AppError::invalid(
-            "arrange-nodes requires exactly one of nodeIds or sectionId",
+            "arrange-nodes requires exactly one of nodeIds, sectionId, or sectionIds",
         ));
     }
 
     let (mut snapshot, revision) = repository::load_in_transaction(tx, space_id).await?;
-    let (root_ids, arranged_node_ids, gap) = if let Some(ref sec_id) = section_id {
+    let (root_ids, arranged_node_ids, arranged_section_ids, order, gap) = if let Some(ref sec_id) =
+        section_id
+    {
         require_section(&snapshot, sec_id)?;
         let children: Vec<String> = snapshot
             .structure
@@ -208,7 +215,36 @@ pub(crate) async fn arrange_nodes(
         (
             children,
             domain_ids,
+            Vec::new(),
+            AutoLayoutOrder::ReadingOrder,
             input.gap.unwrap_or(SECTION_ARRANGE_DEFAULT_GAP),
+        )
+    } else if let Some(raw_section_ids) = input.section_ids.as_deref() {
+        let mut seen = HashSet::new();
+        let mut resolved = Vec::with_capacity(raw_section_ids.len());
+        for raw_id in raw_section_ids {
+            let sec_id = raw_id.trim();
+            if sec_id.is_empty() {
+                return Err(AppError::invalid(
+                    "arrange-nodes sectionIds must not contain empty IDs",
+                ));
+            }
+            if seen.insert(sec_id.to_owned()) {
+                require_section(&snapshot, sec_id)?;
+                resolved.push(sec_id.to_owned());
+            }
+        }
+        if resolved.len() < 2 {
+            return Err(AppError::invalid(
+                "arrange-nodes requires at least 2 distinct sibling sectionIds",
+            ));
+        }
+        (
+            resolved.clone(),
+            Vec::new(),
+            resolved,
+            AutoLayoutOrder::Explicit,
+            input.gap.unwrap_or(CONTENT_GAP),
         )
     } else {
         let raw_ids = input.node_ids.as_deref().unwrap_or_default();
@@ -221,7 +257,13 @@ pub(crate) async fn arrange_nodes(
         }
         let domain_ids: Vec<String> = pairs.iter().map(|(node_id, _)| node_id.clone()).collect();
         let structure_ids: Vec<String> = pairs.iter().map(|(_, sid)| sid.clone()).collect();
-        (structure_ids, domain_ids, input.gap.unwrap_or(CONTENT_GAP))
+        (
+            structure_ids,
+            domain_ids,
+            Vec::new(),
+            AutoLayoutOrder::Explicit,
+            input.gap.unwrap_or(CONTENT_GAP),
+        )
     };
 
     let before = history::capture(tx, space_id, &snapshot).await?;
@@ -230,6 +272,7 @@ pub(crate) async fn arrange_nodes(
             root_ids,
             flow: input.mode.to_auto_layout_flow(),
             gap,
+            order,
         },
         &mut snapshot,
     )?;
@@ -246,6 +289,7 @@ pub(crate) async fn arrange_nodes(
     let edit_revision = commit_snapshot(tx, space_id, revision, &before, &mut snapshot).await?;
     Ok(json!({
         "arrangedNodeIds": arranged_node_ids,
+        "arrangedSectionIds": arranged_section_ids,
         "sectionId": section_id,
         "mode": input.mode,
         "editRevision": edit_revision,

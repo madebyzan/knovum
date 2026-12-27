@@ -499,3 +499,74 @@ async fn knowledge_health_review_provenance_and_delete_actor_attribution_work_en
     assert_eq!(actor_kind, "builtin_agent");
     assert_eq!(actor_id.as_deref(), Some("agent-auditor"));
 }
+
+#[tokio::test]
+async fn arrange_sections_preserves_caller_order_and_eliminates_overlap() {
+    let (pool, _) = seeded_space().await;
+    let principal = Principal {
+        kind: PrincipalKind::BuiltinAgent,
+        id: "agent-layout".into(),
+    };
+    let mut tx = db::begin_write(&pool).await.unwrap();
+    let mut section_ids = Vec::new();
+    for idx in 1..=5 {
+        let receipt = execute_immediate(
+            &mut tx,
+            ImmediateActionRequest {
+                app: None,
+                principal: &principal,
+                run_id: None,
+                invocation_id: &format!("inv-sec-{idx}"),
+                space_id: "s1",
+                action_id: "create-section",
+                parameters: &json!({ "title": format!("0{idx} Section"), "autoLayout": true }),
+                pre_tx: PreTransactionResources::default(),
+                now: 100 + idx,
+            },
+        )
+        .await
+        .unwrap();
+        section_ids.push(receipt["sectionId"].as_str().unwrap().to_owned());
+    }
+    let arranged = execute_immediate(
+        &mut tx,
+        ImmediateActionRequest {
+            app: None,
+            principal: &principal,
+            run_id: None,
+            invocation_id: "inv-arrange-sections-row",
+            space_id: "s1",
+            action_id: "arrange-nodes",
+            parameters: &json!({
+                "sectionIds": section_ids,
+                "mode": "row",
+                "gap": 64
+            }),
+            pre_tx: PreTransactionResources::default(),
+            now: 120,
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(arranged["arrangedSectionIds"].as_array().unwrap().len(), 5);
+    let overview =
+        serde_json::to_value(load_structure_overview(&mut tx, "s1").await.unwrap()).unwrap();
+    tx.commit().await.unwrap();
+    let sections = overview["sections"].as_array().unwrap();
+    let mut prev_right = f64::NEG_INFINITY;
+    for sec_id in &section_ids {
+        let sec = sections
+            .iter()
+            .find(|item| item["sectionId"].as_str() == Some(sec_id.as_str()))
+            .unwrap();
+        let x = sec["position"]["x"].as_f64().unwrap();
+        let y = sec["position"]["y"].as_f64().unwrap();
+        let w = sec["size"]["width"].as_f64().unwrap();
+        assert_eq!(y, 0.0, "all 5 sections should share row y=0");
+        assert!(
+            x >= prev_right + 63.9,
+            "section {sec_id} at x={x} overlapped previous right={prev_right}"
+        );
+        prev_right = x + w;
+    }
+}

@@ -35,7 +35,7 @@
     "capture": "Lectura y captura",
     "captureDescription": "Leer conocimiento y agregar nuevas capturas (páginas web, fragmentos, notas, código, imágenes).",
     "readWrite": "Lectura y escritura",
-    "readWriteDescription": "Lectura completa, captura, edición de nodos y confirmación estructurada en el grafo de conocimiento."
+    "readWriteDescription": "Lectura completa, captura, edición, organización, eliminación reversible de nodos y cambios en el grafo de conocimiento."
   },
   "scope": {
     "label": "Espacios autorizados",

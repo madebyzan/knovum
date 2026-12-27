@@ -35,7 +35,7 @@
     "capture": "Read & Capture",
     "captureDescription": "Read knowledge and append new captures (webpages, selections, notes, code, images).",
     "readWrite": "Read & Write",
-    "readWriteDescription": "Full knowledge read, capture, node editing, and structured knowledge-graph commits."
+    "readWriteDescription": "Full knowledge read, capture, editing, organizing, undoable node deletion, and knowledge-graph commits."
   },
   "scope": {
     "label": "Authorized Spaces",

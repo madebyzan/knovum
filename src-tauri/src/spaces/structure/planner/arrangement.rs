@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use crate::spaces::structure::edit_contract::{AutoLayoutFlow, ReorderDirection};
+use crate::spaces::structure::edit_contract::{AutoLayoutFlow, AutoLayoutOrder, ReorderDirection};
 use crate::spaces::structure::planner::bounds::{merge, root_bounds};
 use crate::spaces::structure::planner::packing::{place, reading_order, squarest_table, table};
 use crate::spaces::structure::planner::section::require_freely_arranged;
@@ -83,6 +83,7 @@ pub(in crate::spaces::structure) fn auto_layout(
     structure_node_ids: &[String],
     flow: AutoLayoutFlow,
     gap: f64,
+    order_mode: AutoLayoutOrder,
 ) -> Result<Vec<String>, String> {
     if !gap.is_finite() || gap < 0.0 {
         return Err("Auto-layout gap must be nonnegative".into());
@@ -107,7 +108,10 @@ pub(in crate::spaces::structure) fn auto_layout(
         .iter()
         .map(|id| root_bounds(&snapshot.structure, &snapshot.layouts, &index, id))
         .collect::<Result<Vec<_>, String>>()?;
-    let order = reading_order(&bounds);
+    let order = match order_mode {
+        AutoLayoutOrder::ReadingOrder => reading_order(&bounds),
+        AutoLayoutOrder::Explicit => (0..roots.len()).collect(),
+    };
     let sizes = order
         .iter()
         .map(|root| {

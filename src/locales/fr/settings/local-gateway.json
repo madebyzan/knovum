@@ -35,7 +35,7 @@
     "capture": "Lecture et capture",
     "captureDescription": "Lire les connaissances et ajouter de nouvelles captures (pages web, sélections, notes, code, images).",
     "readWrite": "Lecture et écriture",
-    "readWriteDescription": "Lecture complète, capture, modification de nœuds et validations structurées du graphe de connaissances."
+    "readWriteDescription": "Lecture complète, capture, modification, organisation, suppression annulable de nœuds et validations du graphe de connaissances."
   },
   "scope": {
     "label": "Espaces autorisés",
