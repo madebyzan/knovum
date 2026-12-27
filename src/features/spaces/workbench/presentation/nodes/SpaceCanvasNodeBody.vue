@@ -52,7 +52,7 @@ const work = computed(() => nodePayloadWork(props.data));
 
 <template>
   <SpaceCanvasMedia
-    v-if="data.kind === 'audio' || (data.kind === 'video' && presentationContext.mode === 'interactive')"
+    v-if="data.kind === 'audio' || data.kind === 'video'"
     :id="id"
     :data="data"
     :interactive="interactive"
@@ -78,7 +78,7 @@ const work = computed(() => nodePayloadWork(props.data));
     v-else-if="presentation.previewSource"
     :src="presentation.previewSource"
     :alt="presentation.title"
-    :fit="data.kind === 'video' ? 'cover' : 'contain'"
+    fit="contain"
     class="min-h-0 flex-1"
   />
   <SpaceCanvasMarkdown

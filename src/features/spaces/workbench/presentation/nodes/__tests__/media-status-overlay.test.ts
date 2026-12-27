@@ -59,12 +59,12 @@ describe("SpaceCanvasMediaStatusOverlay", () => {
       global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: jobs } },
     });
 
-    expect(wrapper.find(".media-status-spinner").exists()).toBe(true);
+    expect(wrapper.find(".ui-activity-bar").exists()).toBe(true);
     expect(wrapper.find('[data-frame-signal="media-running"]').exists()).toBe(true);
 
     jobs.value = [makeVisualJob("succeeded")];
     await nextTick();
-    expect(wrapper.find(".media-status-strip--done").exists()).toBe(true);
+    expect(wrapper.find(".canvas-status-chip--done").exists()).toBe(true);
     expect(wrapper.find('[data-frame-signal="media-running"]').exists()).toBe(false);
 
     vi.advanceTimersByTime(1200);
@@ -126,7 +126,7 @@ describe("SpaceCanvasMediaStatusOverlay", () => {
 
     jobs.value = [];
     await nextTick();
-    expect(wrapper.find(".media-status-strip--done").exists()).toBe(false);
+    expect(wrapper.find(".canvas-status-chip--done").exists()).toBe(false);
   });
 
   it("keeps passive awaiting_configuration silent on canvas and never falsely flashes done", async () => {
@@ -143,14 +143,14 @@ describe("SpaceCanvasMediaStatusOverlay", () => {
       global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: jobs } },
     });
 
-    expect(wrapper.find(".media-status-drawer--open").exists()).toBe(true);
+    expect(wrapper.find(".canvas-status-drawer--open").exists()).toBe(true);
 
     await wrapper.setProps({ nodeWidth: 108 });
-    expect(wrapper.find(".media-status-drawer--open").exists()).toBe(false);
+    expect(wrapper.find(".canvas-status-drawer--open").exists()).toBe(false);
 
     jobs.value = [makeVisualJob("awaiting_configuration")];
     await wrapper.setProps({ nodeWidth: 320 });
     await nextTick();
-    expect(wrapper.find(".media-status-strip").exists()).toBe(false);
+    expect(wrapper.find(".canvas-status-chip").exists()).toBe(false);
   });
 });

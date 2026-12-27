@@ -107,7 +107,7 @@ function drawOverviewBody(
   const { data } = sceneNode.node;
 
   if (data.kind === "video") {
-    if (!imageHeight) drawVideoPlayBadge(group, frame.width, frame.height, palette);
+    drawVideoPlayBadge(group, frame.width, frame.height, palette);
     return;
   }
   if (data.kind === "image") return;

@@ -1,15 +1,15 @@
-/* Bottom-left precision status micro-pill and restrained frame signals for visual canvas nodes.
-   Shares Knovum's native panel material (surface-panel + stroke-default + shadow-panel) and aligns
-   on the exact 6px offset / 20px height baseline of CanvasNodeBadges (bottom-right). */
+/* Transient bottom-center status chip and bottom-edge 2px progress track for visual canvas nodes.
+   Matches SpaceCanvasProcessingState's exact frosted-pill + bottom-bar language so the entire
+   canvas speaks one unified design system with zero overflow into Section headers or neighbor rows. */
 
 .media-status-anchor {
   position: absolute;
-  top: 100%;
-  left: 0;
+  bottom: 0;
+  left: 50%;
   z-index: 10;
-  padding-top: 6px;
-  transform-origin: top left;
-  transform: scale(calc(1 / var(--canvas-zoom, 1)));
+  padding-bottom: 10px;
+  transform-origin: bottom center;
+  transform: translateX(-50%) scale(calc(1 / var(--canvas-zoom, 1)));
   opacity: clamp(
     0,
     calc(
@@ -21,66 +21,15 @@
   transition: opacity 160ms var(--ease-standard);
 }
 
-.media-status-strip {
-  background-color: var(--color-surface-panel);
-  border: 1px solid var(--color-stroke-default);
-  box-shadow: var(--shadow-panel);
-  transition:
-    background-color 140ms var(--ease-standard),
-    border-color 140ms var(--ease-standard),
-    box-shadow 140ms var(--ease-standard);
-}
-
-.media-status-strip:hover,
-.media-status-strip:focus-within {
-  background-color: var(--color-surface-raised);
-  border-color: var(--color-stroke-strong);
-  box-shadow: var(--shadow-control);
-}
-
-.media-status-strip--failed {
-  border-color: color-mix(in oklch, var(--color-stroke-danger) 35%, transparent);
-}
-
-.media-status-strip--failed:hover,
-.media-status-strip--failed:focus-within {
-  border-color: color-mix(in oklch, var(--color-stroke-danger) 55%, transparent);
-}
-
-.media-status-drawer {
-  display: grid;
-  grid-template-columns: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-columns 200ms var(--ease-standard),
-    opacity 150ms var(--ease-standard);
-}
-
-.media-status-drawer--open,
-.media-status-strip:hover .media-status-drawer,
-.media-status-strip:focus-within .media-status-drawer {
-  grid-template-columns: 1fr;
-  opacity: 1;
-}
-
-.media-status-drawer-inner {
-  overflow: hidden;
-  min-width: 0;
-}
-
-.media-status-label {
-  /* Reserve right-edge room for the bottom-right colophon rail (derived outputs / source updates). */
-  max-width: clamp(3.5rem, calc(var(--node-width) * var(--canvas-zoom, 1) * 1px - 5rem), 8.5rem);
-  transition: max-width 180ms var(--ease-standard);
-}
-
-.media-status-strip:hover .media-status-label,
-.media-status-strip:focus-within .media-status-label {
-  max-width: 8.5rem;
-}
-
-.media-status-spinner {
-  animation: media-status-spin 0.85s linear infinite;
+.media-progress-indeterminate {
+  position: absolute;
+  inset-block: 0;
+  left: -40%;
+  width: 40%;
+  border-radius: 9999px;
+  background-color: var(--color-surface-accent);
+  animation: media-progress-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
 }
 
 .media-status-enter-active {
@@ -97,22 +46,12 @@
 
 .media-status-enter-from {
   opacity: 0;
-  transform: translateY(-2px);
+  transform: translateY(4px);
 }
 
 .media-status-leave-to {
   opacity: 0;
-  transform: translateY(-2px);
-}
-
-.media-status-icon-enter-active,
-.media-status-icon-leave-active {
-  transition: opacity 120ms var(--ease-standard);
-}
-
-.media-status-icon-enter-from,
-.media-status-icon-leave-to {
-  opacity: 0;
+  transform: translateY(3px);
 }
 
 .media-frame-cue-enter-active,
@@ -125,14 +64,20 @@
   opacity: 0;
 }
 
-@keyframes media-status-spin {
-  to {
-    transform: rotate(360deg);
+@keyframes media-progress-sweep {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(350%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .media-status-spinner {
+  .media-progress-indeterminate {
     animation: none;
+    left: 0;
+    width: 100%;
+    opacity: 0.45;
   }
 }

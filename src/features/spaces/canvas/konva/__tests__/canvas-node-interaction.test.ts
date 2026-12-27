@@ -11,6 +11,9 @@ describe("canvas node interaction policy", () => {
     expect(canvasNodeInteraction(canvasNode("audio", audioContent())).activationMode).toBe(
       "select-to-interact",
     );
+    expect(canvasNodeInteraction(canvasNode("video", videoContent())).activationMode).toBe(
+      "activate-to-interact",
+    );
     expect(canvasNodeInteraction(canvasNode("note", createSpaceNotePayload("Note"))).activationMode).toBe(
       "activate-to-interact",
     );
@@ -120,6 +123,10 @@ function canvasNode(nodeId: string, data: SpaceCanvasNode["data"]): SpaceCanvasN
 
 function audioContent() {
   return { kind: "audio", title: "Audio", assetPath: "/audio.wav", fileName: "audio.wav" } as const;
+}
+
+function videoContent() {
+  return { kind: "video", title: "Video", assetPath: "/video.mp4", fileName: "video.mp4" } as const;
 }
 
 function layout(nodeId: string) {

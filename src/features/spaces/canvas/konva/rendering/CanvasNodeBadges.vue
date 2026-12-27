@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { GitBranch, RefreshCw } from "@lucide/vue";
+
 defineProps<{
   nodeWidth: number;
   /** Sources changed since the node was kept; the inspector lists them. */
@@ -9,79 +11,49 @@ defineProps<{
 </script>
 
 <template>
-  <!-- Layer 1 (Frame Signal): subtle amber inset ring stays visible at every zoom level whenever
-       a derived node's source has changed, without occluding content or overflowing neighbors. -->
+  <!-- Layer 1 (Frame Signal): subtle 1px amber inset ring stays visible at every zoom level whenever
+       a derived node's source has changed. -->
   <div
     v-if="sourceUpdates"
     aria-hidden="true"
     data-frame-signal="source-updates"
-    class="pointer-events-none absolute inset-0 z-10 rounded-lg ring-[1.5px] ring-stroke-warning/60 ring-inset"
+    class="pointer-events-none absolute inset-0 z-10 rounded-lg ring-1 ring-stroke-warning/55 ring-inset"
   />
-  <!-- Layer 2 (Bottom-Right Colophon Rail): aligned pixel-for-pixel with the bottom-left media
-       status rail (`top: 100%`, `pt-[6px]`, `h-5`) so the top edge belongs exclusively to Section
-       headers and selection chrome, and zero artwork pixels are ever occluded. -->
+  <!-- Layer 2 (Edge-Straddling Frosted Micro-Capsule): shares CanvasStatusChip's frosted overlay
+       material and straddles the bottom-right frame border (only 9px overhang, staying cleanly
+       inside tight Section margins and row gaps without floating loose in whitespace). -->
   <div
     v-if="sourceUpdates || derivedOutputs"
     aria-hidden="true"
-    class="node-badges pointer-events-none absolute top-full right-0 z-20 flex items-center gap-1.5 pt-[6px] text-[10.5px] leading-none font-medium tracking-[-0.01em] tabular-nums"
+    class="node-badges pointer-events-none absolute top-full right-2.5 z-20 flex items-center gap-1 text-[10px] leading-none font-medium tracking-[-0.01em] tabular-nums"
     :style="{ '--node-width': nodeWidth }"
   >
     <span
       v-if="sourceUpdates"
       data-badge="source-updates"
-      class="flex h-5 items-center gap-[3px] rounded-full bg-surface-warning-subtle/95 px-1.5 text-fg-warning ring-1 ring-stroke-warning/25 ring-inset"
+      class="inline-flex h-4.5 items-center gap-1 rounded-full border border-stroke-warning/35 bg-surface-warning-subtle/95 px-1.5 text-fg-warning shadow-panel backdrop-blur-md"
     >
-      <svg class="size-[11px] shrink-0" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-        <path
-          d="M9.6 6a3.6 3.6 0 1 1-1.05-2.55"
-          stroke="currentColor"
-          stroke-width="1.35"
-          stroke-linecap="round"
-        />
-        <path
-          d="M8.75 1.85v1.85H6.9"
-          stroke="currentColor"
-          stroke-width="1.35"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-      {{ sourceUpdates }}
+      <RefreshCw class="size-2.5 shrink-0" :stroke-width="2" aria-hidden="true" />
+      <span>{{ sourceUpdates }}</span>
     </span>
     <span
       v-if="derivedOutputs"
       data-badge="derived-outputs"
-      class="flex h-5 items-center gap-[3px] px-0.5 text-fg-tertiary/85"
+      class="inline-flex h-4.5 items-center gap-1 rounded-full border border-stroke-strong/65 bg-surface-overlay/92 px-1.5 text-fg-secondary shadow-panel backdrop-blur-md"
     >
-      <svg class="size-[11px] shrink-0" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-        <circle cx="2.75" cy="2.75" r="1.2" fill="currentColor" />
-        <path
-          d="M2.75 4.35v1.9A2.25 2.25 0 0 0 5 8.5h4.25"
-          stroke="currentColor"
-          stroke-width="1.3"
-          stroke-linecap="round"
-        />
-        <path
-          d="M7.35 6.6 9.35 8.5l-2 1.9"
-          stroke="currentColor"
-          stroke-width="1.3"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-      {{ derivedOutputs }}
+      <GitBranch class="size-2.5 shrink-0 text-fg-tertiary" :stroke-width="1.9" aria-hidden="true" />
+      <span>{{ derivedOutputs }}</span>
     </span>
   </div>
 </template>
 
 <style scoped>
 .node-badges {
-  /* Exact 1/zoom cancels world scale with zero zoom jitter; shares the 6px top padding and 20px
-     height of the bottom-left status rail for symmetric bottom-edge alignment. Fades cleanly below
-     96px card screen width while the Layer 1 amber ring remains visible at any zoom. */
-  transform-origin: top right;
-  transform: scale(calc(1 / var(--canvas-zoom, 1)));
-  opacity: clamp(0, calc((var(--node-width) * var(--canvas-zoom, 1) - 96) * 1000), 1);
+  /* Centered vertically on the card's bottom border (9px overhang max) with exact 1/zoom scale
+     for zero zoom jitter; fades cleanly below 104px card screen width. */
+  transform-origin: right center;
+  transform: translateY(-50%) scale(calc(1 / var(--canvas-zoom, 1)));
+  opacity: clamp(0, calc((var(--node-width) * var(--canvas-zoom, 1) - 104) * 1000), 1);
   transition: opacity 120ms ease-out;
 }
 </style>

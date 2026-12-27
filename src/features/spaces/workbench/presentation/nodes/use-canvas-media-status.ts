@@ -11,7 +11,6 @@ import { canvasPreviewZoomKey } from "../../../canvas/host/viewport-zoom";
 import type { SpaceNodePayload } from "../../../model/nodes/node-payload";
 import { useCanvasNodeStatus } from "./use-canvas-node-status";
 
-export const MEDIA_STATUS_RING_CIRCUMFERENCE = 31.42;
 export const MEDIA_STATUS_FADE_START_PX = 96;
 export const MEDIA_STATUS_FADE_RANGE_PX = 28;
 const MEDIA_STATUS_INTERACTIVE_MIN_PX = MEDIA_STATUS_FADE_START_PX + MEDIA_STATUS_FADE_RANGE_PX / 2;
@@ -173,9 +172,6 @@ export function useCanvasMediaStatus(options: {
       ? Math.round(clamp(activeTask.value.progress, 0, 100))
       : undefined,
   );
-  const ringOffset = computed(() =>
-    progress.value === undefined ? undefined : MEDIA_STATUS_RING_CIRCUMFERENCE * (1 - progress.value / 100),
-  );
 
   const screenWidth = computed(() => toValue(options.nodeWidth) * zoom.value);
   const compact = computed(() => screenWidth.value < MEDIA_STATUS_COMPACT_LABEL_MIN_PX);
@@ -193,20 +189,17 @@ export function useCanvasMediaStatus(options: {
   const canDismiss = computed(
     () => status.value?.tone === "failed" && Boolean(activeTask.value?.dismissible),
   );
-  const hasActions = computed(() => canCancel.value || canRetry.value || canDismiss.value);
 
   return {
     activeTask,
     status,
     showEdgeScan,
     progress,
-    ringOffset,
     tooSmall,
     labelExpandedAtRest,
     canCancel,
     canRetry,
     canDismiss,
-    hasActions,
     cancelTask() {
       if (!activeTask.value) return;
       cancellingLocally.value = true;
