@@ -69,14 +69,10 @@ defineProps<{
 <style scoped>
 .node-badges {
   /* Screen-sized at every zoom (exact 1/zoom cancels world scale with zero jitter), seated 5px
-     beneath the bottom-right corner. Fades cleanly below 65% zoom or 110px card width so overview
-     views stay pure artwork with zero overhang into neighboring rows. */
+     beneath the bottom-right corner. Fades cleanly below 96px card screen width. */
   transform-origin: top right;
   transform: scale(calc(1 / var(--canvas-zoom, 1))) translateY(5px);
-  opacity: calc(
-    clamp(0, (var(--node-width) * var(--canvas-zoom, 1) - 110) * 1000, 1) *
-      clamp(0, (var(--canvas-zoom, 1) - 0.65) * 1000, 1)
-  );
+  opacity: clamp(0, calc((var(--node-width) * var(--canvas-zoom, 1) - 96) * 1000), 1);
   transition: opacity 120ms ease-out;
 }
 </style>
