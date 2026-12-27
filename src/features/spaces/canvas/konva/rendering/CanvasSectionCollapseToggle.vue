@@ -27,9 +27,9 @@ const hovered = shallowRef(false);
       :config="{
         width: 22,
         height: 22,
-        fill: hovered ? palette.border : 'rgba(0,0,0,0.001)',
+        fill: hovered || collapsed ? palette.border : 'rgba(0,0,0,0.001)',
         cornerRadius: 6,
-        opacity: hovered ? 0.6 : 1,
+        opacity: hovered ? 0.65 : collapsed ? 0.28 : 1,
       }"
     />
     <KonvaLine

@@ -67,6 +67,46 @@ const chromeConfig = computed(() => ({
 
 <template>
   <KonvaGroup :config="chromeConfig">
+    <!-- Stacked folio deck lips tucked beneath a collapsed Section so folded content reads as
+         a tactile stack of cards rather than a flat empty strip (strictly visual; bounds stay 40px). -->
+    <KonvaRect
+      v-if="displayCollapsed && section.contentCount >= 3 && width > 64"
+      :config="{
+        x: 20,
+        y: SECTION_HEADER_HEIGHT - 12,
+        width: width - 40,
+        height: 21,
+        fill: sectionFill,
+        opacity: 0.78,
+        stroke: palette.border,
+        strokeWidth: 1 / zoom,
+        cornerRadius: [0, 0, 9, 9],
+        shadowColor: 'rgba(15, 23, 42, 0.06)',
+        shadowBlur: 10,
+        shadowOffsetY: 3,
+        listening: false,
+        perfectDrawEnabled: false,
+      }"
+    />
+    <KonvaRect
+      v-if="displayCollapsed && section.contentCount >= 1 && width > 40"
+      :config="{
+        x: 10,
+        y: SECTION_HEADER_HEIGHT - 12,
+        width: width - 20,
+        height: 16.5,
+        fill: sectionFill,
+        opacity: 0.94,
+        stroke: palette.border,
+        strokeWidth: 1 / zoom,
+        cornerRadius: [0, 0, 10, 10],
+        shadowColor: 'rgba(15, 23, 42, 0.07)',
+        shadowBlur: 8,
+        shadowOffsetY: 2,
+        listening: false,
+        perfectDrawEnabled: false,
+      }"
+    />
     <KonvaRect
       v-if="dropAction"
       :config="{
@@ -83,8 +123,12 @@ const chromeConfig = computed(() => ({
         width,
         height: SECTION_HEADER_HEIGHT,
         fill: sectionFill,
-        opacity: 0.75,
-        cornerRadius: displayCollapsed ? 12 : [12, 12, 0, 0],
+        opacity: displayCollapsed ? 1 : 0.75,
+        cornerRadius: displayCollapsed ? 11 : [12, 12, 0, 0],
+        shadowEnabled: displayCollapsed,
+        shadowColor: 'rgba(15, 23, 42, 0.08)',
+        shadowBlur: 14,
+        shadowOffsetY: 3,
         perfectDrawEnabled: false,
         onDblclick: rename,
       }"
@@ -111,23 +155,68 @@ const chromeConfig = computed(() => ({
             ? [7 / zoom, 5 / zoom]
             : undefined,
         hitStrokeWidth: 12 / zoom,
-        cornerRadius: 12,
+        cornerRadius: displayCollapsed ? 11 : 12,
         perfectDrawEnabled: false,
       }"
     />
     <CanvasSectionDropFeedback v-if="dropAction" :action="dropAction" :palette="palette" :zoom="zoom" />
     <KonvaGroup :config="{ x: 14, y: 13, listening: false }">
-      <KonvaLine
-        :config="{
-          points: [0, 0, 14, 0, 14, 14, 0, 14, 0, 0],
-          stroke: palette.foregroundSecondary,
-          strokeWidth: 1.2,
-          lineJoin: 'round',
-        }"
-      />
-      <KonvaLine
-        :config="{ points: [0, 4.5, 14, 4.5], stroke: palette.foregroundSecondary, strokeWidth: 1.2 }"
-      />
+      <template v-if="displayCollapsed">
+        <KonvaRect
+          :config="{
+            x: 0,
+            y: 0.5,
+            width: 14,
+            height: 8,
+            cornerRadius: 2.5,
+            stroke: hovered || selected ? palette.foreground : palette.foregroundSecondary,
+            strokeWidth: 1.25,
+            listening: false,
+          }"
+        />
+        <KonvaLine
+          :config="{
+            points: [2, 11.25, 12, 11.25],
+            stroke: palette.foregroundSecondary,
+            strokeWidth: 1.2,
+            lineCap: 'round',
+            opacity: 0.85,
+            listening: false,
+          }"
+        />
+        <KonvaLine
+          :config="{
+            points: [4, 13.75, 10, 13.75],
+            stroke: palette.foregroundSecondary,
+            strokeWidth: 1.15,
+            lineCap: 'round',
+            opacity: 0.55,
+            listening: false,
+          }"
+        />
+      </template>
+      <template v-else>
+        <KonvaRect
+          :config="{
+            x: 0,
+            y: 0.5,
+            width: 14,
+            height: 13,
+            cornerRadius: 2.5,
+            stroke: palette.foregroundSecondary,
+            strokeWidth: 1.25,
+            listening: false,
+          }"
+        />
+        <KonvaLine
+          :config="{
+            points: [0.5, 4.75, 13.5, 4.75],
+            stroke: palette.foregroundSecondary,
+            strokeWidth: 1.15,
+            listening: false,
+          }"
+        />
+      </template>
     </KonvaGroup>
     <KonvaText
       :config="{
@@ -147,9 +236,11 @@ const chromeConfig = computed(() => ({
       }"
     />
     <CanvasSectionContentCount
-      :x="width - 34 - badgeWidth"
+      :x="width - 36 - badgeWidth"
       :width="badgeWidth"
       :text="countText"
+      :collapsed="displayCollapsed"
+      :zoom="zoom"
       :palette="palette"
     />
     <CanvasSectionCollapseToggle

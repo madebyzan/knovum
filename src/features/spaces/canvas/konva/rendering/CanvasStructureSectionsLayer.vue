@@ -3,7 +3,6 @@ import type Konva from "konva";
 import { onScopeDispose, useTemplateRef, watch } from "vue";
 import { Group as KonvaGroup, Rect as KonvaRect, type VueKonvaRef } from "vue-konva/core";
 
-import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-dimensions";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import type { CanvasDragChannel, CanvasDragTranslation } from "../interaction/drag-translation";
@@ -92,15 +91,13 @@ onScopeDispose(() => {
       :config="{ name: 'canvas-section-bg', structureId: section.section.id, listening: false }"
     >
       <KonvaRect
+        v-if="!section.layout.collapsed || section.temporarilyExpanded"
         :config="{
           id: `canvas-section-background-${section.section.id}`,
           x: section.bounds.left,
           y: section.bounds.top,
           width: section.bounds.right - section.bounds.left,
-          height:
-            section.layout.collapsed && !section.temporarilyExpanded
-              ? SECTION_HEADER_HEIGHT
-              : section.bounds.bottom - section.bounds.top,
+          height: section.bounds.bottom - section.bounds.top,
           fill: fill(section),
           opacity:
             0.22 *

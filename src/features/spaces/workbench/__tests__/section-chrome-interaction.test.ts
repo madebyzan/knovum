@@ -87,6 +87,32 @@ describe("Section chrome interaction", () => {
     wrapper.unmount();
   });
 
+  it("renders non-interactive stacked folio sheets beneath collapsed non-empty sections", () => {
+    const collapsedSection: ProjectedSection = {
+      ...section,
+      contentCount: 8,
+      layout: { ...section.layout, collapsed: true },
+    };
+    const wrapper = shallowMount(CanvasSectionChrome, {
+      props: {
+        interactive: true,
+        section: collapsedSection,
+        opacity: 1,
+        selected: false,
+        dropAction: undefined,
+        zoom: 1,
+        palette,
+      },
+      global: { plugins: [i18n], renderStubDefaultSlot: true },
+    });
+    const rects = wrapper.findAllComponents(KonvaRect).map((rect) => rect.props("config")!);
+    const sheets = rects.filter((rect) => rect.listening === false && rect.fill === palette.panel);
+    expect(sheets).toHaveLength(2);
+    expect(sheets[0]!.x).toBe(20);
+    expect(sheets[1]!.x).toBe(10);
+    wrapper.unmount();
+  });
+
   it("uses diagonal resize cursors and restores the cursor when gestures are disabled", async () => {
     const wrapper = shallowMount(CanvasSectionResizeHandles, {
       props: { interactive: true, section, zoom: 1, palette },
