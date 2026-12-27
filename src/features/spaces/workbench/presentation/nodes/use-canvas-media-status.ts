@@ -6,6 +6,7 @@ import { useI18n } from "vue-i18n";
 import { useTaskStore } from "../../../../../foundation/tasks/task-store";
 import type { EnrichmentJobState } from "../../../../../shared/contracts/generated/spaces/EnrichmentJobState";
 import type { CanvasNodeWork } from "../../../canvas/host/presentation/nodes/canvas-node-work";
+import type { CanvasStatusChipTone } from "../../../canvas/host/presentation/nodes/CanvasStatusChip.vue";
 import { useNodeWorkTask } from "../../../canvas/host/presentation/nodes/use-node-work-task";
 import { canvasPreviewZoomKey } from "../../../canvas/host/viewport-zoom";
 import type { SpaceNodePayload } from "../../../model/nodes/node-payload";
@@ -17,11 +18,9 @@ const MEDIA_STATUS_INTERACTIVE_MIN_PX = MEDIA_STATUS_FADE_START_PX + MEDIA_STATU
 const MEDIA_STATUS_COMPACT_LABEL_MIN_PX = 120;
 const COMPLETE_HOLD_MS = 1150;
 
-type MediaStatusTone = "running" | "pending" | "failed" | "done" | "editor";
-
 export interface MediaStatusView {
   key: string;
-  tone: MediaStatusTone;
+  tone: CanvasStatusChipTone;
   label: string;
   ariaLabel: string;
   iconOnlyAtRest: boolean;

@@ -25,6 +25,11 @@ function setup() {
       { x: 0, y: 0 },
       "object-1",
     ),
+    createSpaceNode(
+      { kind: "credential", title: "API Key", credentialKind: "api-key" },
+      { x: 0, y: 0 },
+      "credential-1",
+    ),
   ];
   const placement = createSpacePlacement({
     insertionPoint: state.insertionPoint,
@@ -68,17 +73,20 @@ describe("Space context dock and reader actions", () => {
     expect(state.mediaSeekRequest.value).toBeUndefined();
   });
 
-  it("opens non-readable objects in info pane and supports history back/forward", () => {
+  it("opens readable knowledge objects in read pane, non-readable nodes in info pane, and supports history back/forward", () => {
     const { state, actions } = setup();
     actions.openSourceReader({ nodeId: "note-1", pane: "read" });
     actions.openSourceReader({ nodeId: "object-1" });
-    expect(state.readingTarget.value).toMatchObject({ nodeId: "object-1", pane: "info" });
+    expect(state.readingTarget.value).toMatchObject({ nodeId: "object-1", pane: "read" });
+
+    actions.openSourceReader({ nodeId: "credential-1" });
+    expect(state.readingTarget.value).toMatchObject({ nodeId: "credential-1", pane: "info" });
 
     actions.stepReadingHistory(-1);
-    expect(state.readingTarget.value).toMatchObject({ nodeId: "note-1", pane: "read" });
+    expect(state.readingTarget.value).toMatchObject({ nodeId: "object-1", pane: "read" });
 
     actions.stepReadingHistory(1);
-    expect(state.readingTarget.value).toMatchObject({ nodeId: "object-1", pane: "info" });
+    expect(state.readingTarget.value).toMatchObject({ nodeId: "credential-1", pane: "info" });
   });
 
   it("reveals cited nodes without changing the user's canvas scale", () => {

@@ -67,6 +67,7 @@ const previewCards = computed<CollapsedDeckPreviewCard[]>(() => {
       shadowColor: 'rgba(15, 23, 42, 0.065)',
       shadowBlur: 18,
       shadowOffsetY: 5,
+      shadowForStrokeEnabled: false,
       perfectDrawEnabled: false,
     }"
   />
@@ -122,6 +123,7 @@ const previewCards = computed<CollapsedDeckPreviewCard[]>(() => {
       shadowColor: 'rgba(15, 23, 42, 0.07)',
       shadowBlur: 10,
       shadowOffsetY: -2,
+      shadowForStrokeEnabled: false,
       perfectDrawEnabled: false,
       onDblclick: () => emit('rename'),
     }"

@@ -49,7 +49,7 @@ function findClosingDollar(src: string, start: number, maxPos: number): number {
  * Validates whether the interior of a `$...$` span is genuinely LaTeX math rather than prose
  * trapped between two currency amounts (e.g. `$13,500 ... $43,900`).
  */
-export function isLikelyInlineLatex(candidate: string): boolean {
+function isLikelyInlineLatex(candidate: string): boolean {
   if (!candidate || /^\s|\s$/u.test(candidate)) return false;
   if (PURE_NUMBER_OR_CURRENCY.test(candidate)) return false;
   if (MARKDOWN_EMPHASIS_TOKEN.test(candidate)) return false;

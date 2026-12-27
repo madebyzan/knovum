@@ -4,7 +4,7 @@ import type { SpaceRelation } from "../../../model/relations/relation";
  * Lineage is the history a derivation records: one `derives-from` relation from each output to
  * the content it was made from.
  */
-export function isLineageRelation(relation: Pick<SpaceRelation, "kind">) {
+function isLineageRelation(relation: Pick<SpaceRelation, "kind">) {
   return relation.kind === "derives-from";
 }
 

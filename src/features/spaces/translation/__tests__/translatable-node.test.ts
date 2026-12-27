@@ -36,9 +36,10 @@ describe("translatable-node classification and language ordering", () => {
       kind: "object",
       title: "Claim-1",
       objectTypeId: "claim",
+      status: "accepted",
       summary: "Structured graph entity",
-      fields: {},
-    } as SpaceCanvasNode["data"]);
+      properties: {},
+    });
 
     expect(isTranslatableNode(md)).toBe(true);
     expect(isTranslatableNode(note)).toBe(true);
