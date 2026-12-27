@@ -19,6 +19,7 @@ import {
   updateCanvasDirectManipulationProjection,
 } from "../../session/canvas/editor-session";
 import { isSpaceNodeOpenable, openSpaceNode } from "../../session/canvas/selection-actions";
+import { classifyReadableSource } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
 import { createCanvasContentLayoutCoordinator } from "./canvas-content-layout-coordinator";
 import { createCanvasNodeContentPersistence } from "./canvas-node-content-persistence";
@@ -27,6 +28,7 @@ import SpaceCanvasNodeContent from "./nodes/SpaceCanvasNodeContent.vue";
 import { createSpaceCanvasEvents } from "./space-canvas-events";
 import SpaceCanvasProductLayer from "./SpaceCanvasProductLayer.vue";
 import { useCanvasContentLayoutSession } from "./use-canvas-content-layout-session";
+import { useCanvasLiveOverlayNodeIds } from "./use-canvas-live-overlay-node-ids";
 import { useCanvasNavigationRequests } from "./use-canvas-navigation-requests";
 import { useCanvasTextCreation } from "./use-canvas-text-creation";
 import { useSpaceCanvasLifecycle } from "./use-space-canvas-lifecycle";
@@ -61,11 +63,13 @@ const { visibleRelations } = useVisibleCanvasContent({
   relationStatuses: () => store.relationStatusFilter,
 });
 const sourceUpdateCounts = useSourceUpdateCounts();
+const liveOverlayNodeIds = useCanvasLiveOverlayNodeIds(() => store.activeSpaceId ?? undefined);
 const sceneInput = computed<CanvasSceneInput>(() => ({
   editSnapshot: store.editSnapshot,
   nodes: store.nodes,
   relations: visibleRelations.value,
   sourceUpdateCounts: sourceUpdateCounts.value,
+  liveOverlayNodeIds: liveOverlayNodeIds.value,
 }));
 const hasCanvasObjects = computed(() => store.editSnapshot.structure.length > 0);
 const initialEmpty = computed(
@@ -127,7 +131,7 @@ async function activateNode(nodeId: string) {
     return;
   editorSession.selectNodes([nodeId]);
   if (isSpaceNodeOpenable(node)) await openSpaceNode(node);
-  else store.openSourceReader({ nodeId, pane: "info" });
+  else store.openSourceReader({ nodeId, pane: classifyReadableSource(node.data) ? "read" : "info" });
 }
 
 const canvasEvents = createSpaceCanvasEvents({
