@@ -1,15 +1,14 @@
 /* Transient bottom-center status chip and bottom-edge 2px progress track for visual canvas nodes.
-   Matches SpaceCanvasProcessingState's exact frosted-pill + bottom-bar language so the entire
-   canvas speaks one unified design system with zero overflow into Section headers or neighbor rows. */
+   Lives in card world coordinates — identical to SpaceCanvasProcessingState — so both cards scale
+   proportionally with the canvas with razor-sharp hairlines and zero counter-zoom inflation. */
 
 .media-status-anchor {
   position: absolute;
-  bottom: 0;
+  bottom: 10px;
   left: 50%;
   z-index: 10;
-  padding-bottom: 10px;
-  transform-origin: bottom center;
-  transform: translateX(-50%) scale(calc(1 / var(--canvas-zoom, 1)));
+  max-width: calc(100% - 20px);
+  transform: translateX(-50%);
   opacity: clamp(
     0,
     calc(

@@ -20,18 +20,18 @@ defineProps<{
     class="pointer-events-none absolute inset-0 z-10 rounded-lg ring-1 ring-stroke-warning/55 ring-inset"
   />
   <!-- Layer 2 (Edge-Straddling Frosted Micro-Capsule): shares CanvasStatusChip's frosted overlay
-       material and straddles the bottom-right frame border (only 9px overhang, staying cleanly
-       inside tight Section margins and row gaps without floating loose in whitespace). -->
+       material and world-space coordinate system, straddling the bottom-right border (10px world
+       overhang at every zoom level, staying cleanly inside tight Section margins and row gaps). -->
   <div
     v-if="sourceUpdates || derivedOutputs"
     aria-hidden="true"
-    class="node-badges pointer-events-none absolute top-full right-2.5 z-20 flex items-center gap-1 text-[10px] leading-none font-medium tracking-[-0.01em] tabular-nums"
+    class="node-badges pointer-events-none absolute top-full right-2.5 z-20 flex -translate-y-1/2 items-center gap-1 text-caption-sm leading-none font-medium tabular-nums"
     :style="{ '--node-width': nodeWidth }"
   >
     <span
       v-if="sourceUpdates"
       data-badge="source-updates"
-      class="inline-flex h-4.5 items-center gap-1 rounded-full border border-stroke-warning/35 bg-surface-warning-subtle/95 px-1.5 text-fg-warning shadow-panel backdrop-blur-md"
+      class="inline-flex h-5 items-center gap-1 rounded-full bg-surface-warning-subtle/95 px-1.5 text-fg-warning shadow-panel ring-1 ring-stroke-warning/40 backdrop-blur-md ring-inset"
     >
       <RefreshCw class="size-2.5 shrink-0" :stroke-width="2" aria-hidden="true" />
       <span>{{ sourceUpdates }}</span>
@@ -39,7 +39,7 @@ defineProps<{
     <span
       v-if="derivedOutputs"
       data-badge="derived-outputs"
-      class="inline-flex h-4.5 items-center gap-1 rounded-full border border-stroke-strong/65 bg-surface-overlay/92 px-1.5 text-fg-secondary shadow-panel backdrop-blur-md"
+      class="inline-flex h-5 items-center gap-1 rounded-full bg-surface-overlay/95 px-1.5 text-fg-secondary shadow-panel ring-1 ring-stroke-default backdrop-blur-md ring-inset"
     >
       <GitBranch class="size-2.5 shrink-0 text-fg-tertiary" :stroke-width="1.9" aria-hidden="true" />
       <span>{{ derivedOutputs }}</span>
@@ -49,10 +49,6 @@ defineProps<{
 
 <style scoped>
 .node-badges {
-  /* Centered vertically on the card's bottom border (9px overhang max) with exact 1/zoom scale
-     for zero zoom jitter; fades cleanly below 104px card screen width. */
-  transform-origin: right center;
-  transform: translateY(-50%) scale(calc(1 / var(--canvas-zoom, 1)));
   opacity: clamp(0, calc((var(--node-width) * var(--canvas-zoom, 1) - 104) * 1000), 1);
   transition: opacity 120ms ease-out;
 }

@@ -8,7 +8,7 @@ import UiShimmerText from "../../../../../../shared/ui/UiShimmerText.vue";
 
 export type CanvasStatusChipTone = "running" | "pending" | "failed" | "done" | "editor";
 
-const RING_CIRCUMFERENCE = 31.42;
+const RING_CIRCUMFERENCE = 25.13;
 
 const props = withDefaults(
   defineProps<{
@@ -55,31 +55,31 @@ const actionsExpandedAtRest = computed(() => !props.revealActionsOnHover || prop
 
 <template>
   <div
-    class="canvas-status-chip nodrag group/chip relative inline-flex max-w-full items-center rounded-full border border-stroke-strong/70 bg-surface-overlay/88 px-2 py-0.5 text-caption-sm leading-5 font-medium shadow-control backdrop-blur-md select-none"
+    class="canvas-status-chip nodrag group/chip relative inline-flex h-6 max-w-full items-center rounded-full bg-surface-overlay/92 px-2 text-caption-sm leading-none font-medium shadow-panel ring-1 backdrop-blur-md select-none ring-inset"
     :class="[
       interactive ? 'pointer-events-auto' : 'pointer-events-none',
-      tone === 'failed' && 'border-stroke-danger/35',
+      tone === 'failed' ? 'ring-stroke-danger/40' : 'ring-stroke-default',
       `canvas-status-chip--${tone}`,
     ]"
     role="status"
     :title="ariaLabel ?? label"
     :aria-label="ariaLabel ?? label"
   >
-    <span class="relative inline-flex size-3.5 shrink-0 items-center justify-center">
+    <span class="relative inline-flex size-3 shrink-0 items-center justify-center">
       <svg
         v-if="tone === 'running' && progress !== undefined"
-        class="size-3.5 -rotate-90 text-fg-accent"
-        viewBox="0 0 14 14"
+        class="size-3 -rotate-90 text-fg-accent"
+        viewBox="0 0 12 12"
         fill="none"
         aria-hidden="true"
       >
-        <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6" class="opacity-20" />
+        <circle cx="6" cy="6" r="4" stroke="currentColor" stroke-width="1.5" class="opacity-20" />
         <circle
-          cx="7"
-          cy="7"
-          r="5"
+          cx="6"
+          cy="6"
+          r="4"
           stroke="currentColor"
-          stroke-width="1.6"
+          stroke-width="1.5"
           stroke-linecap="round"
           :stroke-dasharray="RING_CIRCUMFERENCE"
           :stroke-dashoffset="ringOffset"
@@ -87,10 +87,10 @@ const actionsExpandedAtRest = computed(() => !props.revealActionsOnHover || prop
         />
       </svg>
       <UiActivityMark v-else-if="tone === 'running'" size="sm" class="text-fg-accent" />
-      <Check v-else-if="tone === 'done'" class="size-3 text-fg-success" :stroke-width="2.1" />
-      <CircleAlert v-else-if="tone === 'failed'" class="size-3 text-fg-danger" :stroke-width="1.8" />
-      <Clock3 v-else-if="tone === 'pending'" class="size-3 text-fg-tertiary" :stroke-width="1.75" />
-      <PencilLine v-else class="size-3 text-fg-tertiary" :stroke-width="1.75" />
+      <Check v-else-if="tone === 'done'" class="size-3 text-fg-success" :stroke-width="2" />
+      <CircleAlert v-else-if="tone === 'failed'" class="size-3 text-fg-danger" :stroke-width="1.75" />
+      <Clock3 v-else-if="tone === 'pending'" class="size-3 text-fg-tertiary" :stroke-width="1.65" />
+      <PencilLine v-else class="size-3 text-fg-tertiary" :stroke-width="1.65" />
     </span>
 
     <span class="canvas-status-drawer" :class="!compactLabel && 'canvas-status-drawer--open'">
