@@ -9,18 +9,18 @@ defineProps<{
 </script>
 
 <template>
-  <!-- Seated as an editorial colophon beneath the bottom-right corner so the top edge stays
-       exclusively reserved for live media status strips, scan filaments, and selection toolbars. -->
+  <!-- Seated inside the card's own inset bottom-right corner so inverse-zoom badges never collide
+       with neighboring cards or break past Section frame borders at any zoom level. -->
   <div
     v-if="sourceUpdates || derivedOutputs"
     aria-hidden="true"
-    class="node-badges pointer-events-none absolute top-full right-0 z-20 flex items-center gap-1.5 text-[10.5px] leading-none font-medium tracking-[-0.01em] tabular-nums"
+    class="node-badges pointer-events-none absolute right-0 bottom-0 z-20 flex items-center gap-1.5 p-2 text-[10.5px] leading-none font-medium tracking-[-0.01em] tabular-nums"
     :style="{ '--node-width': nodeWidth }"
   >
     <span
       v-if="sourceUpdates"
       data-badge="source-updates"
-      class="flex h-[18px] items-center gap-[3px] rounded-full bg-surface-warning-subtle/95 px-1.5 text-fg-warning ring-1 ring-stroke-warning/20 ring-inset"
+      class="flex h-[18px] items-center gap-[3px] rounded-full bg-surface-warning-subtle/95 px-1.5 text-fg-warning shadow-control ring-1 ring-stroke-warning/30 backdrop-blur-md ring-inset"
     >
       <svg class="size-[11px] shrink-0" viewBox="0 0 12 12" fill="none" aria-hidden="true">
         <path
@@ -42,7 +42,7 @@ defineProps<{
     <span
       v-if="derivedOutputs"
       data-badge="derived-outputs"
-      class="flex h-[18px] items-center gap-[3px] px-0.5 text-fg-tertiary/85"
+      class="flex h-[18px] items-center gap-[3px] rounded-full bg-surface-overlay/85 px-1.5 text-fg-secondary shadow-control ring-1 ring-stroke-strong/75 backdrop-blur-md ring-inset"
     >
       <svg class="size-[11px] shrink-0" viewBox="0 0 12 12" fill="none" aria-hidden="true">
         <circle cx="2.75" cy="2.75" r="1.2" fill="currentColor" />
@@ -67,11 +67,11 @@ defineProps<{
 
 <style scoped>
 .node-badges {
-  /* Screen-sized at every zoom, seated 5px below the bottom-right corner.
-     Crisp binary visibility threshold at 56px screen width keeps zoomed-out overviews clean. */
-  transform-origin: top right;
-  transform: scale(calc(1 / var(--canvas-zoom, 1))) translateY(5px);
-  opacity: clamp(0, calc((var(--node-width) * var(--canvas-zoom, 1) - 56) * 1000), 1);
+  /* Screen-sized at every zoom, inset cleanly inside the bottom-right corner.
+     Crisp binary visibility threshold at 110px screen width keeps zoomed-out thumbnails pure artwork. */
+  transform-origin: bottom right;
+  transform: scale(calc(1 / var(--canvas-zoom, 1)));
+  opacity: clamp(0, calc((var(--node-width) * var(--canvas-zoom, 1) - 110) * 1000), 1);
   transition: opacity 120ms ease-out;
 }
 </style>

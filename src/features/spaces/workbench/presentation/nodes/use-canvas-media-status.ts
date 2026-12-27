@@ -12,10 +12,10 @@ import type { SpaceNodePayload } from "../../../model/nodes/node-payload";
 import { useCanvasNodeStatus } from "./use-canvas-node-status";
 
 export const MEDIA_STATUS_RING_CIRCUMFERENCE = 31.42;
-export const MEDIA_STATUS_FADE_START_PX = 56;
-export const MEDIA_STATUS_FADE_RANGE_PX = 24;
+export const MEDIA_STATUS_FADE_START_PX = 96;
+export const MEDIA_STATUS_FADE_RANGE_PX = 28;
 const MEDIA_STATUS_INTERACTIVE_MIN_PX = MEDIA_STATUS_FADE_START_PX + MEDIA_STATUS_FADE_RANGE_PX / 2;
-const MEDIA_STATUS_COMPACT_LABEL_MIN_PX = 96;
+const MEDIA_STATUS_COMPACT_LABEL_MIN_PX = 120;
 const COMPLETE_HOLD_MS = 1150;
 
 type MediaStatusTone = "running" | "pending" | "warning" | "failed" | "done" | "editor";
