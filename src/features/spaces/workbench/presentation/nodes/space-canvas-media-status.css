@@ -1,14 +1,15 @@
-/* Quiet above-frame living status strip and 1.5px top-edge scan filament for visual canvas nodes.
-   Uses exact 1/zoom inverse scale (zero zoom jitter) and fades cleanly only on tiny thumbnails
-   (<96px screen width) while frame-edge cues (scan filament / danger ring) stay visible at any zoom. */
+/* Bottom-left status rail and 1.5px frame-edge cues for visual canvas nodes.
+   Paired horizontally with CanvasNodeBadges (bottom-right, identical 6px top offset & 20px height)
+   so the card's top edge stays 100% clear for Section headers and selection chrome, zero artwork
+   pixels are occluded, and exact 1/zoom scaling stays jitter-free at every zoom level. */
 
 .media-status-anchor {
   position: absolute;
-  bottom: 100%;
+  top: 100%;
   left: 0;
   z-index: 10;
-  padding-bottom: 5px;
-  transform-origin: bottom left;
+  padding-top: 6px;
+  transform-origin: top left;
   transform: scale(calc(1 / var(--canvas-zoom, 1)));
   opacity: clamp(
     0,
@@ -73,13 +74,14 @@
 }
 
 .media-status-label {
-  max-width: clamp(3.5rem, calc(var(--node-width) * var(--canvas-zoom, 1) * 1px - 2rem), 7rem);
+  /* Reserve right-edge room for the bottom-right colophon rail (derived outputs / source updates). */
+  max-width: clamp(3.5rem, calc(var(--node-width) * var(--canvas-zoom, 1) * 1px - 5rem), 8.5rem);
   transition: max-width 180ms var(--ease-standard);
 }
 
 .media-status-strip:hover .media-status-label,
 .media-status-strip:focus-within .media-status-label {
-  max-width: 7rem;
+  max-width: 8.5rem;
 }
 
 .media-status-dot-pulse {
@@ -132,7 +134,7 @@
 
 .media-status-enter-from {
   opacity: 0;
-  transform: translateY(3px);
+  transform: translateY(-3px);
 }
 
 .media-status-leave-to {

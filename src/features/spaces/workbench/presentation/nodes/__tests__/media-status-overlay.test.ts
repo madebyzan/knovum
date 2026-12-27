@@ -103,6 +103,7 @@ describe("SpaceCanvasMediaStatusOverlay", () => {
       global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: jobs } },
     });
 
+    expect(wrapper.find('[data-frame-signal="media-failed"]').exists()).toBe(true);
     await wrapper.get("button").trigger("click");
     expect(retrySpy).toHaveBeenCalledOnce();
 

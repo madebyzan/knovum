@@ -57,6 +57,7 @@ const {
     </div>
     <div
       v-else-if="status?.tone === 'failed'"
+      data-frame-signal="media-failed"
       class="pointer-events-none absolute inset-0 rounded-lg ring-[1.5px] ring-stroke-danger/70 ring-inset"
       aria-hidden="true"
     />
