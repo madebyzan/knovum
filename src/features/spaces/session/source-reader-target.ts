@@ -24,7 +24,8 @@ export type SourceReaderKind =
   | "document"
   | "code"
   | "markdown"
-  | "note";
+  | "note"
+  | "object";
 
 export type SourceReaderPane = "read" | "info";
 export type SourceReaderHost = "canvas" | "document";
@@ -143,6 +144,7 @@ const DIRECT_READER_KINDS: Partial<Record<SpaceNodePayload["kind"], SourceReader
   code: "code",
   markdown: "markdown",
   note: "note",
+  object: "object",
 };
 
 export function classifyReadableSource(payload: SpaceNodePayload): SourceReaderKind | undefined {

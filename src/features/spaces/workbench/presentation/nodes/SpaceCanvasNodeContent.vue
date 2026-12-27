@@ -14,6 +14,7 @@ import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import { canvasTextPresentation } from "./canvas-text-appearance";
 import { spaceCanvasNodePresentation } from "./space-canvas-node-presentation";
 import SpaceCanvasCredential from "./SpaceCanvasCredential.vue";
+import SpaceCanvasKnowledgeObject from "./SpaceCanvasKnowledgeObject.vue";
 import SpaceCanvasMediaStatusOverlay from "./SpaceCanvasMediaStatusOverlay.vue";
 import SpaceCanvasNodeBody from "./SpaceCanvasNodeBody.vue";
 import SpaceCanvasNodeStatus from "./SpaceCanvasNodeStatus.vue";
@@ -114,6 +115,7 @@ const textPresentation = computed(() =>
         :frame="layout.frame"
         :presentation-context="presentationContext"
       />
+      <SpaceCanvasKnowledgeObject v-else-if="node.data.kind === 'object'" :id="node.id" :data="node.data" />
       <template v-else>
         <header
           v-if="!previewFirst"

@@ -3,10 +3,16 @@ import { ArrowUpRight, FilePlus2, Link2, PanelRight, Pencil, Unlink2 } from "@lu
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
-import { nodeIcon } from "../../canvas/host/presentation/node-icon";
+import { knowledgeObjectIcon, nodeIcon } from "../../canvas/host/presentation/node-icon";
+import {
+  knowledgeObjectAccent,
+  knowledgeObjectStatusVariant,
+  knowledgeObjectTypeLabel,
+} from "../../model/knowledge/object-presentation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { classifyReadableSource } from "../../session/source-reader-target";
 import { useSpaceStore } from "../../session/space-store";
@@ -50,6 +56,17 @@ const effectiveLinkState = computed(() =>
 const canPeek = computed(() => Boolean(node.value && classifyReadableSource(node.value.data)));
 const excerpt = computed(() => (node.value ? spaceNodeExcerpt(node.value.data, 220) : ""));
 const displayTitle = computed(() => node.value?.data.title.trim() || props.state?.targetTitle || "");
+const objectMeta = computed(() => {
+  const current = node.value?.data;
+  if (!current || current.kind !== "object") return undefined;
+  return {
+    icon: knowledgeObjectIcon(current.objectTypeId),
+    accent: knowledgeObjectAccent(current.objectTypeId),
+    typeLabel: knowledgeObjectTypeLabel(current.objectTypeId, t),
+    statusLabel: t(`spaces.knowledge.status.labels.${current.status}`),
+    statusVariant: knowledgeObjectStatusVariant(current.status),
+  };
+});
 
 watch(
   () => [props.state?.trigger, props.state?.editing] as const,
@@ -134,17 +151,39 @@ function submitEdit() {
         </template>
 
         <template v-else-if="node">
+          <div v-if="objectMeta" class="mb-1.5 flex items-center gap-1.5">
+            <span
+              class="inline-flex h-4.5 shrink-0 items-center gap-1 rounded-sm px-1.5 text-caption-sm font-medium"
+              :class="objectMeta.accent.chipClass"
+            >
+              <component
+                :is="objectMeta.icon"
+                class="size-3 shrink-0"
+                :stroke-width="1.75"
+                aria-hidden="true"
+              />
+              <span>{{ objectMeta.typeLabel }}</span>
+            </span>
+            <UiBadge size="sm" :variant="objectMeta.statusVariant" class="h-4.5">
+              {{ objectMeta.statusLabel }}
+            </UiBadge>
+          </div>
           <div class="flex min-w-0 items-center gap-2">
             <component
               :is="nodeIcon(node.data.kind)"
+              v-if="!objectMeta"
               class="size-3.5 shrink-0 text-fg-tertiary"
               :stroke-width="1.6"
               aria-hidden="true"
             />
-            <span class="min-w-0 flex-1 truncate text-caption font-medium text-fg-primary">
+            <span
+              class="min-w-0 flex-1 text-caption font-medium text-fg-primary"
+              :class="objectMeta ? 'line-clamp-2 leading-snug' : 'truncate'"
+            >
               {{ displayTitle }}
             </span>
             <span
+              v-if="!objectMeta"
               class="shrink-0 rounded-sm bg-surface-control px-1.5 py-0.5 text-caption-sm text-fg-tertiary"
             >
               {{ t(`spaces.nodeTypes.${node.data.kind}`) }}

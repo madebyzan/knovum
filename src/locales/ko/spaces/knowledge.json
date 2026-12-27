@@ -144,7 +144,17 @@
     "options": "Enum 옵션(쉼표로 구분)",
     "required": "필수",
     "invalid": "각 필드에는 이름과 고유 식별자가 필요합니다.",
-    "remove": "필드 제거"
+    "remove": "필드 제거",
+    "systemLabels": {
+      "statement": "핵심 주장",
+      "definition": "정의",
+      "decision": "결정 내용",
+      "owner": "담당자",
+      "observation": "근거 내용",
+      "hypothesis": "가설",
+      "result": "결과",
+      "question": "핵심 질문"
+    }
   },
   "status": {
     "label": "지식 상태",

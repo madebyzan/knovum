@@ -95,6 +95,14 @@ describe("source-reader-target", () => {
       sourceRevision: "sha256:img1",
     });
 
+    const knowledgeObject = makeNode("obj-1", {
+      kind: "object",
+      title: "Claim-1",
+      objectTypeId: "system:claim",
+      status: "accepted",
+      properties: { statement: "VLA data flywheel drives valuation." },
+    });
+
     expect(classifyReadableSource(pdf.data)).toBe("pdf");
     expect(classifyReadableSource(docx.data)).toBe("word");
     expect(classifyReadableSource(pptx.data)).toBe("slides");
@@ -106,6 +114,8 @@ describe("source-reader-target", () => {
     expect(classifyReadableSource(code.data)).toBe("code");
     expect(classifyReadableSource(markdown.data)).toBe("markdown");
     expect(classifyReadableSource(note.data)).toBe("note");
+    expect(classifyReadableSource(knowledgeObject.data)).toBe("object");
+    expect(isReadableSourceNode(knowledgeObject)).toBe(true);
     expect(isReadableSourceNode(pdf)).toBe(true);
     expect(isReadableSourceNode(archive)).toBe(false);
     expect(defaultSourceLocation(docx.data)).toEqual({

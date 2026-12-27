@@ -18,10 +18,12 @@ import { createPdfScaleController } from "./pdf-scale";
 
 const FIND_NOT_FOUND = 1;
 /**
- * Caps per-page canvas backing store (~8 MB RGBA) while enabling hardware-accelerated Metal/GPU
- * rasterization in WKWebView so PDF pages never block the JS main thread with CPU software fills.
+ * Desktop-grade per-page canvas pixel cap (16 MP, matching Mozilla's desktop PDF viewer default).
+ * Keeps full 2x Retina pages below pdf.js's restricted-scaling threshold up to ~200% zoom so
+ * pages render crisply in one pass instead of downgrading to blurry half-res + detail-canvas
+ * pop-in on every scroll.
  */
-const PDF_MAX_CANVAS_PIXELS = 2_097_152;
+const PDF_MAX_CANVAS_PIXELS = 16_777_216;
 
 /**
  * Opens an immutable PDF in Mozilla pdf.js with scroll-idle rendering gating, active-tab render

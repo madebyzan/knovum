@@ -13,6 +13,9 @@ describe("inline-math parser (Pandoc tex_math_dollars + currency safety)", () =>
     const tableCell = "宇树以 **$13.5K** 击穿心智锚点，但科研/开发者真正可用起跳价为 **$43.9K**";
     expect(findNextInlineMathStart(tableCell)).toBe(-1);
 
+    const splitRange = "→ $53,900–$**73,900**（EDU Plus/Ultimate）";
+    expect(findNextInlineMathStart(splitRange)).toBe(-1);
+
     const html = createMarkdownRenderer().render(prose);
     expect(html).not.toContain('data-type="inline-math"');
     expect(html).toContain("<strong>$13,500</strong>");

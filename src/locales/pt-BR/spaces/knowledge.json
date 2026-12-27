@@ -144,7 +144,17 @@
     "options": "Opções de enumeração (separadas por vírgula)",
     "required": "Obrigatório",
     "invalid": "Cada campo precisa de um nome e um identificador exclusivo.",
-    "remove": "Remover campo"
+    "remove": "Remover campo",
+    "systemLabels": {
+      "statement": "Declaração",
+      "definition": "Definição",
+      "decision": "Decisão",
+      "owner": "Responsável",
+      "observation": "Observação",
+      "hypothesis": "Hipótese",
+      "result": "Resultado",
+      "question": "Pergunta"
+    }
   },
   "status": {
     "label": "Status de conhecimento",

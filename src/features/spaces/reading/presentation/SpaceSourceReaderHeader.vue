@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import { nodeIcon } from "../../canvas/host/presentation/node-icon";
+import { knowledgeObjectIcon, nodeIcon } from "../../canvas/host/presentation/node-icon";
 import { SPACE_CAPABILITY_COMPONENTS_KEY } from "../../canvas/host/presentation/space-capability-components";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
@@ -73,7 +73,9 @@ const menuItems = useReaderHeaderMenu({
         </UiIconButton>
       </div>
       <component
-        :is="nodeIcon(node.data.kind)"
+        :is="
+          node.data.kind === 'object' ? knowledgeObjectIcon(node.data.objectTypeId) : nodeIcon(node.data.kind)
+        "
         class="size-3.5 shrink-0 text-fg-tertiary"
         :stroke-width="1.6"
       />

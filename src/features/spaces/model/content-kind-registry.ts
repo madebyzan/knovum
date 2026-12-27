@@ -9,6 +9,7 @@ export type ReadingSurfaceKey =
   | "media"
   | "image"
   | "code"
+  | "object"
   | "spreadsheet"
   | "document";
 
@@ -27,6 +28,7 @@ export const CONTENT_KIND_DESCRIPTORS: Readonly<Record<ReadingSurfaceKey, Conten
   media: { surface: "media", nodeKinds: ["video", "audio"], supportsCitations: false },
   image: { surface: "image", nodeKinds: ["image"], supportsCitations: false },
   code: { surface: "code", nodeKinds: ["code"], supportsCitations: false },
+  object: { surface: "object", nodeKinds: ["object"], supportsCitations: false },
   spreadsheet: { surface: "spreadsheet", nodeKinds: ["file"], supportsCitations: false },
   document: {
     surface: "document",
@@ -45,6 +47,7 @@ const READER_KIND_TO_SURFACE: Readonly<Record<string, ReadingSurfaceKey>> = {
   media: "media",
   image: "image",
   code: "code",
+  object: "object",
 };
 
 export function resolveReadingSurfaceKey(

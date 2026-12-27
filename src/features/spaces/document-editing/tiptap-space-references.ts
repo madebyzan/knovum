@@ -2,6 +2,7 @@ import { compact } from "es-toolkit";
 import { search } from "fast-fuzzy";
 
 import type { EditorContextReference } from "../../../shared/contracts/generated/ai/EditorContextReference";
+import { extractKnowledgeObjectContent } from "../model/knowledge/object-presentation";
 import { isSpaceSemanticNode } from "../model/knowledge/semantic-node";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type {
@@ -28,10 +29,8 @@ function websiteExcerpt(data: SpaceWebsitePayload): string {
 }
 
 function objectExcerpt(data: SpaceKnowledgeObjectPayload): string {
-  const details = Object.entries(data.properties)
-    .filter(([, value]) => value !== null && String(value).trim() !== "")
-    .map(([key, value]) => `${key}: ${String(value)}`);
-  return compactText(compact([data.summary, ...details]).join("\n"));
+  const { primaryText, secondarySummary } = extractKnowledgeObjectContent(data);
+  return compactText(compact([primaryText, secondarySummary]).join("\n"));
 }
 
 const EXCERPT_BY_KIND: Partial<Record<SpaceNodeKind, (data: SpaceNodePayload) => string>> = {

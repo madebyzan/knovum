@@ -67,6 +67,7 @@ export async function acquirePdfDocument(
     standardFontDataUrl: `${PDF_RESOURCES}/standard_fonts/`,
     wasmUrl: `${PDF_RESOURCES}/wasm/`,
     iccUrl: `${PDF_RESOURCES}/iccs/`,
+    enableHWA: true,
     enableXfa: false,
     disableAutoFetch: true,
     disableStream: false,

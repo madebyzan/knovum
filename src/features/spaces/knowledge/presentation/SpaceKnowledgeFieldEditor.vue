@@ -8,15 +8,18 @@ import UiDateField from "../../../../shared/ui/UiDateField.vue";
 import UiNumberField from "../../../../shared/ui/UiNumberField.vue";
 import UiSelect from "../../../../shared/ui/UiSelect.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
+import { localizedKnowledgeFieldLabel } from "../../model/knowledge/object-presentation";
 import type { SpaceObjectFieldDefinition } from "../../model/knowledge/object-types";
 import type { SpaceKnowledgeObjectPropertyValue } from "../../model/nodes/node-payload";
 
 const modelValue = defineModel<SpaceKnowledgeObjectPropertyValue>();
 const props = defineProps<{
   field: SpaceObjectFieldDefinition;
+  objectTypeId: string;
   nodeOptions: readonly { value: string; label: string }[];
 }>();
 const { t } = useI18n();
+const fieldLabel = computed(() => localizedKnowledgeFieldLabel(props.field, props.objectTypeId, t));
 
 const stringValue = computed({
   get: () => (isString(modelValue.value) ? modelValue.value : ""),
@@ -57,20 +60,20 @@ const choices = computed(() =>
 <template>
   <label class="block">
     <span class="mb-1 block text-caption-sm text-fg-tertiary"
-      >{{ field.label }}<span v-if="field.required"> *</span></span
+      >{{ fieldLabel }}<span v-if="field.required"> *</span></span
     >
     <UiNumberField v-if="field.kind === 'number'" v-model="numberValue" />
     <label
       v-else-if="field.kind === 'boolean'"
       class="flex h-(--knovum-control-height-md) items-center gap-2 text-label text-fg-secondary"
     >
-      <UiCheckbox v-model="booleanValue" :label="field.label" />
-      {{ field.label }}
+      <UiCheckbox v-model="booleanValue" :label="fieldLabel" />
+      {{ fieldLabel }}
     </label>
     <UiSelect
       v-else-if="field.kind === 'enum' || field.kind === 'node-ref'"
       v-model="selectValue"
-      :label="field.label"
+      :label="fieldLabel"
       :options="choices"
     />
     <UiDateField v-else-if="field.kind === 'date'" v-model="stringValue" />

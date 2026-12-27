@@ -1,8 +1,11 @@
 import { WORKSPACE_MEMORY_POLICY } from "../../../session/workspace-memory-policy";
 
-/** Pause intermediate page renders only while the user is fast-flicking a large PDF (>1200 px/s). */
-const SCROLL_IDLE_RENDER_DELAY_MS = 110;
-const FAST_SCROLL_VELOCITY_PX_PER_SEC = 1200;
+/**
+ * Pause intermediate page renders only during extreme flick-scrubbing (>4800 px/s) so normal
+ * trackpad reading scrolls keep pdf.js's look-ahead page rendering active and flicker-free.
+ */
+const SCROLL_IDLE_RENDER_DELAY_MS = 48;
+const FAST_SCROLL_VELOCITY_PX_PER_SEC = 4800;
 /** RenderingStates.RUNNING in pdf.js */
 const PDF_RENDERING_RUNNING = 2;
 /** RenderingStates.FINISHED in pdf.js */

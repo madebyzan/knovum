@@ -1,4 +1,4 @@
-const PURE_NUMBER_OR_CURRENCY = /^\d[\d,.\s]*(?:[KkMmBbTt%]|[a-zA-Z]{0,2})?$/u;
+const PURE_NUMBER_OR_CURRENCY = /^\d[\d,.\s]*(?:[KkMmBbTt%]|[a-zA-Z]{0,2})?[-–—~～]?$/u;
 const LATEX_TEXT_COMMAND =
   /\\(?:text|mathrm|mathbf|mathit|mathsf|mathtt|textbf|textit|operatorname)\{[^}]*\}/gu;
 const CJK_CHARACTER = /[\u3400-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/u;

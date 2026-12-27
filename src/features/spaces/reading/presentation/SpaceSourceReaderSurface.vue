@@ -245,6 +245,9 @@ const surfacePropBuilders: Record<ReadingSurfaceKey, () => Record<string, unknow
     locator: props.locator,
     locateNonce: props.locateNonce,
   }),
+  object: () => ({
+    node: props.node,
+  }),
   spreadsheet: () => ({
     node: props.node,
     chunks: props.chunks,

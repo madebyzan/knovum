@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRightLeft, MessageSquareQuote, ScanText } from "@lucide/vue";
+import { ArrowRightLeft, ScanText } from "@lucide/vue";
 import { inject } from "vue";
 
 import { SPACE_CAPABILITY_COMPONENTS_KEY } from "../../../../canvas/host/presentation/space-capability-components";
@@ -21,18 +21,6 @@ const capabilities = inject(SPACE_CAPABILITY_COMPONENTS_KEY, {});
     :default-expanded="false"
   >
     <SpaceDocumentCoverage :node="node" />
-  </SpaceInspectorSection>
-  <SpaceInspectorSection
-    v-if="node.data.kind === 'object'"
-    :title="$t('spaces.nodeTypes.object')"
-    :icon="MessageSquareQuote"
-  >
-    <component
-      :is="capabilities.KnowledgeObjectInspection"
-      v-if="capabilities.KnowledgeObjectInspection"
-      :node-id="node.id"
-      :data="node.data"
-    />
   </SpaceInspectorSection>
 
   <SpaceInspectorSection

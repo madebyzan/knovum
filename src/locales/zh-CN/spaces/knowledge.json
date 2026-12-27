@@ -144,7 +144,17 @@
     "options": "枚举值列表（逗号分隔）",
     "required": "必填",
     "invalid": "请为每个字段填写名称和唯一标识。",
-    "remove": "移除字段"
+    "remove": "移除字段",
+    "systemLabels": {
+      "statement": "核心观点",
+      "definition": "核心定义",
+      "decision": "决策结论",
+      "owner": "负责人",
+      "observation": "实证内容",
+      "hypothesis": "实验假设",
+      "result": "实验结果",
+      "question": "核心问题"
+    }
   },
   "status": {
     "label": "知识状态",

@@ -87,6 +87,7 @@ async function save() {
       v-for="field in objectType.fields"
       :key="field.key"
       :field="field"
+      :object-type-id="data.objectTypeId"
       v-bind="properties[field.key] === undefined ? {} : { modelValue: properties[field.key] }"
       :node-options="nodeOptions"
       @update:model-value="updateProperty(field.key, $event)"

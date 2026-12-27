@@ -144,7 +144,17 @@
     "options": "Options d'énumération (séparées par des virgules)",
     "required": "Obligatoire",
     "invalid": "Chaque champ nécessite un nom et un identifiant unique.",
-    "remove": "Supprimer le champ"
+    "remove": "Supprimer le champ",
+    "systemLabels": {
+      "statement": "Énoncé",
+      "definition": "Définition",
+      "decision": "Décision",
+      "owner": "Responsable",
+      "observation": "Observation",
+      "hypothesis": "Hypothèse",
+      "result": "Résultat",
+      "question": "Question"
+    }
   },
   "status": {
     "label": "État des connaissances",

@@ -144,7 +144,17 @@
     "options": "Opzioni enum (separate da virgole)",
     "required": "Obbligatorio",
     "invalid": "Ogni campo necessita di un nome e di un identificatore univoco.",
-    "remove": "Rimuovi campo"
+    "remove": "Rimuovi campo",
+    "systemLabels": {
+      "statement": "Affermazione",
+      "definition": "Definizione",
+      "decision": "Decisione",
+      "owner": "Responsabile",
+      "observation": "Osservazione",
+      "hypothesis": "Ipotesi",
+      "result": "Risultato",
+      "question": "Domanda"
+    }
   },
   "status": {
     "label": "Stato della conoscenza",

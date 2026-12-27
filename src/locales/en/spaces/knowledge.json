@@ -144,7 +144,17 @@
     "options": "Enum options (comma-separated)",
     "required": "Required",
     "invalid": "Each field needs a name and a unique identifier.",
-    "remove": "Remove field"
+    "remove": "Remove field",
+    "systemLabels": {
+      "statement": "Statement",
+      "definition": "Definition",
+      "decision": "Decision",
+      "owner": "Owner",
+      "observation": "Observation",
+      "hypothesis": "Hypothesis",
+      "result": "Result",
+      "question": "Question"
+    }
   },
   "status": {
     "label": "Knowledge status",

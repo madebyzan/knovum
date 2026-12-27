@@ -11,6 +11,7 @@ export const READING_SURFACE_COMPONENTS: Readonly<Record<ReadingSurfaceKey, Comp
   media: defineAsyncComponent(() => import("./SpaceTranscriptReadingSurface.vue")),
   image: defineAsyncComponent(() => import("./SpaceImageReadingSurface.vue")),
   code: defineAsyncComponent(() => import("./SpaceCodeReadingSurface.vue")),
+  object: defineAsyncComponent(() => import("./SpaceObjectReadingSurface.vue")),
   spreadsheet: defineAsyncComponent(() => import("./SpaceSpreadsheetReadingSurface.vue")),
   document: defineAsyncComponent(() => import("./SpaceDocumentReadingSurface.vue")),
 };
