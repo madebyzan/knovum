@@ -1,22 +1,23 @@
 /* Quiet above-frame living status strip and 1.5px top-edge scan filament for visual canvas nodes.
-   Anchored outside the top-left edge with clamped inverse-zoom (<= 1.15x world scale) so zero
-   artwork pixels are occluded and Section headers stay clear at every zoom level. */
+   Uses exact 1/zoom inverse scale (zero zoom jitter) and fades out in zoomed-out overview mode
+   (<65% zoom) so zero artwork pixels are occluded and Section headers stay clear. */
 
 .media-status-anchor {
   position: absolute;
   bottom: 100%;
   left: 0;
   z-index: 10;
-  padding-bottom: 4px;
+  padding-bottom: 6px;
   transform-origin: bottom left;
-  transform: scale(min(1.15, calc(1 / var(--canvas-zoom, 1))));
-  opacity: clamp(
-    0,
-    calc(
-      (var(--node-width) * var(--canvas-zoom, 1) - var(--media-status-fade-start)) /
-        var(--media-status-fade-range)
-    ),
-    1
+  transform: scale(calc(1 / var(--canvas-zoom, 1)));
+  opacity: calc(
+    clamp(
+        0,
+        (var(--node-width) * var(--canvas-zoom, 1) - var(--media-status-fade-start)) /
+          var(--media-status-fade-range),
+        1
+      ) *
+      clamp(0, (var(--canvas-zoom, 1) - 0.65) / 0.1, 1)
   );
   transition: opacity 160ms var(--ease-standard);
 }
@@ -37,11 +38,6 @@
   border-color: var(--color-stroke-strong);
   box-shadow: var(--shadow-control);
   backdrop-filter: blur(12px) saturate(1.3);
-}
-
-.media-status-strip--warning:hover,
-.media-status-strip--warning:focus-within {
-  border-color: color-mix(in oklch, var(--color-stroke-warning) 48%, transparent);
 }
 
 .media-status-strip--failed:hover,

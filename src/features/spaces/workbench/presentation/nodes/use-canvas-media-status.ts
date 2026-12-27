@@ -18,7 +18,7 @@ const MEDIA_STATUS_INTERACTIVE_MIN_PX = MEDIA_STATUS_FADE_START_PX + MEDIA_STATU
 const MEDIA_STATUS_COMPACT_LABEL_MIN_PX = 120;
 const COMPLETE_HOLD_MS = 1150;
 
-type MediaStatusTone = "running" | "pending" | "warning" | "failed" | "done" | "editor";
+type MediaStatusTone = "running" | "pending" | "failed" | "done" | "editor";
 
 export interface MediaStatusView {
   key: string;
@@ -30,30 +30,18 @@ export interface MediaStatusView {
 }
 
 function enrichmentStatusView(
-  params: {
-    job: EnrichmentJobState;
-    title: string;
-    ariaLabel: string;
-    selected: boolean;
-  },
+  job: EnrichmentJobState,
+  title: string,
+  ariaLabel: string,
   t: (key: string) => string,
 ): MediaStatusView | undefined {
-  const { job, title, ariaLabel, selected } = params;
   if (job.status === "failed") {
     return { key: "failed", tone: "failed", label: title, ariaLabel, shimmer: false, iconOnlyAtRest: false };
   }
   if (job.status === "awaiting_configuration") {
-    // Passive model-configuration hints stay silent on unselected artwork so image galleries
-    // remain pure, revealing only when the user explicitly selects the node.
-    if (!selected) return undefined;
-    return {
-      key: "warning",
-      tone: "warning",
-      label: t("spaces.processing.jobStatus.awaiting_configuration"),
-      ariaLabel,
-      shimmer: false,
-      iconOnlyAtRest: false,
-    };
+    // Passive workspace AI-model configuration hints belong in the node Inspector (SpaceVisualAnalysis)
+    // and Task Center rather than cluttering visual gallery nodes or fighting selection chrome on canvas.
+    return undefined;
   }
   if (job.status === "pending") {
     return {
@@ -90,7 +78,6 @@ export function useCanvasMediaStatus(options: {
   id: MaybeRefOrGetter<string>;
   data: MaybeRefOrGetter<SpaceNodePayload>;
   nodeWidth: MaybeRefOrGetter<number>;
-  selected?: MaybeRefOrGetter<boolean>;
 }) {
   const { t } = useI18n();
   const tasks = useTaskStore();
@@ -128,12 +115,9 @@ export function useCanvasMediaStatus(options: {
   const liveState = computed<MediaStatusView | undefined>(() => {
     if (enrichment.value) {
       const enrichmentState = enrichmentStatusView(
-        {
-          job: enrichment.value,
-          title: enrichmentTitle.value,
-          ariaLabel: enrichmentLabel.value,
-          selected: Boolean(toValue(options.selected)),
-        },
+        enrichment.value,
+        enrichmentTitle.value,
+        enrichmentLabel.value,
         t,
       );
       if (enrichmentState) return enrichmentState;
@@ -154,10 +138,7 @@ export function useCanvasMediaStatus(options: {
         return;
       }
       const needsAttention =
-        tone === "failed" ||
-        tone === "warning" ||
-        jobStatus === "failed" ||
-        jobStatus === "awaiting_configuration";
+        tone === "failed" || jobStatus === "failed" || jobStatus === "awaiting_configuration";
       if (wasActive && !needsAttention && !cancellingLocally.value) {
         completedFlash.value = true;
         completeHoldTimeout.start();
@@ -212,16 +193,11 @@ export function useCanvasMediaStatus(options: {
       (status.value?.tone === "running" || status.value?.tone === "pending") &&
       Boolean(activeTask.value?.cancellable),
   );
-  const canResolve = computed(
-    () => status.value?.tone === "warning" && Boolean(activeTask.value?.resolvable),
-  );
   const canRetry = computed(() => status.value?.tone === "failed" && Boolean(activeTask.value?.retryable));
   const canDismiss = computed(
     () => status.value?.tone === "failed" && Boolean(activeTask.value?.dismissible),
   );
-  const hasActions = computed(
-    () => canCancel.value || canResolve.value || canRetry.value || canDismiss.value,
-  );
+  const hasActions = computed(() => canCancel.value || canRetry.value || canDismiss.value);
 
   return {
     activeTask,
@@ -232,7 +208,6 @@ export function useCanvasMediaStatus(options: {
     tooSmall,
     labelExpandedAtRest,
     canCancel,
-    canResolve,
     canRetry,
     canDismiss,
     hasActions,
@@ -248,10 +223,6 @@ export function useCanvasMediaStatus(options: {
     dismissTask() {
       if (!activeTask.value) return;
       void tasks.dismiss(activeTask.value.id);
-    },
-    resolveTask() {
-      if (!canResolve.value || !activeTask.value) return;
-      void tasks.resolve(activeTask.value.id);
     },
   };
 }

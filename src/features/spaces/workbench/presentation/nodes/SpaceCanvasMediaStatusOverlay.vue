@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, ChevronRight, PencilLine, RotateCw, X } from "@lucide/vue";
+import { Check, PencilLine, RotateCw, X } from "@lucide/vue";
 import { toRef } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -19,7 +19,6 @@ const props = defineProps<{
   id: string;
   data: SpaceNodePayload;
   nodeWidth: number;
-  selected?: boolean;
 }>();
 
 const { t } = useI18n();
@@ -32,19 +31,16 @@ const {
   tooSmall,
   labelExpandedAtRest,
   canCancel,
-  canResolve,
   canRetry,
   canDismiss,
   hasActions,
   cancelTask,
   retryTask,
   dismissTask,
-  resolveTask,
 } = useCanvasMediaStatus({
   id: toRef(props, "id"),
   data: toRef(props, "data"),
   nodeWidth: toRef(props, "nodeWidth"),
-  selected: toRef(props, "selected"),
 });
 </script>
 
@@ -76,17 +72,11 @@ const {
         class="media-status-strip nodrag group/status relative inline-flex h-5 items-center rounded-full px-1.5 text-caption-sm leading-none font-medium select-none"
         :class="[
           tooSmall ? 'pointer-events-none' : 'pointer-events-auto',
-          canResolve && 'cursor-pointer',
           `media-status-strip--${status.tone}`,
         ]"
-        :role="canResolve ? 'button' : 'status'"
-        :tabindex="canResolve ? 0 : undefined"
+        role="status"
         :title="status.ariaLabel"
         :aria-label="status.ariaLabel"
-        @pointerdown="canResolve && $event.stopPropagation()"
-        @click="canResolve && ($event.stopPropagation(), resolveTask())"
-        @keydown.enter.prevent="resolveTask"
-        @keydown.space.prevent="resolveTask"
       >
         <span class="relative inline-flex size-3 shrink-0 items-center justify-center">
           <Transition name="media-status-icon" mode="out-in">
@@ -130,11 +120,6 @@ const {
               class="media-status-dot inline-flex size-1.5 rounded-full bg-surface-danger"
             />
             <span
-              v-else-if="status.tone === 'warning'"
-              key="warning"
-              class="media-status-dot inline-flex size-1.5 rounded-full bg-fg-warning"
-            />
-            <span
               v-else-if="status.tone === 'pending'"
               key="pending"
               class="media-status-dot inline-flex size-1.5 rounded-full bg-fg-tertiary/60"
@@ -157,13 +142,7 @@ const {
               <span
                 v-else
                 class="media-status-label truncate"
-                :class="
-                  status.tone === 'failed'
-                    ? 'text-fg-danger'
-                    : status.tone === 'warning'
-                      ? 'text-fg-warning'
-                      : 'text-fg-tertiary'
-                "
+                :class="status.tone === 'failed' ? 'text-fg-danger' : 'text-fg-tertiary'"
               >
                 {{ status.label }}
               </span>
@@ -215,12 +194,6 @@ const {
               >
                 <X class="size-2.75" :stroke-width="1.9" />
               </button>
-              <ChevronRight
-                v-if="canResolve"
-                class="size-3 text-fg-warning transition-transform duration-150 group-hover/status:translate-x-0.5"
-                :stroke-width="2"
-                aria-hidden="true"
-              />
             </span>
           </span>
         </span>
