@@ -66,7 +66,9 @@ const textPresentation = computed(() =>
           ? 'bg-transparent'
           : isNote
             ? 'rounded-sm shadow-(--knovum-space-node-box-shadow)'
-            : 'rounded-lg border border-stroke-default bg-surface-panel shadow-(--knovum-space-node-box-shadow)',
+            : visualOnly
+              ? 'relative rounded-lg bg-surface-panel shadow-(--knovum-space-node-box-shadow)'
+              : 'rounded-lg border border-stroke-default bg-surface-panel shadow-(--knovum-space-node-box-shadow)',
         (isNote || isText) && textPresentation.classes,
         contentInteractive && !interactiveMedia && node.data.kind !== 'credential' && 'pointer-events-auto',
       ]"
@@ -156,6 +158,13 @@ const textPresentation = computed(() =>
           <p class="mt-2 truncate text-caption-sm text-fg-tertiary">{{ layout.fileSubpath }}</p>
         </div>
       </template>
+      <!-- Visual cards (image/video) use a zero-layout inset hairline instead of CSS `border` so
+           Konva <-> DOM swaps never shrink media frames by 2px on click or activation. -->
+      <span
+        v-if="visualOnly && !isCropping"
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-stroke-default ring-inset"
+      />
     </article>
     <SpaceCanvasMediaStatusOverlay
       v-if="visualOnly"

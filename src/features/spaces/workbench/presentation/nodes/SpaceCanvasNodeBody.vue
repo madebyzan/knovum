@@ -78,7 +78,7 @@ const work = computed(() => nodePayloadWork(props.data));
     v-else-if="presentation.previewSource"
     :src="presentation.previewSource"
     :alt="presentation.title"
-    fit="contain"
+    :fit="data.kind === 'video' ? 'cover' : 'contain'"
     class="min-h-0 flex-1"
   />
   <SpaceCanvasMarkdown

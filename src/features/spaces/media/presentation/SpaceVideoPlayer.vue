@@ -52,22 +52,18 @@ defineExpose({ seekTo: playback.seekTo, togglePlayback: playback.togglePlayback,
 </script>
 
 <template>
-  <div class="relative flex min-h-0 flex-1 overflow-hidden bg-surface-control/25">
-    <div
-      v-if="!playback.loaded.value"
-      class="relative block size-full overflow-hidden bg-surface-control/20 text-fg-secondary"
-    >
+  <div class="relative flex min-h-0 flex-1 overflow-hidden bg-surface-panel">
+    <div v-if="!playback.loaded.value" class="relative block size-full overflow-hidden text-fg-secondary">
       <img
         v-if="cover"
         :src="cover"
         :alt="data.title"
         draggable="false"
-        class="block size-full object-contain"
+        class="block size-full object-cover"
       />
       <span v-else class="grid size-full place-items-center bg-surface-control text-fg-tertiary">
         <Film class="size-8" :stroke-width="1.35" />
       </span>
-      <span class="absolute inset-0 bg-surface-scrim/5" />
       <span
         v-if="coverDuration"
         class="absolute right-2 bottom-2 rounded-md bg-surface-overlay/94 px-1.5 py-0.5 text-caption-sm font-medium text-fg-primary tabular-nums shadow-control ring-1 ring-stroke-default"
