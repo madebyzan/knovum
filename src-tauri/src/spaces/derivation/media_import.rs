@@ -218,6 +218,13 @@ async fn settle(
         imported,
         &clean_tags,
     )?;
+    crate::spaces::knowledge::validation::normalize_node(
+        &mut tx,
+        &request.space_id,
+        node_kind,
+        &mut data,
+    )
+    .await?;
     crate::spaces::knowledge::validation::validate_node(
         &mut tx,
         &request.space_id,
