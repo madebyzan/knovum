@@ -21,7 +21,7 @@ const expanded = shallowRef(props.defaultExpanded);
 
 <template>
   <CollapsibleRoot v-if="collapsible" v-model:open="expanded" as-child>
-    <section class="mx-4 border-t border-stroke-divider/70 py-2">
+    <section class="mx-4 border-t border-stroke-divider/70 py-2 first:border-t-0 first:pt-0">
       <div class="-mx-1.5 flex min-h-interaction items-center gap-1">
         <CollapsibleTrigger
           class="flex min-h-interaction min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-left transition-colors duration-100 hover:bg-surface-control-hover focus-visible:outline-2 focus-visible:outline-stroke-focus"
@@ -51,7 +51,7 @@ const expanded = shallowRef(props.defaultExpanded);
       </CollapsibleContent>
     </section>
   </CollapsibleRoot>
-  <section v-else class="mx-4 border-t border-stroke-divider/70 py-2">
+  <section v-else class="mx-4 border-t border-stroke-divider/70 py-2 first:border-t-0 first:pt-0">
     <header class="flex min-h-interaction items-center gap-2">
       <component :is="icon" v-if="icon" class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
       <h3 class="flex min-w-0 flex-1 items-baseline gap-1.5">

@@ -53,7 +53,11 @@ function finishEdit() {
   >
     <div class="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain">
       <article class="mx-auto max-w-2xl space-y-6 px-7 pt-6 pb-14">
-        <SpaceSourceUpdates :key="node.id" :node-id="node.id" class="-mx-4" />
+        <SpaceSourceUpdates
+          :key="node.id"
+          :node-id="node.id"
+          class="-mx-4 border-b border-stroke-divider pb-3"
+        />
 
         <SpaceKnowledgeObjectOverview
           v-if="!editing"
