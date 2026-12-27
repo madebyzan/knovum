@@ -57,7 +57,7 @@ const actionsExpandedAtRest = computed(() => !props.revealActionsOnHover || prop
   <div
     class="canvas-status-chip nodrag group/chip relative inline-flex h-6 max-w-full items-center rounded-full bg-surface-overlay/92 px-2 text-caption-sm leading-none font-medium shadow-panel ring-1 backdrop-blur-md select-none ring-inset"
     :class="[
-      interactive ? 'pointer-events-auto' : 'pointer-events-none',
+      interactive && revealActionsOnHover ? 'pointer-events-auto' : 'pointer-events-none',
       tone === 'failed' ? 'ring-stroke-danger/40' : 'ring-stroke-default',
       `canvas-status-chip--${tone}`,
     ]"
@@ -136,7 +136,8 @@ const actionsExpandedAtRest = computed(() => !props.revealActionsOnHover || prop
           <button
             v-if="cancellable"
             type="button"
-            class="inline-flex size-4 items-center justify-center rounded-full text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40"
+            class="inline-flex size-4 cursor-pointer items-center justify-center rounded-full text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary disabled:pointer-events-none disabled:opacity-40"
+            :class="interactive && 'pointer-events-auto'"
             :title="t('common.cancel')"
             :aria-label="t('common.cancel')"
             :disabled="cancelling"
@@ -148,7 +149,8 @@ const actionsExpandedAtRest = computed(() => !props.revealActionsOnHover || prop
           <button
             v-if="retryable"
             type="button"
-            class="inline-flex size-4 items-center justify-center rounded-full text-fg-danger transition-colors duration-120 hover:bg-surface-danger-subtle"
+            class="inline-flex size-4 cursor-pointer items-center justify-center rounded-full text-fg-danger transition-colors duration-120 hover:bg-surface-danger-subtle"
+            :class="interactive && 'pointer-events-auto'"
             :title="t('common.retry')"
             :aria-label="t('common.retry')"
             @pointerdown.stop
@@ -159,7 +161,8 @@ const actionsExpandedAtRest = computed(() => !props.revealActionsOnHover || prop
           <button
             v-if="dismissible"
             type="button"
-            class="inline-flex size-4 items-center justify-center rounded-full text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
+            class="inline-flex size-4 cursor-pointer items-center justify-center rounded-full text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
+            :class="interactive && 'pointer-events-auto'"
             :title="t('common.close')"
             :aria-label="t('common.close')"
             @pointerdown.stop

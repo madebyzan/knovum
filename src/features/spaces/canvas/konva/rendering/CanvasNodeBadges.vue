@@ -19,19 +19,19 @@ defineProps<{
     data-frame-signal="source-updates"
     class="pointer-events-none absolute inset-0 z-10 rounded-lg ring-1 ring-stroke-warning/55 ring-inset"
   />
-  <!-- Layer 2 (Edge-Straddling Frosted Micro-Capsule): shares CanvasStatusChip's frosted overlay
-       material and world-space coordinate system, straddling the bottom-right border (10px world
-       overhang at every zoom level, staying cleanly inside tight Section margins and row gaps). -->
+  <!-- Layer 2 (Swiss-Grid External Caption): sits cleanly flush beneath the bottom-left edge in
+       card world coordinates — never breaking the card silhouette, never colliding with video's
+       bottom-right duration badge or bottom-center connectors, and never inflating on zoom-out. -->
   <div
     v-if="sourceUpdates || derivedOutputs"
     aria-hidden="true"
-    class="node-badges pointer-events-none absolute top-full right-2.5 z-20 flex -translate-y-1/2 items-center gap-1 text-caption-sm leading-none font-medium tabular-nums"
+    class="node-badges pointer-events-none absolute top-[calc(100%+5px)] left-0.5 z-20 flex items-center gap-2 text-caption-sm leading-none font-medium tabular-nums"
     :style="{ '--node-width': nodeWidth }"
   >
     <span
       v-if="sourceUpdates"
       data-badge="source-updates"
-      class="inline-flex h-5 items-center gap-1 rounded-full bg-surface-warning-subtle/95 px-1.5 text-fg-warning shadow-panel ring-1 ring-stroke-warning/40 backdrop-blur-md ring-inset"
+      class="inline-flex h-4.5 items-center gap-1 rounded-full bg-surface-warning-subtle/95 px-1.5 text-fg-warning ring-1 ring-stroke-warning/35 ring-inset"
     >
       <RefreshCw class="size-2.5 shrink-0" :stroke-width="2" aria-hidden="true" />
       <span>{{ sourceUpdates }}</span>
@@ -39,9 +39,9 @@ defineProps<{
     <span
       v-if="derivedOutputs"
       data-badge="derived-outputs"
-      class="inline-flex h-5 items-center gap-1 rounded-full bg-surface-overlay/95 px-1.5 text-fg-secondary shadow-panel ring-1 ring-stroke-default backdrop-blur-md ring-inset"
+      class="inline-flex items-center gap-1 text-fg-tertiary/85"
     >
-      <GitBranch class="size-2.5 shrink-0 text-fg-tertiary" :stroke-width="1.9" aria-hidden="true" />
+      <GitBranch class="size-2.5 shrink-0" :stroke-width="1.8" aria-hidden="true" />
       <span>{{ derivedOutputs }}</span>
     </span>
   </div>

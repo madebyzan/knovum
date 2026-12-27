@@ -47,6 +47,11 @@ const interactiveMedia = computed(
 );
 const visualOnly = computed(() => props.node.data.kind === "image" || props.node.data.kind === "video");
 const previewFirst = computed(() => ["audio", "file", "image", "video"].includes(props.node.data.kind));
+const hasInteractiveWork = computed(() => {
+  const surface = nodePayloadWork(props.node.data)?.surface;
+  return surface === "content" || (props.node.data.kind === "image" && surface === "chrome");
+});
+const articleInert = computed(() => !contentInteractive.value && !hasInteractiveWork.value);
 const showsFileFooter = computed(
   () => props.node.data.kind === "file" && nodePayloadWork(props.node.data)?.surface !== "content",
 );
@@ -74,8 +79,8 @@ const textPresentation = computed(() =>
       ]"
       :style="(isNote || isText) && textPresentation.style"
       :data-kind="node.data.kind"
-      :aria-hidden="contentInteractive ? undefined : true"
-      :inert="contentInteractive ? undefined : true"
+      :aria-hidden="articleInert ? true : undefined"
+      :inert="articleInert ? true : undefined"
     >
       <SpaceCanvasCredential
         v-if="node.data.kind === 'credential'"
