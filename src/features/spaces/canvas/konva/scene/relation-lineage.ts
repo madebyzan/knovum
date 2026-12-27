@@ -2,12 +2,20 @@ import type { SpaceRelation } from "../../../model/relations/relation";
 
 /**
  * Lineage is the history a derivation records: one `derives-from` relation from each output to
- * the content it was made from. It explains where content came from rather than stating what it
- * means, and a single source can carry many outputs, so the canvas draws it on demand instead of
- * at rest.
+ * the content it was made from.
  */
 export function isLineageRelation(relation: Pick<SpaceRelation, "kind">) {
   return relation.kind === "derives-from";
+}
+
+/**
+ * High-fan-out structural relations that explain provenance or inline citations rather than
+ * explicit canvas argument links (`derives-from` lineage and auto-synced `[[WikiLink]]`
+ * references). The canvas hides these at rest to prevent spiderweb clutter and reveals them on
+ * demand when a connected node is selected or focused.
+ */
+export function isOnDemandRelation(relation: Pick<SpaceRelation, "kind" | "origin">) {
+  return relation.kind === "derives-from" || relation.origin === "wikilink";
 }
 
 /**
@@ -26,7 +34,7 @@ export function lineageRelationIds(
   if (selected.size === 0) return new Set();
   const revealed = new Set<string>();
   for (const relation of relations) {
-    if (!isLineageRelation(relation)) continue;
+    if (!isOnDemandRelation(relation)) continue;
     if (selected.has(relation.sourceId) || selected.has(relation.targetId)) {
       revealed.add(relation.id);
     }
@@ -43,7 +51,7 @@ export function internalLineageRelationIds(
   if (included.size < 2) return new Set();
   const revealed = new Set<string>();
   for (const relation of relations) {
-    if (!isLineageRelation(relation)) continue;
+    if (!isOnDemandRelation(relation)) continue;
     if (included.has(relation.sourceId) && included.has(relation.targetId)) {
       revealed.add(relation.id);
     }

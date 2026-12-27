@@ -45,7 +45,7 @@ function enrichmentStatusView(
       label: t("spaces.processing.jobStatus.awaiting_configuration"),
       ariaLabel,
       shimmer: false,
-      iconOnlyAtRest: false,
+      iconOnlyAtRest: true,
     };
   }
   if (job.status === "pending") {

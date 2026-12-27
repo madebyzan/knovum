@@ -146,10 +146,10 @@ describe("SpaceCanvasMediaStatusOverlay", () => {
     expect(wrapper.find(".media-status-strip--done").exists()).toBe(false);
   });
 
-  it("keeps status labels visible on medium-narrow cards and collapses only below 96px", async () => {
+  it("keeps active status labels visible on medium-narrow cards and collapses only below 96px", async () => {
     const store = useSpaceStore();
     openStoreSpaceTab(store, "space-1");
-    const jobs = shallowRef<EnrichmentJobProjection[]>([makeVisualJob("awaiting_configuration")]);
+    const jobs = shallowRef<EnrichmentJobProjection[]>([makeVisualJob("running")]);
 
     const wrapper = mount(SpaceCanvasMediaStatusOverlay, {
       props: {
@@ -163,6 +163,11 @@ describe("SpaceCanvasMediaStatusOverlay", () => {
     expect(wrapper.find(".media-status-drawer--open").exists()).toBe(true);
 
     await wrapper.setProps({ nodeWidth: 88 });
+    expect(wrapper.find(".media-status-drawer--open").exists()).toBe(false);
+
+    jobs.value = [makeVisualJob("awaiting_configuration")];
+    await wrapper.setProps({ nodeWidth: 320 });
+    await nextTick();
     expect(wrapper.find(".media-status-drawer--open").exists()).toBe(false);
   });
 });
