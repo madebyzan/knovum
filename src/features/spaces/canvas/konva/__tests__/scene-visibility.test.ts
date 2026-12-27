@@ -23,6 +23,7 @@ function section(sectionId: string, top: number, collapsed = false): ProjectedSe
     },
     bounds: { left: 0, right: 200, top, bottom: top + 1000 },
     contentCount: 0,
+    previewNodes: [],
     locked: false,
     temporarilyExpanded: false,
   };

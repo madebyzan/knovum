@@ -1,7 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
-import { SECTION_HEADER_HEIGHT } from "../../model/structure/section-dimensions";
+import { sectionDisplayBounds } from "../../model/structure/section-dimensions";
 import { ancestorsOf, createStructureIndex } from "../../model/structure/structure-index";
 import { isStructureNodeEffectivelyLocked } from "../../model/structure/structure-queries";
 import type { WorldBounds } from "../../model/structure/world-bounds";
@@ -73,11 +73,7 @@ export function useCanvasSceneProjections(
         ({ bounds, section, layout }) =>
           [
             section.id,
-            canvasBounds(
-              layout.collapsed && expandedSectionId !== section.id
-                ? { ...bounds, bottom: bounds.top + SECTION_HEADER_HEIGHT }
-                : bounds,
-            ),
+            canvasBounds(sectionDisplayBounds(bounds, layout.collapsed && expandedSectionId !== section.id)),
           ] as const,
       ),
     ]);

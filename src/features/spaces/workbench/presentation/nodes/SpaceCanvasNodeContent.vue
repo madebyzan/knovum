@@ -19,6 +19,7 @@ import SpaceCanvasMediaStatusOverlay from "./SpaceCanvasMediaStatusOverlay.vue";
 import SpaceCanvasNodeBody from "./SpaceCanvasNodeBody.vue";
 import SpaceCanvasNodeStatus from "./SpaceCanvasNodeStatus.vue";
 import SpaceCanvasNote from "./SpaceCanvasNote.vue";
+import SpaceCanvasPortal from "./SpaceCanvasPortal.vue";
 import SpaceCanvasText from "./SpaceCanvasText.vue";
 import SpaceCanvasWebsite from "./SpaceCanvasWebsite.vue";
 
@@ -47,14 +48,13 @@ const interactiveMedia = computed(
 );
 const visualOnly = computed(() => props.node.data.kind === "image" || props.node.data.kind === "video");
 const previewFirst = computed(() => ["audio", "file", "image", "video"].includes(props.node.data.kind));
+const isContentProcessing = computed(() => nodePayloadWork(props.node.data)?.surface === "content");
 const hasInteractiveWork = computed(() => {
   const surface = nodePayloadWork(props.node.data)?.surface;
   return surface === "content" || (props.node.data.kind === "image" && surface === "chrome");
 });
 const articleInert = computed(() => !contentInteractive.value && !hasInteractiveWork.value);
-const showsFileFooter = computed(
-  () => props.node.data.kind === "file" && nodePayloadWork(props.node.data)?.surface !== "content",
-);
+const showsFileFooter = computed(() => props.node.data.kind === "file" && !isContentProcessing.value);
 const textPresentation = computed(() =>
   canvasTextPresentation(isNote.value ? "note" : "text", props.layout.appearance),
 );
@@ -125,9 +125,10 @@ const textPresentation = computed(() =>
         :presentation-context="presentationContext"
       />
       <SpaceCanvasKnowledgeObject v-else-if="node.data.kind === 'object'" :id="node.id" :data="node.data" />
+      <SpaceCanvasPortal v-else-if="node.data.kind === 'portal'" :data="node.data" />
       <template v-else>
         <header
-          v-if="!previewFirst"
+          v-if="!previewFirst && !isContentProcessing"
           class="pointer-events-none flex shrink-0 items-center gap-2 border-b border-stroke-divider px-3"
           :style="{ height: `${CANVAS_NODE_HEADER_HEIGHT}px` }"
         >
@@ -161,7 +162,7 @@ const textPresentation = computed(() =>
           }}</strong>
           <SpaceCanvasNodeStatus :id="node.id" :data="node.data" />
         </footer>
-        <div v-if="layout.fileSubpath && !visualOnly" class="shrink-0 px-3 pb-2">
+        <div v-if="layout.fileSubpath && !visualOnly && !isContentProcessing" class="shrink-0 px-3 pb-2">
           <p class="mt-2 truncate text-caption-sm text-fg-tertiary">{{ layout.fileSubpath }}</p>
         </div>
       </template>

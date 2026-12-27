@@ -3,7 +3,7 @@ import { maxBy } from "es-toolkit";
 import type { SpaceEditCommand } from "../../../shared/contracts/generated/spaces/SpaceEditCommand";
 import type { SpacePoint } from "../../../shared/contracts/generated/spaces/SpacePoint";
 import type { SpaceEditSnapshot } from "../model/structure/schema/edit-snapshot";
-import { SECTION_HEADER_HEIGHT } from "../model/structure/section-dimensions";
+import { sectionDisplayBounds } from "../model/structure/section-dimensions";
 import { createStructureIndex, effectiveOperationRoots } from "../model/structure/structure-index";
 import { boundsForOperationRoots, type WorldBounds } from "../model/structure/world-bounds";
 
@@ -124,12 +124,15 @@ function sectionDropTarget(
   if (section?.kind !== "section") throw new Error("Section structure is unavailable");
   const collapsed = layout.collapsed && options.allowCollapsedSectionId !== section.id;
   if (section.locked || selected.has(section.id)) return [];
-  const frame = {
-    left: layout.position.x,
-    top: layout.position.y,
-    right: layout.position.x + layout.size.width,
-    bottom: layout.position.y + (collapsed ? SECTION_HEADER_HEIGHT : layout.size.height),
-  };
+  const frame = sectionDisplayBounds(
+    {
+      left: layout.position.x,
+      top: layout.position.y,
+      right: layout.position.x + layout.size.width,
+      bottom: layout.position.y + layout.size.height,
+    },
+    collapsed,
+  );
   return containsCenter(frame, moved) ? [{ id: section.id, paintOrder: section.order }] : [];
 }
 

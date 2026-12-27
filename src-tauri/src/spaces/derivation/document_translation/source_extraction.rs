@@ -81,7 +81,6 @@ pub(crate) fn extract_from_payload(
         "note" | "text" => extract_note_text(payload)?,
         "website" => extract_website(payload)?,
         "file" => extract_file(payload, recognized_readings, source_chunks, &mut warnings)?,
-        "object" => extract_object(payload)?,
         other => {
             return Err(AppError::invalid(format!(
                 "Node kind `{other}` cannot be translated as a document"
@@ -323,18 +322,4 @@ fn collect_coverage_warnings(
             seen_figures.len()
         ));
     }
-}
-
-fn extract_object(payload: &Value) -> Result<String, AppError> {
-    let summary = payload
-        .get("summary")
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .unwrap_or_default();
-    if summary.is_empty() {
-        return Err(AppError::invalid(
-            "Knowledge object has no summary to translate",
-        ));
-    }
-    Ok(summary.to_owned())
 }

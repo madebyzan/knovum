@@ -6,18 +6,19 @@ import type { CanvasPalette } from "../../host/use-canvas-palette";
 withDefaults(
   defineProps<{
     x: number;
+    y?: number;
     width: number;
     text: string;
     collapsed?: boolean;
     zoom?: number;
     palette: CanvasPalette;
   }>(),
-  { collapsed: false, zoom: 1 },
+  { y: 10, collapsed: false, zoom: 1 },
 );
 </script>
 
 <template>
-  <KonvaGroup :config="{ x, y: 10, listening: false }">
+  <KonvaGroup :config="{ x, y, listening: false }">
     <KonvaRect
       :config="{
         width,

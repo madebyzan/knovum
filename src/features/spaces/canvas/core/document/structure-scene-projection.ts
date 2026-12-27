@@ -87,11 +87,13 @@ interface WalkState {
   inheritedLocked: boolean;
 }
 
+const MAX_SECTION_PREVIEW_NODES = 3;
+
 function walkStructure(
   state: ProjectionState,
   structureNode: StructureNode,
   traversal: WalkState,
-): { bounds: WorldBounds | undefined; contentCount: number } {
+): { bounds: WorldBounds | undefined; contentCount: number; previewNodes: SpaceCanvasNode[] } {
   const layout = state.layoutByStructureNodeId.get(structureNode.id);
   if (!layout || structureNode.kind !== layout.kind)
     throw new Error(`Missing layout for ${structureNode.id}`);
@@ -127,7 +129,7 @@ function projectContent(state: ProjectionState, projection: ContentProjectionInp
     paintOrder: state.content.length,
     visible: !traversal.hidden && !node.hidden,
   });
-  return { bounds, contentCount: 1 };
+  return { bounds, contentCount: 1, previewNodes: node.hidden ? [] : [node] };
 }
 
 interface ContainerProjectionInput {
@@ -138,6 +140,13 @@ interface ContainerProjectionInput {
   locked: boolean;
 }
 
+function appendPreviewNodes(target: SpaceCanvasNode[], incoming: readonly SpaceCanvasNode[]) {
+  for (const node of incoming) {
+    if (target.length >= MAX_SECTION_PREVIEW_NODES) break;
+    target.push(node);
+  }
+}
+
 function projectContainer(state: ProjectionState, projection: ContainerProjectionInput) {
   const { structureNode, layout, world, traversal, locked } = projection;
   const sectionId = structureNode.kind === "section" ? structureNode.id : traversal.sectionId;
@@ -146,6 +155,7 @@ function projectContainer(state: ProjectionState, projection: ContainerProjectio
   const hidden = traversal.hidden || (layout.kind === "section" && layout.collapsed && !temporarilyExpanded);
   let bounds: WorldBounds | undefined;
   let contentCount = 0;
+  const previewNodes: SpaceCanvasNode[] = [];
   for (const child of state.index.childrenByParent.get(structureNode.id) ?? []) {
     const childProjection = walkStructure(state, child, {
       parentWorld: world,
@@ -155,10 +165,20 @@ function projectContainer(state: ProjectionState, projection: ContainerProjectio
     });
     bounds = mergeWorldBounds(bounds, childProjection.bounds);
     contentCount += childProjection.contentCount;
+    appendPreviewNodes(previewNodes, childProjection.previewNodes);
   }
   if (structureNode.kind === "group") recordGroup({ state, group: structureNode, traversal, locked, bounds });
-  else recordSection({ state, section: structureNode, layout, contentCount, locked, temporarilyExpanded });
-  return { bounds, contentCount };
+  else
+    recordSection({
+      state,
+      section: structureNode,
+      layout,
+      contentCount,
+      previewNodes,
+      locked,
+      temporarilyExpanded,
+    });
+  return { bounds, contentCount, previewNodes };
 }
 
 interface GroupProjectionInput {
@@ -180,12 +200,13 @@ interface SectionProjectionInput {
   section: SectionStructureNode;
   layout: Exclude<StructureLayout, ContentLayout>;
   contentCount: number;
+  previewNodes: readonly SpaceCanvasNode[];
   locked: boolean;
   temporarilyExpanded: boolean;
 }
 
 function recordSection(input: SectionProjectionInput) {
-  const { state, section, layout, contentCount, locked, temporarilyExpanded } = input;
+  const { state, section, layout, contentCount, previewNodes, locked, temporarilyExpanded } = input;
   if (layout.kind !== "section") throw new Error(`Missing Section layout for ${section.id}`);
   const { x, y } = layout.position;
   state.sections.push({
@@ -193,6 +214,7 @@ function recordSection(input: SectionProjectionInput) {
     layout,
     bounds: { left: x, top: y, right: x + layout.size.width, bottom: y + layout.size.height },
     contentCount,
+    previewNodes,
     locked,
     temporarilyExpanded,
   });

@@ -32,11 +32,19 @@ describe("translatable-node classification and language ordering", () => {
       fileName: "Photo.png",
       assetPath: "/a.png",
     } as SpaceCanvasNode["data"]);
+    const knowledgeObject = makeNode({
+      kind: "object",
+      title: "Claim-1",
+      objectTypeId: "claim",
+      summary: "Structured graph entity",
+      fields: {},
+    } as SpaceCanvasNode["data"]);
 
     expect(isTranslatableNode(md)).toBe(true);
     expect(isTranslatableNode(note)).toBe(true);
     expect(isTranslatableNode(pdf)).toBe(true);
     expect(isTranslatableNode(image)).toBe(false);
+    expect(isTranslatableNode(knowledgeObject)).toBe(false);
   });
 
   it("detects script language and prioritizes a distinct target language first", () => {

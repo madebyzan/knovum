@@ -1,4 +1,4 @@
-use super::{decode_document, parse_url, validate_derived_url};
+use super::{decode_document, parse_url, validate_public_url};
 use crate::foundation::public_network::public_address;
 
 #[test]
@@ -11,13 +11,13 @@ fn accepts_http_and_https_urls() {
 
 #[test]
 fn derived_images_require_credential_free_web_urls() {
-    assert!(validate_derived_url(&parse_url("https://example.com/image.png").unwrap()).is_ok());
-    assert!(validate_derived_url(&parse_url("http://example.com/favicon.ico").unwrap()).is_ok());
+    assert!(validate_public_url(&parse_url("https://example.com/image.png").unwrap()).is_ok());
+    assert!(validate_public_url(&parse_url("http://example.com/favicon.ico").unwrap()).is_ok());
     assert!(
-        validate_derived_url(&parse_url("https://user@example.com/image.png").unwrap()).is_err()
+        validate_public_url(&parse_url("https://user@example.com/image.png").unwrap()).is_err()
     );
     assert!(
-        validate_derived_url(&parse_url("https://user:secret@example.com/image.png").unwrap())
+        validate_public_url(&parse_url("https://user:secret@example.com/image.png").unwrap())
             .is_err()
     );
 }
