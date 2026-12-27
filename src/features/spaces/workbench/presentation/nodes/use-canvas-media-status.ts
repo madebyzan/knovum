@@ -30,22 +30,29 @@ export interface MediaStatusView {
 }
 
 function enrichmentStatusView(
-  job: EnrichmentJobState,
-  title: string,
-  ariaLabel: string,
+  params: {
+    job: EnrichmentJobState;
+    title: string;
+    ariaLabel: string;
+    selected: boolean;
+  },
   t: (key: string) => string,
-): MediaStatusView {
+): MediaStatusView | undefined {
+  const { job, title, ariaLabel, selected } = params;
   if (job.status === "failed") {
     return { key: "failed", tone: "failed", label: title, ariaLabel, shimmer: false, iconOnlyAtRest: false };
   }
   if (job.status === "awaiting_configuration") {
+    // Passive model-configuration hints stay silent on unselected artwork so image galleries
+    // remain pure, revealing only when the user explicitly selects the node.
+    if (!selected) return undefined;
     return {
       key: "warning",
       tone: "warning",
       label: t("spaces.processing.jobStatus.awaiting_configuration"),
       ariaLabel,
       shimmer: false,
-      iconOnlyAtRest: true,
+      iconOnlyAtRest: false,
     };
   }
   if (job.status === "pending") {
@@ -83,6 +90,7 @@ export function useCanvasMediaStatus(options: {
   id: MaybeRefOrGetter<string>;
   data: MaybeRefOrGetter<SpaceNodePayload>;
   nodeWidth: MaybeRefOrGetter<number>;
+  selected?: MaybeRefOrGetter<boolean>;
 }) {
   const { t } = useI18n();
   const tasks = useTaskStore();
@@ -119,7 +127,16 @@ export function useCanvasMediaStatus(options: {
 
   const liveState = computed<MediaStatusView | undefined>(() => {
     if (enrichment.value) {
-      return enrichmentStatusView(enrichment.value, enrichmentTitle.value, enrichmentLabel.value, t);
+      const enrichmentState = enrichmentStatusView(
+        {
+          job: enrichment.value,
+          title: enrichmentTitle.value,
+          ariaLabel: enrichmentLabel.value,
+          selected: Boolean(toValue(options.selected)),
+        },
+        t,
+      );
+      if (enrichmentState) return enrichmentState;
     }
     const activeWorkState = work.value ? workStatusView(work.value, workLabel.value) : undefined;
     if (activeWorkState) return activeWorkState;
@@ -128,21 +145,29 @@ export function useCanvasMediaStatus(options: {
     return { key: "editor", tone: "editor", label, ariaLabel: label, shimmer: false, iconOnlyAtRest: true };
   });
 
-  watch([isActivelyWorking, () => liveState.value?.tone], ([active, tone], [wasActive]) => {
-    if (active) {
-      completedFlash.value = false;
-      completeHoldTimeout.stop();
-      return;
-    }
-    if (wasActive && tone !== "failed" && tone !== "warning" && !cancellingLocally.value) {
-      completedFlash.value = true;
-      completeHoldTimeout.start();
-    } else if (tone === "failed" || tone === "warning") {
-      completedFlash.value = false;
-      completeHoldTimeout.stop();
-    }
-    cancellingLocally.value = false;
-  });
+  watch(
+    [isActivelyWorking, () => enrichment.value?.status, () => liveState.value?.tone],
+    ([active, jobStatus, tone], [wasActive]) => {
+      if (active) {
+        completedFlash.value = false;
+        completeHoldTimeout.stop();
+        return;
+      }
+      const needsAttention =
+        tone === "failed" ||
+        tone === "warning" ||
+        jobStatus === "failed" ||
+        jobStatus === "awaiting_configuration";
+      if (wasActive && !needsAttention && !cancellingLocally.value) {
+        completedFlash.value = true;
+        completeHoldTimeout.start();
+      } else if (needsAttention) {
+        completedFlash.value = false;
+        completeHoldTimeout.stop();
+      }
+      cancellingLocally.value = false;
+    },
+  );
 
   const status = computed<MediaStatusView | undefined>(() => {
     if (liveState.value && liveState.value.tone !== "editor") return liveState.value;

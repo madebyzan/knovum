@@ -31,6 +31,7 @@ const props = defineProps<{
   node: SpaceCanvasNode;
   previewPolicy: CanvasPreviewPolicy;
   interactive: boolean;
+  selected?: boolean;
   persist: (nodeId: string, payload: SpaceCanvasNode["data"]) => Promise<void>;
   fitContentHeight: (nodeId: string, measurement: CanvasContentHeightMeasurement) => void;
 }>();
@@ -162,6 +163,7 @@ const textPresentation = computed(() =>
       :id="node.id"
       :data="node.data"
       :node-width="layout.frame.width"
+      :selected="selected ?? false"
     />
   </div>
 </template>

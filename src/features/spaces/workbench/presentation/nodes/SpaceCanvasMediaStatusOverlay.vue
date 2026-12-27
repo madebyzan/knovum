@@ -19,6 +19,7 @@ const props = defineProps<{
   id: string;
   data: SpaceNodePayload;
   nodeWidth: number;
+  selected?: boolean;
 }>();
 
 const { t } = useI18n();
@@ -43,6 +44,7 @@ const {
   id: toRef(props, "id"),
   data: toRef(props, "data"),
   nodeWidth: toRef(props, "nodeWidth"),
+  selected: toRef(props, "selected"),
 });
 </script>
 

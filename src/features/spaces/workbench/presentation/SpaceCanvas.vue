@@ -181,12 +181,13 @@ const persistence = computed(() => store.spacePersistence(spaceId.value));
       :loading="store.loading"
       @exchange-ready="lifecycle.attachExchange"
     >
-      <template #node-content="{ interactive, layout, node, previewPolicy }">
+      <template #node-content="{ interactive, layout, node, previewPolicy, selected }">
         <SpaceCanvasNodeContent
           :layout="layout"
           :node="node"
           :preview-policy="previewPolicy"
           :interactive="interactive"
+          :selected="selected"
           :persist="persistNodeContent"
           :fit-content-height="contentLayout.fit"
         />

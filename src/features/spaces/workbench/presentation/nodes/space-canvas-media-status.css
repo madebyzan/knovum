@@ -1,15 +1,15 @@
-/* Quiet inside-frame corner status strip and 1.5px top-edge scan filament for visual canvas nodes.
-   Anchored inside the card's own inset top-left corner so inverse-zoom chrome never overflows into
-   Section headers or neighboring cards at any zoom level or grid spacing. */
+/* Quiet above-frame living status strip and 1.5px top-edge scan filament for visual canvas nodes.
+   Anchored outside the top-left edge with clamped inverse-zoom (<= 1.15x world scale) so zero
+   artwork pixels are occluded and Section headers stay clear at every zoom level. */
 
 .media-status-anchor {
   position: absolute;
-  top: 0;
+  bottom: 100%;
   left: 0;
   z-index: 10;
-  padding: 8px;
-  transform-origin: top left;
-  transform: scale(calc(1 / var(--canvas-zoom, 1)));
+  padding-bottom: 4px;
+  transform-origin: bottom left;
+  transform: scale(min(1.15, calc(1 / var(--canvas-zoom, 1))));
   opacity: clamp(
     0,
     calc(
@@ -22,10 +22,9 @@
 }
 
 .media-status-strip {
-  background-color: color-mix(in oklch, var(--color-surface-overlay) 82%, transparent);
-  border: 1px solid color-mix(in oklch, var(--color-stroke-strong) 80%, transparent);
-  box-shadow: var(--shadow-control);
-  backdrop-filter: blur(10px) saturate(1.25);
+  background-color: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
   transition:
     background-color 160ms var(--ease-standard),
     border-color 160ms var(--ease-standard),
@@ -34,7 +33,7 @@
 
 .media-status-strip:hover,
 .media-status-strip:focus-within {
-  background-color: color-mix(in oklch, var(--color-surface-overlay) 94%, transparent);
+  background-color: color-mix(in oklch, var(--color-surface-overlay) 92%, transparent);
   border-color: var(--color-stroke-strong);
   box-shadow: var(--shadow-control);
   backdrop-filter: blur(12px) saturate(1.3);

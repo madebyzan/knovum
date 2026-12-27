@@ -55,6 +55,7 @@ describe("SpaceCanvasMediaStatusOverlay", () => {
         id: "image-1",
         data: { kind: "image", title: "Cover", assetPath: "/spaces/cover.png", fileName: "cover.png" },
         nodeWidth: 320,
+        selected: true,
       },
       global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: jobs } },
     });
@@ -100,6 +101,7 @@ describe("SpaceCanvasMediaStatusOverlay", () => {
         id: "image-1",
         data: { kind: "image", title: "Cover", assetPath: "/spaces/cover.png", fileName: "cover.png" },
         nodeWidth: 320,
+        selected: true,
       },
       global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: jobs } },
     });
@@ -166,8 +168,13 @@ describe("SpaceCanvasMediaStatusOverlay", () => {
     expect(wrapper.find(".media-status-drawer--open").exists()).toBe(false);
 
     jobs.value = [makeVisualJob("awaiting_configuration")];
-    await wrapper.setProps({ nodeWidth: 320 });
+    await wrapper.setProps({ nodeWidth: 320, selected: false });
     await nextTick();
-    expect(wrapper.find(".media-status-drawer--open").exists()).toBe(false);
+    expect(wrapper.find(".media-status-strip").exists()).toBe(false);
+
+    await wrapper.setProps({ selected: true });
+    await nextTick();
+    expect(wrapper.find(".media-status-strip--warning").exists()).toBe(true);
+    expect(wrapper.find(".media-status-drawer--open").exists()).toBe(true);
   });
 });
