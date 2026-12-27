@@ -25,7 +25,6 @@ export interface MediaStatusView {
   tone: MediaStatusTone;
   label: string;
   ariaLabel: string;
-  shimmer: boolean;
   iconOnlyAtRest: boolean;
 }
 
@@ -36,7 +35,7 @@ function enrichmentStatusView(
   t: (key: string) => string,
 ): MediaStatusView | undefined {
   if (job.status === "failed") {
-    return { key: "failed", tone: "failed", label: title, ariaLabel, shimmer: false, iconOnlyAtRest: false };
+    return { key: "failed", tone: "failed", label: title, ariaLabel, iconOnlyAtRest: false };
   }
   if (job.status === "awaiting_configuration") {
     // Passive workspace AI-model configuration hints belong in the node Inspector (SpaceVisualAnalysis)
@@ -49,11 +48,10 @@ function enrichmentStatusView(
       tone: "pending",
       label: t("spaces.processing.jobStatus.pending"),
       ariaLabel,
-      shimmer: false,
       iconOnlyAtRest: false,
     };
   }
-  return { key: "running", tone: "running", label: title, ariaLabel, shimmer: true, iconOnlyAtRest: false };
+  return { key: "running", tone: "running", label: title, ariaLabel, iconOnlyAtRest: false };
 }
 
 function workStatusView(activeWork: CanvasNodeWork, label: string): MediaStatusView | undefined {
@@ -64,12 +62,11 @@ function workStatusView(activeWork: CanvasNodeWork, label: string): MediaStatusV
       tone: failed ? "failed" : "running",
       label,
       ariaLabel: label,
-      shimmer: !failed,
       iconOnlyAtRest: false,
     };
   }
   if (activeWork.surface === "selection") {
-    return { key: "running", tone: "running", label, ariaLabel: label, shimmer: true, iconOnlyAtRest: false };
+    return { key: "running", tone: "running", label, ariaLabel: label, iconOnlyAtRest: false };
   }
   return undefined;
 }
@@ -126,7 +123,7 @@ export function useCanvasMediaStatus(options: {
     if (activeWorkState) return activeWorkState;
     if (!openedInEditor.value) return undefined;
     const label = t("spaces.editor.tabs.opened");
-    return { key: "editor", tone: "editor", label, ariaLabel: label, shimmer: false, iconOnlyAtRest: true };
+    return { key: "editor", tone: "editor", label, ariaLabel: label, iconOnlyAtRest: true };
   });
 
   watch(
@@ -159,7 +156,6 @@ export function useCanvasMediaStatus(options: {
         tone: "done",
         label: done,
         ariaLabel: done,
-        shimmer: false,
         iconOnlyAtRest: false,
       };
     }

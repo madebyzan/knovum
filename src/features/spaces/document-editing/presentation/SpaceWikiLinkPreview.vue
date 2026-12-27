@@ -3,14 +3,13 @@ import { ArrowUpRight, FilePlus2, Link2, PanelRight, Pencil, Unlink2 } from "@lu
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import { knowledgeObjectIcon, nodeIcon } from "../../canvas/host/presentation/node-icon";
 import {
   knowledgeObjectAccent,
-  knowledgeObjectStatusVariant,
+  knowledgeObjectStatusDotClass,
   knowledgeObjectTypeLabel,
 } from "../../model/knowledge/object-presentation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
@@ -64,7 +63,7 @@ const objectMeta = computed(() => {
     accent: knowledgeObjectAccent(current.objectTypeId),
     typeLabel: knowledgeObjectTypeLabel(current.objectTypeId, t),
     statusLabel: t(`spaces.knowledge.status.labels.${current.status}`),
-    statusVariant: knowledgeObjectStatusVariant(current.status),
+    statusDotClass: knowledgeObjectStatusDotClass(current.status),
   };
 });
 
@@ -151,22 +150,26 @@ function submitEdit() {
         </template>
 
         <template v-else-if="node">
-          <div v-if="objectMeta" class="mb-1.5 flex items-center gap-1.5">
-            <span
-              class="inline-flex h-4.5 shrink-0 items-center gap-1 rounded-sm px-1.5 text-caption-sm font-medium"
-              :class="objectMeta.accent.chipClass"
-            >
+          <div v-if="objectMeta" class="mb-1.5 flex items-center gap-1.5 text-caption-sm">
+            <span class="inline-flex items-center gap-1 font-medium text-fg-secondary">
               <component
                 :is="objectMeta.icon"
                 class="size-3 shrink-0"
+                :class="objectMeta.accent.iconClass"
                 :stroke-width="1.75"
                 aria-hidden="true"
               />
               <span>{{ objectMeta.typeLabel }}</span>
             </span>
-            <UiBadge size="sm" :variant="objectMeta.statusVariant" class="h-4.5">
-              {{ objectMeta.statusLabel }}
-            </UiBadge>
+            <span aria-hidden="true" class="text-fg-tertiary/45">·</span>
+            <span class="inline-flex items-center gap-1 text-fg-tertiary">
+              <span
+                class="size-1.5 shrink-0 rounded-full"
+                :class="objectMeta.statusDotClass"
+                aria-hidden="true"
+              />
+              <span>{{ objectMeta.statusLabel }}</span>
+            </span>
           </div>
           <div class="flex min-w-0 items-center gap-2">
             <component

@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { Check, PencilLine, RotateCw, X } from "@lucide/vue";
+import { CircleAlert, Check, Clock3, PencilLine, RotateCw, X } from "@lucide/vue";
 import { toRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiShimmerText from "../../../../../shared/ui/UiShimmerText.vue";
 import type { SpaceNodePayload } from "../../../model/nodes/node-payload";
 import {
   MEDIA_STATUS_FADE_RANGE_PX,
@@ -45,24 +44,25 @@ const {
 </script>
 
 <template>
-  <Transition name="media-edge-scan">
+  <!-- Layer 1 (Frame Signal): restrained 1px perimeter cue stays visible at every zoom level with
+       zero artwork occlusion and zero neon laser clichés. -->
+  <Transition name="media-frame-cue">
     <div
       v-if="showEdgeScan"
-      class="pointer-events-none absolute inset-0 overflow-hidden rounded-lg"
+      data-frame-signal="media-running"
+      class="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-stroke-accent/30 ring-inset"
       aria-hidden="true"
-    >
-      <span class="media-edge-scan-bar">
-        <span class="media-edge-scan-beam" />
-      </span>
-    </div>
+    />
     <div
       v-else-if="status?.tone === 'failed'"
       data-frame-signal="media-failed"
-      class="pointer-events-none absolute inset-0 rounded-lg ring-[1.5px] ring-stroke-danger/70 ring-inset"
+      class="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-stroke-danger/55 ring-inset"
       aria-hidden="true"
     />
   </Transition>
 
+  <!-- Layer 2 (Bottom-Left Instrument Pill): tactile surface-panel micro-pill sharing the exact
+       6px top gap and 20px height of CanvasNodeBadges (bottom-right) for quiet editorial symmetry. -->
   <div
     class="media-status-anchor pointer-events-none"
     :style="{
@@ -75,7 +75,7 @@ const {
     <Transition name="media-status">
       <div
         v-if="status"
-        class="media-status-strip nodrag group/status relative inline-flex h-5 items-center rounded-full px-1.5 text-caption-sm leading-none font-medium select-none"
+        class="media-status-strip nodrag group/status relative inline-flex h-5 items-center rounded-full px-2 text-caption-sm leading-none font-medium select-none"
         :class="[
           tooSmall ? 'pointer-events-none' : 'pointer-events-auto',
           `media-status-strip--${status.tone}`,
@@ -94,46 +94,52 @@ const {
               fill="none"
               aria-hidden="true"
             >
-              <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.8" class="opacity-20" />
+              <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.6" class="opacity-20" />
               <circle
                 cx="7"
                 cy="7"
                 r="5"
                 stroke="currentColor"
-                stroke-width="1.8"
+                stroke-width="1.6"
                 stroke-linecap="round"
                 :stroke-dasharray="MEDIA_STATUS_RING_CIRCUMFERENCE"
                 :stroke-dashoffset="ringOffset"
                 class="transition-[stroke-dashoffset] duration-200 ease-standard motion-reduce:transition-none"
               />
             </svg>
-            <span
+            <svg
               v-else-if="status.tone === 'running'"
               key="running"
-              class="media-status-dot relative inline-flex size-1.5 rounded-full bg-surface-accent"
+              class="media-status-spinner size-3 text-fg-secondary"
+              viewBox="0 0 14 14"
+              fill="none"
+              aria-hidden="true"
             >
-              <span class="media-status-dot-pulse" aria-hidden="true" />
-            </span>
+              <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5" class="opacity-20" />
+              <path d="M7 2a5 5 0 0 1 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
             <Check
               v-else-if="status.tone === 'done'"
               key="done"
               class="size-3 text-fg-success"
-              :stroke-width="2.2"
+              :stroke-width="2"
             />
-            <span
+            <CircleAlert
               v-else-if="status.tone === 'failed'"
               key="failed"
-              class="media-status-dot inline-flex size-1.5 rounded-full bg-surface-danger"
+              class="size-3 text-fg-danger"
+              :stroke-width="1.85"
             />
-            <span
+            <Clock3
               v-else-if="status.tone === 'pending'"
               key="pending"
-              class="media-status-dot inline-flex size-1.5 rounded-full bg-fg-tertiary/60"
+              class="size-3 text-fg-tertiary"
+              :stroke-width="1.75"
             />
             <PencilLine
               v-else
               key="editor"
-              class="size-3 text-fg-tertiary transition-colors duration-150 group-hover/status:text-fg-accent"
+              class="size-3 text-fg-tertiary transition-colors duration-150 group-hover/status:text-fg-primary"
               :stroke-width="1.75"
             />
           </Transition>
@@ -141,14 +147,16 @@ const {
 
         <span class="media-status-drawer" :class="labelExpandedAtRest && 'media-status-drawer--open'">
           <span class="media-status-drawer-inner flex items-center whitespace-nowrap">
-            <span class="inline-flex items-center gap-1 pr-0.5 pl-1.5">
-              <UiShimmerText v-if="status.shimmer" class="media-status-label truncate font-medium">
-                {{ status.label }}
-              </UiShimmerText>
+            <span class="inline-flex items-center gap-1 pl-1.5">
               <span
-                v-else
                 class="media-status-label truncate"
-                :class="status.tone === 'failed' ? 'text-fg-danger' : 'text-fg-tertiary'"
+                :class="
+                  status.tone === 'failed'
+                    ? 'text-fg-danger'
+                    : status.tone === 'running'
+                      ? 'text-fg-secondary'
+                      : 'text-fg-tertiary'
+                "
               >
                 {{ status.label }}
               </span>
@@ -162,26 +170,26 @@ const {
           </span>
         </span>
 
-        <span v-if="hasActions" class="media-status-drawer">
+        <span v-if="hasActions" class="media-status-drawer" :class="canRetry && 'media-status-drawer--open'">
           <span class="media-status-drawer-inner flex items-center">
-            <span class="flex items-center gap-0.5 pl-1">
-              <span class="mr-0.5 h-2.5 w-px bg-stroke-strong" aria-hidden="true" />
+            <span class="flex items-center gap-0.5 pl-1.5">
+              <span class="mr-0.5 h-2.5 w-px bg-stroke-default" aria-hidden="true" />
               <button
                 v-if="canCancel"
                 type="button"
-                class="inline-flex size-4 items-center justify-center rounded-full text-fg-tertiary transition-all duration-120 hover:bg-surface-control-hover hover:text-fg-primary active:scale-90 disabled:opacity-40"
+                class="inline-flex size-4 items-center justify-center rounded-full text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40"
                 :title="t('common.cancel')"
                 :aria-label="t('common.cancel')"
                 :disabled="activeTask?.cancelling ?? false"
                 @pointerdown.stop
                 @click.stop="cancelTask"
               >
-                <X class="size-2.75" :stroke-width="1.9" />
+                <X class="size-2.75" :stroke-width="1.8" />
               </button>
               <button
                 v-if="canRetry"
                 type="button"
-                class="inline-flex size-4 items-center justify-center rounded-full text-fg-secondary transition-all duration-120 hover:bg-surface-control-hover hover:text-fg-primary active:scale-90"
+                class="inline-flex size-4 items-center justify-center rounded-full text-fg-danger transition-colors duration-120 hover:bg-surface-danger-subtle"
                 :title="t('common.retry')"
                 :aria-label="t('common.retry')"
                 @pointerdown.stop
@@ -192,13 +200,13 @@ const {
               <button
                 v-if="canDismiss"
                 type="button"
-                class="inline-flex size-4 items-center justify-center rounded-full text-fg-tertiary transition-all duration-120 hover:bg-surface-control-hover hover:text-fg-primary active:scale-90"
+                class="inline-flex size-4 items-center justify-center rounded-full text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
                 :title="t('common.close')"
                 :aria-label="t('common.close')"
                 @pointerdown.stop
                 @click.stop="dismissTask"
               >
-                <X class="size-2.75" :stroke-width="1.9" />
+                <X class="size-2.75" :stroke-width="1.8" />
               </button>
             </span>
           </span>

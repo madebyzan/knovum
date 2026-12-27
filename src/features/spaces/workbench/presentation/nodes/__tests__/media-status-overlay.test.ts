@@ -59,13 +59,13 @@ describe("SpaceCanvasMediaStatusOverlay", () => {
       global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: jobs } },
     });
 
-    expect(wrapper.find(".media-status-dot-pulse").exists()).toBe(true);
-    expect(wrapper.find(".media-edge-scan-bar").exists()).toBe(true);
+    expect(wrapper.find(".media-status-spinner").exists()).toBe(true);
+    expect(wrapper.find('[data-frame-signal="media-running"]').exists()).toBe(true);
 
     jobs.value = [makeVisualJob("succeeded")];
     await nextTick();
     expect(wrapper.find(".media-status-strip--done").exists()).toBe(true);
-    expect(wrapper.find(".media-edge-scan-bar").exists()).toBe(false);
+    expect(wrapper.find('[data-frame-signal="media-running"]').exists()).toBe(false);
 
     vi.advanceTimersByTime(1200);
     await nextTick();

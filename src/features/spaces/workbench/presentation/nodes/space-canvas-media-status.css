@@ -1,7 +1,6 @@
-/* Bottom-left status rail and 1.5px frame-edge cues for visual canvas nodes.
-   Paired horizontally with CanvasNodeBadges (bottom-right, identical 6px top offset & 20px height)
-   so the card's top edge stays 100% clear for Section headers and selection chrome, zero artwork
-   pixels are occluded, and exact 1/zoom scaling stays jitter-free at every zoom level. */
+/* Bottom-left precision status micro-pill and restrained frame signals for visual canvas nodes.
+   Shares Knovum's native panel material (surface-panel + stroke-default + shadow-panel) and aligns
+   on the exact 6px offset / 20px height baseline of CanvasNodeBadges (bottom-right). */
 
 .media-status-anchor {
   position: absolute;
@@ -23,33 +22,29 @@
 }
 
 .media-status-strip {
-  background-color: transparent;
-  border: 1px solid transparent;
-  box-shadow: none;
+  background-color: var(--color-surface-panel);
+  border: 1px solid var(--color-stroke-default);
+  box-shadow: var(--shadow-panel);
   transition:
-    background-color 160ms var(--ease-standard),
-    border-color 160ms var(--ease-standard),
-    box-shadow 160ms var(--ease-standard);
-}
-
-.media-status-strip--failed {
-  background-color: color-mix(in oklch, var(--color-surface-overlay) 92%, transparent);
-  border-color: color-mix(in oklch, var(--color-stroke-danger) 36%, transparent);
-  box-shadow: var(--shadow-control);
-  backdrop-filter: blur(10px) saturate(1.25);
+    background-color 140ms var(--ease-standard),
+    border-color 140ms var(--ease-standard),
+    box-shadow 140ms var(--ease-standard);
 }
 
 .media-status-strip:hover,
 .media-status-strip:focus-within {
-  background-color: color-mix(in oklch, var(--color-surface-overlay) 92%, transparent);
+  background-color: var(--color-surface-raised);
   border-color: var(--color-stroke-strong);
   box-shadow: var(--shadow-control);
-  backdrop-filter: blur(12px) saturate(1.3);
+}
+
+.media-status-strip--failed {
+  border-color: color-mix(in oklch, var(--color-stroke-danger) 35%, transparent);
 }
 
 .media-status-strip--failed:hover,
 .media-status-strip--failed:focus-within {
-  border-color: color-mix(in oklch, var(--color-stroke-danger) 42%, transparent);
+  border-color: color-mix(in oklch, var(--color-stroke-danger) 55%, transparent);
 }
 
 .media-status-drawer {
@@ -57,8 +52,8 @@
   grid-template-columns: 0fr;
   opacity: 0;
   transition:
-    grid-template-columns 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 160ms var(--ease-standard);
+    grid-template-columns 200ms var(--ease-standard),
+    opacity 150ms var(--ease-standard);
 }
 
 .media-status-drawer--open,
@@ -84,57 +79,25 @@
   max-width: 8.5rem;
 }
 
-.media-status-dot-pulse {
-  position: absolute;
-  inset: -2px;
-  border-radius: 9999px;
-  background-color: var(--color-surface-accent);
-  opacity: 0;
-  animation: media-status-dot-pulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-/* Razor-thin top-edge luminous scan filament: zero pixels of artwork obscured. */
-.media-edge-scan-bar {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 1.5px;
-  background: color-mix(in oklch, var(--color-surface-accent) 16%, transparent);
-  overflow: hidden;
-}
-
-.media-edge-scan-beam {
-  position: absolute;
-  inset-block: 0;
-  left: -45%;
-  width: 45%;
-  border-radius: 9999px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in oklch, var(--color-surface-accent) 72%, transparent) 45%,
-    var(--color-surface-accent) 55%,
-    transparent 100%
-  );
-  animation: media-edge-scan 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  will-change: transform;
+.media-status-spinner {
+  animation: media-status-spin 0.85s linear infinite;
 }
 
 .media-status-enter-active {
   transition:
-    opacity 200ms var(--ease-standard),
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 180ms var(--ease-standard),
+    transform 200ms var(--ease-standard);
 }
 
 .media-status-leave-active {
   transition:
-    opacity 180ms var(--ease-decelerate),
-    transform 200ms var(--ease-decelerate);
+    opacity 150ms var(--ease-decelerate),
+    transform 160ms var(--ease-decelerate);
 }
 
 .media-status-enter-from {
   opacity: 0;
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 
 .media-status-leave-to {
@@ -144,59 +107,32 @@
 
 .media-status-icon-enter-active,
 .media-status-icon-leave-active {
-  transition:
-    opacity 140ms var(--ease-standard),
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 120ms var(--ease-standard);
 }
 
-.media-status-icon-enter-from {
-  opacity: 0;
-  transform: scale(0.6);
-}
-
+.media-status-icon-enter-from,
 .media-status-icon-leave-to {
   opacity: 0;
-  transform: scale(0.75);
 }
 
-.media-edge-scan-enter-active,
-.media-edge-scan-leave-active {
-  transition: opacity 280ms var(--ease-standard);
+.media-frame-cue-enter-active,
+.media-frame-cue-leave-active {
+  transition: opacity 220ms var(--ease-standard);
 }
 
-.media-edge-scan-enter-from,
-.media-edge-scan-leave-to {
+.media-frame-cue-enter-from,
+.media-frame-cue-leave-to {
   opacity: 0;
 }
 
-@keyframes media-status-dot-pulse {
-  0% {
-    opacity: 0.48;
-    transform: scale(0.9);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: scale(2.4);
-  }
-}
-
-@keyframes media-edge-scan {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(340%);
+@keyframes media-status-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .media-status-dot-pulse,
-  .media-edge-scan-beam {
+  .media-status-spinner {
     animation: none;
-  }
-
-  .media-status-dot-pulse {
-    display: none;
   }
 }

@@ -7,51 +7,41 @@ import {
   type SystemKnowledgeObjectKind,
 } from "./object-types";
 
-export type KnowledgeBadgeVariant = "neutral" | "accent" | "danger" | "success" | "warning";
-
 export interface KnowledgeObjectAccent {
-  readonly barClass: string;
+  readonly iconClass: string;
   readonly borderAccentClass: string;
-  readonly chipClass: string;
 }
 
 const ACCENT_BY_SYSTEM_KIND: Readonly<Record<SystemKnowledgeObjectKind, KnowledgeObjectAccent>> = {
   claim: {
-    barClass: "bg-content-blue",
+    iconClass: "text-content-blue",
     borderAccentClass: "border-l-content-blue",
-    chipClass: "bg-surface-accent-subtle text-fg-accent",
   },
   evidence: {
-    barClass: "bg-content-green",
+    iconClass: "text-content-green",
     borderAccentClass: "border-l-content-green",
-    chipClass: "bg-surface-success-subtle text-fg-success",
   },
   question: {
-    barClass: "bg-content-amber",
+    iconClass: "text-content-amber",
     borderAccentClass: "border-l-content-amber",
-    chipClass: "bg-surface-warning-subtle text-fg-warning",
   },
   decision: {
-    barClass: "bg-content-purple",
+    iconClass: "text-content-purple",
     borderAccentClass: "border-l-content-purple",
-    chipClass: "bg-surface-control text-content-purple",
   },
   concept: {
-    barClass: "bg-content-teal",
+    iconClass: "text-content-teal",
     borderAccentClass: "border-l-content-teal",
-    chipClass: "bg-surface-control text-content-teal",
   },
   experiment: {
-    barClass: "bg-content-cyan",
+    iconClass: "text-content-cyan",
     borderAccentClass: "border-l-content-cyan",
-    chipClass: "bg-surface-control text-content-cyan",
   },
 };
 
 const CUSTOM_OBJECT_ACCENT: KnowledgeObjectAccent = {
-  barClass: "bg-stroke-strong",
+  iconClass: "text-fg-secondary",
   borderAccentClass: "border-l-stroke-strong",
-  chipClass: "bg-surface-control text-fg-secondary",
 };
 
 const SYSTEM_FIELD_LABEL_KEYS: Readonly<Record<string, string>> = {
@@ -70,19 +60,19 @@ export function knowledgeObjectAccent(objectTypeId: string): KnowledgeObjectAcce
   return kind ? ACCENT_BY_SYSTEM_KIND[kind] : CUSTOM_OBJECT_ACCENT;
 }
 
-export function knowledgeObjectStatusVariant(status: SpaceKnowledgeObjectStatus): KnowledgeBadgeVariant {
+export function knowledgeObjectStatusDotClass(status: SpaceKnowledgeObjectStatus): string {
   switch (status) {
     case "accepted":
     case "resolved":
-      return "success";
+      return "bg-fg-success";
     case "open":
     case "contested":
-      return "warning";
+      return "bg-fg-warning";
     case "invalidated":
-      return "danger";
+      return "bg-fg-danger";
     case "draft":
     case "superseded":
-      return "neutral";
+      return "bg-fg-tertiary";
   }
 }
 

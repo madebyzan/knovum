@@ -4,13 +4,12 @@ import { isString } from "es-toolkit";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import { knowledgeObjectIcon } from "../../canvas/host/presentation/node-icon";
 import {
   extractKnowledgeObjectContent,
   knowledgeObjectAccent,
-  knowledgeObjectStatusVariant,
+  knowledgeObjectStatusDotClass,
   knowledgeObjectTypeLabel,
   localizedKnowledgeFieldLabel,
 } from "../../model/knowledge/object-presentation";
@@ -40,7 +39,7 @@ const icon = computed(() => knowledgeObjectIcon(props.data.objectTypeId));
 const typeLabel = computed(() =>
   knowledgeObjectTypeLabel(props.data.objectTypeId, t, objectType.value?.name),
 );
-const statusVariant = computed(() => knowledgeObjectStatusVariant(props.data.status));
+const statusDotClass = computed(() => knowledgeObjectStatusDotClass(props.data.status));
 const content = computed(() => extractKnowledgeObjectContent(props.data));
 
 const primaryLabel = computed(() => {
@@ -107,18 +106,23 @@ function reveal(nodeId: string) {
 </script>
 
 <template>
-  <div class="space-y-3.5">
-    <div class="flex items-center gap-1.5">
-      <span
-        class="inline-flex h-5 shrink-0 items-center gap-1 rounded-md px-2 text-caption font-medium select-none"
-        :class="accent.chipClass"
-      >
-        <component :is="icon" class="size-3.5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
+  <div class="space-y-4">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center gap-1.5 text-caption font-medium text-fg-secondary select-none">
+        <component
+          :is="icon"
+          class="size-3.5 shrink-0"
+          :class="accent.iconClass"
+          :stroke-width="1.75"
+          aria-hidden="true"
+        />
         <span>{{ typeLabel }}</span>
       </span>
-      <UiBadge size="md" :variant="statusVariant">
-        {{ t(`spaces.knowledge.status.labels.${data.status}`) }}
-      </UiBadge>
+      <span aria-hidden="true" class="text-caption text-fg-tertiary/45">·</span>
+      <span class="inline-flex items-center gap-1.5 text-caption text-fg-tertiary select-none">
+        <span class="size-1.5 shrink-0 rounded-full" :class="statusDotClass" aria-hidden="true" />
+        <span>{{ t(`spaces.knowledge.status.labels.${data.status}`) }}</span>
+      </span>
       <UiButton
         v-if="editable"
         size="sm"

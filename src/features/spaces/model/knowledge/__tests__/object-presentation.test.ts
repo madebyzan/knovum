@@ -4,7 +4,7 @@ import type { SpaceKnowledgeObjectPayload } from "../../nodes/node-payload";
 import {
   extractKnowledgeObjectContent,
   knowledgeObjectAccent,
-  knowledgeObjectStatusVariant,
+  knowledgeObjectStatusDotClass,
   knowledgeObjectTypeLabel,
   localizedKnowledgeFieldLabel,
 } from "../object-presentation";
@@ -73,19 +73,19 @@ describe("knowledge object canonical presentation", () => {
     ).toBe("Custom Owner");
   });
 
-  it("maps statuses and system types to semantic variants and accents", () => {
-    expect(knowledgeObjectStatusVariant("accepted")).toBe("success");
-    expect(knowledgeObjectStatusVariant("resolved")).toBe("success");
-    expect(knowledgeObjectStatusVariant("open")).toBe("warning");
-    expect(knowledgeObjectStatusVariant("contested")).toBe("warning");
-    expect(knowledgeObjectStatusVariant("invalidated")).toBe("danger");
-    expect(knowledgeObjectStatusVariant("draft")).toBe("neutral");
+  it("maps statuses and system types to semantic dots and accents", () => {
+    expect(knowledgeObjectStatusDotClass("accepted")).toBe("bg-fg-success");
+    expect(knowledgeObjectStatusDotClass("resolved")).toBe("bg-fg-success");
+    expect(knowledgeObjectStatusDotClass("open")).toBe("bg-fg-warning");
+    expect(knowledgeObjectStatusDotClass("contested")).toBe("bg-fg-warning");
+    expect(knowledgeObjectStatusDotClass("invalidated")).toBe("bg-fg-danger");
+    expect(knowledgeObjectStatusDotClass("draft")).toBe("bg-fg-tertiary");
 
     expect(knowledgeObjectTypeLabel(SYSTEM_OBJECT_TYPE_IDS.question, t)).toBe(
       "spaces.knowledgeObjectTypes.question",
     );
     expect(knowledgeObjectTypeLabel("custom:memo", t, "IC Memo")).toBe("IC Memo");
-    expect(knowledgeObjectAccent(SYSTEM_OBJECT_TYPE_IDS.evidence).barClass).toBe("bg-content-green");
-    expect(knowledgeObjectAccent("custom:memo").barClass).toBe("bg-stroke-strong");
+    expect(knowledgeObjectAccent(SYSTEM_OBJECT_TYPE_IDS.evidence).iconClass).toBe("text-content-green");
+    expect(knowledgeObjectAccent("custom:memo").iconClass).toBe("text-fg-secondary");
   });
 });
