@@ -47,7 +47,7 @@ const style = computed(() => {
     :style="{ zIndex: sceneNode.paintOrder }"
   >
     <div
-      class="pointer-events-none absolute top-0 left-0 overflow-visible transition-opacity duration-200 ease-standard [contain:layout_style] motion-reduce:transition-none"
+      class="pointer-events-none absolute top-0 left-0 overflow-visible transition-opacity duration-200 ease-standard [contain:style] motion-reduce:transition-none"
       :data-canvas-node-id="sceneNode.node.id"
       :data-focus-dimmed="opacity < 1 ? '' : undefined"
       :style="style"

@@ -66,7 +66,9 @@ const textPresentation = computed(() =>
       class="canvas-node-surface flex size-full min-h-0 flex-col text-fg-primary select-none"
       :class="[
         // Crop handles deliberately protrude past the frame; clipping would cut them in half.
-        !isCropping && 'overflow-hidden [contain:layout_style_paint]',
+        // Never add `contain: paint` here: WebKit clips repaint invalidation to the border-box and
+        // leaves outer `box-shadow` strips orphaned on `#world` when cards unmount (e.g. collapsing a Section).
+        !isCropping && 'overflow-hidden',
         isText
           ? 'bg-transparent'
           : isNote
