@@ -107,10 +107,21 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+.ui-markdown :deep(.ui-table-scroll) {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--color-stroke-divider);
+  border-radius: var(--radius-panel);
+}
 .ui-markdown :deep(table) {
   width: 100%;
   border-collapse: collapse;
+  table-layout: auto;
   font-size: var(--text-caption);
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 .ui-markdown :deep(th) {
   background-color: var(--color-surface-muted);
@@ -118,9 +129,15 @@
 }
 .ui-markdown :deep(th),
 .ui-markdown :deep(td) {
+  min-width: 7.5rem;
   border: 1px solid var(--color-stroke-divider);
-  padding: 0.4rem 0.55rem;
+  padding: 0.45rem 0.65rem;
   text-align: left;
+  vertical-align: top;
+}
+.ui-markdown :deep(th:first-child),
+.ui-markdown :deep(td:first-child) {
+  min-width: 5.5rem;
 }
 .ui-markdown :deep([data-type="block-math"]) {
   padding: 0.65rem 0.75rem;

@@ -134,14 +134,22 @@
   font-size: calc(var(--reader-size) * 0.86);
 }
 
+:is(.reader-prose .ui-table-scroll, .reader-prose[data-reader-prose] .ui-markdown .ui-table-scroll) {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--color-stroke-default);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-canvas);
+}
+
 :is(.reader-prose table, .reader-prose[data-reader-prose] .ui-markdown table) {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
+  table-layout: auto;
   font-size: calc(var(--reader-size) * 0.92);
-  border: 1px solid var(--color-stroke-default);
-  border-radius: var(--radius-panel);
-  overflow: hidden;
   background: var(--color-surface-canvas);
 }
 
@@ -151,14 +159,24 @@
   .reader-prose[data-reader-prose] .ui-markdown th,
   .reader-prose[data-reader-prose] .ui-markdown td
 ) {
+  min-width: 8.5rem;
   border: 0;
   border-right: 1px solid var(--color-stroke-default);
   border-bottom: 1px solid var(--color-stroke-default);
-  padding: 0.52rem 0.78rem;
+  padding: 0.55rem 0.8rem;
   text-align: left;
   vertical-align: top;
   overflow-wrap: break-word;
-  word-break: break-word;
+  word-break: normal;
+}
+
+:is(
+  .reader-prose th:first-child,
+  .reader-prose td:first-child,
+  .reader-prose[data-reader-prose] .ui-markdown th:first-child,
+  .reader-prose[data-reader-prose] .ui-markdown td:first-child
+) {
+  min-width: 6.5rem;
 }
 
 :is(

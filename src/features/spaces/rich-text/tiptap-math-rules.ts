@@ -3,6 +3,8 @@ import type { NodeType } from "@tiptap/pm/model";
 import { NodeSelection } from "@tiptap/pm/state";
 import { renderToString } from "katex";
 
+import { matchTrailingInlineMath } from "../../../shared/rich-content/markdown/inline-math";
+
 export function validateKatexSyntax(latex: string, mode: "block" | "inline"): string | null {
   const source = latex.trim();
   if (!source) return null;
@@ -21,20 +23,10 @@ export interface MathEditTarget {
   readonly createdEmpty?: boolean;
 }
 
-function isLikelyInlineLatex(candidate: string): boolean {
-  if (!candidate || /^\s|\s$/u.test(candidate)) return false;
-  if (/^\d+(?:[.,]\d+)?$/u.test(candidate)) return false;
-  return true;
-}
-
 function findSingleDollarMath(text: string) {
-  const match = /\$([^$\n]+?)\$$/u.exec(text);
-  if (!match) return null;
-  const start = match.index;
-  if (start > 0 && (text[start - 1] === "$" || text[start - 1] === "\\")) return null;
-  const latex = match[1] ?? "";
-  if (!isLikelyInlineLatex(latex)) return null;
-  return { index: start, text: match[0], data: { latex } };
+  const matched = matchTrailingInlineMath(text);
+  if (!matched) return null;
+  return { index: matched.start, text: matched.raw, data: { latex: matched.latex } };
 }
 
 function findDoubleDollarInlineMath(text: string) {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { AlertCircle } from "@lucide/vue";
 import { useDebounceFn, useMutationObserver } from "@vueuse/core";
-import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { renderMermaidDiagram } from "../../../../shared/rich-content/mermaid/renderer";
@@ -40,7 +40,7 @@ function ensureStage(): MermaidStageHandle | undefined {
   return stage;
 }
 
-function mountSvg(svgMarkup: string, theme: "light" | "dark") {
+async function mountSvg(svgMarkup: string, theme: "light" | "dark") {
   const handle = ensureStage();
   if (!handle) return;
   if (!svgMarkup) {
@@ -49,6 +49,7 @@ function mountSvg(svgMarkup: string, theme: "light" | "dark") {
     return;
   }
   hasSvg.value = true;
+  await nextTick();
   if (!handle.update(svgMarkup, theme)) hasSvg.value = false;
 }
 
@@ -58,14 +59,14 @@ const renderNow = useDebounceFn(async () => {
   const theme: "light" | "dark" = isDarkTheme() ? "dark" : "light";
   if (!source) {
     errorMessage.value = null;
-    mountSvg("", theme);
+    await mountSvg("", theme);
     return;
   }
   const rendered = await renderMermaidDiagram(source, theme);
   if (current !== renderNonce) return;
   if (rendered.ok) {
     errorMessage.value = null;
-    mountSvg(rendered.svg, theme);
+    await mountSvg(rendered.svg, theme);
   } else {
     errorMessage.value = rendered.error;
   }
@@ -75,7 +76,6 @@ watch(viewerLabels, (next) => stage?.setLabels(next));
 watch(
   () => props.code,
   () => void renderNow(),
-  { immediate: true },
 );
 
 useMutationObserver(
@@ -86,6 +86,7 @@ useMutationObserver(
 
 onMounted(() => {
   ensureStage();
+  if (props.code.trim()) void renderNow();
 });
 
 onBeforeUnmount(() => {

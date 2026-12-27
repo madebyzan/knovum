@@ -168,23 +168,28 @@
 }
 :deep(.space-tiptap-prose table) {
   width: 100%;
+  min-width: 100%;
   margin: 0;
   border-collapse: collapse;
   border-style: hidden;
-  table-layout: fixed;
+  table-layout: auto;
   font-size: 0.8875rem;
   line-height: 1.55;
 }
 :deep(.space-tiptap-prose th),
 :deep(.space-tiptap-prose td) {
   position: relative;
-  min-width: 80px;
+  min-width: 120px;
   border: 1px solid var(--color-stroke-default);
-  padding: 0.52rem 0.78rem;
+  padding: 0.55rem 0.8rem;
   vertical-align: top;
   overflow-wrap: break-word;
-  word-break: break-word;
+  word-break: normal;
   transition: background-color 100ms ease;
+}
+:deep(.space-tiptap-prose th:first-child),
+:deep(.space-tiptap-prose td:first-child) {
+  min-width: 96px;
 }
 :deep(.space-tiptap-prose th > p),
 :deep(.space-tiptap-prose td > p) {

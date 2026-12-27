@@ -3,6 +3,10 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 
 import {
+  findNextInlineMathStart,
+  matchInlineMathAt,
+} from "../../../shared/rich-content/markdown/inline-math";
+import {
   convertSelectionToInlineMath,
   createBlockMathInputRules,
   createInlineMathInputRules,
@@ -87,6 +91,20 @@ export function createSpaceMathExtensions(
   });
 
   const SpaceInlineMath = InlineMath.extend({
+    markdownTokenizer: {
+      name: "inlineMath",
+      level: "inline",
+      start: (src: string) => findNextInlineMathStart(src),
+      tokenize(src: string) {
+        const matched = matchInlineMathAt(src, 0);
+        if (!matched) return undefined;
+        return {
+          type: "inlineMath",
+          raw: matched.raw,
+          latex: matched.latex.trim(),
+        };
+      },
+    },
     renderMarkdown(node) {
       const raw = typeof node.attrs?.latex === "string" ? node.attrs.latex : "";
       const latex = raw.trim().replace(/\s*\n\s*/gu, " ");

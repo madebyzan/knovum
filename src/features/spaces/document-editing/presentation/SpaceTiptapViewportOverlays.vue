@@ -9,7 +9,7 @@ import type { useCitationHover } from "../../canvas/host/citations/use-citation-
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { formatWikiLinkDisplay, type WikiLinkAttrs } from "../../rich-text/tiptap-wikilink";
-import { openSpaceNode } from "../../session/canvas/selection-actions";
+import { isSpaceNodeOpenable, openSpaceNode } from "../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../session/space-store";
 import type { EmojiSuggestionController } from "../tiptap-emoji-suggestion";
 import type { SpaceTiptapHeading } from "../tiptap-outline";
@@ -80,7 +80,11 @@ function handleOpenCitation(citation: GroundedCitation) {
 
 function handleOpenWikiLink(node: SpaceCanvasNode) {
   props.wikilinkPopover.dismiss();
-  void openSpaceNode(node);
+  if (isSpaceNodeOpenable(node)) {
+    void openSpaceNode(node);
+    return;
+  }
+  emit("peekWikilink", node.id);
 }
 
 function handlePeekWikiLink(nodeId: string) {

@@ -3,6 +3,7 @@ import type { MarkdownIt, StateBlock, StateCore, StateInline } from "markdown-it
 import { registerEditorialSplitMarkdownPlugin } from "./editorial-split-plugin";
 import { registerExtendedMarkdownBlocks } from "./extended-blocks";
 import { registerImageGroupMarkdownPlugin } from "./image-groups-plugin";
+import { matchInlineMathAt } from "./inline-math";
 import { renderMarkdownMediaHtml } from "./media";
 
 const CALLOUT_PREFIX = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:\s*\n|\s+|$)/iu;
@@ -10,11 +11,6 @@ const TASK_PREFIX = /^\[([ xX])\]\s+/u;
 
 function escapeAttr(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
-}
-
-function isLikelyInlineLatex(candidate: string): boolean {
-  if (!candidate || /^\s|\s$/u.test(candidate)) return false;
-  return !/^\d+(?:[.,]\d+)?$/u.test(candidate);
 }
 
 function parseBlockMath(state: StateBlock, startLine: number, endLine: number, silent: boolean): boolean {
@@ -54,29 +50,14 @@ function parseBlockMath(state: StateBlock, startLine: number, endLine: number, s
   return true;
 }
 
-function findClosingInlineDollar(src: string, start: number, posMax: number): number {
-  for (let end = start; end < posMax; end += 1) {
-    const ch = src.charCodeAt(end);
-    if (ch === 0x0a) return -1;
-    if (ch === 0x24 && src.charCodeAt(end - 1) !== 0x5c) return end;
-  }
-  return -1;
-}
-
 function parseInlineMath(state: StateInline, silent: boolean): boolean {
-  const { src, pos, posMax } = state;
-  if (src.charCodeAt(pos) !== 0x24 || src.charCodeAt(pos + 1) === 0x24) return false;
-  if (pos > 0 && src.charCodeAt(pos - 1) === 0x5c) return false;
-  const end = findClosingInlineDollar(src, pos + 1, posMax);
-  if (end === -1 || src.charCodeAt(end + 1) === 0x24) return false;
-
-  const latex = src.slice(pos + 1, end);
-  if (!isLikelyInlineLatex(latex)) return false;
+  const matched = matchInlineMathAt(state.src, state.pos, state.posMax);
+  if (!matched) return false;
   if (!silent) {
     const token = state.push("math_inline", "span", 0);
-    token.content = latex;
+    token.content = matched.latex;
   }
-  state.pos = end + 1;
+  state.pos = matched.end;
   return true;
 }
 
@@ -170,6 +151,20 @@ export function registerRichMarkdownPlugins(md: MarkdownIt): void {
   md.renderer.rules.math_inline = (tokens, index) => {
     const latex = tokens[index]?.content ?? "";
     return `<span class="ui-math-inline" data-type="inline-math" data-latex="${escapeAttr(latex)}"></span>`;
+  };
+  const defaultTableOpen = md.renderer.rules.table_open;
+  const defaultTableClose = md.renderer.rules.table_close;
+  md.renderer.rules.table_open = (...args) => {
+    const open = defaultTableOpen
+      ? defaultTableOpen(...args)
+      : args[4].renderToken(args[0], args[1], args[2]);
+    return `<div class="ui-table-scroll">${open}`;
+  };
+  md.renderer.rules.table_close = (...args) => {
+    const close = defaultTableClose
+      ? defaultTableClose(...args)
+      : args[4].renderToken(args[0], args[1], args[2]);
+    return `${close}</div>`;
   };
   const defaultImageRule = md.renderer.rules.image;
   md.renderer.rules.image = (...args) => {
