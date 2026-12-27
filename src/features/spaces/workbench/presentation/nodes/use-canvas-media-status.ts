@@ -6,26 +6,23 @@ import { useI18n } from "vue-i18n";
 import { useTaskStore } from "../../../../../foundation/tasks/task-store";
 import type { EnrichmentJobState } from "../../../../../shared/contracts/generated/spaces/EnrichmentJobState";
 import type { CanvasNodeWork } from "../../../canvas/host/presentation/nodes/canvas-node-work";
+import type { CanvasStatusChipTone } from "../../../canvas/host/presentation/nodes/CanvasStatusChip.vue";
 import { useNodeWorkTask } from "../../../canvas/host/presentation/nodes/use-node-work-task";
 import { canvasPreviewZoomKey } from "../../../canvas/host/viewport-zoom";
 import type { SpaceNodePayload } from "../../../model/nodes/node-payload";
 import { useCanvasNodeStatus } from "./use-canvas-node-status";
 
-export const MEDIA_STATUS_RING_CIRCUMFERENCE = 31.42;
-export const MEDIA_STATUS_FADE_START_PX = 56;
-export const MEDIA_STATUS_FADE_RANGE_PX = 24;
+export const MEDIA_STATUS_FADE_START_PX = 96;
+export const MEDIA_STATUS_FADE_RANGE_PX = 28;
 const MEDIA_STATUS_INTERACTIVE_MIN_PX = MEDIA_STATUS_FADE_START_PX + MEDIA_STATUS_FADE_RANGE_PX / 2;
-const MEDIA_STATUS_COMPACT_LABEL_MIN_PX = 96;
+const MEDIA_STATUS_COMPACT_LABEL_MIN_PX = 120;
 const COMPLETE_HOLD_MS = 1150;
-
-type MediaStatusTone = "running" | "pending" | "warning" | "failed" | "done" | "editor";
 
 export interface MediaStatusView {
   key: string;
-  tone: MediaStatusTone;
+  tone: CanvasStatusChipTone;
   label: string;
   ariaLabel: string;
-  shimmer: boolean;
   iconOnlyAtRest: boolean;
 }
 
@@ -34,19 +31,14 @@ function enrichmentStatusView(
   title: string,
   ariaLabel: string,
   t: (key: string) => string,
-): MediaStatusView {
+): MediaStatusView | undefined {
   if (job.status === "failed") {
-    return { key: "failed", tone: "failed", label: title, ariaLabel, shimmer: false, iconOnlyAtRest: false };
+    return { key: "failed", tone: "failed", label: title, ariaLabel, iconOnlyAtRest: false };
   }
   if (job.status === "awaiting_configuration") {
-    return {
-      key: "warning",
-      tone: "warning",
-      label: t("spaces.processing.jobStatus.awaiting_configuration"),
-      ariaLabel,
-      shimmer: false,
-      iconOnlyAtRest: false,
-    };
+    // Passive workspace AI-model configuration hints belong in the node Inspector (SpaceVisualAnalysis)
+    // and Task Center rather than cluttering visual gallery nodes or fighting selection chrome on canvas.
+    return undefined;
   }
   if (job.status === "pending") {
     return {
@@ -54,11 +46,10 @@ function enrichmentStatusView(
       tone: "pending",
       label: t("spaces.processing.jobStatus.pending"),
       ariaLabel,
-      shimmer: false,
       iconOnlyAtRest: false,
     };
   }
-  return { key: "running", tone: "running", label: title, ariaLabel, shimmer: true, iconOnlyAtRest: false };
+  return { key: "running", tone: "running", label: title, ariaLabel, iconOnlyAtRest: false };
 }
 
 function workStatusView(activeWork: CanvasNodeWork, label: string): MediaStatusView | undefined {
@@ -69,12 +60,11 @@ function workStatusView(activeWork: CanvasNodeWork, label: string): MediaStatusV
       tone: failed ? "failed" : "running",
       label,
       ariaLabel: label,
-      shimmer: !failed,
       iconOnlyAtRest: false,
     };
   }
   if (activeWork.surface === "selection") {
-    return { key: "running", tone: "running", label, ariaLabel: label, shimmer: true, iconOnlyAtRest: false };
+    return { key: "running", tone: "running", label, ariaLabel: label, iconOnlyAtRest: false };
   }
   return undefined;
 }
@@ -119,30 +109,41 @@ export function useCanvasMediaStatus(options: {
 
   const liveState = computed<MediaStatusView | undefined>(() => {
     if (enrichment.value) {
-      return enrichmentStatusView(enrichment.value, enrichmentTitle.value, enrichmentLabel.value, t);
+      const enrichmentState = enrichmentStatusView(
+        enrichment.value,
+        enrichmentTitle.value,
+        enrichmentLabel.value,
+        t,
+      );
+      if (enrichmentState) return enrichmentState;
     }
     const activeWorkState = work.value ? workStatusView(work.value, workLabel.value) : undefined;
     if (activeWorkState) return activeWorkState;
     if (!openedInEditor.value) return undefined;
     const label = t("spaces.editor.tabs.opened");
-    return { key: "editor", tone: "editor", label, ariaLabel: label, shimmer: false, iconOnlyAtRest: true };
+    return { key: "editor", tone: "editor", label, ariaLabel: label, iconOnlyAtRest: true };
   });
 
-  watch([isActivelyWorking, () => liveState.value?.tone], ([active, tone], [wasActive]) => {
-    if (active) {
-      completedFlash.value = false;
-      completeHoldTimeout.stop();
-      return;
-    }
-    if (wasActive && tone !== "failed" && tone !== "warning" && !cancellingLocally.value) {
-      completedFlash.value = true;
-      completeHoldTimeout.start();
-    } else if (tone === "failed" || tone === "warning") {
-      completedFlash.value = false;
-      completeHoldTimeout.stop();
-    }
-    cancellingLocally.value = false;
-  });
+  watch(
+    [isActivelyWorking, () => enrichment.value?.status, () => liveState.value?.tone],
+    ([active, jobStatus, tone], [wasActive]) => {
+      if (active) {
+        completedFlash.value = false;
+        completeHoldTimeout.stop();
+        return;
+      }
+      const needsAttention =
+        tone === "failed" || jobStatus === "failed" || jobStatus === "awaiting_configuration";
+      if (wasActive && !needsAttention && !cancellingLocally.value) {
+        completedFlash.value = true;
+        completeHoldTimeout.start();
+      } else if (needsAttention) {
+        completedFlash.value = false;
+        completeHoldTimeout.stop();
+      }
+      cancellingLocally.value = false;
+    },
+  );
 
   const status = computed<MediaStatusView | undefined>(() => {
     if (liveState.value && liveState.value.tone !== "editor") return liveState.value;
@@ -153,7 +154,6 @@ export function useCanvasMediaStatus(options: {
         tone: "done",
         label: done,
         ariaLabel: done,
-        shimmer: false,
         iconOnlyAtRest: false,
       };
     }
@@ -171,9 +171,6 @@ export function useCanvasMediaStatus(options: {
       ? Math.round(clamp(activeTask.value.progress, 0, 100))
       : undefined,
   );
-  const ringOffset = computed(() =>
-    progress.value === undefined ? undefined : MEDIA_STATUS_RING_CIRCUMFERENCE * (1 - progress.value / 100),
-  );
 
   const screenWidth = computed(() => toValue(options.nodeWidth) * zoom.value);
   const compact = computed(() => screenWidth.value < MEDIA_STATUS_COMPACT_LABEL_MIN_PX);
@@ -187,15 +184,9 @@ export function useCanvasMediaStatus(options: {
       (status.value?.tone === "running" || status.value?.tone === "pending") &&
       Boolean(activeTask.value?.cancellable),
   );
-  const canResolve = computed(
-    () => status.value?.tone === "warning" && Boolean(activeTask.value?.resolvable),
-  );
   const canRetry = computed(() => status.value?.tone === "failed" && Boolean(activeTask.value?.retryable));
   const canDismiss = computed(
     () => status.value?.tone === "failed" && Boolean(activeTask.value?.dismissible),
-  );
-  const hasActions = computed(
-    () => canCancel.value || canResolve.value || canRetry.value || canDismiss.value,
   );
 
   return {
@@ -203,14 +194,11 @@ export function useCanvasMediaStatus(options: {
     status,
     showEdgeScan,
     progress,
-    ringOffset,
     tooSmall,
     labelExpandedAtRest,
     canCancel,
-    canResolve,
     canRetry,
     canDismiss,
-    hasActions,
     cancelTask() {
       if (!activeTask.value) return;
       cancellingLocally.value = true;
@@ -223,10 +211,6 @@ export function useCanvasMediaStatus(options: {
     dismissTask() {
       if (!activeTask.value) return;
       void tasks.dismiss(activeTask.value.id);
-    },
-    resolveTask() {
-      if (!canResolve.value || !activeTask.value) return;
-      void tasks.resolve(activeTask.value.id);
     },
   };
 }

@@ -14,10 +14,12 @@ import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import { canvasTextPresentation } from "./canvas-text-appearance";
 import { spaceCanvasNodePresentation } from "./space-canvas-node-presentation";
 import SpaceCanvasCredential from "./SpaceCanvasCredential.vue";
+import SpaceCanvasKnowledgeObject from "./SpaceCanvasKnowledgeObject.vue";
 import SpaceCanvasMediaStatusOverlay from "./SpaceCanvasMediaStatusOverlay.vue";
 import SpaceCanvasNodeBody from "./SpaceCanvasNodeBody.vue";
 import SpaceCanvasNodeStatus from "./SpaceCanvasNodeStatus.vue";
 import SpaceCanvasNote from "./SpaceCanvasNote.vue";
+import SpaceCanvasPortal from "./SpaceCanvasPortal.vue";
 import SpaceCanvasText from "./SpaceCanvasText.vue";
 import SpaceCanvasWebsite from "./SpaceCanvasWebsite.vue";
 
@@ -46,9 +48,13 @@ const interactiveMedia = computed(
 );
 const visualOnly = computed(() => props.node.data.kind === "image" || props.node.data.kind === "video");
 const previewFirst = computed(() => ["audio", "file", "image", "video"].includes(props.node.data.kind));
-const showsFileFooter = computed(
-  () => props.node.data.kind === "file" && nodePayloadWork(props.node.data)?.surface !== "content",
-);
+const isContentProcessing = computed(() => nodePayloadWork(props.node.data)?.surface === "content");
+const hasInteractiveWork = computed(() => {
+  const surface = nodePayloadWork(props.node.data)?.surface;
+  return surface === "content" || (props.node.data.kind === "image" && surface === "chrome");
+});
+const articleInert = computed(() => !contentInteractive.value && !hasInteractiveWork.value);
+const showsFileFooter = computed(() => props.node.data.kind === "file" && !isContentProcessing.value);
 const textPresentation = computed(() =>
   canvasTextPresentation(isNote.value ? "note" : "text", props.layout.appearance),
 );
@@ -60,19 +66,23 @@ const textPresentation = computed(() =>
       class="canvas-node-surface flex size-full min-h-0 flex-col text-fg-primary select-none"
       :class="[
         // Crop handles deliberately protrude past the frame; clipping would cut them in half.
-        !isCropping && 'overflow-hidden [contain:layout_style_paint]',
+        // Never add `contain: paint` here: WebKit clips repaint invalidation to the border-box and
+        // leaves outer `box-shadow` strips orphaned on `#world` when cards unmount (e.g. collapsing a Section).
+        !isCropping && 'overflow-hidden',
         isText
           ? 'bg-transparent'
           : isNote
             ? 'rounded-sm shadow-(--knovum-space-node-box-shadow)'
-            : 'rounded-lg border border-stroke-default bg-surface-panel shadow-(--knovum-space-node-box-shadow)',
+            : visualOnly
+              ? 'relative rounded-lg bg-surface-panel shadow-(--knovum-space-node-box-shadow)'
+              : 'rounded-lg border border-stroke-default bg-surface-panel shadow-(--knovum-space-node-box-shadow)',
         (isNote || isText) && textPresentation.classes,
         contentInteractive && !interactiveMedia && node.data.kind !== 'credential' && 'pointer-events-auto',
       ]"
       :style="(isNote || isText) && textPresentation.style"
       :data-kind="node.data.kind"
-      :aria-hidden="contentInteractive ? undefined : true"
-      :inert="contentInteractive ? undefined : true"
+      :aria-hidden="articleInert ? true : undefined"
+      :inert="articleInert ? true : undefined"
     >
       <SpaceCanvasCredential
         v-if="node.data.kind === 'credential'"
@@ -114,9 +124,11 @@ const textPresentation = computed(() =>
         :frame="layout.frame"
         :presentation-context="presentationContext"
       />
+      <SpaceCanvasKnowledgeObject v-else-if="node.data.kind === 'object'" :id="node.id" :data="node.data" />
+      <SpaceCanvasPortal v-else-if="node.data.kind === 'portal'" :data="node.data" />
       <template v-else>
         <header
-          v-if="!previewFirst"
+          v-if="!previewFirst && !isContentProcessing"
           class="pointer-events-none flex shrink-0 items-center gap-2 border-b border-stroke-divider px-3"
           :style="{ height: `${CANVAS_NODE_HEADER_HEIGHT}px` }"
         >
@@ -150,10 +162,17 @@ const textPresentation = computed(() =>
           }}</strong>
           <SpaceCanvasNodeStatus :id="node.id" :data="node.data" />
         </footer>
-        <div v-if="layout.fileSubpath && !visualOnly" class="shrink-0 px-3 pb-2">
+        <div v-if="layout.fileSubpath && !visualOnly && !isContentProcessing" class="shrink-0 px-3 pb-2">
           <p class="mt-2 truncate text-caption-sm text-fg-tertiary">{{ layout.fileSubpath }}</p>
         </div>
       </template>
+      <!-- Visual cards (image/video) use a zero-layout inset hairline instead of CSS `border` so
+           Konva <-> DOM swaps never shrink media frames by 2px on click or activation. -->
+      <span
+        v-if="visualOnly && !isCropping"
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-stroke-default ring-inset"
+      />
     </article>
     <SpaceCanvasMediaStatusOverlay
       v-if="visualOnly"

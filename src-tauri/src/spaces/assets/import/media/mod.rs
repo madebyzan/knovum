@@ -43,29 +43,53 @@ pub async fn import_media_from_url(
     url: String,
     on_progress: tauri::ipc::Channel<AcquisitionProgress>,
 ) -> Result<Option<ImportedMedia>, AppError> {
-    import_media_from_url_impl(app, job_id, resource_title, kind, url, on_progress).await
+    acquire_url_media(
+        app,
+        job_id,
+        resource_title,
+        kind,
+        url,
+        None,
+        move |update| on_progress.send(update).map_err(|error| error.to_string()),
+    )
+    .await
 }
 
-async fn import_media_from_url_impl(
+pub(crate) async fn acquire_url_media(
     app: tauri::AppHandle,
     job_id: String,
     resource_title: String,
     kind: MediaKind,
     url: String,
-    on_progress: tauri::ipc::Channel<AcquisitionProgress>,
+    external_cancel: Option<tokio_util::sync::CancellationToken>,
+    on_progress: impl Fn(AcquisitionProgress) -> Result<(), String> + Send + Sync + 'static,
 ) -> Result<Option<ImportedMedia>, AppError> {
     acquisition::validate_source_url(&url)?;
     let execution_id = acquisition::parse_job_id(&job_id)?;
-    let (cancellation, _lease) = jobs::acquire(job_id.clone())?;
+    let (job_cancel, _lease) = jobs::acquire(job_id.clone())?;
+    let cancellation = match external_cancel {
+        Some(parent) => {
+            let child = parent.child_token();
+            let linked = child.clone();
+            tokio::spawn(async move {
+                job_cancel.cancelled().await;
+                linked.cancel();
+            });
+            child
+        }
+        None => job_cancel,
+    };
     let resource_job_id = format!("resource:{job_id}");
+    let observer = std::sync::Arc::new(on_progress);
+    let prep_observer = observer.clone();
     let tools = knovum_media::acquisition::tools::prepare_required_for_job(
         crate::foundation::tauri_paths::OwnedTauriAppPaths::shared(&app),
         &resource_job_id,
         &resource_title,
         &cancellation,
         &mut |progress| {
-            observe(
-                &on_progress,
+            observe_callback(
+                prep_observer.as_ref(),
                 AcquisitionProgress {
                     stage: "preparing",
                     downloaded_bytes: progress.downloaded,
@@ -78,8 +102,8 @@ async fn import_media_from_url_impl(
     )
     .await
     .map_err(media_preparation_error)?;
-    observe(
-        &on_progress,
+    observe_callback(
+        observer.as_ref(),
         AcquisitionProgress {
             stage: "resolving",
             downloaded_bytes: 0,
@@ -96,7 +120,7 @@ async fn import_media_from_url_impl(
             kind,
             url,
             tools,
-            &on_progress,
+            observer.as_ref(),
             &cancellation,
         )
     })
@@ -128,8 +152,11 @@ fn media_acquisition_error(error: String) -> AppError {
     }
 }
 
-fn observe(channel: &tauri::ipc::Channel<AcquisitionProgress>, progress: AcquisitionProgress) {
-    if let Err(error) = channel.send(progress) {
+fn observe_callback(
+    observer: &(dyn Fn(AcquisitionProgress) -> Result<(), String> + Sync),
+    progress: AcquisitionProgress,
+) {
+    if let Err(error) = observer(progress) {
         log::debug!("media import progress observer disconnected: {error}");
     }
 }

@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import type { SpaceEditSnapshot } from "../../../model/structure/schema/edit-snapshot";
-import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-dimensions";
+import {
+  SECTION_COLLAPSED_HEIGHT,
+  SECTION_COLLAPSED_WIDTH,
+} from "../../../model/structure/section-dimensions";
 import { createSpaceNotePayload } from "../../../model/tiptap-content";
 import { createSpaceNode } from "../../core/node";
 import { projectMinimapScene } from "../minimap-scene";
@@ -89,20 +92,20 @@ describe("minimap scene projection and transforms", () => {
     });
 
     expect(scene.sections).toHaveLength(1);
-    expect(scene.sections[0]?.collapsed).toBe(true);
-    expect(scene.sections[0]?.bounds.bottom).toBe(SECTION_HEADER_HEIGHT);
-    expect(scene.sections[0]?.selected).toBe(true);
+    const [projectedSection] = scene.sections;
+    expect(projectedSection).toMatchObject({
+      collapsed: true,
+      selected: true,
+      bounds: { right: SECTION_COLLAPSED_WIDTH, bottom: SECTION_COLLAPSED_HEIGHT },
+    });
 
     // note-a is inside a collapsed section and note-hidden is hidden, so only note-b is visible.
     expect(scene.nodes.map((node) => node.id)).toEqual(["note-b"]);
-    expect(scene.nodes[0]?.selected).toBe(true);
-    expect(scene.nodes[0]?.focused).toBe(true);
-    expect(scene.nodes[0]?.fillPreset).toBe("blue");
+    expect(scene.nodes[0]).toMatchObject({ selected: true, focused: true, fillPreset: "blue" });
 
     expect(scene.relations).toHaveLength(1);
     expect(scene.relations[0]?.color).toBe("purple");
-    expect(scene.contentBounds?.left).toBe(0);
-    expect(scene.contentBounds?.top).toBe(0);
+    expect(scene.contentBounds).toMatchObject({ left: 0, top: 0 });
   });
 
   it("computes stable world-to-minimap transforms and round-trips coordinates", () => {

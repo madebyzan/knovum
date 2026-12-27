@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { useTimeoutFn } from "@vueuse/core";
 import { shallowRef, useTemplateRef, watch } from "vue";
+
+const SKELETON_REVEAL_DELAY_MS = 120;
 
 const props = withDefaults(
   defineProps<{
@@ -14,8 +17,18 @@ const props = withDefaults(
 const imgElement = useTemplateRef<HTMLImageElement>("imgElement");
 const loadState = shallowRef<"loading" | "loaded" | "failed">("loading");
 const instantReveal = shallowRef(false);
+const skeletonVisible = shallowRef(false);
+const skeletonTimer = useTimeoutFn(
+  () => {
+    if (loadState.value === "loading") skeletonVisible.value = true;
+  },
+  SKELETON_REVEAL_DELAY_MS,
+  { immediate: false },
+);
 
 function markReady(element: HTMLImageElement, { immediate = false }: { immediate?: boolean } = {}) {
+  skeletonTimer.stop();
+  skeletonVisible.value = false;
   if (element.naturalWidth <= 0 || element.naturalHeight <= 0) {
     loadState.value = "failed";
     return;
@@ -29,6 +42,8 @@ function handleLoad(event: Event) {
 }
 
 function handleError() {
+  skeletonTimer.stop();
+  skeletonVisible.value = false;
   loadState.value = "failed";
 }
 
@@ -36,9 +51,11 @@ watch(
   () => props.src,
   () => {
     instantReveal.value = false;
+    skeletonVisible.value = false;
     loadState.value = "loading";
+    skeletonTimer.start();
   },
-  { flush: "sync" },
+  { flush: "sync", immediate: true },
 );
 
 watch(
@@ -58,7 +75,9 @@ watch(
         ? loadedSurface === 'canvas'
           ? 'bg-surface-canvas'
           : undefined
-        : 'bg-surface-skeleton'
+        : skeletonVisible
+          ? 'bg-surface-skeleton'
+          : undefined
     "
   >
     <Transition
@@ -66,7 +85,7 @@ watch(
       leave-to-class="opacity-0"
     >
       <span
-        v-if="loadState === 'loading'"
+        v-if="loadState === 'loading' && skeletonVisible"
         class="pointer-events-none absolute inset-0 overflow-hidden"
         aria-hidden="true"
       >

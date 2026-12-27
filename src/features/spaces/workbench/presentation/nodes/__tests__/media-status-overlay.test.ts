@@ -59,53 +59,27 @@ describe("SpaceCanvasMediaStatusOverlay", () => {
       global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: jobs } },
     });
 
-    expect(wrapper.find(".media-status-dot-pulse").exists()).toBe(true);
-    expect(wrapper.find(".media-edge-scan-bar").exists()).toBe(true);
+    expect(wrapper.find(".ui-activity-bar").exists()).toBe(true);
+    expect(wrapper.find('[data-frame-signal="media-running"]').exists()).toBe(true);
 
     jobs.value = [makeVisualJob("succeeded")];
     await nextTick();
-    expect(wrapper.find(".media-status-strip--done").exists()).toBe(true);
-    expect(wrapper.find(".media-edge-scan-bar").exists()).toBe(false);
+    expect(wrapper.find(".canvas-status-chip--done").exists()).toBe(true);
+    expect(wrapper.find('[data-frame-signal="media-running"]').exists()).toBe(false);
 
     vi.advanceTimersByTime(1200);
     await nextTick();
     expect(wrapper.find('[role="status"]').exists()).toBe(false);
   });
 
-  it("wires inline resolve, retry, and cancel actions without falsely flashing done on cancel", async () => {
+  it("wires inline retry and cancel actions without falsely flashing done on cancel", async () => {
     const store = useSpaceStore();
     const tasks = useTaskStore();
     openStoreSpaceTab(store, "space-1");
 
     const cancelSpy = vi.fn<() => Promise<void>>(async () => {});
     const retrySpy = vi.fn<() => Promise<void>>(async () => {});
-    const resolveSpy = vi.fn<() => void>();
-    const jobs = shallowRef<EnrichmentJobProjection[]>([makeVisualJob("awaiting_configuration")]);
-
-    tasks.reconcileObserved("test", [
-      {
-        task: {
-          id: "job-visual-1",
-          title: "Visual",
-          status: "attention",
-          startedAt: 1,
-          subject: { kind: "node", id: "image-1", label: "Cover" },
-        },
-        resolve: resolveSpy,
-      },
-    ]);
-
-    const wrapper = mount(SpaceCanvasMediaStatusOverlay, {
-      props: {
-        id: "image-1",
-        data: { kind: "image", title: "Cover", assetPath: "/spaces/cover.png", fileName: "cover.png" },
-        nodeWidth: 320,
-      },
-      global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: jobs } },
-    });
-
-    await wrapper.get('[role="button"]').trigger("click");
-    expect(resolveSpy).toHaveBeenCalledOnce();
+    const jobs = shallowRef<EnrichmentJobProjection[]>([makeVisualJob("failed", "Model unavailable")]);
 
     tasks.reconcileObserved("test", [
       {
@@ -119,8 +93,17 @@ describe("SpaceCanvasMediaStatusOverlay", () => {
         retry: retrySpy,
       },
     ]);
-    jobs.value = [makeVisualJob("failed", "Model unavailable")];
-    await nextTick();
+
+    const wrapper = mount(SpaceCanvasMediaStatusOverlay, {
+      props: {
+        id: "image-1",
+        data: { kind: "image", title: "Cover", assetPath: "/spaces/cover.png", fileName: "cover.png" },
+        nodeWidth: 320,
+      },
+      global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: jobs } },
+    });
+
+    expect(wrapper.find('[data-frame-signal="media-failed"]').exists()).toBe(true);
     await wrapper.get("button").trigger("click");
     expect(retrySpy).toHaveBeenCalledOnce();
 
@@ -143,26 +126,31 @@ describe("SpaceCanvasMediaStatusOverlay", () => {
 
     jobs.value = [];
     await nextTick();
-    expect(wrapper.find(".media-status-strip--done").exists()).toBe(false);
+    expect(wrapper.find(".canvas-status-chip--done").exists()).toBe(false);
   });
 
-  it("keeps status labels visible on medium-narrow cards and collapses only below 96px", async () => {
+  it("keeps passive awaiting_configuration silent on canvas and never falsely flashes done", async () => {
     const store = useSpaceStore();
     openStoreSpaceTab(store, "space-1");
-    const jobs = shallowRef<EnrichmentJobProjection[]>([makeVisualJob("awaiting_configuration")]);
+    const jobs = shallowRef<EnrichmentJobProjection[]>([makeVisualJob("running")]);
 
     const wrapper = mount(SpaceCanvasMediaStatusOverlay, {
       props: {
         id: "image-1",
         data: { kind: "image", title: "Cover", assetPath: "/spaces/cover.png", fileName: "cover.png" },
-        nodeWidth: 130,
+        nodeWidth: 140,
       },
       global: { plugins: [i18n], provide: { [enrichmentProjectionKey]: jobs } },
     });
 
-    expect(wrapper.find(".media-status-drawer--open").exists()).toBe(true);
+    expect(wrapper.find(".canvas-status-drawer--open").exists()).toBe(true);
 
-    await wrapper.setProps({ nodeWidth: 88 });
-    expect(wrapper.find(".media-status-drawer--open").exists()).toBe(false);
+    await wrapper.setProps({ nodeWidth: 108 });
+    expect(wrapper.find(".canvas-status-drawer--open").exists()).toBe(false);
+
+    jobs.value = [makeVisualJob("awaiting_configuration")];
+    await wrapper.setProps({ nodeWidth: 320 });
+    await nextTick();
+    expect(wrapper.find(".canvas-status-chip").exists()).toBe(false);
   });
 });

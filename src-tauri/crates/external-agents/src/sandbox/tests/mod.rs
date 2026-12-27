@@ -44,6 +44,17 @@ fn sandbox_probe_reports_backend_and_wraps_command() {
         .expect("enforced sandbox must wrap command");
         assert!(!cmd.as_os_str().is_empty());
         assert!(!args.is_empty());
+        #[cfg(target_os = "macos")]
+        {
+            let run_status = std::process::Command::new(&cmd)
+                .args(&args)
+                .status()
+                .expect("wrapped macOS sandbox command must spawn");
+            assert!(
+                run_status.success(),
+                "wrapped macOS sandbox command failed with {run_status}: {cmd:?} {args:?}"
+            );
+        }
     }
     let _ = std::fs::remove_dir_all(&workspace);
 }

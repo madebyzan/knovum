@@ -37,11 +37,11 @@ pub(super) fn wrap_command(
         profile,
         ENV_BIN.to_owned(),
         "-i".to_owned(),
+        "--".to_owned(),
     ];
     for (key, value) in env {
         wrapped_args.push(format!("{key}={value}"));
     }
-    wrapped_args.push("--".to_owned());
     wrapped_args.push(executable.to_string_lossy().into_owned());
     wrapped_args.extend(args.iter().cloned());
     Ok((PathBuf::from(SANDBOX_EXEC), wrapped_args))

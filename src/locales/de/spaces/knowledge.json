@@ -144,7 +144,17 @@
     "options": "Enum-Optionen (durch Kommas getrennt)",
     "required": "Erforderlich",
     "invalid": "Jedes Feld benötigt einen Namen und eine eindeutige Kennung.",
-    "remove": "Feld entfernen"
+    "remove": "Feld entfernen",
+    "systemLabels": {
+      "statement": "Aussage",
+      "definition": "Definition",
+      "decision": "Entscheidung",
+      "owner": "Verantwortlich",
+      "observation": "Beobachtung",
+      "hypothesis": "Hypothese",
+      "result": "Ergebnis",
+      "question": "Frage"
+    }
   },
   "status": {
     "label": "Wissensstand",

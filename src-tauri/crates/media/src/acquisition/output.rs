@@ -6,7 +6,7 @@ use std::{
 
 use super::probe::{is_http_url, YtDlpMetadata};
 
-const MAX_METADATA_BYTES: u64 = 4 * 1024 * 1024;
+const MAX_METADATA_BYTES: u64 = 16 * 1024 * 1024;
 
 pub fn load_metadata(workspace: &Path) -> Result<YtDlpMetadata, String> {
     let file =

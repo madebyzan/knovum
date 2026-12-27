@@ -4,9 +4,17 @@ use crate::SandboxStatus;
 use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 
 fn find_bwrap() -> Option<PathBuf> {
-    let path = std::env::var_os("PATH")?;
-    std::env::split_paths(&path)
-        .map(|dir| dir.join("bwrap"))
+    if let Some(path) = std::env::var_os("PATH") {
+        if let Some(found) = std::env::split_paths(&path)
+            .map(|dir| dir.join("bwrap"))
+            .find(|candidate| candidate.is_file())
+        {
+            return Some(found);
+        }
+    }
+    ["/usr/bin/bwrap", "/bin/bwrap"]
+        .into_iter()
+        .map(PathBuf::from)
         .find(|candidate| candidate.is_file())
 }
 
@@ -45,6 +53,8 @@ pub(super) fn wrap_command(
         "/dev".to_owned(),
         "--proc".to_owned(),
         "/proc".to_owned(),
+        "--tmpfs".to_owned(),
+        "/tmp".to_owned(),
         "--bind".to_owned(),
         workspace.to_string_lossy().into_owned(),
         workspace.to_string_lossy().into_owned(),
@@ -85,16 +95,42 @@ pub(super) fn wrap_command(
     for xdg_var in ["XDG_DATA_HOME", "XDG_CONFIG_HOME"] {
         if let Ok(base) = std::env::var(xdg_var) {
             let candidate = Path::new(&base).join("com.zand.knovum");
-            if candidate.exists() {
+            if candidate.is_dir() {
                 wrapped.extend([
                     "--tmpfs".to_owned(),
+                    candidate.to_string_lossy().into_owned(),
+                ]);
+            } else if candidate.is_file() {
+                wrapped.extend([
+                    "--ro-bind".to_owned(),
+                    "/dev/null".to_owned(),
                     candidate.to_string_lossy().into_owned(),
                 ]);
             }
         }
     }
+    let mut has_npm_cache = false;
     for (key, value) in env {
+        if key == "TMPDIR" {
+            // Always direct temp files to the writable sandbox `/tmp` tmpfs so agents never hit EROFS.
+            continue;
+        }
+        if key == "npm_config_cache" {
+            has_npm_cache = true;
+        }
         wrapped.extend(["--setenv".to_owned(), key.clone(), value.clone()]);
+    }
+    wrapped.extend([
+        "--setenv".to_owned(),
+        "TMPDIR".to_owned(),
+        "/tmp".to_owned(),
+    ]);
+    if !has_npm_cache {
+        wrapped.extend([
+            "--setenv".to_owned(),
+            "npm_config_cache".to_owned(),
+            "/tmp/knovum-npm-cache".to_owned(),
+        ]);
     }
     wrapped.push("--".to_owned());
     wrapped.push(executable.to_string_lossy().into_owned());

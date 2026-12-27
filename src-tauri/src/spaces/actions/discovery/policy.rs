@@ -21,8 +21,6 @@ pub(crate) struct ExternalMcpPolicy {
     pub(crate) client_id: String,
     pub(crate) client_name: String,
     pub(crate) access_level: ExternalMcpAccessLevel,
-    /// Explicit fine-grained opt-in for `DeletesResource` actions under `ReadWrite`.
-    pub(crate) allow_delete: bool,
     /// `None` authorizes all non-archived Spaces; `Some` restricts access to the listed Space IDs.
     pub(crate) allowed_space_ids: Option<BTreeSet<String>>,
 }
@@ -67,12 +65,13 @@ impl ExternalMcpPolicy {
                         && definition.execution_mode == SpaceActionExecutionMode::Immediate
                         && definition.category == SpaceActionCategory::Content)
             }
-            ExternalMcpAccessLevel::ReadWrite => match definition.impact {
+            ExternalMcpAccessLevel::ReadWrite => matches!(
+                definition.impact,
                 SpaceActionImpact::ReadOnly
-                | SpaceActionImpact::CreatesResource
-                | SpaceActionImpact::MutatesResource => true,
-                SpaceActionImpact::DeletesResource => self.allow_delete,
-            },
+                    | SpaceActionImpact::CreatesResource
+                    | SpaceActionImpact::MutatesResource
+                    | SpaceActionImpact::DeletesResource
+            ),
         }
     }
 

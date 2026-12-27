@@ -52,7 +52,7 @@ const work = computed(() => nodePayloadWork(props.data));
 
 <template>
   <SpaceCanvasMedia
-    v-if="data.kind === 'audio' || (data.kind === 'video' && presentationContext.mode === 'interactive')"
+    v-if="data.kind === 'audio' || data.kind === 'video'"
     :id="id"
     :data="data"
     :interactive="interactive"

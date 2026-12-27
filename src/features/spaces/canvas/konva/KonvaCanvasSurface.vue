@@ -111,7 +111,7 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         :visible-node-ids="runtime.visibility.visibleNodeIds.value"
         :content-node-ids="runtime.visibility.visibleContentNodeIds.value"
         :target-content-node-ids="runtime.visibility.targetContentNodeIds.value"
-        :dom-required-ids="runtime.structure.badgeNodeIds.value"
+        :dom-required-ids="runtime.structure.domRequiredIds.value"
         :visible-relation-ids="runtime.visibility.visibleRelationIds.value"
         :panning="runtime.viewport.panning.value"
         @activate="runtime.activateNode"

@@ -86,4 +86,18 @@ describe("relation lineage", () => {
       ]),
     );
   });
+
+  it("reveals auto-synced wikilink references on demand without counting them as derived outputs", () => {
+    const wikilink: SpaceRelation = {
+      ...relation("memo-links-note", "memo", "note", "reference"),
+      origin: "wikilink",
+    };
+    const manualRef = relation("manual-ref", "memo", "photo", "reference");
+
+    expect(lineageRelationIds([wikilink, manualRef], ["memo"])).toEqual(new Set(["memo-links-note"]));
+    expect(internalLineageRelationIds([wikilink, manualRef], ["memo", "note"])).toEqual(
+      new Set(["memo-links-note"]),
+    );
+    expect(derivedOutputCounts([wikilink, manualRef])).toEqual(new Map());
+  });
 });

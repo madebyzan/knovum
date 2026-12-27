@@ -4,7 +4,7 @@ use super::super::{kind::AssetKind, PreparedAsset};
 
 const MAX_MARKDOWN_BYTES: u64 = 4 * 1024 * 1024;
 
-pub(super) fn is_markdown(path: &Path) -> bool {
+pub(in crate::spaces) fn is_markdown(path: &Path) -> bool {
     matches!(
         path.extension()
             .and_then(|value| value.to_str())

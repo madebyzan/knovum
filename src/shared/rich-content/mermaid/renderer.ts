@@ -89,14 +89,26 @@ export function buildMermaidThemeCss(theme: "light" | "dark"): string {
  * (line-height, paragraph margins, overflow-wrap, font scaling) can never bleed into
  * Mermaid's `<foreignObject>` labels or distort diagram geometry.
  */
+function parseRenderedSvgElement(svgMarkup: string): SVGSVGElement | null {
+  // Mermaid `htmlLabels: true` emits HTML5 void elements like `<br>` inside `<foreignObject>`,
+  // which cause strict XML `image/svg+xml` parsing to fail with `<parsererror>`. Parsing via an
+  // HTML `<template>` handles SVG + HTML5 `<foreignObject>` cleanly across WebKit/Blink/Gecko.
+  const template = document.createElement("template");
+  template.innerHTML = svgMarkup.trim();
+  const root = template.content.querySelector("svg");
+  if (root && root.nodeName.toLowerCase() === "svg") return root;
+  const parsed = new DOMParser().parseFromString(svgMarkup, "image/svg+xml");
+  const xmlRoot = parsed.documentElement;
+  return xmlRoot.nodeName.toLowerCase() === "svg" ? (xmlRoot as unknown as SVGSVGElement) : null;
+}
+
 export function mountMermaidSvg(
   host: HTMLElement,
   svgMarkup: string,
   options: { readonly fitContainer?: boolean } = {},
 ): DiagramSize | null {
-  const parsed = new DOMParser().parseFromString(svgMarkup, "image/svg+xml");
-  const root = parsed.documentElement;
-  if (root.nodeName.toLowerCase() !== "svg") return null;
+  const root = parseRenderedSvgElement(svgMarkup);
+  if (!root) return null;
   const dimensions = parseSvgDimensions(root);
   if (!options.fitContainer) {
     root.style.removeProperty("max-width");

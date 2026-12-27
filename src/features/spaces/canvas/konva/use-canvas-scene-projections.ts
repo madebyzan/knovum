@@ -1,7 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
-import { SECTION_HEADER_HEIGHT } from "../../model/structure/section-dimensions";
+import { sectionDisplayBounds } from "../../model/structure/section-dimensions";
 import { ancestorsOf, createStructureIndex } from "../../model/structure/structure-index";
 import { isStructureNodeEffectivelyLocked } from "../../model/structure/structure-queries";
 import type { WorldBounds } from "../../model/structure/world-bounds";
@@ -73,11 +73,7 @@ export function useCanvasSceneProjections(
         ({ bounds, section, layout }) =>
           [
             section.id,
-            canvasBounds(
-              layout.collapsed && expandedSectionId !== section.id
-                ? { ...bounds, bottom: bounds.top + SECTION_HEADER_HEIGHT }
-                : bounds,
-            ),
+            canvasBounds(sectionDisplayBounds(bounds, layout.collapsed && expandedSectionId !== section.id)),
           ] as const,
       ),
     ]);
@@ -100,7 +96,7 @@ export function useCanvasSceneProjections(
     return ancestors.slice(scopeIndex + 1).find(({ kind }) => kind === "group")?.id;
   }
   const derivedOutputCountByNodeId = computed(() => derivedOutputCounts(props.sceneInput.relations));
-  const badgeNodeIds = computed<ReadonlySet<string>>(() => {
+  const domRequiredIds = computed<ReadonlySet<string>>(() => {
     const ids = new Set<string>();
     for (const [nodeId, count] of derivedOutputCountByNodeId.value) {
       if (count > 0) ids.add(nodeId);
@@ -108,10 +104,13 @@ export function useCanvasSceneProjections(
     for (const [nodeId, count] of props.sceneInput.sourceUpdateCounts) {
       if (count > 0) ids.add(nodeId);
     }
+    if (props.sceneInput.liveOverlayNodeIds) {
+      for (const nodeId of props.sceneInput.liveOverlayNodeIds) ids.add(nodeId);
+    }
     return ids;
   });
   return {
-    badgeNodeIds,
+    domRequiredIds,
     derivedOutputCountByNodeId,
     previewIndex: computed(() => createCanvasScenePreviewIndex(scene.value)),
     groupScopeTitles,

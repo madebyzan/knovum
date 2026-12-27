@@ -2,7 +2,7 @@ import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import type { SpaceNodeKind } from "../../model/nodes/node-payload";
 import type { SpaceRelation } from "../../model/relations/relation";
 import type { SpaceEditSnapshot } from "../../model/structure/schema/edit-snapshot";
-import { SECTION_HEADER_HEIGHT } from "../../model/structure/section-dimensions";
+import { sectionDisplayBounds } from "../../model/structure/section-dimensions";
 import { mergeWorldBounds, type WorldBounds } from "../../model/structure/world-bounds";
 import type { CanvasPoint } from "../core/contracts/canvas-editor-port";
 import type { ProjectedContent, ProjectedRelation, ProjectedSection } from "../core/document/structure-scene";
@@ -96,9 +96,7 @@ function collectSections(
   const items: MinimapSection[] = [];
   for (const item of projected) {
     const collapsed = item.layout.collapsed && !item.temporarilyExpanded;
-    const itemBounds = collapsed
-      ? { ...item.bounds, bottom: item.bounds.top + SECTION_HEADER_HEIGHT }
-      : item.bounds;
+    const itemBounds = sectionDisplayBounds(item.bounds, collapsed);
     bounds = mergeWorldBounds(bounds, itemBounds);
     endpointByStructureId.set(item.section.id, boundsCenter(itemBounds));
     items.push({

@@ -32,6 +32,8 @@ export interface ProjectedSection {
   layout: Extract<StructureLayout, { kind: "section" }>;
   bounds: WorldBounds;
   contentCount: number;
+  /** Up to 3 representative member nodes used to render real previews in the collapsed dossier fan. */
+  previewNodes: readonly SpaceCanvasNode[];
   locked: boolean;
   temporarilyExpanded: boolean;
 }

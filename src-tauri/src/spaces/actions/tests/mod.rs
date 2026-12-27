@@ -137,3 +137,19 @@ fn every_registered_action_has_explicit_progressive_discovery_metadata() {
         assert!(specification["parametersSchema"].is_object());
     }
 }
+
+#[test]
+fn import_media_parameters_fail_fast_on_non_http_urls() {
+    let def = super::require("import-media").unwrap();
+    assert!(super::validate_parameters(
+        def,
+        &serde_json::json!({ "url": "https://www.youtube.com/watch?v=xsLOYZxIUqc" }),
+    )
+    .is_ok());
+    assert!(super::validate_parameters(
+        def,
+        &serde_json::json!({ "url": "ftp://example.com/video.mp4" }),
+    )
+    .is_err());
+    assert!(super::validate_parameters(def, &serde_json::json!({ "url": "not-a-url" }),).is_err());
+}

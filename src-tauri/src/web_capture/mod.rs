@@ -16,7 +16,7 @@ pub use media_type::WebDocumentKind;
 
 const MAX_DOCUMENT_BYTES: usize = 2 * 1024 * 1024;
 const MAX_IMAGE_BYTES: usize = 32 * 1024 * 1024;
-const MAX_DERIVED_REDIRECTS: usize = 10;
+const MAX_PUBLIC_REDIRECTS: usize = 10;
 const USER_AGENT_VALUE: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136 Safari/537.36 Knovum/1.0";
 
 pub(crate) enum CapturedWebResource {
@@ -99,21 +99,59 @@ fn decode_document(media_type: Option<&mime::Mime>, bytes: &[u8]) -> Result<Stri
         .ok_or_else(|| "Website document contains invalid encoded text".to_owned())
 }
 
+pub(crate) struct CapturedRemoteResource {
+    pub(crate) final_url: Url,
+    pub(crate) content_type: Option<String>,
+    pub(crate) bytes: Vec<u8>,
+}
+
 pub(crate) async fn capture_derived_image(
     raw_url: &str,
 ) -> Result<(Url, mime::Mime, Vec<u8>), String> {
     let url = parse_url(raw_url)?;
-    let response = public_response(url).await?;
+    let response = public_response(
+        url,
+        "image/webp,image/png,image/jpeg,image/bmp,image/tiff;q=0.9,*/*;q=0.5",
+    )
+    .await?;
     read_image_response(response, MAX_IMAGE_BYTES).await
 }
 
-async fn public_response(mut url: Url) -> Result<Response, String> {
-    for redirect_count in 0..=MAX_DERIVED_REDIRECTS {
-        validate_derived_url(&url)?;
-        let host_str = url.host_str().ok_or("Derived web image URL has no host")?;
+pub(crate) async fn capture_remote_resource(
+    raw_url: &str,
+    max_bytes: usize,
+) -> Result<CapturedRemoteResource, String> {
+    let url = parse_url(raw_url)?;
+    let mut response = public_response(url, "*/*").await?;
+    if let Some(length) = response.content_length() {
+        if length > max_bytes as u64 {
+            return Err("Remote resource exceeds the size limit".into());
+        }
+    }
+    let final_url = response.url().clone();
+    let content_type =
+        media_type::response_media_type(&response).map(|m| m.essence_str().to_owned());
+    let mut bytes = Vec::new();
+    body::read_body_remainder(&mut response, &mut bytes, max_bytes).await?;
+    if bytes.is_empty() {
+        return Err("Remote resource returned an empty body".into());
+    }
+    Ok(CapturedRemoteResource {
+        final_url,
+        content_type,
+        bytes,
+    })
+}
+
+async fn public_response(mut url: Url, accept: &str) -> Result<Response, String> {
+    for redirect_count in 0..=MAX_PUBLIC_REDIRECTS {
+        validate_public_url(&url)?;
+        let host_str = url
+            .host_str()
+            .ok_or("Remote web resource URL has no host")?;
         let port = url
             .port_or_known_default()
-            .ok_or("Derived web image URL has no port")?;
+            .ok_or("Remote web resource URL has no port")?;
         let addresses: Vec<SocketAddr> = match url.host() {
             Some(Host::Ipv4(ip)) => vec![SocketAddr::from((ip, port))],
             Some(Host::Ipv6(ip)) => vec![SocketAddr::from((ip, port))],
@@ -121,14 +159,14 @@ async fn public_response(mut url: Url) -> Result<Response, String> {
                 .await
                 .map_err(|error| error.to_string())?
                 .collect(),
-            None => return Err("Derived web image URL has no host".into()),
+            None => return Err("Remote web resource URL has no host".into()),
         };
         if addresses.is_empty()
             || addresses
                 .iter()
                 .any(|address| !public_address(address.ip()))
         {
-            return Err("Derived web image must resolve only to public addresses".into());
+            return Err("Remote web resource must resolve only to public addresses".into());
         }
         let mut builder = Client::builder()
             .no_proxy()
@@ -141,10 +179,7 @@ async fn public_response(mut url: Url) -> Result<Response, String> {
         let response = client
             .get(url.clone())
             .header(USER_AGENT, USER_AGENT_VALUE)
-            .header(
-                ACCEPT,
-                "image/webp,image/png,image/jpeg,image/bmp,image/tiff;q=0.9,*/*;q=0.5",
-            )
+            .header(ACCEPT, accept)
             .header(ACCEPT_LANGUAGE, "zh-CN,zh;q=0.9,en;q=0.8")
             .header(ACCEPT_ENCODING, "identity")
             .send()
@@ -155,14 +190,14 @@ async fn public_response(mut url: Url) -> Result<Response, String> {
                 .error_for_status()
                 .map_err(|error| error.without_url().to_string());
         }
-        if redirect_count == MAX_DERIVED_REDIRECTS {
-            return Err("Derived web image exceeded redirect limit".into());
+        if redirect_count == MAX_PUBLIC_REDIRECTS {
+            return Err("Remote web resource exceeded redirect limit".into());
         }
         let location = response
             .headers()
             .get(LOCATION)
             .and_then(|value| value.to_str().ok())
-            .ok_or("Derived web image redirect has no location")?;
+            .ok_or("Remote web resource redirect has no location")?;
         url = url.join(location).map_err(|error| error.to_string())?;
     }
     unreachable!("the redirect loop always returns or reaches its limit")
@@ -186,13 +221,13 @@ async fn read_image_response(
     Ok((final_url, media_type, bytes))
 }
 
-fn validate_derived_url(url: &Url) -> Result<(), String> {
+fn validate_public_url(url: &Url) -> Result<(), String> {
     if !matches!(url.scheme(), "http" | "https")
         || url.host_str().is_none()
         || !url.username().is_empty()
         || url.password().is_some()
     {
-        return Err("Derived web image URL must use credential-free HTTP or HTTPS".into());
+        return Err("Remote web resource URL must use credential-free HTTP or HTTPS".into());
     }
     Ok(())
 }

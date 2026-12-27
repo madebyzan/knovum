@@ -100,7 +100,7 @@ impl SpaceMcpServer {
     }
 
     #[tool(
-        description = "Execute a state-changing or generative Space Action (such as create-node, update-node, delete-nodes, move-nodes-to-space, capture-webpage, create-section, update-section, dissolve-section, move-nodes-to-section, create-group, update-group, dissolve-group, arrange-nodes, review-provenance, commit-knowledge-changes, render-document, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_actions first."
+        description = "Execute a state-changing or generative Space Action (such as create-node, update-node, delete-nodes, move-nodes-to-space, capture-webpage, import-resource, import-media, create-section, update-section, dissolve-section, move-nodes-to-section, create-group, update-group, dissolve-group, arrange-nodes, review-provenance, commit-knowledge-changes, render-document, generate-image, or generate-video) through authorization and receipts. Inspect its schema with list_actions first."
     )]
     async fn run_action(
         &self,

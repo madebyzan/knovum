@@ -35,7 +35,7 @@
     "capture": "Lesen & Erfassen",
     "captureDescription": "Wissen lesen und neue Erfassungen hinzufügen (Webseiten, Auszüge, Notizen, Code, Bilder).",
     "readWrite": "Lesen & Schreiben",
-    "readWriteDescription": "Vollständiges Lesen, Erfassen, Bearbeiten von Knoten und strukturierte Wissensgraph-Änderungen."
+    "readWriteDescription": "Vollständiges Lesen, Erfassen, Bearbeiten, Ordnen, rückgängig machbares Löschen von Knoten und Wissensgraph-Änderungen."
   },
   "scope": {
     "label": "Freigegebene Spaces",

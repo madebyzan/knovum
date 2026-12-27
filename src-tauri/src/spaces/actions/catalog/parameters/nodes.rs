@@ -12,15 +12,14 @@ pub(crate) enum CreateNodeKind {
     Note,
     Markdown,
     Code,
-    Image,
 }
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct CreateNodeParameters {
-    /// Target node kind (`note`, `markdown`, `code`, or `image`).
+    /// Target authored node kind (`note`, `markdown`, or `code`). For importing files, images, audio, video, or PDFs, use `import-resource`.
     pub(crate) kind: CreateNodeKind,
-    /// Node title. Required for `note` and `markdown`; optional for `code` and `image` (falls back to `fileName` or URL).
+    /// Node title. Required for `note` and `markdown`; optional for `code` (falls back to `fileName`).
     #[serde(default)]
     #[schemars(length(min = 1, max = 512))]
     pub(crate) title: Option<String>,
@@ -32,19 +31,75 @@ pub(crate) struct CreateNodeParameters {
     #[serde(default)]
     #[schemars(length(min = 1, max = 64))]
     pub(crate) language: Option<String>,
-    /// Optional file name for `code` or `image` nodes.
+    /// Optional file name when `kind` is `code`.
     #[serde(default)]
     #[schemars(length(min = 1, max = 255))]
     pub(crate) file_name: Option<String>,
-    /// Remote HTTP(S) image URL when `kind` is `image`.
-    #[serde(default)]
-    #[schemars(length(min = 1, max = 2048))]
-    pub(crate) image_url: Option<String>,
     /// Optional tags to attach to the new node (up to 64 tags, 80 characters each).
     #[serde(default)]
     #[schemars(length(max = 64))]
     pub(crate) tags: Option<Vec<String>>,
     /// Optional Section ID in this Space to place the new node inside (grid-aware with automatic frame fit).
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 128))]
+    pub(crate) section_id: Option<String>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct ImportResourceParameters {
+    /// Absolute path to a local regular file on disk to import (image, video, audio, PDF, Office doc, spreadsheet, archive, Markdown, or source code). Mutually exclusive with `url`.
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 4096))]
+    pub(crate) file_path: Option<String>,
+    /// Public HTTP(S) URL of a remote binary or document resource (image, PDF, audio, video, archive, code, or Markdown; use `capture-webpage` for HTML webpages). Mutually exclusive with `filePath`.
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 2048))]
+    pub(crate) url: Option<String>,
+    /// Optional node title override (falls back to `fileName`, source filename, or URL segment).
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 512))]
+    pub(crate) title: Option<String>,
+    /// Optional display filename override (used for title fallback and file extension hints).
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 255))]
+    pub(crate) file_name: Option<String>,
+    /// Optional tags to attach to the imported node (up to 64 tags, 80 characters each).
+    #[serde(default)]
+    #[schemars(length(max = 64))]
+    pub(crate) tags: Option<Vec<String>>,
+    /// Optional Section ID in this Space to place the imported node inside (grid-aware with automatic frame fit).
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 128))]
+    pub(crate) section_id: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum ImportMediaKind {
+    #[default]
+    Video,
+    Audio,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct ImportMediaParameters {
+    /// Streaming media webpage URL (e.g. YouTube, Bilibili, Vimeo, X, or podcast page) to download via Knovum's native media acquisition pipeline (`yt-dlp` + `ffmpeg`).
+    #[schemars(length(min = 1, max = 4096))]
+    pub(crate) url: String,
+    /// Target media output format (`video` for MP4 video or `audio` for M4A audio; defaults to `video`).
+    #[serde(default)]
+    pub(crate) kind: ImportMediaKind,
+    /// Optional explicit node title override; when omitted, uses the resolved media title from the platform.
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 512))]
+    pub(crate) title: Option<String>,
+    /// Optional tags to attach to the imported media node (up to 64 tags, 80 characters each).
+    #[serde(default)]
+    #[schemars(length(max = 64))]
+    pub(crate) tags: Option<Vec<String>>,
+    /// Optional Section ID in this Space to place the imported media node inside (grid-aware with automatic frame fit).
     #[serde(default)]
     #[schemars(length(min = 1, max = 128))]
     pub(crate) section_id: Option<String>,

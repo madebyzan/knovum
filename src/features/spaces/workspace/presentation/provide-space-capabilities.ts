@@ -3,7 +3,7 @@ import { provide } from "vue";
 import { SPACE_CAPABILITY_COMPONENTS_KEY } from "../../canvas/host/presentation/space-capability-components";
 import SpaceDerivedInspection from "../../derivation/presentation/SpaceDerivedInspection.vue";
 import SpaceExportMenu from "../../export/presentation/SpaceExportMenu.vue";
-import SpaceKnowledgeObjectInspection from "../../knowledge/presentation/SpaceKnowledgeObjectInspection.vue";
+import SpaceKnowledgeObjectReadingSurface from "../../knowledge/presentation/SpaceKnowledgeObjectReadingSurface.vue";
 import SpaceNodeKnowledgeSections from "../../knowledge/presentation/SpaceNodeKnowledgeSections.vue";
 import SpaceRelatedContent from "../../knowledge/presentation/SpaceRelatedContent.vue";
 import SpaceMediaKnowledge from "../../media/presentation/SpaceMediaKnowledge.vue";
@@ -20,7 +20,7 @@ export function provideSpaceCapabilities() {
   provide(SPACE_CAPABILITY_COMPONENTS_KEY, {
     DerivedInspection: SpaceDerivedInspection,
     ExportMenu: SpaceExportMenu,
-    KnowledgeObjectInspection: SpaceKnowledgeObjectInspection,
+    KnowledgeObjectReadingSurface: SpaceKnowledgeObjectReadingSurface,
     MediaKnowledge: SpaceMediaKnowledge,
     NodeKnowledgeSections: SpaceNodeKnowledgeSections,
     NodeTranscriptionAction: SpaceNodeTranscriptionAction,

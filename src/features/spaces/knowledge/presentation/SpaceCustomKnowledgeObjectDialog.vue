@@ -105,6 +105,7 @@ async function create() {
         v-for="field in selectedType?.fields ?? []"
         :key="field.key"
         :field="field"
+        :object-type-id="typeId"
         v-bind="properties[field.key] === undefined ? {} : { modelValue: properties[field.key] }"
         :node-options="nodeOptions"
         @update:model-value="setProperty(field.key, $event)"

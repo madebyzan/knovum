@@ -46,10 +46,6 @@ const TRANSLATABLE_BY_KIND: { [K in SpaceNodeKind]?: NodeTranslationCapability<K
         hasDerivableKnowledge(payload)),
     extractLanguageSample: (payload) => payload.extractedText || payload.previewText || payload.title,
   },
-  object: {
-    canTranslate: (payload) => hasNonEmptyText(payload.summary),
-    extractLanguageSample: (payload) => payload.summary || payload.title,
-  },
 };
 
 function capabilityFor(payload: SpaceNodePayload): NodeTranslationCapability<SpaceNodeKind> | undefined {

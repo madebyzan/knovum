@@ -60,6 +60,7 @@ describe("source updates badge", () => {
     ).toBe("2");
     const selected = overlay({ selected: true, interactive: false, derivedOutputs: 3, sourceUpdates: 1 });
     expect(badge(selected).text()).toBe("1");
+    expect(selected.find('[data-frame-signal="source-updates"]').exists()).toBe(true);
     expect(selected.find('[data-badge="derived-outputs"]').exists()).toBe(false);
   });
 

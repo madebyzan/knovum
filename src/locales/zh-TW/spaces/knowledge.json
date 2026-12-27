@@ -144,7 +144,17 @@
     "options": "枚舉值清單（逗號分隔）",
     "required": "必填",
     "invalid": "請為每個欄位填寫名稱和唯一識別。",
-    "remove": "移除字段"
+    "remove": "移除字段",
+    "systemLabels": {
+      "statement": "核心觀點",
+      "definition": "核心定義",
+      "decision": "決策結論",
+      "owner": "負責人",
+      "observation": "實證內容",
+      "hypothesis": "實驗假設",
+      "result": "實驗結果",
+      "question": "核心問題"
+    }
   },
   "status": {
     "label": "知識狀態",

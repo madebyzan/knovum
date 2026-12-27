@@ -13,6 +13,8 @@ export interface CanvasSceneInput {
   relations: readonly SpaceRelation[];
   /** How many sources of each item changed since it was kept, from the knowledge it carries. */
   sourceUpdateCounts: ReadonlyMap<string, number>;
+  /** Nodes carrying live status overlays (running/pending/failed enrichment, media analysis, image edits, open tabs). */
+  liveOverlayNodeIds?: ReadonlySet<string>;
 }
 
 export interface CanvasSurfaceProps {

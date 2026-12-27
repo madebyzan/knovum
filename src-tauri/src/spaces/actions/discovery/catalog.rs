@@ -25,7 +25,7 @@ pub(crate) fn summary(action_id: &str) -> &'static str {
             "Read the Space's canvas structure overview: current editRevision, Sections (sectionId, title, collapsed, autoLayout, locked, frame geometry, member nodeIds, groupIds), Groups (groupId, title, parent, member nodeIds), and unsectionedNodeIds."
         }
         "create-node" => {
-            "Create a canvas node (`kind`: `note`, `markdown`, `code`, or `image`) with optional `tags` and `sectionId` (grid-aware placement). For `markdown`, supports headings, tables, callouts, KaTeX, Mermaid, trailing `[C1]` citations from passages read in this task, media embeds via `![alt](knovum-node://<mediaNodeId>)`, and internal node links via `[label](knovum-node://<nodeId>)` or `[[Title]]` (normalized to native WikiLinks with backlinks)."
+            "Create an authored canvas node (`kind`: `note`, `markdown`, or `code`) with optional `tags` and `sectionId` (grid-aware placement). For importing files, images, audio, video, PDFs, Office docs, or archives from disk or URL, use `import-resource`. For `markdown`, supports headings, tables, callouts, KaTeX, Mermaid, trailing `[C1]` citations from passages read in this task, media embeds via `![alt](knovum-node://<mediaNodeId>)`, and internal node links via `[label](knovum-node://<nodeId>)` or `[[Title]]` (normalized to native WikiLinks with backlinks)."
         }
         "update-node" => {
             "Update metadata (`title`, `addTags`/`removeTags`/`setTags`, `locked`) on any non-system node kind, or edit body (`content` or surgical `edits`) on editable `markdown` and `note` nodes using optimistic concurrency (`expectedKnowledgeRevision` from `read_node`). Markdown body supports `![alt](knovum-node://<mediaNodeId>)` media embeds and `[label](knovum-node://<nodeId>)` / `[[Title]]` internal node links."
@@ -38,6 +38,12 @@ pub(crate) fn summary(action_id: &str) -> &'static str {
         }
         "capture-webpage" => {
             "Capture a structured webpage into the Space with URL normalization, canonical URL deduplication (`deduplicate`, default true), optional `tags`, and optional `sectionId`."
+        }
+        "import-resource" => {
+            "Import any local regular file (`filePath`) or remote public HTTP(S) asset (`url`) into Knovum's managed Space storage with automatic resource classification (`image`, `video`, `audio`, `code`, `markdown`, or `file` for PDFs, Office docs, spreadsheets, and archives), SHA-256 revisioning, optional `title`/`fileName`/`tags`, and optional `sectionId` (grid-aware placement + auto-fit). Use `capture-webpage` for HTML webpages and `import-media` for streaming media platforms (YouTube, Bilibili, etc.)."
+        }
+        "import-media" => {
+            "Asynchronously download and package a streaming video or audio URL (YouTube, Bilibili, Vimeo, X, podcasts, etc.) via Knovum's native `yt-dlp` + `ffmpeg` media pipeline, creating a playable native `video` or `audio` node with thumbnail, metadata, optional `tags`/`sectionId`, and automatic local transcription/indexing."
         }
         "create-section" => {
             "Create a canvas Section (`title`, optional `nodeIds` to wrap immediately, optional `autoLayout`). Omit `nodeIds` for an auto-placed empty Section."
@@ -59,7 +65,7 @@ pub(crate) fn summary(action_id: &str) -> &'static str {
             "Dissolve a Group by `groupId`, preserving all member nodes under the Group's parent (undoable)."
         }
         "arrange-nodes" => {
-            "Arrange sibling `nodeIds` or all direct children of `sectionId` into a clean `grid`, `row`, or `column` layout (auto-fitting the Section frame when `sectionId` is given)."
+            "Arrange sibling `nodeIds`, sibling `sectionIds` (in exact caller order), or all direct children of a single `sectionId` into a clean `grid`, `row`, or `column` layout (auto-fitting the Section frame when `sectionId` is given)."
         }
         "list-object-types" => {
             "List system and custom structured knowledge object types (Claim, Decision, Question, Evidence, Concept, Experiment), required fields, valid statuses, and relation kinds for commit-knowledge-changes."

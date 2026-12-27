@@ -21,8 +21,9 @@ pub(crate) use knowledge::{
 pub(super) use media::{image, video};
 pub(crate) use nodes::{
     CaptureWebpageParameters, CreateNodeKind, CreateNodeParameters, DeleteNodesParameters,
-    ListNodesParameters, MoveNodesToSpaceParameters, NodeChunksParameters, NodeParameters,
-    NodeTextEdit, SearchNodesParameters, UpdateNodeParameters,
+    ImportMediaKind, ImportMediaParameters, ImportResourceParameters, ListNodesParameters,
+    MoveNodesToSpaceParameters, NodeChunksParameters, NodeParameters, NodeTextEdit,
+    SearchNodesParameters, UpdateNodeParameters,
 };
 pub(crate) use structure::{
     ArrangeNodesParameters, CreateGroupParameters, CreateSectionParameters,
@@ -166,6 +167,8 @@ schema!(update_node, UpdateNodeParameters);
 schema!(delete_nodes, DeleteNodesParameters);
 schema!(move_nodes_to_space, MoveNodesToSpaceParameters);
 schema!(capture_webpage, CaptureWebpageParameters);
+schema!(import_resource, ImportResourceParameters);
+schema!(import_media, ImportMediaParameters);
 schema!(create_section, CreateSectionParameters);
 schema!(update_section, UpdateSectionParameters);
 schema!(dissolve_section, DissolveSectionParameters);

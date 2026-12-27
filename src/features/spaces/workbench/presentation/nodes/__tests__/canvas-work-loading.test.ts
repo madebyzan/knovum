@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia, type Pinia } from "pinia";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
 
 import { i18n } from "../../../../../../foundation/i18n/instance";
@@ -138,5 +138,85 @@ describe("canvas work and loading presentation", () => {
     });
     expect(readyWrapper.find("footer").exists()).toBe(true);
     expect(readyWrapper.find("footer").text()).toContain("Interview Summary");
+  });
+
+  it("keeps the cancel button clickable on non-interactive processing nodes without marking article inert", async () => {
+    const tasks = useTaskStore();
+    const cancelSpy = vi.spyOn(tasks, "cancel").mockResolvedValue();
+    tasks.tasks = [
+      {
+        id: "task-render-1",
+        title: "Render video",
+        status: "running",
+        startedAt: Date.now(),
+        progress: 68,
+        statusMessage: "Rendering subtitles",
+        cancellable: true,
+        subject: { kind: "node", id: "file-1", label: "Clip" },
+      },
+    ];
+
+    const wrapper = mount(SpaceCanvasNodeContent, {
+      props: {
+        layout: {
+          nodeId: "file-1",
+          frame: { x: 0, y: 0, width: 320, height: 210, rotation: 0 },
+          sizingMode: "frame",
+          zIndex: 1,
+        },
+        node: fileNode({}),
+        previewPolicy: canvasPreviewPolicy(100, 1),
+        interactive: false,
+        persist: async () => {},
+        fitContentHeight: () => {},
+      },
+      global: {
+        plugins: [pinia, i18n],
+        provide: { [enrichmentProjectionKey as symbol]: shallowRef([]) },
+      },
+    });
+
+    expect(wrapper.find("article").attributes("inert")).toBeUndefined();
+    const cancelButton = wrapper.find('button[aria-label="Cancel"], button[aria-label="取消"]');
+    expect(cancelButton.exists()).toBe(true);
+    expect(cancelButton.classes()).toContain("pointer-events-auto");
+
+    await cancelButton.trigger("click");
+    expect(cancelSpy).toHaveBeenCalledWith("task-render-1");
+  });
+
+  it("hides card header on markdown and code nodes while content work is processing", () => {
+    const wrapper = mount(SpaceCanvasNodeContent, {
+      props: {
+        layout: {
+          nodeId: "md-1",
+          frame: { x: 0, y: 0, width: 320, height: 210, rotation: 0 },
+          sizingMode: "frame",
+          zIndex: 1,
+        },
+        node: {
+          id: "md-1",
+          type: "markdown",
+          initialPosition: { x: 0, y: 0 },
+          data: {
+            kind: "markdown",
+            title: "Translated Memo",
+            text: "",
+            derivationState: "pending",
+          },
+        },
+        previewPolicy: canvasPreviewPolicy(100, 1),
+        interactive: false,
+        persist: async () => {},
+        fitContentHeight: () => {},
+      },
+      global: {
+        plugins: [pinia, i18n],
+        provide: { [enrichmentProjectionKey as symbol]: shallowRef([]) },
+      },
+    });
+
+    expect(wrapper.find("header").exists()).toBe(false);
+    expect(wrapper.findComponent(SpaceCanvasProcessingState).exists()).toBe(true);
   });
 });

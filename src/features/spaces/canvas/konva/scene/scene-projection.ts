@@ -3,7 +3,7 @@ import { compact, sortBy } from "es-toolkit";
 import type { StrictOmit } from "../../../../../shared/contracts/strict-omit";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceRelation } from "../../../model/relations/relation";
-import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-dimensions";
+import { sectionDisplayBounds } from "../../../model/structure/section-dimensions";
 import type { WorldBounds } from "../../../model/structure/world-bounds";
 import { canvasNodeInteraction } from "../../core/canvas-node-interaction";
 import type { StructureScene } from "../../core/document/structure-scene";
@@ -60,17 +60,19 @@ export function projectCanvasScene({
     nodes: paintOrderedNodes,
     nodesById: sceneNodeById,
     sectionBackdrops:
-      structure?.sections.map(({ bounds, section, layout, temporarilyExpanded }) => ({
-        id: section.id,
-        appearance: layout.appearance,
-        bounds: {
-          x: bounds.left,
-          y: bounds.top,
-          width: bounds.right - bounds.left,
-          height:
-            layout.collapsed && !temporarilyExpanded ? SECTION_HEADER_HEIGHT : bounds.bottom - bounds.top,
-        },
-      })) ?? [],
+      structure?.sections.map(({ bounds, section, layout, temporarilyExpanded }) => {
+        const display = sectionDisplayBounds(bounds, layout.collapsed && !temporarilyExpanded);
+        return {
+          id: section.id,
+          appearance: layout.appearance,
+          bounds: {
+            x: display.left,
+            y: display.top,
+            width: display.right - display.left,
+            height: display.bottom - display.top,
+          },
+        };
+      }) ?? [],
     relations: sceneRelations,
     relationKeyByRelationId: new Map(
       sceneRelations.flatMap(({ key, relations: drawn }) => drawn.map(({ id }) => [id, key] as const)),
@@ -99,11 +101,7 @@ function structureRelationEndpoints(scene: StructureScene) {
     });
   for (const { bounds, section, layout, temporarilyExpanded } of scene.sections)
     endpointByStructureNodeId.set(section.id, {
-      frame: boundsFrame(
-        layout.collapsed && !temporarilyExpanded
-          ? { ...bounds, bottom: bounds.top + SECTION_HEADER_HEIGHT }
-          : bounds,
-      ),
+      frame: boundsFrame(sectionDisplayBounds(bounds, layout.collapsed && !temporarilyExpanded)),
       previewId: `structure:${section.id}`,
     });
   return endpointByStructureNodeId;

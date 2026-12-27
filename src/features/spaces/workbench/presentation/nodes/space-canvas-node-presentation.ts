@@ -14,7 +14,9 @@ import {
 import { compact } from "es-toolkit";
 import type { Component } from "vue";
 
+import { i18n } from "../../../../../foundation/i18n/instance";
 import { spaceNodePreviewSource } from "../../../assets/node-preview-source";
+import { systemKnowledgeObjectKind } from "../../../model/knowledge/object-types";
 import { mediaProviderDisplayName } from "../../../model/media/provider-display-name";
 import { describeSpaceNode } from "../../../model/nodes/node-description";
 import type { SpaceNodeKind, SpaceNodePayload } from "../../../model/nodes/node-payload";
@@ -118,8 +120,11 @@ function knowledgeSubtitle(data: SpaceNodePayload) {
   switch (data.kind) {
     case "credential":
       return data.credentialKind;
-    case "object":
+    case "object": {
+      const systemKind = systemKnowledgeObjectKind(data.objectTypeId);
+      if (systemKind) return i18n.global.t(`spaces.knowledgeObjectTypes.${systemKind}`);
       return data.objectTypeId;
+    }
     case "portal":
       return data.targetSceneId ? "Linked scene" : "Linked space";
     default:

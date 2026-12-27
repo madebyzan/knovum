@@ -1,7 +1,7 @@
 import { useThrottleFn } from "@vueuse/core";
 import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
-import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-dimensions";
+import { sectionDisplayBounds } from "../../../model/structure/section-dimensions";
 import type { CanvasPoint } from "../../core/contracts/canvas-editor-port";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 import type { CanvasCamera } from "../viewport/canvas-camera";
@@ -103,16 +103,18 @@ export function useSceneVisibility(options: SceneVisibilityOptions) {
     return createSceneVisibilityIndex(
       currentScene.nodes,
       currentScene.relations,
-      toValue(options.sections).map(({ section, bounds, layout, temporarilyExpanded }) => ({
-        key: section.id,
-        bounds: {
-          x: bounds.left,
-          y: bounds.top,
-          width: bounds.right - bounds.left,
-          height:
-            layout.collapsed && !temporarilyExpanded ? SECTION_HEADER_HEIGHT : bounds.bottom - bounds.top,
-        },
-      })),
+      toValue(options.sections).map(({ section, bounds, layout, temporarilyExpanded }) => {
+        const display = sectionDisplayBounds(bounds, layout.collapsed && !temporarilyExpanded);
+        return {
+          key: section.id,
+          bounds: {
+            x: display.left,
+            y: display.top,
+            width: display.right - display.left,
+            height: display.bottom - display.top,
+          },
+        };
+      }),
     );
   });
 

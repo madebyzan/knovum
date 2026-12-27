@@ -62,20 +62,20 @@ const currentThemeLabel = computed(
 <template>
   <div
     data-mind-map-overlay
-    class="pointer-events-auto absolute bottom-3 left-3 z-20 flex items-center gap-0.5 rounded-lg border border-stroke-default bg-surface-raised/95 p-1 shadow-control backdrop-blur-md"
+    class="pointer-events-auto absolute bottom-2.5 left-2.5 z-20 flex h-6.5 items-center gap-0.5 rounded-md border border-stroke-default bg-surface-overlay/95 px-0.5 shadow-panel backdrop-blur-md select-none"
   >
-    <UiDropdownMenu side="top" align="start" :side-offset="8" class="w-36">
+    <UiDropdownMenu side="top" align="start" :side-offset="6" class="w-36">
       <template #trigger>
         <button
           type="button"
           data-testid="mind-map-layout-toggle"
           :aria-label="t('spaces.mindMap.hud.layoutLabel')"
-          class="inline-flex h-6 items-center gap-1 rounded-md px-2 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          class="inline-flex h-5 items-center gap-1 rounded-sm px-1.5 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
         >
-          <Network v-if="layoutId === 'two-sided'" class="size-3.5 shrink-0" :stroke-width="1.6" />
-          <GitFork v-else class="size-3.5 shrink-0" :stroke-width="1.6" />
+          <Network v-if="layoutId === 'two-sided'" class="size-3 shrink-0" :stroke-width="1.55" />
+          <GitFork v-else class="size-3 shrink-0" :stroke-width="1.55" />
           <span>{{ currentLayoutLabel }}</span>
-          <ChevronDown class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+          <ChevronDown class="size-2.5 shrink-0 text-fg-tertiary" :stroke-width="1.55" />
         </button>
       </template>
       <UiDropdownMenuItem
@@ -88,17 +88,17 @@ const currentThemeLabel = computed(
       </UiDropdownMenuItem>
     </UiDropdownMenu>
 
-    <UiDropdownMenu side="top" align="start" :side-offset="8" class="w-36">
+    <UiDropdownMenu side="top" align="start" :side-offset="6" class="w-36">
       <template #trigger>
         <button
           type="button"
           data-testid="mind-map-theme-toggle"
           :aria-label="t('spaces.mindMap.hud.themeLabel')"
-          class="inline-flex h-6 items-center gap-1 rounded-md px-2 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          class="inline-flex h-5 items-center gap-1 rounded-sm px-1.5 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
         >
-          <Palette class="size-3.5 shrink-0" :stroke-width="1.6" />
+          <Palette class="size-3 shrink-0" :stroke-width="1.55" />
           <span>{{ currentThemeLabel }}</span>
-          <ChevronDown class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+          <ChevronDown class="size-2.5 shrink-0 text-fg-tertiary" :stroke-width="1.55" />
         </button>
       </template>
       <UiDropdownMenuItem v-for="item in themeOptions" :key="item.id" @select="emit('selectTheme', item.id)">
@@ -109,43 +109,47 @@ const currentThemeLabel = computed(
 
     <UiIconButton
       size="sm"
+      class="size-5 rounded-sm"
       data-testid="mind-map-depth-toggle"
       :label="hasFoldedNodes ? t('spaces.mindMap.hud.expandAll') : t('spaces.mindMap.hud.collapseOverview')"
       tooltip
       tooltip-side="top"
       @click="emit('toggleOverviewDepth')"
     >
-      <ChevronsUpDown v-if="hasFoldedNodes" class="size-3.5" :stroke-width="1.6" />
-      <ChevronsDownUp v-else class="size-3.5" :stroke-width="1.6" />
+      <ChevronsUpDown v-if="hasFoldedNodes" class="size-3" :stroke-width="1.55" />
+      <ChevronsDownUp v-else class="size-3" :stroke-width="1.55" />
     </UiIconButton>
 
-    <span aria-hidden="true" class="mx-0.5 h-3.5 w-px bg-stroke-divider" />
+    <span aria-hidden="true" class="mx-0.5 h-3 w-px bg-stroke-default" />
 
     <UiIconButton
       size="sm"
+      class="size-5 rounded-sm"
       :label="t('spaces.canvas.zoom.out')"
       :shortcut="SPACE_COMMAND_SHORTCUTS.zoomOut"
       tooltip
       tooltip-side="top"
       @click="emit('zoomOut')"
     >
-      <Minus class="size-3.5" :stroke-width="1.6" />
+      <Minus class="size-3" :stroke-width="1.55" />
     </UiIconButton>
-    <span class="min-w-10 text-center text-caption-sm font-medium text-fg-secondary tabular-nums">
+    <span class="min-w-8 text-center text-caption-sm font-medium text-fg-secondary tabular-nums">
       {{ zoomPercent }}%
     </span>
     <UiIconButton
       size="sm"
+      class="size-5 rounded-sm"
       :label="t('spaces.canvas.zoom.in')"
       :shortcut="SPACE_COMMAND_SHORTCUTS.zoomIn"
       tooltip
       tooltip-side="top"
       @click="emit('zoomIn')"
     >
-      <Plus class="size-3.5" :stroke-width="1.6" />
+      <Plus class="size-3" :stroke-width="1.55" />
     </UiIconButton>
     <UiIconButton
       size="sm"
+      class="size-5 rounded-sm"
       data-testid="mind-map-fit-view"
       :label="t('spaces.mindMap.hud.fitView')"
       :shortcut="SPACE_COMMAND_SHORTCUTS.zoomToFit"
@@ -153,20 +157,21 @@ const currentThemeLabel = computed(
       tooltip-side="top"
       @click="emit('fitView')"
     >
-      <Maximize2 class="size-3.5" :stroke-width="1.6" />
+      <Maximize2 class="size-3" :stroke-width="1.55" />
     </UiIconButton>
 
-    <span aria-hidden="true" class="mx-0.5 h-3.5 w-px bg-stroke-divider" />
+    <span aria-hidden="true" class="mx-0.5 h-3 w-px bg-stroke-default" />
 
     <UiIconButton
       size="sm"
+      class="size-5 rounded-sm"
       data-testid="mind-map-export-svg"
       :label="t('spaces.mindMap.hud.exportSvg')"
       tooltip
       tooltip-side="top"
       @click="emit('exportSvg')"
     >
-      <Download class="size-3.5" :stroke-width="1.6" />
+      <Download class="size-3" :stroke-width="1.55" />
     </UiIconButton>
   </div>
 </template>

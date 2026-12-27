@@ -86,7 +86,7 @@ async fn delegate_media(
         ..
     } = request;
     let workspace = prepare_workspace(paths)?;
-    let (sources, revisions) = prepare_read_only_sources(sources)?;
+    let (sources, revisions) = prepare_read_only_sources(&workspace.0, sources)?;
     let stage_dir = workspace.0.join("stage");
     let target_path = stage_dir.join(spec.name);
     let text = format!(

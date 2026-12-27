@@ -3,7 +3,7 @@ import type { HTMLAttributes } from "vue";
 
 import { cn } from "./cn";
 
-type BadgeVariant = "neutral" | "accent" | "danger" | "success";
+type BadgeVariant = "neutral" | "accent" | "danger" | "success" | "warning";
 type BadgeSize = "sm" | "md";
 
 const props = withDefaults(
@@ -23,6 +23,7 @@ const CLASSES_BY_VARIANT: Record<BadgeVariant, string> = {
   accent: "bg-surface-accent-subtle text-fg-accent",
   danger: "bg-surface-danger-subtle text-fg-danger",
   success: "bg-surface-success-subtle text-fg-success",
+  warning: "bg-surface-warning-subtle text-fg-warning",
 };
 </script>
 

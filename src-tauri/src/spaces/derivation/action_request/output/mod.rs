@@ -197,6 +197,33 @@ fn build_pending_output_content(
             data: video::build_subtitled_video_content(app, &title)?,
             lineage: "Subtitle video created from source video knowledge",
         },
+        "import-media" => {
+            let media_kind: crate::spaces::actions::catalog::parameters::ImportMediaKind =
+                match parameters.get("kind") {
+                    Some(value) => serde_json::from_value(value.clone())
+                        .map_err(crate::spaces::db::json_error)?,
+                    None => Default::default(),
+                };
+            let (node_kind, ext) = match media_kind {
+                crate::spaces::actions::catalog::parameters::ImportMediaKind::Video => {
+                    ("video", "mp4")
+                }
+                crate::spaces::actions::catalog::parameters::ImportMediaKind::Audio => {
+                    ("audio", "m4a")
+                }
+            };
+            PendingOutputContent {
+                kind: node_kind,
+                data: json!({
+                    "kind": node_kind,
+                    "title": title,
+                    "fileName": format!("{title}.{ext}"),
+                    "assetPath": super::super::output_paths::reserve(app, "imported", ext)?,
+                    "processingState": "processing"
+                }),
+                lineage: "Media acquired from streaming URL",
+            }
+        }
         _ => return Ok(None),
     };
     Ok(Some(output))
@@ -226,17 +253,40 @@ fn generated_image_content(app: &AppHandle, title: &str) -> Result<Value, AppErr
 }
 
 fn title(parameters: &Value, inputs: &ResolvedInputs) -> Result<String, AppError> {
-    parameters
+    if let Some(explicit) = parameters
         .get("title")
         .and_then(Value::as_str)
-        .or_else(|| {
-            inputs
-                .nodes
-                .first()
-                .and_then(|node| node.data.get("title"))
-                .and_then(Value::as_str)
-        })
-        .filter(|title| !title.trim().is_empty())
-        .map(str::to_owned)
-        .ok_or_else(|| AppError::action_input_invalid("output title is required"))
+        .map(str::trim)
+        .filter(|title| !title.is_empty())
+    {
+        return Ok(explicit.to_owned());
+    }
+    if let Some(from_input) = inputs
+        .nodes
+        .first()
+        .and_then(|node| node.data.get("title"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|title| !title.is_empty())
+    {
+        return Ok(from_input.to_owned());
+    }
+    if let Some(url_str) = parameters
+        .get("url")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+    {
+        let label = reqwest::Url::parse(url_str)
+            .ok()
+            .and_then(|parsed| {
+                parsed
+                    .host_str()
+                    .map(|host| host.trim_start_matches("www.").to_owned())
+            })
+            .filter(|host| !host.is_empty())
+            .unwrap_or_else(|| "media".to_owned());
+        return Ok(format!("Imported {label}"));
+    }
+    Err(AppError::action_input_invalid("output title is required"))
 }

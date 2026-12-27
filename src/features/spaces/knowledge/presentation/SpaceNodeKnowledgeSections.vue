@@ -23,7 +23,7 @@ const tagCount = computed(() => props.node.data.tags?.length ?? 0);
 </script>
 
 <template>
-  <SpaceSourceUpdates :key="node.id" :node-id="node.id" />
+  <SpaceSourceUpdates v-if="node.data.kind !== 'object'" :key="node.id" :node-id="node.id" />
 
   <SpaceProvenanceSources
     v-if="node.data.kind !== 'object'"
@@ -34,6 +34,7 @@ const tagCount = computed(() => props.node.data.tags?.length ?? 0);
   />
 
   <SpaceInspectorSection
+    v-if="node.data.kind !== 'object'"
     :title="$t('spaces.knowledge.relations.title')"
     :icon="Layers"
     :count="relationCount"

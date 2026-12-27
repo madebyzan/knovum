@@ -12,6 +12,7 @@ import { i18n } from "../../../../foundation/i18n/instance";
 import type { ProjectedSection } from "../../canvas/core/document/structure-scene";
 import type { CanvasPalette } from "../../canvas/host/use-canvas-palette";
 import CanvasSectionChrome from "../../canvas/konva/rendering/CanvasSectionChrome.vue";
+import CanvasSectionCollapsedDeck from "../../canvas/konva/rendering/CanvasSectionCollapsedDeck.vue";
 import CanvasSectionResizeHandles from "../../canvas/konva/rendering/CanvasSectionResizeHandles.vue";
 
 type KonvaPointerHandlers = {
@@ -30,6 +31,7 @@ const section: ProjectedSection = {
   },
   bounds: { left: 0, top: 0, right: 400, bottom: 300 },
   contentCount: 1,
+  previewNodes: [],
   locked: false,
   temporarilyExpanded: false,
 };
@@ -84,6 +86,32 @@ describe("Section chrome interaction", () => {
     expect(rects.findIndex((rect) => rect.fill === palette.panel)).toBeLessThan(
       rects.findIndex((rect) => rect.stroke),
     );
+    wrapper.unmount();
+  });
+
+  it("renders a compact fanned dossier deck for collapsed sections", () => {
+    const collapsedSection: ProjectedSection = {
+      ...section,
+      contentCount: 8,
+      previewNodes: [],
+      layout: { ...section.layout, collapsed: true },
+    };
+    const wrapper = shallowMount(CanvasSectionChrome, {
+      props: {
+        interactive: true,
+        section: collapsedSection,
+        opacity: 1,
+        selected: false,
+        dropAction: undefined,
+        zoom: 1,
+        palette,
+      },
+      global: { plugins: [i18n], renderStubDefaultSlot: true },
+    });
+    const deck = wrapper.findComponent(CanvasSectionCollapsedDeck);
+    expect(deck.exists()).toBe(true);
+    expect(deck.props("width")).toBe(304);
+    expect(deck.props("height")).toBe(124);
     wrapper.unmount();
   });
 

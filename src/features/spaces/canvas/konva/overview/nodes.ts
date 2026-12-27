@@ -81,9 +81,9 @@ function drawOverviewImage(group: Konva.Group, options: CanvasOverviewNodeOption
   const { frame } = sceneNode.layout;
   const { kind } = sceneNode.node.data;
   const imageHeight = previewImageHeight(kind, frame.height);
-  // Mirror DOM card image fitting (`contain` for image/video/file, `cover` for website hero) so
-  // zooming across the 125% Konva-to-DOM threshold produces no crop jump.
-  const fit = kind === "website" ? "cover" : "contain";
+  // Mirror DOM card image fitting (`cover` for proportional video & website hero, `contain` for
+  // image/file) so Konva <-> DOM transitions produce zero shrink or crop jump.
+  const fit = kind === "website" || kind === "video" ? "cover" : "contain";
   drawClippedPreviewImage(group, {
     width: frame.width,
     cardHeight: frame.height,
@@ -107,7 +107,7 @@ function drawOverviewBody(
   const { data } = sceneNode.node;
 
   if (data.kind === "video") {
-    if (!imageHeight) drawVideoPlayBadge(group, frame.width, frame.height, palette);
+    drawVideoPlayBadge(group, frame.width, frame.height, palette);
     return;
   }
   if (data.kind === "image") return;

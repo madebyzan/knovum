@@ -116,14 +116,18 @@ pub(crate) struct DissolveGroupParameters {
 #[derive(Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct ArrangeNodesParameters {
-    /// Two or more sibling domain node IDs to arrange. Mutually exclusive with `sectionId`.
+    /// Two or more sibling domain node IDs to arrange (in caller order). Mutually exclusive with `sectionId` and `sectionIds`.
     #[serde(default)]
     #[schemars(length(min = 2, max = 64))]
     pub(crate) node_ids: Option<Vec<String>>,
-    /// Section ID whose direct children should be arranged (and frame auto-fitted). Mutually exclusive with `nodeIds`.
+    /// Section ID whose direct children should be arranged (and frame auto-fitted). Mutually exclusive with `nodeIds` and `sectionIds`.
     #[serde(default)]
     #[schemars(length(min = 1, max = 128))]
     pub(crate) section_id: Option<String>,
+    /// Two or more sibling Section IDs to arrange on the root canvas in exact caller order (e.g. `mode: "row"` to place Sections left-to-right without overlap). Mutually exclusive with `nodeIds` and `sectionId`.
+    #[serde(default)]
+    #[schemars(length(min = 2, max = 64))]
+    pub(crate) section_ids: Option<Vec<String>>,
     /// Layout mode (`grid`, `row`, or `column`).
     pub(crate) mode: ArrangeLayoutMode,
     /// Optional spacing gap in canvas units (defaults to `48` on root canvas or `32` inside a Section).

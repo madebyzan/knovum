@@ -5,8 +5,8 @@ use tauri::{ipc::Channel, AppHandle};
 
 pub(crate) use super::contracts::ExecutionAuthority;
 use super::{
-    document_rendering, document_translation, grounded_document, subtitled_video, video_generation,
-    visualization,
+    document_rendering, document_translation, grounded_document, media_import, subtitled_video,
+    video_generation, visualization,
 };
 use crate::foundation::app_error::AppError;
 
@@ -15,6 +15,7 @@ enum Handler {
     Text,
     DocumentRender,
     DocumentTranslation,
+    MediaImport,
     Image,
     Video,
     Subtitles,
@@ -31,6 +32,7 @@ fn handler(action_id: &str) -> Option<Handler> {
         "generate-document" => Some(Handler::Text),
         "render-document" => Some(Handler::DocumentRender),
         "translate-document" => Some(Handler::DocumentTranslation),
+        "import-media" => Some(Handler::MediaImport),
         "generate-image" => Some(Handler::Image),
         "generate-video" => Some(Handler::Video),
         "add-video-subtitles" => Some(Handler::Subtitles),
@@ -57,6 +59,11 @@ pub(crate) async fn execute(
     let prepared =
         super::action_request::prepare(app, action_id, space_id, parameters, inputs, &authority)
             .await?;
+    let _ = tauri::Emitter::emit(
+        app,
+        crate::foundation::tauri_events::SPACES_EXTERNAL_CHANGED,
+        space_id,
+    );
     let request = request_value(
         action_id,
         &authority.run_id,
@@ -66,7 +73,7 @@ pub(crate) async fn execute(
     )?;
     let _activity = crate::spaces::runs::live_activity::track(&authority.run_id);
     let stages = || crate::spaces::runs::live_activity::stage_channel(authority.run_id.clone());
-    match handler(action_id) {
+    let outcome = match handler(action_id) {
         Some(Handler::ImageTransform) => Ok(serialize(
             super::image_operations::derive_for_action(
                 app.clone(),
@@ -99,6 +106,16 @@ pub(crate) async fn execute(
         )?),
         Some(Handler::DocumentTranslation) => Ok(serialize(
             document_translation::translate_for_action(
+                authority.clone(),
+                app.clone(),
+                decode(request)?,
+                stages(),
+                cancellation,
+            )
+            .await?,
+        )?),
+        Some(Handler::MediaImport) => Ok(serialize(
+            media_import::import_for_action(
                 authority.clone(),
                 app.clone(),
                 decode(request)?,
@@ -149,7 +166,13 @@ pub(crate) async fn execute(
             crate::foundation::app_error::AppErrorCode::OperationFailed,
             format!("Durable Action {action_id} has no registered handler"),
         )),
-    }
+    };
+    let _ = tauri::Emitter::emit(
+        app,
+        crate::foundation::tauri_events::SPACES_EXTERNAL_CHANGED,
+        space_id,
+    );
+    outcome
 }
 
 fn request_value(
@@ -173,7 +196,12 @@ fn request_value(
         .as_object()
         .ok_or_else(|| AppError::action_input_invalid("parameters must be an object"))?;
     for (key, value) in values {
-        if key != "title" || matches!(action_id, "render-document" | "translate-document") {
+        if key != "title"
+            || matches!(
+                action_id,
+                "render-document" | "translate-document" | "import-media"
+            )
+        {
             request.insert(key.clone(), value.clone());
         }
     }

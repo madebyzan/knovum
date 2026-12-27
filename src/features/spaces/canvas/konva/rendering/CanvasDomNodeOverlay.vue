@@ -22,35 +22,43 @@ const effectiveLayout = computed(
   () => props.layoutPreviewByNodeId.get(props.sceneNode.node.id) ?? props.sceneNode.layout,
 );
 const effectiveFrame = computed(() => effectiveLayout.value.frame);
-const style = computed(() => {
-  const { x, y, width, height, rotation } = effectiveFrame.value;
-  const translate = `translate(${x}px, ${y}px)`;
+const outerStyle = computed(() => {
+  const { x, y, width, height } = effectiveFrame.value;
   return {
+    zIndex: props.sceneNode.paintOrder,
+    left: `${x}px`,
+    top: `${y}px`,
     width: `${width}px`,
     height: `${height}px`,
+  };
+});
+const innerStyle = computed(() => {
+  const { rotation } = effectiveFrame.value;
+  return {
     opacity: props.opacity,
-    transform: rotation === 0 ? translate : `${translate} rotate(${rotation}deg)`,
-    transformOrigin: "top left",
+    ...(rotation === 0 ? {} : { transform: `rotate(${rotation}deg)`, transformOrigin: "top left" }),
   };
 });
 </script>
 
 <template>
   <!--
-    Outer wrapper owns only stacking order + imperative GPU drag `translate3d(dx, dy, 0)` written by
-    `CanvasDomOverlay`. Keeping it separate from the inner card's Vue-bound `:style` guarantees Vue's
-    `patchStyle` can never overwrite an active drag transform if opacity, selection, or badges change.
+    Outer wrapper owns real world geometry (`left`/`top`/`width`/`height`) + stacking order, leaving
+    `transform` and `will-change` exclusively to `CanvasDomOverlay`'s imperative GPU drag channel.
+    Keeping concrete layout dimensions on the unmounted root (and avoiding a nested `translate()`
+    RenderLayer on unrotated cards) ensures macOS WKWebView invalidates the card's exact visual
+    bounds on unmount (Section collapse, delete, or culling) with zero stale tile ghosts.
   -->
   <div
-    class="pointer-events-none absolute top-0 left-0 overflow-visible"
+    class="pointer-events-none absolute overflow-visible"
     :data-canvas-drag-node-id="sceneNode.node.id"
-    :style="{ zIndex: sceneNode.paintOrder }"
+    :style="outerStyle"
   >
     <div
-      class="pointer-events-none absolute top-0 left-0 overflow-visible transition-opacity duration-200 ease-standard [contain:layout_style] motion-reduce:transition-none"
+      class="pointer-events-none relative size-full overflow-visible transition-opacity duration-200 ease-standard [contain:style] motion-reduce:transition-none"
       :data-canvas-node-id="sceneNode.node.id"
       :data-focus-dimmed="opacity < 1 ? '' : undefined"
-      :style="style"
+      :style="innerStyle"
     >
       <slot
         :layout="effectiveLayout"

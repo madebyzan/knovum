@@ -4,7 +4,7 @@ import type { StrictOmit } from "../../../../../shared/contracts/strict-omit";
 import { canonicalRelationEndpoints, type SpaceRelation } from "../../../model/relations/relation";
 import type { CanvasNodeLayoutV1, CanvasRelationColor } from "../../core/schema/document";
 import type { CanvasSceneRelation } from "./canvas-scene";
-import { isLineageRelation } from "./relation-lineage";
+import { isOnDemandRelation } from "./relation-lineage";
 import { relationGeometry } from "./relation-path";
 
 /** Where a relation attaches: the frame drawn for a visible structure node. */
@@ -51,7 +51,7 @@ export function projectSceneRelations(
         key: `relation:${bundle.id}`,
         kind: "relation",
         label: bundle.kind,
-        lineage: isLineageRelation(bundle),
+        lineage: bundle.relations.every(isOnDemandRelation),
         relations: bundle.relations,
         color: bundleColor(bundle, colorByRelationId),
         bounds: geometry.bounds,

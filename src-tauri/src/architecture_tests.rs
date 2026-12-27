@@ -1818,7 +1818,6 @@ fn space_actions_and_mcp_tools_enforce_naming_casing_schema_and_one_canonical_wa
         client_id: "arch-check".into(),
         client_name: "ArchCheck".into(),
         access_level: ExternalMcpAccessLevel::ReadWrite,
-        allow_delete: true,
         allowed_space_ids: None,
     };
 

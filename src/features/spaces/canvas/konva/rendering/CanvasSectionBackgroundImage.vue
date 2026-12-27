@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import { Rect as KonvaRect } from "vue-konva/core";
 
 import { versionedMediaSource } from "../../../../../foundation/media/media-element-source";
-import { SECTION_HEADER_HEIGHT } from "../../../model/structure/section-dimensions";
+import { sectionDisplayBounds } from "../../../model/structure/section-dimensions";
 import type { ProjectedSection } from "../../core/document/structure-scene";
 
 const props = defineProps<{
@@ -40,11 +40,13 @@ const config = computed(() => {
   const { width, height } = props.section.layout.size;
   const style = props.section.layout.appearance?.backgroundStyle ?? "cover";
   const collapsed = props.section.layout.collapsed && !props.section.temporarilyExpanded;
+  if (collapsed) return undefined;
+  const display = sectionDisplayBounds(props.section.bounds, false);
   return {
-    x: props.section.bounds.left,
-    y: props.section.bounds.top,
-    width,
-    height: collapsed ? SECTION_HEADER_HEIGHT : height,
+    x: display.left,
+    y: display.top,
+    width: display.right - display.left,
+    height: display.bottom - display.top,
     ...buildPatternFill(source, style, width, height),
     opacity: 0.26,
     cornerRadius: 12,

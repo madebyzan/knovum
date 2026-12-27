@@ -35,7 +35,7 @@
     "capture": "读取与采集",
     "captureDescription": "可读取知识并向授权空间追加采集内容（网页、摘录、笔记、代码、图片）。",
     "readWrite": "读写与图谱",
-    "readWriteDescription": "支持知识读取、采集、编辑节点及提交结构化知识图谱变更。"
+    "readWriteDescription": "支持完整知识读取、采集、编辑、整理排版、可撤销删除节点及提交结构化知识图谱变更。"
   },
   "scope": {
     "label": "授权空间范围",

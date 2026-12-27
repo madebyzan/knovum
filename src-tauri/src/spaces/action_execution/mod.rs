@@ -129,6 +129,17 @@ pub(crate) async fn prepare_pre_transaction(
                 search_vector: None,
             })
         }
+        "import-resource" => {
+            let prepared_capture =
+                crate::spaces::action_execution::node_actions::import_resource::prepare_asset(
+                    app, parameters,
+                )
+                .await?;
+            Ok(PreTransactionResources {
+                prepared_capture: Some(prepared_capture),
+                search_vector: None,
+            })
+        }
         "search-nodes" => {
             let vector = match parameters
                 .get("query")

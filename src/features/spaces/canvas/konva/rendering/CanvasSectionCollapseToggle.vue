@@ -5,7 +5,9 @@ import { Group as KonvaGroup, Line as KonvaLine, Rect as KonvaRect } from "vue-k
 
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 
-defineProps<{ x: number; collapsed: boolean; palette: CanvasPalette }>();
+withDefaults(defineProps<{ x: number; y?: number; collapsed: boolean; palette: CanvasPalette }>(), {
+  y: 9,
+});
 const emit = defineEmits<{ toggle: [] }>();
 const hovered = shallowRef(false);
 </script>
@@ -14,7 +16,7 @@ const hovered = shallowRef(false);
   <KonvaGroup
     :config="{
       x,
-      y: 9,
+      y,
       onPointerdown: (event: Konva.KonvaEventObject<PointerEvent>) => {
         event.cancelBubble = true;
       },
@@ -27,9 +29,9 @@ const hovered = shallowRef(false);
       :config="{
         width: 22,
         height: 22,
-        fill: hovered ? palette.border : 'rgba(0,0,0,0.001)',
+        fill: hovered || collapsed ? palette.border : 'rgba(0,0,0,0.001)',
         cornerRadius: 6,
-        opacity: hovered ? 0.6 : 1,
+        opacity: hovered ? 0.65 : collapsed ? 0.28 : 1,
       }"
     />
     <KonvaLine

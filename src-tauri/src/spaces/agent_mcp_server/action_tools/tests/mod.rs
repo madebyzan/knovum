@@ -12,14 +12,12 @@ use knovum_ai::contracts::RoutingPurpose;
 
 fn external_policy(
     access_level: ExternalMcpAccessLevel,
-    allow_delete: bool,
     allowed_space_ids: Option<BTreeSet<String>>,
 ) -> ExternalMcpPolicy {
     ExternalMcpPolicy {
         client_id: "client-1".into(),
         client_name: "Test Client".into(),
         access_level,
-        allow_delete,
         allowed_space_ids,
     }
 }
@@ -136,13 +134,11 @@ fn external_mcp_surface_projects_declaratively_from_action_metadata_and_policy()
         image: true,
         video: true,
     };
-    let read_only = external_policy(ExternalMcpAccessLevel::ReadOnly, false, None);
-    let capture = external_policy(ExternalMcpAccessLevel::Capture, false, None);
-    let read_write_no_del = external_policy(ExternalMcpAccessLevel::ReadWrite, false, None);
-    let read_write_del = external_policy(ExternalMcpAccessLevel::ReadWrite, true, None);
+    let read_only = external_policy(ExternalMcpAccessLevel::ReadOnly, None);
+    let capture = external_policy(ExternalMcpAccessLevel::Capture, None);
+    let read_write = external_policy(ExternalMcpAccessLevel::ReadWrite, None);
     let single_space_rw = external_policy(
         ExternalMcpAccessLevel::ReadWrite,
-        true,
         Some(BTreeSet::from(["space-a".into()])),
     );
 
@@ -162,6 +158,7 @@ fn external_mcp_surface_projects_declaratively_from_action_metadata_and_policy()
     for blocked in [
         "create-node",
         "capture-webpage",
+        "import-resource",
         "update-node",
         "create-section",
         "delete-nodes",
@@ -184,11 +181,16 @@ fn external_mcp_surface_projects_declaratively_from_action_metadata_and_policy()
         require_on_demand_action("capture-webpage", AgentSurface::ExternalMcp(&capture), both)
             .is_ok()
     );
+    assert!(
+        require_on_demand_action("import-resource", AgentSurface::ExternalMcp(&capture), both)
+            .is_ok()
+    );
     for blocked in [
         "update-node",
         "delete-nodes",
         "create-section",
         "render-document",
+        "import-media",
         "commit-knowledge-changes",
     ] {
         assert!(
@@ -200,11 +202,13 @@ fn external_mcp_surface_projects_declaratively_from_action_metadata_and_policy()
         );
     }
 
-    // ReadWrite (allow_delete=false): CRUD, structure, cross-space move, knowledge, durable allowed; delete-nodes gated.
+    // ReadWrite: full Space CRUD (including undoable soft-delete), structure, cross-space move, knowledge, and durable actions allowed.
     for allowed in [
         "create-node",
         "update-node",
+        "delete-nodes",
         "capture-webpage",
+        "import-resource",
         "move-nodes-to-space",
         "create-section",
         "move-nodes-to-section",
@@ -212,31 +216,15 @@ fn external_mcp_surface_projects_declaratively_from_action_metadata_and_policy()
         "review-provenance",
         "commit-knowledge-changes",
         "render-document",
+        "import-media",
         "generate-image",
         "generate-video",
     ] {
         assert!(
-            require_on_demand_action(allowed, AgentSurface::ExternalMcp(&read_write_no_del), both)
-                .is_ok(),
+            require_on_demand_action(allowed, AgentSurface::ExternalMcp(&read_write), both).is_ok(),
             "ReadWrite should allow {allowed}"
         );
     }
-    assert!(require_on_demand_action(
-        "delete-nodes",
-        AgentSurface::ExternalMcp(&read_write_no_del),
-        both
-    )
-    .err()
-    .unwrap()
-    .starts_with("permission-denied:"));
-
-    // ReadWrite (allow_delete=true): delete-nodes unlocked.
-    assert!(require_on_demand_action(
-        "delete-nodes",
-        AgentSurface::ExternalMcp(&read_write_del),
-        both
-    )
-    .is_ok());
 
     // Single-space policy automatically hides CrossSpace actions like move-nodes-to-space.
     assert!(require_on_demand_action(

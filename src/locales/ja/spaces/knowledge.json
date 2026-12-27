@@ -144,7 +144,17 @@
     "options": "Enum オプション (カンマ区切り)",
     "required": "必須",
     "invalid": "各フィールドには名前と一意の識別子が必要です。",
-    "remove": "フィールドの削除"
+    "remove": "フィールドの削除",
+    "systemLabels": {
+      "statement": "主張",
+      "definition": "定義",
+      "decision": "決定事項",
+      "owner": "担当者",
+      "observation": "根拠・観察",
+      "hypothesis": "仮説",
+      "result": "結果",
+      "question": "問い"
+    }
   },
   "status": {
     "label": "ナレッジ ステータス",

@@ -20,8 +20,8 @@ export interface CanvasNodeInteraction {
 }
 
 const NON_CONNECTABLE_KINDS = new Set<SpaceNodeKind>(["credential", "portal"]);
-const ACTIVATE_TO_INTERACT_KINDS = new Set<SpaceNodeKind>(["code", "note", "text", "website"]);
-const SELECT_TO_INTERACT_KINDS = new Set<SpaceNodeKind>(["audio", "credential", "video"]);
+const ACTIVATE_TO_INTERACT_KINDS = new Set<SpaceNodeKind>(["code", "note", "text", "video", "website"]);
+const SELECT_TO_INTERACT_KINDS = new Set<SpaceNodeKind>(["audio", "credential"]);
 
 export function isCanvasNodeConnectable(node: SpaceCanvasNode) {
   return !NON_CONNECTABLE_KINDS.has(node.data.kind);

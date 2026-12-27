@@ -4,16 +4,27 @@ import { isString } from "es-toolkit";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import { systemKnowledgeObjectKind } from "../../model/knowledge/object-types";
+import { knowledgeObjectIcon } from "../../canvas/host/presentation/node-icon";
+import {
+  extractKnowledgeObjectContent,
+  knowledgeObjectAccent,
+  knowledgeObjectStatusDotClass,
+  knowledgeObjectTypeLabel,
+  localizedKnowledgeFieldLabel,
+} from "../../model/knowledge/object-presentation";
 import type { SpaceKnowledgeObjectPayload } from "../../model/nodes/node-payload";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";
 import { useSpaceObjectTypesQuery } from "../../session/knowledge/queries/use-space-object-types-query";
 import { useSpaceStore } from "../../session/space-store";
 
 const props = withDefaults(
-  defineProps<{ data: SpaceKnowledgeObjectPayload; editable?: boolean; editDisabled?: boolean }>(),
+  defineProps<{
+    data: SpaceKnowledgeObjectPayload;
+    title?: string;
+    editable?: boolean;
+    editDisabled?: boolean;
+  }>(),
   {
     editable: true,
   },
@@ -23,28 +34,71 @@ const { t } = useI18n();
 const store = useSpaceStore();
 const typesQuery = useSpaceObjectTypesQuery(() => store.activeSpaceId);
 const objectType = computed(() => typesQuery.data.value?.find((type) => type.id === props.data.objectTypeId));
-const typeLabel = computed(() => {
-  const key = systemKnowledgeObjectKind(props.data.objectTypeId);
-  return key
-    ? t(`spaces.knowledgeObjectTypes.${key}`)
-    : (objectType.value?.name ?? t("spaces.knowledge.objects.custom"));
-});
-const fields = computed(() =>
-  (objectType.value?.fields ?? []).flatMap((field) => {
-    const raw = props.data.properties[field.key];
-    if (!["string", "number", "boolean"].includes(typeof raw) || raw === props.data.summary) return [];
-    let displayValue = String(raw);
-    let targetNodeId: string | undefined;
-    if (field.kind === "node-ref" && isString(raw)) {
-      const targetNode = store.nodes.find((n) => n.id === raw);
-      if (targetNode) {
-        displayValue = targetNode.data.title;
-        targetNodeId = targetNode.id;
-      }
-    }
-    return [{ key: field.key, label: field.label, value: displayValue, targetNodeId }];
-  }),
+const accent = computed(() => knowledgeObjectAccent(props.data.objectTypeId));
+const icon = computed(() => knowledgeObjectIcon(props.data.objectTypeId));
+const typeLabel = computed(() =>
+  knowledgeObjectTypeLabel(props.data.objectTypeId, t, objectType.value?.name),
 );
+const statusDotClass = computed(() => knowledgeObjectStatusDotClass(props.data.status));
+const content = computed(() => extractKnowledgeObjectContent(props.data));
+
+const primaryLabel = computed(() => {
+  const key = content.value.primaryFieldKey;
+  if (!key) return t("spaces.knowledge.summary");
+  const schemaField = objectType.value?.fields.find((field) => field.key === key);
+  return localizedKnowledgeFieldLabel(schemaField ?? { key, label: key }, props.data.objectTypeId, t);
+});
+
+interface SecondaryFieldRow {
+  key: string;
+  label: string;
+  value: string;
+  targetNodeId?: string;
+}
+
+function buildSchemaFieldRow(
+  field: { key: string; label: string; kind: string },
+  primaryText: string,
+  secondarySummary: string | undefined,
+): SecondaryFieldRow | undefined {
+  const raw = props.data.properties[field.key];
+  if (!["string", "number", "boolean"].includes(typeof raw)) return undefined;
+  const textValue = String(raw).trim();
+  if (!textValue || textValue === primaryText || textValue === secondarySummary) return undefined;
+  const targetNode =
+    field.kind === "node-ref" && isString(raw) ? store.nodes.find((n) => n.id === raw) : undefined;
+  return {
+    key: field.key,
+    label: localizedKnowledgeFieldLabel(field, props.data.objectTypeId, t),
+    value: targetNode ? targetNode.data.title : textValue,
+    ...(targetNode ? { targetNodeId: targetNode.id } : {}),
+  };
+}
+
+const secondaryFields = computed(() => {
+  const { primaryFieldKey, primaryText, secondarySummary, extraProperties } = content.value;
+  const handled = new Set<string>();
+  const rows: SecondaryFieldRow[] = [];
+
+  for (const field of objectType.value?.fields ?? []) {
+    if (field.key === primaryFieldKey) continue;
+    const row = buildSchemaFieldRow(field, primaryText, secondarySummary);
+    if (!row) continue;
+    handled.add(field.key);
+    rows.push(row);
+  }
+
+  for (const extra of extraProperties) {
+    if (handled.has(extra.key)) continue;
+    rows.push({
+      key: extra.key,
+      label: localizedKnowledgeFieldLabel({ key: extra.key, label: extra.key }, props.data.objectTypeId, t),
+      value: extra.value,
+    });
+  }
+
+  return rows;
+});
 
 function reveal(nodeId: string) {
   revealSpaceNode(nodeId);
@@ -52,12 +106,23 @@ function reveal(nodeId: string) {
 </script>
 
 <template>
-  <div class="space-y-3">
-    <div class="flex items-center gap-2">
-      <UiBadge size="sm">{{ typeLabel }}</UiBadge>
-      <UiBadge size="sm" variant="accent">
-        {{ t(`spaces.knowledge.status.labels.${data.status}`) }}
-      </UiBadge>
+  <div class="space-y-4">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center gap-1.5 text-caption font-medium text-fg-secondary select-none">
+        <component
+          :is="icon"
+          class="size-3.5 shrink-0"
+          :class="accent.iconClass"
+          :stroke-width="1.75"
+          aria-hidden="true"
+        />
+        <span>{{ typeLabel }}</span>
+      </span>
+      <span aria-hidden="true" class="text-caption text-fg-tertiary/45">·</span>
+      <span class="inline-flex items-center gap-1.5 text-caption text-fg-tertiary select-none">
+        <span class="size-1.5 shrink-0 rounded-full" :class="statusDotClass" aria-hidden="true" />
+        <span>{{ t(`spaces.knowledge.status.labels.${data.status}`) }}</span>
+      </span>
       <UiButton
         v-if="editable"
         size="sm"
@@ -70,23 +135,46 @@ function reveal(nodeId: string) {
       </UiButton>
     </div>
 
-    <section v-if="data.summary">
-      <h4 class="text-caption font-medium text-fg-tertiary">
-        {{ t("spaces.knowledge.summary") }}
+    <h1
+      v-if="title?.trim()"
+      class="text-title leading-snug font-semibold tracking-title wrap-break-word text-fg-primary"
+    >
+      {{ title.trim() }}
+    </h1>
+
+    <section
+      v-if="content.primaryText"
+      class="rounded-lg border border-l-2 border-stroke-default bg-surface-muted px-4 py-3.5"
+      :class="accent.borderAccentClass"
+    >
+      <h4 class="text-caption-sm font-medium text-fg-tertiary">
+        {{ primaryLabel }}
       </h4>
-      <p class="mt-1 text-body leading-relaxed whitespace-pre-wrap text-fg-secondary">
-        {{ data.summary }}
+      <p class="mt-1.5 text-body-lg leading-relaxed whitespace-pre-wrap text-fg-primary">
+        {{ content.primaryText }}
       </p>
     </section>
 
-    <dl v-if="fields.length" class="space-y-1.5">
+    <section v-if="content.secondarySummary">
+      <h4 class="text-caption-sm font-medium text-fg-tertiary">
+        {{ t("spaces.knowledge.summary") }}
+      </h4>
+      <p class="mt-1 text-caption leading-relaxed whitespace-pre-wrap text-fg-secondary">
+        {{ content.secondarySummary }}
+      </p>
+    </section>
+
+    <dl
+      v-if="secondaryFields.length"
+      class="divide-y divide-stroke-divider rounded-lg border border-stroke-divider"
+    >
       <div
-        v-for="field in fields"
+        v-for="field in secondaryFields"
         :key="field.key"
-        class="grid grid-cols-[5.25rem_minmax(0,1fr)] items-baseline gap-x-3"
+        class="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-3 px-3 py-2"
       >
         <dt class="truncate text-caption text-fg-tertiary">{{ field.label }}</dt>
-        <dd class="min-w-0 text-caption text-fg-secondary">
+        <dd class="min-w-0 text-caption text-fg-primary">
           <button
             v-if="field.targetNodeId"
             type="button"

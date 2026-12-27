@@ -35,7 +35,7 @@
     "capture": "읽기 및 수집",
     "captureDescription": "지식을 읽고 새 수집 항목(웹페이지, 발췌, 노트, 코드, 이미지)을 추가합니다.",
     "readWrite": "읽기 및 쓰기",
-    "readWriteDescription": "전체 지식 읽기, 수집, 노드 편집 및 구조화된 지식 그래프 커밋을 허용합니다."
+    "readWriteDescription": "전체 지식 읽기, 수집, 편집, 정리, 실행 취소 가능한 노드 삭제 및 구조화된 지식 그래프 커밋을 허용합니다."
   },
   "scope": {
     "label": "허용된 스페이스",

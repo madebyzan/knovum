@@ -62,7 +62,9 @@ describe("UiMarkdown streaming", () => {
     expect(wrapper.get("strong").text()).toBe("paragraph");
     expect(wrapper.get("td").text()).toBe("1");
     // Blocks are the root's own children, where the content stylesheet spaces them.
-    expect([...wrapper.element.children].map((child) => child.tagName)).toEqual(["H1", "P", "TABLE"]);
+    expect([...wrapper.element.children].map((child) => child.tagName)).toEqual(["H1", "P", "DIV"]);
+    expect(wrapper.element.children[2]?.classList.contains("ui-table-scroll")).toBe(true);
+    expect(wrapper.element.children[2]?.firstElementChild?.tagName).toBe("TABLE");
   });
 
   it("repaints from scratch when the content is replaced rather than extended", async () => {

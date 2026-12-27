@@ -9,7 +9,7 @@ import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 export interface SpaceCapabilityComponents {
   readonly DerivedInspection?: Component;
   readonly ExportMenu?: Component;
-  readonly KnowledgeObjectInspection?: Component;
+  readonly KnowledgeObjectReadingSurface?: Component;
   readonly MediaKnowledge?: Component;
   readonly NodeKnowledgeSections?: Component;
   readonly NodeTranscriptionAction?: Component;
