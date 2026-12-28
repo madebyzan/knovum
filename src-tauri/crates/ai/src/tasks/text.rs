@@ -75,3 +75,77 @@ pub struct NarrationPreparationCommandRequest {
     pub mode: NarrationPreparationMode,
     pub text: String,
 }
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, ts_rs::TS)]
+#[ts(export_to = "ai/")]
+#[serde(rename_all = "snake_case")]
+pub enum SocialPostAuthorKind {
+    UserNote,
+    QuotedSource,
+    LinkedEvidence,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, ts_rs::TS)]
+#[ts(export_to = "ai/")]
+#[serde(rename_all = "snake_case")]
+pub enum SocialPostTone {
+    Insightful,
+    Conversational,
+    Analytical,
+    Storytelling,
+    Technical,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, ts_rs::TS)]
+#[ts(export_to = "ai/")]
+#[serde(rename_all = "snake_case")]
+pub enum SocialPostLength {
+    Concise,
+    Standard,
+    Deep,
+}
+
+#[derive(Debug, Clone, Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SocialPostSourceCitation {
+    pub label: String,
+    #[serde(default)]
+    #[ts(optional)]
+    pub url: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SocialPostSourceFragment {
+    pub node_id: String,
+    pub title: String,
+    pub author_kind: SocialPostAuthorKind,
+    pub content: String,
+    #[serde(default)]
+    pub citations: Vec<SocialPostSourceCitation>,
+}
+
+#[derive(Debug, Deserialize, ts_rs::TS)]
+#[ts(export_to = "ai/")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SocialPostGenerationCommandRequest {
+    pub target: TaskTargetSelection,
+    pub platform_id: String,
+    pub platform_guide: String,
+    pub tone: SocialPostTone,
+    pub length: SocialPostLength,
+    pub target_language: String,
+    pub include_citations: bool,
+    #[serde(default)]
+    #[ts(optional)]
+    pub audience: Option<String>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub custom_instruction: Option<String>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub previous_draft: Option<String>,
+    pub sources: Vec<SocialPostSourceFragment>,
+}

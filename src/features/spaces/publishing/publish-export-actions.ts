@@ -1,0 +1,55 @@
+import { writeDesktopClipboardHtml, writeDesktopClipboardText } from "../../../foundation/desktop/clipboard";
+import { openDesktopFileDialog } from "../../../foundation/desktop/dialogs";
+import { openExternalUrl } from "../../../foundation/desktop/opener";
+import type { PublishDispatchPayload } from "../../../shared/contracts/generated/spaces/PublishDispatchPayload";
+import type { StagedPublishAsset } from "../../../shared/contracts/generated/spaces/StagedPublishAsset";
+import { getPlatformSpec } from "./destinations/catalog";
+import type { PlatformDraftState } from "./draft-state";
+import { exportPublishBundle } from "./publish-ipc";
+
+export async function copyFormattedPublishDraft(
+  draft: PlatformDraftState,
+  payload: PublishDispatchPayload,
+): Promise<void> {
+  const spec = getPlatformSpec(draft.platformId);
+  if (spec.richFormat === "inline_html") {
+    return writeDesktopClipboardHtml(payload.bodyHtml, payload.plainText);
+  }
+  if (spec.richFormat === "markdown") {
+    const fullMd = payload.title ? `# ${payload.title}\n\n${payload.bodyMarkdown}` : payload.bodyMarkdown;
+    return writeDesktopClipboardText(fullMd);
+  }
+  const text =
+    spec.supportsThread && payload.threadItems.length > 0
+      ? payload.threadItems.map((seg) => seg.text).join("\n\n---\n\n")
+      : payload.title
+        ? `${payload.title}\n\n${payload.plainText}`
+        : payload.plainText;
+  await writeDesktopClipboardText(text);
+}
+
+export async function openPublishComposePage(
+  draft: PlatformDraftState,
+  payload: PublishDispatchPayload,
+): Promise<void> {
+  const spec = getPlatformSpec(draft.platformId);
+  const url = spec.buildWebIntentUrl
+    ? spec.buildWebIntentUrl({
+        title: payload.title,
+        plainText: payload.plainText,
+        ...(payload.subreddit ? { subreddit: payload.subreddit } : {}),
+      })
+    : spec.composeUrl;
+  await openExternalUrl(url);
+}
+
+export async function exportPublishDraftBundle(
+  draft: PlatformDraftState,
+  payload: PublishDispatchPayload,
+  approvedAssets: StagedPublishAsset[],
+): Promise<string | null> {
+  const selected = await openDesktopFileDialog({ directory: true, multiple: false });
+  const dir = typeof selected === "string" ? selected : null;
+  if (!dir) return null;
+  return exportPublishBundle({ destinationDir: dir, platformId: draft.platformId, payload, approvedAssets });
+}

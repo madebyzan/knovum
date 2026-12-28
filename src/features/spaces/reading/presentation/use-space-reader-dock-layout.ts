@@ -52,10 +52,14 @@ export function useSpaceReaderDockLayout(options: SpaceReaderDockLayoutOptions) 
     { flush: "sync" },
   );
 
+  const publishWorkbenchOpen = computed(() => Boolean(store.publishTargetNodeIds?.length));
   const readerMounted = computed(() => readerHostMounted.value || Boolean(store.readingTarget));
   const readerActive = computed(
     () =>
-      Boolean(toValue(options.workspaceVisible)) && Boolean(store.readingTarget) && store.workbench.canvas,
+      Boolean(toValue(options.workspaceVisible)) &&
+      Boolean(store.readingTarget) &&
+      store.workbench.canvas &&
+      !publishWorkbenchOpen.value,
   );
   const readerFocused = computed(() => readerActive.value && store.readerFocusMode);
   const referenceActive = computed(() => readerActive.value && Boolean(store.referenceTarget));
@@ -101,6 +105,7 @@ export function useSpaceReaderDockLayout(options: SpaceReaderDockLayoutOptions) 
     [
       () => store.activeSpaceId,
       () => store.workbench.canvas,
+      () => publishWorkbenchOpen.value,
       () => Boolean(toValue(options.workspaceVisible)),
     ],
     () => {
@@ -131,7 +136,9 @@ export function useSpaceReaderDockLayout(options: SpaceReaderDockLayoutOptions) 
       !store.readerFocusMode &&
       !store.referenceTarget &&
       !store.loading &&
-      store.surface.kind !== "library",
+      store.surface.kind !== "library" &&
+      store.surface.kind !== "publishing" &&
+      !publishWorkbenchOpen.value,
   );
   const canvasLeftInsetPx = computed(() =>
     readerActive.value && !readerFocused.value ? readerInsetPx.value : 0,

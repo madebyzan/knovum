@@ -138,7 +138,8 @@
       "mcpAuth": "Аутентификация MCP",
       "mcpRpc": "Запрос MCP",
       "oauthAuthorize": "Авторизация OAuth",
-      "oauthToken": "Токен OAuth"
+      "oauthToken": "Токен OAuth",
+      "publishDispatch": "Отправка публикации в соцсети"
     },
     "outcomes": {
       "ok": "Разрешено",

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Loader2 } from "@lucide/vue";
 import { Primitive } from "reka-ui";
 import { computed, type HTMLAttributes } from "vue";
 
@@ -12,6 +13,7 @@ const props = withDefaults(
     variant?: ButtonVariant | undefined;
     size?: ButtonSize | undefined;
     disabled?: boolean | undefined;
+    loading?: boolean | undefined;
     asChild?: boolean | undefined;
     as?: string | object | undefined;
     type?: "button" | "submit" | "reset" | undefined;
@@ -21,6 +23,7 @@ const props = withDefaults(
     variant: "secondary",
     size: "md",
     disabled: false,
+    loading: false,
     asChild: false,
     as: "button",
     type: "button",
@@ -51,7 +54,8 @@ const variantClass = computed(
     :as="as"
     :as-child="asChild"
     :type="as === 'button' ? type : undefined"
-    :disabled="disabled"
+    :disabled="disabled || loading"
+    :aria-busy="loading || undefined"
     :class="
       cn(
         'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md px-2.5 text-label font-medium shadow-control transition-[color,background-color,box-shadow] duration-100 ease-standard disabled:pointer-events-none disabled:opacity-40',
@@ -61,6 +65,7 @@ const variantClass = computed(
       )
     "
   >
+    <Loader2 v-if="loading" class="size-3.5 shrink-0 animate-spin" aria-hidden="true" />
     <slot />
   </Primitive>
 </template>

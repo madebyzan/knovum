@@ -108,6 +108,7 @@ pub(crate) const NON_SPACES_PLUGINS: &[PluginCommandSpec] = &[
             "probe_provider_connection",
             "respond_agent_approval",
             "prepare_narration_script_stream",
+            "prepare_social_post_stream",
             "transform_editor_text_stream",
             "translate_text_stream",
             "validate_model_settings",

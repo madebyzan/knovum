@@ -1,0 +1,362 @@
+{
+  "actionLabel": "公開",
+  "tabs": {
+    "history": "履歴",
+    "edit": "編集",
+    "preview": "プレビュー"
+  },
+  "sources": {
+    "title": "ソースノード",
+    "reorder": "ドラッグしてソースノードを並び替え",
+    "privateWarning": "ローカルファイルまたは非公開ソース — チェック時のみ含まれます",
+    "moveUp": "上へ移動",
+    "moveDown": "下へ移動",
+    "ownNotes": "自分のノート",
+    "quotes": "引用",
+    "assets": "画像",
+    "citations": "出典",
+    "linkedEvidence": "関連する根拠",
+    "relatedNodes": "関連ノードを追加"
+  },
+  "platforms": {
+    "wechatOfficial": "WeChat 公式",
+    "xiaohongshu": "小紅書",
+    "zhihu": "知乎",
+    "juejin": "Juejin",
+    "csdn": "CSDN",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "reddit": "Reddit",
+    "youtube": "YouTube",
+    "title": "プラットフォーム",
+    "bilibili": "Bilibili",
+    "douyin": "Douyin",
+    "wechatChannels": "WeChat Channels",
+    "instagram": "Instagram"
+  },
+  "ai": {
+    "tone": "トーン",
+    "length": "長さ",
+    "language": "言語",
+    "audiencePlaceholder": "想定読者（任意）",
+    "includeCitations": "出典を含める",
+    "instructionPlaceholder": "追加の指示（例：逆説的な導入から始める）",
+    "generateCurrent": "AI で下書き作成",
+    "generateAll": "一括生成（{count}）",
+    "tones": {
+      "insightful": "洞察的",
+      "conversational": "会話調",
+      "analytical": "分析的",
+      "storytelling": "ストーリー調",
+      "technical": "技術的"
+    },
+    "lengths": {
+      "concise": "簡潔",
+      "standard": "標準",
+      "deep": "詳細"
+    }
+  },
+  "composer": {
+    "titlePlaceholder": "プラットフォームに適したタイトルを入力",
+    "digestPlaceholder": "要点を 1〜2 文でまとめる",
+    "bodyPlaceholder": "プラットフォーム向けに本文を編集または AI 生成…",
+    "citationsHeading": "参考資料",
+    "proseTab": "本文",
+    "cardsTab": "ビジュアルカード",
+    "digest": "要約",
+    "digestAndTags": "要約とタグ",
+    "subredditPlaceholder": "サブレディット（例：LocalLLaMA）",
+    "tagsPlaceholder": "タグを入力して Enter で追加",
+    "linkedinFoldHint": "210 文字を超えるとフィード上で「もっと見る」に折りたたまれます",
+    "markdownAssistHint": "行頭で / を入力してブロック挿入、選択で書式設定",
+    "insertBlock": "ブロックを挿入",
+    "format": {
+      "bold": "太字",
+      "highlight": "ハイライト",
+      "inlineCode": "インラインコード",
+      "link": "リンク",
+      "toggleHeading2": "見出し 2 を切り替え",
+      "toggleQuote": "引用を切り替え",
+      "boldPlaceholder": "太字テキスト",
+      "codePlaceholder": "コード",
+      "linkPlaceholder": "リンクテキスト",
+      "highlightPlaceholder": "要点"
+    },
+    "slashCommands": {
+      "h2": "見出し 2",
+      "h3": "見出し 3",
+      "quote": "引用",
+      "tip": "ヒント枠",
+      "note": "補足枠",
+      "warning": "注意枠",
+      "code": "コードブロック",
+      "ul": "箇条書きリスト",
+      "ol": "番号付きリスト",
+      "hr": "区切り線"
+    },
+    "callouts": {
+      "note": "補足",
+      "tip": "ヒント",
+      "important": "要点",
+      "warning": "注意",
+      "caution": "警告"
+    }
+  },
+  "cards": {
+    "title": "ビジュアル知識カード",
+    "aspect": "アスペクト比",
+    "addSlide": "カードを追加",
+    "headingPlaceholder": "カード見出し",
+    "bulletsPlaceholder": "1 行に 1 つの要点",
+    "stagedReady": "{count} 枚の PNG カードを生成し、アップロード準備が完了しました",
+    "templates": {
+      "minimalPaper": "ミニマルペーパー",
+      "editorialBold": "エディトリアルボールド",
+      "knowledgeGrid": "ナレッジグリッド",
+      "darkSlate": "ダークスレート"
+    },
+    "autoBuild": "本文から自動生成",
+    "emptyHint": "見やすい 3:4 知識カードを作成して PNG で書き出します",
+    "renderToImages": "PNG に書き出す",
+    "untitledSlide": "無題のスライド",
+    "coverLabel": "表紙",
+    "pointLabel": "要点",
+    "defaultFooter": "Knovum ノート",
+    "duplicateSlide": "スライドを複製",
+    "footerPlaceholder": "カードフッター署名（任意）",
+    "moveLeft": "カードを左へ移動",
+    "moveRight": "カードを右へ移動"
+  },
+  "thread": {
+    "title": "スレッド投稿",
+    "autoSplit": "自動分割",
+    "addPost": "投稿を追加",
+    "posts": "件の投稿",
+    "segmentPlaceholder": "この投稿の内容を入力..."
+  },
+  "constraints": {
+    "emptyContent": "投稿本文を空にはできません。"
+  },
+  "preview": {
+    "livePreview": "ライブプレビュー",
+    "downloadPng": "PNG をダウンロード",
+    "wechatAccount": "Knovum",
+    "authorName": "Knovum",
+    "authorBio": "ナレッジワークスペース",
+    "today": "今日",
+    "justNow": "たった今",
+    "editedJustNow": "たった今編集",
+    "publishedJustNow": "たった今公開",
+    "emptyBodyHint": "ここにリアルタイムでプレビューが表示されます",
+    "writeComment": "コメントを書く",
+    "saySomething": "何か入力...",
+    "follow": "フォロー",
+    "subscribe": "登録",
+    "upvote": "賛成",
+    "like": "いいね",
+    "comment": "コメント",
+    "collect": "保存",
+    "share": "共有",
+    "repost": "リポスト",
+    "send": "送信",
+    "seeMore": "もっと見る",
+    "showLess": "閉じる",
+    "zhihuColumn": "コラム",
+    "readMinutes": "読了目安 {minutes} 分",
+    "tagsLabel": "タグ：",
+    "articleTags": "記事タグ：",
+    "youtubeChannel": "ナレッジチャンネル",
+    "desktop": "デスクトップ",
+    "mobile": "モバイル",
+    "original": "オリジナル",
+    "notePreview": "ノートプレビュー",
+    "coverPreview": "カバープレビュー",
+    "discover": "発見",
+    "nearby": "周辺",
+    "recommended": "おすすめ",
+    "live": "ライブ",
+    "shortDrama": "ショート",
+    "travel": "旅行",
+    "home": "ホーム",
+    "market": "ショップ",
+    "messages": "メッセージ",
+    "me": "マイページ",
+    "coin": "コイン"
+  },
+  "actions": {
+    "exportBundle": "バンドルを書き出す"
+  },
+  "delivery": {
+    "dispatchAction": "開いて自動入力 · {platform}",
+    "channels": {
+      "browserExtension": "現在の Chrome（Knovum 拡張機能）",
+      "managedChrome": "専用 Chrome（拡張機能不要）"
+    },
+    "channel": "自動入力方式",
+    "copyFormatted": "整形済みコピー",
+    "copied": "整形済みコンテンツをコピーしました",
+    "managedChromeLogin": "専用 Chrome でサインイン",
+    "scheduleAction": "予約投稿 · {platform}",
+    "errors": {
+      "extensionNotConnected": "Knovum ブラウザ拡張機能が未接続です。ペアリングするか専用 Chrome に切り替えてください。",
+      "managedChromeMissing": "専用 Chrome 用の Chromium ブラウザ（Chrome / Edge / Brave）が見つかりませんでした。",
+      "syncChannelUnavailable": "クリエイタースタジオ指標を同期するには、Knovum ブラウザ拡張機能を接続するか Chrome / Edge をインストールしてください。"
+    }
+  },
+  "statuses": {
+    "draft": "下書き",
+    "queued": "ブラウザ待機中",
+    "openingBrowser": "ブラウザを起動中",
+    "waitingLogin": "ログイン待機中",
+    "fillingContent": "本文を入力中",
+    "uploadingAssets": "画像をアップロード中",
+    "readyToPublish": "準備完了 — 公開をクリック",
+    "published": "公開済み",
+    "failed": "失敗",
+    "cancelled": "キャンセル済み",
+    "preflight": "ページとセッションを確認中",
+    "awaitingUpload": "動画をアップロード中",
+    "verifying": "入力内容を確認中",
+    "partialFilled": "一部未入力 — 確認が必要",
+    "scheduled": "予約済み"
+  },
+  "history": {
+    "empty": "このスペースにはまだ公開履歴がありません。",
+    "openPost": "投稿を開く",
+    "urlPlaceholder": "公開済み投稿の URL を貼り付け（任意）",
+    "markPublished": "公開済みにする"
+  },
+  "toasts": {
+    "copied": "整形済みコンテンツをクリップボードにコピーしました",
+    "bundleExported": "公開バンドルを書き出しました",
+    "dispatched": "{platform} を開きました — 内容を確認して公開してください"
+  },
+  "media": {
+    "addMedia": "写真 / 動画を追加",
+    "createCards": "カードを作成",
+    "youtubeThumbnail": "動画サムネイル",
+    "coverAndImages": "カバーと画像",
+    "noteImages": "ノート画像",
+    "firstTweetMedia": "最初の投稿のメディア",
+    "attachments": "添付メディア",
+    "recommendedRatio": "推奨比率 {ratios}"
+  },
+  "browser": {
+    "newTab": "新しいタブ",
+    "forward": "進む",
+    "reload": "再読み込み",
+    "urlPlaceholder": "検索または URL を入力",
+    "openPlatform": "プラットフォームを開く",
+    "openExternal": "外部ブラウザで開く"
+  },
+  "validation": {
+    "title": "プラットフォームチェック",
+    "issueCount": "{count} 件の確認事項",
+    "fixWithAi": "AI で修正",
+    "fixInstruction": "次のプラットフォーム制約を厳密に満たすよう修正してください：{summary}",
+    "emptyContent": "本文またはメディアを入力してください",
+    "titleTooLong": "タイトルが上限を超えています（{actual}/{max}）",
+    "digestTooLong": "要約が上限を超えています（{actual}/{max}）",
+    "bodyTooLong": "本文が上限を超えています（{actual}/{max}）",
+    "threadSegmentTooLong": "投稿 #{index} が上限を超えています（{actual}/{max}）",
+    "tooManyTags": "タグが多すぎます（{actual}/{max}）",
+    "youtubeTagsTooLong": "YouTube タグの合計文字数が上限を超えています（{actual}/{max}）",
+    "tooManyImages": "画像が多すぎます（{actual}/{max}）",
+    "imageTooLarge": "「{name}」が {maxMb}MB 上限を超えています",
+    "imageAspectMismatch": "「{name}」の推奨比率：{recommended}",
+    "xiaohongshuNeedsImage": "小紅書の投稿には画像またはカードが最低 1 枚必要です",
+    "unsupportedTableFormatting": "このプラットフォームでは Markdown テーブル非対応です。箇条書きを使用してください",
+    "videoNeedsFaststart": "「{name}」は faststart MP4 ではありません（-movflags +faststart で再多重化してください）",
+    "scheduleNotSupported": "このプラットフォームはネイティブ予約投稿に非対応のため、下書きまたは即時投稿として入力されます",
+    "scheduleXThreadUnsupported": "X の予約投稿は単一投稿のみ対応です。予約を解除するか 1 件にまとめてください",
+    "scheduleTooSoon": "予約時刻は現在より {minutes} 分以上先を指定してください",
+    "scheduleTooFar": "予約時刻は {days} 日以内を指定してください"
+  },
+  "schedule": {
+    "title": "予約投稿",
+    "button": "予約",
+    "clear": "クリア",
+    "unsupportedHint": "このプラットフォームはネイティブ予約投稿に対応していません。下書き保存または即時公開用に入力されます。",
+    "inHours": "{hours} 時間後",
+    "tonight20": "今夜 20:00",
+    "tomorrow09": "明朝 09:00",
+    "customTime": "カスタム日時",
+    "windowHint": "予約可能範囲：{minutes} 分後〜{days} 日後",
+    "applyToSupported": "予約対応の選択中プラットフォームすべてに適用"
+  },
+  "document": {
+    "title": "公開履歴",
+    "publishAction": "SNS に公開",
+    "openCenter": "パブリッシングセンターを開く"
+  },
+  "center": {
+    "title": "パブリッシング",
+    "description": "各プラットフォームへの配信・予約・クリエイタースタジオ指標を知識ノードと紐付けて一元管理します。",
+    "scope": {
+      "allSpaces": "すべてのスペース",
+      "currentSpace": "現在のスペース"
+    },
+    "kpi": {
+      "published": "公開済み",
+      "pendingInline": "保留 {count}",
+      "scheduled": "予約済み",
+      "views": "総閲覧数",
+      "engagement": "エンゲージメント",
+      "engagementBreakdown": "いいね {likes} · コメント {comments} · 保存 {favorites}"
+    },
+    "filters": {
+      "all": "すべて",
+      "pending": "保留中",
+      "allPlatforms": "全プラットフォーム"
+    },
+    "views": {
+      "byContent": "ソース別",
+      "timeline": "タイムライン"
+    },
+    "searchPlaceholder": "タイトルまたはソースノートを検索…",
+    "emptyHint": "キャンバスでノードを選択するか、ドキュメントメニューから「公開」を選ぶとここに記録されます。",
+    "sourceDrift": "ソース更新あり",
+    "sourceDriftHint": "公開後にソース知識ノードが編集されました。",
+    "groupPlatformCount": "{count} プラットフォーム",
+    "groupViews": "{count} 閲覧",
+    "groupEngagement": "{count} 反応",
+    "linkCopied": "投稿リンクをコピーしました",
+    "statusUpdated": "公開ステータスを更新しました",
+    "metrics": {
+      "views": "閲覧数",
+      "likes": "いいね",
+      "comments": "コメント",
+      "favorites": "保存",
+      "shares": "共有",
+      "notSynced": "未同期"
+    },
+    "actions": {
+      "publishMore": "追加配信",
+      "syncRecord": "指標を同期",
+      "editLinkAndStatus": "リンクとステータスを編集",
+      "copyLink": "投稿リンクをコピー",
+      "viewDiagnostics": "診断とスクリーンショット"
+    },
+    "sync": {
+      "action": "指標とリンクを同期",
+      "started": "クリエイタースタジオから {count} 件を同期中",
+      "nothingToSync": "同期可能な公開履歴がまだありません",
+      "summary": "{updated} 件を同期し、{urls} 件の投稿リンクを補完しました",
+      "outcomeSynced": "{count} 件同期",
+      "outcomeNotLoggedIn": "未ログイン",
+      "outcomeUnsupported": "未対応",
+      "outcomeNoMatches": "一致なし"
+    },
+    "diagnostics": {
+      "title": "自動入力診断とスクリーンショット",
+      "screenshot": "確認用スクリーンショット",
+      "empty": "診断情報やスクリーンショットはまだありません。"
+    },
+    "confirmDialog": {
+      "title": "ステータスと投稿リンクを更新",
+      "statusLabel": "ステータス",
+      "urlLabel": "公開済み投稿 URL",
+      "urlHint": "任意 —「指標とリンクを同期」をクリックするとクリエイタースタジオから URL を自動取得できます。"
+    }
+  }
+}

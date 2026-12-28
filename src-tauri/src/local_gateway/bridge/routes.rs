@@ -27,6 +27,7 @@ use super::{
         origin_rejected_response, parse_json_body, rate_limited_response, verify_bridge_envelope,
     },
     knowledge::{search_handler, space_structure_handler, spaces_handler},
+    publish,
 };
 use crate::foundation::local_http::preflight_response;
 
@@ -76,6 +77,38 @@ pub(in crate::local_gateway) fn router() -> Router<Arc<GatewayHttpState>> {
         .route(
             "/api/v1/search",
             post(search_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/publish/heartbeat",
+            post(publish::heartbeat_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/publish/pending",
+            get(publish::pending_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/publish/jobs/{job_id}",
+            get(publish::job_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/publish/jobs/{job_id}/assets/{asset_id}",
+            get(publish::job_asset_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/publish/jobs/{job_id}/report",
+            post(publish::report_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/publish/jobs/{job_id}/clipboard",
+            post(publish::clipboard_stage_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/publish/jobs/{job_id}/clipboard/restore",
+            post(publish::clipboard_restore_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/publish/metrics/{sync_id}/report",
+            post(publish::metrics_report_handler).options(preflight_handler),
         )
 }
 

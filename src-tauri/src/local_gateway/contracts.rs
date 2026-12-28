@@ -108,6 +108,7 @@ pub enum GatewayAuditOperation {
     OAuthAuthorize,
     #[serde(rename = "oauth_token")]
     OAuthToken,
+    PublishDispatch,
 }
 
 impl GatewayAuditOperation {
@@ -121,6 +122,7 @@ impl GatewayAuditOperation {
             Self::McpRpc => "mcp_rpc",
             Self::OAuthAuthorize => "oauth_authorize",
             Self::OAuthToken => "oauth_token",
+            Self::PublishDispatch => "publish_dispatch",
         }
     }
 
@@ -134,6 +136,7 @@ impl GatewayAuditOperation {
             "mcp_rpc" => Ok(Self::McpRpc),
             "oauth_authorize" => Ok(Self::OAuthAuthorize),
             "oauth_token" => Ok(Self::OAuthToken),
+            "publish_dispatch" => Ok(Self::PublishDispatch),
             _ => Err("gateway-audit-operation-invalid".into()),
         }
     }

@@ -138,7 +138,8 @@
       "mcpAuth": "MCP authentication",
       "mcpRpc": "MCP request",
       "oauthAuthorize": "OAuth authorization",
-      "oauthToken": "OAuth token"
+      "oauthToken": "OAuth token",
+      "publishDispatch": "Social publish dispatch"
     },
     "outcomes": {
       "ok": "Allowed",

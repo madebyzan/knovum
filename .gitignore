@@ -52,6 +52,8 @@ src-tauri/resources/bundled-runtime/*/
 
 src-tauri/resources/*-runtime/
 src-tauri/resources/.*-package-*/
+/src-tauri/resources/publish-cdp-runner.mjs
+/browser-extension/dist/
 
 python/.build/
 

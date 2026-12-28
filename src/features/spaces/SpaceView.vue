@@ -27,9 +27,11 @@ import { restoreConversationRuns } from "./conversations/conversation-run-observ
 import { enrichmentProjectionKey } from "./enrichment/enrichment-projection-key";
 import { useEnrichmentTaskProjection } from "./enrichment/use-enrichment-task-projection";
 import SpaceImageEditLeaveDialog from "./image-editing/presentation/SpaceImageEditLeaveDialog.vue";
+import { useSpacePublishSummaries } from "./publishing/use-space-publish-summaries";
 import SpaceReaderDock from "./reading/presentation/SpaceReaderDock.vue";
 import { useSpaceReaderDockLayout } from "./reading/presentation/use-space-reader-dock-layout";
-import { revealSpaceNode } from "./session/canvas/selection-actions";
+import { openSpaceNode as openCanvasNode, revealSpaceNode } from "./session/canvas/selection-actions";
+import { SPACE_PUBLISH_SUMMARIES_KEY } from "./session/publish-summaries-key";
 import { useSpaceStore } from "./session/space-store";
 import { useDesktopNotifications } from "./session/use-desktop-notifications";
 import SpaceCanvas from "./workbench/presentation/SpaceCanvas.vue";
@@ -51,6 +53,12 @@ const SpaceKnowledgeHealthDialog = defineAsyncComponent(
 const SpaceSearchWorkbench = defineAsyncComponent(
   () => import("./search/presentation/SpaceSearchWorkbench.vue"),
 );
+const SpacePublishWorkbench = defineAsyncComponent(
+  () => import("./publishing/presentation/SpacePublishWorkbench.vue"),
+);
+const SpacePublishingCenter = defineAsyncComponent(
+  () => import("./publishing/presentation/SpacePublishingCenter.vue"),
+);
 
 registerCanvasContributions();
 provideSpaceCapabilities();
@@ -62,8 +70,13 @@ const rightSidebar = inject(workspaceRightSidebarKey, undefined);
 const stageRoot = useTemplateRef<HTMLElement>("stageRoot");
 const dock = useSpaceReaderDockLayout({ stageRoot, workspaceVisible });
 
+const publishWorkbenchOpen = computed(() => Boolean(store.publishTargetNodeIds?.length));
 const canvasVisible = computed(
-  () => workspaceVisible.value && store.workbench.canvas && !dock.readerFocused.value,
+  () =>
+    workspaceVisible.value &&
+    store.workbench.canvas &&
+    !dock.readerFocused.value &&
+    !publishWorkbenchOpen.value,
 );
 const { ready, surface } = storeToRefs(store);
 const { t } = useI18n();
@@ -79,6 +92,33 @@ async function openSpaceNode(spaceId: string, nodeId: string) {
   revealSpaceNode(nodeId);
   store.openSourceReader({ nodeId, pane: "read" });
 }
+
+async function revealPublishedNode(spaceId: string, nodeId: string) {
+  store.publishTargetNodeIds = undefined;
+  await store.openSpace(spaceId);
+  const node = store.nodeById.get(nodeId);
+  if (!node) {
+    toast.error(t("spaces.processing.nodeUnavailable"));
+    return;
+  }
+  await nextTick();
+  revealSpaceNode(nodeId);
+  if (node.data.kind === "markdown" || node.data.kind === "note") {
+    await openCanvasNode(node);
+  }
+}
+
+async function openRepurposeWorkbench(spaceId: string, nodeIds: string[]) {
+  if (nodeIds.length === 0) return;
+  if (store.activeSpaceId !== spaceId || store.surface.kind === "publishing") {
+    await store.openSpace(spaceId);
+    await nextTick();
+  }
+  store.publishTargetNodeIds = [...nodeIds];
+}
+
+const publishSummaries = useSpacePublishSummaries(() => store.activeSpaceId);
+provide(SPACE_PUBLISH_SUMMARIES_KEY, publishSummaries);
 
 const enrichmentJobs = useEnrichmentTaskProjection({ ready, openNode: openSpaceNode });
 provide(enrichmentProjectionKey, enrichmentJobs);
@@ -160,7 +200,25 @@ onMounted(() => void initialize());
         >
           <SpaceLibrary />
         </section>
+        <section
+          v-if="surface.kind === 'publishing'"
+          class="pointer-events-auto absolute inset-0 z-40 flex flex-col bg-surface-canvas"
+        >
+          <SpacePublishingCenter
+            @reveal-node="(spaceId, nodeId) => void revealPublishedNode(spaceId, nodeId)"
+            @repurpose="(spaceId, nodeIds) => void openRepurposeWorkbench(spaceId, nodeIds)"
+          />
+        </section>
         <SpaceEditorSurfaces />
+        <section
+          v-if="publishWorkbenchOpen && surface.kind !== 'library' && surface.kind !== 'publishing'"
+          class="pointer-events-auto absolute inset-0 z-[38] bg-surface-canvas outline-none"
+        >
+          <SpacePublishWorkbench
+            @close="store.publishTargetNodeIds = undefined"
+            @reveal-node="(spaceId, nodeId) => void revealPublishedNode(spaceId, nodeId)"
+          />
+        </section>
         <SpaceImageEditLeaveDialog />
         <SpaceKnowledgeHealthDialog
           v-if="store.knowledgeHealthOpen"

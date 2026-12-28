@@ -51,9 +51,11 @@
   },
   "ignorePatterns": [
     "dist/**",
+    "browser-extension/dist/**",
     "node_modules/**",
     "src-tauri/target/**",
     "src-tauri/gen/**",
+    "src-tauri/resources/publish-cdp-runner.mjs",
     "src/shared/contracts/generated/**"
   ],
   "overrides": [

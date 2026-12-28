@@ -34,6 +34,7 @@ function resourceConfiguration(configuration, options) {
   const paths = {
     "resources/agent-plugins/": "resources/agent-plugins/",
     "resources/sample-space/": "resources/sample-space/",
+    "resources/publish-cdp-runner.mjs": "resources/publish-cdp-runner.mjs",
     "resources/inference-runtime/": "resources/inference-runtime/",
     [`resources/bundled-runtime/${options.runtimePlatform}/`]: `resources/bundled-runtime/${options.runtimePlatform}/`,
     "resources/bundled-runtime/media-import-manifest.json":
@@ -73,6 +74,10 @@ function copyAdjacentResources(repository, sidecars, options) {
   copyFileSync(
     join(repository, "src-tauri/resources/bundled-runtime/media-import-manifest.json"),
     join(destination, "bundled-runtime/media-import-manifest.json"),
+  );
+  copyFileSync(
+    join(repository, "src-tauri/resources/publish-cdp-runner.mjs"),
+    join(destination, "publish-cdp-runner.mjs"),
   );
 }
 

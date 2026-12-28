@@ -99,9 +99,13 @@ watch([activeTabId, () => tabViews.value.length], async ([tabId]) => {
 
 watchEffect(() => {
   void locale.value;
+  const onSpaceSurface =
+    surface.value.kind !== "library" &&
+    surface.value.kind !== "publishing" &&
+    !store.publishTargetNodeIds?.length;
   void syncWorkspaceMenuState({
     workspaceActive: route.name === "spaces",
-    canClose: Boolean(activeTabId.value) && activeTabId.value !== permanentTabId.value,
+    canClose: onSpaceSurface && Boolean(activeTabId.value) && activeTabId.value !== permanentTabId.value,
     canReopen: closedTabs.value.length > 0,
   }).catch((error) =>
     logError(`Failed to synchronize workspace menu state: ${formatErrorDiagnostic(error)}`),
@@ -112,6 +116,7 @@ watchEffect(() => {
 <template>
   <div class="flex min-w-0 flex-1 items-center gap-1">
     <SpaceLibraryToolbar v-if="surface.kind === 'library'" @create="createSpace" />
+    <div v-else-if="surface.kind === 'publishing'" class="flex min-w-0 flex-1 items-center" />
     <TabsRoot
       v-else
       activation-mode="manual"
@@ -122,7 +127,7 @@ watchEffect(() => {
       <div class="flex min-w-0 flex-1 items-center gap-1">
         <div
           ref="tabsViewport"
-          class="pointer-events-auto flex max-w-full min-w-0 scrollbar-none items-center overflow-x-auto py-1 [&::-webkit-scrollbar]:hidden"
+          class="pointer-events-auto scrollbar-none flex max-w-full min-w-0 items-center overflow-x-auto py-1 [&::-webkit-scrollbar]:hidden"
           :style="tabEdgeMaskStyle"
           @scroll.passive="syncTabScrollEdges"
           @wheel="handleTabsWheel"

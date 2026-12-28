@@ -36,6 +36,7 @@ mod knowledge_wikilinks_tests;
 pub(crate) mod nodes;
 pub(crate) mod package;
 mod previews;
+pub(crate) mod publishing;
 pub(crate) mod queries;
 pub(crate) mod reader_webview;
 mod recovery;
@@ -57,6 +58,7 @@ pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
             app.manage(
                 conversations::tool_operations::concurrency::ToolInvocationConcurrency::default(),
             );
+            publishing::install(app);
             recovery::start(app.clone());
             Ok(())
         })

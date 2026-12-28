@@ -107,6 +107,7 @@ pub fn plugin() -> TauriPlugin<Wry> {
             commands::probe_provider_connection,
             commands::respond_agent_approval,
             commands::prepare_narration_script_stream,
+            commands::prepare_social_post_stream,
             commands::transform_editor_text_stream,
             commands::translate_text_stream,
             commands::validate_model_settings,

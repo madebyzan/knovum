@@ -138,7 +138,8 @@
       "mcpAuth": "MCP 인증",
       "mcpRpc": "MCP 요청",
       "oauthAuthorize": "OAuth 권한 승인",
-      "oauthToken": "OAuth 토큰"
+      "oauthToken": "OAuth 토큰",
+      "publishDispatch": "소셜 게시 전달"
     },
     "outcomes": {
       "ok": "허용",

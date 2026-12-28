@@ -258,3 +258,50 @@ pub(super) fn error_response(
         cors_origin,
     )
 }
+
+pub(super) struct BridgeRejection(Box<Response>);
+
+impl IntoResponse for BridgeRejection {
+    fn into_response(self) -> Response {
+        *self.0
+    }
+}
+
+impl From<Box<Response>> for BridgeRejection {
+    fn from(resp: Box<Response>) -> Self {
+        Self(resp)
+    }
+}
+
+pub(super) fn reject(
+    status: StatusCode,
+    code: &str,
+    message: &str,
+    cors: Option<&str>,
+) -> BridgeRejection {
+    BridgeRejection(Box::new(error_response(status, code, message, cors)))
+}
+
+pub(super) async fn record_bridge_audit(
+    state: &GatewayHttpState,
+    client: &GatewayClient,
+    operation: GatewayAuditOperation,
+    space_id: Option<&str>,
+    outcome: GatewayAuditOutcome,
+    summary: Option<&str>,
+) {
+    audit::record_audit(
+        &state.pool,
+        state.app.as_ref(),
+        AuditEvent {
+            client_id: Some(&client.id),
+            client_name: &client.name,
+            surface: GatewayClientSurface::LocalBridge,
+            operation,
+            space_id,
+            outcome,
+            summary,
+        },
+    )
+    .await;
+}

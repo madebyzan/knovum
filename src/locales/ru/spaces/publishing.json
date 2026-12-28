@@ -1,0 +1,362 @@
+{
+  "actionLabel": "Опубликовать",
+  "tabs": {
+    "history": "История",
+    "edit": "Редактор",
+    "preview": "Предпросмотр"
+  },
+  "sources": {
+    "title": "Исходные узлы",
+    "reorder": "Перетащите для изменения порядка узлов",
+    "privateWarning": "Локальный файл или приватный источник — включается только при отметке",
+    "moveUp": "Поднять выше",
+    "moveDown": "Опустить ниже",
+    "ownNotes": "Мои заметки",
+    "quotes": "Цитаты",
+    "assets": "Изображения",
+    "citations": "Источники",
+    "linkedEvidence": "Связанные факты",
+    "relatedNodes": "Добавить связанные узлы"
+  },
+  "platforms": {
+    "wechatOfficial": "WeChat Official",
+    "xiaohongshu": "Xiaohongshu",
+    "zhihu": "Zhihu",
+    "juejin": "Juejin",
+    "csdn": "CSDN",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "reddit": "Reddit",
+    "youtube": "YouTube",
+    "title": "Платформы",
+    "bilibili": "Bilibili",
+    "douyin": "Douyin",
+    "wechatChannels": "WeChat Channels",
+    "instagram": "Instagram"
+  },
+  "ai": {
+    "tone": "Тон",
+    "length": "Объём",
+    "language": "Язык",
+    "audiencePlaceholder": "Целевая аудитория (необязательно)",
+    "includeCitations": "Добавить источники",
+    "instructionPlaceholder": "Доп. указание (напр., начать с неожиданного тезиса)",
+    "generateCurrent": "Создать с ИИ",
+    "generateAll": "Создать для всех ({count})",
+    "tones": {
+      "insightful": "Содержательный",
+      "conversational": "Разговорный",
+      "analytical": "Аналитический",
+      "storytelling": "Повествовательный",
+      "technical": "Технический"
+    },
+    "lengths": {
+      "concise": "Кратко",
+      "standard": "Стандартно",
+      "deep": "Подробно"
+    }
+  },
+  "composer": {
+    "titlePlaceholder": "Введите понятный заголовок для этой платформы",
+    "digestPlaceholder": "Краткое резюме в 1–2 предложениях",
+    "bodyPlaceholder": "Напишите или сгенерируйте текст, готовый к публикации…",
+    "citationsHeading": "Источники",
+    "proseTab": "Пост",
+    "cardsTab": "Карточки",
+    "digest": "Аннотация",
+    "digestAndTags": "Аннотация и теги",
+    "subredditPlaceholder": "Сабреддит (напр., LocalLLaMA)",
+    "tagsPlaceholder": "Введите тег и нажмите Enter",
+    "linkedinFoldHint": "Посты длиннее 210 символов сворачиваются в ленте за «показать ещё»",
+    "markdownAssistHint": "Введите / в начале строки для вставки блока или выделите текст для форматирования",
+    "insertBlock": "Вставить блок",
+    "format": {
+      "bold": "Жирный",
+      "highlight": "Выделение",
+      "inlineCode": "Встроенный код",
+      "link": "Ссылка",
+      "toggleHeading2": "Переключить заголовок 2",
+      "toggleQuote": "Переключить цитату",
+      "boldPlaceholder": "жирный текст",
+      "codePlaceholder": "код",
+      "linkPlaceholder": "текст ссылки",
+      "highlightPlaceholder": "главное"
+    },
+    "slashCommands": {
+      "h2": "Заголовок 2",
+      "h3": "Заголовок 3",
+      "quote": "Цитата",
+      "tip": "Блок совета",
+      "note": "Блок примечания",
+      "warning": "Блок предупреждения",
+      "code": "Блок кода",
+      "ul": "Маркированный список",
+      "ol": "Нумерованный список",
+      "hr": "Разделитель"
+    },
+    "callouts": {
+      "note": "Примечание",
+      "tip": "Совет",
+      "important": "Важно",
+      "warning": "Внимание",
+      "caution": "Осторожно"
+    }
+  },
+  "cards": {
+    "title": "Визуальные карточки знаний",
+    "aspect": "Соотношение сторон",
+    "addSlide": "Добавить карточку",
+    "headingPlaceholder": "Заголовок карточки",
+    "bulletsPlaceholder": "По одному пункту на строку",
+    "stagedReady": "Подготовлено PNG-карточек для загрузки: {count}",
+    "templates": {
+      "minimalPaper": "Минимал бумага",
+      "editorialBold": "Яркий журнал",
+      "knowledgeGrid": "Сетка знаний",
+      "darkSlate": "Тёмный сланец"
+    },
+    "autoBuild": "Собрать из текста",
+    "emptyHint": "Создавайте чёткие карточки 3:4 и экспортируйте их в PNG",
+    "renderToImages": "Сохранить в PNG",
+    "untitledSlide": "Карточка без названия",
+    "coverLabel": "Обложка",
+    "pointLabel": "Тезис",
+    "defaultFooter": "Заметка Knovum",
+    "duplicateSlide": "Дублировать карточку",
+    "footerPlaceholder": "Подпись внизу карточки (необязательно)",
+    "moveLeft": "Переместить карточку влево",
+    "moveRight": "Переместить карточку вправо"
+  },
+  "thread": {
+    "title": "Посты треда",
+    "autoSplit": "Разбить автоматически",
+    "addPost": "Добавить пост",
+    "posts": "постов",
+    "segmentPlaceholder": "Напишите текст этого поста..."
+  },
+  "constraints": {
+    "emptyContent": "Текст публикации не может быть пустым."
+  },
+  "preview": {
+    "livePreview": "Живой предпросмотр",
+    "downloadPng": "Скачать PNG",
+    "wechatAccount": "Knovum",
+    "authorName": "Knovum",
+    "authorBio": "База знаний",
+    "today": "Сегодня",
+    "justNow": "Только что",
+    "editedJustNow": "Изменено только что",
+    "publishedJustNow": "Опубликовано только что",
+    "emptyBodyHint": "Здесь появится живой предпросмотр вашей публикации",
+    "writeComment": "Написать комментарий",
+    "saySomething": "Напишите что-нибудь...",
+    "follow": "Подписаться",
+    "subscribe": "Подписаться",
+    "upvote": "Поддержать",
+    "like": "Нравится",
+    "comment": "Комментировать",
+    "collect": "Сохранить",
+    "share": "Поделиться",
+    "repost": "Репост",
+    "send": "Отправить",
+    "seeMore": "показать ещё",
+    "showLess": "свернуть",
+    "zhihuColumn": "Колонка",
+    "readMinutes": "Чтение {minutes} мин",
+    "tagsLabel": "Теги:",
+    "articleTags": "Теги:",
+    "youtubeChannel": "Канал знаний",
+    "desktop": "Десктоп",
+    "mobile": "Мобильный",
+    "original": "Оригинал",
+    "notePreview": "Предпросмотр заметки",
+    "coverPreview": "Предпросмотр обложки",
+    "discover": "Обзор",
+    "nearby": "Рядом",
+    "recommended": "Для вас",
+    "live": "Эфир",
+    "shortDrama": "Короткие",
+    "travel": "Путешествия",
+    "home": "Главная",
+    "market": "Магазин",
+    "messages": "Сообщения",
+    "me": "Профиль",
+    "coin": "Монета"
+  },
+  "actions": {
+    "exportBundle": "Экспортировать пакет"
+  },
+  "delivery": {
+    "dispatchAction": "Открыть и заполнить · {platform}",
+    "channels": {
+      "browserExtension": "Текущий Chrome (расширение Knovum)",
+      "managedChrome": "Выделенный Chrome (без расширения)"
+    },
+    "channel": "Автозаполнение через",
+    "copyFormatted": "Копировать с разметкой",
+    "copied": "Форматированный текст скопирован",
+    "managedChromeLogin": "Войти через выделенный Chrome",
+    "scheduleAction": "Запланировать · {platform}",
+    "errors": {
+      "extensionNotConnected": "Расширение браузера Knovum не подключено. Свяжите его или переключитесь на выделенный Chrome.",
+      "managedChromeMissing": "Не найден браузер на базе Chromium (Chrome, Edge или Brave) для выделенного Chrome.",
+      "syncChannelUnavailable": "Подключите расширение браузера Knovum или установите Chrome либо Edge для синхронизации статистики."
+    }
+  },
+  "statuses": {
+    "draft": "Черновик",
+    "queued": "В очереди для браузера",
+    "openingBrowser": "Открытие браузера",
+    "waitingLogin": "Ожидание входа",
+    "fillingContent": "Заполнение контента",
+    "uploadingAssets": "Загрузка изображений",
+    "readyToPublish": "Готово — нажмите «Опубликовать»",
+    "published": "Опубликовано",
+    "failed": "Ошибка",
+    "cancelled": "Отменено",
+    "preflight": "Проверка страницы и сессии",
+    "awaitingUpload": "Загрузка видео",
+    "verifying": "Проверка полей",
+    "partialFilled": "Заполнено частично — нужна проверка",
+    "scheduled": "Запланировано"
+  },
+  "history": {
+    "empty": "В этом пространстве пока нет публикаций.",
+    "openPost": "Открыть публикацию",
+    "urlPlaceholder": "Вставьте ссылку на публикацию (необязательно)",
+    "markPublished": "Отметить опубликованным"
+  },
+  "toasts": {
+    "copied": "Форматированный контент скопирован в буфер обмена",
+    "bundleExported": "Пакет публикации экспортирован",
+    "dispatched": "Открыто {platform} — проверьте и нажмите «Опубликовать»"
+  },
+  "media": {
+    "addMedia": "Добавить фото / видео",
+    "createCards": "Создать карточки",
+    "youtubeThumbnail": "Обложка видео",
+    "coverAndImages": "Обложка и изображения",
+    "noteImages": "Изображения заметки",
+    "firstTweetMedia": "Медиа первого поста",
+    "attachments": "Медиафайлы",
+    "recommendedRatio": "Рекомендуемое соотношение {ratios}"
+  },
+  "browser": {
+    "newTab": "Новая вкладка",
+    "forward": "Вперёд",
+    "reload": "Обновить",
+    "urlPlaceholder": "Поиск или ввод URL",
+    "openPlatform": "Открыть платформу",
+    "openExternal": "Открыть во внешнем браузере"
+  },
+  "validation": {
+    "title": "Проверки платформы",
+    "issueCount": "Проверок: {count}",
+    "fixWithAi": "Исправить с ИИ",
+    "fixInstruction": "Строго исправьте следующие ограничения платформы: {summary}",
+    "emptyContent": "Текст или медиафайлы не могут быть пустыми",
+    "titleTooLong": "Заголовок превышает лимит ({actual}/{max})",
+    "digestTooLong": "Аннотация превышает лимит ({actual}/{max})",
+    "bodyTooLong": "Текст превышает лимит ({actual}/{max})",
+    "threadSegmentTooLong": "Пост #{index} превышает лимит ({actual}/{max})",
+    "tooManyTags": "Слишком много тегов ({actual}/{max})",
+    "youtubeTagsTooLong": "Общая длина тегов YouTube превышает лимит ({actual}/{max})",
+    "tooManyImages": "Слишком много изображений ({actual}/{max})",
+    "imageTooLarge": "«{name}» превышает лимит {maxMb} МБ",
+    "imageAspectMismatch": "Рекомендуемое соотношение для «{name}»: {recommended}",
+    "xiaohongshuNeedsImage": "Для публикации в Xiaohongshu нужно хотя бы 1 изображение или карточка",
+    "unsupportedTableFormatting": "Таблицы Markdown здесь не поддерживаются; используйте маркированный список",
+    "videoNeedsFaststart": "«{name}» не использует faststart MP4 (переупакуйте с -movflags +faststart)",
+    "scheduleNotSupported": "Нативное планирование здесь не поддерживается; контент будет заполнен как черновик или для мгновенной публикации",
+    "scheduleXThreadUnsupported": "X поддерживает планирование только одиночных постов; очистите расписание или объедините тред",
+    "scheduleTooSoon": "Запланированное время должно быть не ранее чем через {minutes} мин",
+    "scheduleTooFar": "Запланированное время не может быть дальше чем через {days} дн."
+  },
+  "schedule": {
+    "title": "Запланировать публикацию",
+    "button": "Расписание",
+    "clear": "Очистить",
+    "unsupportedHint": "Эта платформа не поддерживает нативное планирование. Контент будет заполнен для сохранения черновика или немедленной публикации.",
+    "inHours": "Через {hours} ч",
+    "tonight20": "Сегодня в 20:00",
+    "tomorrow09": "Завтра в 09:00",
+    "customTime": "Свои дата и время",
+    "windowHint": "Допустимый интервал: от {minutes} мин до {days} дн.",
+    "applyToSupported": "Применить ко всем выбранным платформам с поддержкой расписания"
+  },
+  "document": {
+    "title": "Публикации",
+    "publishAction": "Опубликовать в соцсети",
+    "openCenter": "Открыть центр публикаций"
+  },
+  "center": {
+    "title": "Публикации",
+    "description": "Отслеживайте кроссплатформенную дистрибуцию, расписание и статистику студий авторов с привязкой к узлам знаний.",
+    "scope": {
+      "allSpaces": "Все пространства",
+      "currentSpace": "Текущее пространство"
+    },
+    "kpi": {
+      "published": "Опубликовано",
+      "pendingInline": "Ожидает: {count}",
+      "scheduled": "Запланировано",
+      "views": "Всего просмотров",
+      "engagement": "Вовлечённость",
+      "engagementBreakdown": "Лайки: {likes} · Комментарии: {comments} · Сохранения: {favorites}"
+    },
+    "filters": {
+      "all": "Все",
+      "pending": "В процессе",
+      "allPlatforms": "Все платформы"
+    },
+    "views": {
+      "byContent": "По источнику",
+      "timeline": "Хронология"
+    },
+    "searchPlaceholder": "Поиск по заголовкам или заметкам…",
+    "emptyHint": "Выберите узлы на холсте или нажмите «Опубликовать» в меню документа, чтобы начать.",
+    "sourceDrift": "Источник обновлён",
+    "sourceDriftHint": "Исходный узел знаний был изменён после этой публикации.",
+    "groupPlatformCount": "Платформ: {count}",
+    "groupViews": "Просмотров: {count}",
+    "groupEngagement": "Реакций: {count}",
+    "linkCopied": "Ссылка на публикацию скопирована",
+    "statusUpdated": "Статус публикации обновлён",
+    "metrics": {
+      "views": "Просмотры",
+      "likes": "Лайки",
+      "comments": "Комментарии",
+      "favorites": "Сохранения",
+      "shares": "Репосты",
+      "notSynced": "Не синхронизировано"
+    },
+    "actions": {
+      "publishMore": "Опубликовать ещё",
+      "syncRecord": "Синхронизировать метрики",
+      "editLinkAndStatus": "Изменить ссылку и статус",
+      "copyLink": "Копировать ссылку",
+      "viewDiagnostics": "Диагностика и скриншот"
+    },
+    "sync": {
+      "action": "Синхронизировать метрики и ссылки",
+      "started": "Синхронизация записей из студий авторов: {count}",
+      "nothingToSync": "Пока нет записей, подходящих для синхронизации",
+      "summary": "Синхронизировано записей: {updated}, добавлено ссылок: {urls}",
+      "outcomeSynced": "Синхронизировано: {count}",
+      "outcomeNotLoggedIn": "Нет входа",
+      "outcomeUnsupported": "Не поддерживается",
+      "outcomeNoMatches": "Совпадений нет"
+    },
+    "diagnostics": {
+      "title": "Диагностика заполнения и скриншот",
+      "screenshot": "Проверочный скриншот",
+      "empty": "Диагностика и скриншот пока отсутствуют."
+    },
+    "confirmDialog": {
+      "title": "Обновить статус и ссылку публикации",
+      "statusLabel": "Статус",
+      "urlLabel": "URL опубликованного поста",
+      "urlHint": "Необязательно — кнопка «Синхронизировать метрики и ссылки» может автоматически найти ссылки в студиях авторов."
+    }
+  }
+}

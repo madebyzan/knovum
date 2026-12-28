@@ -1,5 +1,6 @@
 import { computed, defineAsyncComponent } from "vue";
 
+import { workbenchWidthLimits } from "../../shared/contracts/generated/core/contract-values";
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
 import { useSpaceCommands } from "./commands/use-space-commands";
 import { useSpaceStore } from "./session/space-store";
@@ -13,7 +14,11 @@ export function useSpacesWorkspace(): WorkspaceDefinition {
     sidebar: defineAsyncComponent(() => import("./workspace/presentation/SpaceSidebar.vue")),
     rightSidebar: defineAsyncComponent(() => import("./workspace/presentation/SpaceRightSidebar.vue")),
     toolbarLeading: defineAsyncComponent(() => import("./workspace/presentation/SpaceHistoryControls.vue")),
-    rightSidebarLayout: { defaultWidthPx: 420, minWidthPx: 340, maxWidthPx: 640 },
+    rightSidebarLayout: {
+      defaultWidthPx: 460,
+      minWidthPx: 360,
+      maxWidthPx: workbenchWidthLimits.rightSidebar[1],
+    },
     openDefaultRightSidebar: () => {},
     rightSidebarAvailable: computed(() => store.workbench.rightSidebar),
     currentScope: computed(() =>

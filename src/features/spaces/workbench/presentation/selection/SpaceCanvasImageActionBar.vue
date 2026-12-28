@@ -173,7 +173,9 @@ watch(
       <SpaceCanvasNodeAccessActions
         :export-target="actions.exportTarget.value"
         :reader-action="readerAction"
+        :can-publish="actions.canPublish.value"
         @inspect="actions.inspect"
+        @publish="actions.publish"
         @save="actions.exportFormat"
       >
         <SpaceCanvasImageComparisonAction :node="node" />

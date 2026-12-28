@@ -1,0 +1,362 @@
+{
+  "actionLabel": "Publier",
+  "tabs": {
+    "history": "Historique",
+    "edit": "Éditer",
+    "preview": "Aperçu"
+  },
+  "sources": {
+    "title": "Nœuds sources",
+    "reorder": "Glisser pour réorganiser le nœud source",
+    "privateWarning": "Fichier local ou source privée — inclus uniquement si coché",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "ownNotes": "Mes notes",
+    "quotes": "Citations",
+    "assets": "Images",
+    "citations": "Références",
+    "linkedEvidence": "Preuves liées",
+    "relatedNodes": "Ajouter des nœuds liés"
+  },
+  "platforms": {
+    "wechatOfficial": "WeChat Official",
+    "xiaohongshu": "Xiaohongshu",
+    "zhihu": "Zhihu",
+    "juejin": "Juejin",
+    "csdn": "CSDN",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "reddit": "Reddit",
+    "youtube": "YouTube",
+    "title": "Plateformes",
+    "bilibili": "Bilibili",
+    "douyin": "Douyin",
+    "wechatChannels": "WeChat Channels",
+    "instagram": "Instagram"
+  },
+  "ai": {
+    "tone": "Ton",
+    "length": "Longueur",
+    "language": "Langue",
+    "audiencePlaceholder": "Public cible (facultatif)",
+    "includeCitations": "Inclure les sources",
+    "instructionPlaceholder": "Consigne supplémentaire (ex. commencer par une accroche contre-intuitive)",
+    "generateCurrent": "Rédiger avec l'IA",
+    "generateAll": "Tout rédiger ({count})",
+    "tones": {
+      "insightful": "Pertinent",
+      "conversational": "Conversationnel",
+      "analytical": "Analytique",
+      "storytelling": "Narratif",
+      "technical": "Technique"
+    },
+    "lengths": {
+      "concise": "Concis",
+      "standard": "Standard",
+      "deep": "Approfondi"
+    }
+  },
+  "composer": {
+    "titlePlaceholder": "Saisissez un titre clair adapté à la plateforme",
+    "digestPlaceholder": "Bref résumé en 1 à 2 phrases",
+    "bodyPlaceholder": "Rédigez ou générez votre contenu prêt à publier…",
+    "citationsHeading": "Références",
+    "proseTab": "Publication",
+    "cardsTab": "Cartes visuelles",
+    "digest": "Résumé",
+    "digestAndTags": "Résumé et tags",
+    "subredditPlaceholder": "Subreddit (ex. LocalLLaMA)",
+    "tagsPlaceholder": "Saisissez un tag et appuyez sur Entrée",
+    "linkedinFoldHint": "Au-delà de 210 caractères, le fil replie le texte derrière « voir plus »",
+    "markdownAssistHint": "Tapez / en début de ligne pour insérer un bloc, ou sélectionnez du texte pour le formater",
+    "insertBlock": "Insérer un bloc",
+    "format": {
+      "bold": "Gras",
+      "highlight": "Surligner",
+      "inlineCode": "Code en ligne",
+      "link": "Lien",
+      "toggleHeading2": "Basculer titre 2",
+      "toggleQuote": "Basculer citation",
+      "boldPlaceholder": "texte en gras",
+      "codePlaceholder": "code",
+      "linkPlaceholder": "texte du lien",
+      "highlightPlaceholder": "point clé"
+    },
+    "slashCommands": {
+      "h2": "Titre 2",
+      "h3": "Titre 3",
+      "quote": "Citation",
+      "tip": "Encadré conseil",
+      "note": "Encadré note",
+      "warning": "Encadré avertissement",
+      "code": "Bloc de code",
+      "ul": "Liste à puces",
+      "ol": "Liste numérotée",
+      "hr": "Séparateur"
+    },
+    "callouts": {
+      "note": "Note",
+      "tip": "Conseil",
+      "important": "Point clé",
+      "warning": "Attention",
+      "caution": "Prudence"
+    }
+  },
+  "cards": {
+    "title": "Cartes de connaissances visuelles",
+    "aspect": "Format",
+    "addSlide": "Ajouter une carte",
+    "headingPlaceholder": "Titre de la carte",
+    "bulletsPlaceholder": "Un point clé par ligne",
+    "stagedReady": "{count} carte(s) PNG générée(s) et prête(s) à être téléversée(s)",
+    "templates": {
+      "minimalPaper": "Papier minimal",
+      "editorialBold": "Éditorial fort",
+      "knowledgeGrid": "Grille savoir",
+      "darkSlate": "Ardoise sombre"
+    },
+    "autoBuild": "Générer depuis le corps",
+    "emptyHint": "Créez des cartes 3:4 nettes et exportez-les en PNG",
+    "renderToImages": "Exporter en PNG",
+    "untitledSlide": "Carte sans titre",
+    "coverLabel": "Couverture",
+    "pointLabel": "Point clé",
+    "defaultFooter": "Note Knovum",
+    "duplicateSlide": "Dupliquer la carte",
+    "footerPlaceholder": "Signature de pied de carte (facultatif)",
+    "moveLeft": "Déplacer la carte à gauche",
+    "moveRight": "Déplacer la carte à droite"
+  },
+  "thread": {
+    "title": "Publications du fil",
+    "autoSplit": "Découper automatiquement",
+    "addPost": "Ajouter un message",
+    "posts": "messages",
+    "segmentPlaceholder": "Rédigez ce message..."
+  },
+  "constraints": {
+    "emptyContent": "Le contenu de la publication ne peut pas être vide."
+  },
+  "preview": {
+    "livePreview": "Aperçu en direct",
+    "downloadPng": "Télécharger le PNG",
+    "wechatAccount": "Knovum",
+    "authorName": "Knovum",
+    "authorBio": "Espace de connaissances",
+    "today": "Aujourd'hui",
+    "justNow": "À l'instant",
+    "editedJustNow": "Modifié à l'instant",
+    "publishedJustNow": "Publié à l'instant",
+    "emptyBodyHint": "Votre contenu s'affichera ici en temps réel",
+    "writeComment": "Écrire un commentaire",
+    "saySomething": "Écrire quelque chose...",
+    "follow": "Suivre",
+    "subscribe": "S'abonner",
+    "upvote": "Approuver",
+    "like": "J'aime",
+    "comment": "Commenter",
+    "collect": "Enregistrer",
+    "share": "Partager",
+    "repost": "Republier",
+    "send": "Envoyer",
+    "seeMore": "voir plus",
+    "showLess": "voir moins",
+    "zhihuColumn": "Chronique",
+    "readMinutes": "{minutes} min de lecture",
+    "tagsLabel": "Tags :",
+    "articleTags": "Tags :",
+    "youtubeChannel": "Chaîne de connaissances",
+    "desktop": "Bureau",
+    "mobile": "Mobile",
+    "original": "Original",
+    "notePreview": "Aperçu de la note",
+    "coverPreview": "Aperçu de couverture",
+    "discover": "Découvrir",
+    "nearby": "À proximité",
+    "recommended": "Pour vous",
+    "live": "En direct",
+    "shortDrama": "Courts",
+    "travel": "Voyage",
+    "home": "Accueil",
+    "market": "Boutique",
+    "messages": "Messages",
+    "me": "Moi",
+    "coin": "Pièce"
+  },
+  "actions": {
+    "exportBundle": "Exporter le dossier"
+  },
+  "delivery": {
+    "dispatchAction": "Ouvrir et préremplir · {platform}",
+    "channels": {
+      "browserExtension": "Chrome actuel (extension Knovum)",
+      "managedChrome": "Chrome dédié (sans extension)"
+    },
+    "channel": "Préremplissage via",
+    "copyFormatted": "Copier mis en forme",
+    "copied": "Contenu mis en forme copié",
+    "managedChromeLogin": "Se connecter via Chrome dédié",
+    "scheduleAction": "Planifier · {platform}",
+    "errors": {
+      "extensionNotConnected": "L'extension navigateur Knovum n'est pas connectée. Associez-la ou passez à Chrome dédié.",
+      "managedChromeMissing": "Aucun navigateur Chromium (Chrome, Edge ou Brave) trouvé pour Chrome dédié.",
+      "syncChannelUnavailable": "Connectez l'extension navigateur Knovum ou installez Chrome ou Edge pour synchroniser les statistiques des studios créateurs."
+    }
+  },
+  "statuses": {
+    "draft": "Brouillon",
+    "queued": "En attente du navigateur",
+    "openingBrowser": "Ouverture du navigateur",
+    "waitingLogin": "En attente de connexion",
+    "fillingContent": "Remplissage du contenu",
+    "uploadingAssets": "Envoi des images",
+    "readyToPublish": "Prêt — cliquez sur Publier",
+    "published": "Publié",
+    "failed": "Échec",
+    "cancelled": "Annulé",
+    "preflight": "Vérification de la page et de la session",
+    "awaitingUpload": "Téléversement de la vidéo",
+    "verifying": "Vérification des champs",
+    "partialFilled": "Partiellement rempli — vérification requise",
+    "scheduled": "Planifié"
+  },
+  "history": {
+    "empty": "Aucune publication sociale dans cet espace pour le moment.",
+    "openPost": "Ouvrir la publication",
+    "urlPlaceholder": "Coller l'URL de la publication (facultatif)",
+    "markPublished": "Marquer comme publié"
+  },
+  "toasts": {
+    "copied": "Contenu mis en forme copié dans le presse-papiers",
+    "bundleExported": "Dossier de publication exporté",
+    "dispatched": "{platform} ouvert — vérifiez et cliquez sur Publier"
+  },
+  "media": {
+    "addMedia": "Ajouter photo / vidéo",
+    "createCards": "Créer des cartes",
+    "youtubeThumbnail": "Miniature vidéo",
+    "coverAndImages": "Couverture et images",
+    "noteImages": "Images de la note",
+    "firstTweetMedia": "Média du premier message",
+    "attachments": "Médias joints",
+    "recommendedRatio": "Ratio recommandé {ratios}"
+  },
+  "browser": {
+    "newTab": "Nouvel onglet",
+    "forward": "Avancer",
+    "reload": "Recharger",
+    "urlPlaceholder": "Rechercher ou saisir une URL",
+    "openPlatform": "Ouvrir une plateforme",
+    "openExternal": "Ouvrir dans le navigateur externe"
+  },
+  "validation": {
+    "title": "Vérifications de la plateforme",
+    "issueCount": "{count} vérifications",
+    "fixWithAi": "Corriger avec l'IA",
+    "fixInstruction": "Corrige strictement ces contraintes de plateforme : {summary}",
+    "emptyContent": "Le texte ou les médias ne peuvent pas être vides",
+    "titleTooLong": "Le titre dépasse la limite ({actual}/{max})",
+    "digestTooLong": "Le résumé dépasse la limite ({actual}/{max})",
+    "bodyTooLong": "Le corps dépasse la limite ({actual}/{max})",
+    "threadSegmentTooLong": "Le message #{index} dépasse la limite ({actual}/{max})",
+    "tooManyTags": "Trop de tags ({actual}/{max})",
+    "youtubeTagsTooLong": "La longueur totale des tags YouTube dépasse la limite ({actual}/{max})",
+    "tooManyImages": "Trop d'images ({actual}/{max})",
+    "imageTooLarge": "« {name} » dépasse la limite de {maxMb} Mo",
+    "imageAspectMismatch": "Ratio recommandé pour « {name} » : {recommended}",
+    "xiaohongshuNeedsImage": "Les publications Xiaohongshu nécessitent au moins 1 image ou carte",
+    "unsupportedTableFormatting": "Les tableaux Markdown ne sont pas pris en charge ici ; utilisez des puces",
+    "videoNeedsFaststart": "« {name} » n'est pas un MP4 faststart (remuxez avec -movflags +faststart)",
+    "scheduleNotSupported": "La planification native n'est pas prise en charge ici ; le contenu sera prérempli en brouillon ou en publication immédiate",
+    "scheduleXThreadUnsupported": "X ne prend en charge la planification que pour les messages uniques ; effacez la planification ou fusionnez le fil",
+    "scheduleTooSoon": "L'heure planifiée doit être distante d'au moins {minutes} minutes",
+    "scheduleTooFar": "L'heure planifiée ne peut pas dépasser {days} jours"
+  },
+  "schedule": {
+    "title": "Planifier la publication",
+    "button": "Planifier",
+    "clear": "Effacer",
+    "unsupportedHint": "Cette plateforme ne prend pas en charge la planification native. Le contenu sera prérempli en brouillon ou pour publication immédiate.",
+    "inHours": "Dans {hours} h",
+    "tonight20": "Ce soir 20:00",
+    "tomorrow09": "Demain 09:00",
+    "customTime": "Date et heure personnalisées",
+    "windowHint": "Fenêtre autorisée : de {minutes} min à {days} jours à l'avance",
+    "applyToSupported": "Appliquer à toutes les plateformes planifiables sélectionnées"
+  },
+  "document": {
+    "title": "Publications",
+    "publishAction": "Publier sur les réseaux",
+    "openCenter": "Ouvrir le centre de publication"
+  },
+  "center": {
+    "title": "Publication",
+    "description": "Suivez la diffusion multiplateforme, les planifications et les statistiques des studios créateurs liées à vos nœuds de connaissances.",
+    "scope": {
+      "allSpaces": "Tous les espaces",
+      "currentSpace": "Espace actuel"
+    },
+    "kpi": {
+      "published": "Publiés",
+      "pendingInline": "{count} en attente",
+      "scheduled": "Planifiés",
+      "views": "Vues totales",
+      "engagement": "Engagement",
+      "engagementBreakdown": "{likes} j'aime · {comments} commentaires · {favorites} enregistrements"
+    },
+    "filters": {
+      "all": "Tout",
+      "pending": "En attente",
+      "allPlatforms": "Toutes les plateformes"
+    },
+    "views": {
+      "byContent": "Par source",
+      "timeline": "Chronologie"
+    },
+    "searchPlaceholder": "Rechercher des titres ou notes sources…",
+    "emptyHint": "Sélectionnez des nœuds sur le canevas ou choisissez Publier dans un menu document pour commencer.",
+    "sourceDrift": "Source mise à jour",
+    "sourceDriftHint": "Le nœud source a été modifié depuis cette publication.",
+    "groupPlatformCount": "{count} plateforme(s)",
+    "groupViews": "{count} vues",
+    "groupEngagement": "{count} interactions",
+    "linkCopied": "Lien de la publication copié",
+    "statusUpdated": "Statut de publication mis à jour",
+    "metrics": {
+      "views": "Vues",
+      "likes": "J'aime",
+      "comments": "Commentaires",
+      "favorites": "Enregistrements",
+      "shares": "Partages",
+      "notSynced": "Non synchronisé"
+    },
+    "actions": {
+      "publishMore": "Publier davantage",
+      "syncRecord": "Synchroniser les métriques",
+      "editLinkAndStatus": "Modifier lien et statut",
+      "copyLink": "Copier le lien",
+      "viewDiagnostics": "Diagnostics et capture"
+    },
+    "sync": {
+      "action": "Synchroniser métriques et liens",
+      "started": "Synchronisation de {count} publication(s) depuis les studios créateurs",
+      "nothingToSync": "Aucune publication éligible à synchroniser pour le moment",
+      "summary": "{updated} publication(s) synchronisée(s), {urls} lien(s) complété(s)",
+      "outcomeSynced": "{count} synchronisé(s)",
+      "outcomeNotLoggedIn": "Non connecté",
+      "outcomeUnsupported": "Non pris en charge",
+      "outcomeNoMatches": "Aucune correspondance"
+    },
+    "diagnostics": {
+      "title": "Diagnostics de préremplissage et capture",
+      "screenshot": "Capture de vérification",
+      "empty": "Aucun diagnostic ni capture enregistré pour le moment."
+    },
+    "confirmDialog": {
+      "title": "Mettre à jour le statut et le lien",
+      "statusLabel": "Statut",
+      "urlLabel": "URL de la publication",
+      "urlHint": "Facultatif — cliquer sur Synchroniser métriques et liens peut détecter automatiquement les URL depuis les studios créateurs."
+    }
+  }
+}

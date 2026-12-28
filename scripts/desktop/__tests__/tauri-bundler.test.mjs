@@ -12,6 +12,10 @@ for (const runtimePlatform of ["macos-arm64", "macos-x64", "windows-x64"]) {
     assert.doesNotMatch(JSON.stringify(configuration.bundle), /office-runtime|LibreOffice/iu);
     assert.ok(configuration.bundle.resources["resources/inference-runtime/"]);
     assert.ok(configuration.bundle.resources[`resources/bundled-runtime/${runtimePlatform}/`]);
+    assert.equal(
+      configuration.bundle.resources["resources/publish-cdp-runner.mjs"],
+      "resources/publish-cdp-runner.mjs",
+    );
     if (runtimePlatform.startsWith("macos-")) {
       assert.equal(
         configuration.bundle.macOS.files["Resources/resources/agent-runtime/knovum-agent"],

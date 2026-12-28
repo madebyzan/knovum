@@ -35,6 +35,7 @@ const PYTHON_ENTRIES = [
 
 const WEB_ENTRIES = [
   "src",
+  "browser-extension",
   "tests",
   "public",
   "index.html",

@@ -51,6 +51,7 @@ const typecheckStage = () =>
       localBin("vue-tsc", "--noEmit", "-p", "tsconfig.tests.json"),
       localBin("tsc", "--noEmit", "-p", "tsconfig.node.json"),
       localBin("tsc", "--noEmit", "-p", "tsconfig.e2e.json"),
+      localBin("tsc", "--noEmit", "-p", "browser-extension/tsconfig.json"),
     ],
   ]);
 

@@ -312,6 +312,7 @@ windows = { workspace = true, features = [
 objc2-app-kit = { workspace = true, features = [
   "libc",
   "NSApplication",
+  "NSEvent",
   "NSResponder",
   "NSRunningApplication",
   "NSWorkspace",

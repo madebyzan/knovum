@@ -9,13 +9,12 @@ use axum::{
 use serde_json::json;
 
 use super::super::{
-    audit::{self, AuditEvent},
-    contracts::{GatewayAuditOperation, GatewayAuditOutcome, GatewayClient, GatewayClientSurface},
+    contracts::{GatewayAuditOperation, GatewayAuditOutcome},
     server::GatewayHttpState,
 };
 use super::http::{
     authenticate_bridge_token, error_response, extract_bridge_auth, json_response,
-    map_domain_error, parse_json_body, require_app_handle,
+    map_domain_error, parse_json_body, record_bridge_audit, require_app_handle,
 };
 use crate::spaces::{
     ingestion::{contracts::KnowledgeMatchRequest, knowledge_match::match_knowledge},
@@ -173,28 +172,4 @@ pub(super) async fn space_structure_handler(
             )
         }
     }
-}
-
-pub(super) async fn record_bridge_audit(
-    state: &GatewayHttpState,
-    client: &GatewayClient,
-    operation: GatewayAuditOperation,
-    space_id: Option<&str>,
-    outcome: GatewayAuditOutcome,
-    summary: Option<&str>,
-) {
-    audit::record_audit(
-        &state.pool,
-        state.app.as_ref(),
-        AuditEvent {
-            client_id: Some(&client.id),
-            client_name: &client.name,
-            surface: GatewayClientSurface::LocalBridge,
-            operation,
-            space_id,
-            outcome,
-            summary,
-        },
-    )
-    .await;
 }

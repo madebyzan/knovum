@@ -98,7 +98,7 @@ const groupedSections = computed(() => {
         </div>
 
         <div
-          class="flex-1 scrollbar-none space-y-4 overflow-y-auto px-5 pt-1 pb-5 [&::-webkit-scrollbar]:hidden"
+          class="scrollbar-none flex-1 space-y-4 overflow-y-auto px-5 pt-1 pb-5 [&::-webkit-scrollbar]:hidden"
         >
           <section v-for="section in groupedSections" :key="section.category">
             <h3 class="mt-3.5 mb-1.5 text-label font-semibold tracking-tight text-fg-primary first:mt-1">

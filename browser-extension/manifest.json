@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "Knovum",
+  "version": "0.6.2",
+  "description": "Browser companion for Knovum — connects your browser to the local Knovum workspace for publishing drafts, syncing creator metrics, and future browser workflows.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["tabs", "scripting", "storage", "alarms", "debugger"],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "https://mp.weixin.qq.com/*",
+    "https://creator.xiaohongshu.com/*",
+    "https://zhuanlan.zhihu.com/*",
+    "https://www.zhihu.com/*",
+    "https://juejin.cn/*",
+    "https://editor.csdn.net/*",
+    "https://mp.csdn.net/*",
+    "https://member.bilibili.com/*",
+    "https://creator.douyin.com/*",
+    "https://channels.weixin.qq.com/*",
+    "https://x.com/*",
+    "https://twitter.com/*",
+    "https://www.linkedin.com/*",
+    "https://www.reddit.com/*",
+    "https://studio.youtube.com/*",
+    "https://www.youtube.com/*",
+    "https://www.instagram.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Knovum",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  }
+}

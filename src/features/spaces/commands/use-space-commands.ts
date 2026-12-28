@@ -49,6 +49,9 @@ export function useSpaceCommands({ sidebar, rightSidebar }: WorkspaceCommandCont
     const workbenchCommands = [...workbenchTabCommands.value, ...globalFindCommand.value];
     if (transitioning.value) return workbenchCommands;
     if (store.surface.kind === "library") return [...workbenchCommands, ...libraryCommands.value];
+    if (store.surface.kind === "publishing" || Boolean(store.publishTargetNodeIds?.length)) {
+      return workbenchCommands;
+    }
     if (!store.activeSpaceId) return workbenchCommands;
     if (store.surface.kind === "document") return [...workbenchCommands, ...documentEditCommands()];
 

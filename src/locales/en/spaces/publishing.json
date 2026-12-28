@@ -1,0 +1,362 @@
+{
+  "actionLabel": "Publish",
+  "tabs": {
+    "history": "History",
+    "edit": "Edit",
+    "preview": "Preview"
+  },
+  "sources": {
+    "title": "Source Nodes",
+    "reorder": "Drag to reorder source node",
+    "privateWarning": "Local file or private source — included only when checked",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "ownNotes": "Own notes",
+    "quotes": "Quotes",
+    "assets": "Images",
+    "citations": "Citations",
+    "linkedEvidence": "Linked evidence",
+    "relatedNodes": "Add linked nodes"
+  },
+  "platforms": {
+    "wechatOfficial": "WeChat Official",
+    "xiaohongshu": "Xiaohongshu",
+    "zhihu": "Zhihu",
+    "juejin": "Juejin",
+    "csdn": "CSDN",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "reddit": "Reddit",
+    "youtube": "YouTube",
+    "title": "Platforms",
+    "bilibili": "Bilibili",
+    "douyin": "Douyin",
+    "wechatChannels": "WeChat Channels",
+    "instagram": "Instagram"
+  },
+  "ai": {
+    "tone": "Tone",
+    "length": "Length",
+    "language": "Language",
+    "audiencePlaceholder": "Target audience (optional)",
+    "includeCitations": "Include citations",
+    "instructionPlaceholder": "Extra guidance (e.g. start with a contrarian hook)",
+    "generateCurrent": "Draft with AI",
+    "generateAll": "Draft all ({count})",
+    "tones": {
+      "insightful": "Insightful",
+      "conversational": "Conversational",
+      "analytical": "Analytical",
+      "storytelling": "Storytelling",
+      "technical": "Technical"
+    },
+    "lengths": {
+      "concise": "Concise",
+      "standard": "Standard",
+      "deep": "Deep dive"
+    }
+  },
+  "composer": {
+    "titlePlaceholder": "Enter a clear, platform-appropriate title",
+    "digestPlaceholder": "Short 1–2 sentence abstract",
+    "bodyPlaceholder": "Write or generate your platform-ready content…",
+    "citationsHeading": "References",
+    "proseTab": "Post",
+    "cardsTab": "Visual Cards",
+    "digest": "Summary",
+    "digestAndTags": "Summary & tags",
+    "subredditPlaceholder": "Subreddit (e.g. LocalLLaMA)",
+    "tagsPlaceholder": "Type a tag and press Enter",
+    "linkedinFoldHint": "Posts over 210 chars fold behind \"see more\" in feed",
+    "markdownAssistHint": "Type / at line start to insert blocks, or select text to format",
+    "insertBlock": "Insert block",
+    "format": {
+      "bold": "Bold",
+      "highlight": "Highlight",
+      "inlineCode": "Inline code",
+      "link": "Link",
+      "toggleHeading2": "Toggle heading 2",
+      "toggleQuote": "Toggle quote",
+      "boldPlaceholder": "bold text",
+      "codePlaceholder": "code",
+      "linkPlaceholder": "link text",
+      "highlightPlaceholder": "key point"
+    },
+    "slashCommands": {
+      "h2": "Heading 2",
+      "h3": "Heading 3",
+      "quote": "Quote",
+      "tip": "Tip callout",
+      "note": "Note callout",
+      "warning": "Warning callout",
+      "code": "Code block",
+      "ul": "Bulleted list",
+      "ol": "Numbered list",
+      "hr": "Divider"
+    },
+    "callouts": {
+      "note": "Note",
+      "tip": "Tip",
+      "important": "Key Point",
+      "warning": "Warning",
+      "caution": "Caution"
+    }
+  },
+  "cards": {
+    "title": "Visual Knowledge Cards",
+    "aspect": "Aspect Ratio",
+    "addSlide": "Add card",
+    "headingPlaceholder": "Card headline",
+    "bulletsPlaceholder": "One bullet point per line",
+    "stagedReady": "{count} PNG card(s) rendered and ready to upload",
+    "templates": {
+      "minimalPaper": "Minimal Paper",
+      "editorialBold": "Editorial Bold",
+      "knowledgeGrid": "Knowledge Grid",
+      "darkSlate": "Dark Slate"
+    },
+    "autoBuild": "Auto-build from body",
+    "emptyHint": "Generate crisp 3:4 knowledge cards and export as PNGs",
+    "renderToImages": "Render PNGs",
+    "untitledSlide": "Untitled slide",
+    "coverLabel": "Cover",
+    "pointLabel": "Key Point",
+    "defaultFooter": "Knovum Note",
+    "duplicateSlide": "Duplicate slide",
+    "footerPlaceholder": "Card footer attribution (optional)",
+    "moveLeft": "Move card left",
+    "moveRight": "Move card right"
+  },
+  "thread": {
+    "title": "Thread Posts",
+    "autoSplit": "Auto-split",
+    "addPost": "Add post",
+    "posts": "posts",
+    "segmentPlaceholder": "Write this post..."
+  },
+  "constraints": {
+    "emptyContent": "Post content cannot be empty."
+  },
+  "preview": {
+    "livePreview": "Live preview",
+    "downloadPng": "Download PNG",
+    "wechatAccount": "Knovum",
+    "authorName": "Knovum",
+    "authorBio": "Knowledge Workspace",
+    "today": "Today",
+    "justNow": "Just now",
+    "editedJustNow": "Edited just now",
+    "publishedJustNow": "Published just now",
+    "emptyBodyHint": "Your content will preview here live",
+    "writeComment": "Write a comment",
+    "saySomething": "Say something...",
+    "follow": "Follow",
+    "subscribe": "Subscribe",
+    "upvote": "Upvote",
+    "like": "Like",
+    "comment": "Comment",
+    "collect": "Save",
+    "share": "Share",
+    "repost": "Repost",
+    "send": "Send",
+    "seeMore": "see more",
+    "showLess": "show less",
+    "zhihuColumn": "Column",
+    "readMinutes": "{minutes} min read",
+    "tagsLabel": "Tags:",
+    "articleTags": "Tags:",
+    "youtubeChannel": "Knowledge Channel",
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "original": "Original",
+    "notePreview": "Note Preview",
+    "coverPreview": "Cover Preview",
+    "discover": "Discover",
+    "nearby": "Nearby",
+    "recommended": "For You",
+    "live": "Live",
+    "shortDrama": "Reels",
+    "travel": "Travel",
+    "home": "Home",
+    "market": "Shop",
+    "messages": "Inbox",
+    "me": "Me",
+    "coin": "Coin"
+  },
+  "actions": {
+    "exportBundle": "Export bundle"
+  },
+  "delivery": {
+    "dispatchAction": "Open & Prefill · {platform}",
+    "channels": {
+      "browserExtension": "Current Chrome (Knovum extension)",
+      "managedChrome": "Dedicated Chrome (No Extension)"
+    },
+    "channel": "Auto-fill via",
+    "copyFormatted": "Copy formatted",
+    "copied": "Copied formatted content",
+    "managedChromeLogin": "Sign in via Dedicated Chrome",
+    "scheduleAction": "Schedule · {platform}",
+    "errors": {
+      "extensionNotConnected": "The Knovum browser extension is not connected. Pair it or switch to Dedicated Chrome.",
+      "managedChromeMissing": "No Chromium browser (Chrome, Edge, or Brave) was found for Dedicated Chrome.",
+      "syncChannelUnavailable": "Connect the Knovum browser extension or install Chrome or Edge to sync creator studio metrics."
+    }
+  },
+  "statuses": {
+    "draft": "Draft",
+    "queued": "Queued for browser",
+    "openingBrowser": "Opening browser",
+    "waitingLogin": "Waiting for sign-in",
+    "fillingContent": "Filling formatted content",
+    "uploadingAssets": "Uploading images",
+    "readyToPublish": "Ready — click Publish",
+    "published": "Published",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "preflight": "Checking page & session",
+    "awaitingUpload": "Uploading video",
+    "verifying": "Verifying fields",
+    "partialFilled": "Partially filled — review needed",
+    "scheduled": "Scheduled"
+  },
+  "history": {
+    "empty": "No social publish records in this Space yet.",
+    "openPost": "Open post",
+    "urlPlaceholder": "Paste published post URL (optional)",
+    "markPublished": "Mark published"
+  },
+  "toasts": {
+    "copied": "Formatted content copied to clipboard",
+    "bundleExported": "Publishing bundle exported",
+    "dispatched": "Opened {platform} — review and click Publish"
+  },
+  "media": {
+    "addMedia": "Add photo / video",
+    "createCards": "Create cards",
+    "youtubeThumbnail": "Video thumbnail",
+    "coverAndImages": "Cover & images",
+    "noteImages": "Note images",
+    "firstTweetMedia": "First post media",
+    "attachments": "Post media",
+    "recommendedRatio": "Recommended {ratios}"
+  },
+  "browser": {
+    "newTab": "New tab",
+    "forward": "Forward",
+    "reload": "Reload",
+    "urlPlaceholder": "Search or enter URL",
+    "openPlatform": "Open platform",
+    "openExternal": "Open in external browser"
+  },
+  "validation": {
+    "title": "Platform checks",
+    "issueCount": "{count} checks",
+    "fixWithAi": "Fix with AI",
+    "fixInstruction": "Fix these platform constraints strictly: {summary}",
+    "emptyContent": "Body or media cannot be empty",
+    "titleTooLong": "Title exceeds limit ({actual}/{max})",
+    "digestTooLong": "Summary exceeds limit ({actual}/{max})",
+    "bodyTooLong": "Body exceeds limit ({actual}/{max})",
+    "threadSegmentTooLong": "Post #{index} exceeds limit ({actual}/{max})",
+    "tooManyTags": "Too many tags ({actual}/{max})",
+    "youtubeTagsTooLong": "YouTube total tag length exceeds limit ({actual}/{max})",
+    "tooManyImages": "Too many images ({actual}/{max})",
+    "imageTooLarge": "\"{name}\" exceeds {maxMb}MB limit",
+    "imageAspectMismatch": "\"{name}\" recommended ratio: {recommended}",
+    "xiaohongshuNeedsImage": "Xiaohongshu notes require at least 1 image or card",
+    "unsupportedTableFormatting": "Markdown tables are not supported here; use bullet points",
+    "videoNeedsFaststart": "\"{name}\" is not faststart MP4 (re-mux with -movflags +faststart)",
+    "scheduleNotSupported": "Native scheduling is not supported on this platform; it will prefill as draft or immediate",
+    "scheduleXThreadUnsupported": "X only supports scheduling single posts; clear schedule or combine the thread",
+    "scheduleTooSoon": "Scheduled time must be at least {minutes} minutes from now",
+    "scheduleTooFar": "Scheduled time cannot be more than {days} days ahead"
+  },
+  "schedule": {
+    "title": "Schedule Publish",
+    "button": "Schedule",
+    "clear": "Clear",
+    "unsupportedHint": "This platform does not support native scheduling. Content will be prefilled for draft or immediate publishing.",
+    "inHours": "In {hours}h",
+    "tonight20": "Tonight 20:00",
+    "tomorrow09": "Tomorrow 09:00",
+    "customTime": "Custom date & time",
+    "windowHint": "Allowed window: {minutes} min to {days} days ahead",
+    "applyToSupported": "Apply to all selected schedulable platforms"
+  },
+  "document": {
+    "title": "Publications",
+    "publishAction": "Publish to social",
+    "openCenter": "Open Publishing Center"
+  },
+  "center": {
+    "title": "Publishing",
+    "description": "Track cross-platform distribution, schedules, and creator studio metrics linked back to your knowledge nodes.",
+    "scope": {
+      "allSpaces": "All Spaces",
+      "currentSpace": "Current Space"
+    },
+    "kpi": {
+      "published": "Published",
+      "pendingInline": "{count} pending",
+      "scheduled": "Scheduled",
+      "views": "Total Views",
+      "engagement": "Engagement",
+      "engagementBreakdown": "{likes} likes · {comments} comments · {favorites} saves"
+    },
+    "filters": {
+      "all": "All",
+      "pending": "Pending",
+      "allPlatforms": "All platforms"
+    },
+    "views": {
+      "byContent": "By Source",
+      "timeline": "Timeline"
+    },
+    "searchPlaceholder": "Search titles or source notes…",
+    "emptyHint": "Select nodes on the canvas or choose Publish from any document menu to start distributing.",
+    "sourceDrift": "Source updated",
+    "sourceDriftHint": "The source knowledge node has been edited since this publication.",
+    "groupPlatformCount": "{count} platform(s)",
+    "groupViews": "{count} views",
+    "groupEngagement": "{count} engagement",
+    "linkCopied": "Post link copied",
+    "statusUpdated": "Publication status updated",
+    "metrics": {
+      "views": "Views",
+      "likes": "Likes",
+      "comments": "Comments",
+      "favorites": "Saves",
+      "shares": "Shares",
+      "notSynced": "Not synced"
+    },
+    "actions": {
+      "publishMore": "Publish more",
+      "syncRecord": "Sync metrics",
+      "editLinkAndStatus": "Edit link & status",
+      "copyLink": "Copy post link",
+      "viewDiagnostics": "Diagnostics & screenshot"
+    },
+    "sync": {
+      "action": "Sync metrics & links",
+      "started": "Syncing {count} record(s) from creator studios",
+      "nothingToSync": "No eligible publish records to sync yet",
+      "summary": "Synced {updated} record(s), backfilled {urls} post link(s)",
+      "outcomeSynced": "Synced {count}",
+      "outcomeNotLoggedIn": "Not signed in",
+      "outcomeUnsupported": "Unsupported",
+      "outcomeNoMatches": "No matches"
+    },
+    "diagnostics": {
+      "title": "Prefill Diagnostics & Screenshot",
+      "screenshot": "Verification screenshot",
+      "empty": "No diagnostics or screenshot recorded yet."
+    },
+    "confirmDialog": {
+      "title": "Update Status & Post Link",
+      "statusLabel": "Status",
+      "urlLabel": "Published post URL",
+      "urlHint": "Optional — clicking Sync metrics & links can automatically discover URLs from creator studios."
+    }
+  }
+}

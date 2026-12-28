@@ -138,6 +138,16 @@ fn export_tauri_events(core_output: &Path) -> Result<(), String> {
             ev::AGENT_APPROVAL_RESOLVED,
             "string",
         ),
+        (
+            "publishJobUpdated",
+            ev::PUBLISH_JOB_UPDATED,
+            "PublishJobUpdate",
+        ),
+        (
+            "publishMetricsSyncUpdated",
+            ev::PUBLISH_METRICS_SYNC_UPDATED,
+            "PublishMetricsSyncUpdate",
+        ),
     ];
     let mut source = String::from(concat!(
         "// Generated from Rust contracts. Do not edit.\n",
@@ -145,6 +155,8 @@ fn export_tauri_events(core_output: &Path) -> Result<(), String> {
         "import type { DictationSnapshot } from \"../dictation/DictationSnapshot\";\n",
         "import type { LocalGatewayChangeEvent } from \"../settings/LocalGatewayChangeEvent\";\n",
         "import type { EnrichmentJobUpdate } from \"../spaces/EnrichmentJobUpdate\";\n",
+        "import type { PublishJobUpdate } from \"../spaces/PublishJobUpdate\";\n",
+        "import type { PublishMetricsSyncUpdate } from \"../spaces/PublishMetricsSyncUpdate\";\n",
         "import type { AppExitRequest } from \"./AppExitRequest\";\n",
         "import type { DesktopNotificationAlert } from \"./DesktopNotificationAlert\";\n",
         "import type { DesktopNotificationTarget } from \"./DesktopNotificationTarget\";\n",

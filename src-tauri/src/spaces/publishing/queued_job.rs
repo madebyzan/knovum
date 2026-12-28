@@ -1,0 +1,70 @@
+use std::collections::HashMap;
+
+use serde::Serialize;
+
+use super::{
+    contracts::{PublishAssetKind, PublishDispatchPayload, StagedPublishAsset},
+    platform::SocialPlatformId,
+};
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct QueuedPublishJob {
+    pub record_id: String,
+    pub space_id: String,
+    pub platform_id: SocialPlatformId,
+    pub compose_url: String,
+    pub payload: PublishDispatchPayload,
+    pub assets: Vec<PublishJobAssetDescriptor>,
+    pub created_at: i64,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PublishJobAssetDescriptor {
+    pub asset_id: String,
+    pub file_name: String,
+    pub mime_type: String,
+    pub kind: PublishAssetKind,
+    pub local_path: String,
+    pub width: Option<u32>,
+    pub height: Option<u32>,
+    pub byte_size: u64,
+}
+
+pub(crate) struct RegisterJobInput<'a> {
+    pub(crate) record_id: String,
+    pub(crate) space_id: String,
+    pub(crate) platform_id: SocialPlatformId,
+    pub(crate) payload: PublishDispatchPayload,
+    pub(crate) approved_assets: &'a [StagedPublishAsset],
+    pub(crate) created_at: i64,
+    pub(crate) enqueue_for_extension: bool,
+}
+
+pub(crate) fn build_job_assets(
+    approved: &[StagedPublishAsset],
+) -> (
+    HashMap<String, (String, String)>,
+    Vec<PublishJobAssetDescriptor>,
+) {
+    let mut asset_paths = HashMap::with_capacity(approved.len());
+    let mut assets = Vec::with_capacity(approved.len());
+    for a in approved {
+        asset_paths.insert(
+            a.asset_id.clone(),
+            (a.asset_path.clone(), a.mime_type.clone()),
+        );
+        assets.push(PublishJobAssetDescriptor {
+            asset_id: a.asset_id.clone(),
+            file_name: a.file_name.clone(),
+            mime_type: a.mime_type.clone(),
+            kind: a.kind,
+            local_path: a.asset_path.clone(),
+            width: a.width,
+            height: a.height,
+            byte_size: a.byte_size,
+        });
+    }
+    (asset_paths, assets)
+}

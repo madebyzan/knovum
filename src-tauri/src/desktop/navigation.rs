@@ -5,11 +5,24 @@
 
 use tauri::{Runtime, Url, Webview};
 
-use crate::foundation::reader_webview::{READER_PREVIEW_SCHEME, SOURCE_READER_WEBVIEW_LABEL};
+use crate::foundation::reader_webview::{
+    PUBLISH_DOCK_WEBVIEW_PREFIX, READER_PREVIEW_SCHEME, SOURCE_READER_WEBVIEW_LABEL,
+};
 
 pub(super) fn allows<R: Runtime>(webview: &Webview<R>, url: &Url) -> bool {
     if webview.label() == SOURCE_READER_WEBVIEW_LABEL {
         let allowed = allows_reader_webview(url);
+        if !allowed {
+            log::warn!(
+                "Refused to navigate {} to unsupported {} URL",
+                webview.label(),
+                url.scheme()
+            );
+        }
+        return allowed;
+    }
+    if webview.label().starts_with(PUBLISH_DOCK_WEBVIEW_PREFIX) {
+        let allowed = allows_publish_dock_webview(url);
         if !allowed {
             log::warn!(
                 "Refused to navigate {} to unsupported {} URL",
@@ -39,6 +52,10 @@ fn allows_reader_webview(url: &Url) -> bool {
         READER_PREVIEW_SCHEME => url.host_str() == Some("localhost"),
         _ => false,
     }
+}
+
+fn allows_publish_dock_webview(url: &Url) -> bool {
+    matches!(url.scheme(), "http" | "https" | "about")
 }
 
 /// What the app itself serves: its app pages (routing lives in the fragment), its assets, and

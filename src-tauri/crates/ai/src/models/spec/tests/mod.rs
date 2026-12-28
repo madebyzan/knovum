@@ -124,7 +124,11 @@ fn install_sample_catalog() {
                 durations_seconds: vec![5, 10],
                 max_reference_images: 2,
                 max_bytes_per_image: 10 * 1024 * 1024,
-                resolutions: Some(vec!["480p".to_owned(), "720p".to_owned(), "1080p".to_owned()]),
+                resolutions: Some(vec![
+                    "480p".to_owned(),
+                    "720p".to_owned(),
+                    "1080p".to_owned(),
+                ]),
                 default_resolution: Some("720p".to_owned()),
                 audio_mode: Some(crate::contracts::VideoAudioMode::Optional),
                 default_audio: Some(true),

@@ -12,12 +12,9 @@ use super::super::{
     contracts::{GatewayAuditOperation, GatewayAuditOutcome},
     server::GatewayHttpState,
 };
-use super::{
-    http::{
-        authenticate_bridge_token, error_response, extract_bridge_auth, extract_idempotency_key,
-        json_response, map_domain_error, parse_json_body, require_app_handle,
-    },
-    knowledge::record_bridge_audit,
+use super::http::{
+    authenticate_bridge_token, error_response, extract_bridge_auth, extract_idempotency_key,
+    json_response, map_domain_error, parse_json_body, record_bridge_audit, require_app_handle,
 };
 use crate::{
     foundation::{

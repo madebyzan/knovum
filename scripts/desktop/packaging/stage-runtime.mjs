@@ -1,4 +1,12 @@
-import { chmodSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 
 import { buildPythonAgent, verifyPythonAgentDistribution } from "../builders/python-agent.mjs";
@@ -45,6 +53,14 @@ export function stageRuntimeResources(repository, options, sidecars) {
 }
 
 export function verifyPackagedResources(resourcesDirectory, repository, context) {
+  const publishRunnerPath = join(resourcesDirectory, "publish-cdp-runner.mjs");
+  if (
+    !existsSync(publishRunnerPath) ||
+    !statSync(publishRunnerPath).isFile() ||
+    statSync(publishRunnerPath).size === 0
+  ) {
+    throw new Error(`Missing or empty packaged publish CDP runner at ${publishRunnerPath}`);
+  }
   verifyResourceManifest(
     join(resourcesDirectory, "inference-runtime"),
     "inference-runtime-manifest.json",
