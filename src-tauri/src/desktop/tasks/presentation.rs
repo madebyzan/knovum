@@ -1,5 +1,5 @@
 use super::copy;
-use super::policy::{resolve_delivery_channel, DeliveryChannel, NotificationSpec};
+use super::policy::{resolve_delivery_channel, DeliveryChannel, NotificationSpec, WindowFocusState};
 use super::TaskHub;
 use crate::desktop::notifications;
 use crate::foundation::desktop_notifications::DesktopNotificationAlert;
@@ -58,8 +58,10 @@ pub(super) fn dispatch<R: Runtime>(app: &AppHandle<R>, hub: &TaskHub, spec: &Not
         .and_then(|guard| guard.clone());
 
     let channel = resolve_delivery_channel(
-        window_visible,
-        window_focused,
+        WindowFocusState {
+            visible: window_visible,
+            focused: window_focused,
+        },
         active_space_id.as_deref(),
         spec.space_id.as_deref(),
     );

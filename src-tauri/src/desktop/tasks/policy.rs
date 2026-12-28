@@ -141,13 +141,18 @@ pub(crate) fn build_single_spec(
     })
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct WindowFocusState {
+    pub(crate) visible: bool,
+    pub(crate) focused: bool,
+}
+
 pub(crate) fn resolve_delivery_channel(
-    window_visible: bool,
-    window_focused: bool,
+    window: WindowFocusState,
     active_space_id: Option<&str>,
     task_space_id: Option<&str>,
 ) -> DeliveryChannel {
-    if !window_visible || !window_focused {
+    if !window.visible || !window.focused {
         return DeliveryChannel::OsNotification;
     }
     if let Some(space_id) = task_space_id {

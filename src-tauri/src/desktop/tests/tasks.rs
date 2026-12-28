@@ -8,7 +8,7 @@ use crate::desktop::tasks::{
     copy::{render, sanitize_space_title},
     policy::{
         build_single_spec, classify_transition, resolve_delivery_channel, DeliveryChannel,
-        TaskNotificationOutcome, TransitionOutcome, SINGLE_TASK_MIN_DURATION_MS,
+        TaskNotificationOutcome, TransitionOutcome, WindowFocusState, SINGLE_TASK_MIN_DURATION_MS,
     },
 };
 use crate::foundation::desktop_notifications::DesktopNotificationPermission;
@@ -182,24 +182,36 @@ fn single_enrichment_file_targets_node_and_honors_duration_threshold() {
 
 #[test]
 fn delivery_channel_routes_background_to_os_and_cross_space_to_in_app_alert() {
+    let hidden = WindowFocusState {
+        visible: false,
+        focused: false,
+    };
+    let unfocused = WindowFocusState {
+        visible: true,
+        focused: false,
+    };
+    let focused = WindowFocusState {
+        visible: true,
+        focused: true,
+    };
     assert_eq!(
-        resolve_delivery_channel(false, false, Some("space-1"), Some("space-1")),
+        resolve_delivery_channel(hidden, Some("space-1"), Some("space-1")),
         DeliveryChannel::OsNotification
     );
     assert_eq!(
-        resolve_delivery_channel(true, false, Some("space-1"), Some("space-1")),
+        resolve_delivery_channel(unfocused, Some("space-1"), Some("space-1")),
         DeliveryChannel::OsNotification
     );
     assert_eq!(
-        resolve_delivery_channel(true, true, Some("space-1"), Some("space-1")),
+        resolve_delivery_channel(focused, Some("space-1"), Some("space-1")),
         DeliveryChannel::Suppress
     );
     assert_eq!(
-        resolve_delivery_channel(true, true, Some("space-1"), Some("space-2")),
+        resolve_delivery_channel(focused, Some("space-1"), Some("space-2")),
         DeliveryChannel::InAppAlert
     );
     assert_eq!(
-        resolve_delivery_channel(true, true, Some("space-1"), None),
+        resolve_delivery_channel(focused, Some("space-1"), None),
         DeliveryChannel::Suppress
     );
 }
