@@ -7,7 +7,6 @@ import { toast } from "vue-sonner";
 
 import { useCloudAccountStore } from "../../../../foundation/cloud-account/cloud-account-store";
 import {
-  formatCloudTier,
   formatCloudTimestamp,
   openSafeExternalUrl,
   signOutWithToast,
@@ -31,7 +30,7 @@ const revokingId = shallowRef<string>();
 const user = computed(() => props.snapshot.user!);
 const entitlements = computed(() => props.snapshot.entitlements);
 const wallet = computed(() => entitlements.value?.wallet);
-const tierLabel = computed(() => formatCloudTier(entitlements.value?.tier));
+const tierLabel = computed(() => entitlements.value?.tierLabel || entitlements.value?.tier || "");
 
 async function handleRevokeDevice(deviceId: string, deviceName: string) {
   if (revokingId.value) return;
@@ -82,7 +81,7 @@ function formatDeviceSeenAt(raw: string): string | null {
               <span class="truncate text-body-lg font-semibold text-fg-primary">
                 {{ user.name || user.email }}
               </span>
-              <UiBadge size="sm" variant="accent">{{ tierLabel }}</UiBadge>
+              <UiBadge v-if="tierLabel" size="sm" variant="accent">{{ tierLabel }}</UiBadge>
             </div>
             <div class="mt-0.5 flex items-center gap-1.5 text-caption text-fg-secondary">
               <span class="truncate">{{ user.email }}</span>

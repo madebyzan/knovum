@@ -1,6 +1,6 @@
 use super::{models_endpoint, parse_models, ProviderModelOption};
 use crate::{
-    contracts::{TextModelTrait, ModelKind},
+    contracts::{ModelKind, TextModelTrait},
     registry::ListingScheme,
     transport::is_loopback_url,
 };

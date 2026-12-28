@@ -146,7 +146,10 @@ pub(super) async fn complete_manual_code(app: &AppHandle, code: &str) -> AppResu
                 "No browser sign-in flow is active. Start sign-in again.",
             ));
         };
-        (pending.expected_state.clone(), pending.code_verifier.clone())
+        (
+            pending.expected_state.clone(),
+            pending.code_verifier.clone(),
+        )
     };
     let session = super::client::exchange_auth_code(code, &verifier).await?;
     super::store_session(&session.access_token, &session.device_id)

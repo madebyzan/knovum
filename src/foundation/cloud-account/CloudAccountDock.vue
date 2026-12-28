@@ -28,7 +28,6 @@ import { useCloudAccountStore } from "./cloud-account-store";
 import {
   DEFAULT_CLOUD_ACCOUNT_URL,
   DEFAULT_CLOUD_SUPPORT_URL,
-  formatCloudTier,
   openSafeExternalUrl,
   signOutWithToast,
 } from "./cloud-presentation";
@@ -62,7 +61,7 @@ const updateBadgeVersion = computed(() => getUpdateAttentionVersion(updates.stat
 const formattedUpdateVersion = computed(() => formatVersionLabel(updateBadgeVersion.value));
 const formattedAppVersion = computed(() => formatVersionLabel(appVersion.value));
 const availableCredits = computed(() => entitlements.value?.wallet.totalAvailableCredits ?? 0);
-const tierLabel = computed(() => formatCloudTier(entitlements.value?.tier));
+const tierLabel = computed(() => entitlements.value?.tierLabel || entitlements.value?.tier || "");
 
 const MENU_ITEM_CLASS =
   "flex h-(--knovum-control-height-sm) w-full items-center gap-2 rounded-md px-2 text-left text-label text-fg-primary transition-colors hover:bg-surface-control focus-visible:bg-surface-control focus-visible:outline-none";
@@ -133,7 +132,9 @@ async function handleSignOut() {
                 <span class="truncate text-label font-semibold text-fg-primary">
                   {{ user.name || user.email }}
                 </span>
-                <UiBadge size="sm" variant="accent" class="shrink-0">{{ tierLabel }}</UiBadge>
+                <UiBadge v-if="tierLabel" size="sm" variant="accent" class="shrink-0">
+                  {{ tierLabel }}
+                </UiBadge>
               </div>
               <p class="mt-0.5 truncate text-caption-sm text-fg-secondary">{{ user.email }}</p>
             </div>

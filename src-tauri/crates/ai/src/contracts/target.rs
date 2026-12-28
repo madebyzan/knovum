@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::contracts::{
-    model_supports, TextModelTrait, ExecutionCapability, ModelKind, PrivacyTier, ProviderId,
+    model_supports, ExecutionCapability, ModelKind, PrivacyTier, ProviderId, TextModelTrait,
 };
 use knovum_foundation::app_error::AppResult;
 

@@ -1,5 +1,5 @@
 use crate::agent_runtime::protocol::models::AgentModelBinding;
-use knovum_ai::{contracts::TextModelProtocol, contracts::ModelExecutionTarget};
+use knovum_ai::{contracts::ModelExecutionTarget, contracts::TextModelProtocol};
 
 pub(in crate::spaces::conversations) async fn resolve(
     target: &ModelExecutionTarget,

@@ -1,5 +1,5 @@
 use crate::contracts::{
-    TextModelProtocol, ImageAspectRatio, ImageInputMode, ModelKind, PrivacyTier, VideoAspectRatio,
+    ImageAspectRatio, ImageInputMode, ModelKind, PrivacyTier, TextModelProtocol, VideoAspectRatio,
     VideoInputMode,
 };
 use crate::models::spec::{
@@ -175,7 +175,10 @@ fn snapshot_catalog_matches_dated_variants_and_falls_back_to_provider_protocol()
     assert_eq!(managed_image.provenance, ModelSpecProvenance::Catalog);
     assert_eq!(managed_image.kind, ModelKind::Image);
     assert_eq!(
-        managed_image.pricing.as_ref().map(|p| p.credit_cost_per_request),
+        managed_image
+            .pricing
+            .as_ref()
+            .map(|p| p.credit_cost_per_request),
         Some(60)
     );
     assert_eq!(
@@ -187,7 +190,10 @@ fn snapshot_catalog_matches_dated_variants_and_falls_back_to_provider_protocol()
     assert_eq!(managed_video.provenance, ModelSpecProvenance::Catalog);
     assert_eq!(managed_video.kind, ModelKind::Video);
     assert_eq!(
-        managed_video.pricing.as_ref().map(|p| p.credit_cost_per_request),
+        managed_video
+            .pricing
+            .as_ref()
+            .map(|p| p.credit_cost_per_request),
         Some(500)
     );
     assert!(managed_video

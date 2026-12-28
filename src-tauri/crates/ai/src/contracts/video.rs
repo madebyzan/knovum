@@ -137,16 +137,7 @@ impl<M> VideoTaskInput<M> {
 
 /// How a video model handles synchronized audio generation.
 #[derive(
-    Clone,
-    Copy,
-    Debug,
-    PartialEq,
-    Eq,
-    Hash,
-    Serialize,
-    Deserialize,
-    schemars::JsonSchema,
-    ts_rs::TS,
+    Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS,
 )]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "snake_case")]

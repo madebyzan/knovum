@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::contracts::{TextModelTrait, ModelKind, ProviderId, TaskTarget};
+use crate::contracts::{ModelKind, ProviderId, TaskTarget, TextModelTrait};
 use knovum_external_agents::{AgentApprovalMode, ArtifactDeliverable, ExternalAgentKind};
 
 #[derive(Deserialize)]

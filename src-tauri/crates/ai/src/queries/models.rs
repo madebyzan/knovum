@@ -4,7 +4,7 @@ use crate::AiRuntime;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    contracts::{TextModelTrait, ModelKind},
+    contracts::{ModelKind, TextModelTrait},
     registry::{self, AuthScheme, ListingScheme},
     transport::{http_client, is_loopback_url, response},
 };

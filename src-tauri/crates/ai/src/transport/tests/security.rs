@@ -1,6 +1,6 @@
 use super::{validate_endpoint, validate_provider_endpoint};
 use crate::{
-    contracts::{TextModelProtocol, ModelKind},
+    contracts::{ModelKind, TextModelProtocol},
     registry::{apply_snapshot_providers, SnapshotProviderSpec},
 };
 
@@ -44,7 +44,9 @@ fn managed_provider_endpoint_enforces_verified_origin() {
     assert!(validate_provider_endpoint("knovum_cloud", "https://api.knovum.app/v1/ai").is_ok());
     assert!(validate_provider_endpoint("knovum_cloud", "https://evil.example/v1/ai").is_err());
     assert!(validate_provider_endpoint("knovum_cloud", "http://api.knovum.app/v1/ai").is_err());
-    assert!(validate_provider_endpoint("knovum_cloud", "https://api.knovum.app:8443/v1/ai").is_err());
+    assert!(
+        validate_provider_endpoint("knovum_cloud", "https://api.knovum.app:8443/v1/ai").is_err()
+    );
 
     apply_snapshot_providers(Vec::new());
 }

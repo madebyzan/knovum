@@ -11,7 +11,7 @@ use std::sync::{Arc, LazyLock, RwLock};
 use genai::adapter::AdapterKind;
 use serde::{Deserialize, Serialize};
 
-use crate::contracts::{TextModelProtocol, ModelKind, ProviderId};
+use crate::contracts::{ModelKind, ProviderId, TextModelProtocol};
 
 pub use drivers::{AuthScheme, ImageProtocol, ListingScheme, VideoProtocol};
 

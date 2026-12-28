@@ -11,7 +11,9 @@ use crate::{
         scaled_image_dimensions, GeneratedImage, ImageGenerationCapability, ImageGenerationInput,
         MediaForm,
     },
-    transport::{http_client, media_base64, media_url, response, validate_endpoint, SecurityContext},
+    transport::{
+        http_client, media_base64, media_url, response, validate_endpoint, SecurityContext,
+    },
 };
 use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 

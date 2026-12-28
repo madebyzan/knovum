@@ -68,8 +68,12 @@ fn openai_images_sends_standard_gpt_size_menu_without_legacy_format_flag() {
 
 #[test]
 fn prompt_without_aspect_ratio_is_refused() {
-    let error = generation_payload(OpenAiGatewayMode::Direct, "gpt-image-2.6", &prompt_only(None))
-        .expect_err("words alone have to carry the frame");
+    let error = generation_payload(
+        OpenAiGatewayMode::Direct,
+        "gpt-image-2.6",
+        &prompt_only(None),
+    )
+    .expect_err("words alone have to carry the frame");
     assert_eq!(
         error.code,
         knovum_foundation::app_error::AppErrorCode::InvalidRequest

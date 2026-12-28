@@ -24,12 +24,6 @@ export async function openSafeExternalUrl(raw?: string | null): Promise<boolean>
   }
 }
 
-export function formatCloudTier(tier?: string | null): string {
-  if (tier === "pro") return "Pro";
-  if (tier === "team") return "Team";
-  return "Free";
-}
-
 export function campaignBadgeVariant(tone?: string | null): "warning" | "danger" | "accent" {
   if (tone === "warning") return "warning";
   if (tone === "critical") return "danger";

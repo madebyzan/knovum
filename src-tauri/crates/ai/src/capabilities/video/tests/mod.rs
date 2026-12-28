@@ -231,7 +231,10 @@ fn audio_and_resolution_rules_are_enforced_without_silent_coercion() {
     req_always.audio = Some(false);
     assert!(validate(&req_always, &always_audio_spec).is_err());
     req_always.audio = None;
-    assert_eq!(validate(&req_always, &always_audio_spec).unwrap().1, Some(true));
+    assert_eq!(
+        validate(&req_always, &always_audio_spec).unwrap().1,
+        Some(true)
+    );
 }
 
 #[test]

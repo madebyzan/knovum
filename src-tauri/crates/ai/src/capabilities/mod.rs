@@ -17,15 +17,13 @@ pub(crate) fn resolve_declared_tier(
     requested: Option<&str>,
 ) -> AppResult<Option<String>> {
     match (supported, requested) {
-        (Some(list), Some(chosen)) if !list.iter().any(|item| item == chosen) => {
-            Err(AppError::invalid(format!(
-                "{model} does not support {chosen} {field}"
-            )))
-        }
+        (Some(list), Some(chosen)) if !list.iter().any(|item| item == chosen) => Err(
+            AppError::invalid(format!("{model} does not support {chosen} {field}")),
+        ),
         (Some(list), Some(chosen)) if !list.is_empty() => Ok(Some(chosen.to_owned())),
-        (Some(list), None) if !list.is_empty() => Ok(default
-            .map(str::to_owned)
-            .or_else(|| list.first().cloned())),
+        (Some(list), None) if !list.is_empty() => {
+            Ok(default.map(str::to_owned).or_else(|| list.first().cloned()))
+        }
         _ => Ok(None),
     }
 }

@@ -11,7 +11,7 @@ pub use video::{VideoDuration, VideoModelSpec};
 
 use serde::Serialize;
 
-use crate::contracts::{TextModelTrait, ModelExecutionTarget, ModelKind};
+use crate::contracts::{ModelExecutionTarget, ModelKind, TextModelTrait};
 use knovum_foundation::app_error::AppResult;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, schemars::JsonSchema, ts_rs::TS)]

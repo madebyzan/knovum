@@ -1,6 +1,6 @@
 use super::{resolve, ModelProfile};
 use crate::{
-    contracts::{TextModelTrait, ModelKind},
+    contracts::{ModelKind, TextModelTrait},
     models::spec::catalog::{self, SnapshotModelSpec},
 };
 

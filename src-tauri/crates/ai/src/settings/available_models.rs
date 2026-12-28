@@ -4,8 +4,8 @@ use serde::Serialize;
 use super::contracts::AiSettings;
 use crate::{
     contracts::{
-        model_supports, TextModelTrait, ExecutionCapability, ModelKind, ProviderId, RoutingPurpose,
-        TaskTarget,
+        model_supports, ExecutionCapability, ModelKind, ProviderId, RoutingPurpose, TaskTarget,
+        TextModelTrait,
     },
     models::spec::{self, ImageModelSpec, ModelSpecProvenance, VideoModelSpec},
 };

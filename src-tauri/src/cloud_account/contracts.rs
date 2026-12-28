@@ -29,6 +29,8 @@ pub struct CloudCreditWallet {
 #[serde(rename_all = "camelCase")]
 pub struct CloudEntitlements {
     pub tier: String,
+    #[serde(default)]
+    pub tier_label: String,
     pub status: String,
     pub cloud_sync_enabled: bool,
     pub managed_gateway_enabled: bool,

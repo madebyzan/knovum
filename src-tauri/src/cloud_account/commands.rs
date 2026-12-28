@@ -39,8 +39,10 @@ pub(super) async fn fetch_snapshot(app: AppHandle) -> AppResult<CloudAccountSnap
     else {
         return Ok(signed_out_snapshot());
     };
-    let (me_result, device_id_result) =
-        tokio::join!(super::client::fetch_account_me(&token), super::read_device_id());
+    let (me_result, device_id_result) = tokio::join!(
+        super::client::fetch_account_me(&token),
+        super::read_device_id()
+    );
     let me = match me_result {
         Ok(me) => me,
         Err(error) if error.code == AppErrorCode::Forbidden => {

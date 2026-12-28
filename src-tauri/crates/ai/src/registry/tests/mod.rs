@@ -3,7 +3,7 @@ use super::{
     ProviderEndpointPreset, SnapshotProviderSpec, VideoProtocol,
 };
 use crate::{
-    contracts::{TextModelProtocol, ModelKind},
+    contracts::{ModelKind, TextModelProtocol},
     model_turn::genai_adapter,
     providers::{resolve_image_capability, resolve_video_capability},
 };
