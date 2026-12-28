@@ -73,7 +73,7 @@ pub fn load_cached(app: &AiRuntime) -> Option<RemoteRegistrySyncOutcome> {
         return None;
     }
     let public_key = configured_public_key();
-    match verify::parse_and_verify(&bytes, public_key.as_deref()) {
+    match verify::verify_snapshot_bytes(&bytes, public_key.as_deref()) {
         Ok(snapshot) => Some(apply_snapshot(snapshot, RemoteRegistrySyncStatus::Updated)),
         Err(error) => {
             log::warn!("Ignoring invalid cached registry snapshot: {error}");
@@ -153,7 +153,7 @@ pub async fn sync(app: &AiRuntime) -> RemoteRegistrySyncOutcome {
     };
 
     let public_key = configured_public_key();
-    let snapshot = match verify::parse_and_verify(&bytes, public_key.as_deref()) {
+    let snapshot = match verify::verify_snapshot_bytes(&bytes, public_key.as_deref()) {
         Ok(snapshot) => snapshot,
         Err(error) => {
             log::warn!("Rejected remote registry snapshot: {error}");

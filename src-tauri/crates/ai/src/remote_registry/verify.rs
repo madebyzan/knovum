@@ -62,14 +62,14 @@ struct SignedEnvelope<'a> {
 /// canonical sorted-key SHA-256 content digest, and Ed25519 signature when configured.
 /// Entries speaking an unrecognized future wire protocol are skipped individually after
 /// whole-payload verification so one new protocol never bricks updates for existing entries.
-pub fn parse_and_verify(
+pub fn verify_snapshot_bytes(
     raw_bytes: &[u8],
     public_key_b64: Option<&str>,
 ) -> Result<VerifiedSnapshot, String> {
-    parse_and_verify_for_version(raw_bytes, public_key_b64, CURRENT_APP_VERSION)
+    verify_snapshot_for_version(raw_bytes, public_key_b64, CURRENT_APP_VERSION)
 }
 
-pub(super) fn parse_and_verify_for_version(
+pub(super) fn verify_snapshot_for_version(
     raw_bytes: &[u8],
     public_key_b64: Option<&str>,
     current_app_version: &str,

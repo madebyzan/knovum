@@ -5,7 +5,7 @@ use serde_json::json;
 use super::{
     apply_snapshot,
     verify::{
-        compute_content_digest, parse_and_verify, parse_and_verify_for_version,
+        compute_content_digest, verify_snapshot_bytes, verify_snapshot_for_version,
         REMOTE_SNAPSHOT_SCHEMA_VERSION,
     },
     RemoteRegistrySyncStatus,
@@ -112,7 +112,7 @@ fn verifies_signed_snapshot_and_rejects_tampering() {
     let pub_b64 = base64::engine::general_purpose::STANDARD.encode(pair.public_key().as_ref());
 
     let raw = sample_snapshot(3, Some(&pair));
-    let verified = parse_and_verify(&raw, Some(&pub_b64)).expect("valid signed snapshot");
+    let verified = verify_snapshot_bytes(&raw, Some(&pub_b64)).expect("valid signed snapshot");
     assert_eq!(verified.version, 3);
     assert_eq!(verified.key_id.as_deref(), Some("knovum-ed25519-v1"));
     assert_eq!(verified.providers.len(), 1);
@@ -121,14 +121,14 @@ fn verifies_signed_snapshot_and_rejects_tampering() {
     let mut tampered: serde_json::Value = serde_json::from_slice(&raw).unwrap();
     tampered["providers"][0]["displayName"] = json!("Evil Provider");
     let tampered_bytes = serde_json::to_vec(&tampered).unwrap();
-    assert!(parse_and_verify(&tampered_bytes, Some(&pub_b64)).is_err());
+    assert!(verify_snapshot_bytes(&tampered_bytes, Some(&pub_b64)).is_err());
 
     let unsigned = sample_snapshot(3, None);
-    assert!(parse_and_verify(&unsigned, Some(&pub_b64)).is_err());
+    assert!(verify_snapshot_bytes(&unsigned, Some(&pub_b64)).is_err());
 
     // Draft version 0 must always be rejected fail-closed.
     let draft_zero = sample_snapshot(0, None);
-    assert!(parse_and_verify(&draft_zero, None).is_err());
+    assert!(verify_snapshot_bytes(&draft_zero, None).is_err());
 }
 
 #[test]
@@ -137,7 +137,7 @@ fn applies_snapshot_fail_closed_and_cleans_up_stores() {
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let raw = sample_snapshot(4, None);
-    let verified = parse_and_verify(&raw, None).expect("valid unsigned snapshot");
+    let verified = verify_snapshot_bytes(&raw, None).expect("valid unsigned snapshot");
     let outcome = apply_snapshot(verified, RemoteRegistrySyncStatus::Updated);
 
     assert_eq!(outcome.provider_count, 1);
@@ -165,9 +165,9 @@ fn applies_snapshot_fail_closed_and_cleans_up_stores() {
 #[test]
 fn enforces_min_app_version_and_skips_unrecognized_future_protocols_per_entry() {
     let raw = sample_snapshot(5, None);
-    assert!(parse_and_verify_for_version(&raw, None, "0.6.1").is_err());
-    assert!(parse_and_verify_for_version(&raw, None, "0.6.2").is_ok());
-    assert!(parse_and_verify_for_version(&raw, None, "1.0.0").is_ok());
+    assert!(verify_snapshot_for_version(&raw, None, "0.6.1").is_err());
+    assert!(verify_snapshot_for_version(&raw, None, "0.6.2").is_ok());
+    assert!(verify_snapshot_for_version(&raw, None, "1.0.0").is_ok());
 
     let mut payload: serde_json::Value = serde_json::from_slice(&raw).unwrap();
     payload["providers"].as_array_mut().unwrap().push(json!({
@@ -182,7 +182,7 @@ fn enforces_min_app_version_and_skips_unrecognized_future_protocols_per_entry() 
     let updated = serde_json::to_vec(&payload).unwrap();
 
     let verified =
-        parse_and_verify(&updated, None).expect("future entry should not brick snapshot");
+        verify_snapshot_bytes(&updated, None).expect("future entry should not brick snapshot");
     assert_eq!(verified.providers.len(), 1);
     assert_eq!(verified.providers[0].id, "fireworks-test");
 }
