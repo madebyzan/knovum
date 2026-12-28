@@ -37,6 +37,6 @@ const formatOptions = computed(() =>
     :label="t('spaces.creation.generator.outputFormat')"
     :options="formatOptions"
     size="sm"
-    class="w-auto min-w-0 shrink-0 gap-1 border-transparent bg-transparent px-2 text-fg-secondary shadow-none hover:border-transparent hover:bg-surface-control-hover hover:text-fg-primary"
+    class="h-6.5 w-auto min-w-0 shrink-0 gap-1 rounded-md border-transparent bg-surface-control/60 px-2 text-caption font-medium text-fg-secondary shadow-none hover:border-transparent hover:bg-surface-control hover:text-fg-primary"
   />
 </template>

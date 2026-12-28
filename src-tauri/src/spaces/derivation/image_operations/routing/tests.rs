@@ -24,6 +24,7 @@ fn target(provider: &str, model: &str) -> ModelExecutionTarget {
 fn remote_operations_follow_the_catalogued_image_spec() {
     catalog::apply_snapshot_models(vec![
         SnapshotModelSpec {
+            id: "gemini/gemini-2.5-flash-image".to_owned(),
             provider_id: "gemini".to_owned(),
             model_pattern: "gemini-2.5-flash-image".to_owned(),
             kind: ModelKind::Image,
@@ -42,6 +43,7 @@ fn remote_operations_follow_the_catalogued_image_spec() {
             pricing_tiers: Vec::new(),
         },
         SnapshotModelSpec {
+            id: "openai/gpt-image-2.6".to_owned(),
             provider_id: "openai".to_owned(),
             model_pattern: "gpt-image-2.6".to_owned(),
             kind: ModelKind::Image,

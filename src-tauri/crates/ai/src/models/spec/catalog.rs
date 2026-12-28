@@ -25,6 +25,8 @@ use crate::{
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SnapshotModelSpec {
+    #[serde(default)]
+    pub id: String,
     pub provider_id: String,
     pub model_pattern: String,
     #[serde(default)]
@@ -51,6 +53,7 @@ pub struct SnapshotModelSpec {
 
 #[derive(Clone, Debug)]
 struct CatalogEntry {
+    id: String,
     provider_id: String,
     pattern: String,
     spec: ModelSpec,
@@ -87,6 +90,7 @@ fn validate_model(entry: SnapshotModelSpec) -> Option<CatalogEntry> {
     };
     let pricing = pricing_candidate.has_rates().then_some(pricing_candidate);
     Some(CatalogEntry {
+        id: entry.id.trim().to_owned(),
         provider_id: entry.provider_id,
         pattern: pattern.to_owned(),
         spec: ModelSpec {
@@ -144,8 +148,17 @@ fn find_entry_ref<'a>(
     if let Some(exact) = find_exact_provider_entry(entries, provider, model) {
         return Some(exact);
     }
-    // Managed and aggregator gateways (e.g. Knovum Cloud, OpenRouter) namespace model IDs
-    // as `<upstream_provider>/<model_id>` (for example `doubao/doubao-seedance-2-5`).
+    // Canonical catalog ID lookup: managed gateways (Knovum Cloud) expose models by their
+    // canonical `registry_models.id` (e.g. `doubao/doubao-seedance-2-5`), whose upstream
+    // `model_pattern` (e.g. `dreamina-seedance-2-5-260628`) may differ from the catalog slug.
+    if let Some(by_id) = entries
+        .iter()
+        .find(|entry| !entry.id.is_empty() && entry.id.eq_ignore_ascii_case(model))
+    {
+        return Some(by_id);
+    }
+    // Fallback for namespaced `<upstream_provider>/<model_pattern>` identifiers when the
+    // canonical catalog ID was omitted (e.g. unit fixtures or custom aliases).
     let (upstream_provider, upstream_model) = model.split_once('/')?;
     if upstream_provider.is_empty() || upstream_model.is_empty() {
         return None;
@@ -237,8 +250,12 @@ pub fn profile(provider: &str, model: &str) -> Option<ModelProfile> {
 /// An entry covers a model when the identifier is the entry's pattern, or starts
 /// with it at a version boundary - which is how vendors suffix snapshots.
 fn covers(pattern: &str, model: &str) -> bool {
-    match model.strip_prefix(pattern) {
-        None => false,
-        Some(rest) => rest.is_empty() || rest.starts_with('-') || rest.starts_with('.'),
+    let Some(prefix) = model.get(..pattern.len()) else {
+        return false;
+    };
+    if !prefix.eq_ignore_ascii_case(pattern) {
+        return false;
     }
+    let rest = &model[pattern.len()..];
+    rest.is_empty() || rest.starts_with('-') || rest.starts_with('.')
 }

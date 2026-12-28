@@ -167,6 +167,19 @@ export function useGeneratorComposer(generator: ComputedRef<CanvasGenerator>) {
     if (ready.value && sources.value) void store.generate(generator.value.id, sources.value);
   }
 
+  const hasParameterControls = computed(() => {
+    if (generator.value.kind === "document") return true;
+    const current = spec.value;
+    return (
+      current.inputModes.length > 0 ||
+      current.aspectRatios.length > 1 ||
+      current.resolutions.length > 1 ||
+      current.qualities.length > 1 ||
+      current.durationsSeconds.length > 1 ||
+      current.audioMode === "optional"
+    );
+  });
+
   return {
     kind,
     frame,
@@ -180,6 +193,7 @@ export function useGeneratorComposer(generator: ComputedRef<CanvasGenerator>) {
     notice,
     blocked,
     ready,
+    hasParameterControls,
     estimatedCredits,
     submitGeneration,
   };

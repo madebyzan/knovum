@@ -10,6 +10,7 @@ fn resolves_token_limits_from_verified_cloud_catalog() {
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     catalog::apply_snapshot_models(vec![SnapshotModelSpec {
+        id: "openai/gpt-5".to_owned(),
         provider_id: "openai".to_owned(),
         model_pattern: "gpt-5".to_owned(),
         kind: ModelKind::Text,

@@ -61,6 +61,7 @@ fn install_sample_catalog() {
     ]);
     catalog::apply_snapshot_models(vec![
         SnapshotModelSpec {
+            id: "gemini/gemini-2.5-flash-image".to_owned(),
             provider_id: "gemini".to_owned(),
             model_pattern: "gemini-2.5-flash-image".to_owned(),
             kind: ModelKind::Image,
@@ -79,6 +80,7 @@ fn install_sample_catalog() {
             pricing_tiers: Vec::new(),
         },
         SnapshotModelSpec {
+            id: "gemini/veo-3.0".to_owned(),
             provider_id: "gemini".to_owned(),
             model_pattern: "veo-3.0".to_owned(),
             kind: ModelKind::Video,
@@ -105,6 +107,31 @@ fn install_sample_catalog() {
             credit_cost_input_per_1m: 0,
             credit_cost_output_per_1m: 0,
             credit_cost_per_request: 500,
+            pricing_tiers: Vec::new(),
+        },
+        SnapshotModelSpec {
+            id: "doubao/doubao-seedance-2-5".to_owned(),
+            provider_id: "doubao".to_owned(),
+            model_pattern: "dreamina-seedance-2-5-260628".to_owned(),
+            kind: ModelKind::Video,
+            traits: Vec::new(),
+            context_window_tokens: None,
+            max_output_tokens: None,
+            image_spec: None,
+            video_spec: Some(VideoModelSpec {
+                input_modes: vec![VideoInputMode::TextToVideo, VideoInputMode::ImageToVideo],
+                aspect_ratios: vec![VideoAspectRatio::Widescreen, VideoAspectRatio::Vertical],
+                durations_seconds: vec![5, 10],
+                max_reference_images: 2,
+                max_bytes_per_image: 10 * 1024 * 1024,
+                resolutions: Some(vec!["480p".to_owned(), "720p".to_owned(), "1080p".to_owned()]),
+                default_resolution: Some("720p".to_owned()),
+                audio_mode: Some(crate::contracts::VideoAudioMode::Optional),
+                default_audio: Some(true),
+            }),
+            credit_cost_input_per_1m: 0,
+            credit_cost_output_per_1m: 0,
+            credit_cost_per_request: 2_000,
             pricing_tiers: Vec::new(),
         },
     ]);
@@ -200,6 +227,24 @@ fn snapshot_catalog_matches_dated_variants_and_falls_back_to_provider_protocol()
         .video
         .expect("managed veo spec")
         .supports(VideoInputMode::FirstLastFrame));
+
+    // Models whose canonical catalog `id` differs from `<provider>/<model_pattern>` (such as
+    // `doubao/doubao-seedance-2-5` -> `dreamina-seedance-2-5-260628`) still resolve spec & pricing.
+    let managed_seedance = catalog::spec("knovum_cloud", "doubao/doubao-seedance-2-5", None);
+    assert_eq!(managed_seedance.provenance, ModelSpecProvenance::Catalog);
+    assert_eq!(
+        managed_seedance
+            .pricing
+            .as_ref()
+            .map(|p| p.credit_cost_per_request),
+        Some(2_000)
+    );
+    let seedance_video = managed_seedance.video.expect("seedance video spec");
+    assert_eq!(seedance_video.default_resolution.as_deref(), Some("720p"));
+    assert_eq!(
+        seedance_video.audio_mode,
+        Some(crate::contracts::VideoAudioMode::Optional)
+    );
 
     clear_sample_catalog();
 }

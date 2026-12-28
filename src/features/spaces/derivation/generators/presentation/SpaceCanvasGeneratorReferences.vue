@@ -54,10 +54,7 @@ const places = computed(() =>
 </script>
 
 <template>
-  <ul
-    class="flex flex-wrap items-center gap-1.5 border-b border-stroke-divider/70 px-2.5 py-2"
-    data-generator-references
-  >
+  <ul class="flex flex-wrap items-center gap-1.5 px-3.5 pt-3 pb-0.5" data-generator-references>
     <li v-for="slot in places" :key="slot.reference?.nodeId ?? slot.place" class="min-w-0">
       <UiTooltip v-if="!slot.reference" :text="slot.addLabel ?? ''" side="top">
         <button
@@ -123,34 +120,34 @@ const places = computed(() =>
 
       <div
         v-else
-        class="group/ref flex h-9 max-w-40 min-w-0 items-center gap-1.5 rounded-lg border pr-1.5 pl-2 transition-colors duration-100 ease-standard"
+        class="group/ref flex h-7 max-w-44 min-w-0 items-center gap-1.5 rounded-lg pr-1 pl-2 transition-colors duration-150 ease-standard"
         :class="
           slot.reference.state === 'unreadable'
-            ? 'border-stroke-warning/75 bg-surface-warning-subtle hover:bg-surface-warning-subtle-hover'
-            : 'border-stroke-default bg-surface-panel hover:border-stroke-default-hover hover:bg-surface-canvas'
+            ? 'bg-surface-warning-subtle hover:bg-surface-warning-subtle-hover'
+            : 'bg-surface-control/75 hover:bg-surface-control'
         "
       >
         <UiTooltip :text="slot.statusText" side="top">
           <div
-            class="flex min-w-0 flex-1 items-center gap-2 rounded-sm outline-none focus-visible:ring-1 focus-visible:ring-stroke-focus"
+            class="flex min-w-0 flex-1 items-center gap-1.5 rounded-sm outline-none focus-visible:ring-1 focus-visible:ring-stroke-focus"
             tabindex="0"
             :aria-label="slot.statusText"
           >
             <LoaderCircle
               v-if="slot.reference.state === 'preparing'"
-              class="size-4 shrink-0 animate-spin text-fg-secondary"
+              class="size-3.5 shrink-0 animate-spin text-fg-secondary"
               :stroke-width="2"
             />
             <TriangleAlert
               v-else-if="slot.reference.state === 'unreadable'"
-              class="size-4 shrink-0 text-fg-warning"
+              class="size-3.5 shrink-0 text-fg-warning"
               :stroke-width="2"
             />
             <component
               :is="slot.reference.icon"
               v-else
-              class="size-4 shrink-0 text-fg-secondary"
-              :stroke-width="1.6"
+              class="size-3.5 shrink-0 text-fg-tertiary"
+              :stroke-width="1.7"
             />
             <span class="min-w-0 truncate text-caption font-medium text-fg-primary">
               {{ slot.reference.title }}
@@ -159,7 +156,7 @@ const places = computed(() =>
         </UiTooltip>
         <button
           type="button"
-          class="grid size-5 shrink-0 place-items-center rounded-md text-fg-tertiary transition-colors duration-100 ease-standard group-hover/ref:text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary focus-visible:text-fg-primary active:bg-surface-control-pressed"
+          class="grid size-5 shrink-0 place-items-center rounded-md text-fg-tertiary transition-colors duration-150 ease-standard group-hover/ref:text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary focus-visible:text-fg-primary active:bg-surface-control-pressed"
           :aria-label="slot.removeLabel"
           @click="store.removeReference(generatorId, slot.reference.nodeId)"
         >

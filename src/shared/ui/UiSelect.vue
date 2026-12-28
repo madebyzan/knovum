@@ -93,6 +93,7 @@ const sections = computed<SelectSection<Value>[]>(() => {
         )
       "
     >
+      <slot name="leading" />
       <SelectValue
         class="min-w-0 flex-1 truncate text-left"
         :class="selectedLabel === undefined && 'text-fg-tertiary'"

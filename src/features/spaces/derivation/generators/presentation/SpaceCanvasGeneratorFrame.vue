@@ -14,9 +14,8 @@ import { GENERATOR_KINDS } from "../generator-kinds";
 import { useCanvasGeneratorStore } from "../generator-store";
 
 /**
- * Where an output will land, drawn at the size it will take. It behaves like the canvas objects
- * around it: pressing selects it, dragging moves it, Delete removes it and Esc leaves it. Its
- * label and border stay screen-sized so it reads the same at any zoom.
+ * Where an output will land on the canvas, matching Knovum's native canvas node geometry,
+ * surface tokens, and screen-sized borders without triggering WebKit subpixel hover jitter.
  */
 const props = defineProps<{ generator: CanvasGenerator; active: boolean }>();
 const { t } = useI18n();
@@ -30,16 +29,18 @@ const suspendedState = computed(() =>
   typeof props.generator.submission === "object" ? props.generator.submission.state : undefined,
 );
 const outputFormat = computed(() => {
-  const { kind, aspectRatio, durationSeconds } = props.generator;
-  if (kind === "document") return undefined;
-  return kind === "video" ? `${aspectRatio} · ${durationSeconds}s` : aspectRatio;
+  const { kind, aspectRatio, durationSeconds, resolution, outputFormat: docFormat } = props.generator;
+  if (kind === "document") return docFormat === "markdown" ? "MD" : docFormat.toUpperCase();
+  if (kind === "video") {
+    return [aspectRatio, `${durationSeconds}s`, resolution].filter(Boolean).join(" · ");
+  }
+  return [aspectRatio, resolution].filter(Boolean).join(" · ");
 });
 let drag: { pointerId: number; x: number; y: number; zoom: number } | undefined;
 
 function press(event: PointerEvent) {
   if (event.button !== 0) return;
   const element = event.currentTarget as HTMLElement;
-  // Selecting the generator puts the canvas selection down, as selecting a node replaces it.
   editorSession.selectNodes([]);
   store.activate(props.generator.id);
   element.focus({ preventScroll: true });
@@ -102,7 +103,7 @@ function remove(event: KeyboardEvent) {
       class="generator-label flex items-center gap-1.5 text-caption"
       :class="active ? 'text-fg-accent' : 'text-fg-secondary'"
     >
-      <component :is="icon" class="size-3.5 shrink-0" :stroke-width="1.8" />
+      <component :is="icon" class="size-3.5 shrink-0" :stroke-width="1.75" />
       <span class="min-w-0 truncate font-medium">{{
         t(`spaces.creation.generator.kinds.${generator.kind}`)
       }}</span>
@@ -114,31 +115,28 @@ function remove(event: KeyboardEvent) {
       </span>
     </div>
     <div
-      class="generator-frame relative grid size-full place-items-center overflow-hidden bg-surface-panel"
+      class="generator-frame relative grid size-full place-items-center overflow-hidden"
+      :data-kind="generator.kind"
       :data-active="active || undefined"
       :data-working="working || undefined"
     >
       <SpaceCanvasWorkEffect v-if="working && !suspendedState" placement="field" />
       <div
         v-if="suspendedState"
-        class="generator-mark relative inline-flex items-center gap-1.5 rounded-full border border-stroke-strong/75 bg-surface-overlay/88 px-3 py-1.5 text-caption font-medium text-fg-secondary shadow-control backdrop-blur-md"
+        class="generator-mark relative inline-flex items-center gap-1.5 rounded-full border border-stroke-strong/75 bg-surface-overlay px-3 py-1.5 text-caption font-medium text-fg-secondary shadow-control"
       >
         <CircleAlert class="size-3.5 shrink-0 text-fg-warning" :stroke-width="1.8" />
         <span>{{ t(runStateLabelKey(suspendedState)) }}</span>
       </div>
       <div
         v-else-if="working"
-        class="generator-mark relative inline-flex items-center gap-1.5 rounded-full border border-stroke-strong/75 bg-surface-overlay/88 px-3 py-1.5 text-caption font-medium text-fg-primary shadow-control backdrop-blur-md"
+        class="generator-mark relative inline-flex items-center gap-1.5 rounded-full border border-stroke-strong/75 bg-surface-overlay px-3 py-1.5 text-caption font-medium text-fg-primary shadow-control"
       >
         <UiActivityMark variant="spark" size="sm" class="text-fg-accent" />
         <UiShimmerText>{{ t("spaces.creation.generator.generating") }}</UiShimmerText>
       </div>
-      <div v-else class="generator-mark grid place-items-center">
-        <span
-          class="grid size-11 place-items-center rounded-2xl border border-stroke-divider bg-surface-raised/70 text-fg-tertiary shadow-control"
-        >
-          <component :is="icon" class="size-5" :stroke-width="1.5" />
-        </span>
+      <div v-else class="generator-mark grid place-items-center text-fg-tertiary/45">
+        <component :is="icon" class="size-5" :stroke-width="1.5" />
       </div>
     </div>
   </div>
@@ -146,13 +144,17 @@ function remove(event: KeyboardEvent) {
 
 <style scoped>
 /* `--canvas-zoom` is published by the camera on the world layer: what is divided by it stays screen-sized. */
+/* Transition only `border-color` here: transitioning `box-shadow` or `width/height` inside a CSS-scaled
+ * world layer triggers WebKit subpixel re-rasterization jitter on hover. */
 .generator-frame {
+  background: var(--color-surface-panel);
   border: calc(1px / var(--canvas-zoom)) solid var(--color-stroke-default);
-  border-radius: calc(12px / var(--canvas-zoom));
-  box-shadow: var(--knovum-space-node-box-shadow);
-  transition:
-    border-color 100ms var(--ease-standard),
-    background-color 100ms var(--ease-standard);
+  border-radius: calc(10px / var(--canvas-zoom));
+  box-shadow: var(--shadow-panel);
+  transition: border-color 120ms var(--ease-standard);
+}
+.generator-frame[data-kind="document"] {
+  background: var(--color-surface-raised);
 }
 .generator-frame:hover {
   border-color: var(--color-stroke-default-hover);

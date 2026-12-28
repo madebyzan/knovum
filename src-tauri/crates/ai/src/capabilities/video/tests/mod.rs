@@ -159,6 +159,7 @@ fn the_catalog_is_the_spec_of_a_configured_model() {
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     crate::models::spec::catalog::apply_snapshot_models(vec![
         crate::models::spec::catalog::SnapshotModelSpec {
+            id: "qwen/wan3.0-video".to_owned(),
             provider_id: "qwen".to_owned(),
             model_pattern: "wan3.0-video".to_owned(),
             kind: crate::contracts::ModelKind::Video,

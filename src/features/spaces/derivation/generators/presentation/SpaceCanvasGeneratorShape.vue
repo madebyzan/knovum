@@ -3,7 +3,6 @@ import { Volume2, VolumeX } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
 import type { CanvasGenerator } from "../canvas-generator";
 import { useCanvasGeneratorStore } from "../generator-store";
@@ -18,9 +17,8 @@ const QUALITY_LABEL_KEYS: Record<string, string> = {
 };
 
 /**
- * The output's shape: frame, resolution, quality, duration and audio toggle. Every control is
- * driven strictly by the chosen model's published spec — a control with one value or unsupported
- * by the chosen model/Agent stays out of the way.
+ * The output's shape: aspect ratio, resolution, rendering quality, duration, and audio toggle.
+ * Pure typographic controls matching Knovum's calm desktop language — no decorative icon clutter.
  */
 const props = defineProps<{ generator: CanvasGenerator }>();
 const { t } = useI18n();
@@ -64,8 +62,8 @@ function toggleAudio() {
   store.update(props.generator.id, { audio: !audioEnabled.value });
 }
 
-const GHOST_SELECT_CLASS =
-  "w-auto min-w-0 shrink-0 gap-1 border-transparent bg-transparent px-2 text-fg-secondary shadow-none hover:border-transparent hover:bg-surface-control-hover hover:text-fg-primary";
+const PARAM_CHIP_CLASS =
+  "h-6.5 w-auto min-w-0 shrink-0 gap-1 rounded-md border-transparent bg-surface-control/60 px-2 text-caption font-medium text-fg-secondary shadow-none tabular-nums hover:border-transparent hover:bg-surface-control hover:text-fg-primary";
 </script>
 
 <template>
@@ -76,7 +74,7 @@ const GHOST_SELECT_CLASS =
     :label="t('spaces.creation.generator.aspectRatio')"
     :options="aspectRatios"
     size="sm"
-    :class="GHOST_SELECT_CLASS"
+    :class="PARAM_CHIP_CLASS"
   />
   <UiSelect
     v-if="resolutions.length > 1"
@@ -85,7 +83,7 @@ const GHOST_SELECT_CLASS =
     :label="t('spaces.creation.generator.resolution')"
     :options="resolutions"
     size="sm"
-    :class="GHOST_SELECT_CLASS"
+    :class="PARAM_CHIP_CLASS"
   />
   <UiSelect
     v-if="qualities.length > 1"
@@ -94,8 +92,12 @@ const GHOST_SELECT_CLASS =
     :label="t('spaces.creation.generator.quality')"
     :options="qualities"
     size="sm"
-    :class="GHOST_SELECT_CLASS"
-  />
+    :class="PARAM_CHIP_CLASS"
+  >
+    <template #leading>
+      <span class="shrink-0 font-normal text-fg-tertiary">{{ t("spaces.creation.generator.quality") }}</span>
+    </template>
+  </UiSelect>
   <UiSelect
     v-if="durations.length > 1"
     v-model="duration"
@@ -103,19 +105,28 @@ const GHOST_SELECT_CLASS =
     :label="t('spaces.creation.generator.duration')"
     :options="durations"
     size="sm"
-    :class="GHOST_SELECT_CLASS"
+    :class="PARAM_CHIP_CLASS"
   />
-  <UiIconButton
+  <button
     v-if="spec.audioMode === 'optional'"
+    type="button"
     data-generator-audio
-    :label="audioEnabled ? t('spaces.creation.generator.audioOn') : t('spaces.creation.generator.audioOff')"
-    :active="audioEnabled"
-    tooltip
-    size="sm"
-    :class="audioEnabled ? 'text-fg-primary' : 'text-fg-tertiary'"
+    :aria-pressed="audioEnabled"
+    :aria-label="
+      audioEnabled ? t('spaces.creation.generator.audioOn') : t('spaces.creation.generator.audioOff')
+    "
+    class="inline-flex h-6.5 shrink-0 items-center gap-1 rounded-md px-2 text-caption font-medium transition-colors duration-100 ease-standard outline-none focus-visible:ring-1 focus-visible:ring-stroke-focus"
+    :class="
+      audioEnabled
+        ? 'bg-surface-control/75 text-fg-primary hover:bg-surface-control'
+        : 'bg-surface-control/35 text-fg-tertiary hover:bg-surface-control/70 hover:text-fg-secondary'
+    "
     @click="toggleAudio"
   >
-    <Volume2 v-if="audioEnabled" class="size-3.5" :stroke-width="1.8" />
-    <VolumeX v-else class="size-3.5" :stroke-width="1.8" />
-  </UiIconButton>
+    <Volume2 v-if="audioEnabled" class="size-3 shrink-0 text-fg-secondary" :stroke-width="1.75" />
+    <VolumeX v-else class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
+    <span>{{
+      audioEnabled ? t("spaces.creation.generator.audioOn") : t("spaces.creation.generator.audioOff")
+    }}</span>
+  </button>
 </template>
