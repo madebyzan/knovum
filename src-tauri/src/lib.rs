@@ -4,6 +4,7 @@ mod app;
 #[cfg(test)]
 mod architecture_tests;
 mod backup;
+mod cloud_account;
 pub mod contract_codegen;
 mod desktop;
 mod dictation;

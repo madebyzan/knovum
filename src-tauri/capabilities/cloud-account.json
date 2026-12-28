@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "cloud-account",
+  "description": "Knovum Cloud account authentication, connected devices, and active desktop campaigns for the main window",
+  "windows": ["main"],
+  "permissions": [
+    "cloud-account:allow-fetch-snapshot",
+    "cloud-account:allow-start-browser-auth",
+    "cloud-account:allow-complete-auth-code",
+    "cloud-account:allow-sign-out",
+    "cloud-account:allow-revoke-device",
+    "cloud-account:allow-fetch-campaigns"
+  ]
+}

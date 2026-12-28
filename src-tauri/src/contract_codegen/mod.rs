@@ -104,6 +104,7 @@ fn export_tauri_events(core_output: &Path) -> Result<(), String> {
             ev::LOCAL_GATEWAY_CHANGED,
             "LocalGatewayChangeEvent",
         ),
+        ("cloudAccountChanged", ev::CLOUD_ACCOUNT_CHANGED, "null"),
         (
             "quickCaptureOpened",
             ev::QUICK_CAPTURE_OPENED,

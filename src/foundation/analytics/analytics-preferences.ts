@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { shallowRef } from "vue";
 
 import { loadDesktopStore, type DesktopKeyValueStore } from "../desktop/key-value-store";
+import { i18n } from "../i18n/instance";
 import { invokeCommand } from "../ipc/invoke-command";
 
 type PersistedPreferences = {
@@ -95,6 +96,7 @@ export const useAnalyticsPreferencesStore = defineStore("analytics-preferences",
     try {
       const result = await invokeCommand<AnalyticsDeliveryResult>("plugin:desktop|track_app_started", {
         installationId,
+        locale: i18n.global.locale.value,
       });
       if (result === "sent") {
         lastSentDate = today;

@@ -39,7 +39,7 @@ const fastPhase = [
         nodeScript(...frontendAuditArgs),
         nodeScript("scripts/checks/docs-integrity.mjs"),
         localBin("designmd", "lint", "--format", "text", "DESIGN.md"),
-        nodeTests(["cloudflare/analytics/test/index.test.mjs", "scripts"]),
+        nodeTests(["scripts"]),
       ],
     ]),
 ];

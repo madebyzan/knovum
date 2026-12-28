@@ -48,7 +48,6 @@ const WEB_ENTRIES = [
   ".oxfmtrc.json",
   ".dependency-cruiser.cjs",
   "knip.json",
-  "cloudflare",
   "scripts",
   ".github/actions/setup-node-pnpm",
   SHARED_QUALITY_WORKFLOW,

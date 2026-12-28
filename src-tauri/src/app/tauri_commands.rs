@@ -79,6 +79,17 @@ pub(crate) const NON_SPACES_PLUGINS: &[PluginCommandSpec] = &[
         commands: &["get", "inspect", "set", "delete"],
     },
     PluginCommandSpec {
+        name: "cloud-account",
+        commands: &[
+            "fetch_snapshot",
+            "start_browser_auth",
+            "complete_auth_code",
+            "sign_out",
+            "revoke_device",
+            "fetch_campaigns",
+        ],
+    },
+    PluginCommandSpec {
         name: "object-storage",
         commands: &["validate_settings", "check_connection"],
     },

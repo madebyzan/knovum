@@ -546,6 +546,7 @@ fn top_level_rust_tier_boundaries_hold() {
     let engines = [
         "sqlite",
         "secrets",
+        "cloud_account",
         "preferences",
         "file_inspection",
         "local_resources",
@@ -896,6 +897,7 @@ fn all_registered_tauri_commands_granted_in_capabilities() {
         ("dictation", "dictation/mod.rs"),
         ("local-resources", "app/resources.rs"),
         ("secrets", "secrets/mod.rs"),
+        ("cloud-account", "cloud_account/mod.rs"),
         ("object-storage", "object_storage/mod.rs"),
         ("ai", "ai/mod.rs"),
         ("extensions", "extensions/mod.rs"),

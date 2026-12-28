@@ -8,6 +8,7 @@
     "core:event:allow-listen",
     "core:event:allow-unlisten",
     "core:event:allow-emit",
+    "core:event:allow-emit-to",
     "core:resources:allow-close",
     "core:window:allow-is-focused",
     "core:window:allow-scale-factor",

@@ -8,6 +8,7 @@ pub const APP_EXIT_REQUESTED: &str = "knovum://app/exit-requested";
 pub const UPDATER_STATE: &str = "knovum://updater/state";
 pub const SPACES_EXTERNAL_CHANGED: &str = "knovum://spaces/external-changed";
 pub const LOCAL_GATEWAY_CHANGED: &str = "knovum://local-gateway/changed";
+pub const CLOUD_ACCOUNT_CHANGED: &str = "knovum://cloud-account/changed";
 pub const QUICK_CAPTURE_OPENED: &str = "knovum://quick-capture/opened";
 pub const QUICK_CAPTURE_NAVIGATE: &str = "knovum://quick-capture/navigate";
 pub const NOTIFICATION_NAVIGATE: &str = "knovum://notifications/navigate";

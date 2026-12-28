@@ -58,6 +58,7 @@ fn base_builder() -> Builder<Wry> {
         .plugin(desktop::plugin())
         .plugin(resources::plugin())
         .plugin(secrets::plugin())
+        .plugin(crate::cloud_account::plugin())
         .plugin(crate::object_storage::plugin())
         .plugin(ai::plugin())
         .plugin(extensions::plugin())
@@ -165,6 +166,10 @@ fn finish(builder: Builder<Wry>) -> tauri::App<Wry> {
             }));
             task_projection::install(app.handle());
             secrets::install(app.handle()).map_err(std::io::Error::other)?;
+            app.manage(crate::cloud_account::WindowFocusHook(
+                desktop::window::focus_main::<tauri::Wry>,
+            ));
+            crate::cloud_account::install(app.handle());
             crate::object_storage::install(app.handle()).map_err(std::io::Error::other)?;
             updater::setup(app.handle())?;
             crate::external_agents::install(app.handle());

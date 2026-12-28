@@ -19,6 +19,7 @@ export const tauriEvents = {
   updaterState: "knovum://updater/state",
   spacesExternalChanged: "knovum://spaces/external-changed",
   localGatewayChanged: "knovum://local-gateway/changed",
+  cloudAccountChanged: "knovum://cloud-account/changed",
   quickCaptureOpened: "knovum://quick-capture/opened",
   quickCaptureNavigate: "knovum://quick-capture/navigate",
   notificationNavigate: "knovum://notifications/navigate",
@@ -36,6 +37,7 @@ export interface TauriEventMap {
   "knovum://updater/state": UpdateSnapshot;
   "knovum://spaces/external-changed": string;
   "knovum://local-gateway/changed": LocalGatewayChangeEvent;
+  "knovum://cloud-account/changed": null;
   "knovum://quick-capture/opened": QuickCaptureOpenedPayload;
   "knovum://quick-capture/navigate": QuickCaptureNavigatePayload;
   "knovum://notifications/navigate": DesktopNotificationTarget;

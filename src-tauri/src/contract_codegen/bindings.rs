@@ -275,6 +275,13 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::local_gateway::oauth::contracts::PendingOAuthAuthorization::export_all,
         crate::local_gateway::oauth::contracts::OAuthAuthorizationDecision::export_all,
         crate::local_gateway::oauth::contracts::DecideOAuthAuthorizationRequest::export_all,
+        crate::cloud_account::contracts::CloudAccountUser::export_all,
+        crate::cloud_account::contracts::CloudCreditWallet::export_all,
+        crate::cloud_account::contracts::CloudEntitlements::export_all,
+        crate::cloud_account::contracts::CloudDesktopDevice::export_all,
+        crate::cloud_account::contracts::CloudAccountSnapshot::export_all,
+        crate::cloud_account::contracts::CloudBrowserAuthStart::export_all,
+        crate::cloud_account::contracts::CloudCampaignItem::export_all,
     ];
     for export in exporters {
         export(config).map_err(|error| error.to_string())?;

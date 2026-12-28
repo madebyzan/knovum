@@ -123,7 +123,7 @@ jobs:
           # Compare against the fork point, not the base tip: a branch that simply has not caught up
           # with a new migration on main is behind, not guilty.
           fork_point=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
-          changed=$(git diff --name-only --diff-filter=MDR "$fork_point" "$HEAD_SHA" -- 'src-tauri/src/**/migrations/*.sql' 'src-tauri/crates/**/migrations/*.sql' 'cloudflare/analytics/migrations/*.sql')
+          changed=$(git diff --name-only --diff-filter=MDR "$fork_point" "$HEAD_SHA" -- 'src-tauri/src/**/migrations/*.sql' 'src-tauri/crates/**/migrations/*.sql')
           if [ -n "$changed" ]; then
             echo "These already-shipped migrations were modified, deleted or renamed:"
             echo "$changed"
