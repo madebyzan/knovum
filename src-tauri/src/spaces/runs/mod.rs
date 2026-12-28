@@ -31,6 +31,7 @@ pub(crate) use repository::{
     NewRun,
 };
 pub(crate) use runtime::{start as start_scheduler, SchedulerHooks};
+pub(crate) use scheduler::apply_requested_controls;
 pub(crate) use signals::{announce as announce_change, subscribe as subscribe_to_changes};
 
 pub(crate) async fn request_cancellation(

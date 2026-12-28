@@ -37,4 +37,8 @@ pub(crate) use tools::project as project_builtin_tools;
 pub(crate) fn cancel_task(run_id: &str) -> Result<(), String> {
     builtin_agent::cancel(run_id)
 }
+
+pub(crate) async fn wait_task_idle(run_id: &str) -> Result<(), String> {
+    builtin_agent::wait_idle(run_id).await
+}
 pub(crate) mod prompt_policy;

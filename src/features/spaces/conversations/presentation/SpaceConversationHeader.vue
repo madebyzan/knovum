@@ -32,6 +32,7 @@ const {
 } = storeToRefs(session);
 const historyOpen = shallowRef(false);
 const renaming = shallowRef(false);
+const savingTitle = shallowRef(false);
 const titleDraft = shallowRef("");
 const titleInput = useTemplateRef<InstanceType<typeof UiInput>>("titleInput");
 const tabsViewport = useTemplateRef<HTMLDivElement>("tabsViewport");
@@ -58,17 +59,24 @@ async function beginRename() {
   titleInput.value?.focus();
 }
 
+function runHeaderAction(operation: () => Promise<void>) {
+  void operation().catch((cause: unknown) => toast.error(getErrorMessage(cause)));
+}
+
 const actions = computed(() => [
   { label: t("common.rename"), onSelect: () => void beginRename() },
   { label: t("common.export"), onSelect: () => void session.exportSelected() },
   {
     label: t(showingArchived.value ? "common.restore" : "common.archive"),
-    onSelect: () => void (showingArchived.value ? session.unarchiveSelected() : session.archiveSelected()),
+    onSelect: () =>
+      runHeaderAction(() =>
+        showingArchived.value ? session.unarchiveSelected() : session.archiveSelected(),
+      ),
   },
   {
     label: t("common.delete"),
     destructive: true,
-    onSelect: () => void session.deleteSelected(),
+    onSelect: () => runHeaderAction(() => session.deleteSelected()),
   },
 ]);
 const branchItems = computed(() =>
@@ -97,9 +105,16 @@ watch([selectedConversationId, () => visibleConversationTabs.value.length], asyn
 });
 
 async function saveTitle() {
-  if (!renaming.value) return;
-  await session.renameSelected(titleDraft.value);
-  renaming.value = false;
+  if (!renaming.value || savingTitle.value) return;
+  savingTitle.value = true;
+  try {
+    await session.renameSelected(titleDraft.value);
+  } catch (cause) {
+    toast.error(getErrorMessage(cause));
+  } finally {
+    renaming.value = false;
+    savingTitle.value = false;
+  }
 }
 </script>
 

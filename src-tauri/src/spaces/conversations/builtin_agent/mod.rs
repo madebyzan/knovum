@@ -155,6 +155,10 @@ pub(super) fn cancel(run_id: &str) -> Result<(), String> {
     cancellation::cancel(run_id)
 }
 
+pub(super) async fn wait_idle(run_id: &str) -> Result<(), String> {
+    cancellation::wait_idle(run_id).await
+}
+
 pub(super) fn recover(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         if let Err(error) = recovery::recover_all(app).await {

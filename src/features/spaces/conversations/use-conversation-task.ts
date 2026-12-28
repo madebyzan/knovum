@@ -54,7 +54,13 @@ export function useConversationTask(input: ConversationTaskInput) {
   });
 
   async function cancel() {
-    if (activeRunId.value) await cancelConversationTask(activeRunId.value);
+    if (!activeRunId.value) return;
+    error.value = undefined;
+    try {
+      await cancelConversationTask(activeRunId.value);
+    } catch (cause) {
+      error.value = getErrorMessage(cause);
+    }
   }
 
   async function pause() {

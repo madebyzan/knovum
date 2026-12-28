@@ -123,6 +123,7 @@ async function previewAttachment(key: string) {
         :error="session.visibleError || session.activityError"
         @resume="session.resume"
         @retry-model="session.retryModel"
+        @cancel="session.cancel"
       />
       <SpaceConversationComposer
         ref="composer"

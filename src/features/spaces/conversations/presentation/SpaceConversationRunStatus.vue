@@ -11,7 +11,7 @@ const props = defineProps<{
   waitReason?: WaitReason | null | undefined;
   error?: string | undefined;
 }>();
-const emit = defineEmits<{ resume: []; retryModel: [] }>();
+const emit = defineEmits<{ resume: []; retryModel: []; cancel: [] }>();
 const { t } = useI18n();
 const recoveryMessage = computed(() => {
   switch (props.waitReason) {
@@ -51,9 +51,12 @@ const toolWaitMessage = computed(() => {
   >
     <p>{{ recoveryMessage }}</p>
     <p>{{ t("spaces.conversation.tasks.modelRetryCost") }}</p>
-    <UiButton size="sm" variant="secondary" @click="emit('retryModel')">{{
-      t("spaces.conversation.tasks.retryModel")
-    }}</UiButton>
+    <div class="flex flex-wrap items-center gap-2">
+      <UiButton size="sm" variant="secondary" @click="emit('retryModel')">{{
+        t("spaces.conversation.tasks.retryModel")
+      }}</UiButton>
+      <UiButton size="sm" variant="ghost" @click="emit('cancel')">{{ t("common.cancel") }}</UiButton>
+    </div>
   </div>
   <div
     v-else-if="state === 'paused'"
@@ -63,6 +66,7 @@ const toolWaitMessage = computed(() => {
     <UiButton size="sm" variant="secondary" @click="emit('resume')">{{
       t("spaces.conversation.tasks.resume")
     }}</UiButton>
+    <UiButton size="sm" variant="ghost" @click="emit('cancel')">{{ t("common.cancel") }}</UiButton>
   </div>
   <p
     v-else-if="state === 'waiting'"

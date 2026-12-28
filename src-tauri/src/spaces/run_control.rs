@@ -31,18 +31,18 @@ pub async fn cancel_run(
     app: tauri::AppHandle,
     run_id: String,
 ) -> Result<RunControlReceipt, AppError> {
-    cancel_run_impl(app, run_id).await
+    cancel_run_by_id(&app, &run_id).await
 }
 
-async fn cancel_run_impl(
-    app: tauri::AppHandle,
-    run_id: String,
+pub(crate) async fn cancel_run_by_id(
+    app: &tauri::AppHandle,
+    run_id: &str,
 ) -> Result<RunControlReceipt, AppError> {
-    let pool = crate::spaces::db::pool(&app).await?;
-    let run = crate::spaces::runs::load_run(pool, &run_id).await?;
-    crate::spaces::runs::request_cancellation(pool, &run_id).await?;
+    let pool = crate::spaces::db::pool(app).await?;
+    let run = crate::spaces::runs::load_run(pool, run_id).await?;
+    crate::spaces::runs::request_cancellation(pool, run_id).await?;
     let mut receipt = RunControlReceipt::accepted();
-    if let Err(error) = crate::spaces::runs::cancel_active_attempts(pool, &run_id).await {
+    if let Err(error) = crate::spaces::runs::cancel_active_attempts(pool, run_id).await {
         receipt.interrupted(
             AppErrorCode::RunControlActiveAttemptInterruptFailed,
             "Local Run attempt",
@@ -50,10 +50,10 @@ async fn cancel_run_impl(
         );
     }
     if run.kind == RunKind::ExternalAgent {
-        match crate::spaces::external_conversations::cancel_by_run(&app, &run_id).await {
+        match crate::spaces::external_conversations::cancel_by_run(app, run_id).await {
             Ok(true) => {}
             Ok(false) => {
-                if let Err(error) = knovum_ai::executions::cancel(&run_id) {
+                if let Err(error) = knovum_ai::executions::cancel(run_id) {
                     receipt.interrupted(
                         AppErrorCode::RunControlAiInterruptFailed,
                         "AI execution",
@@ -69,7 +69,7 @@ async fn cancel_run_impl(
         }
     }
     if run.kind == RunKind::BuiltinAgent {
-        if let Err(error) = crate::spaces::conversations::cancel_task(&run_id) {
+        if let Err(error) = crate::spaces::conversations::cancel_task(run_id) {
             receipt.interrupted(
                 AppErrorCode::RunControlBuiltinAgentInterruptFailed,
                 "Built-in Agent execution",
