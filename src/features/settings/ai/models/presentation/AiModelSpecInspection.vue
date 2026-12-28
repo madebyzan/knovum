@@ -6,9 +6,16 @@ import { useI18n } from "vue-i18n";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { ModelKind } from "../../../../../shared/contracts/generated/ai/ModelKind";
 import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
+import type { VideoAudioMode } from "../../../../../shared/contracts/generated/ai/VideoAudioMode";
 import UiSpinner from "../../../../../shared/ui/UiSpinner.vue";
 import SettingsLoadFailure from "../../../presentation/SettingsLoadFailure.vue";
 import { buildModelSpecLines, PROVENANCE_LABEL_KEYS } from "../model-spec-presentation";
+
+const AUDIO_MODE_KEYS: Record<VideoAudioMode, string> = {
+  always: "settings.ai.models.spec.audio.always",
+  optional: "settings.ai.models.spec.audio.optional",
+  none: "settings.ai.models.spec.audio.none",
+};
 
 const props = defineProps<{
   kind: ModelKind;
@@ -17,7 +24,7 @@ const props = defineProps<{
   failure?: Error | undefined;
 }>();
 defineEmits<{ retry: [] }>();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const open = shallowRef(false);
 
 /** A model that only reads is shown no picture or clip contract it does not generate. */
@@ -30,6 +37,22 @@ const lines = computed(() => {
     framesLabel: t("settings.ai.models.spec.frames"),
     durationsLabel: t("settings.ai.models.spec.durations.label"),
     durationSeconds: (seconds) => t("settings.ai.models.spec.durations.seconds", { seconds }),
+    resolutionsLabel: t("settings.ai.models.spec.resolutions"),
+    qualitiesLabel: t("settings.ai.models.spec.qualities"),
+    audioLabel: t("settings.ai.models.spec.audio.label"),
+    audioMode: (mode) => t(AUDIO_MODE_KEYS[mode]),
+    pricingLabel: t("settings.ai.models.spec.pricing"),
+    textPricing: (input, output) =>
+      t("ai.pricing.textRateTooltip", {
+        input: input.toLocaleString(locale.value),
+        output: output.toLocaleString(locale.value),
+      }),
+    perRequestPricing: (count) =>
+      t("ai.pricing.perRequestRate", { count: count.toLocaleString(locale.value) }),
+    perSecondPricing: (count) => t("ai.pricing.perSecondRate", { count: count.toLocaleString(locale.value) }),
+    fromCreditsPricing: (count) => t("ai.pricing.fromCredits", { count: count.toLocaleString(locale.value) }),
+    fromPerSecondPricing: (count) =>
+      t("ai.pricing.fromPerSecondRate", { count: count.toLocaleString(locale.value) }),
   });
 });
 const provenanceLabel = computed(() => (props.spec ? t(PROVENANCE_LABEL_KEYS[props.spec.provenance]) : ""));

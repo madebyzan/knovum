@@ -27,7 +27,16 @@
       "label": "來源",
       "catalog": "目錄已核實",
       "protocol": "服務商預設協議"
-    }
+    },
+    "resolutions": "解析度",
+    "qualities": "畫質檔位",
+    "audio": {
+      "label": "音訊",
+      "always": "內建音訊",
+      "optional": "可選開關",
+      "none": "無音訊"
+    },
+    "pricing": "雲端點數費率"
   },
   "title": "模型",
   "count": "{count} 個模型",
@@ -52,12 +61,12 @@
   },
   "kinds": {
     "label": "模型類型",
-    "chat": "對話",
     "image": "圖像",
-    "video": "影片"
+    "video": "影片",
+    "text": "文字"
   },
   "traits": {
-    "label": "對話特性",
+    "label": "文字特性",
     "tools": "工具呼叫",
     "vision": "視覺理解",
     "reasoning": "深度思考"

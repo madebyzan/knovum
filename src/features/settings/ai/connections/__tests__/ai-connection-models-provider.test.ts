@@ -73,7 +73,7 @@ const KLING: ProviderDescriptor = {
   defaultBaseUrl: "https://api.klingai.com",
   endpointPresets: [],
   supportedModelKinds: ["image", "video"],
-  chatProtocol: null,
+  textProtocol: null,
   isLocal: false,
   isManaged: false,
   supportsModelListing: false,
@@ -85,8 +85,8 @@ const OPENAI: ProviderDescriptor = {
   logoMonochrome: false,
   defaultBaseUrl: "https://api.openai.com/v1",
   endpointPresets: [],
-  supportedModelKinds: ["chat", "image"],
-  chatProtocol: "openai_responses",
+  supportedModelKinds: ["text", "image"],
+  textProtocol: "openai_responses",
   isLocal: false,
   isManaged: false,
   supportsModelListing: true,
@@ -154,7 +154,7 @@ describe("connection model editor wiring", () => {
     mocks.describeModelSpec.mockImplementation(async (_provider, id) => {
       if (id === "gpt-5") {
         return {
-          kind: "chat",
+          kind: "text",
           traits: ["reasoning", "tools"],
           image: null,
           video: null,
@@ -167,7 +167,7 @@ describe("connection model editor wiring", () => {
       if (id === "veo-unsupported") {
         return { kind: "video", traits: [], image: null, video: null, provenance: "catalog" };
       }
-      return { kind: "chat", traits: ["tools", "vision"], image: null, video: null, provenance: "protocol" };
+      return { kind: "text", traits: ["tools", "vision"], image: null, video: null, provenance: "protocol" };
     });
     mocks.addAiConnectionModels.mockImplementation(async (_id, models) => models.length);
 
@@ -193,7 +193,7 @@ describe("connection model editor wiring", () => {
     // Batch is capped at 20, minus 1 unsupported video model = 19 models added
     expect(added).toHaveLength(19);
     expect(added.find((m) => m.model === "gpt-5")).toMatchObject({
-      kind: "chat",
+      kind: "text",
       traits: ["reasoning", "tools"],
     });
     expect(added.find((m) => m.model === "gpt-image-1")).toMatchObject({
@@ -203,7 +203,7 @@ describe("connection model editor wiring", () => {
     expect(added.find((m) => m.model === "veo-unsupported")).toBeUndefined();
     // Unknown/protocol-fallback models must NOT blindly receive ["tools", "vision"]
     expect(added.find((m) => m.model === "custom-unknown")).toMatchObject({
-      kind: "chat",
+      kind: "text",
       traits: [],
     });
     expect(mocks.toastSuccess).toHaveBeenCalledOnce();

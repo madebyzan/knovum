@@ -2,7 +2,6 @@ import { cloneDeep } from "es-toolkit";
 
 import {
   defaultPurposesOfModel,
-  modelSupportsPurpose,
   purposesUnsupportedByModel,
   resolveExecutionTarget,
   ROUTING_PURPOSES,
@@ -13,6 +12,7 @@ import {
   type RoutingSlotKey,
 } from "../../../foundation/ai/ai-execution";
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
+import { modelSupportsPurpose } from "../../../foundation/ai/ai-target-collection";
 import type { AiModelSettings } from "../../../foundation/ai/schema/model-settings";
 import { aiConnectionSecretKey } from "../../../foundation/ai/schema/models";
 import { mutateAiSettings } from "../../../foundation/ai/settings-mutations";

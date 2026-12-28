@@ -42,7 +42,7 @@ export const writer = (settings: AiModelSettings) =>
         id: "writer",
         name: "Writer",
         model: "writer",
-        kind: "chat",
+        kind: "text",
         traits: ["tools"],
       },
     ],

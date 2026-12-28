@@ -3,7 +3,13 @@
     "label": "Цель выполнения",
     "modelApi": "Модель API · прямое исполнение",
     "desktopAgent": "Desktop Agent · результат зависит от текущих инструментов и Skills",
-    "none": "Нет совместимой цели выполнения"
+    "none": "Нет совместимой цели выполнения",
+    "groups": {
+      "customModels": "Свои модели",
+      "desktopAgents": "Десктоп-агенты",
+      "knovumCloud": "Knovum Cloud"
+    },
+    "knovumCloud": "Knovum Cloud · оплата кредитами"
   },
   "unavailable": {
     "title": "Нет совместимой цели AI",
@@ -48,5 +54,14 @@
     "modelsUnavailable": "Не удалось проверить локальные модели. Повторите попытку чуть позже.",
     "agentsUnavailable": "Не удалось проверить установленные агенты рабочего стола. Повторите попытку чуть позже.",
     "platformUnavailable": "Нужная локальная модель недоступна на этом компьютере."
+  },
+  "pricing": {
+    "credits": "{count} кр.",
+    "creditsEstimate": "Примерный расход: {count} кредитов",
+    "perRequestRate": "{count} кредитов за запрос",
+    "perSecondRate": "{count} кредитов / с",
+    "fromCredits": "От {count} кр.",
+    "fromPerSecondRate": "От {count} кр. / с",
+    "textRateTooltip": "Ввод {input} / Вывод {output} кредитов за 1M токенов"
   }
 }

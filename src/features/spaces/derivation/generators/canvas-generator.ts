@@ -26,7 +26,15 @@ export type GeneratorPlacement = { center: CanvasPoint } | { beside: CanvasRect 
 export type GeneratorChanges = Partial<
   Pick<
     CanvasGenerator,
-    "prompt" | "inputMode" | "aspectRatio" | "durationSeconds" | "outputFormat" | "target"
+    | "prompt"
+    | "inputMode"
+    | "aspectRatio"
+    | "durationSeconds"
+    | "resolution"
+    | "quality"
+    | "audio"
+    | "outputFormat"
+    | "target"
   >
 >;
 

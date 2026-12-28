@@ -10,9 +10,9 @@ import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/Mod
 import type { ProviderId } from "../../../../../shared/contracts/generated/ai/ProviderId";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import AiModelDefinitionEditor from "../presentation/AiModelDefinitionEditor.vue";
-import { CATALOG_CHAT_SPEC, CATALOG_IMAGE_SPEC } from "./support/model-specs";
+import { CATALOG_TEXT_SPEC, CATALOG_IMAGE_SPEC } from "./support/model-specs";
 
-const ALL_KINDS: readonly ModelKind[] = ["chat", "image", "video"];
+const ALL_KINDS: readonly ModelKind[] = ["text", "image", "video"];
 const catalog = {
   spec: shallowRef<ModelSpec | undefined>(undefined),
 };
@@ -61,7 +61,7 @@ describe("model kind & trait catalog inspection", () => {
       id: "model-1",
       name: "Model",
       model: "gpt-image-2.6",
-      kind: "chat",
+      kind: "text",
       traits: ["tools", "vision"],
     });
     await flushPromises();
@@ -90,13 +90,13 @@ describe("model kind & trait catalog inspection", () => {
   });
 
   it("says which task default saving will release when removing a required trait", async () => {
-    catalog.spec.value = CATALOG_CHAT_SPEC;
+    catalog.spec.value = CATALOG_TEXT_SPEC;
     const { wrapper } = renderEditor(
       {
         id: "model-1",
         name: "Chat",
         model: "gpt-5",
-        kind: "chat",
+        kind: "text",
         traits: ["tools", "vision"],
       },
       ["agent"],

@@ -7,8 +7,8 @@ import type { ProviderDescriptor } from "../../../shared/contracts/generated/ai/
 import type { ProviderEndpointPreset } from "../../../shared/contracts/generated/ai/ProviderEndpointPreset";
 import type { ProviderModelOption } from "../../../shared/contracts/generated/ai/ProviderModelOption";
 import {
-  chatModelProtocols,
-  chatModelTraits,
+  textModelProtocols,
+  textModelTraits,
 } from "../../../shared/contracts/generated/core/contract-values";
 
 const providerEndpointPresetSchema: z.ZodType<ProviderEndpointPreset> = z
@@ -28,7 +28,7 @@ const providerDescriptorSchema: z.ZodType<ProviderDescriptor> = z
     defaultBaseUrl: z.union([z.literal(""), z.url()]),
     endpointPresets: z.array(providerEndpointPresetSchema),
     supportedModelKinds: z.array(aiModelKindSchema).min(1),
-    chatProtocol: z.enum(chatModelProtocols).nullable(),
+    textProtocol: z.enum(textModelProtocols).nullable(),
     isLocal: z.boolean(),
     isManaged: z.boolean(),
     supportsModelListing: z.boolean(),
@@ -40,7 +40,7 @@ const providerModelOptionSchema: z.ZodType<ProviderModelOption> = z
     id: z.string().min(1),
     displayName: z.string().min(1).optional(),
     kind: aiModelKindSchema.optional(),
-    traits: z.array(z.enum(chatModelTraits)).optional(),
+    traits: z.array(z.enum(textModelTraits)).optional(),
   })
   .strict()
   .transform(({ id, displayName, kind, traits }): ProviderModelOption => ({
@@ -97,8 +97,8 @@ export function resolveProviderDescriptor(
     logoMonochrome: false,
     defaultBaseUrl: "",
     endpointPresets: [],
-    supportedModelKinds: ["chat"],
-    chatProtocol: "openai_chat",
+    supportedModelKinds: ["text"],
+    textProtocol: "openai_chat",
     isLocal: false,
     isManaged: false,
     supportsModelListing: true,

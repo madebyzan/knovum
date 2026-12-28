@@ -3,7 +3,8 @@ import { AlertTriangle } from "@lucide/vue";
 import { reactive, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { ExecutionTargetOption, RoutingSlotKey } from "../../../../../foundation/ai/ai-execution";
+import type { RoutingSlotKey } from "../../../../../foundation/ai/ai-execution";
+import type { ExecutionTargetOption } from "../../../../../foundation/ai/ai-target-collection";
 import { parseTargetKey } from "../../../../../foundation/ai/target-key";
 import type { TaskTarget } from "../../../../../shared/contracts/generated/ai/TaskTarget";
 import UiButton from "../../../../../shared/ui/UiButton.vue";

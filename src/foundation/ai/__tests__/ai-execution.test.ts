@@ -42,7 +42,7 @@ describe("execution target options", () => {
       baseUrl: "https://api.openai.com/v1/",
       enabled: true,
       models: [
-        { id: "chat-vision", name: "Vision Chat", model: "gpt-5", kind: "chat", traits: ["vision", "tools"] },
+        { id: "chat-vision", name: "Vision Chat", model: "gpt-5", kind: "text", traits: ["vision", "tools"] },
         { id: "img-gen", name: "Image Gen", model: "gpt-image-2.6", kind: "image", traits: [] },
         { id: "vid-gen", name: "Video Gen", model: "veo-3", kind: "video", traits: [] },
       ],
@@ -66,7 +66,7 @@ describe("execution target options", () => {
       provider: "openai",
       baseUrl: "https://api.openai.com/v1/",
       enabled: false,
-      models: [{ id: "gpt-5", name: "GPT-5", model: "gpt-5", kind: "chat", traits: ["tools"] }],
+      models: [{ id: "gpt-5", name: "GPT-5", model: "gpt-5", kind: "text", traits: ["tools"] }],
     });
     expect(availableModelTargets(settings, "agent")).toEqual([]);
   });
@@ -101,7 +101,7 @@ it("keeps distinct model references separate when identifiers contain separators
       provider: "openai",
       baseUrl: "https://api.openai.com/v1/",
       enabled: true,
-      models: [{ id: modelId, name: modelId, model: modelId, kind: "chat", traits: [] }],
+      models: [{ id: modelId, name: modelId, model: modelId, kind: "text", traits: [] }],
     })),
   });
   expect(options[0]!.value).not.toBe(options[1]!.value);
@@ -115,7 +115,7 @@ it("does not choose an executor just because it was enabled", () => {
   expect(defaultExecutionTarget(settings, "agent")).toBeNull();
 });
 
-it("filters compatible cascade replacement targets across slots and provider chatProtocol", () => {
+it("filters compatible cascade replacement targets across slots and provider textProtocol", () => {
   const providers: ProviderDescriptor[] = [
     {
       id: "openai",
@@ -124,8 +124,8 @@ it("filters compatible cascade replacement targets across slots and provider cha
       logoMonochrome: false,
       defaultBaseUrl: "https://api.openai.com/v1",
       endpointPresets: [],
-      supportedModelKinds: ["chat", "image"],
-      chatProtocol: "openai_responses",
+      supportedModelKinds: ["text", "image"],
+      textProtocol: "openai_responses",
       isLocal: false,
       isManaged: false,
       supportsModelListing: true,
@@ -137,8 +137,8 @@ it("filters compatible cascade replacement targets across slots and provider cha
       logoMonochrome: false,
       defaultBaseUrl: "https://media.example.test",
       endpointPresets: [],
-      supportedModelKinds: ["chat", "image"],
-      chatProtocol: null,
+      supportedModelKinds: ["text", "image"],
+      textProtocol: null,
       isLocal: false,
       isManaged: false,
       supportsModelListing: false,
@@ -152,7 +152,7 @@ it("filters compatible cascade replacement targets across slots and provider cha
       provider: "openai",
       baseUrl: "https://api.openai.com/v1",
       enabled: true,
-      models: [{ id: "m0", name: "M0", model: "gpt-5", kind: "chat", traits: ["tools", "vision"] }],
+      models: [{ id: "m0", name: "M0", model: "gpt-5", kind: "text", traits: ["tools", "vision"] }],
     },
     {
       id: "surviving",
@@ -161,8 +161,8 @@ it("filters compatible cascade replacement targets across slots and provider cha
       baseUrl: "https://api.openai.com/v1",
       enabled: true,
       models: [
-        { id: "chat-only", name: "Chat Only", model: "gpt-4.1", kind: "chat", traits: [] },
-        { id: "full-chat", name: "Full Chat", model: "gpt-5", kind: "chat", traits: ["tools", "vision"] },
+        { id: "chat-only", name: "Chat Only", model: "gpt-4.1", kind: "text", traits: [] },
+        { id: "full-chat", name: "Full Chat", model: "gpt-5", kind: "text", traits: ["tools", "vision"] },
         { id: "img", name: "Img", model: "gpt-image", kind: "image", traits: [] },
       ],
     },
@@ -172,11 +172,11 @@ it("filters compatible cascade replacement targets across slots and provider cha
       provider: "media-only",
       baseUrl: "https://media.example.test",
       enabled: true,
-      models: [{ id: "fake-chat", name: "Fake", model: "fake", kind: "chat", traits: ["tools"] }],
+      models: [{ id: "fake-chat", name: "Fake", model: "fake", kind: "text", traits: ["tools"] }],
     },
   ];
 
-  // Agent + visualUnderstanding requires tools + vision + non-null chatProtocol
+  // Agent + visualUnderstanding requires tools + vision + non-null textProtocol
   expect(
     compatibleReplacementTargets(settings, ["agent", "visualUnderstanding"], {
       excludeConnectionId: "deleting",

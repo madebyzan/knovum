@@ -45,7 +45,7 @@ describe("video-translation-targets", () => {
               id: "model-1",
               name: "GPT-4",
               model: "gpt-4o",
-              kind: "chat" as const,
+              kind: "text" as const,
               traits: [],
             },
           ],

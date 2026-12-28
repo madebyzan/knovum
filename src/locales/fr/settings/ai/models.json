@@ -27,7 +27,16 @@
       "label": "Source",
       "catalog": "Catalogue",
       "protocol": "Protocole fournisseur"
-    }
+    },
+    "resolutions": "Résolutions",
+    "qualities": "Qualité",
+    "audio": {
+      "label": "Audio",
+      "always": "Inclus",
+      "optional": "Optionnel",
+      "none": "Sans audio"
+    },
+    "pricing": "Tarif Knovum Cloud"
   },
   "title": "Modèles",
   "count": "Modèle {count} | Modèles {count}",
@@ -52,12 +61,12 @@
   },
   "kinds": {
     "label": "Type de modèle",
-    "chat": "Chat",
     "image": "Image",
-    "video": "Vidéo"
+    "video": "Vidéo",
+    "text": "Texte"
   },
   "traits": {
-    "label": "Attributs chat",
+    "label": "Capacités texte",
     "tools": "Outils",
     "vision": "Vision",
     "reasoning": "Raisonnement"

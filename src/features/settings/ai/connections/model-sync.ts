@@ -1,26 +1,26 @@
 import type { AiModelDefinition } from "../../../../shared/contracts/generated/ai/AiModelDefinition";
-import type { ChatModelTrait } from "../../../../shared/contracts/generated/ai/ChatModelTrait";
 import type { ModelKind } from "../../../../shared/contracts/generated/ai/ModelKind";
 import type { ModelSpec } from "../../../../shared/contracts/generated/ai/ModelSpec";
 import type { ProviderModelOption } from "../../../../shared/contracts/generated/ai/ProviderModelOption";
+import type { TextModelTrait } from "../../../../shared/contracts/generated/ai/TextModelTrait";
 import { catalogModelShape } from "../models/capability-presentation";
 
 export const MAX_SYNC_BATCH = 20;
 
 interface ResolvedSyncedShape {
   readonly kind: ModelKind;
-  readonly traits: ChatModelTrait[];
+  readonly traits: TextModelTrait[];
   readonly authoritative: boolean;
 }
 
 function resolveDeclaredOptionShape(
   option: ProviderModelOption,
-  catalogTraits: readonly ChatModelTrait[],
+  catalogTraits: readonly TextModelTrait[],
   allowedKinds: readonly ModelKind[],
 ): ResolvedSyncedShape | "skip" | undefined {
   if (option.kind === undefined) return undefined;
   if (!allowedKinds.includes(option.kind)) return "skip";
-  const traits = option.kind === "chat" ? [...new Set(option.traits ?? catalogTraits)] : [];
+  const traits = option.kind === "text" ? [...new Set(option.traits ?? catalogTraits)] : [];
   return { kind: option.kind, traits, authoritative: true };
 }
 
@@ -36,10 +36,10 @@ function resolveOptionShape(
   if (catalogShape) {
     return { kind: catalogShape.kind, traits: [...new Set(catalogShape.traits)], authoritative: true };
   }
-  return { kind: allowedKinds[0] ?? "chat", traits: [], authoritative: false };
+  return { kind: allowedKinds[0] ?? "text", traits: [], authoritative: false };
 }
 
-function sameTraits(left: readonly ChatModelTrait[], right: readonly ChatModelTrait[]): boolean {
+function sameTraits(left: readonly TextModelTrait[], right: readonly TextModelTrait[]): boolean {
   return left.length === right.length && left.every((trait, index) => trait === right[index]);
 }
 

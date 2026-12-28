@@ -99,4 +99,38 @@ describe("fitGeneratorRequest", () => {
     expect(fit.request.prompt).toBe("A harbour at dawn");
     expect(fit.moved).toEqual([]);
   });
+
+  it("fits resolution and audio to the new model spec and clears unsupported options", () => {
+    const withOptions = spec({
+      inputModes: ["text-to-video"],
+      aspectRatios: ["16:9"],
+      durationsSeconds: [10],
+      resolutions: ["720p", "1080p"],
+      defaultResolution: "720p",
+      audioMode: "optional",
+      defaultAudio: true,
+    });
+    const moved = fitGeneratorRequest(
+      request({ inputMode: "text-to-video", durationSeconds: 10, resolution: "4K", audio: false }),
+      withOptions,
+      0,
+    );
+    expect(moved.request.resolution).toBe("720p");
+    expect(moved.request.audio).toBe(false);
+    expect(moved.moved).toEqual(["resolution"]);
+
+    const silentSpec = spec({
+      inputModes: ["text-to-video"],
+      aspectRatios: ["16:9"],
+      durationsSeconds: [10],
+    });
+    const cleared = fitGeneratorRequest(
+      request({ inputMode: "text-to-video", durationSeconds: 10, resolution: "1080p", audio: true }),
+      silentSpec,
+      0,
+    );
+    expect(cleared.request.resolution).toBeUndefined();
+    expect(cleared.request.audio).toBeUndefined();
+    expect(cleared.moved).toEqual([]);
+  });
 });

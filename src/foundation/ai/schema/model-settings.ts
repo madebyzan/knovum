@@ -52,11 +52,11 @@ export function modelSupportsCapability(
 ): boolean {
   switch (capability) {
     case "text-generation":
-      return model.kind === "chat";
+      return model.kind === "text";
     case "tool-calling":
-      return model.kind === "chat" && model.traits.includes("tools");
+      return model.kind === "text" && model.traits.includes("tools");
     case "vision-understanding":
-      return model.kind === "chat" && model.traits.includes("vision");
+      return model.kind === "text" && model.traits.includes("vision");
     case "image-generation":
       return model.kind === "image";
     case "video-generation":
@@ -163,7 +163,7 @@ function resolvesToPurpose(
   if (!model || !modelSupportsCapability(model, routingCapabilities[purpose])) return false;
   if (purpose === "agent" && providers?.length) {
     const descriptor = providers.find((provider) => provider.id === connection.provider);
-    if (descriptor && descriptor.chatProtocol === null) return false;
+    if (descriptor && descriptor.textProtocol === null) return false;
   }
   return true;
 }

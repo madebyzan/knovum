@@ -3,7 +3,13 @@
     "label": "실행 대상",
     "modelApi": "모델 API · 직접 실행",
     "desktopAgent": "Desktop Agent · 출력은 현재 도구 및 Skills에 따라 다릅니다.",
-    "none": "호환되는 실행 대상이 없습니다."
+    "none": "호환되는 실행 대상이 없습니다.",
+    "groups": {
+      "customModels": "사용자 지정 모델",
+      "desktopAgents": "데스크톱 Agent",
+      "knovumCloud": "Knovum Cloud"
+    },
+    "knovumCloud": "Knovum Cloud · 크레딧 과금"
   },
   "unavailable": {
     "title": "호환되는 AI 대상이 없습니다.",
@@ -48,5 +54,14 @@
     "modelsUnavailable": "로컬 모델을 확인할 수 없습니다. 잠시 후 다시 시도하세요.",
     "agentsUnavailable": "설치된 데스크톱 에이전트를 확인할 수 없습니다. 잠시 후 다시 시도하세요.",
     "platformUnavailable": "이 기능에 필요한 로컬 모델을 이 컴퓨터에서 사용할 수 없습니다."
+  },
+  "pricing": {
+    "credits": "{count} cr",
+    "creditsEstimate": "예상 소모: {count} 크레딧",
+    "perRequestRate": "요청당 {count} 크레딧",
+    "perSecondRate": "초당 {count} 크레딧",
+    "fromCredits": "{count} cr부터",
+    "fromPerSecondRate": "초당 {count} cr부터",
+    "textRateTooltip": "100만 토큰당: 입력 {input} / 출력 {output} 크레딧"
   }
 }

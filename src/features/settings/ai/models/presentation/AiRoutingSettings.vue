@@ -4,6 +4,10 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { availableExecutionTargets, type RoutingSlotKey } from "../../../../../foundation/ai/ai-execution";
+import {
+  EXECUTION_TARGET_TIER_GROUP_KEYS,
+  resolveExecutionTargetLabel,
+} from "../../../../../foundation/ai/execution-target-presentation";
 import { formatTargetKey } from "../../../../../foundation/ai/target-key";
 import { useExecutionCatalogQuery } from "../../../../../foundation/ai/use-execution-catalog-query";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
@@ -50,19 +54,19 @@ const routeRows = computed(() =>
     options: availableExecutionTargets(
       { connections: [...props.connections], desktopAgents: [...props.desktopAgents] },
       purpose,
-    ).map(({ value, label, target }) => ({
-      value,
-      target,
-      label:
-        target.type === "agent"
-          ? (catalog.data.value?.agents.find(({ kind }) => kind === target.runtimeKind)?.displayName ?? label)
-          : label,
+    ).map((option) => ({
+      value: option.value,
+      target: option.target,
+      group: t(EXECUTION_TARGET_TIER_GROUP_KEYS[option.tier]),
+      label: resolveExecutionTargetLabel(option, catalog.data.value?.agents),
       description:
-        target.type === "agent"
+        option.tier === "desktop_agent"
           ? purpose === "image-generation" || purpose === "video-generation"
             ? t("settings.routing.externalDeliverable")
             : t("settings.routing.subscriptionAgent")
-          : t("settings.routing.apiModel"),
+          : option.tier === "knovum_cloud"
+            ? t("ai.target.knovumCloud")
+            : t("settings.routing.apiModel"),
     })),
   })),
 );

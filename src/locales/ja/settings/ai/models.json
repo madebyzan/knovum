@@ -27,7 +27,16 @@
       "label": "ソース",
       "catalog": "カタログ確認済み",
       "protocol": "プロバイダー標準"
-    }
+    },
+    "resolutions": "解像度",
+    "qualities": "画質",
+    "audio": {
+      "label": "音声",
+      "always": "内蔵",
+      "optional": "選択可能",
+      "none": "音声なし"
+    },
+    "pricing": "Knovum Cloud 料金"
   },
   "title": "モデル",
   "count": "{count}モデル",
@@ -52,12 +61,12 @@
   },
   "kinds": {
     "label": "モデル種類",
-    "chat": "チャット",
     "image": "画像",
-    "video": "動画"
+    "video": "動画",
+    "text": "テキスト"
   },
   "traits": {
-    "label": "チャット特性",
+    "label": "テキスト特性",
     "tools": "ツール",
     "vision": "視覚",
     "reasoning": "推論"

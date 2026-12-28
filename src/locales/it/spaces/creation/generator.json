@@ -50,7 +50,10 @@
   "adjustedChoices": {
     "inputMode": "la modalità di input",
     "aspectRatio": "le proporzioni",
-    "durationSeconds": "la durata"
+    "durationSeconds": "la durata",
+    "resolution": "Risoluzione",
+    "quality": "Qualità",
+    "audio": "Audio"
   },
   "generate": "Genera",
   "generating": "Generazione…",
@@ -70,5 +73,16 @@
     "docx": "Word (.docx)",
     "pptx": "Diapositive (.pptx)",
     "txt": "Testo semplice"
-  }
+  },
+  "resolution": "Risoluzione",
+  "quality": "Qualità",
+  "qualities": {
+    "low": "Bassa",
+    "medium": "Media",
+    "high": "Alta",
+    "xhigh": "Ultra",
+    "max": "Massima"
+  },
+  "audioOn": "Con audio",
+  "audioOff": "Muto"
 }

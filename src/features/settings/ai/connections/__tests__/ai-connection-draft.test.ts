@@ -15,7 +15,7 @@ const connection: AiConnectionSettings = {
       id: "gpt",
       name: "GPT",
       model: "gpt-5",
-      kind: "chat",
+      kind: "text",
       traits: [],
     },
   ],

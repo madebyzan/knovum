@@ -50,7 +50,10 @@
   "adjustedChoices": {
     "inputMode": "生成依据",
     "aspectRatio": "画面比例",
-    "durationSeconds": "时长"
+    "durationSeconds": "时长",
+    "resolution": "分辨率",
+    "quality": "画质",
+    "audio": "音频"
   },
   "generate": "生成",
   "generating": "正在生成…",
@@ -70,5 +73,16 @@
     "docx": "Word (.docx)",
     "pptx": "演示文稿 (.pptx)",
     "txt": "纯文本"
-  }
+  },
+  "resolution": "分辨率",
+  "quality": "画质",
+  "qualities": {
+    "low": "标准",
+    "medium": "中等",
+    "high": "高画质",
+    "xhigh": "超高",
+    "max": "极致"
+  },
+  "audioOn": "含音频",
+  "audioOff": "无声"
 }

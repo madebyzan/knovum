@@ -9,6 +9,10 @@ import type { TaskTarget } from "../../shared/contracts/generated/ai/TaskTarget"
 import { useLocalModelsQuery } from "../runtime/use-local-models-query";
 import { availableExecutionTargets, defaultExecutionTarget } from "./ai-execution";
 import { useAiSettingsStore } from "./ai-settings-store";
+import {
+  EXECUTION_TARGET_TIER_DESCRIPTION_KEYS,
+  resolveExecutionTargetLabel,
+} from "./execution-target-presentation";
 import { localModelChoiceOptions } from "./local-model-choice";
 import { decideModelChoice, preferredChoiceId, type ModelChoiceOption } from "./model-choice";
 import { formatTargetKey, parseTargetKey } from "./target-key";
@@ -46,21 +50,13 @@ export function useRoutedTargetOptions(purpose: () => RoutingPurpose) {
     const currentPurpose = purpose();
     const configured = defaultExecutionTarget(settings.value, currentPurpose);
     const configuredKey = configured ? formatTargetKey(configured) : undefined;
-    return availableExecutionTargets(settings.value, currentPurpose).map((option) => {
-      const name =
-        option.target.type === "agent"
-          ? (catalog.data.value?.agents.find(
-              ({ kind }) => option.target.type === "agent" && kind === option.target.runtimeKind,
-            )?.displayName ?? option.label)
-          : option.label;
-      return {
-        id: option.value,
-        name,
-        description: t(option.target.type === "model" ? "ai.target.modelApi" : "ai.target.desktopAgent"),
-        runnable: true,
-        preferred: option.value === configuredKey,
-      };
-    });
+    return availableExecutionTargets(settings.value, currentPurpose).map((option) => ({
+      id: option.value,
+      name: resolveExecutionTargetLabel(option, catalog.data.value?.agents),
+      description: t(EXECUTION_TARGET_TIER_DESCRIPTION_KEYS[option.tier]),
+      runnable: true,
+      preferred: option.value === configuredKey,
+    }));
   });
 
   const options = computed<readonly ModelChoiceOption[]>(() =>

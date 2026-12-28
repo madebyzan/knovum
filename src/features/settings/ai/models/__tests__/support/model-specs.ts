@@ -30,8 +30,8 @@ export const CATALOG_VIDEO_SPEC: ModelSpec = {
 };
 
 /** A catalogued chat model with vision and tool traits. */
-export const CATALOG_CHAT_SPEC: ModelSpec = {
-  kind: "chat",
+export const CATALOG_TEXT_SPEC: ModelSpec = {
+  kind: "text",
   traits: ["vision", "tools"],
   image: null,
   video: null,
@@ -40,7 +40,7 @@ export const CATALOG_CHAT_SPEC: ModelSpec = {
 
 /** A model the catalog does not list, served by a provider whose API shape still carries media. */
 export const PROTOCOL_MEDIA_SPEC: ModelSpec = {
-  kind: "chat",
+  kind: "text",
   traits: ["vision", "tools"],
   image: CATALOG_IMAGE_SPEC.image,
   video: CATALOG_VIDEO_SPEC.video,
@@ -49,7 +49,7 @@ export const PROTOCOL_MEDIA_SPEC: ModelSpec = {
 
 /** An identifier the catalog does not list: only the provider's API shape is known. */
 export const PROTOCOL_TEXT_SPEC: ModelSpec = {
-  kind: "chat",
+  kind: "text",
   traits: ["vision"],
   image: null,
   video: null,

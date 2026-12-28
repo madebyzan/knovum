@@ -75,7 +75,7 @@ function configuredSettings() {
         id: modelId,
         name: modelId,
         model: modelId,
-        kind: "chat" as const,
+        kind: "text" as const,
         traits: ["tools" as const],
       })),
     },

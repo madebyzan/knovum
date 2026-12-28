@@ -4,10 +4,10 @@ import type { AiConnectionSettings } from "../../../shared/contracts/generated/a
 import type { AiModelDefinition } from "../../../shared/contracts/generated/ai/AiModelDefinition";
 import type { AiRoutingDefaults } from "../../../shared/contracts/generated/ai/AiRoutingDefaults";
 import type { BuiltinAgentSettings } from "../../../shared/contracts/generated/ai/BuiltinAgentSettings";
-import type { ChatModelTrait } from "../../../shared/contracts/generated/ai/ChatModelTrait";
 import type { ModelKind } from "../../../shared/contracts/generated/ai/ModelKind";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
-import { chatModelTraits, modelKinds } from "../../../shared/contracts/generated/core/contract-values";
+import type { TextModelTrait } from "../../../shared/contracts/generated/ai/TextModelTrait";
+import { textModelTraits, modelKinds } from "../../../shared/contracts/generated/core/contract-values";
 import { agentApprovalModeSchema, externalAgentKindSchema } from "./external-agents";
 
 const PROVIDER_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/u;
@@ -20,7 +20,7 @@ export const aiProviderIdSchema = z
   .regex(PROVIDER_ID_PATTERN, "Invalid AI provider identifier");
 
 export const aiModelKindSchema: z.ZodType<ModelKind> = z.enum(modelKinds);
-const aiChatModelTraitSchema: z.ZodType<ChatModelTrait> = z.enum(chatModelTraits);
+const aiTextModelTraitSchema: z.ZodType<TextModelTrait> = z.enum(textModelTraits);
 const INVALID_PROVIDER_URL = "Invalid AI provider URL";
 const IPV4_LOOPBACK_PATTERN =
   /^127\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/u;
@@ -64,8 +64,8 @@ export const aiModelDefinitionSchema = z
     id: z.string().trim().min(1),
     name: z.string().trim().min(1),
     model: z.string().trim().min(1),
-    kind: aiModelKindSchema.default("chat"),
-    traits: z.array(aiChatModelTraitSchema).default([]),
+    kind: aiModelKindSchema.default("text"),
+    traits: z.array(aiTextModelTraitSchema).default([]),
   })
   .strict()
   .superRefine((model, context) => {
@@ -73,14 +73,14 @@ export const aiModelDefinitionSchema = z
       context.addIssue({
         code: "custom",
         path: ["traits"],
-        message: "Duplicate chat model trait",
+        message: "Duplicate text model trait",
       });
     }
-    if (model.kind !== "chat" && model.traits.length > 0) {
+    if (model.kind !== "text" && model.traits.length > 0) {
       context.addIssue({
         code: "custom",
         path: ["traits"],
-        message: "Only chat models may declare vision, tools, or reasoning traits",
+        message: "Only text models may declare vision, tools, or reasoning traits",
       });
     }
   }) satisfies z.ZodType<AiModelDefinition>;

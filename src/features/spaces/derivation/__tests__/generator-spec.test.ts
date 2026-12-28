@@ -28,11 +28,17 @@ function published(video: Partial<VideoModelSpec>, image: ModelSpec["image"] = n
 }
 
 describe("generatorSpec", () => {
-  it("offers a video model's own modes, frames, lengths and reference budget", () => {
+  it("offers a video model's own modes, frames, lengths, resolutions, audio mode and reference budget", () => {
     expect(generatorSpec("video", published({}))).toEqual({
       inputModes: ["text-to-video", "first-last-frame"],
       aspectRatios: ["16:9", "9:16"],
       durationsSeconds: [5, 10],
+      resolutions: [],
+      defaultResolution: undefined,
+      qualities: [],
+      defaultQuality: undefined,
+      audioMode: undefined,
+      defaultAudio: undefined,
       maxReferenceImages: 4,
     });
   });
@@ -54,7 +60,7 @@ describe("generatorSpec", () => {
     expect(spec.maxReferenceImages).toBe(10);
   });
 
-  it("offers an image model's own frames and nothing else to choose", () => {
+  it("offers an image model's own frames, resolutions and qualities", () => {
     const spec = generatorSpec(
       "image",
       published(
@@ -62,6 +68,10 @@ describe("generatorSpec", () => {
         {
           inputModes: ["text-to-image", "multi-reference"],
           aspectRatios: ["3:2", "2:3"],
+          resolutions: ["1K", "2K", "4K"],
+          defaultResolution: "2K",
+          qualities: ["low", "medium", "high"],
+          defaultQuality: "medium",
           maxReferenceImages: 3,
           maxBytesPerImage: 1024,
         },
@@ -71,6 +81,12 @@ describe("generatorSpec", () => {
       inputModes: [],
       aspectRatios: ["3:2", "2:3"],
       durationsSeconds: [],
+      resolutions: ["1K", "2K", "4K"],
+      defaultResolution: "2K",
+      qualities: ["low", "medium", "high"],
+      defaultQuality: "medium",
+      audioMode: undefined,
+      defaultAudio: undefined,
       maxReferenceImages: 3,
     });
   });
@@ -80,6 +96,12 @@ describe("generatorSpec", () => {
       inputModes: [],
       aspectRatios: [],
       durationsSeconds: [],
+      resolutions: [],
+      defaultResolution: undefined,
+      qualities: [],
+      defaultQuality: undefined,
+      audioMode: undefined,
+      defaultAudio: undefined,
       maxReferenceImages: MAX_CREATION_SOURCES,
     });
   });

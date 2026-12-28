@@ -46,7 +46,7 @@ describe("speech architecture policies", () => {
         provider: "openai",
         baseUrl: "https://api.openai.com/v1",
         enabled: true,
-        models: [{ id: "gpt", name: "GPT", model: "qwen", kind: "chat", traits: [] }],
+        models: [{ id: "gpt", name: "GPT", model: "qwen", kind: "text", traits: [] }],
       },
       {
         id: "local",
@@ -59,7 +59,7 @@ describe("speech architecture policies", () => {
             id: "local-model",
             name: "Local",
             model: "qwen",
-            kind: "chat",
+            kind: "text",
             traits: [],
           },
         ],

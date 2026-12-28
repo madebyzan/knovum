@@ -50,7 +50,10 @@
   "adjustedChoices": {
     "inputMode": "입력",
     "aspectRatio": "화면 비율",
-    "durationSeconds": "길이"
+    "durationSeconds": "길이",
+    "resolution": "해상도",
+    "quality": "화질",
+    "audio": "오디오"
   },
   "generate": "생성",
   "generating": "생성 중…",
@@ -70,5 +73,16 @@
     "docx": "Word (.docx)",
     "pptx": "슬라이드 (.pptx)",
     "txt": "일반 텍스트"
-  }
+  },
+  "resolution": "해상도",
+  "quality": "화질",
+  "qualities": {
+    "low": "낮음",
+    "medium": "보통",
+    "high": "높음",
+    "xhigh": "초고화질",
+    "max": "최대"
+  },
+  "audioOn": "오디오 포함",
+  "audioOff": "음소거"
 }

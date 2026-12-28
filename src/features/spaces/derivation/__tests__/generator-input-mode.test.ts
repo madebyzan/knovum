@@ -8,12 +8,31 @@ import type { CanvasGenerator } from "../generators/canvas-generator";
 import type { GeneratorSpec } from "../generators/generator-spec";
 import SpaceCanvasGeneratorInputMode from "../generators/presentation/SpaceCanvasGeneratorInputMode.vue";
 
+const EMPTY_SPEC: GeneratorSpec = {
+  inputModes: [],
+  aspectRatios: [],
+  durationsSeconds: [],
+  resolutions: [],
+  defaultResolution: undefined,
+  qualities: [],
+  defaultQuality: undefined,
+  audioMode: undefined,
+  defaultAudio: undefined,
+  maxReferenceImages: 0,
+};
+
 const mocks = vi.hoisted(() => ({
   spec: {
     value: {
       inputModes: [],
       aspectRatios: [],
       durationsSeconds: [],
+      resolutions: [],
+      defaultResolution: undefined,
+      qualities: [],
+      defaultQuality: undefined,
+      audioMode: undefined,
+      defaultAudio: undefined,
       maxReferenceImages: 0,
     } as GeneratorSpec,
   },
@@ -55,16 +74,12 @@ function offeredModes(wrapper: ReturnType<typeof mount>) {
 }
 
 beforeEach(() => {
-  mocks.spec.value = {
-    inputModes: [],
-    aspectRatios: [],
-    durationsSeconds: [],
-    maxReferenceImages: 0,
-  };
+  mocks.spec.value = { ...EMPTY_SPEC };
 });
 
 it("offers exactly the modes the chosen model publishes, and none of them disabled", () => {
   mocks.spec.value = {
+    ...EMPTY_SPEC,
     inputModes: ["text-to-video", "first-last-frame"],
     aspectRatios: ["16:9"],
     durationsSeconds: [5, 10],

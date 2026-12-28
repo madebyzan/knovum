@@ -5,11 +5,11 @@ import { useI18n } from "vue-i18n";
 
 import { modelSpecQueryOptions } from "../../../../../foundation/ai/model-spec";
 import type { AiModelDefinition } from "../../../../../shared/contracts/generated/ai/AiModelDefinition";
-import type { ChatModelTrait } from "../../../../../shared/contracts/generated/ai/ChatModelTrait";
 import type { ModelKind } from "../../../../../shared/contracts/generated/ai/ModelKind";
 import type { ProviderId } from "../../../../../shared/contracts/generated/ai/ProviderId";
 import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ai/ProviderModelOption";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
+import type { TextModelTrait } from "../../../../../shared/contracts/generated/ai/TextModelTrait";
 import UiInput from "../../../../../shared/ui/UiInput.vue";
 import { catalogModelShape } from "../capability-presentation";
 import AiModelCapabilities from "./AiModelCapabilities.vue";
@@ -47,7 +47,7 @@ function applySelectedModel(option: ProviderModelOption) {
   }
   if (!shapeChosen.value && option.kind && props.allowedKinds.includes(option.kind)) {
     model.value.kind = option.kind;
-    model.value.traits = option.kind === "chat" ? [...(option.traits ?? [])] : [];
+    model.value.traits = option.kind === "text" ? [...(option.traits ?? [])] : [];
   }
 }
 
@@ -66,10 +66,10 @@ watch(
 function chooseKind(value: ModelKind) {
   shapeChosen.value = true;
   model.value.kind = value;
-  if (value !== "chat") model.value.traits = [];
+  if (value !== "text") model.value.traits = [];
 }
 
-function chooseTraits(value: ChatModelTrait[]) {
+function chooseTraits(value: TextModelTrait[]) {
   shapeChosen.value = true;
   model.value.traits = value;
 }

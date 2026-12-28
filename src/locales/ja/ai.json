@@ -3,7 +3,13 @@
     "label": "実行ターゲット",
     "modelApi": "型式 API ・直接実行",
     "desktopAgent": "Desktop Agent · 出力は現在のツールと Skills に依存します",
-    "none": "互換性のある実行ターゲットがありません"
+    "none": "互換性のある実行ターゲットがありません",
+    "groups": {
+      "customModels": "カスタムモデル",
+      "desktopAgents": "デスクトップ Agent",
+      "knovumCloud": "Knovum Cloud"
+    },
+    "knovumCloud": "Knovum Cloud · クレジット課金"
   },
   "unavailable": {
     "title": "互換性のある AI ターゲットがありません",
@@ -48,5 +54,14 @@
     "modelsUnavailable": "ローカル モデルを確認できませんでした。しばらくしてからもう一度お試しください。",
     "agentsUnavailable": "インストール済みのデスクトップ エージェントを確認できませんでした。しばらくしてからもう一度お試しください。",
     "platformUnavailable": "この機能に必要なローカル モデルはこのコンピューターでは利用できません。"
+  },
+  "pricing": {
+    "credits": "{count} cr",
+    "creditsEstimate": "推定消費：{count} クレジット",
+    "perRequestRate": "1回あたり {count} クレジット",
+    "perSecondRate": "1秒あたり {count} クレジット",
+    "fromCredits": "{count} cr〜",
+    "fromPerSecondRate": "{count} cr / 秒〜",
+    "textRateTooltip": "100万トークンあたり：入力 {input} / 出力 {output} クレジット"
   }
 }

@@ -4,11 +4,8 @@ import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
-import {
-  compatibleReplacementTargets,
-  type ExecutionTargetOption,
-  type RoutingSlotKey,
-} from "../../../../../foundation/ai/ai-execution";
+import { compatibleReplacementTargets, type RoutingSlotKey } from "../../../../../foundation/ai/ai-execution";
+import type { ExecutionTargetOption } from "../../../../../foundation/ai/ai-target-collection";
 import { describeModelSpec } from "../../../../../foundation/ai/model-spec";
 import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";

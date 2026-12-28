@@ -15,7 +15,7 @@ import AiModelDefinitionEditor from "../presentation/AiModelDefinitionEditor.vue
 import AiModelEditor from "../presentation/AiModelEditor.vue";
 import { CATALOG_IMAGE_SPEC, CATALOG_VIDEO_SPEC, PROTOCOL_MEDIA_SPEC } from "./support/model-specs";
 
-const ALL_KINDS: readonly ModelKind[] = ["chat", "image", "video"];
+const ALL_KINDS: readonly ModelKind[] = ["text", "image", "video"];
 const IDENTIFIER_STUB = {
   props: { modelValue: { type: String, required: true } },
   emits: ["update:modelValue"],
@@ -47,7 +47,7 @@ vi.mock("../../../../../foundation/ai/model-spec", () => ({
 }));
 
 function newDraft(): AiModelDefinition {
-  return { id: "model-1", name: "", model: "", kind: "chat", traits: ["tools"] };
+  return { id: "model-1", name: "", model: "", kind: "text", traits: ["tools"] };
 }
 
 function renderDefinitionEditor(allowedKinds: readonly ModelKind[] = ALL_KINDS, definition = newDraft()) {
@@ -76,7 +76,7 @@ describe("model species & trait prefill", () => {
   });
 
   it("fills an untouched draft from a catalogued spec", async () => {
-    const { wrapper, draft } = renderDefinitionEditor(["chat", "image"]);
+    const { wrapper, draft } = renderDefinitionEditor(["text", "image"]);
     await resolveAs("gpt-image-2.6", draft, CATALOG_IMAGE_SPEC);
 
     expect(draft.kind).toBe("image");
@@ -100,10 +100,10 @@ describe("model species & trait prefill", () => {
     await resolveAs("gpt-image-2.6", draft, CATALOG_IMAGE_SPEC);
     expect(draft.kind).toBe("image");
 
-    await wrapper.get('[data-testid="model-kind-chat"]').trigger("click");
+    await wrapper.get('[data-testid="model-kind-text"]').trigger("click");
     await resolveAs("kling-v2", draft, CATALOG_VIDEO_SPEC);
 
-    expect(draft.kind).toBe("chat");
+    expect(draft.kind).toBe("text");
     wrapper.unmount();
   });
 
@@ -111,7 +111,7 @@ describe("model species & trait prefill", () => {
     const { wrapper, draft } = renderDefinitionEditor();
     await resolveAs("acme-custom-chat", draft, PROTOCOL_MEDIA_SPEC);
 
-    expect(draft.kind).toBe("chat");
+    expect(draft.kind).toBe("text");
     expect(wrapper.find('[data-testid="model-spec-toggle"]').exists()).toBe(false);
 
     await wrapper.get('[data-testid="model-kind-image"]').trigger("click");
@@ -138,7 +138,7 @@ describe("model species & trait prefill", () => {
         open: true,
         provider: "openai",
         connectionName: "Primary",
-        allowedKinds: ["chat", "image"],
+        allowedKinds: ["text", "image"],
         busy: false,
       },
       global: {
@@ -160,7 +160,7 @@ describe("model species & trait prefill", () => {
     expect(wrapper.emitted("save")?.[0]?.[0]).toMatchObject({
       name: "Text model",
       model: "custom-chat",
-      kind: "chat",
+      kind: "text",
       traits: ["tools"],
     });
     wrapper.unmount();

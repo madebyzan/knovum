@@ -11,14 +11,14 @@ describe("managed cloud model sync planning", () => {
         id: "existing-video-id",
         name: "doubao/doubao-seedance-2-5",
         model: "doubao/doubao-seedance-2-5",
-        kind: "chat",
+        kind: "text",
         traits: [],
       },
       {
         id: "existing-custom-name-id",
         name: "My Custom Flash",
         model: "deepseek/deepseek-flash",
-        kind: "chat",
+        kind: "text",
         traits: [],
       },
     ];
@@ -32,7 +32,7 @@ describe("managed cloud model sync planning", () => {
       {
         id: "deepseek/deepseek-flash",
         displayName: "DeepSeek V4.1 Flash",
-        kind: "chat",
+        kind: "text",
         traits: ["tools", "reasoning"],
       },
       {
@@ -43,7 +43,7 @@ describe("managed cloud model sync planning", () => {
       ...Array.from({ length: 23 }, (_, i) => ({
         id: `provider/chat-${i}`,
         displayName: `Chat ${i}`,
-        kind: "chat" as const,
+        kind: "text" as const,
         traits: ["tools" as const, "vision" as const],
       })),
     ];
@@ -60,7 +60,7 @@ describe("managed cloud model sync planning", () => {
       candidates,
       specs: candidates.map(() => undefined),
       existingModels: existing,
-      allowedKinds: ["chat", "image", "video"],
+      allowedKinds: ["text", "image", "video"],
       managed: true,
       truncatedCount,
     });
@@ -83,7 +83,7 @@ describe("managed cloud model sync planning", () => {
         id: "existing-custom-name-id",
         name: "My Custom Flash",
         model: "deepseek/deepseek-flash",
-        kind: "chat",
+        kind: "text",
         traits: ["tools", "reasoning"],
       },
     ]);

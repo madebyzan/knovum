@@ -1,3 +1,4 @@
+import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import { flushPromises, mount } from "@vue/test-utils";
 import { cloneDeep } from "es-toolkit";
 import { createPinia, setActivePinia } from "pinia";
@@ -31,7 +32,29 @@ vi.mock("../../../../../foundation/ai/use-execution-catalog-query", () => ({
 vi.mock("vue-sonner", () => ({
   toast: { success: mocks.toastSuccess, error: mocks.toastError },
 }));
-vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key, locale: ref("en") }) }));
+
+function mountField(props: Record<string, unknown>) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return mount(SpaceConversationTargetField, {
+    props,
+    global: {
+      plugins: [[VueQueryPlugin, { queryClient }]],
+      stubs: {
+        UiDropdownMenu: { template: '<div><slot name="trigger" /><slot /></div>' },
+        UiDropdownMenuItem: {
+          emits: ["select"],
+          template: '<button type="button" @click="$emit(\'select\')"><slot /></button>',
+        },
+        DropdownMenuRadioGroup: { template: "<div><slot /></div>" },
+        DropdownMenuGroup: { template: "<div><slot /></div>" },
+        DropdownMenuLabel: { template: "<div><slot /></div>" },
+        DropdownMenuRadioItem: { template: "<div><slot /></div>" },
+        DropdownMenuItemIndicator: { template: "<span />" },
+      },
+    },
+  });
+}
 
 describe("SpaceConversationTargetField", () => {
   beforeEach(() => {
@@ -46,8 +69,8 @@ describe("SpaceConversationTargetField", () => {
         baseUrl: "https://api.openai.com/v1",
         enabled: true,
         models: [
-          { id: "m1", name: "M1", model: "gpt-5", kind: "chat", traits: ["tools"] },
-          { id: "m2", name: "M2", model: "gpt-4.1", kind: "chat", traits: ["tools"] },
+          { id: "m1", name: "M1", model: "gpt-5", kind: "text", traits: ["tools"] },
+          { id: "m2", name: "M2", model: "gpt-4.1", kind: "text", traits: ["tools"] },
         ],
       },
     ];
@@ -65,27 +88,11 @@ describe("SpaceConversationTargetField", () => {
 
   it("clears target when effectiveTarget becomes undefined after deleting the active model", async () => {
     const modelUpdates: Array<TaskTarget | undefined> = [];
-    const wrapper = mount(SpaceConversationTargetField, {
-      props: {
-        spaceId: "space-1",
-        sessionId: "session-1",
-        modelValue: undefined,
-        "onUpdate:modelValue": (value: TaskTarget | undefined) => modelUpdates.push(value),
-      },
-      global: {
-        stubs: {
-          UiDropdownMenu: { template: '<div><slot name="trigger" /><slot /></div>' },
-          UiDropdownMenuItem: {
-            emits: ["select"],
-            template: '<button type="button" @click="$emit(\'select\')"><slot /></button>',
-          },
-          DropdownMenuRadioGroup: { template: "<div><slot /></div>" },
-          DropdownMenuGroup: { template: "<div><slot /></div>" },
-          DropdownMenuLabel: { template: "<div><slot /></div>" },
-          DropdownMenuRadioItem: { template: "<div><slot /></div>" },
-          DropdownMenuItemIndicator: { template: "<span />" },
-        },
-      },
+    const wrapper = mountField({
+      spaceId: "space-1",
+      sessionId: "session-1",
+      modelValue: undefined,
+      "onUpdate:modelValue": (value: TaskTarget | undefined) => modelUpdates.push(value),
     });
     await flushPromises();
     expect(modelUpdates.at(-1)).toEqual({ type: "model", connectionId: "openai", modelId: "m1" });
@@ -104,27 +111,11 @@ describe("SpaceConversationTargetField", () => {
     const spaceTarget: TaskTarget = { type: "model", connectionId: "openai", modelId: "m2" };
     await scope.setSpacePolicy("space-1", "agent", spaceTarget);
 
-    const wrapper = mount(SpaceConversationTargetField, {
-      props: {
-        spaceId: "space-1",
-        sessionId: "session-1",
-        modelValue: spaceTarget,
-        available: true,
-      },
-      global: {
-        stubs: {
-          UiDropdownMenu: { template: '<div><slot name="trigger" /><slot /></div>' },
-          UiDropdownMenuItem: {
-            emits: ["select"],
-            template: '<button type="button" @click="$emit(\'select\')"><slot /></button>',
-          },
-          DropdownMenuRadioGroup: { template: "<div><slot /></div>" },
-          DropdownMenuGroup: { template: "<div><slot /></div>" },
-          DropdownMenuLabel: { template: "<div><slot /></div>" },
-          DropdownMenuRadioItem: { template: "<div><slot /></div>" },
-          DropdownMenuItemIndicator: { template: "<span />" },
-        },
-      },
+    const wrapper = mountField({
+      spaceId: "space-1",
+      sessionId: "session-1",
+      modelValue: spaceTarget,
+      available: true,
     });
     await flushPromises();
 

@@ -6,6 +6,11 @@ import { useI18n } from "vue-i18n";
 import { availableExecutionTargets, defaultExecutionTarget } from "../../../../foundation/ai/ai-execution";
 import { openAiSettings } from "../../../../foundation/ai/ai-settings-navigation";
 import { useAiSettingsStore } from "../../../../foundation/ai/ai-settings-store";
+import {
+  EXECUTION_TARGET_TIER_DESCRIPTION_KEYS,
+  EXECUTION_TARGET_TIER_GROUP_KEYS,
+  resolveExecutionTargetLabel,
+} from "../../../../foundation/ai/execution-target-presentation";
 import { formatTargetKey } from "../../../../foundation/ai/target-key";
 import { useExecutionCatalogQuery } from "../../../../foundation/ai/use-execution-catalog-query";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
@@ -36,14 +41,10 @@ const catalog = useExecutionCatalogQuery({ detectInstallations: false });
 const { settings, ready, loadError } = storeToRefs(store);
 const options = computed(() =>
   availableExecutionTargets(settings.value, props.purpose).map((option) =>
-    Object.assign({}, option, {
-      label:
-        option.target.type === "agent"
-          ? (catalog.data.value?.agents.find(
-              ({ kind }) => option.target.type === "agent" && kind === option.target.runtimeKind,
-            )?.displayName ?? option.label)
-          : option.label,
-      description: t(option.target.type === "model" ? "ai.target.modelApi" : "ai.target.desktopAgent"),
+    Object.assign(option, {
+      label: resolveExecutionTargetLabel(option, catalog.data.value?.agents),
+      group: t(EXECUTION_TARGET_TIER_GROUP_KEYS[option.tier]),
+      description: t(EXECUTION_TARGET_TIER_DESCRIPTION_KEYS[option.tier]),
     }),
   ),
 );

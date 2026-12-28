@@ -3,7 +3,13 @@
     "label": "執行目標",
     "modelApi": "模型 API · 直接執行",
     "desktopAgent": "桌面 Agent · 產出取決於目前工具與 Skills",
-    "none": "沒有相容的執行目標"
+    "none": "沒有相容的執行目標",
+    "groups": {
+      "customModels": "自有模型",
+      "desktopAgents": "桌面 Agent",
+      "knovumCloud": "Knovum Cloud"
+    },
+    "knovumCloud": "Knovum Cloud · 按點數計費"
   },
   "unavailable": {
     "title": "沒有相容的 AI 執行目標",
@@ -48,5 +54,14 @@
     "modelsUnavailable": "暫時無法檢查本地模型，請稍後再試。",
     "agentsUnavailable": "暫時無法檢查已安裝的桌面 Agent，請稍後再試。",
     "platformUnavailable": "此功能所需的本地模型在這台電腦上無法使用。"
+  },
+  "pricing": {
+    "credits": "{count} 點數",
+    "creditsEstimate": "預估消耗：{count} 點數",
+    "perRequestRate": "每次 {count} 點數",
+    "perSecondRate": "每秒 {count} 點數",
+    "fromCredits": "{count} 點數起",
+    "fromPerSecondRate": "每秒 {count} 點數起",
+    "textRateTooltip": "每百萬 Token：輸入 {input} / 輸出 {output} 點數"
   }
 }

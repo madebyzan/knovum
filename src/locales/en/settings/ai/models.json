@@ -27,7 +27,16 @@
       "label": "Source",
       "catalog": "Catalog",
       "protocol": "Provider default"
-    }
+    },
+    "resolutions": "Resolutions",
+    "qualities": "Quality",
+    "audio": {
+      "label": "Audio",
+      "always": "Included",
+      "optional": "Optional",
+      "none": "Silent"
+    },
+    "pricing": "Knovum Cloud rate"
   },
   "title": "Models",
   "count": "{count} model | {count} models",
@@ -52,12 +61,12 @@
   },
   "kinds": {
     "label": "Model type",
-    "chat": "Chat",
     "image": "Image",
-    "video": "Video"
+    "video": "Video",
+    "text": "Text"
   },
   "traits": {
-    "label": "Chat traits",
+    "label": "Text traits",
     "tools": "Tools",
     "vision": "Vision",
     "reasoning": "Reasoning"

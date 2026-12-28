@@ -25,7 +25,7 @@ it("selects the exact configured target with separator-containing identities and
           id: "model:chat",
           name: "Chat",
           model: "chat",
-          kind: "chat",
+          kind: "text",
           traits: [],
         },
       ],

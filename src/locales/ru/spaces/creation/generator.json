@@ -50,7 +50,10 @@
   "adjustedChoices": {
     "inputMode": "режим ввода",
     "aspectRatio": "соотношение сторон",
-    "durationSeconds": "длительность"
+    "durationSeconds": "длительность",
+    "resolution": "Разрешение",
+    "quality": "Качество",
+    "audio": "Аудио"
   },
   "generate": "Создать",
   "generating": "Создаётся…",
@@ -70,5 +73,16 @@
     "docx": "Word (.docx)",
     "pptx": "Слайды (.pptx)",
     "txt": "Обычный текст"
-  }
+  },
+  "resolution": "Разрешение",
+  "quality": "Качество",
+  "qualities": {
+    "low": "Низкое",
+    "medium": "Среднее",
+    "high": "Высокое",
+    "xhigh": "Ультра",
+    "max": "Макс"
+  },
+  "audioOn": "Со звуком",
+  "audioOff": "Без звука"
 }

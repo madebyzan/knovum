@@ -27,7 +27,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ save: [model: AiModelDefinition]; dirty: [value: boolean] }>();
 const { t } = useI18n();
-const defaultKind = props.allowedKinds[0] ?? "chat";
+const defaultKind = props.allowedKinds[0] ?? "text";
 const draft = reactive<AiModelDefinition>(
   props.model
     ? cloneDeep(props.model)
@@ -36,7 +36,7 @@ const draft = reactive<AiModelDefinition>(
         name: "",
         model: "",
         kind: defaultKind,
-        traits: defaultKind === "chat" ? ["tools"] : [],
+        traits: defaultKind === "text" ? ["tools"] : [],
       },
 );
 const initial = cloneDeep(draft);
@@ -59,7 +59,7 @@ function save() {
     name: draft.name.trim(),
     model: draft.model.trim(),
     kind: draft.kind,
-    traits: draft.kind === "chat" ? [...draft.traits] : [],
+    traits: draft.kind === "text" ? [...draft.traits] : [],
   });
 }
 </script>

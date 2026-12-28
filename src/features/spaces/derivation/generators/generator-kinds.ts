@@ -12,6 +12,12 @@ export interface GeneratorRequest {
   inputMode: VideoInputMode;
   aspectRatio: string;
   durationSeconds: number;
+  /** Optional output resolution tier declared by the chosen model's spec (e.g. "2K", "1080p"). */
+  resolution?: string | undefined;
+  /** Optional image quality tier declared by the chosen model's spec (e.g. "medium", "high"). */
+  quality?: string | undefined;
+  /** Optional synchronized audio toggle for video models whose spec declares `audioMode: "optional"`. */
+  audio?: boolean | undefined;
   /** Deliverable format for document generation; ignored by image and video generators. */
   outputFormat: DocumentOutputFormat;
 }
@@ -55,19 +61,27 @@ export const GENERATOR_KINDS = {
     output: "image",
     purpose: "image-generation",
     openingRequest: { ...OPENING_REQUEST, aspectRatio: "1:1" },
-    parameters: (title, { prompt, aspectRatio }) => ({ title, prompt, aspectRatio }),
+    parameters: (title, { prompt, aspectRatio, resolution, quality }) => ({
+      title,
+      prompt,
+      aspectRatio,
+      ...(resolution ? { resolution } : {}),
+      ...(quality ? { quality } : {}),
+    }),
   },
   video: {
     actionId: "generate-video",
     output: "video",
     purpose: "video-generation",
     openingRequest: { ...OPENING_REQUEST, aspectRatio: "16:9" },
-    parameters: (title, { prompt, inputMode, aspectRatio, durationSeconds }) => ({
+    parameters: (title, { prompt, inputMode, aspectRatio, durationSeconds, resolution, audio }) => ({
       title,
       prompt,
       inputMode,
       aspectRatio,
       durationSeconds,
+      ...(resolution ? { resolution } : {}),
+      ...(audio !== undefined ? { audio } : {}),
     }),
   },
   document: {

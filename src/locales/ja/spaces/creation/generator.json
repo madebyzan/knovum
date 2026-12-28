@@ -50,7 +50,10 @@
   "adjustedChoices": {
     "inputMode": "入力",
     "aspectRatio": "アスペクト比",
-    "durationSeconds": "長さ"
+    "durationSeconds": "長さ",
+    "resolution": "解像度",
+    "quality": "画質",
+    "audio": "音声"
   },
   "generate": "生成",
   "generating": "生成中…",
@@ -70,5 +73,16 @@
     "docx": "Word (.docx)",
     "pptx": "スライド (.pptx)",
     "txt": "プレーンテキスト"
-  }
+  },
+  "resolution": "解像度",
+  "quality": "画質",
+  "qualities": {
+    "low": "標準",
+    "medium": "中",
+    "high": "高画質",
+    "xhigh": "超高",
+    "max": "最高"
+  },
+  "audioOn": "音声あり",
+  "audioOff": "ミュート"
 }

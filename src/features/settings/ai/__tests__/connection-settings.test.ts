@@ -139,11 +139,11 @@ it("restores both the connection at its original index and pre-delete defaults w
     provider: "anthropic",
     baseUrl: "https://api.anthropic.com",
     enabled: true,
-    models: [{ id: "backup-chat", name: "Backup Chat", model: "claude", kind: "chat", traits: ["tools"] }],
+    models: [{ id: "backup-chat", name: "Backup Chat", model: "claude", kind: "text", traits: ["tools"] }],
   };
   const primaryWithModels: AiConnectionSettings = {
     ...connection,
-    models: [{ id: "primary-chat", name: "Primary Chat", model: "gpt-5", kind: "chat", traits: ["tools"] }],
+    models: [{ id: "primary-chat", name: "Primary Chat", model: "gpt-5", kind: "text", traits: ["tools"] }],
   };
   state.settings.connections = [structuredClone(primaryWithModels), structuredClone(backupConnection)];
   const originalDefault = { type: "model" as const, connectionId: connection.id, modelId: "primary-chat" };
@@ -169,7 +169,7 @@ it("supports heterogeneous per-slot cascade replacements and rejects incompatibl
   const primary: AiConnectionSettings = {
     ...connection,
     models: [
-      { id: "chat-1", name: "Chat 1", model: "gpt-5", kind: "chat", traits: ["tools"] },
+      { id: "chat-1", name: "Chat 1", model: "gpt-5", kind: "text", traits: ["tools"] },
       { id: "img-1", name: "Img 1", model: "gpt-image", kind: "image", traits: [] },
     ],
   };
@@ -180,7 +180,7 @@ it("supports heterogeneous per-slot cascade replacements and rejects incompatibl
     baseUrl: "https://api.openai.com/v1",
     enabled: true,
     models: [
-      { id: "chat-2", name: "Chat 2", model: "gpt-4.1", kind: "chat", traits: [] },
+      { id: "chat-2", name: "Chat 2", model: "gpt-4.1", kind: "text", traits: [] },
       { id: "img-2", name: "Img 2", model: "dall-e", kind: "image", traits: [] },
     ],
   };

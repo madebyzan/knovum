@@ -21,7 +21,7 @@ function seedTargets() {
       provider: "openai",
       baseUrl: "https://api.openai.com/v1",
       enabled: true,
-      models: [{ id: "gpt-5", name: "GPT-5", model: "gpt-5", kind: "chat", traits: ["tools"] }],
+      models: [{ id: "gpt-5", name: "GPT-5", model: "gpt-5", kind: "text", traits: ["tools"] }],
     },
     {
       id: "anthropic",
@@ -29,7 +29,7 @@ function seedTargets() {
       provider: "anthropic",
       baseUrl: "https://api.anthropic.com",
       enabled: true,
-      models: [{ id: "claude", name: "Claude", model: "claude-sonnet", kind: "chat", traits: ["tools"] }],
+      models: [{ id: "claude", name: "Claude", model: "claude-sonnet", kind: "text", traits: ["tools"] }],
     },
     {
       id: "ollama",
@@ -37,7 +37,7 @@ function seedTargets() {
       provider: "ollama",
       baseUrl: "http://127.0.0.1:11434",
       enabled: true,
-      models: [{ id: "qwen-local", name: "Qwen Local", model: "qwen3", kind: "chat", traits: ["tools"] }],
+      models: [{ id: "qwen-local", name: "Qwen Local", model: "qwen3", kind: "text", traits: ["tools"] }],
     },
   ];
   storeMock.settings.desktopAgents = [createDefaultExternalAgentSettings("codex", true)];

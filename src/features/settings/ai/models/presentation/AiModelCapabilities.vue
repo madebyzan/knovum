@@ -4,18 +4,18 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { purposesUnsupportedByModel, routingDefaultsKey } from "../../../../../foundation/ai/ai-execution";
-import type { ChatModelTrait } from "../../../../../shared/contracts/generated/ai/ChatModelTrait";
 import type { ModelKind } from "../../../../../shared/contracts/generated/ai/ModelKind";
 import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
+import type { TextModelTrait } from "../../../../../shared/contracts/generated/ai/TextModelTrait";
 import {
   catalogModelShape,
-  SELECTABLE_CHAT_TRAITS,
+  SELECTABLE_TEXT_TRAITS,
   SELECTABLE_MODEL_KINDS,
 } from "../capability-presentation";
 
 const kind = defineModel<ModelKind>("kind", { required: true });
-const traits = defineModel<ChatModelTrait[]>("traits", { required: true });
+const traits = defineModel<TextModelTrait[]>("traits", { required: true });
 const props = defineProps<{
   allowedKinds: readonly ModelKind[];
   spec?: ModelSpec | undefined;
@@ -32,7 +32,7 @@ const offeredKinds = computed(() =>
 );
 
 const offeredTraits = computed(() =>
-  SELECTABLE_CHAT_TRAITS.map((choice) => ({
+  SELECTABLE_TEXT_TRAITS.map((choice) => ({
     value: choice.value,
     icon: choice.icon,
     label: t(choice.labelKey),
@@ -51,13 +51,13 @@ const canMatchCatalog = computed(() => {
 
 function selectKind(next: ModelKind) {
   kind.value = next;
-  if (next !== "chat") {
+  if (next !== "text") {
     traits.value = [];
   }
 }
 
-function toggleTrait(trait: ChatModelTrait) {
-  if (kind.value !== "chat") return;
+function toggleTrait(trait: TextModelTrait) {
+  if (kind.value !== "text") return;
   traits.value = traits.value.includes(trait)
     ? traits.value.filter((item) => item !== trait)
     : [...traits.value, trait];
@@ -121,7 +121,7 @@ function chipClass(active: boolean) {
           role="radio"
           :data-testid="`model-kind-${option.value}`"
           :aria-checked="kind === option.value"
-          class="rounded-control flex min-w-0 items-center gap-2 px-2.5 py-2 text-left transition-[color,background-color] duration-100 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focus"
+          class="flex min-w-0 items-center gap-2 rounded-md px-2.5 py-2 text-left transition-[color,background-color] duration-100 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focus"
           :class="chipClass(kind === option.value)"
           @click="selectKind(option.value)"
         >
@@ -131,7 +131,7 @@ function chipClass(active: boolean) {
       </div>
     </div>
 
-    <div v-if="kind === 'chat'">
+    <div v-if="kind === 'text'">
       <p class="text-caption font-medium text-fg-secondary">
         {{ t("settings.ai.models.traits.label") }}
       </p>
@@ -146,7 +146,7 @@ function chipClass(active: boolean) {
           type="button"
           :data-testid="`model-trait-${trait.value}`"
           :aria-pressed="traits.includes(trait.value)"
-          class="rounded-control flex min-w-0 items-center gap-2 px-2.5 py-2 text-left transition-[color,background-color] duration-100 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focus"
+          class="flex min-w-0 items-center gap-2 rounded-md px-2.5 py-2 text-left transition-[color,background-color] duration-100 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-focus"
           :class="chipClass(traits.includes(trait.value))"
           @click="toggleTrait(trait.value)"
         >

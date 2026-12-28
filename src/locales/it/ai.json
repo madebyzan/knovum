@@ -3,7 +3,13 @@
     "label": "Destinazione di esecuzione",
     "modelApi": "Modello API · esecuzione diretta",
     "desktopAgent": "Desktop Agent · l'output dipende dagli strumenti attuali e da Skills",
-    "none": "Nessuna destinazione di esecuzione compatibile"
+    "none": "Nessuna destinazione di esecuzione compatibile",
+    "groups": {
+      "customModels": "Modelli personalizzati",
+      "desktopAgents": "Agenti desktop",
+      "knovumCloud": "Knovum Cloud"
+    },
+    "knovumCloud": "Knovum Cloud · addebitato in crediti"
   },
   "unavailable": {
     "title": "Nessun target AI compatibile",
@@ -48,5 +54,14 @@
     "modelsUnavailable": "Impossibile verificare i modelli locali. Riprova tra poco.",
     "agentsUnavailable": "Impossibile verificare gli agenti desktop installati. Riprova tra poco.",
     "platformUnavailable": "Il modello locale necessario non è disponibile su questo computer."
+  },
+  "pricing": {
+    "credits": "{count} cr",
+    "creditsEstimate": "Costo stimato: {count} crediti",
+    "perRequestRate": "{count} crediti per richiesta",
+    "perSecondRate": "{count} crediti / s",
+    "fromCredits": "Da {count} cr",
+    "fromPerSecondRate": "Da {count} cr / s",
+    "textRateTooltip": "Input {input} / Output {output} crediti per 1M token"
   }
 }

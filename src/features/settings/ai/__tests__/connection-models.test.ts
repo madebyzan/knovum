@@ -29,7 +29,7 @@ const model: AiModelDefinition = {
   id: "model",
   model: "remote",
   name: "Model",
-  kind: "chat",
+  kind: "text",
   traits: ["tools"],
 };
 
@@ -77,7 +77,7 @@ it("atomically rebinds impacted routing slots before deleting a model", async ()
     id: "backup",
     model: "backup-model",
     name: "Backup",
-    kind: "chat",
+    kind: "text",
     traits: ["tools"],
   };
   state.settings.connections[0]!.models.push(backup);

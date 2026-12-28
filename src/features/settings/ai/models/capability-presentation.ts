@@ -2,18 +2,18 @@ import { Image, MessageSquareText, ScanSearch, Video, Wrench } from "@lucide/vue
 import type { Component } from "vue";
 
 import type { AiModelDefinition } from "../../../../shared/contracts/generated/ai/AiModelDefinition";
-import type { ChatModelTrait } from "../../../../shared/contracts/generated/ai/ChatModelTrait";
 import type { ModelKind } from "../../../../shared/contracts/generated/ai/ModelKind";
 import type { ModelSpec } from "../../../../shared/contracts/generated/ai/ModelSpec";
+import type { TextModelTrait } from "../../../../shared/contracts/generated/ai/TextModelTrait";
 import ReasoningTraceIcon from "../../../../shared/ui/icons/ReasoningTraceIcon.vue";
 
 const MODEL_KIND_LABEL_KEYS: Record<ModelKind, string> = {
-  chat: "settings.ai.models.kinds.chat",
+  text: "settings.ai.models.kinds.text",
   image: "settings.ai.models.kinds.image",
   video: "settings.ai.models.kinds.video",
 };
 
-const CHAT_TRAIT_LABEL_KEYS: Record<ChatModelTrait, string> = {
+const TEXT_TRAIT_LABEL_KEYS: Record<TextModelTrait, string> = {
   tools: "settings.ai.models.traits.tools",
   vision: "settings.ai.models.traits.vision",
   reasoning: "settings.ai.models.traits.reasoning",
@@ -24,19 +24,19 @@ export const SELECTABLE_MODEL_KINDS: readonly {
   labelKey: string;
   icon: Component;
 }[] = [
-  { value: "chat", labelKey: MODEL_KIND_LABEL_KEYS.chat, icon: MessageSquareText },
+  { value: "text", labelKey: MODEL_KIND_LABEL_KEYS.text, icon: MessageSquareText },
   { value: "image", labelKey: MODEL_KIND_LABEL_KEYS.image, icon: Image },
   { value: "video", labelKey: MODEL_KIND_LABEL_KEYS.video, icon: Video },
 ];
 
-export const SELECTABLE_CHAT_TRAITS: readonly {
-  value: ChatModelTrait;
+export const SELECTABLE_TEXT_TRAITS: readonly {
+  value: TextModelTrait;
   labelKey: string;
   icon: Component;
 }[] = [
-  { value: "tools", labelKey: CHAT_TRAIT_LABEL_KEYS.tools, icon: Wrench },
-  { value: "vision", labelKey: CHAT_TRAIT_LABEL_KEYS.vision, icon: ScanSearch },
-  { value: "reasoning", labelKey: CHAT_TRAIT_LABEL_KEYS.reasoning, icon: ReasoningTraceIcon },
+  { value: "tools", labelKey: TEXT_TRAIT_LABEL_KEYS.tools, icon: Wrench },
+  { value: "vision", labelKey: TEXT_TRAIT_LABEL_KEYS.vision, icon: ScanSearch },
+  { value: "reasoning", labelKey: TEXT_TRAIT_LABEL_KEYS.reasoning, icon: ReasoningTraceIcon },
 ];
 
 export interface ModelBadgeDescriptor {
@@ -45,21 +45,21 @@ export interface ModelBadgeDescriptor {
   readonly accent: boolean;
 }
 
-/** Derives concise badges: species pill + up to 2 chat traits (3 pills max). */
+/** Derives concise badges: species pill + up to 2 text traits (3 pills max). */
 export function deriveModelBadges(model: Pick<AiModelDefinition, "kind" | "traits">): ModelBadgeDescriptor[] {
   const badges: ModelBadgeDescriptor[] = [
     {
       key: `kind:${model.kind}`,
       labelKey: MODEL_KIND_LABEL_KEYS[model.kind],
-      accent: model.kind !== "chat",
+      accent: model.kind !== "text",
     },
   ];
-  if (model.kind === "chat") {
+  if (model.kind === "text") {
     for (const trait of ["tools", "vision", "reasoning"] as const) {
       if (model.traits.includes(trait) && badges.length < 3) {
         badges.push({
           key: `trait:${trait}`,
-          labelKey: CHAT_TRAIT_LABEL_KEYS[trait],
+          labelKey: TEXT_TRAIT_LABEL_KEYS[trait],
           accent: trait === "tools",
         });
       }
@@ -75,11 +75,11 @@ export function deriveModelBadges(model: Pick<AiModelDefinition, "kind" | "trait
 export function catalogModelShape(
   spec: ModelSpec | undefined,
   allowedKinds: readonly ModelKind[],
-): { kind: ModelKind; traits: ChatModelTrait[] } | undefined {
+): { kind: ModelKind; traits: TextModelTrait[] } | undefined {
   if (spec?.provenance !== "catalog") return undefined;
   if (!allowedKinds.includes(spec.kind)) return undefined;
   return {
     kind: spec.kind,
-    traits: spec.kind === "chat" ? [...spec.traits] : [],
+    traits: spec.kind === "text" ? [...spec.traits] : [],
   };
 }

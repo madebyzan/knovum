@@ -229,7 +229,7 @@ async function handleSignOut() {
             <button
               type="button"
               :disabled="signingOut"
-              class="flex h-(--knovum-control-height-sm) w-full items-center gap-2 rounded-md px-2 text-left text-label text-fg-secondary transition-colors hover:bg-surface-danger-subtle hover:text-fg-danger disabled:opacity-50"
+              class="flex h-(--knovum-control-height-sm) w-full items-center gap-2 rounded-md px-2 text-left text-label text-fg-secondary transition-colors hover:bg-surface-danger-subtle hover:text-fg-danger disabled:opacity-40"
               @click="handleSignOut"
             >
               <LogOut class="size-3.5 shrink-0" :stroke-width="1.6" />

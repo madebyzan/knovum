@@ -81,11 +81,11 @@ describe("model spec inspection", () => {
   });
 
   it("stays hidden for chat models or specs with no media contract", () => {
-    const textOnly = render({ spec: PROTOCOL_TEXT_SPEC, kind: "chat" });
+    const textOnly = render({ spec: PROTOCOL_TEXT_SPEC, kind: "text" });
     expect(textOnly.find("section").exists()).toBe(false);
     textOnly.unmount();
 
-    const chatReading = render({ spec: CATALOG_IMAGE_SPEC, kind: "chat" });
+    const chatReading = render({ spec: CATALOG_IMAGE_SPEC, kind: "text" });
     expect(chatReading.find("section").exists()).toBe(false);
     chatReading.unmount();
   });

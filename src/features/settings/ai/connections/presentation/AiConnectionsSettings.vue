@@ -5,11 +5,8 @@ import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
-import {
-  compatibleReplacementTargets,
-  type ExecutionTargetOption,
-  type RoutingSlotKey,
-} from "../../../../../foundation/ai/ai-execution";
+import { compatibleReplacementTargets, type RoutingSlotKey } from "../../../../../foundation/ai/ai-execution";
+import type { ExecutionTargetOption } from "../../../../../foundation/ai/ai-target-collection";
 import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
@@ -67,10 +64,10 @@ const connectionPlanes = computed(() => {
   ].filter((group) => group.items.length > 0);
 });
 
-const ollamaProvider = computed(() => props.providers.find((provider) => provider.chatProtocol === "ollama"));
+const ollamaProvider = computed(() => props.providers.find((provider) => provider.textProtocol === "ollama"));
 const hasOllamaConnection = computed(() =>
   props.connections.some(
-    ({ provider }) => resolveProviderDescriptor(props.providers, provider).chatProtocol === "ollama",
+    ({ provider }) => resolveProviderDescriptor(props.providers, provider).textProtocol === "ollama",
   ),
 );
 const ollamaProbe = useQuery({
@@ -93,7 +90,7 @@ async function connectDetectedOllama() {
     id: crypto.randomUUID(),
     name,
     model: name,
-    kind: "chat" as const,
+    kind: "text" as const,
     traits: ["tools"] as const,
   }));
   await saveConnection({

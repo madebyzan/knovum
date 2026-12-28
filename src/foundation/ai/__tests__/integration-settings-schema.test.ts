@@ -45,7 +45,7 @@ describe("integration settings persisted contracts", () => {
           id: "qwen-plus",
           name: "Qwen Plus",
           model: "qwen-plus",
-          kind: "chat",
+          kind: "text",
           traits: ["tools"],
         },
       ],
@@ -131,11 +131,11 @@ describe("integration settings persisted contracts", () => {
       provider: "openai",
       baseUrl: "https://api.openai.com/v1",
       enabled: true,
-      models: [{ id: "m1", name: "M1", model: "gpt-5", kind: "chat", traits: ["tools", "tools"] }],
+      models: [{ id: "m1", name: "M1", model: "gpt-5", kind: "text", traits: ["tools", "tools"] }],
     });
     expect(() =>
       decodeAiModelSettings({ schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value: duplicateTraits }),
-    ).toThrow(/Duplicate chat model trait/u);
+    ).toThrow(/Duplicate text model trait/u);
 
     const imageWithTraits = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
     imageWithTraits.connections.push({
@@ -148,10 +148,10 @@ describe("integration settings persisted contracts", () => {
     });
     expect(() =>
       decodeAiModelSettings({ schemaVersion: AI_SETTINGS_SCHEMA_VERSION, value: imageWithTraits }),
-    ).toThrow(/Only chat models/u);
+    ).toThrow(/Only text models/u);
   });
 
-  it("enforces provider supportedModelKinds and non-null chatProtocol for agent default when descriptors are loaded", () => {
+  it("enforces provider supportedModelKinds and non-null textProtocol for agent default when descriptors are loaded", () => {
     const providers: ProviderDescriptor[] = [
       {
         id: "kling",
@@ -161,7 +161,7 @@ describe("integration settings persisted contracts", () => {
         defaultBaseUrl: "https://api.klingai.com",
         endpointPresets: [],
         supportedModelKinds: ["image", "video"],
-        chatProtocol: null,
+        textProtocol: null,
         isLocal: false,
         isManaged: false,
         supportsModelListing: false,
@@ -173,8 +173,8 @@ describe("integration settings persisted contracts", () => {
         logoMonochrome: false,
         defaultBaseUrl: "https://media.example.test",
         endpointPresets: [],
-        supportedModelKinds: ["chat", "image"],
-        chatProtocol: null,
+        supportedModelKinds: ["text", "image"],
+        textProtocol: null,
         isLocal: false,
         isManaged: false,
         supportsModelListing: false,
@@ -189,9 +189,9 @@ describe("integration settings persisted contracts", () => {
       provider: "kling",
       baseUrl: "https://api.klingai.com",
       enabled: true,
-      models: [{ id: "m1", name: "Chat", model: "chat", kind: "chat", traits: ["tools"] }],
+      models: [{ id: "m1", name: "Chat", model: "chat", kind: "text", traits: ["tools"] }],
     });
-    expect(() => schema.parse(wrongKind)).toThrow(/does not support chat models/u);
+    expect(() => schema.parse(wrongKind)).toThrow(/does not support text models/u);
 
     const noChatProtocolAgent = structuredClone(DEFAULT_AI_MODEL_SETTINGS);
     noChatProtocolAgent.connections.push({
@@ -200,14 +200,14 @@ describe("integration settings persisted contracts", () => {
       provider: "media-no-chat",
       baseUrl: "https://media.example.test",
       enabled: true,
-      models: [{ id: "chat-1", name: "Chat", model: "chat-1", kind: "chat", traits: ["tools"] }],
+      models: [{ id: "chat-1", name: "Chat", model: "chat-1", kind: "text", traits: ["tools"] }],
     });
     noChatProtocolAgent.defaults.agent = { type: "model", connectionId: "m1", modelId: "chat-1" };
     expect(() => schema.parse(noChatProtocolAgent)).toThrow(/Invalid tool-calling model target/u);
   });
 
   it("maps every generated execution capability cleanly across model kinds and traits", () => {
-    const fullChat = { kind: "chat" as const, traits: ["tools" as const, "vision" as const] };
+    const fullChat = { kind: "text" as const, traits: ["tools" as const, "vision" as const] };
     const imageModel = { kind: "image" as const, traits: [] };
     const videoModel = { kind: "video" as const, traits: [] };
     const supported = executionCapabilities.filter(

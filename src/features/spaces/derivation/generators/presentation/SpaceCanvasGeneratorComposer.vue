@@ -25,7 +25,7 @@ import { useGeneratorComposer } from "./use-generator-composer";
  * to the frame's bottom edge so controls render crisply without nested scale-transform jitter.
  */
 const props = defineProps<{ generator: CanvasGenerator; refused: string | undefined }>();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const store = useCanvasGeneratorStore();
 const composer = useTemplateRef<HTMLElement>("composer");
 const { textarea } = useTextareaAutosize();
@@ -42,6 +42,7 @@ const {
   notice,
   blocked,
   ready,
+  estimatedCredits,
   submitGeneration,
 } = useGeneratorComposer(computed(() => props.generator));
 
@@ -120,7 +121,7 @@ onMounted(() => {
         <span class="min-w-0 flex-1">{{ notice }}</span>
       </p>
       <AiReadinessNotice :readiness="readiness" class="px-3 pb-1" />
-      <div class="flex min-w-0 items-center gap-1 px-2 pt-0.5 pb-2">
+      <div class="flex min-w-0 flex-wrap items-center gap-1 px-2 pt-0.5 pb-2">
         <UiDropdownMenu v-if="canAttach" :items="referenceMenu" side="top" align="start" :side-offset="6">
           <template #trigger>
             <UiIconButton :label="t('spaces.creation.generator.references.add')" tooltip size="sm">
@@ -131,7 +132,7 @@ onMounted(() => {
         <SpaceCanvasGeneratorFormat :generator="generator" />
         <SpaceCanvasGeneratorInputMode :generator="generator" />
         <SpaceCanvasGeneratorShape :generator="generator" />
-        <div class="min-w-0 flex-1" />
+        <div class="min-w-2 flex-1" />
         <AiExecutionTargetField
           v-model="target"
           :purpose="kind.purpose"
@@ -140,6 +141,14 @@ onMounted(() => {
           :show-when-empty="false"
           class="max-w-44 min-w-0"
         />
+        <span
+          v-if="estimatedCredits !== undefined"
+          data-generator-credits
+          class="shrink-0 px-1 font-mono text-caption-sm text-fg-tertiary tabular-nums"
+          :title="t('ai.pricing.creditsEstimate', { count: estimatedCredits.toLocaleString(locale) })"
+        >
+          {{ t("ai.pricing.credits", { count: estimatedCredits.toLocaleString(locale) }) }}
+        </span>
         <UiIconButton
           :label="blocked ?? t('spaces.creation.generator.generate')"
           :shortcut="ready ? 'Enter' : undefined"

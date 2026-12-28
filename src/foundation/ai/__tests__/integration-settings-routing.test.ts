@@ -19,7 +19,7 @@ function configuredSettings() {
           id: "text",
           name: "Text",
           model: "gpt-4.1",
-          kind: "chat",
+          kind: "text",
           traits: ["tools"],
         },
       ],

@@ -3,6 +3,7 @@ import { computed, type ComputedRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { canStartWith } from "../../../../../foundation/ai/ai-readiness";
+import { estimateMediaCredits } from "../../../../../foundation/ai/model-credit-pricing";
 import { useAiReadiness } from "../../../../../foundation/ai/use-ai-readiness";
 import type { VideoInputMode } from "../../../../../shared/contracts/generated/ai/VideoInputMode";
 import { MAX_CREATION_SOURCES } from "../../../actions/catalog/creation-source";
@@ -20,6 +21,9 @@ const CHOICE_LABELS: Record<MovedGeneratorChoice, string> = {
   inputMode: "spaces.creation.generator.adjustedChoices.inputMode",
   aspectRatio: "spaces.creation.generator.adjustedChoices.aspectRatio",
   durationSeconds: "spaces.creation.generator.adjustedChoices.durationSeconds",
+  resolution: "spaces.creation.generator.adjustedChoices.resolution",
+  quality: "spaces.creation.generator.adjustedChoices.quality",
+  audio: "spaces.creation.generator.adjustedChoices.audio",
 };
 
 /** What the attached pictures are asked for, per visual mode, when they are not what that mode carries. */
@@ -29,6 +33,18 @@ const PICTURE_REQUIREMENTS: Partial<Record<VideoInputMode, string>> = {
   "reference-images": "spaces.creation.generator.references.blocked.pictureRange",
 };
 
+function effectiveVideoAudio(
+  generator: Pick<CanvasGenerator, "kind" | "audio">,
+  audioMode: "optional" | "always" | "none" | undefined,
+  defaultAudio: boolean | undefined,
+): boolean | undefined {
+  if (generator.kind !== "video") return undefined;
+  if (audioMode === "optional") return generator.audio ?? defaultAudio ?? true;
+  if (audioMode === "always") return true;
+  if (audioMode === "none") return false;
+  return undefined;
+}
+
 export function useGeneratorComposer(generator: ComputedRef<CanvasGenerator>) {
   const { t, locale } = useI18n();
   const store = useCanvasGeneratorStore();
@@ -37,7 +53,18 @@ export function useGeneratorComposer(generator: ComputedRef<CanvasGenerator>) {
   const { references, sources, preparing, unreadable, pictures } = useReferenceReadings(
     () => generator.value,
   );
-  const { spec, moved } = useGeneratorSpecFit(() => generator.value, pictures);
+  const { spec, published, moved } = useGeneratorSpecFit(() => generator.value, pictures);
+
+  /** Live Knovum Cloud credit estimate; always undefined for BYOK models and Desktop Agents. */
+  const estimatedCredits = computed(() => {
+    if (generator.value.kind === "document") return undefined;
+    return estimateMediaCredits(published.value?.pricing, {
+      resolution: generator.value.resolution ?? spec.value.defaultResolution,
+      quality: generator.value.quality ?? spec.value.defaultQuality,
+      durationSeconds: generator.value.kind === "video" ? generator.value.durationSeconds : undefined,
+      audio: effectiveVideoAudio(generator.value, spec.value.audioMode, spec.value.defaultAudio),
+    });
+  });
 
   const kind = computed(() => GENERATOR_KINDS[generator.value.kind]);
   const frame = computed(() => generatorFrame(generator.value));
@@ -153,6 +180,7 @@ export function useGeneratorComposer(generator: ComputedRef<CanvasGenerator>) {
     notice,
     blocked,
     ready,
+    estimatedCredits,
     submitGeneration,
   };
 }
