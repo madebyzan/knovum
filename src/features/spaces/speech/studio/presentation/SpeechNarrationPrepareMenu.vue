@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { AudioLines, LoaderCircle, RotateCcw, Sparkles, Square } from "@lucide/vue";
+import { AudioLines, LoaderCircle, RotateCcw, Square } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import AiReadinessNotice from "../../../../../foundation/ai/AiReadinessNotice.vue";
 import type { NarrationPreparationMode } from "../../../../../shared/contracts/generated/ai/NarrationPreparationMode";
 import type { TaskTarget } from "../../../../../shared/contracts/generated/ai/TaskTarget";
+import DerivationLineageIcon from "../../../../../shared/ui/icons/DerivationLineageIcon.vue";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import UiKnovumAiIcon from "../../../../../shared/ui/UiKnovumAiIcon.vue";
@@ -38,7 +39,7 @@ const modes = computed(
     [
       {
         mode: "clean" as const,
-        icon: Sparkles,
+        icon: DerivationLineageIcon,
         label: t("spaces.speech.project.prepareNarration.clean.label"),
         description: t("spaces.speech.project.prepareNarration.clean.description"),
       },

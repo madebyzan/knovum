@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bot, Check, ChevronDown, Globe, Layers, Monitor, Settings2 } from "@lucide/vue";
+import { Check, ChevronDown, Globe, Layers, Monitor, Settings2 } from "@lucide/vue";
 import {
   DropdownMenuGroup,
   DropdownMenuItemIndicator,
@@ -21,6 +21,7 @@ import { formatTargetKey } from "../../../../foundation/ai/target-key";
 import { useExecutionCatalogQuery } from "../../../../foundation/ai/use-execution-catalog-query";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
+import AutonomousAgentIcon from "../../../../shared/ui/icons/AutonomousAgentIcon.vue";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
@@ -187,7 +188,7 @@ onMounted(() => void settings.ensureLoaded());
           :disabled="!settings.ready"
         >
           <Monitor v-if="target?.type === 'agent'" class="size-3.5 shrink-0 text-fg-tertiary" />
-          <Bot v-else class="size-3.5 shrink-0 text-fg-tertiary" />
+          <AutonomousAgentIcon v-else class="size-3.5 shrink-0 text-fg-tertiary" />
           <span class="min-w-0 truncate">{{ selectedLabel }}</span>
           <UiBadge v-if="scopeBadgeKey" size="sm" variant="neutral" class="shrink-0">
             {{ t(scopeBadgeKey) }}

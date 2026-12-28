@@ -7,6 +7,7 @@ import { cn } from "./cn";
 import { POPUP_ANIMATE_CLASSES, POPOVER_SURFACE_CLASSES } from "./ui-classes";
 
 const open = defineModel<boolean>("open", { default: false });
+const emit = defineEmits<{ openAutoFocus: [event: Event] }>();
 const scopeVisible = inject(overlayScopeVisibleKey, undefined);
 const scopeActive = computed(() => scopeVisible?.value !== false);
 provide(
@@ -60,6 +61,7 @@ function handleOutsideInteraction(event: Event) {
         :align-offset="alignOffset"
         :collision-padding="collisionPadding"
         avoid-collisions
+        @open-auto-focus="emit('openAutoFocus', $event)"
         @interact-outside="handleOutsideInteraction"
         :class="
           cn(

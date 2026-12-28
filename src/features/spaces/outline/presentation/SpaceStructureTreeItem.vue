@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Boxes, ChevronDown, ChevronRight, LayoutPanelTop, LockKeyhole } from "@lucide/vue";
+import { ChevronDown, ChevronRight, Group, LayoutPanelTop, LockKeyhole } from "@lucide/vue";
 import { useResizeObserver } from "@vueuse/core";
 import { omit } from "es-toolkit";
 import { TreeItem, type TreeItemSelectEvent, type TreeItemToggleEvent } from "reka-ui";
@@ -127,7 +127,7 @@ async function save() {
           @dblclick="emit('open')"
           @contextmenu.prevent="emit('menu')"
         >
-          <Boxes v-if="item.kind === 'group'" class="size-3 shrink-0" />
+          <Group v-if="item.kind === 'group'" class="size-3 shrink-0" />
           <LayoutPanelTop v-else-if="item.kind === 'section'" class="size-3 shrink-0" />
           <SpaceOutlineTitle :title="item.title" />
           <LockKeyhole v-if="item.locked" aria-hidden="true" class="size-3 shrink-0 text-fg-tertiary" />

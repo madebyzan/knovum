@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, ChevronRight, RotateCcw, Sparkles } from "@lucide/vue";
+import { AlertTriangle, ChevronRight, RotateCcw } from "@lucide/vue";
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "reka-ui";
 import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
@@ -9,6 +9,7 @@ import {
   useRoutedTargetOptions,
 } from "../../../../foundation/ai/use-model-choice-options";
 import type { LocalModelId } from "../../../../shared/contracts/generated/ai/LocalModelId";
+import DerivationLineageIcon from "../../../../shared/ui/icons/DerivationLineageIcon.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import ModelChoiceTrigger from "../../ai/presentation/ModelChoiceTrigger.vue";
@@ -81,7 +82,7 @@ function runInsights(targetId?: string) {
               :title="media.insightsDisabledReason.value"
               @click="!multiple && runInsights()"
             >
-              <Sparkles class="size-3.5 text-fg-tertiary" :stroke-width="1.6" />
+              <DerivationLineageIcon class="size-3.5 text-fg-tertiary" :stroke-width="1.6" />
               {{ t("spaces.media.analysis.insights.generate") }}
             </UiButton>
           </template>

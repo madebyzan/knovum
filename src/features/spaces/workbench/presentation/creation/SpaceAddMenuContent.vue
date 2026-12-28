@@ -1,29 +1,24 @@
 <script setup lang="ts">
 import {
-  Boxes,
   ChevronRight,
-  CircleHelp,
   FileText,
   FileInput,
-  FlaskConical,
-  GitBranch,
   Globe2,
   KeyRound,
-  Lightbulb,
   LayoutPanelTop,
   LockKeyhole,
   Mic,
-  Quote,
-  Shapes,
   SlidersHorizontal,
 } from "@lucide/vue";
 import { DropdownMenuPortal, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "reka-ui";
 import { useI18n } from "vue-i18n";
 
+import KnowledgeObjectIcon from "../../../../../shared/ui/icons/KnowledgeObjectIcon.vue";
+import SpatialPortalIcon from "../../../../../shared/ui/icons/SpatialPortalIcon.vue";
 import { SUBMENU_CONTENT_CLASSES } from "../../../../../shared/ui/ui-classes";
 import UiDropdownMenuItem from "../../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiSeparator from "../../../../../shared/ui/UiSeparator.vue";
-import { nodeIcon } from "../../../canvas/host/presentation/node-icon";
+import { knowledgeObjectIcon, nodeIcon } from "../../../canvas/host/presentation/node-icon";
 import {
   GENERATOR_KIND_IDS,
   GENERATOR_KINDS,
@@ -45,14 +40,14 @@ const emit = defineEmits<{
   section: [];
 }>();
 const { t } = useI18n();
-const KNOWLEDGE_OPTIONS = [
-  { kind: "concept", icon: Shapes },
-  { kind: "question", icon: CircleHelp },
-  { kind: "claim", icon: Lightbulb },
-  { kind: "evidence", icon: Quote },
-  { kind: "experiment", icon: FlaskConical },
-  { kind: "decision", icon: GitBranch },
-] as const;
+const KNOWLEDGE_OPTIONS: readonly SystemKnowledgeObjectKind[] = [
+  "concept",
+  "question",
+  "claim",
+  "evidence",
+  "experiment",
+  "decision",
+];
 </script>
 
 <template>
@@ -63,24 +58,20 @@ const KNOWLEDGE_OPTIONS = [
     <DropdownMenuSubTrigger
       class="flex h-interaction cursor-default items-center gap-2 rounded-md px-2 text-label text-fg-primary outline-none data-[highlighted]:bg-surface-control-hover"
     >
-      <Shapes class="size-3.5" />
+      <KnowledgeObjectIcon class="size-3.5" />
       <span class="min-w-0 flex-1">{{ t("spaces.knowledge.structuredKnowledge") }}</span>
       <ChevronRight class="size-3 text-fg-tertiary" />
     </DropdownMenuSubTrigger>
     <DropdownMenuPortal>
       <DropdownMenuSubContent :side-offset="4" :align-offset="-4" :class="SUBMENU_CONTENT_CLASSES">
-        <UiDropdownMenuItem
-          v-for="option in KNOWLEDGE_OPTIONS"
-          :key="option.kind"
-          @select="emit('knowledge', option.kind)"
-        >
-          <component :is="option.icon" class="size-3.5" />{{
-            t(`spaces.knowledgeObjectTypes.${option.kind}`)
+        <UiDropdownMenuItem v-for="kind in KNOWLEDGE_OPTIONS" :key="kind" @select="emit('knowledge', kind)">
+          <component :is="knowledgeObjectIcon(kind)" class="size-3.5" />{{
+            t(`spaces.knowledgeObjectTypes.${kind}`)
           }}
         </UiDropdownMenuItem>
         <UiSeparator class="my-1" />
         <UiDropdownMenuItem @select="emit('customKnowledge')">
-          <Shapes class="size-3.5" />{{ t("spaces.knowledge.objects.custom") }}…
+          <KnowledgeObjectIcon class="size-3.5" />{{ t("spaces.knowledge.objects.custom") }}…
         </UiDropdownMenuItem>
         <UiDropdownMenuItem @select="emit('manageTypes')">
           <SlidersHorizontal class="size-3.5" />{{ t("spaces.knowledge.types.manage.action") }}…
@@ -111,7 +102,7 @@ const KNOWLEDGE_OPTIONS = [
   </UiDropdownMenuItem>
   <UiSeparator class="my-1" />
   <UiDropdownMenuItem @select="emit('portal')">
-    <Boxes class="size-3.5" />{{ t("spaces.nodeTypes.portal") }}…
+    <SpatialPortalIcon class="size-3.5" />{{ t("spaces.nodeTypes.portal") }}…
   </UiDropdownMenuItem>
   <DropdownMenuSub>
     <DropdownMenuSubTrigger

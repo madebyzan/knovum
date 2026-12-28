@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   Bookmark,
-  Boxes,
   Check,
   ChevronDown,
   CircleHelp,
@@ -10,9 +9,6 @@ import {
   FlaskConical,
   GitBranch,
   Layers,
-  Lightbulb,
-  Shapes,
-  Sparkles,
   Tag,
 } from "@lucide/vue";
 import {
@@ -28,29 +24,33 @@ import {
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import ClaimThesisIcon from "../../../../shared/ui/icons/ClaimThesisIcon.vue";
+import KnowledgeObjectIcon from "../../../../shared/ui/icons/KnowledgeObjectIcon.vue";
+import SpatialPortalIcon from "../../../../shared/ui/icons/SpatialPortalIcon.vue";
 import {
   INPUT_BASE_CLASSES,
   POPUP_ANIMATE_CLASSES,
   POPOVER_SURFACE_CLASSES,
 } from "../../../../shared/ui/ui-classes";
+import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 
 const model = defineModel<string>({ required: true });
 defineProps<{ disabled?: boolean }>();
 const { t } = useI18n();
 
 const ICON_MAP = {
-  Shapes: { icon: Shapes, labelKey: "spaces.knowledge.icons.general" },
+  Shapes: { icon: KnowledgeObjectIcon, labelKey: "spaces.knowledge.icons.general" },
   Database: { icon: Database, labelKey: "spaces.knowledge.icons.database" },
   FileText: { icon: FileText, labelKey: "spaces.knowledge.icons.document" },
   Bookmark: { icon: Bookmark, labelKey: "spaces.knowledge.icons.bookmark" },
   Tag: { icon: Tag, labelKey: "spaces.knowledge.icons.tag" },
   Layers: { icon: Layers, labelKey: "spaces.knowledge.icons.layers" },
-  Boxes: { icon: Boxes, labelKey: "spaces.knowledge.icons.container" },
-  Sparkles: { icon: Sparkles, labelKey: "spaces.knowledge.icons.intelligence" },
+  Boxes: { icon: SpatialPortalIcon, labelKey: "spaces.knowledge.icons.container" },
+  Sparkles: { icon: UiKnovumAiIcon, labelKey: "spaces.knowledge.icons.intelligence" },
   FlaskConical: { icon: FlaskConical, labelKey: "spaces.knowledge.icons.experiment" },
   GitBranch: { icon: GitBranch, labelKey: "spaces.knowledge.icons.decision" },
   CircleHelp: { icon: CircleHelp, labelKey: "spaces.knowledge.icons.question" },
-  Lightbulb: { icon: Lightbulb, labelKey: "spaces.knowledge.icons.idea" },
+  Lightbulb: { icon: ClaimThesisIcon, labelKey: "spaces.knowledge.icons.idea" },
 } as const;
 
 type IconName = keyof typeof ICON_MAP;

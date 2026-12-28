@@ -3,6 +3,9 @@
  * Knovum's signature intelligence mark on Lucide's 24px optical grid: a sculpted four-point nova
  * star with a subtle luminous fill paired with a companion spark, echoing Know + Novum.
  */
+withDefaults(defineProps<{ strokeWidth?: number | string }>(), {
+  strokeWidth: 1.65,
+});
 </script>
 
 <template>
@@ -10,7 +13,7 @@
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="1.65"
+    :stroke-width="strokeWidth"
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"

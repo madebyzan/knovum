@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Sparkles, TriangleAlert } from "@lucide/vue";
+import { TriangleAlert } from "@lucide/vue";
 import { computed, shallowRef, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import DerivationLineageIcon from "../../../../shared/ui/icons/DerivationLineageIcon.vue";
 import { refreshSpaceAsset } from "../../assets/asset-operations";
 import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
@@ -87,7 +88,7 @@ async function removeFailedOutput() {
   <SpaceInspectorSection
     v-if="imageProvenance"
     :title="$t('spaces.creation.shared.knowledgeDerivation')"
-    :icon="Sparkles"
+    :icon="DerivationLineageIcon"
     :default-expanded="false"
   >
     <SpaceDerivationProvenanceView :provenance="imageProvenance" />
@@ -96,7 +97,7 @@ async function removeFailedOutput() {
   <SpaceInspectorSection
     v-if="videoProvenance"
     :title="$t('spaces.creation.shared.knowledgeDerivation')"
-    :icon="Sparkles"
+    :icon="DerivationLineageIcon"
     :default-expanded="false"
   >
     <SpaceDerivationProvenanceView :provenance="videoProvenance" />
@@ -105,7 +106,7 @@ async function removeFailedOutput() {
   <SpaceInspectorSection
     v-if="documentProvenance"
     :title="$t('spaces.creation.shared.knowledgeDerivation')"
-    :icon="Sparkles"
+    :icon="DerivationLineageIcon"
     :default-expanded="documentProvenance.citations.length > 0"
   >
     <SpaceGroundedDocumentCitations :provenance="documentProvenance" />

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { LocateFixed, Search, Sparkles, TriangleAlert } from "@lucide/vue";
+import { LocateFixed, Search, TriangleAlert } from "@lucide/vue";
 import { camelCase } from "es-toolkit";
 import { storeToRefs } from "pinia";
 import { computed, shallowRef, toRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import RelatedNexusIcon from "../../../../shared/ui/icons/RelatedNexusIcon.vue";
 import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
 import { nodeIcon } from "../../canvas/host/presentation/node-icon";
@@ -60,7 +61,11 @@ function retry() {
 </script>
 
 <template>
-  <SpaceInspectorSection :title="t('spaces.knowledge.related.title')" :icon="Sparkles" :count="items.length">
+  <SpaceInspectorSection
+    :title="t('spaces.knowledge.related.title')"
+    :icon="RelatedNexusIcon"
+    :count="items.length"
+  >
     <div
       v-if="
         !preparing &&

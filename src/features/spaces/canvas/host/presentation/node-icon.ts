@@ -1,5 +1,4 @@
 import {
-  ArrowRightLeft,
   AudioLines,
   BookOpen,
   CircleHelp,
@@ -12,13 +11,15 @@ import {
   Globe2,
   Image,
   KeyRound,
-  Lightbulb,
-  MessageSquareQuote,
   Quote,
   StickyNote,
   Type,
 } from "@lucide/vue";
+import type { Component } from "vue";
 
+import ClaimThesisIcon from "../../../../../shared/ui/icons/ClaimThesisIcon.vue";
+import KnowledgeObjectIcon from "../../../../../shared/ui/icons/KnowledgeObjectIcon.vue";
+import SpatialPortalIcon from "../../../../../shared/ui/icons/SpatialPortalIcon.vue";
 import {
   systemKnowledgeObjectKind,
   type SystemKnowledgeObjectKind,
@@ -35,25 +36,25 @@ const ICON_BY_NODE_KIND = {
   code: Code2,
   image: Image,
   video: Film,
-  object: MessageSquareQuote,
-  portal: ArrowRightLeft,
+  object: KnowledgeObjectIcon,
+  portal: SpatialPortalIcon,
   file: File,
-} satisfies Record<SpaceNodeKind, typeof File>;
+} satisfies Record<SpaceNodeKind, Component>;
 
 const ICON_BY_KNOWLEDGE_OBJECT_KIND = {
-  claim: Lightbulb,
+  claim: ClaimThesisIcon,
   evidence: Quote,
   question: CircleHelp,
   decision: GitBranch,
   concept: BookOpen,
   experiment: FlaskConical,
-} satisfies Record<SystemKnowledgeObjectKind, typeof File>;
+} satisfies Record<SystemKnowledgeObjectKind, Component>;
 
-export function nodeIcon(kind: string) {
-  return (ICON_BY_NODE_KIND as Record<string, typeof File>)[kind] ?? File;
+export function nodeIcon(kind: string): Component {
+  return (ICON_BY_NODE_KIND as Record<string, Component>)[kind] ?? File;
 }
 
-export function knowledgeObjectIcon(objectTypeId: string) {
+export function knowledgeObjectIcon(objectTypeId: string): Component {
   const kind = systemKnowledgeObjectKind(objectTypeId);
-  return kind ? ICON_BY_KNOWLEDGE_OBJECT_KIND[kind] : MessageSquareQuote;
+  return kind ? ICON_BY_KNOWLEDGE_OBJECT_KIND[kind] : KnowledgeObjectIcon;
 }

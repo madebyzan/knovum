@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Brain, ChevronRight } from "@lucide/vue";
+import { ChevronRight } from "@lucide/vue";
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import ReasoningTraceIcon from "../../../../shared/ui/icons/ReasoningTraceIcon.vue";
 import SpaceConversationShimmerText from "./SpaceConversationShimmerText.vue";
 
 const props = defineProps<{
@@ -105,7 +106,7 @@ watch(
         <span class="flex-1" />
       </template>
       <template v-else>
-        <Brain
+        <ReasoningTraceIcon
           class="size-3.5 shrink-0 text-fg-tertiary/80 transition-colors group-hover/think:text-fg-secondary"
           :stroke-width="1.65"
         />

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Puzzle } from "@lucide/vue";
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 
 import { usePluginLabels } from "../../../../foundation/extensions/plugin-labels";
 import type { AgentExtensionAvailability } from "../../../../shared/contracts/generated/extensions/AgentExtensionAvailability";
 import type { AgentExtensionSelection } from "../../../../shared/contracts/generated/extensions/AgentExtensionSelection";
+import ModularExtensionIcon from "../../../../shared/ui/icons/ModularExtensionIcon.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
@@ -94,7 +94,7 @@ const extensionGroups = computed(() =>
         :class="count ? 'flex h-(--knovum-control-height-sm) w-auto items-center gap-1 px-2' : undefined"
         data-testid="conversation-extension-picker"
       >
-        <Puzzle class="size-3.5" :stroke-width="1.6" />
+        <ModularExtensionIcon class="size-3.5" :stroke-width="1.6" />
         <span v-if="count" class="text-caption tabular-nums">{{ count }}</span>
       </UiIconButton>
     </template>

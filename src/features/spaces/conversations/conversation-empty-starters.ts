@@ -1,15 +1,7 @@
-import {
-  Compass,
-  FileText,
-  Focus,
-  Lightbulb,
-  ListChecks,
-  ListTodo,
-  Map,
-  Scale,
-  Waypoints,
-} from "@lucide/vue";
+import { Compass, FileText, Focus, ListChecks, ListTodo, Map, Scale, Waypoints } from "@lucide/vue";
 import type { Component } from "vue";
+
+import ClaimThesisIcon from "../../../shared/ui/icons/ClaimThesisIcon.vue";
 
 export interface ConversationStarter {
   readonly id: string;
@@ -84,7 +76,7 @@ const EMPTY_STARTERS: readonly ConversationStarter[] = [
   },
   {
     id: "questions",
-    icon: Lightbulb,
+    icon: ClaimThesisIcon,
     titleKey: "spaces.conversation.empty.questions",
     descriptionKey: "spaces.conversation.empty.questionsDesc",
     promptKey: "spaces.conversation.empty.questionsPrompt",

@@ -119,36 +119,42 @@ watchEffect(() => {
       class="flex min-w-0 flex-1 items-center gap-1"
       @update:model-value="activateTab"
     >
-      <div
-        ref="tabsViewport"
-        class="pointer-events-auto flex max-w-full min-w-0 scrollbar-none items-center overflow-x-auto py-1 [&::-webkit-scrollbar]:hidden"
-        :style="tabEdgeMaskStyle"
-        @scroll.passive="syncTabScrollEdges"
-        @wheel="handleTabsWheel"
-      >
-        <TabsList :aria-label="t('spaces.space.tabs.label')" class="flex min-w-0 items-center gap-1">
-          <SpaceWorkbenchTab
-            v-for="view in tabViews"
-            :key="view.id"
-            :view="view"
-            @activate="activateTab(view.id)"
-            @close="closeTabs(() => store.closeTab(view.id))"
-            @context-menu="showTabMenu(view)"
-          />
-        </TabsList>
-      </div>
-      <div class="flex shrink-0 items-center gap-0.5">
-        <UiIconButton :label="t('spaces.space.new')" shortcut="$mod+T" size="sm" @click="createSpace">
+      <div class="flex min-w-0 flex-1 items-center gap-1">
+        <div
+          ref="tabsViewport"
+          class="pointer-events-auto flex max-w-full min-w-0 scrollbar-none items-center overflow-x-auto py-1 [&::-webkit-scrollbar]:hidden"
+          :style="tabEdgeMaskStyle"
+          @scroll.passive="syncTabScrollEdges"
+          @wheel="handleTabsWheel"
+        >
+          <TabsList :aria-label="t('spaces.space.tabs.label')" class="flex min-w-0 items-center gap-1">
+            <SpaceWorkbenchTab
+              v-for="view in tabViews"
+              :key="view.id"
+              :view="view"
+              @activate="activateTab(view.id)"
+              @close="closeTabs(() => store.closeTab(view.id))"
+              @context-menu="showTabMenu(view)"
+            />
+          </TabsList>
+        </div>
+        <UiIconButton
+          class="shrink-0"
+          :label="t('spaces.space.new')"
+          shortcut="$mod+T"
+          size="sm"
+          @click="createSpace"
+        >
           <Plus class="size-3.5" :stroke-width="1.6" />
         </UiIconButton>
-        <UiDropdownMenu v-if="tabViews.length > 1" :items="overflowTabItems" align="end">
-          <template #trigger>
-            <UiIconButton :label="t('spaces.space.tabs.label')" size="sm">
-              <ChevronDown class="size-3.5" :stroke-width="1.6" />
-            </UiIconButton>
-          </template>
-        </UiDropdownMenu>
       </div>
+      <UiDropdownMenu v-if="tabViews.length > 1" :items="overflowTabItems" align="end">
+        <template #trigger>
+          <UiIconButton class="shrink-0" :label="t('spaces.space.tabs.label')" size="sm">
+            <ChevronDown class="size-3.5" :stroke-width="1.6" />
+          </UiIconButton>
+        </template>
+      </UiDropdownMenu>
     </TabsRoot>
   </div>
 </template>

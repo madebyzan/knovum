@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { useSpaceKnowledgeHealthQuery } from "../../session/knowledge/queries/use-space-knowledge-health-query";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceOutline from "./SpaceOutline.vue";
@@ -39,29 +40,35 @@ watch(
         <h2 class="text-caption-sm font-medium text-fg-tertiary">
           {{ t("spaces.sidebar.outline.title") }}
         </h2>
+        <UiTooltip
+          v-if="healthIssues.length"
+          :text="`${t('spaces.knowledge.health.title')} (${healthIssues.length})`"
+          side="top"
+        >
+          <button
+            type="button"
+            :aria-label="`${t('spaces.knowledge.health.title')} (${healthIssues.length})`"
+            :class="[
+              'inline-flex h-5 shrink-0 items-center gap-1 rounded-full px-1.5 text-caption-sm font-medium tabular-nums transition-colors duration-100 ease-standard',
+              hasCriticalHealth
+                ? 'bg-surface-danger-subtle text-fg-danger hover:bg-surface-danger-subtle-hover'
+                : 'bg-surface-warning-subtle text-fg-warning hover:bg-surface-warning-subtle-hover',
+            ]"
+            @click="store.openKnowledgeHealth()"
+          >
+            <ShieldAlert class="size-3 shrink-0" :stroke-width="1.75" />
+            <span>{{ healthIssues.length }}</span>
+          </button>
+        </UiTooltip>
         <UiIconButton
-          :label="
-            healthIssues.length
-              ? `${t('spaces.knowledge.health.title')} (${healthIssues.length})`
-              : t('spaces.knowledge.health.title')
-          "
+          v-else
+          :label="t('spaces.knowledge.health.title')"
           size="sm"
           tooltip
-          :class="[
-            healthIssues.length ? 'h-5 w-auto min-w-5 gap-1 px-1' : 'size-5',
-            healthIssues.length
-              ? hasCriticalHealth
-                ? 'text-fg-danger hover:bg-surface-danger-subtle'
-                : 'text-fg-warning hover:bg-surface-warning-subtle'
-              : 'text-fg-tertiary hover:text-fg-primary',
-          ]"
+          class="size-5 text-fg-tertiary hover:text-fg-primary"
           @click="store.openKnowledgeHealth()"
         >
-          <ShieldAlert v-if="healthIssues.length" class="size-3.5" :stroke-width="1.65" />
-          <ShieldCheck v-else class="size-3.5" :stroke-width="1.6" />
-          <span v-if="healthIssues.length" class="text-caption-sm font-medium tabular-nums">
-            {{ healthIssues.length }}
-          </span>
+          <ShieldCheck class="size-3.5" :stroke-width="1.6" />
         </UiIconButton>
       </div>
       <div class="min-h-0 flex-1">

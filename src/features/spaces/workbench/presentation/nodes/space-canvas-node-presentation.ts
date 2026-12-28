@@ -1,21 +1,9 @@
-import {
-  AudioLines,
-  Boxes,
-  Code2,
-  File,
-  Globe2,
-  Image,
-  KeyRound,
-  NotebookPen,
-  Type,
-  Sparkles,
-  Video,
-} from "@lucide/vue";
 import { compact } from "es-toolkit";
 import type { Component } from "vue";
 
 import { i18n } from "../../../../../foundation/i18n/instance";
 import { spaceNodePreviewSource } from "../../../assets/node-preview-source";
+import { knowledgeObjectIcon, nodeIcon } from "../../../canvas/host/presentation/node-icon";
 import { systemKnowledgeObjectKind } from "../../../model/knowledge/object-types";
 import { mediaProviderDisplayName } from "../../../model/media/provider-display-name";
 import { describeSpaceNode } from "../../../model/nodes/node-description";
@@ -36,7 +24,7 @@ export function spaceCanvasNodePresentation(data: SpaceNodePayload): CanvasNodeO
   const subtitle = nodeSubtitle(data);
   const isMedia = data.kind === "video" || data.kind === "audio";
   return {
-    icon: ICON_BY_NODE_KIND[data.kind],
+    icon: data.kind === "object" ? knowledgeObjectIcon(data.objectTypeId) : nodeIcon(data.kind),
     title: data.title.trim() || LABEL_BY_NODE_KIND[data.kind],
     ...(subtitle ? { subtitle } : {}),
     body: describeSpaceNode(data) ?? "",
@@ -46,21 +34,6 @@ export function spaceCanvasNodePresentation(data: SpaceNodePayload): CanvasNodeO
     mono: data.kind === "code",
   };
 }
-
-const ICON_BY_NODE_KIND: Readonly<Record<SpaceNodeKind, Component>> = {
-  note: NotebookPen,
-  text: Type,
-  markdown: File,
-  website: Globe2,
-  image: Image,
-  video: Video,
-  audio: AudioLines,
-  file: File,
-  code: Code2,
-  credential: KeyRound,
-  object: Sparkles,
-  portal: Boxes,
-};
 
 const LABEL_BY_NODE_KIND: Readonly<Record<SpaceNodeKind, string>> = {
   note: "Note",
