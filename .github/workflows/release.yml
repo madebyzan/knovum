@@ -95,6 +95,7 @@ jobs:
           KNOVUM_UPDATER_ENDPOINT: https://github.com/${{ github.repository }}/releases/latest/download/latest.json
           KNOVUM_ANALYTICS_ENDPOINT: ${{ vars.KNOVUM_ANALYTICS_ENDPOINT }}
           KNOVUM_UPDATER_PUBKEY: ${{ vars.KNOVUM_UPDATER_PUBKEY }}
+          KNOVUM_REGISTRY_PUBLIC_KEY: ${{ vars.KNOVUM_REGISTRY_PUBLIC_KEY }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: pnpm package --release --target "$TARGET" --bundles "$BUNDLES" --config src-tauri/tauri.release.conf.json
@@ -118,6 +119,7 @@ jobs:
           TARGET: ${{ matrix.target }}
           BUNDLES: ${{ matrix.bundles }}
           KNOVUM_ANALYTICS_ENDPOINT: ${{ vars.KNOVUM_ANALYTICS_ENDPOINT }}
+          KNOVUM_REGISTRY_PUBLIC_KEY: ${{ vars.KNOVUM_REGISTRY_PUBLIC_KEY }}
         run: pnpm package --target "$TARGET" --bundles "$BUNDLES"
       - name: Upload QA artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
