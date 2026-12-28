@@ -1,18 +1,20 @@
 import { useTimeoutFn } from "@vueuse/core";
 import { computed, onMounted, onUnmounted, shallowRef, watch } from "vue";
 
+import {
+  performApplicationMenuEditing,
+  resolveEditingMenuCommand,
+} from "../../foundation/commands/text-editing";
 import type { QuickCaptureDestination } from "../../shared/contracts/generated/spaces/QuickCaptureDestination";
 import { syncQuickCaptureAppearance } from "./quick-capture-appearance";
 import { detectCaptureKind, extractInlineTags } from "./quick-capture-classifier";
 import {
-  executeQuickCaptureEditingCommand,
   hideQuickCaptureWindow,
   listDestinations,
   listenQuickCaptureMenuCommand,
   listenQuickCaptureOpened,
   openCapturedNodeInMain,
   resizeQuickCaptureWindow,
-  resolveEditingMenuCommand,
   startQuickCaptureWindowDragging,
 } from "./quick-capture-ipc";
 import {
@@ -122,7 +124,7 @@ export function useQuickCaptureSession(focusInput: () => void) {
       attachments.insertClipboardContent();
       return;
     }
-    void executeQuickCaptureEditingCommand(editingCommand);
+    void Promise.resolve(performApplicationMenuEditing(editingCommand)).catch(() => undefined);
   }
 
   function applyDestination(next: SelectedDestination, options: { pinned: boolean }) {

@@ -34,11 +34,11 @@ async function start(): Promise<void> {
 
   if (import.meta.env.MODE === "e2e") {
     await import("@wdio/tauri-plugin");
-    const { emitEvent } = await import("./foundation/ipc/listen-event");
+    const { emitEventToCurrentWindow } = await import("./foundation/ipc/listen-event");
     const { tauriEvents } = await import("./shared/contracts/generated/core/tauri-events");
     Object.defineProperty(globalThis, "__knovumE2eBridge", {
       value: Object.freeze({
-        runCommand: (commandId: string) => emitEvent(tauriEvents.commandsRun, commandId),
+        runCommand: (commandId: string) => emitEventToCurrentWindow(tauriEvents.commandsRun, commandId),
       }),
       configurable: false,
       enumerable: false,

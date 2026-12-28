@@ -2,7 +2,7 @@ use std::sync::Mutex;
 
 use tauri::{
     menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu, WINDOW_SUBMENU_ID},
-    AppHandle, Emitter, Manager, Runtime,
+    AppHandle, Emitter, EventTarget, Manager, Runtime,
 };
 
 use super::locale::{labels, MenuLabels};
@@ -188,21 +188,34 @@ pub fn set_workspace_state<R: Runtime>(
     state::write(app, state)
 }
 
+fn command_target_label(quick_capture_visible: bool, quick_capture_focused: bool) -> &'static str {
+    if quick_capture_visible && quick_capture_focused {
+        QUICK_CAPTURE_WINDOW_LABEL
+    } else {
+        super::MAIN_WINDOW_LABEL
+    }
+}
+
 pub fn handle_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     let command_id = event.id().as_ref();
     if !COMMAND_IDS.contains(&command_id) {
         return;
     }
-    let quick_capture_focused = app
+    let (quick_capture_visible, quick_capture_focused) = app
         .get_webview_window(QUICK_CAPTURE_WINDOW_LABEL)
-        .and_then(|win| win.is_focused().ok())
-        .unwrap_or(false);
-    let result = if quick_capture_focused {
-        app.emit_to(QUICK_CAPTURE_WINDOW_LABEL, COMMAND_EVENT, command_id)
-    } else {
-        app.emit_to("main", COMMAND_EVENT, command_id)
-    };
-    if let Err(error) = result {
+        .map(|win| {
+            (
+                win.is_visible().unwrap_or(false),
+                win.is_focused().unwrap_or(false),
+            )
+        })
+        .unwrap_or((false, false));
+    let target = command_target_label(quick_capture_visible, quick_capture_focused);
+    if let Err(error) = app.emit_to(EventTarget::window(target), COMMAND_EVENT, command_id) {
         log::error!("failed to handle application menu command: {error}");
     }
 }
+
+#[cfg(test)]
+#[path = "../tests/menu.rs"]
+mod tests;

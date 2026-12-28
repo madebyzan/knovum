@@ -11,6 +11,15 @@ export const EDITING_COMMANDS: readonly EditingCommand[] = [
   "select-all",
 ];
 
+const EDITING_MENU_COMMAND_BY_ID: ReadonlyMap<string, EditingCommand> = new Map(
+  EDITING_COMMANDS.map((command) => [`editing.${command}`, command]),
+);
+
+/** Resolves an application-menu command identifier (`editing.*`) to its canonical EditingCommand. */
+export function resolveEditingMenuCommand(commandId: string): EditingCommand | undefined {
+  return EDITING_MENU_COMMAND_BY_ID.get(commandId);
+}
+
 /**
  * The standard editing chords and the intent each one carries. They are the one set of keys whose
  * owner depends on what the user is editing, so only the editing responder chain may bind them.

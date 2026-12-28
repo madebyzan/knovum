@@ -3,7 +3,6 @@ import { openDesktopFileDialog } from "../../foundation/desktop/dialogs";
 import { invokeCommand } from "../../foundation/ipc/invoke-command";
 import { listenEvent } from "../../foundation/ipc/listen-event";
 import type { BlurGuardState } from "../../shared/contracts/generated/core/BlurGuardState";
-import type { EditingCommand } from "../../shared/contracts/generated/core/EditingCommand";
 import type { QuickCaptureHideFocus } from "../../shared/contracts/generated/core/QuickCaptureHideFocus";
 import type { QuickCaptureOpenedPayload } from "../../shared/contracts/generated/core/QuickCaptureOpenedPayload";
 import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
@@ -15,15 +14,6 @@ import type { QuickCaptureDestination } from "../../shared/contracts/generated/s
 import type { QuickFileCaptureRequest } from "../../shared/contracts/generated/spaces/QuickFileCaptureRequest";
 import type { QuickImageBytesCaptureRequest } from "../../shared/contracts/generated/spaces/QuickImageBytesCaptureRequest";
 import type { SpaceClipboardContent } from "../../shared/contracts/generated/spaces/SpaceClipboardContent";
-
-const EDITING_MENU_COMMANDS: Readonly<Record<string, EditingCommand>> = {
-  "editing.undo": "undo",
-  "editing.redo": "redo",
-  "editing.cut": "cut",
-  "editing.copy": "copy",
-  "editing.paste": "paste",
-  "editing.select-all": "select-all",
-};
 
 let lastRequestedHeight = 0;
 
@@ -75,14 +65,6 @@ export async function resizeQuickCaptureWindow(heightPx: number): Promise<void> 
   if (!Number.isFinite(rounded) || rounded <= 0 || rounded === lastRequestedHeight) return;
   lastRequestedHeight = rounded;
   await invokeCommand("plugin:desktop|resize_quick_capture", { heightPx: rounded }).catch(() => undefined);
-}
-
-export function resolveEditingMenuCommand(commandId: string): EditingCommand | undefined {
-  return EDITING_MENU_COMMANDS[commandId];
-}
-
-export async function executeQuickCaptureEditingCommand(command: EditingCommand): Promise<void> {
-  await invokeCommand("plugin:desktop|execute_editing_action", { command }).catch(() => undefined);
 }
 
 async function setQuickCaptureBlurGuard(blurGuard: BlurGuardState): Promise<void> {

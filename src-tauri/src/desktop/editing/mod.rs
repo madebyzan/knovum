@@ -8,7 +8,7 @@ use macos as os;
 #[cfg(not(target_os = "macos"))]
 use unsupported as os;
 
-use tauri::{AppHandle, Runtime};
+use tauri::{AppHandle, Runtime, Webview};
 
 use crate::foundation::app_error::AppError;
 
@@ -28,7 +28,8 @@ pub(crate) enum EditingCommand {
 #[tauri::command]
 pub(crate) async fn execute_editing_action<R: Runtime>(
     app: AppHandle<R>,
+    webview: Webview<R>,
     command: EditingCommand,
 ) -> Result<bool, AppError> {
-    os::execute_editing_action(app, command).await
+    os::execute_editing_action(app, webview, command).await
 }
