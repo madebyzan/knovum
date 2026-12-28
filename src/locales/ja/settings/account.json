@@ -1,0 +1,55 @@
+{
+  "title": "アカウント",
+  "description": "Knovum Cloud アカウントとクレジット。",
+  "supportLink": "サポート",
+  "auth": {
+    "title": "Knovum にサインイン",
+    "description": "サインインなしでもローカル機能と独自の API キーを利用できます。",
+    "continueInBrowser": "ブラウザでサインイン",
+    "browserProvidersHint": "ブラウザで Google、GitHub、またはメールで続行",
+    "browserWaitingTitle": "ブラウザでサインインを完了",
+    "browserWaiting": "ブラウザで承認すると Knovum に自動的に接続されます。",
+    "manualCodeToggle": "ワンタイムコードを入力",
+    "reopenBrowser": "ブラウザをもう一度開く",
+    "pasteCodePlaceholder": "ワンタイムコード",
+    "completeCode": "続行",
+    "signedInToast": "サインインしました"
+  },
+  "dock": {
+    "signIn": "サインイン",
+    "accountMenu": "アカウントとデバイス",
+    "referrals": "友達を招待",
+    "checkUpdates": "アップデートを確認"
+  },
+  "profile": {
+    "unverifiedNotice": "Knovum Cloud を有効にするにはメール認証が必要です。",
+    "verified": "認証済み",
+    "manageWeb": "管理",
+    "signOut": "サインアウト",
+    "signedOutToast": "サインアウトしました"
+  },
+  "credits": {
+    "total": "利用可能",
+    "monthly": "月間",
+    "bonus": "ボーナス",
+    "topup": "追加分"
+  },
+  "devices": {
+    "title": "デバイス",
+    "description": "サインイン済みのデスクトップセッション。",
+    "thisDevice": "このデバイス",
+    "revokeTitle": "デバイスを削除",
+    "revokeConfirm": "{name} を Knovum Cloud からサインアウトしますか？",
+    "revokeAction": "削除",
+    "revokedToast": "デバイスを削除しました",
+    "empty": "サインイン済みのデバイスはありません。"
+  },
+  "managedProvider": {
+    "connected": "サインイン済み（残り {credits} クレジット）。",
+    "signInTitle": "サインインが必要",
+    "signInDescription": "API キーの代わりに Knovum Cloud アカウントを使用します。",
+    "signInAction": "サインイン",
+    "badgeConnected": "Cloud",
+    "badgeSignIn": "要サインイン"
+  }
+}

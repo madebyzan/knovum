@@ -7,11 +7,12 @@ import {
   HardDrive,
   Keyboard,
   MonitorCog,
-  Puzzle,
   Terminal,
 } from "@lucide/vue";
 import type { Component } from "vue";
 
+import ModularExtensionIcon from "../../../shared/ui/icons/ModularExtensionIcon.vue";
+import { ACCOUNT_SETTINGS_DEFINITION } from "../account/settings-definition";
 import { AI_ROUTING_SETTINGS_DEFINITION } from "../ai/routing-settings-definition";
 import { AI_PROVIDERS_SETTINGS_DEFINITION } from "../ai/settings-definition";
 import { BACKUP_SETTINGS_DEFINITION } from "../backup/settings-definition";
@@ -32,6 +33,7 @@ interface SettingsDefinition {
 }
 
 export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
+  ACCOUNT_SETTINGS_DEFINITION,
   {
     id: "appearance",
     group: "general",
@@ -142,7 +144,7 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
       "extensions.overview.skills",
       "extensions.overview.connectors",
     ],
-    icon: Puzzle,
+    icon: ModularExtensionIcon,
   },
   LOCAL_GATEWAY_SETTINGS_DEFINITION,
   BACKUP_SETTINGS_DEFINITION,

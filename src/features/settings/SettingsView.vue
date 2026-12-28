@@ -7,6 +7,7 @@ import { overlayScopeVisibleKey } from "../../shared/contracts/overlay-scope-vis
 import UiScrollArea from "../../shared/ui/UiScrollArea.vue";
 import UiScrollEdgeFade from "../../shared/ui/UiScrollEdgeFade.vue";
 import AboutSettingsPane from "./about/AboutSettingsPane.vue";
+import AccountSettingsPane from "./account/AccountSettingsPane.vue";
 import AiProvidersSettingsPane from "./ai/AiProvidersSettingsPane.vue";
 import AiRoutingSettingsPane from "./ai/AiRoutingSettingsPane.vue";
 import LocalModelsSettings from "./ai/local-models/presentation/LocalModelsSettings.vue";
@@ -64,6 +65,7 @@ watch(
 );
 
 const componentByPaneId = {
+  account: AccountSettingsPane,
   aiRouting: AiRoutingSettingsPane,
   aiProviders: AiProvidersSettingsPane,
   localModels: LocalModelsSettings,

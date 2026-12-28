@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { camelCase, isPlainObject } from "es-toolkit";
 import { describe, expect, it } from "vitest";
+import { createI18n } from "vue-i18n";
 
-import { readLocaleFragments } from "./support/read-locales";
+import { readAllLocaleMessages, readLocaleFragments } from "./support/read-locales";
 
 const localeFragments = readLocaleFragments();
 
@@ -104,5 +105,39 @@ describe("locale structure", () => {
 
   it("contains only string message leaves", () => {
     expect(collectValueIssues().nonStringLeaves).toEqual([]);
+  });
+
+  it("compiles every message across all locales without vue-i18n syntax errors", () => {
+    type Tree = { readonly [key: string]: Tree | string };
+    const flatten = (tree: Tree, prefix = "", out: string[] = []) => {
+      for (const [k, v] of Object.entries(tree)) {
+        const key = prefix ? `${prefix}.${k}` : k;
+        if (typeof v === "string") out.push(key);
+        else flatten(v, key, out);
+      }
+      return out;
+    };
+    const allMessages = readAllLocaleMessages(localeFragments);
+    const compileFailures: string[] = [];
+
+    for (const [locale, tree] of Object.entries(allMessages)) {
+      const i18n = createI18n({
+        legacy: false,
+        locale,
+        fallbackLocale: false,
+        missingWarn: false,
+        fallbackWarn: false,
+        messages: { [locale]: tree },
+      });
+      for (const key of flatten(tree as Tree)) {
+        try {
+          i18n.global.t(key);
+        } catch (cause) {
+          compileFailures.push(`${locale}:${key}: ${cause instanceof Error ? cause.message : String(cause)}`);
+        }
+      }
+    }
+
+    expect(compileFailures).toEqual([]);
   });
 });

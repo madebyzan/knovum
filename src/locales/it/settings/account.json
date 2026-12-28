@@ -1,0 +1,55 @@
+{
+  "title": "Account",
+  "description": "Account e crediti Knovum Cloud.",
+  "supportLink": "Supporto",
+  "auth": {
+    "title": "Accedi a Knovum",
+    "description": "Le funzioni locali e le tue chiavi API funzionano senza account.",
+    "continueInBrowser": "Continua nel browser",
+    "browserProvidersHint": "Google, GitHub o email nel browser",
+    "browserWaitingTitle": "Completa l'accesso nel browser",
+    "browserWaiting": "Autorizza nel browser e Knovum si collegherà automaticamente.",
+    "manualCodeToggle": "Inserisci codice monouso",
+    "reopenBrowser": "Riapri il browser",
+    "pasteCodePlaceholder": "Codice monouso",
+    "completeCode": "Continua",
+    "signedInToast": "Accesso effettuato"
+  },
+  "dock": {
+    "signIn": "Accedi",
+    "accountMenu": "Account e dispositivi",
+    "referrals": "Invita amici",
+    "checkUpdates": "Verifica aggiornamenti"
+  },
+  "profile": {
+    "unverifiedNotice": "Verifica la tua email per attivare Knovum Cloud.",
+    "verified": "Verificato",
+    "manageWeb": "Gestisci",
+    "signOut": "Esci",
+    "signedOutToast": "Disconnesso"
+  },
+  "credits": {
+    "total": "Disponibili",
+    "monthly": "Mensili",
+    "bonus": "Bonus",
+    "topup": "Ricarica"
+  },
+  "devices": {
+    "title": "Dispositivi",
+    "description": "Sessioni desktop attive.",
+    "thisDevice": "Questo dispositivo",
+    "revokeTitle": "Revoca dispositivo",
+    "revokeConfirm": "Disconnettere {name} da Knovum Cloud?",
+    "revokeAction": "Revoca",
+    "revokedToast": "Dispositivo revocato",
+    "empty": "Nessun dispositivo connesso."
+  },
+  "managedProvider": {
+    "connected": "Connesso ({credits} crediti disponibili).",
+    "signInTitle": "Accesso richiesto",
+    "signInDescription": "Usa il tuo account Knovum Cloud anziché una chiave API.",
+    "signInAction": "Accedi",
+    "badgeConnected": "Cloud",
+    "badgeSignIn": "Accedi"
+  }
+}

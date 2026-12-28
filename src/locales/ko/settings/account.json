@@ -1,0 +1,55 @@
+{
+  "title": "계정",
+  "description": "Knovum Cloud 계정 및 크레딧.",
+  "supportLink": "지원",
+  "auth": {
+    "title": "Knovum 로그인",
+    "description": "로그인 없이도 로컬 기능과 직접 입력한 API 키를 사용할 수 있습니다.",
+    "continueInBrowser": "브라우저에서 로그인",
+    "browserProvidersHint": "브라우저에서 Google, GitHub 또는 이메일로 계속",
+    "browserWaitingTitle": "브라우저에서 로그인 완료",
+    "browserWaiting": "브라우저에서 승인하면 Knovum에 자동으로 연결됩니다.",
+    "manualCodeToggle": "일회용 코드 입력",
+    "reopenBrowser": "브라우저 다시 열기",
+    "pasteCodePlaceholder": "일회용 코드",
+    "completeCode": "계속",
+    "signedInToast": "로그인됨"
+  },
+  "dock": {
+    "signIn": "로그인",
+    "accountMenu": "계정 및 기기",
+    "referrals": "친구 초대",
+    "checkUpdates": "업데이트 확인"
+  },
+  "profile": {
+    "unverifiedNotice": "Knovum Cloud를 사용하려면 이메일 인증이 필요합니다.",
+    "verified": "인증됨",
+    "manageWeb": "관리",
+    "signOut": "로그아웃",
+    "signedOutToast": "로그아웃됨"
+  },
+  "credits": {
+    "total": "사용 가능",
+    "monthly": "월간",
+    "bonus": "보너스",
+    "topup": "충전"
+  },
+  "devices": {
+    "title": "기기",
+    "description": "로그인된 데스크톱 세션.",
+    "thisDevice": "현재 기기",
+    "revokeTitle": "기기 해제",
+    "revokeConfirm": "{name}을(를) Knovum Cloud에서 로그아웃할까요?",
+    "revokeAction": "해제",
+    "revokedToast": "기기가 해제됨",
+    "empty": "로그인된 기기가 없습니다."
+  },
+  "managedProvider": {
+    "connected": "로그인됨 ({credits} 크레딧 남음).",
+    "signInTitle": "로그인 필요",
+    "signInDescription": "API 키 대신 Knovum Cloud 계정을 사용합니다.",
+    "signInAction": "로그인",
+    "badgeConnected": "Cloud",
+    "badgeSignIn": "로그인 필요"
+  }
+}

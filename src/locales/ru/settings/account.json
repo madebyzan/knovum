@@ -1,0 +1,55 @@
+{
+  "title": "Аккаунт",
+  "description": "Аккаунт и кредиты Knovum Cloud.",
+  "supportLink": "Поддержка",
+  "auth": {
+    "title": "Вход в Knovum",
+    "description": "Локальные функции и ваши API-ключи работают без аккаунта.",
+    "continueInBrowser": "Продолжить в браузере",
+    "browserProvidersHint": "Google, GitHub или email в браузере",
+    "browserWaitingTitle": "Завершите вход в браузере",
+    "browserWaiting": "Подтвердите вход в браузере, и Knovum подключится автоматически.",
+    "manualCodeToggle": "Ввести одноразовый код",
+    "reopenBrowser": "Открыть браузер снова",
+    "pasteCodePlaceholder": "Одноразовый код",
+    "completeCode": "Продолжить",
+    "signedInToast": "Вход выполнен"
+  },
+  "dock": {
+    "signIn": "Войти",
+    "accountMenu": "Аккаунт и устройства",
+    "referrals": "Пригласить друзей",
+    "checkUpdates": "Проверить обновления"
+  },
+  "profile": {
+    "unverifiedNotice": "Подтвердите email, чтобы включить Knovum Cloud.",
+    "verified": "Подтверждён",
+    "manageWeb": "Управление",
+    "signOut": "Выйти",
+    "signedOutToast": "Выход выполнен"
+  },
+  "credits": {
+    "total": "Доступно",
+    "monthly": "Месячные",
+    "bonus": "Бонус",
+    "topup": "Пополнение"
+  },
+  "devices": {
+    "title": "Устройства",
+    "description": "Активные десктопные сессии.",
+    "thisDevice": "Это устройство",
+    "revokeTitle": "Удалить устройство",
+    "revokeConfirm": "Выйти из Knovum Cloud на {name}?",
+    "revokeAction": "Удалить",
+    "revokedToast": "Устройство удалено",
+    "empty": "Нет подключённых устройств."
+  },
+  "managedProvider": {
+    "connected": "Выполнен вход (доступно {credits} кредитов).",
+    "signInTitle": "Требуется вход",
+    "signInDescription": "Использует аккаунт Knovum Cloud вместо API-ключа.",
+    "signInAction": "Войти",
+    "badgeConnected": "Cloud",
+    "badgeSignIn": "Войти"
+  }
+}

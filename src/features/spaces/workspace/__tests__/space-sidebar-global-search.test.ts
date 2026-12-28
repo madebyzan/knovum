@@ -47,6 +47,8 @@ describe("SpaceSidebar global search trigger", () => {
         stubs: {
           RouterLink: { template: "<a><slot /></a>" },
           SpaceSidebarOutline: true,
+          CloudAccountDock: true,
+          CloudSidebarSpotlight: true,
         },
       },
     });

@@ -1,0 +1,55 @@
+{
+  "title": "Account",
+  "description": "Knovum Cloud account and credits.",
+  "supportLink": "Support",
+  "auth": {
+    "title": "Sign in to Knovum",
+    "description": "Local features and your own API keys work without an account.",
+    "continueInBrowser": "Continue in browser",
+    "browserProvidersHint": "Google, GitHub, or email in your browser",
+    "browserWaitingTitle": "Finish signing in via browser",
+    "browserWaiting": "Authorize in your browser and Knovum will connect automatically.",
+    "manualCodeToggle": "Enter one-time code",
+    "reopenBrowser": "Open browser again",
+    "pasteCodePlaceholder": "One-time code",
+    "completeCode": "Continue",
+    "signedInToast": "Signed in"
+  },
+  "dock": {
+    "signIn": "Sign in",
+    "accountMenu": "Account & devices",
+    "referrals": "Invite friends",
+    "checkUpdates": "Check for updates"
+  },
+  "profile": {
+    "unverifiedNotice": "Verify your email address to enable Knovum Cloud.",
+    "verified": "Verified",
+    "manageWeb": "Manage",
+    "signOut": "Sign out",
+    "signedOutToast": "Signed out"
+  },
+  "credits": {
+    "total": "Available",
+    "monthly": "Monthly",
+    "bonus": "Bonus",
+    "topup": "Top-up"
+  },
+  "devices": {
+    "title": "Devices",
+    "description": "Signed-in desktop sessions.",
+    "thisDevice": "This device",
+    "revokeTitle": "Revoke device",
+    "revokeConfirm": "Sign out {name} from Knovum Cloud?",
+    "revokeAction": "Revoke",
+    "revokedToast": "Device revoked",
+    "empty": "No signed-in devices."
+  },
+  "managedProvider": {
+    "connected": "Signed in ({credits} credits available).",
+    "signInTitle": "Sign in required",
+    "signInDescription": "Uses your Knovum Cloud account instead of an API key.",
+    "signInAction": "Sign in",
+    "badgeConnected": "Cloud",
+    "badgeSignIn": "Sign in"
+  }
+}

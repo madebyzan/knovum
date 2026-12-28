@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 const SETTINGS_PANE_IDS = [
+  "account",
   "appearance",
   "notifications",
   "shortcuts",

@@ -1,0 +1,55 @@
+{
+  "title": "帳戶",
+  "description": "Knovum Cloud 帳戶與積分。",
+  "supportLink": "支援中心",
+  "auth": {
+    "title": "登入 Knovum",
+    "description": "不登入也能正常使用本地功能與自訂模型。",
+    "continueInBrowser": "前往瀏覽器登入",
+    "browserProvidersHint": "在瀏覽器中使用 Google、GitHub 或電子郵件登入",
+    "browserWaitingTitle": "請在瀏覽器中完成登入",
+    "browserWaiting": "授權完成後將自動返回 Knovum 桌面端。",
+    "manualCodeToggle": "手動輸入授權碼",
+    "reopenBrowser": "重新開啟瀏覽器",
+    "pasteCodePlaceholder": "一次性授權碼",
+    "completeCode": "繼續",
+    "signedInToast": "已登入"
+  },
+  "dock": {
+    "signIn": "登入 Knovum",
+    "accountMenu": "帳戶與裝置",
+    "referrals": "邀請好友",
+    "checkUpdates": "檢查更新"
+  },
+  "profile": {
+    "unverifiedNotice": "請先驗證電子郵件以啟用 Knovum Cloud。",
+    "verified": "已驗證",
+    "manageWeb": "管理",
+    "signOut": "登出",
+    "signedOutToast": "已登出"
+  },
+  "credits": {
+    "total": "可用積分",
+    "monthly": "月度",
+    "bonus": "贈送",
+    "topup": "加值"
+  },
+  "devices": {
+    "title": "已登入裝置",
+    "description": "此帳戶的桌面端工作階段。",
+    "thisDevice": "本機",
+    "revokeTitle": "移除裝置",
+    "revokeConfirm": "確定讓 {name} 登出 Knovum Cloud 嗎？",
+    "revokeAction": "移除",
+    "revokedToast": "已移除裝置",
+    "empty": "尚無已登入裝置。"
+  },
+  "managedProvider": {
+    "connected": "已登入（剩餘 {credits} 積分）。",
+    "signInTitle": "需要登入",
+    "signInDescription": "透過 Knovum Cloud 帳戶認證，無需 API 金鑰。",
+    "signInAction": "前往登入",
+    "badgeConnected": "雲端",
+    "badgeSignIn": "需登入"
+  }
+}

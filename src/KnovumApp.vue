@@ -17,6 +17,10 @@ import LocalGatewayOAuthHost from "./features/settings/LocalGatewayOAuthHost.vue
 import { registerSpacesRunHost } from "./features/spaces/space-startup";
 import { useSpaceArchiveSettings } from "./features/spaces/use-space-archive-settings";
 import { useSpacesWorkspace } from "./features/spaces/use-spaces-workspace";
+import { useCloudAccountStore } from "./foundation/cloud-account/cloud-account-store";
+import { useCloudCampaignsStore } from "./foundation/cloud-account/cloud-campaigns-store";
+import CloudAuthDialog from "./foundation/cloud-account/CloudAuthDialog.vue";
+import CloudCampaignDialog from "./foundation/cloud-account/CloudCampaignDialog.vue";
 import { useBootstrapStore } from "./foundation/desktop/bootstrap-store";
 import { getHostArch as arch, getHostPlatform as platform } from "./foundation/desktop/host-platform";
 import { getErrorMessage } from "./foundation/errors/error-format";
@@ -32,6 +36,8 @@ import UiConfirmAction from "./shell/UiConfirmAction.vue";
 
 const bootstrap = useBootstrapStore();
 const preferences = usePreferencesStore();
+const cloudAccount = useCloudAccountStore();
+const cloudCampaigns = useCloudCampaignsStore();
 const { status, failure } = storeToRefs(bootstrap);
 const { theme } = storeToRefs(preferences);
 const workspace = useSpacesWorkspace();
@@ -56,10 +62,15 @@ watch(
     hasInitializedReadyServices = true;
     await nextTick();
     void restoreResourceRuns().catch((cause: unknown) => toast.error(getErrorMessage(cause)));
+    void cloudAccount.ensureLoaded().catch(() => undefined);
     await showBackupMaintenanceNotice();
   },
   { immediate: true },
 );
+watch([() => cloudAccount.loaded, () => cloudAccount.entitlements?.tier], ([loaded, tier]) => {
+  if (!hasInitializedReadyServices || !loaded) return;
+  void cloudCampaigns.refresh(tier);
+});
 </script>
 
 <template>
@@ -80,6 +91,8 @@ watch(
       <DictationOverlay v-if="dictationSupported" />
       <AgentApprovalHost />
       <LocalGatewayOAuthHost />
+      <CloudAuthDialog />
+      <CloudCampaignDialog :active="workspaceActive" />
       <UiConfirmAction />
       <Toaster :theme="theme" position="bottom-right" :visible-toasts="4" close-button />
     </TooltipProvider>

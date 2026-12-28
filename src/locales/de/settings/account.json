@@ -1,0 +1,55 @@
+{
+  "title": "Konto",
+  "description": "Knovum-Cloud-Konto und Credits.",
+  "supportLink": "Support",
+  "auth": {
+    "title": "Bei Knovum anmelden",
+    "description": "Lokale Funktionen und eigene API-Schlüssel funktionieren auch ohne Konto.",
+    "continueInBrowser": "Im Browser anmelden",
+    "browserProvidersHint": "Google, GitHub oder E-Mail im Browser",
+    "browserWaitingTitle": "Anmeldung im Browser abschließen",
+    "browserWaiting": "Nach der Freigabe im Browser verbindet sich Knovum automatisch.",
+    "manualCodeToggle": "Einmalcode eingeben",
+    "reopenBrowser": "Browser erneut öffnen",
+    "pasteCodePlaceholder": "Einmalcode",
+    "completeCode": "Weiter",
+    "signedInToast": "Angemeldet"
+  },
+  "dock": {
+    "signIn": "Anmelden",
+    "accountMenu": "Konto & Geräte",
+    "referrals": "Freunde einladen",
+    "checkUpdates": "Nach Updates suchen"
+  },
+  "profile": {
+    "unverifiedNotice": "Bestätigen Sie Ihre E-Mail-Adresse für Knovum Cloud.",
+    "verified": "Bestätigt",
+    "manageWeb": "Verwalten",
+    "signOut": "Abmelden",
+    "signedOutToast": "Abgemeldet"
+  },
+  "credits": {
+    "total": "Verfügbar",
+    "monthly": "Monatlich",
+    "bonus": "Bonus",
+    "topup": "Guthaben"
+  },
+  "devices": {
+    "title": "Geräte",
+    "description": "Angemeldete Desktop-Sitzungen.",
+    "thisDevice": "Dieses Gerät",
+    "revokeTitle": "Gerät entfernen",
+    "revokeConfirm": "{name} von Knovum Cloud abmelden?",
+    "revokeAction": "Entfernen",
+    "revokedToast": "Gerät entfernt",
+    "empty": "Keine angemeldeten Geräte."
+  },
+  "managedProvider": {
+    "connected": "Angemeldet ({credits} Credits verfügbar).",
+    "signInTitle": "Anmeldung erforderlich",
+    "signInDescription": "Nutzt Ihr Knovum-Cloud-Konto statt eines API-Schlüssels.",
+    "signInAction": "Anmelden",
+    "badgeConnected": "Cloud",
+    "badgeSignIn": "Anmelden"
+  }
+}

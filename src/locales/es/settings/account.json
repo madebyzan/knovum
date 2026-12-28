@@ -1,0 +1,55 @@
+{
+  "title": "Cuenta",
+  "description": "Cuenta y créditos de Knovum Cloud.",
+  "supportLink": "Soporte",
+  "auth": {
+    "title": "Iniciar sesión en Knovum",
+    "description": "Las funciones locales y tus propias claves API funcionan sin cuenta.",
+    "continueInBrowser": "Continuar en el navegador",
+    "browserProvidersHint": "Google, GitHub o correo en tu navegador",
+    "browserWaitingTitle": "Completa el acceso en el navegador",
+    "browserWaiting": "Autoriza en el navegador y Knovum se conectará automáticamente.",
+    "manualCodeToggle": "Introducir código de un solo uso",
+    "reopenBrowser": "Abrir el navegador de nuevo",
+    "pasteCodePlaceholder": "Código de un solo uso",
+    "completeCode": "Continuar",
+    "signedInToast": "Sesión iniciada"
+  },
+  "dock": {
+    "signIn": "Iniciar sesión",
+    "accountMenu": "Cuenta y dispositivos",
+    "referrals": "Invitar amigos",
+    "checkUpdates": "Buscar actualizaciones"
+  },
+  "profile": {
+    "unverifiedNotice": "Verifica tu correo para activar Knovum Cloud.",
+    "verified": "Verificado",
+    "manageWeb": "Gestionar",
+    "signOut": "Cerrar sesión",
+    "signedOutToast": "Sesión cerrada"
+  },
+  "credits": {
+    "total": "Disponibles",
+    "monthly": "Mensuales",
+    "bonus": "Bono",
+    "topup": "Recarga"
+  },
+  "devices": {
+    "title": "Dispositivos",
+    "description": "Sesiones de escritorio activas.",
+    "thisDevice": "Este dispositivo",
+    "revokeTitle": "Revocar dispositivo",
+    "revokeConfirm": "¿Cerrar sesión de {name} en Knovum Cloud?",
+    "revokeAction": "Revocar",
+    "revokedToast": "Dispositivo revocado",
+    "empty": "No hay dispositivos conectados."
+  },
+  "managedProvider": {
+    "connected": "Sesión iniciada ({credits} créditos disponibles).",
+    "signInTitle": "Requiere iniciar sesión",
+    "signInDescription": "Usa tu cuenta de Knovum Cloud en lugar de una clave API.",
+    "signInAction": "Iniciar sesión",
+    "badgeConnected": "Cloud",
+    "badgeSignIn": "Iniciar sesión"
+  }
+}
