@@ -7049,7 +7049,7 @@ dependencies = [
  "image",
  "knovum-inference-contracts",
  "libc",
- "libloading 0.8.9",
+ "libloading 0.9.1",
  "memory-stats",
  "oar-ocr",
  "ort",
