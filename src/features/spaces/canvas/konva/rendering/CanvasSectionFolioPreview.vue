@@ -20,7 +20,7 @@ import {
   releaseCanvasOverviewImage,
 } from "../overview/assets";
 
-export interface CollapsedDeckPreviewCard {
+export interface CollapsedDeckFolioPreview {
   node: SpaceCanvasNode;
   x: number;
   y: number;
@@ -31,7 +31,7 @@ export interface CollapsedDeckPreviewCard {
 }
 
 const props = defineProps<{
-  card: CollapsedDeckPreviewCard;
+  card: CollapsedDeckFolioPreview;
   palette: CanvasPalette;
   zoom: number;
 }>();

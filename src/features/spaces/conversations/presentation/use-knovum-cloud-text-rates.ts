@@ -5,7 +5,7 @@ import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { KNOVUM_CLOUD_PROVIDER_ID } from "../../../../foundation/ai/ai-target-collection";
 import {
   summarizeTextCreditRate,
-  type TextCreditRateSummary,
+  type TextCreditRates,
 } from "../../../../foundation/ai/model-credit-pricing";
 import { describeModelSpec } from "../../../../foundation/ai/model-spec";
 
@@ -29,8 +29,8 @@ export function useKnovumCloudTextRates(
     ),
   });
 
-  return computed<ReadonlyMap<string, TextCreditRateSummary>>(() => {
-    const map = new Map<string, TextCreditRateSummary>();
+  return computed<ReadonlyMap<string, TextCreditRates>>(() => {
+    const map = new Map<string, TextCreditRates>();
     const ids = uniqueIds.value;
     for (let i = 0; i < ids.length; i++) {
       const rate = summarizeTextCreditRate(queries.value[i]?.data?.pricing);
