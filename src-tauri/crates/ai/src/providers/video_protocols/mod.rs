@@ -63,13 +63,27 @@ pub(super) fn reference_uri(reference: &MediaReference) -> AppResult<String> {
     Ok(reference.as_location().to_owned())
 }
 
-pub(super) fn dashscope_size(aspect_ratio: VideoAspectRatio) -> &'static str {
-    match aspect_ratio {
-        VideoAspectRatio::Widescreen => "1280*720",
-        VideoAspectRatio::Vertical => "720*1280",
-        VideoAspectRatio::Square => "960*960",
-        VideoAspectRatio::Standard => "1088*832",
-        VideoAspectRatio::ClassicPortrait => "832*1088",
+pub(super) fn dashscope_size(
+    aspect_ratio: VideoAspectRatio,
+    resolution: Option<&str>,
+) -> &'static str {
+    let tier = resolution.unwrap_or("720p").trim().to_ascii_lowercase();
+    match (tier.as_str(), aspect_ratio) {
+        ("480p", VideoAspectRatio::Widescreen) => "832*480",
+        ("480p", VideoAspectRatio::Vertical) => "480*832",
+        ("480p", VideoAspectRatio::Square) => "624*624",
+        ("480p", VideoAspectRatio::Standard) => "720*540",
+        ("480p", VideoAspectRatio::ClassicPortrait) => "540*720",
+        ("1080p", VideoAspectRatio::Widescreen) => "1920*1080",
+        ("1080p", VideoAspectRatio::Vertical) => "1080*1920",
+        ("1080p", VideoAspectRatio::Square) => "1440*1440",
+        ("1080p", VideoAspectRatio::Standard) => "1632*1248",
+        ("1080p", VideoAspectRatio::ClassicPortrait) => "1248*1632",
+        (_, VideoAspectRatio::Widescreen) => "1280*720",
+        (_, VideoAspectRatio::Vertical) => "720*1280",
+        (_, VideoAspectRatio::Square) => "960*960",
+        (_, VideoAspectRatio::Standard) => "1088*832",
+        (_, VideoAspectRatio::ClassicPortrait) => "832*1088",
     }
 }
 

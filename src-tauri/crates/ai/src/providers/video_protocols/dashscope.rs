@@ -97,14 +97,23 @@ pub(super) fn build_payload(model: &str, req: &VideoGenerationInput) -> AppResul
             ));
         }
     }
+    let mut parameters = json!({
+        "duration": req.duration_seconds,
+        "prompt_extend": true,
+    });
+    if matches!(req.task, VideoTaskInput::TextToVideo) {
+        parameters["size"] = json!(dashscope_size(req.aspect_ratio, req.resolution.as_deref()));
+    }
+    if let Some(resolution) = req.resolution.as_deref() {
+        parameters["resolution"] = json!(resolution.to_ascii_uppercase());
+    }
+    if let Some(audio) = req.audio {
+        parameters["audio"] = json!(audio);
+    }
     Ok(json!({
         "model": model,
         "input": input,
-        "parameters": {
-            "size": dashscope_size(req.aspect_ratio),
-            "duration": req.duration_seconds,
-            "prompt_extend": true,
-        }
+        "parameters": parameters,
     }))
 }
 

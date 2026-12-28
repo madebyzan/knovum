@@ -85,19 +85,32 @@ impl VideoGenerationCapability for MinimaxVideoAdapter {
 }
 
 pub(super) fn build_payload(model: &str, req: &VideoGenerationInput) -> AppResult<Value> {
+    let resolution = req
+        .resolution
+        .as_deref()
+        .map(|res| res.trim().to_ascii_uppercase())
+        .filter(|res| !res.is_empty())
+        .unwrap_or_else(|| "768P".to_owned());
     let mut body = json!({
         "model": model,
         "prompt": req.prompt,
         "duration": req.duration_seconds,
         "ratio": req.aspect_ratio.as_str(),
-        "resolution": "720P",
+        "resolution": resolution,
     });
     match &req.task {
         VideoTaskInput::TextToVideo => {}
         VideoTaskInput::ImageToVideo { first_frame } => {
             body["first_frame_image"] = json!(reference_uri(first_frame)?);
         }
-        VideoTaskInput::FirstLastFrame { .. } | VideoTaskInput::ReferenceImages { .. } => {
+        VideoTaskInput::FirstLastFrame {
+            first_frame,
+            last_frame,
+        } => {
+            body["first_frame_image"] = json!(reference_uri(first_frame)?);
+            body["last_frame_image"] = json!(reference_uri(last_frame)?);
+        }
+        VideoTaskInput::ReferenceImages { .. } => {
             return Err(AppError::capability_not_supported(
                 model,
                 req.task.mode().label(),

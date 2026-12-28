@@ -1,7 +1,8 @@
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
 
-use super::{decode_base64, provider_error, read_bytes, read_json};
+use super::{provider_error, read_bytes, read_json};
+use crate::transport::media_base64::decode_base64;
 
 #[test]
 fn inline_media_enforces_encoded_and_decoded_size_limits() {

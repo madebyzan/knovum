@@ -7,7 +7,7 @@ use knovum_ai::models::spec::{
 
 fn target(provider: &str, model: &str) -> ModelExecutionTarget {
     ModelExecutionTarget {
-        kind: ModelKind::Chat,
+        kind: ModelKind::Text,
         traits: Vec::new(),
         provider: provider.into(),
         model: model.into(),
@@ -36,6 +36,10 @@ fn remote_operations_follow_the_catalogued_image_spec() {
                 ImageAspectRatio::ALL.to_vec(),
             )),
             video_spec: None,
+            credit_cost_input_per_1m: 0,
+            credit_cost_output_per_1m: 0,
+            credit_cost_per_request: 0,
+            pricing_tiers: Vec::new(),
         },
         SnapshotModelSpec {
             provider_id: "openai".to_owned(),
@@ -46,6 +50,10 @@ fn remote_operations_follow_the_catalogued_image_spec() {
             max_output_tokens: None,
             image_spec: Some(ImageModelSpec::prompt_only(ImageAspectRatio::ALL.to_vec())),
             video_spec: None,
+            credit_cost_input_per_1m: 0,
+            credit_cost_output_per_1m: 0,
+            credit_cost_per_request: 0,
+            pricing_tiers: Vec::new(),
         },
     ]);
 

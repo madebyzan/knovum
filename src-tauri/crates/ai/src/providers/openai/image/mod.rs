@@ -9,11 +9,11 @@ use tokio_util::sync::CancellationToken;
 
 use crate::{
     contracts::{GeneratedImage, ImageGenerationCapability, ImageGenerationInput, MediaForm},
-    transport::{http_client, response, SecurityContext},
+    transport::{http_client, media_base64, media_url, response, SecurityContext},
 };
 use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 
-use super::openai_endpoint;
+use super::{openai_endpoint, OpenAiGatewayMode};
 
 pub mod request;
 
@@ -46,8 +46,9 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
         Box::pin(async move {
             let api_key = ctx.require_api_key()?;
             let endpoint = openai_endpoint(&ctx.endpoint);
+            let mode = OpenAiGatewayMode::for_provider(&ctx.provider);
             let http_response = if req.references.is_empty() {
-                let body = request::generation_payload(&ctx.model, req)?;
+                let body = request::generation_payload(mode, &ctx.model, req)?;
                 http_client()
                     .post(format!("{endpoint}/images/generations"))
                     .bearer_auth(api_key)
@@ -55,7 +56,7 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
                     .send()
                     .await
             } else {
-                let form = build_edit_form(&ctx.model, req)?;
+                let form = build_edit_form(mode, &ctx.model, req)?;
                 http_client()
                     .post(format!("{endpoint}/images/edits"))
                     .bearer_auth(api_key)
@@ -81,8 +82,8 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
                 )
             })?;
             let bytes = match (item.b64_json, item.url) {
-                (Some(encoded), _) => response::decode_image(&encoded)?,
-                (None, Some(image_url)) => response::download_image(&image_url).await?,
+                (Some(encoded), _) => media_base64::decode_image(&encoded)?,
+                (None, Some(image_url)) => media_url::download_image(&image_url).await?,
                 (None, None) => {
                     return Err(AppError::new(
                         AppErrorCode::InvalidResponse,
@@ -101,13 +102,30 @@ impl ImageGenerationCapability for OpenAiImageAdapter {
     }
 }
 
-fn build_edit_form(model: &str, req: &ImageGenerationInput) -> AppResult<Form> {
+fn build_edit_form(
+    mode: OpenAiGatewayMode,
+    model: &str,
+    req: &ImageGenerationInput,
+) -> AppResult<Form> {
     let mut form = Form::new()
         .text("model", model.to_owned())
         .text("prompt", req.prompt.clone());
     if let Some(ratio) = req.aspect_ratio {
-        let (width, height) = request::size_for_aspect_ratio(ratio);
+        let (width, height) = match mode {
+            OpenAiGatewayMode::Managed => crate::contracts::base_image_dimensions(ratio),
+            OpenAiGatewayMode::Direct => {
+                crate::contracts::scaled_image_dimensions(ratio, req.resolution.as_deref(), 8.0)
+            }
+        };
         form = form.text("size", format!("{width}x{height}"));
+    }
+    if mode == OpenAiGatewayMode::Managed {
+        if let Some(resolution) = req.resolution.as_deref() {
+            form = form.text("resolution", resolution.to_owned());
+        }
+    }
+    if let Some(quality) = req.quality.as_deref() {
+        form = form.text("quality", quality.to_owned());
     }
     let field_name = if req.references.len() == 1 {
         "image"
@@ -118,7 +136,7 @@ fn build_edit_form(model: &str, req: &ImageGenerationInput) -> AppResult<Form> {
         let payload = reference.base64_payload().ok_or_else(|| {
             AppError::invalid("OpenAI image edit requires inline base64 PNG references")
         })?;
-        let png_bytes = response::decode_image(payload)?;
+        let png_bytes = media_base64::decode_image(payload)?;
         let part = Part::bytes(png_bytes)
             .file_name(format!("reference-{index}.png"))
             .mime_str("image/png")

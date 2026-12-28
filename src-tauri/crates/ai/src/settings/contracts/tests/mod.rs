@@ -10,7 +10,7 @@ fn configured() -> serde_json::Value {
                 "id": "user-model", "name": "My model", "provider": "openai",
                 "baseUrl": "https://api.openai.com/v1",
                 "enabled": true,
-                "models": [{"id": "text", "name": "Text", "model": "gpt-4.1", "kind": "chat", "traits": ["tools"]}]
+                "models": [{"id": "text", "name": "Text", "model": "gpt-4.1", "kind": "text", "traits": ["tools"]}]
             }],
             "builtinAgent": { "approvalMode": "workspace_auto" },
             "desktopAgents": [{"kind": "codex", "enabled": true, "deliverables": [], "approvalMode": "workspace_auto"}],

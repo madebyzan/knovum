@@ -1,5 +1,5 @@
 use crate::contracts::{
-    ChatModelProtocol, ImageAspectRatio, ImageInputMode, ModelKind, PrivacyTier, VideoAspectRatio,
+    TextModelProtocol, ImageAspectRatio, ImageInputMode, ModelKind, PrivacyTier, VideoAspectRatio,
     VideoInputMode,
 };
 use crate::models::spec::{
@@ -15,10 +15,10 @@ fn install_sample_catalog() {
             display_name: "Google Gemini".to_owned(),
             logo_url: None,
             logo_monochrome: false,
-            chat_protocol: Some(ChatModelProtocol::Gemini),
+            text_protocol: Some(TextModelProtocol::Gemini),
             image_protocol: Some(registry::ImageProtocol::GeminiImages),
             video_protocol: Some(registry::VideoProtocol::GeminiInteractions),
-            supported_model_kinds: vec![ModelKind::Chat, ModelKind::Image, ModelKind::Video],
+            supported_model_kinds: vec![ModelKind::Text, ModelKind::Image, ModelKind::Video],
             default_base_url: "https://generativelanguage.googleapis.com/v1beta/".to_owned(),
             endpoint_presets: Vec::new(),
             supports_model_listing: true,
@@ -31,16 +31,32 @@ fn install_sample_catalog() {
             display_name: "Anthropic".to_owned(),
             logo_url: None,
             logo_monochrome: false,
-            chat_protocol: Some(ChatModelProtocol::Anthropic),
+            text_protocol: Some(TextModelProtocol::Anthropic),
             image_protocol: None,
             video_protocol: None,
-            supported_model_kinds: vec![ModelKind::Chat],
+            supported_model_kinds: vec![ModelKind::Text],
             default_base_url: "https://api.anthropic.com/".to_owned(),
             endpoint_presets: Vec::new(),
             supports_model_listing: true,
             is_local: false,
             is_managed: false,
             sort_order: 20,
+        },
+        SnapshotProviderSpec {
+            id: "knovum_cloud".to_owned(),
+            display_name: "Knovum Cloud".to_owned(),
+            logo_url: None,
+            logo_monochrome: false,
+            text_protocol: Some(TextModelProtocol::OpenAiChat),
+            image_protocol: Some(registry::ImageProtocol::OpenAiImages),
+            video_protocol: Some(registry::VideoProtocol::OpenAiVideos),
+            supported_model_kinds: vec![ModelKind::Text, ModelKind::Image, ModelKind::Video],
+            default_base_url: "https://api.knovum.app/v1/ai".to_owned(),
+            endpoint_presets: Vec::new(),
+            supports_model_listing: true,
+            is_local: false,
+            is_managed: true,
+            sort_order: 1,
         },
     ]);
     catalog::apply_snapshot_models(vec![
@@ -57,6 +73,10 @@ fn install_sample_catalog() {
                 ImageAspectRatio::ALL.to_vec(),
             )),
             video_spec: None,
+            credit_cost_input_per_1m: 0,
+            credit_cost_output_per_1m: 0,
+            credit_cost_per_request: 60,
+            pricing_tiers: Vec::new(),
         },
         SnapshotModelSpec {
             provider_id: "gemini".to_owned(),
@@ -77,7 +97,15 @@ fn install_sample_catalog() {
                 durations_seconds: vec![5, 8],
                 max_reference_images: 3,
                 max_bytes_per_image: 20 * 1024 * 1024,
+                resolutions: None,
+                default_resolution: None,
+                audio_mode: None,
+                default_audio: None,
             }),
+            credit_cost_input_per_1m: 0,
+            credit_cost_output_per_1m: 0,
+            credit_cost_per_request: 500,
+            pricing_tiers: Vec::new(),
         },
     ]);
 }
@@ -103,7 +131,7 @@ fn snapshot_catalog_matches_dated_variants_and_falls_back_to_provider_protocol()
 
     let unlisted_chat = catalog::spec("gemini", "unlisted-model", None);
     assert_eq!(unlisted_chat.provenance, ModelSpecProvenance::Protocol);
-    assert_eq!(unlisted_chat.kind, ModelKind::Chat);
+    assert_eq!(unlisted_chat.kind, ModelKind::Text);
     assert!(unlisted_chat.image.is_none());
     assert!(unlisted_chat.video.is_none());
 
@@ -140,10 +168,16 @@ fn snapshot_catalog_matches_dated_variants_and_falls_back_to_provider_protocol()
         .expect("veo video spec")
         .supports(VideoInputMode::FirstLastFrame));
 
-    // Managed / gateway connections namespace models as `<upstream_provider>/<model_id>`.
+    // Managed / gateway connections namespace models as `<upstream_provider>/<model_id>`,
+    // and ONLY `knovum_cloud` models receive retail credit pricing (BYOK models get `None`).
+    assert!(family.pricing.is_none());
     let managed_image = catalog::spec("knovum_cloud", "gemini/gemini-2.5-flash-image", None);
     assert_eq!(managed_image.provenance, ModelSpecProvenance::Catalog);
     assert_eq!(managed_image.kind, ModelKind::Image);
+    assert_eq!(
+        managed_image.pricing.as_ref().map(|p| p.credit_cost_per_request),
+        Some(60)
+    );
     assert_eq!(
         managed_image.image.map(|image| image.max_reference_images),
         Some(3)
@@ -152,6 +186,10 @@ fn snapshot_catalog_matches_dated_variants_and_falls_back_to_provider_protocol()
     let managed_video = catalog::spec("knovum_cloud", "gemini/veo-3.0", None);
     assert_eq!(managed_video.provenance, ModelSpecProvenance::Catalog);
     assert_eq!(managed_video.kind, ModelKind::Video);
+    assert_eq!(
+        managed_video.pricing.as_ref().map(|p| p.credit_cost_per_request),
+        Some(500)
+    );
     assert!(managed_video
         .video
         .expect("managed veo spec")
@@ -178,6 +216,10 @@ fn video_durations_and_reference_budgets_are_enforced() {
         durations_seconds: VideoDuration::span(2, 15).offered(),
         max_reference_images: 5,
         max_bytes_per_image: 20 * 1024 * 1024,
+        resolutions: None,
+        default_resolution: None,
+        audio_mode: None,
+        default_audio: None,
     };
     assert_eq!(spec.reference_budget(VideoInputMode::TextToVideo), 0);
     assert_eq!(spec.reference_budget(VideoInputMode::ImageToVideo), 1);
@@ -196,4 +238,42 @@ fn image_modes_follow_the_reference_budget() {
 
     let many = ImageModelSpec::with_references(3, 1024, ImageAspectRatio::ALL.to_vec());
     assert!(many.supports(ImageInputMode::MultiReference));
+}
+
+#[test]
+fn snapshot_model_spec_preserves_declared_image_tiers() {
+    let _guard = crate::remote_registry::CATALOG_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let parsed: SnapshotModelSpec = serde_json::from_value(serde_json::json!({
+        "providerId": "gemini",
+        "modelPattern": "gemini-3-pro-image",
+        "kind": "image",
+        "creditCostPerRequest": 100,
+        "imageSpec": {
+            "inputModes": ["text-to-image"],
+            "aspectRatios": ["1:1", "16:9"],
+            "maxReferenceImages": 0,
+            "maxBytesPerImage": 0,
+            "resolutions": ["1K", "2K", "4K"],
+            "defaultResolution": "2K",
+            "qualities": ["medium", "high"],
+            "defaultQuality": "high"
+        }
+    }))
+    .expect("snapshot deserializes cleanly");
+    catalog::apply_snapshot_models(vec![parsed]);
+    let spec = catalog::spec("gemini", "gemini-3-pro-image", None);
+    let img = spec.image.expect("image spec");
+    assert_eq!(
+        img.resolutions,
+        Some(vec!["1K".to_owned(), "2K".to_owned(), "4K".to_owned()])
+    );
+    assert_eq!(img.default_resolution.as_deref(), Some("2K"));
+    assert_eq!(
+        img.qualities,
+        Some(vec!["medium".to_owned(), "high".to_owned()])
+    );
+    assert_eq!(img.default_quality.as_deref(), Some("high"));
+    clear_sample_catalog();
 }

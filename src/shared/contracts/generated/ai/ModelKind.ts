@@ -3,4 +3,4 @@
 /**
  * Mutually exclusive AI model species.
  */
-export type ModelKind = "chat" | "image" | "video";
+export type ModelKind = "text" | "image" | "video";

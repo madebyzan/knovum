@@ -8,10 +8,10 @@ use tokio_util::sync::CancellationToken;
 
 use crate::{
     contracts::{
-        GeneratedImage, ImageAspectRatio, ImageGenerationCapability, ImageGenerationInput,
+        scaled_image_dimensions, GeneratedImage, ImageGenerationCapability, ImageGenerationInput,
         MediaForm,
     },
-    transport::{http_client, response, validate_endpoint, SecurityContext},
+    transport::{http_client, media_base64, media_url, response, validate_endpoint, SecurityContext},
 };
 use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 
@@ -83,10 +83,9 @@ impl ImageGenerationCapability for DashscopeImageAdapter {
                     "DashScope multimodal image response returned no image",
                 )
             })?;
-            let bytes = if let Some((_, encoded)) = location.split_once(";base64,") {
-                response::decode_image(encoded)?
-            } else {
-                response::download_image(&location).await?
+            let bytes = match media_base64::extract_data_uri_base64(&location) {
+                Some(encoded) => media_base64::decode_image(encoded)?,
+                None => media_url::download_image(&location).await?,
             };
 
             Ok(GeneratedImage {
@@ -104,30 +103,21 @@ pub(crate) fn build_payload(model: &str, req: &ImageGenerationInput) -> Value {
     for reference in &req.references {
         content.push(json!({ "image": reference.as_location() }));
     }
+    let mut parameters = json!({
+        "n": 1,
+        "prompt_extend": true,
+    });
+    if let Some(ratio) = req.aspect_ratio {
+        let (width, height) = scaled_image_dimensions(ratio, req.resolution.as_deref(), 2.0);
+        parameters["size"] = json!(format!("{width}*{height}"));
+    }
     json!({
         "model": model,
         "input": {
             "messages": [{ "role": "user", "content": content }]
         },
-        "parameters": {
-            "size": dashscope_image_size(req.aspect_ratio),
-            "n": 1,
-            "prompt_extend": true,
-        }
+        "parameters": parameters,
     })
-}
-
-fn dashscope_image_size(aspect_ratio: Option<ImageAspectRatio>) -> &'static str {
-    match aspect_ratio {
-        Some(ImageAspectRatio::Landscape) => "1536*1024",
-        Some(ImageAspectRatio::Portrait) => "1024*1536",
-        Some(ImageAspectRatio::Standard) => "1344*1008",
-        Some(ImageAspectRatio::ClassicPortrait) => "1008*1344",
-        Some(ImageAspectRatio::Widescreen) => "1536*864",
-        Some(ImageAspectRatio::Vertical) => "864*1536",
-        Some(ImageAspectRatio::Ultrawide) => "1792*768",
-        Some(ImageAspectRatio::Square) | None => "1024*1024",
-    }
 }
 
 fn extract_image_location(parsed: DashscopeImageResponse) -> Option<String> {

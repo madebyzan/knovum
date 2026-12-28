@@ -22,9 +22,9 @@ use knovum_foundation::app_error::{AppError, AppResult};
 /// A Space renders its references as PNG, and every picture block says so.
 const PIXELS_MIME_TYPE: &str = "image/png";
 
-/// §6.6 lists `360p`, `720p`, `1080p` and `4k`. Only the default is sent: the
-/// product offers no resolution choice, so there is nothing to translate.
-const VIDEO_RESOLUTION: &str = "720p";
+/// §6.6 lists `360p`, `720p`, `1080p`, and `4k`. Defaults to `720p` when the request leaves
+/// resolution unspecified.
+const DEFAULT_VIDEO_RESOLUTION: &str = "720p";
 
 /// §6.7: an interpolated clip runs 3-10 s, and longer than that is an invalid
 /// argument rather than something to trim the request down to.
@@ -57,7 +57,11 @@ pub fn submission_payload(model: &str, req: &VideoGenerationInput) -> AppResult<
         "response_format": {
             "type": "video",
             "aspect_ratio": aspect_ratio,
-            "resolution": VIDEO_RESOLUTION,
+            "resolution": req
+                .resolution
+                .as_deref()
+                .map(str::to_ascii_lowercase)
+                .unwrap_or_else(|| DEFAULT_VIDEO_RESOLUTION.to_owned()),
             // Whole seconds. §6.7 writes the range as `"3s"`-`"15s"` in prose;
             // the field itself carries the number, and the catalog is what
             // keeps it a length the model has.

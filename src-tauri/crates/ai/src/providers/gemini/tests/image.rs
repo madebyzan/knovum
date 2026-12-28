@@ -15,6 +15,8 @@ fn request(
     ImageGenerationInput {
         prompt: prompt.to_string(),
         aspect_ratio,
+        resolution: None,
+        quality: None,
         references,
     }
 }

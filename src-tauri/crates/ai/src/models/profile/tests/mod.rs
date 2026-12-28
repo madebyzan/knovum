@@ -1,6 +1,6 @@
 use super::{resolve, ModelProfile};
 use crate::{
-    contracts::{ChatModelTrait, ModelKind},
+    contracts::{TextModelTrait, ModelKind},
     models::spec::catalog::{self, SnapshotModelSpec},
 };
 
@@ -12,12 +12,16 @@ fn resolves_token_limits_from_verified_cloud_catalog() {
     catalog::apply_snapshot_models(vec![SnapshotModelSpec {
         provider_id: "openai".to_owned(),
         model_pattern: "gpt-5".to_owned(),
-        kind: ModelKind::Chat,
-        traits: vec![ChatModelTrait::Tools, ChatModelTrait::Reasoning],
+        kind: ModelKind::Text,
+        traits: vec![TextModelTrait::Tools, TextModelTrait::Reasoning],
         context_window_tokens: Some(400_000),
         max_output_tokens: Some(128_000),
         image_spec: None,
         video_spec: None,
+        credit_cost_input_per_1m: 0,
+        credit_cost_output_per_1m: 0,
+        credit_cost_per_request: 0,
+        pricing_tiers: Vec::new(),
     }]);
 
     assert_eq!(

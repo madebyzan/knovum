@@ -1,7 +1,7 @@
 //! Single-source AI provider registry populated exclusively from verified Knovum Cloud snapshots.
 //!
 //! Zero vendor-ID, brand-asset, or capability hardcoding: a provider's logo, wire protocols,
-//! endpoint presets, and supported model species (`chat` / `image` / `video`) are declared
+//! endpoint presets, and supported model species (`text` / `image` / `video`) are declared
 //! centrally by Knovum Cloud.
 
 mod drivers;
@@ -11,7 +11,7 @@ use std::sync::{Arc, LazyLock, RwLock};
 use genai::adapter::AdapterKind;
 use serde::{Deserialize, Serialize};
 
-use crate::contracts::{ChatModelProtocol, ModelKind, ProviderId};
+use crate::contracts::{TextModelProtocol, ModelKind, ProviderId};
 
 pub use drivers::{AuthScheme, ImageProtocol, ListingScheme, VideoProtocol};
 
@@ -35,7 +35,7 @@ pub struct ProviderDescriptor {
     pub default_base_url: String,
     pub endpoint_presets: Vec<ProviderEndpointPreset>,
     pub supported_model_kinds: Vec<ModelKind>,
-    pub chat_protocol: Option<ChatModelProtocol>,
+    pub text_protocol: Option<TextModelProtocol>,
     pub is_local: bool,
     pub is_managed: bool,
     pub supports_model_listing: bool,
@@ -60,7 +60,7 @@ pub struct SnapshotProviderSpec {
     #[serde(default)]
     pub logo_monochrome: bool,
     #[serde(default)]
-    pub chat_protocol: Option<ChatModelProtocol>,
+    pub text_protocol: Option<TextModelProtocol>,
     #[serde(default)]
     pub image_protocol: Option<ImageProtocol>,
     #[serde(default)]
@@ -139,7 +139,7 @@ fn validate_provider(spec: SnapshotProviderSpec) -> Option<ProviderEntry> {
             continue;
         }
         let protocol_matches = match kind {
-            ModelKind::Chat => spec.chat_protocol.is_some(),
+            ModelKind::Text => spec.text_protocol.is_some(),
             ModelKind::Image => spec.image_protocol.is_some(),
             ModelKind::Video => spec.video_protocol.is_some(),
         };
@@ -169,7 +169,7 @@ fn validate_provider(spec: SnapshotProviderSpec) -> Option<ProviderEntry> {
             default_base_url: spec.default_base_url,
             endpoint_presets,
             supported_model_kinds,
-            chat_protocol: spec.chat_protocol,
+            text_protocol: spec.text_protocol,
             is_local: spec.is_local,
             is_managed: spec.is_managed,
             supports_model_listing: spec.supports_model_listing,
@@ -224,11 +224,11 @@ pub fn declared_model_kinds(provider_id: &str) -> Option<Vec<ModelKind>> {
 }
 
 pub fn supported_model_kinds(provider_id: &str) -> Vec<ModelKind> {
-    declared_model_kinds(provider_id).unwrap_or_else(|| vec![ModelKind::Chat])
+    declared_model_kinds(provider_id).unwrap_or_else(|| vec![ModelKind::Text])
 }
 
-pub fn chat_protocol(provider_id: &str) -> Option<ChatModelProtocol> {
-    find_entry(provider_id).and_then(|entry| entry.descriptor.chat_protocol)
+pub fn text_protocol(provider_id: &str) -> Option<TextModelProtocol> {
+    find_entry(provider_id).and_then(|entry| entry.descriptor.text_protocol)
 }
 
 pub fn image_protocol(provider_id: &str) -> Option<ImageProtocol> {
@@ -240,7 +240,7 @@ pub fn video_protocol(provider_id: &str) -> Option<VideoProtocol> {
 }
 
 pub fn genai_adapter(provider_id: &str) -> Option<AdapterKind> {
-    drivers::adapter_for_protocol(chat_protocol(provider_id))
+    drivers::adapter_for_protocol(text_protocol(provider_id))
 }
 
 pub fn is_local(provider_id: &str) -> bool {
@@ -263,7 +263,7 @@ pub fn listing_profile(provider_id: &str) -> ProviderListingProfile {
         .unwrap_or_else(|| provider_id.to_owned());
     let protocol = entry
         .as_ref()
-        .and_then(|item| item.descriptor.chat_protocol);
+        .and_then(|item| item.descriptor.text_protocol);
     let is_local = entry.as_ref().is_some_and(|item| item.descriptor.is_local);
     let supports_listing = entry
         .as_ref()

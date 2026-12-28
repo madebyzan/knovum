@@ -246,7 +246,7 @@ class AgentProjection(WireModel):
     ]
 
 
-class ChatModelProtocol(StrEnum):
+class TextModelProtocol(StrEnum):
     openai_chat = "openai_chat"
     openai_responses = "openai_responses"
     anthropic = "anthropic"
@@ -292,7 +292,7 @@ class AgentModelBinding(WireModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    protocol: ChatModelProtocol
+    protocol: TextModelProtocol
     model: str
     base_url: Annotated[str, Field(alias="baseUrl")]
     api_version: Annotated[str | None, Field(alias="apiVersion")] = None

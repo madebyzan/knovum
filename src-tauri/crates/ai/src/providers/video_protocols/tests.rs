@@ -10,6 +10,8 @@ fn text_input() -> VideoGenerationInput {
         prompt: "A quiet lake at dawn".to_owned(),
         aspect_ratio: VideoAspectRatio::Widescreen,
         duration_seconds: 5,
+        resolution: None,
+        audio: None,
         task: VideoTaskInput::TextToVideo,
     }
 }
@@ -19,6 +21,35 @@ fn dashscope_builds_payload_and_parses_succeeded_status() {
     let payload = dashscope::build_payload("wan2.6-t2v", &text_input()).expect("payload");
     assert_eq!(payload["model"], "wan2.6-t2v");
     assert_eq!(payload["parameters"]["size"], "1280*720");
+
+    let payload_1080 = dashscope::build_payload(
+        "wan2.6-t2v",
+        &VideoGenerationInput {
+            resolution: Some("1080p".to_owned()),
+            audio: Some(true),
+            ..text_input()
+        },
+    )
+    .expect("1080p payload");
+    assert_eq!(payload_1080["parameters"]["size"], "1920*1080");
+    assert_eq!(payload_1080["parameters"]["resolution"], "1080P");
+    assert_eq!(payload_1080["parameters"]["audio"], true);
+
+    let i2v_payload = dashscope::build_payload(
+        "wan2.6-i2v",
+        &VideoGenerationInput {
+            resolution: Some("480p".to_owned()),
+            task: VideoTaskInput::ImageToVideo {
+                first_frame: MediaReference::DataUri {
+                    uri: "data:image/png;base64,AAAA".to_owned(),
+                },
+            },
+            ..text_input()
+        },
+    )
+    .expect("i2v payload");
+    assert!(i2v_payload["parameters"].get("size").is_none());
+    assert_eq!(i2v_payload["parameters"]["resolution"], "480P");
 
     let parsed = dashscope::parse_status(&json!({
         "output": { "task_status": "SUCCEEDED", "video_url": "https://cdn.example.com/wan.mp4" }
@@ -90,6 +121,8 @@ fn minimax_and_xai_parse_completed_and_failed_statuses() {
         &crate::contracts::ImageGenerationInput {
             prompt: "Minimalist wooden desk".to_owned(),
             aspect_ratio: Some(crate::contracts::ImageAspectRatio::Landscape),
+            resolution: None,
+            quality: None,
             references: vec![],
         },
     );

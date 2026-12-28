@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::contracts::{
-    model_supports, ChatModelTrait, ExecutionCapability, ModelKind, PrivacyTier, ProviderId,
+    model_supports, TextModelTrait, ExecutionCapability, ModelKind, PrivacyTier, ProviderId,
 };
 use knovum_foundation::app_error::AppResult;
 
@@ -35,7 +35,7 @@ pub struct ModelExecutionTarget {
     #[serde(default)]
     pub kind: ModelKind,
     #[serde(default)]
-    pub traits: Vec<ChatModelTrait>,
+    pub traits: Vec<TextModelTrait>,
     #[serde(default)]
     pub privacy_tier: PrivacyTier,
 }

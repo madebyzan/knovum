@@ -1,6 +1,6 @@
 use super::{models_endpoint, parse_models, ProviderModelOption};
 use crate::{
-    contracts::{ChatModelTrait, ModelKind},
+    contracts::{TextModelTrait, ModelKind},
     registry::ListingScheme,
     transport::is_loopback_url,
 };
@@ -95,7 +95,7 @@ fn parses_openai_together_anthropic_gemini_and_ollama_model_payloads() {
         ListingScheme::OpenAiModels,
         br#"{"object":"list","data":[
             {"id":"doubao/doubao-seedance-2-5","displayName":"Doubao Seedance 2.5","kind":"video","traits":["tools"]},
-            {"id":"deepseek/deepseek-flash","displayName":"DeepSeek V4.1 Flash","kind":"chat","traits":["tools","vision","reasoning","unknown"]},
+            {"id":"deepseek/deepseek-flash","displayName":"DeepSeek V4.1 Flash","kind":"text","traits":["tools","vision","reasoning","unknown"]},
             {"id":"future/audio-1","displayName":"Audio 1","kind":"audio"}
         ]}"#,
     )
@@ -106,11 +106,11 @@ fn parses_openai_together_anthropic_gemini_and_ollama_model_payloads() {
             ProviderModelOption {
                 id: "deepseek/deepseek-flash".into(),
                 display_name: Some("DeepSeek V4.1 Flash".into()),
-                kind: Some(ModelKind::Chat),
+                kind: Some(ModelKind::Text),
                 traits: Some(vec![
-                    ChatModelTrait::Tools,
-                    ChatModelTrait::Vision,
-                    ChatModelTrait::Reasoning,
+                    TextModelTrait::Tools,
+                    TextModelTrait::Vision,
+                    TextModelTrait::Reasoning,
                 ]),
             },
             ProviderModelOption {

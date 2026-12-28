@@ -1,11 +1,11 @@
 use serde::{Deserialize, Serialize};
 
-use knovum_ai::contracts::ChatModelProtocol;
+use knovum_ai::contracts::TextModelProtocol;
 
 #[derive(Clone, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct AgentModelBinding {
-    pub(crate) protocol: ChatModelProtocol,
+    pub(crate) protocol: TextModelProtocol,
     pub(crate) model: String,
     pub(crate) base_url: String,
     pub(crate) api_version: Option<String>,

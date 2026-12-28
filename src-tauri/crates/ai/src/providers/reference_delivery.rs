@@ -7,10 +7,12 @@
 //! storage, and a provider that can only fetch a public URL says so instead of
 //! receiving pixels it cannot read.
 
-use base64::{engine::general_purpose::STANDARD, Engine};
 use tokio_util::sync::CancellationToken;
 
-use crate::contracts::{ImageReference, MediaForm, MediaReference, PrivacyTier, VideoTaskInput};
+use crate::{
+    contracts::{ImageReference, MediaForm, MediaReference, PrivacyTier, VideoTaskInput},
+    transport::media_base64,
+};
 use knovum_foundation::app_error::{AppError, AppResult};
 
 /// Inline pixels inflate a request body by about a third, so the total is
@@ -128,7 +130,7 @@ fn inline(references: Vec<ImageReference>) -> AppResult<Vec<MediaReference>> {
     let mut encoded_references = Vec::with_capacity(references.len());
     let mut total_bytes = 0;
     for reference in references {
-        let uri = format!("data:image/png;base64,{}", STANDARD.encode(&reference.png));
+        let uri = media_base64::encode_data_uri("image/png", &reference.png);
         total_bytes += uri.len();
         if total_bytes > MAX_INLINE_TOTAL_BYTES {
             return Err(AppError::invalid(format!(

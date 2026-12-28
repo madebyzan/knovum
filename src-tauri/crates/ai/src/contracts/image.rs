@@ -119,12 +119,73 @@ impl ImageInputMode {
     }
 }
 
+/// Parses an explicit `WxH` or `W*H` resolution token (e.g. `2048x2048`) when provided.
+pub fn parse_explicit_dimensions(resolution: &str) -> Option<(u32, u32)> {
+    let trimmed = resolution.trim();
+    let (w, h) = trimmed
+        .split_once('x')
+        .or_else(|| trimmed.split_once('X'))
+        .or_else(|| trimmed.split_once('*'))?;
+    Some((w.parse::<u32>().ok()?, h.parse::<u32>().ok()?))
+}
+
+/// Canonical 1K base canvas pixel dimensions for each supported image aspect ratio.
+pub const fn base_image_dimensions(aspect_ratio: ImageAspectRatio) -> (u32, u32) {
+    match aspect_ratio {
+        ImageAspectRatio::Square => (1024, 1024),
+        ImageAspectRatio::Landscape => (1536, 1024),
+        ImageAspectRatio::Portrait => (1024, 1536),
+        ImageAspectRatio::Standard => (1344, 1008),
+        ImageAspectRatio::ClassicPortrait => (1008, 1344),
+        ImageAspectRatio::Widescreen => (1536, 864),
+        ImageAspectRatio::Vertical => (864, 1536),
+        ImageAspectRatio::Ultrawide => (1792, 768),
+    }
+}
+
+/// Resolves target image pixel dimensions from an aspect ratio and optional registry resolution
+/// tier (`1K`, `1.5K`, `2K`, `4K`, or explicit `WxH`), clamped to `max_scale` and aligned to 16px.
+pub fn scaled_image_dimensions(
+    aspect_ratio: ImageAspectRatio,
+    resolution: Option<&str>,
+    max_scale: f64,
+) -> (u32, u32) {
+    if let Some(res) = resolution {
+        if let Some(explicit) = parse_explicit_dimensions(res) {
+            return explicit;
+        }
+    }
+    let (w, h) = base_image_dimensions(aspect_ratio);
+    let scale = resolution
+        .map_or(1.0, parse_image_resolution_scale)
+        .min(max_scale);
+    if (scale - 1.0).abs() < 0.01 {
+        return (w, h);
+    }
+    let round16 = |val: f64| ((val / 16.0).round() as u32).saturating_mul(16);
+    (round16(f64::from(w) * scale), round16(f64::from(h) * scale))
+}
+
+/// Parses a registry image resolution tier (`1K`, `1.5K`, `2K`, `4K`) into its linear multiplier.
+pub fn parse_image_resolution_scale(resolution: &str) -> f64 {
+    resolution
+        .trim()
+        .strip_suffix(['K', 'k'])
+        .and_then(|num| num.parse::<f64>().ok())
+        .filter(|scale| *scale > 0.0)
+        .unwrap_or(1.0)
+}
+
 #[derive(Debug, Clone)]
 pub struct ImageGenerationInput {
     pub prompt: String,
     /// The frame the user asked for. `None` when nobody asked one: changing an
     /// attached picture keeps the picture's frame.
     pub aspect_ratio: Option<ImageAspectRatio>,
+    /// Optional target resolution tier declared by the chosen model's registry spec.
+    pub resolution: Option<String>,
+    /// Optional rendering quality tier declared by the chosen model's registry spec.
+    pub quality: Option<String>,
     /// Reference media the model must see, delivered as this adapter declared.
     pub references: Vec<MediaReference>,
 }

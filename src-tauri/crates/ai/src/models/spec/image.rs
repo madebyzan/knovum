@@ -15,6 +15,18 @@ pub struct ImageModelSpec {
     pub aspect_ratios: Vec<ImageAspectRatio>,
     pub max_reference_images: u8,
     pub max_bytes_per_image: u32,
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolutions: Option<Vec<String>>,
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_resolution: Option<String>,
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub qualities: Option<Vec<String>>,
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_quality: Option<String>,
 }
 
 impl ImageModelSpec {
@@ -25,6 +37,10 @@ impl ImageModelSpec {
             aspect_ratios,
             max_reference_images: 0,
             max_bytes_per_image: 0,
+            resolutions: None,
+            default_resolution: None,
+            qualities: None,
+            default_quality: None,
         }
     }
 
@@ -48,6 +64,10 @@ impl ImageModelSpec {
             aspect_ratios,
             max_reference_images,
             max_bytes_per_image,
+            resolutions: None,
+            default_resolution: None,
+            qualities: None,
+            default_quality: None,
         }
     }
 

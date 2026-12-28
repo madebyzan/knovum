@@ -98,10 +98,10 @@ pub async fn analyze_image(
         || request.instruction.to_ascii_lowercase().contains("json");
     if expects_json
         && matches!(
-            crate::registry::chat_protocol(request.target.provider()),
+            crate::registry::text_protocol(request.target.provider()),
             Some(
-                crate::contracts::ChatModelProtocol::OpenAiChat
-                    | crate::contracts::ChatModelProtocol::OpenAiResponses
+                crate::contracts::TextModelProtocol::OpenAiChat
+                    | crate::contracts::TextModelProtocol::OpenAiResponses
             )
         )
     {

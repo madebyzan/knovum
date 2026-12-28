@@ -3,8 +3,8 @@ use tokio_util::sync::CancellationToken;
 use crate::{
     contracts::ModelExecutionTarget,
     contracts::{
-        GeneratedVideo, ImageReference, VideoAspectRatio, VideoGenerationInput, VideoInputMode,
-        VideoTaskInput,
+        GeneratedVideo, ImageReference, VideoAspectRatio, VideoAudioMode, VideoGenerationInput,
+        VideoInputMode, VideoTaskInput,
     },
     models::spec::{self, VideoModelSpec},
     providers::{reference_delivery, resolve_video_capability},
@@ -18,6 +18,8 @@ pub struct VideoGenerationRequest {
     pub prompt: String,
     pub aspect_ratio: VideoAspectRatio,
     pub duration_seconds: u16,
+    pub resolution: Option<String>,
+    pub audio: Option<bool>,
     /// What the person asked the model to generate from, with the frames still
     /// as rendered pixels.
     pub task: VideoTaskInput<ImageReference>,
@@ -41,7 +43,7 @@ pub async fn generate(
             AppError::capability_not_supported(request.target.provider(), "video generation")
         })?;
     let spec = model_spec(&request.target)?;
-    validate(&request, &spec)?;
+    let (resolution, audio) = validate(&request, &spec)?;
 
     let task = reference_delivery::deliver_task(
         request.task,
@@ -55,6 +57,8 @@ pub async fn generate(
         prompt: request.prompt,
         aspect_ratio: request.aspect_ratio,
         duration_seconds: request.duration_seconds,
+        resolution,
+        audio,
         task,
     };
 
@@ -66,7 +70,10 @@ pub async fn generate(
 /// The request must be one the configured model can answer: the mode is one the
 /// model has, the length and frame are inside what it publishes, and every frame
 /// is inside its own budget. Nothing is resized or dropped on the way out.
-fn validate(request: &VideoGenerationRequest, spec: &VideoModelSpec) -> AppResult<VideoInputMode> {
+fn validate(
+    request: &VideoGenerationRequest,
+    spec: &VideoModelSpec,
+) -> AppResult<(Option<String>, Option<bool>)> {
     if request.prompt.trim().is_empty() {
         return Err(AppError::new(
             knovum_foundation::app_error::AppErrorCode::InvalidRequest,
@@ -97,6 +104,30 @@ fn validate(request: &VideoGenerationRequest, spec: &VideoModelSpec) -> AppResul
             request.aspect_ratio.as_str()
         )));
     }
+    let resolution = super::resolve_declared_tier(
+        model,
+        "resolution",
+        spec.resolutions.as_deref(),
+        spec.default_resolution.as_deref(),
+        request.resolution.as_deref(),
+    )?;
+    let audio = match (spec.audio_mode, request.audio) {
+        (Some(VideoAudioMode::Optional), chosen) => {
+            Some(chosen.unwrap_or(spec.default_audio.unwrap_or(true)))
+        }
+        (Some(VideoAudioMode::Always), Some(false)) => {
+            return Err(AppError::invalid(format!(
+                "{model} always generates videos with audio"
+            )));
+        }
+        (Some(VideoAudioMode::Always), _) => Some(true),
+        (Some(VideoAudioMode::None), Some(true)) => {
+            return Err(AppError::invalid(format!(
+                "{model} does not support audio generation"
+            )));
+        }
+        (Some(VideoAudioMode::None), _) | (None, _) => None,
+    };
     let frames = request.task.media();
     let budget = spec.reference_budget(mode);
     let counted = match mode {
@@ -117,7 +148,7 @@ fn validate(request: &VideoGenerationRequest, spec: &VideoModelSpec) -> AppResul
             oversized.png.len(),
             spec.max_bytes_per_image,
         ))),
-        None => Ok(mode),
+        None => Ok((resolution, audio)),
     }
 }
 

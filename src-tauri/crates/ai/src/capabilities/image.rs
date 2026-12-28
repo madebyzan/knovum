@@ -18,6 +18,8 @@ pub struct ImageGenerationRequest {
     /// The frame the user asked for. A request built from pixels asks for none:
     /// the attached picture decides the frame.
     pub aspect_ratio: Option<ImageAspectRatio>,
+    pub resolution: Option<String>,
+    pub quality: Option<String>,
     /// Pixels the model must see, already rendered by the caller.
     pub references: Vec<ImageReference>,
 }
@@ -48,7 +50,7 @@ pub async fn generate(
     let spec = model_spec(&request.target)?.image.ok_or_else(|| {
         AppError::capability_not_supported(request.target.model(), "image generation")
     })?;
-    validate(&request, &spec)?;
+    let (resolution, quality) = validate(&request, &spec)?;
 
     let references = reference_delivery::deliver(
         request.references,
@@ -61,6 +63,8 @@ pub async fn generate(
     let req = ImageGenerationInput {
         prompt: request.prompt,
         aspect_ratio: request.aspect_ratio,
+        resolution,
+        quality,
         references,
     };
     // The token lets an adapter abort uploads and polling; the select guarantees
@@ -74,7 +78,10 @@ pub async fn generate(
 /// The request must be one the configured model can answer: the mode it asks for
 /// is a mode the model has, the frame is one the model honours, and every
 /// picture is inside the model's own budget.
-fn validate(request: &ImageGenerationRequest, spec: &ImageModelSpec) -> AppResult<ImageInputMode> {
+fn validate(
+    request: &ImageGenerationRequest,
+    spec: &ImageModelSpec,
+) -> AppResult<(Option<String>, Option<String>)> {
     if request.prompt.trim().is_empty() {
         return Err(AppError::new(
             knovum_foundation::app_error::AppErrorCode::InvalidRequest,
@@ -102,6 +109,20 @@ fn validate(request: &ImageGenerationRequest, spec: &ImageModelSpec) -> AppResul
         }
         _ => {}
     }
+    let resolution = super::resolve_declared_tier(
+        model,
+        "resolution",
+        spec.resolutions.as_deref(),
+        spec.default_resolution.as_deref(),
+        request.resolution.as_deref(),
+    )?;
+    let quality = super::resolve_declared_tier(
+        model,
+        "quality",
+        spec.qualities.as_deref(),
+        spec.default_quality.as_deref(),
+        request.quality.as_deref(),
+    )?;
     if request.references.len() > usize::from(spec.max_reference_images) {
         return Err(AppError::invalid(format!(
             "{model} accepts at most {} reference images",
@@ -119,6 +140,6 @@ fn validate(request: &ImageGenerationRequest, spec: &ImageModelSpec) -> AppResul
             oversized.png.len(),
             spec.max_bytes_per_image,
         ))),
-        None => Ok(mode),
+        None => Ok((resolution, quality)),
     }
 }

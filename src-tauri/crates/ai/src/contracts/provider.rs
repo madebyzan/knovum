@@ -148,18 +148,18 @@ impl fmt::Display for ProviderId {
 #[serde(rename_all = "snake_case")]
 pub enum ModelKind {
     #[default]
-    Chat,
+    Text,
     Image,
     Video,
 }
 
-/// Orthogonal capability traits applicable exclusively to `chat` models.
+/// Orthogonal capability traits applicable exclusively to `text` models.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS, schemars::JsonSchema,
 )]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "snake_case")]
-pub enum ChatModelTrait {
+pub enum TextModelTrait {
     Vision,
     Tools,
     Reasoning,
@@ -186,16 +186,16 @@ pub enum ExecutionCapability {
 /// Evaluates whether a model of `kind` with `traits` satisfies a task `capability` requirement.
 pub fn model_supports(
     kind: ModelKind,
-    traits: &[ChatModelTrait],
+    traits: &[TextModelTrait],
     capability: ExecutionCapability,
 ) -> bool {
     match capability {
-        ExecutionCapability::TextGeneration => kind == ModelKind::Chat,
+        ExecutionCapability::TextGeneration => kind == ModelKind::Text,
         ExecutionCapability::ToolCalling => {
-            kind == ModelKind::Chat && traits.contains(&ChatModelTrait::Tools)
+            kind == ModelKind::Text && traits.contains(&TextModelTrait::Tools)
         }
         ExecutionCapability::VisionUnderstanding => {
-            kind == ModelKind::Chat && traits.contains(&ChatModelTrait::Vision)
+            kind == ModelKind::Text && traits.contains(&TextModelTrait::Vision)
         }
         ExecutionCapability::ImageGeneration => kind == ModelKind::Image,
         ExecutionCapability::VideoGeneration => kind == ModelKind::Video,
@@ -203,14 +203,14 @@ pub fn model_supports(
 }
 
 /// Projects a model's `kind` and `traits` to its derived execution capabilities.
-pub fn model_capabilities(kind: ModelKind, traits: &[ChatModelTrait]) -> Vec<ExecutionCapability> {
+pub fn model_capabilities(kind: ModelKind, traits: &[TextModelTrait]) -> Vec<ExecutionCapability> {
     match kind {
-        ModelKind::Chat => {
+        ModelKind::Text => {
             let mut caps = vec![ExecutionCapability::TextGeneration];
-            if traits.contains(&ChatModelTrait::Tools) {
+            if traits.contains(&TextModelTrait::Tools) {
                 caps.push(ExecutionCapability::ToolCalling);
             }
-            if traits.contains(&ChatModelTrait::Vision) {
+            if traits.contains(&TextModelTrait::Vision) {
                 caps.push(ExecutionCapability::VisionUnderstanding);
             }
             caps
@@ -284,13 +284,13 @@ pub enum PrivacyTier {
     LocalOnly,
 }
 
-/// The five canonical chat wire protocols supported across Rust and Python `agent_runtime`.
+/// The five canonical text wire protocols supported across Rust and Python `agent_runtime`.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS,
 )]
 #[ts(export_to = "ai/")]
 #[serde(rename_all = "snake_case")]
-pub enum ChatModelProtocol {
+pub enum TextModelProtocol {
     #[serde(rename = "openai_chat")]
     OpenAiChat,
     #[serde(rename = "openai_responses")]

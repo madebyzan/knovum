@@ -19,6 +19,8 @@ pub(super) async fn execute(
             prompt: instruction(operation)?,
             // Changing a picture keeps the picture's frame.
             aspect_ratio: None,
+            resolution: None,
+            quality: None,
             references: vec![ImageReference {
                 png: source.bytes.clone(),
             }],

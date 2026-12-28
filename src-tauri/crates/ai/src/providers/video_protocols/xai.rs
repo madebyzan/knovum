@@ -96,12 +96,17 @@ impl VideoGenerationCapability for XaiVideoAdapter {
 }
 
 pub(super) fn build_payload(model: &str, req: &VideoGenerationInput) -> AppResult<Value> {
+    let resolution = req
+        .resolution
+        .as_deref()
+        .map(str::to_ascii_lowercase)
+        .unwrap_or_else(|| "720p".to_owned());
     let mut body = json!({
         "model": model,
         "prompt": req.prompt,
         "duration": req.duration_seconds,
         "aspect_ratio": req.aspect_ratio.as_str(),
-        "resolution": "720p",
+        "resolution": resolution,
     });
     match &req.task {
         VideoTaskInput::TextToVideo => {}

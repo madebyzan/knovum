@@ -9,7 +9,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::{
     contracts::{GeneratedImage, ImageGenerationCapability, ImageGenerationInput, MediaForm},
-    transport::{http_client, response, SecurityContext},
+    transport::{http_client, media_base64, media_url, response, SecurityContext},
 };
 use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 
@@ -82,7 +82,10 @@ impl ImageGenerationCapability for OpenAiChatImageAdapter {
                     "AI chat image provider returned no image",
                 )
             })?;
-            let bytes = decode_or_download_image(&location).await?;
+            let bytes = match media_base64::extract_data_uri_base64(&location) {
+                Some(encoded) => media_base64::decode_image(encoded)?,
+                None => media_url::download_image(&location).await?,
+            };
 
             Ok(GeneratedImage {
                 bytes,
@@ -113,8 +116,15 @@ pub(crate) fn chat_image_payload(model: &str, req: &ImageGenerationInput) -> Val
         "modalities": ["image", "text"],
         "messages": [{ "role": "user", "content": content }],
     });
+    let mut image_config = serde_json::Map::new();
     if let Some(ratio) = req.aspect_ratio {
-        payload["image_config"] = json!({ "aspect_ratio": ratio.as_str() });
+        image_config.insert("aspect_ratio".to_owned(), json!(ratio.as_str()));
+    }
+    if let Some(resolution) = req.resolution.as_deref() {
+        image_config.insert("image_size".to_owned(), json!(resolution));
+    }
+    if !image_config.is_empty() {
+        payload["image_config"] = Value::Object(image_config);
     }
     payload
 }
@@ -127,11 +137,4 @@ fn extract_image_location(parsed: ChatImageResponse) -> Option<String> {
         .flat_map(|message| message.images)
         .filter_map(|part| part.image_url.map(|item| item.url))
         .find(|url| !url.trim().is_empty())
-}
-
-async fn decode_or_download_image(location: &str) -> AppResult<Vec<u8>> {
-    if let Some((_, encoded)) = location.split_once(";base64,") {
-        return response::decode_image(encoded);
-    }
-    response::download_image(location).await
 }

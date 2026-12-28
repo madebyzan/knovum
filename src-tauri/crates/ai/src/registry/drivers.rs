@@ -5,7 +5,7 @@
 use genai::adapter::AdapterKind;
 use serde::Deserialize;
 
-use crate::contracts::ChatModelProtocol;
+use crate::contracts::TextModelProtocol;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum AuthScheme {
@@ -49,40 +49,40 @@ pub enum VideoProtocol {
     XaiVideos,
 }
 
-pub fn adapter_for_protocol(protocol: Option<ChatModelProtocol>) -> Option<AdapterKind> {
+pub fn adapter_for_protocol(protocol: Option<TextModelProtocol>) -> Option<AdapterKind> {
     match protocol? {
-        ChatModelProtocol::OpenAiChat => Some(AdapterKind::OpenAI),
-        ChatModelProtocol::OpenAiResponses => Some(AdapterKind::OpenAIResp),
-        ChatModelProtocol::Anthropic => Some(AdapterKind::Anthropic),
-        ChatModelProtocol::Gemini => Some(AdapterKind::Gemini),
-        ChatModelProtocol::Ollama => Some(AdapterKind::Ollama),
+        TextModelProtocol::OpenAiChat => Some(AdapterKind::OpenAI),
+        TextModelProtocol::OpenAiResponses => Some(AdapterKind::OpenAIResp),
+        TextModelProtocol::Anthropic => Some(AdapterKind::Anthropic),
+        TextModelProtocol::Gemini => Some(AdapterKind::Gemini),
+        TextModelProtocol::Ollama => Some(AdapterKind::Ollama),
     }
 }
 
-pub fn auth_for_protocol(protocol: Option<ChatModelProtocol>, is_local: bool) -> AuthScheme {
+pub fn auth_for_protocol(protocol: Option<TextModelProtocol>, is_local: bool) -> AuthScheme {
     if is_local {
         return AuthScheme::None;
     }
     match protocol {
-        Some(ChatModelProtocol::Anthropic) => AuthScheme::AnthropicApiKey,
-        Some(ChatModelProtocol::Gemini) => AuthScheme::GeminiApiKey,
-        Some(ChatModelProtocol::Ollama) => AuthScheme::None,
+        Some(TextModelProtocol::Anthropic) => AuthScheme::AnthropicApiKey,
+        Some(TextModelProtocol::Gemini) => AuthScheme::GeminiApiKey,
+        Some(TextModelProtocol::Ollama) => AuthScheme::None,
         _ => AuthScheme::Bearer,
     }
 }
 
 pub fn listing_for_protocol(
-    protocol: Option<ChatModelProtocol>,
+    protocol: Option<TextModelProtocol>,
     supports_model_listing: bool,
 ) -> ListingScheme {
     if !supports_model_listing {
         return ListingScheme::Unsupported;
     }
     match protocol {
-        Some(ChatModelProtocol::Anthropic) => ListingScheme::AnthropicModels,
-        Some(ChatModelProtocol::Gemini) => ListingScheme::GeminiModels,
-        Some(ChatModelProtocol::Ollama) => ListingScheme::OllamaTags,
-        Some(ChatModelProtocol::OpenAiChat | ChatModelProtocol::OpenAiResponses) => {
+        Some(TextModelProtocol::Anthropic) => ListingScheme::AnthropicModels,
+        Some(TextModelProtocol::Gemini) => ListingScheme::GeminiModels,
+        Some(TextModelProtocol::Ollama) => ListingScheme::OllamaTags,
+        Some(TextModelProtocol::OpenAiChat | TextModelProtocol::OpenAiResponses) => {
             ListingScheme::OpenAiModels
         }
         None => ListingScheme::Unsupported,

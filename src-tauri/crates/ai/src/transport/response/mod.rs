@@ -56,15 +56,13 @@ pub fn provider_failure(error: impl std::fmt::Display) -> AppError {
         error.to_string(),
     )
 }
-fn limit_error() -> AppError {
+
+pub(super) fn limit_error() -> AppError {
     AppError::new(
         knovum_foundation::app_error::AppErrorCode::InvalidResponse,
         "Provider response exceeded its resource limit",
     )
 }
-
-#[cfg(test)]
-mod tests;
 
 pub async fn read_text(response: reqwest::Response) -> AppResult<String> {
     let bytes = read_bytes(response, MAX_CONTROL_JSON_BYTES).await?;
@@ -76,46 +74,5 @@ pub async fn read_text(response: reqwest::Response) -> AppResult<String> {
     })
 }
 
-pub fn decode_image(encoded: &str) -> AppResult<Vec<u8>> {
-    decode_base64(encoded, MAX_IMAGE_BYTES)
-}
-
-pub fn decode_base64(encoded: &str, limit: usize) -> AppResult<Vec<u8>> {
-    use base64::Engine;
-    if encoded.len() > limit.div_ceil(3).saturating_mul(4) {
-        return Err(limit_error());
-    }
-    let bytes = base64::engine::general_purpose::STANDARD
-        .decode(encoded)
-        .map_err(|error| {
-            AppError::new(
-                knovum_foundation::app_error::AppErrorCode::InvalidResponse,
-                error.to_string(),
-            )
-        })?;
-    if bytes.len() > limit {
-        return Err(limit_error());
-    }
-    Ok(bytes)
-}
-
-pub async fn download_image(url: &str) -> AppResult<Vec<u8>> {
-    let url = reqwest::Url::parse(url).map_err(|error| {
-        AppError::new(
-            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
-            error.to_string(),
-        )
-    })?;
-    let response = knovum_outbound_http::public_network::resource_response(
-        url,
-        reqwest::header::HeaderMap::new(),
-    )
-    .await
-    .map_err(|error| {
-        AppError::new(
-            knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
-            error,
-        )
-    })?;
-    read_bytes(response, MAX_IMAGE_BYTES).await
-}
+#[cfg(test)]
+mod tests;

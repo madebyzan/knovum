@@ -135,11 +135,34 @@ impl<M> VideoTaskInput<M> {
     }
 }
 
+/// How a video model handles synchronized audio generation.
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    schemars::JsonSchema,
+    ts_rs::TS,
+)]
+#[ts(export_to = "ai/")]
+#[serde(rename_all = "snake_case")]
+pub enum VideoAudioMode {
+    None,
+    Always,
+    Optional,
+}
+
 #[derive(Debug, Clone)]
 pub struct VideoGenerationInput {
     pub prompt: String,
     pub aspect_ratio: VideoAspectRatio,
     pub duration_seconds: u16,
+    pub resolution: Option<String>,
+    pub audio: Option<bool>,
     pub task: VideoTaskInput<MediaReference>,
 }
 

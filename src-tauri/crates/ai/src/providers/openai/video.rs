@@ -15,12 +15,12 @@ use crate::{
         VideoGenerationInput, VideoGenerationStageCallback, VideoGenerationStatus,
         VideoGenerationSubmission, VideoTaskInput,
     },
-    transport::{http_client, response, validate_endpoint, SecurityContext},
+    transport::{http_client, media_base64, response, validate_endpoint, SecurityContext},
 };
 use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 use knovum_outbound_http::public_network::same_origin;
 
-use super::openai_endpoint;
+use super::{openai_endpoint, OpenAiGatewayMode};
 
 const MAX_VIDEO_ID_BYTES: usize = 512;
 
@@ -52,10 +52,11 @@ impl VideoGenerationCapability for OpenAiVideoAdapter {
         Box::pin(async move {
             let api_key = ctx.require_api_key()?;
             let endpoint = openai_endpoint(&ctx.endpoint);
+            let mode = OpenAiGatewayMode::for_provider(&ctx.provider);
             let url = format!("{endpoint}/videos");
             let reply = match &req.task {
                 VideoTaskInput::TextToVideo => {
-                    let body = submission_payload(&ctx.model, req);
+                    let body = submission_payload(mode, &ctx.model, req);
                     http_client()
                         .post(url)
                         .bearer_auth(api_key)
@@ -64,22 +65,8 @@ impl VideoGenerationCapability for OpenAiVideoAdapter {
                         .await
                 }
                 VideoTaskInput::ImageToVideo { first_frame } => {
-                    let payload = first_frame.base64_payload().ok_or_else(|| {
-                        AppError::invalid("OpenAI video input_reference requires inline base64 PNG")
-                    })?;
-                    let png_bytes = response::decode_image(payload)?;
-                    let form = Form::new()
-                        .text("model", ctx.model.clone())
-                        .text("prompt", req.prompt.clone())
-                        .text("seconds", req.duration_seconds.to_string())
-                        .text("size", video_size(req.aspect_ratio).to_owned())
-                        .part(
-                            "input_reference",
-                            Part::bytes(png_bytes)
-                                .file_name("first-frame.png")
-                                .mime_str("image/png")
-                                .map_err(|error| AppError::invalid(error.to_string()))?,
-                        );
+                    let form = build_multipart_form(mode, &ctx.model, req)?
+                        .part("input_reference", png_part(first_frame, "first-frame.png")?);
                     http_client()
                         .post(url)
                         .bearer_auth(api_key)
@@ -87,11 +74,46 @@ impl VideoGenerationCapability for OpenAiVideoAdapter {
                         .send()
                         .await
                 }
-                VideoTaskInput::FirstLastFrame { .. } | VideoTaskInput::ReferenceImages { .. } => {
-                    return Err(AppError::capability_not_supported(
-                        &ctx.model,
-                        req.task.mode().label(),
-                    ));
+                VideoTaskInput::FirstLastFrame {
+                    first_frame,
+                    last_frame,
+                } => {
+                    if mode == OpenAiGatewayMode::Direct {
+                        return Err(AppError::capability_not_supported(
+                            &ctx.model,
+                            req.task.mode().label(),
+                        ));
+                    }
+                    let form = build_multipart_form(mode, &ctx.model, req)?
+                        .part("input_reference", png_part(first_frame, "first-frame.png")?)
+                        .part("last_frame", png_part(last_frame, "last-frame.png")?);
+                    http_client()
+                        .post(url)
+                        .bearer_auth(api_key)
+                        .multipart(form)
+                        .send()
+                        .await
+                }
+                VideoTaskInput::ReferenceImages { images } => {
+                    if mode == OpenAiGatewayMode::Direct {
+                        return Err(AppError::capability_not_supported(
+                            &ctx.model,
+                            req.task.mode().label(),
+                        ));
+                    }
+                    let mut form = build_multipart_form(mode, &ctx.model, req)?;
+                    for (idx, image) in images.iter().enumerate() {
+                        form = form.part(
+                            "reference_images",
+                            png_part(image, &format!("reference-{idx}.png"))?,
+                        );
+                    }
+                    http_client()
+                        .post(url)
+                        .bearer_auth(api_key)
+                        .multipart(form)
+                        .send()
+                        .await
                 }
             }
             .map_err(response::provider_error)?;
@@ -179,22 +201,86 @@ impl VideoGenerationCapability for OpenAiVideoAdapter {
     }
 }
 
-pub(crate) fn submission_payload(model: &str, req: &VideoGenerationInput) -> Value {
-    json!({
+fn build_multipart_form(
+    mode: OpenAiGatewayMode,
+    model: &str,
+    req: &VideoGenerationInput,
+) -> AppResult<Form> {
+    let size = match mode {
+        OpenAiGatewayMode::Managed => video_size(req.aspect_ratio, None),
+        OpenAiGatewayMode::Direct => video_size(req.aspect_ratio, req.resolution.as_deref()),
+    };
+    let mut form = Form::new()
+        .text("model", model.to_owned())
+        .text("prompt", req.prompt.clone())
+        .text("seconds", req.duration_seconds.to_string())
+        .text("size", size.to_owned());
+    if mode == OpenAiGatewayMode::Managed {
+        if let Some(resolution) = req.resolution.as_deref() {
+            form = form.text("resolution", resolution.to_owned());
+        }
+        if let Some(audio) = req.audio {
+            form = form.text("audio", audio.to_string());
+        }
+    }
+    Ok(form)
+}
+
+fn png_part(reference: &crate::contracts::MediaReference, file_name: &str) -> AppResult<Part> {
+    let payload = reference.base64_payload().ok_or_else(|| {
+        AppError::invalid("OpenAI video frame reference requires inline base64 PNG")
+    })?;
+    let png_bytes = media_base64::decode_image(payload)?;
+    Part::bytes(png_bytes)
+        .file_name(file_name.to_owned())
+        .mime_str("image/png")
+        .map_err(|error| AppError::invalid(error.to_string()))
+}
+
+pub(crate) fn submission_payload(
+    mode: OpenAiGatewayMode,
+    model: &str,
+    req: &VideoGenerationInput,
+) -> Value {
+    let size = match mode {
+        OpenAiGatewayMode::Managed => video_size(req.aspect_ratio, None),
+        OpenAiGatewayMode::Direct => video_size(req.aspect_ratio, req.resolution.as_deref()),
+    };
+    let mut payload = json!({
         "model": model,
         "prompt": req.prompt,
         "seconds": req.duration_seconds.to_string(),
-        "size": video_size(req.aspect_ratio),
-    })
+        "size": size,
+    });
+    if mode == OpenAiGatewayMode::Managed {
+        if let Some(resolution) = req.resolution.as_deref() {
+            payload["resolution"] = json!(resolution);
+        }
+        if let Some(audio) = req.audio {
+            payload["audio"] = json!(audio);
+        }
+    }
+    payload
 }
 
-pub(crate) fn video_size(aspect_ratio: VideoAspectRatio) -> &'static str {
-    match aspect_ratio {
-        VideoAspectRatio::Widescreen => "1280x720",
-        VideoAspectRatio::Vertical => "720x1280",
-        VideoAspectRatio::Square => "1024x1024",
-        VideoAspectRatio::Standard => "1024x768",
-        VideoAspectRatio::ClassicPortrait => "768x1024",
+pub(crate) fn video_size(aspect_ratio: VideoAspectRatio, resolution: Option<&str>) -> &'static str {
+    let tier = resolution.unwrap_or("720p").trim().to_ascii_lowercase();
+    match (tier.as_str(), aspect_ratio) {
+        ("1080p", VideoAspectRatio::Widescreen) => "1792x1024",
+        ("1080p", VideoAspectRatio::Vertical) => "1024x1792",
+        ("1080p", VideoAspectRatio::Square) => "1024x1024",
+        ("1080p", VideoAspectRatio::Standard) => "1440x1080",
+        ("1080p", VideoAspectRatio::ClassicPortrait) => "1080x1440",
+        ("480p", VideoAspectRatio::Widescreen) => "854x480",
+        ("480p", VideoAspectRatio::Vertical) => "480x854",
+        ("480p", VideoAspectRatio::Square) => "640x640",
+        ("480p", VideoAspectRatio::Standard) => "640x480",
+        ("480p", VideoAspectRatio::ClassicPortrait) => "480x640",
+        (_, VideoAspectRatio::Widescreen) => "1280x720",
+        (_, VideoAspectRatio::Vertical) => "720x1280",
+        (_, VideoAspectRatio::Square) => "1024x1024",
+        (_, VideoAspectRatio::Standard) => "1024x768",
+        (_, VideoAspectRatio::ClassicPortrait) => "768x1024",
     }
 }
 

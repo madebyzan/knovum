@@ -1,6 +1,6 @@
 use super::{validate_endpoint, validate_provider_endpoint};
 use crate::{
-    contracts::{ChatModelProtocol, ModelKind},
+    contracts::{TextModelProtocol, ModelKind},
     registry::{apply_snapshot_providers, SnapshotProviderSpec},
 };
 
@@ -29,10 +29,10 @@ fn managed_provider_endpoint_enforces_verified_origin() {
         display_name: "Knovum Cloud".to_owned(),
         logo_url: None,
         logo_monochrome: false,
-        chat_protocol: Some(ChatModelProtocol::OpenAiChat),
+        text_protocol: Some(TextModelProtocol::OpenAiChat),
         image_protocol: None,
         video_protocol: None,
-        supported_model_kinds: vec![ModelKind::Chat],
+        supported_model_kinds: vec![ModelKind::Text],
         default_base_url: "https://api.knovum.app/v1/ai".to_owned(),
         endpoint_presets: Vec::new(),
         supports_model_listing: true,

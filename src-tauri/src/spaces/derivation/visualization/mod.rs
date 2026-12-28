@@ -29,6 +29,10 @@ pub struct GenerateVisualizationRequest {
     inputs: Vec<SourceInput>,
     intent: String,
     aspect_ratio: ImageAspectRatio,
+    #[serde(default)]
+    resolution: Option<String>,
+    #[serde(default)]
+    quality: Option<String>,
     target: TaskTargetSelection,
 }
 
@@ -101,6 +105,8 @@ async fn execute(
                 target,
                 prompt,
                 aspect_ratio: Some(request.aspect_ratio),
+                resolution: request.resolution.clone(),
+                quality: request.quality.clone(),
                 references,
             },
             cancellation,

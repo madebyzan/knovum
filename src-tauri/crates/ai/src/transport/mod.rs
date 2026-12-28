@@ -1,4 +1,6 @@
 mod client;
+pub mod media_base64;
+pub mod media_url;
 pub mod response;
 mod security;
 

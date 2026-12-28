@@ -9,7 +9,7 @@ from langchain_core.language_models import BaseChatModel
 from pydantic import SecretStr
 
 from knovum_agent_runtime.budget import ModelBudget
-from knovum_agent_runtime.contracts.generated.models import AgentModelBinding, AgentModelPurpose, ChatModelProtocol
+from knovum_agent_runtime.contracts.generated.models import AgentModelBinding, AgentModelPurpose, TextModelProtocol
 
 DEFAULT_CLOUD_TIMEOUT_SECONDS = 300
 DEFAULT_LOCAL_TIMEOUT_SECONDS = 600
@@ -37,11 +37,11 @@ async def close_shared_http_clients() -> None:
             await client.aclose()
 
 
-def request_timeout_seconds(protocol: ChatModelProtocol, configured: int | None = None) -> int:
+def request_timeout_seconds(protocol: TextModelProtocol, configured: int | None = None) -> int:
     """Per-request timeout generous enough for reasoning models and local CPU/GPU Ollama."""
     if configured is not None:
         return max(MIN_TIMEOUT_SECONDS, min(MAX_TIMEOUT_SECONDS, configured))
-    return DEFAULT_LOCAL_TIMEOUT_SECONDS if protocol == ChatModelProtocol.ollama else DEFAULT_CLOUD_TIMEOUT_SECONDS
+    return DEFAULT_LOCAL_TIMEOUT_SECONDS if protocol == TextModelProtocol.ollama else DEFAULT_CLOUD_TIMEOUT_SECONDS
 
 
 class _BearerAuth(httpx.Auth):
@@ -61,19 +61,19 @@ class _BearerAuth(httpx.Auth):
 # Each client's own name for the per-request output limit. It is set only when the limit is
 # published: an explicit `None` would override a client's default (Anthropic requires one).
 OUTPUT_LIMIT_PARAMETER = {
-    ChatModelProtocol.openai_chat: "max_completion_tokens",
-    ChatModelProtocol.openai_responses: "max_completion_tokens",
-    ChatModelProtocol.anthropic: "max_tokens",
-    ChatModelProtocol.gemini: "max_tokens",
-    ChatModelProtocol.ollama: "num_predict",
+    TextModelProtocol.openai_chat: "max_completion_tokens",
+    TextModelProtocol.openai_responses: "max_completion_tokens",
+    TextModelProtocol.anthropic: "max_tokens",
+    TextModelProtocol.gemini: "max_tokens",
+    TextModelProtocol.ollama: "num_predict",
 }
 
 MODEL_PROVIDERS = {
-    ChatModelProtocol.openai_chat: "openai",
-    ChatModelProtocol.openai_responses: "openai",
-    ChatModelProtocol.anthropic: "anthropic",
-    ChatModelProtocol.gemini: "google_genai",
-    ChatModelProtocol.ollama: "ollama",
+    TextModelProtocol.openai_chat: "openai",
+    TextModelProtocol.openai_responses: "openai",
+    TextModelProtocol.anthropic: "anthropic",
+    TextModelProtocol.gemini: "google_genai",
+    TextModelProtocol.ollama: "ollama",
 }
 
 
@@ -105,7 +105,7 @@ def create_model(binding: AgentModelBinding, purpose: AgentModelPurpose) -> Base
     }
     if binding.max_output_tokens is not None:
         parameters[OUTPUT_LIMIT_PARAMETER[binding.protocol]] = binding.max_output_tokens
-    if binding.protocol == ChatModelProtocol.ollama:
+    if binding.protocol == TextModelProtocol.ollama:
         client_kwargs: dict[str, Any] = {"timeout": timeout_seconds}
         if binding.api_key:
             client_kwargs["auth"] = _BearerAuth(SecretStr(binding.api_key))
@@ -113,7 +113,7 @@ def create_model(binding: AgentModelBinding, purpose: AgentModelPurpose) -> Base
     else:
         parameters["api_key"] = SecretStr(binding.api_key) if binding.api_key is not None else None
         parameters["timeout"] = timeout_seconds
-        if binding.protocol == ChatModelProtocol.gemini:
+        if binding.protocol == TextModelProtocol.gemini:
             parameters["api_version"] = binding.api_version
             # Google counts the initial request in attempts; zero enables defaults.
             parameters["max_retries"] = 1
@@ -121,8 +121,8 @@ def create_model(binding: AgentModelBinding, purpose: AgentModelPurpose) -> Base
         else:
             parameters["http_async_client"] = _shared_http_client(timeout_seconds)
             parameters["max_retries"] = 0
-            if binding.protocol in (ChatModelProtocol.openai_chat, ChatModelProtocol.openai_responses):
-                responses = binding.protocol == ChatModelProtocol.openai_responses
+            if binding.protocol in (TextModelProtocol.openai_chat, TextModelProtocol.openai_responses):
+                responses = binding.protocol == TextModelProtocol.openai_responses
                 parameters["stream_usage"] = True
                 parameters["use_responses_api"] = responses
                 parameters["use_previous_response_id"] = False

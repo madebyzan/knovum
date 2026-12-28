@@ -1,18 +1,18 @@
 use crate::agent_runtime::protocol::models::AgentModelBinding;
-use knovum_ai::{contracts::ChatModelProtocol, contracts::ModelExecutionTarget};
+use knovum_ai::{contracts::TextModelProtocol, contracts::ModelExecutionTarget};
 
 pub(in crate::spaces::conversations) async fn resolve(
     target: &ModelExecutionTarget,
     profile: &knovum_ai::models::profile::ModelProfile,
 ) -> Result<AgentModelBinding, String> {
-    let protocol = knovum_ai::registry::chat_protocol(target.provider())
+    let protocol = knovum_ai::registry::text_protocol(target.provider())
         .ok_or("builtin-agent-provider-unsupported")?;
     let security = knovum_ai::transport::SecurityContext::from_target(target)
         .await
         .map_err(|error| error.to_string())?;
     let mut base_url = security.endpoint;
     let mut api_version = None;
-    if matches!(protocol, ChatModelProtocol::Gemini) {
+    if matches!(protocol, TextModelProtocol::Gemini) {
         let mut url =
             reqwest::Url::parse(&base_url).map_err(|_| "builtin-agent-endpoint-invalid")?;
         let version = url.path().trim_matches('/');

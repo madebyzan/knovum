@@ -5,7 +5,7 @@ from typing import Any
 
 import httpx
 
-from knovum_agent_runtime.contracts.generated.models import AgentModelBinding, AgentModelPurpose, ChatModelProtocol
+from knovum_agent_runtime.contracts.generated.models import AgentModelBinding, AgentModelPurpose, TextModelProtocol
 from knovum_agent_runtime.model_binding import (
     DEFAULT_CLOUD_TIMEOUT_SECONDS,
     DEFAULT_LOCAL_TIMEOUT_SECONDS,
@@ -29,7 +29,7 @@ def binding(protocol: str, model: str, **limits: int) -> AgentModelBinding:
 
 
 def test_every_protocol_names_its_output_limit() -> None:
-    assert set(OUTPUT_LIMIT_PARAMETER) == set(ChatModelProtocol)
+    assert set(OUTPUT_LIMIT_PARAMETER) == set(TextModelProtocol)
 
 
 def test_published_limits_are_the_model_profile_as_advertised() -> None:
@@ -52,15 +52,15 @@ def test_unknown_limits_leave_each_client_its_own_profile_and_default() -> None:
 
 
 def test_request_timeout_supports_reasoning_models_local_ollama_and_binding_override() -> None:
-    assert request_timeout_seconds(ChatModelProtocol.openai_responses) == DEFAULT_CLOUD_TIMEOUT_SECONDS
-    assert request_timeout_seconds(ChatModelProtocol.ollama) == DEFAULT_LOCAL_TIMEOUT_SECONDS
-    assert request_timeout_seconds(ChatModelProtocol.openai_chat, 900) == 900
-    assert request_timeout_seconds(ChatModelProtocol.openai_chat, 5) == 30
-    assert request_timeout_seconds(ChatModelProtocol.anthropic, 99_999) == 3600
+    assert request_timeout_seconds(TextModelProtocol.openai_responses) == DEFAULT_CLOUD_TIMEOUT_SECONDS
+    assert request_timeout_seconds(TextModelProtocol.ollama) == DEFAULT_LOCAL_TIMEOUT_SECONDS
+    assert request_timeout_seconds(TextModelProtocol.openai_chat, 900) == 900
+    assert request_timeout_seconds(TextModelProtocol.openai_chat, 5) == 30
+    assert request_timeout_seconds(TextModelProtocol.anthropic, 99_999) == 3600
 
 
 def test_anthropic_uses_max_tokens_and_ollama_hides_api_key_from_repr() -> None:
-    assert OUTPUT_LIMIT_PARAMETER[ChatModelProtocol.anthropic] == "max_tokens"
+    assert OUTPUT_LIMIT_PARAMETER[TextModelProtocol.anthropic] == "max_tokens"
     anthropic = create_model(
         binding("anthropic", "claude-3-5-sonnet-latest", maxOutputTokens=2048),
         AgentModelPurpose.main,

@@ -31,6 +31,8 @@ fn request(
         prompt: "a lighthouse in fog".to_string(),
         aspect_ratio,
         duration_seconds: seconds,
+        resolution: None,
+        audio: None,
         task,
     }
 }

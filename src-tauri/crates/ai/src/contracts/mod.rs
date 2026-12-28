@@ -26,8 +26,9 @@ pub use completion::{
 };
 pub use embedding::{EmbeddingCapability, EmbeddingResponse};
 pub use image::{
-    GeneratedImage, ImageAspectRatio, ImageGenerationCapability, ImageGenerationInput,
-    ImageInputMode,
+    base_image_dimensions, parse_explicit_dimensions, parse_image_resolution_scale,
+    scaled_image_dimensions, GeneratedImage, ImageAspectRatio, ImageGenerationCapability,
+    ImageGenerationInput, ImageInputMode,
 };
 pub use image_analysis::ImageAnalysisRequest;
 pub use model_turn::{
@@ -35,7 +36,7 @@ pub use model_turn::{
     ModelToolChoice, ModelToolDefinition, ModelTurnCapability, ModelTurnRequest, ModelTurnResponse,
 };
 pub use provider::{
-    model_capabilities, model_supports, ChatModelProtocol, ChatModelTrait, ExecutionCapability,
+    model_capabilities, model_supports, TextModelProtocol, TextModelTrait, ExecutionCapability,
     ModelKind, PrivacyTier, ProviderId, RoutingPurpose,
 };
 pub use reference::{ImageReference, MediaForm, MediaReference};
@@ -44,7 +45,7 @@ pub use target::{ModelExecutionTarget, ModelTargetSelection};
 pub use task_target::{ExecutionSource, TaskExecutionTarget, TaskTarget, TaskTargetSelection};
 pub use usage_purpose::UsagePurpose;
 pub use video::{
-    GeneratedVideo, VideoAspectRatio, VideoGenerationCapability, VideoGenerationInput,
-    VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission, VideoInputMode,
-    VideoTaskInput,
+    GeneratedVideo, VideoAspectRatio, VideoAudioMode, VideoGenerationCapability,
+    VideoGenerationInput, VideoGenerationStageCallback, VideoGenerationStatus,
+    VideoGenerationSubmission, VideoInputMode, VideoTaskInput,
 };

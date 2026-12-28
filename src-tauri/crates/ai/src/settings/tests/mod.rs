@@ -52,7 +52,7 @@ fn disabled_agent_is_unavailable_and_local_model_capabilities_remain_enforced() 
         knovum_foundation::app_error::AppErrorCode::AgentUnavailable
     );
     let mut value = configured();
-    value["connections"] = json!([{"id":"byok","name":"User","provider":"openai","baseUrl":"https://api.openai.com/v1","enabled":true,"models":[{"id":"text","name":"Text","model":"text","kind":"chat","traits":[]}]}]);
+    value["connections"] = json!([{"id":"byok","name":"User","provider":"openai","baseUrl":"https://api.openai.com/v1","enabled":true,"models":[{"id":"text","name":"Text","model":"text","kind":"text","traits":[]}]}]);
     let selection = TaskTargetSelection::Model {
         connection_id: "byok".into(),
         model_id: "text".into(),
@@ -133,11 +133,11 @@ fn available_models_projects_specs_defaults_and_filters_by_capability() {
         display_name: "Alibaba Cloud Model Studio".to_owned(),
         logo_url: None,
         logo_monochrome: false,
-        chat_protocol: Some(crate::contracts::ChatModelProtocol::OpenAiChat),
+        text_protocol: Some(crate::contracts::TextModelProtocol::OpenAiChat),
         image_protocol: Some(crate::registry::ImageProtocol::OpenAiImages),
         video_protocol: Some(crate::registry::VideoProtocol::OpenAiVideos),
         supported_model_kinds: vec![
-            crate::contracts::ModelKind::Chat,
+            crate::contracts::ModelKind::Text,
             crate::contracts::ModelKind::Image,
             crate::contracts::ModelKind::Video,
         ],
@@ -195,10 +195,10 @@ fn validation_survives_cold_start_and_enforces_species_once_snapshot_loads() {
         display_name: "Anthropic".to_owned(),
         logo_url: None,
         logo_monochrome: true,
-        chat_protocol: Some(crate::contracts::ChatModelProtocol::Anthropic),
+        text_protocol: Some(crate::contracts::TextModelProtocol::Anthropic),
         image_protocol: None,
         video_protocol: None,
-        supported_model_kinds: vec![crate::contracts::ModelKind::Chat],
+        supported_model_kinds: vec![crate::contracts::ModelKind::Text],
         default_base_url: "https://api.anthropic.com/".to_owned(),
         endpoint_presets: Vec::new(),
         supports_model_listing: true,

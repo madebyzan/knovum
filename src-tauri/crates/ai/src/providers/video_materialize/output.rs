@@ -2,10 +2,9 @@ use tokio_util::sync::CancellationToken;
 
 use crate::{
     contracts::VideoGenerationCapability,
-    transport::{response, SecurityContext},
+    transport::{media_base64, media_url, SecurityContext},
 };
-use knovum_foundation::app_error::{AppError, AppResult};
-use knovum_outbound_http::public_network::resource_response;
+use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 
 const MAX_VIDEO_BYTES: usize = 512 * 1024 * 1024;
 
@@ -18,29 +17,16 @@ pub(super) async fn materialize(
     if cancellation.is_cancelled() {
         return Err(AppError::cancelled("Video download cancelled"));
     }
-    if let Some(encoded) = source.strip_prefix("data:video/mp4;base64,") {
-        return response::decode_base64(encoded, MAX_VIDEO_BYTES);
+    if let Some(encoded) = media_base64::extract_data_uri_base64(source) {
+        return media_base64::decode_base64(encoded, MAX_VIDEO_BYTES);
     }
-    let url = reqwest::Url::parse(source).map_err(|error| {
-        AppError::new(
-            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
-            error.to_string(),
-        )
-    })?;
-    let headers = adapter.result_download_headers(ctx, &url)?;
-    let download = async {
-        let output = resource_response(url, headers).await.map_err(|error| {
-            AppError::new(
-                knovum_foundation::app_error::AppErrorCode::ProviderRequestFailed,
-                error,
-            )
-        })?;
-        response::read_bytes(output, MAX_VIDEO_BYTES).await
-    };
+    let parsed_url = reqwest::Url::parse(source)
+        .map_err(|error| AppError::new(AppErrorCode::InvalidResponse, error.to_string()))?;
+    let headers = adapter.result_download_headers(ctx, &parsed_url)?;
     tokio::select! {
         biased;
         _ = cancellation.cancelled() => Err(AppError::cancelled("Video download cancelled")),
-        bytes = download => bytes,
+        bytes = media_url::download_bytes(source, headers, MAX_VIDEO_BYTES) => bytes,
     }
 }
 

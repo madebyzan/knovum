@@ -19,7 +19,7 @@ from knovum_agent_runtime.contracts.generated.messages import (
     AgentInputRole,
     AgentTextContentPart,
 )
-from knovum_agent_runtime.contracts.generated.models import AgentModelBinding, ChatModelProtocol
+from knovum_agent_runtime.contracts.generated.models import AgentModelBinding, TextModelProtocol
 from knovum_agent_runtime.contracts.values import GRAPH_VERSION, PROTOCOL_VERSION
 from knovum_agent_runtime.transport import HostRejectedError, Peer
 
@@ -34,7 +34,7 @@ def execution_request(workspace: Path) -> AgentExecute:
     return AgentExecute(
         identity=AgentExecutionIdentity(run_id="smoke", thread_id="smoke", execution_revision="1", control_epoch=0),
         model=AgentModelBinding(
-            protocol=ChatModelProtocol.openai_chat,
+            protocol=TextModelProtocol.openai_chat,
             model="packaging-smoke",
             base_url="https://invalid.example/v1",
             api_key="test-only",

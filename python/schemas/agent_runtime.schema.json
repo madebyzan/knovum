@@ -232,7 +232,7 @@
       "type": "object",
       "properties": {
         "protocol": {
-          "$ref": "#/$defs/ChatModelProtocol"
+          "$ref": "#/$defs/TextModelProtocol"
         },
         "model": {
           "type": "string"
@@ -292,8 +292,8 @@
         "baseUrl"
       ]
     },
-    "ChatModelProtocol": {
-      "description": "The five canonical chat wire protocols supported across Rust and Python `agent_runtime`.",
+    "TextModelProtocol": {
+      "description": "The five canonical text wire protocols supported across Rust and Python `agent_runtime`.",
       "type": "string",
       "enum": [
         "openai_chat",

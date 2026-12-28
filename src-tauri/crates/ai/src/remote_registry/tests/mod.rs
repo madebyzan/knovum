@@ -28,10 +28,10 @@ fn sample_snapshot(version: u64, keypair: Option<&Ed25519KeyPair>) -> Vec<u8> {
                 "displayName": "Fireworks AI",
                 "logoUrl": "https://knovum.app/images/providers/fireworks.svg",
                 "logoMonochrome": true,
-                "chatProtocol": "openai_chat",
+                "textProtocol": "openai_chat",
                 "imageProtocol": null,
                 "videoProtocol": null,
-                "supportedModelKinds": ["chat"],
+                "supportedModelKinds": ["text"],
                 "defaultBaseUrl": "https://api.fireworks.ai/inference/v1/",
                 "endpointPresets": [],
                 "supportsModelListing": true,
@@ -46,7 +46,7 @@ fn sample_snapshot(version: u64, keypair: Option<&Ed25519KeyPair>) -> Vec<u8> {
                 "providerId": "fireworks-test",
                 "modelPattern": "llama-4",
                 "displayName": "Llama 4",
-                "kind": "chat",
+                "kind": "text",
                 "traits": ["tools", "reasoning"],
                 "contextWindowTokens": 256000,
                 "maxOutputTokens": 16384,
@@ -173,8 +173,8 @@ fn enforces_min_app_version_and_skips_unrecognized_future_protocols_per_entry() 
     payload["providers"].as_array_mut().unwrap().push(json!({
         "id": "future-vendor",
         "displayName": "Future Vendor",
-        "chatProtocol": "future_protocol_v9",
-        "supportedModelKinds": ["chat"],
+        "textProtocol": "future_protocol_v9",
+        "supportedModelKinds": ["text"],
         "defaultBaseUrl": "https://future.example.com/v1/",
         "updatedAt": "2026-12-22T00:00:00.000Z"
     }));

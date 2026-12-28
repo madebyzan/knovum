@@ -4,7 +4,7 @@ use crate::AiRuntime;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    contracts::{ChatModelTrait, ModelKind},
+    contracts::{TextModelTrait, ModelKind},
     registry::{self, AuthScheme, ListingScheme},
     transport::{http_client, is_loopback_url, response},
 };
@@ -28,7 +28,7 @@ pub struct ProviderModelOption {
     pub kind: Option<ModelKind>,
     #[ts(optional)]
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub traits: Option<Vec<ChatModelTrait>>,
+    pub traits: Option<Vec<TextModelTrait>>,
 }
 
 #[derive(Deserialize)]
@@ -239,7 +239,7 @@ pub(super) fn parse_models(
                     let kind = entry.kind.as_deref().and_then(parse_model_kind);
                     let traits = entry
                         .traits
-                        .filter(|_| matches!(kind, None | Some(ModelKind::Chat)))
+                        .filter(|_| matches!(kind, None | Some(ModelKind::Text)))
                         .map(parse_chat_traits);
                     ProviderModelOption {
                         id: entry.id,
@@ -256,20 +256,20 @@ pub(super) fn parse_models(
 
 fn parse_model_kind(raw: &str) -> Option<ModelKind> {
     match raw.trim().to_ascii_lowercase().as_str() {
-        "chat" => Some(ModelKind::Chat),
+        "text" => Some(ModelKind::Text),
         "image" => Some(ModelKind::Image),
         "video" => Some(ModelKind::Video),
         _ => None,
     }
 }
 
-fn parse_chat_traits(raw: Vec<String>) -> Vec<ChatModelTrait> {
+fn parse_chat_traits(raw: Vec<String>) -> Vec<TextModelTrait> {
     let mut traits = Vec::new();
     for item in raw {
         let parsed = match item.trim().to_ascii_lowercase().as_str() {
-            "tools" => Some(ChatModelTrait::Tools),
-            "vision" => Some(ChatModelTrait::Vision),
-            "reasoning" => Some(ChatModelTrait::Reasoning),
+            "tools" => Some(TextModelTrait::Tools),
+            "vision" => Some(TextModelTrait::Vision),
+            "reasoning" => Some(TextModelTrait::Reasoning),
             _ => None,
         };
         if let Some(trait_value) = parsed {

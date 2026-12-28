@@ -185,7 +185,7 @@ async fn create_node_markdown_with_run_citations_records_grounded_document_and_l
         base_url: "https://api.openai.com/v1".into(),
         temperature: 0.2,
         secret_key: "cred".into(),
-        kind: knovum_ai::contracts::ModelKind::Chat,
+        kind: knovum_ai::contracts::ModelKind::Text,
         traits: Vec::new(),
         privacy_tier: knovum_ai::contracts::PrivacyTier::Standard,
     })
@@ -398,7 +398,7 @@ async fn update_node_enforces_optimistic_lock_preserves_or_regrounds_citations_a
         base_url: "https://api.openai.com/v1".into(),
         temperature: 0.2,
         secret_key: "cred".into(),
-        kind: knovum_ai::contracts::ModelKind::Chat,
+        kind: knovum_ai::contracts::ModelKind::Text,
         traits: Vec::new(),
         privacy_tier: knovum_ai::contracts::PrivacyTier::Standard,
     })

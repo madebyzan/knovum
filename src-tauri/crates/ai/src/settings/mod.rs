@@ -47,8 +47,8 @@ pub fn resolve(
     }
 }
 
-/// Resolves a model target for the Built-in Agent (`deepagents`): requires a `chat` model with
-/// the `tools` trait on a provider speaking a supported chat wire protocol.
+/// Resolves a model target for the Built-in Agent (`deepagents`): requires a `text` model with
+/// the `tools` trait on a provider speaking a supported text wire protocol.
 pub fn resolve_builtin_agent(
     app: &AiRuntime,
     selection: ModelTargetSelection,
@@ -89,7 +89,7 @@ pub fn resolve_builtin_agent_with_privacy(
             "Model must support tool calling to run the Built-in Agent",
         ));
     }
-    if registry::chat_protocol(&target.provider).is_none() {
+    if registry::text_protocol(&target.provider).is_none() {
         return Err(AppError::invalid(
             "The configured provider cannot run the Built-in Agent",
         ));

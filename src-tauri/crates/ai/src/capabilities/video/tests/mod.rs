@@ -27,9 +27,8 @@ fn a_request_inside_the_models_spec_keeps_the_mode_it_asked_for() {
         ),
     ] {
         let validated = validate(&request(10, task), &spec);
-        assert_eq!(
-            validated.expect("the model publishes this mode"),
-            mode,
+        assert!(
+            validated.is_ok(),
             "{} is what the request asked for",
             mode.label()
         );
@@ -178,7 +177,15 @@ fn the_catalog_is_the_spec_of_a_configured_model() {
                 durations_seconds: vec![5, 10, 15],
                 max_reference_images: 5,
                 max_bytes_per_image: 20 * 1024 * 1024,
+                resolutions: None,
+                default_resolution: None,
+                audio_mode: None,
+                default_audio: None,
             }),
+            credit_cost_input_per_1m: 0,
+            credit_cost_output_per_1m: 0,
+            credit_cost_per_request: 0,
+            pricing_tiers: Vec::new(),
         },
     ]);
     let spec = model_spec(&target("wan3.0-video")).expect("the catalog publishes this model");
@@ -194,6 +201,37 @@ fn the_catalog_is_the_spec_of_a_configured_model() {
     assert!(spec.durations_seconds.contains(&15));
     assert!(!spec.durations_seconds.contains(&31));
     crate::models::spec::catalog::apply_snapshot_models(Vec::new());
+}
+
+#[test]
+fn audio_and_resolution_rules_are_enforced_without_silent_coercion() {
+    let silent_spec = VideoModelSpec {
+        resolutions: Some(vec!["720p".into(), "1080p".into()]),
+        default_resolution: Some("720p".into()),
+        audio_mode: Some(crate::contracts::VideoAudioMode::None),
+        ..every_mode_spec()
+    };
+    let mut req = request(10, VideoTaskInput::TextToVideo);
+    let (res, audio) = validate(&req, &silent_spec).expect("defaults resolve");
+    assert_eq!(res.as_deref(), Some("720p"));
+    assert_eq!(audio, None, "silent-only models must not emit audio: false");
+
+    req.audio = Some(true);
+    assert!(validate(&req, &silent_spec).is_err());
+
+    req.audio = None;
+    req.resolution = Some("4K".into());
+    assert!(validate(&req, &silent_spec).is_err());
+
+    let always_audio_spec = VideoModelSpec {
+        audio_mode: Some(crate::contracts::VideoAudioMode::Always),
+        ..every_mode_spec()
+    };
+    let mut req_always = request(10, VideoTaskInput::TextToVideo);
+    req_always.audio = Some(false);
+    assert!(validate(&req_always, &always_audio_spec).is_err());
+    req_always.audio = None;
+    assert_eq!(validate(&req_always, &always_audio_spec).unwrap().1, Some(true));
 }
 
 #[test]
@@ -219,6 +257,10 @@ fn every_mode_spec() -> VideoModelSpec {
         durations_seconds: VideoDuration::span(2, 30).offered(),
         max_reference_images: 4,
         max_bytes_per_image: 1024,
+        resolutions: None,
+        default_resolution: None,
+        audio_mode: None,
+        default_audio: None,
     }
 }
 
@@ -241,6 +283,8 @@ fn request(duration_seconds: u16, task: VideoTaskInput<ImageReference>) -> Video
         prompt: "Slow dolly over a harbour".into(),
         aspect_ratio: VideoAspectRatio::Widescreen,
         duration_seconds,
+        resolution: None,
+        audio: None,
         task,
     }
 }

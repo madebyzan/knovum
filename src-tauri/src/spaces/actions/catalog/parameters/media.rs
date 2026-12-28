@@ -21,6 +21,14 @@ struct ImageParameters {
     #[schemars(length(min = 1, max = 4_000))]
     prompt: Option<String>,
     aspect_ratio: ImageAspectRatio,
+    /// Optional resolution tier published by the chosen model's registry spec (e.g. `1K`, `2K`, `4K`).
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 32))]
+    resolution: Option<String>,
+    /// Optional quality tier published by the chosen model's registry spec (e.g. `low`, `medium`, `high`).
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 32))]
+    quality: Option<String>,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -37,8 +45,15 @@ struct VideoParameters {
     /// The envelope every catalogued model's lengths fall inside. Which lengths
     /// one model generates is that model's own spec, checked before anything is
     /// uploaded, so the Action does not repeat a per-model list here.
-    #[schemars(range(min = 2, max = 30))]
+    #[schemars(range(min = 1, max = 120))]
     duration_seconds: u16,
+    /// Optional resolution tier published by the chosen model's registry spec (e.g. `720p`, `1080p`, `4K`).
+    #[serde(default)]
+    #[schemars(length(min = 1, max = 32))]
+    resolution: Option<String>,
+    /// Optional synchronized audio toggle for models whose spec declares `audioMode: "optional"`.
+    #[serde(default)]
+    audio: Option<bool>,
 }
 
 pub(crate) fn image() -> &'static Value {

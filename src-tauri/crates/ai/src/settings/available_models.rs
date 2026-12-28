@@ -4,7 +4,7 @@ use serde::Serialize;
 use super::contracts::AiSettings;
 use crate::{
     contracts::{
-        model_supports, ChatModelTrait, ExecutionCapability, ModelKind, ProviderId, RoutingPurpose,
+        model_supports, TextModelTrait, ExecutionCapability, ModelKind, ProviderId, RoutingPurpose,
         TaskTarget,
     },
     models::spec::{self, ImageModelSpec, ModelSpecProvenance, VideoModelSpec},
@@ -32,7 +32,7 @@ pub struct AvailableAiModel {
     pub model: String,
     pub provider: ProviderId,
     pub kind: ModelKind,
-    pub traits: Vec<ChatModelTrait>,
+    pub traits: Vec<TextModelTrait>,
     pub default_for: Vec<RoutingPurpose>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub image: Option<ImageModelSpec>,

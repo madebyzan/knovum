@@ -37,9 +37,9 @@ pub(super) fn validate(settings: &AiSettings) -> AppResult<()> {
             {
                 return Err(AppError::invalid("AI model settings are invalid"));
             }
-            if model.kind != ModelKind::Chat && !model.traits.is_empty() {
+            if model.kind != ModelKind::Text && !model.traits.is_empty() {
                 return Err(AppError::invalid(
-                    "Only chat models may declare vision, tools, or reasoning traits",
+                    "Only text models may declare vision, tools, or reasoning traits",
                 ));
             }
         }
@@ -115,7 +115,7 @@ fn validate_default(
             && (purpose != RoutingPurpose::Agent
                 || connection.is_some_and(|conn| {
                     registry::descriptor(&conn.provider)
-                        .is_none_or(|desc| desc.chat_protocol.is_some())
+                        .is_none_or(|desc| desc.text_protocol.is_some())
                 }))
     });
     if !valid {

@@ -36,6 +36,10 @@ pub struct GenerateVideoRequest {
     input_mode: VideoInputMode,
     aspect_ratio: VideoAspectRatio,
     duration_seconds: u16,
+    #[serde(default)]
+    resolution: Option<String>,
+    #[serde(default)]
+    audio: Option<bool>,
     target: TaskTargetSelection,
 }
 
@@ -91,6 +95,8 @@ async fn execute(
                 prompt: prepared.provider_prompt,
                 aspect_ratio: request.aspect_ratio,
                 duration_seconds: request.duration_seconds,
+                resolution: request.resolution.clone(),
+                audio: request.audio,
                 task,
             },
             cancellation,

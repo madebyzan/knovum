@@ -15,4 +15,4 @@ inputModes: Array<ImageInputMode>,
  * The frames the model honours. Empty when the API takes the frame from the
  * picture it is given instead of from a requested ratio.
  */
-aspectRatios: Array<ImageAspectRatio>, maxReferenceImages: number, maxBytesPerImage: number, };
+aspectRatios: Array<ImageAspectRatio>, maxReferenceImages: number, maxBytesPerImage: number, resolutions?: Array<string>, defaultResolution?: string, qualities?: Array<string>, defaultQuality?: string, };

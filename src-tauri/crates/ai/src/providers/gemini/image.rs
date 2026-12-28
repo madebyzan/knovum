@@ -15,7 +15,7 @@ use crate::{
     contracts::{
         GeneratedImage, ImageGenerationCapability, ImageGenerationInput, MediaForm, MediaReference,
     },
-    transport::{http_client, response, SecurityContext},
+    transport::{http_client, media_base64, response, SecurityContext},
 };
 use knovum_foundation::app_error::{AppError, AppResult};
 
@@ -98,7 +98,7 @@ impl ImageGenerationCapability for GeminiImageAdapter {
                 })?;
 
             Ok(GeneratedImage {
-                bytes: response::decode_image(&encoded)?,
+                bytes: media_base64::decode_image(&encoded)?,
                 provider: ctx.provider.clone(),
                 model: ctx.model.clone(),
                 revised_prompt: None,
@@ -117,8 +117,20 @@ pub(super) fn generate_content_payload(req: &ImageGenerationInput) -> Value {
     let mut parts = vec![json!({ "text": req.prompt })];
     parts.extend(req.references.iter().map(reference_part));
     let mut generation_config = json!({ "responseModalities": ["IMAGE"] });
+    let mut image_config = serde_json::Map::new();
     if let Some(aspect_ratio) = req.aspect_ratio {
-        generation_config["imageConfig"] = json!({ "aspectRatio": aspect_ratio.as_str() });
+        image_config.insert("aspectRatio".to_owned(), json!(aspect_ratio.as_str()));
+    }
+    if let Some(resolution) = req.resolution.as_deref() {
+        let normalized = if let Some(prefix) = resolution.strip_suffix('k') {
+            format!("{prefix}K")
+        } else {
+            resolution.to_owned()
+        };
+        image_config.insert("imageSize".to_owned(), json!(normalized));
+    }
+    if !image_config.is_empty() {
+        generation_config["imageConfig"] = Value::Object(image_config);
     }
     json!({
         "contents": [{ "role": "user", "parts": parts }],

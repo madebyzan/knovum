@@ -116,12 +116,19 @@ pub(super) fn build_payload(model: &str, req: &VideoGenerationInput) -> AppResul
             ));
         }
     }
-    Ok(json!({
+    let mut body = json!({
         "model": model,
         "content": content,
         "ratio": req.aspect_ratio.as_str(),
         "duration": req.duration_seconds,
-    }))
+    });
+    if let Some(resolution) = req.resolution.as_deref() {
+        body["resolution"] = json!(resolution.to_ascii_lowercase());
+    }
+    if let Some(audio) = req.audio {
+        body["generate_audio"] = json!(audio);
+    }
+    Ok(body)
 }
 
 pub(super) fn parse_status(reply: &Value) -> AppResult<VideoGenerationStatus> {

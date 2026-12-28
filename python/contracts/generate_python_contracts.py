@@ -34,7 +34,7 @@ AGENT_RUNTIME_CONTRACT_MODULES = {
         "AgentPlanState",
     },
     "models": {
-        "ChatModelProtocol",
+        "TextModelProtocol",
         "AgentModelBinding",
         "AgentModelPurpose",
         "AgentModelAdmission",

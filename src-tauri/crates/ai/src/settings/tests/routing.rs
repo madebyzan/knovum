@@ -20,7 +20,7 @@ fn sample_settings() -> AiSettings {
                         "id": "gpt-5",
                         "name": "GPT-5",
                         "model": "gpt-5",
-                        "kind": "chat",
+                        "kind": "text",
                         "traits": ["tools"]
                     }
                 ]
@@ -36,7 +36,7 @@ fn sample_settings() -> AiSettings {
                         "id": "qwen3",
                         "name": "Qwen 3",
                         "model": "qwen3:8b",
-                        "kind": "chat",
+                        "kind": "text",
                         "traits": ["tools"]
                     }
                 ]

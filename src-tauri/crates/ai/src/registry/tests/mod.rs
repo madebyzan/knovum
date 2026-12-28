@@ -3,7 +3,7 @@ use super::{
     ProviderEndpointPreset, SnapshotProviderSpec, VideoProtocol,
 };
 use crate::{
-    contracts::{ChatModelProtocol, ModelKind},
+    contracts::{TextModelProtocol, ModelKind},
     model_turn::genai_adapter,
     providers::{resolve_image_capability, resolve_video_capability},
 };
@@ -19,10 +19,10 @@ fn applies_verified_providers_and_enforces_cloud_declared_protocols_and_logos() 
             display_name: "OpenAI".to_owned(),
             logo_url: Some("https://knovum.app/images/providers/openai.svg".to_owned()),
             logo_monochrome: true,
-            chat_protocol: Some(ChatModelProtocol::OpenAiResponses),
+            text_protocol: Some(TextModelProtocol::OpenAiResponses),
             image_protocol: Some(ImageProtocol::OpenAiImages),
             video_protocol: Some(VideoProtocol::OpenAiVideos),
-            supported_model_kinds: vec![ModelKind::Chat, ModelKind::Image, ModelKind::Video],
+            supported_model_kinds: vec![ModelKind::Text, ModelKind::Image, ModelKind::Video],
             default_base_url: "https://api.openai.com/v1/".to_owned(),
             endpoint_presets: Vec::new(),
             supports_model_listing: true,
@@ -35,10 +35,10 @@ fn applies_verified_providers_and_enforces_cloud_declared_protocols_and_logos() 
             display_name: "Google Gemini".to_owned(),
             logo_url: Some("https://knovum.app/images/providers/gemini.svg".to_owned()),
             logo_monochrome: false,
-            chat_protocol: Some(ChatModelProtocol::Gemini),
+            text_protocol: Some(TextModelProtocol::Gemini),
             image_protocol: Some(ImageProtocol::GeminiImages),
             video_protocol: Some(VideoProtocol::GeminiInteractions),
-            supported_model_kinds: vec![ModelKind::Chat, ModelKind::Image, ModelKind::Video],
+            supported_model_kinds: vec![ModelKind::Text, ModelKind::Image, ModelKind::Video],
             default_base_url: "https://generativelanguage.googleapis.com/v1beta/".to_owned(),
             endpoint_presets: vec![ProviderEndpointPreset {
                 id: "default".to_owned(),
@@ -56,10 +56,10 @@ fn applies_verified_providers_and_enforces_cloud_declared_protocols_and_logos() 
             display_name: "Insecure".to_owned(),
             logo_url: Some("http://example.com/logo.svg".to_owned()),
             logo_monochrome: false,
-            chat_protocol: Some(ChatModelProtocol::OpenAiChat),
+            text_protocol: Some(TextModelProtocol::OpenAiChat),
             image_protocol: None,
             video_protocol: None,
-            supported_model_kinds: vec![ModelKind::Chat],
+            supported_model_kinds: vec![ModelKind::Text],
             default_base_url: "https://example.com/v1/".to_owned(),
             endpoint_presets: Vec::new(),
             supports_model_listing: false,
@@ -73,10 +73,10 @@ fn applies_verified_providers_and_enforces_cloud_declared_protocols_and_logos() 
             display_name: "Mismatched".to_owned(),
             logo_url: None,
             logo_monochrome: false,
-            chat_protocol: Some(ChatModelProtocol::OpenAiChat),
+            text_protocol: Some(TextModelProtocol::OpenAiChat),
             image_protocol: Some(ImageProtocol::OpenAiImages),
             video_protocol: None,
-            supported_model_kinds: vec![ModelKind::Chat, ModelKind::Video],
+            supported_model_kinds: vec![ModelKind::Text, ModelKind::Video],
             default_base_url: "https://example.com/v1/".to_owned(),
             endpoint_presets: Vec::new(),
             supports_model_listing: false,
@@ -90,10 +90,10 @@ fn applies_verified_providers_and_enforces_cloud_declared_protocols_and_logos() 
             display_name: "Managed Local".to_owned(),
             logo_url: None,
             logo_monochrome: false,
-            chat_protocol: Some(ChatModelProtocol::OpenAiChat),
+            text_protocol: Some(TextModelProtocol::OpenAiChat),
             image_protocol: None,
             video_protocol: None,
-            supported_model_kinds: vec![ModelKind::Chat],
+            supported_model_kinds: vec![ModelKind::Text],
             default_base_url: "http://127.0.0.1:8787/v1/ai".to_owned(),
             endpoint_presets: Vec::new(),
             supports_model_listing: false,
@@ -107,10 +107,10 @@ fn applies_verified_providers_and_enforces_cloud_declared_protocols_and_logos() 
             display_name: "Managed No URL".to_owned(),
             logo_url: None,
             logo_monochrome: false,
-            chat_protocol: Some(ChatModelProtocol::OpenAiChat),
+            text_protocol: Some(TextModelProtocol::OpenAiChat),
             image_protocol: None,
             video_protocol: None,
-            supported_model_kinds: vec![ModelKind::Chat],
+            supported_model_kinds: vec![ModelKind::Text],
             default_base_url: "   ".to_owned(),
             endpoint_presets: Vec::new(),
             supports_model_listing: false,
@@ -132,11 +132,11 @@ fn applies_verified_providers_and_enforces_cloud_declared_protocols_and_logos() 
     );
     assert_eq!(
         supported_model_kinds("openai"),
-        vec![ModelKind::Chat, ModelKind::Image, ModelKind::Video]
+        vec![ModelKind::Text, ModelKind::Image, ModelKind::Video]
     );
     assert_eq!(
         supported_model_kinds("gemini"),
-        vec![ModelKind::Chat, ModelKind::Image, ModelKind::Video]
+        vec![ModelKind::Text, ModelKind::Image, ModelKind::Video]
     );
     assert_eq!(
         genai_adapter("openai"),
@@ -156,10 +156,10 @@ fn applies_verified_providers_and_enforces_cloud_declared_protocols_and_logos() 
         display_name: "OpenRouter".to_owned(),
         logo_url: None,
         logo_monochrome: false,
-        chat_protocol: Some(ChatModelProtocol::OpenAiChat),
+        text_protocol: Some(TextModelProtocol::OpenAiChat),
         image_protocol: Some(ImageProtocol::OpenAiChatImages),
         video_protocol: None,
-        supported_model_kinds: vec![ModelKind::Chat, ModelKind::Image],
+        supported_model_kinds: vec![ModelKind::Text, ModelKind::Image],
         default_base_url: "https://openrouter.ai/api/v1/".to_owned(),
         endpoint_presets: Vec::new(),
         supports_model_listing: true,

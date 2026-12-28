@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::contracts::{ChatModelTrait, ModelKind, ProviderId, TaskTarget};
+use crate::contracts::{TextModelTrait, ModelKind, ProviderId, TaskTarget};
 use knovum_external_agents::{AgentApprovalMode, ArtifactDeliverable, ExternalAgentKind};
 
 #[derive(Deserialize)]
@@ -58,7 +58,7 @@ pub struct Model {
     #[serde(default)]
     pub kind: ModelKind,
     #[serde(default)]
-    pub traits: Vec<ChatModelTrait>,
+    pub traits: Vec<TextModelTrait>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, ts_rs::TS)]

@@ -8,7 +8,7 @@ from ._internal import (
     AgentModelCompletion,
     AgentModelFailure,
     AgentModelPurpose,
-    ChatModelProtocol,
+    TextModelProtocol,
 )
 
 __all__ = [
@@ -18,5 +18,5 @@ __all__ = [
     "AgentModelCompletion",
     "AgentModelFailure",
     "AgentModelPurpose",
-    "ChatModelProtocol",
+    "TextModelProtocol",
 ]

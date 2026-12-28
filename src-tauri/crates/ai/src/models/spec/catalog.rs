@@ -8,12 +8,15 @@ use serde::Deserialize;
 
 use crate::{
     contracts::{
-        ChatModelTrait, ImageAspectRatio, ImageInputMode, ModelKind, ProviderId, VideoAspectRatio,
+        ImageAspectRatio, ImageInputMode, ModelKind, ProviderId, TextModelTrait, VideoAspectRatio,
         VideoInputMode,
     },
     models::{
         profile::ModelProfile,
-        spec::{ImageModelSpec, ModelSpec, ModelSpecProvenance, VideoModelSpec},
+        spec::{
+            ImageModelSpec, MediaPricingTier, ModelCreditPricing, ModelSpec, ModelSpecProvenance,
+            VideoModelSpec,
+        },
     },
     registry,
 };
@@ -27,7 +30,7 @@ pub struct SnapshotModelSpec {
     #[serde(default)]
     pub kind: ModelKind,
     #[serde(default)]
-    pub traits: Vec<ChatModelTrait>,
+    pub traits: Vec<TextModelTrait>,
     #[serde(default)]
     pub context_window_tokens: Option<u32>,
     #[serde(default)]
@@ -36,6 +39,14 @@ pub struct SnapshotModelSpec {
     pub image_spec: Option<ImageModelSpec>,
     #[serde(default)]
     pub video_spec: Option<VideoModelSpec>,
+    #[serde(default, rename = "creditCostInputPer1M")]
+    pub credit_cost_input_per_1m: u32,
+    #[serde(default, rename = "creditCostOutputPer1M")]
+    pub credit_cost_output_per_1m: u32,
+    #[serde(default)]
+    pub credit_cost_per_request: u32,
+    #[serde(default)]
+    pub pricing_tiers: Vec<MediaPricingTier>,
 }
 
 #[derive(Clone, Debug)]
@@ -43,6 +54,7 @@ struct CatalogEntry {
     provider_id: String,
     pattern: String,
     spec: ModelSpec,
+    pricing: Option<ModelCreditPricing>,
     profile: Option<ModelProfile>,
 }
 
@@ -55,7 +67,7 @@ fn validate_model(entry: SnapshotModelSpec) -> Option<CatalogEntry> {
     if pattern.is_empty() || pattern.len() > 160 {
         return None;
     }
-    if entry.kind != ModelKind::Chat && !entry.traits.is_empty() {
+    if entry.kind != ModelKind::Text && !entry.traits.is_empty() {
         return None;
     }
     let profile = (entry.context_window_tokens.is_some() || entry.max_output_tokens.is_some())
@@ -63,6 +75,17 @@ fn validate_model(entry: SnapshotModelSpec) -> Option<CatalogEntry> {
             max_input_tokens: entry.context_window_tokens,
             max_output_tokens: entry.max_output_tokens,
         });
+    let pricing_candidate = ModelCreditPricing {
+        credit_cost_input_per_1m: entry.credit_cost_input_per_1m,
+        credit_cost_output_per_1m: entry.credit_cost_output_per_1m,
+        credit_cost_per_request: entry.credit_cost_per_request,
+        pricing_tiers: entry
+            .pricing_tiers
+            .into_iter()
+            .filter(|tier| tier.credit_cost > 0)
+            .collect(),
+    };
+    let pricing = pricing_candidate.has_rates().then_some(pricing_candidate);
     Some(CatalogEntry {
         provider_id: entry.provider_id,
         pattern: pattern.to_owned(),
@@ -75,8 +98,10 @@ fn validate_model(entry: SnapshotModelSpec) -> Option<CatalogEntry> {
             video: (entry.kind == ModelKind::Video)
                 .then_some(entry.video_spec)
                 .flatten(),
+            pricing: None,
             provenance: ModelSpecProvenance::Catalog,
         },
+        pricing,
         profile,
     })
 }
@@ -100,21 +125,23 @@ fn snapshot() -> Arc<Vec<CatalogEntry>> {
     )
 }
 
-fn find_exact_provider_entry(
-    entries: &[CatalogEntry],
+fn find_exact_provider_entry<'a>(
+    entries: &'a [CatalogEntry],
     provider: &str,
     model: &str,
-) -> Option<CatalogEntry> {
+) -> Option<&'a CatalogEntry> {
     entries
         .iter()
         .filter(|entry| entry.provider_id == provider && covers(&entry.pattern, model))
         .max_by_key(|entry| entry.pattern.len())
-        .cloned()
 }
 
-fn find_entry(provider: &str, model: &str) -> Option<CatalogEntry> {
-    let entries = snapshot();
-    if let Some(exact) = find_exact_provider_entry(&entries, provider, model) {
+fn find_entry_ref<'a>(
+    entries: &'a [CatalogEntry],
+    provider: &str,
+    model: &str,
+) -> Option<&'a CatalogEntry> {
+    if let Some(exact) = find_exact_provider_entry(entries, provider, model) {
         return Some(exact);
     }
     // Managed and aggregator gateways (e.g. Knovum Cloud, OpenRouter) namespace model IDs
@@ -123,33 +150,41 @@ fn find_entry(provider: &str, model: &str) -> Option<CatalogEntry> {
     if upstream_provider.is_empty() || upstream_model.is_empty() {
         return None;
     }
-    find_exact_provider_entry(&entries, upstream_provider, upstream_model)
+    find_exact_provider_entry(entries, upstream_provider, upstream_model)
 }
 
 fn default_kind(supported: &[ModelKind]) -> ModelKind {
-    if supported.contains(&ModelKind::Chat) {
-        ModelKind::Chat
+    if supported.contains(&ModelKind::Text) {
+        ModelKind::Text
     } else if supported.contains(&ModelKind::Image) {
         ModelKind::Image
     } else if supported.contains(&ModelKind::Video) {
         ModelKind::Video
     } else {
-        ModelKind::Chat
+        ModelKind::Text
     }
 }
 
 pub(super) fn spec(provider: &str, model: &str, kind_hint: Option<ModelKind>) -> ModelSpec {
-    if let Some(entry) = find_entry(provider, model) {
-        return entry.spec;
+    let entries = snapshot();
+    if let Some(entry) = find_entry_ref(&entries, provider, model) {
+        let mut resolved = entry.spec.clone();
+        // Architectural boundary: Knovum Cloud credit pricing is attached exclusively to
+        // managed cloud providers (`registry::is_managed`), never to user BYOK providers.
+        if registry::is_managed(provider) {
+            resolved.pricing = entry.pricing.clone();
+        }
+        return resolved;
     }
     let supported = registry::supported_model_kinds(provider);
     let kind = kind_hint.unwrap_or_else(|| default_kind(&supported));
     match kind {
-        ModelKind::Chat => ModelSpec {
+        ModelKind::Text => ModelSpec {
             kind,
-            traits: vec![ChatModelTrait::Tools, ChatModelTrait::Vision],
+            traits: vec![TextModelTrait::Tools, TextModelTrait::Vision],
             image: None,
             video: None,
+            pricing: None,
             provenance: ModelSpecProvenance::Protocol,
         },
         ModelKind::Image => ModelSpec {
@@ -162,8 +197,13 @@ pub(super) fn spec(provider: &str, model: &str, kind_hint: Option<ModelKind>) ->
                     aspect_ratios: ImageAspectRatio::ALL.to_vec(),
                     max_reference_images: 0,
                     max_bytes_per_image: 0,
+                    resolutions: None,
+                    default_resolution: None,
+                    qualities: None,
+                    default_quality: None,
                 }),
             video: None,
+            pricing: None,
             provenance: ModelSpecProvenance::Protocol,
         },
         ModelKind::Video => ModelSpec {
@@ -178,27 +218,20 @@ pub(super) fn spec(provider: &str, model: &str, kind_hint: Option<ModelKind>) ->
                     durations_seconds: vec![5, 10],
                     max_reference_images: 0,
                     max_bytes_per_image: 0,
+                    resolutions: None,
+                    default_resolution: None,
+                    audio_mode: None,
+                    default_audio: None,
                 }),
+            pricing: None,
             provenance: ModelSpecProvenance::Protocol,
         },
     }
 }
 
 pub fn profile(provider: &str, model: &str) -> Option<ModelProfile> {
-    find_entry(provider, model).and_then(|entry| entry.profile)
-}
-
-pub fn catalogued() -> Vec<(String, String, ModelSpec)> {
-    snapshot()
-        .iter()
-        .map(|entry| {
-            (
-                entry.provider_id.clone(),
-                entry.pattern.clone(),
-                entry.spec.clone(),
-            )
-        })
-        .collect()
+    let entries = snapshot();
+    find_entry_ref(&entries, provider, model).and_then(|entry| entry.profile)
 }
 
 /// An entry covers a model when the identifier is the entry's pattern, or starts

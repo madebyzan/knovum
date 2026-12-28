@@ -1,4 +1,4 @@
-use crate::contracts::{VideoAspectRatio, VideoInputMode};
+use crate::contracts::{VideoAspectRatio, VideoAudioMode, VideoInputMode};
 
 /// The lengths a duration control offers before a model narrows them. One
 /// constant, read by the catalog that materialises a model's lengths and by the
@@ -84,6 +84,18 @@ pub struct VideoModelSpec {
     /// exactly the frames they name.
     pub max_reference_images: u8,
     pub max_bytes_per_image: u32,
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolutions: Option<Vec<String>>,
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_resolution: Option<String>,
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub audio_mode: Option<VideoAudioMode>,
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_audio: Option<bool>,
 }
 
 impl VideoModelSpec {
