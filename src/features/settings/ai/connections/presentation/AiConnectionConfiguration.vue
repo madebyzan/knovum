@@ -12,10 +12,12 @@ import { shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
+import { useCloudAccountStore } from "../../../../../foundation/cloud-account/cloud-account-store";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { ExternalAgentSettings } from "../../../../../shared/contracts/generated/ai/ExternalAgentSettings";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
+import UiBadge from "../../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import UiSpinner from "../../../../../shared/ui/UiSpinner.vue";
@@ -42,6 +44,16 @@ const emit = defineEmits<{
   toggleEnabled: [enabled: boolean];
 }>();
 const { t } = useI18n();
+const cloudAccount = useCloudAccountStore();
+watch(
+  () => props.provider.isManaged,
+  (isManaged) => {
+    if (isManaged) {
+      void cloudAccount.ensureLoaded();
+    }
+  },
+  { immediate: true },
+);
 
 const probing = shallowRef(false);
 const probeReceipt = shallowRef<ConnectionProbeReceipt>();
@@ -111,6 +123,17 @@ async function testConnection() {
             <span class="shrink-0 text-caption text-fg-tertiary tabular-nums">
               {{ t("settings.ai.models.count", { count: connection.models.length }) }}
             </span>
+            <UiBadge
+              v-if="provider.isManaged"
+              size="sm"
+              :variant="cloudAccount.signedIn ? 'success' : 'warning'"
+            >
+              {{
+                cloudAccount.signedIn
+                  ? t("settings.account.managedProvider.badgeConnected")
+                  : t("settings.account.managedProvider.badgeSignIn")
+              }}
+            </UiBadge>
           </div>
           <p class="truncate font-mono text-caption-sm text-fg-tertiary" :title="connection.baseUrl">
             <template v-if="connection.name !== provider.displayName">

@@ -1,4 +1,5 @@
 import { flushPromises, mount } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_AI_MODEL_SETTINGS } from "../../../../../foundation/ai/schema/model-settings";
@@ -30,6 +31,7 @@ const provider: ProviderDescriptor = {
   supportedModelKinds: ["chat"],
   chatProtocol: "openai_responses",
   isLocal: false,
+  isManaged: false,
   supportsModelListing: true,
 };
 
@@ -44,6 +46,7 @@ const connection: AiConnectionSettings = {
 
 describe("AiConnectionConfiguration probe state invalidation", () => {
   beforeEach(() => {
+    setActivePinia(createPinia());
     probeMock.probe.mockReset();
   });
 

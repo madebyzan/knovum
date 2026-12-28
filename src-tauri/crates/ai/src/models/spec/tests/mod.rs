@@ -23,6 +23,7 @@ fn install_sample_catalog() {
             endpoint_presets: Vec::new(),
             supports_model_listing: true,
             is_local: false,
+            is_managed: false,
             sort_order: 10,
         },
         SnapshotProviderSpec {
@@ -38,6 +39,7 @@ fn install_sample_catalog() {
             endpoint_presets: Vec::new(),
             supports_model_listing: true,
             is_local: false,
+            is_managed: false,
             sort_order: 20,
         },
     ]);
@@ -136,6 +138,23 @@ fn snapshot_catalog_matches_dated_variants_and_falls_back_to_provider_protocol()
     assert!(resolved
         .video
         .expect("veo video spec")
+        .supports(VideoInputMode::FirstLastFrame));
+
+    // Managed / gateway connections namespace models as `<upstream_provider>/<model_id>`.
+    let managed_image = catalog::spec("knovum_cloud", "gemini/gemini-2.5-flash-image", None);
+    assert_eq!(managed_image.provenance, ModelSpecProvenance::Catalog);
+    assert_eq!(managed_image.kind, ModelKind::Image);
+    assert_eq!(
+        managed_image.image.map(|image| image.max_reference_images),
+        Some(3)
+    );
+
+    let managed_video = catalog::spec("knovum_cloud", "gemini/veo-3.0", None);
+    assert_eq!(managed_video.provenance, ModelSpecProvenance::Catalog);
+    assert_eq!(managed_video.kind, ModelKind::Video);
+    assert!(managed_video
+        .video
+        .expect("managed veo spec")
         .supports(VideoInputMode::FirstLastFrame));
 
     clear_sample_catalog();

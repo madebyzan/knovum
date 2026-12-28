@@ -1,4 +1,8 @@
-use super::validate_endpoint;
+use super::{validate_endpoint, validate_provider_endpoint};
+use crate::{
+    contracts::{ChatModelProtocol, ModelKind},
+    registry::{apply_snapshot_providers, SnapshotProviderSpec},
+};
 
 #[test]
 fn endpoint_requires_credential_free_http() {
@@ -13,4 +17,34 @@ fn endpoint_requires_credential_free_http() {
         assert_eq!(error.message, "AI provider Base URL is invalid");
         assert!(!error.message.contains("secret"));
     }
+}
+
+#[test]
+fn managed_provider_endpoint_enforces_verified_origin() {
+    let _guard = crate::remote_registry::CATALOG_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    apply_snapshot_providers(vec![SnapshotProviderSpec {
+        id: "knovum_cloud".to_owned(),
+        display_name: "Knovum Cloud".to_owned(),
+        logo_url: None,
+        logo_monochrome: false,
+        chat_protocol: Some(ChatModelProtocol::OpenAiChat),
+        image_protocol: None,
+        video_protocol: None,
+        supported_model_kinds: vec![ModelKind::Chat],
+        default_base_url: "https://api.knovum.app/v1/ai".to_owned(),
+        endpoint_presets: Vec::new(),
+        supports_model_listing: true,
+        is_local: false,
+        is_managed: true,
+        sort_order: 1,
+    }]);
+
+    assert!(validate_provider_endpoint("knovum_cloud", "https://api.knovum.app/v1/ai").is_ok());
+    assert!(validate_provider_endpoint("knovum_cloud", "https://evil.example/v1/ai").is_err());
+    assert!(validate_provider_endpoint("knovum_cloud", "http://api.knovum.app/v1/ai").is_err());
+    assert!(validate_provider_endpoint("knovum_cloud", "https://api.knovum.app:8443/v1/ai").is_err());
+
+    apply_snapshot_providers(Vec::new());
 }

@@ -4,8 +4,9 @@ use crate::AiRuntime;
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    contracts::{ChatModelTrait, ModelKind},
     registry::{self, AuthScheme, ListingScheme},
-    transport::{http_client, is_loopback_url, response, validate_endpoint},
+    transport::{http_client, is_loopback_url, response},
 };
 use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 
@@ -22,6 +23,12 @@ pub struct ProviderModelOption {
     #[ts(optional)]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub display_name: Option<String>,
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<ModelKind>,
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub traits: Option<Vec<ChatModelTrait>>,
 }
 
 #[derive(Deserialize)]
@@ -34,10 +41,14 @@ enum OpenAiModelsEnvelope {
 #[derive(Deserialize)]
 struct OpenAiModelEntry {
     id: String,
-    #[serde(default)]
+    #[serde(default, alias = "displayName")]
     display_name: Option<String>,
     #[serde(default)]
     name: Option<String>,
+    #[serde(default)]
+    kind: Option<String>,
+    #[serde(default)]
+    traits: Option<Vec<String>>,
 }
 
 #[derive(Deserialize)]
@@ -76,9 +87,11 @@ pub async fn fetch_provider_models(
             profile.display_name
         )));
     }
-    let endpoint_url = validate_endpoint(&connection.base_url)?;
+    let endpoint_url =
+        crate::transport::validate_provider_endpoint(&connection.provider, &connection.base_url)?;
     let secret_key = format!("integrations.ai.connections.{connection_id}.api-key");
-    let api_key = resolve_listing_key(&connection.provider, profile.is_local, &secret_key).await?;
+    let api_key =
+        crate::transport::resolve_provider_secret(&connection.provider, &secret_key).await?;
     let url = models_endpoint(profile.listing_scheme, &connection.base_url);
     let client = listing_client(&endpoint_url)?;
     let request = apply_auth(
@@ -131,23 +144,6 @@ fn format_transport_error(is_local: bool, error: reqwest::Error) -> String {
     }
     let detail = error.without_url().to_string();
     format!("Could not fetch models ({detail}).")
-}
-
-async fn resolve_listing_key(
-    provider: &str,
-    is_local: bool,
-    secret_key: &str,
-) -> AppResult<Option<String>> {
-    let secret = crate::host::read_secret(secret_key)
-        .await
-        .map_err(|error| AppError::new(AppErrorCode::ProviderRequestFailed, error.to_string()))?;
-    match secret.filter(|value| !value.trim().is_empty()) {
-        Some(value) => Ok(Some(value)),
-        None if is_local => Ok(None),
-        None => Err(AppError::not_configured(format!(
-            "API key is missing for provider '{provider}'."
-        ))),
-    }
 }
 
 pub(super) fn models_endpoint(scheme: ListingScheme, base_url: &str) -> String {
@@ -208,6 +204,8 @@ pub(super) fn parse_models(
                     ProviderModelOption {
                         id,
                         display_name: clean_display_name(entry.display_name),
+                        kind: None,
+                        traits: None,
                     }
                 })
                 .collect()
@@ -221,6 +219,8 @@ pub(super) fn parse_models(
                 .map(|entry| ProviderModelOption {
                     id: entry.name,
                     display_name: None,
+                    kind: None,
+                    traits: None,
                 })
                 .collect()
         }
@@ -235,14 +235,50 @@ pub(super) fn parse_models(
             };
             entries
                 .into_iter()
-                .map(|entry| ProviderModelOption {
-                    id: entry.id,
-                    display_name: clean_display_name(entry.display_name.or(entry.name)),
+                .map(|entry| {
+                    let kind = entry.kind.as_deref().and_then(parse_model_kind);
+                    let traits = entry
+                        .traits
+                        .filter(|_| matches!(kind, None | Some(ModelKind::Chat)))
+                        .map(parse_chat_traits);
+                    ProviderModelOption {
+                        id: entry.id,
+                        display_name: clean_display_name(entry.display_name.or(entry.name)),
+                        kind,
+                        traits,
+                    }
                 })
                 .collect()
         }
     };
     Ok(normalize_options(parsed))
+}
+
+fn parse_model_kind(raw: &str) -> Option<ModelKind> {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "chat" => Some(ModelKind::Chat),
+        "image" => Some(ModelKind::Image),
+        "video" => Some(ModelKind::Video),
+        _ => None,
+    }
+}
+
+fn parse_chat_traits(raw: Vec<String>) -> Vec<ChatModelTrait> {
+    let mut traits = Vec::new();
+    for item in raw {
+        let parsed = match item.trim().to_ascii_lowercase().as_str() {
+            "tools" => Some(ChatModelTrait::Tools),
+            "vision" => Some(ChatModelTrait::Vision),
+            "reasoning" => Some(ChatModelTrait::Reasoning),
+            _ => None,
+        };
+        if let Some(trait_value) = parsed {
+            if !traits.contains(&trait_value) {
+                traits.push(trait_value);
+            }
+        }
+    }
+    traits
 }
 
 fn normalize_options(items: Vec<ProviderModelOption>) -> Vec<ProviderModelOption> {
@@ -255,7 +291,12 @@ fn normalize_options(items: Vec<ProviderModelOption>) -> Vec<ProviderModelOption
                 return None;
             }
             let display_name = item.display_name.filter(|label| label != &id);
-            Some(ProviderModelOption { id, display_name })
+            Some(ProviderModelOption {
+                id,
+                display_name,
+                kind: item.kind,
+                traits: item.traits,
+            })
         })
         .collect();
     options.sort_by(|left, right| left.id.cmp(&right.id));

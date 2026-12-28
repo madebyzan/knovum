@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CloudOff, Plus, RefreshCw, Sparkles } from "@lucide/vue";
+import { CloudOff, Plug, Plus, RefreshCw } from "@lucide/vue";
 import { useQuery } from "@tanstack/vue-query";
 import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -169,7 +169,7 @@ watch(
           :disabled="busy"
           @click="connectDetectedOllama"
         >
-          <Sparkles class="size-3.5 text-fg-accent" />{{
+          <Plug class="size-3.5 text-fg-accent" />{{
             t("settings.ai.connections.connectOllama", { count: detectedOllamaModels.length })
           }}
         </UiButton>

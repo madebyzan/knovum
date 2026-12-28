@@ -17,7 +17,7 @@ use serde::Serialize;
 
 use crate::{models::spec::catalog, registry, AiRuntime};
 
-const DEFAULT_REGISTRY_URL: &str = "https://api.knovum.app/v1/registry/snapshot";
+const REGISTRY_PATH: &str = "/v1/registry/snapshot";
 const REGISTRY_URL_ENV: &str = "KNOVUM_REGISTRY_URL";
 const REGISTRY_PUBLIC_KEY_ENV: &str = "KNOVUM_REGISTRY_PUBLIC_KEY";
 const SNAPSHOT_CACHE_RELATIVE_PATH: &str = "registry/snapshot.json";
@@ -248,13 +248,11 @@ fn current_outcome(
 }
 
 fn configured_registry_url() -> Option<String> {
-    match std::env::var(REGISTRY_URL_ENV) {
-        Ok(value) => {
-            let trimmed = value.trim();
-            (!trimmed.is_empty()).then(|| trimmed.to_owned())
-        }
-        Err(_) => Some(DEFAULT_REGISTRY_URL.to_owned()),
+    if let Ok(value) = std::env::var(REGISTRY_URL_ENV) {
+        let trimmed = value.trim();
+        return (!trimmed.is_empty()).then(|| trimmed.to_owned());
     }
+    Some(knovum_foundation::cloud::api_endpoint(REGISTRY_PATH))
 }
 
 fn configured_public_key() -> Option<String> {

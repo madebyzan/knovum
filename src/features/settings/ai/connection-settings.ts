@@ -157,6 +157,23 @@ async function removeAiConnectionChange(
   }
 }
 
+export type ModelSyncChanges = {
+  additions: readonly AiModelDefinition[];
+  updates?: readonly AiModelDefinition[];
+};
+
+function releaseUnsupportedModelSlots(
+  draft: AiModelSettings,
+  connectionId: string,
+  model: AiModelDefinition,
+) {
+  const releasedFields = purposesUnsupportedByModel(
+    defaultPurposesOfModel(draft.defaults, connectionId, model.id),
+    model,
+  ).map(routingDefaultsKey);
+  rebindRoutingSlots(draft, releasedFields, null);
+}
+
 async function saveAiConnectionModelChange(connectionId: string, model: AiModelDefinition): Promise<void> {
   const store = useAiSettingsStore();
   await store.commit((draft) => {
@@ -166,11 +183,7 @@ async function saveAiConnectionModelChange(connectionId: string, model: AiModelD
     if (index >= 0) connection.models[index] = model;
     else connection.models.push(model);
     if (connection.enabled) autoAssignCompatibleSlots(draft, connectionId, [model]);
-    const releasedFields = purposesUnsupportedByModel(
-      defaultPurposesOfModel(draft.defaults, connectionId, model.id),
-      model,
-    ).map(routingDefaultsKey);
-    rebindRoutingSlots(draft, releasedFields, null);
+    releaseUnsupportedModelSlots(draft, connectionId, model);
   });
 }
 
@@ -191,28 +204,35 @@ async function removeAiConnectionModelChange(
   });
 }
 
-async function addAiConnectionModelsChange(
-  connectionId: string,
-  additions: readonly AiModelDefinition[],
-): Promise<number> {
-  if (!additions.length) return 0;
+async function syncAiConnectionModelsChange(connectionId: string, changes: ModelSyncChanges) {
+  const updates = changes.updates ?? [];
+  if (!changes.additions.length && !updates.length) return { addedCount: 0, updatedCount: 0 };
   const store = useAiSettingsStore();
   let addedCount = 0;
+  let updatedCount = 0;
   await store.commit((draft) => {
     const connection = draft.connections.find(({ id }) => id === connectionId);
     if (!connection) throw new Error("AI connection does not exist");
+    const updatedById = new Map(updates.map((model) => [model.id, model]));
+    for (let index = 0; index < connection.models.length; index++) {
+      const next = updatedById.get(connection.models[index]!.id);
+      if (!next) continue;
+      connection.models[index] = next;
+      updatedCount++;
+      releaseUnsupportedModelSlots(draft, connectionId, next);
+    }
     const existing = new Set(connection.models.map((item) => item.model));
-    const inserted: AiModelDefinition[] = [];
-    for (const candidate of additions) {
+    for (const candidate of changes.additions) {
       if (existing.has(candidate.model)) continue;
       existing.add(candidate.model);
       connection.models.push(candidate);
-      inserted.push(candidate);
+      addedCount++;
     }
-    addedCount = inserted.length;
-    if (connection.enabled && inserted.length) autoAssignCompatibleSlots(draft, connectionId, inserted);
+    if (connection.enabled && (addedCount > 0 || updatedCount > 0)) {
+      autoAssignCompatibleSlots(draft, connectionId, connection.models);
+    }
   });
-  return addedCount;
+  return { addedCount, updatedCount };
 }
 
 export function saveAiConnection(connection: AiConnectionSettings, secret: string | null | undefined) {
@@ -227,8 +247,13 @@ export function removeAiConnection(connectionId: string, replacement: CascadeSlo
 export function saveAiConnectionModel(connectionId: string, model: AiModelDefinition) {
   return mutateAiSettings(() => saveAiConnectionModelChange(connectionId, model));
 }
-export function addAiConnectionModels(connectionId: string, models: readonly AiModelDefinition[]) {
-  return mutateAiSettings(() => addAiConnectionModelsChange(connectionId, models));
+export function addAiConnectionModels(connectionId: string, additions: readonly AiModelDefinition[]) {
+  return mutateAiSettings(
+    async () => (await syncAiConnectionModelsChange(connectionId, { additions })).addedCount,
+  );
+}
+export function syncAiConnectionModels(connectionId: string, changes: ModelSyncChanges) {
+  return mutateAiSettings(() => syncAiConnectionModelsChange(connectionId, changes));
 }
 export function removeAiConnectionModel(
   connectionId: string,

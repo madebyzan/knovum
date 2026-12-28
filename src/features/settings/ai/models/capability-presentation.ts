@@ -1,10 +1,11 @@
-import { Brain, Image, MessageSquareText, ScanSearch, Video, Wrench } from "@lucide/vue";
+import { Image, MessageSquareText, ScanSearch, Video, Wrench } from "@lucide/vue";
 import type { Component } from "vue";
 
 import type { AiModelDefinition } from "../../../../shared/contracts/generated/ai/AiModelDefinition";
 import type { ChatModelTrait } from "../../../../shared/contracts/generated/ai/ChatModelTrait";
 import type { ModelKind } from "../../../../shared/contracts/generated/ai/ModelKind";
 import type { ModelSpec } from "../../../../shared/contracts/generated/ai/ModelSpec";
+import ReasoningTraceIcon from "../../../../shared/ui/icons/ReasoningTraceIcon.vue";
 
 const MODEL_KIND_LABEL_KEYS: Record<ModelKind, string> = {
   chat: "settings.ai.models.kinds.chat",
@@ -35,7 +36,7 @@ export const SELECTABLE_CHAT_TRAITS: readonly {
 }[] = [
   { value: "tools", labelKey: CHAT_TRAIT_LABEL_KEYS.tools, icon: Wrench },
   { value: "vision", labelKey: CHAT_TRAIT_LABEL_KEYS.vision, icon: ScanSearch },
-  { value: "reasoning", labelKey: CHAT_TRAIT_LABEL_KEYS.reasoning, icon: Brain },
+  { value: "reasoning", labelKey: CHAT_TRAIT_LABEL_KEYS.reasoning, icon: ReasoningTraceIcon },
 ];
 
 export interface ModelBadgeDescriptor {

@@ -1,6 +1,8 @@
 import { flushPromises, shallowMount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { createPinia, setActivePinia } from "pinia";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type * as CloudAccountIpc from "../../../../../foundation/cloud-account/cloud-account-ipc";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
@@ -10,7 +12,30 @@ import AiConnectionCredentialField from "../presentation/AiConnectionCredentialF
 import AiConnectionEditor from "../presentation/AiConnectionEditor.vue";
 import AiConnectionEndpointPresets from "../presentation/AiConnectionEndpointPresets.vue";
 
-vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock("vue-i18n", () => ({
+  useI18n: () => ({ t: (key: string) => key, n: (value: number) => String(value) }),
+}));
+vi.mock("vue-router", () => ({ useRouter: () => ({ push: vi.fn<() => void>() }) }));
+vi.mock("../../../../../foundation/cloud-account/cloud-account-ipc", async (importOriginal) => {
+  const actual = await importOriginal<typeof CloudAccountIpc>();
+  return {
+    ...actual,
+    fetchCloudAccountSnapshot: vi.fn<() => Promise<unknown>>().mockResolvedValue({
+      signedIn: false,
+      currentDeviceId: null,
+      webAccountUrl: "https://knovum.app/account",
+      webSupportUrl: "https://knovum.app/support",
+      user: null,
+      entitlements: null,
+      devices: [],
+    }),
+    listenCloudAccountChanged: vi.fn<() => Promise<() => void>>().mockResolvedValue(() => undefined),
+  };
+});
+
+beforeEach(() => {
+  setActivePinia(createPinia());
+});
 
 const providers: ProviderDescriptor[] = [
   {
@@ -23,6 +48,7 @@ const providers: ProviderDescriptor[] = [
     supportedModelKinds: ["chat"],
     chatProtocol: "openai_responses",
     isLocal: false,
+    isManaged: false,
     supportsModelListing: true,
   },
   {
@@ -38,6 +64,20 @@ const providers: ProviderDescriptor[] = [
     supportedModelKinds: ["chat"],
     chatProtocol: "anthropic",
     isLocal: false,
+    isManaged: false,
+    supportsModelListing: true,
+  },
+  {
+    id: "knovum_cloud",
+    displayName: "Knovum Cloud",
+    logoUrl: null,
+    logoMonochrome: false,
+    defaultBaseUrl: "https://api.knovum.app/v1/ai",
+    endpointPresets: [],
+    supportedModelKinds: ["chat", "image", "video"],
+    chatProtocol: "openai_chat",
+    isLocal: false,
+    isManaged: true,
     supportsModelListing: true,
   },
 ];
@@ -130,6 +170,24 @@ describe("AI connection editor", () => {
     expect(wrapper.emitted("save")).toBeUndefined();
     expect(wrapper.text()).toContain("settings.ai.connections.invalidBaseUrl");
     expect(wrapper.text()).not.toContain("secret");
+    wrapper.unmount();
+  });
+
+  it("hides API key input and shows managed account notice for Knovum Cloud", async () => {
+    const wrapper = open(false);
+    wrapper.findComponent(UiSelect).vm.$emit("update:modelValue", "knovum_cloud");
+    await flushPromises();
+    expect(wrapper.findComponent(AiConnectionCredentialField).exists()).toBe(false);
+    expect(wrapper.find("[data-testid='managed-cloud-auth-notice']").exists()).toBe(true);
+    await wrapper.findAllComponents(UiButton).at(-1)!.trigger("click");
+    expect(wrapper.emitted("save")![0]![0]).toMatchObject({
+      connection: {
+        name: "Knovum Cloud",
+        provider: "knovum_cloud",
+        baseUrl: "https://api.knovum.app/v1/ai",
+      },
+      secret: undefined,
+    });
     wrapper.unmount();
   });
 });

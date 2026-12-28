@@ -127,6 +127,7 @@ it("filters compatible cascade replacement targets across slots and provider cha
       supportedModelKinds: ["chat", "image"],
       chatProtocol: "openai_responses",
       isLocal: false,
+      isManaged: false,
       supportsModelListing: true,
     },
     {
@@ -139,6 +140,7 @@ it("filters compatible cascade replacement targets across slots and provider cha
       supportedModelKinds: ["chat", "image"],
       chatProtocol: null,
       isLocal: false,
+      isManaged: false,
       supportsModelListing: false,
     },
   ];

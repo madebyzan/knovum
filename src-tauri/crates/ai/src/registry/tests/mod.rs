@@ -27,6 +27,7 @@ fn applies_verified_providers_and_enforces_cloud_declared_protocols_and_logos() 
             endpoint_presets: Vec::new(),
             supports_model_listing: true,
             is_local: false,
+            is_managed: false,
             sort_order: 10,
         },
         SnapshotProviderSpec {
@@ -46,6 +47,7 @@ fn applies_verified_providers_and_enforces_cloud_declared_protocols_and_logos() 
             }],
             supports_model_listing: true,
             is_local: false,
+            is_managed: false,
             sort_order: 20,
         },
         // Non-HTTPS logo URL must be rejected fail-closed.
@@ -62,6 +64,7 @@ fn applies_verified_providers_and_enforces_cloud_declared_protocols_and_logos() 
             endpoint_presets: Vec::new(),
             supports_model_listing: false,
             is_local: false,
+            is_managed: false,
             sort_order: 30,
         },
         // Invalid entry declaring video without a video_protocol must be rejected fail-closed.
@@ -78,7 +81,42 @@ fn applies_verified_providers_and_enforces_cloud_declared_protocols_and_logos() 
             endpoint_presets: Vec::new(),
             supports_model_listing: false,
             is_local: false,
+            is_managed: false,
             sort_order: 40,
+        },
+        // Contradictory managed + local entry must be rejected fail-closed.
+        SnapshotProviderSpec {
+            id: "managed-local".to_owned(),
+            display_name: "Managed Local".to_owned(),
+            logo_url: None,
+            logo_monochrome: false,
+            chat_protocol: Some(ChatModelProtocol::OpenAiChat),
+            image_protocol: None,
+            video_protocol: None,
+            supported_model_kinds: vec![ModelKind::Chat],
+            default_base_url: "http://127.0.0.1:8787/v1/ai".to_owned(),
+            endpoint_presets: Vec::new(),
+            supports_model_listing: false,
+            is_local: true,
+            is_managed: true,
+            sort_order: 50,
+        },
+        // Managed entry without a default_base_url must be rejected fail-closed.
+        SnapshotProviderSpec {
+            id: "managed-no-url".to_owned(),
+            display_name: "Managed No URL".to_owned(),
+            logo_url: None,
+            logo_monochrome: false,
+            chat_protocol: Some(ChatModelProtocol::OpenAiChat),
+            image_protocol: None,
+            video_protocol: None,
+            supported_model_kinds: vec![ModelKind::Chat],
+            default_base_url: "   ".to_owned(),
+            endpoint_presets: Vec::new(),
+            supports_model_listing: false,
+            is_local: false,
+            is_managed: true,
+            sort_order: 60,
         },
     ]);
 
@@ -86,6 +124,8 @@ fn applies_verified_providers_and_enforces_cloud_declared_protocols_and_logos() 
     assert_eq!(descriptors().len(), 2);
     assert!(descriptor("insecure-logo").is_none());
     assert!(descriptor("mismatched-kind").is_none());
+    assert!(descriptor("managed-local").is_none());
+    assert!(descriptor("managed-no-url").is_none());
     assert_eq!(
         descriptor("openai").and_then(|item| item.logo_url),
         Some("https://knovum.app/images/providers/openai.svg".to_owned())
@@ -124,6 +164,7 @@ fn applies_verified_providers_and_enforces_cloud_declared_protocols_and_logos() 
         endpoint_presets: Vec::new(),
         supports_model_listing: true,
         is_local: false,
+        is_managed: false,
         sort_order: 30,
     }]);
     assert_eq!(

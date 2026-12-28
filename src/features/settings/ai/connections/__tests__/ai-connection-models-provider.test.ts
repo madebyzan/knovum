@@ -22,6 +22,13 @@ const mocks = vi.hoisted(() => ({
   fetchProviderModels: vi.fn<(connectionId: string) => Promise<ProviderModelOption[]>>(),
   addAiConnectionModels:
     vi.fn<(connectionId: string, models: readonly AiModelDefinition[]) => Promise<number>>(),
+  syncAiConnectionModels:
+    vi.fn<
+      (
+        connectionId: string,
+        changes: { additions: readonly AiModelDefinition[]; updates: readonly AiModelDefinition[] },
+      ) => Promise<{ addedCount: number; updatedCount: number }>
+    >(),
   toastSuccess: vi.fn<(msg: string) => void>(),
   toastInfo: vi.fn<(msg: string) => void>(),
   toastError: vi.fn<(msg: string) => void>(),
@@ -54,6 +61,7 @@ vi.mock("../../connection-settings", async (importOriginal) => {
   return {
     ...actual,
     addAiConnectionModels: mocks.addAiConnectionModels,
+    syncAiConnectionModels: mocks.syncAiConnectionModels,
   };
 });
 
@@ -67,6 +75,7 @@ const KLING: ProviderDescriptor = {
   supportedModelKinds: ["image", "video"],
   chatProtocol: null,
   isLocal: false,
+  isManaged: false,
   supportsModelListing: false,
 };
 const OPENAI: ProviderDescriptor = {
@@ -79,6 +88,7 @@ const OPENAI: ProviderDescriptor = {
   supportedModelKinds: ["chat", "image"],
   chatProtocol: "openai_responses",
   isLocal: false,
+  isManaged: false,
   supportsModelListing: true,
 };
 const connection: AiConnectionSettings = {

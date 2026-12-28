@@ -45,6 +45,10 @@ function applySelectedModel(option: ProviderModelOption) {
     model.value.name = label;
     autoFilledName.value = label;
   }
+  if (!shapeChosen.value && option.kind && props.allowedKinds.includes(option.kind)) {
+    model.value.kind = option.kind;
+    model.value.traits = option.kind === "chat" ? [...(option.traits ?? [])] : [];
+  }
 }
 
 watch(

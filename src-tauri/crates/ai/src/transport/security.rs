@@ -18,8 +18,8 @@ impl SecurityContext {
         if model.is_empty() {
             return Err(AppError::not_configured("AI model is not configured."));
         }
-        let endpoint = normalize_endpoint(base_url, *privacy_tier)?;
-        let api_key = resolve_secret(provider, secret_key).await?;
+        let endpoint = normalize_endpoint(provider, base_url, *privacy_tier)?;
+        let api_key = resolve_provider_secret(provider, secret_key).await?;
         Ok(Self {
             provider: provider.clone(),
             model: model.to_string(),
@@ -40,13 +40,17 @@ impl SecurityContext {
     }
 }
 
-fn normalize_endpoint(base_url: &str, privacy_tier: PrivacyTier) -> AppResult<String> {
+fn normalize_endpoint(
+    provider: &str,
+    base_url: &str,
+    privacy_tier: PrivacyTier,
+) -> AppResult<String> {
     if base_url.trim().is_empty() {
         return Err(AppError::not_configured(
             "AI provider base URL is not configured.",
         ));
     }
-    let parsed = validate_endpoint(base_url)?;
+    let parsed = validate_provider_endpoint(provider, base_url)?;
     if privacy_tier == PrivacyTier::LocalOnly && !is_loopback_url(&parsed) {
         return Err(AppError::new(
             AppErrorCode::InvalidRequest,
@@ -54,6 +58,24 @@ fn normalize_endpoint(base_url: &str, privacy_tier: PrivacyTier) -> AppResult<St
         ));
     }
     Ok(base_url.trim().trim_end_matches('/').to_string())
+}
+
+pub fn validate_provider_endpoint(provider: &str, base_url: &str) -> AppResult<reqwest::Url> {
+    let parsed = validate_endpoint(base_url)?;
+    if crate::registry::is_managed(provider) {
+        let expected_raw = crate::registry::descriptor(provider)
+            .map(|descriptor| descriptor.default_base_url)
+            .filter(|url| !url.trim().is_empty())
+            .unwrap_or_else(knovum_foundation::cloud::api_base_url);
+        let expected = reqwest::Url::parse(&expected_raw)
+            .map_err(|_| AppError::invalid("Managed provider endpoint is invalid"))?;
+        if parsed.origin() != expected.origin() {
+            return Err(AppError::invalid(
+                "Managed Knovum Cloud connections must target the verified Knovum Cloud origin",
+            ));
+        }
+    }
+    Ok(parsed)
 }
 
 pub fn validate_endpoint(base_url: &str) -> AppResult<reqwest::Url> {
@@ -88,7 +110,21 @@ pub fn endpoint_with_suffix(raw: &str, suffix: &str) -> String {
     }
 }
 
-async fn resolve_secret(provider: &str, secret_key: &str) -> AppResult<Option<String>> {
+pub(crate) async fn resolve_provider_secret(
+    provider: &str,
+    secret_key: &str,
+) -> AppResult<Option<String>> {
+    if crate::registry::is_managed(provider) {
+        let token = crate::host::read_secret(knovum_foundation::cloud::SESSION_TOKEN_SECRET_KEY)
+            .await
+            .map_err(|err| AppError::new(AppErrorCode::ProviderRequestFailed, err.to_string()))?;
+        return match token.filter(|v| !v.trim().is_empty()) {
+            Some(val) => Ok(Some(val)),
+            None => Err(AppError::not_configured(
+                "Sign in to your Knovum Cloud account in Settings → Account to use Knovum Cloud models.",
+            )),
+        };
+    }
     let key_name = secret_key.trim();
     let is_local = crate::registry::is_local(provider);
     if is_local && key_name.is_empty() {

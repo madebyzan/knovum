@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CheckCircle2, LogIn } from "@lucide/vue";
 import { computed, reactive, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -6,6 +7,7 @@ import {
   aiConnectionBaseUrlSchema,
   aiConnectionSettingsSchema,
 } from "../../../../../foundation/ai/schema/models";
+import { useCloudAccountStore } from "../../../../../foundation/cloud-account/cloud-account-store";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
 import type { ProviderId } from "../../../../../shared/contracts/generated/ai/ProviderId";
@@ -32,7 +34,9 @@ const props = defineProps<{
   error?: string | undefined;
 }>();
 const emit = defineEmits<{ save: [submission: AiConnectionSubmission]; dirty: [value: boolean] }>();
-const { t } = useI18n();
+const { t, n } = useI18n();
+const cloudAccount = useCloudAccountStore();
+
 const firstProvider = props.connection
   ? resolveProviderDescriptor(props.providers, props.connection.provider)
   : props.providers[0]!;
@@ -67,12 +71,27 @@ const changed = computed(
 );
 watch(changed, (value) => emit("dirty", value), { immediate: true });
 
+watch(
+  () => provider.value.isManaged,
+  (isManaged) => {
+    if (isManaged) {
+      secret.value = undefined;
+      void cloudAccount.ensureLoaded();
+    }
+  },
+  { immediate: true },
+);
+
 function selectProvider(providerId: ProviderId) {
   const previous = provider.value;
   const next = resolveProviderDescriptor(props.providers, providerId);
   if (draft.name === previous.displayName) draft.name = next.displayName;
   draft.provider = providerId;
   draft.baseUrl = next.defaultBaseUrl;
+}
+
+function openCloudSignIn() {
+  cloudAccount.openAuthDialog();
 }
 
 function save() {
@@ -84,7 +103,11 @@ function save() {
   if (!valid.value || props.busy) return;
   emit("save", {
     connection: finalizeAiConnectionDraft(draft),
-    secret: typeof secret.value === "string" ? secret.value.trim() || undefined : secret.value,
+    secret: provider.value.isManaged
+      ? undefined
+      : typeof secret.value === "string"
+        ? secret.value.trim() || undefined
+        : secret.value,
   });
 }
 </script>
@@ -113,21 +136,54 @@ function save() {
           }}</span>
         </label>
         <AiConnectionEndpointPresets
-          v-if="provider.endpointPresets.length > 1"
+          v-if="!provider.isManaged && provider.endpointPresets.length > 1"
           :presets="provider.endpointPresets"
           :base-url="draft.baseUrl"
           :disabled="busy"
           @select="draft.baseUrl = $event"
         />
-        <label class="grid min-w-0 gap-1 text-caption text-fg-secondary">
+        <label v-if="!provider.isManaged" class="grid min-w-0 gap-1 text-caption text-fg-secondary">
           {{ t("settings.ai.connections.baseUrl") }}
           <UiInput v-model="draft.baseUrl" />
           <span v-if="attempted && !validUrl" class="text-fg-danger">{{
             t("settings.ai.connections.invalidBaseUrl")
           }}</span>
         </label>
+
+        <div
+          v-if="provider.isManaged"
+          data-testid="managed-cloud-auth-notice"
+          class="rounded-control space-y-2.5 border border-stroke-divider bg-surface-panel px-3.5 py-3"
+        >
+          <template v-if="cloudAccount.signedIn && cloudAccount.user">
+            <div class="flex items-center gap-2 text-caption font-medium text-fg-primary">
+              <CheckCircle2 class="size-4 shrink-0 text-fg-success" />
+              <span class="truncate">{{ cloudAccount.user.email }}</span>
+            </div>
+            <p class="text-caption text-fg-secondary">
+              {{
+                t("settings.account.managedProvider.connected", {
+                  credits: n(cloudAccount.entitlements?.wallet.totalAvailableCredits ?? 0),
+                })
+              }}
+            </p>
+          </template>
+          <template v-else>
+            <p class="text-caption font-medium text-fg-primary">
+              {{ t("settings.account.managedProvider.signInTitle") }}
+            </p>
+            <p class="text-caption text-fg-secondary">
+              {{ t("settings.account.managedProvider.signInDescription") }}
+            </p>
+            <UiButton size="sm" variant="secondary" @click="openCloudSignIn">
+              <LogIn class="size-3.5" />
+              {{ t("settings.account.managedProvider.signInAction") }}
+            </UiButton>
+          </template>
+        </div>
+
         <AiConnectionCredentialField
-          v-if="!provider.isLocal"
+          v-else-if="!provider.isLocal"
           v-model="secret"
           :connection-id="draft.id"
           :existing="Boolean(props.connection)"

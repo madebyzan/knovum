@@ -163,6 +163,7 @@ describe("integration settings persisted contracts", () => {
         supportedModelKinds: ["image", "video"],
         chatProtocol: null,
         isLocal: false,
+        isManaged: false,
         supportsModelListing: false,
       },
       {
@@ -175,6 +176,7 @@ describe("integration settings persisted contracts", () => {
         supportedModelKinds: ["chat", "image"],
         chatProtocol: null,
         isLocal: false,
+        isManaged: false,
         supportsModelListing: false,
       },
     ];

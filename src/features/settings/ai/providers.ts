@@ -6,7 +6,10 @@ import type { ProviderConnectionProbe } from "../../../shared/contracts/generate
 import type { ProviderDescriptor } from "../../../shared/contracts/generated/ai/ProviderDescriptor";
 import type { ProviderEndpointPreset } from "../../../shared/contracts/generated/ai/ProviderEndpointPreset";
 import type { ProviderModelOption } from "../../../shared/contracts/generated/ai/ProviderModelOption";
-import { chatModelProtocols } from "../../../shared/contracts/generated/core/contract-values";
+import {
+  chatModelProtocols,
+  chatModelTraits,
+} from "../../../shared/contracts/generated/core/contract-values";
 
 const providerEndpointPresetSchema: z.ZodType<ProviderEndpointPreset> = z
   .object({
@@ -27,6 +30,7 @@ const providerDescriptorSchema: z.ZodType<ProviderDescriptor> = z
     supportedModelKinds: z.array(aiModelKindSchema).min(1),
     chatProtocol: z.enum(chatModelProtocols).nullable(),
     isLocal: z.boolean(),
+    isManaged: z.boolean(),
     supportsModelListing: z.boolean(),
   })
   .strict();
@@ -35,11 +39,16 @@ const providerModelOptionSchema: z.ZodType<ProviderModelOption> = z
   .object({
     id: z.string().min(1),
     displayName: z.string().min(1).optional(),
+    kind: aiModelKindSchema.optional(),
+    traits: z.array(z.enum(chatModelTraits)).optional(),
   })
   .strict()
-  .transform(({ id, displayName }): ProviderModelOption =>
-    displayName !== undefined ? { id, displayName } : { id },
-  );
+  .transform(({ id, displayName, kind, traits }): ProviderModelOption => ({
+    id,
+    ...(displayName !== undefined ? { displayName } : {}),
+    ...(kind !== undefined ? { kind } : {}),
+    ...(traits !== undefined ? { traits } : {}),
+  }));
 
 const providerConnectionProbeSchema = z
   .object({
@@ -91,6 +100,7 @@ export function resolveProviderDescriptor(
     supportedModelKinds: ["chat"],
     chatProtocol: "openai_chat",
     isLocal: false,
+    isManaged: false,
     supportsModelListing: true,
   };
 }

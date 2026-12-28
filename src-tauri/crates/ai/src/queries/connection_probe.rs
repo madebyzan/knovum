@@ -40,23 +40,11 @@ pub async fn probe_provider_connection(
         });
     }
 
-    let endpoint_url = transport::validate_endpoint(&connection.base_url)?;
+    let endpoint_url =
+        transport::validate_provider_endpoint(&connection.provider, &connection.base_url)?;
     let profile = registry::listing_profile(&connection.provider);
-    let api_key = if profile.is_local {
-        None
-    } else {
-        let secret_key = format!("integrations.ai.connections.{connection_id}.api-key");
-        let secret = crate::host::read_secret(&secret_key)
-            .await
-            .map_err(AppError::internal)?;
-        let value = secret.filter(|v| !v.trim().is_empty()).ok_or_else(|| {
-            AppError::new(
-                AppErrorCode::NotConfigured,
-                "API key is not configured for this connection",
-            )
-        })?;
-        Some(value)
-    };
+    let secret_key = format!("integrations.ai.connections.{connection_id}.api-key");
+    let api_key = transport::resolve_provider_secret(&connection.provider, &secret_key).await?;
 
     let client = if transport::is_loopback_url(&endpoint_url) {
         reqwest::Client::builder()

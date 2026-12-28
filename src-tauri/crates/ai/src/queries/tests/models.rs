@@ -1,5 +1,9 @@
 use super::{models_endpoint, parse_models, ProviderModelOption};
-use crate::{registry::ListingScheme, transport::is_loopback_url};
+use crate::{
+    contracts::{ChatModelTrait, ModelKind},
+    registry::ListingScheme,
+    transport::is_loopback_url,
+};
 
 #[test]
 fn detects_loopback_hosts_for_direct_local_listing() {
@@ -60,10 +64,14 @@ fn parses_openai_together_anthropic_gemini_and_ollama_model_payloads() {
             ProviderModelOption {
                 id: "qwen3.8-max".into(),
                 display_name: None,
+                kind: None,
+                traits: None,
             },
             ProviderModelOption {
                 id: "wan2.7-image-pro".into(),
                 display_name: None,
+                kind: None,
+                traits: None,
             },
         ]
     );
@@ -78,7 +86,46 @@ fn parses_openai_together_anthropic_gemini_and_ollama_model_payloads() {
         vec![ProviderModelOption {
             id: "meta-llama/Llama-3.3-70B".into(),
             display_name: Some("Llama 3.3 70B".into()),
+            kind: None,
+            traits: None,
         }]
+    );
+
+    let managed = parse_models(
+        ListingScheme::OpenAiModels,
+        br#"{"object":"list","data":[
+            {"id":"doubao/doubao-seedance-2-5","displayName":"Doubao Seedance 2.5","kind":"video","traits":["tools"]},
+            {"id":"deepseek/deepseek-flash","displayName":"DeepSeek V4.1 Flash","kind":"chat","traits":["tools","vision","reasoning","unknown"]},
+            {"id":"future/audio-1","displayName":"Audio 1","kind":"audio"}
+        ]}"#,
+    )
+    .unwrap();
+    assert_eq!(
+        managed,
+        vec![
+            ProviderModelOption {
+                id: "deepseek/deepseek-flash".into(),
+                display_name: Some("DeepSeek V4.1 Flash".into()),
+                kind: Some(ModelKind::Chat),
+                traits: Some(vec![
+                    ChatModelTrait::Tools,
+                    ChatModelTrait::Vision,
+                    ChatModelTrait::Reasoning,
+                ]),
+            },
+            ProviderModelOption {
+                id: "doubao/doubao-seedance-2-5".into(),
+                display_name: Some("Doubao Seedance 2.5".into()),
+                kind: Some(ModelKind::Video),
+                traits: None,
+            },
+            ProviderModelOption {
+                id: "future/audio-1".into(),
+                display_name: Some("Audio 1".into()),
+                kind: None,
+                traits: None,
+            },
+        ]
     );
 
     let gemini = parse_models(
@@ -91,6 +138,8 @@ fn parses_openai_together_anthropic_gemini_and_ollama_model_payloads() {
         vec![ProviderModelOption {
             id: "gemini-2.5-pro".into(),
             display_name: Some("Gemini 2.5 Pro".into()),
+            kind: None,
+            traits: None,
         }]
     );
 

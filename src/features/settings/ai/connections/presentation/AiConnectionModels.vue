@@ -13,23 +13,18 @@ import { describeModelSpec } from "../../../../../foundation/ai/model-spec";
 import type { AiModelSettings } from "../../../../../foundation/ai/schema/model-settings";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
-import type { AiModelDefinition } from "../../../../../shared/contracts/generated/ai/AiModelDefinition";
 import type { ExternalAgentSettings } from "../../../../../shared/contracts/generated/ai/ExternalAgentSettings";
-import type { ModelKind } from "../../../../../shared/contracts/generated/ai/ModelKind";
-import type { ModelSpec } from "../../../../../shared/contracts/generated/ai/ModelSpec";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
-import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ai/ProviderModelOption";
 import UiBadge from "../../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
-import { addAiConnectionModels } from "../../connection-settings";
-import { catalogModelShape, deriveModelBadges } from "../../models/capability-presentation";
+import { addAiConnectionModels, syncAiConnectionModels } from "../../connection-settings";
+import { deriveModelBadges } from "../../models/capability-presentation";
 import AiModelEditor from "../../models/presentation/AiModelEditor.vue";
 import AiTargetDeleteCascadeDialog from "../../models/presentation/AiTargetDeleteCascadeDialog.vue";
 import { useAiModelEditing } from "../../models/use-ai-model-editing";
 import { fetchProviderModels, resolveProviderDescriptor } from "../../providers";
-
-const MAX_SYNC_BATCH = 20;
+import { MAX_SYNC_BATCH, planSyncedModels, selectSyncCandidates } from "../model-sync";
 
 const props = defineProps<{
   connection: AiConnectionSettings;
@@ -97,36 +92,9 @@ const slotReplacementOptions = computed<Partial<Record<RoutingSlotKey, readonly 
   },
 );
 
-function prepareSyncedModels(
-  batch: readonly ProviderModelOption[],
-  specs: readonly (ModelSpec | undefined)[],
-  allowedKinds: readonly ModelKind[],
-) {
-  const defaultKind = allowedKinds[0] ?? "chat";
-  const prepared: AiModelDefinition[] = [];
-  let skippedCount = 0;
-  for (let index = 0; index < batch.length; index++) {
-    const option = batch[index]!;
-    const spec = specs[index];
-    if (spec?.provenance === "catalog" && !allowedKinds.includes(spec.kind)) {
-      skippedCount++;
-      continue;
-    }
-    const catalogShape = catalogModelShape(spec, allowedKinds);
-    prepared.push({
-      id: crypto.randomUUID(),
-      name: option.displayName ?? option.id,
-      model: option.id,
-      kind: catalogShape?.kind ?? defaultKind,
-      traits: catalogShape ? [...new Set(catalogShape.traits)] : [],
-    });
-  }
-  return { prepared, skippedCount };
-}
-
-function notifySyncOutcome(counts: { addedCount: number; skippedCount: number; truncatedCount: number }) {
-  if (counts.addedCount > 0) {
-    toast.success(t("settings.ai.models.syncedCount", { count: counts.addedCount }));
+function notifySyncOutcome(counts: { syncedCount: number; skippedCount: number; truncatedCount: number }) {
+  if (counts.syncedCount > 0) {
+    toast.success(t("settings.ai.models.syncedCount", { count: counts.syncedCount }));
   }
   if (counts.skippedCount > 0) {
     toast.info(t("settings.ai.models.syncSkipped", { count: counts.skippedCount }));
@@ -136,7 +104,7 @@ function notifySyncOutcome(counts: { addedCount: number; skippedCount: number; t
       t("settings.ai.models.syncTruncated", { count: counts.truncatedCount, limit: MAX_SYNC_BATCH }),
     );
   }
-  if (counts.addedCount === 0 && counts.skippedCount === 0 && counts.truncatedCount === 0) {
+  if (counts.syncedCount === 0 && counts.skippedCount === 0 && counts.truncatedCount === 0) {
     toast.info(t("settings.ai.models.syncUpToDate"));
   }
 }
@@ -145,23 +113,43 @@ async function syncFromEndpoint() {
   if (syncing.value || busy.value || !provider.value.supportsModelListing) return;
   syncing.value = true;
   try {
-    const remote = await fetchProviderModels(props.connection.id);
-    const existingIds = new Set(props.connection.models.map((item) => item.model));
-    const additions = remote.filter((item) => !existingIds.has(item.id));
-    if (!additions.length) {
+    const remoteModels = await fetchProviderModels(props.connection.id);
+    const { candidates, truncatedCount } = selectSyncCandidates({
+      remoteModels,
+      existingModels: props.connection.models,
+      managed: provider.value.isManaged,
+    });
+    if (!candidates.length) {
       toast.info(t("settings.ai.models.syncUpToDate"));
       return;
     }
-    const batch = additions.slice(0, MAX_SYNC_BATCH);
     const specs = await Promise.all(
-      batch.map((option) => describeModelSpec(props.connection.provider, option.id).catch(() => undefined)),
+      candidates.map((option) =>
+        describeModelSpec(props.connection.provider, option.id).catch(() => undefined),
+      ),
     );
-    const { prepared, skippedCount } = prepareSyncedModels(batch, specs, provider.value.supportedModelKinds);
-    const addedCount = prepared.length ? await addAiConnectionModels(props.connection.id, prepared) : 0;
+    const plan = planSyncedModels({
+      candidates,
+      specs,
+      existingModels: props.connection.models,
+      allowedKinds: provider.value.supportedModelKinds,
+      managed: provider.value.isManaged,
+      truncatedCount,
+    });
+    let syncedCount = 0;
+    if (plan.updates.length) {
+      const outcome = await syncAiConnectionModels(props.connection.id, {
+        additions: plan.additions,
+        updates: plan.updates,
+      });
+      syncedCount = outcome.addedCount + outcome.updatedCount;
+    } else if (plan.additions.length) {
+      syncedCount = await addAiConnectionModels(props.connection.id, plan.additions);
+    }
     notifySyncOutcome({
-      addedCount,
-      skippedCount,
-      truncatedCount: Math.max(0, additions.length - MAX_SYNC_BATCH),
+      syncedCount,
+      skippedCount: plan.skippedCount,
+      truncatedCount: plan.truncatedCount,
     });
   } catch (cause) {
     toast.error(getErrorMessage(cause));

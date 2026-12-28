@@ -20,7 +20,7 @@ pub(super) fn validate(settings: &AiSettings) -> AppResult<()> {
             return Err(AppError::invalid("AI connection settings are invalid"));
         }
         ProviderId::parse(&connection.provider)?;
-        crate::transport::validate_endpoint(&connection.base_url)?;
+        crate::transport::validate_provider_endpoint(&connection.provider, &connection.base_url)?;
         let declared_kinds = registry::declared_model_kinds(&connection.provider);
         let mut model_ids = HashSet::new();
         let mut provider_model_ids = HashSet::new();

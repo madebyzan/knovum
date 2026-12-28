@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bot, Image, Languages, PenLine, ScanSearch, Video } from "@lucide/vue";
+import { Image, Languages, PenLine, ScanSearch, Video } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -11,6 +11,7 @@ import type { AiRoutingDefaults } from "../../../../../shared/contracts/generate
 import type { ExternalAgentSettings } from "../../../../../shared/contracts/generated/ai/ExternalAgentSettings";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import type { TaskTarget } from "../../../../../shared/contracts/generated/ai/TaskTarget";
+import AutonomousAgentIcon from "../../../../../shared/ui/icons/AutonomousAgentIcon.vue";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
 import UiSettingsSection from "../../../../../shared/ui/UiSettingsSection.vue";
@@ -31,7 +32,7 @@ const catalog = useExecutionCatalogQuery({ detectInstallations: false });
 
 /** Six explicit capability slots (local embedding stays dedicated and is never routed here). */
 const ROUTE_DEFINITIONS = [
-  ["agent", "agent", Bot],
+  ["agent", "agent", AutonomousAgentIcon],
   ["writing", "writing", PenLine],
   ["translation", "translation", Languages],
   ["visualUnderstanding", "visual-understanding", ScanSearch],

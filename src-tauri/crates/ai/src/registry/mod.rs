@@ -37,6 +37,7 @@ pub struct ProviderDescriptor {
     pub supported_model_kinds: Vec<ModelKind>,
     pub chat_protocol: Option<ChatModelProtocol>,
     pub is_local: bool,
+    pub is_managed: bool,
     pub supports_model_listing: bool,
 }
 
@@ -74,6 +75,8 @@ pub struct SnapshotProviderSpec {
     #[serde(default)]
     pub is_local: bool,
     #[serde(default)]
+    pub is_managed: bool,
+    #[serde(default)]
     pub sort_order: i32,
 }
 
@@ -108,6 +111,12 @@ fn is_allowed_provider_url(raw: &str, is_local: bool) -> bool {
 }
 
 fn validate_provider(spec: SnapshotProviderSpec) -> Option<ProviderEntry> {
+    if spec.is_local && spec.is_managed {
+        return None;
+    }
+    if spec.is_managed && spec.default_base_url.trim().is_empty() {
+        return None;
+    }
     let id = ProviderId::parse(&spec.id).ok()?;
     let url_ok = spec.default_base_url.is_empty()
         || is_allowed_provider_url(&spec.default_base_url, spec.is_local);
@@ -162,6 +171,7 @@ fn validate_provider(spec: SnapshotProviderSpec) -> Option<ProviderEntry> {
             supported_model_kinds,
             chat_protocol: spec.chat_protocol,
             is_local: spec.is_local,
+            is_managed: spec.is_managed,
             supports_model_listing: spec.supports_model_listing,
         },
         image_protocol: spec.image_protocol,
@@ -235,6 +245,10 @@ pub fn genai_adapter(provider_id: &str) -> Option<AdapterKind> {
 
 pub fn is_local(provider_id: &str) -> bool {
     find_entry(provider_id).is_some_and(|entry| entry.descriptor.is_local)
+}
+
+pub fn is_managed(provider_id: &str) -> bool {
+    find_entry(provider_id).is_some_and(|entry| entry.descriptor.is_managed)
 }
 
 pub fn supports_model_listing(provider_id: &str) -> bool {

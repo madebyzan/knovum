@@ -145,6 +145,7 @@ fn available_models_projects_specs_defaults_and_filters_by_capability() {
         endpoint_presets: Vec::new(),
         supports_model_listing: true,
         is_local: false,
+        is_managed: false,
         sort_order: 10,
     }]);
     let all = super::available_models::project(&settings, None);
@@ -202,6 +203,7 @@ fn validation_survives_cold_start_and_enforces_species_once_snapshot_loads() {
         endpoint_presets: Vec::new(),
         supports_model_listing: true,
         is_local: false,
+        is_managed: false,
         sort_order: 20,
     }]);
     assert!(super::validation::validate(&settings).is_err());

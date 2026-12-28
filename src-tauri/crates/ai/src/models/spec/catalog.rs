@@ -100,12 +100,30 @@ fn snapshot() -> Arc<Vec<CatalogEntry>> {
     )
 }
 
-fn find_entry(provider: &str, model: &str) -> Option<CatalogEntry> {
-    snapshot()
+fn find_exact_provider_entry(
+    entries: &[CatalogEntry],
+    provider: &str,
+    model: &str,
+) -> Option<CatalogEntry> {
+    entries
         .iter()
         .filter(|entry| entry.provider_id == provider && covers(&entry.pattern, model))
         .max_by_key(|entry| entry.pattern.len())
         .cloned()
+}
+
+fn find_entry(provider: &str, model: &str) -> Option<CatalogEntry> {
+    let entries = snapshot();
+    if let Some(exact) = find_exact_provider_entry(&entries, provider, model) {
+        return Some(exact);
+    }
+    // Managed and aggregator gateways (e.g. Knovum Cloud, OpenRouter) namespace model IDs
+    // as `<upstream_provider>/<model_id>` (for example `doubao/doubao-seedance-2-5`).
+    let (upstream_provider, upstream_model) = model.split_once('/')?;
+    if upstream_provider.is_empty() || upstream_model.is_empty() {
+        return None;
+    }
+    find_exact_provider_entry(&entries, upstream_provider, upstream_model)
 }
 
 fn default_kind(supported: &[ModelKind]) -> ModelKind {
