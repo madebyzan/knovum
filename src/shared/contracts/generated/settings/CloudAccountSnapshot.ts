@@ -2,5 +2,6 @@
 import type { CloudAccountUser } from "./CloudAccountUser";
 import type { CloudDesktopDevice } from "./CloudDesktopDevice";
 import type { CloudEntitlements } from "./CloudEntitlements";
+import type { CloudFeatureFlags } from "./CloudFeatureFlags";
 
-export type CloudAccountSnapshot = { signedIn: boolean, currentDeviceId: string | null, webAccountUrl: string, webSupportUrl: string, user: CloudAccountUser | null, entitlements: CloudEntitlements | null, devices: Array<CloudDesktopDevice>, };
+export type CloudAccountSnapshot = { signedIn: boolean, currentDeviceId: string | null, webAccountUrl: string, webSupportUrl: string, user: CloudAccountUser | null, entitlements: CloudEntitlements | null, devices: Array<CloudDesktopDevice>, flags: CloudFeatureFlags, };

@@ -49,6 +49,16 @@ pub struct CloudDesktopDevice {
     pub last_seen_at: String,
 }
 
+#[derive(Clone, Debug, Default, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export_to = "settings/")]
+#[serde(rename_all = "camelCase", default)]
+pub struct CloudFeatureFlags {
+    pub subscriptions_enabled: bool,
+    pub managed_ai_enabled: bool,
+    pub redemptions_enabled: bool,
+    pub referrals_enabled: bool,
+}
+
 #[derive(Clone, Debug, Serialize, ts_rs::TS)]
 #[ts(export_to = "settings/")]
 #[serde(rename_all = "camelCase")]
@@ -60,6 +70,7 @@ pub struct CloudAccountSnapshot {
     pub user: Option<CloudAccountUser>,
     pub entitlements: Option<CloudEntitlements>,
     pub devices: Vec<CloudDesktopDevice>,
+    pub flags: CloudFeatureFlags,
 }
 
 #[derive(Clone, Debug, Serialize, ts_rs::TS)]
@@ -72,7 +83,7 @@ pub struct CloudBrowserAuthStart {
 #[derive(Clone, Debug, Serialize, Deserialize, ts_rs::TS)]
 #[ts(export_to = "settings/")]
 #[serde(rename_all = "camelCase")]
-pub struct CloudCampaignItem {
+pub struct CloudCampaign {
     pub id: String,
     pub name: String,
     pub priority: i32,

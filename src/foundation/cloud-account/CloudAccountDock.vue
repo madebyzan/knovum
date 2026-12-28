@@ -178,9 +178,10 @@ async function handleSignOut() {
             </button>
 
             <button
+              v-if="snapshot?.flags.referralsEnabled"
               type="button"
               :class="MENU_ITEM_CLASS"
-              @click="openExternal(snapshot?.webAccountUrl ?? DEFAULT_CLOUD_ACCOUNT_URL)"
+              @click="openExternal(`${snapshot.webAccountUrl}?section=referrals`)"
             >
               <Gift class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
               <span class="min-w-0 flex-1 truncate">{{ t("settings.account.dock.referrals") }}</span>

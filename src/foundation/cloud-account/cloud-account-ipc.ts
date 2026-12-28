@@ -1,7 +1,7 @@
 import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
 import type { CloudAccountSnapshot } from "../../shared/contracts/generated/settings/CloudAccountSnapshot";
 import type { CloudBrowserAuthStart } from "../../shared/contracts/generated/settings/CloudBrowserAuthStart";
-import type { CloudCampaignItem } from "../../shared/contracts/generated/settings/CloudCampaignItem";
+import type { CloudCampaign } from "../../shared/contracts/generated/settings/CloudCampaign";
 import { invokeCommand } from "../ipc/invoke-command";
 import { listenEvent } from "../ipc/listen-event";
 
@@ -25,8 +25,8 @@ export function revokeCloudDevice(deviceId: string): Promise<void> {
   return invokeCommand<void>("plugin:cloud-account|revoke_device", { deviceId });
 }
 
-export function fetchCloudCampaigns(tier?: string): Promise<CloudCampaignItem[]> {
-  return invokeCommand<CloudCampaignItem[]>("plugin:cloud-account|fetch_campaigns", {
+export function fetchCloudCampaigns(tier?: string): Promise<CloudCampaign[]> {
+  return invokeCommand<CloudCampaign[]>("plugin:cloud-account|fetch_campaigns", {
     tier: tier ?? null,
   });
 }

@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { computed, ref, shallowRef } from "vue";
 
-import type { CloudCampaignItem } from "../../shared/contracts/generated/settings/CloudCampaignItem";
+import type { CloudCampaign } from "../../shared/contracts/generated/settings/CloudCampaign";
 import { readStorageItem, writeStorageItem } from "../storage/local-storage";
 import { fetchCloudCampaigns } from "./cloud-account-ipc";
 
@@ -24,15 +24,15 @@ function writeDismissedIds(ids: ReadonlySet<string>) {
 }
 
 export const useCloudCampaignsStore = defineStore("cloud-campaigns", () => {
-  const campaigns = shallowRef<readonly CloudCampaignItem[]>([]);
+  const campaigns = shallowRef<readonly CloudCampaign[]>([]);
   const dismissedIds = ref<Set<string>>(readDismissedIds());
   const sessionDismissedIds = ref<Set<string>>(new Set());
   const loading = shallowRef(false);
   let lastTierKey: string | undefined;
   let requestSequence = 0;
-  let pendingFetch: Promise<readonly CloudCampaignItem[]> | undefined;
+  let pendingFetch: Promise<readonly CloudCampaign[]> | undefined;
 
-  function isVisible(campaign: CloudCampaignItem): boolean {
+  function isVisible(campaign: CloudCampaign): boolean {
     if (sessionDismissedIds.value.has(campaign.id)) return false;
     if (campaign.frequency !== "persistent" && dismissedIds.value.has(campaign.id)) return false;
     return true;
@@ -48,7 +48,7 @@ export const useCloudCampaignsStore = defineStore("cloud-campaigns", () => {
       null,
   );
 
-  async function refresh(tier?: string): Promise<readonly CloudCampaignItem[]> {
+  async function refresh(tier?: string): Promise<readonly CloudCampaign[]> {
     const normalizedTier = tier?.trim() || undefined;
     const tierKey = normalizedTier ?? "__anon__";
     if (pendingFetch && lastTierKey === tierKey) return pendingFetch;
@@ -86,7 +86,7 @@ export const useCloudCampaignsStore = defineStore("cloud-campaigns", () => {
     }
   }
 
-  function dismiss(campaign: CloudCampaignItem) {
+  function dismiss(campaign: CloudCampaign) {
     const nextSession = new Set(sessionDismissedIds.value);
     nextSession.add(campaign.id);
     sessionDismissedIds.value = nextSession;
@@ -95,7 +95,7 @@ export const useCloudCampaignsStore = defineStore("cloud-campaigns", () => {
     }
   }
 
-  function markPresented(campaign: CloudCampaignItem) {
+  function markPresented(campaign: CloudCampaign) {
     if (campaign.frequency !== "once") return;
     const stored = readDismissedIds();
     if (stored.has(campaign.id)) return;

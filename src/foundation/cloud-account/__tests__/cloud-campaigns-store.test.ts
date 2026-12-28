@@ -1,15 +1,15 @@
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { CloudCampaignItem } from "../../../shared/contracts/generated/settings/CloudCampaignItem";
+import type { CloudCampaign } from "../../../shared/contracts/generated/settings/CloudCampaign";
 import * as CloudAccountIpc from "../cloud-account-ipc";
 import { useCloudCampaignsStore } from "../cloud-campaigns-store";
 
 vi.mock("../cloud-account-ipc", () => ({
-  fetchCloudCampaigns: vi.fn<() => Promise<CloudCampaignItem[]>>(),
+  fetchCloudCampaigns: vi.fn<() => Promise<CloudCampaign[]>>(),
 }));
 
-function makeCampaign(overrides: Partial<CloudCampaignItem>): CloudCampaignItem {
+function makeCampaign(overrides: Partial<CloudCampaign>): CloudCampaign {
   return {
     id: "camp-1",
     name: "Release",
@@ -77,17 +77,17 @@ describe("useCloudCampaignsStore", () => {
   });
 
   it("ignores stale out-of-order refresh responses", async () => {
-    let resolveFirst!: (items: CloudCampaignItem[]) => void;
-    let resolveSecond!: (items: CloudCampaignItem[]) => void;
+    let resolveFirst!: (items: CloudCampaign[]) => void;
+    let resolveSecond!: (items: CloudCampaign[]) => void;
 
     vi.mocked(CloudAccountIpc.fetchCloudCampaigns)
       .mockReturnValueOnce(
-        new Promise<CloudCampaignItem[]>((resolve) => {
+        new Promise<CloudCampaign[]>((resolve) => {
           resolveFirst = resolve;
         }),
       )
       .mockReturnValueOnce(
-        new Promise<CloudCampaignItem[]>((resolve) => {
+        new Promise<CloudCampaign[]>((resolve) => {
           resolveSecond = resolve;
         }),
       );

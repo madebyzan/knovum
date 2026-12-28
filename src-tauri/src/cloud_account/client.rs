@@ -9,7 +9,7 @@ use url::Url;
 use crate::foundation::app_error::{AppError, AppErrorCode, AppResult};
 
 use super::contracts::{
-    CloudAccountUser, CloudCampaignItem, CloudDesktopDevice, CloudEntitlements,
+    CloudAccountUser, CloudCampaign, CloudDesktopDevice, CloudEntitlements, CloudFeatureFlags,
 };
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
@@ -38,6 +38,8 @@ pub(super) struct AccountMeResponse {
     pub user: CloudAccountUser,
     pub entitlements: CloudEntitlements,
     pub devices: Vec<CloudDesktopDevice>,
+    #[serde(default)]
+    pub flags: CloudFeatureFlags,
 }
 
 #[derive(Deserialize)]
@@ -49,7 +51,7 @@ pub(super) struct DesktopSessionResponse {
 
 #[derive(Deserialize)]
 struct CampaignsEnvelope {
-    campaigns: Vec<CloudCampaignItem>,
+    campaigns: Vec<CloudCampaign>,
 }
 
 pub(super) fn validate_cloud_url(raw_url: &str) -> AppResult<(&'static reqwest::Client, Url)> {
@@ -236,7 +238,7 @@ pub(super) async fn revoke_device(token: &str, device_id: &str) -> AppResult<()>
     Err(map_http_error(status, &bytes))
 }
 
-pub(super) async fn fetch_active_campaigns(tier: Option<&str>) -> Vec<CloudCampaignItem> {
+pub(super) async fn fetch_active_campaigns(tier: Option<&str>) -> Vec<CloudCampaign> {
     let Ok((client, mut url)) = validate_cloud_url(&cloud::api_endpoint("/v1/campaigns")) else {
         return Vec::new();
     };

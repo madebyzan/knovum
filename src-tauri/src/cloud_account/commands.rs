@@ -2,7 +2,9 @@ use tauri::AppHandle;
 
 use crate::foundation::app_error::{AppError, AppErrorCode, AppResult};
 
-use super::contracts::{CloudAccountSnapshot, CloudBrowserAuthStart, CloudCampaignItem};
+use super::contracts::{
+    CloudAccountSnapshot, CloudBrowserAuthStart, CloudCampaign, CloudFeatureFlags,
+};
 
 async fn require_token() -> AppResult<String> {
     super::read_session_token()
@@ -25,6 +27,7 @@ fn signed_out_snapshot() -> CloudAccountSnapshot {
         user: None,
         entitlements: None,
         devices: Vec::new(),
+        flags: CloudFeatureFlags::default(),
     }
 }
 
@@ -63,6 +66,7 @@ pub(super) async fn fetch_snapshot(app: AppHandle) -> AppResult<CloudAccountSnap
         user: Some(me.user),
         entitlements: Some(me.entitlements),
         devices: me.devices,
+        flags: me.flags,
     })
 }
 
@@ -106,6 +110,6 @@ pub(super) async fn revoke_device(app: AppHandle, device_id: String) -> AppResul
 }
 
 #[tauri::command]
-pub(super) async fn fetch_campaigns(tier: Option<String>) -> AppResult<Vec<CloudCampaignItem>> {
+pub(super) async fn fetch_campaigns(tier: Option<String>) -> AppResult<Vec<CloudCampaign>> {
     Ok(super::client::fetch_active_campaigns(tier.as_deref()).await)
 }

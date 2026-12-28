@@ -28,6 +28,12 @@ vi.mock("../../../../../foundation/cloud-account/cloud-account-ipc", async (impo
       user: null,
       entitlements: null,
       devices: [],
+      flags: {
+        subscriptionsEnabled: false,
+        managedAiEnabled: false,
+        redemptionsEnabled: false,
+        referralsEnabled: false,
+      },
     }),
     listenCloudAccountChanged: vi.fn<() => Promise<() => void>>().mockResolvedValue(() => undefined),
   };
