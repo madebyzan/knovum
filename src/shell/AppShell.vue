@@ -14,7 +14,7 @@ const CommandPalette = defineAsyncComponent(() => import("./commands/CommandPale
 const KeyboardShortcutsModal = defineAsyncComponent(() => import("./commands/KeyboardShortcutsModal.vue"));
 
 const props = defineProps<{ workspace: WorkspaceDefinition; workspaceActive: boolean }>();
-const emit = defineEmits<{ openSettings: [pane?: string] }>();
+const emit = defineEmits<{ openSettings: [pane?: string]; openPublishing: [] }>();
 const route = useRoute();
 const workspaceActive = toRef(props, "workspaceActive");
 const workspaceMounted = shallowRef(props.workspaceActive);
@@ -55,10 +55,9 @@ function handleCommitLayout() {
   persistLayout();
   evaluateBudget();
 }
-// When the right column is expanded to fullscreen, pause the center canvas & reading surfaces.
 provide(
   overlayScopeVisibleKey,
-  computed(() => workspaceActive.value && !rightSidebarExpanded.value),
+  computed(() => workspaceActive.value),
 );
 /**
  * Target geometry published once per state change (not 60fps via JS rAF):
@@ -119,6 +118,7 @@ provide(
       @leave-sidebar-preview-zone="leaveSidebarPreviewZone"
       @close-sidebar-preview="closeSidebarPreview"
       @open-settings="(pane) => emit('openSettings', pane)"
+      @open-publishing="emit('openPublishing')"
     />
   </div>
   <CommandPalette v-if="commandOpen" v-model:open="commandOpen" :commands="commands" />

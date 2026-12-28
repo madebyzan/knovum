@@ -99,10 +99,7 @@ watch([activeTabId, () => tabViews.value.length], async ([tabId]) => {
 
 watchEffect(() => {
   void locale.value;
-  const onSpaceSurface =
-    surface.value.kind !== "library" &&
-    surface.value.kind !== "publishing" &&
-    !store.publishTargetNodeIds?.length;
+  const onSpaceSurface = surface.value.kind !== "library" && !store.publishTargetNodeIds?.length;
   void syncWorkspaceMenuState({
     workspaceActive: route.name === "spaces",
     canClose: onSpaceSurface && Boolean(activeTabId.value) && activeTabId.value !== permanentTabId.value,
@@ -116,7 +113,6 @@ watchEffect(() => {
 <template>
   <div class="flex min-w-0 flex-1 items-center gap-1">
     <SpaceLibraryToolbar v-if="surface.kind === 'library'" @create="createSpace" />
-    <div v-else-if="surface.kind === 'publishing'" class="flex min-w-0 flex-1 items-center" />
     <TabsRoot
       v-else
       activation-mode="manual"

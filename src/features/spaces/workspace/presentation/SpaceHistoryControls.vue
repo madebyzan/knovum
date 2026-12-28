@@ -13,7 +13,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <div v-if="surface.kind !== 'library' && surface.kind !== 'publishing'" class="flex items-center gap-0.5">
+  <div v-if="surface.kind !== 'library'" class="flex items-center gap-0.5">
     <UiIconButton
       :label="t('spaces.space.back')"
       shortcut="Alt+ArrowLeft"

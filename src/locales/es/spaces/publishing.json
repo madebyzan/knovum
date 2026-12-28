@@ -246,8 +246,23 @@
     "forward": "Adelante",
     "reload": "Recargar",
     "urlPlaceholder": "Buscar o introducir URL",
-    "openPlatform": "Abrir plataforma",
-    "openExternal": "Abrir en navegador externo"
+    "openExternal": "Abrir en navegador externo",
+    "quickOpen": "Acceso rápido",
+    "allPlatforms": "Todas las plataformas",
+    "deviceToolbar": "Barra de dispositivos",
+    "responsive": "Adaptable",
+    "findInPage": "Buscar en la página",
+    "findPlaceholder": "Buscar en la página…",
+    "findPrevious": "Coincidencia anterior",
+    "findNext": "Siguiente coincidencia",
+    "print": "Imprimir",
+    "zoom": "Zoom",
+    "zoomReset": "Restablecer zoom",
+    "clearData": "Borrar datos de navegación",
+    "dataCleared": "Datos de navegación borrados",
+    "copyUrl": "Copiar URL",
+    "urlCopied": "URL copiada",
+    "rotate": "Rotar orientación"
   },
   "validation": {
     "title": "Comprobaciones de plataforma",
@@ -291,18 +306,8 @@
   },
   "center": {
     "title": "Publicación",
-    "description": "Haz seguimiento de la distribución multiplataforma, la programación y las métricas de estudio vinculadas a tus nodos de conocimiento.",
     "scope": {
-      "allSpaces": "Todos los espacios",
-      "currentSpace": "Espacio actual"
-    },
-    "kpi": {
-      "published": "Publicadas",
-      "pendingInline": "{count} pendientes",
-      "scheduled": "Programadas",
-      "views": "Vistas totales",
-      "engagement": "Interacción",
-      "engagementBreakdown": "{likes} me gusta · {comments} comentarios · {favorites} guardados"
+      "allSpaces": "Todos los espacios"
     },
     "filters": {
       "all": "Todo",
@@ -317,7 +322,7 @@
     "emptyHint": "Selecciona nodos en el lienzo o elige Publicar en el menú de cualquier documento para empezar.",
     "sourceDrift": "Fuente actualizada",
     "sourceDriftHint": "El nodo fuente ha sido editado desde esta publicación.",
-    "groupPlatformCount": "{count} plataforma(s)",
+    "groupPlatformCount": "{count} plataformas",
     "groupViews": "{count} vistas",
     "groupEngagement": "{count} interacciones",
     "linkCopied": "Enlace de publicación copiado",
@@ -327,15 +332,12 @@
       "likes": "Me gusta",
       "comments": "Comentarios",
       "favorites": "Guardados",
-      "shares": "Compartidos",
-      "notSynced": "Sin sincronizar"
+      "shares": "Compartidos"
     },
     "actions": {
       "publishMore": "Publicar en más",
       "syncRecord": "Sincronizar métricas",
-      "editLinkAndStatus": "Editar enlace y estado",
-      "copyLink": "Copiar enlace",
-      "viewDiagnostics": "Diagnóstico y captura"
+      "copyLink": "Copiar enlace"
     },
     "sync": {
       "action": "Sincronizar métricas y enlaces",
@@ -348,15 +350,20 @@
       "outcomeNoMatches": "Sin coincidencias"
     },
     "diagnostics": {
-      "title": "Diagnóstico de rellenado y captura",
-      "screenshot": "Captura de verificación",
-      "empty": "Todavía no hay diagnósticos ni capturas registradas."
+      "title": "Diagnóstico de rellenado y captura"
     },
     "confirmDialog": {
-      "title": "Actualizar estado y enlace",
-      "statusLabel": "Estado",
-      "urlLabel": "URL de la publicación",
-      "urlHint": "Opcional — al pulsar Sincronizar métricas y enlaces se pueden detectar URL automáticamente desde los estudios de creadores."
+      "statusLabel": "Estado"
+    },
+    "shortStatuses": {
+      "pending": "Pendiente",
+      "running": "En curso"
+    },
+    "earlierAttempts": "{count} intentos anteriores",
+    "errors": {
+      "tabClosed": "La pestaña del navegador se cerró. Vuelve a intentarlo.",
+      "editorTimeout": "El editor tardó demasiado en cargar. Verifica tu sesión e inténtalo de nuevo.",
+      "loginRequired": "Inicia sesión en esta plataforma primero."
     }
   }
 }

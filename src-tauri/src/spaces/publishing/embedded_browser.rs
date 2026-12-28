@@ -1,10 +1,16 @@
 use tauri::{
-    webview::WebviewBuilder, AppHandle, LogicalPosition, LogicalSize, Manager, Url, WebviewUrl,
+    webview::{PageLoadEvent, WebviewBuilder},
+    AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Url, WebviewUrl,
 };
 
-use super::requests::EmbeddedPublishBounds;
+use super::requests::{
+    EmbeddedPublishBounds, EmbeddedPublishBrowserAction, EmbeddedPublishBrowserUpdate,
+};
+use crate::foundation::tauri_events::EMBEDDED_PUBLISH_BROWSER_UPDATED;
 
 const MAIN_WINDOW_LABEL: &str = "main";
+const MIN_BROWSER_ZOOM: f64 = 0.5;
+const MAX_BROWSER_ZOOM: f64 = 2.0;
 
 pub(crate) fn embedded_label(tab_id: &str) -> String {
     let clean: String = tab_id
@@ -17,6 +23,10 @@ pub(crate) fn embedded_label(tab_id: &str) -> String {
         crate::foundation::reader_webview::PUBLISH_DOCK_WEBVIEW_PREFIX,
         if clean.is_empty() { "tab" } else { &clean }
     )
+}
+
+fn emit_browser_update(app: &AppHandle, update: EmbeddedPublishBrowserUpdate) {
+    let _ = app.emit(EMBEDDED_PUBLISH_BROWSER_UPDATED, &update);
 }
 
 fn parse_http_url(raw: &str) -> Result<Url, String> {
@@ -78,8 +88,49 @@ pub(crate) fn show_child_webview(
     let window = app
         .get_window(MAIN_WINDOW_LABEL)
         .ok_or_else(|| "Main window is unavailable".to_owned())?;
-    let mut builder =
-        WebviewBuilder::new(&label, WebviewUrl::External(target)).disable_drag_drop_handler();
+    let load_tab_id = tab_id.to_owned();
+    let title_tab_id = tab_id.to_owned();
+    let nav_tab_id = tab_id.to_owned();
+    let nav_app = app.clone();
+    let mut builder = WebviewBuilder::new(&label, WebviewUrl::External(target))
+        .disable_drag_drop_handler()
+        .on_page_load(move |webview, payload| {
+            emit_browser_update(
+                webview.app_handle(),
+                EmbeddedPublishBrowserUpdate {
+                    tab_id: load_tab_id.clone(),
+                    url: Some(payload.url().to_string()),
+                    title: None,
+                    loading: Some(matches!(payload.event(), PageLoadEvent::Started)),
+                },
+            );
+        })
+        .on_document_title_changed(move |webview, title| {
+            emit_browser_update(
+                webview.app_handle(),
+                EmbeddedPublishBrowserUpdate {
+                    tab_id: title_tab_id.clone(),
+                    url: webview.url().ok().map(|u| u.to_string()),
+                    title: Some(title),
+                    loading: None,
+                },
+            );
+        })
+        .on_navigation(move |url| {
+            let is_http = matches!(url.scheme(), "http" | "https");
+            if is_http {
+                emit_browser_update(
+                    &nav_app,
+                    EmbeddedPublishBrowserUpdate {
+                        tab_id: nav_tab_id.clone(),
+                        url: Some(url.to_string()),
+                        title: None,
+                        loading: None,
+                    },
+                );
+            }
+            is_http || url.scheme() == "about"
+        });
 
     #[cfg(target_os = "macos")]
     {
@@ -117,4 +168,56 @@ pub(crate) fn sync_embedded_bounds(
     webview.set_size(size).map_err(|e| e.to_string())?;
     webview.show().map_err(|e| e.to_string())?;
     Ok(())
+}
+
+pub(crate) fn run_browser_action(
+    app: &AppHandle,
+    tab_id: &str,
+    action: EmbeddedPublishBrowserAction,
+) -> Result<(), String> {
+    let label = embedded_label(tab_id);
+    let Some(webview) = app.get_webview(&label) else {
+        return Ok(());
+    };
+    let result = match action {
+        EmbeddedPublishBrowserAction::Back => webview.eval("window.history.back()"),
+        EmbeddedPublishBrowserAction::Forward => webview.eval("window.history.forward()"),
+        EmbeddedPublishBrowserAction::Reload => webview.reload(),
+        EmbeddedPublishBrowserAction::Print => webview.print(),
+        EmbeddedPublishBrowserAction::ClearData => webview.clear_all_browsing_data(),
+    };
+    result.map_err(|e| e.to_string())
+}
+
+pub(crate) fn set_browser_zoom(app: &AppHandle, tab_id: &str, zoom: f64) -> Result<(), String> {
+    if !zoom.is_finite() {
+        return Err("Zoom level must be a finite number".to_owned());
+    }
+    let label = embedded_label(tab_id);
+    let Some(webview) = app.get_webview(&label) else {
+        return Ok(());
+    };
+    let clamped = zoom.clamp(MIN_BROWSER_ZOOM, MAX_BROWSER_ZOOM);
+    webview.set_zoom(clamped).map_err(|e| e.to_string())
+}
+
+pub(crate) fn find_in_browser(
+    app: &AppHandle,
+    tab_id: &str,
+    query: &str,
+    forward: bool,
+) -> Result<(), String> {
+    let label = embedded_label(tab_id);
+    let Some(webview) = app.get_webview(&label) else {
+        return Ok(());
+    };
+    if query.is_empty() {
+        return webview
+            .eval("window.getSelection()?.removeAllRanges()")
+            .map_err(|e| e.to_string());
+    }
+    let encoded = serde_json::to_string(query).map_err(|e| e.to_string())?;
+    let backwards = !forward;
+    let script = format!("window.find({encoded}, false, {backwards}, true, false, false, false)");
+    webview.eval(&script).map_err(|e| e.to_string())
 }

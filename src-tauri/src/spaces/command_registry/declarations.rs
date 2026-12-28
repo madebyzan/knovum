@@ -102,6 +102,8 @@ macro_rules! knovum_workspace_commands {
             crate::spaces::publishing::commands::open_embedded_publish_browser,
             crate::spaces::publishing::commands::sync_embedded_publish_browser,
             crate::spaces::publishing::commands::navigate_embedded_publish_browser,
+            crate::spaces::publishing::commands::set_embedded_publish_browser_zoom,
+            crate::spaces::publishing::commands::find_in_embedded_publish_browser,
             crate::spaces::publishing::commands::close_embedded_publish_browser,
             crate::spaces::recovery::await_recovery,
         )

@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { ArrowUpRight, ChevronRight, ExternalLink, RefreshCw, Send } from "@lucide/vue";
+import { ChevronRight, ExternalLink, RefreshCw } from "@lucide/vue";
 import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 
 import { openExternalUrl } from "../../../../foundation/desktop/opener";
 import type { NodePublishSummary } from "../../../../shared/contracts/generated/spaces/NodePublishSummary";
 import type { PublishRecord } from "../../../../shared/contracts/generated/spaces/PublishRecord";
 import UiButton from "../../../../shared/ui/UiButton.vue";
+import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { loadNodePublishRecords } from "../node-publications-query";
 import { PUBLISH_PLATFORM_LABEL_KEYS, PUBLISH_STATUS_LABEL_KEYS } from "../publish-labels";
@@ -20,6 +22,7 @@ const props = defineProps<{
 }>();
 
 const store = useSpaceStore();
+const router = useRouter();
 const { t, locale } = useI18n();
 const rootRef = useTemplateRef<HTMLElement>("rootRef");
 const expanded = shallowRef(false);
@@ -56,7 +59,7 @@ function openWorkbench() {
 }
 
 function openCenter() {
-  void store.showPublishingCenter();
+  void router.push("/publishing");
 }
 
 function openExternal(url: string) {
@@ -86,7 +89,7 @@ defineExpose({ revealPublications });
           :class="expanded && 'rotate-90'"
           :stroke-width="1.75"
         />
-        <Send class="size-3.5 text-fg-tertiary" :stroke-width="1.6" />
+        <UiPublishIcon class="size-3.5 text-fg-tertiary" />
         <span class="text-caption font-medium text-fg-secondary group-hover:text-fg-primary">
           {{ t("spaces.publishing.document.title") }}
         </span>
@@ -110,7 +113,7 @@ defineExpose({ revealPublications });
         </UiButton>
         <UiButton size="sm" variant="secondary" @click="openWorkbench">
           <span>{{ t("spaces.publishing.center.actions.publishMore") }}</span>
-          <ArrowUpRight class="size-3.5" />
+          <UiPublishIcon class="size-3.5" />
         </UiButton>
       </div>
     </div>

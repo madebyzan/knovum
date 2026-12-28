@@ -128,6 +128,7 @@ export function useShellController(
   const rightSidebar = {
     open: openRightSidebar,
     close: closeRightSidebar,
+    openState: computed(() => rightSidebarOpen.value),
     expanded: computed(() => rightSidebarExpanded.value),
     toggleExpand: toggleRightSidebarExpanded,
     exitExpand: exitRightSidebarExpanded,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Clock3, Inbox, LayoutGrid, Search, Send, Star } from "@lucide/vue";
+import { Clock3, Inbox, LayoutGrid, Search, Star } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
@@ -59,31 +59,14 @@ function openGlobalSearch() {
       <button
         v-if="inbox"
         type="button"
-        :data-active="
-          surface.kind !== 'library' && surface.kind !== 'publishing' && activeSpaceId === inbox.id
-        "
-        :aria-current="
-          surface.kind !== 'library' && surface.kind !== 'publishing' && activeSpaceId === inbox.id
-            ? 'page'
-            : undefined
-        "
+        :data-active="surface.kind !== 'library' && activeSpaceId === inbox.id"
+        :aria-current="surface.kind !== 'library' && activeSpaceId === inbox.id ? 'page' : undefined"
         :class="ROW_CLASS"
         @click="navigate(() => store.openSpace(inbox!.id))"
         @contextmenu.prevent="showSpaceMenu(inbox)"
       >
         <Inbox class="size-3.5" :stroke-width="1.55" />
         {{ t("spaces.space.inbox") }}
-      </button>
-      <button
-        type="button"
-        data-testid="sidebar-publishing-center"
-        :class="ROW_CLASS"
-        :data-active="surface.kind === 'publishing'"
-        :aria-current="surface.kind === 'publishing' ? 'page' : undefined"
-        @click="navigate(() => store.showPublishingCenter())"
-      >
-        <Send class="size-3.5" :stroke-width="1.55" />
-        {{ t("spaces.publishing.center.title") }}
       </button>
       <button
         type="button"
@@ -121,14 +104,8 @@ function openGlobalSearch() {
           :key="space.id"
           type="button"
           :title="space.title"
-          :data-active="
-            surface.kind !== 'library' && surface.kind !== 'publishing' && activeSpaceId === space.id
-          "
-          :aria-current="
-            surface.kind !== 'library' && surface.kind !== 'publishing' && activeSpaceId === space.id
-              ? 'page'
-              : undefined
-          "
+          :data-active="surface.kind !== 'library' && activeSpaceId === space.id"
+          :aria-current="surface.kind !== 'library' && activeSpaceId === space.id ? 'page' : undefined"
           :class="ROW_CLASS"
           @click="navigate(() => store.openSpace(space.id))"
           @contextmenu.prevent="showSpaceMenu(space)"

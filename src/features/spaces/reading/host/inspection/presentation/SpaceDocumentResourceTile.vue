@@ -29,7 +29,7 @@ watch(source, () => {
   <button
     type="button"
     :data-resource-id="item.resource.id"
-    class="group relative isolate block w-full [transform:translateZ(0)] cursor-pointer appearance-none overflow-hidden rounded-lg border border-stroke-divider bg-surface-panel text-left transition-colors duration-150 select-none [-webkit-mask-image:-webkit-radial-gradient(white,black)] hover:border-stroke-default-hover hover:bg-surface-control-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus"
+    class="group relative isolate block w-full cursor-pointer appearance-none overflow-hidden rounded-lg bg-surface-panel text-left ring-1 ring-stroke-divider transition-colors duration-150 select-none ring-inset hover:bg-surface-control-hover hover:ring-stroke-default-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus"
     :aria-label="`${t('spaces.processing.document.resources.open', { index: index + 1 })}: ${item.locationLabel}${failed ? ` · ${t('spaces.processing.imageUnavailable')}` : ''}`"
     @click="emit('select')"
   >
@@ -64,7 +64,7 @@ watch(source, () => {
       />
       <span
         v-if="!failed"
-        class="pointer-events-none absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-md bg-black/55 text-fg-on-image opacity-0 shadow-control ring-1 ring-stroke-on-image/20 backdrop-blur-md transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+        class="pointer-events-none absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-md bg-surface-raised/92 text-fg-primary opacity-0 shadow-control ring-1 ring-stroke-default transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
         aria-hidden="true"
       >
         <Maximize2 class="size-3" :stroke-width="1.8" />

@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
 import UiIconButton from "../../shared/ui/UiIconButton.vue";
+import UiPublishIcon from "../../shared/ui/UiPublishIcon.vue";
 import UiSidebarToggleIcon from "../../shared/ui/UiSidebarToggleIcon.vue";
 import FeatureErrorBoundary from "../FeatureErrorBoundary.vue";
 import TaskCenter from "../tasks/TaskCenter.vue";
@@ -13,6 +14,7 @@ import type { SidebarPreviewZone } from "./use-sidebar-preview";
 import { useWorkspaceLayoutMotion } from "./use-workspace-layout-motion";
 import type { WorkspaceEdges } from "./workspace-edges";
 import WorkspaceNavigationControls from "./WorkspaceNavigationControls.vue";
+import WorkspaceOverlayScope from "./WorkspaceOverlayScope.vue";
 import WorkspaceRightSidebar from "./WorkspaceRightSidebar.vue";
 import WorkspaceSidebar from "./WorkspaceSidebar.vue";
 import WorkspaceSidebarSash from "./WorkspaceSidebarSash.vue";
@@ -45,6 +47,7 @@ const emit = defineEmits<{
   "leave-sidebar-preview-zone": [zone: SidebarPreviewZone];
   "close-sidebar-preview": [];
   "open-settings": [pane?: string];
+  "open-publishing": [];
 }>();
 const { t } = useI18n();
 const motion = useWorkspaceLayoutMotion(
@@ -129,54 +132,65 @@ function leavePreviewZone(zone: SidebarPreviewZone) {
       :aria-hidden="rightSidebarExpanded"
       :inert="rightSidebarExpanded"
     >
-      <header
-        class="workspace-column-header @container relative flex h-(--knovum-titlebar-height) shrink-0 items-center border-b border-stroke-divider bg-surface-canvas [container-name:workspace-toolbar]"
-      >
-        <div data-tauri-drag-region class="absolute inset-0" />
-        <div
-          class="workspace-header-controls workspace-stage-tabs relative z-10 flex min-w-0 flex-1 items-center"
-          :style="motion.stageTabsStyle.value"
+      <WorkspaceOverlayScope :active="!rightSidebarExpanded">
+        <header
+          class="workspace-column-header @container relative flex h-(--knovum-titlebar-height) shrink-0 items-center border-b border-stroke-divider bg-surface-canvas [container-name:workspace-toolbar]"
         >
-          <component :is="workspace.toolbar" class="min-w-0 flex-1" />
-        </div>
-        <div
-          class="workspace-header-controls workspace-header-trailing relative z-20 flex h-full shrink-0 items-center bg-surface-canvas pr-2.5 pl-1"
-          :class="motion.trailingSashDragging.value && 'is-sash-dragging'"
-          :style="motion.headerTrailingStyle.value"
-        >
-          <div class="flex items-center gap-1">
-            <WorkspaceUpdateIndicator @open-settings="emit('open-settings', 'about')" />
-            <TaskCenter :current-scope="workspace.currentScope?.value" />
+          <div data-tauri-drag-region class="absolute inset-0" />
+          <div
+            class="workspace-header-controls workspace-stage-tabs relative z-10 flex min-w-0 flex-1 items-center"
+            :style="motion.stageTabsStyle.value"
+          >
+            <component :is="workspace.toolbar" class="min-w-0 flex-1" />
           </div>
           <div
-            v-if="workspace.rightSidebarAvailable.value"
-            class="workspace-right-toggle-slot"
-            :class="[
-              rightSidebarOpen && 'is-collapsed',
-              motion.trailingSashDragging.value && 'is-sash-dragging',
-            ]"
-            :aria-hidden="rightSidebarOpen"
-            :inert="rightSidebarOpen"
+            class="workspace-header-controls workspace-header-trailing relative z-20 flex h-full shrink-0 items-center bg-surface-canvas pr-2.5 pl-1"
+            :class="motion.trailingSashDragging.value && 'is-sash-dragging'"
+            :style="motion.headerTrailingStyle.value"
           >
-            <UiIconButton
-              :id="!rightSidebarOpen ? 'workspace-right-sidebar-toggle' : undefined"
-              :label="t('shell.layout.toggleRightSidebar')"
-              aria-controls="spaces-right-sidebar"
-              :aria-expanded="rightSidebarOpen"
-              shortcut="$mod+Shift+B"
-              size="sm"
-              @click="emit('toggle-right-sidebar')"
+            <div class="flex items-center gap-1">
+              <WorkspaceUpdateIndicator @open-settings="emit('open-settings', 'about')" />
+              <UiIconButton
+                data-testid="workspace-publishing-center"
+                :label="t('spaces.publishing.center.title')"
+                size="sm"
+                tooltip
+                @click="emit('open-publishing')"
+              >
+                <UiPublishIcon class="size-3.5" />
+              </UiIconButton>
+              <TaskCenter :current-scope="workspace.currentScope?.value" />
+            </div>
+            <div
+              v-if="workspace.rightSidebarAvailable.value"
+              class="workspace-right-toggle-slot"
+              :class="[
+                rightSidebarOpen && 'is-collapsed',
+                motion.trailingSashDragging.value && 'is-sash-dragging',
+              ]"
+              :aria-hidden="rightSidebarOpen"
+              :inert="rightSidebarOpen"
             >
-              <UiSidebarToggleIcon class="size-4" side="right" :open="rightSidebarOpen" />
-            </UiIconButton>
+              <UiIconButton
+                :id="!rightSidebarOpen ? 'workspace-right-sidebar-toggle' : undefined"
+                :label="t('shell.layout.toggleRightSidebar')"
+                aria-controls="spaces-right-sidebar"
+                :aria-expanded="rightSidebarOpen"
+                shortcut="$mod+Shift+B"
+                size="sm"
+                @click="emit('toggle-right-sidebar')"
+              >
+                <UiSidebarToggleIcon class="size-4" side="right" :open="rightSidebarOpen" />
+              </UiIconButton>
+            </div>
           </div>
+        </header>
+        <div class="workspace-stage-body relative min-h-0 flex-1 overflow-clip">
+          <FeatureErrorBoundary reset-key="spaces">
+            <component :is="workspace.view" />
+          </FeatureErrorBoundary>
         </div>
-      </header>
-      <div class="workspace-stage-body relative min-h-0 flex-1 overflow-clip">
-        <FeatureErrorBoundary reset-key="spaces">
-          <component :is="workspace.view" />
-        </FeatureErrorBoundary>
-      </div>
+      </WorkspaceOverlayScope>
     </main>
 
     <WorkspaceSidebarSash

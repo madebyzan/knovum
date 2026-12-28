@@ -137,7 +137,6 @@ export function useSpaceReaderDockLayout(options: SpaceReaderDockLayoutOptions) 
       !store.referenceTarget &&
       !store.loading &&
       store.surface.kind !== "library" &&
-      store.surface.kind !== "publishing" &&
       !publishWorkbenchOpen.value,
   );
   const canvasLeftInsetPx = computed(() =>

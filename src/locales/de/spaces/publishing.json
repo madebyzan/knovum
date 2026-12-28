@@ -246,8 +246,23 @@
     "forward": "Vorwärts",
     "reload": "Neu laden",
     "urlPlaceholder": "Suchen oder URL eingeben",
-    "openPlatform": "Plattform öffnen",
-    "openExternal": "Im externen Browser öffnen"
+    "openExternal": "Im externen Browser öffnen",
+    "quickOpen": "Schnellzugriff",
+    "allPlatforms": "Alle Plattformen",
+    "deviceToolbar": "Geräteleiste",
+    "responsive": "Responsiv",
+    "findInPage": "Auf Seite suchen",
+    "findPlaceholder": "Auf Seite suchen…",
+    "findPrevious": "Vorheriger Treffer",
+    "findNext": "Nächster Treffer",
+    "print": "Drucken",
+    "zoom": "Zoom",
+    "zoomReset": "Zoom zurücksetzen",
+    "clearData": "Browserdaten löschen",
+    "dataCleared": "Browserdaten gelöscht",
+    "copyUrl": "URL kopieren",
+    "urlCopied": "URL kopiert",
+    "rotate": "Ausrichtung drehen"
   },
   "validation": {
     "title": "Plattformprüfungen",
@@ -291,18 +306,8 @@
   },
   "center": {
     "title": "Veröffentlichungen",
-    "description": "Verfolge plattformübergreifende Verteilungen, Zeitpläne und Creator-Studio-Kennzahlen direkt verknüpft mit deinen Wissensknoten.",
     "scope": {
-      "allSpaces": "Alle Spaces",
-      "currentSpace": "Aktueller Space"
-    },
-    "kpi": {
-      "published": "Veröffentlicht",
-      "pendingInline": "{count} ausstehend",
-      "scheduled": "Geplant",
-      "views": "Aufrufe gesamt",
-      "engagement": "Interaktionen",
-      "engagementBreakdown": "{likes} Likes · {comments} Kommentare · {favorites} Gespeichert"
+      "allSpaces": "Alle Spaces"
     },
     "filters": {
       "all": "Alle",
@@ -317,7 +322,7 @@
     "emptyHint": "Wähle Knoten auf der Arbeitsfläche oder „Veröffentlichen“ in einem Dokumentmenü, um zu starten.",
     "sourceDrift": "Quelle aktualisiert",
     "sourceDriftHint": "Der zugrunde liegende Wissensknoten wurde seit dieser Veröffentlichung bearbeitet.",
-    "groupPlatformCount": "{count} Plattform(en)",
+    "groupPlatformCount": "{count} Plattformen",
     "groupViews": "{count} Aufrufe",
     "groupEngagement": "{count} Interaktionen",
     "linkCopied": "Beitragslink kopiert",
@@ -327,15 +332,12 @@
       "likes": "Likes",
       "comments": "Kommentare",
       "favorites": "Gespeichert",
-      "shares": "Geteilt",
-      "notSynced": "Nicht synchronisiert"
+      "shares": "Geteilt"
     },
     "actions": {
       "publishMore": "Weiter verteilen",
       "syncRecord": "Kennzahlen synchronisieren",
-      "editLinkAndStatus": "Link & Status bearbeiten",
-      "copyLink": "Beitragslink kopieren",
-      "viewDiagnostics": "Diagnose & Screenshot"
+      "copyLink": "Beitragslink kopieren"
     },
     "sync": {
       "action": "Kennzahlen & Links synchronisieren",
@@ -348,15 +350,20 @@
       "outcomeNoMatches": "Keine Treffer"
     },
     "diagnostics": {
-      "title": "Ausfüll-Diagnose & Screenshot",
-      "screenshot": "Prüf-Screenshot",
-      "empty": "Noch keine Diagnose oder Screenshots vorhanden."
+      "title": "Ausfüll-Diagnose & Screenshot"
     },
     "confirmDialog": {
-      "title": "Status & Beitragslink aktualisieren",
-      "statusLabel": "Status",
-      "urlLabel": "URL des veröffentlichten Beitrags",
-      "urlHint": "Optional — über „Kennzahlen & Links synchronisieren“ lassen sich URLs automatisch aus den Creator Studios abrufen."
+      "statusLabel": "Status"
+    },
+    "shortStatuses": {
+      "pending": "Ausstehend",
+      "running": "Läuft"
+    },
+    "earlierAttempts": "{count} frühere Versuche",
+    "errors": {
+      "tabClosed": "Der Browser-Tab wurde geschlossen. Bitte erneut versuchen.",
+      "editorTimeout": "Zeitüberschreitung beim Laden des Editors. Anmeldung prüfen und erneut versuchen.",
+      "loginRequired": "Bitte zuerst bei dieser Plattform anmelden."
     }
   }
 }

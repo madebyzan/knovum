@@ -56,9 +56,6 @@ const SpaceSearchWorkbench = defineAsyncComponent(
 const SpacePublishWorkbench = defineAsyncComponent(
   () => import("./publishing/presentation/SpacePublishWorkbench.vue"),
 );
-const SpacePublishingCenter = defineAsyncComponent(
-  () => import("./publishing/presentation/SpacePublishingCenter.vue"),
-);
 
 registerCanvasContributions();
 provideSpaceCapabilities();
@@ -106,15 +103,6 @@ async function revealPublishedNode(spaceId: string, nodeId: string) {
   if (node.data.kind === "markdown" || node.data.kind === "note") {
     await openCanvasNode(node);
   }
-}
-
-async function openRepurposeWorkbench(spaceId: string, nodeIds: string[]) {
-  if (nodeIds.length === 0) return;
-  if (store.activeSpaceId !== spaceId || store.surface.kind === "publishing") {
-    await store.openSpace(spaceId);
-    await nextTick();
-  }
-  store.publishTargetNodeIds = [...nodeIds];
 }
 
 const publishSummaries = useSpacePublishSummaries(() => store.activeSpaceId);
@@ -200,18 +188,9 @@ onMounted(() => void initialize());
         >
           <SpaceLibrary />
         </section>
-        <section
-          v-if="surface.kind === 'publishing'"
-          class="pointer-events-auto absolute inset-0 z-40 flex flex-col bg-surface-canvas"
-        >
-          <SpacePublishingCenter
-            @reveal-node="(spaceId, nodeId) => void revealPublishedNode(spaceId, nodeId)"
-            @repurpose="(spaceId, nodeIds) => void openRepurposeWorkbench(spaceId, nodeIds)"
-          />
-        </section>
         <SpaceEditorSurfaces />
         <section
-          v-if="publishWorkbenchOpen && surface.kind !== 'library' && surface.kind !== 'publishing'"
+          v-if="publishWorkbenchOpen && surface.kind !== 'library'"
           class="pointer-events-auto absolute inset-0 z-[38] bg-surface-canvas outline-none"
         >
           <SpacePublishWorkbench

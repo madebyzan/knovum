@@ -40,6 +40,14 @@ export const router = createRouter({
         returnToWorkspace: () => returnToWorkspace(router),
       }),
     },
+    {
+      path: "/publishing",
+      name: "publishing",
+      component: () => import("../features/spaces/SpacePublishingView.vue"),
+      props: () => ({
+        returnToWorkspace: () => returnToWorkspace(router),
+      }),
+    },
     { path: "/:pathMatch(.*)*", redirect: "/spaces" },
   ],
 });

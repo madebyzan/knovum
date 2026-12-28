@@ -25,6 +25,11 @@ import {
 export type PublishCenterStatusFilter = "all" | "published" | "scheduled" | "pending" | "failed";
 export type PublishCenterViewMode = "grouped" | "timeline";
 
+export interface PublishSpaceOption {
+  readonly id: string;
+  readonly title: string;
+}
+
 const TERMINAL_OR_SCHEDULED = new Set(["published", "scheduled", "failed", "cancelled"]);
 
 function matchesStatusFilter(record: PublishRecord, filter: PublishCenterStatusFilter): boolean {
@@ -68,11 +73,26 @@ export function usePublishCenter(options: { initialSpaceId?: () => string | null
     return list;
   });
 
-  const kpi = computed(() => computePublishKpiSummary(records.value));
+  const availableSpaces = computed<PublishSpaceOption[]>(() => {
+    const seen = new Map<string, string>();
+    for (const r of records.value) {
+      if (!seen.has(r.spaceId)) {
+        seen.set(r.spaceId, r.spaceTitle || r.spaceId);
+      }
+    }
+    return [...seen.entries()].map(([id, title]) => ({ id, title }));
+  });
+
+  const scopedRecords = computed(() => {
+    if (options.lockedToSpace || !scopeSpaceId.value) return records.value;
+    return records.value.filter((record) => record.spaceId === scopeSpaceId.value);
+  });
+
+  const kpi = computed(() => computePublishKpiSummary(scopedRecords.value));
 
   const filteredRecords = computed(() => {
     const q = query.value.trim().toLowerCase();
-    return records.value.filter(
+    return scopedRecords.value.filter(
       (record) =>
         (platformFilter.value === "all" || record.platformId === platformFilter.value) &&
         matchesStatusFilter(record, statusFilter.value) &&
@@ -94,7 +114,7 @@ export function usePublishCenter(options: { initialSpaceId?: () => string | null
   async function refreshRecords() {
     loading.value = true;
     try {
-      const targetSpace = options.lockedToSpace ? (options.initialSpaceId?.() ?? null) : scopeSpaceId.value;
+      const targetSpace = options.lockedToSpace ? (options.initialSpaceId?.() ?? null) : null;
       const next = await listPublishRecords({
         spaceId: targetSpace,
         nodeId: null,
@@ -187,6 +207,7 @@ export function usePublishCenter(options: { initialSpaceId?: () => string | null
     filteredRecords,
     groupedRecords,
     availablePlatforms,
+    availableSpaces,
     kpi,
     loading,
     liveUpdates,

@@ -221,6 +221,8 @@
     "spaces:allow-open-embedded-publish-browser",
     "spaces:allow-sync-embedded-publish-browser",
     "spaces:allow-navigate-embedded-publish-browser",
+    "spaces:allow-set-embedded-publish-browser-zoom",
+    "spaces:allow-find-in-embedded-publish-browser",
     "spaces:allow-close-embedded-publish-browser"
   ]
 }

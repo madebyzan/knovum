@@ -1,6 +1,15 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, ExternalLink, RotateCw, Search } from "@lucide/vue";
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import {
+  computed,
+  inject,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -8,35 +17,80 @@ import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { EmbeddedPublishBounds } from "../../../../shared/contracts/generated/spaces/EmbeddedPublishBounds";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
-import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import UiInput from "../../../../shared/ui/UiInput.vue";
-import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
-import { SOCIAL_PLATFORM_CATALOG } from "../destinations/catalog";
+import { workspaceLayoutMotionKey } from "../../../../shared/contracts/workspace-layout-motion";
+import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
+import { useSpaceStore } from "../../session/space-store";
 import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
 import { usePublishBrowser } from "../use-publish-browser";
-import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
+import SpaceBrowserDeviceBar from "./SpaceBrowserDeviceBar.vue";
+import SpaceBrowserFindBar from "./SpaceBrowserFindBar.vue";
+import SpaceBrowserNewTab from "./SpaceBrowserNewTab.vue";
+import SpaceBrowserToolbar from "./SpaceBrowserToolbar.vue";
 
-const props = defineProps<{
-  active: boolean;
-}>();
+type DevicePresetId = "responsive" | "desktop" | "ipad-air" | "iphone-15-pro" | "iphone-se";
 
+const DEVICE_DIMENSIONS: Readonly<Record<Exclude<DevicePresetId, "responsive">, [number, number]>> = {
+  desktop: [1280, 800],
+  "ipad-air": [820, 1180],
+  "iphone-15-pro": [393, 852],
+  "iphone-se": [375, 667],
+};
+const HIDDEN_BOUNDS: EmbeddedPublishBounds = { x: 0, y: 0, width: 1, height: 1 };
+
+const props = defineProps<{ active: boolean }>();
 const emit = defineEmits<{ openChat: [] }>();
 
 const { t } = useI18n();
 const browser = usePublishBrowser();
+const spaceStore = useSpaceStore();
 const scopeVisible = inject(overlayScopeVisibleKey, undefined);
+const rightSidebar = inject(workspaceRightSidebarKey, undefined);
+const layoutMotion = inject(workspaceLayoutMotionKey, undefined);
+const stageRef = useTemplateRef<HTMLDivElement>("stageRef");
 const viewportRef = useTemplateRef<HTMLDivElement>("viewportRef");
-const urlInput = ref("");
+const findBarRef = useTemplateRef<InstanceType<typeof SpaceBrowserFindBar>>("findBarRef");
 
-const allPlatforms = SOCIAL_PLATFORM_CATALOG;
+const deviceBarOpen = shallowRef(false);
+const devicePresetId = shallowRef<DevicePresetId>("responsive");
+const deviceRotated = shallowRef(false);
+const findBarOpen = shallowRef(false);
+const measuredViewport = reactive({ width: 0, height: 0 });
+
 const currentTab = computed(() => browser.activeTab());
-const shouldShowNativeWebview = computed(
-  () => props.active && Boolean(currentTab.value) && scopeVisible?.value !== false,
+const hostVisible = computed(
+  () => scopeVisible?.value !== false && rightSidebar?.openState?.value !== false && !layoutMotion?.value,
 );
+const shouldShowNativeWebview = computed(
+  () =>
+    props.active &&
+    Boolean(currentTab.value) &&
+    hostVisible.value &&
+    !spaceStore.publishTargetNodeIds?.length,
+);
+const activeDeviceSize = computed<{ width: number; height: number } | null>(() => {
+  if (!deviceBarOpen.value || devicePresetId.value === "responsive") return null;
+  const [w, h] = DEVICE_DIMENSIONS[devicePresetId.value];
+  return deviceRotated.value ? { width: h, height: w } : { width: w, height: h };
+});
+const displayedDeviceSize = computed(() => activeDeviceSize.value ?? measuredViewport);
+const viewportFrameStyle = computed(() =>
+  activeDeviceSize.value
+    ? {
+        width: `${activeDeviceSize.value.width}px`,
+        height: `${activeDeviceSize.value.height}px`,
+        maxWidth: "100%",
+        maxHeight: "100%",
+      }
+    : undefined,
+);
+
+let resizeObserver: ResizeObserver | undefined;
+let syncRafId: number | null = null;
+let lastSyncSignature = "";
 
 function measureBounds(): EmbeddedPublishBounds {
   const el = viewportRef.value;
-  if (!el) return { x: 0, y: 0, width: 1, height: 1 };
+  if (!el) return HIDDEN_BOUNDS;
   const rect = el.getBoundingClientRect();
   return {
     x: Math.round(rect.left),
@@ -46,171 +100,180 @@ function measureBounds(): EmbeddedPublishBounds {
   };
 }
 
-let resizeObserver: ResizeObserver | undefined;
-
-function syncNativeBounds() {
+function flushNativeBounds() {
   const bounds = measureBounds();
+  measuredViewport.width = bounds.width;
+  measuredViewport.height = bounds.height;
   const visible = shouldShowNativeWebview.value && bounds.width > 10 && bounds.height > 10;
+  const signature = visible
+    ? `${currentTab.value?.id ?? ""}:${bounds.x}:${bounds.y}:${bounds.width}:${bounds.height}:1`
+    : "hidden";
+  if (signature === lastSyncSignature) return;
+  lastSyncSignature = signature;
   void browser.syncActiveBounds(bounds, visible);
 }
 
-async function openPlatform(platformId: SocialPlatformId, customUrl?: string) {
-  try {
-    await nextTick();
-    await browser.openPlatformTab(
-      platformId,
-      t(PUBLISH_PLATFORM_LABEL_KEYS[platformId]),
-      measureBounds(),
-      customUrl,
-    );
-    urlInput.value = browser.activeTab()?.url ?? "";
-  } catch (caught) {
-    toast.error(getErrorMessage(caught));
-  }
-}
-
-function openNewChat() {
-  emit("openChat");
-}
-
-async function submitUrl() {
-  const raw = urlInput.value.trim();
-  if (!raw) return;
-  try {
-    await nextTick();
-    await browser.navigateActiveToUrl(raw, measureBounds());
-    urlInput.value = browser.activeTab()?.url ?? raw;
-  } catch (caught) {
-    toast.error(getErrorMessage(caught));
-  }
-}
-
-watch(
-  () => browser.activeTabId.value,
-  async (tabId) => {
-    await nextTick();
-    if (tabId && shouldShowNativeWebview.value) {
-      await browser.selectTab(tabId, measureBounds());
+function scheduleSyncNativeBounds() {
+  if (!shouldShowNativeWebview.value) {
+    if (syncRafId !== null) {
+      cancelAnimationFrame(syncRafId);
+      syncRafId = null;
     }
-    syncNativeBounds();
-  },
-);
+    if (lastSyncSignature !== "hidden") {
+      lastSyncSignature = "hidden";
+      void browser.hideAllTabs(HIDDEN_BOUNDS);
+    }
+    return;
+  }
+  if (syncRafId !== null) return;
+  syncRafId = requestAnimationFrame(() => {
+    syncRafId = null;
+    flushNativeBounds();
+  });
+}
+
+async function runBrowserAction(action: () => Promise<void>) {
+  try {
+    await action();
+  } catch (caught) {
+    toast.error(getErrorMessage(caught));
+  }
+}
+
+async function handleOpenPlatform(platformId: SocialPlatformId) {
+  await runBrowserAction(async () => {
+    await nextTick();
+    lastSyncSignature = "";
+    await browser.openPlatformTab(platformId, t(PUBLISH_PLATFORM_LABEL_KEYS[platformId]), measureBounds());
+    scheduleSyncNativeBounds();
+  });
+}
+
+async function handleSubmitUrl(rawUrl: string) {
+  await runBrowserAction(async () => {
+    await nextTick();
+    lastSyncSignature = "";
+    await browser.navigateActiveToUrl(rawUrl, measureBounds());
+    scheduleSyncNativeBounds();
+  });
+}
+
+async function handleCopyUrl() {
+  await runBrowserAction(async () => {
+    if (await browser.copyActiveUrl()) toast.success(t("spaces.publishing.browser.urlCopied"));
+  });
+}
+
+async function handleClearData() {
+  await runBrowserAction(async () => {
+    await browser.clearActiveData();
+    toast.success(t("spaces.publishing.browser.dataCleared"));
+  });
+}
+
+function toggleFindBar() {
+  findBarOpen.value = !findBarOpen.value;
+  if (findBarOpen.value) void nextTick(() => findBarRef.value?.focusInput());
+}
+
+function handleKeyDown(event: KeyboardEvent) {
+  if (!shouldShowNativeWebview.value) return;
+  if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "f") {
+    event.preventDefault();
+    findBarOpen.value = true;
+    void nextTick(() => findBarRef.value?.focusInput());
+  }
+}
 
 watch(
-  shouldShowNativeWebview,
-  async () => {
+  [() => browser.activeTabId.value, shouldShowNativeWebview],
+  async ([, visible]) => {
+    if (!visible) return scheduleSyncNativeBounds();
+    lastSyncSignature = "";
     await nextTick();
-    syncNativeBounds();
+    scheduleSyncNativeBounds();
   },
   { immediate: true },
 );
 
-watch(currentTab, (tab) => {
-  urlInput.value = tab?.url ?? "";
+watch([deviceBarOpen, devicePresetId, deviceRotated, findBarOpen], async () => {
+  await nextTick();
+  scheduleSyncNativeBounds();
 });
+watch(devicePresetId, () => (deviceRotated.value = false));
 
 onMounted(() => {
-  resizeObserver = new ResizeObserver(syncNativeBounds);
+  resizeObserver = new ResizeObserver(scheduleSyncNativeBounds);
+  if (stageRef.value) resizeObserver.observe(stageRef.value);
   if (viewportRef.value) resizeObserver.observe(viewportRef.value);
-  window.addEventListener("resize", syncNativeBounds);
-  syncNativeBounds();
+  globalThis.addEventListener("resize", scheduleSyncNativeBounds);
+  globalThis.addEventListener("keydown", handleKeyDown);
+  scheduleSyncNativeBounds();
 });
 
 onBeforeUnmount(() => {
+  if (syncRafId !== null) cancelAnimationFrame(syncRafId);
   resizeObserver?.disconnect();
-  window.removeEventListener("resize", syncNativeBounds);
-  void browser.hideAllTabs({ x: 0, y: 0, width: 1, height: 1 });
+  globalThis.removeEventListener("resize", scheduleSyncNativeBounds);
+  globalThis.removeEventListener("keydown", handleKeyDown);
+  lastSyncSignature = "hidden";
+  void browser.hideAllTabs(HIDDEN_BOUNDS);
 });
 </script>
 
 <template>
   <section class="flex h-full min-h-0 flex-col bg-surface-canvas">
-    <div
+    <SpaceBrowserToolbar
       v-if="currentTab"
-      class="flex h-10 shrink-0 items-center gap-1.5 border-b border-stroke-divider bg-surface-panel px-2.5"
+      :url="currentTab.url"
+      :loading="Boolean(currentTab.loading)"
+      :zoom="currentTab.zoom ?? 1"
+      :device-bar-open="deviceBarOpen"
+      @navigate="(action) => void runBrowserAction(() => browser.navigateActive(action))"
+      @submit-url="(raw) => void handleSubmitUrl(raw)"
+      @toggle-device-bar="deviceBarOpen = !deviceBarOpen"
+      @toggle-find-bar="toggleFindBar"
+      @open-external="void runBrowserAction(() => browser.openActiveInExternalBrowser())"
+      @print="void runBrowserAction(() => browser.printActive())"
+      @zoom-change="(zoom) => void runBrowserAction(() => browser.setActiveZoom(zoom))"
+      @copy-url="void handleCopyUrl()"
+      @clear-data="void handleClearData()"
+    />
+    <SpaceBrowserDeviceBar
+      v-if="currentTab && deviceBarOpen"
+      v-model:preset-id="devicePresetId"
+      :width="displayedDeviceSize.width"
+      :height="displayedDeviceSize.height"
+      @rotate="deviceRotated = !deviceRotated"
+      @close="deviceBarOpen = false"
+    />
+    <SpaceBrowserFindBar
+      v-if="currentTab && findBarOpen"
+      ref="findBarRef"
+      @find="(q, fwd) => void runBrowserAction(() => browser.findInActive(q, fwd))"
+      @close="findBarOpen = false"
+    />
+    <div
+      ref="stageRef"
+      class="relative flex min-h-0 flex-1 overflow-hidden"
+      :class="activeDeviceSize ? 'items-center justify-center bg-surface-muted/80 p-4' : 'bg-surface-canvas'"
     >
-      <UiIconButton size="sm" :label="t('common.back')" @click="void browser.navigateActive('back')">
-        <ArrowLeft class="size-3.5" :stroke-width="1.55" />
-      </UiIconButton>
-      <UiIconButton
-        size="sm"
-        :label="t('spaces.publishing.browser.forward')"
-        @click="void browser.navigateActive('forward')"
+      <div
+        ref="viewportRef"
+        class="relative min-h-0 overflow-y-auto"
+        :class="
+          activeDeviceSize
+            ? 'shrink-0 rounded-lg border border-stroke-default bg-surface-raised shadow-panel'
+            : 'h-full w-full bg-surface-canvas'
+        "
+        :style="viewportFrameStyle"
       >
-        <ArrowRight class="size-3.5" :stroke-width="1.55" />
-      </UiIconButton>
-      <UiIconButton
-        size="sm"
-        :label="t('spaces.publishing.browser.reload')"
-        @click="void browser.navigateActive('reload')"
-      >
-        <RotateCw class="size-3.5" :stroke-width="1.55" />
-      </UiIconButton>
-
-      <form class="min-w-0 flex-1" @submit.prevent="void submitUrl()">
-        <UiInput
-          v-model="urlInput"
-          size="sm"
-          class="rounded-full bg-surface-raised px-3"
-          :placeholder="t('spaces.publishing.browser.urlPlaceholder')"
+        <SpaceBrowserNewTab
+          v-if="!currentTab"
+          @navigate="(raw) => void handleSubmitUrl(raw)"
+          @open-platform="(id) => void handleOpenPlatform(id)"
+          @open-chat="emit('openChat')"
         />
-      </form>
-
-      <UiIconButton
-        size="sm"
-        :label="t('spaces.publishing.browser.openExternal')"
-        tooltip
-        @click="void browser.openActiveInExternalBrowser()"
-      >
-        <ExternalLink class="size-3.5" :stroke-width="1.55" />
-      </UiIconButton>
-    </div>
-
-    <div ref="viewportRef" class="relative min-h-0 flex-1 overflow-y-auto bg-surface-canvas">
-      <div v-if="!currentTab" class="mx-auto flex h-full max-w-md flex-col justify-center px-6 py-10">
-        <form class="relative" @submit.prevent="void submitUrl()">
-          <Search
-            class="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-fg-tertiary"
-          />
-          <UiInput
-            v-model="urlInput"
-            class="h-10 rounded-full bg-surface-raised pr-4 pl-10 text-body shadow-control"
-            :placeholder="t('spaces.publishing.browser.urlPlaceholder')"
-          />
-        </form>
-
-        <div class="mt-7">
-          <p class="mb-2.5 text-caption-sm font-medium text-fg-tertiary">
-            {{ t("spaces.publishing.browser.openPlatform") }}
-          </p>
-          <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            <button
-              type="button"
-              class="group flex flex-col items-start gap-2.5 rounded-xl border border-stroke-divider/60 bg-surface-muted/70 p-3.5 text-left transition-colors duration-150 ease-standard hover:border-stroke-default hover:bg-surface-raised hover:shadow-control"
-              @click="openNewChat"
-            >
-              <UiKnovumAiIcon
-                class="size-4.5 text-fg-secondary transition-colors group-hover:text-fg-primary"
-              />
-              <span class="w-full truncate text-caption font-medium text-fg-primary">
-                {{ t("spaces.conversation.conversations.create") }}
-              </span>
-            </button>
-
-            <button
-              v-for="spec in allPlatforms"
-              :key="spec.id"
-              type="button"
-              class="group flex flex-col items-start gap-2.5 rounded-xl border border-stroke-divider/60 bg-surface-muted/70 p-3.5 text-left transition-colors duration-150 ease-standard hover:border-stroke-default hover:bg-surface-raised hover:shadow-control"
-              @click="void openPlatform(spec.id)"
-            >
-              <SpacePublishPlatformMark :platform-id="spec.id" class="size-4.5" />
-              <span class="w-full truncate text-caption font-medium text-fg-primary">
-                {{ t(PUBLISH_PLATFORM_LABEL_KEYS[spec.id]) }}
-              </span>
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   </section>

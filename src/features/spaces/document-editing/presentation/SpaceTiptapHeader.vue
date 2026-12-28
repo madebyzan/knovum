@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Code2, Download, Eye, Link2, MessageSquareQuote, MoreHorizontal, Send } from "@lucide/vue";
+import { Check, Code2, Eye, Link2, MessageSquareQuote, MoreHorizontal } from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
 import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
@@ -7,9 +7,11 @@ import { useI18n } from "vue-i18n";
 import type { NodePublishSummary } from "../../../../shared/contracts/generated/spaces/NodePublishSummary";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
+import UiExportIcon from "../../../../shared/ui/UiExportIcon.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiKbd from "../../../../shared/ui/UiKbd.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
+import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
 import SpaceMindMapViewToggle from "../../mind-map/presentation/SpaceMindMapViewToggle.vue";
 import type { MindMapViewMode } from "../../model/mind-map/document";
@@ -90,7 +92,7 @@ defineExpose({
           class="inline-flex h-6 items-center gap-1 rounded-md bg-surface-control px-2 text-caption-sm font-medium text-fg-secondary tabular-nums transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
           @click="emit('jumpToPublications')"
         >
-          <Send class="size-3 text-fg-tertiary" :stroke-width="1.6" />
+          <UiPublishIcon class="size-3 text-fg-tertiary" />
           <span>{{ publishSummary.totalCount }}</span>
           <span v-if="publishSummary.hasSourceDrift" class="size-1.5 rounded-full bg-fg-warning" />
         </button>
@@ -154,11 +156,11 @@ defineExpose({
           </UiDropdownMenuItem>
           <UiSeparator class="my-1" />
           <UiDropdownMenuItem @select="emit('publishDocument')">
-            <Send class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
+            <UiPublishIcon class="size-3.5 text-fg-secondary" />
             <span class="min-w-0 flex-1">{{ t("spaces.publishing.document.publishAction") }}</span>
           </UiDropdownMenuItem>
           <UiDropdownMenuItem @select="emit('exportMarkdown')">
-            <Download class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
+            <UiExportIcon class="size-3.5 text-fg-secondary" />
             <span class="min-w-0 flex-1">{{ t("spaces.importExport.markdown.export") }}</span>
           </UiDropdownMenuItem>
         </UiDropdownMenu>

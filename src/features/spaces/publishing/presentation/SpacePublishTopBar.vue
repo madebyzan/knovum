@@ -1,15 +1,5 @@
 <script setup lang="ts">
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  Check,
-  Columns2,
-  Copy,
-  FolderOpen,
-  History,
-  KeyRound,
-  MoreHorizontal,
-} from "@lucide/vue";
+import { ArrowLeft, Check, Columns2, Copy, History, KeyRound, MoreHorizontal } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -17,8 +7,10 @@ import type { PublishCompanionSnapshot } from "../../../../shared/contracts/gene
 import type { PublishDeliveryChannel } from "../../../../shared/contracts/generated/spaces/PublishDeliveryChannel";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import UiButton from "../../../../shared/ui/UiButton.vue";
+import UiExportIcon from "../../../../shared/ui/UiExportIcon.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
+import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
 import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
 import { getPlatformSpec } from "../destinations/catalog";
 import { platformLabelKey } from "../publish-labels";
@@ -212,7 +204,7 @@ function pickChannel(next: PublishDeliveryChannel) {
               emit('exportBundle');
             "
           >
-            <FolderOpen class="size-3.5" :stroke-width="1.6" />
+            <UiExportIcon class="size-3.5" />
             <span>{{ t("spaces.publishing.actions.exportBundle") }}</span>
           </button>
         </div>
@@ -243,7 +235,7 @@ function pickChannel(next: PublishDeliveryChannel) {
         @click="emit('dispatch')"
       >
         <span>{{ primaryActionLabel }}</span>
-        <ArrowUpRight class="size-3.5" :stroke-width="1.8" />
+        <UiPublishIcon class="size-3.5" />
       </UiButton>
     </div>
   </header>

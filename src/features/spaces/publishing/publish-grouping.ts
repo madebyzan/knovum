@@ -1,5 +1,6 @@
 import type { PublishRecord } from "../../../shared/contracts/generated/spaces/PublishRecord";
 import type { PublishRecordSource } from "../../../shared/contracts/generated/spaces/PublishRecordSource";
+import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { sumEngagement } from "./publish-metrics-format";
 
 export interface PublishContentGroup {
@@ -10,6 +11,9 @@ export interface PublishContentGroup {
   readonly spaceTitle: string | null;
   readonly sources: readonly PublishRecordSource[];
   readonly records: readonly PublishRecord[];
+  readonly latestRecords: readonly PublishRecord[];
+  readonly earlierRecords: readonly PublishRecord[];
+  readonly platformCount: number;
   readonly hasSourceDrift: boolean;
   readonly totalViews: number;
   readonly viewsDelta: number;
@@ -153,6 +157,28 @@ function appendToGroup(group: MutableGroup, record: PublishRecord): void {
   group.latestActivityAt = Math.max(group.latestActivityAt, record.updatedAt);
 }
 
+function finalizeGroup(group: MutableGroup): PublishContentGroup {
+  const sorted = [...group.records].toSorted((a, b) => b.updatedAt - a.updatedAt);
+  const seenPlatforms = new Set<SocialPlatformId>();
+  const latestRecords: PublishRecord[] = [];
+  const earlierRecords: PublishRecord[] = [];
+  for (const record of sorted) {
+    if (!seenPlatforms.has(record.platformId)) {
+      seenPlatforms.add(record.platformId);
+      latestRecords.push(record);
+    } else {
+      earlierRecords.push(record);
+    }
+  }
+  return {
+    ...group,
+    records: sorted,
+    latestRecords,
+    earlierRecords,
+    platformCount: seenPlatforms.size,
+  };
+}
+
 export function groupPublishRecordsByContent(records: readonly PublishRecord[]): PublishContentGroup[] {
   const map = new Map<string, MutableGroup>();
   for (const record of records) {
@@ -162,5 +188,5 @@ export function groupPublishRecordsByContent(records: readonly PublishRecord[]):
     if (existing) appendToGroup(existing, record);
     else map.set(key, createGroup(key, record, primarySource));
   }
-  return [...map.values()].toSorted((a, b) => b.latestActivityAt - a.latestActivityAt);
+  return [...map.values()].map(finalizeGroup).toSorted((a, b) => b.latestActivityAt - a.latestActivityAt);
 }

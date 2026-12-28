@@ -246,8 +246,23 @@
     "forward": "前进",
     "reload": "刷新",
     "urlPlaceholder": "搜索或输入网址",
-    "openPlatform": "打开平台",
-    "openExternal": "在外部浏览器打开"
+    "openExternal": "在外部浏览器打开",
+    "quickOpen": "快速打开",
+    "allPlatforms": "全部平台",
+    "deviceToolbar": "设备视图",
+    "responsive": "响应式",
+    "findInPage": "在页面中查找",
+    "findPlaceholder": "查找页面内容…",
+    "findPrevious": "上一个匹配",
+    "findNext": "下一个匹配",
+    "print": "打印",
+    "zoom": "缩放",
+    "zoomReset": "重置缩放",
+    "clearData": "清除浏览数据",
+    "dataCleared": "已清除浏览数据",
+    "copyUrl": "复制网址",
+    "urlCopied": "已复制网址",
+    "rotate": "旋转方向"
   },
   "validation": {
     "title": "平台规范校验",
@@ -291,18 +306,8 @@
   },
   "center": {
     "title": "发布中心",
-    "description": "统一管理跨平台分发、排期与创作者后台数据回流，保持与知识节点的双向溯源。",
     "scope": {
-      "allSpaces": "全部空间",
-      "currentSpace": "当前空间"
-    },
-    "kpi": {
-      "published": "已发布",
-      "pendingInline": "待确认 {count}",
-      "scheduled": "定时待发",
-      "views": "累计阅读 / 播放",
-      "engagement": "累计互动",
-      "engagementBreakdown": "赞 {likes} · 评 {comments} · 藏 {favorites}"
+      "allSpaces": "全部空间"
     },
     "filters": {
       "all": "全部",
@@ -317,7 +322,7 @@
     "emptyHint": "在画布选中节点或打开任意文档菜单点击「发布」，记录会自动汇总于此。",
     "sourceDrift": "源笔记已更新",
     "sourceDriftHint": "源知识节点在发布后有新的编辑，可点击继续分发进行二次更新。",
-    "groupPlatformCount": "已分发 {count} 个平台",
+    "groupPlatformCount": "{count} 个平台",
     "groupViews": "{count} 浏览",
     "groupEngagement": "{count} 互动",
     "linkCopied": "已复制帖子链接",
@@ -327,15 +332,12 @@
       "likes": "点赞",
       "comments": "评论",
       "favorites": "收藏",
-      "shares": "转发",
-      "notSynced": "待同步数据"
+      "shares": "转发"
     },
     "actions": {
       "publishMore": "继续分发",
       "syncRecord": "同步此条数据",
-      "editLinkAndStatus": "编辑链接与状态",
-      "copyLink": "复制帖子链接",
-      "viewDiagnostics": "查看填充诊断与截图"
+      "copyLink": "复制帖子链接"
     },
     "sync": {
       "action": "同步数据与链接",
@@ -348,15 +350,20 @@
       "outcomeNoMatches": "未匹配到作品"
     },
     "diagnostics": {
-      "title": "填充诊断与验证截图",
-      "screenshot": "填充完成截图",
-      "empty": "该记录暂无诊断明细或截图。"
+      "title": "填充诊断与验证截图"
     },
     "confirmDialog": {
-      "title": "更新发布状态与链接",
-      "statusLabel": "记录状态",
-      "urlLabel": "帖子链接",
-      "urlHint": "可留空，后续点击「同步数据与链接」会自动从创作者后台反查补全。"
+      "statusLabel": "记录状态"
+    },
+    "shortStatuses": {
+      "pending": "待发布",
+      "running": "进行中"
+    },
+    "earlierAttempts": "另有 {count} 条较早记录",
+    "errors": {
+      "tabClosed": "浏览器标签页已关闭，请重新发起发布。",
+      "editorTimeout": "平台编辑器加载超时，请确认已登录后重试。",
+      "loginRequired": "请先登录该平台账号后再试。"
     }
   }
 }

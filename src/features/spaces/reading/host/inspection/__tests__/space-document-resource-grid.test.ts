@@ -110,10 +110,54 @@ describe("document resource grid", () => {
 
     viewportWidth = 420;
     for (const observer of observers) observer.resize();
-    await nextTick();
+    await flushFrame();
     expect(tiles()[0]!.element.style.width).toBe("206px");
     expect(tiles()[1]!.element.style.transform).toBe("translate(214px, 0px)");
     expect(wrapper.get("img").attributes("width")).toBe("1200");
+  });
+
+  it("does not oscillate when an 8px layout-consuming scrollbar toggles around the max height", async () => {
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute("role") === "list") {
+        return Math.round(Number.parseFloat(this.style.height || "0"));
+      }
+      return 384;
+    });
+    vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute("role") === "list") {
+        const inner = this.firstElementChild as HTMLElement | null;
+        return Math.round(Number.parseFloat(inner?.style.height || "0"));
+      }
+      return 384;
+    });
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
+      if (this.getAttribute("role") === "list") {
+        return this.scrollHeight > this.clientHeight ? viewportWidth - 8 : viewportWidth;
+      }
+      return viewportWidth;
+    });
+
+    // At width=320 (col=156), 6 items of 1000x805 yield 3 rows = 394px (> 384px -> scrollbar appears).
+    // At width=312 (col=152), 3 rows would shrink to 382px (<= 384px -> scrollbar disappears).
+    await render(Array.from({ length: 6 }, (_, index) => item(index, 1000, 805)));
+    const scroller = wrapper.get<HTMLElement>('[role="list"]');
+    expect(scroller.classes()).toContain("scrollbar-none");
+    expect(scroller.element.scrollHeight).toBeGreaterThan(scroller.element.clientHeight);
+    expect(scroller.element.clientWidth).toBe(312);
+
+    const measurePass = async () => {
+      for (const observer of observers) observer.resize();
+      await flushFrame();
+      return wrapper.get<HTMLElement>("[data-index]").element.style.width;
+    };
+    const tileWidths = [await measurePass(), await measurePass(), await measurePass(), await measurePass()];
+
+    expect(tileWidths).toEqual(["156px", "156px", "156px", "156px"]);
+    const buttonClasses = wrapper.get("button").classes();
+    expect(buttonClasses).toContain("ring-1");
+    expect(buttonClasses).toContain("ring-inset");
+    expect(buttonClasses).not.toContain("border");
+    expect(buttonClasses).not.toContain("[transform:translateZ(0)]");
   });
 
   it("virtualizes large documents while keeping the focused image and its next tab target mounted", async () => {
@@ -146,4 +190,9 @@ function item(index: number, width: number, height: number): DocumentResourcePro
     ...resource,
     resource: { ...resource.resource, id: index.toString(16).padStart(64, "0"), width, height },
   };
+}
+
+async function flushFrame() {
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  await nextTick();
 }

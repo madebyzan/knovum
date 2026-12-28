@@ -246,8 +246,23 @@
     "forward": "Avanti",
     "reload": "Ricarica",
     "urlPlaceholder": "Cerca o inserisci URL",
-    "openPlatform": "Apri piattaforma",
-    "openExternal": "Apri nel browser esterno"
+    "openExternal": "Apri nel browser esterno",
+    "quickOpen": "Accesso rapido",
+    "allPlatforms": "Tutte le piattaforme",
+    "deviceToolbar": "Barra dispositivi",
+    "responsive": "Adattivo",
+    "findInPage": "Trova nella pagina",
+    "findPlaceholder": "Trova nella pagina…",
+    "findPrevious": "Risultato precedente",
+    "findNext": "Risultato successivo",
+    "print": "Stampa",
+    "zoom": "Zoom",
+    "zoomReset": "Ripristina zoom",
+    "clearData": "Cancella dati di navigazione",
+    "dataCleared": "Dati di navigazione cancellati",
+    "copyUrl": "Copia URL",
+    "urlCopied": "URL copiato",
+    "rotate": "Ruota orientamento"
   },
   "validation": {
     "title": "Controlli piattaforma",
@@ -291,18 +306,8 @@
   },
   "center": {
     "title": "Pubblicazioni",
-    "description": "Monitora distribuzione multipiattaforma, pianificazioni e metriche degli studio creator collegate ai tuoi nodi di conoscenza.",
     "scope": {
-      "allSpaces": "Tutti gli spazi",
-      "currentSpace": "Spazio attuale"
-    },
-    "kpi": {
-      "published": "Pubblicati",
-      "pendingInline": "{count} in sospeso",
-      "scheduled": "Programmati",
-      "views": "Visualizzazioni totali",
-      "engagement": "Coinvolgimento",
-      "engagementBreakdown": "{likes} mi piace · {comments} commenti · {favorites} salvati"
+      "allSpaces": "Tutti gli spazi"
     },
     "filters": {
       "all": "Tutti",
@@ -317,7 +322,7 @@
     "emptyHint": "Seleziona nodi sul canvas o scegli Pubblica dal menu di qualsiasi documento per iniziare.",
     "sourceDrift": "Sorgente aggiornata",
     "sourceDriftHint": "Il nodo sorgente è stato modificato dopo questa pubblicazione.",
-    "groupPlatformCount": "{count} piattaforma/e",
+    "groupPlatformCount": "{count} piattaforme",
     "groupViews": "{count} visualizzazioni",
     "groupEngagement": "{count} interazioni",
     "linkCopied": "Link del post copiato",
@@ -327,15 +332,12 @@
       "likes": "Mi piace",
       "comments": "Commenti",
       "favorites": "Salvati",
-      "shares": "Condivisioni",
-      "notSynced": "Non sincronizzato"
+      "shares": "Condivisioni"
     },
     "actions": {
       "publishMore": "Pubblica ancora",
       "syncRecord": "Sincronizza metriche",
-      "editLinkAndStatus": "Modifica link e stato",
-      "copyLink": "Copia link del post",
-      "viewDiagnostics": "Diagnostica e screenshot"
+      "copyLink": "Copia link del post"
     },
     "sync": {
       "action": "Sincronizza metriche e link",
@@ -348,15 +350,20 @@
       "outcomeNoMatches": "Nessuna corrispondenza"
     },
     "diagnostics": {
-      "title": "Diagnostica di compilazione e screenshot",
-      "screenshot": "Screenshot di verifica",
-      "empty": "Nessuna diagnostica o screenshot registrato."
+      "title": "Diagnostica di compilazione e screenshot"
     },
     "confirmDialog": {
-      "title": "Aggiorna stato e link del post",
-      "statusLabel": "Stato",
-      "urlLabel": "URL del post pubblicato",
-      "urlHint": "Facoltativo — cliccando su Sincronizza metriche e link gli URL possono essere rilevati automaticamente dagli studio creator."
+      "statusLabel": "Stato"
+    },
+    "shortStatuses": {
+      "pending": "In attesa",
+      "running": "In corso"
+    },
+    "earlierAttempts": "{count} tentativi precedenti",
+    "errors": {
+      "tabClosed": "La scheda del browser è stata chiusa. Riprova.",
+      "editorTimeout": "Timeout del caricamento dell’editor. Verifica l’accesso e riprova.",
+      "loginRequired": "Accedi prima a questa piattaforma."
     }
   }
 }

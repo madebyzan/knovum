@@ -246,8 +246,23 @@
     "forward": "前進",
     "reload": "重新整理",
     "urlPlaceholder": "搜尋或輸入網址",
-    "openPlatform": "開啟平台",
-    "openExternal": "在外部瀏覽器開啟"
+    "openExternal": "在外部瀏覽器開啟",
+    "quickOpen": "快速開啟",
+    "allPlatforms": "全部平台",
+    "deviceToolbar": "裝置檢視",
+    "responsive": "響應式",
+    "findInPage": "在頁面中尋找",
+    "findPlaceholder": "尋找頁面內容…",
+    "findPrevious": "上一個結果",
+    "findNext": "下一個結果",
+    "print": "列印",
+    "zoom": "縮放",
+    "zoomReset": "重設縮放",
+    "clearData": "清除瀏覽資料",
+    "dataCleared": "已清除瀏覽資料",
+    "copyUrl": "複製網址",
+    "urlCopied": "已複製網址",
+    "rotate": "旋轉方向"
   },
   "validation": {
     "title": "平台規範檢查",
@@ -291,18 +306,8 @@
   },
   "center": {
     "title": "發佈中心",
-    "description": "統一管理跨平台分發、排程與創作者後台數據回流，維持與知識節點的雙向溯源。",
     "scope": {
-      "allSpaces": "全部空間",
-      "currentSpace": "目前空間"
-    },
-    "kpi": {
-      "published": "已發佈",
-      "pendingInline": "待確認 {count}",
-      "scheduled": "排程待發",
-      "views": "累計閱讀 / 觀看",
-      "engagement": "累計互動",
-      "engagementBreakdown": "讚 {likes} · 評 {comments} · 藏 {favorites}"
+      "allSpaces": "全部空間"
     },
     "filters": {
       "all": "全部",
@@ -317,7 +322,7 @@
     "emptyHint": "在畫布選取節點或開啟任意文件選單點擊「發佈」，紀錄會自動彙整於此。",
     "sourceDrift": "來源筆記已更新",
     "sourceDriftHint": "來源知識節點在發佈後有新的編輯，可點擊繼續分發進行二次更新。",
-    "groupPlatformCount": "已分發 {count} 個平台",
+    "groupPlatformCount": "{count} 個平台",
     "groupViews": "{count} 次瀏覽",
     "groupEngagement": "{count} 次互動",
     "linkCopied": "已複製貼文連結",
@@ -327,15 +332,12 @@
       "likes": "按讚",
       "comments": "留言",
       "favorites": "收藏",
-      "shares": "轉發",
-      "notSynced": "待同步數據"
+      "shares": "轉發"
     },
     "actions": {
       "publishMore": "繼續分發",
       "syncRecord": "同步此筆數據",
-      "editLinkAndStatus": "編輯連結與狀態",
-      "copyLink": "複製貼文連結",
-      "viewDiagnostics": "檢視填入診斷與截圖"
+      "copyLink": "複製貼文連結"
     },
     "sync": {
       "action": "同步數據與連結",
@@ -348,15 +350,20 @@
       "outcomeNoMatches": "未比對到作品"
     },
     "diagnostics": {
-      "title": "填入診斷與驗證截圖",
-      "screenshot": "填入完成截圖",
-      "empty": "此紀錄目前沒有診斷明細或截圖。"
+      "title": "填入診斷與驗證截圖"
     },
     "confirmDialog": {
-      "title": "更新發佈狀態與連結",
-      "statusLabel": "紀錄狀態",
-      "urlLabel": "貼文連結",
-      "urlHint": "可留空，後續點擊「同步數據與連結」會自動從創作者後台反查補齊。"
+      "statusLabel": "紀錄狀態"
+    },
+    "shortStatuses": {
+      "pending": "待發布",
+      "running": "進行中"
+    },
+    "earlierAttempts": "另有 {count} 筆較早紀錄",
+    "errors": {
+      "tabClosed": "瀏覽器分頁已關閉，請重新發起發布。",
+      "editorTimeout": "平台編輯器載入逾時，請確認已登入後重試。",
+      "loginRequired": "請先登入該平台帳號後再試。"
     }
   }
 }

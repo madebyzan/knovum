@@ -246,8 +246,23 @@
     "forward": "Avançar",
     "reload": "Recarregar",
     "urlPlaceholder": "Pesquisar ou digitar URL",
-    "openPlatform": "Abrir plataforma",
-    "openExternal": "Abrir no navegador externo"
+    "openExternal": "Abrir no navegador externo",
+    "quickOpen": "Acesso rápido",
+    "allPlatforms": "Todas as plataformas",
+    "deviceToolbar": "Barra de dispositivos",
+    "responsive": "Responsivo",
+    "findInPage": "Localizar na página",
+    "findPlaceholder": "Localizar na página…",
+    "findPrevious": "Resultado anterior",
+    "findNext": "Próximo resultado",
+    "print": "Imprimir",
+    "zoom": "Zoom",
+    "zoomReset": "Redefinir zoom",
+    "clearData": "Limpar dados de navegação",
+    "dataCleared": "Dados de navegação limpos",
+    "copyUrl": "Copiar URL",
+    "urlCopied": "URL copiada",
+    "rotate": "Girar orientação"
   },
   "validation": {
     "title": "Verificações da plataforma",
@@ -291,18 +306,8 @@
   },
   "center": {
     "title": "Publicações",
-    "description": "Acompanhe a distribuição multiplataforma, agendamentos e métricas dos estúdios de criadores vinculadas aos seus nós de conhecimento.",
     "scope": {
-      "allSpaces": "Todos os espaços",
-      "currentSpace": "Espaço atual"
-    },
-    "kpi": {
-      "published": "Publicadas",
-      "pendingInline": "{count} pendentes",
-      "scheduled": "Agendadas",
-      "views": "Visualizações totais",
-      "engagement": "Engajamento",
-      "engagementBreakdown": "{likes} curtidas · {comments} comentários · {favorites} salvos"
+      "allSpaces": "Todos os espaços"
     },
     "filters": {
       "all": "Todos",
@@ -317,7 +322,7 @@
     "emptyHint": "Selecione nós no canvas ou escolha Publicar no menu de qualquer documento para começar.",
     "sourceDrift": "Origem atualizada",
     "sourceDriftHint": "O nó de conhecimento original foi editado após esta publicação.",
-    "groupPlatformCount": "{count} plataforma(s)",
+    "groupPlatformCount": "{count} plataformas",
     "groupViews": "{count} visualizações",
     "groupEngagement": "{count} interações",
     "linkCopied": "Link da publicação copiado",
@@ -327,15 +332,12 @@
       "likes": "Curtidas",
       "comments": "Comentários",
       "favorites": "Salvos",
-      "shares": "Compartilhamentos",
-      "notSynced": "Não sincronizado"
+      "shares": "Compartilhamentos"
     },
     "actions": {
       "publishMore": "Publicar mais",
       "syncRecord": "Sincronizar métricas",
-      "editLinkAndStatus": "Editar link e status",
-      "copyLink": "Copiar link",
-      "viewDiagnostics": "Diagnóstico e captura"
+      "copyLink": "Copiar link"
     },
     "sync": {
       "action": "Sincronizar métricas e links",
@@ -348,15 +350,20 @@
       "outcomeNoMatches": "Sem correspondências"
     },
     "diagnostics": {
-      "title": "Diagnóstico de preenchimento e captura",
-      "screenshot": "Captura de verificação",
-      "empty": "Nenhum diagnóstico ou captura registrado ainda."
+      "title": "Diagnóstico de preenchimento e captura"
     },
     "confirmDialog": {
-      "title": "Atualizar status e link da publicação",
-      "statusLabel": "Status",
-      "urlLabel": "URL da publicação",
-      "urlHint": "Opcional — clicar em Sincronizar métricas e links pode descobrir URLs automaticamente nos estúdios de criadores."
+      "statusLabel": "Status"
+    },
+    "shortStatuses": {
+      "pending": "Pendente",
+      "running": "Em andamento"
+    },
+    "earlierAttempts": "{count} tentativas anteriores",
+    "errors": {
+      "tabClosed": "A aba do navegador foi fechada. Tente novamente.",
+      "editorTimeout": "Tempo esgotado ao carregar o editor. Verifique seu login e tente novamente.",
+      "loginRequired": "Faça login nesta plataforma primeiro."
     }
   }
 }

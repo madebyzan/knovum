@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Compass, GitBranch, MoreHorizontal, Plus } from "@lucide/vue";
+import { GitBranch, MoreHorizontal, Plus } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -68,11 +68,6 @@ async function beginRename() {
   titleInput.value?.focus();
 }
 
-function startNewChat() {
-  spaceStore.rightSidebarMode = "chat";
-  void runChatAction(() => session.selectConversation(""));
-}
-
 function activateChatTab(conversationId: string) {
   spaceStore.rightSidebarMode = "chat";
   if (conversationId !== selectedConversationId.value) {
@@ -85,7 +80,7 @@ function activateBrowserTab(tabId: string) {
   spaceStore.rightSidebarMode = "browser";
 }
 
-function openNewBrowserTab() {
+function openNewTab() {
   browser.activeTabId.value = null;
   spaceStore.rightSidebarMode = "browser";
 }
@@ -176,24 +171,13 @@ async function saveTitle() {
             @close-new-tab="closeNewTab"
           />
           <UiIconButton
-            v-if="isChatMode"
-            :label="t('spaces.conversation.conversations.create')"
-            size="sm"
-            tooltip
-            class="shrink-0"
-            @click="startNewChat"
-          >
-            <Plus class="size-3.5" :stroke-width="1.65" />
-          </UiIconButton>
-          <UiIconButton
             :label="t('spaces.publishing.browser.newTab')"
             size="sm"
             tooltip
             class="shrink-0"
-            @click="openNewBrowserTab"
+            @click="openNewTab"
           >
-            <Compass v-if="isChatMode" class="size-3.5" :stroke-width="1.6" />
-            <Plus v-else class="size-3.5" :stroke-width="1.65" />
+            <Plus class="size-3.5" :stroke-width="1.65" />
           </UiIconButton>
         </template>
       </div>

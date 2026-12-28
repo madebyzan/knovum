@@ -86,6 +86,7 @@ watch([() => cloudAccount.loaded, () => cloudAccount.entitlements?.tier], ([load
         :workspace="workspace"
         :workspace-active="workspaceActive"
         @open-settings="(pane) => router.push(pane ? { path: '/settings', query: { pane } } : '/settings')"
+        @open-publishing="router.push('/publishing')"
       />
       <ApplicationUpdates />
       <DictationOverlay v-if="dictationSupported" />

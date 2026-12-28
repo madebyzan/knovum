@@ -7,10 +7,11 @@ use super::{
     metrics_contracts::{NodePublishSummary, PublishMetricsSyncUpdate},
     metrics_sync, node_summaries, repository,
     requests::{
-        CollectPublishSourcesRequest, CreatePublishDispatchRequest, EmbeddedPublishBrowserAction,
-        ExportPublishBundleRequest, ListNodePublishSummariesRequest, ListPublishRecordsRequest,
-        NavigateEmbeddedPublishBrowserRequest, OpenEmbeddedPublishBrowserRequest,
-        OpenManagedChromeLoginRequest, PreparePublishCoverRequest, StagePublishAssetRequest,
+        CollectPublishSourcesRequest, CreatePublishDispatchRequest, ExportPublishBundleRequest,
+        FindInEmbeddedPublishBrowserRequest, ListNodePublishSummariesRequest,
+        ListPublishRecordsRequest, NavigateEmbeddedPublishBrowserRequest,
+        OpenEmbeddedPublishBrowserRequest, OpenManagedChromeLoginRequest,
+        PreparePublishCoverRequest, SetEmbeddedPublishBrowserZoomRequest, StagePublishAssetRequest,
         StagePublishMediaFileRequest, StartPublishMetricsSyncRequest,
         SyncEmbeddedPublishBrowserRequest, UpdatePublishRecordStatusRequest,
     },
@@ -213,16 +214,35 @@ pub async fn navigate_embedded_publish_browser(
     app: AppHandle,
     request: NavigateEmbeddedPublishBrowserRequest,
 ) -> Result<(), AppError> {
-    let label = embedded_browser::embedded_label(&request.tab_id);
-    let Some(webview) = app.get_webview(&label) else {
-        return Ok(());
-    };
-    let result = match request.action {
-        EmbeddedPublishBrowserAction::Back => webview.eval("window.history.back()"),
-        EmbeddedPublishBrowserAction::Forward => webview.eval("window.history.forward()"),
-        EmbeddedPublishBrowserAction::Reload => webview.reload(),
-    };
-    result.map_err(|e| op_failed(e.to_string()))
+    crate::foundation::blocking::run(move || {
+        embedded_browser::run_browser_action(&app, &request.tab_id, request.action)
+    })
+    .await
+    .map_err(op_failed)
+}
+
+#[tauri::command]
+pub async fn set_embedded_publish_browser_zoom(
+    app: AppHandle,
+    request: SetEmbeddedPublishBrowserZoomRequest,
+) -> Result<(), AppError> {
+    crate::foundation::blocking::run(move || {
+        embedded_browser::set_browser_zoom(&app, &request.tab_id, request.zoom)
+    })
+    .await
+    .map_err(op_failed)
+}
+
+#[tauri::command]
+pub async fn find_in_embedded_publish_browser(
+    app: AppHandle,
+    request: FindInEmbeddedPublishBrowserRequest,
+) -> Result<(), AppError> {
+    crate::foundation::blocking::run(move || {
+        embedded_browser::find_in_browser(&app, &request.tab_id, &request.query, request.forward)
+    })
+    .await
+    .map_err(op_failed)
 }
 
 #[tauri::command]

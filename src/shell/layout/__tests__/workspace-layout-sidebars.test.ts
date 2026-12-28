@@ -1,10 +1,15 @@
 import { mount } from "@vue/test-utils";
 import { createPinia } from "pinia";
 import { expect, it, onTestFinished, vi } from "vitest";
-import { computed, defineComponent, h, nextTick, shallowRef } from "vue";
+import { computed, defineComponent, h, inject, nextTick, provide, shallowRef, type Ref } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
+import { overlayScopeVisibleKey } from "../../../shared/contracts/overlay-scope-visibility";
 import type { WorkspaceDefinition } from "../../../shared/contracts/workspace-definition";
+import {
+  workspaceRightSidebarKey,
+  type WorkspaceRightSidebarController,
+} from "../../../shared/contracts/workspace-right-sidebar";
 import { useShellController } from "../../use-shell-controller";
 import WorkspaceLayout from "../WorkspaceLayout.vue";
 
@@ -97,4 +102,95 @@ it("hides unavailable panel controls while retaining the user's requested layout
   const shell = wrapper.find(".workspace-shell");
   expect(shell.classes()).toContain("overflow-clip");
   expect(shell.classes()).not.toContain("overflow-hidden");
+});
+
+it("pauses overlay visibility only inside main when the right sidebar is expanded", async () => {
+  const workspaceActive = shallowRef(true);
+  let mainVisible!: Readonly<Ref<boolean>>;
+  let rightSidebarVisible!: Readonly<Ref<boolean>>;
+  let leftSidebarVisible!: Readonly<Ref<boolean>>;
+  let rightSidebarController!: WorkspaceRightSidebarController;
+
+  const workspace: WorkspaceDefinition = {
+    view: defineComponent(() => {
+      mainVisible = inject(overlayScopeVisibleKey)!;
+      return () => null;
+    }),
+    sidebar: defineComponent(() => {
+      leftSidebarVisible = inject(overlayScopeVisibleKey)!;
+      return () => null;
+    }),
+    rightSidebar: defineComponent(() => {
+      rightSidebarVisible = inject(overlayScopeVisibleKey)!;
+      rightSidebarController = inject(workspaceRightSidebarKey)!;
+      return () => null;
+    }),
+    toolbar: defineComponent(() => () => null),
+    toolbarLeading: defineComponent(() => () => null),
+    rightSidebarAvailable: computed(() => true),
+    rightSidebarLayout: { defaultWidthPx: 380, minWidthPx: 300, maxWidthPx: 480 },
+    openDefaultRightSidebar: () => {},
+    useCommands: () => computed(() => []),
+  };
+
+  let controller!: ReturnType<typeof useShellController>;
+  const wrapper = mount(
+    {
+      setup() {
+        provide(
+          overlayScopeVisibleKey,
+          computed(() => workspaceActive.value),
+        );
+        controller = useShellController(workspace, workspaceActive, () => {});
+        return () =>
+          h(WorkspaceLayout, {
+            workspace,
+            sidebarPinned: true,
+            sidebarWidthPx: 260,
+            sidebarPreview: false,
+            rightSidebarOpen: controller.rightSidebarOpen.value,
+            rightSidebarExpanded: controller.rightSidebarExpanded.value,
+            rightSidebarContentMounted: controller.rightSidebarContentMounted.value,
+            rightSidebarWidthPx: 380,
+            edges: { leading: 260, sidebar: 260, trailing: controller.rightSidebarOpen.value ? 380 : 0 },
+          });
+      },
+    },
+    {
+      global: {
+        plugins: [createPinia(), i18n],
+        stubs: {
+          TaskCenter: true,
+          WorkspaceNavigationControls: true,
+          WorkspaceUpdateIndicator: true,
+          UiIconButton: true,
+        },
+      },
+    },
+  );
+  onTestFinished(() => wrapper.unmount());
+
+  expect(mainVisible.value).toBe(true);
+  expect(rightSidebarVisible.value).toBe(true);
+  expect(leftSidebarVisible.value).toBe(true);
+  expect(rightSidebarController.openState!.value).toBe(true);
+
+  controller.toggleRightSidebarExpanded();
+  await nextTick();
+  expect(controller.rightSidebarExpanded.value).toBe(true);
+  expect(mainVisible.value).toBe(false);
+  expect(rightSidebarVisible.value).toBe(true);
+  expect(leftSidebarVisible.value).toBe(true);
+
+  workspaceActive.value = false;
+  await nextTick();
+  expect(mainVisible.value).toBe(false);
+  expect(rightSidebarVisible.value).toBe(false);
+  expect(leftSidebarVisible.value).toBe(false);
+
+  workspaceActive.value = true;
+  await nextTick();
+  controller.closeRightSidebar();
+  await nextTick();
+  expect(rightSidebarController.openState!.value).toBe(false);
 });

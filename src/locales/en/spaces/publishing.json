@@ -246,8 +246,23 @@
     "forward": "Forward",
     "reload": "Reload",
     "urlPlaceholder": "Search or enter URL",
-    "openPlatform": "Open platform",
-    "openExternal": "Open in external browser"
+    "openExternal": "Open in external browser",
+    "quickOpen": "Quick open",
+    "allPlatforms": "All platforms",
+    "deviceToolbar": "Device toolbar",
+    "responsive": "Responsive",
+    "findInPage": "Find in page",
+    "findPlaceholder": "Find in page…",
+    "findPrevious": "Previous match",
+    "findNext": "Next match",
+    "print": "Print",
+    "zoom": "Zoom",
+    "zoomReset": "Reset zoom",
+    "clearData": "Clear browsing data",
+    "dataCleared": "Browsing data cleared",
+    "copyUrl": "Copy URL",
+    "urlCopied": "URL copied",
+    "rotate": "Rotate orientation"
   },
   "validation": {
     "title": "Platform checks",
@@ -291,18 +306,8 @@
   },
   "center": {
     "title": "Publishing",
-    "description": "Track cross-platform distribution, schedules, and creator studio metrics linked back to your knowledge nodes.",
     "scope": {
-      "allSpaces": "All Spaces",
-      "currentSpace": "Current Space"
-    },
-    "kpi": {
-      "published": "Published",
-      "pendingInline": "{count} pending",
-      "scheduled": "Scheduled",
-      "views": "Total Views",
-      "engagement": "Engagement",
-      "engagementBreakdown": "{likes} likes · {comments} comments · {favorites} saves"
+      "allSpaces": "All Spaces"
     },
     "filters": {
       "all": "All",
@@ -317,7 +322,7 @@
     "emptyHint": "Select nodes on the canvas or choose Publish from any document menu to start distributing.",
     "sourceDrift": "Source updated",
     "sourceDriftHint": "The source knowledge node has been edited since this publication.",
-    "groupPlatformCount": "{count} platform(s)",
+    "groupPlatformCount": "{count} platforms",
     "groupViews": "{count} views",
     "groupEngagement": "{count} engagement",
     "linkCopied": "Post link copied",
@@ -327,15 +332,12 @@
       "likes": "Likes",
       "comments": "Comments",
       "favorites": "Saves",
-      "shares": "Shares",
-      "notSynced": "Not synced"
+      "shares": "Shares"
     },
     "actions": {
       "publishMore": "Publish more",
       "syncRecord": "Sync metrics",
-      "editLinkAndStatus": "Edit link & status",
-      "copyLink": "Copy post link",
-      "viewDiagnostics": "Diagnostics & screenshot"
+      "copyLink": "Copy post link"
     },
     "sync": {
       "action": "Sync metrics & links",
@@ -348,15 +350,20 @@
       "outcomeNoMatches": "No matches"
     },
     "diagnostics": {
-      "title": "Prefill Diagnostics & Screenshot",
-      "screenshot": "Verification screenshot",
-      "empty": "No diagnostics or screenshot recorded yet."
+      "title": "Prefill Diagnostics & Screenshot"
     },
     "confirmDialog": {
-      "title": "Update Status & Post Link",
-      "statusLabel": "Status",
-      "urlLabel": "Published post URL",
-      "urlHint": "Optional — clicking Sync metrics & links can automatically discover URLs from creator studios."
+      "statusLabel": "Status"
+    },
+    "shortStatuses": {
+      "pending": "Pending",
+      "running": "Running"
+    },
+    "earlierAttempts": "{count} earlier attempts",
+    "errors": {
+      "tabClosed": "Browser tab was closed. Please retry publishing.",
+      "editorTimeout": "Platform editor timed out. Check your sign-in and retry.",
+      "loginRequired": "Please sign in to this platform first."
     }
   }
 }

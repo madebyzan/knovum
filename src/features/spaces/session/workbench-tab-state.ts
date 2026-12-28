@@ -28,7 +28,7 @@ export function createSpaceWorkbenchTabs(source: WorkbenchSpaceSource) {
   const tabs = shallowRef<readonly SpaceWorkbenchTab[]>([]);
   const activeTabId = shallowRef<string>();
   const closedTabs = shallowRef<readonly ClosedWorkbenchTab[]>([]);
-  const workspaceDestination = shallowRef<"workbench" | "library" | "publishing">("workbench");
+  const workspaceDestination = shallowRef<"workbench" | "library">("workbench");
   const activeTab = computed(() => tabs.value.find(({ id }) => id === activeTabId.value));
   const activeSpaceId = computed(() => activeTab.value?.spaceId);
   const activeSpace = computed(() => {
@@ -43,7 +43,6 @@ export function createSpaceWorkbenchTabs(source: WorkbenchSpaceSource) {
   });
   const surface = computed<SpaceSurface>(() => {
     if (workspaceDestination.value === "library") return { kind: "library" };
-    if (workspaceDestination.value === "publishing") return { kind: "publishing" };
     const tab = activeTab.value;
     return tab ? workbenchTabSurface(tab) : { kind: "canvas" };
   });

@@ -246,8 +246,23 @@
     "forward": "進む",
     "reload": "再読み込み",
     "urlPlaceholder": "検索または URL を入力",
-    "openPlatform": "プラットフォームを開く",
-    "openExternal": "外部ブラウザで開く"
+    "openExternal": "外部ブラウザで開く",
+    "quickOpen": "クイックオープン",
+    "allPlatforms": "すべてのプラットフォーム",
+    "deviceToolbar": "デバイスツールバー",
+    "responsive": "レスポンシブ",
+    "findInPage": "ページ内を検索",
+    "findPlaceholder": "ページ内を検索…",
+    "findPrevious": "前の一致項目",
+    "findNext": "次の一致項目",
+    "print": "印刷",
+    "zoom": "ズーム",
+    "zoomReset": "ズームをリセット",
+    "clearData": "閲覧データを消去",
+    "dataCleared": "閲覧データを消去しました",
+    "copyUrl": "URL をコピー",
+    "urlCopied": "URL をコピーしました",
+    "rotate": "画面を回転"
   },
   "validation": {
     "title": "プラットフォームチェック",
@@ -291,18 +306,8 @@
   },
   "center": {
     "title": "パブリッシング",
-    "description": "各プラットフォームへの配信・予約・クリエイタースタジオ指標を知識ノードと紐付けて一元管理します。",
     "scope": {
-      "allSpaces": "すべてのスペース",
-      "currentSpace": "現在のスペース"
-    },
-    "kpi": {
-      "published": "公開済み",
-      "pendingInline": "保留 {count}",
-      "scheduled": "予約済み",
-      "views": "総閲覧数",
-      "engagement": "エンゲージメント",
-      "engagementBreakdown": "いいね {likes} · コメント {comments} · 保存 {favorites}"
+      "allSpaces": "すべてのスペース"
     },
     "filters": {
       "all": "すべて",
@@ -327,15 +332,12 @@
       "likes": "いいね",
       "comments": "コメント",
       "favorites": "保存",
-      "shares": "共有",
-      "notSynced": "未同期"
+      "shares": "共有"
     },
     "actions": {
       "publishMore": "追加配信",
       "syncRecord": "指標を同期",
-      "editLinkAndStatus": "リンクとステータスを編集",
-      "copyLink": "投稿リンクをコピー",
-      "viewDiagnostics": "診断とスクリーンショット"
+      "copyLink": "投稿リンクをコピー"
     },
     "sync": {
       "action": "指標とリンクを同期",
@@ -348,15 +350,20 @@
       "outcomeNoMatches": "一致なし"
     },
     "diagnostics": {
-      "title": "自動入力診断とスクリーンショット",
-      "screenshot": "確認用スクリーンショット",
-      "empty": "診断情報やスクリーンショットはまだありません。"
+      "title": "自動入力診断とスクリーンショット"
     },
     "confirmDialog": {
-      "title": "ステータスと投稿リンクを更新",
-      "statusLabel": "ステータス",
-      "urlLabel": "公開済み投稿 URL",
-      "urlHint": "任意 —「指標とリンクを同期」をクリックするとクリエイタースタジオから URL を自動取得できます。"
+      "statusLabel": "ステータス"
+    },
+    "shortStatuses": {
+      "pending": "公開待ち",
+      "running": "実行中"
+    },
+    "earlierAttempts": "以前の履歴 {count} 件",
+    "errors": {
+      "tabClosed": "ブラウザのタブが閉じられました。もう一度お試しください。",
+      "editorTimeout": "エディタの読み込みがタイムアウトしました。ログイン状態を確認して再試行してください。",
+      "loginRequired": "先にこのプラットフォームへログインしてください。"
     }
   }
 }

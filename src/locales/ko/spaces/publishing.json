@@ -246,8 +246,23 @@
     "forward": "앞으로",
     "reload": "새로고침",
     "urlPlaceholder": "검색 또는 URL 입력",
-    "openPlatform": "플랫폼 열기",
-    "openExternal": "외부 브라우저에서 열기"
+    "openExternal": "외부 브라우저에서 열기",
+    "quickOpen": "빠른 열기",
+    "allPlatforms": "모든 플랫폼",
+    "deviceToolbar": "기기 도구 모음",
+    "responsive": "반응형",
+    "findInPage": "페이지에서 찾기",
+    "findPlaceholder": "페이지 내용 찾기…",
+    "findPrevious": "이전 항목",
+    "findNext": "다음 항목",
+    "print": "인쇄",
+    "zoom": "확대/축소",
+    "zoomReset": "배율 초기화",
+    "clearData": "인터넷 사용 기록 삭제",
+    "dataCleared": "브라우징 데이터가 삭제되었습니다",
+    "copyUrl": "URL 복사",
+    "urlCopied": "URL이 복사되었습니다",
+    "rotate": "방향 회전"
   },
   "validation": {
     "title": "플랫폼 검사",
@@ -291,18 +306,8 @@
   },
   "center": {
     "title": "게시 센터",
-    "description": "지식 노드와 연결된 다중 플랫폼 배포, 예약 및 크리에이터 스튜디오 지표를 한눈에 추적합니다.",
     "scope": {
-      "allSpaces": "모든 스페이스",
-      "currentSpace": "현재 스페이스"
-    },
-    "kpi": {
-      "published": "게시됨",
-      "pendingInline": "대기 {count}",
-      "scheduled": "예약됨",
-      "views": "총 조회수",
-      "engagement": "참여도",
-      "engagementBreakdown": "좋아요 {likes} · 댓글 {comments} · 저장 {favorites}"
+      "allSpaces": "모든 스페이스"
     },
     "filters": {
       "all": "전체",
@@ -327,15 +332,12 @@
       "likes": "좋아요",
       "comments": "댓글",
       "favorites": "저장",
-      "shares": "공유",
-      "notSynced": "동기화되지 않음"
+      "shares": "공유"
     },
     "actions": {
       "publishMore": "추가 배포",
       "syncRecord": "지표 동기화",
-      "editLinkAndStatus": "링크 및 상태 편집",
-      "copyLink": "게시물 링크 복사",
-      "viewDiagnostics": "진단 및 스크린샷"
+      "copyLink": "게시물 링크 복사"
     },
     "sync": {
       "action": "지표 및 링크 동기화",
@@ -348,15 +350,20 @@
       "outcomeNoMatches": "일치 항목 없음"
     },
     "diagnostics": {
-      "title": "자동 입력 진단 및 스크린샷",
-      "screenshot": "확인 스크린샷",
-      "empty": "기록된 진단 정보나 스크린샷이 아직 없습니다."
+      "title": "자동 입력 진단 및 스크린샷"
     },
     "confirmDialog": {
-      "title": "상태 및 게시물 링크 업데이트",
-      "statusLabel": "상태",
-      "urlLabel": "게시된 글 URL",
-      "urlHint": "선택 사항 — 지표 및 링크 동기화를 클릭하면 크리에이터 스튜디오에서 URL을 자동으로 찾을 수 있습니다."
+      "statusLabel": "상태"
+    },
+    "shortStatuses": {
+      "pending": "게시 대기",
+      "running": "진행 중"
+    },
+    "earlierAttempts": "이전 기록 {count}건",
+    "errors": {
+      "tabClosed": "브라우저 탭이 닫혔습니다. 다시 시도해 주세요.",
+      "editorTimeout": "편집기 로딩 시간이 초과되었습니다. 로그인 상태를 확인한 후 다시 시도해 주세요.",
+      "loginRequired": "먼저 이 플랫폼에 로그인해 주세요."
     }
   }
 }

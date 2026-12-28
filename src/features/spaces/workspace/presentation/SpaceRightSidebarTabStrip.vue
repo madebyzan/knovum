@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Compass, Plus, X } from "@lucide/vue";
-import { nextTick, useTemplateRef, watch } from "vue";
+import { Compass, Loader2, Plus, X } from "@lucide/vue";
+import { nextTick, reactive, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { Conversation } from "../../../../shared/contracts/generated/spaces/Conversation";
@@ -34,6 +34,11 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const tabsViewport = useTemplateRef<HTMLDivElement>("tabsViewport");
 const { maskStyle: tabEdgeMaskStyle, sync: syncTabScrollEdges } = useHorizontalEdgeFade(tabsViewport);
+const failedFavicons = reactive<Record<string, boolean>>({});
+
+function markFaviconFailed(url: string | undefined) {
+  if (url) failedFavicons[url] = true;
+}
 
 watch(
   [
@@ -104,10 +109,22 @@ watch(
         :title="tab.title"
         @click="emit('activateBrowserTab', tab.id)"
       >
+        <Loader2
+          v-if="tab.loading"
+          class="size-3.5 shrink-0 animate-spin text-fg-tertiary"
+          :stroke-width="1.75"
+        />
         <SpacePublishPlatformMark
-          v-if="tab.platformId"
+          v-else-if="tab.platformId"
           :platform-id="tab.platformId"
           class="size-3.5 shrink-0"
+        />
+        <img
+          v-else-if="tab.faviconUrl && !failedFavicons[tab.faviconUrl]"
+          :src="tab.faviconUrl"
+          alt=""
+          class="size-3.5 shrink-0 rounded-xs object-contain"
+          @error="markFaviconFailed(tab.faviconUrl)"
         />
         <Compass v-else class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
         <span class="truncate">{{ tab.title }}</span>

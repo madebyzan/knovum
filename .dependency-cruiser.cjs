@@ -103,7 +103,7 @@ module.exports = {
       name: "spaces-core-does-not-depend-on-presentation",
       comment: "Only the Space composition surfaces may import presentation components.",
       from: {
-        path: "^src/features/spaces/(?!SpaceView\\.vue$|use-spaces-workspace\\.ts$)",
+        path: "^src/features/spaces/(?!SpaceView\\.vue$|SpacePublishingView\\.vue$|use-spaces-workspace\\.ts$)",
         pathNot: "(?:^|/)(?:__tests__|presentation)/",
       },
       to: { path: spacesPresentation },

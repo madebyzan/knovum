@@ -42,6 +42,18 @@ pub enum EmbeddedPublishBrowserAction {
     Back,
     Forward,
     Reload,
+    Print,
+    ClearData,
+}
+
+#[derive(Clone, Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export_to = "spaces/")]
+pub struct EmbeddedPublishBrowserUpdate {
+    pub tab_id: String,
+    pub url: Option<String>,
+    pub title: Option<String>,
+    pub loading: Option<bool>,
 }
 
 #[derive(Clone, Debug, Deserialize, TS)]
@@ -182,4 +194,21 @@ pub struct SyncEmbeddedPublishBrowserRequest {
 pub struct NavigateEmbeddedPublishBrowserRequest {
     pub tab_id: String,
     pub action: EmbeddedPublishBrowserAction,
+}
+
+#[derive(Clone, Debug, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "spaces/")]
+pub struct SetEmbeddedPublishBrowserZoomRequest {
+    pub tab_id: String,
+    pub zoom: f64,
+}
+
+#[derive(Clone, Debug, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "spaces/")]
+pub struct FindInEmbeddedPublishBrowserRequest {
+    pub tab_id: String,
+    pub query: String,
+    pub forward: bool,
 }

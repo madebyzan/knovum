@@ -14,12 +14,7 @@ const mountedTabOrder = shallowRef<readonly string[]>([]);
 
 /** Open editors mount lazily on first activation and remain pooled up to the bounded LRU limit. */
 function active(tab: SpaceEditorTab) {
-  return (
-    visible.value &&
-    store.activeTabId === tab.id &&
-    store.surface.kind !== "library" &&
-    store.surface.kind !== "publishing"
-  );
+  return visible.value && store.activeTabId === tab.id && store.surface.kind !== "library";
 }
 
 function isMounted(tab: SpaceEditorTab) {
