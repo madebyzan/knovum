@@ -14,7 +14,8 @@
     "quotes": "Zitate",
     "assets": "Bilder",
     "citations": "Quellen",
-    "relatedNodes": "Verknüpfte Knoten hinzufügen"
+    "relatedNodes": "Verknüpfte Knoten hinzufügen",
+    "mediaMetadataOnly": "Nicht transkribiert — KI nutzt Titel & Vorschau"
   },
   "platforms": {
     "wechatOfficial": "WeChat Official",
@@ -55,7 +56,8 @@
     },
     "thinking": "Denkt nach…",
     "writing": "Schreibt…",
-    "thinkingHint": "Entwurf wird aus deinen Quellen erstellt…"
+    "thinkingHint": "Entwurf wird aus deinen Quellen erstellt…",
+    "noUsableSource": "Behalten Sie mindestens eine Quelle oder geben Sie eine Anweisung ein."
   },
   "composer": {
     "titlePlaceholder": "Einen klaren, plattformgerechten Titel eingeben",
@@ -114,9 +116,6 @@
     "addPost": "Beitrag hinzufügen",
     "posts": "Beiträge",
     "segmentPlaceholder": "Diesen Beitrag schreiben..."
-  },
-  "constraints": {
-    "emptyContent": "Der Beitragsinhalt darf nicht leer sein."
   },
   "preview": {
     "livePreview": "Live-Vorschau",

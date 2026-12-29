@@ -5,7 +5,7 @@ use std::{
 
 use tauri::{AppHandle, Manager};
 
-use crate::spaces::assets::access;
+use crate::spaces::{assets::access, previews};
 
 const PUBLISH_STAGING_DIR: &str = "publish-staging";
 
@@ -52,4 +52,25 @@ pub(crate) fn authorize_staged_or_space_asset(
         return Ok(canonical);
     }
     Err("Only Space-owned or staged publish assets can be accessed".into())
+}
+
+pub(crate) fn authorize_visual_asset(app: &AppHandle, raw: Option<&str>) -> Option<PathBuf> {
+    let trimmed = raw?.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let candidate = Path::new(trimmed);
+    let ext = candidate
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)?;
+    if !matches!(
+        ext.as_str(),
+        "png" | "jpg" | "jpeg" | "jfif" | "webp" | "gif"
+    ) {
+        return None;
+    }
+    previews::authorize_generated_preview(app, candidate)
+        .or_else(|_| authorize_staged_or_space_asset(app, candidate))
+        .ok()
 }

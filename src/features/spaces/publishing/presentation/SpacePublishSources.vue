@@ -4,7 +4,7 @@ import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import type { SourceInclusionState } from "../source-inclusion";
+import { isMediaMetadataOnlySource, type SourceInclusionState } from "../source-inclusion";
 import { useSortableDrag } from "./use-sortable-drag";
 
 const props = defineProps<{
@@ -121,6 +121,12 @@ function visibleToggles(item: SourceInclusionState) {
                 <span class="block truncate text-caption font-medium text-fg-primary">
                   {{ item.node.title }}
                 </span>
+                <p
+                  v-if="isMediaMetadataOnlySource(item.node)"
+                  class="mt-0.5 text-caption-sm text-fg-tertiary"
+                >
+                  {{ t("spaces.publishing.sources.mediaMetadataOnly") }}
+                </p>
                 <div
                   v-if="item.node.isPrivateSource"
                   class="mt-1 flex items-center gap-1 text-caption-sm text-fg-warning"

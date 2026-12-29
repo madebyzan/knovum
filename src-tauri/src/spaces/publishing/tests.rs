@@ -752,7 +752,13 @@ async fn wechat_channels_promotes_without_url_and_zero_view_scheduled_stays_sche
         metrics_repository::persist_collected_metrics, metrics_targets::select_awaiting_targets,
     };
 
-    let pool = test_pool().await;
+    let pool = migrated_pool().await;
+    sqlx::query(
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('space-1','space','S1',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .expect("space");
     let now = 1_750_000_000_000i64;
     let mut payload = sample_payload();
     payload.title = "视频号演示标题".into();
@@ -844,4 +850,82 @@ async fn wechat_channels_promotes_without_url_and_zero_view_scheduled_stays_sche
         .expect("get sched")
         .expect("exists");
     assert_eq!(updated_sched.status, PublishDispatchStatus::Scheduled);
+}
+
+#[tokio::test]
+async fn source_bundle_extracts_all_node_kinds_and_resolves_portals() {
+    let pool = migrated_pool().await;
+    for stmt in [
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s1','space','S1',1,1)",
+        "INSERT INTO spaces_object_types(id,space_id,name,icon,description,fields,system,created_at,updated_at) VALUES('ot-1','s1','Project','box','','[]',0,1,1)",
+        r#"INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at)
+           VALUES('web-1','s1','website',0,0,'{"kind":"website","title":"Spec","url":"https://example.com/spec","websiteSections":[{"heading":"Arch","text":"Real schema section"}]}',1,1)"#,
+        r#"INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at)
+           VALUES('img-1','s1','image',10,0,'{"kind":"image","title":"arch.png","assetPath":"/tmp/arch.png","sourceRevision":"rev-1","comments":[{"text":"Key diagram"}],"visualKnowledge":{"description":"System flow","detectedText":"API -> R2","tags":["architecture"]},"textRecognition":{"status":"ready"}}',1,1)"#,
+        r#"INSERT INTO spaces_knowledge_chunks(id,space_id,node_id,origin,kind,source_revision,text,locator,metadata,created_at,updated_at)
+           VALUES('c-img','s1','img-1','media','image_description','rev-1','OCR extracted diagram text','{}','{}',1,1)"#,
+        r#"INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at)
+           VALUES('vid-1','s1','video',20,0,'{"kind":"video","title":"demo.mp4","assetPath":"/tmp/demo.mp4","previewPath":"/tmp/poster.png","origin":{"url":"https://youtu.be/abc"},"mediaKnowledge":{"insights":{"summary":"Shows Stitch UI flow","chapters":[{"title":"Intro","summary":"Setup"}]},"transcript":{"segments":[{"text":"Hello"},{"text":"world"}]}}}',1,1)"#,
+        r#"INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at)
+           VALUES('code-1','s1','code',30,0,'{"kind":"code","title":"main.rs","previewLanguage":"rust","previewText":"fn main() {}"}',1,1)"#,
+        r#"INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at)
+           VALUES('folder-1','s1','folder',40,0,'{"kind":"folder","title":"docs","entries":[{"path":"README.md"},{"path":"SPEC.md"}]}',1,1)"#,
+        r#"INSERT INTO spaces_nodes(id,space_id,kind,object_type_id,initial_x,initial_y,data,created_at,updated_at)
+           VALUES('obj-1','s1','object','ot-1',50,0,'{"kind":"object","objectTypeId":"ot-1","title":"Project X","summary":"Core spec","status":"active","properties":{"owner":"Zane","priority":1}}',1,1)"#,
+        r#"INSERT INTO spaces_nodes(id,space_id,kind,initial_x,initial_y,data,created_at,updated_at)
+           VALUES('portal-1','s1','portal',60,0,'{"kind":"portal","title":"Link to Obj","targetNodeId":"obj-1"}',1,1)"#,
+    ] {
+        sqlx::query(stmt).execute(&pool).await.expect("fixture");
+    }
+
+    let nodes = source_bundle::collect_from_pool(
+        &pool,
+        None,
+        "s1",
+        &[
+            "web-1".into(),
+            "img-1".into(),
+            "vid-1".into(),
+            "code-1".into(),
+            "folder-1".into(),
+            "obj-1".into(),
+            "portal-1".into(),
+        ],
+    )
+    .await
+    .expect("collect all kinds");
+
+    assert_eq!(nodes.len(), 7);
+    assert!(nodes[0].quoted_excerpts[0].contains("Real schema section"));
+    assert_eq!(nodes[1].own_text, "Key diagram");
+    assert!(nodes[1]
+        .quoted_excerpts
+        .iter()
+        .any(|q| q.contains("System flow")));
+    assert!(nodes[1]
+        .quoted_excerpts
+        .iter()
+        .any(|q| q.contains("OCR extracted diagram text")));
+    assert!(nodes[2]
+        .quoted_excerpts
+        .iter()
+        .any(|q| q.contains("Shows Stitch UI flow")));
+    assert!(nodes[2]
+        .quoted_excerpts
+        .iter()
+        .any(|q| q.contains("Hello world")));
+    assert_eq!(
+        nodes[2].citations[0].url.as_deref(),
+        Some("https://youtu.be/abc")
+    );
+    assert_eq!(
+        nodes[2].assets[0].thumbnail_path.as_deref(),
+        Some("/tmp/poster.png")
+    );
+    assert!(nodes[3].quoted_excerpts[0].contains("```rust\nfn main() {}\n```"));
+    assert!(nodes[4].quoted_excerpts[0].contains("- README.md"));
+    assert!(nodes[5].own_text.contains("Core spec"));
+    assert!(nodes[5].own_text.contains("owner: Zane"));
+    assert_eq!(nodes[6].node_id, "portal-1");
+    assert!(nodes[6].own_text.contains("Core spec"));
 }

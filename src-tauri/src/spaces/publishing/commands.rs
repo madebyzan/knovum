@@ -1,4 +1,8 @@
-use tauri::AppHandle;
+use knovum_ai::tasks::{
+    completion::TaskCompletionOutput, stream::TaskStreamEvent,
+    text::SocialPostGenerationCommandRequest,
+};
+use tauri::{ipc::Channel, AppHandle};
 
 use super::{
     assets, clipboard_hosting,
@@ -17,7 +21,7 @@ use super::{
         StagePublishMediaFileRequest, StartPublishMetricsSyncRequest,
         SyncEmbeddedPublishBrowserRequest, UpdatePublishRecordStatusRequest,
     },
-    source_bundle,
+    source_bundle, staging,
 };
 use crate::{
     foundation::app_error::{AppError, AppErrorCode},
@@ -40,6 +44,25 @@ pub async fn collect_publish_sources(
     source_bundle::collect(&app, &request.space_id, &request.node_ids)
         .await
         .map_err(op_failed)
+}
+
+#[tauri::command]
+pub async fn prepare_social_post_stream(
+    app: AppHandle,
+    request: SocialPostGenerationCommandRequest,
+    job_id: String,
+    on_event: Channel<TaskStreamEvent>,
+) -> Result<TaskCompletionOutput, AppError> {
+    let authorized_image =
+        staging::authorize_visual_asset(&app, request.visual_asset_path.as_deref());
+    knovum_ai::commands::text::prepare_social_post_stream(
+        crate::ai::runtime(&app),
+        request,
+        authorized_image,
+        job_id,
+        crate::ai::channel_sink(on_event),
+    )
+    .await
 }
 
 #[tauri::command]

@@ -12,7 +12,7 @@ use url::Url;
 
 use super::{
     contracts::{PublishAssetKind, PublishSourceAsset, StagedPublishAsset},
-    source_extract::infer_media_mime,
+    source_media_extract::infer_media_mime,
 };
 use crate::spaces::assets::access;
 

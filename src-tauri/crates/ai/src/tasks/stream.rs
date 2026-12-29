@@ -65,6 +65,41 @@ pub async fn complete(
 ) -> AppResult<TaskCompletionOutput> {
     match target {
         TaskExecutionTarget::Model(target) => {
+            if input.image.is_some() {
+                send_channel_event(
+                    &events,
+                    TaskStreamEvent::Started {
+                        execution_source: ExecutionSource::Model {
+                            provider: target.provider.clone(),
+                            model: target.model.clone(),
+                        },
+                    },
+                )?;
+                let output = completion::complete(
+                    app,
+                    TaskExecutionTarget::Model(target),
+                    input,
+                    cancellation,
+                )
+                .await?;
+                send_channel_event(
+                    &events,
+                    TaskStreamEvent::Delta {
+                        text: output.text.clone(),
+                    },
+                )?;
+                if let Some(usage) = &output.usage {
+                    send_channel_event(
+                        &events,
+                        TaskStreamEvent::Usage {
+                            prompt_tokens: usage.prompt_tokens,
+                            completion_tokens: usage.completion_tokens,
+                            total_tokens: usage.total_tokens,
+                        },
+                    )?;
+                }
+                return Ok(output);
+            }
             let mapped: EventSink<CompletionStreamEvent> =
                 Arc::new(move |event| events(TaskStreamEvent::from(event)));
             crate::capabilities::chat::complete_stream(

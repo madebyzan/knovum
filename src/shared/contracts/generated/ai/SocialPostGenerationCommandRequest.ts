@@ -4,4 +4,4 @@ import type { SocialPostSourceFragment } from "./SocialPostSourceFragment";
 import type { SocialPostTone } from "./SocialPostTone";
 import type { TaskTargetSelection } from "./TaskTargetSelection";
 
-export type SocialPostGenerationCommandRequest = { target: TaskTargetSelection, platformId: string, platformGuide: string, tone: SocialPostTone, length: SocialPostLength, targetLanguage: string, includeCitations: boolean, audience?: string, customInstruction?: string, previousDraft?: string, sources: Array<SocialPostSourceFragment>, };
+export type SocialPostGenerationCommandRequest = { target: TaskTargetSelection, platformId: string, platformGuide: string, tone: SocialPostTone, length: SocialPostLength, targetLanguage: string, includeCitations: boolean, audience?: string, customInstruction?: string, previousDraft?: string, visualAssetPath?: string, sources: Array<SocialPostSourceFragment>, };

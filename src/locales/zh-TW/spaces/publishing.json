@@ -14,7 +14,8 @@
     "quotes": "摘錄引用",
     "assets": "配圖",
     "citations": "來源連結",
-    "relatedNodes": "加入關聯節點"
+    "relatedNodes": "加入關聯節點",
+    "mediaMetadataOnly": "未轉寫，AI 將依據標題與畫面撰稿"
   },
   "platforms": {
     "wechatOfficial": "微信公眾號",
@@ -55,7 +56,8 @@
     },
     "thinking": "正在思考…",
     "writing": "正在撰稿…",
-    "thinkingHint": "正在結合源節點構思適配稿件…"
+    "thinkingHint": "正在結合源節點構思適配稿件…",
+    "noUsableSource": "請至少保留一項來源內容或輸入補充指令。"
   },
   "composer": {
     "titlePlaceholder": "輸入符合平台風格的標題",
@@ -114,9 +116,6 @@
     "addPost": "新增一則",
     "posts": "則貼文",
     "segmentPlaceholder": "輸入這一則貼文內容..."
-  },
-  "constraints": {
-    "emptyContent": "內文不能為空。"
   },
   "preview": {
     "livePreview": "平台效果預覽",

@@ -13,7 +13,7 @@ use super::{
     markdown_assets::rewrite_bundle_asset_references,
     media_prep::check_mp4_faststart,
     requests::{ExportPublishBundleRequest, StagePublishAssetRequest},
-    source_extract::infer_media_mime,
+    source_media_extract::infer_media_mime,
     staging::{authorize_staged_or_space_asset, sanitize_filename, staging_directory},
 };
 use crate::spaces::assets::access;

@@ -14,7 +14,8 @@
     "quotes": "Citations",
     "assets": "Images",
     "citations": "Références",
-    "relatedNodes": "Ajouter des nœuds liés"
+    "relatedNodes": "Ajouter des nœuds liés",
+    "mediaMetadataOnly": "Non transcrit — l’IA rédige d’après le titre et le visuel"
   },
   "platforms": {
     "wechatOfficial": "WeChat Official",
@@ -55,7 +56,8 @@
     },
     "thinking": "Réflexion…",
     "writing": "Rédaction…",
-    "thinkingHint": "Préparation du brouillon à partir de vos sources…"
+    "thinkingHint": "Préparation du brouillon à partir de vos sources…",
+    "noUsableSource": "Conservez au moins une source ou saisissez une consigne."
   },
   "composer": {
     "titlePlaceholder": "Saisissez un titre clair adapté à la plateforme",
@@ -114,9 +116,6 @@
     "addPost": "Ajouter un message",
     "posts": "messages",
     "segmentPlaceholder": "Rédigez ce message..."
-  },
-  "constraints": {
-    "emptyContent": "Le contenu de la publication ne peut pas être vide."
   },
   "preview": {
     "livePreview": "Aperçu en direct",

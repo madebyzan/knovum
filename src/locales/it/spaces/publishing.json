@@ -14,7 +14,8 @@
     "quotes": "Citazioni",
     "assets": "Immagini",
     "citations": "Fonti",
-    "relatedNodes": "Aggiungi nodi collegati"
+    "relatedNodes": "Aggiungi nodi collegati",
+    "mediaMetadataOnly": "Non trascritto — l’IA scrive da titolo e anteprima"
   },
   "platforms": {
     "wechatOfficial": "WeChat Official",
@@ -55,7 +56,8 @@
     },
     "thinking": "Elaborazione…",
     "writing": "Scrittura…",
-    "thinkingHint": "Creazione della bozza dalle tue fonti…"
+    "thinkingHint": "Creazione della bozza dalle tue fonti…",
+    "noUsableSource": "Mantieni almeno una fonte o inserisci un’istruzione."
   },
   "composer": {
     "titlePlaceholder": "Inserisci un titolo chiaro e adatto alla piattaforma",
@@ -114,9 +116,6 @@
     "addPost": "Aggiungi post",
     "posts": "post",
     "segmentPlaceholder": "Scrivi questo post..."
-  },
-  "constraints": {
-    "emptyContent": "Il contenuto del post non può essere vuoto."
   },
   "preview": {
     "livePreview": "Anteprima dal vivo",

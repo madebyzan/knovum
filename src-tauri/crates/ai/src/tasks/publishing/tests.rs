@@ -23,6 +23,7 @@ fn base_request() -> SocialPostGenerationCommandRequest {
         audience: Some("Product builders".into()),
         custom_instruction: None,
         previous_draft: None,
+        visual_asset_path: None,
         sources: vec![
             SocialPostSourceFragment {
                 node_id: "node-1".into(),
@@ -76,4 +77,11 @@ fn rejects_empty_sources() {
     request.sources.clear();
     let error = input(&request).expect_err("empty sources should fail");
     assert!(error.message.contains("At least one source node"));
+}
+
+#[test]
+fn includes_media_only_grounding_rule_in_system_prompt() {
+    let task = input(&base_request()).expect("valid request");
+    assert!(task.system_prompt.contains("MEDIA-ONLY SOURCES"));
+    assert!(task.system_prompt.contains("[MEDIA_METADATA_ONLY]"));
 }

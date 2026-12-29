@@ -206,6 +206,7 @@
     "spaces:allow-get-space-ai-policy",
     "spaces:allow-save-space-ai-policy",
     "spaces:allow-collect-publish-sources",
+    "spaces:allow-prepare-social-post-stream",
     "spaces:allow-stage-publish-asset",
     "spaces:allow-stage-publish-media-file",
     "spaces:allow-prepare-publish-cover",

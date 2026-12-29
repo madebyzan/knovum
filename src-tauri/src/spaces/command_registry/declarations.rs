@@ -87,6 +87,7 @@ macro_rules! knovum_workspace_commands {
             crate::spaces::speech_studio::execution::generate_speech_project,
             crate::spaces::speech_studio::execution::cancel_speech_generation,
             crate::spaces::publishing::commands::collect_publish_sources,
+            crate::spaces::publishing::commands::prepare_social_post_stream,
             crate::spaces::publishing::commands::stage_publish_asset,
             crate::spaces::publishing::commands::stage_publish_media_file,
             crate::spaces::publishing::commands::prepare_publish_cover,

@@ -14,7 +14,8 @@
     "quotes": "Citações",
     "assets": "Imagens",
     "citations": "Referências",
-    "relatedNodes": "Adicionar nós vinculados"
+    "relatedNodes": "Adicionar nós vinculados",
+    "mediaMetadataOnly": "Sem transcrição — a IA redige a partir do título e da imagem"
   },
   "platforms": {
     "wechatOfficial": "WeChat Official",
@@ -55,7 +56,8 @@
     },
     "thinking": "Pensando…",
     "writing": "Escrevendo…",
-    "thinkingHint": "Elaborando o rascunho a partir das suas fontes…"
+    "thinkingHint": "Elaborando o rascunho a partir das suas fontes…",
+    "noUsableSource": "Mantenha ao menos uma fonte ou informe uma instrução."
   },
   "composer": {
     "titlePlaceholder": "Digite um título claro e adequado à plataforma",
@@ -114,9 +116,6 @@
     "addPost": "Adicionar postagem",
     "posts": "postagens",
     "segmentPlaceholder": "Escreva esta postagem..."
-  },
-  "constraints": {
-    "emptyContent": "O conteúdo da publicação não pode ficar vazio."
   },
   "preview": {
     "livePreview": "Prévia em tempo real",

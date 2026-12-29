@@ -166,6 +166,7 @@ export interface StreamSocialPostInput {
   audience?: string | undefined;
   customInstruction?: string | undefined;
   previousDraft?: string | undefined;
+  visualAssetPath?: string | undefined;
   sources: SocialPostSourceFragment[];
   jobId: string;
   target?: TaskTarget | undefined;
@@ -189,9 +190,10 @@ export async function generateSocialPostStream(input: StreamSocialPostInput): Pr
     ...(input.audience ? { audience: input.audience } : {}),
     ...(input.customInstruction ? { customInstruction: input.customInstruction } : {}),
     ...(input.previousDraft ? { previousDraft: input.previousDraft } : {}),
+    ...(input.visualAssetPath ? { visualAssetPath: input.visualAssetPath } : {}),
     sources: input.sources,
   };
-  const completion = await invokeCommand<TaskCompletionOutput>("plugin:ai|prepare_social_post_stream", {
+  const completion = await invokeCommand<TaskCompletionOutput>("plugin:spaces|prepare_social_post_stream", {
     request,
     jobId: input.jobId,
     onEvent: channel,

@@ -147,5 +147,8 @@ pub struct SocialPostGenerationCommandRequest {
     #[serde(default)]
     #[ts(optional)]
     pub previous_draft: Option<String>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub visual_asset_path: Option<String>,
     pub sources: Vec<SocialPostSourceFragment>,
 }

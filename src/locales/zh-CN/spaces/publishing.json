@@ -14,7 +14,8 @@
     "quotes": "摘录引用",
     "assets": "配图",
     "citations": "来源链接",
-    "relatedNodes": "添加关联节点"
+    "relatedNodes": "添加关联节点",
+    "mediaMetadataOnly": "未转写，AI 将依据标题与画面撰稿"
   },
   "platforms": {
     "wechatOfficial": "微信公众号",
@@ -55,7 +56,8 @@
     },
     "thinking": "正在思考…",
     "writing": "正在撰稿…",
-    "thinkingHint": "正在结合源节点构思适配稿件…"
+    "thinkingHint": "正在结合源节点构思适配稿件…",
+    "noUsableSource": "请至少保留一项源内容或输入补充指令。"
   },
   "composer": {
     "titlePlaceholder": "输入符合平台调性的标题",
@@ -114,9 +116,6 @@
     "addPost": "新增一条",
     "posts": "条推文",
     "segmentPlaceholder": "输入这一条推文内容..."
-  },
-  "constraints": {
-    "emptyContent": "正文内容不能为空。"
   },
   "preview": {
     "livePreview": "平台效果预览",

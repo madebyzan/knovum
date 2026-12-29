@@ -14,7 +14,8 @@
     "quotes": "引用",
     "assets": "画像",
     "citations": "出典",
-    "relatedNodes": "関連ノードを追加"
+    "relatedNodes": "関連ノードを追加",
+    "mediaMetadataOnly": "未文字起こし — タイトルと画像から下書きします"
   },
   "platforms": {
     "wechatOfficial": "WeChat 公式",
@@ -55,7 +56,8 @@
     },
     "thinking": "思考中…",
     "writing": "執筆中…",
-    "thinkingHint": "ソースをもとに投稿案を構成しています…"
+    "thinkingHint": "ソースをもとに投稿案を構成しています…",
+    "noUsableSource": "ソース項目を残すか、追加の指示を入力してください。"
   },
   "composer": {
     "titlePlaceholder": "プラットフォームに適したタイトルを入力",
@@ -114,9 +116,6 @@
     "addPost": "投稿を追加",
     "posts": "件の投稿",
     "segmentPlaceholder": "この投稿の内容を入力..."
-  },
-  "constraints": {
-    "emptyContent": "投稿本文を空にはできません。"
   },
   "preview": {
     "livePreview": "ライブプレビュー",

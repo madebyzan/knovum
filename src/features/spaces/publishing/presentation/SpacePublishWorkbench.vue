@@ -29,7 +29,7 @@ const wb = usePublishWorkbench({
   locale: () => locale.value,
   citationsHeading: () => t("spaces.publishing.composer.citationsHeading"),
   calloutLabels: () => buildPublishCalloutLabels(t),
-  emptySourceMessage: () => t("spaces.publishing.constraints.emptyContent"),
+  emptySourceMessage: () => t("spaces.publishing.ai.noUsableSource"),
 });
 
 const showPreview = ref(true);

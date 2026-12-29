@@ -14,7 +14,8 @@
     "quotes": "Цитаты",
     "assets": "Изображения",
     "citations": "Источники",
-    "relatedNodes": "Добавить связанные узлы"
+    "relatedNodes": "Добавить связанные узлы",
+    "mediaMetadataOnly": "Без расшифровки — ИИ опирается на заголовок и кадр"
   },
   "platforms": {
     "wechatOfficial": "WeChat Official",
@@ -55,7 +56,8 @@
     },
     "thinking": "Думает…",
     "writing": "Пишет…",
-    "thinkingHint": "Готовим черновик на основе ваших источников…"
+    "thinkingHint": "Готовим черновик на основе ваших источников…",
+    "noUsableSource": "Оставьте хотя бы один источник или введите инструкцию."
   },
   "composer": {
     "titlePlaceholder": "Введите понятный заголовок для этой платформы",
@@ -114,9 +116,6 @@
     "addPost": "Добавить пост",
     "posts": "постов",
     "segmentPlaceholder": "Напишите текст этого поста..."
-  },
-  "constraints": {
-    "emptyContent": "Текст публикации не может быть пустым."
   },
   "preview": {
     "livePreview": "Живой предпросмотр",

@@ -11,7 +11,11 @@ import { buildPlatformPromptGuide } from "./destinations/prompt-guide";
 import { applyGeneratedTextToDraft, applyStreamingPreviewToDraft } from "./draft-generation-apply";
 import type { PlatformDraftState } from "./draft-state";
 import { cancelPublishAiJob, generateSocialPostStream } from "./publish-ipc";
-import { buildAiSourceFragments, type SourceInclusionState } from "./source-inclusion";
+import {
+  buildAiSourceFragments,
+  pickPrimaryVisualAssetPath,
+  type SourceInclusionState,
+} from "./source-inclusion";
 
 function createStreamPreviewFlusher(draft: PlatformDraftState, signal: AbortSignal) {
   let streamed = "";
@@ -54,6 +58,24 @@ function resolveRefineDraft(draft: PlatformDraftState, instructionOverride?: str
   return draft.bodyMarkdown.trim() || undefined;
 }
 
+function resolveGenerationFragments(
+  sources: readonly SourceInclusionState[],
+  draftTitle: string,
+  effectiveInstruction: string,
+) {
+  const fragments = buildAiSourceFragments(sources);
+  if (fragments.length === 0 && effectiveInstruction) {
+    fragments.push({
+      nodeId: "custom-instruction",
+      title: draftTitle.trim() || "Draft",
+      authorKind: "user_note",
+      content: effectiveInstruction,
+      citations: [],
+    });
+  }
+  return fragments;
+}
+
 export function usePublishGeneration(options: {
   initialLocale: string;
   sources: Ref<SourceInclusionState[]>;
@@ -92,7 +114,8 @@ export function usePublishGeneration(options: {
 
   async function generateForPlatform(platformId: SocialPlatformId, instructionOverride?: string) {
     const draft = options.ensureDraft(platformId);
-    const fragments = buildAiSourceFragments(options.sources.value);
+    const effectiveInstruction = (instructionOverride ?? customInstruction.value).trim();
+    const fragments = resolveGenerationFragments(options.sources.value, draft.title, effectiveInstruction);
     if (fragments.length === 0) {
       draft.lastError = options.emptySourceMessage();
       return;
@@ -135,8 +158,9 @@ export function usePublishGeneration(options: {
         targetLanguage: targetLanguage.value,
         includeCitations: includeCitations.value,
         audience: audience.value.trim() || undefined,
-        customInstruction: (instructionOverride ?? customInstruction.value).trim() || undefined,
+        customInstruction: effectiveInstruction || undefined,
         previousDraft: resolveRefineDraft(draft, instructionOverride),
+        visualAssetPath: pickPrimaryVisualAssetPath(options.sources.value, draft.extraMediaAssets),
         sources: fragments,
         jobId,
         target: aiTarget.value,

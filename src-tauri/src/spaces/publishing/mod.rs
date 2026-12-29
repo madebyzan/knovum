@@ -26,6 +26,7 @@ pub(crate) mod repository;
 pub(crate) mod requests;
 pub(crate) mod source_bundle;
 mod source_extract;
+mod source_media_extract;
 mod staging;
 
 #[cfg(test)]

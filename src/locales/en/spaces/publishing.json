@@ -14,7 +14,8 @@
     "quotes": "Quotes",
     "assets": "Images",
     "citations": "Citations",
-    "relatedNodes": "Add linked nodes"
+    "relatedNodes": "Add linked nodes",
+    "mediaMetadataOnly": "Not transcribed — AI drafts from title & visual"
   },
   "platforms": {
     "wechatOfficial": "WeChat Official",
@@ -55,7 +56,8 @@
     },
     "thinking": "Thinking…",
     "writing": "Writing…",
-    "thinkingHint": "Drafting platform-ready copy from your sources…"
+    "thinkingHint": "Drafting platform-ready copy from your sources…",
+    "noUsableSource": "Keep at least one source item or enter an instruction."
   },
   "composer": {
     "titlePlaceholder": "Enter a clear, platform-appropriate title",
@@ -114,9 +116,6 @@
     "addPost": "Add post",
     "posts": "posts",
     "segmentPlaceholder": "Write this post..."
-  },
-  "constraints": {
-    "emptyContent": "Post content cannot be empty."
   },
   "preview": {
     "livePreview": "Live preview",

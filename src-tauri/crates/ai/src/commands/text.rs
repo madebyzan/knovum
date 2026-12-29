@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use crate::channel::EventSink;
 use tokio_util::sync::CancellationToken;
 
@@ -94,11 +96,29 @@ pub async fn prepare_narration_script_stream(
 pub async fn prepare_social_post_stream(
     app: crate::AiRuntime,
     request: SocialPostGenerationCommandRequest,
+    authorized_image: Option<PathBuf>,
     job_id: String,
     on_event: EventSink<TaskStreamEvent>,
 ) -> Result<TaskCompletionOutput, AppError> {
     let (cancellation, _lease) = executions::acquire(job_id).map_err(AppError::from)?;
-    let task_input = tasks::publishing::input(&request)?;
+    let mut task_input = tasks::publishing::input(&request)?;
+    if let Some(image_path) = authorized_image {
+        if let Ok(vision_target) = settings::resolve_task(
+            &app,
+            request.target.clone(),
+            ExecutionCapability::VisionUnderstanding,
+        ) {
+            task_input.image = Some(image_path);
+            return tasks::stream::complete(
+                &app,
+                vision_target,
+                task_input,
+                on_event,
+                cancellation,
+            )
+            .await;
+        }
+    }
     execute(&app, request.target, task_input, on_event, cancellation).await
 }
 pub fn cancel_job(job_id: String) -> Result<(), AppError> {

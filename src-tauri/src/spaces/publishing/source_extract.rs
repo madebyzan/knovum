@@ -1,12 +1,11 @@
-use std::{fs, path::Path};
-
 use serde_json::Value;
-use tauri::AppHandle;
 
-use super::contracts::{PublishAssetKind, PublishSourceAsset, PublishSourceCitation};
-use crate::spaces::assets::access;
+use super::contracts::PublishSourceCitation;
 
 pub(super) const MAX_EXCERPT_CHARS: usize = 320;
+const MAX_TRANSCRIPT_CHARS: usize = 12_000;
+const MAX_CODE_PREVIEW_CHARS: usize = 8_000;
+const MAX_FOLDER_ENTRIES: usize = 40;
 const STRIPPED_MEDIA_EXTS: &[&str] = &[
     ".mp4", ".mov", ".webm", ".m4v", ".mkv", ".png", ".jpg", ".jpeg", ".jfif", ".webp", ".gif",
     ".mp3", ".wav", ".m4a", ".pdf",
@@ -18,6 +17,13 @@ pub(super) fn clean_str(data: &Value, key: &str) -> String {
         .map(str::trim)
         .unwrap_or("")
         .to_owned()
+}
+
+fn first_non_empty(data: &Value, keys: &[&str]) -> String {
+    keys.iter()
+        .map(|k| clean_str(data, k))
+        .find(|s| !s.is_empty())
+        .unwrap_or_default()
 }
 
 pub(super) fn truncate_excerpt(raw: &str, max_chars: usize) -> String {
@@ -54,7 +60,11 @@ pub(super) fn extract_node_title(kind: &str, data: &Value) -> String {
 }
 
 pub(super) fn extract_website_sections(data: &Value) -> String {
-    let Some(sections) = data.get("sections").and_then(Value::as_array) else {
+    let sections = data
+        .get("websiteSections")
+        .or_else(|| data.get("sections"))
+        .and_then(Value::as_array);
+    let Some(sections) = sections else {
         return String::new();
     };
     let mut blocks = Vec::new();
@@ -75,59 +85,107 @@ pub(super) fn extract_website_sections(data: &Value) -> String {
     blocks.join("\n\n")
 }
 
-fn extract_media_knowledge_text(data: &Value) -> String {
-    if let Some(summary) = data
-        .get("mediaKnowledge")
-        .and_then(|mk| mk.get("summary"))
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-    {
-        return summary.to_owned();
+fn extract_media_knowledge(data: &Value) -> Vec<String> {
+    let mut blocks = Vec::new();
+    let Some(mk) = data.get("mediaKnowledge") else {
+        return blocks;
+    };
+    if let Some(insights) = mk.get("insights") {
+        let summary = clean_str(insights, "summary");
+        if !summary.is_empty() {
+            blocks.push(summary);
+        }
+        if let Some(chapters) = insights.get("chapters").and_then(Value::as_array) {
+            let lines: Vec<String> = chapters
+                .iter()
+                .filter_map(|ch| {
+                    let t = clean_str(ch, "title");
+                    let s = clean_str(ch, "summary");
+                    match (t.is_empty(), s.is_empty()) {
+                        (false, false) => Some(format!("- {t}: {s}")),
+                        (false, true) => Some(format!("- {t}")),
+                        (true, false) => Some(format!("- {s}")),
+                        (true, true) => None,
+                    }
+                })
+                .collect();
+            if !lines.is_empty() {
+                blocks.push(lines.join("\n"));
+            }
+        }
     }
-    if let Some(transcript) = data
-        .get("mediaAnalysis")
-        .and_then(|ma| ma.get("transcript"))
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
+    if let Some(segments) = mk
+        .get("transcript")
+        .and_then(|t| t.get("segments"))
+        .and_then(Value::as_array)
     {
-        return transcript.to_owned();
+        let mut transcript = String::new();
+        for seg in segments {
+            let text = clean_str(seg, "text");
+            if text.is_empty() {
+                continue;
+            }
+            if !transcript.is_empty() {
+                transcript.push(' ');
+            }
+            transcript.push_str(&text);
+            if transcript.chars().count() >= MAX_TRANSCRIPT_CHARS {
+                break;
+            }
+        }
+        if !transcript.is_empty() {
+            blocks.push(transcript);
+        }
     }
-    String::new()
+    blocks
 }
 
-pub(super) fn extract_markdown_or_text(kind: &str, data: &Value) -> String {
-    if matches!(kind, "video" | "audio") {
-        let media_text = extract_media_knowledge_text(data);
-        if !media_text.is_empty() {
-            return media_text;
-        }
-        return clean_str(data, "description");
+fn extract_visual_knowledge(data: &Value) -> Option<String> {
+    let vk = data.get("visualKnowledge")?;
+    let mut parts = Vec::new();
+    let desc = clean_str(vk, "description");
+    if !desc.is_empty() {
+        parts.push(desc);
     }
-    if kind == "image" {
-        return clean_str(data, "description");
+    let detected = clean_str(vk, "detectedText");
+    if !detected.is_empty() {
+        parts.push(format!("Detected text:\n{detected}"));
     }
-    for key in [
-        "markdown",
-        "plainText",
-        "text",
-        "extractedText",
-        "content",
-        "body",
-        "excerpt",
-        "description",
-        "summary",
-        "code",
-    ] {
-        let value = clean_str(data, key);
-        if !value.is_empty() {
-            return value;
+    if let Some(tags) = vk.get("tags").and_then(Value::as_array) {
+        let joined: Vec<&str> = tags
+            .iter()
+            .filter_map(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .collect();
+        if !joined.is_empty() {
+            parts.push(format!("Visual tags: {}", joined.join(", ")));
         }
     }
-    let web_sections = extract_website_sections(data);
-    if !web_sections.is_empty() {
-        return web_sections;
+    (!parts.is_empty()).then(|| parts.join("\n\n"))
+}
+
+fn extract_image_comments(data: &Value) -> String {
+    let Some(comments) = data.get("comments").and_then(Value::as_array) else {
+        return String::new();
+    };
+    comments
+        .iter()
+        .map(|c| clean_str(c, "text"))
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n\n")
+}
+
+fn extract_object_text(data: &Value) -> String {
+    let mut parts = Vec::new();
+    let summary = clean_str(data, "summary");
+    if !summary.is_empty() {
+        parts.push(summary);
+    }
+    let status = clean_str(data, "status");
+    if !status.is_empty() {
+        parts.push(format!("- status: {status}"));
     }
     if let Some(props) = data.get("properties").and_then(Value::as_object) {
         let lines: Vec<String> = props
@@ -140,126 +198,79 @@ pub(super) fn extract_markdown_or_text(kind: &str, data: &Value) -> String {
             })
             .collect();
         if !lines.is_empty() {
+            parts.push(lines.join("\n"));
+        }
+    }
+    parts.join("\n\n")
+}
+
+fn extract_code_text(data: &Value) -> String {
+    let raw = clean_str(data, "previewText");
+    if raw.is_empty() {
+        return String::new();
+    }
+    let lang = clean_str(data, "previewLanguage");
+    let snippet: String = raw.chars().take(MAX_CODE_PREVIEW_CHARS).collect();
+    format!("```{lang}\n{snippet}\n```")
+}
+
+fn extract_file_text(data: &Value) -> String {
+    let direct = first_non_empty(data, &["extractedText", "previewText"]);
+    if !direct.is_empty() {
+        return direct;
+    }
+    if let Some(entries) = data.get("entries").and_then(Value::as_array) {
+        let lines: Vec<String> = entries
+            .iter()
+            .take(MAX_FOLDER_ENTRIES)
+            .filter_map(|e| {
+                let path = clean_str(e, "path");
+                (!path.is_empty()).then(|| format!("- {path}"))
+            })
+            .collect();
+        if !lines.is_empty() {
             return lines.join("\n");
         }
     }
     String::new()
 }
 
-pub(super) fn is_private_node_kind(kind: &str) -> bool {
-    matches!(kind, "credential" | "file" | "audio" | "video")
-}
-
-pub(super) fn infer_media_mime(path: &Path, fallback: &str) -> String {
-    match path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(str::to_ascii_lowercase)
-        .as_deref()
-    {
-        Some("png") => "image/png".to_owned(),
-        Some("jpg" | "jpeg" | "jfif") => "image/jpeg".to_owned(),
-        Some("webp") => "image/webp".to_owned(),
-        Some("gif") => "image/gif".to_owned(),
-        Some("svg") => "image/svg+xml".to_owned(),
-        Some("mp4" | "m4v") => "video/mp4".to_owned(),
-        Some("mov") => "video/quicktime".to_owned(),
-        Some("webm") => "video/webm".to_owned(),
-        _ if !fallback.is_empty() => fallback.to_owned(),
-        _ => "application/octet-stream".to_owned(),
-    }
-}
-
-fn extract_duration_seconds(data: &Value) -> Option<u64> {
-    if let Some(secs) = data.get("durationSeconds").and_then(Value::as_u64) {
-        return Some(secs);
-    }
-    data.get("mediaAnalysis")
-        .and_then(|ma| ma.get("durationMs"))
-        .and_then(Value::as_u64)
-        .map(|ms| (ms + 500) / 1000)
-}
-
-fn extract_dimension(data: &Value, keys: &[&str]) -> Option<u32> {
-    keys.iter()
-        .find_map(|k| data.get(*k).and_then(Value::as_u64))
-        .and_then(|v| u32::try_from(v).ok())
-}
-
-pub(super) fn extract_media_assets(
-    app: Option<&AppHandle>,
-    node_id: &str,
-    data: &Value,
-) -> Vec<PublishSourceAsset> {
-    let Some(raw_path) = ["assetPath", "previewImagePath"]
-        .into_iter()
-        .map(|k| clean_str(data, k))
-        .find(|v| !v.is_empty())
-    else {
-        return Vec::new();
-    };
-    let resolved_path = if let Some(app_handle) = app {
-        let Ok(canonical) = access::authorize_spaces_asset(app_handle, Path::new(&raw_path)) else {
-            return Vec::new();
-        };
-        canonical
-    } else {
-        std::path::PathBuf::from(&raw_path)
-    };
-    let mime = infer_media_mime(&resolved_path, &clean_str(data, "mimeType"));
-    let asset_kind = if mime.starts_with("video/") {
-        PublishAssetKind::Video
-    } else if mime.starts_with("image/") {
-        PublishAssetKind::Image
-    } else {
-        return Vec::new();
-    };
-    let byte_size = fs::metadata(&resolved_path)
-        .map(|m| m.len())
-        .or_else(|_| data.get("sizeBytes").and_then(Value::as_u64).ok_or(()))
-        .unwrap_or(0);
-    let file_name = clean_str(data, "fileName");
-    let resolved_name = if file_name.is_empty() {
-        resolved_path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or(if asset_kind == PublishAssetKind::Video {
-                "video.mp4"
+pub(super) fn extract_markdown_or_text(kind: &str, data: &Value) -> String {
+    match kind {
+        "note" | "text" => first_non_empty(data, &["plainText", "text"]),
+        "markdown" => clean_str(data, "text"),
+        "object" => extract_object_text(data),
+        "image" => extract_image_comments(data),
+        "video" | "audio" => extract_media_knowledge(data).join("\n\n"),
+        "code" => extract_code_text(data),
+        "file" | "folder" | "archive" => extract_file_text(data),
+        "website" => {
+            let sections = extract_website_sections(data);
+            if !sections.is_empty() {
+                sections
             } else {
-                "image.png"
-            })
-            .to_owned()
-    } else {
-        file_name
-    };
-    let preview_path = clean_str(data, "previewPath");
-    let thumbnail_path = if preview_path.is_empty() {
-        None
-    } else if let Some(app_handle) = app {
-        access::authorize_spaces_asset(app_handle, Path::new(&preview_path))
-            .ok()
-            .map(|p| p.to_string_lossy().into_owned())
-    } else {
-        Some(preview_path)
-    };
+                first_non_empty(data, &["contentPreview", "description"])
+            }
+        }
+        _ => first_non_empty(
+            data,
+            &[
+                "markdown",
+                "plainText",
+                "text",
+                "content",
+                "description",
+                "summary",
+            ],
+        ),
+    }
+}
 
-    vec![PublishSourceAsset {
-        asset_id: format!("node-asset-{node_id}"),
-        node_id: node_id.to_owned(),
-        file_name: resolved_name,
-        mime_type: mime,
-        width: extract_dimension(data, &["intrinsicWidth", "naturalWidth", "width"]),
-        height: extract_dimension(data, &["intrinsicHeight", "naturalHeight", "height"]),
-        duration_seconds: if asset_kind == PublishAssetKind::Video {
-            extract_duration_seconds(data)
-        } else {
-            None
-        },
-        thumbnail_path,
-        byte_size,
-        asset_path: resolved_path.to_string_lossy().into_owned(),
-        kind: asset_kind,
-    }]
+pub(super) fn is_private_node_kind(kind: &str) -> bool {
+    matches!(
+        kind,
+        "credential" | "file" | "folder" | "archive" | "audio" | "video"
+    )
 }
 
 pub(super) fn extract_source_attributions(
@@ -271,35 +282,76 @@ pub(super) fn extract_source_attributions(
     let mut quotes = Vec::new();
     let mut citations = Vec::new();
     let url = clean_str(data, "url");
-    let summary = ["summary", "excerpt", "description"]
-        .into_iter()
-        .map(|k| clean_str(data, k))
-        .find(|v| !v.is_empty())
+    let origin_url = data
+        .get("origin")
+        .map(|o| clean_str(o, "url"))
         .unwrap_or_default();
-    if !url.is_empty() && (url.starts_with("http://") || url.starts_with("https://")) {
+    let effective_url = if !url.is_empty() { &url } else { &origin_url };
+    let summary = first_non_empty(
+        data,
+        &["contentPreview", "summary", "excerpt", "description"],
+    );
+
+    if effective_url.starts_with("http://") || effective_url.starts_with("https://") {
         citations.push(PublishSourceCitation {
             label: title.to_owned(),
-            url: Some(url),
+            url: Some(effective_url.to_owned()),
             source_node_id: node_id.to_owned(),
-            quoted_text: if summary.is_empty() {
-                None
-            } else {
-                Some(truncate_excerpt(&summary, MAX_EXCERPT_CHARS))
-            },
+            quoted_text: (!summary.is_empty())
+                .then(|| truncate_excerpt(&summary, MAX_EXCERPT_CHARS)),
         });
     }
-    if kind == "website" {
-        let sections = extract_website_sections(data);
-        if !sections.is_empty() {
-            quotes.push(sections);
-        } else if !summary.is_empty() {
-            quotes.push(summary);
+
+    match kind {
+        "website" => {
+            let sections = extract_website_sections(data);
+            if !sections.is_empty() {
+                quotes.push(sections);
+            } else if !summary.is_empty() {
+                quotes.push(summary);
+            }
         }
+        "image" => {
+            if let Some(vk) = extract_visual_knowledge(data) {
+                quotes.push(vk);
+            }
+            let preview = clean_str(data, "previewText");
+            if !preview.is_empty() {
+                quotes.push(preview);
+            }
+        }
+        "video" | "audio" => {
+            quotes.extend(extract_media_knowledge(data));
+            if let Some(vk) = extract_visual_knowledge(data) {
+                quotes.push(vk);
+            }
+            let creator = clean_str(data, "creator");
+            if !creator.is_empty() {
+                quotes.push(format!("Creator: {creator}"));
+            }
+            let preview = clean_str(data, "previewText");
+            if !preview.is_empty() && quotes.is_empty() {
+                quotes.push(preview);
+            }
+        }
+        "code" => {
+            let code = extract_code_text(data);
+            if !code.is_empty() {
+                quotes.push(code);
+            }
+        }
+        "file" | "folder" | "archive" => {
+            let file_text = extract_file_text(data);
+            if !file_text.is_empty() {
+                quotes.push(file_text);
+            }
+        }
+        _ => {}
     }
-    if let Some(transcript) = data.get("transcriptText").and_then(Value::as_str) {
-        if !transcript.trim().is_empty() {
-            quotes.push(transcript.trim().to_owned());
-        }
+
+    let transcript = clean_str(data, "transcriptText");
+    if !transcript.is_empty() {
+        quotes.push(transcript);
     }
     (quotes, citations)
 }
