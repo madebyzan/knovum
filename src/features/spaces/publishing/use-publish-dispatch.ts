@@ -9,8 +9,9 @@ import type { PublishJobUpdate } from "../../../shared/contracts/generated/space
 import type { PublishRecord } from "../../../shared/contracts/generated/spaces/PublishRecord";
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { prepareCoverAssetsForPlatform } from "./cover-prep";
+import { compileDraftAssets } from "./draft-media";
 import { buildDispatchPayload } from "./draft-payload";
-import { compileDraftAssets, type PlatformDraftState } from "./draft-state";
+import type { PlatformDraftState } from "./draft-state";
 import type { RichArticleCalloutLabels } from "./formatting/themes";
 import {
   applyPublishJobUpdate,

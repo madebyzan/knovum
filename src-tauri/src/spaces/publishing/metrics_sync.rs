@@ -11,7 +11,8 @@ use super::{
         CollectedRecordMetricsItem, MetricsSyncTarget, PublishMetricsPlatformOutcome,
         PublishMetricsSyncPhase, PublishMetricsSyncUpdate, QueuedMetricsSyncJob,
     },
-    metrics_repository::{persist_collected_metrics, select_sync_targets},
+    metrics_repository::persist_collected_metrics,
+    metrics_targets::select_sync_targets,
     requests::StartPublishMetricsSyncRequest,
 };
 use crate::{

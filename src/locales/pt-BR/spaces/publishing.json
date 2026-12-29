@@ -52,7 +52,10 @@
       "concise": "Conciso",
       "standard": "Padrão",
       "deep": "Aprofundado"
-    }
+    },
+    "thinking": "Pensando…",
+    "writing": "Escrevendo…",
+    "thinkingHint": "Elaborando o rascunho a partir das suas fontes…"
   },
   "composer": {
     "titlePlaceholder": "Digite um título claro e adequado à plataforma",
@@ -96,11 +99,18 @@
       "important": "Ponto-chave",
       "warning": "Aviso",
       "caution": "Cuidado"
+    },
+    "xTiers": {
+      "standard": "Padrão · 280",
+      "premium": "Premium · 25.000"
+    },
+    "xFormats": {
+      "single": "Único",
+      "thread": "Thread"
     }
   },
   "thread": {
     "title": "Publicações do fio",
-    "autoSplit": "Dividir automaticamente",
     "addPost": "Adicionar postagem",
     "posts": "postagens",
     "segmentPlaceholder": "Escreva esta postagem..."
@@ -202,11 +212,9 @@
   },
   "media": {
     "addMedia": "Adicionar foto / vídeo",
-    "youtubeThumbnail": "Miniatura do vídeo",
-    "coverAndImages": "Capa e imagens",
-    "noteImages": "Imagens da nota",
+    "noteImages": "Fotos / vídeo da nota",
     "firstTweetMedia": "Mídia da primeira postagem",
-    "attachments": "Mídia anexada",
+    "attachments": "Foto / vídeo",
     "recommendedRatio": "Proporção recomendada {ratios}",
     "cover": "Capa",
     "videoAndCover": "Vídeo e capa",
@@ -215,7 +223,13 @@
     "addVideo": "Adicionar vídeo",
     "addCover": "Adicionar capa",
     "replaceCover": "Trocar capa",
-    "replaceVideo": "Trocar vídeo"
+    "replaceVideo": "Trocar vídeo",
+    "articleCover": "Capa do artigo",
+    "youtubeVideoAndThumbnail": "Vídeo e miniatura",
+    "addThumbnail": "Adicionar miniatura",
+    "replaceThumbnail": "Trocar miniatura",
+    "thumbnail": "Miniatura",
+    "postMedia": "Fotos / vídeo do post"
   },
   "browser": {
     "newTab": "Nova aba",

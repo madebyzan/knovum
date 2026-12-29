@@ -59,6 +59,10 @@ impl SocialPlatformId {
         }
     }
 
+    pub const fn supports_external_url(self) -> bool {
+        !matches!(self, Self::WechatChannels)
+    }
+
     pub fn compose_url(self, subreddit: Option<&str>, has_video: bool) -> String {
         match self {
             Self::WechatOfficial => "https://mp.weixin.qq.com/".to_owned(),

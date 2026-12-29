@@ -1,14 +1,20 @@
-import { runSequential } from "../drivers/driver-contract";
-import { isLoginUrl, waitPageReady, withBackgroundTab } from "./collectors-helpers";
+import { type BrowserDriver, runSequential } from "../drivers/driver-contract";
+import {
+  collectWithOwnDiscovery,
+  type DirectTargetFetchResult,
+  isLoginUrl,
+  type OwnPostsFetchResult,
+  waitPageReady,
+  withBackgroundTab,
+} from "./collectors-helpers";
 import { extractPlatformPostId, parseMetricNumber } from "./matching";
 import type {
   CollectedRecordMetrics,
+  CreatorPostItem,
   MetricsSyncTarget,
   PlatformCollectResult,
   PlatformMetricsCollector,
 } from "./types";
-
-type Driver = Parameters<PlatformMetricsCollector["collect"]>[0];
 
 interface RedditListing {
   data?: { children?: Array<{ data?: Record<string, unknown> }> };
@@ -32,13 +38,13 @@ function redditPostToMetrics(
   };
 }
 
-async function collectRedditPost(
-  driver: Driver,
+async function fetchDirectRedditTarget(
+  driver: BrowserDriver,
   tabId: string,
   target: MetricsSyncTarget,
-): Promise<CollectedRecordMetrics | null> {
+): Promise<DirectTargetFetchResult> {
   const postId = extractPlatformPostId("reddit", target.externalUrl);
-  if (!postId) return null;
+  if (!postId) return { status: "ok", item: null };
   const data = await driver.evaluate<RedditListing[] | null>(
     tabId,
     `fetch(${JSON.stringify(`/comments/${postId}.json`)}, { credentials: 'include' })
@@ -46,26 +52,55 @@ async function collectRedditPost(
       .catch(() => null)`,
   );
   const post = data?.[0]?.data?.children?.[0]?.data;
-  return post ? redditPostToMetrics(target, post) : null;
+  return { status: "ok", item: post ? redditPostToMetrics(target, post) : null };
+}
+
+async function fetchOwnRedditPosts(driver: BrowserDriver, tabId: string): Promise<OwnPostsFetchResult> {
+  const me = await driver.evaluate<{ data?: { name?: string } } | null>(
+    tabId,
+    `fetch('/api/me.json', { credentials: 'include' }).then(r => r.ok ? r.json() : null).catch(() => null)`,
+  );
+  const username = me?.data?.name?.trim();
+  if (!username) return { status: "not_logged_in" };
+  const listing = await driver.evaluate<RedditListing | null>(
+    tabId,
+    `fetch(${JSON.stringify(`/user/${encodeURIComponent(username)}/submitted.json?limit=25`)}, { credentials: 'include' })
+      .then(r => r.ok ? r.json() : null)
+      .catch(() => null)`,
+  );
+  const posts: CreatorPostItem[] = (listing?.data?.children ?? [])
+    .map((child) => child.data)
+    .filter((d): d is Record<string, unknown> => Boolean(d && typeof d.id === "string"))
+    .map((post) => {
+      const created = Number(post.created_utc) || 0;
+      const permalink = typeof post.permalink === "string" ? post.permalink : "";
+      return {
+        postId: String(post.id),
+        title: String(post.title || ""),
+        url: permalink ? `https://www.reddit.com${permalink}` : null,
+        publishedAt: created > 0 ? created * 1000 : null,
+        views: parseMetricNumber(post.view_count),
+        likes: parseMetricNumber(post.score ?? post.ups),
+        comments: parseMetricNumber(post.num_comments),
+        favorites: null,
+        shares: parseMetricNumber(post.num_crossposts),
+      };
+    });
+  return { status: "ok", posts };
 }
 
 export const redditCollector: PlatformMetricsCollector = {
   platformId: "reddit",
   async collect(driver, targets: readonly MetricsSyncTarget[]): Promise<PlatformCollectResult> {
-    const withUrls = targets
-      .filter((t) => Boolean(extractPlatformPostId("reddit", t.externalUrl)))
-      .slice(0, 12);
-    if (withUrls.length === 0) {
-      return { status: "ok", items: [], message: "Add a published Reddit post URL to sync metrics" };
-    }
-    return withBackgroundTab(driver, "https://www.reddit.com/", 2_500, async (tabId) => {
-      const items: CollectedRecordMetrics[] = [];
-      await runSequential(withUrls, async (target) => {
-        const item = await collectRedditPost(driver, tabId, target);
-        if (item) items.push(item);
-      });
-      return { status: "ok", items };
-    });
+    if (targets.length === 0) return { status: "ok", items: [] };
+    return withBackgroundTab(driver, "https://www.reddit.com/", 2_500, async (tabId) =>
+      collectWithOwnDiscovery({
+        platformId: "reddit",
+        targets,
+        fetchOwnPosts: () => fetchOwnRedditPosts(driver, tabId),
+        fetchDirectTarget: (target) => fetchDirectRedditTarget(driver, tabId, target),
+      }),
+    );
   },
 };
 
@@ -77,12 +112,12 @@ const LINKEDIN_COUNTS_EXPR = `(() => {
     views: text('a[href*="analytics"] strong, .ca-entry-point__num-views'),
     likes: aria('button[aria-label*="reaction" i], .social-details-social-counts__reactions-count'),
     comments: aria('button[aria-label*="comment" i], .social-details-social-counts__comments'),
-    shares: aria('button[aria-label*="repost" i]'),
+    shares: aria('button[aria-label*="repost" i], .social-details-social-counts__reposts'),
   };
 })()`;
 
 async function collectLinkedinTarget(
-  driver: Driver,
+  driver: BrowserDriver,
   target: MetricsSyncTarget,
 ): Promise<{ loggedOut: true } | { loggedOut: false; item: CollectedRecordMetrics | null }> {
   const url = target.externalUrl!;

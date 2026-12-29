@@ -1,6 +1,9 @@
 import type { PublishDispatchPayload } from "../../../shared/contracts/generated/spaces/PublishDispatchPayload";
+import type { StagedPublishAsset } from "../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import { getPlatformSpec } from "./destinations/catalog";
-import { compileDraftAssets, isVideoAsset, type PlatformDraftState } from "./draft-state";
+import { effectivePlatformLimits } from "./destinations/destination-spec";
+import { compileDraftAssets } from "./draft-media";
+import { isVideoAsset, type PlatformDraftState } from "./draft-state";
 import { compilePlatformMarkdown, compilePlatformPlainText } from "./formatting/platform-content";
 import { renderStyledPublishHtml } from "./formatting/rich-html";
 import type { RichArticleCalloutLabels } from "./formatting/themes";
@@ -10,6 +13,7 @@ export interface PayloadBuildOptions {
   includeCitations: boolean;
   citationsHeading: string;
   calloutLabels?: RichArticleCalloutLabels | undefined;
+  precompiledAssets?: readonly StagedPublishAsset[];
 }
 
 function resolveCoverAssetId(
@@ -29,7 +33,7 @@ function buildPayloadCore(
 ): PublishDispatchPayload {
   const spec = getPlatformSpec(draft.platformId);
   const citations = collectVerifiedCitations(sources, options.includeCitations);
-  const assets = compileDraftAssets(draft, sources);
+  const assets = options.precompiledAssets ?? compileDraftAssets(draft, sources);
   const bodyMarkdown = compilePlatformMarkdown(draft.bodyMarkdown, spec, citations, options.citationsHeading);
   const bodyHtml =
     includeHtml && spec.richFormat !== "plain_text"
@@ -45,6 +49,11 @@ function buildPayloadCore(
       : "";
   const plainText = compilePlatformPlainText(draft.bodyMarkdown, spec, citations);
 
+  const effective = effectivePlatformLimits(spec, {
+    tier: draft.xAccountTier,
+    format: draft.xPostFormat,
+  });
+
   return {
     title: spec.supportsTitle ? draft.title.trim() : "",
     subtitle: draft.subtitle.trim() || null,
@@ -52,7 +61,7 @@ function buildPayloadCore(
     bodyMarkdown,
     bodyHtml,
     plainText,
-    threadItems: draft.threadItems,
+    threadItems: effective.supportsThread ? draft.threadItems : [],
     tags: draft.tags,
     citations,
     themeId: draft.themeId,

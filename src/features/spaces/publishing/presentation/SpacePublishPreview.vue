@@ -7,6 +7,7 @@ import type { PublishDispatchPayload } from "../../../../shared/contracts/genera
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { StagedPublishAsset } from "../../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
+import type { XComposeOptions } from "../destinations/destination-spec";
 import PreviewInstagramPost from "./previews/PreviewInstagramPost.vue";
 import PreviewLinkedinReddit from "./previews/PreviewLinkedinReddit.vue";
 import PreviewShortVideo from "./previews/PreviewShortVideo.vue";
@@ -21,6 +22,7 @@ const props = defineProps<{
   platformId: SocialPlatformId;
   payload: PublishDispatchPayload;
   assets: readonly StagedPublishAsset[];
+  xOptions?: XComposeOptions;
 }>();
 
 const activeSlideIndex = defineModel<number>("activeSlideIndex", { required: true });
@@ -87,6 +89,7 @@ watch(
           v-model:focused-thread-index="focusedThreadIndex"
           :payload="payload"
           :assets="assets"
+          :x-options="xOptions"
         />
 
         <PreviewZhihuArticle

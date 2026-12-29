@@ -7,7 +7,7 @@ import type { SocialPlatformId } from "../../../../shared/contracts/generated/sp
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import { browserTabLabelFromUrl, looksLikeBrowserUrl } from "../browser-url";
 import { SOCIAL_PLATFORM_CATALOG } from "../destinations/catalog";
-import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
+import { isSelfNamedPlatformMark, PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
 import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
 
 const FEATURED_PLATFORM_IDS: readonly SocialPlatformId[] = [
@@ -215,7 +215,12 @@ defineExpose({ focusOmnibar });
               :stroke-width="1.65"
             />
             <Search v-else class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.65" />
-            <span class="min-w-0 flex-1 truncate font-medium">{{ item.label }}</span>
+            <span
+              class="min-w-0 flex-1 truncate font-medium"
+              :class="item.kind === 'platform' && isSelfNamedPlatformMark(item.platformId) && 'sr-only'"
+            >
+              {{ item.label }}
+            </span>
             <span v-if="item.kind === 'platform'" class="shrink-0 text-caption-sm text-fg-tertiary">
               {{ item.host }}
             </span>

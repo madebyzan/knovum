@@ -110,6 +110,28 @@ export function buildAiSourceFragments(sources: readonly SourceInclusionState[])
   return fragments;
 }
 
+export function reorderSourceItems(
+  sources: readonly SourceInclusionState[],
+  fromIndex: number,
+  toIndex: number,
+): SourceInclusionState[] | null {
+  if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return null;
+  const list = [...sources];
+  const [moved] = list.splice(fromIndex, 1);
+  if (!moved) return null;
+  list.splice(toIndex, 0, moved);
+  return list;
+}
+
+export function mergeCollectedSources(
+  current: readonly SourceInclusionState[],
+  collected: readonly PublishSourceNode[],
+): SourceInclusionState[] | null {
+  const existingIds = new Set(current.map((s) => s.node.nodeId));
+  const fresh = collected.filter((node) => !existingIds.has(node.nodeId));
+  return fresh.length > 0 ? [...current, ...fresh.map(createSourceInclusion)] : null;
+}
+
 export function buildRecordSources(sources: readonly SourceInclusionState[]): PublishRecordSource[] {
   return sources.map((item, idx) => ({
     nodeId: item.node.nodeId,

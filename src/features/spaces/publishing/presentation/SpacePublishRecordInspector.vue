@@ -14,7 +14,11 @@ import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiScrollArea from "../../../../shared/ui/UiScrollArea.vue";
 import { describePublishError } from "../publish-diagnostics";
-import { PUBLISH_PLATFORM_LABEL_KEYS, resolvePublishStatusDisplay } from "../publish-labels";
+import {
+  isSelfNamedPlatformMark,
+  PUBLISH_PLATFORM_LABEL_KEYS,
+  resolvePublishStatusDisplay,
+} from "../publish-labels";
 import { formatShortDateTime } from "../publish-metrics-format";
 import SpacePublishDiagnosticsSection from "./SpacePublishDiagnosticsSection.vue";
 import SpacePublishMetricsStrip from "./SpacePublishMetricsStrip.vue";
@@ -62,6 +66,8 @@ const statusOptions = computed<Array<{ value: PublishDispatchStatus; label: stri
   { value: "ready_to_publish", label: t("spaces.publishing.center.shortStatuses.pending") },
 ]);
 
+const isSelfNamedMark = computed(() => isSelfNamedPlatformMark(props.record.platformId));
+const platformName = computed(() => t(PUBLISH_PLATFORM_LABEL_KEYS[props.record.platformId]));
 const statusMeta = computed(() => resolvePublishStatusDisplay(props.record.status));
 const statusPillBg = computed(() => {
   if (props.record.status === "published") return "bg-surface-success-subtle";
@@ -118,10 +124,10 @@ async function runUrlAction(kind: "open" | "copy") {
     class="flex h-full min-h-0 flex-col border-l border-stroke-divider bg-surface-panel"
   >
     <header class="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-stroke-divider px-5">
-      <div class="flex min-w-0 items-center gap-2">
+      <div class="flex min-w-0 items-center gap-2" :title="isSelfNamedMark ? platformName : undefined">
         <SpacePublishPlatformMark :platform-id="record.platformId" class="size-4 shrink-0" />
-        <span class="truncate text-label font-semibold text-fg-primary">
-          {{ t(PUBLISH_PLATFORM_LABEL_KEYS[record.platformId]) }}
+        <span class="truncate text-label font-semibold text-fg-primary" :class="isSelfNamedMark && 'sr-only'">
+          {{ platformName }}
         </span>
         <span
           class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-caption-sm font-medium"

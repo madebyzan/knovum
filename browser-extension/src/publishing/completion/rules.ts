@@ -2,11 +2,13 @@ import type { AdapterPlatformId } from "../engine/adapter-contract";
 
 export type PublishUrlSignal =
   | { readonly kind: "direct_post"; readonly externalUrl: string }
-  | { readonly kind: "published_landing" };
+  | { readonly kind: "verify_account" }
+  | { readonly kind: "dedicated_success" };
 
 interface PlatformCompletionRule {
   readonly directPostPatterns: readonly RegExp[];
-  readonly landingPatterns: readonly RegExp[];
+  readonly dedicatedSuccessPatterns?: readonly RegExp[];
+  readonly verifyAccountPatterns?: readonly RegExp[];
   readonly normalizeDirectUrl?: (url: string, match: RegExpExecArray) => string;
 }
 
@@ -22,10 +24,8 @@ function stripQueryAndHash(url: string): string {
 const COMPLETION_RULES: Partial<Record<AdapterPlatformId, PlatformCompletionRule>> = {
   juejin: {
     directPostPatterns: [/^https:\/\/juejin\.cn\/post\/(\d+)/iu],
-    landingPatterns: [
-      /^https:\/\/juejin\.cn\/published(?:[/?#]|$)/iu,
-      /^https:\/\/juejin\.cn\/creator\/content\/article\/essays(?:[/?#]|$)/iu,
-    ],
+    dedicatedSuccessPatterns: [/^https:\/\/juejin\.cn\/published(?:[/?#]|$)/iu],
+    verifyAccountPatterns: [/^https:\/\/juejin\.cn\/creator\/content\/article\/essays(?:[/?#]|$)/iu],
     normalizeDirectUrl: (_url, match) => `https://juejin.cn/post/${match[1]}`,
   },
   zhihu: {
@@ -33,53 +33,53 @@ const COMPLETION_RULES: Partial<Record<AdapterPlatformId, PlatformCompletionRule
       /^https:\/\/zhuanlan\.zhihu\.com\/p\/(\d+)/iu,
       /^https:\/\/www\.zhihu\.com\/zvideo\/(\d+)/iu,
     ],
-    landingPatterns: [/^https:\/\/www\.zhihu\.com\/creator\/manage\/creation\/article(?:[/?#]|$)/iu],
+    verifyAccountPatterns: [/^https:\/\/www\.zhihu\.com\/creator\/manage\/creation\/article(?:[/?#]|$)/iu],
     normalizeDirectUrl: (url) => stripQueryAndHash(url),
   },
   csdn: {
     directPostPatterns: [/^https:\/\/blog\.csdn\.net\/[^/?#]+\/article\/details\/(\d+)/iu],
-    landingPatterns: [
-      /^https:\/\/mp\.csdn\.net\/mp_blog\/creation\/success(?:[/?#]|$)/iu,
-      /^https:\/\/mp\.csdn\.net\/mp_blog\/manage\/article(?:[/?#]|$)/iu,
-    ],
+    dedicatedSuccessPatterns: [/^https:\/\/mp\.csdn\.net\/mp_blog\/creation\/success(?:[/?#]|$)/iu],
+    verifyAccountPatterns: [/^https:\/\/mp\.csdn\.net\/mp_blog\/manage\/article(?:[/?#]|$)/iu],
     normalizeDirectUrl: (url) => stripQueryAndHash(url),
   },
   wechat_official: {
     directPostPatterns: [/^https:\/\/mp\.weixin\.qq\.com\/s(?:\/|\?)/iu],
-    landingPatterns: [/^https:\/\/mp\.weixin\.qq\.com\/cgi-bin\/appmsgpublish/iu],
+    verifyAccountPatterns: [/^https:\/\/mp\.weixin\.qq\.com\/cgi-bin\/appmsgpublish/iu],
   },
   xiaohongshu: {
     directPostPatterns: [
       /^https:\/\/www\.xiaohongshu\.com\/(?:explore|discovery\/item)\/([0-9a-f]{16,32})/iu,
     ],
-    landingPatterns: [
-      /^https:\/\/creator\.xiaohongshu\.com\/publish\/success(?:[/?#]|$)/iu,
-      /^https:\/\/creator\.xiaohongshu\.com\/new\/note-manager(?:[/?#]|$)/iu,
-    ],
+    dedicatedSuccessPatterns: [/^https:\/\/creator\.xiaohongshu\.com\/publish\/success(?:[/?#]|$)/iu],
+    verifyAccountPatterns: [/^https:\/\/creator\.xiaohongshu\.com\/new\/note-manager(?:[/?#]|$)/iu],
     normalizeDirectUrl: (url) => stripQueryAndHash(url),
   },
   bilibili: {
     directPostPatterns: [/^https:\/\/www\.bilibili\.com\/video\/(BV[0-9A-Za-z]+)/iu],
-    landingPatterns: [/^https:\/\/member\.bilibili\.com\/platform\/upload-manager\/article(?:[/?#]|$)/iu],
+    verifyAccountPatterns: [
+      /^https:\/\/member\.bilibili\.com\/platform\/upload-manager\/article(?:[/?#]|$)/iu,
+    ],
     normalizeDirectUrl: (_url, match) => `https://www.bilibili.com/video/${match[1]}`,
   },
   douyin: {
     directPostPatterns: [/^https:\/\/www\.douyin\.com\/video\/(\d+)/iu],
-    landingPatterns: [/^https:\/\/creator\.douyin\.com\/creator-micro\/content\/manage(?:[/?#]|$)/iu],
+    verifyAccountPatterns: [/^https:\/\/creator\.douyin\.com\/creator-micro\/content\/manage(?:[/?#]|$)/iu],
     normalizeDirectUrl: (_url, match) => `https://www.douyin.com/video/${match[1]}`,
   },
   wechat_channels: {
     directPostPatterns: [],
-    landingPatterns: [/^https:\/\/channels\.weixin\.qq\.com\/platform\/post\/list(?:[/?#]|$)/iu],
+    verifyAccountPatterns: [/^https:\/\/channels\.weixin\.qq\.com\/platform\/post\/list(?:[/?#]|$)/iu],
   },
   x: {
     directPostPatterns: [/^https:\/\/(?:x|twitter)\.com\/[^/?#]+\/status\/(\d+)/iu],
-    landingPatterns: [],
+    verifyAccountPatterns: [/^https:\/\/(?:x|twitter)\.com\/home(?:[/?#]|$)/iu],
     normalizeDirectUrl: (url) => stripQueryAndHash(url),
   },
   reddit: {
     directPostPatterns: [/^https:\/\/(?:www\.|old\.)?reddit\.com\/r\/[^/?#]+\/comments\/([a-z0-9]+)/iu],
-    landingPatterns: [],
+    verifyAccountPatterns: [
+      /^https:\/\/(?:www\.|old\.)?reddit\.com\/user\/[^/?#]+(?:\/submitted)?(?:[/?#]|$)/iu,
+    ],
     normalizeDirectUrl: (url) => stripQueryAndHash(url),
   },
   youtube: {
@@ -88,14 +88,13 @@ const COMPLETION_RULES: Partial<Record<AdapterPlatformId, PlatformCompletionRule
       /^https:\/\/www\.youtube\.com\/shorts\/([A-Za-z0-9_-]{8,16})/iu,
       /^https:\/\/youtu\.be\/([A-Za-z0-9_-]{8,16})/iu,
     ],
-    landingPatterns: [
+    verifyAccountPatterns: [
       /^https:\/\/studio\.youtube\.com\/channel\/[^/?#]+\/videos(?!\/upload(?:[/?#]|$))(?:[/?#]|$)(?!.*[?&]d=ud(?:&|$))/iu,
     ],
     normalizeDirectUrl: (_url, match) => `https://www.youtube.com/watch?v=${match[1]}`,
   },
   instagram: {
     directPostPatterns: [/^https:\/\/www\.instagram\.com\/(?:p|reel)\/([A-Za-z0-9_-]+)/iu],
-    landingPatterns: [],
     normalizeDirectUrl: (url) => stripQueryAndHash(url),
   },
   linkedin: {
@@ -103,10 +102,22 @@ const COMPLETION_RULES: Partial<Record<AdapterPlatformId, PlatformCompletionRule
       /^https:\/\/www\.linkedin\.com\/feed\/update\/(urn:li:[^/?#]+)/iu,
       /^https:\/\/www\.linkedin\.com\/posts\/[^/?#]+/iu,
     ],
-    landingPatterns: [],
     normalizeDirectUrl: (url) => stripQueryAndHash(url),
   },
 };
+
+function matchDirectPostUrl(rule: PlatformCompletionRule, cleanUrl: string): PublishUrlSignal | null {
+  for (const pattern of rule.directPostPatterns) {
+    const match = pattern.exec(cleanUrl);
+    if (match) {
+      return {
+        kind: "direct_post",
+        externalUrl: rule.normalizeDirectUrl ? rule.normalizeDirectUrl(cleanUrl, match) : cleanUrl,
+      };
+    }
+  }
+  return null;
+}
 
 export function classifyPostPublishUrl(
   platformId: AdapterPlatformId,
@@ -118,17 +129,13 @@ export function classifyPostPublishUrl(
   const rule = COMPLETION_RULES[platformId];
   if (!rule) return null;
 
-  for (const pattern of rule.directPostPatterns) {
-    const match = pattern.exec(cleanUrl);
-    if (match) {
-      return {
-        kind: "direct_post",
-        externalUrl: rule.normalizeDirectUrl ? rule.normalizeDirectUrl(cleanUrl, match) : cleanUrl,
-      };
-    }
+  const direct = matchDirectPostUrl(rule, cleanUrl);
+  if (direct) return direct;
+  if (rule.dedicatedSuccessPatterns?.some((pattern) => pattern.test(cleanUrl))) {
+    return { kind: "dedicated_success" };
   }
-  if (rule.landingPatterns.some((pattern) => pattern.test(cleanUrl))) {
-    return { kind: "published_landing" };
+  if (rule.verifyAccountPatterns?.some((pattern) => pattern.test(cleanUrl))) {
+    return { kind: "verify_account" };
   }
   return null;
 }

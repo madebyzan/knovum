@@ -1,4 +1,5 @@
 import type { AdapterDispatchStatus, AdapterJob, AdapterPlatformId } from "../engine/adapter-contract";
+import { derivePublishMatchText } from "../metrics/matching";
 
 export const WATCHED_TABS_KEY = "knovum_watched_publish_tabs";
 export const RECENT_ACTIVITY_KEY = "knovum_recent_publish_events";
@@ -18,6 +19,7 @@ export interface WatchedPublishTab {
   readonly recordId: string;
   readonly platformId: AdapterPlatformId;
   readonly title: string;
+  readonly matchText: string;
   readonly scheduledAt: number | null;
   readonly initialUrl: string;
   readonly createdAt: number;
@@ -59,11 +61,13 @@ export function upsertWatchedTab(
   nowMs = Date.now(),
 ): Promise<WatchedPublishTab> {
   return enqueueStorageOp(async () => {
+    const matchText = derivePublishMatchText(job.platformId, job.payload);
     const entry: WatchedPublishTab = {
       tabId,
       recordId: job.recordId,
       platformId: job.platformId,
-      title: job.payload.title || job.payload.plainText.slice(0, 80),
+      title: job.payload.title.trim() || matchText.slice(0, 80),
+      matchText,
       scheduledAt: job.payload.scheduledAt ?? null,
       initialUrl,
       createdAt: nowMs,
@@ -76,13 +80,14 @@ export function upsertWatchedTab(
   });
 }
 
-export function removeWatchedTab(tabId: number): Promise<void> {
+export function removeWatchedTab(tabId: number): Promise<string[]> {
   return enqueueStorageOp(async () => {
     const current = await readWatchedTabs();
-    const next = current.filter((item) => item.tabId !== tabId);
-    if (next.length !== current.length) {
-      await writeWatchedTabs(next);
+    const removed = current.filter((item) => item.tabId === tabId).map((item) => item.recordId);
+    if (removed.length > 0) {
+      await writeWatchedTabs(current.filter((item) => item.tabId !== tabId));
     }
+    return removed;
   });
 }
 

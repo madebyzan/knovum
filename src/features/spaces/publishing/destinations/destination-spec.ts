@@ -148,6 +148,62 @@ export function truncateCodePoints(text: string, maxCodePoints: number): string 
   return chars.length <= maxCodePoints ? text : chars.slice(0, maxCodePoints).join("");
 }
 
+export const X_PREMIUM_MAX_CHARS = 25_000;
+export type XAccountTier = "standard" | "premium";
+export type XPostFormat = "single" | "thread";
+
+export interface XComposeOptions {
+  readonly tier: XAccountTier;
+  readonly format: XPostFormat;
+}
+
+export function effectivePlatformLimits(
+  spec: PlatformDestinationSpec,
+  xOptions?: XComposeOptions | undefined,
+): { readonly maxBodyChars: number; readonly supportsThread: boolean } {
+  if (spec.id === "x") {
+    return {
+      maxBodyChars: xOptions?.tier === "premium" ? X_PREMIUM_MAX_CHARS : spec.maxBodyChars,
+      supportsThread: xOptions?.format === "thread",
+    };
+  }
+  return { maxBodyChars: spec.maxBodyChars, supportsThread: spec.supportsThread };
+}
+
+export function isNearCharLimit(length: number, maxChars: number): boolean {
+  return maxChars > 0 && length >= maxChars * 0.9;
+}
+
+export function findMissingHashtags(text: string, tags: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const missing: string[] = [];
+  for (const raw of tags) {
+    const clean = raw.replace(/^#+/u, "").replace(/\s+/gu, "").trim();
+    const key = clean.toLowerCase();
+    if (!clean || seen.has(key)) continue;
+    seen.add(key);
+    const pattern = new RegExp(`#${clean.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}(?![\\p{L}\\p{N}_])`, "iu");
+    if (!pattern.test(text)) missing.push(clean);
+  }
+  return missing;
+}
+
+function appendMissingHashtags(text: string, tags: readonly string[]): string {
+  const missing = findMissingHashtags(text, tags).map((tag) => `#${tag}`);
+  if (missing.length === 0) return text;
+  const trimmed = text.trimEnd();
+  return trimmed ? `${trimmed}\n\n${missing.join(" ")}` : missing.join(" ");
+}
+
+export function resolvePlatformPostText(
+  spec: Pick<PlatformDestinationSpec, "id">,
+  text: string,
+  tags: readonly string[],
+  segmentIndex = 0,
+): string {
+  return spec.id === "x" && segmentIndex === 0 ? appendMissingHashtags(text, tags) : text;
+}
+
 export function measurePlatformTextLength(text: string, spec: PlatformDestinationSpec): number {
   let working = text;
   let total = 0;

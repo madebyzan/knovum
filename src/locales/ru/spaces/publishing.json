@@ -52,7 +52,10 @@
       "concise": "Кратко",
       "standard": "Стандартно",
       "deep": "Подробно"
-    }
+    },
+    "thinking": "Думает…",
+    "writing": "Пишет…",
+    "thinkingHint": "Готовим черновик на основе ваших источников…"
   },
   "composer": {
     "titlePlaceholder": "Введите понятный заголовок для этой платформы",
@@ -96,11 +99,18 @@
       "important": "Важно",
       "warning": "Внимание",
       "caution": "Осторожно"
+    },
+    "xTiers": {
+      "standard": "Обычный · 280",
+      "premium": "Премиум · 25 000"
+    },
+    "xFormats": {
+      "single": "Пост",
+      "thread": "Тред"
     }
   },
   "thread": {
     "title": "Посты треда",
-    "autoSplit": "Разбить автоматически",
     "addPost": "Добавить пост",
     "posts": "постов",
     "segmentPlaceholder": "Напишите текст этого поста..."
@@ -202,11 +212,9 @@
   },
   "media": {
     "addMedia": "Добавить фото / видео",
-    "youtubeThumbnail": "Обложка видео",
-    "coverAndImages": "Обложка и изображения",
-    "noteImages": "Изображения заметки",
+    "noteImages": "Фото / видео заметки",
     "firstTweetMedia": "Медиа первого поста",
-    "attachments": "Медиафайлы",
+    "attachments": "Фото / видео",
     "recommendedRatio": "Рекомендуемое соотношение {ratios}",
     "cover": "Обложка",
     "videoAndCover": "Видео и обложка",
@@ -215,7 +223,13 @@
     "addVideo": "Добавить видео",
     "addCover": "Добавить обложку",
     "replaceCover": "Заменить обложку",
-    "replaceVideo": "Заменить видео"
+    "replaceVideo": "Заменить видео",
+    "articleCover": "Обложка статьи",
+    "youtubeVideoAndThumbnail": "Видео и обложка",
+    "addThumbnail": "Добавить обложку",
+    "replaceThumbnail": "Заменить обложку",
+    "thumbnail": "Обложка",
+    "postMedia": "Фото / видео поста"
   },
   "browser": {
     "newTab": "Новая вкладка",

@@ -5,7 +5,7 @@ export const xSpec = defineDestinationSpec({
   region: "international",
   archetype: "short_thread",
   richFormat: "plain_text",
-  supportsThread: true,
+  supportsThread: false,
   mediaMode: "video_or_images",
   scheduleConstraint: { minAheadMinutes: 5, maxAheadDays: 540, singlePostOnly: true },
   maxBodyChars: 280,
@@ -20,5 +20,5 @@ export const xSpec = defineDestinationSpec({
   buildWebIntentUrl: ({ plainText }) =>
     `https://x.com/intent/tweet?text=${encodeURIComponent(truncateCodePoints(plainText, 280))}`,
   promptGuide:
-    "X (Twitter) post or thread. Tweet 1 must work completely standalone—lead with the sharpest concrete claim, contrast, or number from the source (never 'Here is a thread' or '1/10'). Keep every tweet within 280 weighted chars (CJK=2, URL=23) with one distinct point per tweet, tight cadence, and a clean closing insight.",
+    "X (Twitter) single standalone post. Distill the sharpest concrete claim, contrast, or number from the source into ONE crisp post within 280 weighted chars (CJK=2, URL=23). Never split into a thread.",
 });

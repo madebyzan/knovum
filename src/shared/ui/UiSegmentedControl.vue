@@ -15,9 +15,10 @@ withDefaults(
     options: readonly SegmentedOption<T>[];
     size?: "sm" | "md";
     iconOnly?: boolean;
+    disabled?: boolean;
     ariaLabel?: string | undefined;
   }>(),
-  { size: "md", iconOnly: false },
+  { size: "md", iconOnly: false, disabled: false },
 );
 
 const emit = defineEmits<{ "update:modelValue": [value: T] }>();
@@ -31,17 +32,20 @@ function handleUpdate(value: unknown) {
   <ToggleGroupRoot
     type="single"
     :model-value="modelValue"
+    :disabled="disabled"
     :aria-label="ariaLabel"
     class="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-surface-muted p-0.5 ring-1 ring-stroke-divider/80 select-none ring-inset"
+    :class="disabled && 'opacity-55'"
     @update:model-value="handleUpdate"
   >
     <ToggleGroupItem
       v-for="option in options"
       :key="option.value"
       :value="option.value"
+      :disabled="disabled"
       :title="option.title ?? option.label"
       :aria-label="option.title ?? option.label"
-      class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-[background-color,color,box-shadow] duration-120 ease-standard outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus"
+      class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-[background-color,color,box-shadow] duration-120 ease-standard outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus disabled:pointer-events-none"
       :class="[
         size === 'sm' ? 'h-6 text-caption-sm' : 'h-7 text-caption',
         iconOnly ? (size === 'sm' ? 'w-6 px-0' : 'w-7 px-0') : 'px-2.5',

@@ -7,6 +7,7 @@ import {
   fieldMismatch,
   fieldMissing,
   fieldOk,
+  normalizeUniqueTags,
   type PlatformAdapter,
 } from "../../engine/adapter-contract";
 import { qAny } from "../../engine/dom-expr";
@@ -92,12 +93,35 @@ async function applySchedule(ctx: AdapterRunContext, epochMs: number): Promise<F
   return label ? fieldOk("schedule", label) : fieldMismatch("schedule", s.text, "not confirmed");
 }
 
-async function fillSingleThreadItem(
-  ctx: AdapterRunContext,
-  seg: { text: string; assetIds: readonly string[] },
-  idx: number,
-  results: FieldDiagnostic[],
-): Promise<boolean> {
+function appendMissingTagsToFirstPost(
+  text: string,
+  allSegmentsText: string,
+  tags: readonly string[],
+): string {
+  const missing = normalizeUniqueTags(tags, 3)
+    .map((t) => t.replace(/\s+/gu, ""))
+    .filter(
+      (t) =>
+        t.length > 0 &&
+        !new RegExp(`#${t.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}(?![\\p{L}\\p{N}_])`, "iu").test(
+          allSegmentsText,
+        ),
+    )
+    .map((t) => `#${t}`);
+  if (missing.length === 0) return text;
+  const trimmed = text.trimEnd();
+  return trimmed ? `${trimmed}\n\n${missing.join(" ")}` : missing.join(" ");
+}
+
+interface ThreadFillParams {
+  readonly seg: { text: string; assetIds: readonly string[] };
+  readonly idx: number;
+  readonly allSegmentsText: string;
+  readonly results: FieldDiagnostic[];
+}
+
+async function fillSingleThreadItem(ctx: AdapterRunContext, params: ThreadFillParams): Promise<boolean> {
+  const { seg, idx, allSegmentsText, results } = params;
   if (idx > 0) {
     const addBtn = qAny([
       '[data-testid="addButton"]',
@@ -114,11 +138,13 @@ async function fillSingleThreadItem(
       return false;
     }
   }
+  const textToFill =
+    idx === 0 ? appendMissingTagsToFirstPost(seg.text, allSegmentsText, ctx.job.payload.tags) : seg.text;
   results.push(
     await fillProseText(ctx, {
       field: idx === 0 ? "post" : `thread_${idx + 1}`,
       elemExpr: editorExprAt(idx),
-      text: seg.text,
+      text: textToFill,
     }),
   );
   const segAssets = pickSegmentAssets(ctx.job.assets, seg.assetIds, idx);
@@ -155,10 +181,11 @@ export const xAdapter: PlatformAdapter = {
         ? payload.threadItems
         : [{ id: "single", text: payload.plainText, assetIds: payload.assetIds }];
 
+    const allSegmentsText = segments.map((s) => s.text).join("\n");
     let stopped = false;
     await runSequential(segments, async (seg, idx) => {
       if (stopped) return;
-      if (!(await fillSingleThreadItem(ctx, seg, idx, results))) stopped = true;
+      if (!(await fillSingleThreadItem(ctx, { seg, idx, allSegmentsText, results }))) stopped = true;
     });
     if (payload.scheduledAt && segments.length === 1) {
       results.push(await applySchedule(ctx, payload.scheduledAt));

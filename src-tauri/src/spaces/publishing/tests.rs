@@ -539,10 +539,9 @@ async fn awaiting_targets_and_metrics_backfill_promote_status_and_report_changes
     use super::{
         contracts::{PublishDeliveryChannel, PublishDispatchStatus, PublishRecord},
         metrics_contracts::CollectedRecordMetricsItem,
-        metrics_repository::{
-            next_scheduled_awaiting_at, persist_collected_metrics, select_awaiting_targets,
-        },
+        metrics_repository::persist_collected_metrics,
         metrics_sync::filter_items_to_targets,
+        metrics_targets::{next_scheduled_awaiting_at, select_awaiting_targets},
         platform::SocialPlatformId,
         repository,
     };
@@ -702,4 +701,147 @@ async fn awaiting_targets_and_metrics_backfill_promote_status_and_report_changes
             .expect("next scheduled"),
         Some(now + 120_000)
     );
+}
+
+#[test]
+fn resolve_sync_match_text_uses_platform_posted_text() {
+    use super::metrics_targets::resolve_sync_match_text;
+
+    let x_thread_json = serde_json::json!({
+        "postMode": "post",
+        "plainText": "正文第一行\n正文第二行",
+        "threadItems": [{ "id": "1", "text": "🔥\n#AI\nTL;DR\n这里才是真正有辨识度的推文核心正文内容", "assetIds": [] }]
+    })
+    .to_string();
+    assert_eq!(
+        resolve_sync_match_text(SocialPlatformId::X, "旧标题", &x_thread_json),
+        "TL;DR 这里才是真正有辨识度的推文核心正文内容"
+    );
+
+    let x_article_json = serde_json::json!({
+        "postMode": "article",
+        "plainText": null,
+        "threadItems": null,
+        "title": "X 长文标题"
+    })
+    .to_string();
+    assert_eq!(
+        resolve_sync_match_text(SocialPlatformId::X, "", &x_article_json),
+        "X 长文标题"
+    );
+
+    let ig_json = serde_json::json!({
+        "plainText": "这是一段超过二十四个字的完整小红书或者IG配文首行内容\n#design",
+        "threadItems": null
+    })
+    .to_string();
+    assert_eq!(
+        resolve_sync_match_text(SocialPlatformId::Instagram, "草稿名", &ig_json),
+        "这是一段超过二十四个字的完整小红书或者IG配文首行内容"
+    );
+    assert_eq!(
+        resolve_sync_match_text(SocialPlatformId::Juejin, "掘金标题", ""),
+        "掘金标题"
+    );
+}
+
+#[tokio::test]
+async fn wechat_channels_promotes_without_url_and_zero_view_scheduled_stays_scheduled() {
+    use super::{
+        metrics_contracts::CollectedRecordMetricsItem,
+        metrics_repository::persist_collected_metrics, metrics_targets::select_awaiting_targets,
+    };
+
+    let pool = test_pool().await;
+    let now = 1_750_000_000_000i64;
+    let mut payload = sample_payload();
+    payload.title = "视频号演示标题".into();
+
+    let channels_rec = PublishRecord {
+        id: "pub-channels-1".into(),
+        space_id: "space-1".into(),
+        space_title: None,
+        platform_id: SocialPlatformId::WechatChannels,
+        delivery_channel: PublishDeliveryChannel::BrowserExtension,
+        status: PublishDispatchStatus::ReadyToPublish,
+        failure_category: None,
+        diagnostics: vec![],
+        screenshot_path: None,
+        content_hash: "hash-c".into(),
+        scheduled_at: None,
+        payload: payload.clone(),
+        external_url: None,
+        error_message: None,
+        sources: vec![],
+        latest_metrics: None,
+        has_source_drift: false,
+        created_at: now - 5_000,
+        updated_at: now - 5_000,
+        published_at: None,
+    };
+    let future_sched = PublishRecord {
+        id: "pub-future-sched".into(),
+        platform_id: SocialPlatformId::Youtube,
+        status: PublishDispatchStatus::Scheduled,
+        scheduled_at: Some(now + 3_600_000),
+        ..channels_rec.clone()
+    };
+    repository::insert_record(&pool, &channels_rec)
+        .await
+        .expect("insert channels");
+    repository::insert_record(&pool, &future_sched)
+        .await
+        .expect("insert future sched");
+
+    let outcome = persist_collected_metrics(
+        &pool,
+        &[
+            CollectedRecordMetricsItem {
+                record_id: channels_rec.id.clone(),
+                external_url: None,
+                published_at: None,
+                views: Some(12),
+                likes: Some(1),
+                comments: Some(0),
+                favorites: None,
+                shares: Some(0),
+                extra: serde_json::json!({}),
+            },
+            CollectedRecordMetricsItem {
+                record_id: future_sched.id.clone(),
+                external_url: Some("https://www.youtube.com/watch?v=abc12345678".into()),
+                published_at: None,
+                views: Some(0),
+                likes: Some(0),
+                comments: Some(0),
+                favorites: None,
+                shares: None,
+                extra: serde_json::json!({}),
+            },
+        ],
+        now,
+    )
+    .await
+    .expect("persist");
+
+    assert_eq!(outcome.updated_records, 2);
+    let updated_channels = repository::get_record(&pool, "space-1", &channels_rec.id)
+        .await
+        .expect("get channels")
+        .expect("exists");
+    assert_eq!(updated_channels.status, PublishDispatchStatus::Published);
+    assert!(updated_channels.published_at.is_some());
+
+    // Published wechat_channels must NOT stay in awaiting_targets for URL backfill.
+    let awaiting = select_awaiting_targets(&pool, now - 60_000, now)
+        .await
+        .expect("awaiting");
+    assert!(awaiting.iter().all(|(_, t)| t.record_id != channels_rec.id));
+
+    // Future scheduled video with 0 views stays Scheduled!
+    let updated_sched = repository::get_record(&pool, "space-1", &future_sched.id)
+        .await
+        .expect("get sched")
+        .expect("exists");
+    assert_eq!(updated_sched.status, PublishDispatchStatus::Scheduled);
 }

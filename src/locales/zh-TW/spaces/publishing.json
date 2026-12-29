@@ -52,7 +52,10 @@
       "concise": "精簡",
       "standard": "標準",
       "deep": "深度長文"
-    }
+    },
+    "thinking": "正在思考…",
+    "writing": "正在撰稿…",
+    "thinkingHint": "正在結合源節點構思適配稿件…"
   },
   "composer": {
     "titlePlaceholder": "輸入符合平台風格的標題",
@@ -96,11 +99,18 @@
       "important": "要點",
       "warning": "注意",
       "caution": "風險"
+    },
+    "xTiers": {
+      "standard": "標準 · 280",
+      "premium": "會員 · 25,000"
+    },
+    "xFormats": {
+      "single": "單則",
+      "thread": "串推"
     }
   },
   "thread": {
     "title": "串文分段",
-    "autoSplit": "智慧拆段",
     "addPost": "新增一則",
     "posts": "則貼文",
     "segmentPlaceholder": "輸入這一則貼文內容..."
@@ -202,11 +212,9 @@
   },
   "media": {
     "addMedia": "加入圖片 / 影片",
-    "youtubeThumbnail": "影片縮圖",
-    "coverAndImages": "封面與配圖",
-    "noteImages": "筆記配圖",
-    "firstTweetMedia": "首則配圖",
-    "attachments": "動態配圖",
+    "noteImages": "筆記圖片 / 影片",
+    "firstTweetMedia": "首則配圖 / 影片",
+    "attachments": "配圖 / 影片",
     "recommendedRatio": "推薦比例 {ratios}",
     "cover": "封面",
     "videoAndCover": "影片與封面",
@@ -215,7 +223,13 @@
     "addVideo": "加入影片",
     "addCover": "設定封面",
     "replaceCover": "更換封面",
-    "replaceVideo": "更換影片"
+    "replaceVideo": "更換影片",
+    "articleCover": "文章封面",
+    "youtubeVideoAndThumbnail": "影片與縮圖",
+    "addThumbnail": "設定縮圖",
+    "replaceThumbnail": "更換縮圖",
+    "thumbnail": "縮圖",
+    "postMedia": "貼文圖片 / 影片"
   },
   "browser": {
     "newTab": "新分頁",

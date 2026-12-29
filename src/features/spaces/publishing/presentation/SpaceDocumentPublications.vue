@@ -10,7 +10,11 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { loadNodePublishRecords } from "../node-publications-query";
-import { PUBLISH_PLATFORM_LABEL_KEYS, resolvePublishStatusDisplay } from "../publish-labels";
+import {
+  isSelfNamedPlatformMark,
+  PUBLISH_PLATFORM_LABEL_KEYS,
+  resolvePublishStatusDisplay,
+} from "../publish-labels";
 import { formatCompactMetric, formatShortDateTime, sumEngagement } from "../publish-metrics-format";
 import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
 
@@ -132,7 +136,10 @@ defineExpose({ revealPublications });
             <SpacePublishPlatformMark :platform-id="record.platformId" class="size-4 shrink-0" />
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <span class="text-caption font-medium text-fg-primary">
+                <span
+                  class="text-caption font-medium text-fg-primary"
+                  :class="isSelfNamedPlatformMark(record.platformId) && 'sr-only'"
+                >
                   {{ t(PUBLISH_PLATFORM_LABEL_KEYS[record.platformId]) }}
                 </span>
                 <span

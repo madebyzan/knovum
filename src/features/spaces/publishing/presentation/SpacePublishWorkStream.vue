@@ -4,7 +4,11 @@ import { useI18n } from "vue-i18n";
 import type { PublishRecord } from "../../../../shared/contracts/generated/spaces/PublishRecord";
 import { computeEngagementRate, formatPercent } from "../publish-analytics";
 import type { PublishContentGroup } from "../publish-grouping";
-import { PUBLISH_PLATFORM_LABEL_KEYS, resolvePublishStatusDisplay } from "../publish-labels";
+import {
+  isSelfNamedPlatformMark,
+  PUBLISH_PLATFORM_LABEL_KEYS,
+  resolvePublishStatusDisplay,
+} from "../publish-labels";
 import { formatCompactMetric, formatMetricDelta, formatShortDateTime } from "../publish-metrics-format";
 import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
 
@@ -121,6 +125,11 @@ function showDividerBelow(index: number): boolean {
             v-for="record in group.latestRecords"
             :key="record.id"
             type="button"
+            :title="
+              isSelfNamedPlatformMark(record.platformId)
+                ? t(PUBLISH_PLATFORM_LABEL_KEYS[record.platformId])
+                : undefined
+            "
             class="inline-flex h-6 items-center gap-1.5 rounded-md border px-2 text-caption-sm transition-colors duration-100"
             :class="
               selectedRecordId === record.id
@@ -130,7 +139,9 @@ function showDividerBelow(index: number): boolean {
             @click.stop="emit('selectRecord', group, record)"
           >
             <SpacePublishPlatformMark :platform-id="record.platformId" class="size-3.5 shrink-0" />
-            <span>{{ t(PUBLISH_PLATFORM_LABEL_KEYS[record.platformId]) }}</span>
+            <span :class="isSelfNamedPlatformMark(record.platformId) && 'sr-only'">{{
+              t(PUBLISH_PLATFORM_LABEL_KEYS[record.platformId])
+            }}</span>
             <span
               v-if="recordChipDetail(record)"
               class="tabular-nums"

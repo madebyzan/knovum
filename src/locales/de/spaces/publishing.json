@@ -52,7 +52,10 @@
       "concise": "Kurz",
       "standard": "Standard",
       "deep": "Ausführlich"
-    }
+    },
+    "thinking": "Denkt nach…",
+    "writing": "Schreibt…",
+    "thinkingHint": "Entwurf wird aus deinen Quellen erstellt…"
   },
   "composer": {
     "titlePlaceholder": "Einen klaren, plattformgerechten Titel eingeben",
@@ -96,11 +99,18 @@
       "important": "Wichtig",
       "warning": "Achtung",
       "caution": "Vorsicht"
+    },
+    "xTiers": {
+      "standard": "Standard · 280",
+      "premium": "Premium · 25.000"
+    },
+    "xFormats": {
+      "single": "Einzeln",
+      "thread": "Thread"
     }
   },
   "thread": {
     "title": "Thread-Beiträge",
-    "autoSplit": "Automatisch aufteilen",
     "addPost": "Beitrag hinzufügen",
     "posts": "Beiträge",
     "segmentPlaceholder": "Diesen Beitrag schreiben..."
@@ -202,11 +212,9 @@
   },
   "media": {
     "addMedia": "Foto / Video hinzufügen",
-    "youtubeThumbnail": "Video-Thumbnail",
-    "coverAndImages": "Cover & Bilder",
-    "noteImages": "Beitragsbilder",
+    "noteImages": "Beitragsfotos / Video",
     "firstTweetMedia": "Medien für ersten Beitrag",
-    "attachments": "Beitragsmedien",
+    "attachments": "Foto / Video",
     "recommendedRatio": "Empfohlen {ratios}",
     "cover": "Cover",
     "videoAndCover": "Video & Cover",
@@ -215,7 +223,13 @@
     "addVideo": "Video hinzufügen",
     "addCover": "Cover hinzufügen",
     "replaceCover": "Cover ersetzen",
-    "replaceVideo": "Video ersetzen"
+    "replaceVideo": "Video ersetzen",
+    "articleCover": "Artikelcover",
+    "youtubeVideoAndThumbnail": "Video & Thumbnail",
+    "addThumbnail": "Thumbnail hinzufügen",
+    "replaceThumbnail": "Thumbnail ersetzen",
+    "thumbnail": "Thumbnail",
+    "postMedia": "Post-Fotos / Video"
   },
   "browser": {
     "newTab": "Neuer Tab",

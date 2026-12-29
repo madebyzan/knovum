@@ -1,17 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { validatePlatformDraft } from "../destinations/validation";
-import { buildDispatchPayload, buildValidationPayload } from "../draft-payload";
+import { applyGeneratedTextToDraft, applyStreamingPreviewToDraft } from "../draft-generation-apply";
 import {
-  applyGeneratedTextToDraft,
-  applyStreamingPreviewToDraft,
   compileDraftAssets,
-  createInitialPlatformDraft,
   mergeStagedLocalMediaIntoDraft,
   removeAssetFromDraft,
   reorderDraftAssetOrder,
-  syncDraftContentFromSources,
-} from "../draft-state";
+} from "../draft-media";
+import { buildDispatchPayload, buildValidationPayload } from "../draft-payload";
+import { createInitialPlatformDraft, syncDraftContentFromSources } from "../draft-state";
 import { createSourceInclusion } from "../source-inclusion";
 
 describe("publish draft state invariants", () => {

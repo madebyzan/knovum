@@ -169,6 +169,7 @@ pub(crate) async fn apply_job_report_with_context(
             | PublishDispatchStatus::PartialFilled
             | PublishDispatchStatus::Scheduled
     ) || (updated.status == PublishDispatchStatus::Published
+        && updated.platform_id.supports_external_url()
         && updated
             .external_url
             .as_deref()

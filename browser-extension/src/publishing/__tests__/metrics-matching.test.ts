@@ -131,4 +131,38 @@ describe("publish metrics matching", () => {
       likes: 7,
     });
   });
+
+  it("ignores older posts published well before an unlinked draft was created", () => {
+    const draftCreatedAt = 1_750_000_000_000;
+    const oldPostTime = draftCreatedAt - 2 * 60 * 60 * 1000;
+    const matched = matchTargetsToPosts(
+      "x",
+      [
+        {
+          recordId: "r-new-draft",
+          spaceId: "s1",
+          platformId: "x",
+          title: "每周复盘：产品进展总结",
+          externalUrl: null,
+          status: "ready_to_publish",
+          createdAt: draftCreatedAt,
+          scheduledAt: null,
+        },
+      ],
+      [
+        {
+          postId: "1001",
+          title: "每周复盘：产品进展总结 https://t.co/abc123",
+          url: "https://x.com/zane/status/1001",
+          publishedAt: oldPostTime,
+          views: 500,
+          likes: 20,
+          comments: 3,
+          favorites: 4,
+          shares: 1,
+        },
+      ],
+    );
+    expect(matched).toHaveLength(0);
+  });
 });

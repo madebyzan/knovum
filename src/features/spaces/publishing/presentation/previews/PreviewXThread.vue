@@ -7,7 +7,14 @@ import { toDesktopAssetUrl } from "../../../../../foundation/desktop/asset-url";
 import type { PublishDispatchPayload } from "../../../../../shared/contracts/generated/spaces/PublishDispatchPayload";
 import type { StagedPublishAsset } from "../../../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import { getPlatformSpec } from "../../destinations/catalog";
-import { measurePlatformTextLength } from "../../destinations/destination-spec";
+import {
+  effectivePlatformLimits,
+  findMissingHashtags,
+  isNearCharLimit,
+  measurePlatformTextLength,
+  resolvePlatformPostText,
+  type XComposeOptions,
+} from "../../destinations/destination-spec";
 import { isVideoAsset } from "../../draft-state";
 import { useAdaptiveImageRatio } from "./media-aspect";
 import { PREVIEW_BRAND_COLORS } from "./platform-brand-palette";
@@ -17,6 +24,7 @@ import { usePreviewAuthor } from "./use-preview-author";
 const props = defineProps<{
   payload: PublishDispatchPayload;
   assets: readonly StagedPublishAsset[];
+  xOptions?: XComposeOptions | undefined;
 }>();
 
 const focusedThreadIndex = defineModel<number>("focusedThreadIndex", { required: true });
@@ -28,15 +36,29 @@ const { recordImageLoad, resolveAspectStyle } = useAdaptiveImageRatio();
 
 const videoAsset = computed(() => props.assets.find(isVideoAsset) ?? null);
 const imageAssets = computed(() => props.assets.filter((a) => !isVideoAsset(a)).slice(0, 4));
-const xItems = computed(() =>
-  props.payload.threadItems.length > 0
-    ? props.payload.threadItems
-    : [{ index: 0, text: props.payload.plainText }],
-);
+const effectiveLimits = computed(() => effectivePlatformLimits(xSpec, props.xOptions));
+const xItems = computed(() => {
+  const raw =
+    effectiveLimits.value.supportsThread && props.payload.threadItems.length > 0
+      ? props.payload.threadItems
+      : [{ index: 0, text: props.payload.plainText }];
+  const max = effectiveLimits.value.maxBodyChars;
+  return raw.map((item, idx) => {
+    const length = measurePlatformTextLength(
+      resolvePlatformPostText(xSpec, item.text, props.payload.tags, idx),
+      xSpec,
+    );
+    const counterClass =
+      length > max
+        ? "font-medium text-fg-danger"
+        : isNearCharLimit(length, max)
+          ? "text-fg-warning"
+          : "text-fg-tertiary";
+    return { text: item.text, length, counterClass };
+  });
+});
 
-function xLength(text: string): number {
-  return measurePlatformTextLength(text, xSpec);
-}
+const footerTags = computed(() => findMissingHashtags(xItems.value[0]?.text ?? "", props.payload.tags));
 </script>
 
 <template>
@@ -79,17 +101,8 @@ function xLength(text: string): number {
               @{{ author.handle.value }} · {{ t("spaces.publishing.preview.justNow") }}
             </span>
           </div>
-          <span
-            class="shrink-0 text-caption-sm tabular-nums"
-            :class="
-              xLength(item.text) > xSpec.maxBodyChars
-                ? 'font-medium text-fg-danger'
-                : xLength(item.text) >= xSpec.maxBodyChars - 20
-                  ? 'text-fg-warning'
-                  : 'text-fg-tertiary'
-            "
-          >
-            {{ xLength(item.text) }}/{{ xSpec.maxBodyChars }}
+          <span class="shrink-0 text-caption-sm tabular-nums" :class="item.counterClass">
+            {{ item.length.toLocaleString() }}/{{ effectiveLimits.maxBodyChars.toLocaleString() }}
           </span>
         </div>
 
@@ -143,12 +156,9 @@ function xLength(text: string): number {
           </div>
         </div>
 
-        <div
-          v-if="idx === xItems.length - 1 && payload.tags.length > 0"
-          class="flex flex-wrap gap-1.5 pt-0.5"
-        >
+        <div v-if="idx === 0 && footerTags.length > 0" class="flex flex-wrap gap-1.5 pt-0.5">
           <span
-            v-for="tag in payload.tags"
+            v-for="tag in footerTags"
             :key="tag"
             class="text-[14px]"
             :style="{ color: PREVIEW_BRAND_COLORS.x.accent }"

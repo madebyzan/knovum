@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 
 import type { PublishMetricsSyncUpdate } from "../../../../shared/contracts/generated/spaces/PublishMetricsSyncUpdate";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
+import { isSelfNamedPlatformMark, PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
 import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
 
 defineProps<{
@@ -43,7 +43,9 @@ const { t } = useI18n();
           class="inline-flex items-center gap-1 rounded-md bg-surface-raised px-2 py-0.5 text-caption-sm text-fg-secondary ring-1 ring-stroke-divider"
         >
           <SpacePublishPlatformMark :platform-id="item.platformId" class="size-3" />
-          <span>{{ t(PUBLISH_PLATFORM_LABEL_KEYS[item.platformId]) }}</span>
+          <span :class="isSelfNamedPlatformMark(item.platformId) && 'sr-only'">{{
+            t(PUBLISH_PLATFORM_LABEL_KEYS[item.platformId])
+          }}</span>
           <span
             :title="item.message ?? undefined"
             :class="

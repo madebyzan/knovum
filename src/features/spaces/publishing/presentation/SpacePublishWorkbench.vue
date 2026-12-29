@@ -202,6 +202,7 @@ async function handleDispatch() {
       :dispatching="wb.dispatch.dispatching.value"
       :has-errors="activePlatformHasErrors"
       :scheduled-at="wb.activeDraft.value.scheduledAt"
+      :can-schedule="wb.canScheduleActive.value"
       @toggle-platform="wb.togglePlatform"
       @select-platform="wb.selectActivePlatform"
       @select-channel="wb.dispatch.selectChannel"
@@ -239,6 +240,7 @@ async function handleDispatch() {
           :sources="wb.sources.value"
           :issues="wb.activeIssues.value"
           :generating="wb.activeDraft.value.generating"
+          :generation-phase="wb.activeDraft.value.generationPhase"
           :selected-count="wb.selectedPlatforms.value.length"
           :last-error="wb.activeDraft.value.lastError"
           @reorder-source="wb.reorderSources"
@@ -267,6 +269,8 @@ async function handleDispatch() {
             @remove-asset="wb.removeDraftAsset"
             @reorder-asset="wb.reorderDraftAssets"
             @copy-body="void handleCopyFormatted()"
+            @set-x-tier="wb.setXAccountTier"
+            @set-x-format="wb.setXPostFormat"
           />
         </main>
       </div>
@@ -281,6 +285,7 @@ async function handleDispatch() {
           :platform-id="wb.activePlatform.value"
           :payload="wb.activePayload.value"
           :assets="wb.activeAssets.value"
+          :x-options="wb.activeXOptions.value"
         />
       </aside>
     </div>

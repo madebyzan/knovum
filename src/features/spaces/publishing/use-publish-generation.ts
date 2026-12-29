@@ -6,12 +6,10 @@ import type { SocialPostTone } from "../../../shared/contracts/generated/ai/Soci
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { getPlatformSpec } from "./destinations/catalog";
+import { effectivePlatformLimits } from "./destinations/destination-spec";
 import { buildPlatformPromptGuide } from "./destinations/prompt-guide";
-import {
-  applyGeneratedTextToDraft,
-  applyStreamingPreviewToDraft,
-  type PlatformDraftState,
-} from "./draft-state";
+import { applyGeneratedTextToDraft, applyStreamingPreviewToDraft } from "./draft-generation-apply";
+import type { PlatformDraftState } from "./draft-state";
 import { cancelPublishAiJob, generateSocialPostStream } from "./publish-ipc";
 import { buildAiSourceFragments, type SourceInclusionState } from "./source-inclusion";
 
@@ -45,7 +43,8 @@ function createStreamPreviewFlusher(draft: PlatformDraftState, signal: AbortSign
 function resolveRefineDraft(draft: PlatformDraftState, instructionOverride?: string): string | undefined {
   if (!draft.bodyEdited && !instructionOverride) return undefined;
   const spec = getPlatformSpec(draft.platformId);
-  if (spec.supportsThread && draft.threadItems.length > 0) {
+  const xOptions = { tier: draft.xAccountTier, format: draft.xPostFormat };
+  if (effectivePlatformLimits(spec, xOptions).supportsThread && draft.threadItems.length > 0) {
     const serialized = draft.threadItems
       .map((item) => item.text.trim())
       .filter(Boolean)
@@ -106,6 +105,8 @@ export function usePublishGeneration(options: {
       subtitle: draft.subtitle,
       digest: draft.digest,
       bodyMarkdown: draft.bodyMarkdown,
+      threadItems: draft.threadItems.map((item) => ({ ...item, assetIds: [...item.assetIds] })),
+      tags: [...draft.tags],
     };
     const preview = createStreamPreviewFlusher(draft, controller.signal);
     activeJobs.set(platformId, {
@@ -115,15 +116,20 @@ export function usePublishGeneration(options: {
         preview.cancel();
         Object.assign(draft, snapshot);
         draft.generating = false;
+        draft.generationPhase = "idle";
       },
     });
 
     draft.generating = true;
+    draft.generationPhase = "thinking";
     draft.lastError = null;
     try {
       const output = await generateSocialPostStream({
         platformId,
-        platformGuide: buildPlatformPromptGuide(getPlatformSpec(platformId)),
+        platformGuide: buildPlatformPromptGuide(getPlatformSpec(platformId), {
+          tier: draft.xAccountTier,
+          format: draft.xPostFormat,
+        }),
         tone: tone.value,
         length: length.value,
         targetLanguage: targetLanguage.value,
@@ -136,7 +142,10 @@ export function usePublishGeneration(options: {
         target: aiTarget.value,
         signal: controller.signal,
         onEvent: (event) => {
-          if (event.event === "delta" && event.text) preview.pushDelta(event.text);
+          if (event.event === "delta" && event.text) {
+            if (draft.generationPhase !== "streaming") draft.generationPhase = "streaming";
+            preview.pushDelta(event.text);
+          }
         },
       });
       preview.cancel();
@@ -151,6 +160,7 @@ export function usePublishGeneration(options: {
       preview.cancel();
       if (activeJobs.get(platformId)?.jobId === jobId) {
         draft.generating = false;
+        draft.generationPhase = "idle";
         activeJobs.delete(platformId);
       }
     }

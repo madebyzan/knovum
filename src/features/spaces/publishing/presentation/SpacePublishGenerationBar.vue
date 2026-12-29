@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, Square } from "@lucide/vue";
+import { ChevronDown, Loader2, Square } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -13,9 +13,11 @@ import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiSelect, { type SelectOption } from "../../../../shared/ui/UiSelect.vue";
 import UiSwitch from "../../../../shared/ui/UiSwitch.vue";
 import AiExecutionTargetField from "../../ai/presentation/AiExecutionTargetField.vue";
+import type { PublishGenerationPhase } from "../draft-state";
 
-defineProps<{
+const props = defineProps<{
   generating: boolean;
+  generationPhase: PublishGenerationPhase;
   selectedCount: number;
   lastError: string | null;
 }>();
@@ -65,6 +67,12 @@ const languageOptions: SelectOption<string>[] = [
   { value: "ru", label: "Русский" },
 ];
 
+const phaseLabel = computed(() =>
+  props.generationPhase === "streaming"
+    ? t("spaces.publishing.ai.writing")
+    : t("spaces.publishing.ai.thinking"),
+);
+
 function triggerGenerateAll() {
   styleOpen.value = false;
   emit("generateAll");
@@ -82,16 +90,32 @@ function triggerGenerateAll() {
       class="max-w-38 shrink-0"
     />
 
-    <UiButton
+    <div
       v-if="generating"
-      size="sm"
-      variant="dangerSubtle"
-      class="shrink-0 whitespace-nowrap"
-      @click="emit('cancel')"
+      class="inline-flex h-7 shrink-0 items-center overflow-hidden rounded-md border border-stroke-default bg-surface-muted"
     >
-      <Square class="size-3" :stroke-width="1.8" />
-      <span>{{ t("common.cancel") }}</span>
-    </UiButton>
+      <div
+        role="status"
+        aria-live="polite"
+        class="inline-flex items-center gap-1.5 px-2.5 text-caption-sm font-medium text-fg-secondary"
+      >
+        <Loader2 class="size-3.5 shrink-0 animate-spin text-fg-primary" :stroke-width="1.9" />
+        <Transition name="phase-swap" mode="out-in">
+          <span :key="generationPhase" class="whitespace-nowrap">{{ phaseLabel }}</span>
+        </Transition>
+      </div>
+      <span aria-hidden="true" class="h-3.5 w-px bg-stroke-divider" />
+      <button
+        type="button"
+        class="inline-flex h-full items-center gap-1 px-2 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 hover:bg-surface-danger-subtle hover:text-fg-danger"
+        :aria-label="t('common.cancel')"
+        :title="t('common.cancel')"
+        @click="emit('cancel')"
+      >
+        <Square class="size-2.5 fill-current" :stroke-width="1.8" />
+        <span>{{ t("common.cancel") }}</span>
+      </button>
+    </div>
 
     <div
       v-else
@@ -180,3 +204,20 @@ function triggerGenerateAll() {
     </div>
   </div>
 </template>
+
+<style scoped>
+.phase-swap-enter-active,
+.phase-swap-leave-active {
+  transition: opacity 140ms var(--ease-standard);
+}
+.phase-swap-enter-from,
+.phase-swap-leave-to {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .phase-swap-enter-active,
+  .phase-swap-leave-active {
+    transition-duration: 0.01ms;
+  }
+}
+</style>

@@ -4,6 +4,7 @@ import { openExternalUrl } from "../../../foundation/desktop/opener";
 import type { PublishDispatchPayload } from "../../../shared/contracts/generated/spaces/PublishDispatchPayload";
 import type { StagedPublishAsset } from "../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import { getPlatformSpec } from "./destinations/catalog";
+import { resolvePlatformPostText } from "./destinations/destination-spec";
 import type { PlatformDraftState } from "./draft-state";
 import { exportPublishBundle, hostPublishClipboardPayload } from "./publish-ipc";
 
@@ -50,11 +51,13 @@ export async function copyFormattedPublishDraft(
     return writeDesktopClipboardText(fullMd);
   }
   const text =
-    spec.supportsThread && payload.threadItems.length > 0
-      ? payload.threadItems.map((seg) => seg.text).join("\n\n---\n\n")
+    payload.threadItems.length > 0
+      ? payload.threadItems
+          .map((seg, idx) => resolvePlatformPostText(spec, seg.text, payload.tags, idx))
+          .join("\n\n---\n\n")
       : payload.title
         ? `${payload.title}\n\n${payload.plainText}`
-        : payload.plainText;
+        : resolvePlatformPostText(spec, payload.plainText, payload.tags, 0);
   await writeDesktopClipboardText(text);
 }
 
@@ -63,10 +66,11 @@ export async function openPublishComposePage(
   payload: PublishDispatchPayload,
 ): Promise<void> {
   const spec = getPlatformSpec(draft.platformId);
-  const intentText =
-    spec.supportsThread && payload.threadItems[0]?.text.trim()
+  const rawIntentText =
+    payload.threadItems.length > 0 && payload.threadItems[0]?.text.trim()
       ? payload.threadItems[0].text
       : payload.plainText;
+  const intentText = resolvePlatformPostText(spec, rawIntentText, payload.tags, 0);
   const url = spec.buildWebIntentUrl
     ? spec.buildWebIntentUrl({
         title: payload.title,

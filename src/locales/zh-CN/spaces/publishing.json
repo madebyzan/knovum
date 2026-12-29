@@ -52,7 +52,10 @@
       "concise": "精简",
       "standard": "标准",
       "deep": "深度长文"
-    }
+    },
+    "thinking": "正在思考…",
+    "writing": "正在撰稿…",
+    "thinkingHint": "正在结合源节点构思适配稿件…"
   },
   "composer": {
     "titlePlaceholder": "输入符合平台调性的标题",
@@ -96,11 +99,18 @@
       "important": "要点",
       "warning": "注意",
       "caution": "风险"
+    },
+    "xTiers": {
+      "standard": "标准 · 280",
+      "premium": "会员 · 25,000"
+    },
+    "xFormats": {
+      "single": "单条",
+      "thread": "串推"
     }
   },
   "thread": {
     "title": "串推分段",
-    "autoSplit": "智能拆条",
     "addPost": "新增一条",
     "posts": "条推文",
     "segmentPlaceholder": "输入这一条推文内容..."
@@ -202,11 +212,9 @@
   },
   "media": {
     "addMedia": "添加图片 / 视频",
-    "youtubeThumbnail": "视频缩略图",
-    "coverAndImages": "封面与配图",
-    "noteImages": "笔记配图",
-    "firstTweetMedia": "首条配图",
-    "attachments": "动态配图",
+    "noteImages": "笔记图片 / 视频",
+    "firstTweetMedia": "首条配图 / 视频",
+    "attachments": "配图 / 视频",
     "recommendedRatio": "推荐比例 {ratios}",
     "cover": "封面",
     "videoAndCover": "视频与封面",
@@ -215,7 +223,13 @@
     "addVideo": "添加视频",
     "addCover": "设置封面",
     "replaceCover": "更换封面",
-    "replaceVideo": "更换视频"
+    "replaceVideo": "更换视频",
+    "articleCover": "文章封面",
+    "youtubeVideoAndThumbnail": "视频与缩略图",
+    "addThumbnail": "设置缩略图",
+    "replaceThumbnail": "更换缩略图",
+    "thumbnail": "缩略图",
+    "postMedia": "帖子图片 / 视频"
   },
   "browser": {
     "newTab": "新标签页",

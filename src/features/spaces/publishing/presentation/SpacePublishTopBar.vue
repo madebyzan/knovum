@@ -25,6 +25,7 @@ const props = defineProps<{
   dispatching: boolean;
   hasErrors: boolean;
   scheduledAt: number | null;
+  canSchedule?: boolean;
 }>();
 
 const showPreview = defineModel<boolean>("showPreview", { required: true });
@@ -63,7 +64,8 @@ const channelOptions = computed<Array<{ value: PublishDeliveryChannel; label: st
 
 const primaryActionLabel = computed(() => {
   const platform = t(platformLabelKey(props.activePlatform));
-  const supportsSchedule = Boolean(getPlatformSpec(props.activePlatform).scheduleConstraint);
+  const supportsSchedule =
+    props.canSchedule ?? Boolean(getPlatformSpec(props.activePlatform).scheduleConstraint);
   if (props.scheduledAt && supportsSchedule) {
     return t("spaces.publishing.delivery.scheduleAction", { platform });
   }

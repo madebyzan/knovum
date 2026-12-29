@@ -8,8 +8,8 @@ use super::{
     contracts::PublishDeliveryChannel,
     dispatch_queue::hub,
     metrics_contracts::MetricsSyncTarget,
-    metrics_repository::{next_scheduled_awaiting_at, select_awaiting_targets},
     metrics_sync::dispatch_metrics_sync_targets,
+    metrics_targets::{next_scheduled_awaiting_at, select_awaiting_targets},
 };
 use crate::spaces::db;
 

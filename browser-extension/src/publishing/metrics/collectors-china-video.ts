@@ -7,7 +7,7 @@ export const bilibiliCollector: PlatformMetricsCollector = {
   async collect(driver): Promise<PlatformCollectResult> {
     const res = await fetchJsonInCreatorTab<{ code?: number; data?: { arc_audits?: unknown[] } }>(driver, {
       pageUrl: "https://member.bilibili.com/platform/upload-manager/article",
-      apiUrl: "/x/web/archives?status=is_pubing,pubed,not_pubed&pn=1&ps=50&coop=1",
+      apiUrl: "/x/web/archives?status=is_pubing,pubed&pn=1&ps=50&coop=1",
     });
     if (res.status !== "ok") return { status: "not_logged_in" };
     const raw = res.data;
@@ -52,29 +52,39 @@ export const xiaohongshuCollector: PlatformMetricsCollector = {
           `document.querySelectorAll('.note-card, [class*="note-item"]').length > 0`,
           10_000,
         );
-        const raw = await driver.evaluate<Array<{ id: string | null; title: string; nums: string[] }>>(
+        const raw = await driver.evaluate<
+          Array<{ id: string | null; title: string; statusText: string; nums: string[] }>
+        >(
           tabId,
-          `(() => [...document.querySelectorAll('.note-card')].map(card => {
+          `(() => [...document.querySelectorAll('.note-card, [class*="note-item"]')].map(card => {
           let id = null;
           try {
             const imp = JSON.parse(card.getAttribute('data-impression') || '{}');
             id = imp.noteTarget?.value?.noteId || null;
           } catch {}
           const title = (card.querySelector('.note-card__title, .title')?.textContent || '').trim();
+          const statusEls = [...card.querySelectorAll('[class*="status"], [class*="tag"], [class*="badge"], [class*="time"]')];
+          const statusText = statusEls.map(el => (el.textContent || '').trim()).join(' ');
           const nums = [...card.querySelectorAll('.note-card__stat')].map(el => (el.textContent || '').trim());
-          return { id, title, nums };
+          return { id, title, statusText, nums };
         }))()`,
         );
-        const posts: CreatorPostItem[] = (raw ?? []).map((item) => ({
-          postId: item.id,
-          title: item.title,
-          url: item.id ? `https://www.xiaohongshu.com/explore/${item.id}` : null,
-          views: parseMetricNumber(item.nums[0]),
-          comments: parseMetricNumber(item.nums[1]),
-          likes: parseMetricNumber(item.nums[2]),
-          favorites: parseMetricNumber(item.nums[3]),
-          shares: parseMetricNumber(item.nums[4]),
-        }));
+        const posts: CreatorPostItem[] = (raw ?? [])
+          .filter(
+            (item) =>
+              Boolean(item.id) &&
+              !/未发布|草稿|已删除|审核未通过|笔记未通过|暂存|定时发布/u.test(item.statusText),
+          )
+          .map((item) => ({
+            postId: item.id,
+            title: item.title,
+            url: item.id ? `https://www.xiaohongshu.com/explore/${item.id}` : null,
+            views: parseMetricNumber(item.nums[0]),
+            comments: parseMetricNumber(item.nums[1]),
+            likes: parseMetricNumber(item.nums[2]),
+            favorites: parseMetricNumber(item.nums[3]),
+            shares: parseMetricNumber(item.nums[4]),
+          }));
         return { status: "ok", posts };
       },
     );
@@ -112,19 +122,20 @@ export const douyinCollector: PlatformMetricsCollector = {
               const fk = Object.keys(card).find(k => k.startsWith('__reactFiber'));
               if (!fk) continue;
               let cur = card[fk];
-              for (let i = 0; i < 12 && cur; i++, cur = cur.return) {
+              outer: for (let i = 0; i < 12 && cur; i++, cur = cur.return) {
                 const p = cur.memoizedProps;
                 if (!p) continue;
                 for (const val of Object.values(p)) {
                   if (val && typeof val === 'object' && ('aweme_id' in val || 'item_id' in val)) {
+                    const id = String(val.aweme_id || val.item_id || '');
+                    if (!id || val.is_draft === true || val.status === 'draft') break outer;
                     out.push({
-                      id: String(val.aweme_id || val.item_id || ''),
+                      id,
                       title: String(val.item_title || val.desc || ''),
                       createTime: Number(val.create_time || 0) || null,
                       stat: val.statistics || {},
                     });
-                    cur = null;
-                    break;
+                    break outer;
                   }
                 }
               }
@@ -172,6 +183,7 @@ export const wechatChannelsCollector: PlatformMetricsCollector = {
         const raw = await driver.evaluate<
           Array<{
             title: string;
+            statusText: string;
             views: string | null;
             likes: string | null;
             comments: string | null;
@@ -184,8 +196,10 @@ export const wechatChannelsCollector: PlatformMetricsCollector = {
           const w = document.querySelector('wujie-app');
           const root = w && w.shadowRoot ? w.shadowRoot : document;
           return [...root.querySelectorAll('.post-feed-item')].map(el => {
-            const title = (el.innerText || '').split('\\n').map(s => s.trim()).find(Boolean) || '';
-            const rec = { title, views: null, likes: null, comments: null, shares: null, recommend: null };
+            const titleEl = el.querySelector('.post-title, [class*="title"], [class*="desc"]');
+            const title = (titleEl?.textContent || '').trim() || (el.innerText || '').split('\\n').map(s => s.trim()).find(Boolean) || '';
+            const statusText = [...el.querySelectorAll('[class*="status"], [class*="tag"], [class*="state"]')].map(n => (n.textContent || '').trim()).join(' ');
+            const rec = { title, statusText, views: null, likes: null, comments: null, shares: null, recommend: null };
             for (const item of el.querySelectorAll('.data-item')) {
               const cls = item.innerHTML || '';
               const num = (item.textContent || '').trim();
@@ -199,16 +213,18 @@ export const wechatChannelsCollector: PlatformMetricsCollector = {
           });
         })()`,
         );
-        const posts: CreatorPostItem[] = (raw ?? []).map((item) => ({
-          title: item.title,
-          url: null,
-          views: parseMetricNumber(item.views),
-          likes: parseMetricNumber(item.likes),
-          comments: parseMetricNumber(item.comments),
-          favorites: null,
-          shares: parseMetricNumber(item.shares),
-          extra: { recommend: parseMetricNumber(item.recommend) },
-        }));
+        const posts: CreatorPostItem[] = (raw ?? [])
+          .filter((item) => item.title && !/草稿|未发表|已删除|审核不通过|定时发表/u.test(item.statusText))
+          .map((item) => ({
+            title: item.title,
+            url: null,
+            views: parseMetricNumber(item.views),
+            likes: parseMetricNumber(item.likes),
+            comments: parseMetricNumber(item.comments),
+            favorites: null,
+            shares: parseMetricNumber(item.shares),
+            extra: { recommend: parseMetricNumber(item.recommend) },
+          }));
         return { status: "ok", posts };
       },
     );

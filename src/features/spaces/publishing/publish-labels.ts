@@ -1,7 +1,94 @@
 import type { PublishDispatchStatus } from "../../../shared/contracts/generated/spaces/PublishDispatchStatus";
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
+import type { PlatformMediaMode, XAccountTier, XPostFormat } from "./destinations/destination-spec";
 import type { PublishConstraintIssue } from "./destinations/validation";
 import type { RichArticleCalloutLabels } from "./formatting/themes";
+
+export const X_ACCOUNT_TIER_LABEL_KEYS: Record<XAccountTier, string> = {
+  standard: "spaces.publishing.composer.xTiers.standard",
+  premium: "spaces.publishing.composer.xTiers.premium",
+};
+
+export const X_POST_FORMAT_LABEL_KEYS: Record<XPostFormat, string> = {
+  single: "spaces.publishing.composer.xFormats.single",
+  thread: "spaces.publishing.composer.xFormats.thread",
+};
+
+/** True when the brand mark itself spells the platform name (e.g. X's 𝕏 glyph), avoiding "𝕏 X" stutter. */
+export function isSelfNamedPlatformMark(platformId: SocialPlatformId): boolean {
+  return platformId === "x";
+}
+
+const PUBLISH_MEDIA_LABEL_KEYS: Partial<Record<SocialPlatformId, string>> = {
+  wechat_official: "spaces.publishing.media.articleCover",
+  zhihu: "spaces.publishing.media.articleCover",
+  juejin: "spaces.publishing.media.articleCover",
+  csdn: "spaces.publishing.media.articleCover",
+  xiaohongshu: "spaces.publishing.media.noteImages",
+  instagram: "spaces.publishing.media.postMedia",
+};
+
+interface MediaStageCopyKeys {
+  readonly headerKey: string;
+  readonly emptyButtonKey: string;
+  readonly addMoreKey: string;
+  readonly replaceCoverKey: string;
+  readonly coverBadgeKey: string | null;
+}
+
+interface MediaStageCopyParams {
+  readonly platformId: SocialPlatformId;
+  readonly mediaMode: PlatformMediaMode;
+  readonly isVideoActive: boolean;
+  readonly maxVideoCovers: number;
+  readonly xPostFormat?: XPostFormat | undefined;
+}
+
+function resolveMediaHeaderKey(params: MediaStageCopyParams): string {
+  const { platformId, mediaMode, isVideoActive, maxVideoCovers, xPostFormat } = params;
+  if (platformId === "youtube") return "spaces.publishing.media.youtubeVideoAndThumbnail";
+  if (mediaMode === "video_required") return "spaces.publishing.media.videoAndCover";
+  if (isVideoActive) {
+    return maxVideoCovers > 0 ? "spaces.publishing.media.videoAndCover" : "spaces.publishing.media.videoOnly";
+  }
+  if (platformId === "x") {
+    return xPostFormat === "thread"
+      ? "spaces.publishing.media.firstTweetMedia"
+      : "spaces.publishing.media.attachments";
+  }
+  return PUBLISH_MEDIA_LABEL_KEYS[platformId] ?? "spaces.publishing.media.attachments";
+}
+
+function resolveCoverBadgeKey(params: MediaStageCopyParams): string | null {
+  const { platformId, mediaMode, isVideoActive, maxVideoCovers } = params;
+  if (isVideoActive) {
+    if (maxVideoCovers <= 0) return null;
+    return platformId === "youtube"
+      ? "spaces.publishing.media.thumbnail"
+      : "spaces.publishing.media.videoCover";
+  }
+  if (mediaMode === "images_only" || platformId === "xiaohongshu") {
+    return "spaces.publishing.media.cover";
+  }
+  return null;
+}
+
+export function resolveMediaStageCopy(params: MediaStageCopyParams): MediaStageCopyKeys {
+  const { platformId, mediaMode, isVideoActive } = params;
+  const isYoutube = platformId === "youtube";
+  const coverAction = isYoutube ? "spaces.publishing.media.addThumbnail" : "spaces.publishing.media.addCover";
+  const nonVideoEmpty =
+    mediaMode === "images_only" ? "spaces.publishing.media.addCover" : "spaces.publishing.media.addMedia";
+  return {
+    headerKey: resolveMediaHeaderKey(params),
+    emptyButtonKey: isVideoActive ? coverAction : nonVideoEmpty,
+    addMoreKey: isVideoActive ? coverAction : "spaces.publishing.media.addMedia",
+    replaceCoverKey: isYoutube
+      ? "spaces.publishing.media.replaceThumbnail"
+      : "spaces.publishing.media.replaceCover",
+    coverBadgeKey: resolveCoverBadgeKey(params),
+  };
+}
 
 export function buildPublishCalloutLabels(t: (key: string) => string): RichArticleCalloutLabels {
   return {

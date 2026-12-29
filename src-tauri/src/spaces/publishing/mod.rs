@@ -17,6 +17,7 @@ pub(crate) mod metrics_contracts;
 pub(crate) mod metrics_repository;
 pub(crate) mod metrics_series;
 pub(crate) mod metrics_sync;
+pub(crate) mod metrics_targets;
 pub(crate) mod node_summaries;
 pub(crate) mod platform;
 pub(crate) mod queued_job;

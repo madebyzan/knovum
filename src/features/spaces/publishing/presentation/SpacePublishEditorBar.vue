@@ -9,6 +9,7 @@ import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskT
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import type { PublishConstraintIssue } from "../destinations/validation";
+import type { PublishGenerationPhase } from "../draft-state";
 import { PUBLISH_CONSTRAINT_LABEL_KEYS } from "../publish-labels";
 import type { SourceInclusionState } from "../source-inclusion";
 import SpacePublishGenerationBar from "./SpacePublishGenerationBar.vue";
@@ -18,6 +19,7 @@ const props = defineProps<{
   sources: readonly SourceInclusionState[];
   issues: readonly PublishConstraintIssue[];
   generating: boolean;
+  generationPhase: PublishGenerationPhase;
   selectedCount: number;
   lastError: string | null;
 }>();
@@ -61,7 +63,7 @@ function triggerAiFix() {
 
 <template>
   <div
-    class="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-stroke-divider bg-surface-canvas px-6 select-none"
+    class="relative flex h-10 shrink-0 items-center justify-between gap-2 border-b border-stroke-divider bg-surface-canvas px-6 select-none"
   >
     <div class="flex min-w-0 items-center gap-1.5">
       <UiPopover
@@ -154,11 +156,46 @@ function triggerAiFix() {
       v-model:custom-instruction="customInstruction"
       v-model:ai-target="aiTarget"
       :generating="generating"
+      :generation-phase="generationPhase"
       :selected-count="selectedCount"
       :last-error="lastError"
       @generate-current="emit('generateCurrent')"
       @generate-all="emit('generateAll')"
       @cancel="emit('cancelGeneration')"
     />
+
+    <div
+      v-if="generating"
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-stroke-divider/60"
+    >
+      <div
+        class="publish-ai-beam h-full w-1/3 rounded-full bg-fg-primary/55"
+        :class="generationPhase === 'streaming' && 'is-streaming'"
+      />
+    </div>
   </div>
 </template>
+
+<style scoped>
+.publish-ai-beam {
+  animation: publish-ai-sweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.publish-ai-beam.is-streaming {
+  animation-duration: 0.95s;
+}
+@keyframes publish-ai-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(340%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .publish-ai-beam {
+    width: 100%;
+    animation: none;
+  }
+}
+</style>

@@ -4,8 +4,9 @@ import type { PublishSourceNode } from "../../../../shared/contracts/generated/s
 import { getPlatformSpec, SOCIAL_PLATFORM_CATALOG } from "../destinations/catalog";
 import { measurePlatformTextLength } from "../destinations/destination-spec";
 import { validatePlatformDraft } from "../destinations/validation";
+import { applyGeneratedTextToDraft } from "../draft-generation-apply";
 import { buildDispatchPayload } from "../draft-payload";
-import { applyGeneratedTextToDraft, createInitialPlatformDraft } from "../draft-state";
+import { createInitialPlatformDraft } from "../draft-state";
 import {
   applySlashCommand,
   detectSlashCommand,
@@ -193,8 +194,9 @@ describe("privacy defaults & constraint validation", () => {
     expect(codes).toContain("media-required");
   });
 
-  it("applies generated thread and tag output cleanly", () => {
+  it("applies generated thread and tag output cleanly when user selects thread format", () => {
     const draft = createInitialPlatformDraft("x", [createSourceInclusion(sampleSourceNode())]);
+    draft.xPostFormat = "thread";
     applyGeneratedTextToDraft(
       draft,
       "===TITLE===\nIgnored\n===BODY===\nSummary\n===THREAD===\nTweet one\n---TWEET---\nTweet two\n===TAGS===\nknovum",

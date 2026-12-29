@@ -45,7 +45,7 @@ OUTPUT FORMAT (follow these exact section delimiters with no extra markdown fenc
 ===BODY===
 <platform-native body obeying the platform's format and capability constraints>
 ===THREAD===
-<only for thread platforms like X: separate each tweet with a line containing exactly ---TWEET---; otherwise leave empty>
+<ONLY when HARD PLATFORM CONSTRAINTS explicitly requests ===THREAD===: separate each post with a line containing exactly ---TWEET---; otherwise leave empty. Never output Markdown --- dividers inside posts>
 ===TAGS===
 <comma-separated concise hashtags without leading # symbols>";
 

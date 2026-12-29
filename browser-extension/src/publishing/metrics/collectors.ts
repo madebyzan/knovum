@@ -11,7 +11,8 @@ import {
   xiaohongshuCollector,
 } from "./collectors-china-video";
 import { linkedinCollector, redditCollector } from "./collectors-community";
-import { instagramCollector, xCollector, youtubeCollector } from "./collectors-global";
+import { instagramCollector, youtubeCollector } from "./collectors-global";
+import { xCollector } from "./collectors-x";
 import type { PlatformMetricsCollector } from "./types";
 
 const COLLECTORS = new Map<string, PlatformMetricsCollector>(

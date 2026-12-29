@@ -52,7 +52,10 @@
       "concise": "Concise",
       "standard": "Standard",
       "deep": "Deep dive"
-    }
+    },
+    "thinking": "Thinking…",
+    "writing": "Writing…",
+    "thinkingHint": "Drafting platform-ready copy from your sources…"
   },
   "composer": {
     "titlePlaceholder": "Enter a clear, platform-appropriate title",
@@ -96,11 +99,18 @@
       "important": "Key Point",
       "warning": "Warning",
       "caution": "Caution"
+    },
+    "xTiers": {
+      "standard": "Standard · 280",
+      "premium": "Premium · 25,000"
+    },
+    "xFormats": {
+      "single": "Single",
+      "thread": "Thread"
     }
   },
   "thread": {
     "title": "Thread Posts",
-    "autoSplit": "Auto-split",
     "addPost": "Add post",
     "posts": "posts",
     "segmentPlaceholder": "Write this post..."
@@ -202,11 +212,9 @@
   },
   "media": {
     "addMedia": "Add photo / video",
-    "youtubeThumbnail": "Video thumbnail",
-    "coverAndImages": "Cover & images",
-    "noteImages": "Note images",
+    "noteImages": "Note photos / video",
     "firstTweetMedia": "First post media",
-    "attachments": "Post media",
+    "attachments": "Photo / video",
     "recommendedRatio": "Recommended {ratios}",
     "cover": "Cover",
     "videoAndCover": "Video & cover",
@@ -215,7 +223,13 @@
     "addVideo": "Add video",
     "addCover": "Add cover",
     "replaceCover": "Replace cover",
-    "replaceVideo": "Replace video"
+    "replaceVideo": "Replace video",
+    "articleCover": "Article cover",
+    "youtubeVideoAndThumbnail": "Video & thumbnail",
+    "addThumbnail": "Add thumbnail",
+    "replaceThumbnail": "Replace thumbnail",
+    "thumbnail": "Thumbnail",
+    "postMedia": "Post photos / video"
   },
   "browser": {
     "newTab": "New tab",

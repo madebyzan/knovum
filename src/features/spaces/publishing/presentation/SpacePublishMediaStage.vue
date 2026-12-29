@@ -4,21 +4,24 @@ import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { toDesktopAssetUrl } from "../../../../foundation/desktop/asset-url";
+import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { StagedPublishAsset } from "../../../../shared/contracts/generated/spaces/StagedPublishAsset";
-import type { PlatformMediaMode } from "../destinations/destination-spec";
+import type { PlatformMediaMode, XPostFormat } from "../destinations/destination-spec";
 import { isVideoAsset } from "../draft-state";
 import type { MediaPickKind } from "../media-staging";
+import { resolveMediaStageCopy } from "../publish-labels";
 import SpacePublishVideoPlayer from "./SpacePublishVideoPlayer.vue";
 import { useSortableDrag } from "./use-sortable-drag";
 
 const props = defineProps<{
+  platformId: SocialPlatformId;
+  xPostFormat?: XPostFormat | undefined;
   assets: readonly StagedPublishAsset[];
   pickingMedia: boolean;
   mediaMode: PlatformMediaMode;
   requiresMedia: boolean;
   maxVideoCovers: number;
   activeImageIndex?: number | undefined;
-  sectionLabel?: string;
   ratioHint?: string;
   maxImages?: number;
 }>();
@@ -37,31 +40,39 @@ const videoAsset = computed(() => props.assets.find(isVideoAsset) ?? null);
 const imageAssets = computed(() => props.assets.filter((a) => !isVideoAsset(a)));
 const isVideoActive = computed(() => Boolean(videoAsset.value) || props.mediaMode === "video_required");
 const showImageSlot = computed(() => !isVideoActive.value || props.maxVideoCovers > 0);
+const isArticleCoverMode = computed(() => props.mediaMode === "images_only");
 const effectiveImageLimit = computed(() =>
   isVideoActive.value ? props.maxVideoCovers : (props.maxImages ?? 0),
 );
-const effectiveHeaderLabel = computed(() => {
-  if (props.mediaMode === "video_required") return t("spaces.publishing.media.videoAndCover");
-  if (videoAsset.value) {
-    return props.maxVideoCovers > 0
-      ? t("spaces.publishing.media.videoAndCover")
-      : t("spaces.publishing.media.videoOnly");
-  }
-  return props.sectionLabel ?? "";
-});
-const emptyPickKind = computed<MediaPickKind>(() =>
-  props.mediaMode === "images_only" ? "image" : props.mediaMode === "video_required" ? "video" : "all",
+const copy = computed(() =>
+  resolveMediaStageCopy({
+    platformId: props.platformId,
+    mediaMode: props.mediaMode,
+    isVideoActive: isVideoActive.value,
+    maxVideoCovers: props.maxVideoCovers,
+    xPostFormat: props.xPostFormat,
+  }),
 );
-const tilePickKind = computed<MediaPickKind>(() =>
-  isVideoActive.value || props.mediaMode === "images_only" ? "image" : "all",
+const emptyPickKind = computed<MediaPickKind>(() =>
+  props.mediaMode === "images_only" ? "cover" : props.mediaMode === "video_required" ? "video" : "all",
+);
+const showImageCounter = computed(
+  () =>
+    !isVideoActive.value &&
+    effectiveImageLimit.value > 0 &&
+    imageAssets.value.length > 0 &&
+    (!isArticleCoverMode.value || imageAssets.value.length > effectiveImageLimit.value),
 );
 const canAddMoreImages = computed(
   () =>
     showImageSlot.value &&
+    !isArticleCoverMode.value &&
     (!effectiveImageLimit.value || imageAssets.value.length < effectiveImageLimit.value),
 );
 const canReplaceCover = computed(
-  () => isVideoActive.value && props.maxVideoCovers > 0 && imageAssets.value.length >= props.maxVideoCovers,
+  () =>
+    (isVideoActive.value && props.maxVideoCovers > 0 && imageAssets.value.length >= props.maxVideoCovers) ||
+    (isArticleCoverMode.value && imageAssets.value.length > 0),
 );
 const canAttachStandaloneVideo = computed(
   () => props.mediaMode !== "images_only" && props.mediaMode !== "video_required" && !videoAsset.value,
@@ -87,17 +98,17 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
 
 <template>
   <section class="space-y-2">
-    <div v-if="effectiveHeaderLabel || ratioHint" class="flex items-center justify-between gap-2">
+    <div class="flex items-center justify-between gap-2">
       <div class="flex min-w-0 items-center gap-2">
-        <span v-if="effectiveHeaderLabel" class="text-caption-sm font-medium text-fg-secondary">
-          {{ effectiveHeaderLabel }}
+        <span class="text-caption-sm font-medium text-fg-secondary">
+          {{ t(copy.headerKey) }}
         </span>
         <span v-if="ratioHint" class="truncate text-caption-sm text-fg-tertiary">
           {{ ratioHint }}
         </span>
       </div>
       <span
-        v-if="!isVideoActive && effectiveImageLimit > 0 && imageAssets.length > 0"
+        v-if="showImageCounter"
         class="shrink-0 text-caption-sm tabular-nums"
         :class="imageAssets.length > effectiveImageLimit ? 'font-medium text-fg-danger' : 'text-fg-tertiary'"
       >
@@ -138,10 +149,10 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
         type="button"
         :disabled="pickingMedia"
         :class="PICK_BTN_CLASS"
-        @click="emit('pickMedia', 'image')"
+        @click="emit('pickMedia', 'cover')"
       >
         <ImagePlus class="size-3.5" :stroke-width="1.55" />
-        <span>{{ t("spaces.publishing.media.addCover") }}</span>
+        <span>{{ t(copy.emptyButtonKey) }}</span>
       </button>
     </div>
 
@@ -185,12 +196,10 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
               />
             </button>
             <span
-              v-if="index === 0 && gridDrag.activeKey.value !== img.assetId"
+              v-if="index === 0 && copy.coverBadgeKey && gridDrag.activeKey.value !== img.assetId"
               class="pointer-events-none absolute bottom-0.5 left-0.5 rounded bg-surface-stage/78 px-1 py-px text-[9.5px] leading-tight font-medium text-fg-on-image"
             >
-              {{
-                isVideoActive ? t("spaces.publishing.media.videoCover") : t("spaces.publishing.media.cover")
-              }}
+              {{ t(copy.coverBadgeKey) }}
             </span>
             <button
               v-if="!gridDrag.activeKey.value"
@@ -210,13 +219,9 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
           type="button"
           :disabled="pickingMedia"
           class="grid size-16 shrink-0 place-items-center rounded-lg border border-dashed border-stroke-default text-fg-tertiary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40"
-          :title="
-            isVideoActive ? t('spaces.publishing.media.addCover') : t('spaces.publishing.media.addMedia')
-          "
-          :aria-label="
-            isVideoActive ? t('spaces.publishing.media.addCover') : t('spaces.publishing.media.addMedia')
-          "
-          @click="emit('pickMedia', tilePickKind)"
+          :title="t(copy.addMoreKey)"
+          :aria-label="t(copy.addMoreKey)"
+          @click="emit('pickMedia', isVideoActive ? 'cover' : 'all')"
         >
           <Plus class="size-4" :stroke-width="1.55" />
         </button>
@@ -226,10 +231,10 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
           type="button"
           :disabled="pickingMedia"
           :class="PICK_BTN_CLASS"
-          @click="emit('pickMedia', 'image')"
+          @click="emit('pickMedia', 'cover')"
         >
           <RefreshCw class="size-3" :stroke-width="1.65" />
-          <span>{{ t("spaces.publishing.media.replaceCover") }}</span>
+          <span>{{ t(copy.replaceCoverKey) }}</span>
         </button>
 
         <button
@@ -249,12 +254,10 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
           type="button"
           :disabled="pickingMedia"
           :class="PICK_BTN_CLASS"
-          @click="emit('pickMedia', isVideoActive ? 'image' : emptyPickKind)"
+          @click="emit('pickMedia', isVideoActive ? 'cover' : emptyPickKind)"
         >
           <ImagePlus class="size-3.5" :stroke-width="1.55" />
-          <span>{{
-            isVideoActive ? t("spaces.publishing.media.addCover") : t("spaces.publishing.media.addMedia")
-          }}</span>
+          <span>{{ t(copy.emptyButtonKey) }}</span>
         </button>
       </div>
     </template>
@@ -274,10 +277,10 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
           :class="usesContainFit(gridDrag.activeItem.value) ? 'object-contain' : 'object-cover'"
         />
         <span
-          v-if="gridDrag.hoverIndex.value === 0"
+          v-if="gridDrag.hoverIndex.value === 0 && copy.coverBadgeKey"
           class="absolute bottom-0.5 left-0.5 rounded bg-surface-stage/82 px-1 py-px text-[9.5px] leading-tight font-medium text-fg-on-image"
         >
-          {{ isVideoActive ? t("spaces.publishing.media.videoCover") : t("spaces.publishing.media.cover") }}
+          {{ t(copy.coverBadgeKey) }}
         </span>
       </div>
     </Teleport>
@@ -287,11 +290,5 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
 <style scoped>
 .media-tile-move {
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .media-tile-move {
-    transition: none;
-  }
 }
 </style>

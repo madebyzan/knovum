@@ -15,6 +15,7 @@ const props = defineProps<{
   maxTags: number;
   digest: string;
   tags: readonly string[];
+  disabled?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -90,6 +91,7 @@ watch([() => props.digest, showExtras], () => void nextTick(syncDigestHeight), {
         <textarea
           ref="digestTextareaRef"
           :value="digest"
+          :readonly="disabled"
           rows="1"
           class="w-full resize-none overflow-hidden bg-transparent text-caption leading-relaxed text-fg-primary placeholder:text-fg-tertiary focus:outline-none"
           :placeholder="t('spaces.publishing.composer.digestPlaceholder')"
@@ -99,6 +101,8 @@ watch([() => props.digest, showExtras], () => void nextTick(syncDigestHeight), {
 
       <SpacePublishTagInput
         v-if="maxTags > 0"
+        :class="disabled && 'pointer-events-none opacity-60'"
+        :inert="disabled"
         :platform-id="platformId"
         :tags="tags"
         :max-tags="maxTags"

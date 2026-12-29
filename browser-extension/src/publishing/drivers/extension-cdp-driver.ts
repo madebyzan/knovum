@@ -90,7 +90,14 @@ export interface ExtensionClipboardHooks {
   restoreHostClipboard: () => Promise<void>;
 }
 
-export function createExtensionCdpDriver(clipboard: ExtensionClipboardHooks): BrowserDriver {
+const NOOP_CLIPBOARD_HOOKS: ExtensionClipboardHooks = {
+  writeHostClipboard: async () => false,
+  restoreHostClipboard: async () => undefined,
+};
+
+export function createExtensionCdpDriver(
+  clipboard: ExtensionClipboardHooks = NOOP_CLIPBOARD_HOOKS,
+): BrowserDriver {
   const transport: CdpTransport = {
     isMac: isMacPlatform(),
     async send<T = unknown>(

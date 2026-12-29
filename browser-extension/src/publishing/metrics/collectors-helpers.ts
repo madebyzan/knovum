@@ -1,4 +1,11 @@
-import { type BrowserDriver, sleep } from "../drivers/driver-contract";
+import { type BrowserDriver, runSequential, sleep } from "../drivers/driver-contract";
+import { extractPlatformPostId, matchTargetsToPosts } from "./matching";
+import type {
+  CollectedRecordMetrics,
+  CreatorPostItem,
+  MetricsSyncTarget,
+  PlatformCollectResult,
+} from "./types";
 
 export async function withBackgroundTab<T>(
   driver: BrowserDriver,
@@ -53,4 +60,51 @@ export async function fetchJsonInCreatorTab<T>(
     );
     return { status: "ok", data };
   });
+}
+
+export type OwnPostsFetchResult =
+  | { readonly status: "ok"; readonly posts: readonly CreatorPostItem[] }
+  | { readonly status: "not_logged_in" };
+
+export type DirectTargetFetchResult =
+  | { readonly status: "ok"; readonly item: CollectedRecordMetrics | null }
+  | { readonly status: "not_logged_in" };
+
+export async function collectWithOwnDiscovery(params: {
+  platformId: string;
+  targets: readonly MetricsSyncTarget[];
+  fetchOwnPosts: () => Promise<OwnPostsFetchResult>;
+  fetchDirectTarget: (target: MetricsSyncTarget) => Promise<DirectTargetFetchResult>;
+  maxDirect?: number;
+}): Promise<PlatformCollectResult> {
+  const { platformId, targets, fetchOwnPosts, fetchDirectTarget, maxDirect = 12 } = params;
+  if (targets.length === 0) return { status: "ok", items: [] };
+
+  const items: CollectedRecordMetrics[] = [];
+  const matchedIds = new Set<string>();
+  let notLoggedIn = false;
+
+  if (targets.some((t) => !extractPlatformPostId(platformId, t.externalUrl))) {
+    const own = await fetchOwnPosts();
+    if (own.status === "not_logged_in") {
+      notLoggedIn = true;
+    } else {
+      for (const hit of matchTargetsToPosts(platformId, targets, own.posts)) {
+        matchedIds.add(hit.recordId);
+        items.push(hit);
+      }
+    }
+  }
+
+  const remaining = targets
+    .filter((t) => !matchedIds.has(t.recordId) && Boolean(extractPlatformPostId(platformId, t.externalUrl)))
+    .slice(0, maxDirect);
+  await runSequential(remaining, async (target) => {
+    const res = await fetchDirectTarget(target);
+    if (res.status === "not_logged_in") notLoggedIn = true;
+    else if (res.item) items.push(res.item);
+  });
+
+  if (notLoggedIn && items.length === 0) return { status: "not_logged_in" };
+  return { status: "ok", items };
 }

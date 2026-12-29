@@ -52,7 +52,10 @@
       "concise": "簡潔",
       "standard": "標準",
       "deep": "詳細"
-    }
+    },
+    "thinking": "思考中…",
+    "writing": "執筆中…",
+    "thinkingHint": "ソースをもとに投稿案を構成しています…"
   },
   "composer": {
     "titlePlaceholder": "プラットフォームに適したタイトルを入力",
@@ -96,11 +99,18 @@
       "important": "要点",
       "warning": "注意",
       "caution": "警告"
+    },
+    "xTiers": {
+      "standard": "通常 · 280",
+      "premium": "プレミアム · 25,000"
+    },
+    "xFormats": {
+      "single": "単投稿",
+      "thread": "スレッド"
     }
   },
   "thread": {
     "title": "スレッド投稿",
-    "autoSplit": "自動分割",
     "addPost": "投稿を追加",
     "posts": "件の投稿",
     "segmentPlaceholder": "この投稿の内容を入力..."
@@ -202,11 +212,9 @@
   },
   "media": {
     "addMedia": "写真 / 動画を追加",
-    "youtubeThumbnail": "動画サムネイル",
-    "coverAndImages": "カバーと画像",
-    "noteImages": "ノート画像",
+    "noteImages": "ノート画像 / 動画",
     "firstTweetMedia": "最初の投稿のメディア",
-    "attachments": "添付メディア",
+    "attachments": "画像 / 動画",
     "recommendedRatio": "推奨比率 {ratios}",
     "cover": "表紙",
     "videoAndCover": "動画とカバー",
@@ -215,7 +223,13 @@
     "addVideo": "動画を追加",
     "addCover": "カバーを設定",
     "replaceCover": "カバーを変更",
-    "replaceVideo": "動画を変更"
+    "replaceVideo": "動画を変更",
+    "articleCover": "記事カバー",
+    "youtubeVideoAndThumbnail": "動画とサムネイル",
+    "addThumbnail": "サムネイルを設定",
+    "replaceThumbnail": "サムネイルを変更",
+    "thumbnail": "サムネイル",
+    "postMedia": "投稿画像 / 動画"
   },
   "browser": {
     "newTab": "新しいタブ",

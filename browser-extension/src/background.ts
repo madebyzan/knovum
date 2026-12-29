@@ -68,10 +68,7 @@ async function dispatchJob(config: StoredGatewayConfig, job: AdapterJob): Promis
 }
 
 async function dispatchMetricsSyncJob(config: StoredGatewayConfig, job: QueuedMetricsSyncJob): Promise<void> {
-  const driver = createExtensionCdpDriver({
-    writeHostClipboard: async () => false,
-    restoreHostClipboard: async () => undefined,
-  });
+  const driver = createExtensionCdpDriver();
   await runMetricsSync({
     driver,
     job,
