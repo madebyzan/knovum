@@ -14,7 +14,6 @@ fn target(provider: &str, model: &str) -> ModelExecutionTarget {
         base_url: String::new(),
         temperature: 0.0,
         secret_key: String::new(),
-        privacy_tier: knovum_ai::contracts::PrivacyTier::Standard,
     }
 }
 

@@ -216,6 +216,7 @@
     "spaces:allow-start-publish-metrics-sync",
     "spaces:allow-delete-publish-record",
     "spaces:allow-export-publish-bundle",
+    "spaces:allow-host-publish-clipboard-payload",
     "spaces:allow-get-publish-companion-status",
     "spaces:allow-open-managed-chrome-login",
     "spaces:allow-open-embedded-publish-browser",

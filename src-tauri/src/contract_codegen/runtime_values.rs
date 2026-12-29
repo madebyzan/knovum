@@ -24,10 +24,6 @@ pub(super) fn export_runtime_values(output: &Path) -> Result<(), String> {
             schema_for!(knovum_ai::contracts::TextModelTrait),
         ),
         (
-            "privacyTiers",
-            schema_for!(knovum_ai::contracts::PrivacyTier),
-        ),
-        (
             "agentApprovalModes",
             schema_for!(knovum_external_agents::AgentApprovalMode),
         ),

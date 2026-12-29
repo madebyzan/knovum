@@ -1,17 +1,18 @@
 use tauri::AppHandle;
 
 use super::{
-    assets,
+    assets, clipboard_hosting,
     contracts::{PublishCompanionSnapshot, PublishRecord, PublishSourceNode, StagedPublishAsset},
     dispatch, dispatch_queue, embedded_browser, managed_chrome, media_prep,
     metrics_contracts::{NodePublishSummary, PublishMetricsSyncUpdate},
     metrics_sync, node_summaries, repository,
     requests::{
         CollectPublishSourcesRequest, CreatePublishDispatchRequest, ExportPublishBundleRequest,
-        FindInEmbeddedPublishBrowserRequest, ListNodePublishSummariesRequest,
-        ListPublishRecordsRequest, NavigateEmbeddedPublishBrowserRequest,
-        OpenEmbeddedPublishBrowserRequest, OpenManagedChromeLoginRequest,
-        PreparePublishCoverRequest, SetEmbeddedPublishBrowserZoomRequest, StagePublishAssetRequest,
+        FindInEmbeddedPublishBrowserRequest, HostPublishClipboardRequest,
+        HostedPublishClipboardResult, ListNodePublishSummariesRequest, ListPublishRecordsRequest,
+        NavigateEmbeddedPublishBrowserRequest, OpenEmbeddedPublishBrowserRequest,
+        OpenManagedChromeLoginRequest, PreparePublishCoverRequest,
+        SetEmbeddedPublishBrowserZoomRequest, StagePublishAssetRequest,
         StagePublishMediaFileRequest, StartPublishMetricsSyncRequest,
         SyncEmbeddedPublishBrowserRequest, UpdatePublishRecordStatusRequest,
     },
@@ -159,6 +160,14 @@ pub async fn export_publish_bundle(
     crate::foundation::blocking::run(move || assets::export_bundle(&app, request))
         .await
         .map_err(op_failed)
+}
+
+#[tauri::command]
+pub async fn host_publish_clipboard_payload(
+    app: AppHandle,
+    request: HostPublishClipboardRequest,
+) -> Result<HostedPublishClipboardResult, AppError> {
+    clipboard_hosting::host_clipboard_payload(&app, request).await
 }
 
 #[tauri::command]

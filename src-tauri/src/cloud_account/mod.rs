@@ -2,6 +2,7 @@ mod browser_auth;
 mod client;
 mod commands;
 pub(crate) mod contracts;
+mod media;
 
 #[cfg(test)]
 mod tests;
@@ -87,4 +88,24 @@ pub(crate) async fn read_device_id() -> Result<Option<String>, String> {
     Ok(crate::secrets::read_secret(DEVICE_ID_SECRET_KEY)
         .await?
         .filter(|value| !value.trim().is_empty()))
+}
+
+pub(crate) async fn has_session() -> bool {
+    read_session_token().await.ok().flatten().is_some()
+}
+
+pub(crate) async fn upload_temp_media(
+    bytes: Vec<u8>,
+    media_type: &str,
+) -> crate::foundation::app_error::AppResult<String> {
+    let token = read_session_token()
+        .await
+        .map_err(crate::foundation::app_error::AppError::internal)?
+        .ok_or_else(|| {
+            crate::foundation::app_error::AppError::new(
+                crate::foundation::app_error::AppErrorCode::NotConfigured,
+                "Sign in to Knovum Cloud or configure object storage to host media.",
+            )
+        })?;
+    media::upload_temp_media(&token, bytes, media_type).await
 }

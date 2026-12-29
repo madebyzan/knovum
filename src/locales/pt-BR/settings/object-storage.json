@@ -1,9 +1,9 @@
 {
   "title": "Armazenamento de objetos",
-  "description": "Conecte um bucket compatível com S3 para que os modelos em nuvem recebam imagens e vídeos por URL em vez de dados inline. Funciona com Tencent COS, Alibaba OSS e qualquer serviço compatível com S3.",
+  "description": "Opcional. Usa seu bucket S3 quando configurado; contas conectadas usam o Knovum Cloud por padrão.",
   "connection": {
     "title": "Conexão",
-    "description": "Localização e identidade do bucket. As credenciais são guardadas separadamente no banco de dados local de segredos.",
+    "description": "Compatível com S3, R2, COS e OSS",
     "endpoint": {
       "label": "Endpoint",
       "placeholder": "https://cos.ap-guangzhou.myqcloud.com",
@@ -25,7 +25,7 @@
   },
   "credentials": {
     "title": "Credenciais",
-    "description": "As credenciais são salvas automaticamente no banco de dados local de segredos.",
+    "description": "Salvo apenas localmente",
     "accessKeyId": "ID da chave de acesso",
     "secretAccessKey": "Chave de acesso secreta"
   },
@@ -36,7 +36,9 @@
     "loadFailed": "Não foi possível ler as configurações de armazenamento"
   },
   "status": {
-    "testing": "..."
+    "testing": "...",
+    "cloud": "Padrão · Knovum Cloud",
+    "custom": "Ativo · Bucket próprio"
   },
   "validation": {
     "endpointRequired": "Informe o endpoint do serviço.",

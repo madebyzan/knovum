@@ -22,8 +22,6 @@ export const aiProviderIdSchema = z
 export const aiModelKindSchema: z.ZodType<ModelKind> = z.enum(modelKinds);
 const aiTextModelTraitSchema: z.ZodType<TextModelTrait> = z.enum(textModelTraits);
 const INVALID_PROVIDER_URL = "Invalid AI provider URL";
-const IPV4_LOOPBACK_PATTERN =
-  /^127\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/u;
 
 function parseProviderHttpUrl(value: string): URL | undefined {
   const trimmed = value.trim();
@@ -38,15 +36,6 @@ function parseProviderHttpUrl(value: string): URL | undefined {
     return undefined;
   }
   return url;
-}
-
-export function isLoopbackEndpoint(baseUrl: string): boolean {
-  const url = parseProviderHttpUrl(baseUrl);
-  if (!url) return false;
-  const rawHost =
-    url.hostname.startsWith("[") && url.hostname.endsWith("]") ? url.hostname.slice(1, -1) : url.hostname;
-  const host = rawHost.toLowerCase();
-  return host === "localhost" || host === "::1" || IPV4_LOOPBACK_PATTERN.test(host);
 }
 
 export const aiConnectionBaseUrlSchema = z

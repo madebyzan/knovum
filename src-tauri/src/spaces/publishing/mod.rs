@@ -2,6 +2,7 @@ pub(crate) mod assets;
 mod cdp_runner;
 pub(crate) mod chrome_env;
 pub(crate) mod clipboard_bridge;
+mod clipboard_hosting;
 pub(crate) mod commands;
 pub(crate) mod contracts;
 pub(crate) mod dispatch;

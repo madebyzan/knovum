@@ -97,6 +97,7 @@ macro_rules! knovum_workspace_commands {
             crate::spaces::publishing::commands::start_publish_metrics_sync,
             crate::spaces::publishing::commands::delete_publish_record,
             crate::spaces::publishing::commands::export_publish_bundle,
+            crate::spaces::publishing::commands::host_publish_clipboard_payload,
             crate::spaces::publishing::commands::get_publish_companion_status,
             crate::spaces::publishing::commands::open_managed_chrome_login,
             crate::spaces::publishing::commands::open_embedded_publish_browser,

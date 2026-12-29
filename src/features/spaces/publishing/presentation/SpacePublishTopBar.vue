@@ -36,6 +36,7 @@ const props = defineProps<{
   dispatching: boolean;
   hasErrors: boolean;
   copied: boolean;
+  copying: boolean;
   scheduledAt: number | null;
 }>();
 
@@ -140,8 +141,9 @@ function pickChannel(next: PublishDeliveryChannel) {
         @apply-to-all="emit('applyScheduleToAll', $event)"
       />
 
-      <UiButton size="sm" variant="secondary" @click="emit('copy')">
-        <Check v-if="copied" class="size-3.5 text-fg-success" :stroke-width="2" />
+      <UiButton size="sm" variant="secondary" :disabled="copying" @click="emit('copy')">
+        <Loader2 v-if="copying" class="size-3.5 animate-spin" :stroke-width="2" />
+        <Check v-else-if="copied" class="size-3.5 text-fg-success" :stroke-width="2" />
         <Copy v-else class="size-3.5" :stroke-width="1.65" />
         <span>{{
           copied ? t("spaces.publishing.delivery.copied") : t("spaces.publishing.delivery.copyFormatted")

@@ -21,19 +21,29 @@ fn app() -> AppResult<&'static AppHandle> {
         .ok_or_else(|| AppError::internal("Object storage is not initialized"))
 }
 
-/// True when both the settings envelope and the credentials are present, so
-/// media delivery can promise an uploaded URL.
-pub async fn available() -> bool {
+async fn has_custom_storage() -> bool {
     let Ok(handle) = app() else {
         return false;
     };
     settings::load(handle).is_ok() && settings::read_credentials().await.is_ok()
 }
 
-/// Uploads media for a cloud model and returns the public URL to reference.
-/// Errors with `not_configured` when object storage is unavailable, so callers
-/// that cannot fall back to inline data can surface setup guidance.
+/// True when either user-configured object storage or a Knovum Cloud session
+/// is available to host temporary media for cloud models or publishing.
+pub async fn available() -> bool {
+    has_custom_storage().await || crate::cloud_account::has_session().await
+}
+
+/// Uploads media for a cloud model or publishing export and returns a public
+/// URL to reference. Prefers user-configured S3/R2 when set up, falling back
+/// to Knovum Cloud temporary R2 staging (24h auto-expiry) when signed in.
 pub async fn upload_media(bytes: Vec<u8>, media_type: &str) -> AppResult<String> {
+    if has_custom_storage().await {
+        return transfer::upload_media(bytes, media_type).await;
+    }
+    if crate::cloud_account::has_session().await {
+        return crate::cloud_account::upload_temp_media(bytes, media_type).await;
+    }
     transfer::upload_media(bytes, media_type).await
 }
 

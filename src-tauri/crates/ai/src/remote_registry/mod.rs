@@ -2,26 +2,23 @@
 //!
 //! Desktop ships zero hardcoded provider, model, or desktop agent catalog tables.
 //! 1. On startup, loads the last verified snapshot from `<app_cache_dir>/registry/snapshot.json` if present.
-//! 2. Syncs conditionally (`If-None-Match`) against `GET /v1/registry/snapshot`, verifies canonical
-//!    SHA-256 + optional Ed25519 signature, writes atomically to cache, and swaps all three stores.
+//! 2. Syncs conditionally (`If-None-Match`) against the R2 CDN (`assets.knovum.app/registry/snapshot.json`)
+//!    with automatic fallback to `GET /v1/registry/snapshot`, verifies canonical SHA-256 + optional
+//!    Ed25519 signature, writes atomically to cache, and swaps all three stores.
 
+mod fetch;
 mod verify;
 
 use std::{
     path::{Path, PathBuf},
     sync::{LazyLock, RwLock},
-    time::Duration,
 };
 
 use serde::Serialize;
 
 use crate::{models::spec::catalog, registry, AiRuntime};
 
-const REGISTRY_PATH: &str = "/v1/registry/snapshot";
-const REGISTRY_URL_ENV: &str = "KNOVUM_REGISTRY_URL";
-const REGISTRY_PUBLIC_KEY_ENV: &str = "KNOVUM_REGISTRY_PUBLIC_KEY";
 const SNAPSHOT_CACHE_RELATIVE_PATH: &str = "registry/snapshot.json";
-const SYNC_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_SNAPSHOT_BYTES: usize = 4 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, ts_rs::TS)]
@@ -72,8 +69,8 @@ pub fn load_cached(app: &AiRuntime) -> Option<RemoteRegistrySyncOutcome> {
         );
         return None;
     }
-    let public_key = configured_public_key();
-    match verify::parse_and_verify(&bytes, public_key.as_deref()) {
+    let public_key = knovum_foundation::cloud::registry_public_key();
+    match verify::parse_and_verify(&bytes, public_key) {
         Ok(snapshot) => Some(apply_snapshot(snapshot, RemoteRegistrySyncStatus::Updated)),
         Err(error) => {
             log::warn!("Ignoring invalid cached registry snapshot: {error}");
@@ -82,24 +79,15 @@ pub fn load_cached(app: &AiRuntime) -> Option<RemoteRegistrySyncOutcome> {
     }
 }
 
-/// Fetches the latest signed registry snapshot from Knovum Cloud using ETag conditional requests,
-/// verifies it fail-closed, caches it atomically, and swaps all three catalog stores.
+/// Fetches the latest signed registry snapshot from Knovum Cloud (R2 CDN primary with API fallback)
+/// using ETag conditional requests, verifies it fail-closed, caches it atomically, and swaps all
+/// three catalog stores.
 pub async fn sync(app: &AiRuntime) -> RemoteRegistrySyncOutcome {
     let _sync_guard = SYNC_LOCK.lock().await;
-    let Some(url) = configured_registry_url() else {
+    let urls = fetch::configured_registry_urls();
+    if urls.is_empty() {
         return current_outcome(RemoteRegistrySyncStatus::Disabled, None);
-    };
-    let parsed_url = match parse_allowed_registry_url(&url) {
-        Ok(parsed) => parsed,
-        Err(error) => {
-            log::warn!("Remote registry sync skipped: {error}");
-            return current_outcome(RemoteRegistrySyncStatus::Failed, Some(error));
-        }
-    };
-    let client = match build_client(&parsed_url) {
-        Ok(client) => client,
-        Err(error) => return current_outcome(RemoteRegistrySyncStatus::Failed, Some(error)),
-    };
+    }
 
     let (current_version, current_sha) = {
         let state = ACTIVE_STATE
@@ -107,53 +95,26 @@ pub async fn sync(app: &AiRuntime) -> RemoteRegistrySyncOutcome {
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         (state.version, state.sha256.clone())
     };
-    let mut request = client.get(parsed_url).timeout(SYNC_TIMEOUT);
-    if let Some(sha) = current_sha.as_deref() {
-        let etag = if current_version > 0 {
+    let etag = current_sha.as_deref().map(|sha| {
+        if current_version > 0 {
             format!("\"v{current_version}-{sha}\"")
         } else {
             format!("\"{sha}\"")
-        };
-        request = request.header(reqwest::header::IF_NONE_MATCH, etag);
-    }
+        }
+    });
 
-    let mut response = match request.send().await {
-        Ok(response) => response,
-        Err(error) => {
-            let detail = error.without_url().to_string();
-            log::debug!("Remote registry sync unreachable: {detail}");
+    let bytes = match fetch::fetch_registry_bytes(&urls, etag.as_deref(), MAX_SNAPSHOT_BYTES).await
+    {
+        Ok(Some(bytes)) => bytes,
+        Ok(None) => return current_outcome(RemoteRegistrySyncStatus::UpToDate, None),
+        Err(detail) => {
+            log::debug!("Remote registry sync failed: {detail}");
             return current_outcome(RemoteRegistrySyncStatus::Failed, Some(detail));
         }
     };
 
-    if response.status() == reqwest::StatusCode::NOT_MODIFIED {
-        return current_outcome(RemoteRegistrySyncStatus::UpToDate, None);
-    }
-    if !response.status().is_success() {
-        let error = format!(
-            "registry server returned HTTP {}",
-            response.status().as_u16()
-        );
-        log::warn!("Remote registry sync failed: {error}");
-        return current_outcome(RemoteRegistrySyncStatus::Failed, Some(error));
-    }
-    if response
-        .content_length()
-        .is_some_and(|len| len > MAX_SNAPSHOT_BYTES as u64)
-    {
-        return current_outcome(
-            RemoteRegistrySyncStatus::Failed,
-            Some("registry snapshot exceeds size limit".to_owned()),
-        );
-    }
-
-    let bytes = match read_bounded_bytes(&mut response, MAX_SNAPSHOT_BYTES).await {
-        Ok(bytes) => bytes,
-        Err(detail) => return current_outcome(RemoteRegistrySyncStatus::Failed, Some(detail)),
-    };
-
-    let public_key = configured_public_key();
-    let snapshot = match verify::parse_and_verify(&bytes, public_key.as_deref()) {
+    let public_key = knovum_foundation::cloud::registry_public_key();
+    let snapshot = match verify::parse_and_verify(&bytes, public_key) {
         Ok(snapshot) => snapshot,
         Err(error) => {
             log::warn!("Rejected remote registry snapshot: {error}");
@@ -245,71 +206,6 @@ fn current_outcome(
         agent_count: state.agent_count,
         error,
     }
-}
-
-fn configured_registry_url() -> Option<String> {
-    if let Ok(value) = std::env::var(REGISTRY_URL_ENV) {
-        let trimmed = value.trim();
-        return (!trimmed.is_empty()).then(|| trimmed.to_owned());
-    }
-    Some(knovum_foundation::cloud::api_endpoint(REGISTRY_PATH))
-}
-
-fn configured_public_key() -> Option<String> {
-    std::env::var(REGISTRY_PUBLIC_KEY_ENV)
-        .ok()
-        .or_else(|| option_env!("KNOVUM_REGISTRY_PUBLIC_KEY").map(str::to_owned))
-        .map(|value| value.trim().to_owned())
-        .filter(|value| !value.is_empty())
-}
-
-fn parse_allowed_registry_url(raw: &str) -> Result<reqwest::Url, String> {
-    let parsed =
-        reqwest::Url::parse(raw).map_err(|error| format!("invalid registry URL: {error}"))?;
-    match parsed.scheme() {
-        "https" => Ok(parsed),
-        "http" if crate::transport::is_loopback_url(&parsed) => Ok(parsed),
-        _ => Err(
-            "remote registry URL must use https:// (or localhost http:// for development)"
-                .to_owned(),
-        ),
-    }
-}
-
-fn build_client(url: &reqwest::Url) -> Result<reqwest::Client, String> {
-    let builder = if crate::transport::is_loopback_url(url) {
-        reqwest::Client::builder()
-            .no_proxy()
-            .redirect(reqwest::redirect::Policy::none())
-    } else {
-        knovum_outbound_http::client::client_builder()
-    };
-    builder
-        .timeout(SYNC_TIMEOUT)
-        .build()
-        .map_err(|error| error.to_string())
-}
-
-async fn read_bounded_bytes(
-    response: &mut reqwest::Response,
-    max_bytes: usize,
-) -> Result<Vec<u8>, String> {
-    let initial_cap = response
-        .content_length()
-        .and_then(|len| usize::try_from(len).ok())
-        .map_or(0, |len| len.min(max_bytes));
-    let mut buffer = Vec::with_capacity(initial_cap);
-    while let Some(chunk) = response
-        .chunk()
-        .await
-        .map_err(|error| error.without_url().to_string())?
-    {
-        if buffer.len().saturating_add(chunk.len()) > max_bytes {
-            return Err("registry snapshot exceeds size limit".to_owned());
-        }
-        buffer.extend_from_slice(&chunk);
-    }
-    Ok(buffer)
 }
 
 fn cache_path(app: &AiRuntime) -> Result<PathBuf, String> {

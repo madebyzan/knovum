@@ -7,7 +7,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::{
     contracts::{
-        GeneratedVideo, MediaForm, VideoGenerationCapability, VideoGenerationInput,
+        GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
         VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
         VideoTaskInput,
     },
@@ -22,10 +22,6 @@ use super::{
 pub struct XaiVideoAdapter;
 
 impl VideoGenerationCapability for XaiVideoAdapter {
-    fn reference_forms(&self) -> &'static [MediaForm] {
-        &[MediaForm::InlineBase64, MediaForm::PublicUrl]
-    }
-
     fn result_download_headers(
         &self,
         ctx: &SecurityContext,

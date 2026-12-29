@@ -15,6 +15,8 @@ import type { CreatePublishDispatchRequest } from "../../../shared/contracts/gen
 import type { EmbeddedPublishBrowserUpdate } from "../../../shared/contracts/generated/spaces/EmbeddedPublishBrowserUpdate";
 import type { ExportPublishBundleRequest } from "../../../shared/contracts/generated/spaces/ExportPublishBundleRequest";
 import type { FindInEmbeddedPublishBrowserRequest } from "../../../shared/contracts/generated/spaces/FindInEmbeddedPublishBrowserRequest";
+import type { HostedPublishClipboardResult } from "../../../shared/contracts/generated/spaces/HostedPublishClipboardResult";
+import type { HostPublishClipboardRequest } from "../../../shared/contracts/generated/spaces/HostPublishClipboardRequest";
 import type { ListNodePublishSummariesRequest } from "../../../shared/contracts/generated/spaces/ListNodePublishSummariesRequest";
 import type { ListPublishRecordsRequest } from "../../../shared/contracts/generated/spaces/ListPublishRecordsRequest";
 import type { NavigateEmbeddedPublishBrowserRequest } from "../../../shared/contracts/generated/spaces/NavigateEmbeddedPublishBrowserRequest";
@@ -82,6 +84,14 @@ export function deletePublishRecord(spaceId: string, recordId: string): Promise<
 
 export function exportPublishBundle(request: ExportPublishBundleRequest): Promise<string> {
   return invokeCommand<string>("plugin:spaces|export_publish_bundle", { request });
+}
+
+export function hostPublishClipboardPayload(
+  request: HostPublishClipboardRequest,
+): Promise<HostedPublishClipboardResult> {
+  return invokeCommand<HostedPublishClipboardResult>("plugin:spaces|host_publish_clipboard_payload", {
+    request,
+  });
 }
 
 export function getPublishCompanionStatus(): Promise<PublishCompanionSnapshot> {

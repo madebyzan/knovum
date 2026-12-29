@@ -262,28 +262,6 @@ impl RoutingPurpose {
     }
 }
 
-/// Transport privacy tier enforced at request dispatch.
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    Default,
-    PartialEq,
-    Eq,
-    Hash,
-    Serialize,
-    Deserialize,
-    ts_rs::TS,
-    schemars::JsonSchema,
-)]
-#[ts(export_to = "ai/")]
-#[serde(rename_all = "snake_case")]
-pub enum PrivacyTier {
-    #[default]
-    Standard,
-    LocalOnly,
-}
-
 /// The five canonical text wire protocols supported across Rust and Python `agent_runtime`.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, ts_rs::TS,

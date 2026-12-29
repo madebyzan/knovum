@@ -4,7 +4,9 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { useCloudAccountStore } from "../../../foundation/cloud-account/cloud-account-store";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import UiBadge from "../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiInput from "../../../shared/ui/UiInput.vue";
 import UiSettingsHeaderActions from "../../../shared/ui/UiSettingsHeaderActions.vue";
@@ -20,6 +22,13 @@ import { useObjectStorageEditing } from "./use-object-storage-editing";
 
 const { t } = useI18n();
 const form = useObjectStorageEditing();
+const cloudAccount = useCloudAccountStore();
+
+const activeHostStatusKey = computed(() => {
+  if (form.canTest.value) return "settings.objectStorage.status.custom";
+  if (cloudAccount.signedIn) return "settings.objectStorage.status.cloud";
+  return null;
+});
 
 const fieldMessages = computed(() => {
   const messages: Record<string, string> = {};
@@ -72,6 +81,9 @@ async function test() {
 <template>
   <div class="space-y-6" data-testid="object-storage-settings-pane">
     <UiSettingsHeaderActions>
+      <UiBadge v-if="activeHostStatusKey" variant="neutral">
+        {{ t(activeHostStatusKey) }}
+      </UiBadge>
       <UiButton
         size="sm"
         variant="secondary"

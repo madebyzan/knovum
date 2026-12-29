@@ -9,6 +9,11 @@ const saveObjectStorageSettings = vi.hoisted(() =>
 const loadObjectStorageSettings = vi.hoisted(() => vi.fn<() => Promise<ObjectStorageSettings | null>>());
 const testObjectStorageConnection = vi.hoisted(() => vi.fn<() => Promise<void>>());
 const isSecretConfigured = vi.hoisted(() => vi.fn<(key: string) => Promise<boolean>>());
+const cloudAccountState = vi.hoisted(() => ({ signedIn: false }));
+
+vi.mock("../../../../foundation/cloud-account/cloud-account-store", () => ({
+  useCloudAccountStore: () => cloudAccountState,
+}));
 
 vi.mock("../store/object-storage-settings", () => ({
   OBJECT_STORAGE_ACCESS_KEY_ID: "storage.ak",
@@ -47,6 +52,7 @@ describe("ObjectStorageSettingsPane", () => {
     saveObjectStorageSettings.mockResolvedValue(undefined);
     testObjectStorageConnection.mockResolvedValue(undefined);
     isSecretConfigured.mockResolvedValue(false);
+    cloudAccountState.signedIn = false;
   });
 
   afterEach(() => {
@@ -130,5 +136,21 @@ describe("ObjectStorageSettingsPane", () => {
     await inputs[2]!.setValue("my-bucket");
 
     expect((headerActions.querySelector("button") as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("shows Knovum Cloud status when signed in without a custom bucket and custom status once configured", async () => {
+    cloudAccountState.signedIn = true;
+    isSecretConfigured.mockResolvedValue(true);
+    const wrapper = mount(ObjectStorageSettingsPane);
+    await flushPromises();
+
+    expect(headerActions.textContent).toContain("settings.objectStorage.status.cloud");
+
+    const inputs = wrapper.findAll("input");
+    await inputs[0]!.setValue("https://cos.ap-guangzhou.myqcloud.com");
+    await inputs[1]!.setValue("ap-guangzhou");
+    await inputs[2]!.setValue("my-bucket");
+
+    expect(headerActions.textContent).toContain("settings.objectStorage.status.custom");
   });
 });

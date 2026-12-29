@@ -225,8 +225,10 @@ fn builtin_agent_approval_mode_governs_tool_auto_approval() {
 }
 
 #[tokio::test]
-async fn space_ai_policy_persists_and_blocks_external_agents_under_local_only() {
-    use knovum_ai::contracts::PrivacyTier;
+async fn space_ai_policy_persists_purpose_targets() {
+    use knovum_ai::contracts::{RoutingPurpose, TaskTarget};
+    use std::collections::BTreeMap;
+
     let pool = fixture::database().await;
     let space_id: String = sqlx::query_scalar("SELECT id FROM spaces LIMIT 1")
         .fetch_one(&pool)
@@ -236,25 +238,30 @@ async fn space_ai_policy_persists_and_blocks_external_agents_under_local_only() 
     let default_policy = crate::spaces::ai_policy::load(&pool, &space_id)
         .await
         .unwrap();
-    assert_eq!(default_policy.privacy_tier, PrivacyTier::Standard);
-    crate::spaces::ai_policy::ensure_external_agent_allowed(&pool, &space_id)
-        .await
-        .unwrap();
+    assert!(default_policy.purpose_targets.is_empty());
+
+    let mut purpose_targets = BTreeMap::new();
+    purpose_targets.insert(
+        RoutingPurpose::Agent,
+        TaskTarget::Model {
+            connection_id: "openai".into(),
+            model_id: "gpt-5".into(),
+        },
+    );
 
     let saved = crate::spaces::ai_policy::save(
         &pool,
         crate::spaces::ai_policy::SpaceAiPolicy {
             space_id: space_id.clone(),
-            privacy_tier: PrivacyTier::LocalOnly,
-            purpose_targets: Default::default(),
+            purpose_targets: purpose_targets.clone(),
         },
     )
     .await
     .unwrap();
-    assert_eq!(saved.privacy_tier, PrivacyTier::LocalOnly);
+    assert_eq!(saved.purpose_targets, purpose_targets);
 
-    let err = crate::spaces::ai_policy::ensure_external_agent_allowed(&pool, &space_id)
+    let reloaded = crate::spaces::ai_policy::load(&pool, &space_id)
         .await
-        .unwrap_err();
-    assert!(err.message.contains("Local-only"));
+        .unwrap();
+    assert_eq!(reloaded.purpose_targets, purpose_targets);
 }

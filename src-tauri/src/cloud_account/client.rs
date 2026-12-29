@@ -102,7 +102,7 @@ pub(super) fn validate_device_id(device_id: &str) -> AppResult<&str> {
     Ok(trimmed)
 }
 
-async fn read_bounded_bytes(mut response: reqwest::Response) -> AppResult<Vec<u8>> {
+pub(super) async fn read_bounded_bytes(mut response: reqwest::Response) -> AppResult<Vec<u8>> {
     if response
         .content_length()
         .is_some_and(|len| len > MAX_RESPONSE_BYTES as u64)
@@ -129,7 +129,7 @@ async fn read_bounded_bytes(mut response: reqwest::Response) -> AppResult<Vec<u8
     Ok(body)
 }
 
-fn map_http_error(status: u16, body: &[u8]) -> AppError {
+pub(super) fn map_http_error(status: u16, body: &[u8]) -> AppError {
     let code = match status {
         401 => AppErrorCode::Forbidden,
         400 | 422 => AppErrorCode::InvalidRequest,

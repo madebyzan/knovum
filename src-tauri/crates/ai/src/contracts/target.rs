@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::contracts::{
-    model_supports, ExecutionCapability, ModelKind, PrivacyTier, ProviderId, TextModelTrait,
+    model_supports, ExecutionCapability, ModelKind, ProviderId, TextModelTrait,
 };
 use knovum_foundation::app_error::AppResult;
 
@@ -25,7 +25,7 @@ pub enum ModelTargetSelection {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "camelCase")]
 pub struct ModelExecutionTarget {
     pub provider: String,
     pub model: String,
@@ -36,8 +36,6 @@ pub struct ModelExecutionTarget {
     pub kind: ModelKind,
     #[serde(default)]
     pub traits: Vec<TextModelTrait>,
-    #[serde(default)]
-    pub privacy_tier: PrivacyTier,
 }
 
 impl ModelExecutionTarget {
@@ -59,5 +57,12 @@ impl ModelExecutionTarget {
 
     pub fn supports(&self, capability: ExecutionCapability) -> bool {
         model_supports(self.kind, &self.traits, capability)
+    }
+
+    /// Cloud targets can fetch staged media via public URLs; local loopback
+    /// models (Ollama, LM Studio) keep images inline so offline runs never
+    /// upload local pixels externally.
+    pub fn allows_public_media_upload(&self) -> bool {
+        !crate::transport::is_loopback_endpoint(&self.base_url)
     }
 }

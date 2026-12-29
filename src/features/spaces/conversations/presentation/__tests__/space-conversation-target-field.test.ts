@@ -82,7 +82,7 @@ describe("SpaceConversationTargetField", () => {
     });
     mocks.invoke.mockImplementation(async (cmd, args) => {
       if (cmd === "plugin:spaces|save_space_ai_policy") return args?.policy;
-      return { spaceId: args?.spaceId, privacyTier: "standard", purposeTargets: {} };
+      return { spaceId: args?.spaceId, purposeTargets: {} };
     });
   });
 

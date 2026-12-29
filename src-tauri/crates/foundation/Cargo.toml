@@ -29,6 +29,9 @@ windows = { workspace = true, features = [
   "Win32_System_Threading",
 ] }
 
+[build-dependencies]
+dotenvy = { workspace = true }
+
 [dev-dependencies]
 uuid = { workspace = true }
 

@@ -2,7 +2,6 @@ use crate::AiRuntime;
 
 mod available_models;
 pub mod contracts;
-pub mod routing;
 mod validation;
 pub use available_models::list_available_models;
 
@@ -12,7 +11,7 @@ use contracts::Envelope;
 use crate::{
     contracts::{
         model_supports, ExecutionCapability, ModelExecutionTarget, ModelTargetSelection,
-        PrivacyTier, TaskExecutionTarget, TaskTargetSelection,
+        TaskExecutionTarget, TaskTargetSelection,
     },
     registry,
 };
@@ -54,16 +53,6 @@ pub fn resolve_builtin_agent(
     selection: ModelTargetSelection,
     capability: ExecutionCapability,
 ) -> AppResult<ModelExecutionTarget> {
-    resolve_builtin_agent_with_privacy(app, selection, capability, PrivacyTier::Standard)
-}
-
-/// Resolves a Built-in Agent model target while enforcing the Space's `PrivacyTier`.
-pub fn resolve_builtin_agent_with_privacy(
-    app: &AiRuntime,
-    selection: ModelTargetSelection,
-    capability: ExecutionCapability,
-    privacy_tier: PrivacyTier,
-) -> AppResult<ModelExecutionTarget> {
     let ModelTargetSelection::Model {
         connection_id,
         model_id,
@@ -75,15 +64,7 @@ pub fn resolve_builtin_agent_with_privacy(
         ));
     }
     let settings = load(app)?;
-    let mut target = resolve_model(settings, &connection_id, &model_id, temperature, capability)?;
-    target.privacy_tier = privacy_tier;
-    if privacy_tier == PrivacyTier::LocalOnly
-        && !crate::transport::is_loopback_endpoint(&target.base_url)
-    {
-        return Err(AppError::invalid(
-            "Local-only privacy tier forbids non-loopback AI endpoints",
-        ));
-    }
+    let target = resolve_model(settings, &connection_id, &model_id, temperature, capability)?;
     if !target.supports(ExecutionCapability::ToolCalling) {
         return Err(AppError::invalid(
             "Model must support tool calling to run the Built-in Agent",
@@ -124,17 +105,7 @@ pub fn resolve_task(
     selection: TaskTargetSelection,
     capability: ExecutionCapability,
 ) -> AppResult<TaskExecutionTarget> {
-    resolve_task_with_privacy(app, selection, capability, PrivacyTier::Standard)
-}
-
-pub fn resolve_task_with_privacy(
-    app: &AiRuntime,
-    selection: TaskTargetSelection,
-    capability: ExecutionCapability,
-    privacy_tier: PrivacyTier,
-) -> AppResult<TaskExecutionTarget> {
-    let settings = load(app)?;
-    routing::resolve_policy_target(&settings, selection, capability, privacy_tier)
+    resolve_task_settings(load(app)?, selection, capability)
 }
 
 pub async fn ready_task(
@@ -142,16 +113,7 @@ pub async fn ready_task(
     selection: TaskTargetSelection,
     capability: ExecutionCapability,
 ) -> AppResult<TaskExecutionTarget> {
-    ready_task_with_privacy(app, selection, capability, PrivacyTier::Standard).await
-}
-
-pub async fn ready_task_with_privacy(
-    app: &AiRuntime,
-    selection: TaskTargetSelection,
-    capability: ExecutionCapability,
-    privacy_tier: PrivacyTier,
-) -> AppResult<TaskExecutionTarget> {
-    let target = resolve_task_with_privacy(app, selection, capability, privacy_tier)?;
+    let target = resolve_task(app, selection, capability)?;
     if let TaskExecutionTarget::Model(model) = &target {
         crate::transport::SecurityContext::from_target(model).await?;
     }
@@ -319,7 +281,6 @@ fn resolve_model(
         base_url: connection.base_url,
         temperature,
         secret_key: format!("integrations.ai.connections.{connection_id}.api-key"),
-        privacy_tier: PrivacyTier::Standard,
     })
 }
 

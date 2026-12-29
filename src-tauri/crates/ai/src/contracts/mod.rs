@@ -36,8 +36,8 @@ pub use model_turn::{
     ModelToolChoice, ModelToolDefinition, ModelTurnCapability, ModelTurnRequest, ModelTurnResponse,
 };
 pub use provider::{
-    model_capabilities, model_supports, ExecutionCapability, ModelKind, PrivacyTier, ProviderId,
-    RoutingPurpose, TextModelProtocol, TextModelTrait,
+    model_capabilities, model_supports, ExecutionCapability, ModelKind, ProviderId, RoutingPurpose,
+    TextModelProtocol, TextModelTrait,
 };
 pub use reference::{ImageReference, MediaForm, MediaReference};
 pub use security::SecurityContext;

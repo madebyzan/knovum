@@ -92,7 +92,7 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
           BUNDLES: ${{ matrix.bundles }}
-          KNOVUM_UPDATER_ENDPOINT: https://github.com/${{ github.repository }}/releases/latest/download/latest.json
+          KNOVUM_UPDATER_ENDPOINT: ${{ vars.KNOVUM_UPDATER_ENDPOINT || format('https://github.com/{0}/releases/latest/download/latest.json', github.repository) }}
           KNOVUM_ANALYTICS_ENDPOINT: ${{ vars.KNOVUM_ANALYTICS_ENDPOINT }}
           KNOVUM_UPDATER_PUBKEY: ${{ vars.KNOVUM_UPDATER_PUBKEY }}
           KNOVUM_REGISTRY_PUBLIC_KEY: ${{ vars.KNOVUM_REGISTRY_PUBLIC_KEY }}
@@ -172,13 +172,35 @@ jobs:
         env:
           REPOSITORY: ${{ github.repository }}
           TAG_NAME: ${{ github.ref_name }}
+          DOWNLOAD_BASE_URL: ${{ vars.KNOVUM_RELEASES_BASE_URL }}
         run: |
-          node scripts/release/release-manifest.mjs \
-            --input "$RUNNER_TEMP/release-artifacts" \
-            --output "$RUNNER_TEMP/release-staged" \
-            --repository "$REPOSITORY" \
-            --tag "$TAG_NAME" \
+          args=(
+            --input "$RUNNER_TEMP/release-artifacts"
+            --output "$RUNNER_TEMP/release-staged"
+            --repository "$REPOSITORY"
+            --tag "$TAG_NAME"
             --updater-notes-file "$RUNNER_TEMP/updater-notes.md"
+          )
+          if [ -n "$DOWNLOAD_BASE_URL" ]; then
+            args+=(--download-base-url "$DOWNLOAD_BASE_URL")
+          fi
+          node scripts/release/release-manifest.mjs "${args[@]}"
+      - name: Mirror versioned binaries to Cloudflare R2
+        if: ${{ secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && vars.R2_ENDPOINT_URL != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT_URL: ${{ vars.R2_ENDPOINT_URL }}
+          R2_BUCKET: ${{ vars.R2_RELEASES_BUCKET || 'knovum-releases' }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          aws s3 cp "$RUNNER_TEMP/release-staged/" "s3://${R2_BUCKET}/${TAG_NAME}/" \
+            --endpoint-url "$R2_ENDPOINT_URL" \
+            --recursive \
+            --exclude "latest.json" \
+            --exclude "SHA256SUMS.txt" \
+            --cache-control "public, max-age=31536000, immutable"
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -225,3 +247,25 @@ jobs:
           gh release upload "$TAG_NAME" --clobber \
             "$RUNNER_TEMP/sync/latest.json" \
             "$RUNNER_TEMP/sync/SHA256SUMS.txt"
+      - name: Publish latest.json and checksums to Cloudflare R2
+        if: ${{ secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && vars.R2_ENDPOINT_URL != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT_URL: ${{ vars.R2_ENDPOINT_URL }}
+          R2_BUCKET: ${{ vars.R2_RELEASES_BUCKET || 'knovum-releases' }}
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: |
+          aws s3 cp "$RUNNER_TEMP/sync/latest.json" "s3://${R2_BUCKET}/latest.json" \
+            --endpoint-url "$R2_ENDPOINT_URL" \
+            --content-type "application/json" \
+            --cache-control "public, max-age=300"
+          aws s3 cp "$RUNNER_TEMP/sync/latest.json" "s3://${R2_BUCKET}/${TAG_NAME}/latest.json" \
+            --endpoint-url "$R2_ENDPOINT_URL" \
+            --content-type "application/json" \
+            --cache-control "public, max-age=300"
+          aws s3 cp "$RUNNER_TEMP/sync/SHA256SUMS.txt" "s3://${R2_BUCKET}/${TAG_NAME}/SHA256SUMS.txt" \
+            --endpoint-url "$R2_ENDPOINT_URL" \
+            --content-type "text/plain; charset=utf-8" \
+            --cache-control "public, max-age=300"

@@ -83,14 +83,11 @@ pub(super) async fn translate_for_action(
     cancellation: &CancellationToken,
 ) -> Result<TranslatedDocumentOutput, AppError> {
     let pool = db::pool(&app).await?;
-    let execution_target = crate::spaces::ai_policy::resolve_task(
-        &app,
-        pool,
-        &request.space_id,
+    let execution_target = knovum_ai::settings::resolve_task(
+        &crate::ai::runtime(&app),
         request.target.clone(),
         ExecutionCapability::TextGeneration,
-    )
-    .await?;
+    )?;
     authority.require_active(pool).await?;
     if let Err(error) = persistence::start_derivation(&app, &request, &authority).await {
         let settlement = failure::fail_pending(&app, &request.output_node_id).await;

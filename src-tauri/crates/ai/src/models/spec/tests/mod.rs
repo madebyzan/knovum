@@ -1,5 +1,5 @@
 use crate::contracts::{
-    ImageAspectRatio, ImageInputMode, ModelKind, PrivacyTier, TextModelProtocol, VideoAspectRatio,
+    ImageAspectRatio, ImageInputMode, ModelKind, TextModelProtocol, VideoAspectRatio,
     VideoInputMode,
 };
 use crate::models::spec::{
@@ -191,7 +191,6 @@ fn snapshot_catalog_matches_dated_variants_and_falls_back_to_provider_protocol()
         secret_key: "integrations.ai.connections.test.api-key".into(),
         kind: ModelKind::Video,
         traits: Vec::new(),
-        privacy_tier: PrivacyTier::Standard,
     };
     let resolved = crate::models::spec::of_target(&target).expect("known target resolves");
     assert!(resolved

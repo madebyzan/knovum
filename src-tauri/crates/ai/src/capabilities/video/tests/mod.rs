@@ -277,7 +277,6 @@ fn target(model: &str) -> ModelExecutionTarget {
         base_url: String::new(),
         temperature: 0.0,
         secret_key: String::new(),
-        privacy_tier: crate::contracts::PrivacyTier::Standard,
     }
 }
 

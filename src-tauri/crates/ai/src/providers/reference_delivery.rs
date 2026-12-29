@@ -3,14 +3,14 @@
 //! An adapter declares the forms it accepts, most preferred first, and this
 //! resolves the first one it can actually produce. Keeping that here means no
 //! adapter re-implements an upload, no caller guesses whether object storage
-//! exists, `PrivacyTier::LocalOnly` never exfiltrates pixels to public object
-//! storage, and a provider that can only fetch a public URL says so instead of
-//! receiving pixels it cannot read.
+//! exists, local loopback endpoints keep pixels inline instead of uploading to
+//! public object storage, and a provider that can only fetch a public URL says
+//! so instead of receiving pixels it cannot read.
 
 use tokio_util::sync::CancellationToken;
 
 use crate::{
-    contracts::{ImageReference, MediaForm, MediaReference, PrivacyTier, VideoTaskInput},
+    contracts::{ImageReference, MediaForm, MediaReference, VideoTaskInput},
     transport::media_base64,
 };
 use knovum_foundation::app_error::{AppError, AppResult};
@@ -23,30 +23,34 @@ const MAX_INLINE_TOTAL_BYTES: usize = 64 * 1024 * 1024;
 pub async fn deliver_task(
     task: VideoTaskInput<ImageReference>,
     forms: &[MediaForm],
-    privacy_tier: PrivacyTier,
+    allow_public_upload: bool,
     cancellation: &CancellationToken,
 ) -> AppResult<VideoTaskInput<MediaReference>> {
     Ok(match task {
         VideoTaskInput::TextToVideo => VideoTaskInput::TextToVideo,
         VideoTaskInput::ImageToVideo { first_frame } => {
             let [first_frame] =
-                deliver_frames([first_frame], forms, privacy_tier, cancellation).await?;
+                deliver_frames([first_frame], forms, allow_public_upload, cancellation).await?;
             VideoTaskInput::ImageToVideo { first_frame }
         }
         VideoTaskInput::FirstLastFrame {
             first_frame,
             last_frame,
         } => {
-            let [first_frame, last_frame] =
-                deliver_frames([first_frame, last_frame], forms, privacy_tier, cancellation)
-                    .await?;
+            let [first_frame, last_frame] = deliver_frames(
+                [first_frame, last_frame],
+                forms,
+                allow_public_upload,
+                cancellation,
+            )
+            .await?;
             VideoTaskInput::FirstLastFrame {
                 first_frame,
                 last_frame,
             }
         }
         VideoTaskInput::ReferenceImages { images } => VideoTaskInput::ReferenceImages {
-            images: deliver(images, forms, privacy_tier, cancellation).await?,
+            images: deliver(images, forms, allow_public_upload, cancellation).await?,
         },
     })
 }
@@ -54,10 +58,10 @@ pub async fn deliver_task(
 async fn deliver_frames<const FRAMES: usize>(
     frames: [ImageReference; FRAMES],
     forms: &[MediaForm],
-    privacy_tier: PrivacyTier,
+    allow_public_upload: bool,
     cancellation: &CancellationToken,
 ) -> AppResult<[MediaReference; FRAMES]> {
-    deliver(frames.to_vec(), forms, privacy_tier, cancellation)
+    deliver(frames.to_vec(), forms, allow_public_upload, cancellation)
         .await?
         .try_into()
         .map_err(|_| AppError::internal("Reference delivery lost a frame"))
@@ -67,22 +71,21 @@ async fn deliver_frames<const FRAMES: usize>(
 pub async fn deliver(
     references: Vec<ImageReference>,
     forms: &[MediaForm],
-    privacy_tier: PrivacyTier,
+    allow_public_upload: bool,
     cancellation: &CancellationToken,
 ) -> AppResult<Vec<MediaReference>> {
     if references.is_empty() {
         return Ok(Vec::new());
     }
-    match resolve(forms, privacy_tier).await? {
+    match resolve(forms, allow_public_upload).await? {
         MediaForm::PublicUrl => publish(references, cancellation).await,
         MediaForm::InlineBase64 => inline(references),
     }
 }
 
-/// A public URL is only used when object storage is configured AND the Space's
-/// privacy tier permits outbound cloud uploads (`PrivacyTier::Standard`).
-async fn resolve(forms: &[MediaForm], privacy_tier: PrivacyTier) -> AppResult<MediaForm> {
-    let allow_public_upload = privacy_tier != PrivacyTier::LocalOnly;
+/// A public URL is only used when object storage is available AND the target
+/// is a remote endpoint (`allow_public_upload == true`).
+async fn resolve(forms: &[MediaForm], allow_public_upload: bool) -> AppResult<MediaForm> {
     for form in forms {
         match form {
             MediaForm::PublicUrl
@@ -102,7 +105,7 @@ async fn resolve(forms: &[MediaForm], privacy_tier: PrivacyTier) -> AppResult<Me
     }
     if !allow_public_upload {
         return Err(AppError::invalid(
-            "This model requires uploading reference media to public object storage, which is blocked in Local-Only privacy mode.",
+            "This model requires uploading reference media to public object storage, which is disabled for local loopback endpoints.",
         ));
     }
     Err(AppError::not_configured(

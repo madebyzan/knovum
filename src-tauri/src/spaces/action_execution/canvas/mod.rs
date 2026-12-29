@@ -35,7 +35,7 @@ pub(crate) async fn start_action(
     let definition = actions::require(&request.action_id)?;
     let mut invocation = invocation(&request, definition)?;
     let pool = db::pool(&app).await?;
-    super::resolve_target(&app, pool, &mut invocation).await?;
+    super::resolve_target(&app, &mut invocation)?;
     accept(pool, &request, invocation).await
 }
 

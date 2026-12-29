@@ -221,6 +221,7 @@ const tauriCommands = [
   "plugin:spaces|get_video_translation",
   "plugin:spaces|get_video_translation_run",
   "plugin:spaces|get_visualization_provenance",
+  "plugin:spaces|host_publish_clipboard_payload",
   "plugin:spaces|import_editor_image",
   "plugin:spaces|import_json_canvas_file",
   "plugin:spaces|import_media_from_url",

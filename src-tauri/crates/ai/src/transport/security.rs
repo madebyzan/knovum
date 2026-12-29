@@ -1,4 +1,4 @@
-use crate::contracts::{ModelExecutionTarget, PrivacyTier};
+use crate::contracts::ModelExecutionTarget;
 use knovum_foundation::app_error::{AppError, AppErrorCode, AppResult};
 
 pub use crate::contracts::SecurityContext;
@@ -11,14 +11,13 @@ impl SecurityContext {
             base_url,
             temperature,
             secret_key,
-            privacy_tier,
             ..
         } = target;
         let model = model.trim();
         if model.is_empty() {
             return Err(AppError::not_configured("AI model is not configured."));
         }
-        let endpoint = normalize_endpoint(provider, base_url, *privacy_tier)?;
+        let endpoint = normalize_endpoint(provider, base_url)?;
         let api_key = resolve_provider_secret(provider, secret_key).await?;
         Ok(Self {
             provider: provider.clone(),
@@ -26,7 +25,6 @@ impl SecurityContext {
             endpoint,
             api_key,
             temperature: *temperature,
-            privacy_tier: *privacy_tier,
         })
     }
 
@@ -40,23 +38,13 @@ impl SecurityContext {
     }
 }
 
-fn normalize_endpoint(
-    provider: &str,
-    base_url: &str,
-    privacy_tier: PrivacyTier,
-) -> AppResult<String> {
+fn normalize_endpoint(provider: &str, base_url: &str) -> AppResult<String> {
     if base_url.trim().is_empty() {
         return Err(AppError::not_configured(
             "AI provider base URL is not configured.",
         ));
     }
-    let parsed = validate_provider_endpoint(provider, base_url)?;
-    if privacy_tier == PrivacyTier::LocalOnly && !is_loopback_url(&parsed) {
-        return Err(AppError::new(
-            AppErrorCode::InvalidRequest,
-            "Local-only privacy tier requires a loopback AI endpoint (localhost, 127.0.0.1, or ::1)",
-        ));
-    }
+    validate_provider_endpoint(provider, base_url)?;
     Ok(base_url.trim().trim_end_matches('/').to_string())
 }
 
@@ -66,7 +54,7 @@ pub fn validate_provider_endpoint(provider: &str, base_url: &str) -> AppResult<r
         let expected_raw = crate::registry::descriptor(provider)
             .map(|descriptor| descriptor.default_base_url)
             .filter(|url| !url.trim().is_empty())
-            .unwrap_or_else(knovum_foundation::cloud::api_base_url);
+            .unwrap_or_else(|| knovum_foundation::cloud::api_base_url().to_owned());
         let expected = reqwest::Url::parse(&expected_raw)
             .map_err(|_| AppError::invalid("Managed provider endpoint is invalid"))?;
         if parsed.origin() != expected.origin() {

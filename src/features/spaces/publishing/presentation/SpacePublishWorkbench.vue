@@ -205,6 +205,7 @@ async function handleDispatch() {
       :dispatching="wb.dispatch.dispatching.value"
       :has-errors="activePlatformHasErrors"
       :copied="copied"
+      :copying="wb.dispatch.copying.value"
       :scheduled-at="wb.activeDraft.value.scheduledAt"
       @back="emit('close')"
       @toggle-platform="wb.togglePlatform"

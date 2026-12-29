@@ -5,18 +5,48 @@ import type { PublishDispatchPayload } from "../../../shared/contracts/generated
 import type { StagedPublishAsset } from "../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import { getPlatformSpec } from "./destinations/catalog";
 import type { PlatformDraftState } from "./draft-state";
-import { exportPublishBundle } from "./publish-ipc";
+import { exportPublishBundle, hostPublishClipboardPayload } from "./publish-ipc";
+
+async function resolveHostedClipboardContent(
+  payload: PublishDispatchPayload,
+  approvedAssets?: StagedPublishAsset[],
+): Promise<{ bodyHtml: string; bodyMarkdown: string }> {
+  if (!approvedAssets || approvedAssets.length === 0) {
+    return { bodyHtml: payload.bodyHtml, bodyMarkdown: payload.bodyMarkdown };
+  }
+  const hasLocalRef =
+    payload.bodyHtml.includes("asset://") ||
+    payload.bodyHtml.includes("asset.localhost/") ||
+    payload.bodyMarkdown.includes("asset://") ||
+    payload.bodyMarkdown.includes("asset.localhost/");
+  if (!hasLocalRef) {
+    return { bodyHtml: payload.bodyHtml, bodyMarkdown: payload.bodyMarkdown };
+  }
+  try {
+    const hosted = await hostPublishClipboardPayload({
+      bodyHtml: payload.bodyHtml,
+      bodyMarkdown: payload.bodyMarkdown,
+      approvedAssets,
+    });
+    return { bodyHtml: hosted.bodyHtml, bodyMarkdown: hosted.bodyMarkdown };
+  } catch {
+    return { bodyHtml: payload.bodyHtml, bodyMarkdown: payload.bodyMarkdown };
+  }
+}
 
 export async function copyFormattedPublishDraft(
   draft: PlatformDraftState,
   payload: PublishDispatchPayload,
+  approvedAssets?: StagedPublishAsset[],
 ): Promise<void> {
   const spec = getPlatformSpec(draft.platformId);
   if (spec.richFormat === "inline_html") {
-    return writeDesktopClipboardHtml(payload.bodyHtml, payload.plainText);
+    const { bodyHtml } = await resolveHostedClipboardContent(payload, approvedAssets);
+    return writeDesktopClipboardHtml(bodyHtml, payload.plainText);
   }
   if (spec.richFormat === "markdown") {
-    const fullMd = payload.title ? `# ${payload.title}\n\n${payload.bodyMarkdown}` : payload.bodyMarkdown;
+    const { bodyMarkdown } = await resolveHostedClipboardContent(payload, approvedAssets);
+    const fullMd = payload.title ? `# ${payload.title}\n\n${bodyMarkdown}` : bodyMarkdown;
     return writeDesktopClipboardText(fullMd);
   }
   const text =

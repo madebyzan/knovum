@@ -10,7 +10,6 @@ import {
 } from "../ai-execution";
 import { createDefaultExternalAgentSettings } from "../schema/external-agents";
 import { DEFAULT_AI_MODEL_SETTINGS } from "../schema/model-settings";
-import { isLoopbackEndpoint } from "../schema/models";
 import { formatTargetKey, parseTargetKey } from "../target-key";
 
 describe("execution target options", () => {
@@ -199,15 +198,4 @@ it("filters compatible cascade replacement targets across slots and provider tex
       providers,
     }),
   ).toMatchObject([{ target: { type: "model", connectionId: "surviving", modelId: "img" } }]);
-});
-
-it("classifies loopback endpoints accurately for local-only privacy enforcement", () => {
-  expect(isLoopbackEndpoint("http://localhost:11434")).toBe(true);
-  expect(isLoopbackEndpoint("http://127.0.0.1:8080/v1")).toBe(true);
-  expect(isLoopbackEndpoint("http://127.10.20.30:8000")).toBe(true);
-  expect(isLoopbackEndpoint("http://[::1]:11434/v1")).toBe(true);
-  expect(isLoopbackEndpoint("https://api.openai.com/v1")).toBe(false);
-  expect(isLoopbackEndpoint("http://192.168.1.5:11434")).toBe(false);
-  expect(isLoopbackEndpoint("http://user:pass@localhost:11434")).toBe(false);
-  expect(isLoopbackEndpoint("ftp://localhost:21")).toBe(false);
 });

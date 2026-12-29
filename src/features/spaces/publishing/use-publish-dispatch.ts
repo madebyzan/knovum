@@ -57,6 +57,7 @@ export function usePublishDispatch(options: {
   const liveUpdates = ref<Record<string, PublishJobUpdate>>({});
   const activeRecordId = ref<string | null>(null);
   const dispatching = ref(false);
+  const copying = ref(false);
   const historyLoading = ref(false);
 
   let disposed = false;
@@ -142,8 +143,19 @@ export function usePublishDispatch(options: {
     stopListeners();
   });
 
-  const copyFormattedDraft = (draft: PlatformDraftState) =>
-    copyFormattedPublishDraft(draft, payloadFor(draft));
+  async function copyFormattedDraft(draft: PlatformDraftState): Promise<void> {
+    if (copying.value) return;
+    copying.value = true;
+    try {
+      await copyFormattedPublishDraft(
+        draft,
+        payloadFor(draft),
+        compileDraftAssets(draft, options.sources.value),
+      );
+    } finally {
+      if (!disposed) copying.value = false;
+    }
+  }
 
   const openComposePage = (draft: PlatformDraftState) => openPublishComposePage(draft, payloadFor(draft));
 
@@ -231,6 +243,7 @@ export function usePublishDispatch(options: {
     liveUpdates,
     activeRecordId,
     dispatching,
+    copying,
     historyLoading,
     selectChannel,
     startListeners,

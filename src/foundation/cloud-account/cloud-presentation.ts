@@ -3,8 +3,11 @@ import { toast } from "vue-sonner";
 import { openExternalUrl } from "../desktop/opener";
 import { getErrorMessage } from "../errors/error-format";
 
-export const DEFAULT_CLOUD_ACCOUNT_URL = "https://knovum.app/account";
-export const DEFAULT_CLOUD_SUPPORT_URL = "https://knovum.app/support";
+const CLOUD_WEB_BASE_URL = import.meta.env.KNOVUM_CLOUD_WEB_URL.replace(/\/+$/, "");
+
+export const DEFAULT_CLOUD_ACCOUNT_URL = `${CLOUD_WEB_BASE_URL}/account`;
+export const DEFAULT_CLOUD_SUPPORT_URL = `${CLOUD_WEB_BASE_URL}/support`;
+export const CLOUD_WEB_HOST = new URL(CLOUD_WEB_BASE_URL).host;
 
 export function resolveHttpUrl(raw?: string | null): string | null {
   const trimmed = raw?.trim();

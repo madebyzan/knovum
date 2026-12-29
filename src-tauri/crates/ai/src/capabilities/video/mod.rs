@@ -48,7 +48,7 @@ pub async fn generate(
     let task = reference_delivery::deliver_task(
         request.task,
         video_generation.reference_forms(),
-        request.target.privacy_tier,
+        request.target.allows_public_media_upload(),
         cancellation,
     )
     .await?;

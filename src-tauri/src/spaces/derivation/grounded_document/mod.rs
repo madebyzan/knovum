@@ -53,14 +53,11 @@ pub(super) async fn generate_for_action(
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<GroundedDocumentOutput, AppError> {
     let pool = db::pool(&app).await?;
-    let target = crate::spaces::ai_policy::resolve_task(
-        &app,
-        pool,
-        &request.space_id,
+    let target = knovum_ai::settings::resolve_task(
+        &crate::ai::runtime(&app),
         request.target.clone(),
         ExecutionCapability::TextGeneration,
-    )
-    .await?;
+    )?;
     authority.require_active(pool).await?;
     if let Err(error) = persistence::start(&app, &request, &authority).await {
         let settlement = super::failure::fail_pending(&app, &request.output_node_id).await;

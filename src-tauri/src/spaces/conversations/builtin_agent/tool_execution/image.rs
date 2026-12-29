@@ -19,7 +19,10 @@ pub(super) async fn read_node(
         return Ok(Vec::new());
     };
     let asset = crate::spaces::assets::resolved_node_asset::resolve(app, node, revision).await?;
-    let image =
-        super::super::context::image_input_from_file(&asset.path, target.privacy_tier).await?;
+    let image = super::super::context::image_input_from_file(
+        &asset.path,
+        target.allows_public_media_upload(),
+    )
+    .await?;
     Ok(vec![image])
 }

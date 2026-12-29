@@ -74,3 +74,49 @@ test("stageReleaseAssets normalizes macOS archives, builds latest.json, and writ
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("stageReleaseAssets supports custom R2 download base URL while keeping signatures intact", () => {
+  const root = makeTempReleaseRepo("1.2.3");
+  const inputDir = join(root, "artifacts");
+  const outputDir = join(root, "staged");
+  try {
+    mkdirSync(join(inputDir, "release-darwin-aarch64/dmg"), { recursive: true });
+    mkdirSync(join(inputDir, "release-darwin-aarch64/macos"), { recursive: true });
+    writeFileSync(join(inputDir, "release-darwin-aarch64/dmg/Knovum_1.2.3_aarch64.dmg"), "arm-dmg");
+    writeFileSync(join(inputDir, "release-darwin-aarch64/macos/Knovum.app.tar.gz"), "arm-tar");
+    writeFileSync(join(inputDir, "release-darwin-aarch64/macos/Knovum.app.tar.gz.sig"), "arm-sig\n");
+
+    mkdirSync(join(inputDir, "release-darwin-x86_64/dmg"), { recursive: true });
+    mkdirSync(join(inputDir, "release-darwin-x86_64/macos"), { recursive: true });
+    writeFileSync(join(inputDir, "release-darwin-x86_64/dmg/Knovum_1.2.3_x64.dmg"), "x64-dmg");
+    writeFileSync(join(inputDir, "release-darwin-x86_64/macos/Knovum.app.tar.gz"), "x64-tar");
+    writeFileSync(join(inputDir, "release-darwin-x86_64/macos/Knovum.app.tar.gz.sig"), "x64-sig\n");
+
+    mkdirSync(join(inputDir, "release-windows-x86_64/nsis"), { recursive: true });
+    writeFileSync(join(inputDir, "release-windows-x86_64/nsis/Knovum_1.2.3_x64-setup.exe"), "win-exe");
+    writeFileSync(join(inputDir, "release-windows-x86_64/nsis/Knovum_1.2.3_x64-setup.exe.sig"), "win-sig\n");
+
+    const staged = stageReleaseAssets({
+      root,
+      inputDir,
+      outputDir,
+      repository: "madebyzan/knovum",
+      tag: "v1.2.3",
+      updaterNotes: "R2 release",
+      downloadBaseUrl: "https://releases.knovum.app/",
+      pubDate: "2026-12-08T00:00:00Z",
+    });
+
+    assert.equal(
+      staged.manifest.platforms["darwin-aarch64"].url,
+      "https://releases.knovum.app/v1.2.3/Knovum_1.2.3_aarch64.app.tar.gz",
+    );
+    assert.equal(staged.manifest.platforms["darwin-aarch64"].signature, "arm-sig");
+    assert.equal(
+      staged.manifest.platforms["windows-x86_64"].url,
+      "https://releases.knovum.app/v1.2.3/Knovum_1.2.3_x64-setup.exe",
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

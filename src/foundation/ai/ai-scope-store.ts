@@ -4,15 +4,13 @@ import { defineStore } from "pinia";
 import { reactive } from "vue";
 import { z } from "zod";
 
-import type { PrivacyTier } from "../../shared/contracts/generated/ai/PrivacyTier";
 import type { RoutingPurpose } from "../../shared/contracts/generated/ai/RoutingPurpose";
 import type { SpaceAiPolicy } from "../../shared/contracts/generated/ai/SpaceAiPolicy";
 import type { TaskTarget } from "../../shared/contracts/generated/ai/TaskTarget";
-import { privacyTiers } from "../../shared/contracts/generated/core/contract-values";
 import { invokeCommand } from "../ipc/invoke-command";
 import { defaultExecutionTarget, resolveExecutionTarget, ROUTING_PURPOSES } from "./ai-execution";
 import { useAiSettingsStore } from "./ai-settings-store";
-import { executionTargetSchema, isLoopbackEndpoint } from "./schema/models";
+import { executionTargetSchema } from "./schema/models";
 
 type TargetScopeOrigin = "session" | "space" | "global" | "none";
 
@@ -20,7 +18,6 @@ const routingPurposeSchema = z.enum(ROUTING_PURPOSES as [RoutingPurpose, ...Rout
 const spaceAiPolicySchema: z.ZodType<SpaceAiPolicy> = z
   .object({
     spaceId: z.string().min(1),
-    privacyTier: z.enum(privacyTiers),
     purposeTargets: z.partialRecord(routingPurposeSchema, executionTargetSchema),
   })
   .strict();
@@ -35,7 +32,7 @@ function sessionKey(scopeId: string, purpose: RoutingPurpose): string {
 }
 
 function emptyPolicy(spaceId: string): SpaceAiPolicy {
-  return { spaceId, privacyTier: "standard", purposeTargets: {} };
+  return { spaceId, purposeTargets: {} };
 }
 
 /**
@@ -43,7 +40,7 @@ function emptyPolicy(spaceId: string): SpaceAiPolicy {
  * `effectiveTarget = sessionOverride ?? spacePolicy ?? globalRouteSlot`.
  *
  * - Session overrides live in memory for the active conversation/editor session.
- * - Space policies (per-purpose targets + `privacyTier`) are persisted in the Space SQLite
+ * - Space policies (per-purpose targets) are persisted in the Space SQLite
  *   database (`spaces_ai_policies`) so they survive backup/restore and are visible to Rust runtimes.
  */
 export const useAiScopeStore = defineStore("ai-scope", () => {
@@ -120,11 +117,6 @@ export const useAiScopeStore = defineStore("ai-scope", () => {
     return target ? { ...target } : undefined;
   }
 
-  function getSpacePrivacyTier(spaceId: string | undefined): PrivacyTier {
-    if (!spaceId) return "standard";
-    return spacePolicies[spaceId]?.privacyTier ?? "standard";
-  }
-
   function persistSpacePolicy(
     spaceId: string,
     buildPolicy: (current: SpaceAiPolicy) => SpaceAiPolicy,
@@ -166,18 +158,9 @@ export const useAiScopeStore = defineStore("ai-scope", () => {
       else nextTargets[purpose] = { ...target };
       return {
         spaceId,
-        privacyTier: current.privacyTier,
         purposeTargets: nextTargets,
       };
     });
-  }
-
-  function setSpacePrivacyTier(spaceId: string, privacyTier: PrivacyTier): Promise<void> {
-    return persistSpacePolicy(spaceId, (current) => ({
-      spaceId,
-      privacyTier,
-      purposeTargets: { ...current.purposeTargets },
-    }));
   }
 
   function resolveEffectiveTarget(
@@ -185,17 +168,10 @@ export const useAiScopeStore = defineStore("ai-scope", () => {
     context: { readonly spaceId?: string | undefined; readonly sessionId?: string | undefined },
   ): EffectiveTargetResolution {
     const settings = useAiSettingsStore().settings;
-    const privacyTier = getSpacePrivacyTier(context.spaceId);
 
     const isUsable = (candidate: TaskTarget | null | undefined): candidate is TaskTarget => {
       if (!candidate) return false;
-      const resolved = resolveExecutionTarget(settings, purpose, candidate);
-      if (!resolved) return false;
-      if (privacyTier === "local_only") {
-        if (resolved.type === "agent") return false;
-        return isLoopbackEndpoint(resolved.connection.baseUrl);
-      }
-      return true;
+      return Boolean(resolveExecutionTarget(settings, purpose, candidate));
     };
 
     const sessionTarget = getSessionOverride(context.sessionId, purpose);
@@ -214,8 +190,6 @@ export const useAiScopeStore = defineStore("ai-scope", () => {
     setSessionOverride,
     getSpacePolicy,
     setSpacePolicy,
-    getSpacePrivacyTier,
-    setSpacePrivacyTier,
     resolveEffectiveTarget,
   };
 });

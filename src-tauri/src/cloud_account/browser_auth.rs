@@ -96,7 +96,7 @@ pub(super) async fn start(app: &AppHandle) -> AppResult<CloudBrowserAuthStart> {
         .port();
 
     let authorization_url = build_desktop_auth_url(
-        &knovum_foundation::cloud::web_base_url(),
+        knovum_foundation::cloud::web_base_url(),
         &challenge,
         &expected_state,
         port,

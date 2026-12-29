@@ -1,4 +1,4 @@
-use super::{validate_endpoint, validate_provider_endpoint};
+use super::{is_loopback_endpoint, validate_endpoint, validate_provider_endpoint};
 use crate::{
     contracts::{ModelKind, TextModelProtocol},
     registry::{apply_snapshot_providers, SnapshotProviderSpec},
@@ -49,4 +49,22 @@ fn managed_provider_endpoint_enforces_verified_origin() {
     );
 
     apply_snapshot_providers(Vec::new());
+}
+
+#[test]
+fn loopback_endpoints_disable_public_media_upload() {
+    for local in [
+        "http://localhost:11434",
+        "http://127.0.0.1:8080/v1",
+        "http://[::1]:11434/v1",
+    ] {
+        assert!(is_loopback_endpoint(local), "{local} should be loopback");
+    }
+    for remote in [
+        "https://api.openai.com/v1",
+        "https://api.knovum.app/v1/ai",
+        "http://192.168.1.5:11434",
+    ] {
+        assert!(!is_loopback_endpoint(remote), "{remote} should be remote");
+    }
 }

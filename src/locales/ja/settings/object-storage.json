@@ -1,9 +1,9 @@
 {
   "title": "オブジェクトストレージ",
-  "description": "S3 互換バケットに接続すると、クラウドモデルはインラインデータではなく URL で画像や動画を受け取ります。Tencent COS、Alibaba OSS、その他 S3 互換サービスに対応しています。",
+  "description": "任意。設定時は独自の S3 バケットを優先し、未設定のログイン済みアカウントは Knovum Cloud を使用します。",
   "connection": {
     "title": "接続設定",
-    "description": "バケットの場所と識別情報。入力完了時に自動保存されます。",
+    "description": "S3・R2・COS・OSS 互換",
     "endpoint": {
       "label": "エンドポイント",
       "placeholder": "https://cos.ap-guangzhou.myqcloud.com",
@@ -25,12 +25,14 @@
   },
   "credentials": {
     "title": "認証情報",
-    "description": "認証情報はローカルのシークレットデータベースに自動保存されます。",
+    "description": "ローカルのみに保存",
     "accessKeyId": "アクセスキー ID",
     "secretAccessKey": "シークレットアクセスキー"
   },
   "status": {
-    "testing": "テスト中..."
+    "testing": "テスト中...",
+    "cloud": "既定 · Knovum Cloud",
+    "custom": "使用中 · 独自バケット"
   },
   "actions": {
     "test": "接続テスト",

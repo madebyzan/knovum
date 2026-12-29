@@ -5,7 +5,7 @@ use genai::chat::{
 use tokio_util::sync::CancellationToken;
 
 use crate::{
-    contracts::{CompletionOutput, ImageAnalysisRequest, PrivacyTier},
+    contracts::{CompletionOutput, ImageAnalysisRequest},
     transport::SecurityContext,
 };
 use knovum_foundation::app_error::{AppError, AppResult};
@@ -70,9 +70,9 @@ pub async fn analyze_image(
         .file_name()
         .and_then(|n| n.to_str())
         .map(String::from);
-    // With user-configured object storage the provider fetches the image by
-    // URL; LocalOnly privacy tier forbids public media uploads and keeps pixels inline.
-    let image = if request.target.privacy_tier != PrivacyTier::LocalOnly
+    // Remote targets fetch staged media via public URL when media hosting is
+    // available; local loopback endpoints keep pixels inline for offline use.
+    let image = if request.target.allows_public_media_upload()
         && crate::host::media_host_available().await
     {
         let url = crate::host::upload_public_media(bytes, &content_type).await?;

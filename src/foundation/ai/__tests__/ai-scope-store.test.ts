@@ -52,7 +52,7 @@ describe("three-scope AI target evaluation and SQLite Space policy", () => {
       if (cmd === "plugin:spaces|save_space_ai_policy") {
         return args?.policy;
       }
-      return { spaceId: args?.spaceId, privacyTier: "standard", purposeTargets: {} };
+      return { spaceId: args?.spaceId, purposeTargets: {} };
     });
   });
 
@@ -70,7 +70,7 @@ describe("three-scope AI target evaluation and SQLite Space policy", () => {
 
     await scope.setSpacePolicy("s1", "agent", spaceTarget);
     expect(storeMock.invoke).toHaveBeenCalledWith("plugin:spaces|save_space_ai_policy", {
-      policy: { spaceId: "s1", privacyTier: "standard", purposeTargets: { agent: spaceTarget } },
+      policy: { spaceId: "s1", purposeTargets: { agent: spaceTarget } },
     });
     expect(scope.resolveEffectiveTarget("agent", { spaceId: "s1", sessionId: "c1" })).toEqual({
       target: spaceTarget,
@@ -102,29 +102,31 @@ describe("three-scope AI target evaluation and SQLite Space policy", () => {
         resolveLoad = resolve;
       }),
     );
+    const target = { type: "model" as const, connectionId: "ollama", modelId: "qwen-local" };
     const scope = useAiScopeStore();
     const first = scope.ensureSpacePolicyLoaded("s1");
     const second = scope.ensureSpacePolicyLoaded("s1");
     expect(storeMock.invoke).toHaveBeenCalledTimes(1);
 
-    resolveLoad({ spaceId: "s1", privacyTier: "local_only", purposeTargets: {} });
+    resolveLoad({ spaceId: "s1", purposeTargets: { agent: target } });
     const [r1, r2] = await Promise.all([first, second]);
-    expect(r1).toEqual({ spaceId: "s1", privacyTier: "local_only", purposeTargets: {} });
+    expect(r1).toEqual({ spaceId: "s1", purposeTargets: { agent: target } });
     expect(r2).toEqual(r1);
-    expect(scope.getSpacePrivacyTier("s1")).toBe("local_only");
+    expect(scope.getSpacePolicy("s1", "agent")).toEqual(target);
   });
 
-  it("surfaces IPC load failures without masking them as standard policy and allows retry", async () => {
+  it("surfaces IPC load failures without masking them and allows retry", async () => {
+    const target = { type: "model" as const, connectionId: "ollama", modelId: "qwen-local" };
     storeMock.invoke
       .mockRejectedValueOnce(new Error("SQLite locked"))
-      .mockResolvedValueOnce({ spaceId: "s1", privacyTier: "local_only", purposeTargets: {} });
+      .mockResolvedValueOnce({ spaceId: "s1", purposeTargets: { agent: target } });
 
     const scope = useAiScopeStore();
     await expect(scope.ensureSpacePolicyLoaded("s1")).rejects.toThrow("SQLite locked");
     expect(scope.getSpacePolicyError("s1")).toBeInstanceOf(Error);
 
     const loaded = await scope.ensureSpacePolicyLoaded("s1");
-    expect(loaded?.privacyTier).toBe("local_only");
+    expect(loaded?.purposeTargets.agent).toEqual(target);
     expect(scope.getSpacePolicyError("s1")).toBeUndefined();
     expect(storeMock.invoke).toHaveBeenCalledTimes(2);
   });
@@ -139,16 +141,17 @@ describe("three-scope AI target evaluation and SQLite Space policy", () => {
           resolvers.push(() => resolve(args?.policy));
         });
       }
-      return Promise.resolve({ spaceId: args?.spaceId, privacyTier: "standard", purposeTargets: {} });
+      return Promise.resolve({ spaceId: args?.spaceId, purposeTargets: {} });
     });
 
     const scope = useAiScopeStore();
     await scope.ensureSpacePolicyLoaded("s1");
     storeMock.invoke.mockClear();
 
-    const target = { type: "model" as const, connectionId: "ollama", modelId: "qwen-local" };
-    const first = scope.setSpacePolicy("s1", "agent", target);
-    const second = scope.setSpacePrivacyTier("s1", "local_only");
+    const agentTarget = { type: "model" as const, connectionId: "ollama", modelId: "qwen-local" };
+    const writingTarget = { type: "model" as const, connectionId: "openai", modelId: "gpt-5" };
+    const first = scope.setSpacePolicy("s1", "agent", agentTarget);
+    const second = scope.setSpacePolicy("s1", "writing", writingTarget);
 
     await Promise.resolve();
     expect(storeMock.invoke).toHaveBeenCalledTimes(1);
@@ -162,18 +165,16 @@ describe("three-scope AI target evaluation and SQLite Space policy", () => {
     await second;
 
     expect(seenPolicies).toEqual([
-      { spaceId: "s1", privacyTier: "standard", purposeTargets: { agent: target } },
-      { spaceId: "s1", privacyTier: "local_only", purposeTargets: { agent: target } },
+      { spaceId: "s1", purposeTargets: { agent: agentTarget } },
+      { spaceId: "s1", purposeTargets: { agent: agentTarget, writing: writingTarget } },
     ]);
-    expect(scope.getSpacePrivacyTier("s1")).toBe("local_only");
-    expect(scope.getSpacePolicy("s1", "agent")).toEqual(target);
+    expect(scope.getSpacePolicy("s1", "agent")).toEqual(agentTarget);
+    expect(scope.getSpacePolicy("s1", "writing")).toEqual(writingTarget);
   });
 
-  it("falls back cleanly when space or session targets are stale, disabled, or forbidden under local_only", async () => {
+  it("falls back cleanly when space or session targets are stale or disabled", async () => {
     const cloudTarget = { type: "model" as const, connectionId: "openai", modelId: "gpt-5" };
     const anthropicTarget = { type: "model" as const, connectionId: "anthropic", modelId: "claude" };
-    const localTarget = { type: "model" as const, connectionId: "ollama", modelId: "qwen-local" };
-    const agentTarget = { type: "agent" as const, runtimeKind: "codex" as const };
     storeMock.settings.defaults.agent = cloudTarget;
 
     const scope = useAiScopeStore();
@@ -184,38 +185,24 @@ describe("three-scope AI target evaluation and SQLite Space policy", () => {
       target: cloudTarget,
       origin: "global",
     });
-
-    // Enable local_only -> cloud global and desktop agent session override are forbidden
-    await scope.setSpacePrivacyTier("s1", "local_only");
-    scope.setSessionOverride("c1", "agent", agentTarget);
-    expect(scope.resolveEffectiveTarget("agent", { spaceId: "s1", sessionId: "c1" })).toEqual({
-      target: undefined,
-      origin: "none",
-    });
-
-    // Loopback space target is allowed under local_only
-    await scope.setSpacePolicy("s1", "agent", localTarget);
-    expect(scope.resolveEffectiveTarget("agent", { spaceId: "s1", sessionId: "c1" })).toEqual({
-      target: localTarget,
-      origin: "space",
-    });
   });
 
   it("reverts optimistic cache and surfaces persistence errors when saving fails", async () => {
     const scope = useAiScopeStore();
     await scope.ensureSpacePolicyLoaded("s1");
     storeMock.invoke.mockRejectedValueOnce(new Error("SQLite busy"));
-    await expect(scope.setSpacePrivacyTier("s1", "local_only")).rejects.toThrow("SQLite busy");
-    expect(scope.getSpacePrivacyTier("s1")).toBe("standard");
+    const target = { type: "model" as const, connectionId: "ollama", modelId: "qwen-local" };
+    await expect(scope.setSpacePolicy("s1", "agent", target)).rejects.toThrow("SQLite busy");
+    expect(scope.getSpacePolicy("s1", "agent")).toBeUndefined();
   });
 
   it("hydrates persisted Space policy before writing so existing purposeTargets are never clobbered", async () => {
     const existingTarget = { type: "model" as const, connectionId: "ollama", modelId: "qwen-local" };
+    const agentTarget = { type: "model" as const, connectionId: "openai", modelId: "gpt-5" };
     storeMock.invoke.mockImplementation((cmd, args) => {
       if (cmd === "plugin:spaces|get_space_ai_policy") {
         return Promise.resolve({
           spaceId: args?.spaceId,
-          privacyTier: "standard",
           purposeTargets: { writing: existingTarget },
         });
       }
@@ -223,8 +210,8 @@ describe("three-scope AI target evaluation and SQLite Space policy", () => {
     });
 
     const scope = useAiScopeStore();
-    await scope.setSpacePrivacyTier("s2", "local_only");
-    expect(scope.getSpacePrivacyTier("s2")).toBe("local_only");
+    await scope.setSpacePolicy("s2", "agent", agentTarget);
+    expect(scope.getSpacePolicy("s2", "agent")).toEqual(agentTarget);
     expect(scope.getSpacePolicy("s2", "writing")).toEqual(existingTarget);
   });
 });

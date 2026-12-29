@@ -20,17 +20,10 @@ fn recognizes_ipv4_ipv6_and_case_insensitive_loopback_hosts() {
 }
 
 #[test]
-fn resolves_origin_trims_slashes_and_falls_back_on_blank() {
-    assert_eq!(
-        resolve_origin(
-            "__KNOVUM_UNSET_TEST_VAR__",
-            Some(" https://x.test/// "),
-            "https://d.test"
-        ),
-        "https://x.test"
-    );
-    assert_eq!(
-        resolve_origin("__KNOVUM_UNSET_TEST_VAR__", Some("   "), "https://d.test"),
-        "https://d.test"
-    );
+fn compile_time_origins_are_trimmed_http_urls() {
+    for origin in [api_base_url(), assets_base_url(), web_base_url()] {
+        assert!(!origin.is_empty());
+        assert!(!origin.ends_with('/'));
+        assert!(origin.starts_with("https://") || origin.starts_with("http://"));
+    }
 }

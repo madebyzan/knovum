@@ -4,7 +4,6 @@ export const usagePurposes = ["builtin_agent","editor","knowledge","knowledge_in
 export const executionCapabilities = ["text-generation","tool-calling","vision-understanding","image-generation","video-generation"] as const;
 export const modelKinds = ["text","image","video"] as const;
 export const textModelTraits = ["vision","tools","reasoning"] as const;
-export const privacyTiers = ["standard","local_only"] as const;
 export const agentApprovalModes = ["read_only","workspace_auto","full_access"] as const;
 export const artifactDeliverables = ["image","video"] as const;
 export const videoInputModes = ["text-to-video","image-to-video","first-last-frame","reference-images"] as const;

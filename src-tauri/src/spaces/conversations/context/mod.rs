@@ -48,7 +48,7 @@ impl ResolvedContext {
         input_id: String,
         user_prompt: &str,
         conversation_context: Option<&str>,
-        privacy_tier: knovum_ai::contracts::PrivacyTier,
+        allow_public_upload: bool,
     ) -> Result<crate::agent_runtime::protocol::messages::AgentInputMessage, String> {
         use crate::agent_runtime::protocol::messages::{
             AgentContentPart, AgentInputMessage, AgentInputRole,
@@ -57,11 +57,9 @@ impl ResolvedContext {
             text: self.text(user_prompt, conversation_context),
         }];
         content.extend(
-            futures::future::try_join_all(
-                self.images
-                    .iter()
-                    .map(|image| image_part(image.bytes.clone(), image.media_type, privacy_tier)),
-            )
+            futures::future::try_join_all(self.images.iter().map(|image| {
+                image_part(image.bytes.clone(), image.media_type, allow_public_upload)
+            }))
             .await?,
         );
         Ok(AgentInputMessage {

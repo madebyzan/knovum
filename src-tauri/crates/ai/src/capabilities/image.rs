@@ -55,7 +55,7 @@ pub async fn generate(
     let references = reference_delivery::deliver(
         request.references,
         image_generation.reference_forms(),
-        request.target.privacy_tier,
+        request.target.allows_public_media_upload(),
         cancellation,
     )
     .await?;

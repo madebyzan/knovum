@@ -11,6 +11,7 @@ import UiInput from "../../shared/ui/UiInput.vue";
 import UiSpinner from "../../shared/ui/UiSpinner.vue";
 import { getErrorMessage } from "../errors/error-format";
 import { useCloudAccountStore } from "./cloud-account-store";
+import { CLOUD_WEB_HOST } from "./cloud-presentation";
 
 const { t } = useI18n();
 const cloudAccount = useCloudAccountStore();
@@ -76,7 +77,7 @@ async function submitManualCode() {
             {{ t("settings.account.auth.browserProvidersHint") }}
           </span>
         </div>
-        <span class="shrink-0 font-mono text-caption-sm text-fg-tertiary">knovum.app</span>
+        <span class="shrink-0 font-mono text-caption-sm text-fg-tertiary">{{ CLOUD_WEB_HOST }}</span>
       </div>
 
       <p

@@ -5,7 +5,6 @@ import { toast } from "vue-sonner";
 import { availableModelTargets } from "../../../../foundation/ai/ai-execution";
 import { useAiScopeStore } from "../../../../foundation/ai/ai-scope-store";
 import { useAiSettingsStore } from "../../../../foundation/ai/ai-settings-store";
-import { isLoopbackEndpoint } from "../../../../foundation/ai/schema/models";
 import { mutateAiSettings } from "../../../../foundation/ai/settings-mutations";
 import { formatTargetKey } from "../../../../foundation/ai/target-key";
 import { useExecutionCatalogQuery } from "../../../../foundation/ai/use-execution-catalog-query";
@@ -29,14 +28,7 @@ export function useConversationTargetOptions(options: {
     if (isOpen) hasOpenedMenu.value = true;
   });
 
-  const isLocalOnly = computed(() => scopeStore.getSpacePrivacyTier(options.spaceId()) === "local_only");
-  const models = computed(() =>
-    availableModelTargets(settings.settings, "agent").filter(({ target: item }) => {
-      if (!isLocalOnly.value) return true;
-      const conn = settings.settings.connections.find(({ id }) => id === item.connectionId);
-      return Boolean(conn && isLoopbackEndpoint(conn.baseUrl));
-    }),
-  );
+  const models = computed(() => availableModelTargets(settings.settings, "agent"));
   const modelChoices = computed(() =>
     models.value.map((choice) => {
       const selected = choice.target;
@@ -59,13 +51,11 @@ export function useConversationTargetOptions(options: {
     hasOpenedMenu,
   );
   const desktopAgents = computed(() =>
-    isLocalOnly.value
-      ? []
-      : (catalog.data.value?.agents ?? []).filter((agent) =>
-          settings.settings.desktopAgents.some(
-            (configured) => configured.kind === agent.kind && configured.enabled,
-          ),
-        ),
+    (catalog.data.value?.agents ?? []).filter((agent) =>
+      settings.settings.desktopAgents.some(
+        (configured) => configured.kind === agent.kind && configured.enabled,
+      ),
+    ),
   );
 
   const effective = computed(() =>

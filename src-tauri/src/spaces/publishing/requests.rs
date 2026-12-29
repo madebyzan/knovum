@@ -156,6 +156,24 @@ pub struct ExportPublishBundleRequest {
 #[derive(Clone, Debug, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(export_to = "spaces/")]
+pub struct HostPublishClipboardRequest {
+    pub body_html: String,
+    pub body_markdown: String,
+    pub approved_assets: Vec<StagedPublishAsset>,
+}
+
+#[derive(Clone, Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export_to = "spaces/")]
+pub struct HostedPublishClipboardResult {
+    pub body_html: String,
+    pub body_markdown: String,
+    pub hosted_count: u32,
+}
+
+#[derive(Clone, Debug, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "spaces/")]
 pub struct OpenManagedChromeLoginRequest {
     pub platform_id: SocialPlatformId,
 }

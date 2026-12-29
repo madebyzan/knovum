@@ -6,7 +6,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::{
     contracts::{
-        GeneratedVideo, MediaForm, VideoGenerationCapability, VideoGenerationInput,
+        GeneratedVideo, VideoGenerationCapability, VideoGenerationInput,
         VideoGenerationStageCallback, VideoGenerationStatus, VideoGenerationSubmission,
         VideoTaskInput,
     },
@@ -19,10 +19,6 @@ use super::{dashscope_size, get_json, origin_root, post_json, reference_uri, val
 pub struct DashscopeVideoAdapter;
 
 impl VideoGenerationCapability for DashscopeVideoAdapter {
-    fn reference_forms(&self) -> &'static [MediaForm] {
-        &[MediaForm::InlineBase64, MediaForm::PublicUrl]
-    }
-
     fn submit<'a>(
         &'a self,
         ctx: &'a SecurityContext,

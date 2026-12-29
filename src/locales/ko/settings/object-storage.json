@@ -1,9 +1,9 @@
 {
   "title": "객체 스토리지",
-  "description": "S3 호환 버킷을 연결하면 클라우드 모델이 인라인 데이터 대신 URL을 통해 이미지와 비디오를 받습니다. Tencent COS, Alibaba OSS 및 모든 S3 호환 서비스를 지원합니다.",
+  "description": "선택 사항. 설정 시 사용자 S3 버킷을 우선 사용하며, 미설정 시 로그인 계정은 Knovum Cloud를 기본 사용합니다.",
   "connection": {
     "title": "연결 구성",
-    "description": "버킷 위치 및 식별자입니다. 편집 완료 시 자동 저장됩니다.",
+    "description": "S3, R2, COS, OSS 호환",
     "endpoint": {
       "label": "엔드포인트",
       "placeholder": "https://cos.ap-guangzhou.myqcloud.com",
@@ -25,12 +25,14 @@
   },
   "credentials": {
     "title": "자격 증명",
-    "description": "자격 증명은 로컬 비밀 데이터베이스에 자동 저장됩니다.",
+    "description": "로컬에만 저장",
     "accessKeyId": "액세스 키 ID",
     "secretAccessKey": "비밀 액세스 키"
   },
   "status": {
-    "testing": "테스트 중..."
+    "testing": "테스트 중...",
+    "cloud": "기본값 · Knovum Cloud",
+    "custom": "사용 중 · 사용자 버킷"
   },
   "actions": {
     "test": "연결 테스트",

@@ -1,9 +1,9 @@
 {
   "title": "Objektspeicher",
-  "description": "Verbinden Sie einen S3-kompatiblen Bucket, damit Cloud-Modelle Bilder und Videos per URL statt als Inline-Daten erhalten. Funktioniert mit Tencent COS, Alibaba OSS und jedem S3-kompatiblen Dienst.",
+  "description": "Optional. Verwendet bei Konfiguration Ihren S3-Bucket; angemeldete Konten nutzen sonst Knovum Cloud.",
   "connection": {
     "title": "Verbindung",
-    "description": "Ort und Identität des Buckets. Zugangsdaten werden getrennt in der lokalen Schlüsseldatenbank gespeichert.",
+    "description": "Kompatibel mit S3, R2, COS und OSS",
     "endpoint": {
       "label": "Endpunkt",
       "placeholder": "https://cos.ap-guangzhou.myqcloud.com",
@@ -25,7 +25,7 @@
   },
   "credentials": {
     "title": "Zugangsdaten",
-    "description": "Zugangsdaten werden automatisch in der lokalen Secrets-Datenbank gespeichert.",
+    "description": "Nur lokal gespeichert",
     "accessKeyId": "Access-Key-ID",
     "secretAccessKey": "Geheimer Zugriffsschlüssel"
   },
@@ -36,7 +36,9 @@
     "loadFailed": "Objektspeicher-Einstellungen konnten nicht gelesen werden"
   },
   "status": {
-    "testing": "..."
+    "testing": "...",
+    "cloud": "Standard · Knovum Cloud",
+    "custom": "Aktiv · Eigener Bucket"
   },
   "validation": {
     "endpointRequired": "Bitte den Dienst-Endpunkt eingeben.",

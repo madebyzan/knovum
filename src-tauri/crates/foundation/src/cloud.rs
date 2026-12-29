@@ -1,13 +1,20 @@
 //! Single canonical owner for Knovum Cloud service origins, endpoint URLs, secret keys, and
 //! desktop platform identity shared across all workspace crates (`knovum-ai`, `cloud_account`,
-//! `desktop`).
+//! `desktop`). Origins are baked at compile time from root `.env.example` + local `.env` by
+//! `build.rs`.
 
 use std::net::{Ipv4Addr, Ipv6Addr};
 
-const DEFAULT_API_BASE_URL: &str = "https://api.knovum.app";
-const DEFAULT_WEB_BASE_URL: &str = "https://knovum.app";
-const CLOUD_API_URL_ENV: &str = "KNOVUM_CLOUD_API_URL";
-const CLOUD_WEB_URL_ENV: &str = "KNOVUM_CLOUD_WEB_URL";
+/// Compile-time Knovum Cloud API origin without a trailing slash.
+pub const API_BASE_URL: &str = env!("KNOVUM_CLOUD_API_URL");
+
+/// Compile-time Knovum Cloud R2 assets CDN origin without a trailing slash.
+pub const ASSETS_BASE_URL: &str = env!("KNOVUM_CLOUD_ASSETS_URL");
+
+/// Compile-time Knovum Web origin without a trailing slash.
+pub const WEB_BASE_URL: &str = env!("KNOVUM_CLOUD_WEB_URL");
+
+const REGISTRY_PUBLIC_KEY: &str = env!("KNOVUM_REGISTRY_PUBLIC_KEY");
 
 /// Canonical encrypted secret key holding the authenticated Knovum Cloud desktop session token.
 pub const SESSION_TOKEN_SECRET_KEY: &str = "cloud.account.session-token";
@@ -15,32 +22,40 @@ pub const SESSION_TOKEN_SECRET_KEY: &str = "cloud.account.session-token";
 /// Canonical encrypted secret key holding the registered Knovum Cloud desktop device identifier.
 pub const DEVICE_ID_SECRET_KEY: &str = "cloud.account.device-id";
 
-/// Returns the configured Knovum Cloud API origin without a trailing slash.
-pub fn api_base_url() -> String {
-    resolve_origin(
-        CLOUD_API_URL_ENV,
-        option_env!("KNOVUM_CLOUD_API_URL"),
-        DEFAULT_API_BASE_URL,
-    )
+/// Returns the Knovum Cloud API origin without a trailing slash.
+pub const fn api_base_url() -> &'static str {
+    API_BASE_URL
 }
 
-/// Returns the configured Knovum Web origin without a trailing slash.
-pub fn web_base_url() -> String {
-    resolve_origin(
-        CLOUD_WEB_URL_ENV,
-        option_env!("KNOVUM_CLOUD_WEB_URL"),
-        DEFAULT_WEB_BASE_URL,
-    )
+/// Returns the Knovum Cloud public R2 assets CDN origin without a trailing slash.
+pub const fn assets_base_url() -> &'static str {
+    ASSETS_BASE_URL
+}
+
+/// Returns the Knovum Web origin without a trailing slash.
+pub const fn web_base_url() -> &'static str {
+    WEB_BASE_URL
+}
+
+/// Returns the optional Ed25519 registry signing public key baked at compile time.
+pub fn registry_public_key() -> Option<&'static str> {
+    let trimmed = REGISTRY_PUBLIC_KEY.trim();
+    (!trimmed.is_empty()).then_some(trimmed)
 }
 
 /// Joins a leading-slash API path onto the canonical Knovum Cloud API origin.
 pub fn api_endpoint(path: &str) -> String {
-    format!("{}{}", api_base_url(), normalize_path(path))
+    format!("{}{}", API_BASE_URL, normalize_path(path))
+}
+
+/// Joins a leading-slash asset path onto the canonical Knovum Cloud assets CDN origin.
+pub fn assets_endpoint(path: &str) -> String {
+    format!("{}{}", ASSETS_BASE_URL, normalize_path(path))
 }
 
 /// Joins a leading-slash web path onto the canonical Knovum Web origin.
 pub fn web_endpoint(path: &str) -> String {
-    format!("{}{}", web_base_url(), normalize_path(path))
+    format!("{}{}", WEB_BASE_URL, normalize_path(path))
 }
 
 /// Canonical Knovum Cloud desktop platform identifier (`DesktopPlatformSchema`).
@@ -73,23 +88,6 @@ pub fn is_loopback_host(host: Option<&str>) -> bool {
         return v6.is_loopback();
     }
     false
-}
-
-fn resolve_origin(env_key: &str, compile_time: Option<&str>, fallback: &str) -> String {
-    let raw = std::env::var(env_key)
-        .ok()
-        .or_else(|| compile_time.map(str::to_owned));
-    match raw {
-        Some(value) => {
-            let trimmed = value.trim().trim_end_matches('/');
-            if trimmed.is_empty() {
-                fallback.to_owned()
-            } else {
-                trimmed.to_owned()
-            }
-        }
-        None => fallback.to_owned(),
-    }
 }
 
 fn normalize_path(path: &str) -> String {

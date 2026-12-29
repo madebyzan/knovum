@@ -110,15 +110,11 @@ async fn execute(
             let target = request.vision_target.take().ok_or_else(|| {
                 AppError::not_configured("Visual analysis requires an execution choice")
             })?;
-            let pool = crate::spaces::db::pool(app).await?;
-            let resolved = crate::spaces::ai_policy::resolve_task(
-                app,
-                pool,
-                &request.space_id,
+            let resolved = knovum_ai::settings::resolve_task(
+                &crate::ai::runtime(app),
                 target,
                 knovum_ai::contracts::ExecutionCapability::VisionUnderstanding,
-            )
-            .await?;
+            )?;
             visual::analyze(app, &request, &mut data, resolved, cancellation).await?;
         }
         EnrichmentJobType::AnalyzeMedia => {

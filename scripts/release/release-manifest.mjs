@@ -109,20 +109,22 @@ export function stageReleaseAssets({
   repository,
   tag,
   updaterNotes,
+  downloadBaseUrl,
   pubDate = new Date().toISOString(),
 }) {
   const version = readVersion(root);
   if (tag !== `v${version}`) throw new Error("Tag and package version differ");
   mkdirSync(outputDir, { recursive: true });
 
+  const normalizedBaseUrl = downloadBaseUrl?.trim().replace(/\/+$/u, "") || "";
   const platforms = {};
   for (const spec of RELEASE_PLATFORMS) {
     const { updaterAsset, signature } = stagePlatformAssets(spec, { inputDir, outputDir, version });
     if (!signature) throw new Error(`Empty signature for ${spec.platform}`);
-    platforms[spec.platform] = {
-      signature,
-      url: `https://github.com/${repository}/releases/download/${tag}/${encodeURIComponent(updaterAsset)}`,
-    };
+    const url = normalizedBaseUrl
+      ? `${normalizedBaseUrl}/${tag}/${encodeURIComponent(updaterAsset)}`
+      : `https://github.com/${repository}/releases/download/${tag}/${encodeURIComponent(updaterAsset)}`;
+    platforms[spec.platform] = { signature, url };
   }
 
   const manifest = { version, notes: updaterNotes.trim(), pub_date: pubDate, platforms };
@@ -139,6 +141,7 @@ function runCli() {
       repository: { type: "string" },
       tag: { type: "string" },
       "updater-notes-file": { type: "string" },
+      "download-base-url": { type: "string" },
     },
     strict: true,
   });
@@ -151,6 +154,7 @@ function runCli() {
     repository: values.repository,
     tag: values.tag,
     updaterNotes,
+    downloadBaseUrl: values["download-base-url"],
   });
   console.log(`Staged ${result.files.length} release files for v${result.version}.`);
 }
