@@ -3,6 +3,7 @@ import { Hash, Tag, X } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
+import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 
 const props = defineProps<{
@@ -32,6 +33,9 @@ const usesHashPrefix = computed(
 );
 
 const youtubeTotalChars = computed(() => (props.platformId === "youtube" ? props.tags.join(",").length : 0));
+const formattedTags = computed(() =>
+  usesHashPrefix.value ? props.tags.map((tag) => `#${tag}`).join(" ") : props.tags.join(", "),
+);
 
 function commitTag() {
   const cleaned = tagInput.value.trim().replace(/^#+/u, "");
@@ -55,7 +59,7 @@ function handleTagKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="flex min-h-7 flex-wrap items-center gap-1.5 py-0.5">
+  <div class="group/tags flex min-h-7 flex-wrap items-center gap-1.5 py-0.5">
     <Hash v-if="usesHashPrefix" class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
     <Tag v-else class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
 
@@ -96,6 +100,11 @@ function handleTagKeydown(event: KeyboardEvent) {
       <span :class="tags.length > maxTags ? 'font-medium text-fg-warning' : 'text-fg-tertiary'">
         {{ tags.length }}/{{ maxTags }}
       </span>
+      <CopyButton
+        v-if="tags.length > 0"
+        :text="formattedTags"
+        class="invisible size-6 text-fg-tertiary group-focus-within/tags:visible group-hover/tags:visible hover:text-fg-primary"
+      />
     </div>
   </div>
 </template>

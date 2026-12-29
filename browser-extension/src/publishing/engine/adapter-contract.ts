@@ -25,6 +25,8 @@ export type AdapterDispatchStatus =
   | "verifying"
   | "ready_to_publish"
   | "partial_filled"
+  | "scheduled"
+  | "published"
   | "failed";
 
 export type AdapterFailureCategory =
@@ -138,6 +140,11 @@ export interface RunAdapterOptions {
   readonly job: AdapterJob;
   readonly readAssetBase64: (asset: AdapterAsset) => Promise<string | null>;
   readonly report: ProgressCallback;
+  readonly onDraftReady?: (
+    tabId: string,
+    finalUrl: string,
+    report: JobProgressReport,
+  ) => void | Promise<void>;
   readonly loginTimeoutMs?: number;
   readonly readyTimeoutMs?: number;
   readonly uploadTimeoutMs?: number;

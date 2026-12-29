@@ -7,6 +7,7 @@ export interface PublishContentGroup {
   readonly key: string;
   readonly primaryNodeId: string | null;
   readonly title: string;
+  readonly excerpt: string;
   readonly spaceId: string;
   readonly spaceTitle: string | null;
   readonly sources: readonly PublishRecordSource[];
@@ -26,6 +27,8 @@ export interface PublishKpiSummary {
   readonly scheduledCount: number;
   readonly pendingCount: number;
   readonly failedCount: number;
+  readonly hasAnyMetrics: boolean;
+  readonly latestMetricsSyncedAt: number | null;
   readonly totalViews: number;
   readonly viewsDelta: number;
   readonly totalEngagement: number;
@@ -41,6 +44,8 @@ interface MutableKpi {
   scheduledCount: number;
   pendingCount: number;
   failedCount: number;
+  hasAnyMetrics: boolean;
+  latestMetricsSyncedAt: number | null;
   totalViews: number;
   viewsDelta: number;
   totalLikes: number;
@@ -70,6 +75,9 @@ function accumulateStatus(acc: MutableKpi, record: PublishRecord, now: number): 
 function accumulateMetrics(acc: MutableKpi, record: PublishRecord): void {
   const m = record.latestMetrics;
   if (!m) return;
+  acc.hasAnyMetrics = true;
+  acc.latestMetricsSyncedAt =
+    acc.latestMetricsSyncedAt === null ? m.collectedAt : Math.max(acc.latestMetricsSyncedAt, m.collectedAt);
   acc.totalViews += m.views ?? 0;
   if (m.viewsDelta && m.viewsDelta > 0) acc.viewsDelta += m.viewsDelta;
   acc.totalLikes += m.likes ?? 0;
@@ -84,6 +92,8 @@ export function computePublishKpiSummary(records: readonly PublishRecord[]): Pub
     scheduledCount: 0,
     pendingCount: 0,
     failedCount: 0,
+    hasAnyMetrics: false,
+    latestMetricsSyncedAt: null,
     totalViews: 0,
     viewsDelta: 0,
     totalLikes: 0,
@@ -156,6 +166,17 @@ function appendToGroup(group: MutableGroup, record: PublishRecord): void {
   group.latestActivityAt = Math.max(group.latestActivityAt, record.updatedAt);
 }
 
+function resolveGroupExcerpt(records: readonly PublishRecord[], title: string): string {
+  const cleanTitle = title.trim();
+  for (const record of records) {
+    const raw = (record.payload.digest || record.payload.plainText || "").replace(/\s+/gu, " ").trim();
+    if (!raw || raw === cleanTitle) continue;
+    const stripped = raw.startsWith(cleanTitle) ? raw.slice(cleanTitle.length).trim() : raw;
+    if (stripped.length >= 4) return stripped.slice(0, 140);
+  }
+  return "";
+}
+
 function finalizeGroup(group: MutableGroup): PublishContentGroup {
   const sorted = [...group.records].toSorted((a, b) => b.updatedAt - a.updatedAt);
   const seenPlatforms = new Set<SocialPlatformId>();
@@ -171,12 +192,30 @@ function finalizeGroup(group: MutableGroup): PublishContentGroup {
   }
   return {
     ...group,
+    excerpt: resolveGroupExcerpt(latestRecords, group.title),
     records: sorted,
     latestRecords,
     earlierRecords,
     platformCount: seenPlatforms.size,
     hasSourceDrift: latestRecords.some((record) => record.hasSourceDrift),
   };
+}
+
+export type PublishCenterSortKey = "latest" | "views" | "engagement";
+
+export function sortPublishContentGroups(
+  groups: readonly PublishContentGroup[],
+  sortBy: PublishCenterSortKey,
+): PublishContentGroup[] {
+  if (sortBy === "views") {
+    return groups.toSorted((a, b) => b.totalViews - a.totalViews || b.latestActivityAt - a.latestActivityAt);
+  }
+  if (sortBy === "engagement") {
+    return groups.toSorted(
+      (a, b) => b.totalEngagement - a.totalEngagement || b.latestActivityAt - a.latestActivityAt,
+    );
+  }
+  return [...groups];
 }
 
 export function groupPublishRecordsByContent(records: readonly PublishRecord[]): PublishContentGroup[] {

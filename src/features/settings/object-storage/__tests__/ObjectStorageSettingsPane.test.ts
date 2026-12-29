@@ -7,6 +7,7 @@ const saveObjectStorageSettings = vi.hoisted(() =>
   vi.fn<(settings: ObjectStorageSettings) => Promise<void>>(),
 );
 const loadObjectStorageSettings = vi.hoisted(() => vi.fn<() => Promise<ObjectStorageSettings | null>>());
+const clearObjectStorageSettings = vi.hoisted(() => vi.fn<() => Promise<void>>());
 const testObjectStorageConnection = vi.hoisted(() => vi.fn<() => Promise<void>>());
 const isSecretConfigured = vi.hoisted(() => vi.fn<(key: string) => Promise<boolean>>());
 const cloudAccountState = vi.hoisted(() => ({ signedIn: false }));
@@ -20,13 +21,13 @@ vi.mock("../store/object-storage-settings", () => ({
   OBJECT_STORAGE_SECRET_ACCESS_KEY: "storage.sk",
   loadObjectStorageSettings,
   saveObjectStorageSettings,
+  clearObjectStorageSettings,
   testObjectStorageConnection,
 }));
 
 vi.mock("../../../../foundation/secrets/secret-store", () => ({
   isSecretConfigured,
   setSecret: vi.fn<(key: string, secret: string) => Promise<void>>(),
-  deleteSecret: vi.fn<(key: string) => Promise<void>>(),
 }));
 
 vi.mock("vue-i18n", () => ({
@@ -41,6 +42,11 @@ import ObjectStorageSettingsPane from "../ObjectStorageSettingsPane.vue";
 
 describe("ObjectStorageSettingsPane", () => {
   let headerActions: HTMLDivElement;
+
+  const testButton = () =>
+    [...headerActions.querySelectorAll("button")].find((btn) =>
+      btn.textContent?.includes("settings.objectStorage.actions.test"),
+    )!;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -122,7 +128,7 @@ describe("ObjectStorageSettingsPane", () => {
     mount(ObjectStorageSettingsPane);
     await flushPromises();
 
-    expect((headerActions.querySelector("button") as HTMLButtonElement).disabled).toBe(true);
+    expect(testButton().disabled).toBe(true);
   });
 
   it("enables Test connection from live field values without requiring a save", async () => {
@@ -135,7 +141,7 @@ describe("ObjectStorageSettingsPane", () => {
     await inputs[1]!.setValue("ap-guangzhou");
     await inputs[2]!.setValue("my-bucket");
 
-    expect((headerActions.querySelector("button") as HTMLButtonElement).disabled).toBe(false);
+    expect(testButton().disabled).toBe(false);
   });
 
   it("shows Knovum Cloud status when signed in without a custom bucket and custom status once configured", async () => {
@@ -152,5 +158,29 @@ describe("ObjectStorageSettingsPane", () => {
     await inputs[2]!.setValue("my-bucket");
 
     expect(headerActions.textContent).toContain("settings.objectStorage.status.custom");
+  });
+
+  it("offers Reset only when custom storage is configured and clears it", async () => {
+    loadObjectStorageSettings.mockResolvedValue({
+      endpoint: "https://cos.ap-guangzhou.myqcloud.com",
+      region: "ap-guangzhou",
+      bucket: "my-bucket",
+      publicBaseUrl: null,
+    });
+    clearObjectStorageSettings.mockResolvedValue(undefined);
+    mount(ObjectStorageSettingsPane);
+    await flushPromises();
+
+    const reset = [...headerActions.querySelectorAll("button")].find((btn) =>
+      btn.textContent?.includes("common.reset"),
+    );
+    expect(reset).toBeDefined();
+    reset!.click();
+    await flushPromises();
+
+    expect(clearObjectStorageSettings).toHaveBeenCalledTimes(1);
+    expect(
+      [...headerActions.querySelectorAll("button")].some((btn) => btn.textContent?.includes("common.reset")),
+    ).toBe(false);
   });
 });

@@ -25,15 +25,24 @@ export async function fetchPublishCompanionSnapshot(
   }
 }
 
-export function applyPublishJobUpdate(records: readonly PublishRecord[], update: PublishJobUpdate): boolean {
-  const existing = records.find((record) => record.id === update.recordId);
-  if (!existing) return false;
-  existing.status = update.status;
-  existing.failureCategory = update.failureCategory;
-  existing.diagnostics = update.diagnostics;
-  existing.screenshotPath = update.screenshotPath ?? existing.screenshotPath;
-  existing.externalUrl = update.externalUrl ?? existing.externalUrl;
-  existing.errorMessage = update.errorMessage;
-  existing.updatedAt = update.updatedAt;
-  return true;
+export function applyPublishJobUpdate(
+  records: readonly PublishRecord[],
+  update: PublishJobUpdate,
+): PublishRecord[] | null {
+  const index = records.findIndex((record) => record.id === update.recordId);
+  if (index === -1) return null;
+  const existing = records[index]!;
+  const updated: PublishRecord = {
+    ...existing,
+    status: update.status,
+    failureCategory: update.failureCategory,
+    diagnostics: update.diagnostics,
+    screenshotPath: update.screenshotPath ?? existing.screenshotPath,
+    externalUrl: update.externalUrl ?? existing.externalUrl,
+    errorMessage: update.errorMessage,
+    updatedAt: update.updatedAt,
+    publishedAt:
+      update.status === "published" && !existing.publishedAt ? update.updatedAt : existing.publishedAt,
+  };
+  return records.with(index, updated);
 }

@@ -18,15 +18,27 @@ export interface SpaceEditorTab extends WorkbenchTabIdentity {
   readonly nodeId: string;
 }
 
+export interface SpacePublishTab extends WorkbenchTabIdentity {
+  readonly kind: "publish";
+  readonly nodeIds: readonly string[];
+  readonly title?: string | undefined;
+}
+
 /** One opened thing in the workbench. The tab strip is the single ordered list of these. */
-export type SpaceWorkbenchTab = SpaceCanvasTab | SpaceEditorTab;
+export type SpaceWorkbenchTab = SpaceCanvasTab | SpaceEditorTab | SpacePublishTab;
 
 export function isSpaceEditorTab(tab: SpaceWorkbenchTab): tab is SpaceEditorTab {
-  return tab.kind !== "space";
+  return tab.kind === "document";
+}
+
+export function isSpacePublishTab(tab: SpaceWorkbenchTab): tab is SpacePublishTab {
+  return tab.kind === "publish";
 }
 
 export function workbenchTabSurface(tab: SpaceWorkbenchTab): SpaceSurface {
-  return isSpaceEditorTab(tab) ? { kind: tab.kind, nodeId: tab.nodeId } : { kind: "canvas" };
+  if (isSpaceEditorTab(tab)) return { kind: tab.kind, nodeId: tab.nodeId };
+  if (isSpacePublishTab(tab)) return { kind: "publish", nodeIds: tab.nodeIds };
+  return { kind: "canvas" };
 }
 
 export function createSpaceCanvasTab(spaceId: string): SpaceCanvasTab {
@@ -41,6 +53,14 @@ export function createSpaceEditorTab(
   return { id: crypto.randomUUID(), kind, spaceId, nodeId };
 }
 
+export function createSpacePublishTab(
+  spaceId: string,
+  nodeIds: readonly string[],
+  title?: string,
+): SpacePublishTab {
+  return { id: crypto.randomUUID(), kind: "publish", spaceId, nodeIds: [...nodeIds], title };
+}
+
 export function findSpaceCanvasTab(tabs: readonly SpaceWorkbenchTab[], spaceId: string) {
   return tabs.find((tab) => tab.kind === "space" && tab.spaceId === spaceId);
 }
@@ -52,6 +72,23 @@ export function findEditorTab(tabs: readonly SpaceWorkbenchTab[], target: Strict
       tab.spaceId === target.spaceId &&
       tab.kind === target.kind &&
       tab.nodeId === target.nodeId,
+  );
+}
+
+function sameNodeIdSet(a: readonly string[], b: readonly string[]): boolean {
+  if (a.length !== b.length) return false;
+  const sortedA = [...a].toSorted();
+  const sortedB = [...b].toSorted();
+  return sortedA.every((id, idx) => id === sortedB[idx]);
+}
+
+export function findPublishTab(
+  tabs: readonly SpaceWorkbenchTab[],
+  spaceId: string,
+  nodeIds: readonly string[],
+) {
+  return tabs.find(
+    (tab) => isSpacePublishTab(tab) && tab.spaceId === spaceId && sameNodeIdSet(tab.nodeIds, nodeIds),
   );
 }
 

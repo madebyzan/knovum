@@ -49,11 +49,9 @@ const effectiveHeaderLabel = computed(() => {
   }
   return props.sectionLabel ?? "";
 });
-const emptyPickKind = computed<MediaPickKind>(() => {
-  if (props.mediaMode === "images_only") return "image";
-  if (props.mediaMode === "video_required") return "video";
-  return "all";
-});
+const emptyPickKind = computed<MediaPickKind>(() =>
+  props.mediaMode === "images_only" ? "image" : props.mediaMode === "video_required" ? "video" : "all",
+);
 const tilePickKind = computed<MediaPickKind>(() =>
   isVideoActive.value || props.mediaMode === "images_only" ? "image" : "all",
 );
@@ -82,6 +80,8 @@ const gridDrag = useSortableDrag({
   },
 });
 
+const PICK_BTN_CLASS =
+  "inline-flex h-8 items-center gap-1.5 rounded-md border border-dashed border-stroke-default px-3 text-caption text-fg-secondary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40";
 const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_card";
 </script>
 
@@ -123,15 +123,25 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
       @remove="emit('removeAsset', videoAsset.assetId)"
     />
 
-    <div v-else-if="mediaMode === 'video_required'" class="flex items-center gap-2">
+    <div v-else-if="mediaMode === 'video_required'" class="flex flex-wrap items-center gap-2">
       <button
         type="button"
         :disabled="pickingMedia"
-        class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-dashed border-stroke-default px-3 text-caption text-fg-secondary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40"
+        :class="PICK_BTN_CLASS"
         @click="emit('pickMedia', 'video')"
       >
         <Video class="size-3.5" :stroke-width="1.6" />
         <span>{{ t("spaces.publishing.media.addVideo") }}</span>
+      </button>
+      <button
+        v-if="showImageSlot && imageAssets.length === 0"
+        type="button"
+        :disabled="pickingMedia"
+        :class="PICK_BTN_CLASS"
+        @click="emit('pickMedia', 'image')"
+      >
+        <ImagePlus class="size-3.5" :stroke-width="1.55" />
+        <span>{{ t("spaces.publishing.media.addCover") }}</span>
       </button>
     </div>
 
@@ -185,7 +195,7 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
             <button
               v-if="!gridDrag.activeKey.value"
               type="button"
-              class="absolute top-1 right-1 grid size-4.5 place-items-center rounded-full bg-surface-stage/80 text-fg-on-image opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-surface-stage focus-visible:opacity-100"
+              class="invisible absolute top-1 right-1 grid size-4.5 place-items-center rounded-full bg-surface-stage/80 text-fg-on-image group-focus-within:visible group-hover:visible hover:bg-surface-stage focus-visible:visible"
               :aria-label="t('common.remove')"
               @mousedown.stop
               @click.stop="emit('removeAsset', img.assetId)"
@@ -215,7 +225,7 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
           v-else-if="canReplaceCover"
           type="button"
           :disabled="pickingMedia"
-          class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-dashed border-stroke-default px-2.5 text-caption-sm text-fg-secondary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40"
+          :class="PICK_BTN_CLASS"
           @click="emit('pickMedia', 'image')"
         >
           <RefreshCw class="size-3" :stroke-width="1.65" />
@@ -226,7 +236,7 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
           v-if="canAttachStandaloneVideo && !canAddMoreImages"
           type="button"
           :disabled="pickingMedia"
-          class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-dashed border-stroke-default px-2.5 text-caption-sm text-fg-secondary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40"
+          :class="PICK_BTN_CLASS"
           @click="emit('pickMedia', 'video')"
         >
           <Video class="size-3.5" :stroke-width="1.6" />
@@ -234,27 +244,17 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
         </button>
       </div>
 
-      <div v-else-if="isVideoActive" class="flex items-center gap-1.5">
+      <div v-else-if="videoAsset || !isVideoActive" class="flex items-center gap-2">
         <button
           type="button"
           :disabled="pickingMedia"
-          class="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-stroke-default px-2.5 text-caption text-fg-secondary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40"
-          @click="emit('pickMedia', 'image')"
+          :class="PICK_BTN_CLASS"
+          @click="emit('pickMedia', isVideoActive ? 'image' : emptyPickKind)"
         >
           <ImagePlus class="size-3.5" :stroke-width="1.55" />
-          <span>{{ t("spaces.publishing.media.addCover") }}</span>
-        </button>
-      </div>
-
-      <div v-else class="flex items-center gap-1.5">
-        <button
-          type="button"
-          :disabled="pickingMedia"
-          class="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-stroke-default px-2.5 text-caption text-fg-secondary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40"
-          @click="emit('pickMedia', emptyPickKind)"
-        >
-          <ImagePlus class="size-3.5" :stroke-width="1.55" />
-          <span>{{ t("spaces.publishing.media.addMedia") }}</span>
+          <span>{{
+            isVideoActive ? t("spaces.publishing.media.addCover") : t("spaces.publishing.media.addMedia")
+          }}</span>
         </button>
       </div>
     </template>

@@ -38,7 +38,6 @@ export function createSpaceUiState() {
     relationKindFilter: ref<RelationKind[]>([]),
     relationStatusFilter: ref<RelationStatus[]>([...DEFAULT_RELATION_STATUS_FILTER]),
     savedQueryFilter: ref<SpaceSavedViewFilter>({}),
-    publishTargetNodeIds: shallowRef<string[] | undefined>(),
     rightSidebarMode: ref<SpaceRightSidebarMode>("chat"),
     pendingBrowserUrl: shallowRef<PendingSidebarBrowserRequest | undefined>(),
   };

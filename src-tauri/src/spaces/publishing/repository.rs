@@ -154,6 +154,30 @@ pub(crate) async fn update_report(
         .ok_or_else(|| "Publish record not found".into())
 }
 
+pub(crate) async fn find_record_report_context(
+    pool: &SqlitePool,
+    record_id: &str,
+) -> Result<Option<(String, PublishDeliveryChannel, PublishDispatchStatus)>, String> {
+    let row = sqlx::query(
+        "SELECT space_id, delivery_channel, status FROM spaces_publish_records WHERE id = $1",
+    )
+    .bind(record_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(db::sql_error)?;
+    let Some(row) = row else {
+        return Ok(None);
+    };
+    let space_id: String = row.try_get("space_id").map_err(db::sql_error)?;
+    let channel_raw: String = row.try_get("delivery_channel").map_err(db::sql_error)?;
+    let status_raw: String = row.try_get("status").map_err(db::sql_error)?;
+    Ok(Some((
+        space_id,
+        PublishDeliveryChannel::parse(&channel_raw)?,
+        PublishDispatchStatus::parse(&status_raw)?,
+    )))
+}
+
 pub(crate) async fn get_record(
     pool: &SqlitePool,
     space_id: &str,

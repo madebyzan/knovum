@@ -17,15 +17,15 @@ use super::super::{
 };
 use super::http::{
     authenticate_bridge_token, extract_bridge_auth, json_response, parse_json_body,
-    record_bridge_audit, reject, require_app_handle, BridgeRejection,
+    record_bridge_audit, reject, require_allowed_space, require_app_handle, BridgeRejection,
 };
 use crate::{
     foundation::local_http::apply_cors_headers,
     spaces::publishing::{
         clipboard_bridge,
-        contracts::PublishDeliveryChannel,
+        contracts::{PublishDeliveryChannel, PublishReportError},
         dispatch_queue::hub,
-        job_report::{apply_job_report, PublishJobReport, PublishReportError},
+        job_report::{apply_job_report_with_context, resolve_job_context, PublishJobReport},
         metrics_sync::{apply_metrics_sync_report, MetricsSyncReport},
         queued_job::QueuedPublishJob,
     },
@@ -94,6 +94,8 @@ impl PublishContext<'_> {
     fn report_err(&self, error: PublishReportError, code: &str) -> BridgeRejection {
         let status = match error {
             PublishReportError::NotFound(_) => StatusCode::NOT_FOUND,
+            PublishReportError::Forbidden(_) => StatusCode::FORBIDDEN,
+            PublishReportError::Conflict(_) => StatusCode::CONFLICT,
             PublishReportError::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
         };
         self.err(status, code, error.message())
@@ -125,26 +127,14 @@ impl PublishContext<'_> {
         state: &GatewayHttpState,
         space_id: &str,
     ) -> Result<(), BridgeRejection> {
-        if self
-            .client
-            .allowed_space_set()
-            .is_some_and(|allowed| !allowed.contains(space_id))
-        {
-            let denied = GatewayAuditOutcome::Denied;
-            self.audit(
-                state,
-                Some(space_id),
-                denied,
-                Some("space outside allowlist"),
-            )
-            .await;
-            return Err(self.err(
-                StatusCode::FORBIDDEN,
-                "bridge-space-forbidden",
-                "Client is not authorized to access this Space",
-            ));
-        }
-        Ok(())
+        require_allowed_space(
+            state,
+            &self.client,
+            GatewayAuditOperation::PublishDispatch,
+            space_id,
+            self.cors.as_deref(),
+        )
+        .await
     }
 
     async fn authorize_job(
@@ -316,11 +306,14 @@ pub(super) async fn report_handler(
 ) -> Result<Response, BridgeRejection> {
     let auth = extract_bridge_auth(&state, &request);
     let ctx = authenticate_publish(&state, auth, PublishAccess::Mutate).await?;
-    ctx.authorize_job(&state, &job_id, JobRequirement::Any)
-        .await?;
+    let job_ctx = resolve_job_context(ctx.app, &job_id)
+        .await
+        .map_err(|e| ctx.internal("publish-job-lookup-failed", &e))?
+        .ok_or_else(|| ctx.not_found("publish-job-not-found", "Active publish job not found"))?;
+    ctx.require_space(&state, &job_ctx.space_id).await?;
     let report: PublishJobReport = ctx.parse_body(request, MAX_REPORT_BODY_BYTES).await?;
     let channel = PublishDeliveryChannel::BrowserExtension;
-    let update = apply_job_report(ctx.app, &job_id, channel, report)
+    let update = apply_job_report_with_context(ctx.app, &job_id, job_ctx, channel, report)
         .await
         .map_err(|e| ctx.report_err(e, "publish-report-failed"))?;
     let ok = GatewayAuditOutcome::Ok;

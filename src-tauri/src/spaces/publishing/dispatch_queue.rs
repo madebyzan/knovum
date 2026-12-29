@@ -1,5 +1,5 @@
 use std::{
-    collections::{BTreeSet, HashMap, VecDeque},
+    collections::{BTreeSet, HashMap, HashSet, VecDeque},
     sync::{Arc, Mutex, MutexGuard},
     time::Duration,
 };
@@ -18,6 +18,13 @@ use super::{
 
 const COMPANION_STALE_MS: i64 = 45_000;
 const DOUBLE_CLICK_DEBOUNCE_MS: i64 = 3_000;
+pub(crate) const METRICS_JOB_TTL_MS: i64 = 5 * 60 * 1000;
+
+pub(crate) struct MetricsJobMeta {
+    pub target_count: u32,
+    pub target_record_ids: HashSet<String>,
+    pub silent: bool,
+}
 
 struct StoredPublishJob {
     job: QueuedPublishJob,
@@ -40,6 +47,15 @@ struct HubInner {
 fn evict_job(guard: &mut HubInner, record_id: &str) {
     guard.jobs.remove(record_id);
     guard.pending_ids.retain(|pending| pending != record_id);
+}
+
+fn prune_expired_metrics_jobs(guard: &mut HubInner, now: i64) {
+    guard
+        .metrics_jobs
+        .retain(|_, job| now.saturating_sub(job.created_at) < METRICS_JOB_TTL_MS);
+    guard
+        .pending_metrics_ids
+        .retain(|id| guard.metrics_jobs.contains_key(id));
 }
 
 fn drain_matching<T>(
@@ -154,6 +170,7 @@ impl PublishDispatchHub {
         enqueue_for_extension: bool,
     ) -> QueuedMetricsSyncJob {
         let mut guard = self.lock();
+        prune_expired_metrics_jobs(&mut guard, job.created_at);
         guard.metrics_jobs.insert(job.sync_id.clone(), job.clone());
         if enqueue_for_extension {
             guard.pending_metrics_ids.push_back(job.sync_id.clone());
@@ -165,11 +182,15 @@ impl PublishDispatchHub {
         job
     }
 
-    pub(crate) fn get_metrics_job_target_count(&self, sync_id: &str) -> Option<u32> {
+    pub(crate) fn get_metrics_job_meta(&self, sync_id: &str) -> Option<MetricsJobMeta> {
         self.lock()
             .metrics_jobs
             .get(sync_id)
-            .map(|j| j.targets.len() as u32)
+            .map(|j| MetricsJobMeta {
+                target_count: j.targets.len() as u32,
+                target_record_ids: j.targets.iter().map(|t| t.record_id.clone()).collect(),
+                silent: j.silent,
+            })
     }
 
     pub(crate) fn get_metrics_job_spaces(&self, sync_id: &str) -> Option<BTreeSet<String>> {
@@ -188,8 +209,10 @@ impl PublishDispatchHub {
     pub(crate) fn claim_pending_for(
         &self,
         allowed_spaces: Option<&BTreeSet<String>>,
+        now: i64,
     ) -> (Vec<QueuedPublishJob>, Vec<QueuedMetricsSyncJob>) {
         let mut guard = self.lock();
+        prune_expired_metrics_jobs(&mut guard, now);
         let inner = &mut *guard;
         let jobs = &inner.jobs;
         let claimed_publish = drain_matching(&mut inner.pending_ids, |id| {
@@ -218,12 +241,14 @@ impl PublishDispatchHub {
         let notified = self.notify.notified();
         tokio::pin!(notified);
         notified.as_mut().enable();
-        let initial = self.claim_pending_for(allowed_spaces);
+        let now = crate::foundation::clock::unix_time_millis().unwrap_or(0);
+        let initial = self.claim_pending_for(allowed_spaces, now);
         if !initial.0.is_empty() || !initial.1.is_empty() || wait_ms == 0 {
             return initial;
         }
         let _ = tokio::time::timeout(Duration::from_millis(wait_ms.min(25_000)), notified).await;
-        self.claim_pending_for(allowed_spaces)
+        let after = crate::foundation::clock::unix_time_millis().unwrap_or(now);
+        self.claim_pending_for(allowed_spaces, after)
     }
 
     pub(crate) fn get_job(&self, record_id: &str) -> Option<QueuedPublishJob> {
@@ -235,6 +260,25 @@ impl PublishDispatchHub {
             .jobs
             .get(record_id)
             .is_some_and(|s| !s.status.is_terminal())
+    }
+
+    pub(crate) fn has_active_publish_job(&self) -> bool {
+        self.lock()
+            .jobs
+            .values()
+            .any(|stored| stored.status.is_active_lock())
+    }
+
+    pub(crate) fn has_active_metrics_job(&self, now: i64) -> bool {
+        let mut guard = self.lock();
+        prune_expired_metrics_jobs(&mut guard, now);
+        !guard.metrics_jobs.is_empty()
+    }
+
+    pub(crate) fn is_extension_connected(&self, now: i64) -> bool {
+        self.lock()
+            .last_heartbeat_at
+            .is_some_and(|seen| now.saturating_sub(seen) <= COMPANION_STALE_MS)
     }
 
     pub(crate) fn resolve_job_asset(

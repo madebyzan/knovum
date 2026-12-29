@@ -213,6 +213,7 @@
     "spaces:allow-update-publish-record-status",
     "spaces:allow-list-publish-records",
     "spaces:allow-list-node-publish-summaries",
+    "spaces:allow-list-publish-metrics-series",
     "spaces:allow-start-publish-metrics-sync",
     "spaces:allow-delete-publish-record",
     "spaces:allow-export-publish-bundle",

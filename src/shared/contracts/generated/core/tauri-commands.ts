@@ -249,6 +249,7 @@ const tauriCommands = [
   "plugin:spaces|list_node_publish_summaries",
   "plugin:spaces|list_object_types",
   "plugin:spaces|list_provenance",
+  "plugin:spaces|list_publish_metrics_series",
   "plugin:spaces|list_publish_records",
   "plugin:spaces|list_quick_capture_destinations",
   "plugin:spaces|list_recognized_text_readings",

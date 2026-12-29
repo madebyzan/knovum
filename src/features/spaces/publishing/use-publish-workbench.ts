@@ -35,10 +35,10 @@ export function usePublishWorkbench(options: {
   const sources = ref<SourceInclusionState[]>([]);
   const loadingSources = ref(false);
   const sourceError = ref<string | null>(null);
-  const selectedPlatforms = ref<SocialPlatformId[]>(["wechat_official"]);
-  const activePlatform = ref<SocialPlatformId>("wechat_official");
+  const selectedPlatforms = ref<SocialPlatformId[]>(["x"]);
+  const activePlatform = ref<SocialPlatformId>("x");
   const drafts = reactive<Partial<Record<SocialPlatformId, PlatformDraftState>>>({
-    wechat_official: createInitialPlatformDraft("wechat_official", []),
+    x: createInitialPlatformDraft("x", []),
   });
   const pickingMedia = ref(false);
   const diagramAssets = ref<Map<string, StagedPublishAsset>>(new Map());

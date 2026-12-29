@@ -4,6 +4,7 @@ import { useResizeObserver } from "@vueuse/core";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import SpacePublishTagInput from "./SpacePublishTagInput.vue";
 
@@ -67,17 +68,24 @@ watch([() => props.digest, showExtras], () => void nextTick(syncDigestHeight), {
     <template v-if="showExtras">
       <div
         v-if="supportsDigest"
-        class="space-y-1 rounded-lg border border-stroke-divider/70 bg-surface-muted/40 px-3 py-2 transition-colors duration-120 focus-within:border-stroke-focus/70"
+        class="group/digest space-y-1 rounded-lg border border-stroke-divider/70 bg-surface-muted/40 px-3 py-2 transition-colors duration-120 focus-within:border-stroke-focus/70"
       >
         <div class="flex items-center justify-between gap-2 text-caption-sm text-fg-tertiary">
           <span>{{ t("spaces.publishing.composer.digest") }}</span>
-          <span
-            v-if="maxDigestChars > 0"
-            class="tabular-nums"
-            :class="digestLength > maxDigestChars ? 'font-medium text-fg-warning' : ''"
-          >
-            {{ digestLength }}/{{ maxDigestChars }}
-          </span>
+          <div class="flex items-center gap-1.5">
+            <span
+              v-if="maxDigestChars > 0"
+              class="tabular-nums"
+              :class="digestLength > maxDigestChars ? 'font-medium text-fg-warning' : ''"
+            >
+              {{ digestLength }}/{{ maxDigestChars }}
+            </span>
+            <CopyButton
+              v-if="digestLength > 0"
+              :text="digest"
+              class="invisible size-6 text-fg-tertiary group-focus-within/digest:visible group-hover/digest:visible hover:text-fg-primary"
+            />
+          </div>
         </div>
         <textarea
           ref="digestTextareaRef"

@@ -8,6 +8,7 @@ import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
+import { hasOpenModalDialog } from "../../../../shared/ui/dialog-overlay-state";
 import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
 import { usePublishBrowser } from "../use-publish-browser";
 import { getBrowserDevicePreset, type BrowserDevicePresetId } from "./browser-device-presets";
@@ -51,6 +52,7 @@ const stageInteractive = computed(
   () =>
     props.active &&
     scopeVisible?.value !== false &&
+    !hasOpenModalDialog.value &&
     sidebarOpen.value &&
     !sidebarSliding.value &&
     !coveredByLeftPreview.value,

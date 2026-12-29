@@ -1,6 +1,6 @@
 {
   "title": "Almacenamiento de objetos",
-  "description": "Opcional. Usa tu bucket S3 si está configurado; las cuentas conectadas usan Knovum Cloud por defecto.",
+  "description": "Usa tu bucket S3 si está configurado; las cuentas conectadas usan Knovum Cloud por defecto.",
   "connection": {
     "title": "Conexión",
     "description": "Compatible con S3, R2, COS y OSS",

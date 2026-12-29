@@ -4,9 +4,11 @@ use axum::{
     body::Body,
     extract::{Path, State},
     http::{Request, StatusCode},
-    response::Response,
+    response::{IntoResponse, Response},
 };
+use serde::Deserialize;
 use serde_json::json;
+use tauri::{Emitter, Manager};
 
 use super::super::{
     contracts::{GatewayAuditOperation, GatewayAuditOutcome},
@@ -14,12 +16,26 @@ use super::super::{
 };
 use super::http::{
     authenticate_bridge_token, error_response, extract_bridge_auth, json_response,
-    map_domain_error, parse_json_body, record_bridge_audit, require_app_handle,
+    map_domain_error, parse_json_body, record_bridge_audit, require_allowed_space,
+    require_app_handle,
 };
-use crate::spaces::{
-    ingestion::{contracts::KnowledgeMatchRequest, knowledge_match::match_knowledge},
-    queries::knowledge_projection,
+use crate::{
+    foundation::{
+        desktop_notifications::DesktopNotificationTarget, tauri_events::NOTIFICATION_NAVIGATE,
+    },
+    spaces::{
+        ingestion::{contracts::KnowledgeMatchRequest, knowledge_match::match_knowledge},
+        queries::knowledge_projection,
+    },
 };
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct OpenTargetRequest {
+    space_id: String,
+    #[serde(default)]
+    node_id: Option<String>,
+}
 
 pub(super) async fn search_handler(
     State(state): State<Arc<GatewayHttpState>>,
@@ -115,24 +131,16 @@ pub(super) async fn space_structure_handler(
         Err(response) => return *response,
     };
     let trimmed_space = space_id.trim();
-    if let Some(allowed) = client.allowed_space_set() {
-        if !allowed.contains(trimmed_space) {
-            record_bridge_audit(
-                &state,
-                &client,
-                GatewayAuditOperation::KnowledgeMatch,
-                Some(trimmed_space),
-                GatewayAuditOutcome::Denied,
-                Some("space outside client allowlist"),
-            )
-            .await;
-            return error_response(
-                StatusCode::FORBIDDEN,
-                "bridge-space-forbidden",
-                "Client is not authorized to read this Space",
-                cors.as_deref(),
-            );
-        }
+    if let Err(rejected) = require_allowed_space(
+        &state,
+        &client,
+        GatewayAuditOperation::KnowledgeMatch,
+        trimmed_space,
+        cors.as_deref(),
+    )
+    .await
+    {
+        return rejected.into_response();
     }
     let app = match require_app_handle(&state, cors.as_deref()) {
         Ok(app) => app,
@@ -172,4 +180,76 @@ pub(super) async fn space_structure_handler(
             )
         }
     }
+}
+
+pub(super) async fn open_target_handler(
+    State(state): State<Arc<GatewayHttpState>>,
+    request: Request<Body>,
+) -> Response {
+    let auth = extract_bridge_auth(&state, &request);
+    let (cors, client) = match authenticate_bridge_token(&state, auth).await {
+        Ok(pair) => pair,
+        Err(response) => return *response,
+    };
+    let payload: OpenTargetRequest = match parse_json_body(request, 16 * 1024).await {
+        Ok(parsed) => parsed,
+        Err((status, code, message)) => {
+            return error_response(status, code, &message, cors.as_deref());
+        }
+    };
+    let space_id = payload.space_id.trim().to_owned();
+    if space_id.is_empty() {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "bridge-invalid-space",
+            "spaceId is required",
+            cors.as_deref(),
+        );
+    }
+    if let Err(rejected) = require_allowed_space(
+        &state,
+        &client,
+        GatewayAuditOperation::KnowledgeMatch,
+        &space_id,
+        cors.as_deref(),
+    )
+    .await
+    {
+        return rejected.into_response();
+    }
+    let app = match require_app_handle(&state, cors.as_deref()) {
+        Ok(app) => app,
+        Err(response) => return *response,
+    };
+    let node_id = payload
+        .node_id
+        .map(|value| value.trim().to_owned())
+        .filter(|value| !value.is_empty());
+
+    let Some(window) = app.get_webview_window("main") else {
+        return error_response(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "bridge-window-unavailable",
+            "Main desktop window is unavailable",
+            cors.as_deref(),
+        );
+    };
+    let _ = window.show();
+    let _ = window.unminimize();
+    let _ = window.set_focus();
+    let target = DesktopNotificationTarget {
+        space_id: Some(space_id),
+        node_id,
+        ..DesktopNotificationTarget::default()
+    };
+    if let Err(error) = app.emit_to("main", NOTIFICATION_NAVIGATE, target) {
+        log::warn!("local_gateway open_target emit failed: {error}");
+        return error_response(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "bridge-navigate-failed",
+            "Unable to deliver navigation event to main window",
+            cors.as_deref(),
+        );
+    }
+    json_response(StatusCode::OK, json!({ "ok": true }), cors.as_deref())
 }

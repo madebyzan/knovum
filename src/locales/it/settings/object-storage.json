@@ -1,6 +1,6 @@
 {
   "title": "Archiviazione oggetti",
-  "description": "Facoltativo. Usa il tuo bucket S3 se configurato; altrimenti gli account connessi usano Knovum Cloud.",
+  "description": "Usa il tuo bucket S3 se configurato; altrimenti gli account connessi usano Knovum Cloud.",
   "connection": {
     "title": "Connessione",
     "description": "Compatibile con S3, R2, COS e OSS",

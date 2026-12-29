@@ -94,6 +94,7 @@ macro_rules! knovum_workspace_commands {
             crate::spaces::publishing::commands::update_publish_record_status,
             crate::spaces::publishing::commands::list_publish_records,
             crate::spaces::publishing::commands::list_node_publish_summaries,
+            crate::spaces::publishing::commands::list_publish_metrics_series,
             crate::spaces::publishing::commands::start_publish_metrics_sync,
             crate::spaces::publishing::commands::delete_publish_record,
             crate::spaces::publishing::commands::export_publish_bundle,

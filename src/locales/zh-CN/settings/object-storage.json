@@ -1,6 +1,6 @@
 {
   "title": "对象存储",
-  "description": "可选。配置后优先使用自有 S3 存储桶，否则登录账户默认走 Knovum Cloud 临时托管。",
+  "description": "配置后优先使用自有 S3 存储桶，否则登录账户默认走 Knovum Cloud 临时托管。",
   "connection": {
     "title": "连接配置",
     "description": "兼容 S3、R2、COS、OSS",

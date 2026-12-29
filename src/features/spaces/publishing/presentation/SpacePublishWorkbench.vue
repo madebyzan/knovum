@@ -5,28 +5,27 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { useSpaceStore } from "../../session/space-store";
+import type { SpacePublishTab } from "../../session/workbench-tab";
 import { isVideoAsset, type PlatformDraftState } from "../draft-state";
 import type { MediaPickKind } from "../media-staging";
 import { buildPublishCalloutLabels, platformLabelKey } from "../publish-labels";
 import { usePublishWorkbench } from "../use-publish-workbench";
 import SpacePublishComposer from "./SpacePublishComposer.vue";
 import SpacePublishEditorBar from "./SpacePublishEditorBar.vue";
-import SpacePublishingCenter from "./SpacePublishingCenter.vue";
 import SpacePublishPreview from "./SpacePublishPreview.vue";
 import SpacePublishRunStatus from "./SpacePublishRunStatus.vue";
 import SpacePublishTopBar from "./SpacePublishTopBar.vue";
 import { usePublishWorkbenchShortcuts } from "./use-publish-workbench-shortcuts";
 
-const emit = defineEmits<{
-  close: [];
-  revealNode: [spaceId: string, nodeId: string];
+const props = defineProps<{
+  tab: SpacePublishTab;
+  active: boolean;
 }>();
+
 const { t, locale } = useI18n();
-const store = useSpaceStore();
 
 const wb = usePublishWorkbench({
-  spaceId: () => store.activeSpaceId ?? "",
+  spaceId: () => props.tab.spaceId,
   locale: () => locale.value,
   citationsHeading: () => t("spaces.publishing.composer.citationsHeading"),
   calloutLabels: () => buildPublishCalloutLabels(t),
@@ -34,7 +33,6 @@ const wb = usePublishWorkbench({
 });
 
 const showPreview = ref(true);
-const showHistory = ref(false);
 const narrowPane = ref<"edit" | "preview">("edit");
 const { width: viewportWidth } = useWindowSize();
 const copied = ref(false);
@@ -78,11 +76,11 @@ function resetPreviewFocus() {
 }
 
 watch(
-  () => store.publishTargetNodeIds,
-  (ids) => {
-    if (!ids?.length) return;
+  () => [props.tab.spaceId, props.tab.nodeIds.join(",")] as const,
+  () => {
+    if (!props.tab.nodeIds.length) return;
     resetPreviewFocus();
-    void wb.initializeForNodes(ids);
+    void wb.initializeForNodes([...props.tab.nodeIds]);
   },
   { immediate: true },
 );
@@ -102,16 +100,16 @@ watch(
 onBeforeUnmount(() => clearTimeout(copyResetTimer));
 
 usePublishWorkbenchShortcuts({
-  onTogglePreview: () => (showPreview.value = !showPreview.value),
-  onCopyFormatted: () => void handleCopyFormatted(),
-  onSelectPlatform: wb.selectActivePlatform,
+  onTogglePreview: () => {
+    if (props.active) showPreview.value = !showPreview.value;
+  },
+  onCopyFormatted: () => {
+    if (props.active) void handleCopyFormatted();
+  },
+  onSelectPlatform: (id) => {
+    if (props.active) wb.selectActivePlatform(id);
+  },
 });
-
-function handleRepurpose(_spaceId: string, nodeIds: string[]) {
-  showHistory.value = false;
-  resetPreviewFocus();
-  void wb.initializeForNodes(nodeIds);
-}
 
 function updateActiveDraft(patch: Partial<PlatformDraftState>) {
   const draft = wb.ensureDraft(wb.activePlatform.value);
@@ -194,7 +192,6 @@ async function handleDispatch() {
   <section class="flex h-full min-h-0 min-w-0 flex-col overflow-x-hidden bg-surface-canvas">
     <SpacePublishTopBar
       v-model:show-preview="showPreview"
-      v-model:show-history="showHistory"
       v-model:narrow-pane="narrowPane"
       :channel="wb.dispatch.deliveryChannel.value"
       :selected-platforms="wb.selectedPlatforms.value"
@@ -204,17 +201,13 @@ async function handleDispatch() {
       :is-narrow-viewport="isNarrowViewport"
       :dispatching="wb.dispatch.dispatching.value"
       :has-errors="activePlatformHasErrors"
-      :copied="copied"
-      :copying="wb.dispatch.copying.value"
       :scheduled-at="wb.activeDraft.value.scheduledAt"
-      @back="emit('close')"
       @toggle-platform="wb.togglePlatform"
       @select-platform="wb.selectActivePlatform"
       @select-channel="wb.dispatch.selectChannel"
       @update-scheduled-at="wb.setActiveSchedule"
       @apply-schedule-to-all="wb.applyScheduleToSupportedPlatforms"
       @open-managed-login="void handleOpenManagedLogin()"
-      @copy="void handleCopyFormatted()"
       @export-bundle="void handleExportBundle()"
       @dispatch="void handleDispatch()"
     />
@@ -225,16 +218,7 @@ async function handleDispatch() {
       @dismiss="dismissedRunId = visibleLiveUpdate.recordId"
     />
 
-    <SpacePublishingCenter
-      v-if="showHistory"
-      :locked-space-id="store.activeSpaceId ?? ''"
-      embedded
-      @reveal-node="(spaceId, nodeId) => emit('revealNode', spaceId, nodeId)"
-      @repurpose="handleRepurpose"
-    />
-
     <div
-      v-else
       class="grid min-h-0 min-w-0 flex-1 overflow-hidden"
       :class="
         !isNarrowViewport && showPreview ? 'grid-cols-[minmax(380px,52%)_minmax(360px,48%)]' : 'grid-cols-1'
@@ -274,12 +258,15 @@ async function handleDispatch() {
             :draft="wb.activeDraft.value"
             :assets="wb.activeAssets.value"
             :picking-media="wb.pickingMedia.value"
+            :body-copied="copied"
+            :body-copying="wb.dispatch.copying.value"
             @update-field="updateActiveDraft"
             @add-tag="addTagToActive"
             @remove-tag="removeTagFromActive"
             @pick-media="(kind) => void handlePickMedia(kind)"
             @remove-asset="wb.removeDraftAsset"
             @reorder-asset="wb.reorderDraftAssets"
+            @copy-body="void handleCopyFormatted()"
           />
         </main>
       </div>

@@ -13,6 +13,25 @@ pub fn is_loopback_url(url: &reqwest::Url) -> bool {
     }
 }
 
+pub fn validate_endpoint(base_url: &str) -> AppResult<reqwest::Url> {
+    let endpoint = reqwest::Url::parse(base_url.trim())
+        .map_err(|_| AppError::invalid("AI provider Base URL is invalid"))?;
+    if !matches!(endpoint.scheme(), "http" | "https")
+        || endpoint.host_str().is_none()
+        || !endpoint.username().is_empty()
+        || endpoint.password().is_some()
+    {
+        return Err(AppError::invalid("AI provider Base URL is invalid"));
+    }
+    Ok(endpoint)
+}
+
+pub fn is_loopback_endpoint(base_url: &str) -> bool {
+    validate_endpoint(base_url)
+        .map(|url| is_loopback_url(&url))
+        .unwrap_or(false)
+}
+
 /// Data-driven AI provider identifier (e.g. `"openai"`, `"anthropic"`, `"qwen"`, `"ollama"`,
 /// or any custom OpenAI-compatible provider key). Replaces the old 30-variant enum fan-out.
 #[derive(

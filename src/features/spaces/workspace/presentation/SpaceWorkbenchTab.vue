@@ -5,6 +5,7 @@ import { TabsTrigger } from "reka-ui";
 import { shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
 import type { WorkbenchTabView } from "./use-workbench-tab-views";
 
 const LOADING_REVEAL_DELAY_MS = 80;
@@ -12,7 +13,7 @@ const LOADING_REVEAL_DELAY_MS = 80;
 const props = defineProps<{ view: WorkbenchTabView }>();
 const emit = defineEmits<{ activate: []; close: []; contextMenu: [] }>();
 const { t } = useI18n();
-const ICONS = { space: LayoutDashboard, document: FileText, video: Film };
+const ICONS = { space: LayoutDashboard, document: FileText, publish: UiPublishIcon, video: Film };
 
 const showLoadingIndicator = shallowRef(false);
 const revealLoading = useTimeoutFn(

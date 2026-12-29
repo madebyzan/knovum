@@ -3,6 +3,7 @@ import type { ZodIssue } from "zod";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import {
+  clearObjectStorageSettings,
   loadObjectStorageSettings,
   saveObjectStorageSettings,
   testObjectStorageConnection,
@@ -57,8 +58,20 @@ export function useObjectStorageEditing() {
   const testing = shallowRef(false);
   const hasAccessKey = shallowRef(false);
   const hasSecretKey = shallowRef(false);
+  const resetVersion = shallowRef(0);
   const touched = ref<Partial<Record<ObjectStorageField, boolean>>>({});
   const issues = ref<Partial<Record<ObjectStorageField, string>>>({});
+
+  const hasCustomConfig = computed(() =>
+    Boolean(
+      draft.value.endpoint.trim() ||
+      draft.value.region.trim() ||
+      draft.value.bucket.trim() ||
+      draft.value.publicBaseUrl.trim() ||
+      hasAccessKey.value ||
+      hasSecretKey.value,
+    ),
+  );
 
   const fieldErrors = computed(() => {
     const visible: Partial<Record<ObjectStorageField, string>> = {};
@@ -130,6 +143,18 @@ export function useObjectStorageEditing() {
     });
   }
 
+  async function reset() {
+    await withBusyGuard(async () => {
+      await clearObjectStorageSettings();
+      draft.value = { ...EMPTY_DRAFT };
+      touched.value = {};
+      issues.value = {};
+      hasAccessKey.value = false;
+      hasSecretKey.value = false;
+      resetVersion.value += 1;
+    });
+  }
+
   function onSecretChange(key: "accessKeyId" | "secretAccessKey", isConfigured: boolean) {
     if (key === "accessKeyId") hasAccessKey.value = isConfigured;
     else hasSecretKey.value = isConfigured;
@@ -141,9 +166,12 @@ export function useObjectStorageEditing() {
     loadError,
     testing,
     canTest,
+    hasCustomConfig,
+    resetVersion,
     fieldErrors,
     saveField,
     test,
+    reset,
     onSecretChange,
   };
 }

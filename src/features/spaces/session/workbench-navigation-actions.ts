@@ -20,7 +20,9 @@ import { restoreWorkbench } from "./workbench-restore-actions";
 import {
   createSpaceCanvasTab,
   createSpaceEditorTab,
+  createSpacePublishTab,
   findEditorTab,
+  findPublishTab,
   findSpaceCanvasTab,
   isSpaceEditorTab,
   type SpaceEditorTab,
@@ -77,6 +79,26 @@ export async function openEditorTab(
   const existing = findEditorTab(context.tabs.value, { spaceId, kind, nodeId });
   if (existing) return activateWorkbenchTab(context, existing.id);
   return enterWorkbenchTab(context, createSpaceEditorTab(spaceId, kind, nodeId), {});
+}
+
+export async function openPublishTab(
+  context: SpaceSessionContext,
+  spaceId: string,
+  nodeIds: readonly string[],
+  title?: string,
+) {
+  if (nodeIds.length === 0) return false;
+  const existing = findPublishTab(context.tabs.value, spaceId, nodeIds);
+  if (existing) return activateWorkbenchTab(context, existing.id);
+  requireAvailableSpace(context, spaceId);
+  const resolvedTitle =
+    title?.trim() ||
+    (spaceId === context.activeSpaceId.value
+      ? nodeIds
+          .map((id) => context.nodes.value.find((node) => node.id === id)?.data.title.trim())
+          .find((candidate): candidate is string => Boolean(candidate))
+      : undefined);
+  return enterWorkbenchTab(context, createSpacePublishTab(spaceId, nodeIds, resolvedTitle), {});
 }
 
 export async function activateWorkbenchTab(context: SpaceSessionContext, tabId: string) {

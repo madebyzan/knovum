@@ -66,26 +66,7 @@ pub fn validate_provider_endpoint(provider: &str, base_url: &str) -> AppResult<r
     Ok(parsed)
 }
 
-pub fn validate_endpoint(base_url: &str) -> AppResult<reqwest::Url> {
-    let endpoint = reqwest::Url::parse(base_url.trim())
-        .map_err(|_| AppError::invalid("AI provider Base URL is invalid"))?;
-    if !matches!(endpoint.scheme(), "http" | "https")
-        || endpoint.host_str().is_none()
-        || !endpoint.username().is_empty()
-        || endpoint.password().is_some()
-    {
-        return Err(AppError::invalid("AI provider Base URL is invalid"));
-    }
-    Ok(endpoint)
-}
-
-pub fn is_loopback_endpoint(base_url: &str) -> bool {
-    validate_endpoint(base_url)
-        .map(|url| is_loopback_url(&url))
-        .unwrap_or(false)
-}
-
-pub use crate::contracts::provider::is_loopback_url;
+pub use crate::contracts::provider::{is_loopback_endpoint, is_loopback_url, validate_endpoint};
 
 /// Normalizes a provider base URL to a fixed API suffix, leaving bases that
 /// already point at that suffix untouched.

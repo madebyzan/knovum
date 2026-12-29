@@ -1,6 +1,12 @@
-export type SpaceSurface = { kind: "canvas" } | { kind: "library" } | { kind: "document"; nodeId: string };
+export type SpaceSurface =
+  | { kind: "canvas" }
+  | { kind: "library" }
+  | { kind: "publishing" }
+  | { kind: "document"; nodeId: string }
+  | { kind: "publish"; nodeIds: readonly string[] };
 
 export function spaceWorkbenchCapabilities(surface: SpaceSurface, spacePresence: "loaded" | "none") {
   const canvas = spacePresence === "loaded" && surface.kind === "canvas";
-  return { canvas, outline: canvas, rightSidebar: canvas };
+  const rightSidebar = canvas || surface.kind === "publish";
+  return { canvas, outline: canvas, rightSidebar };
 }

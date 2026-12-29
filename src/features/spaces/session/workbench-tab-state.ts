@@ -5,6 +5,7 @@ import type { SpaceSurface } from "./space-surface";
 import {
   findSpaceCanvasTab,
   isSpaceEditorTab,
+  isSpacePublishTab,
   tabInsertionIndex,
   workbenchTabSurface,
   type SpaceWorkbenchTab,
@@ -28,7 +29,7 @@ export function createSpaceWorkbenchTabs(source: WorkbenchSpaceSource) {
   const tabs = shallowRef<readonly SpaceWorkbenchTab[]>([]);
   const activeTabId = shallowRef<string>();
   const closedTabs = shallowRef<readonly ClosedWorkbenchTab[]>([]);
-  const workspaceDestination = shallowRef<"workbench" | "library">("workbench");
+  const workspaceDestination = shallowRef<"workbench" | "library" | "publishing">("workbench");
   const activeTab = computed(() => tabs.value.find(({ id }) => id === activeTabId.value));
   const activeSpaceId = computed(() => activeTab.value?.spaceId);
   const activeSpace = computed(() => {
@@ -37,12 +38,14 @@ export function createSpaceWorkbenchTabs(source: WorkbenchSpaceSource) {
     return source.spaces.value.find((space) => space.id === activeSpaceId.value);
   });
   const editorTabs = computed(() => tabs.value.filter(isSpaceEditorTab));
+  const publishTabs = computed(() => tabs.value.filter(isSpacePublishTab));
   const permanentTabId = computed(() => {
     const inbox = source.spaces.value.find((space) => space.kind === "inbox");
     return inbox ? findSpaceCanvasTab(tabs.value, inbox.id)?.id : undefined;
   });
   const surface = computed<SpaceSurface>(() => {
     if (workspaceDestination.value === "library") return { kind: "library" };
+    if (workspaceDestination.value === "publishing") return { kind: "publishing" };
     const tab = activeTab.value;
     return tab ? workbenchTabSurface(tab) : { kind: "canvas" };
   });
@@ -55,6 +58,7 @@ export function createSpaceWorkbenchTabs(source: WorkbenchSpaceSource) {
     activeSpaceId,
     activeSpace,
     editorTabs,
+    publishTabs,
     permanentTabId,
     surface,
   };

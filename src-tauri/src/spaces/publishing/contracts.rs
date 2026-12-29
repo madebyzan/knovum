@@ -327,6 +327,25 @@ pub struct PublishCompanionSnapshot {
     pub managed_chrome_path: Option<String>,
 }
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) enum PublishReportError {
+    NotFound(String),
+    Forbidden(String),
+    Conflict(String),
+    Internal(String),
+}
+
+impl PublishReportError {
+    pub(crate) fn message(&self) -> &str {
+        match self {
+            Self::NotFound(msg)
+            | Self::Forbidden(msg)
+            | Self::Conflict(msg)
+            | Self::Internal(msg) => msg,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(export_to = "spaces/")]

@@ -10,14 +10,13 @@ import { SOCIAL_PLATFORM_CATALOG } from "../destinations/catalog";
 import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
 import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
 
-const FEATURED_CN_IDS: readonly SocialPlatformId[] = [
-  "wechat_official",
-  "xiaohongshu",
-  "zhihu",
-  "bilibili",
+const FEATURED_PLATFORM_IDS: readonly SocialPlatformId[] = [
   "x",
+  "linkedin",
+  "reddit",
+  "youtube",
+  "instagram",
 ];
-const FEATURED_GLOBAL_IDS: readonly SocialPlatformId[] = ["x", "youtube", "linkedin", "reddit", "instagram"];
 
 const props = withDefaults(defineProps<{ autofocus?: boolean }>(), { autofocus: true });
 const emit = defineEmits<{
@@ -26,7 +25,7 @@ const emit = defineEmits<{
   openChat: [];
 }>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const inputRef = useTemplateRef<HTMLInputElement>("inputRef");
 const query = shallowRef("");
 const expanded = shallowRef(false);
@@ -46,12 +45,10 @@ type SuggestionItem =
 
 const visiblePlatforms = computed(() => {
   if (expanded.value) return SOCIAL_PLATFORM_CATALOG;
-  const featured =
-    locale.value === "zh-CN" || locale.value === "zh-TW" ? FEATURED_CN_IDS : FEATURED_GLOBAL_IDS;
   const byId = new Map(SOCIAL_PLATFORM_CATALOG.map((spec) => [spec.id, spec]));
-  return featured
-    .map((id) => byId.get(id))
-    .filter((spec): spec is (typeof SOCIAL_PLATFORM_CATALOG)[number] => Boolean(spec));
+  return FEATURED_PLATFORM_IDS.map((id) => byId.get(id)).filter(
+    (spec): spec is (typeof SOCIAL_PLATFORM_CATALOG)[number] => Boolean(spec),
+  );
 });
 
 const suggestions = computed<SuggestionItem[]>(() => {

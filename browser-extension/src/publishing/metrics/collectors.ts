@@ -10,6 +10,7 @@ import {
   wechatChannelsCollector,
   xiaohongshuCollector,
 } from "./collectors-china-video";
+import { linkedinCollector, redditCollector } from "./collectors-community";
 import { instagramCollector, xCollector, youtubeCollector } from "./collectors-global";
 import type { PlatformMetricsCollector } from "./types";
 
@@ -26,6 +27,8 @@ const COLLECTORS = new Map<string, PlatformMetricsCollector>(
     wechatOfficialCollector,
     xCollector,
     instagramCollector,
+    redditCollector,
+    linkedinCollector,
   ].map((c) => [c.platformId, c]),
 );
 

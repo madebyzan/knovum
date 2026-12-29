@@ -8,6 +8,31 @@ import type { SpaceState } from "./session-state";
 import type { SpaceSessionContext } from "./space-session-context";
 import { transitionActiveSpaceSession } from "./space-transition";
 
+async function switchWorkspaceDestination(
+  state: SpaceState,
+  context: SpaceSessionContext,
+  destination: "library" | "publishing",
+  beforeEnter?: () => void,
+) {
+  const space = state.activeSpace.value;
+  if (!space) throw new Error("Space requires an active space");
+  const outgoingScope = { spaceIds: [space.id] };
+  if (!hasBlockingSessionParticipants(outgoingScope)) {
+    void flushSpaceSessionBackground(outgoingScope).catch((error: unknown) =>
+      logDesktopError(`Background Space session flush failed: ${formatErrorDiagnostic(error)}`),
+    );
+    context.captureOverview();
+    beforeEnter?.();
+    state.workspaceDestination.value = destination;
+    return;
+  }
+  await transitionActiveSpaceSession(context, async () => {
+    beforeEnter?.();
+    state.workspaceDestination.value = destination;
+    await nextTick();
+  });
+}
+
 export async function showSpaceLibrary(
   state: SpaceState,
   context: SpaceSessionContext,
@@ -17,21 +42,12 @@ export async function showSpaceLibrary(
     state.libraryScope.value = scope;
     return;
   }
-  const space = state.activeSpace.value;
-  if (!space) throw new Error("Space requires an active space");
-  const outgoingScope = { spaceIds: [space.id] };
-  if (!hasBlockingSessionParticipants(outgoingScope)) {
-    void flushSpaceSessionBackground(outgoingScope).catch((error: unknown) =>
-      logDesktopError(`Background Space session flush failed: ${formatErrorDiagnostic(error)}`),
-    );
-    context.captureOverview();
+  await switchWorkspaceDestination(state, context, "library", () => {
     state.libraryScope.value = scope;
-    state.workspaceDestination.value = "library";
-    return;
-  }
-  await transitionActiveSpaceSession(context, async () => {
-    state.libraryScope.value = scope;
-    state.workspaceDestination.value = "library";
-    await nextTick();
   });
+}
+
+export async function showSpacePublishing(state: SpaceState, context: SpaceSessionContext) {
+  if (state.surface.value.kind === "publishing") return;
+  await switchWorkspaceDestination(state, context, "publishing");
 }

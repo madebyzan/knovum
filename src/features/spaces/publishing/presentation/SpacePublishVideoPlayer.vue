@@ -50,7 +50,7 @@ function formatSizeMb(bytes: number): string {
       </span>
     </div>
     <div
-      class="absolute top-2 right-2 flex items-center gap-1 opacity-0 transition-opacity duration-120 group-focus-within:opacity-100 group-hover:opacity-100"
+      class="invisible absolute top-2 right-2 flex items-center gap-1 group-focus-within:visible group-hover:visible"
     >
       <button
         type="button"

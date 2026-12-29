@@ -4,7 +4,13 @@ import { useI18n } from "vue-i18n";
 import { useDocumentSessionStore } from "../../document-editing/document-session-store";
 import { isEditorTabLoading } from "../../session/editor-tab-loading";
 import { useSpaceStore } from "../../session/space-store";
-import { isSpaceEditorTab, type SpaceEditorTab, type SpaceWorkbenchTab } from "../../session/workbench-tab";
+import {
+  isSpaceEditorTab,
+  isSpacePublishTab,
+  type SpaceEditorTab,
+  type SpacePublishTab,
+  type SpaceWorkbenchTab,
+} from "../../session/workbench-tab";
 
 export interface WorkbenchTabView {
   readonly id: string;
@@ -39,6 +45,14 @@ export function useWorkbenchTabViews() {
     return documentTitle(tab.id);
   }
 
+  function publishTitle(tab: SpacePublishTab) {
+    const explicit = tab.title?.trim();
+    if (explicit) return explicit;
+    const firstId = tab.nodeIds[0];
+    const fromNode = firstId ? store.nodeById.get(firstId)?.data.title?.trim() : "";
+    return fromNode || t("spaces.publishing.actionLabel");
+  }
+
   function spaceTitle(spaceId: string) {
     const draft = store.draftSpace;
     if (draft?.id === spaceId) return draft.title;
@@ -47,17 +61,26 @@ export function useWorkbenchTabViews() {
     return space.kind === "inbox" ? t("spaces.space.inbox") : space.title;
   }
 
-  return computed<readonly WorkbenchTabView[]>(() =>
-    store.tabs.map((tab) => ({
-      id: tab.id,
-      kind: tab.kind,
-      spaceId: tab.spaceId,
-      title: isSpaceEditorTab(tab) ? editorTitle(tab) : spaceTitle(tab.spaceId),
-      active: store.activeTabId === tab.id,
-      loading:
-        store.activeTabId === tab.id &&
-        (isSpaceEditorTab(tab) ? isEditorTabLoading(tab.id) || store.loading : store.loading),
-      canClose: tab.id !== store.permanentTabId,
-    })),
-  );
+  function resolveTitle(tab: SpaceWorkbenchTab) {
+    if (isSpaceEditorTab(tab)) return editorTitle(tab);
+    if (isSpacePublishTab(tab)) return publishTitle(tab);
+    return spaceTitle(tab.spaceId);
+  }
+
+  return computed<readonly WorkbenchTabView[]>(() => {
+    const workbenchVisible = store.surface.kind !== "library" && store.surface.kind !== "publishing";
+    return store.tabs.map((tab) => {
+      const active = workbenchVisible && store.activeTabId === tab.id;
+      return {
+        id: tab.id,
+        kind: tab.kind,
+        spaceId: tab.spaceId,
+        title: resolveTitle(tab),
+        active,
+        loading:
+          active && (isSpaceEditorTab(tab) ? isEditorTabLoading(tab.id) || store.loading : store.loading),
+        canClose: tab.id !== store.permanentTabId,
+      };
+    });
+  });
 }

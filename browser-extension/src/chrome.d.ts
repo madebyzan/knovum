@@ -3,6 +3,7 @@ interface ChromeTab {
   windowId?: number;
   url?: string;
   title?: string;
+  favIconUrl?: string;
   active?: boolean;
 }
 
@@ -60,6 +61,10 @@ declare const chrome: {
       set(items: Record<string, unknown>): Promise<void>;
       remove(keys: string | readonly string[]): Promise<void>;
     };
+    readonly onChanged: {
+      addListener(listener: (changes: Record<string, unknown>, areaName: string) => void): void;
+      removeListener(listener: (changes: Record<string, unknown>, areaName: string) => void): void;
+    };
   };
   readonly alarms: {
     get(name: string): Promise<ChromeAlarm | undefined>;
@@ -75,8 +80,16 @@ declare const chrome: {
     create(createProperties: { url?: string; active?: boolean }): Promise<ChromeTab>;
     get(tabId: number): Promise<ChromeTab>;
     update(tabId: number, updateProperties: { url?: string; active?: boolean }): Promise<ChromeTab>;
-    query(queryInfo: { active?: boolean; windowId?: number }): Promise<ChromeTab[]>;
+    query(queryInfo: { active?: boolean; currentWindow?: boolean; windowId?: number }): Promise<ChromeTab[]>;
     remove(tabIds: number | readonly number[]): Promise<void>;
+    readonly onUpdated: {
+      addListener(
+        listener: (tabId: number, changeInfo: { status?: string; url?: string }, tab: ChromeTab) => void,
+      ): void;
+    };
+    readonly onRemoved: {
+      addListener(listener: (tabId: number) => void): void;
+    };
   };
   readonly windows: {
     update(windowId: number, updateInfo: { focused?: boolean }): Promise<unknown>;
@@ -98,10 +111,43 @@ declare const chrome: {
     };
   };
   readonly scripting: {
-    executeScript<TArgs extends readonly unknown[] = readonly unknown[]>(injection: {
-      target: { tabId: number; allFrames?: boolean };
-      func: (...args: TArgs) => unknown;
-      args?: TArgs;
-    }): Promise<unknown[]>;
+    executeScript<TArgs extends readonly unknown[] = readonly unknown[]>(
+      injection:
+        | {
+            target: { tabId: number; allFrames?: boolean };
+            func: (...args: TArgs) => unknown;
+            args?: TArgs;
+          }
+        | {
+            target: { tabId: number; allFrames?: boolean };
+            files: string[];
+          },
+    ): Promise<unknown[]>;
+  };
+  readonly contextMenus: {
+    removeAll(callback?: () => void): void;
+    create(createProperties: {
+      id: string;
+      title: string;
+      contexts: readonly string[];
+      documentUrlPatterns?: readonly string[];
+    }): void;
+    readonly onClicked: {
+      addListener(
+        listener: (
+          info: {
+            menuItemId: string | number;
+            selectionText?: string;
+            srcUrl?: string;
+            pageUrl?: string;
+          },
+          tab?: ChromeTab,
+        ) => void,
+      ): void;
+    };
+  };
+  readonly action: {
+    setBadgeText(details: { text: string; tabId?: number }): Promise<void> | void;
+    setBadgeBackgroundColor(details: { color: string; tabId?: number }): Promise<void> | void;
   };
 };

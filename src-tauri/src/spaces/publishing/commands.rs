@@ -4,12 +4,13 @@ use super::{
     assets, clipboard_hosting,
     contracts::{PublishCompanionSnapshot, PublishRecord, PublishSourceNode, StagedPublishAsset},
     dispatch, dispatch_queue, embedded_browser, managed_chrome, media_prep,
-    metrics_contracts::{NodePublishSummary, PublishMetricsSyncUpdate},
-    metrics_sync, node_summaries, repository,
+    metrics_contracts::{NodePublishSummary, PublishMetricsDailyPoint, PublishMetricsSyncUpdate},
+    metrics_series, metrics_sync, node_summaries, repository,
     requests::{
         CollectPublishSourcesRequest, CreatePublishDispatchRequest, ExportPublishBundleRequest,
         FindInEmbeddedPublishBrowserRequest, HostPublishClipboardRequest,
-        HostedPublishClipboardResult, ListNodePublishSummariesRequest, ListPublishRecordsRequest,
+        HostedPublishClipboardResult, ListNodePublishSummariesRequest,
+        ListPublishMetricsSeriesRequest, ListPublishRecordsRequest,
         NavigateEmbeddedPublishBrowserRequest, OpenEmbeddedPublishBrowserRequest,
         OpenManagedChromeLoginRequest, PreparePublishCoverRequest,
         SetEmbeddedPublishBrowserZoomRequest, StagePublishAssetRequest,
@@ -124,6 +125,18 @@ pub async fn list_node_publish_summaries(
 ) -> Result<Vec<NodePublishSummary>, AppError> {
     let pool = db::pool(&app).await.map_err(op_failed)?;
     node_summaries::list_space_node_summaries(pool, &request.space_id)
+        .await
+        .map_err(op_failed)
+}
+
+#[tauri::command]
+pub async fn list_publish_metrics_series(
+    app: AppHandle,
+    request: ListPublishMetricsSeriesRequest,
+) -> Result<Vec<PublishMetricsDailyPoint>, AppError> {
+    let now = crate::foundation::clock::unix_time_millis().map_err(op_failed)?;
+    let pool = db::pool(&app).await.map_err(op_failed)?;
+    metrics_series::list_daily_series(pool, request.space_id.as_deref(), request.days, now)
         .await
         .map_err(op_failed)
 }

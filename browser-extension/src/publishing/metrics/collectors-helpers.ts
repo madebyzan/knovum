@@ -16,7 +16,7 @@ export async function withBackgroundTab<T>(
 }
 
 export function isLoginUrl(url: string): boolean {
-  return /(?:login|passport|signin|accounts\.google|\/i\/flow\/login)/iu.test(url);
+  return /(?:login|passport|signin|authwall|accounts\.google|\/i\/flow\/login)/iu.test(url);
 }
 
 export function waitPageReady(driver: BrowserDriver, tabId: string, readyExpr: string, timeoutMs = 12_000) {

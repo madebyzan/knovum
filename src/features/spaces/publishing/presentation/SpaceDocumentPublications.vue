@@ -2,7 +2,6 @@
 import { ChevronRight, ExternalLink, RefreshCw } from "@lucide/vue";
 import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRouter } from "vue-router";
 
 import { openExternalUrl } from "../../../../foundation/desktop/opener";
 import type { NodePublishSummary } from "../../../../shared/contracts/generated/spaces/NodePublishSummary";
@@ -22,7 +21,6 @@ const props = defineProps<{
 }>();
 
 const store = useSpaceStore();
-const router = useRouter();
 const { t, locale } = useI18n();
 const rootRef = useTemplateRef<HTMLElement>("rootRef");
 const expanded = shallowRef(false);
@@ -55,11 +53,13 @@ async function revealPublications() {
 }
 
 function openWorkbench() {
-  store.publishTargetNodeIds = [props.nodeId];
+  if (!props.spaceId) return;
+  const title = store.nodeById.get(props.nodeId)?.data.title?.trim() || undefined;
+  void store.openPublishTab(props.spaceId, [props.nodeId], title);
 }
 
 function openCenter() {
-  void router.push("/publishing");
+  void store.showSpacePublishing();
 }
 
 function openExternal(url: string) {

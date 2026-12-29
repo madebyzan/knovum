@@ -4,6 +4,7 @@ import { computed, inject, onBeforeUnmount, shallowRef, useTemplateRef, watch } 
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
+import { hasOpenModalDialog } from "../../../../shared/ui/dialog-overlay-state";
 import {
   closeReaderWebview,
   openReaderAssetPreview,
@@ -33,7 +34,9 @@ let syncToken = 0;
 let lastLayoutSignature = "";
 let loadedSourceKey = "";
 
-const isVisible = computed(() => props.active && (workspaceVisible?.value ?? true));
+const isVisible = computed(
+  () => props.active && (workspaceVisible?.value ?? true) && !hasOpenModalDialog.value,
+);
 const sourceKey = computed(
   () => `asset:${props.asset.spaceId}:${props.asset.nodeId}:${props.asset.revision ?? ""}`,
 );

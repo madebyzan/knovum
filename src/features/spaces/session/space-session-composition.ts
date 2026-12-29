@@ -47,6 +47,7 @@ export function createSpaceSessionContext(
     activeSpaceId: state.activeSpaceId,
     activeSpace: state.activeSpace,
     editorTabs: state.editorTabs,
+    publishTabs: state.publishTabs,
     permanentTabId: state.permanentTabId,
     surface: state.surface,
     editors,

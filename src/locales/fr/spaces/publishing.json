@@ -1,7 +1,6 @@
 {
   "actionLabel": "Publier",
   "tabs": {
-    "history": "Historique",
     "edit": "Éditer",
     "preview": "Aperçu"
   },
@@ -158,14 +157,14 @@
     "exportBundle": "Exporter le dossier"
   },
   "delivery": {
-    "dispatchAction": "Ouvrir et préremplir · {platform}",
+    "dispatchAction": "Publier · {platform}",
     "channels": {
       "browserExtension": "Extension Chrome",
       "managedChrome": "Chrome dédié"
     },
     "channel": "Publication",
-    "copyFormatted": "Copier mis en forme",
-    "copied": "Contenu mis en forme copié",
+    "copyFormatted": "Copier le texte",
+    "copied": "Copié",
     "managedChromeLogin": "Connexion à Chrome dédié",
     "scheduleAction": "Planifier · {platform}",
     "errors": {
@@ -194,11 +193,10 @@
   "history": {
     "empty": "Aucune publication sociale dans cet espace pour le moment.",
     "openPost": "Ouvrir la publication",
-    "urlPlaceholder": "Coller l'URL de la publication (facultatif)",
-    "markPublished": "Marquer comme publié"
+    "urlPlaceholder": "Coller l’URL du post"
   },
   "toasts": {
-    "copied": "Contenu mis en forme copié dans le presse-papiers",
+    "copied": "Texte copié",
     "bundleExported": "Dossier de publication exporté",
     "dispatched": "{platform} ouvert — vérifiez et cliquez sur Publier"
   },
@@ -292,18 +290,11 @@
     },
     "filters": {
       "all": "Tout",
-      "pending": "En attente",
       "allPlatforms": "Toutes les plateformes"
-    },
-    "views": {
-      "byContent": "Par source",
-      "timeline": "Chronologie"
     },
     "searchPlaceholder": "Rechercher des titres ou notes sources…",
     "emptyHint": "Sélectionnez des nœuds sur le canevas ou choisissez Publier dans un menu document pour commencer.",
     "sourceDrift": "Source mise à jour",
-    "sourceDriftHint": "Le nœud source a été modifié depuis cette publication.",
-    "groupPlatformCount": "{count} plateformes",
     "groupViews": "{count} vues",
     "groupEngagement": "{count} interactions",
     "linkCopied": "Lien de la publication copié",
@@ -313,15 +304,16 @@
       "likes": "J'aime",
       "comments": "Commentaires",
       "favorites": "Enregistrements",
-      "shares": "Partages"
+      "shares": "Partages",
+      "syncedAt": "Synchronisé {time}"
     },
     "actions": {
       "publishMore": "Publier davantage",
-      "syncRecord": "Synchroniser les métriques",
+      "syncRecord": "Synchroniser",
       "copyLink": "Copier le lien"
     },
     "sync": {
-      "action": "Synchroniser métriques et liens",
+      "action": "Synchroniser",
       "started": "Synchronisation de {count} publication(s) depuis les studios créateurs",
       "nothingToSync": "Aucune publication éligible à synchroniser pour le moment",
       "summary": "{updated} publication(s) synchronisée(s), {urls} lien(s) complété(s)",
@@ -331,20 +323,41 @@
       "outcomeNoMatches": "Aucune correspondance"
     },
     "diagnostics": {
-      "title": "Diagnostics de préremplissage et capture"
+      "title": "Vérification",
+      "passedSummary": "{passed}/{total} validés"
     },
     "confirmDialog": {
-      "statusLabel": "Statut"
+      "statusLabel": "Statut",
+      "manualOverride": "Statut et lien"
     },
     "shortStatuses": {
       "pending": "En attente",
       "running": "En cours"
     },
-    "earlierAttempts": "{count} tentatives précédentes",
     "errors": {
       "tabClosed": "L’onglet du navigateur a été fermé. Veuillez réessayer.",
       "editorTimeout": "Délai dépassé pour l’éditeur. Vérifiez votre connexion et réessayez.",
       "loginRequired": "Veuillez d’abord vous connecter à cette plateforme."
+    },
+    "sort": {
+      "latest": "Plus récent",
+      "views": "Plus de vues",
+      "engagement": "Plus d’interactions"
+    },
+    "connection": {
+      "extensionOnline": "Extension connectée",
+      "managedReady": "Navigateur prêt",
+      "offline": "Extension hors ligne"
+    },
+    "overview": {
+      "totalViews": "Vues",
+      "totalEngagement": "Interactions",
+      "engagementRate": "Taux",
+      "noMetricsYet": "Synchronisez vos studios pour afficher les tendances",
+      "trafficTrend": "Tendance par plateforme"
+    },
+    "columns": {
+      "engagement": "Inter."
     }
   },
   "fields": {
@@ -361,7 +374,7 @@
     "upload": "Envoi"
   },
   "runStatus": {
-    "readyHint": "Contenu rempli. Vérifiez les champs requis sur la page avant de publier.",
-    "partialHint": "Certains champs doivent être complétés manuellement sur la page."
+    "readyHint": "Brouillon rempli — le statut et le lien se synchronisent automatiquement après publication.",
+    "partialHint": "Certains champs doivent être complétés sur la page."
   }
 }

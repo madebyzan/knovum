@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { AlertCircle, Check, X } from "@lucide/vue";
+import { AlertCircle, Check, ExternalLink, X } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { toast } from "vue-sonner";
 
+import { openExternalUrl } from "../../../../foundation/desktop/opener";
+import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { PublishFieldDiagnostic } from "../../../../shared/contracts/generated/spaces/PublishFieldDiagnostic";
 import type { PublishJobUpdate } from "../../../../shared/contracts/generated/spaces/PublishJobUpdate";
 import { describePublishError } from "../publish-diagnostics";
@@ -59,6 +62,16 @@ function fieldLabel(diag: PublishFieldDiagnostic): string {
   if (mediaMatch) return `${t("spaces.publishing.fields.media")} ${mediaMatch[1]}`;
   return diag.field;
 }
+
+async function openPublishedUrl() {
+  const url = props.update.externalUrl?.trim();
+  if (!url) return;
+  try {
+    await openExternalUrl(url);
+  } catch (caught) {
+    toast.error(getErrorMessage(caught));
+  }
+}
 </script>
 
 <template>
@@ -76,6 +89,16 @@ function fieldLabel(diag: PublishFieldDiagnostic): string {
     <span v-if="summaryText" class="min-w-0 truncate text-caption text-fg-secondary">
       {{ summaryText }}
     </span>
+
+    <button
+      v-if="update.externalUrl"
+      type="button"
+      class="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-caption-sm font-medium text-fg-accent transition-colors hover:bg-surface-control-hover"
+      @click="void openPublishedUrl()"
+    >
+      <span>{{ t("spaces.publishing.history.openPost") }}</span>
+      <ExternalLink class="size-3 shrink-0" :stroke-width="1.8" />
+    </button>
 
     <div v-if="visibleDiagnostics.length > 0" class="ml-auto flex flex-wrap items-center gap-1">
       <span

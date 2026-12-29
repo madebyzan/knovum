@@ -11,6 +11,7 @@ import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { isApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
 import SpaceSidebarOutline from "../../outline/presentation/SpaceSidebarOutline.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { useSpaceContextMenu } from "../use-space-context-menu";
@@ -23,12 +24,6 @@ const { t } = useI18n();
 const ROW_CLASS =
   "flex h-interaction w-full items-center gap-2 rounded-md px-2 text-left text-label text-fg-secondary hover:bg-(--knovum-sidebar-item-bg-hover) hover:text-fg-primary data-[active=true]:bg-(--knovum-sidebar-item-bg-selected) data-[active=true]:text-fg-primary";
 const inbox = computed(() => spaces.value.find((space) => space.kind === "inbox"));
-const favoriteSpaces = computed(() =>
-  spaces.value
-    .filter((space) => space.favorite && space.kind !== "inbox" && !space.archivedAt)
-    .toSorted((a, b) => b.updatedAt - a.updatedAt)
-    .slice(0, 6),
-);
 function navigate(operation: () => Promise<void>) {
   void operation().catch((error: unknown) => {
     if (!isApplicationLeaveCancelled(error)) toast.error(getErrorMessage(error));
@@ -59,8 +54,14 @@ function openGlobalSearch() {
       <button
         v-if="inbox"
         type="button"
-        :data-active="surface.kind !== 'library' && activeSpaceId === inbox.id"
-        :aria-current="surface.kind !== 'library' && activeSpaceId === inbox.id ? 'page' : undefined"
+        :data-active="
+          surface.kind !== 'library' && surface.kind !== 'publishing' && activeSpaceId === inbox.id
+        "
+        :aria-current="
+          surface.kind !== 'library' && surface.kind !== 'publishing' && activeSpaceId === inbox.id
+            ? 'page'
+            : undefined
+        "
         :class="ROW_CLASS"
         @click="navigate(() => store.openSpace(inbox!.id))"
         @contextmenu.prevent="showSpaceMenu(inbox)"
@@ -98,21 +99,17 @@ function openGlobalSearch() {
         <Star class="size-3.5" :stroke-width="1.55" />
         {{ t("spaces.space.sections.favorites") }}
       </button>
-      <div v-if="favoriteSpaces.length" class="space-y-0.5 pl-4">
-        <button
-          v-for="space in favoriteSpaces"
-          :key="space.id"
-          type="button"
-          :title="space.title"
-          :data-active="surface.kind !== 'library' && activeSpaceId === space.id"
-          :aria-current="surface.kind !== 'library' && activeSpaceId === space.id ? 'page' : undefined"
-          :class="ROW_CLASS"
-          @click="navigate(() => store.openSpace(space.id))"
-          @contextmenu.prevent="showSpaceMenu(space)"
-        >
-          <span class="min-w-0 truncate">{{ space.title }}</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        data-testid="sidebar-publishing-center"
+        :class="ROW_CLASS"
+        :data-active="surface.kind === 'publishing'"
+        :aria-current="surface.kind === 'publishing' ? 'page' : undefined"
+        @click="navigate(() => store.showSpacePublishing())"
+      >
+        <UiPublishIcon class="size-3.5" />
+        {{ t("spaces.publishing.center.title") }}
+      </button>
     </nav>
     <SpaceSidebarOutline v-if="store.workbench.outline" />
     <div v-if="!store.workbench.outline" class="flex-1" />

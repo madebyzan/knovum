@@ -6,7 +6,7 @@ import {
   writeStorageItem,
 } from "../../../foundation/storage/local-storage";
 import { savedSpaceViewSchema, type SavedSpaceViewSession } from "./space-view-session";
-import { isSpaceEditorTab, type SpaceWorkbenchTab } from "./workbench-tab";
+import { isSpaceEditorTab, isSpacePublishTab, type SpaceWorkbenchTab } from "./workbench-tab";
 
 const WORKBENCH_SESSION_KEY = "knovum.workspace.workbench";
 const nonEmptyId = z.string().min(1);
@@ -62,9 +62,9 @@ export function takeWorkbenchSession(): WorkbenchSession | undefined {
   }
 }
 
-/** Saves the workbench session as the next launch should reopen it, omitting any unsaved draft Space. */
+/** Saves the workbench session as the next launch should reopen it, omitting draft Spaces and ephemeral publish tabs. */
 export function saveWorkbenchSession(input: SaveWorkbenchSessionInput): void {
-  const saved = input.tabs.filter(({ spaceId }) => spaceId !== input.draftSpaceId);
+  const saved = input.tabs.filter((tab) => tab.spaceId !== input.draftSpaceId && !isSpacePublishTab(tab));
   const activeIndex = saved.findIndex(({ id }) => id === input.activeTabId);
   const persistedSpaceIds = new Set(saved.map(({ spaceId }) => spaceId));
   const spaceViews: Record<string, SavedSpaceViewSession> = {};
@@ -81,6 +81,6 @@ export function saveWorkbenchSession(input: SaveWorkbenchSessionInput): void {
 
 function savedTab(tab: SpaceWorkbenchTab): SavedWorkbenchTab {
   return isSpaceEditorTab(tab)
-    ? { kind: tab.kind, spaceId: tab.spaceId, nodeId: tab.nodeId }
-    : { kind: tab.kind, spaceId: tab.spaceId };
+    ? { kind: "document", spaceId: tab.spaceId, nodeId: tab.nodeId }
+    : { kind: "space", spaceId: tab.spaceId };
 }

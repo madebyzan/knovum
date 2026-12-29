@@ -1,4 +1,5 @@
 pub(crate) mod assets;
+pub(crate) mod awaiting_watcher;
 mod cdp_runner;
 pub(crate) mod chrome_env;
 pub(crate) mod clipboard_bridge;
@@ -14,6 +15,7 @@ mod markdown_assets;
 pub(crate) mod media_prep;
 pub(crate) mod metrics_contracts;
 pub(crate) mod metrics_repository;
+pub(crate) mod metrics_series;
 pub(crate) mod metrics_sync;
 pub(crate) mod node_summaries;
 pub(crate) mod platform;
@@ -32,4 +34,5 @@ use tauri::{AppHandle, Manager};
 
 pub(crate) fn install(app: &AppHandle) {
     app.manage(dispatch_queue::PublishDispatchHub::default());
+    awaiting_watcher::install(app);
 }

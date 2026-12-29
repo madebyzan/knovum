@@ -1,7 +1,6 @@
 {
   "actionLabel": "Publish",
   "tabs": {
-    "history": "History",
     "edit": "Edit",
     "preview": "Preview"
   },
@@ -158,14 +157,14 @@
     "exportBundle": "Export bundle"
   },
   "delivery": {
-    "dispatchAction": "Open & Prefill · {platform}",
+    "dispatchAction": "Publish · {platform}",
     "channels": {
       "browserExtension": "Chrome extension",
       "managedChrome": "Managed Chrome"
     },
     "channel": "Delivery",
-    "copyFormatted": "Copy formatted",
-    "copied": "Copied formatted content",
+    "copyFormatted": "Copy body",
+    "copied": "Copied",
     "managedChromeLogin": "Sign in to Managed Chrome",
     "scheduleAction": "Schedule · {platform}",
     "errors": {
@@ -194,11 +193,10 @@
   "history": {
     "empty": "No social publish records in this Space yet.",
     "openPost": "Open post",
-    "urlPlaceholder": "Paste published post URL (optional)",
-    "markPublished": "Mark published"
+    "urlPlaceholder": "Paste post URL"
   },
   "toasts": {
-    "copied": "Formatted content copied to clipboard",
+    "copied": "Body copied to clipboard",
     "bundleExported": "Publishing bundle exported",
     "dispatched": "Opened {platform} — review and click Publish"
   },
@@ -292,18 +290,11 @@
     },
     "filters": {
       "all": "All",
-      "pending": "Pending",
       "allPlatforms": "All platforms"
-    },
-    "views": {
-      "byContent": "By Source",
-      "timeline": "Timeline"
     },
     "searchPlaceholder": "Search titles or source notes…",
     "emptyHint": "Select nodes on the canvas or choose Publish from any document menu to start distributing.",
     "sourceDrift": "Source updated",
-    "sourceDriftHint": "The source knowledge node has been edited since this publication.",
-    "groupPlatformCount": "{count} platforms",
     "groupViews": "{count} views",
     "groupEngagement": "{count} engagement",
     "linkCopied": "Post link copied",
@@ -313,15 +304,16 @@
       "likes": "Likes",
       "comments": "Comments",
       "favorites": "Saves",
-      "shares": "Shares"
+      "shares": "Shares",
+      "syncedAt": "Synced {time}"
     },
     "actions": {
       "publishMore": "Publish more",
-      "syncRecord": "Sync metrics",
+      "syncRecord": "Sync this",
       "copyLink": "Copy post link"
     },
     "sync": {
-      "action": "Sync metrics & links",
+      "action": "Sync data",
       "started": "Syncing {count} record(s) from creator studios",
       "nothingToSync": "No eligible publish records to sync yet",
       "summary": "Synced {updated} record(s), backfilled {urls} post link(s)",
@@ -331,20 +323,41 @@
       "outcomeNoMatches": "No matches"
     },
     "diagnostics": {
-      "title": "Prefill Diagnostics & Screenshot"
+      "title": "Verification",
+      "passedSummary": "{passed}/{total} passed"
     },
     "confirmDialog": {
-      "statusLabel": "Status"
+      "statusLabel": "Status",
+      "manualOverride": "Status & link"
     },
     "shortStatuses": {
       "pending": "Pending",
       "running": "Running"
     },
-    "earlierAttempts": "{count} earlier attempts",
     "errors": {
       "tabClosed": "Browser tab was closed. Please retry publishing.",
       "editorTimeout": "Platform editor timed out. Check your sign-in and retry.",
       "loginRequired": "Please sign in to this platform first."
+    },
+    "sort": {
+      "latest": "Latest",
+      "views": "Most views",
+      "engagement": "Most engagement"
+    },
+    "connection": {
+      "extensionOnline": "Extension connected",
+      "managedReady": "Managed Chrome ready",
+      "offline": "Extension offline"
+    },
+    "overview": {
+      "totalViews": "Views",
+      "totalEngagement": "Engagement",
+      "engagementRate": "Eng. rate",
+      "noMetricsYet": "Sync creator studios to view multi-platform metrics",
+      "trafficTrend": "Traffic trend"
+    },
+    "columns": {
+      "engagement": "Eng."
     }
   },
   "fields": {
@@ -361,7 +374,7 @@
     "upload": "Upload"
   },
   "runStatus": {
-    "readyHint": "Content filled. Review required platform fields on the page before publishing.",
-    "partialHint": "Some fields need manual completion on the page."
+    "readyHint": "Draft filled — status and link sync automatically after publishing",
+    "partialHint": "Some fields need completion on the page."
   }
 }

@@ -197,6 +197,21 @@ function summarizeRunResult(
   };
 }
 
+async function notifyDraftReady(
+  opts: RunAdapterOptions,
+  tabId: string,
+  finalReport: JobProgressReport,
+): Promise<void> {
+  const filled = finalReport.status === "ready_to_publish" || finalReport.status === "partial_filled";
+  if (!opts.onDraftReady || !filled) return;
+  try {
+    const currentTab = await opts.driver.getTab(tabId).catch(() => null);
+    await opts.onDraftReady(tabId, currentTab?.url ?? "", finalReport);
+  } catch {
+    // Never overwrite a successfully filled draft with a failure status.
+  }
+}
+
 export async function runPublishAdapter(opts: RunAdapterOptions): Promise<JobProgressReport> {
   const { driver, adapter, job, report } = opts;
   await report({ status: "opening_browser", stepMessage: `Opening ${adapter.displayName}…` });
@@ -218,6 +233,7 @@ export async function runPublishAdapter(opts: RunAdapterOptions): Promise<JobPro
       await driver.captureScreenshot(tabId),
     );
     await report(finalReport);
+    await notifyDraftReady(opts, tabId, finalReport);
     return finalReport;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

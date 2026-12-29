@@ -1,7 +1,6 @@
 {
   "actionLabel": "Veröffentlichen",
   "tabs": {
-    "history": "Verlauf",
     "edit": "Bearbeiten",
     "preview": "Vorschau"
   },
@@ -158,14 +157,14 @@
     "exportBundle": "Paket exportieren"
   },
   "delivery": {
-    "dispatchAction": "Öffnen & vorbefüllen · {platform}",
+    "dispatchAction": "Veröffentlichen · {platform}",
     "channels": {
       "browserExtension": "Chrome-Erweiterung",
       "managedChrome": "Eigener Chrome"
     },
     "channel": "Übertragung",
-    "copyFormatted": "Formatiert kopieren",
-    "copied": "Formatierter Inhalt kopiert",
+    "copyFormatted": "Text kopieren",
+    "copied": "Kopiert",
     "managedChromeLogin": "In eigenem Chrome anmelden",
     "scheduleAction": "Planen · {platform}",
     "errors": {
@@ -194,11 +193,10 @@
   "history": {
     "empty": "Noch keine Veröffentlichungen in diesem Space.",
     "openPost": "Beitrag öffnen",
-    "urlPlaceholder": "URL des veröffentlichten Beitrags einfügen (optional)",
-    "markPublished": "Als veröffentlicht markieren"
+    "urlPlaceholder": "Beitrags-URL einfügen"
   },
   "toasts": {
-    "copied": "Formatierter Inhalt in die Zwischenablage kopiert",
+    "copied": "Text kopiert",
     "bundleExported": "Veröffentlichungspaket exportiert",
     "dispatched": "{platform} geöffnet — prüfen und auf Veröffentlichen klicken"
   },
@@ -292,18 +290,11 @@
     },
     "filters": {
       "all": "Alle",
-      "pending": "Ausstehend",
       "allPlatforms": "Alle Plattformen"
-    },
-    "views": {
-      "byContent": "Nach Quelle",
-      "timeline": "Zeitachse"
     },
     "searchPlaceholder": "Titel oder Quellnotizen suchen…",
     "emptyHint": "Wähle Knoten auf der Arbeitsfläche oder „Veröffentlichen“ in einem Dokumentmenü, um zu starten.",
     "sourceDrift": "Quelle aktualisiert",
-    "sourceDriftHint": "Der zugrunde liegende Wissensknoten wurde seit dieser Veröffentlichung bearbeitet.",
-    "groupPlatformCount": "{count} Plattformen",
     "groupViews": "{count} Aufrufe",
     "groupEngagement": "{count} Interaktionen",
     "linkCopied": "Beitragslink kopiert",
@@ -313,15 +304,16 @@
       "likes": "Likes",
       "comments": "Kommentare",
       "favorites": "Gespeichert",
-      "shares": "Geteilt"
+      "shares": "Geteilt",
+      "syncedAt": "Synchronisiert {time}"
     },
     "actions": {
       "publishMore": "Weiter verteilen",
-      "syncRecord": "Kennzahlen synchronisieren",
+      "syncRecord": "Eintrag syncen",
       "copyLink": "Beitragslink kopieren"
     },
     "sync": {
-      "action": "Kennzahlen & Links synchronisieren",
+      "action": "Daten synchronisieren",
       "started": "Synchronisiere {count} Einträge aus den Creator Studios",
       "nothingToSync": "Noch keine synchronisierbaren Veröffentlichungen vorhanden",
       "summary": "{updated} Einträge synchronisiert, {urls} Beitragslinks ergänzt",
@@ -331,20 +323,41 @@
       "outcomeNoMatches": "Keine Treffer"
     },
     "diagnostics": {
-      "title": "Ausfüll-Diagnose & Screenshot"
+      "title": "Prüfung",
+      "passedSummary": "{passed}/{total} geprüft"
     },
     "confirmDialog": {
-      "statusLabel": "Status"
+      "statusLabel": "Status",
+      "manualOverride": "Status & Link"
     },
     "shortStatuses": {
       "pending": "Ausstehend",
       "running": "Läuft"
     },
-    "earlierAttempts": "{count} frühere Versuche",
     "errors": {
       "tabClosed": "Der Browser-Tab wurde geschlossen. Bitte erneut versuchen.",
       "editorTimeout": "Zeitüberschreitung beim Laden des Editors. Anmeldung prüfen und erneut versuchen.",
       "loginRequired": "Bitte zuerst bei dieser Plattform anmelden."
+    },
+    "sort": {
+      "latest": "Neueste",
+      "views": "Meiste Aufrufe",
+      "engagement": "Meiste Interaktionen"
+    },
+    "connection": {
+      "extensionOnline": "Erweiterung verbunden",
+      "managedReady": "Browser bereit",
+      "offline": "Erweiterung offline"
+    },
+    "overview": {
+      "totalViews": "Aufrufe",
+      "totalEngagement": "Interaktionen",
+      "engagementRate": "Rate",
+      "noMetricsYet": "Nach der Synchronisierung erscheinen die Plattformverläufe",
+      "trafficTrend": "Traffic-Verlauf"
+    },
+    "columns": {
+      "engagement": "Inter."
     }
   },
   "fields": {
@@ -361,7 +374,7 @@
     "upload": "Upload"
   },
   "runStatus": {
-    "readyHint": "Inhalte ausgefüllt. Pflichtfelder auf der Seite prüfen und veröffentlichen.",
-    "partialHint": "Einige Felder müssen manuell auf der Seite ergänzt werden."
+    "readyHint": "Entwurf ausgefüllt — Status und Link werden nach dem Veröffentlichen automatisch synchronisiert.",
+    "partialHint": "Einige Felder müssen auf der Seite ergänzt werden."
   }
 }

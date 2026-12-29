@@ -364,8 +364,8 @@ fn domain_enums_preserve_exact_wire_strings_and_html_title_escapes() {
 #[tokio::test]
 async fn metrics_repository_persists_deltas_backfills_urls_and_tracks_node_drift() {
     use super::{
-        metrics_repository::{persist_collected_metrics, CollectedRecordMetricsItem},
-        node_summaries::list_space_node_summaries,
+        metrics_contracts::CollectedRecordMetricsItem,
+        metrics_repository::persist_collected_metrics, node_summaries::list_space_node_summaries,
     };
 
     let pool = migrated_pool().await;
@@ -520,4 +520,186 @@ fn mp4_faststart_detector_distinguishes_moov_and_mdat_order() {
     assert_eq!(check_mp4_faststart(&ok_path), Some(true));
     assert_eq!(check_mp4_faststart(&bad_path), Some(false));
     let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn awaiting_watcher_backoff_progresses_smoothly_to_five_minutes() {
+    use super::awaiting_watcher::next_poll_delay_secs;
+    assert_eq!(next_poll_delay_secs(0), 45);
+    assert_eq!(next_poll_delay_secs(1), 90);
+    assert_eq!(next_poll_delay_secs(2), 180);
+    assert_eq!(next_poll_delay_secs(3), 300);
+    assert_eq!(next_poll_delay_secs(20), 300);
+}
+
+#[tokio::test]
+async fn awaiting_targets_and_metrics_backfill_promote_status_and_report_changes() {
+    use std::collections::HashSet;
+
+    use super::{
+        contracts::{PublishDeliveryChannel, PublishDispatchStatus, PublishRecord},
+        metrics_contracts::CollectedRecordMetricsItem,
+        metrics_repository::{
+            next_scheduled_awaiting_at, persist_collected_metrics, select_awaiting_targets,
+        },
+        metrics_sync::filter_items_to_targets,
+        platform::SocialPlatformId,
+        repository,
+    };
+
+    let pool = migrated_pool().await;
+    sqlx::query(
+        "INSERT INTO spaces(id,kind,title,created_at,updated_at) VALUES('s1','space','S1',1,1)",
+    )
+    .execute(&pool)
+    .await
+    .expect("space");
+    let space_id = "s1".to_owned();
+    let now = 1_700_000_100_000i64;
+    let record = PublishRecord {
+        id: "pub-awaiting-1".into(),
+        space_id: space_id.clone(),
+        space_title: None,
+        platform_id: SocialPlatformId::Juejin,
+        delivery_channel: PublishDeliveryChannel::BrowserExtension,
+        status: PublishDispatchStatus::ReadyToPublish,
+        failure_category: None,
+        diagnostics: Vec::new(),
+        screenshot_path: None,
+        content_hash: "hash-1".into(),
+        scheduled_at: None,
+        payload: sample_payload(),
+        external_url: None,
+        error_message: None,
+        sources: Vec::new(),
+        latest_metrics: None,
+        has_source_drift: false,
+        created_at: now - 10_000,
+        updated_at: now - 5_000,
+        published_at: None,
+    };
+    repository::insert_record(&pool, &record)
+        .await
+        .expect("insert");
+
+    assert_eq!(
+        repository::find_record_report_context(&pool, &record.id)
+            .await
+            .expect("find context"),
+        Some((
+            space_id.clone(),
+            PublishDeliveryChannel::BrowserExtension,
+            PublishDispatchStatus::ReadyToPublish,
+        ))
+    );
+
+    let awaiting = select_awaiting_targets(&pool, now - 60_000, now)
+        .await
+        .expect("select awaiting");
+    assert_eq!(awaiting.len(), 1);
+    assert_eq!(awaiting[0].0, PublishDeliveryChannel::BrowserExtension);
+    assert_eq!(awaiting[0].1.record_id, record.id);
+
+    let allowed = HashSet::from([record.id.clone()]);
+    let filtered = filter_items_to_targets(
+        vec![
+            CollectedRecordMetricsItem {
+                record_id: record.id.clone(),
+                external_url: Some("https://juejin.cn/post/7481928374651234567".into()),
+                published_at: Some(now),
+                views: Some(12),
+                likes: Some(1),
+                comments: None,
+                favorites: None,
+                shares: None,
+                extra: serde_json::json!({}),
+            },
+            CollectedRecordMetricsItem {
+                record_id: "pub-other-space".into(),
+                external_url: Some("https://juejin.cn/post/999".into()),
+                published_at: Some(now),
+                views: Some(99),
+                likes: None,
+                comments: None,
+                favorites: None,
+                shares: None,
+                extra: serde_json::json!({}),
+            },
+        ],
+        &allowed,
+    );
+    assert_eq!(filtered.len(), 1);
+
+    let outcome = persist_collected_metrics(&pool, &filtered, now)
+        .await
+        .expect("persist metrics");
+
+    assert_eq!(outcome.backfilled_urls, 1);
+    assert_eq!(outcome.changed_records.len(), 1);
+    assert_eq!(outcome.changed_records[0].space_id, space_id);
+    assert_eq!(outcome.changed_records[0].record_id, record.id);
+    assert_eq!(
+        outcome.changed_records[0].status,
+        PublishDispatchStatus::Published
+    );
+
+    let noop = persist_collected_metrics(
+        &pool,
+        &[CollectedRecordMetricsItem {
+            record_id: record.id.clone(),
+            external_url: Some("https://juejin.cn/post/7481928374651234567".into()),
+            published_at: None,
+            views: None,
+            likes: None,
+            comments: None,
+            favorites: None,
+            shares: None,
+            extra: serde_json::json!({}),
+        }],
+        now + 5_000,
+    )
+    .await
+    .expect("noop persist");
+    assert_eq!(noop.updated_records, 0);
+    assert!(noop.changed_records.is_empty());
+
+    let after = select_awaiting_targets(&pool, now - 60_000, now)
+        .await
+        .expect("select after");
+    assert!(after.is_empty());
+
+    let scheduled_due = PublishRecord {
+        id: "pub-scheduled-due".into(),
+        status: PublishDispatchStatus::Scheduled,
+        scheduled_at: Some(now - 10_000),
+        created_at: now - 5 * 60 * 60 * 1000,
+        updated_at: now - 5 * 60 * 60 * 1000,
+        ..record.clone()
+    };
+    let scheduled_future = PublishRecord {
+        id: "pub-scheduled-future".into(),
+        status: PublishDispatchStatus::Scheduled,
+        scheduled_at: Some(now + 120_000),
+        created_at: now - 10_000,
+        updated_at: now - 10_000,
+        ..record
+    };
+    repository::insert_record(&pool, &scheduled_due)
+        .await
+        .expect("insert due");
+    repository::insert_record(&pool, &scheduled_future)
+        .await
+        .expect("insert future");
+
+    let due = select_awaiting_targets(&pool, now - 60_000, now)
+        .await
+        .expect("select due");
+    assert_eq!(due.len(), 1);
+    assert_eq!(due[0].1.record_id, "pub-scheduled-due");
+    assert_eq!(
+        next_scheduled_awaiting_at(&pool, now)
+            .await
+            .expect("next scheduled"),
+        Some(now + 120_000)
+    );
 }

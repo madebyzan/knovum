@@ -63,6 +63,6 @@ impl ModelExecutionTarget {
     /// models (Ollama, LM Studio) keep images inline so offline runs never
     /// upload local pixels externally.
     pub fn allows_public_media_upload(&self) -> bool {
-        !crate::transport::is_loopback_endpoint(&self.base_url)
+        !crate::contracts::provider::is_loopback_endpoint(&self.base_url)
     }
 }

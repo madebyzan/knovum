@@ -137,6 +137,14 @@ pub struct ListNodePublishSummariesRequest {
 #[derive(Clone, Debug, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(export_to = "spaces/")]
+pub struct ListPublishMetricsSeriesRequest {
+    pub space_id: Option<String>,
+    pub days: Option<u32>,
+}
+
+#[derive(Clone, Debug, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "spaces/")]
 pub struct StartPublishMetricsSyncRequest {
     pub space_id: Option<String>,
     pub record_ids: Option<Vec<String>>,

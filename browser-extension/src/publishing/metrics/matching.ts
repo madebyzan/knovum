@@ -1,6 +1,6 @@
 import type { CollectedRecordMetrics, CreatorPostItem, MetricsSyncTarget } from "./types";
 
-const NUM_WITH_UNIT_RE = /([\d,.]+)\s*([万wW千kK亿mMbB]?)/u;
+const NUM_WITH_UNIT_RE = /([\d,.]+)\s*(?:([万千亿])|([wWkKmMbB])(?![a-zA-Z]))?/u;
 const EMPTY_METRIC_TOKENS = new Set(["", "-", "—", "--"]);
 const UNIT_MULTIPLIERS: Record<string, number> = {
   亿: 100_000_000,
@@ -22,6 +22,8 @@ const POST_ID_PATTERNS: Record<string, RegExp> = {
   juejin: /\/post\/(\d+)/u,
   csdn: /\/article\/details\/(\d+)/u,
   zhihu: /\/(?:p|zvideo)\/(\d+)/u,
+  reddit: /\/comments\/([a-z0-9]+)/iu,
+  linkedin: /(?:urn:li:(?:activity|ugcPost|share):|posts\/[^/?#]+-)(\d{10,})/iu,
 };
 
 export function parseMetricNumber(raw: unknown): number | null {
@@ -33,7 +35,7 @@ export function parseMetricNumber(raw: unknown): number | null {
   if (!match) return null;
   const base = Number.parseFloat(match[1]!.replaceAll(",", ""));
   if (!Number.isFinite(base)) return null;
-  const mult = UNIT_MULTIPLIERS[(match[2] ?? "").toLowerCase()] ?? 1;
+  const mult = UNIT_MULTIPLIERS[(match[2] ?? match[3] ?? "").toLowerCase()] ?? 1;
   return Math.round(base * mult);
 }
 

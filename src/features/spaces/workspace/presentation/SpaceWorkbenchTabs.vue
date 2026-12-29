@@ -16,6 +16,7 @@ import { scrollChildIntoHorizontalView } from "../../../../shared/dom/scrollable
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { useHorizontalEdgeFade } from "../../../../shared/ui/use-horizontal-edge-fade";
+import SpacePublishCenterToolbar from "../../publishing/presentation/SpacePublishCenterToolbar.vue";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceLibraryToolbar from "./library/SpaceLibraryToolbar.vue";
 import SpaceWorkbenchTab from "./SpaceWorkbenchTab.vue";
@@ -99,7 +100,7 @@ watch([activeTabId, () => tabViews.value.length], async ([tabId]) => {
 
 watchEffect(() => {
   void locale.value;
-  const onSpaceSurface = surface.value.kind !== "library" && !store.publishTargetNodeIds?.length;
+  const onSpaceSurface = surface.value.kind !== "library" && surface.value.kind !== "publishing";
   void syncWorkspaceMenuState({
     workspaceActive: route.name === "spaces",
     canClose: onSpaceSurface && Boolean(activeTabId.value) && activeTabId.value !== permanentTabId.value,
@@ -113,6 +114,7 @@ watchEffect(() => {
 <template>
   <div class="flex min-w-0 flex-1 items-center gap-1">
     <SpaceLibraryToolbar v-if="surface.kind === 'library'" @create="createSpace" />
+    <SpacePublishCenterToolbar v-else-if="surface.kind === 'publishing'" />
     <TabsRoot
       v-else
       activation-mode="manual"

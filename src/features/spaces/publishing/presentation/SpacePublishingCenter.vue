@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { RefreshCw } from "@lucide/vue";
-import { computed, ref, watch } from "vue";
+import { storeToRefs } from "pinia";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -9,80 +9,139 @@ import type { PublishDispatchStatus } from "../../../../shared/contracts/generat
 import type { PublishRecord } from "../../../../shared/contracts/generated/spaces/PublishRecord";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
-import { formatCompactMetric } from "../publish-metrics-format";
-import { usePublishCenter } from "../use-publish-center";
-import SpacePublishContentGroup from "./SpacePublishContentGroup.vue";
-import SpacePublishFilterToolbar from "./SpacePublishFilterToolbar.vue";
-import SpacePublishPlatformStatus from "./SpacePublishPlatformStatus.vue";
+import UiScrollArea from "../../../../shared/ui/UiScrollArea.vue";
+import { usePublishCenterStore } from "../publish-center-store";
+import type { PublishContentGroup } from "../publish-grouping";
+import SpacePublishFilterBar from "./SpacePublishFilterBar.vue";
+import SpacePublishMetricsOverview from "./SpacePublishMetricsOverview.vue";
 import SpacePublishRecordInspector from "./SpacePublishRecordInspector.vue";
 import SpacePublishSyncBanner from "./SpacePublishSyncBanner.vue";
-
-const props = withDefaults(
-  defineProps<{
-    lockedSpaceId?: string | null;
-    embedded?: boolean;
-  }>(),
-  {
-    lockedSpaceId: null,
-    embedded: false,
-  },
-);
+import SpacePublishWorkStream from "./SpacePublishWorkStream.vue";
 
 const emit = defineEmits<{
   revealNode: [spaceId: string, nodeId: string];
-  repurpose: [spaceId: string, nodeIds: string[]];
+  repurpose: [spaceId: string, nodeIds: string[], title?: string];
 }>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
+const center = usePublishCenterStore();
+const {
+  query,
+  statusFilter,
+  platformFilter,
+  scopeSpaceId,
+  records,
+  scopedRecords,
+  scopedSeries,
+  groupedRecords,
+  kpi,
+  loading,
+  syncState,
+  syncing,
+  companion,
+} = storeToRefs(center);
 
-const center = usePublishCenter({
-  initialSpaceId: () => (props.lockedSpaceId ? props.lockedSpaceId : null),
-  lockedToSpace: Boolean(props.lockedSpaceId),
-});
-
+const activeGroupKey = ref<string | null>(null);
 const selectedRecordId = ref<string | null>(null);
-const selectedRecord = computed(
-  () => center.records.value.find((rec) => rec.id === selectedRecordId.value) ?? null,
-);
-const hasActiveFilters = computed(
-  () =>
-    center.query.value.trim().length > 0 ||
-    center.statusFilter.value !== "all" ||
-    center.platformFilter.value !== "all" ||
-    (!props.lockedSpaceId && center.scopeSpaceId.value !== null),
-);
+const inspectorDismissed = ref(false);
+const dismissedSyncId = ref<string | null>(null);
 
-function resetFilters() {
-  center.query.value = "";
-  center.statusFilter.value = "all";
-  center.platformFilter.value = "all";
-  if (!props.lockedSpaceId) center.scopeSpaceId.value = null;
-}
+onMounted(() => void center.activate());
+onBeforeUnmount(() => center.deactivate());
 
 watch(
-  () => props.lockedSpaceId,
+  groupedRecords,
+  (groups) => {
+    if (groups.length === 0) {
+      activeGroupKey.value = null;
+      selectedRecordId.value = null;
+      return;
+    }
+    if (inspectorDismissed.value) return;
+    const currentGroup = groups.find((g) => g.key === activeGroupKey.value) ?? groups[0]!;
+    activeGroupKey.value = currentGroup.key;
+    if (!currentGroup.records.some((r) => r.id === selectedRecordId.value)) {
+      selectedRecordId.value = currentGroup.latestRecords[0]?.id ?? currentGroup.records[0]?.id ?? null;
+    }
+  },
+  { immediate: true },
+);
+
+watch(
+  () => syncState.value?.syncId,
   () => {
-    if (props.lockedSpaceId) void center.refreshRecords();
+    dismissedSyncId.value = null;
   },
 );
 
-async function handleSyncAll() {
+const activeGroup = computed(() => groupedRecords.value.find((g) => g.key === activeGroupKey.value) ?? null);
+const selectedRecord = computed(() =>
+  inspectorDismissed.value ? null : (records.value.find((rec) => rec.id === selectedRecordId.value) ?? null),
+);
+const visibleSyncState = computed(() => {
+  const state = syncState.value;
+  return state && dismissedSyncId.value !== state.syncId ? state : null;
+});
+const hasActiveFilters = computed(
+  () =>
+    query.value.trim().length > 0 ||
+    statusFilter.value !== "all" ||
+    platformFilter.value !== "all" ||
+    scopeSpaceId.value !== null,
+);
+
+const connectionState = computed(() => {
+  if (companion.value.connected) {
+    return {
+      label: t("spaces.publishing.center.connection.extensionOnline"),
+      dotClass: "bg-fg-success",
+    };
+  }
+  if (companion.value.managedChromeAvailable) {
+    return {
+      label: t("spaces.publishing.center.connection.managedReady"),
+      dotClass: "bg-fg-success",
+    };
+  }
+  return {
+    label: t("spaces.publishing.center.connection.offline"),
+    dotClass: "bg-fg-tertiary/60",
+  };
+});
+
+function selectGroup(group: PublishContentGroup) {
+  inspectorDismissed.value = false;
+  activeGroupKey.value = group.key;
+  selectedRecordId.value = group.latestRecords[0]?.id ?? group.records[0]?.id ?? null;
+}
+
+function selectGroupRecord(group: PublishContentGroup, record: PublishRecord) {
+  inspectorDismissed.value = false;
+  activeGroupKey.value = group.key;
+  selectedRecordId.value = record.id;
+}
+
+function closeInspector() {
+  inspectorDismissed.value = true;
+  activeGroupKey.value = null;
+  selectedRecordId.value = null;
+}
+
+function resetFilters() {
+  query.value = "";
+  statusFilter.value = "all";
+  platformFilter.value = "all";
+  scopeSpaceId.value = null;
+}
+
+async function handleSync(recordIds?: readonly string[]) {
   try {
-    const res = await center.syncMetrics();
+    const res = await center.syncMetrics(recordIds);
     if (res.targetCount === 0) {
       toast.info(t("spaces.publishing.center.sync.nothingToSync"));
       return;
     }
     toast.success(t("spaces.publishing.center.sync.started", { count: res.targetCount }));
-  } catch (err) {
-    toast.error(getErrorMessage(err));
-  }
-}
-
-async function handleSyncOne(record: PublishRecord) {
-  try {
-    await center.syncMetrics([record.id]);
-    toast.success(t("spaces.publishing.center.sync.started", { count: 1 }));
   } catch (err) {
     toast.error(getErrorMessage(err));
   }
@@ -114,142 +173,81 @@ async function handleRemove(record: PublishRecord) {
 <template>
   <section
     data-testid="space-publishing-center"
-    class="@container flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-surface-canvas"
+    class="@container flex h-full min-h-0 w-full flex-1 overflow-hidden bg-surface-canvas"
   >
-    <header class="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-stroke-divider px-3">
-      <div class="flex min-w-0 items-center gap-2 text-caption-sm text-fg-tertiary tabular-nums">
-        <span class="text-fg-secondary">
-          {{ t("spaces.publishing.statuses.published") }}
-          <strong class="font-medium text-fg-primary">{{ center.kpi.value.publishedCount }}</strong>
-        </span>
-        <template v-if="center.kpi.value.pendingCount > 0">
-          <span>·</span>
-          <span>
-            {{ t("spaces.publishing.center.shortStatuses.pending") }}
-            <strong class="font-medium text-fg-warning">{{ center.kpi.value.pendingCount }}</strong>
-          </span>
-        </template>
-        <template v-if="center.kpi.value.failedCount > 0">
-          <span>·</span>
-          <span>
-            {{ t("spaces.publishing.statuses.failed") }}
-            <strong class="font-medium text-fg-danger">{{ center.kpi.value.failedCount }}</strong>
-          </span>
-        </template>
-        <template v-if="center.kpi.value.totalViews > 0">
-          <span>·</span>
-          <span>
-            {{ t("spaces.publishing.center.metrics.views") }}
-            <strong class="font-medium text-fg-primary">
-              {{ formatCompactMetric(center.kpi.value.totalViews, locale) }}
-            </strong>
-          </span>
-        </template>
-      </div>
-
-      <UiButton size="sm" variant="ghost" :loading="center.syncing.value" @click="void handleSyncAll()">
-        <RefreshCw v-if="!center.syncing.value" class="size-3.5" />
-        <span>{{ t("spaces.publishing.center.sync.action") }}</span>
-      </UiButton>
-    </header>
-
-    <SpacePublishFilterToolbar
-      v-model:query="center.query.value"
-      v-model:status-filter="center.statusFilter.value"
-      v-model:platform-filter="center.platformFilter.value"
-      v-model:scope-space-id="center.scopeSpaceId.value"
-      v-model:view-mode="center.viewMode.value"
-      :available-platforms="center.availablePlatforms.value"
-      :available-spaces="center.availableSpaces.value"
-      :locked-to-space="Boolean(lockedSpaceId)"
-    />
-
-    <div v-if="center.syncState.value" class="shrink-0 border-b border-stroke-divider px-3 py-2">
-      <SpacePublishSyncBanner :sync-state="center.syncState.value" />
-    </div>
-
-    <div class="flex min-h-0 flex-1 overflow-hidden">
-      <div
-        class="min-h-0 flex-1 overflow-y-auto px-4 py-3.5"
-        :class="selectedRecord && 'hidden @min-[720px]:block'"
-      >
+    <UiScrollArea class="min-h-0 min-w-0 flex-1">
+      <div class="@container flex min-h-full w-full flex-col">
         <div
-          v-if="!center.loading.value && center.filteredRecords.value.length === 0"
-          class="flex h-full min-h-48 flex-col items-center justify-center px-4 text-center"
+          v-if="visibleSyncState"
+          class="shrink-0 border-b border-stroke-divider bg-surface-panel px-5 py-2"
         >
-          <UiPublishIcon class="size-5 text-fg-tertiary" />
-          <p class="mt-2.5 text-caption font-medium text-fg-primary">
+          <SpacePublishSyncBanner
+            :sync-state="visibleSyncState"
+            @dismiss="dismissedSyncId = visibleSyncState.syncId"
+          />
+        </div>
+
+        <div
+          v-if="!loading && scopedRecords.length === 0"
+          class="flex flex-1 flex-col items-center justify-center px-6 py-20 text-center"
+        >
+          <div class="grid size-11 place-items-center rounded-panel bg-surface-muted text-fg-tertiary">
+            <UiPublishIcon class="size-5" />
+          </div>
+          <p class="mt-3.5 text-label font-medium text-fg-primary">
             {{ t("spaces.publishing.history.empty") }}
           </p>
-          <p class="mt-1 max-w-xs text-caption-sm text-fg-tertiary">
+          <p class="mt-1 max-w-sm text-caption text-fg-tertiary">
             {{ t("spaces.publishing.center.emptyHint") }}
           </p>
-          <UiButton
-            v-if="hasActiveFilters && center.records.value.length > 0"
-            size="sm"
-            variant="secondary"
-            class="mt-3"
-            @click="resetFilters"
+        </div>
+
+        <template v-else>
+          <SpacePublishMetricsOverview
+            :platform-filter="platformFilter"
+            :series-points="scopedSeries"
+            :kpi="kpi"
+            :connection-label="connectionState.label"
+            :connection-dot-class="connectionState.dotClass"
+          />
+
+          <SpacePublishFilterBar />
+
+          <div
+            v-if="!loading && groupedRecords.length === 0 && hasActiveFilters"
+            class="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center"
           >
-            {{ t("common.reset") }}
-          </UiButton>
-        </div>
+            <p class="text-label font-medium text-fg-primary">
+              {{ t("spaces.publishing.history.empty") }}
+            </p>
+            <UiButton size="sm" variant="secondary" class="mt-3" @click="resetFilters">
+              {{ t("common.reset") }}
+            </UiButton>
+          </div>
 
-        <div
-          v-else-if="center.viewMode.value === 'grouped'"
-          class="mx-auto space-y-3"
-          :class="!embedded && 'max-w-4xl'"
-        >
-          <SpacePublishContentGroup
-            v-for="group in center.groupedRecords.value"
-            :key="group.key"
-            :group="group"
-            :live-updates="center.liveUpdates.value"
+          <SpacePublishWorkStream
+            v-else
+            :groups="groupedRecords"
+            :active-group-key="activeGroup?.key ?? null"
             :selected-record-id="selectedRecordId"
-            :show-space-title="!lockedSpaceId && center.scopeSpaceId.value === null"
-            :syncing="center.syncing.value"
-            @select="selectedRecordId = $event.id"
-            @reveal-node="(spaceId, nodeId) => emit('revealNode', spaceId, nodeId)"
-            @repurpose="(spaceId, nodeIds) => emit('repurpose', spaceId, nodeIds)"
-            @quick-mark-published="void handleConfirmStatus($event, 'published', $event.externalUrl ?? '')"
-            @sync-one="void handleSyncOne($event)"
-            @remove="void handleRemove($event)"
+            @select-group="selectGroup"
+            @select-record="selectGroupRecord"
           />
-        </div>
-
-        <div
-          v-else
-          class="mx-auto divide-y divide-stroke-divider overflow-hidden rounded-panel border border-stroke-divider bg-surface-raised"
-          :class="!embedded && 'max-w-4xl'"
-        >
-          <SpacePublishPlatformStatus
-            v-for="record in center.filteredRecords.value"
-            :key="record.id"
-            :record="record"
-            :live-update="center.liveUpdates.value[record.id]"
-            :selected="selectedRecordId === record.id"
-            show-title
-            :syncing="center.syncing.value"
-            @select="selectedRecordId = $event.id"
-            @quick-mark-published="void handleConfirmStatus($event, 'published', $event.externalUrl ?? '')"
-            @sync-one="void handleSyncOne($event)"
-            @remove="void handleRemove($event)"
-          />
-        </div>
+        </template>
       </div>
+    </UiScrollArea>
 
-      <SpacePublishRecordInspector
-        v-if="selectedRecord"
-        :record="selectedRecord"
-        :syncing="center.syncing.value"
-        class="w-full shrink-0 @min-[720px]:w-84 @min-[720px]:border-l @min-[720px]:border-stroke-divider @min-[960px]:w-96"
-        @close="selectedRecordId = null"
-        @confirm-status="(rec, st, url) => void handleConfirmStatus(rec, st, url)"
-        @sync-one="void handleSyncOne($event)"
-        @remove="void handleRemove($event)"
-        @reveal-node="(spaceId, nodeId) => emit('revealNode', spaceId, nodeId)"
-        @repurpose="(spaceId, nodeIds) => emit('repurpose', spaceId, nodeIds)"
-      />
-    </div>
+    <SpacePublishRecordInspector
+      v-if="selectedRecord"
+      :record="selectedRecord"
+      :syncing="syncing"
+      class="w-[348px] shrink-0 @min-[1180px]:w-[380px]"
+      @close="closeInspector"
+      @confirm-status="(rec, st, url) => void handleConfirmStatus(rec, st, url)"
+      @sync-one="void handleSync([$event.id])"
+      @remove="void handleRemove($event)"
+      @reveal-node="(spaceId, nodeId) => emit('revealNode', spaceId, nodeId)"
+      @repurpose="(spaceId, nodeIds) => emit('repurpose', spaceId, nodeIds, activeGroup?.title)"
+    />
   </section>
 </template>

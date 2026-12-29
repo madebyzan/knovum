@@ -1,7 +1,6 @@
 {
   "actionLabel": "게시",
   "tabs": {
-    "history": "기록",
     "edit": "편집",
     "preview": "미리보기"
   },
@@ -158,14 +157,14 @@
     "exportBundle": "번들 내보내기"
   },
   "delivery": {
-    "dispatchAction": "열고 자동 입력 · {platform}",
+    "dispatchAction": "게시 · {platform}",
     "channels": {
       "browserExtension": "Chrome 확장 프로그램",
       "managedChrome": "전용 Chrome"
     },
     "channel": "전송 방식",
-    "copyFormatted": "서식 복사",
-    "copied": "서식 있는 콘텐츠 복사됨",
+    "copyFormatted": "본문 복사",
+    "copied": "복사됨",
     "managedChromeLogin": "전용 Chrome 로그인",
     "scheduleAction": "예약 게시 · {platform}",
     "errors": {
@@ -194,11 +193,10 @@
   "history": {
     "empty": "이 스페이스에는 아직 게시 기록이 없습니다.",
     "openPost": "게시물 열기",
-    "urlPlaceholder": "게시된 글 URL 붙여넣기 (선택 사항)",
-    "markPublished": "게시됨으로 표시"
+    "urlPlaceholder": "게시물 URL 붙여넣기"
   },
   "toasts": {
-    "copied": "서식 있는 콘텐츠가 클립보드에 복사되었습니다",
+    "copied": "본문을 복사했습니다",
     "bundleExported": "게시 번들을 내보냈습니다",
     "dispatched": "{platform} 페이지를 열었습니다 — 확인 후 게시를 클릭하세요"
   },
@@ -292,36 +290,30 @@
     },
     "filters": {
       "all": "전체",
-      "pending": "대기 중",
       "allPlatforms": "모든 플랫폼"
-    },
-    "views": {
-      "byContent": "소스별",
-      "timeline": "타임라인"
     },
     "searchPlaceholder": "제목 또는 소스 노트 검색…",
     "emptyHint": "캔버스에서 노드를 선택하거나 문서 메뉴에서 게시를 선택하면 여기에 기록됩니다.",
     "sourceDrift": "소스 업데이트됨",
-    "sourceDriftHint": "게시 이후 원본 지식 노드가 수정되었습니다.",
-    "groupPlatformCount": "{count}개 플랫폼",
     "groupViews": "조회 {count}",
     "groupEngagement": "반응 {count}",
     "linkCopied": "게시물 링크가 복사되었습니다",
     "statusUpdated": "게시 상태가 업데이트되었습니다",
     "metrics": {
-      "views": "조회수",
+      "views": "조회",
       "likes": "좋아요",
       "comments": "댓글",
       "favorites": "저장",
-      "shares": "공유"
+      "shares": "공유",
+      "syncedAt": "동기화: {time}"
     },
     "actions": {
       "publishMore": "추가 배포",
-      "syncRecord": "지표 동기화",
+      "syncRecord": "항목 동기화",
       "copyLink": "게시물 링크 복사"
     },
     "sync": {
-      "action": "지표 및 링크 동기화",
+      "action": "데이터 동기화",
       "started": "크리에이터 스튜디오에서 {count}개 기록 동기화 중",
       "nothingToSync": "동기화할 게시 기록이 아직 없습니다",
       "summary": "{updated}개 기록을 동기화하고 {urls}개의 게시물 링크를 보완했습니다",
@@ -331,20 +323,41 @@
       "outcomeNoMatches": "일치 항목 없음"
     },
     "diagnostics": {
-      "title": "자동 입력 진단 및 스크린샷"
+      "title": "입력 검증",
+      "passedSummary": "{passed}/{total}개 통과"
     },
     "confirmDialog": {
-      "statusLabel": "상태"
+      "statusLabel": "상태",
+      "manualOverride": "게시 상태"
     },
     "shortStatuses": {
       "pending": "게시 대기",
       "running": "진행 중"
     },
-    "earlierAttempts": "이전 기록 {count}건",
     "errors": {
       "tabClosed": "브라우저 탭이 닫혔습니다. 다시 시도해 주세요.",
       "editorTimeout": "편집기 로딩 시간이 초과되었습니다. 로그인 상태를 확인한 후 다시 시도해 주세요.",
       "loginRequired": "먼저 이 플랫폼에 로그인해 주세요."
+    },
+    "sort": {
+      "latest": "최신순",
+      "views": "조회순",
+      "engagement": "반응순"
+    },
+    "connection": {
+      "extensionOnline": "확장 연결됨",
+      "managedReady": "전용 브라우저 준비됨",
+      "offline": "확장 오프라인"
+    },
+    "overview": {
+      "totalViews": "누적 조회",
+      "totalEngagement": "총 반응",
+      "engagementRate": "반응률",
+      "noMetricsYet": "데이터 동기화 후 플랫폼별 추이를 표시합니다",
+      "trafficTrend": "플랫폼별 트래픽 추이"
+    },
+    "columns": {
+      "engagement": "반응"
     }
   },
   "fields": {
@@ -361,7 +374,7 @@
     "upload": "업로드"
   },
   "runStatus": {
-    "readyHint": "내용을 입력했습니다. 페이지에서 필수 항목을 확인한 뒤 게시하세요.",
-    "partialHint": "일부 항목은 페이지에서 직접 입력해야 합니다."
+    "readyHint": "초안 입력 완료 — 게시 후 상태와 링크가 자동으로 동기화됩니다.",
+    "partialHint": "일부 항목은 페이지에서 보완이 필요합니다."
   }
 }

@@ -3,6 +3,7 @@ import { Plus, Scissors, Trash2 } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import type { PublishThreadSegment } from "../../../../shared/contracts/generated/spaces/PublishThreadSegment";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { getPlatformSpec } from "../destinations/catalog";
@@ -47,8 +48,16 @@ function ringColorClass(text: string): string {
   return "text-fg-accent";
 }
 
-function updateText(idx: number, text: string) {
-  const next = displaySegments.value.map((seg, i) => (i === idx ? { ...seg, text } : seg));
+function syncSegmentHeight(el: unknown) {
+  if (!(el instanceof HTMLTextAreaElement)) return;
+  el.style.height = "0px";
+  el.style.height = `${Math.max(68, el.scrollHeight)}px`;
+}
+
+function updateText(idx: number, event: Event) {
+  const target = event.target as HTMLTextAreaElement;
+  syncSegmentHeight(target);
+  const next = displaySegments.value.map((seg, i) => (i === idx ? { ...seg, text: target.value } : seg));
   emit("updateSegments", next);
 }
 
@@ -123,12 +132,13 @@ function removeSegment(idx: number) {
 
         <div class="min-w-0 flex-1 space-y-2">
           <textarea
+            :ref="syncSegmentHeight"
             :value="seg.text"
-            rows="3"
-            class="w-full resize-none bg-transparent text-body leading-[1.68] text-fg-primary placeholder:text-fg-tertiary focus:outline-none"
+            rows="2"
+            class="w-full resize-none overflow-hidden bg-transparent text-body leading-[1.68] text-fg-primary placeholder:text-fg-tertiary focus:outline-none"
             :placeholder="t('spaces.publishing.thread.segmentPlaceholder')"
             @focus="emit('focusSegment', idx)"
-            @input="updateText(idx, ($event.target as HTMLTextAreaElement).value)"
+            @input="updateText(idx, $event)"
           />
 
           <div class="flex items-center justify-between pt-0.5">
@@ -169,15 +179,23 @@ function removeSegment(idx: number) {
               </span>
             </div>
 
-            <button
-              v-if="displaySegments.length > 1"
-              type="button"
-              class="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-caption-sm text-fg-tertiary opacity-0 transition-[opacity,color,background-color] duration-120 group-hover:opacity-100 hover:bg-surface-control-hover hover:text-fg-danger"
-              :aria-label="t('common.remove')"
-              @click.stop="removeSegment(idx)"
-            >
-              <Trash2 class="size-3" :stroke-width="1.65" />
-            </button>
+            <div class="flex items-center gap-0.5">
+              <CopyButton
+                v-if="seg.text.trim().length > 0"
+                :text="seg.text"
+                class="invisible size-6 text-fg-tertiary group-focus-within:visible group-hover:visible hover:text-fg-primary"
+                @click.stop
+              />
+              <button
+                v-if="displaySegments.length > 1"
+                type="button"
+                class="invisible inline-flex size-6 items-center justify-center rounded-md text-fg-tertiary transition-colors duration-100 group-focus-within:visible group-hover:visible hover:bg-surface-control-hover hover:text-fg-danger"
+                :aria-label="t('common.remove')"
+                @click.stop="removeSegment(idx)"
+              >
+                <Trash2 class="size-3.5" :stroke-width="1.65" />
+              </button>
+            </div>
           </div>
         </div>
       </div>

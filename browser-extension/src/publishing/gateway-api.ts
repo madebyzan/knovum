@@ -1,13 +1,6 @@
-import { gatewayBase, getExtensionVersion, type StoredGatewayConfig } from "../gateway/client";
+import { authHeaders, gatewayBase, getExtensionVersion, type StoredGatewayConfig } from "../gateway/client";
 import type { AdapterJob, JobProgressReport } from "./engine/adapter-contract";
 import type { MetricsSyncReport, QueuedMetricsSyncJob } from "./metrics/types";
-
-function authJsonHeaders(token: string): Record<string, string> {
-  return {
-    Authorization: `Bearer ${token}`,
-    "Content-Type": "application/json",
-  };
-}
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
@@ -23,23 +16,27 @@ export async function reportPublishJob(
   config: StoredGatewayConfig,
   recordId: string,
   report: JobProgressReport,
-): Promise<void> {
+): Promise<boolean> {
   try {
-    await fetch(`${gatewayBase(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/report`, {
-      method: "POST",
-      headers: authJsonHeaders(config.token),
-      body: JSON.stringify({
-        status: report.status,
-        failureCategory: report.failureCategory ?? null,
-        diagnostics: report.diagnostics ?? [],
-        screenshotBase64: report.screenshotBase64 ?? null,
-        stepMessage: report.stepMessage ?? null,
-        externalUrl: report.externalUrl ?? null,
-        errorMessage: report.errorMessage ?? null,
-      }),
-    });
+    const res = await fetch(
+      `${gatewayBase(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/report`,
+      {
+        method: "POST",
+        headers: authHeaders(config.token, true),
+        body: JSON.stringify({
+          status: report.status,
+          failureCategory: report.failureCategory ?? null,
+          diagnostics: report.diagnostics ?? [],
+          screenshotBase64: report.screenshotBase64 ?? null,
+          stepMessage: report.stepMessage ?? null,
+          externalUrl: report.externalUrl ?? null,
+          errorMessage: report.errorMessage ?? null,
+        }),
+      },
+    );
+    return res.ok;
   } catch {
-    // Desktop app may be temporarily unreachable.
+    return false;
   }
 }
 
@@ -47,7 +44,7 @@ export async function sendGatewayHeartbeat(config: StoredGatewayConfig): Promise
   try {
     const res = await fetch(`${gatewayBase(config.gatewayPort)}/publish/heartbeat`, {
       method: "POST",
-      headers: authJsonHeaders(config.token),
+      headers: authHeaders(config.token, true),
       body: JSON.stringify({ extensionVersion: getExtensionVersion() }),
     });
     return res.ok;
@@ -64,7 +61,7 @@ export interface PendingBridgeBatch {
 export async function fetchPendingJobs(config: StoredGatewayConfig): Promise<PendingBridgeBatch | null> {
   try {
     const res = await fetch(`${gatewayBase(config.gatewayPort)}/publish/pending?waitMs=20000`, {
-      headers: { Authorization: `Bearer ${config.token}` },
+      headers: authHeaders(config.token),
       signal: AbortSignal.timeout(25_000),
     });
     if (!res.ok) return null;
@@ -89,7 +86,7 @@ export async function reportMetricsSync(
   try {
     await fetch(`${gatewayBase(config.gatewayPort)}/publish/metrics/${encodeURIComponent(syncId)}/report`, {
       method: "POST",
-      headers: authJsonHeaders(config.token),
+      headers: authHeaders(config.token, true),
       body: JSON.stringify(report),
     });
   } catch {
@@ -105,7 +102,7 @@ export async function fetchJobAssetBase64(
   try {
     const res = await fetch(
       `${gatewayBase(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/assets/${encodeURIComponent(assetId)}`,
-      { headers: { Authorization: `Bearer ${config.token}` } },
+      { headers: authHeaders(config.token) },
     );
     if (!res.ok) return null;
     return arrayBufferToBase64(await res.arrayBuffer());
@@ -125,7 +122,7 @@ export async function stageHostClipboard(
       `${gatewayBase(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/clipboard`,
       {
         method: "POST",
-        headers: authJsonHeaders(config.token),
+        headers: authHeaders(config.token, true),
         body: JSON.stringify({ html, plainText }),
       },
     );
@@ -141,7 +138,7 @@ export async function restoreHostClipboard(config: StoredGatewayConfig, recordId
       `${gatewayBase(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/clipboard/restore`,
       {
         method: "POST",
-        headers: { Authorization: `Bearer ${config.token}` },
+        headers: authHeaders(config.token),
       },
     );
   } catch {

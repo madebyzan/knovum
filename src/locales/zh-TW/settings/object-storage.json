@@ -1,6 +1,6 @@
 {
   "title": "物件儲存",
-  "description": "選用。設定後優先使用自有 S3 儲存桶，否則登入帳戶預設走 Knovum Cloud 臨時託管。",
+  "description": "設定後優先使用自有 S3 儲存桶，否則登入帳戶預設走 Knovum Cloud 臨時託管。",
   "connection": {
     "title": "連接設定",
     "description": "相容 S3、R2、COS、OSS",

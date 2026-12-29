@@ -1,7 +1,6 @@
 {
   "actionLabel": "Опубликовать",
   "tabs": {
-    "history": "История",
     "edit": "Редактор",
     "preview": "Предпросмотр"
   },
@@ -158,14 +157,14 @@
     "exportBundle": "Экспортировать пакет"
   },
   "delivery": {
-    "dispatchAction": "Открыть и заполнить · {platform}",
+    "dispatchAction": "Опубликовать · {platform}",
     "channels": {
       "browserExtension": "Расширение Chrome",
       "managedChrome": "Выделенный Chrome"
     },
     "channel": "Отправка",
-    "copyFormatted": "Копировать с разметкой",
-    "copied": "Форматированный текст скопирован",
+    "copyFormatted": "Копировать текст",
+    "copied": "Скопировано",
     "managedChromeLogin": "Войти в выделенный Chrome",
     "scheduleAction": "Запланировать · {platform}",
     "errors": {
@@ -194,11 +193,10 @@
   "history": {
     "empty": "В этом пространстве пока нет публикаций.",
     "openPost": "Открыть публикацию",
-    "urlPlaceholder": "Вставьте ссылку на публикацию (необязательно)",
-    "markPublished": "Отметить опубликованным"
+    "urlPlaceholder": "Вставьте URL публикации"
   },
   "toasts": {
-    "copied": "Форматированный контент скопирован в буфер обмена",
+    "copied": "Текст скопирован",
     "bundleExported": "Пакет публикации экспортирован",
     "dispatched": "Открыто {platform} — проверьте и нажмите «Опубликовать»"
   },
@@ -292,18 +290,11 @@
     },
     "filters": {
       "all": "Все",
-      "pending": "В процессе",
       "allPlatforms": "Все платформы"
-    },
-    "views": {
-      "byContent": "По источнику",
-      "timeline": "Хронология"
     },
     "searchPlaceholder": "Поиск по заголовкам или заметкам…",
     "emptyHint": "Выберите узлы на холсте или нажмите «Опубликовать» в меню документа, чтобы начать.",
     "sourceDrift": "Источник обновлён",
-    "sourceDriftHint": "Исходный узел знаний был изменён после этой публикации.",
-    "groupPlatformCount": "{count} платформ",
     "groupViews": "Просмотров: {count}",
     "groupEngagement": "Реакций: {count}",
     "linkCopied": "Ссылка на публикацию скопирована",
@@ -313,15 +304,16 @@
       "likes": "Лайки",
       "comments": "Комментарии",
       "favorites": "Сохранения",
-      "shares": "Репосты"
+      "shares": "Репосты",
+      "syncedAt": "Обновлено {time}"
     },
     "actions": {
       "publishMore": "Опубликовать ещё",
-      "syncRecord": "Синхронизировать метрики",
+      "syncRecord": "Синхронизировать",
       "copyLink": "Копировать ссылку"
     },
     "sync": {
-      "action": "Синхронизировать метрики и ссылки",
+      "action": "Синхронизировать",
       "started": "Синхронизация записей из студий авторов: {count}",
       "nothingToSync": "Пока нет записей, подходящих для синхронизации",
       "summary": "Синхронизировано записей: {updated}, добавлено ссылок: {urls}",
@@ -331,20 +323,41 @@
       "outcomeNoMatches": "Совпадений нет"
     },
     "diagnostics": {
-      "title": "Диагностика заполнения и скриншот"
+      "title": "Проверка",
+      "passedSummary": "Пройдено {passed}/{total}"
     },
     "confirmDialog": {
-      "statusLabel": "Статус"
+      "statusLabel": "Статус",
+      "manualOverride": "Статус и ссылка"
     },
     "shortStatuses": {
       "pending": "Ожидает",
       "running": "Выполняется"
     },
-    "earlierAttempts": "Ещё {count} прошлых попыток",
     "errors": {
       "tabClosed": "Вкладка браузера была закрыта. Повторите попытку.",
       "editorTimeout": "Истекло время загрузки редактора. Проверьте вход в аккаунт и повторите.",
       "loginRequired": "Сначала войдите в аккаунт на этой платформе."
+    },
+    "sort": {
+      "latest": "Сначала новые",
+      "views": "По просмотрам",
+      "engagement": "По вовлечению"
+    },
+    "connection": {
+      "extensionOnline": "Расширение подключено",
+      "managedReady": "Браузер готов",
+      "offline": "Расширение офлайн"
+    },
+    "overview": {
+      "totalViews": "Просмотры",
+      "totalEngagement": "Вовлечённость",
+      "engagementRate": "Коэфф.",
+      "noMetricsYet": "Синхронизируйте данные для отображения графиков",
+      "trafficTrend": "Динамика трафика"
+    },
+    "columns": {
+      "engagement": "Реакц."
     }
   },
   "fields": {
@@ -361,7 +374,7 @@
     "upload": "Загрузка"
   },
   "runStatus": {
-    "readyHint": "Данные заполнены. Проверьте обязательные поля на странице перед публикацией.",
-    "partialHint": "Некоторые поля нужно заполнить на странице вручную."
+    "readyHint": "Черновик заполнен — статус и ссылка синхронизируются автоматически после публикации.",
+    "partialHint": "Некоторые поля нужно дополнить на странице."
   }
 }

@@ -54,8 +54,8 @@ const SpaceKnowledgeHealthDialog = defineAsyncComponent(
 const SpaceSearchWorkbench = defineAsyncComponent(
   () => import("./search/presentation/SpaceSearchWorkbench.vue"),
 );
-const SpacePublishWorkbench = defineAsyncComponent(
-  () => import("./publishing/presentation/SpacePublishWorkbench.vue"),
+const SpacePublishingCenter = defineAsyncComponent(
+  () => import("./publishing/presentation/SpacePublishingCenter.vue"),
 );
 
 registerCanvasContributions();
@@ -68,13 +68,8 @@ const rightSidebar = inject(workspaceRightSidebarKey, undefined);
 const stageRoot = useTemplateRef<HTMLElement>("stageRoot");
 const dock = useSpaceReaderDockLayout({ stageRoot, workspaceVisible });
 
-const publishWorkbenchOpen = computed(() => Boolean(store.publishTargetNodeIds?.length));
 const canvasVisible = computed(
-  () =>
-    workspaceVisible.value &&
-    store.workbench.canvas &&
-    !dock.readerFocused.value &&
-    !publishWorkbenchOpen.value,
+  () => workspaceVisible.value && store.workbench.canvas && !dock.readerFocused.value,
 );
 const { ready, surface } = storeToRefs(store);
 const { t } = useI18n();
@@ -92,7 +87,6 @@ async function openSpaceNode(spaceId: string, nodeId: string) {
 }
 
 async function revealPublishedNode(spaceId: string, nodeId: string) {
-  store.publishTargetNodeIds = undefined;
   await store.openSpace(spaceId);
   const node = store.nodeById.get(nodeId);
   if (!node) {
@@ -104,6 +98,10 @@ async function revealPublishedNode(spaceId: string, nodeId: string) {
   if (node.data.kind === "markdown" || node.data.kind === "note") {
     await openCanvasNode(node);
   }
+}
+
+function openRepurposeTab(spaceId: string, nodeIds: string[], title?: string) {
+  void store.openPublishTab(spaceId, nodeIds, title);
 }
 
 const publishSummaries = useSpacePublishSummaries(() => store.activeSpaceId);
@@ -196,16 +194,16 @@ onMounted(() => void initialize());
         >
           <SpaceLibrary />
         </section>
-        <SpaceEditorSurfaces />
         <section
-          v-if="publishWorkbenchOpen && surface.kind !== 'library'"
-          class="pointer-events-auto absolute inset-0 z-[38] bg-surface-canvas outline-none"
+          v-if="surface.kind === 'publishing'"
+          class="pointer-events-auto absolute inset-0 z-40 bg-surface-canvas"
         >
-          <SpacePublishWorkbench
-            @close="store.publishTargetNodeIds = undefined"
+          <SpacePublishingCenter
             @reveal-node="(spaceId, nodeId) => void revealPublishedNode(spaceId, nodeId)"
+            @repurpose="(spaceId, nodeIds, title) => openRepurposeTab(spaceId, nodeIds, title)"
           />
         </section>
+        <SpaceEditorSurfaces />
         <SpaceImageEditLeaveDialog />
         <SpaceKnowledgeHealthDialog
           v-if="store.knowledgeHealthOpen"

@@ -110,7 +110,11 @@ const openMindMapWikiLink = (title: string) => {
 const nodePublishSummary = computed(() =>
   publishSummaries?.summaryByNodeId.value.get(doc.editorNode.value.id),
 );
-const publishCurrentDocument = () => (store.publishTargetNodeIds = [doc.editorNode.value.id]);
+const publishCurrentDocument = () => {
+  const spaceId = props.tab.spaceId;
+  const title = doc.editorNode.value.data.title.trim() || undefined;
+  void store.openPublishTab(spaceId, [doc.editorNode.value.id], title);
+};
 const switchToDocument = async (index?: number) => {
   surface.setViewMode("document");
   if (index === undefined) return;

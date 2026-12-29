@@ -33,7 +33,12 @@ export function createContextDock(rightSidebar: WorkspaceRightSidebarController)
   }
 
   function openPublish(nodeIds: readonly string[]) {
-    store.publishTargetNodeIds = [...nodeIds];
+    const spaceId = store.activeSpaceId;
+    if (!spaceId || nodeIds.length === 0) return;
+    const title = nodeIds
+      .map((id) => store.nodeById.get(id)?.data.title.trim())
+      .find((candidate): candidate is string => Boolean(candidate));
+    void store.openPublishTab(spaceId, nodeIds, title);
   }
 
   function openSource(target: KnowledgePeekTarget, options: OpenSourceOptions = {}) {

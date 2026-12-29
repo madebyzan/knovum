@@ -1,7 +1,6 @@
 {
   "actionLabel": "發佈",
   "tabs": {
-    "history": "發佈紀錄",
     "edit": "編輯",
     "preview": "預覽"
   },
@@ -158,14 +157,14 @@
     "exportBundle": "匯出素材包"
   },
   "delivery": {
-    "dispatchAction": "開啟發佈 · {platform}",
+    "dispatchAction": "發布 · {platform}",
     "channels": {
       "browserExtension": "Chrome 擴充功能",
       "managedChrome": "獨立瀏覽器"
     },
     "channel": "發佈方式",
-    "copyFormatted": "複製排版內容",
-    "copied": "已複製排版內容",
+    "copyFormatted": "複製正文",
+    "copied": "已複製",
     "managedChromeLogin": "登入獨立瀏覽器",
     "scheduleAction": "排程發佈 · {platform}",
     "errors": {
@@ -194,11 +193,10 @@
   "history": {
     "empty": "此空間目前沒有發佈紀錄。",
     "openPost": "查看貼文",
-    "urlPlaceholder": "貼上已發佈連結（選填）",
-    "markPublished": "標記為已發佈"
+    "urlPlaceholder": "貼上貼文連結"
   },
   "toasts": {
-    "copied": "已複製排版後的內容到剪貼簿",
+    "copied": "已複製正文內容",
     "bundleExported": "已匯出發佈素材包",
     "dispatched": "已開啟 {platform} 並開始填入——確認後點擊發佈"
   },
@@ -292,36 +290,30 @@
     },
     "filters": {
       "all": "全部",
-      "pending": "待處理",
       "allPlatforms": "全部平台"
-    },
-    "views": {
-      "byContent": "依來源筆記",
-      "timeline": "依時間"
     },
     "searchPlaceholder": "搜尋標題或來源筆記…",
     "emptyHint": "在畫布選取節點或開啟任意文件選單點擊「發佈」，紀錄會自動彙整於此。",
     "sourceDrift": "來源筆記已更新",
-    "sourceDriftHint": "來源知識節點在發佈後有新的編輯，可點擊繼續分發進行二次更新。",
-    "groupPlatformCount": "{count} 個平台",
     "groupViews": "{count} 次瀏覽",
     "groupEngagement": "{count} 次互動",
     "linkCopied": "已複製貼文連結",
     "statusUpdated": "已更新發佈狀態",
     "metrics": {
-      "views": "閱讀 / 觀看",
+      "views": "閱讀",
       "likes": "按讚",
       "comments": "留言",
       "favorites": "收藏",
-      "shares": "轉發"
+      "shares": "轉發",
+      "syncedAt": "同步於 {time}"
     },
     "actions": {
       "publishMore": "繼續分發",
-      "syncRecord": "同步此筆數據",
+      "syncRecord": "同步此筆",
       "copyLink": "複製貼文連結"
     },
     "sync": {
-      "action": "同步數據與連結",
+      "action": "同步資料",
       "started": "已開始從創作者後台同步 {count} 筆紀錄",
       "nothingToSync": "目前沒有可同步數據的發佈紀錄",
       "summary": "已同步 {updated} 筆紀錄，自動補齊 {urls} 條貼文連結",
@@ -331,20 +323,41 @@
       "outcomeNoMatches": "未比對到作品"
     },
     "diagnostics": {
-      "title": "填入診斷與驗證截圖"
+      "title": "填充校驗",
+      "passedSummary": "{passed}/{total} 項通過"
     },
     "confirmDialog": {
-      "statusLabel": "紀錄狀態"
+      "statusLabel": "紀錄狀態",
+      "manualOverride": "發布狀態"
     },
     "shortStatuses": {
       "pending": "待發布",
       "running": "進行中"
     },
-    "earlierAttempts": "另有 {count} 筆較早紀錄",
     "errors": {
       "tabClosed": "瀏覽器分頁已關閉，請重新發起發布。",
       "editorTimeout": "平台編輯器載入逾時，請確認已登入後重試。",
       "loginRequired": "請先登入該平台帳號後再試。"
+    },
+    "sort": {
+      "latest": "最新動態",
+      "views": "閱讀最高",
+      "engagement": "互動最高"
+    },
+    "connection": {
+      "extensionOnline": "擴充已連線",
+      "managedReady": "獨立瀏覽器就緒",
+      "offline": "擴充未連線"
+    },
+    "overview": {
+      "totalViews": "累計閱讀",
+      "totalEngagement": "總互動",
+      "engagementRate": "互動率",
+      "noMetricsYet": "同步創作者後台資料後顯示各平台走勢",
+      "trafficTrend": "各平台流量走勢"
+    },
+    "columns": {
+      "engagement": "互動"
     }
   },
   "fields": {
@@ -361,7 +374,7 @@
     "upload": "上傳"
   },
   "runStatus": {
-    "readyHint": "已填入可編輯內容，請在頁面核對並補充必填項後發布",
-    "partialHint": "部分欄位未自動填入，請在頁面手動補充"
+    "readyHint": "已填入草稿，發布後自動同步狀態與連結",
+    "partialHint": "部分欄位未自動填入，請在頁面補充"
   }
 }

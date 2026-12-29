@@ -5,7 +5,7 @@ import { RouterView, useRoute } from "vue-router";
 import { overlayScopeVisibleKey } from "../shared/contracts/overlay-scope-visibility";
 import type { WorkspaceDefinition } from "../shared/contracts/workspace-definition";
 import { workspaceLayoutMotionKey } from "../shared/contracts/workspace-layout-motion";
-import { hasOpenModalDialog } from "../shared/ui/dialog-overlay-state";
+import { useModalDialogPresence } from "../shared/ui/dialog-overlay-state";
 import FeatureErrorBoundary from "./FeatureErrorBoundary.vue";
 import type { WorkspaceEdges } from "./layout/workspace-edges";
 import WorkspaceLayout from "./layout/WorkspaceLayout.vue";
@@ -15,7 +15,7 @@ const CommandPalette = defineAsyncComponent(() => import("./commands/CommandPale
 const KeyboardShortcutsModal = defineAsyncComponent(() => import("./commands/KeyboardShortcutsModal.vue"));
 
 const props = defineProps<{ workspace: WorkspaceDefinition; workspaceActive: boolean }>();
-const emit = defineEmits<{ openSettings: [pane?: string]; openPublishing: [] }>();
+const emit = defineEmits<{ openSettings: [pane?: string] }>();
 const route = useRoute();
 const workspaceActive = toRef(props, "workspaceActive");
 const workspaceMounted = shallowRef(props.workspaceActive);
@@ -57,11 +57,11 @@ function handleCommitLayout() {
   persistLayout();
   evaluateBudget();
 }
+useModalDialogPresence(commandOpen);
+useModalDialogPresence(shortcutsOpen);
 provide(
   overlayScopeVisibleKey,
-  computed(
-    () => workspaceActive.value && !commandOpen.value && !shortcutsOpen.value && !hasOpenModalDialog.value,
-  ),
+  computed(() => workspaceActive.value),
 );
 /**
  * Target geometry published once per state change (not 60fps via JS rAF):
@@ -123,7 +123,6 @@ provide(
       @leave-sidebar-preview-zone="leaveSidebarPreviewZone"
       @close-sidebar-preview="closeSidebarPreview"
       @open-settings="(pane) => emit('openSettings', pane)"
-      @open-publishing="emit('openPublishing')"
     />
   </div>
   <CommandPalette v-if="commandOpen" v-model:open="commandOpen" :commands="commands" />

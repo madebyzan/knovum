@@ -1,20 +1,28 @@
 <script setup lang="ts">
-import { inject, shallowRef, watch } from "vue";
+import { defineAsyncComponent, inject, shallowRef, watch } from "vue";
 
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { useSpaceStore } from "../../session/space-store";
-import type { SpaceEditorTab } from "../../session/workbench-tab";
+import type { SpaceEditorTab, SpacePublishTab } from "../../session/workbench-tab";
 import { WORKSPACE_MEMORY_POLICY } from "../../session/workspace-memory-policy";
 import SpaceEditorTabHost from "./SpaceEditorTabHost.vue";
+
+const SpacePublishWorkbench = defineAsyncComponent(
+  () => import("../../publishing/presentation/SpacePublishWorkbench.vue"),
+);
 
 const store = useSpaceStore();
 const visible = inject(overlayScopeVisibleKey)!;
 /** Ordered LRU list of mounted editor tab IDs (most-recently-used at the tail), capped by policy. */
 const mountedTabOrder = shallowRef<readonly string[]>([]);
 
+function workbenchVisible() {
+  return visible.value && store.surface.kind !== "library" && store.surface.kind !== "publishing";
+}
+
 /** Open editors mount lazily on first activation and remain pooled up to the bounded LRU limit. */
-function active(tab: SpaceEditorTab) {
-  return visible.value && store.activeTabId === tab.id && store.surface.kind !== "library";
+function active(tab: SpaceEditorTab | SpacePublishTab) {
+  return workbenchVisible() && store.activeTabId === tab.id;
 }
 
 function isMounted(tab: SpaceEditorTab) {
@@ -61,6 +69,15 @@ watch(
       class="pointer-events-auto absolute inset-0 z-[35] bg-surface-canvas outline-none"
     >
       <SpaceEditorTabHost :tab="tab" :active="active(tab)" />
+    </section>
+  </template>
+
+  <template v-for="tab in store.publishTabs" :key="tab.id">
+    <section
+      v-show="active(tab)"
+      class="pointer-events-auto absolute inset-0 z-[36] bg-surface-canvas outline-none"
+    >
+      <SpacePublishWorkbench :tab="tab" :active="active(tab)" />
     </section>
   </template>
 </template>

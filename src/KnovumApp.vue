@@ -86,7 +86,6 @@ watch([() => cloudAccount.loaded, () => cloudAccount.entitlements?.tier], ([load
         :workspace="workspace"
         :workspace-active="workspaceActive"
         @open-settings="(pane) => router.push(pane ? { path: '/settings', query: { pane } } : '/settings')"
-        @open-publishing="router.push('/publishing')"
       />
       <ApplicationUpdates />
       <DictationOverlay v-if="dictationSupported" />
@@ -95,7 +94,7 @@ watch([() => cloudAccount.loaded, () => cloudAccount.entitlements?.tier], ([load
       <CloudAuthDialog />
       <CloudCampaignDialog :active="workspaceActive" />
       <UiConfirmAction />
-      <Toaster :theme="theme" position="top-center" :visible-toasts="4" close-button />
+      <Toaster :theme="theme" position="bottom-right" :visible-toasts="4" close-button />
     </TooltipProvider>
 
     <Transition name="bootstrap-fade">

@@ -1,5 +1,5 @@
 import { archiveSpace, permanentlyDeleteSpace, unarchiveSpace } from "../archive-actions";
-import { showSpaceLibrary } from "../library-actions";
+import { showSpaceLibrary, showSpacePublishing } from "../library-actions";
 import type { createSpaceMediaActions } from "../media/actions";
 import type { createRightSidebarActions } from "../right-sidebar-actions";
 import {
@@ -25,6 +25,7 @@ import {
   createSpace,
   initializeSpaces,
   navigateWorkbenchHistory,
+  openPublishTab,
   openSpace as navigateToSpace,
   openSpaceCanvas,
   reopenClosedWorkbenchTab,
@@ -91,6 +92,9 @@ export function assembleSpaceActions(input: SpaceActionsInput) {
     createSpace: (title: string) => createSpace(spaceContext, title),
     showSpaceLibrary: (scope: Parameters<typeof showSpaceLibrary>[2]) =>
       showSpaceLibrary(state, spaceContext, scope),
+    showSpacePublishing: () => showSpacePublishing(state, spaceContext),
+    openPublishTab: (spaceId: string, nodeIds: readonly string[], title?: string) =>
+      openPublishTab(spaceContext, spaceId, nodeIds, title),
     focusSpaceLibrarySearch: () => (state.librarySearchNonce.value += 1),
     toggleSpaceFavorite: async (spaceId: string) => {
       const space = state.spaces.value.find((candidate) => candidate.id === spaceId);

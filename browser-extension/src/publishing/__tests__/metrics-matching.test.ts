@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { getMetricsCollector } from "../metrics/collectors";
 import {
   extractPlatformPostId,
   matchTargetsToPosts,
@@ -12,7 +13,11 @@ describe("publish metrics matching", () => {
     expect(parseMetricNumber(1280)).toBe(1280);
     expect(parseMetricNumber("1.2万")).toBe(12_000);
     expect(parseMetricNumber("3.5k")).toBe(3_500);
+    expect(parseMetricNumber("3.5K views")).toBe(3_500);
     expect(parseMetricNumber("2,480")).toBe(2_480);
+    expect(parseMetricNumber("5 bookmarks")).toBe(5);
+    expect(parseMetricNumber("3 members")).toBe(3);
+    expect(parseMetricNumber("10 weeks")).toBe(10);
     expect(parseMetricNumber("—")).toBeNull();
     expect(parseMetricNumber("")).toBeNull();
   });
@@ -31,6 +36,33 @@ describe("publish metrics matching", () => {
     expect(extractPlatformPostId("x", "https://x.com/knovum/status/1899999999999999999")).toBe(
       "1899999999999999999",
     );
+    expect(
+      extractPlatformPostId("reddit", "https://www.reddit.com/r/LocalLLaMA/comments/1abc9xy/launch_post/"),
+    ).toBe("1abc9xy");
+    expect(
+      extractPlatformPostId(
+        "linkedin",
+        "https://www.linkedin.com/feed/update/urn:li:activity:7301234567890123456/",
+      ),
+    ).toBe("7301234567890123456");
+
+    for (const platformId of [
+      "wechat_official",
+      "xiaohongshu",
+      "zhihu",
+      "juejin",
+      "csdn",
+      "bilibili",
+      "douyin",
+      "wechat_channels",
+      "x",
+      "linkedin",
+      "reddit",
+      "youtube",
+      "instagram",
+    ]) {
+      expect(getMetricsCollector(platformId)).toBeDefined();
+    }
   });
 
   it("matches by URL ID first and falls back to normalized title + closest timestamp", () => {

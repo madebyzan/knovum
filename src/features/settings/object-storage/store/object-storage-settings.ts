@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { createDesktopStore } from "../../../../foundation/desktop/key-value-store";
 import { invokeCommand } from "../../../../foundation/ipc/invoke-command";
+import { deleteSecret } from "../../../../foundation/secrets/secret-store";
 import type { ObjectStorageSettings } from "../../../../shared/contracts/generated/settings/ObjectStorageSettings";
 import { objectStorageSettingsSchema } from "./schema/object-storage-settings";
 
@@ -29,6 +30,15 @@ export async function saveObjectStorageSettings(settings: ObjectStorageSettings)
   await invokeCommand("plugin:object-storage|validate_settings", { settings: parsed });
   await settingsStore.set(SETTINGS_KEY, { schemaVersion: SETTINGS_SCHEMA_VERSION, value: parsed });
   await settingsStore.save();
+}
+
+export async function clearObjectStorageSettings(): Promise<void> {
+  await settingsStore.delete(SETTINGS_KEY);
+  await settingsStore.save();
+  await Promise.all([
+    deleteSecret(OBJECT_STORAGE_ACCESS_KEY_ID),
+    deleteSecret(OBJECT_STORAGE_SECRET_ACCESS_KEY),
+  ]);
 }
 
 export function testObjectStorageConnection(): Promise<void> {

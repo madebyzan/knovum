@@ -1,0 +1,323 @@
+<script setup lang="ts">
+import { ChevronDown, Loader2, RefreshCw, Unplug } from "@lucide/vue";
+import {
+  PopoverContent,
+  PopoverPortal,
+  PopoverRoot,
+  PopoverTrigger,
+  TabsContent,
+  TabsList,
+  TabsRoot,
+  TabsTrigger,
+} from "reka-ui";
+import { onMounted, onUnmounted, ref } from "vue";
+
+import { type ExtractedPageSnapshot, inspectCurrentTab } from "../capture/page-extractor";
+import { readLastClipSpaceId } from "../capture/preferences";
+import { DEFAULT_GATEWAY_PORT, loadGatewayConfig, type StoredGatewayConfig } from "../gateway/client";
+import {
+  type DuplicateNodeMatch,
+  findDuplicateWebpages,
+  type GatewaySpaceItem,
+  listGatewaySpaces,
+} from "../gateway/knowledge-api";
+import type { BridgeDisconnectReply, BridgeStatusReply } from "../gateway/messages";
+import {
+  readRecentPublishEvents,
+  readWatchedTabs,
+  RECENT_ACTIVITY_KEY,
+  type RecentPublishEvent,
+  WATCHED_TABS_KEY,
+  type WatchedPublishTab,
+} from "../publishing/completion/activity-store";
+import { sendBridgeMessage } from "./bridge-rpc";
+import PopupCapturePane, { type CapturedPayloadEvent } from "./PopupCapturePane.vue";
+import PopupPairView from "./PopupPairView.vue";
+import PopupPublishPane from "./PopupPublishPane.vue";
+
+type PopupTab = "capture" | "publish";
+
+const status = ref<BridgeStatusReply | null>(null);
+const loading = ref(true);
+const config = ref<StoredGatewayConfig | null>(null);
+const page = ref<ExtractedPageSnapshot | null>(null);
+const spaces = ref<GatewaySpaceItem[]>([]);
+const initialSpaceId = ref("");
+const duplicates = ref<DuplicateNodeMatch[]>([]);
+const watchedTabs = ref<WatchedPublishTab[]>([]);
+const recentEvents = ref<RecentPublishEvent[]>([]);
+const activeTab = ref<PopupTab>("capture");
+const errorMessage = ref("");
+const popoverOpen = ref(false);
+const disconnectArmed = ref(false);
+const userPickedTab = ref(false);
+
+let disconnectTimer: ReturnType<typeof setTimeout> | undefined;
+
+function setError(message?: string): void {
+  errorMessage.value = message ?? "";
+}
+
+function resetConnectedState(): void {
+  config.value = null;
+  page.value = null;
+  spaces.value = [];
+  initialSpaceId.value = "";
+  duplicates.value = [];
+  watchedTabs.value = [];
+  recentEvents.value = [];
+}
+
+async function refreshPublishFeed(): Promise<number> {
+  const [watched, recent] = await Promise.all([readWatchedTabs(), readRecentPublishEvents()]);
+  watchedTabs.value = watched;
+  recentEvents.value = recent;
+  return watched.length;
+}
+
+async function hydrateConnected(): Promise<void> {
+  const [loadedConfig, watchingCount] = await Promise.all([loadGatewayConfig(), refreshPublishFeed()]);
+  config.value = loadedConfig;
+  if (!userPickedTab.value && watchingCount > 0) activeTab.value = "publish";
+  if (!loadedConfig) return;
+
+  const [snap, fetchedSpaces, preferred] = await Promise.all([
+    inspectCurrentTab(),
+    listGatewaySpaces(loadedConfig),
+    readLastClipSpaceId(),
+  ]);
+  page.value = snap;
+  spaces.value = fetchedSpaces;
+  initialSpaceId.value =
+    preferred && fetchedSpaces.some((s) => s.id === preferred) ? preferred : (fetchedSpaces[0]?.id ?? "");
+
+  duplicates.value = snap.clippable
+    ? await findDuplicateWebpages(loadedConfig, snap.canonicalUrl ?? snap.url)
+    : [];
+}
+
+async function refreshStatus(): Promise<void> {
+  loading.value = true;
+  setError();
+  try {
+    const reply = await sendBridgeMessage<BridgeStatusReply>({ type: "knovum-bridge-status" });
+    if (!reply) {
+      resetConnectedState();
+      setError("Unable to reach Knovum background service.");
+      return;
+    }
+    status.value = reply;
+    if (reply.paired && reply.connected) {
+      await hydrateConnected();
+    } else {
+      resetConnectedState();
+    }
+  } catch (err) {
+    resetConnectedState();
+    setError(err instanceof Error ? err.message : "Unable to reach Knovum background service.");
+  } finally {
+    loading.value = false;
+  }
+}
+
+function onCaptured(captured: CapturedPayloadEvent): void {
+  if (captured.kind !== "webpage" || !captured.spaceId || !captured.nodeId) return;
+  const spaceTitle = spaces.value.find((s) => s.id === captured.spaceId)?.title ?? "Knovum";
+  const match: DuplicateNodeMatch = {
+    nodeId: captured.nodeId,
+    spaceId: captured.spaceId,
+    spaceTitle,
+    title: captured.title,
+    url: captured.url ?? page.value?.url ?? "",
+    updatedAt: Date.now(),
+  };
+  duplicates.value = [match, ...duplicates.value.filter((d) => d.nodeId !== match.nodeId)];
+}
+
+async function onDisconnectClick(): Promise<void> {
+  if (!disconnectArmed.value) {
+    disconnectArmed.value = true;
+    clearTimeout(disconnectTimer);
+    disconnectTimer = setTimeout(() => {
+      disconnectArmed.value = false;
+    }, 3_000);
+    return;
+  }
+  clearTimeout(disconnectTimer);
+  disconnectArmed.value = false;
+  popoverOpen.value = false;
+  await sendBridgeMessage<BridgeDisconnectReply>({ type: "knovum-bridge-disconnect" });
+  await refreshStatus();
+}
+
+function onStorageChanged(changes: Record<string, unknown>, area: string): void {
+  if (area !== "local" || !status.value?.connected) return;
+  if (WATCHED_TABS_KEY in changes || RECENT_ACTIVITY_KEY in changes) {
+    void refreshPublishFeed();
+  }
+}
+
+onMounted(() => {
+  chrome.storage.onChanged.addListener(onStorageChanged);
+  void refreshStatus();
+});
+
+onUnmounted(() => {
+  clearTimeout(disconnectTimer);
+  chrome.storage.onChanged.removeListener(onStorageChanged);
+});
+</script>
+
+<template>
+  <div class="flex min-h-[220px] flex-col bg-white text-zinc-900 dark:bg-[#111113] dark:text-zinc-100">
+    <header
+      class="flex h-11 items-center justify-between border-b border-zinc-200/75 px-3.5 dark:border-white/8"
+    >
+      <div class="flex items-center gap-2">
+        <img src="../../icons/icon-48.png" alt="Knovum" class="h-[22px] w-[22px]" />
+        <span class="text-[13.5px] font-semibold tracking-[-0.015em]">Knovum</span>
+      </div>
+
+      <PopoverRoot v-if="status?.paired" v-model:open="popoverOpen">
+        <PopoverTrigger
+          aria-label="Connection status"
+          class="inline-flex h-7 items-center gap-1.5 rounded-full border border-zinc-200/80 bg-zinc-50/70 px-2 text-[11px] font-medium text-zinc-600 transition hover:bg-zinc-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08]"
+        >
+          <span :class="['h-1.5 w-1.5 rounded-full', status.connected ? 'bg-emerald-500' : 'bg-amber-500']" />
+          <span>{{ status.connected ? "Connected" : "Offline" }}</span>
+          <ChevronDown class="h-3 w-3 text-zinc-400" />
+        </PopoverTrigger>
+        <PopoverPortal>
+          <PopoverContent
+            align="end"
+            :side-offset="6"
+            class="z-50 w-60 rounded-xl border border-zinc-200/90 bg-white p-3 shadow-lg dark:border-white/12 dark:bg-zinc-900"
+          >
+            <div class="mb-2.5 space-y-0.5">
+              <div class="text-[12px] font-medium text-zinc-900 dark:text-zinc-100">
+                {{ status.clientName || "Knovum Desktop" }}
+              </div>
+              <div class="font-mono text-[11px] text-zinc-400">
+                127.0.0.1:{{ status.port || DEFAULT_GATEWAY_PORT }}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                class="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-lg border border-zinc-200/85 bg-white text-[11.5px] font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-white/12 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                @click="refreshStatus()"
+              >
+                <RefreshCw class="h-3 w-3" />
+                Reconnect
+              </button>
+              <button
+                type="button"
+                :class="[
+                  'inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-lg text-[11.5px] font-medium transition',
+                  disconnectArmed
+                    ? 'bg-red-600 text-white hover:bg-red-700'
+                    : 'border border-zinc-200/85 text-zinc-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-white/12 dark:text-zinc-300 dark:hover:border-red-500/30 dark:hover:bg-red-500/10 dark:hover:text-red-400',
+                ]"
+                @click="onDisconnectClick()"
+              >
+                <Unplug class="h-3 w-3" />
+                {{ disconnectArmed ? "Confirm?" : "Disconnect" }}
+              </button>
+            </div>
+          </PopoverContent>
+        </PopoverPortal>
+      </PopoverRoot>
+    </header>
+
+    <div
+      v-if="errorMessage"
+      class="border-b border-red-200/70 bg-red-50/80 px-3.5 py-2 text-[11.5px] text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300"
+    >
+      {{ errorMessage }}
+    </div>
+
+    <div
+      v-if="!status && loading"
+      class="flex flex-1 items-center justify-center gap-2 py-10 text-[12px] text-zinc-500 dark:text-zinc-400"
+    >
+      <Loader2 class="h-3.5 w-3.5 animate-spin" />
+      <span>Connecting…</span>
+    </div>
+
+    <div
+      v-else-if="!status"
+      class="flex flex-1 flex-col items-center justify-center gap-2.5 px-5 py-9 text-center"
+    >
+      <p class="m-0 text-[12.5px] text-zinc-500 dark:text-zinc-400">Bridge unavailable</p>
+      <button
+        type="button"
+        class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 text-[12px] font-medium text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
+        @click="refreshStatus()"
+      >
+        <RefreshCw class="h-3.5 w-3.5" />
+        Retry
+      </button>
+    </div>
+
+    <PopupPairView
+      v-else-if="!status.paired"
+      :default-port="status.port || DEFAULT_GATEWAY_PORT"
+      @paired="refreshStatus()"
+      @error="setError"
+    />
+
+    <div v-else-if="!status.connected" class="flex flex-col items-center gap-2.5 px-5 py-9 text-center">
+      <p class="m-0 text-[13px] font-medium text-zinc-900 dark:text-zinc-100">Desktop offline</p>
+      <button
+        type="button"
+        class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 text-[12px] font-medium text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950"
+        @click="refreshStatus()"
+      >
+        <RefreshCw class="h-3.5 w-3.5" />
+        Retry
+      </button>
+    </div>
+
+    <TabsRoot
+      v-else-if="config && page"
+      v-model="activeTab"
+      class="flex flex-col"
+      @update:model-value="userPickedTab = true"
+    >
+      <TabsList class="flex h-9 items-center gap-5 border-b border-zinc-200/75 px-3.5 dark:border-white/8">
+        <TabsTrigger
+          value="capture"
+          class="relative flex h-full items-center gap-1.5 text-[12px] font-medium text-zinc-500 transition hover:text-zinc-800 data-[state=active]:text-zinc-950 data-[state=active]:after:absolute data-[state=active]:after:inset-x-0 data-[state=active]:after:bottom-0 data-[state=active]:after:h-[1.5px] data-[state=active]:after:bg-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-200 dark:data-[state=active]:text-zinc-50 dark:data-[state=active]:after:bg-zinc-50"
+        >
+          Capture
+        </TabsTrigger>
+        <TabsTrigger
+          value="publish"
+          class="relative flex h-full items-center gap-1.5 text-[12px] font-medium text-zinc-500 transition hover:text-zinc-800 data-[state=active]:text-zinc-950 data-[state=active]:after:absolute data-[state=active]:after:inset-x-0 data-[state=active]:after:bottom-0 data-[state=active]:after:h-[1.5px] data-[state=active]:after:bg-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-200 dark:data-[state=active]:text-zinc-50 dark:data-[state=active]:after:bg-zinc-50"
+        >
+          Publish
+          <span
+            v-if="watchedTabs.length > 0"
+            class="py-0.2 rounded-full bg-amber-500/15 px-1.5 text-[10px] font-semibold text-amber-700 tabular-nums dark:text-amber-400"
+          >
+            {{ watchedTabs.length }}
+          </span>
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="capture">
+        <PopupCapturePane
+          :config="config"
+          :page="page"
+          :spaces="spaces"
+          :initial-space-id="initialSpaceId"
+          :duplicates="duplicates"
+          @error="setError"
+          @captured="onCaptured"
+        />
+      </TabsContent>
+      <TabsContent value="publish">
+        <PopupPublishPane :watched="watchedTabs" :recent="recentEvents" />
+      </TabsContent>
+    </TabsRoot>
+  </div>
+</template>

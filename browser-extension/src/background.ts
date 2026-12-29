@@ -1,3 +1,4 @@
+import { installCaptureContextMenuListener, syncCaptureContextMenus } from "./capture/context-menu";
 import {
   clearGatewayConfig,
   DEFAULT_GATEWAY_PORT,
@@ -12,6 +13,7 @@ import {
   isBridgeMessage,
 } from "./gateway/messages";
 import { getPlatformAdapter } from "./publishing/adapters/registry";
+import { installPublishCompletionWatcher, watchFilledPublishTab } from "./publishing/completion/watcher";
 import { sleep } from "./publishing/drivers/driver-contract";
 import { createExtensionCdpDriver } from "./publishing/drivers/extension-cdp-driver";
 import type { AdapterJob } from "./publishing/engine/adapter-contract";
@@ -53,7 +55,15 @@ async function dispatchJob(config: StoredGatewayConfig, job: AdapterJob): Promis
     adapter,
     job,
     readAssetBase64: (asset) => fetchJobAssetBase64(config, job.recordId, asset.assetId),
-    report: (report) => reportPublishJob(config, job.recordId, report),
+    report: async (report) => {
+      await reportPublishJob(config, job.recordId, report);
+    },
+    onDraftReady: async (tabId, finalUrl) => {
+      const numericTabId = Number(tabId);
+      if (Number.isInteger(numericTabId)) {
+        await watchFilledPublishTab(numericTabId, job, finalUrl);
+      }
+    },
   });
 }
 
@@ -159,11 +169,18 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   });
 });
 
-function boot(): void {
+function startServices(): void {
   void ensureKeepaliveAlarm();
   ensurePolling();
 }
 
-chrome.runtime.onStartup.addListener(boot);
-chrome.runtime.onInstalled.addListener(boot);
-boot();
+function onLifecycleBoot(): void {
+  void syncCaptureContextMenus();
+  startServices();
+}
+
+installPublishCompletionWatcher();
+installCaptureContextMenuListener();
+chrome.runtime.onStartup.addListener(onLifecycleBoot);
+chrome.runtime.onInstalled.addListener(onLifecycleBoot);
+startServices();

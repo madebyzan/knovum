@@ -15,6 +15,11 @@ import { youtubeSpec } from "./platforms/youtube";
 import { zhihuSpec } from "./platforms/zhihu";
 
 export const SOCIAL_PLATFORM_CATALOG: readonly PlatformDestinationSpec[] = [
+  xSpec,
+  linkedinSpec,
+  redditSpec,
+  youtubeSpec,
+  instagramSpec,
   wechatOfficialSpec,
   xiaohongshuSpec,
   zhihuSpec,
@@ -23,11 +28,6 @@ export const SOCIAL_PLATFORM_CATALOG: readonly PlatformDestinationSpec[] = [
   bilibiliSpec,
   douyinSpec,
   wechatChannelsSpec,
-  xSpec,
-  linkedinSpec,
-  redditSpec,
-  youtubeSpec,
-  instagramSpec,
 ];
 
 const PLATFORM_BY_ID = new Map<SocialPlatformId, PlatformDestinationSpec>(

@@ -1,22 +1,11 @@
 <script setup lang="ts">
-import {
-  ArrowLeft,
-  Check,
-  ChevronDown,
-  Columns2,
-  Copy,
-  History,
-  KeyRound,
-  Loader2,
-  MoreHorizontal,
-} from "@lucide/vue";
+import { Check, ChevronDown, Columns2, KeyRound, Loader2, MoreHorizontal } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { PublishCompanionSnapshot } from "../../../../shared/contracts/generated/spaces/PublishCompanionSnapshot";
 import type { PublishDeliveryChannel } from "../../../../shared/contracts/generated/spaces/PublishDeliveryChannel";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
-import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiExportIcon from "../../../../shared/ui/UiExportIcon.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
@@ -35,24 +24,19 @@ const props = defineProps<{
   isNarrowViewport: boolean;
   dispatching: boolean;
   hasErrors: boolean;
-  copied: boolean;
-  copying: boolean;
   scheduledAt: number | null;
 }>();
 
 const showPreview = defineModel<boolean>("showPreview", { required: true });
-const showHistory = defineModel<boolean>("showHistory", { required: true });
 const narrowPane = defineModel<"edit" | "preview">("narrowPane", { required: true });
 
 const emit = defineEmits<{
-  back: [];
   togglePlatform: [platformId: SocialPlatformId];
   selectPlatform: [platformId: SocialPlatformId];
   selectChannel: [next: PublishDeliveryChannel];
   updateScheduledAt: [value: number | null];
   applyScheduleToAll: [value: number | null];
   openManagedLogin: [];
-  copy: [];
   exportBundle: [];
   dispatch: [];
 }>();
@@ -86,6 +70,8 @@ const primaryActionLabel = computed(() => {
   return t("spaces.publishing.delivery.dispatchAction", { platform });
 });
 
+const dispatchDisabled = computed(() => props.dispatching || props.hasErrors);
+
 function pickChannel(next: PublishDeliveryChannel) {
   emit("selectChannel", next);
   channelOpen.value = false;
@@ -94,26 +80,9 @@ function pickChannel(next: PublishDeliveryChannel) {
 
 <template>
   <header
-    class="flex h-13 min-w-0 shrink-0 items-center justify-between gap-3 border-b border-stroke-divider bg-surface-canvas px-4 select-none"
+    class="flex h-12 min-w-0 shrink-0 items-center justify-between gap-3 border-b border-stroke-divider bg-surface-canvas px-4 select-none"
   >
     <div class="flex min-w-0 items-center gap-2">
-      <div class="flex shrink-0 items-center gap-1">
-        <UiIconButton size="sm" :label="t('common.back')" tooltip @click="emit('back')">
-          <ArrowLeft class="size-3.5" :stroke-width="1.75" />
-        </UiIconButton>
-        <UiIconButton
-          size="sm"
-          :label="t('spaces.publishing.tabs.history')"
-          tooltip
-          :class="showHistory ? 'bg-surface-control text-fg-primary' : ''"
-          @click="showHistory = !showHistory"
-        >
-          <History class="size-3.5" :stroke-width="1.7" />
-        </UiIconButton>
-      </div>
-
-      <span aria-hidden="true" class="h-4 w-px shrink-0 bg-stroke-divider" />
-
       <SpacePublishDestinations
         :selected="selectedPlatforms"
         :active-platform="activePlatform"
@@ -125,7 +94,7 @@ function pickChannel(next: PublishDeliveryChannel) {
 
     <div class="flex shrink-0 items-center gap-1.5">
       <UiSegmentedControl
-        v-if="isNarrowViewport && !showHistory"
+        v-if="isNarrowViewport"
         v-model="narrowPane"
         size="sm"
         :options="narrowPaneOptions"
@@ -133,7 +102,6 @@ function pickChannel(next: PublishDeliveryChannel) {
       />
 
       <SpacePublishSchedulePopover
-        v-if="!showHistory"
         :platform-id="activePlatform"
         :scheduled-at="scheduledAt"
         :selected-count="selectedPlatforms.length"
@@ -141,33 +109,39 @@ function pickChannel(next: PublishDeliveryChannel) {
         @apply-to-all="emit('applyScheduleToAll', $event)"
       />
 
-      <UiButton size="sm" variant="secondary" :disabled="copying" @click="emit('copy')">
-        <Loader2 v-if="copying" class="size-3.5 animate-spin" :stroke-width="2" />
-        <Check v-else-if="copied" class="size-3.5 text-fg-success" :stroke-width="2" />
-        <Copy v-else class="size-3.5" :stroke-width="1.65" />
-        <span>{{
-          copied ? t("spaces.publishing.delivery.copied") : t("spaces.publishing.delivery.copyFormatted")
-        }}</span>
-      </UiButton>
-
       <div
-        class="inline-flex h-(--knovum-control-height-sm) items-stretch overflow-hidden rounded-md bg-surface-inverse text-fg-inverse"
+        class="inline-flex h-(--knovum-control-height-sm) items-stretch overflow-hidden rounded-md transition-colors duration-100"
+        :class="
+          dispatchDisabled
+            ? 'border border-stroke-default bg-surface-control'
+            : 'bg-surface-inverse text-fg-inverse'
+        "
       >
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 px-2.5 text-label font-medium transition-colors duration-100 outline-none hover:bg-surface-inverse-hover focus-visible:ring-2 focus-visible:ring-stroke-focus focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-45"
-          :disabled="dispatching || hasErrors"
+          class="inline-flex items-center gap-1.5 px-3 text-label font-medium transition-colors duration-100 outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus focus-visible:ring-inset"
+          :class="dispatchDisabled ? 'cursor-not-allowed text-fg-tertiary' : 'hover:bg-surface-inverse-hover'"
+          :disabled="dispatchDisabled"
           @click="emit('dispatch')"
         >
           <Loader2 v-if="dispatching" class="size-3.5 shrink-0 animate-spin" :stroke-width="2" />
           <span>{{ primaryActionLabel }}</span>
         </button>
-        <span aria-hidden="true" class="my-1.5 w-px bg-fg-inverse/20" />
+        <span
+          aria-hidden="true"
+          class="my-1.5 w-px"
+          :class="dispatchDisabled ? 'bg-stroke-divider' : 'bg-fg-inverse/20'"
+        />
         <UiPopover v-model:open="channelOpen" align="end" class="w-48 p-1">
           <template #trigger>
             <button
               type="button"
-              class="grid w-6.5 place-items-center transition-colors duration-100 outline-none hover:bg-surface-inverse-hover focus-visible:ring-2 focus-visible:ring-stroke-focus focus-visible:ring-inset"
+              class="grid w-6.5 place-items-center transition-colors duration-100 outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus focus-visible:ring-inset"
+              :class="
+                dispatchDisabled
+                  ? 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
+                  : 'hover:bg-surface-inverse-hover'
+              "
               :aria-label="t('spaces.publishing.delivery.channel')"
               :title="t('spaces.publishing.delivery.channel')"
             >
@@ -190,7 +164,7 @@ function pickChannel(next: PublishDeliveryChannel) {
               <span class="truncate">{{ opt.label }}</span>
               <Check
                 v-if="channel === opt.value"
-                class="size-3.5 shrink-0 text-fg-accent"
+                class="size-3.5 shrink-0 text-fg-primary"
                 :stroke-width="2"
               />
             </button>
@@ -235,7 +209,7 @@ function pickChannel(next: PublishDeliveryChannel) {
               <Columns2 class="size-3.5" :stroke-width="1.6" />
               <span>{{ t("spaces.publishing.tabs.preview") }}</span>
             </span>
-            <Check v-if="showPreview" class="size-3.5 text-fg-accent" :stroke-width="2" />
+            <Check v-if="showPreview" class="size-3.5 text-fg-primary" :stroke-width="2" />
           </button>
 
           <button

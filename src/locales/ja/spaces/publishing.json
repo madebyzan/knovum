@@ -1,7 +1,6 @@
 {
   "actionLabel": "公開",
   "tabs": {
-    "history": "履歴",
     "edit": "編集",
     "preview": "プレビュー"
   },
@@ -158,14 +157,14 @@
     "exportBundle": "バンドルを書き出す"
   },
   "delivery": {
-    "dispatchAction": "開いて自動入力 · {platform}",
+    "dispatchAction": "公開 · {platform}",
     "channels": {
       "browserExtension": "Chrome 拡張機能",
       "managedChrome": "専用 Chrome"
     },
     "channel": "配信方法",
-    "copyFormatted": "整形済みコピー",
-    "copied": "整形済みコンテンツをコピーしました",
+    "copyFormatted": "本文をコピー",
+    "copied": "コピー済み",
     "managedChromeLogin": "専用 Chrome でサインイン",
     "scheduleAction": "予約投稿 · {platform}",
     "errors": {
@@ -194,11 +193,10 @@
   "history": {
     "empty": "このスペースにはまだ公開履歴がありません。",
     "openPost": "投稿を開く",
-    "urlPlaceholder": "公開済み投稿の URL を貼り付け（任意）",
-    "markPublished": "公開済みにする"
+    "urlPlaceholder": "投稿URLを貼り付け"
   },
   "toasts": {
-    "copied": "整形済みコンテンツをクリップボードにコピーしました",
+    "copied": "本文をコピーしました",
     "bundleExported": "公開バンドルを書き出しました",
     "dispatched": "{platform} を開きました — 内容を確認して公開してください"
   },
@@ -292,36 +290,30 @@
     },
     "filters": {
       "all": "すべて",
-      "pending": "保留中",
-      "allPlatforms": "全プラットフォーム"
-    },
-    "views": {
-      "byContent": "ソース別",
-      "timeline": "タイムライン"
+      "allPlatforms": "すべてのプラットフォーム"
     },
     "searchPlaceholder": "タイトルまたはソースノートを検索…",
     "emptyHint": "キャンバスでノードを選択するか、ドキュメントメニューから「公開」を選ぶとここに記録されます。",
     "sourceDrift": "ソース更新あり",
-    "sourceDriftHint": "公開後にソース知識ノードが編集されました。",
-    "groupPlatformCount": "{count} プラットフォーム",
     "groupViews": "{count} 閲覧",
     "groupEngagement": "{count} 反応",
     "linkCopied": "投稿リンクをコピーしました",
     "statusUpdated": "公開ステータスを更新しました",
     "metrics": {
-      "views": "閲覧数",
+      "views": "閲覧",
       "likes": "いいね",
       "comments": "コメント",
       "favorites": "保存",
-      "shares": "共有"
+      "shares": "共有",
+      "syncedAt": "同期: {time}"
     },
     "actions": {
       "publishMore": "追加配信",
-      "syncRecord": "指標を同期",
+      "syncRecord": "この項目を同期",
       "copyLink": "投稿リンクをコピー"
     },
     "sync": {
-      "action": "指標とリンクを同期",
+      "action": "データ同期",
       "started": "クリエイタースタジオから {count} 件を同期中",
       "nothingToSync": "同期可能な公開履歴がまだありません",
       "summary": "{updated} 件を同期し、{urls} 件の投稿リンクを補完しました",
@@ -331,20 +323,41 @@
       "outcomeNoMatches": "一致なし"
     },
     "diagnostics": {
-      "title": "自動入力診断とスクリーンショット"
+      "title": "入力検証",
+      "passedSummary": "{passed}/{total} 件合格"
     },
     "confirmDialog": {
-      "statusLabel": "ステータス"
+      "statusLabel": "ステータス",
+      "manualOverride": "公開ステータス"
     },
     "shortStatuses": {
       "pending": "公開待ち",
       "running": "実行中"
     },
-    "earlierAttempts": "以前の履歴 {count} 件",
     "errors": {
       "tabClosed": "ブラウザのタブが閉じられました。もう一度お試しください。",
       "editorTimeout": "エディタの読み込みがタイムアウトしました。ログイン状態を確認して再試行してください。",
       "loginRequired": "先にこのプラットフォームへログインしてください。"
+    },
+    "sort": {
+      "latest": "最新順",
+      "views": "閲覧数順",
+      "engagement": "反応数順"
+    },
+    "connection": {
+      "extensionOnline": "拡張機能接続済み",
+      "managedReady": "専用ブラウザ待機中",
+      "offline": "拡張未接続"
+    },
+    "overview": {
+      "totalViews": "合計閲覧",
+      "totalEngagement": "エンゲージメント",
+      "engagementRate": "反応率",
+      "noMetricsYet": "データ同期後にプラットフォーム別の推移を表示",
+      "trafficTrend": "プラットフォーム別推移"
+    },
+    "columns": {
+      "engagement": "反応"
     }
   },
   "fields": {
@@ -361,7 +374,7 @@
     "upload": "アップロード"
   },
   "runStatus": {
-    "readyHint": "内容を入力しました。ページ上で必須項目を確認してから公開してください。",
-    "partialHint": "一部の項目はページ上で手動入力が必要です。"
+    "readyHint": "下書き入力済み。公開後にステータスとリンクが自動同期されます。",
+    "partialHint": "一部の項目はページ上で補完が必要です。"
   }
 }

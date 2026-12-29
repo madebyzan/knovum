@@ -13,6 +13,7 @@ import {
 import { computed, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { useModalDialogPresence } from "../../../../shared/ui/dialog-overlay-state";
 import { POPUP_ANIMATE_CLASSES } from "../../../../shared/ui/ui-classes";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
@@ -32,6 +33,7 @@ import SpaceSearchStructureMatch from "./SpaceSearchStructureMatch.vue";
 
 const props = defineProps<{ initialScope: SearchScope }>();
 const open = defineModel<boolean>("open", { required: true });
+useModalDialogPresence(open);
 const { t } = useI18n();
 const filterInput = useTemplateRef<{ $el?: HTMLInputElement }>("filterInput");
 const listbox = useTemplateRef<{ highlightFirstItem?: () => void }>("listbox");

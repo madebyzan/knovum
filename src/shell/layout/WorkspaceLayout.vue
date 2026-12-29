@@ -4,7 +4,6 @@ import { useI18n } from "vue-i18n";
 
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
 import UiIconButton from "../../shared/ui/UiIconButton.vue";
-import UiPublishIcon from "../../shared/ui/UiPublishIcon.vue";
 import UiSidebarToggleIcon from "../../shared/ui/UiSidebarToggleIcon.vue";
 import FeatureErrorBoundary from "../FeatureErrorBoundary.vue";
 import TaskCenter from "../tasks/TaskCenter.vue";
@@ -48,7 +47,6 @@ const emit = defineEmits<{
   "leave-sidebar-preview-zone": [zone: SidebarPreviewZone];
   "close-sidebar-preview": [];
   "open-settings": [pane?: string];
-  "open-publishing": [];
 }>();
 const { t } = useI18n();
 const motion = useWorkspaceLayoutMotion(
@@ -152,15 +150,6 @@ function leavePreviewZone(zone: SidebarPreviewZone) {
           >
             <div class="flex items-center gap-1">
               <WorkspaceUpdateIndicator @open-settings="emit('open-settings', 'about')" />
-              <UiIconButton
-                data-testid="workspace-publishing-center"
-                :label="t('spaces.publishing.center.title')"
-                size="sm"
-                tooltip
-                @click="emit('open-publishing')"
-              >
-                <UiPublishIcon class="size-3.5" />
-              </UiIconButton>
               <TaskCenter :current-scope="workspace.currentScope?.value" />
             </div>
             <div

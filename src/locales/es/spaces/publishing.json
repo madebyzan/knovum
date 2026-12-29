@@ -1,7 +1,6 @@
 {
   "actionLabel": "Publicar",
   "tabs": {
-    "history": "Historial",
     "edit": "Editar",
     "preview": "Vista previa"
   },
@@ -158,14 +157,14 @@
     "exportBundle": "Exportar paquete"
   },
   "delivery": {
-    "dispatchAction": "Abrir y rellenar · {platform}",
+    "dispatchAction": "Publicar · {platform}",
     "channels": {
       "browserExtension": "Extensión de Chrome",
       "managedChrome": "Chrome dedicado"
     },
     "channel": "Envío",
-    "copyFormatted": "Copiar con formato",
-    "copied": "Contenido con formato copiado",
+    "copyFormatted": "Copiar texto",
+    "copied": "Copiado",
     "managedChromeLogin": "Iniciar sesión en Chrome dedicado",
     "scheduleAction": "Programar · {platform}",
     "errors": {
@@ -194,11 +193,10 @@
   "history": {
     "empty": "Todavía no hay publicaciones en este espacio.",
     "openPost": "Abrir publicación",
-    "urlPlaceholder": "Pega la URL de la publicación (opcional)",
-    "markPublished": "Marcar como publicada"
+    "urlPlaceholder": "Pegar URL de publicación"
   },
   "toasts": {
-    "copied": "Contenido con formato copiado al portapapeles",
+    "copied": "Texto copiado",
     "bundleExported": "Paquete de publicación exportado",
     "dispatched": "Se abrió {platform} — revisa y haz clic en Publicar"
   },
@@ -292,18 +290,11 @@
     },
     "filters": {
       "all": "Todo",
-      "pending": "Pendientes",
       "allPlatforms": "Todas las plataformas"
-    },
-    "views": {
-      "byContent": "Por fuente",
-      "timeline": "Cronología"
     },
     "searchPlaceholder": "Buscar títulos o notas fuente…",
     "emptyHint": "Selecciona nodos en el lienzo o elige Publicar en el menú de cualquier documento para empezar.",
     "sourceDrift": "Fuente actualizada",
-    "sourceDriftHint": "El nodo fuente ha sido editado desde esta publicación.",
-    "groupPlatformCount": "{count} plataformas",
     "groupViews": "{count} vistas",
     "groupEngagement": "{count} interacciones",
     "linkCopied": "Enlace de publicación copiado",
@@ -313,15 +304,16 @@
       "likes": "Me gusta",
       "comments": "Comentarios",
       "favorites": "Guardados",
-      "shares": "Compartidos"
+      "shares": "Compartidos",
+      "syncedAt": "Sincronizado {time}"
     },
     "actions": {
       "publishMore": "Publicar en más",
-      "syncRecord": "Sincronizar métricas",
+      "syncRecord": "Sincronizar",
       "copyLink": "Copiar enlace"
     },
     "sync": {
-      "action": "Sincronizar métricas y enlaces",
+      "action": "Sincronizar",
       "started": "Sincronizando {count} registro(s) desde estudios de creadores",
       "nothingToSync": "Aún no hay publicaciones disponibles para sincronizar",
       "summary": "Se sincronizaron {updated} registro(s) y se completaron {urls} enlace(s)",
@@ -331,20 +323,41 @@
       "outcomeNoMatches": "Sin coincidencias"
     },
     "diagnostics": {
-      "title": "Diagnóstico de rellenado y captura"
+      "title": "Verificación",
+      "passedSummary": "{passed}/{total} correctos"
     },
     "confirmDialog": {
-      "statusLabel": "Estado"
+      "statusLabel": "Estado",
+      "manualOverride": "Estado y enlace"
     },
     "shortStatuses": {
       "pending": "Pendiente",
       "running": "En curso"
     },
-    "earlierAttempts": "{count} intentos anteriores",
     "errors": {
       "tabClosed": "La pestaña del navegador se cerró. Vuelve a intentarlo.",
       "editorTimeout": "El editor tardó demasiado en cargar. Verifica tu sesión e inténtalo de nuevo.",
       "loginRequired": "Inicia sesión en esta plataforma primero."
+    },
+    "sort": {
+      "latest": "Más reciente",
+      "views": "Más vistas",
+      "engagement": "Más interacción"
+    },
+    "connection": {
+      "extensionOnline": "Extensión conectada",
+      "managedReady": "Navegador listo",
+      "offline": "Extensión desconectada"
+    },
+    "overview": {
+      "totalViews": "Vistas",
+      "totalEngagement": "Interacciones",
+      "engagementRate": "Tasa",
+      "noMetricsYet": "Sincroniza para ver las tendencias por plataforma",
+      "trafficTrend": "Tendencia de tráfico"
+    },
+    "columns": {
+      "engagement": "Inter."
     }
   },
   "fields": {
@@ -361,7 +374,7 @@
     "upload": "Subida"
   },
   "runStatus": {
-    "readyHint": "Contenido rellenado. Revisa los campos obligatorios en la página antes de publicar.",
-    "partialHint": "Algunos campos requieren completarse manualmente en la página."
+    "readyHint": "Borrador listo: el estado y el enlace se sincronizan automáticamente al publicar.",
+    "partialHint": "Algunos campos deben completarse en la página."
   }
 }

@@ -27,7 +27,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const navRef = useTemplateRef<HTMLElement>("navRef");
-const platformGroups = [listPlatformsByRegion("china"), listPlatformsByRegion("international")];
+const platformGroups = [listPlatformsByRegion("international"), listPlatformsByRegion("china")];
 const buttonEls = new Map<SocialPlatformId, HTMLButtonElement>();
 const activeMetrics = shallowRef<IndicatorMetrics | null>(null);
 const activeReady = shallowRef(false);
@@ -202,7 +202,7 @@ watch(
           <span
             v-if="isSelected(spec.id) && activePlatform !== spec.id"
             aria-hidden="true"
-            class="absolute right-1 bottom-1 size-1.5 rounded-full bg-fg-accent"
+            class="absolute right-1 bottom-1 size-1.5 rounded-full bg-fg-primary/50"
           />
         </button>
       </UiTooltip>

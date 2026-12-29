@@ -1,6 +1,6 @@
 {
   "title": "객체 스토리지",
-  "description": "선택 사항. 설정 시 사용자 S3 버킷을 우선 사용하며, 미설정 시 로그인 계정은 Knovum Cloud를 기본 사용합니다.",
+  "description": "설정 시 사용자 S3 버킷을 우선 사용하며, 미설정 시 로그인 계정은 Knovum Cloud를 기본 사용합니다.",
   "connection": {
     "title": "연결 구성",
     "description": "S3, R2, COS, OSS 호환",

@@ -18,6 +18,7 @@ import type { FindInEmbeddedPublishBrowserRequest } from "../../../shared/contra
 import type { HostedPublishClipboardResult } from "../../../shared/contracts/generated/spaces/HostedPublishClipboardResult";
 import type { HostPublishClipboardRequest } from "../../../shared/contracts/generated/spaces/HostPublishClipboardRequest";
 import type { ListNodePublishSummariesRequest } from "../../../shared/contracts/generated/spaces/ListNodePublishSummariesRequest";
+import type { ListPublishMetricsSeriesRequest } from "../../../shared/contracts/generated/spaces/ListPublishMetricsSeriesRequest";
 import type { ListPublishRecordsRequest } from "../../../shared/contracts/generated/spaces/ListPublishRecordsRequest";
 import type { NavigateEmbeddedPublishBrowserRequest } from "../../../shared/contracts/generated/spaces/NavigateEmbeddedPublishBrowserRequest";
 import type { NodePublishSummary } from "../../../shared/contracts/generated/spaces/NodePublishSummary";
@@ -26,6 +27,7 @@ import type { OpenManagedChromeLoginRequest } from "../../../shared/contracts/ge
 import type { PreparePublishCoverRequest } from "../../../shared/contracts/generated/spaces/PreparePublishCoverRequest";
 import type { PublishCompanionSnapshot } from "../../../shared/contracts/generated/spaces/PublishCompanionSnapshot";
 import type { PublishJobUpdate } from "../../../shared/contracts/generated/spaces/PublishJobUpdate";
+import type { PublishMetricsDailyPoint } from "../../../shared/contracts/generated/spaces/PublishMetricsDailyPoint";
 import type { PublishMetricsSyncUpdate } from "../../../shared/contracts/generated/spaces/PublishMetricsSyncUpdate";
 import type { PublishRecord } from "../../../shared/contracts/generated/spaces/PublishRecord";
 import type { PublishSourceNode } from "../../../shared/contracts/generated/spaces/PublishSourceNode";
@@ -70,6 +72,12 @@ export function listNodePublishSummaries(
   request: ListNodePublishSummariesRequest,
 ): Promise<NodePublishSummary[]> {
   return invokeCommand<NodePublishSummary[]>("plugin:spaces|list_node_publish_summaries", { request });
+}
+
+export function listPublishMetricsSeries(
+  request: ListPublishMetricsSeriesRequest,
+): Promise<PublishMetricsDailyPoint[]> {
+  return invokeCommand<PublishMetricsDailyPoint[]>("plugin:spaces|list_publish_metrics_series", { request });
 }
 
 export function startPublishMetricsSync(

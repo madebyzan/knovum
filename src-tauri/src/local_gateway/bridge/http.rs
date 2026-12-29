@@ -305,3 +305,33 @@ pub(super) async fn record_bridge_audit(
     )
     .await;
 }
+
+pub(super) async fn require_allowed_space(
+    state: &GatewayHttpState,
+    client: &GatewayClient,
+    operation: GatewayAuditOperation,
+    space_id: &str,
+    cors_origin: Option<&str>,
+) -> Result<(), BridgeRejection> {
+    if client
+        .allowed_space_set()
+        .is_some_and(|allowed| !allowed.contains(space_id))
+    {
+        record_bridge_audit(
+            state,
+            client,
+            operation,
+            Some(space_id),
+            GatewayAuditOutcome::Denied,
+            Some("space outside client allowlist"),
+        )
+        .await;
+        return Err(reject(
+            StatusCode::FORBIDDEN,
+            "bridge-space-forbidden",
+            "Client is not authorized to access this Space",
+            cors_origin,
+        ));
+    }
+    Ok(())
+}

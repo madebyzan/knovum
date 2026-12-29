@@ -1,6 +1,6 @@
 {
   "title": "Objektspeicher",
-  "description": "Optional. Verwendet bei Konfiguration Ihren S3-Bucket; angemeldete Konten nutzen sonst Knovum Cloud.",
+  "description": "Verwendet bei Konfiguration Ihren S3-Bucket; angemeldete Konten nutzen sonst Knovum Cloud.",
   "connection": {
     "title": "Verbindung",
     "description": "Kompatibel mit S3, R2, COS und OSS",

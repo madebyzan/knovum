@@ -26,7 +26,7 @@ use super::{
         authenticate_bridge_token, error_response, extract_bridge_auth, json_response,
         origin_rejected_response, parse_json_body, rate_limited_response, verify_bridge_envelope,
     },
-    knowledge::{search_handler, space_structure_handler, spaces_handler},
+    knowledge::{open_target_handler, search_handler, space_structure_handler, spaces_handler},
     publish,
 };
 use crate::foundation::local_http::preflight_response;
@@ -77,6 +77,10 @@ pub(in crate::local_gateway) fn router() -> Router<Arc<GatewayHttpState>> {
         .route(
             "/api/v1/search",
             post(search_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/open",
+            post(open_target_handler).options(preflight_handler),
         )
         .route(
             "/api/v1/publish/heartbeat",

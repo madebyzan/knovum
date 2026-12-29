@@ -1,6 +1,6 @@
 {
   "title": "Object Storage",
-  "description": "Optional. Uses your S3 bucket when configured; signed-in accounts otherwise default to Knovum Cloud.",
+  "description": "Uses your S3 bucket when configured; signed-in accounts otherwise default to Knovum Cloud.",
   "connection": {
     "title": "Connection",
     "description": "S3, R2, COS, OSS, and compatible services",

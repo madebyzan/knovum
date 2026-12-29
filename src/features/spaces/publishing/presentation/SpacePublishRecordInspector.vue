@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowUpRight, Copy, ExternalLink, FileText, RefreshCw, Trash2, X } from "@lucide/vue";
-import { computed, ref, watch } from "vue";
+import { ArrowUpRight, Copy, ExternalLink, FileText, Pencil, RefreshCw, Trash2, X } from "@lucide/vue";
+import { computed, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -12,11 +12,12 @@ import type { PublishRecord } from "../../../../shared/contracts/generated/space
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
-import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
+import UiScrollArea from "../../../../shared/ui/UiScrollArea.vue";
 import { describePublishError } from "../publish-diagnostics";
 import { PUBLISH_PLATFORM_LABEL_KEYS, resolvePublishStatusDisplay } from "../publish-labels";
-import { formatCompactMetric, formatMetricDelta, formatShortDateTime } from "../publish-metrics-format";
+import { formatShortDateTime } from "../publish-metrics-format";
 import SpacePublishDiagnosticsSection from "./SpacePublishDiagnosticsSection.vue";
+import SpacePublishMetricsStrip from "./SpacePublishMetricsStrip.vue";
 import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
 
 const props = defineProps<{
@@ -33,15 +34,24 @@ const emit = defineEmits<{
   repurpose: [spaceId: string, nodeIds: string[]];
 }>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const statusDraft = ref<PublishDispatchStatus>("published");
 const urlDraft = ref("");
+const editingUrl = shallowRef(false);
+
+const isDirty = computed(
+  () =>
+    statusDraft.value !== props.record.status || urlDraft.value.trim() !== (props.record.externalUrl ?? ""),
+);
 
 watch(
-  () => props.record,
-  (rec) => {
-    statusDraft.value = rec.status === "scheduled" || rec.status === "published" ? rec.status : "published";
-    urlDraft.value = rec.externalUrl ?? "";
+  () => [props.record.id, props.record.status, props.record.externalUrl] as const,
+  ([id, status, externalUrl], prev) => {
+    if (id !== prev?.[0] || !isDirty.value) {
+      statusDraft.value = status === "scheduled" || status === "published" ? status : "ready_to_publish";
+      urlDraft.value = externalUrl ?? "";
+      editingUrl.value = false;
+    }
   },
   { immediate: true },
 );
@@ -53,217 +63,226 @@ const statusOptions = computed<Array<{ value: PublishDispatchStatus; label: stri
 ]);
 
 const statusMeta = computed(() => resolvePublishStatusDisplay(props.record.status));
-const humanError = computed(() => describePublishError(props.record.errorMessage, t));
-const bodyExcerpt = computed(() => {
-  const title = props.record.payload.title.trim();
-  const body = props.record.payload.plainText.trim();
-  if (!body || body === title) return "";
-  return body.slice(0, 180);
+const statusPillBg = computed(() => {
+  if (props.record.status === "published") return "bg-surface-success-subtle";
+  if (props.record.status === "scheduled") return "bg-surface-accent-subtle";
+  if (props.record.status === "failed") return "bg-surface-danger-subtle";
+  return "bg-surface-warning-subtle";
 });
-const isDirty = computed(
-  () =>
-    statusDraft.value !== props.record.status || urlDraft.value.trim() !== (props.record.externalUrl ?? ""),
-);
 
-const metricRows = computed(() => {
-  const m = props.record.latestMetrics;
-  if (!m) return [];
-  const entries: Array<[string, number | null | undefined, string | null | undefined]> = [
-    [t("spaces.publishing.center.metrics.views"), m.views, formatMetricDelta(m.viewsDelta, locale.value)],
-    [t("spaces.publishing.center.metrics.likes"), m.likes, null],
-    [t("spaces.publishing.center.metrics.comments"), m.comments, null],
-    [t("spaces.publishing.center.metrics.favorites"), m.favorites, null],
-    [t("spaces.publishing.center.metrics.shares"), m.shares, null],
-  ];
-  return entries
-    .filter(([, val]) => val !== null && val !== undefined)
-    .map(([label, val, delta]) => ({
-      label,
-      value: formatCompactMetric(val!, locale.value),
-      delta,
-    }));
+const displayTitle = computed(
+  () =>
+    props.record.payload.title ||
+    props.record.sources[0]?.sourceTitle ||
+    props.record.payload.plainText.slice(0, 60),
+);
+const sourceBreadcrumb = computed(() => {
+  const src = props.record.sources[0];
+  if (!src) return null;
+  const sameAsTitle = src.sourceTitle.trim() === displayTitle.value.trim();
+  const label =
+    props.record.spaceTitle && !sameAsTitle
+      ? `${props.record.spaceTitle} · ${src.sourceTitle}`
+      : props.record.spaceTitle || src.sourceTitle;
+  return { nodeId: src.nodeId, label };
 });
+const compactDisplayUrl = computed(() => {
+  const raw = (urlDraft.value || props.record.externalUrl || "").trim();
+  return raw.replace(/^https?:\/\//i, "");
+});
+const humanError = computed(() => describePublishError(props.record.errorMessage, t));
 
 function saveStatus() {
   emit("confirmStatus", props.record, statusDraft.value, urlDraft.value.trim());
+  editingUrl.value = false;
 }
 
-async function openPostUrl() {
-  const url = urlDraft.value.trim();
+async function runUrlAction(kind: "open" | "copy") {
+  const url = (urlDraft.value || props.record.externalUrl || "").trim();
   if (!url) return;
   try {
-    await openExternalUrl(url);
+    if (kind === "open") await openExternalUrl(url);
+    else {
+      await writeDesktopClipboardText(url);
+      toast.success(t("spaces.publishing.center.linkCopied"));
+    }
   } catch (caught) {
     toast.error(getErrorMessage(caught));
   }
 }
-
-async function copyUrl() {
-  const url = props.record.externalUrl || urlDraft.value.trim();
-  if (!url) return;
-  await writeDesktopClipboardText(url);
-  toast.success(t("spaces.publishing.center.linkCopied"));
-}
 </script>
 
 <template>
-  <aside data-testid="publish-record-inspector" class="flex h-full min-h-0 flex-col bg-surface-canvas">
-    <header class="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-stroke-divider px-3">
+  <aside
+    data-testid="publish-record-inspector"
+    class="flex h-full min-h-0 flex-col border-l border-stroke-divider bg-surface-panel"
+  >
+    <header class="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-stroke-divider px-5">
       <div class="flex min-w-0 items-center gap-2">
-        <UiIconButton size="sm" class="@min-[720px]:hidden" :label="t('common.back')" @click="emit('close')">
-          <ArrowLeft class="size-3.5" :stroke-width="1.6" />
-        </UiIconButton>
         <SpacePublishPlatformMark :platform-id="record.platformId" class="size-4 shrink-0" />
-        <span class="truncate text-label font-medium text-fg-primary">
+        <span class="truncate text-label font-semibold text-fg-primary">
           {{ t(PUBLISH_PLATFORM_LABEL_KEYS[record.platformId]) }}
         </span>
         <span
-          class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-px text-caption-sm font-medium"
-          :class="statusMeta.badgeClass"
+          class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-caption-sm font-medium"
+          :class="[statusPillBg, statusMeta.textClass]"
         >
           <span class="size-1.5 rounded-full" :class="statusMeta.dotClass" />
           <span>{{ t(statusMeta.labelKey) }}</span>
         </span>
       </div>
-      <div class="flex shrink-0 items-center gap-1.5">
+      <div class="flex shrink-0 items-center gap-1">
         <span class="text-caption-sm text-fg-tertiary tabular-nums">
-          {{ formatShortDateTime(record.scheduledAt ?? record.publishedAt ?? record.updatedAt) }}
+          {{
+            record.latestMetrics?.collectedAt
+              ? t("spaces.publishing.center.metrics.syncedAt", {
+                  time: formatShortDateTime(record.latestMetrics.collectedAt),
+                })
+              : formatShortDateTime(record.scheduledAt ?? record.publishedAt ?? record.updatedAt)
+          }}
         </span>
-        <UiIconButton
-          size="sm"
-          class="hidden @min-[720px]:inline-flex"
-          :label="t('common.close')"
-          @click="emit('close')"
-        >
-          <X class="size-3.5" :stroke-width="1.6" />
+        <UiIconButton size="sm" :label="t('common.close')" @click="emit('close')">
+          <X class="size-3.5" />
         </UiIconButton>
       </div>
     </header>
 
-    <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-3.5">
-      <div>
-        <p class="text-body font-medium text-fg-primary">
-          {{ record.payload.title || record.payload.plainText.slice(0, 80) }}
-        </p>
-        <p v-if="bodyExcerpt" class="mt-1 line-clamp-2 text-caption leading-relaxed text-fg-secondary">
-          {{ bodyExcerpt }}
-        </p>
-        <div v-if="record.sources.length > 0" class="mt-2 flex flex-wrap items-center gap-2">
+    <UiScrollArea class="min-h-0 flex-1">
+      <div class="flex flex-col">
+        <div class="space-y-1.5 border-b border-stroke-divider px-5 py-4">
+          <h2 class="line-clamp-2 text-title-sm font-semibold tracking-title text-fg-primary">
+            {{ displayTitle }}
+          </h2>
           <button
-            v-for="src in record.sources"
-            :key="src.nodeId"
+            v-if="sourceBreadcrumb"
             type="button"
-            class="inline-flex max-w-full items-center gap-1 rounded-md bg-surface-control/70 px-2 py-1 text-caption-sm text-fg-secondary transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
-            @click="emit('revealNode', record.spaceId, src.nodeId)"
+            class="inline-flex max-w-full items-center gap-1.5 text-caption text-fg-secondary transition-colors hover:text-fg-primary"
+            @click="emit('revealNode', record.spaceId, sourceBreadcrumb.nodeId)"
           >
-            <FileText class="size-3 shrink-0 text-fg-tertiary" />
-            <span class="truncate">{{ src.sourceTitle || src.nodeId }}</span>
+            <FileText class="size-3.5 shrink-0 text-fg-tertiary" />
+            <span class="truncate">{{ sourceBreadcrumb.label }}</span>
+            <ArrowUpRight class="size-3 shrink-0 opacity-65" />
           </button>
-          <UiButton
-            size="sm"
-            variant="ghost"
-            @click="
-              emit(
-                'repurpose',
-                record.spaceId,
-                record.sources.map((s) => s.nodeId),
-              )
-            "
-          >
-            <span>{{ t("spaces.publishing.center.actions.publishMore") }}</span>
-            <ArrowUpRight class="size-3" />
-          </UiButton>
-        </div>
-      </div>
-
-      <div
-        v-if="humanError"
-        class="rounded-lg border border-stroke-danger/30 bg-surface-danger-subtle px-3 py-2 text-caption text-fg-danger"
-      >
-        {{ humanError }}
-      </div>
-
-      <form class="space-y-2.5 border-t border-stroke-divider pt-3.5" @submit.prevent="saveStatus">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-caption-sm font-medium text-fg-secondary">
-            {{ t("spaces.publishing.center.confirmDialog.statusLabel") }}
-          </span>
-          <UiSegmentedControl
-            v-model="statusDraft"
-            size="sm"
-            :options="statusOptions"
-            :aria-label="t('spaces.publishing.center.confirmDialog.statusLabel')"
-          />
         </div>
 
-        <div class="flex items-center gap-1.5">
+        <SpacePublishMetricsStrip :record="record" />
+
+        <div
+          v-if="humanError"
+          class="border-b border-stroke-divider bg-surface-danger-subtle px-5 py-2.5 text-caption text-fg-danger"
+        >
+          {{ humanError }}
+        </div>
+
+        <form class="space-y-3 border-b border-stroke-divider px-5 py-4" @submit.prevent="saveStatus">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-caption font-medium text-fg-secondary">
+              {{ t("spaces.publishing.center.confirmDialog.manualOverride") }}
+            </span>
+            <div
+              role="group"
+              :aria-label="t('spaces.publishing.center.confirmDialog.statusLabel')"
+              class="inline-flex items-center rounded-md bg-surface-control/75 p-0.5"
+            >
+              <button
+                v-for="opt in statusOptions"
+                :key="opt.value"
+                type="button"
+                class="h-6 rounded-sm px-2 text-caption-sm font-medium transition-colors"
+                :class="
+                  statusDraft === opt.value
+                    ? 'bg-surface-raised text-fg-primary shadow-control'
+                    : 'text-fg-tertiary hover:text-fg-primary'
+                "
+                @click="statusDraft = opt.value"
+              >
+                {{ opt.label }}
+              </button>
+            </div>
+          </div>
+
+          <div v-if="compactDisplayUrl && !editingUrl" class="flex items-center justify-between gap-1.5">
+            <button
+              type="button"
+              class="min-w-0 flex-1 truncate text-left font-mono text-caption text-fg-secondary transition-colors hover:text-fg-primary"
+              :title="urlDraft || record.externalUrl || ''"
+              @click="void runUrlAction('open')"
+            >
+              {{ compactDisplayUrl }}
+            </button>
+            <div class="flex shrink-0 items-center gap-0.5">
+              <UiIconButton
+                size="sm"
+                :label="t('spaces.publishing.center.actions.copyLink')"
+                tooltip
+                @click="void runUrlAction('copy')"
+              >
+                <Copy class="size-3.5" />
+              </UiIconButton>
+              <UiIconButton size="sm" :label="t('common.edit')" tooltip @click="editingUrl = true">
+                <Pencil class="size-3.5" />
+              </UiIconButton>
+              <UiIconButton
+                size="sm"
+                :label="t('spaces.publishing.history.openPost')"
+                tooltip
+                @click="void runUrlAction('open')"
+              >
+                <ExternalLink class="size-3.5" />
+              </UiIconButton>
+            </div>
+          </div>
+
           <UiInput
+            v-else
             v-model="urlDraft"
-            size="sm"
             type="url"
-            class="min-w-0 flex-1"
+            class="font-mono text-caption"
             :placeholder="t('spaces.publishing.history.urlPlaceholder')"
           />
-          <UiIconButton
-            v-if="urlDraft.trim()"
-            size="sm"
-            :label="t('spaces.publishing.history.openPost')"
-            tooltip
-            @click="void openPostUrl()"
-          >
-            <ExternalLink class="size-3.5" />
-          </UiIconButton>
-          <UiIconButton
-            v-if="urlDraft.trim()"
-            size="sm"
-            :label="t('spaces.publishing.center.actions.copyLink')"
-            tooltip
-            @click="void copyUrl()"
-          >
-            <Copy class="size-3.5" />
-          </UiIconButton>
-        </div>
 
-        <UiButton
-          type="submit"
-          size="sm"
-          :variant="isDirty ? 'primary' : 'secondary'"
-          :disabled="!isDirty"
-          class="w-full"
-        >
-          {{ t("common.save") }}
+          <UiButton v-if="isDirty" type="submit" size="sm" variant="primary" class="w-full">
+            {{ t("common.save") }}
+          </UiButton>
+        </form>
+
+        <SpacePublishDiagnosticsSection :record="record" />
+      </div>
+    </UiScrollArea>
+
+    <footer
+      class="flex h-12 shrink-0 items-center justify-between gap-2 border-t border-stroke-divider bg-surface-panel px-5"
+    >
+      <div class="flex items-center gap-1">
+        <UiButton size="sm" variant="ghost" :loading="syncing" @click="emit('syncOne', record)">
+          <RefreshCw v-if="!syncing" class="size-3.5" />
+          <span>{{ t("spaces.publishing.center.actions.syncRecord") }}</span>
         </UiButton>
-      </form>
-
-      <div v-if="metricRows.length > 0" class="border-t border-stroke-divider pt-3.5">
-        <div class="grid grid-cols-2 gap-2">
-          <div
-            v-for="row in metricRows"
-            :key="row.label"
-            class="flex flex-col gap-0.5 rounded-lg bg-surface-muted/70 px-3 py-2"
-          >
-            <span class="text-caption-sm text-fg-tertiary">{{ row.label }}</span>
-            <span class="text-label font-semibold text-fg-primary tabular-nums">
-              {{ row.value }}
-              <span v-if="row.delta" class="ml-1 text-caption-sm font-medium text-fg-success">
-                {{ row.delta }}
-              </span>
-            </span>
-          </div>
-        </div>
+        <UiIconButton
+          size="sm"
+          :label="t('common.delete')"
+          tooltip
+          class="text-fg-tertiary hover:bg-surface-danger-subtle hover:text-fg-danger"
+          @click="emit('remove', record)"
+        >
+          <Trash2 class="size-3.5" />
+        </UiIconButton>
       </div>
 
-      <SpacePublishDiagnosticsSection :record="record" />
-    </div>
-
-    <footer class="flex shrink-0 items-center justify-between border-t border-stroke-divider px-3 py-2">
-      <UiButton size="sm" variant="ghost" :loading="syncing ?? false" @click="emit('syncOne', record)">
-        <RefreshCw v-if="!syncing" class="size-3.5" />
-        <span>{{ t("spaces.publishing.center.actions.syncRecord") }}</span>
-      </UiButton>
-      <UiButton size="sm" variant="ghost" class="text-fg-danger" @click="emit('remove', record)">
-        <Trash2 class="size-3.5" />
-        <span>{{ t("common.delete") }}</span>
+      <UiButton
+        v-if="record.sources.length > 0"
+        size="sm"
+        variant="primary"
+        @click="
+          emit(
+            'repurpose',
+            record.spaceId,
+            record.sources.map((s) => s.nodeId),
+          )
+        "
+      >
+        <span>{{ t("spaces.publishing.center.actions.publishMore") }}</span>
+        <ArrowUpRight class="size-3.5" />
       </UiButton>
     </footer>
   </aside>

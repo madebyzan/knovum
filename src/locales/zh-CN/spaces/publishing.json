@@ -1,7 +1,6 @@
 {
   "actionLabel": "发布",
   "tabs": {
-    "history": "发布记录",
     "edit": "编辑",
     "preview": "预览"
   },
@@ -158,14 +157,14 @@
     "exportBundle": "导出素材包"
   },
   "delivery": {
-    "dispatchAction": "打开发布 · {platform}",
+    "dispatchAction": "发布 · {platform}",
     "channels": {
       "browserExtension": "Chrome 扩展",
       "managedChrome": "独立浏览器"
     },
     "channel": "发布方式",
-    "copyFormatted": "复制排版内容",
-    "copied": "已复制排版内容",
+    "copyFormatted": "复制正文",
+    "copied": "已复制",
     "managedChromeLogin": "登录独立浏览器",
     "scheduleAction": "定时发布 · {platform}",
     "errors": {
@@ -194,11 +193,10 @@
   "history": {
     "empty": "当前空间暂无发布记录。",
     "openPost": "查看帖子",
-    "urlPlaceholder": "粘贴已发布链接（可选）",
-    "markPublished": "标记为已发布"
+    "urlPlaceholder": "粘贴帖子链接"
   },
   "toasts": {
-    "copied": "已复制排版后的内容到剪贴板",
+    "copied": "已复制正文内容",
     "bundleExported": "已导出发布素材包",
     "dispatched": "已打开 {platform} 并开始填入——检查后点击发布"
   },
@@ -292,36 +290,30 @@
     },
     "filters": {
       "all": "全部",
-      "pending": "待处理",
       "allPlatforms": "全部平台"
-    },
-    "views": {
-      "byContent": "按源笔记",
-      "timeline": "按时间"
     },
     "searchPlaceholder": "搜索标题或源笔记…",
     "emptyHint": "在画布选中节点或打开任意文档菜单点击「发布」，记录会自动汇总于此。",
     "sourceDrift": "源笔记已更新",
-    "sourceDriftHint": "源知识节点在发布后有新的编辑，可点击继续分发进行二次更新。",
-    "groupPlatformCount": "{count} 个平台",
     "groupViews": "{count} 浏览",
     "groupEngagement": "{count} 互动",
     "linkCopied": "已复制帖子链接",
     "statusUpdated": "已更新发布状态",
     "metrics": {
-      "views": "阅读 / 播放",
+      "views": "阅读",
       "likes": "点赞",
       "comments": "评论",
       "favorites": "收藏",
-      "shares": "转发"
+      "shares": "转发",
+      "syncedAt": "同步于 {time}"
     },
     "actions": {
       "publishMore": "继续分发",
-      "syncRecord": "同步此条数据",
+      "syncRecord": "同步此条",
       "copyLink": "复制帖子链接"
     },
     "sync": {
-      "action": "同步数据与链接",
+      "action": "同步数据",
       "started": "已开始从创作者后台同步 {count} 条记录",
       "nothingToSync": "暂无可同步数据的发布记录",
       "summary": "已同步 {updated} 条记录，自动补全 {urls} 条帖子链接",
@@ -331,20 +323,41 @@
       "outcomeNoMatches": "未匹配到作品"
     },
     "diagnostics": {
-      "title": "填充诊断与验证截图"
+      "title": "填充校验",
+      "passedSummary": "{passed}/{total} 项通过"
     },
     "confirmDialog": {
-      "statusLabel": "记录状态"
+      "statusLabel": "记录状态",
+      "manualOverride": "发布状态"
     },
     "shortStatuses": {
       "pending": "待发布",
       "running": "进行中"
     },
-    "earlierAttempts": "另有 {count} 条较早记录",
     "errors": {
       "tabClosed": "浏览器标签页已关闭，请重新发起发布。",
       "editorTimeout": "平台编辑器加载超时，请确认已登录后重试。",
       "loginRequired": "请先登录该平台账号后再试。"
+    },
+    "sort": {
+      "latest": "最新动态",
+      "views": "阅读最高",
+      "engagement": "互动最高"
+    },
+    "connection": {
+      "extensionOnline": "扩展已连接",
+      "managedReady": "独立浏览器就绪",
+      "offline": "扩展未连接"
+    },
+    "overview": {
+      "totalViews": "累计阅读",
+      "totalEngagement": "总互动",
+      "engagementRate": "互动率",
+      "noMetricsYet": "同步创作者后台数据后展示各平台走势",
+      "trafficTrend": "各平台流量走势"
+    },
+    "columns": {
+      "engagement": "互动"
     }
   },
   "fields": {
@@ -361,7 +374,7 @@
     "upload": "上传"
   },
   "runStatus": {
-    "readyHint": "已填入可编辑内容，请在页面核对并补充必填项后发布",
-    "partialHint": "部分字段未自动填入，请在页面手动补充"
+    "readyHint": "已填入草稿，发布后自动同步状态与链接",
+    "partialHint": "部分字段未自动填入，请在页面补充"
   }
 }

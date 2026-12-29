@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { Check, Copy, Loader2 } from "@lucide/vue";
 import { useResizeObserver } from "@vueuse/core";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import type { PublishThreadSegment } from "../../../../shared/contracts/generated/spaces/PublishThreadSegment";
 import type { StagedPublishAsset } from "../../../../shared/contracts/generated/spaces/StagedPublishAsset";
+import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { getPlatformSpec } from "../destinations/catalog";
 import { measurePlatformTextLength } from "../destinations/destination-spec";
 import type { PlatformDraftState } from "../draft-state";
@@ -18,6 +21,8 @@ const props = defineProps<{
   draft: PlatformDraftState;
   assets: readonly StagedPublishAsset[];
   pickingMedia: boolean;
+  bodyCopied?: boolean;
+  bodyCopying?: boolean;
 }>();
 
 const activeSlideIndex = defineModel<number>("activeSlideIndex", { required: true });
@@ -30,6 +35,7 @@ const emit = defineEmits<{
   pickMedia: [kind: MediaPickKind];
   removeAsset: [assetId: string];
   reorderAsset: [fromAssetId: string, toAssetId: string];
+  copyBody: [];
 }>();
 
 const { t } = useI18n();
@@ -91,7 +97,7 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
 
 <template>
   <div class="mx-auto flex w-full max-w-2xl flex-col gap-5">
-    <div v-if="spec.supportsTitle" class="flex items-baseline gap-3">
+    <div v-if="spec.supportsTitle" class="group/title flex items-center gap-2">
       <input
         :value="draft.title"
         type="text"
@@ -106,6 +112,11 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
       >
         {{ titleLength }}/{{ spec.maxTitleChars }}
       </span>
+      <CopyButton
+        v-if="titleLength > 0"
+        :text="draft.title"
+        class="invisible shrink-0 text-fg-tertiary group-focus-within/title:visible group-hover/title:visible hover:text-fg-primary"
+      />
     </div>
 
     <div v-if="spec.supportsSubreddit" class="flex items-center gap-2">
@@ -167,18 +178,33 @@ function updateSegments(threadItems: PublishThreadSegment[]) {
       @focus-segment="focusedThreadIndex = $event"
     />
 
-    <div v-else class="relative space-y-2 border-t border-stroke-divider/60 pt-4">
+    <div v-else class="group/body relative space-y-2 border-t border-stroke-divider/60 pt-4">
       <SpacePublishMarkdownToolbar
         v-if="showMarkdownAssist"
         :textarea-el="bodyTextareaRef"
         :model-value="draft.bodyMarkdown"
         @update:model-value="emit('updateField', { bodyMarkdown: $event })"
       />
+      <UiIconButton
+        v-if="bodyLength > 0"
+        size="sm"
+        :label="
+          bodyCopied ? t('spaces.publishing.delivery.copied') : t('spaces.publishing.delivery.copyFormatted')
+        "
+        :disabled="bodyCopying"
+        tooltip
+        class="absolute top-3 right-0 z-10 text-fg-tertiary hover:text-fg-primary"
+        @click="emit('copyBody')"
+      >
+        <Loader2 v-if="bodyCopying" class="size-3.5 animate-spin" :stroke-width="2" />
+        <Check v-else-if="bodyCopied" class="size-3.5 text-fg-success" :stroke-width="2" />
+        <Copy v-else class="size-3.5" :stroke-width="1.65" />
+      </UiIconButton>
       <textarea
         ref="bodyTextareaRef"
         :value="draft.bodyMarkdown"
         rows="1"
-        class="min-h-56 w-full resize-none overflow-hidden bg-transparent text-body-lg leading-[1.8] text-fg-primary placeholder:text-fg-tertiary/70 focus:outline-none"
+        class="min-h-56 w-full resize-none overflow-hidden bg-transparent pr-8 text-body-lg leading-[1.8] text-fg-primary placeholder:text-fg-tertiary/70 focus:outline-none"
         :placeholder="t('spaces.publishing.composer.bodyPlaceholder')"
         @input="emit('updateField', { bodyMarkdown: ($event.target as HTMLTextAreaElement).value })"
       />

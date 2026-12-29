@@ -1,6 +1,6 @@
 {
   "title": "オブジェクトストレージ",
-  "description": "任意。設定時は独自の S3 バケットを優先し、未設定のログイン済みアカウントは Knovum Cloud を使用します。",
+  "description": "設定時は独自の S3 バケットを優先し、未設定のログイン済みアカウントは Knovum Cloud を使用します。",
   "connection": {
     "title": "接続設定",
     "description": "S3・R2・COS・OSS 互換",

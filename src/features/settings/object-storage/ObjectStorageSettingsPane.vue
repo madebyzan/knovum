@@ -76,6 +76,13 @@ async function test() {
     toast.error(`${t("settings.objectStorage.actions.testFailed")}: ${getErrorMessage(error)}`);
   }
 }
+async function reset() {
+  try {
+    await form.reset();
+  } catch (error) {
+    toast.error(getErrorMessage(error));
+  }
+}
 </script>
 
 <template>
@@ -84,6 +91,15 @@ async function test() {
       <UiBadge v-if="activeHostStatusKey" variant="neutral">
         {{ t(activeHostStatusKey) }}
       </UiBadge>
+      <UiButton
+        v-if="form.hasCustomConfig.value"
+        size="sm"
+        variant="ghost"
+        :disabled="form.busy.value"
+        @click="reset"
+      >
+        {{ t("common.reset") }}
+      </UiButton>
       <UiButton
         size="sm"
         variant="secondary"
@@ -139,6 +155,7 @@ async function test() {
 
     <UiSettingsSection
       id="settings-object-storage-credentials"
+      :key="form.resetVersion.value"
       :title="t('settings.objectStorage.credentials.title')"
       :description="t('settings.objectStorage.credentials.description')"
     >

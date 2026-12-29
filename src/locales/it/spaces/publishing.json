@@ -1,7 +1,6 @@
 {
   "actionLabel": "Pubblica",
   "tabs": {
-    "history": "Cronologia",
     "edit": "Modifica",
     "preview": "Anteprima"
   },
@@ -158,14 +157,14 @@
     "exportBundle": "Esporta pacchetto"
   },
   "delivery": {
-    "dispatchAction": "Apri e precompila · {platform}",
+    "dispatchAction": "Pubblica · {platform}",
     "channels": {
       "browserExtension": "Estensione Chrome",
       "managedChrome": "Chrome dedicato"
     },
     "channel": "Invio",
-    "copyFormatted": "Copia formattato",
-    "copied": "Contenuto formattato copiato",
+    "copyFormatted": "Copia testo",
+    "copied": "Copiato",
     "managedChromeLogin": "Accedi a Chrome dedicato",
     "scheduleAction": "Programma · {platform}",
     "errors": {
@@ -194,11 +193,10 @@
   "history": {
     "empty": "Nessuna pubblicazione social in questo spazio.",
     "openPost": "Apri post",
-    "urlPlaceholder": "Incolla URL del post pubblicato (facoltativo)",
-    "markPublished": "Segna come pubblicato"
+    "urlPlaceholder": "Incolla URL del post"
   },
   "toasts": {
-    "copied": "Contenuto formattato copiato negli appunti",
+    "copied": "Testo copiato",
     "bundleExported": "Pacchetto di pubblicazione esportato",
     "dispatched": "{platform} aperto — verifica e clicca su Pubblica"
   },
@@ -292,36 +290,30 @@
     },
     "filters": {
       "all": "Tutti",
-      "pending": "In sospeso",
       "allPlatforms": "Tutte le piattaforme"
-    },
-    "views": {
-      "byContent": "Per sorgente",
-      "timeline": "Cronologia"
     },
     "searchPlaceholder": "Cerca titoli o note sorgente…",
     "emptyHint": "Seleziona nodi sul canvas o scegli Pubblica dal menu di qualsiasi documento per iniziare.",
     "sourceDrift": "Sorgente aggiornata",
-    "sourceDriftHint": "Il nodo sorgente è stato modificato dopo questa pubblicazione.",
-    "groupPlatformCount": "{count} piattaforme",
     "groupViews": "{count} visualizzazioni",
     "groupEngagement": "{count} interazioni",
     "linkCopied": "Link del post copiato",
     "statusUpdated": "Stato di pubblicazione aggiornato",
     "metrics": {
-      "views": "Visualizzazioni",
+      "views": "Visite",
       "likes": "Mi piace",
       "comments": "Commenti",
       "favorites": "Salvati",
-      "shares": "Condivisioni"
+      "shares": "Condivisioni",
+      "syncedAt": "Sincronizzato {time}"
     },
     "actions": {
       "publishMore": "Pubblica ancora",
-      "syncRecord": "Sincronizza metriche",
+      "syncRecord": "Sincronizza",
       "copyLink": "Copia link del post"
     },
     "sync": {
-      "action": "Sincronizza metriche e link",
+      "action": "Sincronizza",
       "started": "Sincronizzazione di {count} record dagli studio creator",
       "nothingToSync": "Nessun record idoneo da sincronizzare",
       "summary": "Sincronizzati {updated} record, completati {urls} link di post",
@@ -331,20 +323,41 @@
       "outcomeNoMatches": "Nessuna corrispondenza"
     },
     "diagnostics": {
-      "title": "Diagnostica di compilazione e screenshot"
+      "title": "Verifica",
+      "passedSummary": "{passed}/{total} superati"
     },
     "confirmDialog": {
-      "statusLabel": "Stato"
+      "statusLabel": "Stato",
+      "manualOverride": "Stato e link"
     },
     "shortStatuses": {
       "pending": "In attesa",
       "running": "In corso"
     },
-    "earlierAttempts": "{count} tentativi precedenti",
     "errors": {
       "tabClosed": "La scheda del browser è stata chiusa. Riprova.",
       "editorTimeout": "Timeout del caricamento dell’editor. Verifica l’accesso e riprova.",
       "loginRequired": "Accedi prima a questa piattaforma."
+    },
+    "sort": {
+      "latest": "Più recenti",
+      "views": "Più visualizzazioni",
+      "engagement": "Più interazioni"
+    },
+    "connection": {
+      "extensionOnline": "Estensione connessa",
+      "managedReady": "Browser pronto",
+      "offline": "Estensione offline"
+    },
+    "overview": {
+      "totalViews": "Visite",
+      "totalEngagement": "Interazioni",
+      "engagementRate": "Tasso",
+      "noMetricsYet": "Sincronizza per vedere l’andamento delle piattaforme",
+      "trafficTrend": "Andamento traffico"
+    },
+    "columns": {
+      "engagement": "Inter."
     }
   },
   "fields": {
@@ -361,7 +374,7 @@
     "upload": "Caricamento"
   },
   "runStatus": {
-    "readyHint": "Contenuti compilati. Verifica i campi obbligatori sulla pagina prima di pubblicare.",
-    "partialHint": "Alcuni campi richiedono il completamento manuale sulla pagina."
+    "readyHint": "Bozza compilata — stato e link si sincronizzano automaticamente dopo la pubblicazione.",
+    "partialHint": "Alcuni campi vanno completati sulla pagina."
   }
 }
