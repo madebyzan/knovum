@@ -6,8 +6,8 @@ import { useI18n } from "vue-i18n";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
-import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSearchInput from "../../../../shared/ui/UiSearchInput.vue";
+import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
 import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
 import type {
   PublishCenterStatusFilter,
@@ -95,9 +95,10 @@ const activePlatformLabel = computed(() =>
     : t(PUBLISH_PLATFORM_LABEL_KEYS[platformFilter.value]),
 );
 
-function toggleViewMode() {
-  viewMode.value = viewMode.value === "grouped" ? "timeline" : "grouped";
-}
+const viewModeOptions = computed(() => [
+  { value: "grouped" as const, label: t("spaces.publishing.center.views.byContent"), icon: Layers },
+  { value: "timeline" as const, label: t("spaces.publishing.center.views.timeline"), icon: Clock3 },
+]);
 </script>
 
 <template>
@@ -154,20 +155,12 @@ function toggleViewMode() {
       </template>
     </UiDropdownMenu>
 
-    <UiIconButton
+    <UiSegmentedControl
+      v-model="viewMode"
       size="sm"
-      tooltip
-      :label="
-        t(
-          viewMode === 'grouped'
-            ? 'spaces.publishing.center.views.timeline'
-            : 'spaces.publishing.center.views.byContent',
-        )
-      "
-      @click="toggleViewMode"
-    >
-      <Layers v-if="viewMode === 'grouped'" class="size-3.5" />
-      <Clock3 v-else class="size-3.5" />
-    </UiIconButton>
+      icon-only
+      :options="viewModeOptions"
+      :aria-label="t('spaces.publishing.center.views.byContent')"
+    />
   </div>
 </template>

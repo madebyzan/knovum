@@ -15,7 +15,6 @@
     "quotes": "인용구",
     "assets": "이미지",
     "citations": "출처",
-    "linkedEvidence": "연결된 근거",
     "relatedNodes": "연결된 노드 추가"
   },
   "platforms": {
@@ -41,7 +40,7 @@
     "audiencePlaceholder": "대상 독자 (선택 사항)",
     "includeCitations": "출처 포함",
     "instructionPlaceholder": "추가 지침 (예: 반전 있는 도입으로 시작)",
-    "generateCurrent": "AI로 초안 작성",
+    "generateCurrent": "AI 초안",
     "generateAll": "전체 생성 ({count})",
     "tones": {
       "insightful": "통찰력 있는",
@@ -61,8 +60,6 @@
     "digestPlaceholder": "핵심 내용을 1~2문장으로 요약",
     "bodyPlaceholder": "플랫폼에 맞게 내용을 작성하거나 AI로 생성하세요…",
     "citationsHeading": "참고 자료",
-    "proseTab": "본문",
-    "cardsTab": "비주얼 카드",
     "digest": "요약",
     "digestAndTags": "요약 및 태그",
     "subredditPlaceholder": "서브레딧 (예: LocalLLaMA)",
@@ -102,31 +99,6 @@
       "caution": "경고"
     }
   },
-  "cards": {
-    "title": "비주얼 지식 카드",
-    "aspect": "화면 비율",
-    "addSlide": "카드 추가",
-    "headingPlaceholder": "카드 제목",
-    "bulletsPlaceholder": "한 줄에 한 항목씩 입력",
-    "stagedReady": "PNG 카드 {count}장이 렌더링되어 업로드할 준비가 되었습니다",
-    "templates": {
-      "minimalPaper": "미니멀 페이퍼",
-      "editorialBold": "에디토리얼 볼드",
-      "knowledgeGrid": "지식 그리드",
-      "darkSlate": "다크 슬레이트"
-    },
-    "autoBuild": "본문에서 자동 생성",
-    "emptyHint": "선명한 3:4 지식 카드를 만들고 PNG로 내보냅니다",
-    "renderToImages": "PNG 렌더링",
-    "untitledSlide": "제목 없는 카드",
-    "coverLabel": "표지",
-    "pointLabel": "핵심 포인트",
-    "defaultFooter": "Knovum 노트",
-    "duplicateSlide": "카드 복제",
-    "footerPlaceholder": "카드 바닥글 서명 (선택 사항)",
-    "moveLeft": "카드를 왼쪽으로 이동",
-    "moveRight": "카드를 오른쪽으로 이동"
-  },
   "thread": {
     "title": "스레드 게시물",
     "autoSplit": "자동 분할",
@@ -139,8 +111,6 @@
   },
   "preview": {
     "livePreview": "실시간 미리보기",
-    "downloadPng": "PNG 다운로드",
-    "wechatAccount": "Knovum",
     "authorName": "Knovum",
     "authorBio": "지식 워크스페이스",
     "today": "오늘",
@@ -181,7 +151,8 @@
     "market": "쇼핑",
     "messages": "메시지",
     "me": "나",
-    "coin": "코인"
+    "coin": "코인",
+    "downvote": "비추천"
   },
   "actions": {
     "exportBundle": "번들 내보내기"
@@ -189,13 +160,13 @@
   "delivery": {
     "dispatchAction": "열고 자동 입력 · {platform}",
     "channels": {
-      "browserExtension": "현재 Chrome (Knovum 확장 프로그램)",
-      "managedChrome": "전용 Chrome (확장 프로그램 불필요)"
+      "browserExtension": "Chrome 확장 프로그램",
+      "managedChrome": "전용 Chrome"
     },
-    "channel": "자동 입력 방식",
+    "channel": "전송 방식",
     "copyFormatted": "서식 복사",
     "copied": "서식 있는 콘텐츠 복사됨",
-    "managedChromeLogin": "전용 Chrome에서 로그인",
+    "managedChromeLogin": "전용 Chrome 로그인",
     "scheduleAction": "예약 게시 · {platform}",
     "errors": {
       "extensionNotConnected": "Knovum 브라우저 확장 프로그램이 연결되지 않았습니다. 페어링하거나 전용 Chrome으로 전환하세요.",
@@ -210,7 +181,7 @@
     "waitingLogin": "로그인 대기 중",
     "fillingContent": "콘텐츠 입력 중",
     "uploadingAssets": "이미지 업로드 중",
-    "readyToPublish": "준비 완료 — 게시를 클릭하세요",
+    "readyToPublish": "초안 입력됨",
     "published": "게시됨",
     "failed": "실패",
     "cancelled": "취소됨",
@@ -233,13 +204,20 @@
   },
   "media": {
     "addMedia": "사진 / 동영상 추가",
-    "createCards": "카드 만들기",
     "youtubeThumbnail": "동영상 썸네일",
     "coverAndImages": "커버 및 이미지",
     "noteImages": "노트 이미지",
     "firstTweetMedia": "첫 게시물 미디어",
     "attachments": "게시물 미디어",
-    "recommendedRatio": "권장 비율 {ratios}"
+    "recommendedRatio": "권장 비율 {ratios}",
+    "cover": "커버",
+    "videoAndCover": "동영상 및 커버",
+    "videoCover": "동영상 커버",
+    "videoOnly": "동영상",
+    "addVideo": "동영상 추가",
+    "addCover": "커버 설정",
+    "replaceCover": "커버 교체",
+    "replaceVideo": "동영상 교체"
   },
   "browser": {
     "newTab": "새 탭",
@@ -262,7 +240,9 @@
     "dataCleared": "브라우징 데이터가 삭제되었습니다",
     "copyUrl": "URL 복사",
     "urlCopied": "URL이 복사되었습니다",
-    "rotate": "방향 회전"
+    "rotate": "방향 회전",
+    "connecting": "연결 중…",
+    "slowLoadHint": "로딩이 지연되고 있습니다. 새로고침하거나 외부 브라우저로 열어보세요"
   },
   "validation": {
     "title": "플랫폼 검사",
@@ -279,13 +259,14 @@
     "tooManyImages": "이미지가 너무 많습니다 ({actual}/{max})",
     "imageTooLarge": "\"{name}\" 파일이 {maxMb}MB 제한을 초과합니다",
     "imageAspectMismatch": "\"{name}\" 권장 비율: {recommended}",
-    "xiaohongshuNeedsImage": "샤오홍슈 게시물은 이미지 또는 카드가 1장 이상 필요합니다",
     "unsupportedTableFormatting": "이 플랫폼은 Markdown 표를 지원하지 않습니다. 목록 형식을 사용하세요",
     "videoNeedsFaststart": "\"{name}\" 파일이 faststart MP4가 아닙니다 (-movflags +faststart로 다시 먹싱하세요)",
     "scheduleNotSupported": "이 플랫폼은 기본 예약 게시를 지원하지 않아 초안 또는 즉시 게시로 입력됩니다",
     "scheduleXThreadUnsupported": "X는 단일 게시물만 예약할 수 있습니다. 예약을 해제하거나 스레드를 하나로 합치세요",
     "scheduleTooSoon": "예약 시각은 현재보다 최소 {minutes}분 이후여야 합니다",
-    "scheduleTooFar": "예약 시각은 {days}일 이내여야 합니다"
+    "scheduleTooFar": "예약 시각은 {days}일 이내여야 합니다",
+    "mediaRequired": "이미지 또는 동영상을 1개 이상 추가하세요",
+    "videoRequired": "이 플랫폼은 동영상이 필요합니다"
   },
   "schedule": {
     "title": "예약 게시",
@@ -365,5 +346,22 @@
       "editorTimeout": "편집기 로딩 시간이 초과되었습니다. 로그인 상태를 확인한 후 다시 시도해 주세요.",
       "loginRequired": "먼저 이 플랫폼에 로그인해 주세요."
     }
+  },
+  "fields": {
+    "title": "제목",
+    "body": "본문",
+    "post": "게시물",
+    "images": "이미지",
+    "media": "미디어",
+    "video": "동영상",
+    "cover": "커버",
+    "digest": "요약",
+    "tags": "태그",
+    "schedule": "예약",
+    "upload": "업로드"
+  },
+  "runStatus": {
+    "readyHint": "내용을 입력했습니다. 페이지에서 필수 항목을 확인한 뒤 게시하세요.",
+    "partialHint": "일부 항목은 페이지에서 직접 입력해야 합니다."
   }
 }

@@ -1,9 +1,7 @@
 use std::{fs, path::PathBuf};
 
 use serde::Deserialize;
-use tauri::{
-    webview::WebviewBuilder, AppHandle, LogicalPosition, LogicalSize, Manager, Url, WebviewUrl,
-};
+use tauri::{AppHandle, Manager, Url};
 
 mod preview;
 
@@ -18,9 +16,12 @@ use preview::{
 use super::assets::access;
 use super::enrichment;
 use crate::foundation::app_error::AppError;
+use crate::foundation::child_webview::{
+    op_failed, parse_http_url, reposition_and_show, resolve_bounds, show_or_create_child_webview,
+    ChildInitialVisibility, ChildNavigationPolicy, ChildWebviewBounds, ChildWebviewRequest,
+    HttpUrlSchemePolicy,
+};
 use crate::foundation::reader_webview::SOURCE_READER_WEBVIEW_LABEL;
-
-const MAIN_WINDOW_LABEL: &str = "main";
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -40,38 +41,11 @@ pub enum ReaderWebviewNavigation {
 }
 
 fn parse_external_http_url(raw: &str) -> Result<Url, AppError> {
-    let url = Url::parse(raw.trim()).map_err(|_| {
-        AppError::new(
-            crate::foundation::app_error::AppErrorCode::InvalidArgument,
-            "A valid HTTP(S) URL is required",
-        )
-    })?;
-    if !matches!(url.scheme(), "http" | "https") || url.host_str().is_none() {
-        return Err(AppError::new(
-            crate::foundation::app_error::AppErrorCode::InvalidArgument,
-            "Only HTTP and HTTPS URLs can be opened in the embedded reader webview",
-        ));
-    }
-    Ok(url)
+    parse_http_url(raw, HttpUrlSchemePolicy::RequireExplicit)
 }
 
-fn validate_bounds(
-    bounds: &ReaderWebviewBounds,
-) -> Result<(LogicalPosition<f64>, LogicalSize<f64>), AppError> {
-    if !bounds.x.is_finite()
-        || !bounds.y.is_finite()
-        || !bounds.width.is_finite()
-        || !bounds.height.is_finite()
-    {
-        return Err(AppError::new(
-            crate::foundation::app_error::AppErrorCode::InvalidArgument,
-            "Reader webview bounds must be finite numbers",
-        ));
-    }
-    Ok((
-        LogicalPosition::new(bounds.x.max(0.0), bounds.y.max(0.0)),
-        LogicalSize::new(bounds.width.max(1.0), bounds.height.max(1.0)),
-    ))
+fn validate_bounds(bounds: &ReaderWebviewBounds) -> Result<ChildWebviewBounds, AppError> {
+    resolve_bounds(bounds.x, bounds.y, bounds.width, bounds.height)
 }
 
 fn show_child_webview(
@@ -79,51 +53,18 @@ fn show_child_webview(
     target: Url,
     bounds: &ReaderWebviewBounds,
 ) -> Result<(), AppError> {
-    let (position, size) = validate_bounds(bounds)?;
-    if let Some(existing) = app.get_webview(SOURCE_READER_WEBVIEW_LABEL) {
-        existing.set_position(position).map_err(|error| {
-            AppError::new(
-                crate::foundation::app_error::AppErrorCode::OperationFailed,
-                error.to_string(),
-            )
-        })?;
-        existing.set_size(size).map_err(|error| {
-            AppError::new(
-                crate::foundation::app_error::AppErrorCode::OperationFailed,
-                error.to_string(),
-            )
-        })?;
-        if existing.url().ok().as_ref() != Some(&target) {
-            existing.navigate(target).map_err(|error| {
-                AppError::new(
-                    crate::foundation::app_error::AppErrorCode::OperationFailed,
-                    error.to_string(),
-                )
-            })?;
-        }
-        existing.show().map_err(|error| {
-            AppError::new(
-                crate::foundation::app_error::AppErrorCode::OperationFailed,
-                error.to_string(),
-            )
-        })?;
-        return Ok(());
-    }
-    let window = app.get_window(MAIN_WINDOW_LABEL).ok_or_else(|| {
-        AppError::new(
-            crate::foundation::app_error::AppErrorCode::OperationFailed,
-            "Main window is unavailable",
-        )
-    })?;
-    let builder = WebviewBuilder::new(SOURCE_READER_WEBVIEW_LABEL, WebviewUrl::External(target))
-        .disable_drag_drop_handler();
-    window.add_child(builder, position, size).map_err(|error| {
-        AppError::new(
-            crate::foundation::app_error::AppErrorCode::OperationFailed,
-            error.to_string(),
-        )
-    })?;
-    Ok(())
+    let resolved = validate_bounds(bounds)?;
+    show_or_create_child_webview(
+        app,
+        ChildWebviewRequest {
+            label: SOURCE_READER_WEBVIEW_LABEL,
+            target,
+            bounds: resolved,
+            navigation: ChildNavigationPolicy::IfChanged,
+            initial_visibility: ChildInitialVisibility::Visible,
+        },
+        Ok,
+    )
 }
 
 #[tauri::command]
@@ -179,34 +120,10 @@ pub async fn update_reader_webview_bounds(
         return Ok(());
     };
     if !request.visible {
-        webview.hide().map_err(|error| {
-            AppError::new(
-                crate::foundation::app_error::AppErrorCode::OperationFailed,
-                error.to_string(),
-            )
-        })?;
-        return Ok(());
+        return webview.hide().map_err(op_failed);
     }
-    let (position, size) = validate_bounds(&request.bounds)?;
-    webview.set_position(position).map_err(|error| {
-        AppError::new(
-            crate::foundation::app_error::AppErrorCode::OperationFailed,
-            error.to_string(),
-        )
-    })?;
-    webview.set_size(size).map_err(|error| {
-        AppError::new(
-            crate::foundation::app_error::AppErrorCode::OperationFailed,
-            error.to_string(),
-        )
-    })?;
-    webview.show().map_err(|error| {
-        AppError::new(
-            crate::foundation::app_error::AppErrorCode::OperationFailed,
-            error.to_string(),
-        )
-    })?;
-    Ok(())
+    let resolved = validate_bounds(&request.bounds)?;
+    reposition_and_show(&webview, resolved)
 }
 
 #[tauri::command]
@@ -218,42 +135,18 @@ pub async fn navigate_reader_webview(
         return Ok(());
     };
     match action {
-        ReaderWebviewNavigation::Back => {
-            webview.eval("window.history.back()").map_err(|error| {
-                AppError::new(
-                    crate::foundation::app_error::AppErrorCode::OperationFailed,
-                    error.to_string(),
-                )
-            })?
-        }
-        ReaderWebviewNavigation::Forward => {
-            webview.eval("window.history.forward()").map_err(|error| {
-                AppError::new(
-                    crate::foundation::app_error::AppErrorCode::OperationFailed,
-                    error.to_string(),
-                )
-            })?
-        }
-        ReaderWebviewNavigation::Reload => webview.reload().map_err(|error| {
-            AppError::new(
-                crate::foundation::app_error::AppErrorCode::OperationFailed,
-                error.to_string(),
-            )
-        })?,
+        ReaderWebviewNavigation::Back => webview.eval("window.history.back()"),
+        ReaderWebviewNavigation::Forward => webview.eval("window.history.forward()"),
+        ReaderWebviewNavigation::Reload => webview.reload(),
     }
-    Ok(())
+    .map_err(op_failed)
 }
 
 #[tauri::command]
 pub async fn close_reader_webview(app: AppHandle) -> Result<(), AppError> {
     clear_active_preview();
     if let Some(webview) = app.get_webview(SOURCE_READER_WEBVIEW_LABEL) {
-        webview.close().map_err(|error| {
-            AppError::new(
-                crate::foundation::app_error::AppErrorCode::OperationFailed,
-                error.to_string(),
-            )
-        })?;
+        webview.close().map_err(op_failed)?;
     }
     Ok(())
 }

@@ -64,10 +64,10 @@ fn validates_and_clamps_bounds() {
         height: 0.0,
     })
     .expect("finite bounds");
-    assert_eq!(valid.0.x, 0.0);
-    assert_eq!(valid.0.y, 12.0);
-    assert_eq!(valid.1.width, 600.0);
-    assert_eq!(valid.1.height, 1.0);
+    assert_eq!(valid.position.x, 0.0);
+    assert_eq!(valid.position.y, 12.0);
+    assert_eq!(valid.size.width, 600.0);
+    assert_eq!(valid.size.height, 1.0);
     assert!(validate_bounds(&ReaderWebviewBounds {
         x: f64::NAN,
         y: 0.0,

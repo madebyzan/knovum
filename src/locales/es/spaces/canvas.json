@@ -7,7 +7,7 @@
   "nodeActions": {
     "label": "Acciones de nodo",
     "goToTarget": "Ir al objetivo",
-    "openLink": "Abrir enlace"
+    "openLink": "Abrir página"
   },
   "zoom": {
     "out": "Alejar",

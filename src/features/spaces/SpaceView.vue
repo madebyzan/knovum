@@ -11,6 +11,7 @@ import {
   provide,
   shallowRef,
   useTemplateRef,
+  watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -111,6 +112,13 @@ provide(SPACE_PUBLISH_SUMMARIES_KEY, publishSummaries);
 const enrichmentJobs = useEnrichmentTaskProjection({ ready, openNode: openSpaceNode });
 provide(enrichmentProjectionKey, enrichmentJobs);
 useDesktopNotifications({ store, rightSidebar, router, openNode: openSpaceNode });
+watch(
+  () => store.pendingBrowserUrl,
+  (request) => {
+    if (request) rightSidebar?.open();
+  },
+  { immediate: true },
+);
 
 async function initialize() {
   if (initializing.value) return;

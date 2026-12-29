@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   injectTooltipProviderContext,
-  TooltipArrow,
   TooltipContent,
   TooltipPortal,
   TooltipProvider,
@@ -54,23 +53,27 @@ watch(
       <TooltipPortal>
         <TooltipContent
           :side="side"
-          :side-offset="7"
+          :side-offset="6"
           :collision-padding="8"
           avoid-collisions
           :class="
             cn(
               POPUP_ANIMATE_CLASSES,
               OVERLAY_LAYER_CLASSES.tooltip,
-              'pointer-events-none rounded-md border border-stroke-default material-overlay px-2 py-1 text-caption text-fg-primary shadow-popover duration-100 ease-standard select-none',
+              'pointer-events-none rounded-full bg-surface-inverse px-2.5 py-1 text-caption font-medium text-fg-inverse shadow-control duration-100 ease-standard select-none',
               props.class,
             )
           "
         >
-          <span class="flex items-center gap-2">
+          <span class="flex items-center gap-1.5">
             <span>{{ text }}</span>
-            <UiKbd v-if="shortcut" :shortcut="shortcut" variant="badge" class="-mr-0.5" />
+            <UiKbd
+              v-if="shortcut"
+              :shortcut="shortcut"
+              variant="subtle"
+              class="min-w-0 rounded-full bg-fg-inverse/16 px-1.5 py-0.5 text-caption-sm font-medium text-fg-inverse/85"
+            />
           </span>
-          <TooltipArrow class="fill-surface-overlay" />
         </TooltipContent>
       </TooltipPortal>
     </TooltipRoot>

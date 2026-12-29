@@ -5,10 +5,12 @@ import {
   fieldMismatch,
   fieldMissing,
   fieldOk,
+  normalizeUniqueTags,
   type PlatformAdapter,
+  resolveCoverImageAsset,
 } from "../../engine/adapter-contract";
 import { byText, q } from "../../engine/dom-expr";
-import { fillControlledField } from "../../engine/editor-strategies";
+import { fillControlledField, sliceCodePoints } from "../../engine/editor-strategies";
 import { pad2, toBeijingTime } from "../../engine/schedule-time";
 
 const TITLE = q('input[placeholder="请输入稿件标题"]');
@@ -99,7 +101,7 @@ async function applySchedule(ctx: AdapterRunContext, epochMs: number): Promise<F
 }
 
 async function fillDescription(ctx: AdapterRunContext, plainText: string): Promise<FieldDiagnostic | null> {
-  const descText = plainText.trim().slice(0, 2_000);
+  const descText = sliceCodePoints(plainText.trim(), 2_000);
   if (!descText) return null;
   const len = await ctx.driver.evaluate<number | null>(
     ctx.tabId,
@@ -117,10 +119,7 @@ async function fillDescription(ctx: AdapterRunContext, plainText: string): Promi
 }
 
 async function fillTags(ctx: AdapterRunContext, rawTags: readonly string[]): Promise<FieldDiagnostic | null> {
-  const tags = rawTags
-    .slice(0, 10)
-    .map((t) => t.replace(/^#+/u, "").trim().slice(0, 20))
-    .filter(Boolean);
+  const tags = normalizeUniqueTags(rawTags, 10).map((t) => sliceCodePoints(t, 20));
   if (tags.length === 0) return null;
 
   await repeatUntil(12, async () => {
@@ -149,7 +148,9 @@ async function fillTags(ctx: AdapterRunContext, rawTags: readonly string[]): Pro
     }
   });
   const finalTags = await ctx.driver.evaluate<string[]>(ctx.tabId, TAGS_EXPR);
-  return fieldOk("tags", `${finalTags.length}/${tags.length} tags`);
+  return finalTags.length > 0
+    ? fieldOk("tags", `${finalTags.length}/${tags.length} tags`)
+    : fieldMissing("tags", "No Bilibili tags were accepted");
 }
 
 export const bilibiliAdapter: PlatformAdapter = {
@@ -172,7 +173,7 @@ export const bilibiliAdapter: PlatformAdapter = {
   async fillFields(ctx) {
     const results: FieldDiagnostic[] = [];
     const { payload } = ctx.job;
-    const cover = ctx.job.assets.find((a) => a.mimeType.startsWith("image/"));
+    const cover = resolveCoverImageAsset(ctx.job);
     if (cover?.localPath) results.push(await applyCover(ctx, cover.localPath));
     results.push(
       await fillControlledField(ctx, {

@@ -1,11 +1,11 @@
-import { defineDestinationSpec, PUBLISH_MB } from "../destination-spec";
+import { defineDestinationSpec, PUBLISH_MB, truncateCodePoints } from "../destination-spec";
 
 export const linkedinSpec = defineDestinationSpec({
   id: "linkedin",
   region: "international",
   archetype: "short_thread",
   richFormat: "plain_text",
-  supportsVideo: true,
+  mediaMode: "video_or_images",
   maxBodyChars: 3_000,
   maxTags: 5,
   maxImages: 9,
@@ -14,7 +14,7 @@ export const linkedinSpec = defineDestinationSpec({
   recommendedRatios: ["4:5", "1:1", "16:9"],
   composeUrl: "https://www.linkedin.com/feed/?shareActive=true",
   buildWebIntentUrl: ({ plainText }) =>
-    `https://www.linkedin.com/feed/?shareActive=true&mini=true&text=${encodeURIComponent(plainText.slice(0, 2900))}`,
+    `https://www.linkedin.com/feed/?shareActive=true&mini=true&text=${encodeURIComponent(truncateCodePoints(plainText, 2900))}`,
   promptGuide:
-    "LinkedIn post. Strong 2-line opening hook above the fold, airy short paragraphs, concrete takeaways or numbered lessons, professional non-hype voice, 3-5 relevant hashtags at the end.",
+    "LinkedIn high-reach operator post. Algorithm rewards 'See more' expansion, dwell time, and thoughtful peer comments. First 2 lines (before the fold) must create genuine intellectual tension—challenge a lazy industry consensus using a real data point or observation from the source. Use crisp 1-2 line paragraphs, lived practitioner voice (zero motivational clichés, zero corporate buzzwords), concrete lessons, and end with a sharp peer question + 3-5 relevant hashtags.",
 });

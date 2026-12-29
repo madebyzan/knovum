@@ -164,7 +164,6 @@ watch(
         :inert="viewMode !== 'preview'"
         :active="viewMode === 'preview'"
         :asset="{ spaceId: store.activeSpaceId, nodeId: node.id, revision: node.data.sourceRevision }"
-        :show-address-bar="false"
       />
       <SpaceCodeViewport
         v-if="codeMounted"

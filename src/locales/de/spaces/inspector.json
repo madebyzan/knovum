@@ -34,8 +34,6 @@
   "content": "Inhalt",
   "reader": {
     "read": "Lesen",
-    "readerMode": "Lesemodus",
-    "liveWeb": "Webansicht",
     "decreaseFontSize": "Text verkleinern",
     "increaseFontSize": "Text vergrößern",
     "searchPlaceholder": "Im Dokument suchen…",

@@ -129,13 +129,20 @@ pub(crate) fn stage_local_media_file(
     } else {
         None
     };
+    let (width, height) = if kind == PublishAssetKind::Image {
+        image::image_dimensions(&target_path)
+            .map(|(w, h)| (Some(w), Some(h)))
+            .unwrap_or((None, None))
+    } else {
+        (None, None)
+    };
 
     Ok(StagedPublishAsset {
         asset_id,
         file_name: raw_name.to_owned(),
         mime_type: mime,
-        width: None,
-        height: None,
+        width,
+        height,
         duration_seconds: None,
         thumbnail_path: None,
         faststart_ok,

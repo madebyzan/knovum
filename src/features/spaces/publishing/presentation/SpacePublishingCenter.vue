@@ -44,6 +44,20 @@ const selectedRecordId = ref<string | null>(null);
 const selectedRecord = computed(
   () => center.records.value.find((rec) => rec.id === selectedRecordId.value) ?? null,
 );
+const hasActiveFilters = computed(
+  () =>
+    center.query.value.trim().length > 0 ||
+    center.statusFilter.value !== "all" ||
+    center.platformFilter.value !== "all" ||
+    (!props.lockedSpaceId && center.scopeSpaceId.value !== null),
+);
+
+function resetFilters() {
+  center.query.value = "";
+  center.statusFilter.value = "all";
+  center.platformFilter.value = "all";
+  if (!props.lockedSpaceId) center.scopeSpaceId.value = null;
+}
 
 watch(
   () => props.lockedSpaceId,
@@ -156,7 +170,7 @@ async function handleRemove(record: PublishRecord) {
 
     <div class="flex min-h-0 flex-1 overflow-hidden">
       <div
-        class="min-h-0 flex-1 overflow-y-auto px-3 py-2.5"
+        class="min-h-0 flex-1 overflow-y-auto px-4 py-3.5"
         :class="selectedRecord && 'hidden @min-[720px]:block'"
       >
         <div
@@ -170,9 +184,22 @@ async function handleRemove(record: PublishRecord) {
           <p class="mt-1 max-w-xs text-caption-sm text-fg-tertiary">
             {{ t("spaces.publishing.center.emptyHint") }}
           </p>
+          <UiButton
+            v-if="hasActiveFilters && center.records.value.length > 0"
+            size="sm"
+            variant="secondary"
+            class="mt-3"
+            @click="resetFilters"
+          >
+            {{ t("common.reset") }}
+          </UiButton>
         </div>
 
-        <div v-else-if="center.viewMode.value === 'grouped'" class="space-y-2.5">
+        <div
+          v-else-if="center.viewMode.value === 'grouped'"
+          class="mx-auto space-y-3"
+          :class="!embedded && 'max-w-4xl'"
+        >
           <SpacePublishContentGroup
             v-for="group in center.groupedRecords.value"
             :key="group.key"
@@ -192,7 +219,8 @@ async function handleRemove(record: PublishRecord) {
 
         <div
           v-else
-          class="divide-y divide-stroke-divider overflow-hidden rounded-lg border border-stroke-divider bg-surface-raised"
+          class="mx-auto divide-y divide-stroke-divider overflow-hidden rounded-panel border border-stroke-divider bg-surface-raised"
+          :class="!embedded && 'max-w-4xl'"
         >
           <SpacePublishPlatformStatus
             v-for="record in center.filteredRecords.value"

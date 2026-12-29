@@ -19,36 +19,30 @@ export function collectScheduleIssues(
       { id: "schedule-not-supported", severity: "warning", code: "schedule-not-supported", params: {} },
     ];
   }
+  const issues: ScheduleConstraintIssue[] = [];
   if (constraint.singlePostOnly && payload.threadItems.length > 1) {
-    return [
-      {
-        id: "schedule-x-thread-unsupported",
-        severity: "warning",
-        code: "schedule-x-thread-unsupported",
-        params: {},
-      },
-    ];
+    issues.push({
+      id: "schedule-x-thread-unsupported",
+      severity: "warning",
+      code: "schedule-x-thread-unsupported",
+      params: {},
+    });
   }
   const now = Date.now();
   if (payload.scheduledAt < now + constraint.minAheadMinutes * 60_000) {
-    return [
-      {
-        id: "schedule-too-soon",
-        severity: "error",
-        code: "schedule-too-soon",
-        params: { minutes: constraint.minAheadMinutes },
-      },
-    ];
+    issues.push({
+      id: "schedule-too-soon",
+      severity: "error",
+      code: "schedule-too-soon",
+      params: { minutes: constraint.minAheadMinutes },
+    });
+  } else if (payload.scheduledAt > now + constraint.maxAheadDays * 86_400_000) {
+    issues.push({
+      id: "schedule-too-far",
+      severity: "error",
+      code: "schedule-too-far",
+      params: { days: constraint.maxAheadDays },
+    });
   }
-  if (payload.scheduledAt > now + constraint.maxAheadDays * 86_400_000) {
-    return [
-      {
-        id: "schedule-too-far",
-        severity: "error",
-        code: "schedule-too-far",
-        params: { days: constraint.maxAheadDays },
-      },
-    ];
-  }
-  return [];
+  return issues;
 }

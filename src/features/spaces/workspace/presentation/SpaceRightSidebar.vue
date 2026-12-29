@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { defineAsyncComponent, ref, watch } from "vue";
+import { defineAsyncComponent, inject, ref, watch } from "vue";
 
+import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import SpaceConversation from "../../conversations/presentation/SpaceConversation.vue";
+import { usePublishBrowser } from "../../publishing/use-publish-browser";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceRightSidebarHeader from "./SpaceRightSidebarHeader.vue";
 
@@ -12,6 +14,8 @@ const SpacePublishBrowserStage = defineAsyncComponent(
 
 const store = useSpaceStore();
 const session = useConversationSessionStore();
+const browser = usePublishBrowser();
+const rightSidebar = inject(workspaceRightSidebarKey, undefined);
 const browserMounted = ref(false);
 
 function handleOpenNewChat() {
@@ -23,6 +27,19 @@ watch(
   () => store.rightSidebarMode,
   (mode) => {
     if (mode === "browser") browserMounted.value = true;
+  },
+  { immediate: true },
+);
+
+watch(
+  () => store.pendingBrowserUrl,
+  (request) => {
+    if (!request) return;
+    browser.openUrlTab(request.url, request.title);
+    browserMounted.value = true;
+    store.rightSidebarMode = "browser";
+    rightSidebar?.open();
+    store.pendingBrowserUrl = undefined;
   },
   { immediate: true },
 );
@@ -42,7 +59,7 @@ watch(
     <div
       v-if="browserMounted"
       v-show="store.rightSidebarMode === 'browser'"
-      class="dock-pane min-h-0 flex-1 overflow-hidden select-text"
+      class="min-h-0 flex-1 overflow-hidden select-text"
     >
       <SpacePublishBrowserStage
         :active="store.rightSidebarMode === 'browser'"

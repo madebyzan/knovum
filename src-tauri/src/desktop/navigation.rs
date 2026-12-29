@@ -5,6 +5,9 @@
 
 use tauri::{Runtime, Url, Webview};
 
+use crate::foundation::child_webview::{
+    is_allowed_publish_dock_url, is_app_internal_localhost_host,
+};
 use crate::foundation::reader_webview::{
     PUBLISH_DOCK_WEBVIEW_PREFIX, READER_PREVIEW_SCHEME, SOURCE_READER_WEBVIEW_LABEL,
 };
@@ -48,14 +51,15 @@ pub(super) fn allows<R: Runtime>(webview: &Webview<R>, url: &Url) -> bool {
 
 fn allows_reader_webview(url: &Url) -> bool {
     match url.scheme() {
-        "http" | "https" | "about" => true,
+        "http" | "https" => !is_app_internal_localhost_host(url.host_str()),
+        "about" => true,
         READER_PREVIEW_SCHEME => url.host_str() == Some("localhost"),
         _ => false,
     }
 }
 
 fn allows_publish_dock_webview(url: &Url) -> bool {
-    matches!(url.scheme(), "http" | "https" | "about")
+    is_allowed_publish_dock_url(url)
 }
 
 /// What the app itself serves: its app pages (routing lives in the fragment), its assets, and

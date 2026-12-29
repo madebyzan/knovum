@@ -1,136 +1,114 @@
 <script setup lang="ts">
-import {
-  computed,
-  inject,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  reactive,
-  shallowRef,
-  useTemplateRef,
-  watch,
-} from "vue";
+import { useElementSize } from "@vueuse/core";
+import { computed, inject, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { EmbeddedPublishBounds } from "../../../../shared/contracts/generated/spaces/EmbeddedPublishBounds";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
-import { workspaceLayoutMotionKey } from "../../../../shared/contracts/workspace-layout-motion";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
-import { useSpaceStore } from "../../session/space-store";
 import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
 import { usePublishBrowser } from "../use-publish-browser";
+import { getBrowserDevicePreset, type BrowserDevicePresetId } from "./browser-device-presets";
 import SpaceBrowserDeviceBar from "./SpaceBrowserDeviceBar.vue";
 import SpaceBrowserFindBar from "./SpaceBrowserFindBar.vue";
+import SpaceBrowserLoadingState from "./SpaceBrowserLoadingState.vue";
 import SpaceBrowserNewTab from "./SpaceBrowserNewTab.vue";
 import SpaceBrowserToolbar from "./SpaceBrowserToolbar.vue";
-
-type DevicePresetId = "responsive" | "desktop" | "ipad-air" | "iphone-15-pro" | "iphone-se";
-
-const DEVICE_DIMENSIONS: Readonly<Record<Exclude<DevicePresetId, "responsive">, [number, number]>> = {
-  desktop: [1280, 800],
-  "ipad-air": [820, 1180],
-  "iphone-15-pro": [393, 852],
-  "iphone-se": [375, 667],
-};
-const HIDDEN_BOUNDS: EmbeddedPublishBounds = { x: 0, y: 0, width: 1, height: 1 };
+import { useBrowserShortcuts } from "./use-browser-shortcuts";
+import { useNativeBrowserHost } from "./use-native-browser-host";
 
 const props = defineProps<{ active: boolean }>();
 const emit = defineEmits<{ openChat: [] }>();
 
 const { t } = useI18n();
 const browser = usePublishBrowser();
-const spaceStore = useSpaceStore();
 const scopeVisible = inject(overlayScopeVisibleKey, undefined);
 const rightSidebar = inject(workspaceRightSidebarKey, undefined);
-const layoutMotion = inject(workspaceLayoutMotionKey, undefined);
+const sectionRef = useTemplateRef<HTMLElement>("sectionRef");
 const stageRef = useTemplateRef<HTMLDivElement>("stageRef");
 const viewportRef = useTemplateRef<HTMLDivElement>("viewportRef");
+const { width: stageWidth, height: stageHeight } = useElementSize(stageRef);
+const toolbarRef = useTemplateRef<InstanceType<typeof SpaceBrowserToolbar>>("toolbarRef");
 const findBarRef = useTemplateRef<InstanceType<typeof SpaceBrowserFindBar>>("findBarRef");
+const newTabRef = useTemplateRef<InstanceType<typeof SpaceBrowserNewTab>>("newTabRef");
 
 const deviceBarOpen = shallowRef(false);
-const devicePresetId = shallowRef<DevicePresetId>("responsive");
+const devicePresetId = shallowRef<BrowserDevicePresetId>("responsive");
 const deviceRotated = shallowRef(false);
 const findBarOpen = shallowRef(false);
-const measuredViewport = reactive({ width: 0, height: 0 });
 
 const currentTab = computed(() => browser.activeTab());
-const hostVisible = computed(
-  () => scopeVisible?.value !== false && rightSidebar?.openState?.value !== false && !layoutMotion?.value,
+const sidebarOpen = computed(() => rightSidebar?.openState?.value !== false);
+const sidebarSliding = computed(() => Boolean(rightSidebar?.panelSliding?.value));
+const geometryTransitioning = computed(() => Boolean(rightSidebar?.geometryTransitioning?.value));
+const coveredByLeftPreview = computed(
+  () => Boolean(rightSidebar?.expanded?.value) && Boolean(rightSidebar?.sidebarPreviewOpen?.value),
 );
-const shouldShowNativeWebview = computed(
+
+const stageInteractive = computed(
   () =>
     props.active &&
-    Boolean(currentTab.value) &&
-    hostVisible.value &&
-    !spaceStore.publishTargetNodeIds?.length,
+    scopeVisible?.value !== false &&
+    sidebarOpen.value &&
+    !sidebarSliding.value &&
+    !coveredByLeftPreview.value,
 );
+const shouldShowNativeWebview = computed(() => stageInteractive.value && Boolean(currentTab.value));
+
+const activePreset = computed(() => getBrowserDevicePreset(devicePresetId.value));
 const activeDeviceSize = computed<{ width: number; height: number } | null>(() => {
-  if (!deviceBarOpen.value || devicePresetId.value === "responsive") return null;
-  const [w, h] = DEVICE_DIMENSIONS[devicePresetId.value];
-  return deviceRotated.value ? { width: h, height: w } : { width: w, height: h };
+  if (!deviceBarOpen.value || !activePreset.value.width || !activePreset.value.height) return null;
+  return deviceRotated.value
+    ? { width: activePreset.value.height, height: activePreset.value.width }
+    : { width: activePreset.value.width, height: activePreset.value.height };
 });
-const displayedDeviceSize = computed(() => activeDeviceSize.value ?? measuredViewport);
-const viewportFrameStyle = computed(() =>
-  activeDeviceSize.value
-    ? {
-        width: `${activeDeviceSize.value.width}px`,
-        height: `${activeDeviceSize.value.height}px`,
-        maxWidth: "100%",
-        maxHeight: "100%",
-      }
-    : undefined,
+const DEVICE_STAGE_PADDING_PX = 40;
+const MIN_NATIVE_WEBVIEW_ZOOM = 0.5;
+const deviceScaleRatio = computed(() => {
+  if (!activeDeviceSize.value) return null;
+  const availW = Math.max(0, stageWidth.value - DEVICE_STAGE_PADDING_PX);
+  const availH = Math.max(0, stageHeight.value - DEVICE_STAGE_PADDING_PX);
+  if (availW <= 0 || availH <= 0) return 1;
+  return Math.min(1, availW / activeDeviceSize.value.width, availH / activeDeviceSize.value.height);
+});
+const effectiveDeviceZoom = computed(() =>
+  deviceScaleRatio.value === null ? null : Math.max(MIN_NATIVE_WEBVIEW_ZOOM, deviceScaleRatio.value),
 );
 
-let resizeObserver: ResizeObserver | undefined;
-let syncRafId: number | null = null;
-let lastSyncSignature = "";
+const { measuredViewport } = useNativeBrowserHost({
+  browser,
+  stageRef,
+  viewportRef,
+  currentTab,
+  shouldShow: shouldShowNativeWebview,
+  geometryTransitioning,
+  deviceScaleRatio: effectiveDeviceZoom,
+  layoutTriggers: [deviceBarOpen, devicePresetId, deviceRotated, findBarOpen],
+});
 
-function measureBounds(): EmbeddedPublishBounds {
-  const el = viewportRef.value;
-  if (!el) return HIDDEN_BOUNDS;
-  const rect = el.getBoundingClientRect();
-  return {
-    x: Math.round(rect.left),
-    y: Math.round(rect.top),
-    width: Math.max(1, Math.round(rect.width)),
-    height: Math.max(1, Math.round(rect.height)),
-  };
-}
-
-function flushNativeBounds() {
-  const bounds = measureBounds();
-  measuredViewport.width = bounds.width;
-  measuredViewport.height = bounds.height;
-  const visible = shouldShowNativeWebview.value && bounds.width > 10 && bounds.height > 10;
-  const signature = visible
-    ? `${currentTab.value?.id ?? ""}:${bounds.x}:${bounds.y}:${bounds.width}:${bounds.height}:1`
-    : "hidden";
-  if (signature === lastSyncSignature) return;
-  lastSyncSignature = signature;
-  void browser.syncActiveBounds(bounds, visible);
-}
-
-function scheduleSyncNativeBounds() {
-  if (!shouldShowNativeWebview.value) {
-    if (syncRafId !== null) {
-      cancelAnimationFrame(syncRafId);
-      syncRafId = null;
-    }
-    if (lastSyncSignature !== "hidden") {
-      lastSyncSignature = "hidden";
-      void browser.hideAllTabs(HIDDEN_BOUNDS);
-    }
-    return;
+const displayedDeviceSize = computed(() => {
+  if (!activeDeviceSize.value || deviceScaleRatio.value === null || effectiveDeviceZoom.value === null) {
+    return measuredViewport;
   }
-  if (syncRafId !== null) return;
-  syncRafId = requestAnimationFrame(() => {
-    syncRafId = null;
-    flushNativeBounds();
-  });
-}
+  const frameW = Math.round(activeDeviceSize.value.width * deviceScaleRatio.value);
+  const frameH = Math.round(activeDeviceSize.value.height * deviceScaleRatio.value);
+  return {
+    width: Math.round(frameW / effectiveDeviceZoom.value),
+    height: Math.round(frameH / effectiveDeviceZoom.value),
+  };
+});
+const deviceScalePercent = computed(() =>
+  effectiveDeviceZoom.value === null ? null : Math.round(effectiveDeviceZoom.value * 100),
+);
+const viewportFrameStyle = computed(() => {
+  if (!activeDeviceSize.value || deviceScaleRatio.value === null) return undefined;
+  return {
+    width: `${Math.round(activeDeviceSize.value.width * deviceScaleRatio.value)}px`,
+    height: `${Math.round(activeDeviceSize.value.height * deviceScaleRatio.value)}px`,
+  };
+});
 
 async function runBrowserAction(action: () => Promise<void>) {
   try {
@@ -140,22 +118,8 @@ async function runBrowserAction(action: () => Promise<void>) {
   }
 }
 
-async function handleOpenPlatform(platformId: SocialPlatformId) {
-  await runBrowserAction(async () => {
-    await nextTick();
-    lastSyncSignature = "";
-    await browser.openPlatformTab(platformId, t(PUBLISH_PLATFORM_LABEL_KEYS[platformId]), measureBounds());
-    scheduleSyncNativeBounds();
-  });
-}
-
-async function handleSubmitUrl(rawUrl: string) {
-  await runBrowserAction(async () => {
-    await nextTick();
-    lastSyncSignature = "";
-    await browser.navigateActiveToUrl(rawUrl, measureBounds());
-    scheduleSyncNativeBounds();
-  });
+function handleOpenPlatform(platformId: SocialPlatformId) {
+  browser.openPlatformTab(platformId, t(PUBLISH_PLATFORM_LABEL_KEYS[platformId]));
 }
 
 async function handleCopyUrl() {
@@ -171,66 +135,52 @@ async function handleClearData() {
   });
 }
 
+function openFindBar() {
+  findBarOpen.value = true;
+  void nextTick(() => findBarRef.value?.focusInput());
+}
+
 function toggleFindBar() {
-  findBarOpen.value = !findBarOpen.value;
-  if (findBarOpen.value) void nextTick(() => findBarRef.value?.focusInput());
+  if (findBarOpen.value) findBarOpen.value = false;
+  else openFindBar();
 }
 
-function handleKeyDown(event: KeyboardEvent) {
-  if (!shouldShowNativeWebview.value) return;
-  if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "f") {
-    event.preventDefault();
-    findBarOpen.value = true;
-    void nextTick(() => findBarRef.value?.focusInput());
-  }
-}
-
-watch(
-  [() => browser.activeTabId.value, shouldShowNativeWebview],
-  async ([, visible]) => {
-    if (!visible) return scheduleSyncNativeBounds();
-    lastSyncSignature = "";
-    await nextTick();
-    scheduleSyncNativeBounds();
-  },
-  { immediate: true },
-);
-
-watch([deviceBarOpen, devicePresetId, deviceRotated, findBarOpen], async () => {
-  await nextTick();
-  scheduleSyncNativeBounds();
+useBrowserShortcuts({
+  isActive: () => stageInteractive.value,
+  isFocusScoped: (target) =>
+    Boolean(rightSidebar?.expanded?.value) ||
+    Boolean(target instanceof Node && sectionRef.value?.contains(target)),
+  hasTab: () => Boolean(currentTab.value),
+  currentZoom: () => currentTab.value?.zoom ?? 1,
+  focusAddressBar: () =>
+    currentTab.value ? toolbarRef.value?.focusAddressBar() : newTabRef.value?.focusOmnibar(),
+  openFindBar,
+  navigate: (action) => void runBrowserAction(() => browser.navigateActive(action)),
+  setZoom: (zoom) => void runBrowserAction(() => browser.setActiveZoom(zoom)),
 });
+
 watch(devicePresetId, () => (deviceRotated.value = false));
-
-onMounted(() => {
-  resizeObserver = new ResizeObserver(scheduleSyncNativeBounds);
-  if (stageRef.value) resizeObserver.observe(stageRef.value);
-  if (viewportRef.value) resizeObserver.observe(viewportRef.value);
-  globalThis.addEventListener("resize", scheduleSyncNativeBounds);
-  globalThis.addEventListener("keydown", handleKeyDown);
-  scheduleSyncNativeBounds();
-});
-
-onBeforeUnmount(() => {
-  if (syncRafId !== null) cancelAnimationFrame(syncRafId);
-  resizeObserver?.disconnect();
-  globalThis.removeEventListener("resize", scheduleSyncNativeBounds);
-  globalThis.removeEventListener("keydown", handleKeyDown);
-  lastSyncSignature = "hidden";
-  void browser.hideAllTabs(HIDDEN_BOUNDS);
-});
+watch(
+  () => currentTab.value?.id,
+  (nextId, prevId) => {
+    if (!findBarOpen.value || nextId === prevId) return;
+    if (prevId) void browser.clearFindInTab(prevId).catch(() => undefined);
+    findBarOpen.value = false;
+  },
+);
 </script>
 
 <template>
-  <section class="flex h-full min-h-0 flex-col bg-surface-canvas">
+  <section ref="sectionRef" class="flex h-full min-h-0 flex-col bg-surface-canvas">
     <SpaceBrowserToolbar
       v-if="currentTab"
+      ref="toolbarRef"
       :url="currentTab.url"
       :loading="Boolean(currentTab.loading)"
       :zoom="currentTab.zoom ?? 1"
       :device-bar-open="deviceBarOpen"
       @navigate="(action) => void runBrowserAction(() => browser.navigateActive(action))"
-      @submit-url="(raw) => void handleSubmitUrl(raw)"
+      @submit-url="(raw) => browser.navigateActiveToUrl(raw)"
       @toggle-device-bar="deviceBarOpen = !deviceBarOpen"
       @toggle-find-bar="toggleFindBar"
       @open-external="void runBrowserAction(() => browser.openActiveInExternalBrowser())"
@@ -244,11 +194,13 @@ onBeforeUnmount(() => {
       v-model:preset-id="devicePresetId"
       :width="displayedDeviceSize.width"
       :height="displayedDeviceSize.height"
+      :scale-percent="deviceScalePercent"
       @rotate="deviceRotated = !deviceRotated"
       @close="deviceBarOpen = false"
     />
     <SpaceBrowserFindBar
       v-if="currentTab && findBarOpen"
+      :key="currentTab.id"
       ref="findBarRef"
       @find="(q, fwd) => void runBrowserAction(() => browser.findInActive(q, fwd))"
       @close="findBarOpen = false"
@@ -256,23 +208,37 @@ onBeforeUnmount(() => {
     <div
       ref="stageRef"
       class="relative flex min-h-0 flex-1 overflow-hidden"
-      :class="activeDeviceSize ? 'items-center justify-center bg-surface-muted/80 p-4' : 'bg-surface-canvas'"
+      :class="activeDeviceSize ? 'items-center justify-center bg-surface-chrome p-5' : 'bg-surface-canvas'"
     >
       <div
         ref="viewportRef"
-        class="relative min-h-0 overflow-y-auto"
+        class="relative min-h-0"
         :class="
           activeDeviceSize
-            ? 'shrink-0 rounded-lg border border-stroke-default bg-surface-raised shadow-panel'
+            ? [
+                'shrink-0 bg-surface-raised shadow-panel ring-1 ring-stroke-strong',
+                activePreset.roundedFrame ? 'rounded-xl' : 'rounded-lg',
+              ]
             : 'h-full w-full bg-surface-canvas'
         "
         :style="viewportFrameStyle"
       >
         <SpaceBrowserNewTab
           v-if="!currentTab"
-          @navigate="(raw) => void handleSubmitUrl(raw)"
-          @open-platform="(id) => void handleOpenPlatform(id)"
+          ref="newTabRef"
+          :autofocus="stageInteractive"
+          class="h-full overflow-y-auto"
+          @navigate="(raw) => browser.navigateActiveToUrl(raw)"
+          @open-platform="handleOpenPlatform"
           @open-chat="emit('openChat')"
+        />
+        <SpaceBrowserLoadingState
+          v-else-if="!currentTab.committed"
+          :url="currentTab.url"
+          :nav-seq="currentTab.navSeq"
+          :favicon-url="currentTab.faviconUrl"
+          @reload="void runBrowserAction(() => browser.navigateActive('reload'))"
+          @open-external="void runBrowserAction(() => browser.openActiveInExternalBrowser())"
         />
       </div>
     </div>

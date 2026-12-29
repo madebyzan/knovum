@@ -51,6 +51,7 @@ fn reader_webview_allows_http_about_and_local_preview_scheme_only() {
         "http://localhost:8080/",
         "about:blank",
         "knovum-preview://localhost/abc-123",
+        "http://knovum-preview.localhost/abc-123",
     ] {
         assert!(allows_reader_webview(&url(allowed)), "{allowed}");
     }
@@ -58,6 +59,10 @@ fn reader_webview_allows_http_about_and_local_preview_scheme_only() {
         "file:///etc/passwd",
         "tauri://localhost/",
         "asset://localhost/foo.html",
+        "http://tauri.localhost/index.html",
+        "http://tauri.localhost./index.html",
+        "http://asset.localhost/foo.html",
+        "https://ipc.localhost/",
         "javascript:alert(1)",
         "knovum-preview://evil.example/abc",
     ] {
@@ -66,20 +71,30 @@ fn reader_webview_allows_http_about_and_local_preview_scheme_only() {
 }
 
 #[test]
-fn publish_dock_webview_allows_only_http_https_and_about() {
+fn publish_dock_webview_behaves_like_browser_while_protecting_app_internal_schemes() {
     for allowed in [
         "https://creator.xiaohongshu.com/publish/publish",
         "https://x.com/compose/post",
         "http://localhost:3000/",
         "about:blank",
+        "blob:https://www.baidu.com/abc",
+        "data:text/html,<p>ok</p>",
+        "javascript:void(0)",
+        "mailto:hello@example.com",
     ] {
         assert!(allows_publish_dock_webview(&url(allowed)), "{allowed}");
     }
     for refused in [
         "file:///etc/passwd",
         "tauri://localhost/",
-        "javascript:alert(1)",
+        "asset://localhost/foo.png",
+        "ipc://localhost/",
+        "http://tauri.localhost/index.html",
+        "http://asset.localhost/preview.html",
+        "http://knovum-preview.localhost/abc",
         "knovum-preview://localhost/abc",
+        "blob:tauri://localhost/abc",
+        "smb://server/share",
     ] {
         assert!(!allows_publish_dock_webview(&url(refused)), "{refused}");
     }

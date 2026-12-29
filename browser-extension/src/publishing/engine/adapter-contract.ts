@@ -143,6 +143,30 @@ export interface RunAdapterOptions {
   readonly uploadTimeoutMs?: number;
 }
 
+export function resolveCoverImageAsset(job: AdapterJob): AdapterAsset | null {
+  const images = job.assets.filter((a) => a.mimeType.startsWith("image/") && Boolean(a.localPath));
+  if (job.payload.coverAssetId) {
+    const explicit = images.find((a) => a.assetId === job.payload.coverAssetId);
+    if (explicit) return explicit;
+  }
+  return images[0] ?? null;
+}
+
+export function normalizeUniqueTags(rawTags: readonly string[], maxCount: number): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of rawTags) {
+    const clean = raw.replace(/^#+/u, "").trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(clean);
+    if (out.length >= maxCount) break;
+  }
+  return out;
+}
+
 export function fieldOk(field: string, actualSummary?: string, expectedSummary?: string): FieldDiagnostic {
   return {
     field,

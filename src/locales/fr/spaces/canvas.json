@@ -7,7 +7,7 @@
   "nodeActions": {
     "label": "Actions du nœud",
     "goToTarget": "Aller à la cible",
-    "openLink": "Ouvrir le lien"
+    "openLink": "Ouvrir la page"
   },
   "zoom": {
     "out": "Zoom arrière",

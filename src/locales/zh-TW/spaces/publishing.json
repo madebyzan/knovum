@@ -15,7 +15,6 @@
     "quotes": "摘錄引用",
     "assets": "配圖",
     "citations": "來源連結",
-    "linkedEvidence": "關聯證據",
     "relatedNodes": "加入關聯節點"
   },
   "platforms": {
@@ -41,7 +40,7 @@
     "audiencePlaceholder": "目標讀者（選填）",
     "includeCitations": "附帶來源引用",
     "instructionPlaceholder": "補充指示（例如：用鮮明觀點破題）",
-    "generateCurrent": "AI 生成排版",
+    "generateCurrent": "AI 撰稿",
     "generateAll": "批次生成（{count}）",
     "tones": {
       "insightful": "深度洞見",
@@ -61,8 +60,6 @@
     "digestPlaceholder": "一兩句話概括核心觀點",
     "bodyPlaceholder": "在此編輯或讓 AI 生成適配該平台的內容…",
     "citationsHeading": "參考來源",
-    "proseTab": "圖文正文",
-    "cardsTab": "視覺卡片",
     "digest": "摘要",
     "digestAndTags": "摘要與標籤",
     "subredditPlaceholder": "板塊名稱（如 LocalLLaMA）",
@@ -102,31 +99,6 @@
       "caution": "風險"
     }
   },
-  "cards": {
-    "title": "視覺知識卡片",
-    "aspect": "畫幅比例",
-    "addSlide": "新增卡片",
-    "headingPlaceholder": "卡片標題",
-    "bulletsPlaceholder": "每行一條要點",
-    "stagedReady": "已生成 {count} 張高畫質卡片圖，可直接隨發佈上傳",
-    "templates": {
-      "minimalPaper": "極簡紙感",
-      "editorialBold": "醒目刊物",
-      "knowledgeGrid": "知識網格",
-      "darkSlate": "暗夜石板"
-    },
-    "autoBuild": "從正文自動拆分",
-    "emptyHint": "按重點產生小紅書 3:4 知識卡片，匯出高清 PNG",
-    "renderToImages": "匯出為配圖",
-    "untitledSlide": "未命名卡片",
-    "coverLabel": "封面卡",
-    "pointLabel": "重點卡",
-    "defaultFooter": "Knovum 筆記",
-    "duplicateSlide": "複製卡片",
-    "footerPlaceholder": "卡片頁尾署名（選填）",
-    "moveLeft": "向左移動卡片",
-    "moveRight": "向右移動卡片"
-  },
   "thread": {
     "title": "串文分段",
     "autoSplit": "智慧拆段",
@@ -139,8 +111,6 @@
   },
   "preview": {
     "livePreview": "平台效果預覽",
-    "downloadPng": "下載 PNG",
-    "wechatAccount": "Knovum",
     "authorName": "Knovum",
     "authorBio": "知識工作區",
     "today": "今天",
@@ -181,7 +151,8 @@
     "market": "市集",
     "messages": "訊息",
     "me": "我",
-    "coin": "投幣"
+    "coin": "投幣",
+    "downvote": "反對"
   },
   "actions": {
     "exportBundle": "匯出素材包"
@@ -189,17 +160,17 @@
   "delivery": {
     "dispatchAction": "開啟發佈 · {platform}",
     "channels": {
-      "browserExtension": "目前 Chrome（Knovum 瀏覽器擴充功能）",
-      "managedChrome": "專用 Chrome 視窗（免裝擴充功能）"
+      "browserExtension": "Chrome 擴充功能",
+      "managedChrome": "獨立瀏覽器"
     },
-    "channel": "自動填入方式",
+    "channel": "發佈方式",
     "copyFormatted": "複製排版內容",
     "copied": "已複製排版內容",
-    "managedChromeLogin": "前往專用 Chrome 登入該平台",
+    "managedChromeLogin": "登入獨立瀏覽器",
     "scheduleAction": "排程發佈 · {platform}",
     "errors": {
-      "extensionNotConnected": "Knovum 瀏覽器擴充功能尚未連線，請先配對或切換至專用 Chrome 視窗。",
-      "managedChromeMissing": "找不到可用的 Chromium 瀏覽器（Chrome / Edge / Brave），無法使用專用 Chrome 視窗。",
+      "extensionNotConnected": "Knovum 瀏覽器擴充功能未連線。請先配對擴充功能或切換至獨立瀏覽器。",
+      "managedChromeMissing": "未偵測到可用的 Chromium 瀏覽器（Chrome / Edge / Brave），無法啟動獨立瀏覽器。",
       "syncChannelUnavailable": "請連線 Knovum 瀏覽器擴充功能或安裝 Chrome / Edge，以同步創作者後台數據。"
     }
   },
@@ -210,7 +181,7 @@
     "waitingLogin": "等待您在瀏覽器登入",
     "fillingContent": "正在填入排版內容",
     "uploadingAssets": "正在上傳配圖",
-    "readyToPublish": "已填好 — 請點擊發佈",
+    "readyToPublish": "已填入草稿",
     "published": "已發佈",
     "failed": "失敗",
     "cancelled": "已取消",
@@ -233,20 +204,27 @@
   },
   "media": {
     "addMedia": "加入圖片 / 影片",
-    "createCards": "生成知識卡片",
     "youtubeThumbnail": "影片縮圖",
     "coverAndImages": "封面與配圖",
     "noteImages": "筆記配圖",
     "firstTweetMedia": "首則配圖",
     "attachments": "動態配圖",
-    "recommendedRatio": "推薦比例 {ratios}"
+    "recommendedRatio": "推薦比例 {ratios}",
+    "cover": "封面",
+    "videoAndCover": "影片與封面",
+    "videoCover": "影片封面",
+    "videoOnly": "影片",
+    "addVideo": "加入影片",
+    "addCover": "設定封面",
+    "replaceCover": "更換封面",
+    "replaceVideo": "更換影片"
   },
   "browser": {
     "newTab": "新分頁",
     "forward": "前進",
     "reload": "重新整理",
     "urlPlaceholder": "搜尋或輸入網址",
-    "openExternal": "在外部瀏覽器開啟",
+    "openExternal": "外部瀏覽器開啟",
     "quickOpen": "快速開啟",
     "allPlatforms": "全部平台",
     "deviceToolbar": "裝置檢視",
@@ -262,7 +240,9 @@
     "dataCleared": "已清除瀏覽資料",
     "copyUrl": "複製網址",
     "urlCopied": "已複製網址",
-    "rotate": "旋轉方向"
+    "rotate": "旋轉方向",
+    "connecting": "正在連線…",
+    "slowLoadHint": "載入時間較長，可重新整理或改用外部瀏覽器開啟"
   },
   "validation": {
     "title": "平台規範檢查",
@@ -279,13 +259,14 @@
     "tooManyImages": "圖片數量超出上限（{actual}/{max}）",
     "imageTooLarge": "「{name}」超出大小上限（{maxMb}MB）",
     "imageAspectMismatch": "「{name}」建議比例為 {recommended}",
-    "xiaohongshuNeedsImage": "小紅書筆記建議至少加入 1 張配圖或知識卡片",
     "unsupportedTableFormatting": "目前平台不支援 Markdown 表格，建議改為項目清單",
     "videoNeedsFaststart": "「{name}」並非 faststart 封裝（建議使用 ffmpeg -c copy -movflags +faststart）",
     "scheduleNotSupported": "該平台不支援原生排程，將以草稿或立即模式填入",
     "scheduleXThreadUnsupported": "X 僅單則貼文支援排程，串文請清除排程或合併為單則",
     "scheduleTooSoon": "排程時間需至少提前 {minutes} 分鐘",
-    "scheduleTooFar": "排程時間不可超過 {days} 天後"
+    "scheduleTooFar": "排程時間不可超過 {days} 天後",
+    "mediaRequired": "至少加入 1 張圖片或 1 支影片",
+    "videoRequired": "此平台需要加入影片"
   },
   "schedule": {
     "title": "排程發佈",
@@ -365,5 +346,22 @@
       "editorTimeout": "平台編輯器載入逾時，請確認已登入後重試。",
       "loginRequired": "請先登入該平台帳號後再試。"
     }
+  },
+  "fields": {
+    "title": "標題",
+    "body": "內文",
+    "post": "內文",
+    "images": "配圖",
+    "media": "媒體",
+    "video": "影片",
+    "cover": "封面",
+    "digest": "摘要",
+    "tags": "標籤",
+    "schedule": "排程",
+    "upload": "上傳"
+  },
+  "runStatus": {
+    "readyHint": "已填入可編輯內容，請在頁面核對並補充必填項後發布",
+    "partialHint": "部分欄位未自動填入，請在頁面手動補充"
   }
 }

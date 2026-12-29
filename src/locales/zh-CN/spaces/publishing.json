@@ -15,7 +15,6 @@
     "quotes": "摘录引用",
     "assets": "配图",
     "citations": "来源链接",
-    "linkedEvidence": "关联证据",
     "relatedNodes": "添加关联节点"
   },
   "platforms": {
@@ -41,7 +40,7 @@
     "audiencePlaceholder": "目标读者（可选）",
     "includeCitations": "附带来源引用",
     "instructionPlaceholder": "补充指令（如：开头用反常识观点切入）",
-    "generateCurrent": "AI 生成排版",
+    "generateCurrent": "AI 撰稿",
     "generateAll": "批量生成（{count}）",
     "tones": {
       "insightful": "深度洞见",
@@ -61,8 +60,6 @@
     "digestPlaceholder": "一两句话概括核心观点",
     "bodyPlaceholder": "在此编辑或让 AI 生成适配该平台的内容…",
     "citationsHeading": "参考来源",
-    "proseTab": "图文正文",
-    "cardsTab": "视觉卡片",
     "digest": "摘要",
     "digestAndTags": "摘要与标签",
     "subredditPlaceholder": "版块名（如 LocalLLaMA）",
@@ -102,31 +99,6 @@
       "caution": "风险"
     }
   },
-  "cards": {
-    "title": "视觉知识卡片",
-    "aspect": "画幅比例",
-    "addSlide": "新增卡片",
-    "headingPlaceholder": "卡片标题",
-    "bulletsPlaceholder": "每行一条要点",
-    "stagedReady": "已生成 {count} 张高清卡片图，可直接随发布上传",
-    "templates": {
-      "minimalPaper": "极简纸感",
-      "editorialBold": "醒目刊物",
-      "knowledgeGrid": "知识网格",
-      "darkSlate": "暗夜石板"
-    },
-    "autoBuild": "从正文自动拆分",
-    "emptyHint": "按要点生成小红书 3:4 知识卡片，导出高清 PNG",
-    "renderToImages": "导出为配图",
-    "untitledSlide": "未命名卡片",
-    "coverLabel": "封面卡",
-    "pointLabel": "要点卡",
-    "defaultFooter": "Knovum 笔记",
-    "duplicateSlide": "复制卡片",
-    "footerPlaceholder": "卡片页脚署名（可选）",
-    "moveLeft": "向左移动卡片",
-    "moveRight": "向右移动卡片"
-  },
   "thread": {
     "title": "串推分段",
     "autoSplit": "智能拆条",
@@ -139,8 +111,6 @@
   },
   "preview": {
     "livePreview": "平台效果预览",
-    "downloadPng": "下载 PNG",
-    "wechatAccount": "Knovum",
     "authorName": "Knovum",
     "authorBio": "知识工作区",
     "today": "今天",
@@ -181,7 +151,8 @@
     "market": "市集",
     "messages": "消息",
     "me": "我",
-    "coin": "投币"
+    "coin": "投币",
+    "downvote": "反对"
   },
   "actions": {
     "exportBundle": "导出素材包"
@@ -189,17 +160,17 @@
   "delivery": {
     "dispatchAction": "打开发布 · {platform}",
     "channels": {
-      "browserExtension": "当前 Chrome（Knovum 浏览器扩展）",
-      "managedChrome": "专用 Chrome 窗口（免装扩展）"
+      "browserExtension": "Chrome 扩展",
+      "managedChrome": "独立浏览器"
     },
-    "channel": "自动填充方式",
+    "channel": "发布方式",
     "copyFormatted": "复制排版内容",
     "copied": "已复制排版内容",
-    "managedChromeLogin": "去专用 Chrome 登录该平台",
+    "managedChromeLogin": "登录独立浏览器",
     "scheduleAction": "定时发布 · {platform}",
     "errors": {
-      "extensionNotConnected": "Knovum 浏览器扩展未连接，请先配对或切换到专用 Chrome 窗口。",
-      "managedChromeMissing": "未检测到可用的 Chromium 浏览器（Chrome / Edge / Brave），无法使用专用 Chrome 窗口。",
+      "extensionNotConnected": "Knovum 浏览器扩展未连接。请先配对扩展或切换到独立浏览器。",
+      "managedChromeMissing": "未检测到可用的 Chromium 浏览器（Chrome / Edge / Brave），无法启动独立浏览器。",
       "syncChannelUnavailable": "请连接 Knovum 浏览器扩展或安装 Chrome / Edge 以同步创作者后台数据。"
     }
   },
@@ -210,7 +181,7 @@
     "waitingLogin": "等待你在浏览器登录",
     "fillingContent": "正在填入排版内容",
     "uploadingAssets": "正在上传配图",
-    "readyToPublish": "已填好 — 请点击发布",
+    "readyToPublish": "已填入草稿",
     "published": "已发布",
     "failed": "失败",
     "cancelled": "已取消",
@@ -233,20 +204,27 @@
   },
   "media": {
     "addMedia": "添加图片 / 视频",
-    "createCards": "生成知识卡片",
     "youtubeThumbnail": "视频缩略图",
     "coverAndImages": "封面与配图",
     "noteImages": "笔记配图",
     "firstTweetMedia": "首条配图",
     "attachments": "动态配图",
-    "recommendedRatio": "推荐比例 {ratios}"
+    "recommendedRatio": "推荐比例 {ratios}",
+    "cover": "封面",
+    "videoAndCover": "视频与封面",
+    "videoCover": "视频封面",
+    "videoOnly": "视频",
+    "addVideo": "添加视频",
+    "addCover": "设置封面",
+    "replaceCover": "更换封面",
+    "replaceVideo": "更换视频"
   },
   "browser": {
     "newTab": "新标签页",
     "forward": "前进",
     "reload": "刷新",
     "urlPlaceholder": "搜索或输入网址",
-    "openExternal": "在外部浏览器打开",
+    "openExternal": "外部浏览器打开",
     "quickOpen": "快速打开",
     "allPlatforms": "全部平台",
     "deviceToolbar": "设备视图",
@@ -262,7 +240,9 @@
     "dataCleared": "已清除浏览数据",
     "copyUrl": "复制网址",
     "urlCopied": "已复制网址",
-    "rotate": "旋转方向"
+    "rotate": "旋转方向",
+    "connecting": "正在连接…",
+    "slowLoadHint": "加载时间较长，可刷新重试或改用外部浏览器打开"
   },
   "validation": {
     "title": "平台规范校验",
@@ -279,13 +259,14 @@
     "tooManyImages": "图片数量超出上限（{actual}/{max}）",
     "imageTooLarge": "「{name}」超出体积上限（{maxMb}MB）",
     "imageAspectMismatch": "「{name}」比例建议为 {recommended}",
-    "xiaohongshuNeedsImage": "小红书笔记建议至少添加 1 张配图或知识卡片",
     "unsupportedTableFormatting": "当前平台不支持 Markdown 表格，建议改写为要点列表",
     "videoNeedsFaststart": "「{name}」不是 faststart 封装（建议 ffmpeg -c copy -movflags +faststart）",
     "scheduleNotSupported": "该平台不支持原生定时，将按草稿或立即模式填充",
     "scheduleXThreadUnsupported": "X 仅单条推文支持定时，串推请清除定时或合并为单条",
     "scheduleTooSoon": "定时时间需至少提前 {minutes} 分钟",
-    "scheduleTooFar": "定时时间不能超过 {days} 天后"
+    "scheduleTooFar": "定时时间不能超过 {days} 天后",
+    "mediaRequired": "至少添加 1 张图片或 1 个视频",
+    "videoRequired": "该平台需要添加视频"
   },
   "schedule": {
     "title": "定时发布",
@@ -365,5 +346,22 @@
       "editorTimeout": "平台编辑器加载超时，请确认已登录后重试。",
       "loginRequired": "请先登录该平台账号后再试。"
     }
+  },
+  "fields": {
+    "title": "标题",
+    "body": "正文",
+    "post": "正文",
+    "images": "配图",
+    "media": "媒体",
+    "video": "视频",
+    "cover": "封面",
+    "digest": "摘要",
+    "tags": "标签",
+    "schedule": "定时",
+    "upload": "上传"
+  },
+  "runStatus": {
+    "readyHint": "已填入可编辑内容，请在页面核对并补充必填项后发布",
+    "partialHint": "部分字段未自动填入，请在页面手动补充"
   }
 }

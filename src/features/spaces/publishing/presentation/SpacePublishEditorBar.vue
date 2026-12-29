@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 
 import type { SocialPostLength } from "../../../../shared/contracts/generated/ai/SocialPostLength";
 import type { SocialPostTone } from "../../../../shared/contracts/generated/ai/SocialPostTone";
+import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import type { PublishConstraintIssue } from "../destinations/validation";
@@ -27,6 +28,7 @@ const audience = defineModel<string>("audience", { required: true });
 const targetLanguage = defineModel<string>("targetLanguage", { required: true });
 const includeCitations = defineModel<boolean>("includeCitations", { required: true });
 const customInstruction = defineModel<string>("customInstruction", { required: true });
+const aiTarget = defineModel<TaskTarget | undefined>("aiTarget");
 
 const emit = defineEmits<{
   reorderSource: [fromIndex: number, toIndex: number];
@@ -58,18 +60,26 @@ function triggerAiFix() {
 </script>
 
 <template>
-  <div class="mx-auto mb-5 flex w-full max-w-2xl items-center justify-between gap-2">
+  <div
+    class="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-stroke-divider bg-surface-canvas px-6 select-none"
+  >
     <div class="flex min-w-0 items-center gap-1.5">
-      <UiPopover v-model:open="sourcesOpen" align="start" class="w-80 p-3">
+      <UiPopover
+        v-model:open="sourcesOpen"
+        align="start"
+        class="max-h-[min(70vh,28rem)] w-80 overflow-y-auto p-3"
+      >
         <template #trigger>
           <button
             type="button"
-            class="inline-flex h-7 items-center gap-1.5 rounded-md bg-surface-muted/70 px-2.5 text-caption-sm font-medium text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
+            class="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-caption-sm font-medium whitespace-nowrap text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
             :class="sourcesOpen ? 'bg-surface-control text-fg-primary' : ''"
           >
-            <Layers class="size-3.5 text-fg-tertiary" :stroke-width="1.6" />
+            <Layers class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
             <span>{{ t("spaces.publishing.sources.title") }}</span>
-            <span class="text-fg-tertiary tabular-nums">{{ sources.length }}</span>
+            <span class="rounded bg-surface-muted px-1 py-px text-caption-sm text-fg-tertiary tabular-nums">
+              {{ sources.length }}
+            </span>
           </button>
         </template>
         <SpacePublishSources
@@ -81,55 +91,58 @@ function triggerAiFix() {
         />
       </UiPopover>
 
-      <UiPopover v-if="issues.length > 0" v-model:open="issuesOpen" align="start" class="w-80 p-3">
-        <template #trigger>
-          <button
-            type="button"
-            class="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-caption-sm transition-colors duration-120 hover:bg-surface-control-hover"
-            :class="errorCount > 0 ? 'text-fg-danger' : 'text-fg-warning'"
-          >
-            <AlertCircle v-if="errorCount > 0" class="size-3.5 shrink-0" :stroke-width="1.7" />
-            <AlertTriangle v-else class="size-3.5 shrink-0" :stroke-width="1.7" />
-            <span v-if="issues.length === 1 && primaryIssue" class="max-w-44 truncate">
-              {{ formatIssue(primaryIssue) }}
-            </span>
-            <span v-else class="tabular-nums">
-              {{ t("spaces.publishing.validation.issueCount", { count: issues.length }) }}
-            </span>
-          </button>
-        </template>
-
-        <div class="space-y-2.5">
-          <p class="text-caption font-medium text-fg-primary">
-            {{ t("spaces.publishing.validation.title") }}
-          </p>
-          <ul class="space-y-1.5">
-            <li
-              v-for="issue in issues"
-              :key="issue.id"
-              class="flex items-start gap-2 text-caption"
-              :class="issue.severity === 'error' ? 'text-fg-danger' : 'text-fg-warning'"
+      <template v-if="issues.length > 0">
+        <span aria-hidden="true" class="h-3.5 w-px shrink-0 bg-stroke-divider" />
+        <UiPopover v-model:open="issuesOpen" align="start" class="w-80 p-3">
+          <template #trigger>
+            <button
+              type="button"
+              class="inline-flex h-7 min-w-0 items-center gap-1.5 rounded-md px-2 text-caption-sm whitespace-nowrap transition-colors duration-120 hover:bg-surface-control-hover"
+              :class="errorCount > 0 ? 'text-fg-danger' : 'text-fg-warning'"
             >
-              <AlertCircle
-                v-if="issue.severity === 'error'"
-                class="mt-0.5 size-3.5 shrink-0"
-                :stroke-width="1.7"
-              />
-              <AlertTriangle v-else class="mt-0.5 size-3.5 shrink-0" :stroke-width="1.7" />
-              <span class="leading-snug">{{ formatIssue(issue) }}</span>
-            </li>
-          </ul>
-          <button
-            type="button"
-            :disabled="generating"
-            class="inline-flex h-7 w-full items-center justify-center gap-1.5 rounded-md bg-surface-control text-caption font-medium text-fg-primary transition-colors duration-120 hover:bg-surface-control-hover disabled:opacity-40"
-            @click="triggerAiFix"
-          >
-            <UiKnovumAiIcon class="size-3.5 text-fg-accent" />
-            <span>{{ t("spaces.publishing.validation.fixWithAi") }}</span>
-          </button>
-        </div>
-      </UiPopover>
+              <AlertCircle v-if="errorCount > 0" class="size-3.5 shrink-0" :stroke-width="1.7" />
+              <AlertTriangle v-else class="size-3.5 shrink-0" :stroke-width="1.7" />
+              <span v-if="issues.length === 1 && primaryIssue" class="truncate">
+                {{ formatIssue(primaryIssue) }}
+              </span>
+              <span v-else class="shrink-0 tabular-nums">
+                {{ t("spaces.publishing.validation.issueCount", { count: issues.length }) }}
+              </span>
+            </button>
+          </template>
+
+          <div class="space-y-2.5">
+            <p class="text-caption font-medium text-fg-primary">
+              {{ t("spaces.publishing.validation.title") }}
+            </p>
+            <ul class="space-y-1.5">
+              <li
+                v-for="issue in issues"
+                :key="issue.id"
+                class="flex items-start gap-2 text-caption"
+                :class="issue.severity === 'error' ? 'text-fg-danger' : 'text-fg-warning'"
+              >
+                <AlertCircle
+                  v-if="issue.severity === 'error'"
+                  class="mt-0.5 size-3.5 shrink-0"
+                  :stroke-width="1.7"
+                />
+                <AlertTriangle v-else class="mt-0.5 size-3.5 shrink-0" :stroke-width="1.7" />
+                <span class="leading-snug">{{ formatIssue(issue) }}</span>
+              </li>
+            </ul>
+            <button
+              type="button"
+              :disabled="generating"
+              class="inline-flex h-7 w-full items-center justify-center gap-1.5 rounded-md bg-surface-control text-caption font-medium text-fg-primary transition-colors duration-120 hover:bg-surface-control-hover disabled:opacity-40"
+              @click="triggerAiFix"
+            >
+              <UiKnovumAiIcon class="size-3.5 text-fg-accent" />
+              <span>{{ t("spaces.publishing.validation.fixWithAi") }}</span>
+            </button>
+          </div>
+        </UiPopover>
+      </template>
     </div>
 
     <SpacePublishGenerationBar
@@ -139,6 +152,7 @@ function triggerAiFix() {
       v-model:target-language="targetLanguage"
       v-model:include-citations="includeCitations"
       v-model:custom-instruction="customInstruction"
+      v-model:ai-target="aiTarget"
       :generating="generating"
       :selected-count="selectedCount"
       :last-error="lastError"

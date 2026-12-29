@@ -16,18 +16,24 @@ const surfaceClass = computed(() =>
   props.variant === "dark" ? "bg-surface-stage text-fg-on-image" : "bg-surface-document text-fg-primary",
 );
 
-const homeBarClass = computed(() => (props.variant === "dark" ? "bg-fg-on-image/70" : "bg-fg-primary/75"));
+const islandClass = computed(() => (props.variant === "dark" ? "bg-black ring-1 ring-white/15" : "bg-black"));
+const homeBarClass = computed(() => (props.variant === "dark" ? "bg-fg-on-image/70" : "bg-fg-primary/70"));
 </script>
 
 <template>
   <div
-    class="mx-auto flex h-[644px] max-w-full flex-col overflow-hidden rounded-[42px] border-[5px] border-stroke-contrast-subtle shadow-dialog ring-1 ring-stroke-default"
+    class="mx-auto flex h-[648px] max-w-full flex-col overflow-hidden rounded-[44px] border-[4px] border-fg-primary/14 shadow-dialog ring-1 ring-stroke-divider"
     :class="[widthClass, surfaceClass]"
   >
     <div
-      class="flex h-10 shrink-0 items-center justify-between px-7 pt-2 text-[12px] font-semibold tracking-tight select-none"
+      class="relative flex h-11 shrink-0 items-center justify-between px-7 pt-1.5 text-[12px] font-semibold tracking-tight select-none"
     >
       <span class="tabular-nums">9:41</span>
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute top-2.5 left-1/2 h-[22px] w-[88px] -translate-x-1/2 rounded-full"
+        :class="islandClass"
+      />
       <div class="flex items-center gap-1.5 opacity-90" aria-hidden="true">
         <svg class="h-2.5 w-3.5" viewBox="0 0 16 12" fill="currentColor">
           <rect x="0.5" y="7.5" width="2.4" height="4" rx="0.6" />

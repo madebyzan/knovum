@@ -2,27 +2,19 @@ import type { PublishThreadSegment } from "../../../../shared/contracts/generate
 import { getPlatformSpec } from "../destinations/catalog";
 import { measurePlatformTextLength, type PlatformDestinationSpec } from "../destinations/destination-spec";
 
-export interface ParsedCardSlideDraft {
-  id: string;
-  heading: string;
-  bullets: string[];
-  footer: string;
-}
-
 export interface ParsedGeneratedSocialPost {
   title: string;
   subtitle: string;
   digest: string;
   bodyMarkdown: string;
   threadTexts: string[];
-  cardSlides: ParsedCardSlideDraft[];
   tags: string[];
 }
 
-function splitOversizedText(text: string, budget: number, spec: PlatformDestinationSpec): string[] {
+function splitLongTokenByChars(token: string, budget: number, spec: PlatformDestinationSpec): string[] {
   const pieces: string[] = [];
   let slice = "";
-  for (const ch of text) {
+  for (const ch of token) {
     const next = slice + ch;
     if (measurePlatformTextLength(next, spec) > budget && slice) {
       pieces.push(slice.trim());
@@ -32,6 +24,32 @@ function splitOversizedText(text: string, budget: number, spec: PlatformDestinat
     }
   }
   if (slice.trim()) pieces.push(slice.trim());
+  return pieces;
+}
+
+function splitOversizedText(text: string, budget: number, spec: PlatformDestinationSpec): string[] {
+  if (measurePlatformTextLength(text, spec) <= budget) return [text.trim()].filter(Boolean);
+  const words = text.trim().split(/\s+/u).filter(Boolean);
+  if (words.length <= 1) return splitLongTokenByChars(text, budget, spec);
+
+  const pieces: string[] = [];
+  let current = "";
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (measurePlatformTextLength(candidate, spec) <= budget) {
+      current = candidate;
+      continue;
+    }
+    if (current) pieces.push(current);
+    if (measurePlatformTextLength(word, spec) <= budget) {
+      current = word;
+    } else {
+      const broken = splitLongTokenByChars(word, budget, spec);
+      current = broken.pop() ?? "";
+      pieces.push(...broken);
+    }
+  }
+  if (current) pieces.push(current);
   return pieces;
 }
 
@@ -76,25 +94,48 @@ function packUnitsIntoChunks(
   return chunks;
 }
 
+function packParagraphsWithBudget(
+  paragraphs: readonly string[],
+  budget: number,
+  spec: PlatformDestinationSpec,
+): string[] {
+  return packUnitsIntoChunks(expandParagraphsToSentences(paragraphs, budget, spec), budget, spec);
+}
+
+function packWithNumberingReserve(
+  paragraphs: readonly string[],
+  maxChars: number,
+  includeNumbering: boolean,
+  spec: PlatformDestinationSpec,
+): string[] {
+  let reserve = includeNumbering ? 6 : 0;
+  let chunks = packParagraphsWithBudget(paragraphs, Math.max(80, maxChars - reserve), spec);
+  if (!includeNumbering || chunks.length <= 1) return chunks;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const needed = String(chunks.length).length * 2 + 4;
+    if (needed <= reserve) break;
+    reserve = needed;
+    chunks = packParagraphsWithBudget(paragraphs, Math.max(80, maxChars - reserve), spec);
+  }
+  return chunks;
+}
+
 export function splitIntoThreadSegments(
   rawText: string,
   options?: { maxWeightedChars?: number; includeNumbering?: boolean },
 ): PublishThreadSegment[] {
   const spec = getPlatformSpec("x");
   const includeNumbering = options?.includeNumbering ?? true;
-  const budget = Math.max(80, (options?.maxWeightedChars ?? spec.maxBodyChars) - (includeNumbering ? 6 : 0));
+  const maxChars = options?.maxWeightedChars ?? spec.maxBodyChars;
 
   const paragraphs = rawText
     .replace(/\r\n/gu, "\n")
     .split(/\n{2,}/u)
     .map((p) => p.trim())
     .filter(Boolean);
-  if (paragraphs.length === 0) {
-    return [{ id: "seg-1", text: "", assetIds: [] }];
-  }
+  if (paragraphs.length === 0) return [{ id: "seg-1", text: "", assetIds: [] }];
 
-  const units = expandParagraphsToSentences(paragraphs, budget, spec);
-  const chunks = packUnitsIntoChunks(units, budget, spec);
+  const chunks = packWithNumberingReserve(paragraphs, maxChars, includeNumbering, spec);
   const total = chunks.length;
   return chunks.map((chunk, idx) => ({
     id: `seg-${idx + 1}`,
@@ -103,46 +144,33 @@ export function splitIntoThreadSegments(
   }));
 }
 
-type SectionKey = "TITLE" | "SUBTITLE" | "DIGEST" | "BODY" | "THREAD" | "CARDS" | "TAGS";
+type SectionKey = "TITLE" | "SUBTITLE" | "DIGEST" | "BODY" | "THREAD" | "TAGS";
 
-function parseCardsSection(raw: string): ParsedCardSlideDraft[] {
-  if (!raw) return [];
-  return raw
-    .split(/^---CARD---$/gmu)
-    .map((block, idx) => {
-      const lines = block
-        .split("\n")
-        .map((line) => line.replace(/^[-*•]\s*/u, "").trim())
-        .filter(Boolean);
-      return {
-        id: `card-${idx + 1}`,
-        heading: lines[0] ?? `Slide ${idx + 1}`,
-        bullets: lines.slice(1, 6),
-        footer: "",
-      };
-    })
-    .filter((slide) => slide.heading.length > 0);
+const SECTION_HEADER_RE = /^===(TITLE|SUBTITLE|DIGEST|BODY|THREAD|TAGS)===[ \t]*$/gmu;
+const HAS_SECTION_HEADER_RE = /^===(TITLE|SUBTITLE|DIGEST|BODY|THREAD|TAGS)===[ \t]*$/mu;
+
+export function hasStructuredSectionHeader(rawOutput: string): boolean {
+  return HAS_SECTION_HEADER_RE.test(rawOutput.replaceAll("\r\n", "\n"));
 }
 
 export function parseStructuredSocialPost(rawOutput: string): ParsedGeneratedSocialPost {
+  const normalized = rawOutput.replaceAll("\r\n", "\n");
   const sections: Record<SectionKey, string> = {
     TITLE: "",
     SUBTITLE: "",
     DIGEST: "",
     BODY: "",
     THREAD: "",
-    CARDS: "",
     TAGS: "",
   };
-  const matches = [...rawOutput.matchAll(/^===(TITLE|SUBTITLE|DIGEST|BODY|THREAD|CARDS|TAGS)===$/gmu)];
+  const matches = [...normalized.matchAll(SECTION_HEADER_RE)];
   if (matches.length === 0) {
     return {
       title: "",
       subtitle: "",
       digest: "",
-      bodyMarkdown: rawOutput.trim(),
+      bodyMarkdown: normalized.trim(),
       threadTexts: [],
-      cardSlides: [],
       tags: [],
     };
   }
@@ -150,8 +178,8 @@ export function parseStructuredSocialPost(rawOutput: string): ParsedGeneratedSoc
     const current = matches[i]!;
     const key = current[1] as SectionKey;
     const start = (current.index ?? 0) + current[0].length;
-    const end = i + 1 < matches.length ? (matches[i + 1]!.index ?? rawOutput.length) : rawOutput.length;
-    sections[key] = rawOutput.slice(start, end).trim();
+    const end = i + 1 < matches.length ? (matches[i + 1]!.index ?? normalized.length) : normalized.length;
+    sections[key] = normalized.slice(start, end).trim();
   }
   return {
     title: sections.TITLE,
@@ -159,16 +187,15 @@ export function parseStructuredSocialPost(rawOutput: string): ParsedGeneratedSoc
     digest: sections.DIGEST,
     bodyMarkdown: sections.BODY,
     threadTexts: sections.THREAD
-      ? sections.THREAD.split(/^---TWEET---$/gmu)
+      ? sections.THREAD.split(/^---TWEET---[ \t]*$/gmu)
           .map((s) => s.trim())
           .filter(Boolean)
       : [],
-    cardSlides: parseCardsSection(sections.CARDS),
     tags: sections.TAGS
       ? sections.TAGS.split(/[,，\n]/u)
           .map((t) => t.replace(/^#+/u, "").trim())
           .filter(Boolean)
-          .slice(0, 15)
+          .slice(0, 30)
       : [],
   };
 }

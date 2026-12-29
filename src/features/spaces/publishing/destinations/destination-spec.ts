@@ -1,8 +1,53 @@
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 
 export type PlatformRegion = "china" | "international";
-type PlatformArchetype = "long_article" | "visual_cards" | "short_thread";
+type PlatformArchetype = "long_article" | "image_feed" | "short_thread";
 type PlatformRichFormat = "inline_html" | "markdown" | "plain_text";
+export type PlatformMediaMode =
+  | "images_only"
+  | "video_required"
+  | "video_with_cover_or_images"
+  | "video_or_images";
+
+export interface PlatformContentCapabilities {
+  /** Native LaTeX (`$...$`/`$$...$$`) vs human-readable Unicode conversion. */
+  readonly math: "latex" | "unicode";
+  /** Native Mermaid/diagram fences vs rasterizing diagrams into 2x PNG images. */
+  readonly diagrams: "native" | "rasterize";
+  /** Callout (`> [!NOTE]`) handling: styled HTML card, clean blockquote, or plain paragraph. */
+  readonly callouts: "styled" | "blockquote" | "plain";
+  /** Whether fenced code blocks are retained or stripped on non-technical platforms. */
+  readonly codeBlocks: "keep" | "strip";
+  /** Whether Markdown horizontal rules (`---`) are retained or stripped. */
+  readonly horizontalRules: "keep" | "strip";
+  /** External link presentation: inline links, WeChat numbered footnotes, or stripped raw URLs. */
+  readonly externalLinks: "inline" | "footnotes" | "strip_url";
+  /** Bullet prefix when rendering Markdown list items as plain text. */
+  readonly listBullet: string;
+}
+
+function defaultCapabilitiesFor(richFormat: PlatformRichFormat): PlatformContentCapabilities {
+  if (richFormat === "plain_text") {
+    return {
+      math: "unicode",
+      diagrams: "rasterize",
+      callouts: "plain",
+      codeBlocks: "strip",
+      horizontalRules: "strip",
+      externalLinks: "inline",
+      listBullet: "• ",
+    };
+  }
+  return {
+    math: "latex",
+    diagrams: "rasterize",
+    callouts: "blockquote",
+    codeBlocks: "keep",
+    horizontalRules: "keep",
+    externalLinks: "inline",
+    listBullet: "• ",
+  };
+}
 
 export const PUBLISH_MB = 1024 * 1024;
 
@@ -20,9 +65,10 @@ export interface PlatformDestinationSpec {
   readonly supportsTitle: boolean;
   readonly supportsDigest: boolean;
   readonly supportsThread: boolean;
-  readonly supportsCards: boolean;
   readonly supportsSubreddit: boolean;
-  readonly supportsVideo: boolean;
+  readonly mediaMode: PlatformMediaMode;
+  readonly requiresMedia: boolean;
+  readonly maxVideoCovers: number;
   readonly scheduleConstraint: PlatformScheduleConstraint | null;
   readonly maxTitleChars: number;
   readonly maxDigestChars: number;
@@ -32,6 +78,7 @@ export interface PlatformDestinationSpec {
   readonly maxImageBytes: number;
   readonly maxVideoBytes: number;
   readonly recommendedRatios: readonly string[];
+  readonly capabilities: PlatformContentCapabilities;
   readonly weightedCjk: boolean;
   readonly urlWeight: number | null;
   readonly composeUrl: string;
@@ -49,9 +96,10 @@ interface DestinationSpecInput {
   supportsTitle?: boolean;
   supportsDigest?: boolean;
   supportsThread?: boolean;
-  supportsCards?: boolean;
   supportsSubreddit?: boolean;
-  supportsVideo?: boolean;
+  mediaMode?: PlatformMediaMode;
+  requiresMedia?: boolean;
+  maxVideoCovers?: number;
   scheduleConstraint?: PlatformScheduleConstraint | null;
   maxTitleChars?: number;
   maxDigestChars?: number;
@@ -61,6 +109,7 @@ interface DestinationSpecInput {
   maxImageBytes: number;
   maxVideoBytes?: number;
   recommendedRatios: readonly string[];
+  capabilities?: Partial<PlatformContentCapabilities>;
   weightedCjk?: boolean;
   urlWeight?: number | null;
   composeUrl: string;
@@ -69,32 +118,43 @@ interface DestinationSpecInput {
 }
 
 export function defineDestinationSpec(input: DestinationSpecInput): PlatformDestinationSpec {
+  const { capabilities, ...rest } = input;
   return {
     supportsTitle: false,
     supportsDigest: false,
     supportsThread: false,
-    supportsCards: false,
     supportsSubreddit: false,
-    supportsVideo: false,
+    mediaMode: "images_only",
+    requiresMedia: false,
+    maxVideoCovers: 0,
     scheduleConstraint: null,
     maxTitleChars: 0,
     maxDigestChars: 0,
     maxVideoBytes: 0,
+    capabilities: { ...defaultCapabilitiesFor(input.richFormat), ...capabilities },
     weightedCjk: false,
     urlWeight: null,
-    ...input,
+    ...rest,
   };
 }
 
-const URL_RE = /https?:\/\/\S+/gu;
+export const BARE_URL_RE = /https?:\/\/[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+/giu;
 const CJK_RE = /[\u2E80-\u9FFF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF]/u;
+
+/** Code-point-safe truncation that never splits UTF-16 surrogate pairs (e.g. emojis). */
+export function truncateCodePoints(text: string, maxCodePoints: number): string {
+  if (maxCodePoints <= 0) return "";
+  const chars = [...text];
+  return chars.length <= maxCodePoints ? text : chars.slice(0, maxCodePoints).join("");
+}
 
 export function measurePlatformTextLength(text: string, spec: PlatformDestinationSpec): number {
   let working = text;
   let total = 0;
   if (spec.urlWeight !== null) {
-    working = text.replace(URL_RE, () => {
-      total += spec.urlWeight ?? 23;
+    const weight = spec.urlWeight;
+    working = text.replace(BARE_URL_RE, () => {
+      total += weight;
       return "";
     });
   }

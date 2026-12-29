@@ -5,10 +5,12 @@ import {
   fieldMismatch,
   fieldMissing,
   fieldOk,
+  normalizeUniqueTags,
   type PlatformAdapter,
+  resolveCoverImageAsset,
 } from "../../engine/adapter-contract";
 import { byText } from "../../engine/dom-expr";
-import { fillControlledField, fillProseText } from "../../engine/editor-strategies";
+import { fillControlledField, fillProseText, sliceCodePoints } from "../../engine/editor-strategies";
 import { pad2, toBeijingTime } from "../../engine/schedule-time";
 
 // WeChat Channels mounts its entire creator form inside a `wujie-app` Shadow DOM.
@@ -103,16 +105,13 @@ export const wechatChannelsAdapter: PlatformAdapter = {
       await fillProseText(ctx, {
         field: "body",
         elemExpr: EDITOR,
-        text: payload.plainText.slice(0, 1_000),
+        text: sliceCodePoints(payload.plainText, 1_000),
       }),
     );
 
     if (payload.tags.length > 0) {
       await ctx.driver.pressKey(ctx.tabId, "Enter");
-      const tags = payload.tags
-        .slice(0, 8)
-        .map((raw) => raw.replace(/^#+/u, "").trim())
-        .filter(Boolean);
+      const tags = normalizeUniqueTags(payload.tags, 8);
       await runSequential(tags, async (tag) => {
         await ctx.driver.insertText(ctx.tabId, `#${tag} `);
         await sleep(350);
@@ -131,8 +130,9 @@ export const wechatChannelsAdapter: PlatformAdapter = {
   },
   uploadDoneExpr: `!(${ROOT}?.textContent || '').includes('取消上传')`,
   async afterUpload(ctx) {
-    const covers = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/"));
-    const vert = covers.find((a) => (a.height ?? 0) > (a.width ?? 0)) ?? covers[0];
+    const covers = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/") && Boolean(a.localPath));
+    const primary = resolveCoverImageAsset(ctx.job);
+    const vert = covers.find((a) => (a.height ?? 0) > (a.width ?? 0)) ?? primary;
     const horiz = covers.find((a) => (a.width ?? 0) > (a.height ?? 0));
     const results: FieldDiagnostic[] = [];
 

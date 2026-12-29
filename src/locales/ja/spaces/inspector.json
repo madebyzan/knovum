@@ -34,8 +34,6 @@
   "content": "コンテンツ",
   "reader": {
     "read": "閲覧",
-    "readerMode": "リーダー",
-    "liveWeb": "Web ビュー",
     "decreaseFontSize": "文字を小さく",
     "increaseFontSize": "文字を大きく",
     "searchPlaceholder": "ドキュメント内を検索…",

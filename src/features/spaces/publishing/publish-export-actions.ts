@@ -33,10 +33,14 @@ export async function openPublishComposePage(
   payload: PublishDispatchPayload,
 ): Promise<void> {
   const spec = getPlatformSpec(draft.platformId);
+  const intentText =
+    spec.supportsThread && payload.threadItems[0]?.text.trim()
+      ? payload.threadItems[0].text
+      : payload.plainText;
   const url = spec.buildWebIntentUrl
     ? spec.buildWebIntentUrl({
         title: payload.title,
-        plainText: payload.plainText,
+        plainText: intentText,
         ...(payload.subreddit ? { subreddit: payload.subreddit } : {}),
       })
     : spec.composeUrl;

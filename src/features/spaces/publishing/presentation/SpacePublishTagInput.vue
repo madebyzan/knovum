@@ -22,6 +22,9 @@ const tagInput = ref("");
 const usesHashPrefix = computed(
   () =>
     props.platformId === "xiaohongshu" ||
+    props.platformId === "instagram" ||
+    props.platformId === "douyin" ||
+    props.platformId === "wechat_channels" ||
     props.platformId === "x" ||
     props.platformId === "linkedin" ||
     props.platformId === "youtube" ||
@@ -38,6 +41,7 @@ function commitTag() {
 }
 
 function handleTagKeydown(event: KeyboardEvent) {
+  if (event.isComposing) return;
   if (event.key === "Enter" || event.key === ",") {
     event.preventDefault();
     commitTag();
@@ -51,9 +55,7 @@ function handleTagKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div
-    class="flex flex-wrap items-center gap-1.5 border-t border-stroke-divider pt-3 transition-colors duration-150 focus-within:border-stroke-focus/50"
-  >
+  <div class="flex min-h-7 flex-wrap items-center gap-1.5 py-0.5">
     <Hash v-if="usesHashPrefix" class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
     <Tag v-else class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
 

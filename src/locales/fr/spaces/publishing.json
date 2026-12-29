@@ -15,7 +15,6 @@
     "quotes": "Citations",
     "assets": "Images",
     "citations": "Références",
-    "linkedEvidence": "Preuves liées",
     "relatedNodes": "Ajouter des nœuds liés"
   },
   "platforms": {
@@ -41,7 +40,7 @@
     "audiencePlaceholder": "Public cible (facultatif)",
     "includeCitations": "Inclure les sources",
     "instructionPlaceholder": "Consigne supplémentaire (ex. commencer par une accroche contre-intuitive)",
-    "generateCurrent": "Rédiger avec l'IA",
+    "generateCurrent": "Rédaction IA",
     "generateAll": "Tout rédiger ({count})",
     "tones": {
       "insightful": "Pertinent",
@@ -61,8 +60,6 @@
     "digestPlaceholder": "Bref résumé en 1 à 2 phrases",
     "bodyPlaceholder": "Rédigez ou générez votre contenu prêt à publier…",
     "citationsHeading": "Références",
-    "proseTab": "Publication",
-    "cardsTab": "Cartes visuelles",
     "digest": "Résumé",
     "digestAndTags": "Résumé et tags",
     "subredditPlaceholder": "Subreddit (ex. LocalLLaMA)",
@@ -102,31 +99,6 @@
       "caution": "Prudence"
     }
   },
-  "cards": {
-    "title": "Cartes de connaissances visuelles",
-    "aspect": "Format",
-    "addSlide": "Ajouter une carte",
-    "headingPlaceholder": "Titre de la carte",
-    "bulletsPlaceholder": "Un point clé par ligne",
-    "stagedReady": "{count} carte(s) PNG générée(s) et prête(s) à être téléversée(s)",
-    "templates": {
-      "minimalPaper": "Papier minimal",
-      "editorialBold": "Éditorial fort",
-      "knowledgeGrid": "Grille savoir",
-      "darkSlate": "Ardoise sombre"
-    },
-    "autoBuild": "Générer depuis le corps",
-    "emptyHint": "Créez des cartes 3:4 nettes et exportez-les en PNG",
-    "renderToImages": "Exporter en PNG",
-    "untitledSlide": "Carte sans titre",
-    "coverLabel": "Couverture",
-    "pointLabel": "Point clé",
-    "defaultFooter": "Note Knovum",
-    "duplicateSlide": "Dupliquer la carte",
-    "footerPlaceholder": "Signature de pied de carte (facultatif)",
-    "moveLeft": "Déplacer la carte à gauche",
-    "moveRight": "Déplacer la carte à droite"
-  },
   "thread": {
     "title": "Publications du fil",
     "autoSplit": "Découper automatiquement",
@@ -139,8 +111,6 @@
   },
   "preview": {
     "livePreview": "Aperçu en direct",
-    "downloadPng": "Télécharger le PNG",
-    "wechatAccount": "Knovum",
     "authorName": "Knovum",
     "authorBio": "Espace de connaissances",
     "today": "Aujourd'hui",
@@ -181,7 +151,8 @@
     "market": "Boutique",
     "messages": "Messages",
     "me": "Moi",
-    "coin": "Pièce"
+    "coin": "Pièce",
+    "downvote": "Voter contre"
   },
   "actions": {
     "exportBundle": "Exporter le dossier"
@@ -189,13 +160,13 @@
   "delivery": {
     "dispatchAction": "Ouvrir et préremplir · {platform}",
     "channels": {
-      "browserExtension": "Chrome actuel (extension Knovum)",
-      "managedChrome": "Chrome dédié (sans extension)"
+      "browserExtension": "Extension Chrome",
+      "managedChrome": "Chrome dédié"
     },
-    "channel": "Préremplissage via",
+    "channel": "Publication",
     "copyFormatted": "Copier mis en forme",
     "copied": "Contenu mis en forme copié",
-    "managedChromeLogin": "Se connecter via Chrome dédié",
+    "managedChromeLogin": "Connexion à Chrome dédié",
     "scheduleAction": "Planifier · {platform}",
     "errors": {
       "extensionNotConnected": "L'extension navigateur Knovum n'est pas connectée. Associez-la ou passez à Chrome dédié.",
@@ -210,7 +181,7 @@
     "waitingLogin": "En attente de connexion",
     "fillingContent": "Remplissage du contenu",
     "uploadingAssets": "Envoi des images",
-    "readyToPublish": "Prêt — cliquez sur Publier",
+    "readyToPublish": "Brouillon rempli",
     "published": "Publié",
     "failed": "Échec",
     "cancelled": "Annulé",
@@ -233,13 +204,20 @@
   },
   "media": {
     "addMedia": "Ajouter photo / vidéo",
-    "createCards": "Créer des cartes",
     "youtubeThumbnail": "Miniature vidéo",
     "coverAndImages": "Couverture et images",
     "noteImages": "Images de la note",
     "firstTweetMedia": "Média du premier message",
     "attachments": "Médias joints",
-    "recommendedRatio": "Ratio recommandé {ratios}"
+    "recommendedRatio": "Ratio recommandé {ratios}",
+    "cover": "Couverture",
+    "videoAndCover": "Vidéo et couverture",
+    "videoCover": "Couverture",
+    "videoOnly": "Vidéo",
+    "addVideo": "Ajouter une vidéo",
+    "addCover": "Ajouter une couverture",
+    "replaceCover": "Remplacer la couverture",
+    "replaceVideo": "Remplacer la vidéo"
   },
   "browser": {
     "newTab": "Nouvel onglet",
@@ -262,7 +240,9 @@
     "dataCleared": "Données de navigation effacées",
     "copyUrl": "Copier l’URL",
     "urlCopied": "URL copiée",
-    "rotate": "Pivoter l’orientation"
+    "rotate": "Pivoter l’orientation",
+    "connecting": "Connexion…",
+    "slowLoadHint": "Chargement plus long que prévu — actualisez ou ouvrez dans le navigateur"
   },
   "validation": {
     "title": "Vérifications de la plateforme",
@@ -279,13 +259,14 @@
     "tooManyImages": "Trop d'images ({actual}/{max})",
     "imageTooLarge": "« {name} » dépasse la limite de {maxMb} Mo",
     "imageAspectMismatch": "Ratio recommandé pour « {name} » : {recommended}",
-    "xiaohongshuNeedsImage": "Les publications Xiaohongshu nécessitent au moins 1 image ou carte",
     "unsupportedTableFormatting": "Les tableaux Markdown ne sont pas pris en charge ici ; utilisez des puces",
     "videoNeedsFaststart": "« {name} » n'est pas un MP4 faststart (remuxez avec -movflags +faststart)",
     "scheduleNotSupported": "La planification native n'est pas prise en charge ici ; le contenu sera prérempli en brouillon ou en publication immédiate",
     "scheduleXThreadUnsupported": "X ne prend en charge la planification que pour les messages uniques ; effacez la planification ou fusionnez le fil",
     "scheduleTooSoon": "L'heure planifiée doit être distante d'au moins {minutes} minutes",
-    "scheduleTooFar": "L'heure planifiée ne peut pas dépasser {days} jours"
+    "scheduleTooFar": "L'heure planifiée ne peut pas dépasser {days} jours",
+    "mediaRequired": "Ajoutez au moins 1 image ou vidéo",
+    "videoRequired": "Une vidéo est requise pour cette plateforme"
   },
   "schedule": {
     "title": "Planifier la publication",
@@ -365,5 +346,22 @@
       "editorTimeout": "Délai dépassé pour l’éditeur. Vérifiez votre connexion et réessayez.",
       "loginRequired": "Veuillez d’abord vous connecter à cette plateforme."
     }
+  },
+  "fields": {
+    "title": "Titre",
+    "body": "Contenu",
+    "post": "Publication",
+    "images": "Images",
+    "media": "Médias",
+    "video": "Vidéo",
+    "cover": "Couverture",
+    "digest": "Résumé",
+    "tags": "Tags",
+    "schedule": "Planification",
+    "upload": "Envoi"
+  },
+  "runStatus": {
+    "readyHint": "Contenu rempli. Vérifiez les champs requis sur la page avant de publier.",
+    "partialHint": "Certains champs doivent être complétés manuellement sur la page."
   }
 }

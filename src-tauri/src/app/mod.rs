@@ -53,7 +53,11 @@ fn base_builder() -> Builder<Wry> {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_clipboard::init())
-        .plugin(tauri_plugin_opener::init())
+        .plugin(
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(false)
+                .build(),
+        )
         .plugin(window_state_plugin())
         .plugin(desktop::plugin())
         .plugin(resources::plugin())

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Download, Monitor, Smartphone } from "@lucide/vue";
+import { Monitor, Smartphone } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -7,9 +7,6 @@ import type { PublishDispatchPayload } from "../../../../shared/contracts/genera
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { StagedPublishAsset } from "../../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
-import { renderCardSlideToPng } from "../cards/card-renderer";
-import type { VisualCardAspectId, VisualCardTemplateId } from "../cards/card-templates";
-import type { ParsedCardSlideDraft } from "../formatting/thread-splitter";
 import PreviewInstagramPost from "./previews/PreviewInstagramPost.vue";
 import PreviewLinkedinReddit from "./previews/PreviewLinkedinReddit.vue";
 import PreviewShortVideo from "./previews/PreviewShortVideo.vue";
@@ -24,16 +21,12 @@ const props = defineProps<{
   platformId: SocialPlatformId;
   payload: PublishDispatchPayload;
   assets: readonly StagedPublishAsset[];
-  cardSlides: readonly ParsedCardSlideDraft[];
-  cardTemplateId: VisualCardTemplateId;
-  cardAspect: VisualCardAspectId;
 }>();
 
 const activeSlideIndex = defineModel<number>("activeSlideIndex", { required: true });
 const focusedThreadIndex = defineModel<number>("focusedThreadIndex", { required: true });
 
 const { t } = useI18n();
-const cardPreviews = ref<string[]>([]);
 const viewportMode = ref<"mobile" | "desktop">("mobile");
 
 const supportsViewportToggle = computed(
@@ -52,67 +45,16 @@ const viewportOptions = computed(() => [
 watch(
   () => props.platformId,
   (id) => {
-    viewportMode.value = id === "wechat_official" || id === "xiaohongshu" ? "mobile" : "desktop";
+    viewportMode.value = id === "wechat_official" ? "mobile" : "desktop";
   },
   { immediate: true },
 );
-
-watch(
-  [() => props.platformId, () => props.cardSlides, () => props.cardTemplateId, () => props.cardAspect],
-  ([platformId, slides, templateId, aspect]) => {
-    if (platformId !== "xiaohongshu" || slides.length === 0) {
-      cardPreviews.value = [];
-      return;
-    }
-    const urls: string[] = [];
-    for (let i = 0; i < slides.length; i++) {
-      const slide = slides[i];
-      if (!slide) continue;
-      const rendered = renderCardSlideToPng({
-        slide,
-        templateId,
-        aspect,
-        index: i,
-        total: slides.length,
-      });
-      if (rendered) urls.push(rendered.dataUrl);
-    }
-    cardPreviews.value = urls;
-  },
-  { deep: true, immediate: true },
-);
-
-const canDownloadCard = computed(() => props.platformId === "xiaohongshu" && cardPreviews.value.length > 0);
-
-function downloadCurrentCard() {
-  const safeIdx = Math.min(activeSlideIndex.value, cardPreviews.value.length - 1);
-  const url = cardPreviews.value[safeIdx];
-  if (!url) return;
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `knovum-card-${String(safeIdx + 1).padStart(2, "0")}.png`;
-  link.click();
-}
 </script>
 
 <template>
   <div class="relative flex h-full min-h-0 flex-col bg-surface-canvas">
-    <div
-      v-if="canDownloadCard || supportsViewportToggle"
-      class="absolute top-3 right-4 z-10 flex items-center gap-1.5"
-    >
-      <button
-        v-if="canDownloadCard"
-        type="button"
-        class="inline-flex h-7 items-center gap-1 rounded-md border border-stroke-divider material-overlay px-2.5 text-caption-sm font-medium text-fg-secondary shadow-xs transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
-        @click="downloadCurrentCard"
-      >
-        <Download class="size-3.5" :stroke-width="1.65" />
-        <span>{{ t("spaces.publishing.preview.downloadPng") }}</span>
-      </button>
-
+    <div v-if="supportsViewportToggle" class="absolute top-3 right-4 z-10 flex items-center gap-1.5">
       <UiSegmentedControl
-        v-if="supportsViewportToggle"
         v-model="viewportMode"
         size="sm"
         icon-only
@@ -137,8 +79,6 @@ function downloadCurrentCard() {
           v-model:active-slide-index="activeSlideIndex"
           :payload="payload"
           :assets="assets"
-          :card-previews="cardPreviews"
-          :card-aspect="cardAspect"
         />
 
         <PreviewXThread
@@ -185,6 +125,7 @@ function downloadCurrentCard() {
         <PreviewInstagramPost
           v-else-if="platformId === 'instagram'"
           key="instagram"
+          v-model:active-slide-index="activeSlideIndex"
           :payload="payload"
           :assets="assets"
         />
@@ -203,46 +144,85 @@ function downloadCurrentCard() {
 
 <style scoped>
 .preview-stage {
-  background-color: var(--color-surface-canvas);
+  background-color: var(--color-surface-panel);
   background-image: radial-gradient(
-    color-mix(in srgb, var(--color-stroke-default) 70%, transparent) 1px,
+    color-mix(in srgb, var(--color-stroke-default) 65%, transparent) 1px,
     transparent 1px
   );
-  background-size: 16px 16px;
+  background-size: 18px 18px;
 }
 
 .preview-swap-enter-active,
 .preview-swap-leave-active {
   transition:
-    opacity 150ms var(--ease-standard),
-    transform 150ms var(--ease-standard);
+    opacity 140ms var(--ease-standard),
+    transform 140ms var(--ease-standard);
 }
 
 .preview-swap-enter-from,
 .preview-swap-leave-to {
   opacity: 0;
-  transform: scale(0.988);
+  transform: translateY(3px);
 }
 
+:deep(.publish-html-preview) {
+  font-size: 14.5px;
+  line-height: 1.76;
+  word-break: break-word;
+}
 :deep(.publish-html-preview h1),
 :deep(.publish-html-preview h2),
 :deep(.publish-html-preview h3) {
   font-weight: 600;
-  margin-top: 1.1em;
-  margin-bottom: 0.45em;
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+  margin-top: 1.25em;
+  margin-bottom: 0.5em;
 }
 :deep(.publish-html-preview p) {
-  margin-bottom: 0.75em;
+  margin-bottom: 0.85em;
 }
 :deep(.publish-html-preview ul),
 :deep(.publish-html-preview ol) {
-  padding-left: 1.25em;
-  margin-bottom: 0.75em;
+  padding-left: 1.35em;
+  margin-bottom: 0.85em;
+}
+:deep(.publish-html-preview li) {
+  margin-bottom: 0.3em;
+}
+:deep(.publish-html-preview blockquote) {
+  border-left: 2px solid var(--color-stroke-strong);
+  padding-left: 0.85em;
+  margin: 0.9em 0;
+  color: var(--color-fg-secondary);
+}
+:deep(.publish-html-preview code) {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.1em 0.35em;
+  border-radius: 0.25rem;
+  background-color: var(--color-surface-muted);
 }
 :deep(.publish-html-preview pre) {
   overflow-x: auto;
+  border-radius: 0.625rem;
+  padding: 0.85rem 1rem;
+  margin: 0.9rem 0;
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-stroke-divider);
+}
+:deep(.publish-html-preview pre code) {
+  padding: 0;
+  background: transparent;
+}
+:deep(.publish-html-preview img) {
+  max-width: 100%;
   border-radius: 0.5rem;
-  padding: 0.75rem;
-  margin-bottom: 0.75rem;
+  margin: 0.75rem 0;
+}
+:deep(.publish-html-preview hr) {
+  border: 0;
+  border-top: 1px solid var(--color-stroke-divider);
+  margin: 1.25rem 0;
 }
 </style>

@@ -15,7 +15,6 @@
     "quotes": "Citazioni",
     "assets": "Immagini",
     "citations": "Fonti",
-    "linkedEvidence": "Prove collegate",
     "relatedNodes": "Aggiungi nodi collegati"
   },
   "platforms": {
@@ -41,7 +40,7 @@
     "audiencePlaceholder": "Pubblico di riferimento (facoltativo)",
     "includeCitations": "Includi fonti",
     "instructionPlaceholder": "Indicazione extra (es. inizia con un'apertura controintuitiva)",
-    "generateCurrent": "Crea bozza con IA",
+    "generateCurrent": "Bozza IA",
     "generateAll": "Crea tutto ({count})",
     "tones": {
       "insightful": "Approfondito",
@@ -61,8 +60,6 @@
     "digestPlaceholder": "Breve riepilogo di 1–2 frasi",
     "bodyPlaceholder": "Scrivi o genera il contenuto pronto per la pubblicazione…",
     "citationsHeading": "Riferimenti",
-    "proseTab": "Post",
-    "cardsTab": "Schede visive",
     "digest": "Riepilogo",
     "digestAndTags": "Riepilogo e tag",
     "subredditPlaceholder": "Subreddit (es. LocalLLaMA)",
@@ -102,31 +99,6 @@
       "caution": "Attenzione"
     }
   },
-  "cards": {
-    "title": "Schede visive di conoscenza",
-    "aspect": "Proporzioni",
-    "addSlide": "Aggiungi scheda",
-    "headingPlaceholder": "Titolo scheda",
-    "bulletsPlaceholder": "Un punto chiave per riga",
-    "stagedReady": "{count} scheda/e PNG generata/e e pronta/e al caricamento",
-    "templates": {
-      "minimalPaper": "Carta minimale",
-      "editorialBold": "Editoriale audace",
-      "knowledgeGrid": "Griglia conoscenza",
-      "darkSlate": "Ardesia scura"
-    },
-    "autoBuild": "Genera automaticamente dal testo",
-    "emptyHint": "Genera schede 3:4 nitide ed esportale come PNG",
-    "renderToImages": "Esporta PNG",
-    "untitledSlide": "Scheda senza titolo",
-    "coverLabel": "Copertina",
-    "pointLabel": "Punto chiave",
-    "defaultFooter": "Nota Knovum",
-    "duplicateSlide": "Duplica scheda",
-    "footerPlaceholder": "Firma a piè di scheda (facoltativo)",
-    "moveLeft": "Sposta scheda a sinistra",
-    "moveRight": "Sposta scheda a destra"
-  },
   "thread": {
     "title": "Post del thread",
     "autoSplit": "Dividi automaticamente",
@@ -139,8 +111,6 @@
   },
   "preview": {
     "livePreview": "Anteprima dal vivo",
-    "downloadPng": "Scarica PNG",
-    "wechatAccount": "Knovum",
     "authorName": "Knovum",
     "authorBio": "Spazio di conoscenza",
     "today": "Oggi",
@@ -181,7 +151,8 @@
     "market": "Negozio",
     "messages": "Messaggi",
     "me": "Profilo",
-    "coin": "Moneta"
+    "coin": "Moneta",
+    "downvote": "Vota contro"
   },
   "actions": {
     "exportBundle": "Esporta pacchetto"
@@ -189,13 +160,13 @@
   "delivery": {
     "dispatchAction": "Apri e precompila · {platform}",
     "channels": {
-      "browserExtension": "Chrome attuale (estensione Knovum)",
-      "managedChrome": "Chrome dedicato (senza estensione)"
+      "browserExtension": "Estensione Chrome",
+      "managedChrome": "Chrome dedicato"
     },
-    "channel": "Compilazione automatica tramite",
+    "channel": "Invio",
     "copyFormatted": "Copia formattato",
     "copied": "Contenuto formattato copiato",
-    "managedChromeLogin": "Accedi con Chrome dedicato",
+    "managedChromeLogin": "Accedi a Chrome dedicato",
     "scheduleAction": "Programma · {platform}",
     "errors": {
       "extensionNotConnected": "L'estensione browser Knovum non è connessa. Associala o passa a Chrome dedicato.",
@@ -210,7 +181,7 @@
     "waitingLogin": "In attesa dell'accesso",
     "fillingContent": "Compilazione contenuto formattato",
     "uploadingAssets": "Caricamento immagini",
-    "readyToPublish": "Pronto — clicca su Pubblica",
+    "readyToPublish": "Bozza compilata",
     "published": "Pubblicato",
     "failed": "Non riuscito",
     "cancelled": "Annullato",
@@ -233,13 +204,20 @@
   },
   "media": {
     "addMedia": "Aggiungi foto / video",
-    "createCards": "Crea schede",
     "youtubeThumbnail": "Miniatura video",
     "coverAndImages": "Copertina e immagini",
     "noteImages": "Immagini nota",
     "firstTweetMedia": "Media primo post",
     "attachments": "Media allegati",
-    "recommendedRatio": "Rapporto consigliato {ratios}"
+    "recommendedRatio": "Rapporto consigliato {ratios}",
+    "cover": "Copertina",
+    "videoAndCover": "Video e copertina",
+    "videoCover": "Copertina",
+    "videoOnly": "Video",
+    "addVideo": "Aggiungi video",
+    "addCover": "Aggiungi copertina",
+    "replaceCover": "Sostituisci copertina",
+    "replaceVideo": "Sostituisci video"
   },
   "browser": {
     "newTab": "Nuova scheda",
@@ -262,7 +240,9 @@
     "dataCleared": "Dati di navigazione cancellati",
     "copyUrl": "Copia URL",
     "urlCopied": "URL copiato",
-    "rotate": "Ruota orientamento"
+    "rotate": "Ruota orientamento",
+    "connecting": "Connessione…",
+    "slowLoadHint": "Caricamento più lento del previsto — ricarica o apri nel browser esterno"
   },
   "validation": {
     "title": "Controlli piattaforma",
@@ -279,13 +259,14 @@
     "tooManyImages": "Troppe immagini ({actual}/{max})",
     "imageTooLarge": "«{name}» supera il limite di {maxMb} MB",
     "imageAspectMismatch": "Rapporto consigliato per «{name}»: {recommended}",
-    "xiaohongshuNeedsImage": "I post Xiaohongshu richiedono almeno 1 immagine o scheda",
     "unsupportedTableFormatting": "Le tabelle Markdown non sono supportate qui; usa elenchi puntati",
     "videoNeedsFaststart": "«{name}» non è un MP4 faststart (rimuxa con -movflags +faststart)",
     "scheduleNotSupported": "La programmazione nativa non è supportata qui; il contenuto sarà precompilato come bozza o pubblicazione immediata",
     "scheduleXThreadUnsupported": "X supporta la programmazione solo per post singoli; rimuovi la programmazione o unisci il thread",
     "scheduleTooSoon": "L'orario programmato deve essere almeno tra {minutes} minuti",
-    "scheduleTooFar": "L'orario programmato non può superare {days} giorni"
+    "scheduleTooFar": "L'orario programmato non può superare {days} giorni",
+    "mediaRequired": "Aggiungi almeno 1 immagine o video",
+    "videoRequired": "Questa piattaforma richiede un video"
   },
   "schedule": {
     "title": "Programma pubblicazione",
@@ -365,5 +346,22 @@
       "editorTimeout": "Timeout del caricamento dell’editor. Verifica l’accesso e riprova.",
       "loginRequired": "Accedi prima a questa piattaforma."
     }
+  },
+  "fields": {
+    "title": "Titolo",
+    "body": "Contenuto",
+    "post": "Post",
+    "images": "Immagini",
+    "media": "Media",
+    "video": "Video",
+    "cover": "Copertina",
+    "digest": "Estratto",
+    "tags": "Tag",
+    "schedule": "Programmazione",
+    "upload": "Caricamento"
+  },
+  "runStatus": {
+    "readyHint": "Contenuti compilati. Verifica i campi obbligatori sulla pagina prima di pubblicare.",
+    "partialHint": "Alcuni campi richiedono il completamento manuale sulla pagina."
   }
 }

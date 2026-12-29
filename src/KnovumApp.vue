@@ -95,7 +95,7 @@ watch([() => cloudAccount.loaded, () => cloudAccount.entitlements?.tier], ([load
       <CloudAuthDialog />
       <CloudCampaignDialog :active="workspaceActive" />
       <UiConfirmAction />
-      <Toaster :theme="theme" position="bottom-right" :visible-toasts="4" close-button />
+      <Toaster :theme="theme" position="top-center" :visible-toasts="4" close-button />
     </TooltipProvider>
 
     <Transition name="bootstrap-fade">

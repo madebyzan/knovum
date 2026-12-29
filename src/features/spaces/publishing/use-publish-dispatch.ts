@@ -9,7 +9,8 @@ import type { PublishJobUpdate } from "../../../shared/contracts/generated/space
 import type { PublishRecord } from "../../../shared/contracts/generated/spaces/PublishRecord";
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { prepareCoverAssetsForPlatform } from "./cover-prep";
-import { buildDispatchPayload, compileDraftAssets, type PlatformDraftState } from "./draft-state";
+import { buildDispatchPayload } from "./draft-payload";
+import { compileDraftAssets, type PlatformDraftState } from "./draft-state";
 import type { RichArticleCalloutLabels } from "./formatting/themes";
 import {
   applyPublishJobUpdate,
@@ -60,6 +61,7 @@ export function usePublishDispatch(options: {
 
   let disposed = false;
   let unlisten: (() => void) | undefined;
+  let pendingStart: Promise<void> | undefined;
   let pollHandle: ReturnType<typeof setInterval> | undefined;
 
   const payloadFor = (draft: PlatformDraftState) =>
@@ -101,23 +103,29 @@ export function usePublishDispatch(options: {
   }
 
   async function startListeners() {
-    await refreshCompanionStatus();
-    if (disposed) return;
-    if (!unlisten) {
-      const cleanup = await listenPublishJobUpdates((update) => {
-        if (disposed) return;
-        liveUpdates.value = { ...liveUpdates.value, [update.recordId]: update };
-        applyPublishJobUpdate(history.value, update);
-      });
-      if (disposed) {
-        cleanup();
-        return;
+    if (pendingStart) return pendingStart;
+    pendingStart = (async () => {
+      await refreshCompanionStatus();
+      if (disposed) return;
+      if (!unlisten) {
+        const cleanup = await listenPublishJobUpdates((update) => {
+          if (disposed) return;
+          liveUpdates.value = { ...liveUpdates.value, [update.recordId]: update };
+          applyPublishJobUpdate(history.value, update);
+        });
+        if (disposed) {
+          cleanup();
+          return;
+        }
+        unlisten = cleanup;
       }
-      unlisten = cleanup;
-    }
-    if (!pollHandle && !disposed) {
-      pollHandle = setInterval(() => void refreshCompanionStatus(), 10_000);
-    }
+      if (!pollHandle && !disposed) {
+        pollHandle = setInterval(() => void refreshCompanionStatus(), 10_000);
+      }
+    })().finally(() => {
+      pendingStart = undefined;
+    });
+    return pendingStart;
   }
 
   function stopListeners() {
@@ -147,6 +155,7 @@ export function usePublishDispatch(options: {
     opts?: { channel?: PublishDeliveryChannel; force?: boolean },
   ) {
     const channel = opts?.channel ?? deliveryChannel.value;
+    if (dispatching.value) return { succeeded: [], errors: [], actualChannel: channel };
     assertChannelReady(channel, companion.value);
 
     const succeeded: PublishRecord[] = [];
@@ -155,31 +164,44 @@ export function usePublishDispatch(options: {
     try {
       const outcomes = await Promise.allSettled(
         drafts.map(async (draft) => {
+          const basePayload = payloadFor(draft);
           const compiled = compileDraftAssets(draft, options.sources.value);
-          const approvedAssets = await prepareCoverAssetsForPlatform(draft.platformId, compiled);
+          const prepared = await prepareCoverAssetsForPlatform(
+            draft.platformId,
+            compiled,
+            basePayload.coverAssetId,
+          );
           return createPublishDispatch({
             spaceId: options.spaceId(),
             platformId: draft.platformId,
             deliveryChannel: channel,
-            payload: payloadFor(draft),
+            payload: {
+              ...basePayload,
+              coverAssetId: prepared.coverAssetId,
+              assetIds: prepared.assets.map((asset) => asset.assetId),
+            },
             sources: buildRecordSources(options.sources.value),
-            approvedAssets,
+            approvedAssets: prepared.assets,
             userConfirmedOutbound: true,
             force: Boolean(opts?.force),
           });
         }),
       );
+      if (disposed) return { succeeded, errors, actualChannel: channel };
       outcomes.forEach((outcome, index) => {
         if (outcome.status === "fulfilled") {
-          succeeded.push(outcome.value);
-          activeRecordId.value = outcome.value.id;
+          const record = outcome.value;
+          const bufferedUpdate = liveUpdates.value[record.id];
+          if (bufferedUpdate) applyPublishJobUpdate([record], bufferedUpdate);
+          succeeded.push(record);
+          activeRecordId.value = record.id;
         } else {
           errors.push({ platformId: drafts[index]!.platformId, message: getErrorMessage(outcome.reason) });
         }
       });
       if (succeeded.length > 0) history.value = [...succeeded, ...history.value];
     } finally {
-      dispatching.value = false;
+      if (!disposed) dispatching.value = false;
     }
     return { succeeded, errors, actualChannel: channel };
   }

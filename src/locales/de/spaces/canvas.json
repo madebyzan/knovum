@@ -7,7 +7,7 @@
   "nodeActions": {
     "label": "Knotenaktionen",
     "goToTarget": "Zum Ziel gehen",
-    "openLink": "Link öffnen"
+    "openLink": "Seite öffnen"
   },
   "zoom": {
     "out": "Herauszoomen",

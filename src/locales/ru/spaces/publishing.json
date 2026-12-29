@@ -15,7 +15,6 @@
     "quotes": "Цитаты",
     "assets": "Изображения",
     "citations": "Источники",
-    "linkedEvidence": "Связанные факты",
     "relatedNodes": "Добавить связанные узлы"
   },
   "platforms": {
@@ -41,7 +40,7 @@
     "audiencePlaceholder": "Целевая аудитория (необязательно)",
     "includeCitations": "Добавить источники",
     "instructionPlaceholder": "Доп. указание (напр., начать с неожиданного тезиса)",
-    "generateCurrent": "Создать с ИИ",
+    "generateCurrent": "ИИ-черновик",
     "generateAll": "Создать для всех ({count})",
     "tones": {
       "insightful": "Содержательный",
@@ -61,8 +60,6 @@
     "digestPlaceholder": "Краткое резюме в 1–2 предложениях",
     "bodyPlaceholder": "Напишите или сгенерируйте текст, готовый к публикации…",
     "citationsHeading": "Источники",
-    "proseTab": "Пост",
-    "cardsTab": "Карточки",
     "digest": "Аннотация",
     "digestAndTags": "Аннотация и теги",
     "subredditPlaceholder": "Сабреддит (напр., LocalLLaMA)",
@@ -102,31 +99,6 @@
       "caution": "Осторожно"
     }
   },
-  "cards": {
-    "title": "Визуальные карточки знаний",
-    "aspect": "Соотношение сторон",
-    "addSlide": "Добавить карточку",
-    "headingPlaceholder": "Заголовок карточки",
-    "bulletsPlaceholder": "По одному пункту на строку",
-    "stagedReady": "Подготовлено PNG-карточек для загрузки: {count}",
-    "templates": {
-      "minimalPaper": "Минимал бумага",
-      "editorialBold": "Яркий журнал",
-      "knowledgeGrid": "Сетка знаний",
-      "darkSlate": "Тёмный сланец"
-    },
-    "autoBuild": "Собрать из текста",
-    "emptyHint": "Создавайте чёткие карточки 3:4 и экспортируйте их в PNG",
-    "renderToImages": "Сохранить в PNG",
-    "untitledSlide": "Карточка без названия",
-    "coverLabel": "Обложка",
-    "pointLabel": "Тезис",
-    "defaultFooter": "Заметка Knovum",
-    "duplicateSlide": "Дублировать карточку",
-    "footerPlaceholder": "Подпись внизу карточки (необязательно)",
-    "moveLeft": "Переместить карточку влево",
-    "moveRight": "Переместить карточку вправо"
-  },
   "thread": {
     "title": "Посты треда",
     "autoSplit": "Разбить автоматически",
@@ -139,8 +111,6 @@
   },
   "preview": {
     "livePreview": "Живой предпросмотр",
-    "downloadPng": "Скачать PNG",
-    "wechatAccount": "Knovum",
     "authorName": "Knovum",
     "authorBio": "База знаний",
     "today": "Сегодня",
@@ -181,7 +151,8 @@
     "market": "Магазин",
     "messages": "Сообщения",
     "me": "Профиль",
-    "coin": "Монета"
+    "coin": "Монета",
+    "downvote": "Против"
   },
   "actions": {
     "exportBundle": "Экспортировать пакет"
@@ -189,13 +160,13 @@
   "delivery": {
     "dispatchAction": "Открыть и заполнить · {platform}",
     "channels": {
-      "browserExtension": "Текущий Chrome (расширение Knovum)",
-      "managedChrome": "Выделенный Chrome (без расширения)"
+      "browserExtension": "Расширение Chrome",
+      "managedChrome": "Выделенный Chrome"
     },
-    "channel": "Автозаполнение через",
+    "channel": "Отправка",
     "copyFormatted": "Копировать с разметкой",
     "copied": "Форматированный текст скопирован",
-    "managedChromeLogin": "Войти через выделенный Chrome",
+    "managedChromeLogin": "Войти в выделенный Chrome",
     "scheduleAction": "Запланировать · {platform}",
     "errors": {
       "extensionNotConnected": "Расширение браузера Knovum не подключено. Свяжите его или переключитесь на выделенный Chrome.",
@@ -210,7 +181,7 @@
     "waitingLogin": "Ожидание входа",
     "fillingContent": "Заполнение контента",
     "uploadingAssets": "Загрузка изображений",
-    "readyToPublish": "Готово — нажмите «Опубликовать»",
+    "readyToPublish": "Черновик заполнен",
     "published": "Опубликовано",
     "failed": "Ошибка",
     "cancelled": "Отменено",
@@ -233,13 +204,20 @@
   },
   "media": {
     "addMedia": "Добавить фото / видео",
-    "createCards": "Создать карточки",
     "youtubeThumbnail": "Обложка видео",
     "coverAndImages": "Обложка и изображения",
     "noteImages": "Изображения заметки",
     "firstTweetMedia": "Медиа первого поста",
     "attachments": "Медиафайлы",
-    "recommendedRatio": "Рекомендуемое соотношение {ratios}"
+    "recommendedRatio": "Рекомендуемое соотношение {ratios}",
+    "cover": "Обложка",
+    "videoAndCover": "Видео и обложка",
+    "videoCover": "Обложка",
+    "videoOnly": "Видео",
+    "addVideo": "Добавить видео",
+    "addCover": "Добавить обложку",
+    "replaceCover": "Заменить обложку",
+    "replaceVideo": "Заменить видео"
   },
   "browser": {
     "newTab": "Новая вкладка",
@@ -262,7 +240,9 @@
     "dataCleared": "Данные просмотра очищены",
     "copyUrl": "Копировать URL",
     "urlCopied": "URL скопирован",
-    "rotate": "Повернуть экран"
+    "rotate": "Повернуть экран",
+    "connecting": "Подключение…",
+    "slowLoadHint": "Загрузка занимает больше времени — обновите или откройте во внешнем браузере"
   },
   "validation": {
     "title": "Проверки платформы",
@@ -279,13 +259,14 @@
     "tooManyImages": "Слишком много изображений ({actual}/{max})",
     "imageTooLarge": "«{name}» превышает лимит {maxMb} МБ",
     "imageAspectMismatch": "Рекомендуемое соотношение для «{name}»: {recommended}",
-    "xiaohongshuNeedsImage": "Для публикации в Xiaohongshu нужно хотя бы 1 изображение или карточка",
     "unsupportedTableFormatting": "Таблицы Markdown здесь не поддерживаются; используйте маркированный список",
     "videoNeedsFaststart": "«{name}» не использует faststart MP4 (переупакуйте с -movflags +faststart)",
     "scheduleNotSupported": "Нативное планирование здесь не поддерживается; контент будет заполнен как черновик или для мгновенной публикации",
     "scheduleXThreadUnsupported": "X поддерживает планирование только одиночных постов; очистите расписание или объедините тред",
     "scheduleTooSoon": "Запланированное время должно быть не ранее чем через {minutes} мин",
-    "scheduleTooFar": "Запланированное время не может быть дальше чем через {days} дн."
+    "scheduleTooFar": "Запланированное время не может быть дальше чем через {days} дн.",
+    "mediaRequired": "Добавьте хотя бы 1 изображение или видео",
+    "videoRequired": "Для этой платформы требуется видео"
   },
   "schedule": {
     "title": "Запланировать публикацию",
@@ -365,5 +346,22 @@
       "editorTimeout": "Истекло время загрузки редактора. Проверьте вход в аккаунт и повторите.",
       "loginRequired": "Сначала войдите в аккаунт на этой платформе."
     }
+  },
+  "fields": {
+    "title": "Заголовок",
+    "body": "Текст",
+    "post": "Пост",
+    "images": "Изображения",
+    "media": "Медиа",
+    "video": "Видео",
+    "cover": "Обложка",
+    "digest": "Описание",
+    "tags": "Теги",
+    "schedule": "Расписание",
+    "upload": "Загрузка"
+  },
+  "runStatus": {
+    "readyHint": "Данные заполнены. Проверьте обязательные поля на странице перед публикацией.",
+    "partialHint": "Некоторые поля нужно заполнить на странице вручную."
   }
 }

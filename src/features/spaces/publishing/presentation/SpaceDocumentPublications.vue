@@ -11,7 +11,7 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { loadNodePublishRecords } from "../node-publications-query";
-import { PUBLISH_PLATFORM_LABEL_KEYS, PUBLISH_STATUS_LABEL_KEYS } from "../publish-labels";
+import { PUBLISH_PLATFORM_LABEL_KEYS, resolvePublishStatusDisplay } from "../publish-labels";
 import { formatCompactMetric, formatShortDateTime, sumEngagement } from "../publish-metrics-format";
 import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
 
@@ -118,68 +118,71 @@ defineExpose({ revealPublications });
       </div>
     </div>
 
-    <div v-if="expanded" class="mt-3 space-y-1.5 pl-1">
+    <div v-if="expanded" class="mt-3">
       <div
-        v-for="record in records"
-        :key="record.id"
-        class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stroke-divider bg-surface-panel/70 px-3 py-2"
+        v-if="records.length > 0"
+        class="divide-y divide-stroke-divider overflow-hidden rounded-panel border border-stroke-divider bg-surface-raised"
       >
-        <div class="flex min-w-0 items-center gap-2.5">
-          <SpacePublishPlatformMark :platform-id="record.platformId" class="size-4" />
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="text-caption font-medium text-fg-primary">
-                {{ t(PUBLISH_PLATFORM_LABEL_KEYS[record.platformId]) }}
-              </span>
-              <span
-                class="rounded-full px-1.5 py-px text-caption-sm"
-                :class="
-                  record.status === 'published'
-                    ? 'bg-surface-success-subtle text-fg-success'
-                    : record.status === 'scheduled'
-                      ? 'bg-surface-accent-subtle text-fg-accent'
-                      : 'bg-surface-control text-fg-secondary'
-                "
-              >
-                {{ t(PUBLISH_STATUS_LABEL_KEYS[record.status]) }}
-              </span>
+        <div
+          v-for="record in records"
+          :key="record.id"
+          class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 transition-colors hover:bg-surface-muted/50"
+        >
+          <div class="flex min-w-0 items-center gap-2.5">
+            <SpacePublishPlatformMark :platform-id="record.platformId" class="size-4 shrink-0" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-caption font-medium text-fg-primary">
+                  {{ t(PUBLISH_PLATFORM_LABEL_KEYS[record.platformId]) }}
+                </span>
+                <span
+                  class="inline-flex items-center gap-1 rounded-full px-1.5 py-px text-caption-sm font-medium"
+                  :class="resolvePublishStatusDisplay(record.status).badgeClass"
+                >
+                  <span
+                    class="size-1.5 rounded-full"
+                    :class="resolvePublishStatusDisplay(record.status).dotClass"
+                  />
+                  <span>{{ t(resolvePublishStatusDisplay(record.status).labelKey) }}</span>
+                </span>
+              </div>
+              <p class="text-caption-sm text-fg-tertiary tabular-nums">
+                {{ formatShortDateTime(record.scheduledAt ?? record.publishedAt ?? record.updatedAt) }}
+              </p>
             </div>
-            <p class="text-caption-sm text-fg-tertiary tabular-nums">
-              {{ formatShortDateTime(record.scheduledAt ?? record.publishedAt ?? record.updatedAt) }}
-            </p>
           </div>
-        </div>
 
-        <div class="flex items-center gap-3 text-caption-sm text-fg-secondary tabular-nums">
-          <template v-if="record.latestMetrics">
-            <span>
-              {{
-                t("spaces.publishing.center.groupViews", {
-                  count: formatCompactMetric(record.latestMetrics.views, locale),
-                })
-              }}
-            </span>
-            <span>
-              {{
-                t("spaces.publishing.center.groupEngagement", {
-                  count: formatCompactMetric(sumEngagement(record.latestMetrics), locale),
-                })
-              }}
-            </span>
-          </template>
-          <UiButton
-            v-if="record.externalUrl"
-            size="sm"
-            variant="ghost"
-            @click="openExternal(record.externalUrl)"
-          >
-            <ExternalLink class="size-3.5" />
-            <span>{{ t("spaces.publishing.history.openPost") }}</span>
-          </UiButton>
+          <div class="flex items-center gap-3 text-caption-sm text-fg-secondary tabular-nums">
+            <template v-if="record.latestMetrics">
+              <span>
+                {{
+                  t("spaces.publishing.center.groupViews", {
+                    count: formatCompactMetric(record.latestMetrics.views, locale),
+                  })
+                }}
+              </span>
+              <span>
+                {{
+                  t("spaces.publishing.center.groupEngagement", {
+                    count: formatCompactMetric(sumEngagement(record.latestMetrics), locale),
+                  })
+                }}
+              </span>
+            </template>
+            <UiButton
+              v-if="record.externalUrl"
+              size="sm"
+              variant="ghost"
+              @click="openExternal(record.externalUrl)"
+            >
+              <ExternalLink class="size-3.5" />
+              <span>{{ t("spaces.publishing.history.openPost") }}</span>
+            </UiButton>
+          </div>
         </div>
       </div>
 
-      <p v-if="!loading && records.length === 0" class="py-2 text-caption text-fg-tertiary">
+      <p v-else-if="!loading" class="py-2 text-caption text-fg-tertiary">
         {{ t("spaces.publishing.history.empty") }}
       </p>
     </div>

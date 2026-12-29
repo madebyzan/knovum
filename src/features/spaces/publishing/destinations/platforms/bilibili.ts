@@ -6,7 +6,9 @@ export const bilibiliSpec = defineDestinationSpec({
   archetype: "short_thread",
   richFormat: "plain_text",
   supportsTitle: true,
-  supportsVideo: true,
+  mediaMode: "video_required",
+  requiresMedia: true,
+  maxVideoCovers: 1,
   scheduleConstraint: { minAheadMinutes: 120, maxAheadDays: 15 },
   maxTitleChars: 80,
   maxBodyChars: 2_000,
@@ -17,5 +19,5 @@ export const bilibiliSpec = defineDestinationSpec({
   recommendedRatios: ["4:3", "16:9"],
   composeUrl: "https://member.bilibili.com/platform/upload/video/frame",
   promptGuide:
-    "Bilibili video post. Title <=80 chars with strong curiosity or takeaway hook. Description <=2000 chars: concise opening summary, chapter timestamps/key points, and clean reference links. Provide up to 10 focused discovery tags (<=20 chars each).",
+    "Bilibili high-triple (一键三连) video post. Algorithm rewards completion, coins/favorites, and danmaku/comment engagement. Title (<=80 chars) pairs hard substance with a sharp curiosity gap or reverse angle—never empty clickbait. Description opens with the core thesis/highlight, follows with crisp chaptered takeaways/timestamps, and closes with a concrete question for the comment section.",
 });

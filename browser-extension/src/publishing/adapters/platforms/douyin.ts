@@ -6,9 +6,10 @@ import {
   fieldMissing,
   fieldOk,
   type PlatformAdapter,
+  resolveCoverImageAsset,
 } from "../../engine/adapter-contract";
 import { byText, q } from "../../engine/dom-expr";
-import { fillControlledField, fillProseText } from "../../engine/editor-strategies";
+import { fillControlledField, fillProseText, sliceCodePoints } from "../../engine/editor-strategies";
 import { toBeijingTime } from "../../engine/schedule-time";
 import { pickTopicsAutocomplete } from "../../engine/topic-helpers";
 
@@ -52,8 +53,9 @@ async function applySchedule(ctx: AdapterRunContext, epochMs: number): Promise<F
 }
 
 function pickCoverPaths(ctx: AdapterRunContext): { horizPath: string | null; vertPath: string | null } {
-  const covers = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/") && a.localPath);
-  const horiz = covers.find((a) => (a.width ?? 0) > (a.height ?? 0)) ?? covers[0];
+  const covers = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/") && Boolean(a.localPath));
+  const primary = resolveCoverImageAsset(ctx.job);
+  const horiz = covers.find((a) => (a.width ?? 0) > (a.height ?? 0)) ?? primary;
   const vert = covers.find((a) => (a.height ?? 0) > (a.width ?? 0));
   return { horizPath: horiz?.localPath ?? null, vertPath: vert?.localPath ?? null };
 }
@@ -109,7 +111,11 @@ export const douyinAdapter: PlatformAdapter = {
         value: payload.title,
         maxLength: 30,
       }),
-      await fillProseText(ctx, { field: "body", elemExpr: EDITOR, text: payload.plainText.slice(0, 1_000) }),
+      await fillProseText(ctx, {
+        field: "body",
+        elemExpr: EDITOR,
+        text: sliceCodePoints(payload.plainText, 1_000),
+      }),
     );
     if (payload.tags.length > 0) {
       await ctx.driver.pressKey(ctx.tabId, "Enter");

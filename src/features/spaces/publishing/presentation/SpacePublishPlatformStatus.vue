@@ -9,7 +9,7 @@ import {
   RefreshCw,
   Trash2,
 } from "@lucide/vue";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -21,7 +21,7 @@ import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
-import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
+import { PUBLISH_PLATFORM_LABEL_KEYS, resolvePublishStatusDisplay } from "../publish-labels";
 import { formatCompactMetric, formatShortDateTime } from "../publish-metrics-format";
 import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
 
@@ -42,48 +42,9 @@ const emit = defineEmits<{
 }>();
 
 const { t, locale } = useI18n();
+const menuOpen = ref(false);
 
-const shortStatus = computed(() => {
-  switch (props.record.status) {
-    case "published":
-      return {
-        dot: "bg-fg-success",
-        text: "text-fg-success",
-        label: t("spaces.publishing.statuses.published"),
-      };
-    case "scheduled":
-      return {
-        dot: "bg-fg-accent",
-        text: "text-fg-accent",
-        label: t("spaces.publishing.statuses.scheduled"),
-      };
-    case "failed":
-      return {
-        dot: "bg-fg-danger",
-        text: "text-fg-danger",
-        label: t("spaces.publishing.statuses.failed"),
-      };
-    case "ready_to_publish":
-    case "partial_filled":
-      return {
-        dot: "bg-fg-warning",
-        text: "text-fg-warning",
-        label: t("spaces.publishing.center.shortStatuses.pending"),
-      };
-    case "cancelled":
-      return {
-        dot: "bg-fg-tertiary",
-        text: "text-fg-tertiary",
-        label: t("spaces.publishing.statuses.cancelled"),
-      };
-    default:
-      return {
-        dot: "bg-fg-accent",
-        text: "text-fg-secondary",
-        label: t("spaces.publishing.center.shortStatuses.running"),
-      };
-  }
-});
+const statusMeta = computed(() => resolvePublishStatusDisplay(props.record.status));
 
 const viewsText = computed(() => {
   const views = props.record.latestMetrics?.views;
@@ -104,43 +65,49 @@ async function copyLink() {
 <template>
   <div
     data-testid="publish-record-row"
-    role="button"
-    tabindex="0"
-    class="group relative flex items-center gap-2.5 px-3 py-2 text-left transition-colors duration-100 outline-none focus-visible:ring-1 focus-visible:ring-stroke-focus focus-visible:ring-inset"
-    :class="[selected ? 'bg-surface-control/75' : 'hover:bg-surface-control/40', muted && 'opacity-70']"
-    @click="emit('select', record)"
-    @keydown.enter.prevent="emit('select', record)"
+    class="group relative flex items-center gap-2.5 px-3 py-2 text-left transition-colors duration-100"
+    :class="[selected ? 'bg-surface-selected/55' : 'hover:bg-surface-control/45', muted && 'opacity-70']"
   >
-    <SpacePublishPlatformMark :platform-id="record.platformId" class="size-4 shrink-0" />
+    <button
+      type="button"
+      class="flex min-w-0 flex-1 items-center gap-2.5 text-left outline-none focus-visible:ring-1 focus-visible:ring-stroke-focus"
+      @click="emit('select', record)"
+    >
+      <SpacePublishPlatformMark :platform-id="record.platformId" class="size-4 shrink-0" />
 
-    <div class="min-w-0 flex-1">
-      <div v-if="showTitle" class="truncate text-caption font-medium text-fg-primary">
-        {{ record.payload.title || record.payload.plainText.slice(0, 60) }}
+      <div class="min-w-0 flex-1">
+        <div v-if="showTitle" class="truncate text-caption font-medium text-fg-primary">
+          {{ record.payload.title || record.payload.plainText.slice(0, 60) }}
+        </div>
+        <div class="flex items-center gap-2">
+          <span
+            class="truncate"
+            :class="
+              showTitle
+                ? 'text-caption-sm text-fg-tertiary'
+                : 'w-22 shrink-0 text-caption font-medium text-fg-primary'
+            "
+          >
+            {{ t(PUBLISH_PLATFORM_LABEL_KEYS[record.platformId]) }}
+          </span>
+          <span
+            class="inline-flex shrink-0 items-center gap-1.5 text-caption-sm"
+            :class="statusMeta.textClass"
+          >
+            <span class="size-1.5 rounded-full" :class="statusMeta.dotClass" />
+            <span>{{ t(statusMeta.labelKey) }}</span>
+          </span>
+          <span v-if="liveUpdate?.stepMessage" class="min-w-0 truncate text-caption-sm text-fg-tertiary">
+            {{ liveUpdate.stepMessage }}
+          </span>
+        </div>
       </div>
-      <div class="flex items-center gap-2">
-        <span
-          class="truncate"
-          :class="
-            showTitle
-              ? 'text-caption-sm text-fg-tertiary'
-              : 'w-22 shrink-0 text-caption font-medium text-fg-primary'
-          "
-        >
-          {{ t(PUBLISH_PLATFORM_LABEL_KEYS[record.platformId]) }}
-        </span>
-        <span class="inline-flex shrink-0 items-center gap-1.5 text-caption-sm" :class="shortStatus.text">
-          <span class="size-1.5 rounded-full" :class="shortStatus.dot" />
-          <span>{{ shortStatus.label }}</span>
-        </span>
-        <span v-if="liveUpdate?.stepMessage" class="min-w-0 truncate text-caption-sm text-fg-tertiary">
-          {{ liveUpdate.stepMessage }}
-        </span>
-      </div>
-    </div>
+    </button>
 
     <div class="relative flex shrink-0 items-center justify-end">
       <div
-        class="flex items-center gap-2 text-caption-sm text-fg-tertiary tabular-nums transition-opacity duration-100 group-hover:opacity-0"
+        class="flex items-center gap-2 text-caption-sm text-fg-tertiary tabular-nums transition-opacity duration-100 group-focus-within:opacity-0 group-hover:opacity-0"
+        :class="menuOpen ? 'opacity-0' : ''"
       >
         <span v-if="viewsText" class="inline-flex items-center gap-1 text-fg-secondary">
           <Eye class="size-3 text-fg-tertiary" />
@@ -154,8 +121,8 @@ async function copyLink() {
       </div>
 
       <div
-        class="pointer-events-none absolute right-0 flex items-center gap-0.5 opacity-0 transition-opacity duration-100 group-hover:pointer-events-auto group-hover:opacity-100"
-        @click.stop
+        class="absolute right-0 flex items-center gap-0.5 transition-opacity duration-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+        :class="menuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'"
       >
         <UiIconButton
           v-if="record.externalUrl"
@@ -176,7 +143,7 @@ async function copyLink() {
           <Check class="size-3.5 text-fg-success" />
         </UiIconButton>
 
-        <UiDropdownMenu align="end" :side-offset="4" class="w-44">
+        <UiDropdownMenu v-model:open="menuOpen" align="end" :side-offset="4" class="w-44">
           <template #trigger>
             <UiIconButton size="sm" :label="t('common.more')">
               <MoreHorizontal class="size-3.5" />

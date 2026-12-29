@@ -1,0 +1,111 @@
+import { mount } from "@vue/test-utils";
+import { describe, expect, it } from "vitest";
+import { createI18n } from "vue-i18n";
+
+import {
+  browserTabLabelFromUrl,
+  formatCompactBrowserUrl,
+  looksLikeBrowserUrl,
+  normalizeBrowserInput,
+} from "../browser-url";
+import { resolvePlatformIdFromUrl } from "../destinations/catalog";
+import SpaceBrowserToolbar from "../presentation/SpaceBrowserToolbar.vue";
+
+const i18n = createI18n({
+  legacy: false,
+  locale: "zh-CN",
+  missingWarn: false,
+  fallbackWarn: false,
+  messages: {
+    "zh-CN": {
+      common: { back: "返回", more: "更多", clearSearch: "清空" },
+      spaces: {
+        publishing: {
+          browser: {
+            forward: "前进",
+            reload: "刷新",
+            urlPlaceholder: "输入网址或搜索",
+            zoomReset: "重置缩放",
+            deviceToolbar: "设备模拟",
+            openExternal: "外部打开",
+          },
+        },
+      },
+    },
+  },
+});
+
+describe("browser-url", () => {
+  it("normalizes local dev URLs, bare domains, explicit URLs, and search queries consistently", () => {
+    expect(normalizeBrowserInput("localhost:3000/app")).toBe("http://localhost:3000/app");
+    expect(normalizeBrowserInput("127.0.0.1:8080")).toBe("http://127.0.0.1:8080");
+    expect(normalizeBrowserInput("192.168.1.10:5173")).toBe("http://192.168.1.10:5173");
+    expect(normalizeBrowserInput("baidu.com")).toBe("https://baidu.com");
+    expect(normalizeBrowserInput("https://github.com/tauri-apps/tauri")).toBe(
+      "https://github.com/tauri-apps/tauri",
+    );
+    expect(normalizeBrowserInput("tauri webview")).toBe("https://www.bing.com/search?q=tauri%20webview");
+  });
+
+  it("classifies URLs and formats compact labels", () => {
+    expect(looksLikeBrowserUrl("localhost:5173")).toBe(true);
+    expect(looksLikeBrowserUrl("github.com")).toBe(true);
+    expect(looksLikeBrowserUrl("hello world")).toBe(false);
+    expect(looksLikeBrowserUrl("v1.0")).toBe(false);
+    expect(looksLikeBrowserUrl("...")).toBe(false);
+    expect(looksLikeBrowserUrl("999.999.999.999")).toBe(false);
+    expect(looksLikeBrowserUrl("localhost:99999")).toBe(false);
+    expect(looksLikeBrowserUrl("ftp://example.com")).toBe(false);
+    expect(looksLikeBrowserUrl("javascript:alert(1)")).toBe(false);
+    expect(normalizeBrowserInput("v1.0")).toBe("https://www.bing.com/search?q=v1.0");
+    expect(normalizeBrowserInput("ftp://example.com")).toBe(
+      "https://www.bing.com/search?q=ftp%3A%2F%2Fexample.com",
+    );
+    expect(formatCompactBrowserUrl("https://www.baidu.com/")).toBe("baidu.com");
+    expect(formatCompactBrowserUrl("http://localhost:3000/docs?a=1#top")).toBe("localhost:3000/docs?a=1#top");
+    expect(browserTabLabelFromUrl("https://www.github.com/org")).toBe("github.com");
+  });
+
+  it("derives known platform marks strictly from the current URL host", () => {
+    expect(resolvePlatformIdFromUrl("https://member.bilibili.com/platform/home")).toBe("bilibili");
+    expect(resolvePlatformIdFromUrl("https://www.bilibili.com/video/BV1xx")).toBe("bilibili");
+    expect(resolvePlatformIdFromUrl("https://mp.weixin.qq.com/")).toBe("wechat_official");
+    expect(resolvePlatformIdFromUrl("https://channels.weixin.qq.com/platform")).toBe("wechat_channels");
+    expect(resolvePlatformIdFromUrl("https://www.qq.com/")).toBeUndefined();
+    expect(resolvePlatformIdFromUrl("https://www.baidu.com/")).toBeUndefined();
+  });
+});
+
+describe("SpaceBrowserToolbar", () => {
+  it("submits address on Enter, ignores IME composition Enter, and keeps draft on submit blur", async () => {
+    const wrapper = mount(SpaceBrowserToolbar, {
+      props: {
+        url: "https://www.baidu.com/",
+        loading: false,
+        zoom: 1,
+        deviceBarOpen: false,
+      },
+      global: { plugins: [i18n] },
+    });
+
+    const input = wrapper.get<HTMLInputElement>('[data-testid="browser-address-input"]');
+    await input.trigger("focus");
+    await input.setValue("github.com");
+
+    // IME composing Enter must NOT submit prematurely.
+    await input.trigger("keydown", { key: "Enter", isComposing: true });
+    expect(wrapper.emitted("submitUrl")).toBeUndefined();
+
+    // Real Enter submits immediately and blur does not clobber the draft with the old URL.
+    await input.trigger("keydown", { key: "Enter", isComposing: false });
+    expect(wrapper.emitted("submitUrl")).toEqual([["github.com"]]);
+    await input.trigger("blur");
+    expect(input.element.value).toBe("github.com");
+
+    // Clicking the explicit submit button also works.
+    await input.trigger("focus");
+    await input.setValue("localhost:3000");
+    await wrapper.get('[data-testid="browser-address-submit"]').trigger("click");
+    expect(wrapper.emitted("submitUrl")).toEqual([["github.com"], ["localhost:3000"]]);
+  });
+});

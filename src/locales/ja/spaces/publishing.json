@@ -15,7 +15,6 @@
     "quotes": "引用",
     "assets": "画像",
     "citations": "出典",
-    "linkedEvidence": "関連する根拠",
     "relatedNodes": "関連ノードを追加"
   },
   "platforms": {
@@ -41,7 +40,7 @@
     "audiencePlaceholder": "想定読者（任意）",
     "includeCitations": "出典を含める",
     "instructionPlaceholder": "追加の指示（例：逆説的な導入から始める）",
-    "generateCurrent": "AI で下書き作成",
+    "generateCurrent": "AI 下書き",
     "generateAll": "一括生成（{count}）",
     "tones": {
       "insightful": "洞察的",
@@ -61,8 +60,6 @@
     "digestPlaceholder": "要点を 1〜2 文でまとめる",
     "bodyPlaceholder": "プラットフォーム向けに本文を編集または AI 生成…",
     "citationsHeading": "参考資料",
-    "proseTab": "本文",
-    "cardsTab": "ビジュアルカード",
     "digest": "要約",
     "digestAndTags": "要約とタグ",
     "subredditPlaceholder": "サブレディット（例：LocalLLaMA）",
@@ -102,31 +99,6 @@
       "caution": "警告"
     }
   },
-  "cards": {
-    "title": "ビジュアル知識カード",
-    "aspect": "アスペクト比",
-    "addSlide": "カードを追加",
-    "headingPlaceholder": "カード見出し",
-    "bulletsPlaceholder": "1 行に 1 つの要点",
-    "stagedReady": "{count} 枚の PNG カードを生成し、アップロード準備が完了しました",
-    "templates": {
-      "minimalPaper": "ミニマルペーパー",
-      "editorialBold": "エディトリアルボールド",
-      "knowledgeGrid": "ナレッジグリッド",
-      "darkSlate": "ダークスレート"
-    },
-    "autoBuild": "本文から自動生成",
-    "emptyHint": "見やすい 3:4 知識カードを作成して PNG で書き出します",
-    "renderToImages": "PNG に書き出す",
-    "untitledSlide": "無題のスライド",
-    "coverLabel": "表紙",
-    "pointLabel": "要点",
-    "defaultFooter": "Knovum ノート",
-    "duplicateSlide": "スライドを複製",
-    "footerPlaceholder": "カードフッター署名（任意）",
-    "moveLeft": "カードを左へ移動",
-    "moveRight": "カードを右へ移動"
-  },
   "thread": {
     "title": "スレッド投稿",
     "autoSplit": "自動分割",
@@ -139,8 +111,6 @@
   },
   "preview": {
     "livePreview": "ライブプレビュー",
-    "downloadPng": "PNG をダウンロード",
-    "wechatAccount": "Knovum",
     "authorName": "Knovum",
     "authorBio": "ナレッジワークスペース",
     "today": "今日",
@@ -181,7 +151,8 @@
     "market": "ショップ",
     "messages": "メッセージ",
     "me": "マイページ",
-    "coin": "コイン"
+    "coin": "コイン",
+    "downvote": "反対票"
   },
   "actions": {
     "exportBundle": "バンドルを書き出す"
@@ -189,10 +160,10 @@
   "delivery": {
     "dispatchAction": "開いて自動入力 · {platform}",
     "channels": {
-      "browserExtension": "現在の Chrome（Knovum 拡張機能）",
-      "managedChrome": "専用 Chrome（拡張機能不要）"
+      "browserExtension": "Chrome 拡張機能",
+      "managedChrome": "専用 Chrome"
     },
-    "channel": "自動入力方式",
+    "channel": "配信方法",
     "copyFormatted": "整形済みコピー",
     "copied": "整形済みコンテンツをコピーしました",
     "managedChromeLogin": "専用 Chrome でサインイン",
@@ -210,7 +181,7 @@
     "waitingLogin": "ログイン待機中",
     "fillingContent": "本文を入力中",
     "uploadingAssets": "画像をアップロード中",
-    "readyToPublish": "準備完了 — 公開をクリック",
+    "readyToPublish": "下書き入力済み",
     "published": "公開済み",
     "failed": "失敗",
     "cancelled": "キャンセル済み",
@@ -233,13 +204,20 @@
   },
   "media": {
     "addMedia": "写真 / 動画を追加",
-    "createCards": "カードを作成",
     "youtubeThumbnail": "動画サムネイル",
     "coverAndImages": "カバーと画像",
     "noteImages": "ノート画像",
     "firstTweetMedia": "最初の投稿のメディア",
     "attachments": "添付メディア",
-    "recommendedRatio": "推奨比率 {ratios}"
+    "recommendedRatio": "推奨比率 {ratios}",
+    "cover": "表紙",
+    "videoAndCover": "動画とカバー",
+    "videoCover": "動画カバー",
+    "videoOnly": "動画",
+    "addVideo": "動画を追加",
+    "addCover": "カバーを設定",
+    "replaceCover": "カバーを変更",
+    "replaceVideo": "動画を変更"
   },
   "browser": {
     "newTab": "新しいタブ",
@@ -262,7 +240,9 @@
     "dataCleared": "閲覧データを消去しました",
     "copyUrl": "URL をコピー",
     "urlCopied": "URL をコピーしました",
-    "rotate": "画面を回転"
+    "rotate": "画面を回転",
+    "connecting": "接続中…",
+    "slowLoadHint": "読み込みに時間がかかっています。再読み込みか外部ブラウザをお試しください"
   },
   "validation": {
     "title": "プラットフォームチェック",
@@ -279,13 +259,14 @@
     "tooManyImages": "画像が多すぎます（{actual}/{max}）",
     "imageTooLarge": "「{name}」が {maxMb}MB 上限を超えています",
     "imageAspectMismatch": "「{name}」の推奨比率：{recommended}",
-    "xiaohongshuNeedsImage": "小紅書の投稿には画像またはカードが最低 1 枚必要です",
     "unsupportedTableFormatting": "このプラットフォームでは Markdown テーブル非対応です。箇条書きを使用してください",
     "videoNeedsFaststart": "「{name}」は faststart MP4 ではありません（-movflags +faststart で再多重化してください）",
     "scheduleNotSupported": "このプラットフォームはネイティブ予約投稿に非対応のため、下書きまたは即時投稿として入力されます",
     "scheduleXThreadUnsupported": "X の予約投稿は単一投稿のみ対応です。予約を解除するか 1 件にまとめてください",
     "scheduleTooSoon": "予約時刻は現在より {minutes} 分以上先を指定してください",
-    "scheduleTooFar": "予約時刻は {days} 日以内を指定してください"
+    "scheduleTooFar": "予約時刻は {days} 日以内を指定してください",
+    "mediaRequired": "画像または動画を 1 件以上追加してください",
+    "videoRequired": "このプラットフォームでは動画が必要です"
   },
   "schedule": {
     "title": "予約投稿",
@@ -365,5 +346,22 @@
       "editorTimeout": "エディタの読み込みがタイムアウトしました。ログイン状態を確認して再試行してください。",
       "loginRequired": "先にこのプラットフォームへログインしてください。"
     }
+  },
+  "fields": {
+    "title": "タイトル",
+    "body": "本文",
+    "post": "投稿",
+    "images": "画像",
+    "media": "メディア",
+    "video": "動画",
+    "cover": "カバー",
+    "digest": "要約",
+    "tags": "タグ",
+    "schedule": "予約",
+    "upload": "アップロード"
+  },
+  "runStatus": {
+    "readyHint": "内容を入力しました。ページ上で必須項目を確認してから公開してください。",
+    "partialHint": "一部の項目はページ上で手動入力が必要です。"
   }
 }

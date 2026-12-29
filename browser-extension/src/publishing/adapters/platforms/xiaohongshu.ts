@@ -7,9 +7,10 @@ import {
   fieldMissing,
   fieldOk,
   type PlatformAdapter,
+  resolveCoverImageAsset,
 } from "../../engine/adapter-contract";
 import { byText, qAny } from "../../engine/dom-expr";
-import { fillControlledField, fillProseText } from "../../engine/editor-strategies";
+import { fillControlledField, fillProseText, sliceCodePoints } from "../../engine/editor-strategies";
 import { toBeijingTime } from "../../engine/schedule-time";
 import { pickTopicsAutocomplete } from "../../engine/topic-helpers";
 
@@ -65,13 +66,15 @@ export const xiaohongshuAdapter: PlatformAdapter = {
   async uploadInitialMedia(ctx) {
     const formOpen = await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${TITLE})`);
     if (formOpen) return [];
-    const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/"));
-    const images = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/")).slice(0, 18);
+    const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/") && Boolean(a.localPath));
+    const images = ctx.job.assets
+      .filter((a) => a.mimeType.startsWith("image/") && Boolean(a.localPath))
+      .slice(0, 18);
     const chosen = video ? [video] : images;
     if (chosen.length === 0) {
       return [fieldMissing("media", "Xiaohongshu requires at least 1 image or video before form appears")];
     }
-    const paths = chosen.map((a) => a.localPath).filter(Boolean);
+    const paths = chosen.map((a) => a.localPath);
     const fileInputExpr = video
       ? `document.querySelector('input.upload-input[type=file], input[type=file][accept*=mp4], input[type=file]')`
       : `document.querySelector('input.upload-input[type=file], input[type=file][accept*=image], input[type=file]')`;
@@ -100,7 +103,7 @@ export const xiaohongshuAdapter: PlatformAdapter = {
       await fillProseText(ctx, {
         field: "body",
         elemExpr: EDITOR,
-        text: payload.plainText.slice(0, 1_000),
+        text: sliceCodePoints(payload.plainText, 1_000),
       }),
     );
 
@@ -131,7 +134,7 @@ export const xiaohongshuAdapter: PlatformAdapter = {
       : null,
   async afterUpload(ctx) {
     if (!isVideoJob(ctx.job)) return [];
-    const cover = ctx.job.assets.find((a) => a.mimeType.startsWith("image/"));
+    const cover = resolveCoverImageAsset(ctx.job);
     if (!cover?.localPath) return [];
     await ctx.driver.hover(ctx.tabId, `document.querySelector('.cover .default')`);
     await sleep(600);

@@ -136,6 +136,7 @@ const textKind = computed(() => {
         :node-tools-visible="
           Boolean(speechOperations.length) ||
           isMedia ||
+          Boolean(node?.data.kind === 'website' && node.data.url) ||
           (minimal &&
             (actions.state.value.canAsk ||
               hasCreationActions ||

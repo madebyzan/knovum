@@ -4,6 +4,7 @@ import { computed, useTemplateRef, type CSSProperties } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { toDesktopAssetUrl as convertFileSrc } from "../../../../foundation/desktop/asset-url";
+import UiButton from "../../../../shared/ui/UiButton.vue";
 import SpaceTextQuote from "../../canvas/host/citations/SpaceTextQuote.vue";
 import type { SpaceWebsitePayload } from "../../model/nodes/node-payload";
 
@@ -14,6 +15,8 @@ const props = defineProps<{
   quote?: string | undefined;
   proseStyle: CSSProperties;
 }>();
+
+const emit = defineEmits<{ openOriginal: [] }>();
 
 const { t } = useI18n();
 const scroller = useTemplateRef<HTMLDivElement>("scroller");
@@ -67,13 +70,19 @@ defineExpose({
           />
         </article>
       </div>
-      <p
+      <div
         v-else
         data-reader-ignore-selection
-        class="py-8 text-center text-caption text-fg-tertiary select-none"
+        class="flex flex-col items-center gap-3 py-10 text-center select-none"
       >
-        {{ t("spaces.conversation.sourcePeek.noText") }}
-      </p>
+        <p class="text-caption text-fg-tertiary">
+          {{ t("spaces.conversation.sourcePeek.noText") }}
+        </p>
+        <UiButton v-if="website.url" size="sm" variant="secondary" @click="emit('openOriginal')">
+          <Globe class="size-3.5" :stroke-width="1.65" />
+          <span>{{ t("spaces.canvas.nodeActions.openLink") }}</span>
+        </UiButton>
+      </div>
     </div>
   </div>
 </template>

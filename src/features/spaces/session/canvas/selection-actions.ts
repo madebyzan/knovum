@@ -53,11 +53,30 @@ function openEditorNode(node: SpaceCanvasNode) {
   return store.openDocumentEditor(node.id);
 }
 
+export function openSpaceBrowserUrl(url: string, title?: string): void {
+  const trimmed = url.trim();
+  if (!trimmed) return;
+  const store = useSpaceStore();
+  if (!store.workbench.rightSidebar) {
+    void openExternalWebsiteUrl(trimmed);
+    return;
+  }
+  store.pendingBrowserUrl = { url: trimmed, title, nonce: Date.now() };
+  store.rightSidebarMode = "browser";
+}
+
+export function openExternalWebsiteUrl(url: string): Promise<void> {
+  const trimmed = url.trim();
+  return trimmed ? openExternalUrl(trimmed) : Promise.resolve();
+}
+
 const OPEN_HANDLER_BY_NODE_KIND: Partial<Record<SpaceNodeKind, OpenHandler>> = {
   note: openEditorNode,
   markdown: openEditorNode,
   website: (node) => {
-    if (node.data.kind === "website" && node.data.url) return openExternalUrl(node.data.url);
+    if (node.data.kind === "website" && node.data.url) {
+      openSpaceBrowserUrl(node.data.url, node.data.pageTitle || node.data.title);
+    }
   },
   portal: (node) => {
     if (node.data.kind !== "portal") return;

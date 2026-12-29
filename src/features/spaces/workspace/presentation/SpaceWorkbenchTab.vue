@@ -43,7 +43,7 @@ function handlePrimaryPointerDown(event: PointerEvent) {
   <div
     :data-tab-id="props.view.id"
     :data-active="props.view.active"
-    class="group relative flex h-(--knovum-control-height-sm) w-55 min-w-32 shrink items-center overflow-hidden rounded-md bg-(--knovum-tab-bg-inactive) text-label text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary data-[active=true]:bg-surface-raised data-[active=true]:font-medium data-[active=true]:text-fg-primary data-[active=true]:shadow-control data-[active=true]:hover:bg-surface-raised"
+    class="group relative flex h-(--knovum-control-height-sm) w-55 min-w-32 shrink items-center overflow-hidden rounded-lg bg-transparent text-label text-fg-tertiary transition-[background-color,color,box-shadow] duration-120 ease-standard hover:bg-surface-control/60 hover:text-fg-primary data-[active=true]:bg-surface-raised data-[active=true]:font-medium data-[active=true]:text-fg-primary data-[active=true]:shadow-xs data-[active=true]:ring-1 data-[active=true]:ring-stroke-default/70 data-[active=true]:ring-inset data-[active=true]:hover:bg-surface-raised"
     @auxclick.middle.prevent="props.view.canClose && emit('close')"
     @contextmenu.prevent="emit('contextMenu')"
     @keydown.shift.f10.prevent="emit('contextMenu')"
@@ -62,7 +62,7 @@ function handlePrimaryPointerDown(event: PointerEvent) {
         v-if="props.view.canClose"
         type="button"
         :aria-label="t('spaces.space.tabs.closeNamed', { title: props.view.title })"
-        class="absolute inset-0 grid place-items-center rounded opacity-0 group-hover:opacity-100 hover:bg-surface-control-hover focus-visible:opacity-100"
+        class="absolute inset-0 grid place-items-center rounded text-fg-tertiary opacity-0 transition-colors duration-120 group-hover:opacity-100 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:opacity-100"
         @click.stop="emit('close')"
       >
         <X class="size-3" :stroke-width="1.8" />

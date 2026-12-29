@@ -15,7 +15,6 @@
     "quotes": "Citações",
     "assets": "Imagens",
     "citations": "Referências",
-    "linkedEvidence": "Evidências vinculadas",
     "relatedNodes": "Adicionar nós vinculados"
   },
   "platforms": {
@@ -41,7 +40,7 @@
     "audiencePlaceholder": "Público-alvo (opcional)",
     "includeCitations": "Incluir referências",
     "instructionPlaceholder": "Orientação extra (ex.: começar com uma abertura inesperada)",
-    "generateCurrent": "Redigir com IA",
+    "generateCurrent": "Rascunho IA",
     "generateAll": "Redigir tudo ({count})",
     "tones": {
       "insightful": "Perspicaz",
@@ -61,8 +60,6 @@
     "digestPlaceholder": "Resumo breve em 1–2 frases",
     "bodyPlaceholder": "Escreva ou gere seu conteúdo pronto para publicar…",
     "citationsHeading": "Referências",
-    "proseTab": "Publicação",
-    "cardsTab": "Cartões visuais",
     "digest": "Resumo",
     "digestAndTags": "Resumo e tags",
     "subredditPlaceholder": "Subreddit (ex.: LocalLLaMA)",
@@ -102,31 +99,6 @@
       "caution": "Cuidado"
     }
   },
-  "cards": {
-    "title": "Cartões visuais de conhecimento",
-    "aspect": "Proporção",
-    "addSlide": "Adicionar cartão",
-    "headingPlaceholder": "Título do cartão",
-    "bulletsPlaceholder": "Um tópico por linha",
-    "stagedReady": "{count} cartão(ões) PNG renderizado(s) e pronto(s) para envio",
-    "templates": {
-      "minimalPaper": "Papel minimalista",
-      "editorialBold": "Editorial marcante",
-      "knowledgeGrid": "Grade de conhecimento",
-      "darkSlate": "Ardósia escura"
-    },
-    "autoBuild": "Gerar automaticamente do texto",
-    "emptyHint": "Gere cartões 3:4 nítidos e exporte em PNG",
-    "renderToImages": "Renderizar PNGs",
-    "untitledSlide": "Cartão sem título",
-    "coverLabel": "Capa",
-    "pointLabel": "Ponto-chave",
-    "defaultFooter": "Nota do Knovum",
-    "duplicateSlide": "Duplicar cartão",
-    "footerPlaceholder": "Assinatura no rodapé (opcional)",
-    "moveLeft": "Mover cartão para a esquerda",
-    "moveRight": "Mover cartão para a direita"
-  },
   "thread": {
     "title": "Publicações do fio",
     "autoSplit": "Dividir automaticamente",
@@ -139,8 +111,6 @@
   },
   "preview": {
     "livePreview": "Prévia em tempo real",
-    "downloadPng": "Baixar PNG",
-    "wechatAccount": "Knovum",
     "authorName": "Knovum",
     "authorBio": "Espaço de conhecimento",
     "today": "Hoje",
@@ -181,7 +151,8 @@
     "market": "Loja",
     "messages": "Mensagens",
     "me": "Eu",
-    "coin": "Moeda"
+    "coin": "Moeda",
+    "downvote": "Votar contra"
   },
   "actions": {
     "exportBundle": "Exportar pacote"
@@ -189,10 +160,10 @@
   "delivery": {
     "dispatchAction": "Abrir e preencher · {platform}",
     "channels": {
-      "browserExtension": "Chrome atual (extensão Knovum)",
-      "managedChrome": "Chrome dedicado (sem extensão)"
+      "browserExtension": "Extensão do Chrome",
+      "managedChrome": "Chrome dedicado"
     },
-    "channel": "Preenchimento automático via",
+    "channel": "Envio",
     "copyFormatted": "Copiar formatado",
     "copied": "Conteúdo formatado copiado",
     "managedChromeLogin": "Entrar no Chrome dedicado",
@@ -210,7 +181,7 @@
     "waitingLogin": "Aguardando login",
     "fillingContent": "Preenchendo conteúdo formatado",
     "uploadingAssets": "Enviando imagens",
-    "readyToPublish": "Pronto — clique em Publicar",
+    "readyToPublish": "Rascunho preenchido",
     "published": "Publicado",
     "failed": "Falhou",
     "cancelled": "Cancelado",
@@ -233,13 +204,20 @@
   },
   "media": {
     "addMedia": "Adicionar foto / vídeo",
-    "createCards": "Criar cartões",
     "youtubeThumbnail": "Miniatura do vídeo",
     "coverAndImages": "Capa e imagens",
     "noteImages": "Imagens da nota",
     "firstTweetMedia": "Mídia da primeira postagem",
     "attachments": "Mídia anexada",
-    "recommendedRatio": "Proporção recomendada {ratios}"
+    "recommendedRatio": "Proporção recomendada {ratios}",
+    "cover": "Capa",
+    "videoAndCover": "Vídeo e capa",
+    "videoCover": "Capa",
+    "videoOnly": "Vídeo",
+    "addVideo": "Adicionar vídeo",
+    "addCover": "Adicionar capa",
+    "replaceCover": "Trocar capa",
+    "replaceVideo": "Trocar vídeo"
   },
   "browser": {
     "newTab": "Nova aba",
@@ -262,7 +240,9 @@
     "dataCleared": "Dados de navegação limpos",
     "copyUrl": "Copiar URL",
     "urlCopied": "URL copiada",
-    "rotate": "Girar orientação"
+    "rotate": "Girar orientação",
+    "connecting": "Conectando…",
+    "slowLoadHint": "Demorando mais que o normal — recarregue ou abra no navegador externo"
   },
   "validation": {
     "title": "Verificações da plataforma",
@@ -279,13 +259,14 @@
     "tooManyImages": "Muitas imagens ({actual}/{max})",
     "imageTooLarge": "\"{name}\" excede o limite de {maxMb} MB",
     "imageAspectMismatch": "Proporção recomendada para \"{name}\": {recommended}",
-    "xiaohongshuNeedsImage": "Publicações no Xiaohongshu exigem pelo menos 1 imagem ou cartão",
     "unsupportedTableFormatting": "Tabelas Markdown não são suportadas aqui; use listas com marcadores",
     "videoNeedsFaststart": "\"{name}\" não é um MP4 faststart (remuxe com -movflags +faststart)",
     "scheduleNotSupported": "Agendamento nativo não é suportado nesta plataforma; será preenchido como rascunho ou publicação imediata",
     "scheduleXThreadUnsupported": "O X só suporta agendamento para postagens únicas; limpe o agendamento ou una o fio",
     "scheduleTooSoon": "O horário agendado deve ter pelo menos {minutes} minutos de antecedência",
-    "scheduleTooFar": "O horário agendado não pode ultrapassar {days} dias"
+    "scheduleTooFar": "O horário agendado não pode ultrapassar {days} dias",
+    "mediaRequired": "Adicione pelo menos 1 imagem ou vídeo",
+    "videoRequired": "Esta plataforma exige um vídeo"
   },
   "schedule": {
     "title": "Agendar publicação",
@@ -365,5 +346,22 @@
       "editorTimeout": "Tempo esgotado ao carregar o editor. Verifique seu login e tente novamente.",
       "loginRequired": "Faça login nesta plataforma primeiro."
     }
+  },
+  "fields": {
+    "title": "Título",
+    "body": "Conteúdo",
+    "post": "Post",
+    "images": "Imagens",
+    "media": "Mídia",
+    "video": "Vídeo",
+    "cover": "Capa",
+    "digest": "Resumo",
+    "tags": "Tags",
+    "schedule": "Agendamento",
+    "upload": "Envio"
+  },
+  "runStatus": {
+    "readyHint": "Conteúdo preenchido. Revise os campos obrigatórios na página antes de publicar.",
+    "partialHint": "Alguns campos precisam ser preenchidos manualmente na página."
   }
 }

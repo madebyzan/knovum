@@ -5,6 +5,7 @@ import { RouterView, useRoute } from "vue-router";
 import { overlayScopeVisibleKey } from "../shared/contracts/overlay-scope-visibility";
 import type { WorkspaceDefinition } from "../shared/contracts/workspace-definition";
 import { workspaceLayoutMotionKey } from "../shared/contracts/workspace-layout-motion";
+import { hasOpenModalDialog } from "../shared/ui/dialog-overlay-state";
 import FeatureErrorBoundary from "./FeatureErrorBoundary.vue";
 import type { WorkspaceEdges } from "./layout/workspace-edges";
 import WorkspaceLayout from "./layout/WorkspaceLayout.vue";
@@ -42,6 +43,7 @@ const {
   exitRightSidebarExpanded,
   setSidebarWidth,
   setRightSidebarWidth,
+  setRightSidebarMotion,
   persistLayout,
   enterSidebarPreviewZone,
   leaveSidebarPreviewZone,
@@ -57,7 +59,9 @@ function handleCommitLayout() {
 }
 provide(
   overlayScopeVisibleKey,
-  computed(() => workspaceActive.value),
+  computed(
+    () => workspaceActive.value && !commandOpen.value && !shortcutsOpen.value && !hasOpenModalDialog.value,
+  ),
 );
 /**
  * Target geometry published once per state change (not 60fps via JS rAF):
@@ -114,6 +118,7 @@ provide(
       @set-right-sidebar-width="setRightSidebarWidth"
       @commit-layout="handleCommitLayout"
       @layout-motion-change="layoutMotionActive = $event"
+      @right-sidebar-motion-change="setRightSidebarMotion"
       @enter-sidebar-preview-zone="enterSidebarPreviewZone"
       @leave-sidebar-preview-zone="leaveSidebarPreviewZone"
       @close-sidebar-preview="closeSidebarPreview"

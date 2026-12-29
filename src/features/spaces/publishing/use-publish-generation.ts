@@ -3,11 +3,57 @@ import { onBeforeUnmount, ref, type Ref } from "vue";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { SocialPostLength } from "../../../shared/contracts/generated/ai/SocialPostLength";
 import type { SocialPostTone } from "../../../shared/contracts/generated/ai/SocialPostTone";
+import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { getPlatformSpec } from "./destinations/catalog";
-import { applyGeneratedTextToDraft, type PlatformDraftState } from "./draft-state";
+import { buildPlatformPromptGuide } from "./destinations/prompt-guide";
+import {
+  applyGeneratedTextToDraft,
+  applyStreamingPreviewToDraft,
+  type PlatformDraftState,
+} from "./draft-state";
 import { cancelPublishAiJob, generateSocialPostStream } from "./publish-ipc";
 import { buildAiSourceFragments, type SourceInclusionState } from "./source-inclusion";
+
+function createStreamPreviewFlusher(draft: PlatformDraftState, signal: AbortSignal) {
+  let streamed = "";
+  let rafId: number | null = null;
+  const cancel = () => {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  };
+  const flush = () => {
+    rafId = null;
+    if (!signal.aborted && streamed) applyStreamingPreviewToDraft(draft, streamed);
+  };
+  return {
+    cancel,
+    pushDelta(text: string) {
+      if (signal.aborted) return;
+      streamed += text;
+      if (rafId === null) rafId = requestAnimationFrame(flush);
+    },
+  };
+}
+
+/**
+ * Only passes previousDraft when refining a user-edited body or explicit fix instruction;
+ * on a fresh untouched draft, omitting it avoids anchoring the LLM to the raw source dump.
+ */
+function resolveRefineDraft(draft: PlatformDraftState, instructionOverride?: string): string | undefined {
+  if (!draft.bodyEdited && !instructionOverride) return undefined;
+  const spec = getPlatformSpec(draft.platformId);
+  if (spec.supportsThread && draft.threadItems.length > 0) {
+    const serialized = draft.threadItems
+      .map((item) => item.text.trim())
+      .filter(Boolean)
+      .join("\n---TWEET---\n");
+    if (serialized) return serialized;
+  }
+  return draft.bodyMarkdown.trim() || undefined;
+}
 
 export function usePublishGeneration(options: {
   initialLocale: string;
@@ -21,15 +67,24 @@ export function usePublishGeneration(options: {
   const targetLanguage = ref(options.initialLocale || "zh-CN");
   const includeCitations = ref(true);
   const customInstruction = ref("");
+  const aiTarget = ref<TaskTarget | undefined>(undefined);
 
-  const activeJobs = new Map<SocialPlatformId, { jobId: string; controller: AbortController }>();
+  interface ActiveJob {
+    jobId: string;
+    controller: AbortController;
+    cleanupOnCancel: () => void;
+  }
+
+  const activeJobs = new Map<SocialPlatformId, ActiveJob>();
+  let nextJobSeq = 0;
 
   function cancelGeneration(platformId: SocialPlatformId) {
     const running = activeJobs.get(platformId);
     if (!running) return;
-    running.controller.abort();
-    void cancelPublishAiJob(running.jobId).catch(() => undefined);
     activeJobs.delete(platformId);
+    running.controller.abort();
+    running.cleanupOnCancel();
+    void cancelPublishAiJob(running.jobId).catch(() => undefined);
   }
 
   onBeforeUnmount(() => {
@@ -45,37 +100,59 @@ export function usePublishGeneration(options: {
     }
     cancelGeneration(platformId);
     const controller = new AbortController();
-    const jobId = `pub-ai-${platformId}-${Date.now()}`;
-    activeJobs.set(platformId, { jobId, controller });
+    const jobId = `pub-ai-${platformId}-${Date.now()}-${++nextJobSeq}`;
+    const snapshot = {
+      title: draft.title,
+      subtitle: draft.subtitle,
+      digest: draft.digest,
+      bodyMarkdown: draft.bodyMarkdown,
+    };
+    const preview = createStreamPreviewFlusher(draft, controller.signal);
+    activeJobs.set(platformId, {
+      jobId,
+      controller,
+      cleanupOnCancel: () => {
+        preview.cancel();
+        Object.assign(draft, snapshot);
+        draft.generating = false;
+      },
+    });
 
     draft.generating = true;
     draft.lastError = null;
     try {
-      const spec = getPlatformSpec(platformId);
-      const effectiveInstruction = (instructionOverride ?? customInstruction.value).trim() || undefined;
       const output = await generateSocialPostStream({
         platformId,
-        platformGuide: spec.promptGuide,
+        platformGuide: buildPlatformPromptGuide(getPlatformSpec(platformId)),
         tone: tone.value,
         length: length.value,
         targetLanguage: targetLanguage.value,
         includeCitations: includeCitations.value,
         audience: audience.value.trim() || undefined,
-        customInstruction: effectiveInstruction,
-        previousDraft: draft.bodyMarkdown.trim() || undefined,
+        customInstruction: (instructionOverride ?? customInstruction.value).trim() || undefined,
+        previousDraft: resolveRefineDraft(draft, instructionOverride),
         sources: fragments,
         jobId,
+        target: aiTarget.value,
         signal: controller.signal,
-        onEvent: () => undefined,
+        onEvent: (event) => {
+          if (event.event === "delta" && event.text) preview.pushDelta(event.text);
+        },
       });
-      applyGeneratedTextToDraft(draft, output);
+      preview.cancel();
+      if (!controller.signal.aborted) applyGeneratedTextToDraft(draft, output);
     } catch (caught) {
+      preview.cancel();
       if (!controller.signal.aborted) {
+        Object.assign(draft, snapshot);
         draft.lastError = getErrorMessage(caught);
       }
     } finally {
-      draft.generating = false;
-      activeJobs.delete(platformId);
+      preview.cancel();
+      if (activeJobs.get(platformId)?.jobId === jobId) {
+        draft.generating = false;
+        activeJobs.delete(platformId);
+      }
     }
   }
 
@@ -90,6 +167,7 @@ export function usePublishGeneration(options: {
     targetLanguage,
     includeCitations,
     customInstruction,
+    aiTarget,
     generateForPlatform,
     generateForPlatforms,
     cancelGeneration,

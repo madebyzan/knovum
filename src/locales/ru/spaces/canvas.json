@@ -7,7 +7,7 @@
   "nodeActions": {
     "label": "Действия узла",
     "goToTarget": "Перейти к цели",
-    "openLink": "Открыть ссылку"
+    "openLink": "Открыть страницу"
   },
   "zoom": {
     "out": "Уменьшить",

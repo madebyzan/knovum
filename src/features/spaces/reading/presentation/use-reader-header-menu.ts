@@ -8,7 +8,7 @@ import { openSpaceAsset, openSpaceAssetAtLocation } from "../../assets/asset-ope
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
 import { isSpaceManagedAssetPayload } from "../../model/nodes/capabilities";
-import { revealSpaceNode } from "../../session/canvas/selection-actions";
+import { openExternalWebsiteUrl, revealSpaceNode } from "../../session/canvas/selection-actions";
 import { useSpaceStore } from "../../session/space-store";
 
 interface ReaderHeaderMenuOptions {
@@ -25,8 +25,12 @@ export function useReaderHeaderMenu(options: ReaderHeaderMenuOptions) {
 
   async function openExternally() {
     const payload = toValue(options.node).data;
-    if (!isSpaceManagedAssetPayload(payload)) return;
     try {
+      if (payload.kind === "website" && payload.url) {
+        await openExternalWebsiteUrl(payload.url);
+        return;
+      }
+      if (!isSpaceManagedAssetPayload(payload)) return;
       const loc = toValue(options.locator);
       const supportsJump =
         loc &&
@@ -52,6 +56,7 @@ export function useReaderHeaderMenu(options: ReaderHeaderMenuOptions) {
     const node = toValue(options.node);
     const payload = node.data;
     const isAsset = isSpaceManagedAssetPayload(payload);
+    const isWebsiteWithUrl = payload.kind === "website" && Boolean(payload.url);
     const isEditableDoc = payload.kind === "note" || payload.kind === "markdown";
     return [
       {
@@ -69,11 +74,15 @@ export function useReaderHeaderMenu(options: ReaderHeaderMenuOptions) {
         onSelect: () => revealSpaceNode(node.id),
       },
       ...(isEditableDoc ? [{ id: "edit", label: t("common.edit"), icon: Pencil, onSelect: openEditor }] : []),
-      ...(isAsset
+      ...(isAsset || isWebsiteWithUrl
         ? [
             {
               id: "open-external",
-              label: t("spaces.importExport.openExternally"),
+              label: t(
+                isWebsiteWithUrl
+                  ? "spaces.publishing.browser.openExternal"
+                  : "spaces.importExport.openExternally",
+              ),
               icon: ArrowUpRight,
               onSelect: () => void openExternally(),
             },

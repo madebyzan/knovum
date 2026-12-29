@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useWindowSize } from "@vueuse/core";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useSpaceStore } from "../../session/space-store";
-import type { PlatformDraftState } from "../draft-state";
+import { isVideoAsset, type PlatformDraftState } from "../draft-state";
+import type { MediaPickKind } from "../media-staging";
 import { buildPublishCalloutLabels, platformLabelKey } from "../publish-labels";
 import { usePublishWorkbench } from "../use-publish-workbench";
 import SpacePublishComposer from "./SpacePublishComposer.vue";
@@ -34,9 +36,9 @@ const wb = usePublishWorkbench({
 const showPreview = ref(true);
 const showHistory = ref(false);
 const narrowPane = ref<"edit" | "preview">("edit");
-const viewportWidth = ref(typeof window !== "undefined" ? window.innerWidth : 1280);
+const { width: viewportWidth } = useWindowSize();
 const copied = ref(false);
-const activeCardSlideIndex = ref(0);
+const activeSlideIndex = ref(0);
 const focusedThreadIndex = ref(0);
 let copyResetTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -48,6 +50,16 @@ const activeLiveUpdate = computed(() => {
   const id = wb.dispatch.activeRecordId.value;
   return id ? (wb.dispatch.liveUpdates.value[id] ?? null) : null;
 });
+const dismissedRunId = ref<string | null>(null);
+watch(
+  () => wb.dispatch.activeRecordId.value,
+  () => (dismissedRunId.value = null),
+);
+const visibleLiveUpdate = computed(() =>
+  activeLiveUpdate.value && dismissedRunId.value !== activeLiveUpdate.value.recordId
+    ? activeLiveUpdate.value
+    : null,
+);
 const issueCountsByPlatform = computed<Record<string, { errors: number; warnings: number }>>(() => {
   const counts: Record<string, { errors: number; warnings: number }> = {};
   for (const id of wb.selectedPlatforms.value) {
@@ -60,28 +72,34 @@ const issueCountsByPlatform = computed<Record<string, { errors: number; warnings
   return counts;
 });
 
+function resetPreviewFocus() {
+  activeSlideIndex.value = 0;
+  focusedThreadIndex.value = 0;
+}
+
 watch(
   () => store.publishTargetNodeIds,
   (ids) => {
-    if (ids && ids.length > 0) void wb.initializeForNodes(ids);
+    if (!ids?.length) return;
+    resetPreviewFocus();
+    void wb.initializeForNodes(ids);
   },
   { immediate: true },
 );
-
+watch(() => wb.activePlatform.value, resetPreviewFocus);
 watch(
-  () => wb.activePlatform.value,
-  () => {
-    activeCardSlideIndex.value = 0;
-    focusedThreadIndex.value = 0;
+  () =>
+    [
+      wb.activeAssets.value.filter((asset) => !isVideoAsset(asset)).length,
+      wb.activeDraft.value.threadItems.length,
+    ] as const,
+  ([imgCount, threadCount]) => {
+    if (activeSlideIndex.value >= imgCount) activeSlideIndex.value = Math.max(0, imgCount - 1);
+    if (focusedThreadIndex.value >= threadCount) focusedThreadIndex.value = Math.max(0, threadCount - 1);
   },
 );
 
-const onResize = () => (viewportWidth.value = window.innerWidth);
-onMounted(() => window.addEventListener("resize", onResize));
-onBeforeUnmount(() => {
-  window.removeEventListener("resize", onResize);
-  if (copyResetTimer !== undefined) clearTimeout(copyResetTimer);
-});
+onBeforeUnmount(() => clearTimeout(copyResetTimer));
 
 usePublishWorkbenchShortcuts({
   onTogglePreview: () => (showPreview.value = !showPreview.value),
@@ -91,6 +109,7 @@ usePublishWorkbenchShortcuts({
 
 function handleRepurpose(_spaceId: string, nodeIds: string[]) {
   showHistory.value = false;
+  resetPreviewFocus();
   void wb.initializeForNodes(nodeIds);
 }
 
@@ -98,6 +117,9 @@ function updateActiveDraft(patch: Partial<PlatformDraftState>) {
   const draft = wb.ensureDraft(wb.activePlatform.value);
   Object.assign(draft, patch);
   draft.userEdited = true;
+  if ("title" in patch || "digest" in patch || "bodyMarkdown" in patch || "threadItems" in patch) {
+    draft.bodyEdited = true;
+  }
 }
 
 function addTagToActive(tag: string) {
@@ -120,51 +142,42 @@ async function runToastAction(action: () => Promise<void>) {
     toast.error(getErrorMessage(err));
   }
 }
-
 async function handleGenerateCurrent() {
   await wb.generateForPlatform(wb.activePlatform.value);
   if (wb.activeDraft.value.lastError) toast.error(wb.activeDraft.value.lastError);
 }
 async function handleGenerateAll() {
   await wb.generateForAllSelected();
-  if (wb.activeDraft.value.lastError) toast.error(wb.activeDraft.value.lastError);
+  const err =
+    wb.activeDraft.value.lastError ??
+    wb.selectedPlatforms.value.map((id) => wb.ensureDraft(id).lastError).find(Boolean);
+  if (err) toast.error(err);
 }
 async function handleFixWithAi(instruction: string) {
   await wb.generateForPlatform(wb.activePlatform.value, instruction);
   if (wb.activeDraft.value.lastError) toast.error(wb.activeDraft.value.lastError);
 }
-
+async function handlePickMedia(kind: MediaPickKind) {
+  const errors = await wb.pickLocalMediaFiles(kind);
+  if (errors.length > 0) toast.error(errors[0]!);
+}
 async function handleCopyFormatted() {
   await runToastAction(async () => {
     await wb.dispatch.copyFormattedDraft(wb.activeDraft.value);
     copied.value = true;
     toast.success(t("spaces.publishing.toasts.copied"));
-    if (copyResetTimer !== undefined) clearTimeout(copyResetTimer);
-    copyResetTimer = globalThis.setTimeout(() => {
-      copyResetTimer = undefined;
-      copied.value = false;
-    }, 1800);
+    clearTimeout(copyResetTimer);
+    copyResetTimer = globalThis.setTimeout(() => (copied.value = false), 1800);
   });
 }
-
 async function handleExportBundle() {
   await runToastAction(async () => {
-    const dir = await wb.dispatch.exportBundleForDraft(wb.activeDraft.value);
-    if (dir) toast.success(t("spaces.publishing.toasts.bundleExported"));
+    if (await wb.dispatch.exportBundleForDraft(wb.activeDraft.value))
+      toast.success(t("spaces.publishing.toasts.bundleExported"));
   });
 }
-
-async function handleRenderCards() {
-  await runToastAction(async () => {
-    await wb.stageVisualCards(wb.activePlatform.value);
-    const count = wb.activeDraft.value.stagedCardAssets.length;
-    if (count > 0) toast.success(t("spaces.publishing.cards.stagedReady", { count }));
-  });
-}
-
-async function handleOpenManagedLogin() {
-  await runToastAction(() => wb.dispatch.openManagedLogin(wb.activePlatform.value));
-}
+const handleOpenManagedLogin = () =>
+  runToastAction(() => wb.dispatch.openManagedLogin(wb.activePlatform.value));
 
 async function handleDispatch() {
   const platformId = wb.activePlatform.value;
@@ -183,7 +196,7 @@ async function handleDispatch() {
       v-model:show-preview="showPreview"
       v-model:show-history="showHistory"
       v-model:narrow-pane="narrowPane"
-      v-model:channel="wb.dispatch.deliveryChannel.value"
+      :channel="wb.dispatch.deliveryChannel.value"
       :selected-platforms="wb.selectedPlatforms.value"
       :active-platform="wb.activePlatform.value"
       :issue-counts="issueCountsByPlatform"
@@ -205,7 +218,11 @@ async function handleDispatch() {
       @dispatch="void handleDispatch()"
     />
 
-    <SpacePublishRunStatus v-if="activeLiveUpdate" :update="activeLiveUpdate" />
+    <SpacePublishRunStatus
+      v-if="visibleLiveUpdate"
+      :update="visibleLiveUpdate"
+      @dismiss="dismissedRunId = visibleLiveUpdate.recordId"
+    />
 
     <SpacePublishingCenter
       v-if="showHistory"
@@ -222,9 +239,9 @@ async function handleDispatch() {
         !isNarrowViewport && showPreview ? 'grid-cols-[minmax(380px,52%)_minmax(360px,48%)]' : 'grid-cols-1'
       "
     >
-      <main
+      <div
         v-show="!isNarrowViewport || narrowPane === 'edit'"
-        class="min-h-0 min-w-0 overflow-y-auto bg-surface-canvas px-8 pt-6 pb-12"
+        class="flex min-h-0 min-w-0 flex-col overflow-hidden bg-surface-canvas"
       >
         <SpacePublishEditorBar
           v-model:tone="wb.tone.value"
@@ -233,6 +250,7 @@ async function handleDispatch() {
           v-model:target-language="wb.targetLanguage.value"
           v-model:include-citations="wb.includeCitations.value"
           v-model:custom-instruction="wb.customInstruction.value"
+          v-model:ai-target="wb.aiTarget.value"
           :sources="wb.sources.value"
           :issues="wb.activeIssues.value"
           :generating="wb.activeDraft.value.generating"
@@ -248,35 +266,33 @@ async function handleDispatch() {
           @fix-with-ai="void handleFixWithAi($event)"
         />
 
-        <SpacePublishComposer
-          v-model:active-card-slide-index="activeCardSlideIndex"
-          v-model:focused-thread-index="focusedThreadIndex"
-          :draft="wb.activeDraft.value"
-          :assets="wb.activeAssets.value"
-          :picking-media="wb.pickingMedia.value"
-          :rendering-cards="wb.stagingCards.value"
-          @update-field="updateActiveDraft"
-          @add-tag="addTagToActive"
-          @remove-tag="removeTagFromActive"
-          @pick-media="void wb.pickLocalMediaFiles()"
-          @remove-asset="wb.removeDraftAsset"
-          @render-cards="void handleRenderCards()"
-        />
-      </main>
+        <main class="min-h-0 min-w-0 flex-1 overflow-y-auto px-8 pt-6 pb-12">
+          <SpacePublishComposer
+            v-model:active-slide-index="activeSlideIndex"
+            v-model:focused-thread-index="focusedThreadIndex"
+            :draft="wb.activeDraft.value"
+            :assets="wb.activeAssets.value"
+            :picking-media="wb.pickingMedia.value"
+            @update-field="updateActiveDraft"
+            @add-tag="addTagToActive"
+            @remove-tag="removeTagFromActive"
+            @pick-media="(kind) => void handlePickMedia(kind)"
+            @remove-asset="wb.removeDraftAsset"
+            @reorder-asset="wb.reorderDraftAssets"
+          />
+        </main>
+      </div>
 
       <aside
         v-if="isNarrowViewport ? narrowPane === 'preview' : showPreview"
         class="flex min-h-0 min-w-0 flex-col overflow-hidden border-l border-stroke-divider"
       >
         <SpacePublishPreview
-          v-model:active-slide-index="activeCardSlideIndex"
+          v-model:active-slide-index="activeSlideIndex"
           v-model:focused-thread-index="focusedThreadIndex"
           :platform-id="wb.activePlatform.value"
           :payload="wb.activePayload.value"
           :assets="wb.activeAssets.value"
-          :card-slides="wb.activeDraft.value.cardSlides"
-          :card-template-id="wb.activeDraft.value.cardTemplateId"
-          :card-aspect="wb.activeDraft.value.cardAspect"
         />
       </aside>
     </div>

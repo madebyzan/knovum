@@ -1,4 +1,4 @@
-import { ArrowUpRight, ExternalLink, Eye, Pencil } from "@lucide/vue";
+import { ArrowUpRight, Eye, Globe, Pencil } from "@lucide/vue";
 import type { Component } from "vue";
 
 import { hasSystemQuickLook, systemPreviewLabelKey } from "../../../assets/asset-preview";
@@ -12,7 +12,7 @@ export interface NodeOpenAction {
 const FIXED_OPEN_ACTION_BY_KIND: Partial<Record<SpaceNodeKind, NodeOpenAction>> = {
   note: { label: "common.edit", icon: Pencil },
   markdown: { label: "common.edit", icon: Pencil },
-  website: { label: "spaces.canvas.nodeActions.openLink", icon: ExternalLink },
+  website: { label: "spaces.canvas.nodeActions.openLink", icon: Globe },
   portal: { label: "spaces.canvas.nodeActions.goToTarget", icon: ArrowUpRight },
 };
 

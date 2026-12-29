@@ -20,6 +20,12 @@ import { DEFAULT_RELATION_STATUS_FILTER } from "./space-view-session";
 export type { CanvasZoomMode, RevealRequest, SceneCue, ViewportRequest, ZoomRequest };
 export type SpaceRightSidebarMode = "chat" | "browser";
 
+export interface PendingSidebarBrowserRequest {
+  url: string;
+  title?: string | undefined;
+  nonce: number;
+}
+
 export function createSpaceUiState() {
   const hasPinia = Boolean(getActivePinia());
   const reader = hasPinia ? storeToRefs(useSpaceReaderStore()) : createSpaceReaderState();
@@ -34,5 +40,6 @@ export function createSpaceUiState() {
     savedQueryFilter: ref<SpaceSavedViewFilter>({}),
     publishTargetNodeIds: shallowRef<string[] | undefined>(),
     rightSidebarMode: ref<SpaceRightSidebarMode>("chat"),
+    pendingBrowserUrl: shallowRef<PendingSidebarBrowserRequest | undefined>(),
   };
 }

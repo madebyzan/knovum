@@ -3,11 +3,13 @@ import { ChevronDown, ChevronUp, Heart, MessageSquare, Share2, Star } from "@luc
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { toDesktopAssetUrl } from "../../../../../foundation/desktop/asset-url";
 import type { PublishDispatchPayload } from "../../../../../shared/contracts/generated/spaces/PublishDispatchPayload";
 import type { StagedPublishAsset } from "../../../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import { isVideoAsset } from "../../draft-state";
 import { PREVIEW_BRAND_COLORS } from "./platform-brand-palette";
+import PreviewAuthorAvatar from "./PreviewAuthorAvatar.vue";
+import PreviewCoverBanner from "./PreviewCoverBanner.vue";
+import { usePreviewAuthor } from "./use-preview-author";
 
 const props = defineProps<{
   payload: PublishDispatchPayload;
@@ -16,7 +18,8 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
-const upvoted = ref(false);
+const author = usePreviewAuthor();
+const vote = ref<0 | 1 | -1>(0);
 
 const coverImage = computed(() => props.assets.find((a) => !isVideoAsset(a)) ?? null);
 const hasBody = computed(
@@ -52,13 +55,13 @@ const containerClass = computed(() => (props.viewportMode === "mobile" ? "max-w-
       </span>
     </div>
 
-    <div v-if="coverImage" class="border-b border-stroke-divider/60 bg-surface-muted">
-      <img
-        :src="toDesktopAssetUrl(coverImage.assetPath)"
-        :alt="coverImage.fileName"
-        class="aspect-video w-full object-cover"
-      />
-    </div>
+    <PreviewCoverBanner
+      v-if="coverImage"
+      :asset="coverImage"
+      aspect-class="aspect-video"
+      contain-max-height-class="max-h-72"
+      frame-class="border-b border-stroke-divider/60"
+    />
 
     <div class="space-y-4 px-6 py-5">
       <h1 class="text-[22px] leading-[1.35] font-bold tracking-tight text-fg-primary">
@@ -66,14 +69,10 @@ const containerClass = computed(() => (props.viewportMode === "mobile" ? "max-w-
       </h1>
 
       <div class="flex items-center gap-2.5">
-        <div
-          class="grid size-9 shrink-0 place-items-center rounded-md bg-surface-inverse text-caption font-semibold text-fg-inverse"
-        >
-          K
-        </div>
+        <PreviewAuthorAvatar size-class="size-9" rounded-class="rounded-md" />
         <div class="min-w-0">
           <p class="truncate text-caption font-semibold text-fg-primary">
-            {{ t("spaces.publishing.preview.authorName") }}
+            {{ author.name.value }}
           </p>
           <p class="truncate text-caption-sm text-fg-tertiary">
             {{ t("spaces.publishing.preview.authorBio") }}
@@ -117,29 +116,34 @@ const containerClass = computed(() => (props.viewportMode === "mobile" ? "max-w-
         <button
           type="button"
           class="inline-flex h-8 items-center gap-1 rounded-l-md px-3 font-medium transition-colors"
-          :class="upvoted ? 'text-fg-on-accent' : ''"
+          :class="vote === 1 ? 'text-fg-on-accent' : ''"
           :style="
-            upvoted
+            vote === 1
               ? { backgroundColor: PREVIEW_BRAND_COLORS.zhihu.primary }
               : {
                   backgroundColor: PREVIEW_BRAND_COLORS.zhihu.primaryTint,
                   color: PREVIEW_BRAND_COLORS.zhihu.primary,
                 }
           "
-          @click="upvoted = !upvoted"
+          @click="vote = vote === 1 ? 0 : 1"
         >
           <ChevronUp class="size-4" :stroke-width="2.2" />
-          <span class="tabular-nums"
-            >{{ t("spaces.publishing.preview.upvote") }} {{ upvoted ? 43 : 42 }}</span
-          >
+          <span class="tabular-nums">{{ t("spaces.publishing.preview.upvote") }} {{ 42 + vote }}</span>
         </button>
         <button
           type="button"
+          :aria-label="t('spaces.publishing.preview.downvote')"
           class="grid h-8 w-8 place-items-center rounded-r-md transition-opacity hover:opacity-85"
-          :style="{
-            backgroundColor: PREVIEW_BRAND_COLORS.zhihu.primaryTint,
-            color: PREVIEW_BRAND_COLORS.zhihu.primary,
-          }"
+          :class="vote === -1 ? 'text-fg-on-accent' : ''"
+          :style="
+            vote === -1
+              ? { backgroundColor: PREVIEW_BRAND_COLORS.zhihu.primary }
+              : {
+                  backgroundColor: PREVIEW_BRAND_COLORS.zhihu.primaryTint,
+                  color: PREVIEW_BRAND_COLORS.zhihu.primary,
+                }
+          "
+          @click="vote = vote === -1 ? 0 : -1"
         >
           <ChevronDown class="size-4" :stroke-width="2.2" />
         </button>

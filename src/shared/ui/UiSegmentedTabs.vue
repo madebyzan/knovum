@@ -14,14 +14,17 @@ defineProps<{ label: string; items: readonly UiSegmentedTabOption[] }>();
 </script>
 
 <template>
-  <TabsList :aria-label="label" class="flex gap-0.5 rounded-lg bg-surface-control p-0.5">
+  <TabsList
+    :aria-label="label"
+    class="flex gap-0.5 rounded-lg bg-surface-muted p-0.5 ring-1 ring-stroke-divider/80 select-none ring-inset"
+  >
     <TabsTrigger
       v-for="item in items"
       :key="item.value"
       :value="item.value"
       :disabled="item.disabled ?? false"
       :data-testid="item.testId"
-      class="flex h-(--knovum-control-height-sm) min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 text-caption font-medium text-fg-secondary transition-[color,background-color,box-shadow] duration-100 ease-standard hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus disabled:pointer-events-none disabled:opacity-40 data-[state=active]:border-stroke-default data-[state=active]:bg-surface-raised data-[state=active]:text-fg-primary data-[state=active]:shadow-control"
+      class="flex h-7 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 text-caption font-medium text-fg-tertiary transition-[color,background-color,box-shadow] duration-120 ease-standard hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus disabled:pointer-events-none disabled:opacity-40 data-[state=active]:bg-surface-raised data-[state=active]:text-fg-primary data-[state=active]:shadow-xs data-[state=active]:ring-1 data-[state=active]:ring-stroke-default/70 data-[state=active]:ring-inset"
     >
       <span class="truncate">{{ item.label }}</span>
       <span

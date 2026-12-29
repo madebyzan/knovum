@@ -1,6 +1,23 @@
 import { ref } from "vue";
 
+import { toDesktopAssetUrl } from "../../../../../foundation/desktop/asset-url";
 import type { SocialPlatformId } from "../../../../../shared/contracts/generated/spaces/SocialPlatformId";
+import type { StagedPublishAsset } from "../../../../../shared/contracts/generated/spaces/StagedPublishAsset";
+
+export function resolveVideoPosterUrl(
+  video: StagedPublishAsset | null | undefined,
+  cover?: StagedPublishAsset | null | undefined,
+): string | undefined {
+  if (cover) return toDesktopAssetUrl(cover.assetPath);
+  if (video?.thumbnailPath) return toDesktopAssetUrl(video.thumbnailPath);
+  return undefined;
+}
+
+export function isLandscapeAsset(
+  asset: Pick<StagedPublishAsset, "width" | "height"> | null | undefined,
+): boolean {
+  return Boolean(asset?.width && asset?.height && asset.width > asset.height);
+}
 
 interface PlatformMediaAspectPolicy {
   readonly minRatio: number;

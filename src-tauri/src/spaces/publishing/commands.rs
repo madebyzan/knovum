@@ -1,4 +1,4 @@
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 
 use super::{
     assets,
@@ -189,8 +189,10 @@ pub async fn open_embedded_publish_browser(
     app: AppHandle,
     request: OpenEmbeddedPublishBrowserRequest,
 ) -> Result<(), AppError> {
-    embedded_browser::show_child_webview(&app, &request.tab_id, &request.url, &request.bounds)
-        .map_err(op_failed)
+    crate::foundation::blocking::run(move || {
+        embedded_browser::show_child_webview(&app, &request.tab_id, &request.url, &request.bounds)
+    })
+    .await
 }
 
 #[tauri::command]
@@ -198,15 +200,15 @@ pub async fn sync_embedded_publish_browser(
     app: AppHandle,
     request: SyncEmbeddedPublishBrowserRequest,
 ) -> Result<(), AppError> {
-    let label = embedded_browser::embedded_label(&request.tab_id);
-    let Some(webview) = app.get_webview(&label) else {
-        return Ok(());
-    };
-    if !request.visible {
-        return webview.hide().map_err(|e| op_failed(e.to_string()));
-    }
-    embedded_browser::sync_embedded_bounds(&app, &request.tab_id, &request.bounds)
-        .map_err(op_failed)
+    crate::foundation::blocking::run(move || {
+        embedded_browser::sync_embedded_bounds(
+            &app,
+            &request.tab_id,
+            &request.bounds,
+            request.visible,
+        )
+    })
+    .await
 }
 
 #[tauri::command]
@@ -218,7 +220,6 @@ pub async fn navigate_embedded_publish_browser(
         embedded_browser::run_browser_action(&app, &request.tab_id, request.action)
     })
     .await
-    .map_err(op_failed)
 }
 
 #[tauri::command]
@@ -230,7 +231,6 @@ pub async fn set_embedded_publish_browser_zoom(
         embedded_browser::set_browser_zoom(&app, &request.tab_id, request.zoom)
     })
     .await
-    .map_err(op_failed)
 }
 
 #[tauri::command]
@@ -242,7 +242,6 @@ pub async fn find_in_embedded_publish_browser(
         embedded_browser::find_in_browser(&app, &request.tab_id, &request.query, request.forward)
     })
     .await
-    .map_err(op_failed)
 }
 
 #[tauri::command]
@@ -250,9 +249,6 @@ pub async fn close_embedded_publish_browser(
     app: AppHandle,
     tab_id: String,
 ) -> Result<(), AppError> {
-    let label = embedded_browser::embedded_label(&tab_id);
-    if let Some(webview) = app.get_webview(&label) {
-        webview.close().map_err(|e| op_failed(e.to_string()))?;
-    }
-    Ok(())
+    crate::foundation::blocking::run(move || embedded_browser::close_child_webview(&app, &tab_id))
+        .await
 }

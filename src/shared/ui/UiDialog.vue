@@ -13,6 +13,7 @@ import { computed, type HTMLAttributes } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { cn } from "./cn";
+import { useModalDialogPresence } from "./dialog-overlay-state";
 import { DIALOG_LAYER_CLASSES, POPUP_ANIMATE_CLASSES, type DialogLayer } from "./ui-classes";
 import UiIconButton from "./UiIconButton.vue";
 
@@ -38,6 +39,7 @@ const props = withDefaults(
 );
 
 const { t } = useI18n();
+useModalDialogPresence(open);
 const widthClass = computed(() => (props.size === "wide" ? "max-w-[720px]" : "max-w-md"));
 const layerClasses = computed(() => DIALOG_LAYER_CLASSES[props.layer]);
 </script>

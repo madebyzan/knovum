@@ -15,7 +15,6 @@
     "quotes": "Citas",
     "assets": "Imágenes",
     "citations": "Referencias",
-    "linkedEvidence": "Evidencia vinculada",
     "relatedNodes": "Añadir nodos vinculados"
   },
   "platforms": {
@@ -41,7 +40,7 @@
     "audiencePlaceholder": "Público objetivo (opcional)",
     "includeCitations": "Incluir referencias",
     "instructionPlaceholder": "Indicación adicional (p. ej. empezar con un gancho inesperado)",
-    "generateCurrent": "Redactar con IA",
+    "generateCurrent": "Borrador IA",
     "generateAll": "Redactar todo ({count})",
     "tones": {
       "insightful": "Perspicaz",
@@ -61,8 +60,6 @@
     "digestPlaceholder": "Resumen breve en 1 o 2 frases",
     "bodyPlaceholder": "Escribe o genera tu contenido listo para publicar…",
     "citationsHeading": "Referencias",
-    "proseTab": "Publicación",
-    "cardsTab": "Tarjetas visuales",
     "digest": "Resumen",
     "digestAndTags": "Resumen y etiquetas",
     "subredditPlaceholder": "Subreddit (p. ej. LocalLLaMA)",
@@ -102,31 +99,6 @@
       "caution": "Precaución"
     }
   },
-  "cards": {
-    "title": "Tarjetas visuales de conocimiento",
-    "aspect": "Relación de aspecto",
-    "addSlide": "Añadir tarjeta",
-    "headingPlaceholder": "Titular de la tarjeta",
-    "bulletsPlaceholder": "Un punto clave por línea",
-    "stagedReady": "{count} tarjeta(s) PNG generada(s) y lista(s) para subir",
-    "templates": {
-      "minimalPaper": "Papel minimalista",
-      "editorialBold": "Editorial destacado",
-      "knowledgeGrid": "Cuadrícula de conocimiento",
-      "darkSlate": "Pizarra oscura"
-    },
-    "autoBuild": "Crear automáticamente desde el texto",
-    "emptyHint": "Genera tarjetas 3:4 nítidas y expórtalas como PNG",
-    "renderToImages": "Exportar PNG",
-    "untitledSlide": "Tarjeta sin título",
-    "coverLabel": "Portada",
-    "pointLabel": "Punto clave",
-    "defaultFooter": "Nota de Knovum",
-    "duplicateSlide": "Duplicar tarjeta",
-    "footerPlaceholder": "Pie de tarjeta (opcional)",
-    "moveLeft": "Mover tarjeta a la izquierda",
-    "moveRight": "Mover tarjeta a la derecha"
-  },
   "thread": {
     "title": "Publicaciones del hilo",
     "autoSplit": "Dividir automáticamente",
@@ -139,8 +111,6 @@
   },
   "preview": {
     "livePreview": "Vista previa en vivo",
-    "downloadPng": "Descargar PNG",
-    "wechatAccount": "Knovum",
     "authorName": "Knovum",
     "authorBio": "Espacio de conocimiento",
     "today": "Hoy",
@@ -181,7 +151,8 @@
     "market": "Tienda",
     "messages": "Mensajes",
     "me": "Yo",
-    "coin": "Moneda"
+    "coin": "Moneda",
+    "downvote": "Votar en contra"
   },
   "actions": {
     "exportBundle": "Exportar paquete"
@@ -189,10 +160,10 @@
   "delivery": {
     "dispatchAction": "Abrir y rellenar · {platform}",
     "channels": {
-      "browserExtension": "Chrome actual (extensión de Knovum)",
-      "managedChrome": "Chrome dedicado (sin extensión)"
+      "browserExtension": "Extensión de Chrome",
+      "managedChrome": "Chrome dedicado"
     },
-    "channel": "Autorrelleno mediante",
+    "channel": "Envío",
     "copyFormatted": "Copiar con formato",
     "copied": "Contenido con formato copiado",
     "managedChromeLogin": "Iniciar sesión en Chrome dedicado",
@@ -210,7 +181,7 @@
     "waitingLogin": "Esperando inicio de sesión",
     "fillingContent": "Rellenando contenido con formato",
     "uploadingAssets": "Subiendo imágenes",
-    "readyToPublish": "Listo — haz clic en Publicar",
+    "readyToPublish": "Borrador rellenado",
     "published": "Publicado",
     "failed": "Error",
     "cancelled": "Cancelado",
@@ -233,13 +204,20 @@
   },
   "media": {
     "addMedia": "Añadir foto / vídeo",
-    "createCards": "Crear tarjetas",
     "youtubeThumbnail": "Miniatura del vídeo",
     "coverAndImages": "Portada e imágenes",
     "noteImages": "Imágenes de la nota",
     "firstTweetMedia": "Medios del primer mensaje",
     "attachments": "Medios adjuntos",
-    "recommendedRatio": "Relación recomendada {ratios}"
+    "recommendedRatio": "Relación recomendada {ratios}",
+    "cover": "Portada",
+    "videoAndCover": "Vídeo y portada",
+    "videoCover": "Portada",
+    "videoOnly": "Vídeo",
+    "addVideo": "Añadir vídeo",
+    "addCover": "Añadir portada",
+    "replaceCover": "Cambiar portada",
+    "replaceVideo": "Cambiar vídeo"
   },
   "browser": {
     "newTab": "Nueva pestaña",
@@ -262,7 +240,9 @@
     "dataCleared": "Datos de navegación borrados",
     "copyUrl": "Copiar URL",
     "urlCopied": "URL copiada",
-    "rotate": "Rotar orientación"
+    "rotate": "Rotar orientación",
+    "connecting": "Conectando…",
+    "slowLoadHint": "Tarda más de lo habitual — recarga o abre en el navegador externo"
   },
   "validation": {
     "title": "Comprobaciones de plataforma",
@@ -279,13 +259,14 @@
     "tooManyImages": "Demasiadas imágenes ({actual}/{max})",
     "imageTooLarge": "«{name}» supera el límite de {maxMb} MB",
     "imageAspectMismatch": "Relación recomendada para «{name}»: {recommended}",
-    "xiaohongshuNeedsImage": "Las publicaciones de Xiaohongshu requieren al menos 1 imagen o tarjeta",
     "unsupportedTableFormatting": "Esta plataforma no admite tablas Markdown; usa listas con viñetas",
     "videoNeedsFaststart": "«{name}» no es un MP4 faststart (remultiplexa con -movflags +faststart)",
     "scheduleNotSupported": "Esta plataforma no admite programación nativa; se rellenará como borrador o publicación inmediata",
     "scheduleXThreadUnsupported": "X solo admite programar publicaciones individuales; borra la programación o combina el hilo",
     "scheduleTooSoon": "La hora programada debe ser al menos {minutes} minutos a partir de ahora",
-    "scheduleTooFar": "La hora programada no puede superar los {days} días"
+    "scheduleTooFar": "La hora programada no puede superar los {days} días",
+    "mediaRequired": "Añade al menos 1 imagen o vídeo",
+    "videoRequired": "Esta plataforma requiere un vídeo"
   },
   "schedule": {
     "title": "Programar publicación",
@@ -365,5 +346,22 @@
       "editorTimeout": "El editor tardó demasiado en cargar. Verifica tu sesión e inténtalo de nuevo.",
       "loginRequired": "Inicia sesión en esta plataforma primero."
     }
+  },
+  "fields": {
+    "title": "Título",
+    "body": "Contenido",
+    "post": "Publicación",
+    "images": "Imágenes",
+    "media": "Multimedia",
+    "video": "Vídeo",
+    "cover": "Portada",
+    "digest": "Resumen",
+    "tags": "Etiquetas",
+    "schedule": "Programar",
+    "upload": "Subida"
+  },
+  "runStatus": {
+    "readyHint": "Contenido rellenado. Revisa los campos obligatorios en la página antes de publicar.",
+    "partialHint": "Algunos campos requieren completarse manualmente en la página."
   }
 }

@@ -3,11 +3,13 @@ import { ChevronLeft, Eye, MoreHorizontal, Share2, Star, ThumbsUp } from "@lucid
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { toDesktopAssetUrl } from "../../../../../foundation/desktop/asset-url";
 import type { PublishDispatchPayload } from "../../../../../shared/contracts/generated/spaces/PublishDispatchPayload";
 import type { StagedPublishAsset } from "../../../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import { isVideoAsset } from "../../draft-state";
+import PreviewAuthorAvatar from "./PreviewAuthorAvatar.vue";
+import PreviewCoverBanner from "./PreviewCoverBanner.vue";
 import PreviewPhoneChrome from "./PreviewPhoneChrome.vue";
+import { usePreviewAuthor } from "./use-preview-author";
 
 const props = defineProps<{
   payload: PublishDispatchPayload;
@@ -16,6 +18,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const author = usePreviewAuthor();
 const liked = ref(false);
 const wowed = ref(false);
 const starred = ref(false);
@@ -32,14 +35,17 @@ const hasBody = computed(
       class="flex h-10 shrink-0 items-center justify-between border-b border-stroke-divider bg-surface-raised px-3.5 text-fg-primary"
     >
       <ChevronLeft class="size-4.5" :stroke-width="1.8" />
-      <span class="truncate text-caption font-medium">
-        {{ t("spaces.publishing.preview.wechatAccount") }}
-      </span>
+      <div class="flex min-w-0 items-center gap-1.5">
+        <PreviewAuthorAvatar size-class="size-5" text-class="text-[10px] font-semibold" />
+        <span class="truncate text-caption font-medium">
+          {{ author.name.value }}
+        </span>
+      </div>
       <MoreHorizontal class="size-4.5" :stroke-width="1.8" />
     </div>
 
     <div
-      class="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto bg-surface-raised px-5 py-6 text-fg-primary [&::-webkit-scrollbar]:hidden"
+      class="min-h-0 flex-1 [scrollbar-width:none] overflow-x-hidden overflow-y-auto bg-surface-raised px-5 py-6 text-fg-primary [&::-webkit-scrollbar]:hidden"
     >
       <h1 class="text-[21px] leading-[1.36] font-semibold tracking-tight text-fg-primary">
         {{ payload.title || t("spaces.publishing.composer.titlePlaceholder") }}
@@ -50,24 +56,18 @@ const hasBody = computed(
           {{ t("spaces.publishing.preview.original") }}
         </span>
         <span class="font-medium text-fg-accent">
-          {{ t("spaces.publishing.preview.wechatAccount") }}
+          {{ author.name.value }}
         </span>
         <span class="text-fg-tertiary">{{ t("spaces.publishing.preview.today") }}</span>
       </div>
 
-      <img
+      <PreviewCoverBanner
         v-if="coverImage"
-        :src="toDesktopAssetUrl(coverImage.assetPath)"
-        :alt="coverImage.fileName"
-        class="mt-5 aspect-[2.35/1] w-full rounded-lg object-cover"
+        :asset="coverImage"
+        aspect-class="aspect-[2.35/1]"
+        contain-max-height-class="max-h-56"
+        frame-class="mt-5 rounded-lg"
       />
-
-      <p
-        v-if="payload.digest"
-        class="mt-5 border-l-2 border-stroke-divider pl-3.5 text-[13.5px] leading-[1.7] text-fg-secondary"
-      >
-        {{ payload.digest }}
-      </p>
 
       <div v-if="hasBody" class="publish-html-preview mt-5" v-html="payload.bodyHtml" />
       <div v-else class="mt-6 space-y-2.5 py-4">
@@ -104,6 +104,7 @@ const hasBody = computed(
       <div class="flex items-center gap-4">
         <button
           type="button"
+          :aria-label="t('spaces.publishing.preview.like')"
           class="flex items-center gap-1 text-[11.5px] transition-colors"
           :class="liked ? 'text-fg-accent' : 'hover:text-fg-primary'"
           @click="liked = !liked"
@@ -113,6 +114,7 @@ const hasBody = computed(
         </button>
         <button
           type="button"
+          :aria-label="t('spaces.publishing.center.metrics.views')"
           class="flex items-center gap-1 text-[11.5px] transition-colors"
           :class="wowed ? 'text-fg-accent' : 'hover:text-fg-primary'"
           @click="wowed = !wowed"
@@ -121,6 +123,7 @@ const hasBody = computed(
         </button>
         <button
           type="button"
+          :aria-label="t('spaces.publishing.preview.collect')"
           class="flex items-center gap-1 text-[11.5px] transition-colors"
           :class="starred ? 'text-fg-accent' : 'hover:text-fg-primary'"
           @click="starred = !starred"
@@ -141,28 +144,23 @@ const hasBody = computed(
     </h1>
 
     <div class="mt-3 flex flex-wrap items-center gap-2.5 text-caption">
+      <PreviewAuthorAvatar size-class="size-5.5" text-class="text-[10px] font-semibold" />
       <span class="rounded bg-surface-muted px-1.5 py-px text-caption-sm text-fg-secondary">
         {{ t("spaces.publishing.preview.original") }}
       </span>
       <span class="font-medium text-fg-accent">
-        {{ t("spaces.publishing.preview.wechatAccount") }}
+        {{ author.name.value }}
       </span>
       <span class="text-fg-tertiary">{{ t("spaces.publishing.preview.today") }}</span>
     </div>
 
-    <img
+    <PreviewCoverBanner
       v-if="coverImage"
-      :src="toDesktopAssetUrl(coverImage.assetPath)"
-      :alt="coverImage.fileName"
-      class="mt-6 aspect-[2.35/1] w-full rounded-lg object-cover"
+      :asset="coverImage"
+      aspect-class="aspect-[2.35/1]"
+      contain-max-height-class="max-h-80"
+      frame-class="mt-6 rounded-lg"
     />
-
-    <p
-      v-if="payload.digest"
-      class="mt-6 border-l-2 border-stroke-divider pl-4 text-body leading-[1.75] text-fg-secondary"
-    >
-      {{ payload.digest }}
-    </p>
 
     <div v-if="hasBody" class="publish-html-preview mt-7" v-html="payload.bodyHtml" />
     <div v-else class="mt-6 space-y-3 py-6">

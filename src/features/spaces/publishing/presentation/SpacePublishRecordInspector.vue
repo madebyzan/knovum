@@ -6,6 +6,7 @@ import { toast } from "vue-sonner";
 
 import { writeDesktopClipboardText } from "../../../../foundation/desktop/clipboard";
 import { openExternalUrl } from "../../../../foundation/desktop/opener";
+import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { PublishDispatchStatus } from "../../../../shared/contracts/generated/spaces/PublishDispatchStatus";
 import type { PublishRecord } from "../../../../shared/contracts/generated/spaces/PublishRecord";
 import UiButton from "../../../../shared/ui/UiButton.vue";
@@ -13,7 +14,7 @@ import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
 import { describePublishError } from "../publish-diagnostics";
-import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
+import { PUBLISH_PLATFORM_LABEL_KEYS, resolvePublishStatusDisplay } from "../publish-labels";
 import { formatCompactMetric, formatMetricDelta, formatShortDateTime } from "../publish-metrics-format";
 import SpacePublishDiagnosticsSection from "./SpacePublishDiagnosticsSection.vue";
 import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
@@ -51,7 +52,18 @@ const statusOptions = computed<Array<{ value: PublishDispatchStatus; label: stri
   { value: "ready_to_publish", label: t("spaces.publishing.center.shortStatuses.pending") },
 ]);
 
+const statusMeta = computed(() => resolvePublishStatusDisplay(props.record.status));
 const humanError = computed(() => describePublishError(props.record.errorMessage, t));
+const bodyExcerpt = computed(() => {
+  const title = props.record.payload.title.trim();
+  const body = props.record.payload.plainText.trim();
+  if (!body || body === title) return "";
+  return body.slice(0, 180);
+});
+const isDirty = computed(
+  () =>
+    statusDraft.value !== props.record.status || urlDraft.value.trim() !== (props.record.externalUrl ?? ""),
+);
 
 const metricRows = computed(() => {
   const m = props.record.latestMetrics;
@@ -76,6 +88,16 @@ function saveStatus() {
   emit("confirmStatus", props.record, statusDraft.value, urlDraft.value.trim());
 }
 
+async function openPostUrl() {
+  const url = urlDraft.value.trim();
+  if (!url) return;
+  try {
+    await openExternalUrl(url);
+  } catch (caught) {
+    toast.error(getErrorMessage(caught));
+  }
+}
+
 async function copyUrl() {
   const url = props.record.externalUrl || urlDraft.value.trim();
   if (!url) return;
@@ -94,6 +116,13 @@ async function copyUrl() {
         <SpacePublishPlatformMark :platform-id="record.platformId" class="size-4 shrink-0" />
         <span class="truncate text-label font-medium text-fg-primary">
           {{ t(PUBLISH_PLATFORM_LABEL_KEYS[record.platformId]) }}
+        </span>
+        <span
+          class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-px text-caption-sm font-medium"
+          :class="statusMeta.badgeClass"
+        >
+          <span class="size-1.5 rounded-full" :class="statusMeta.dotClass" />
+          <span>{{ t(statusMeta.labelKey) }}</span>
         </span>
       </div>
       <div class="flex shrink-0 items-center gap-1.5">
@@ -115,6 +144,9 @@ async function copyUrl() {
       <div>
         <p class="text-body font-medium text-fg-primary">
           {{ record.payload.title || record.payload.plainText.slice(0, 80) }}
+        </p>
+        <p v-if="bodyExcerpt" class="mt-1 line-clamp-2 text-caption leading-relaxed text-fg-secondary">
+          {{ bodyExcerpt }}
         </p>
         <div v-if="record.sources.length > 0" class="mt-2 flex flex-wrap items-center gap-2">
           <button
@@ -156,7 +188,12 @@ async function copyUrl() {
           <span class="text-caption-sm font-medium text-fg-secondary">
             {{ t("spaces.publishing.center.confirmDialog.statusLabel") }}
           </span>
-          <UiSegmentedControl v-model="statusDraft" size="sm" :options="statusOptions" />
+          <UiSegmentedControl
+            v-model="statusDraft"
+            size="sm"
+            :options="statusOptions"
+            :aria-label="t('spaces.publishing.center.confirmDialog.statusLabel')"
+          />
         </div>
 
         <div class="flex items-center gap-1.5">
@@ -172,7 +209,7 @@ async function copyUrl() {
             size="sm"
             :label="t('spaces.publishing.history.openPost')"
             tooltip
-            @click="void openExternalUrl(urlDraft.trim())"
+            @click="void openPostUrl()"
           >
             <ExternalLink class="size-3.5" />
           </UiIconButton>
@@ -187,22 +224,28 @@ async function copyUrl() {
           </UiIconButton>
         </div>
 
-        <UiButton type="submit" size="sm" variant="primary" class="w-full">
+        <UiButton
+          type="submit"
+          size="sm"
+          :variant="isDirty ? 'primary' : 'secondary'"
+          :disabled="!isDirty"
+          class="w-full"
+        >
           {{ t("common.save") }}
         </UiButton>
       </form>
 
       <div v-if="metricRows.length > 0" class="border-t border-stroke-divider pt-3.5">
-        <div class="grid grid-cols-2 gap-x-4 gap-y-2">
+        <div class="grid grid-cols-2 gap-2">
           <div
             v-for="row in metricRows"
             :key="row.label"
-            class="flex items-baseline justify-between gap-2 text-caption"
+            class="flex flex-col gap-0.5 rounded-lg bg-surface-muted/70 px-3 py-2"
           >
-            <span class="text-fg-tertiary">{{ row.label }}</span>
-            <span class="font-medium text-fg-primary tabular-nums">
+            <span class="text-caption-sm text-fg-tertiary">{{ row.label }}</span>
+            <span class="text-label font-semibold text-fg-primary tabular-nums">
               {{ row.value }}
-              <span v-if="row.delta" class="ml-0.5 text-caption-sm text-fg-success">
+              <span v-if="row.delta" class="ml-1 text-caption-sm font-medium text-fg-success">
                 {{ row.delta }}
               </span>
             </span>

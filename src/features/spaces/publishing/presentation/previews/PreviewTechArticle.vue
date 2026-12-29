@@ -3,12 +3,14 @@ import { Bookmark, MessageSquare, Share2, Star, ThumbsDown, ThumbsUp } from "@lu
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { toDesktopAssetUrl } from "../../../../../foundation/desktop/asset-url";
 import type { PublishDispatchPayload } from "../../../../../shared/contracts/generated/spaces/PublishDispatchPayload";
 import type { SocialPlatformId } from "../../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { StagedPublishAsset } from "../../../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import { isVideoAsset } from "../../draft-state";
 import { PREVIEW_BRAND_COLORS } from "./platform-brand-palette";
+import PreviewAuthorAvatar from "./PreviewAuthorAvatar.vue";
+import PreviewCoverBanner from "./PreviewCoverBanner.vue";
+import { usePreviewAuthor } from "./use-preview-author";
 
 const props = defineProps<{
   platformId: SocialPlatformId;
@@ -18,6 +20,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const author = usePreviewAuthor();
 const liked = ref(false);
 const starred = ref(false);
 const { juejin, csdn } = PREVIEW_BRAND_COLORS;
@@ -38,6 +41,7 @@ const juejinActiveStyle = (active: boolean) =>
     <div v-if="viewportMode === 'desktop'" class="sticky top-6 hidden shrink-0 flex-col gap-2.5 sm:flex">
       <button
         type="button"
+        :aria-label="t('spaces.publishing.preview.like')"
         class="grid size-10 place-items-center rounded-full border border-stroke-divider bg-surface-raised shadow-control transition-colors"
         :class="liked ? '' : 'text-fg-secondary hover:text-fg-primary'"
         :style="juejinActiveStyle(liked)"
@@ -52,6 +56,7 @@ const juejinActiveStyle = (active: boolean) =>
       </div>
       <button
         type="button"
+        :aria-label="t('spaces.publishing.preview.collect')"
         class="grid size-10 place-items-center rounded-full border border-stroke-divider bg-surface-raised shadow-control transition-colors"
         :class="starred ? '' : 'text-fg-secondary hover:text-fg-primary'"
         :style="juejinActiveStyle(starred)"
@@ -80,15 +85,14 @@ const juejinActiveStyle = (active: boolean) =>
 
         <div class="flex items-center justify-between gap-2">
           <div class="flex min-w-0 items-center gap-2.5">
-            <div
-              class="grid size-9 shrink-0 place-items-center rounded-full text-caption font-semibold"
-              :style="{ backgroundColor: juejin.primaryTint, color: juejin.primary }"
-            >
-              K
-            </div>
+            <PreviewAuthorAvatar
+              size-class="size-9"
+              fallback-class=""
+              :fallback-style="{ backgroundColor: juejin.primaryTint, color: juejin.primary }"
+            />
             <div class="min-w-0">
               <p class="truncate text-caption font-medium text-fg-primary">
-                {{ t("spaces.publishing.preview.authorName") }}
+                {{ author.name.value }}
               </p>
               <p class="truncate text-caption-sm text-fg-tertiary tabular-nums">
                 {{ t("spaces.publishing.preview.justNow") }} ·
@@ -108,16 +112,12 @@ const juejinActiveStyle = (active: boolean) =>
           </span>
         </div>
 
-        <div
+        <PreviewCoverBanner
           v-if="coverImage"
-          class="overflow-hidden rounded-xl border border-stroke-divider/60 bg-surface-muted"
-        >
-          <img
-            :src="toDesktopAssetUrl(coverImage.assetPath)"
-            :alt="coverImage.fileName"
-            class="aspect-video w-full object-cover"
-          />
-        </div>
+          :asset="coverImage"
+          aspect-class="aspect-video"
+          contain-max-height-class="max-h-72"
+        />
 
         <p
           v-if="payload.digest"
@@ -193,20 +193,16 @@ const juejinActiveStyle = (active: boolean) =>
         >
           {{ t("spaces.publishing.preview.original") }}
         </span>
-        <span class="font-medium text-fg-primary">{{ t("spaces.publishing.preview.authorName") }}</span>
+        <span class="font-medium text-fg-primary">{{ author.name.value }}</span>
         <span class="text-fg-tertiary">{{ t("spaces.publishing.preview.publishedJustNow") }}</span>
       </div>
 
-      <div
+      <PreviewCoverBanner
         v-if="coverImage"
-        class="overflow-hidden rounded-xl border border-stroke-divider/60 bg-surface-muted"
-      >
-        <img
-          :src="toDesktopAssetUrl(coverImage.assetPath)"
-          :alt="coverImage.fileName"
-          class="aspect-video w-full object-cover"
-        />
-      </div>
+        :asset="coverImage"
+        aspect-class="aspect-video"
+        contain-max-height-class="max-h-72"
+      />
 
       <p
         v-if="payload.digest"
@@ -250,7 +246,8 @@ const juejinActiveStyle = (active: boolean) =>
       class="flex flex-wrap items-center justify-between gap-2 border-t border-stroke-divider bg-surface-panel px-6 py-3 text-caption-sm text-fg-secondary"
     >
       <div class="flex items-center gap-2">
-        <span class="font-medium text-fg-primary">{{ t("spaces.publishing.preview.authorName") }}</span>
+        <PreviewAuthorAvatar size-class="size-6" text-class="text-[10px] font-semibold" />
+        <span class="font-medium text-fg-primary">{{ author.name.value }}</span>
         <span
           class="rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
           :style="{ borderColor: csdn.primary, color: csdn.primary }"

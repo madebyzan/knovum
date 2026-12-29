@@ -1,11 +1,11 @@
 import { pollUntil, sleep } from "../drivers/driver-contract";
 import {
-  type AdapterAsset,
   type AdapterRunContext,
   type FieldDiagnostic,
   fieldMismatch,
   fieldMissing,
   fieldOk,
+  resolveCoverImageAsset,
 } from "./adapter-contract";
 import { stripSectionWrappers } from "./editor-strategies";
 
@@ -177,9 +177,7 @@ async function fillXArticleTitle(ctx: AdapterRunContext): Promise<FieldDiagnosti
 }
 
 async function fillXArticleCover(ctx: AdapterRunContext): Promise<FieldDiagnostic | null> {
-  const images = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/"));
-  const cover: AdapterAsset | undefined =
-    images.find((a) => a.assetId === ctx.job.payload.coverAssetId) ?? images[0];
+  const cover = resolveCoverImageAsset(ctx.job);
   if (!cover) return null;
   const b64 = await ctx.readAssetBase64(cover);
   if (!b64) return null;

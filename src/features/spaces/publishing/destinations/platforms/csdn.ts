@@ -14,7 +14,8 @@ export const csdnSpec = defineDestinationSpec({
   maxImages: 30,
   maxImageBytes: 10 * PUBLISH_MB,
   recommendedRatios: ["16:9", "4:3"],
+  capabilities: { math: "latex", diagrams: "native", callouts: "blockquote" },
   composeUrl: "https://editor.csdn.net/md/",
   promptGuide:
-    "CSDN technical Markdown post. Structured tutorial/analysis headings, clear prerequisites/steps, fenced code snippets, concise summary, and search-friendly technical tags.",
+    "CSDN high-search & high-bookmark technical article. Distribution is driven by search intent and bookmark rate. Front-load a clear problem/keyword title, open with a direct TL;DR conclusion or comparison table readers can immediately apply, then walk through mechanism, concrete examples/code, and a crisp troubleshooting checklist.",
 });

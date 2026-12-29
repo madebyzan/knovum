@@ -5,6 +5,7 @@ import {
   type FieldDiagnostic,
   fieldMismatch,
   fieldOk,
+  resolveCoverImageAsset,
 } from "./adapter-contract";
 import { base64ToFileExpr } from "./dom-expr";
 import { fillRichHtml } from "./editor-strategies";
@@ -23,7 +24,11 @@ export function matchLocalAssetUrl(url: string, images: readonly AdapterAsset[])
   const norm = decoded.replace(/\\/gu, "/");
   return images.find((asset) => {
     const localNorm = asset.localPath.replace(/\\/gu, "/");
-    return norm === localNorm || norm.endsWith(`/${asset.fileName}`) || norm.endsWith(asset.fileName);
+    return (
+      norm === localNorm ||
+      (localNorm.length > 0 && norm.endsWith(localNorm)) ||
+      norm.endsWith(`/${asset.fileName}`)
+    );
   });
 }
 
@@ -109,11 +114,18 @@ export async function resolveInlineImagesToCdn(
   }
   const byId = new Map(images.map((a) => [a.assetId, a]));
   const needed = new Map<string, AdapterAsset>();
+  let unmatchedLocalCount = 0;
   for (const match of bodyHtml.matchAll(LOCAL_IMG_TAG_RE)) {
-    const asset = matchAssetForTag(match[0], byId, images);
-    if (asset) needed.set(asset.assetId, asset);
+    const tag = match[0];
+    const asset = matchAssetForTag(tag, byId, images);
+    if (asset) {
+      needed.set(asset.assetId, asset);
+    } else {
+      const srcMatch = /src="([^"]+)"/iu.exec(tag);
+      if (srcMatch?.[1] && LOCAL_SRC_RE.test(srcMatch[1])) unmatchedLocalCount += 1;
+    }
   }
-  if (needed.size === 0) return { html: bodyHtml, uploaded: 0, unresolved: 0 };
+  if (needed.size === 0) return { html: bodyHtml, uploaded: 0, unresolved: unmatchedLocalCount };
 
   await ctx.report({
     status: "uploading_assets",
@@ -128,7 +140,7 @@ export async function resolveInlineImagesToCdn(
     if (cdn) uploadedUrls.set(asset.assetId, cdn);
   });
 
-  let unresolved = 0;
+  let unresolved = unmatchedLocalCount;
   const html = bodyHtml.replace(LOCAL_IMG_TAG_RE, (tag) => {
     const asset = matchAssetForTag(tag, byId, images);
     if (!asset) return tag;
@@ -187,7 +199,7 @@ export async function fillRichBodyAndCover(
     }),
   );
 
-  const cover = ctx.job.assets.find((a) => a.mimeType.startsWith("image/") && a.localPath);
+  const cover = resolveCoverImageAsset(ctx.job);
   if (cover && (await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${opts.coverInputExpr})`))) {
     await ctx.driver.setFiles(ctx.tabId, opts.coverInputExpr, [cover.localPath]);
     results.push(fieldOk("cover", cover.fileName));

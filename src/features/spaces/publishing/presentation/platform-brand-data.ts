@@ -51,7 +51,7 @@ export const PLATFORM_BRAND_MARKS: Record<SocialPlatformId, PlatformBrandMark> =
         x: 12,
         y: 16.8,
         fill: "#FFFFFF",
-        monoFill: "var(--color-surface-inverse)",
+        monoFill: "var(--color-fg-inverse)",
         text: "知",
         fontSize: 13.5,
         fontWeight: 700,
@@ -67,7 +67,7 @@ export const PLATFORM_BRAND_MARKS: Record<SocialPlatformId, PlatformBrandMark> =
         x: 12,
         y: 14.7,
         fill: "#FFFFFF",
-        monoFill: "var(--color-surface-inverse)",
+        monoFill: "var(--color-fg-inverse)",
         text: "小红书",
         fontSize: 6.8,
         fontWeight: 800,
@@ -82,7 +82,7 @@ export const PLATFORM_BRAND_MARKS: Record<SocialPlatformId, PlatformBrandMark> =
       {
         kind: "path",
         fill: "#FFFFFF",
-        monoFill: "var(--color-surface-inverse)",
+        monoFill: "var(--color-fg-inverse)",
         d: "M16.94 8.63c-1.1-.88-2.67-1.38-4.5-1.38-3.57 0-6.19 2.02-6.19 4.75s2.62 4.75 6.19 4.75c1.85 0 3.43-.51 4.53-1.42l-1.57-1.93c-.71.56-1.7.88-2.9.88-2.06 0-3.44-1.01-3.44-2.28s1.38-2.28 3.44-2.28c1.19 0 2.17.31 2.88.86l1.56-1.95z",
       },
     ],
@@ -110,7 +110,7 @@ export const PLATFORM_BRAND_MARKS: Record<SocialPlatformId, PlatformBrandMark> =
       {
         kind: "path",
         fill: "#FFFFFF",
-        monoFill: "var(--color-surface-inverse)",
+        monoFill: "var(--color-fg-inverse)",
         d: "M9.545 15.568V8.432L15.818 12l-6.273 3.568z",
       },
     ],
@@ -133,7 +133,7 @@ export const PLATFORM_BRAND_MARKS: Record<SocialPlatformId, PlatformBrandMark> =
       {
         kind: "path",
         fill: "#FFFFFF",
-        monoFill: "var(--color-surface-inverse)",
+        monoFill: "var(--color-fg-inverse)",
         d: "M18.67 12.14a1.48 1.48 0 0 0-2.51-1.06 7.36 7.36 0 0 0-3.79-1.15l.65-3.05 2.12.45a1.08 1.08 0 1 0 .14-.67l-2.37-.5a.34.34 0 0 0-.4.26l-.72 3.41a7.4 7.4 0 0 0-3.84 1.15 1.48 1.48 0 1 0-1.63 2.43c-.03.2-.04.4-.04.6 0 2.66 3.09 4.82 6.91 4.82s6.91-2.16 6.91-4.82c0-.2-.01-.39-.04-.59a1.47 1.47 0 0 0 .6-1.22zM9.2 13.78a1.08 1.08 0 1 1 2.16 0 1.08 1.08 0 0 1-2.16 0zm5.84 2.86c-.74.74-2.16.8-2.54.8s-1.8-.06-2.54-.8a.34.34 0 0 1 .48-.48c.46.46 1.45.62 2.06.62s1.6-.16 2.06-.62a.34.34 0 1 1 .48.48zm-.2-1.78a1.08 1.08 0 1 1 0-2.16 1.08 1.08 0 0 1 0 2.16z",
       },
     ],
@@ -176,7 +176,7 @@ export const PLATFORM_BRAND_MARKS: Record<SocialPlatformId, PlatformBrandMark> =
         height: 4.2,
         rx: 1.2,
         fill: "#FFFFFF",
-        monoFill: "var(--color-surface-inverse)",
+        monoFill: "var(--color-fg-inverse)",
       },
       {
         kind: "rect",
@@ -186,7 +186,7 @@ export const PLATFORM_BRAND_MARKS: Record<SocialPlatformId, PlatformBrandMark> =
         height: 4.2,
         rx: 1.2,
         fill: "#FFFFFF",
-        monoFill: "var(--color-surface-inverse)",
+        monoFill: "var(--color-fg-inverse)",
       },
     ],
   },
@@ -197,7 +197,7 @@ export const PLATFORM_BRAND_MARKS: Record<SocialPlatformId, PlatformBrandMark> =
       {
         kind: "path",
         fill: "#FFFFFF",
-        monoFill: "var(--color-surface-inverse)",
+        monoFill: "var(--color-fg-inverse)",
         d: "M15.4 5.2c.6 1.5 1.8 2.5 3.3 2.8v2.4c-1.3-.1-2.4-.5-3.3-1.2v5.4a4.5 4.5 0 1 1-4.5-4.5c.3 0 .6 0 .9.1v2.5a2 2 0 1 0 1.2 1.9V5.2h2.4z",
       },
     ],
@@ -209,7 +209,7 @@ export const PLATFORM_BRAND_MARKS: Record<SocialPlatformId, PlatformBrandMark> =
       {
         kind: "path",
         fill: "#FFFFFF",
-        monoFill: "var(--color-surface-inverse)",
+        monoFill: "var(--color-fg-inverse)",
         d: "M8.8 7.6c-.8 0-1.4.6-1.4 1.4v6c0 .8.6 1.4 1.4 1.4.3 0 .6-.1.9-.3l5.5-3a1.4 1.4 0 0 0 0-2.4l-5.5-3a1.6 1.6 0 0 0-.9-.1z",
       },
     ],
@@ -218,7 +218,7 @@ export const PLATFORM_BRAND_MARKS: Record<SocialPlatformId, PlatformBrandMark> =
     color: "#E4405F",
     layers: [
       { kind: "rect", x: 1, y: 1, width: 22, height: 22, rx: 6, fill: "#E4405F", monoFill: "currentColor" },
-      { kind: "circle", cx: 12, cy: 12, r: 4.5, fill: "#FFFFFF", monoFill: "var(--color-surface-inverse)" },
+      { kind: "circle", cx: 12, cy: 12, r: 4.5, fill: "#FFFFFF", monoFill: "var(--color-fg-inverse)" },
       { kind: "circle", cx: 12, cy: 12, r: 2.6, fill: "#E4405F", monoFill: "currentColor" },
       {
         kind: "circle",
@@ -226,7 +226,7 @@ export const PLATFORM_BRAND_MARKS: Record<SocialPlatformId, PlatformBrandMark> =
         cy: 6.5,
         r: 1.3,
         fill: "#FFFFFF",
-        monoFill: "var(--color-surface-inverse)",
+        monoFill: "var(--color-fg-inverse)",
       },
     ],
   },

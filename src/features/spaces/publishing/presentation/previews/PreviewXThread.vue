@@ -11,6 +11,8 @@ import { measurePlatformTextLength } from "../../destinations/destination-spec";
 import { isVideoAsset } from "../../draft-state";
 import { useAdaptiveImageRatio } from "./media-aspect";
 import { PREVIEW_BRAND_COLORS } from "./platform-brand-palette";
+import PreviewAuthorAvatar from "./PreviewAuthorAvatar.vue";
+import { usePreviewAuthor } from "./use-preview-author";
 
 const props = defineProps<{
   payload: PublishDispatchPayload;
@@ -20,6 +22,7 @@ const props = defineProps<{
 const focusedThreadIndex = defineModel<number>("focusedThreadIndex", { required: true });
 
 const { t } = useI18n();
+const author = usePreviewAuthor();
 const xSpec = getPlatformSpec("x");
 const { recordImageLoad, resolveAspectStyle } = useAdaptiveImageRatio();
 
@@ -51,11 +54,7 @@ function xLength(text: string): number {
       @click="focusedThreadIndex = idx"
     >
       <div class="flex w-10 shrink-0 flex-col items-center">
-        <div
-          class="grid size-10 place-items-center rounded-full bg-surface-inverse text-caption font-semibold text-fg-inverse"
-        >
-          K
-        </div>
+        <PreviewAuthorAvatar size-class="size-10" />
         <div v-if="idx < xItems.length - 1" class="mt-1.5 w-0.5 flex-1 rounded-full bg-stroke-default" />
       </div>
 
@@ -63,7 +62,7 @@ function xLength(text: string): number {
         <div class="flex items-center justify-between gap-2">
           <div class="flex min-w-0 items-center gap-1 text-[14px]">
             <span class="truncate font-bold text-fg-primary">
-              {{ t("spaces.publishing.preview.authorName") }}
+              {{ author.name.value }}
             </span>
             <svg
               class="size-4 shrink-0"
@@ -77,7 +76,7 @@ function xLength(text: string): number {
               />
             </svg>
             <span class="truncate text-caption text-fg-tertiary">
-              @knovum · {{ t("spaces.publishing.preview.justNow") }}
+              @{{ author.handle.value }} · {{ t("spaces.publishing.preview.justNow") }}
             </span>
           </div>
           <span
@@ -94,7 +93,10 @@ function xLength(text: string): number {
           </span>
         </div>
 
-        <p v-if="item.text" class="text-[15px] leading-[1.48] whitespace-pre-line text-fg-primary">
+        <p
+          v-if="item.text"
+          class="text-[15px] leading-[1.48] break-words whitespace-pre-line text-fg-primary"
+        >
           {{ item.text }}
         </p>
         <div v-else class="space-y-1.5 py-1">

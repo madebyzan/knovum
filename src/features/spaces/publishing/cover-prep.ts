@@ -28,28 +28,50 @@ function matchesAspect(asset: StagedPublishAsset, aspect: keyof typeof TARGET_RA
   return Math.abs(actual - target) / target <= 0.08;
 }
 
+export interface PreparedCoverResult {
+  assets: StagedPublishAsset[];
+  coverAssetId: string | null;
+}
+
 /**
- * Automatically generates a platform-compliant cover variant (e.g. 16:9 blurred pillarbox for
- * YouTube, 4:3 for Bilibili, 2.35:1 for WeChat Official, 3:4 for Xiaohongshu/Channels video)
- * when the cover image's aspect ratio does not match the platform requirement.
+ * Generates a platform-compliant cover variant (16:9 for YouTube, 4:3 for Bilibili, 2.35:1 for
+ * WeChat Official, 3:4 for Xiaohongshu/Channels video) when the chosen cover does not match.
+ * On WeChat Official, appends the rendered cover instead of replacing the source image in-place so
+ * inline `<img data-knovum-asset-id="...">` references in article HTML still resolve to CDN uploads.
  */
+function findTargetCoverIndex(
+  assets: readonly StagedPublishAsset[],
+  preferredCoverAssetId?: string | null,
+): number {
+  if (preferredCoverAssetId) {
+    const idx = assets.findIndex((a) => !isVideoAsset(a) && a.assetId === preferredCoverAssetId);
+    if (idx >= 0) return idx;
+  }
+  return assets.findIndex((a) => !isVideoAsset(a));
+}
+
 export async function prepareCoverAssetsForPlatform(
   platformId: SocialPlatformId,
   assets: readonly StagedPublishAsset[],
-): Promise<StagedPublishAsset[]> {
+  preferredCoverAssetId?: string | null,
+): Promise<PreparedCoverResult> {
   const hasVideo = assets.some(isVideoAsset);
+  const resolvedIdx = findTargetCoverIndex(assets, preferredCoverAssetId);
+  const cover = resolvedIdx >= 0 ? assets[resolvedIdx]! : null;
+  const fallbackCoverId = cover?.assetId ?? null;
   const aspect = requiredCoverAspect(platformId, hasVideo);
-  if (!aspect) return [...assets];
-  const coverIdx = assets.findIndex((a) => !isVideoAsset(a));
-  if (coverIdx < 0) return [...assets];
-  const cover = assets[coverIdx]!;
-  if (matchesAspect(cover, aspect)) return [...assets];
+  if (!aspect || !cover || matchesAspect(cover, aspect)) {
+    return { assets: [...assets], coverAssetId: fallbackCoverId };
+  }
   try {
     const rendered = await preparePublishCover({ sourceAssetPath: cover.assetPath, aspect });
+    if (platformId === "wechat_official") {
+      return { assets: [...assets, rendered], coverAssetId: rendered.assetId };
+    }
     const next = [...assets];
-    next[coverIdx] = rendered;
-    return next;
+    next[resolvedIdx] = rendered;
+    return { assets: next, coverAssetId: rendered.assetId };
   } catch {
-    return [...assets];
+    return { assets: [...assets], coverAssetId: fallbackCoverId };
   }
 }

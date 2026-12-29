@@ -1,17 +1,21 @@
 <script setup lang="ts">
-import { ChevronDown, Heart, ImageOff, Menu, Plus, Search } from "@lucide/vue";
+import { ChevronDown, Heart, ImageOff, Menu, Play, Plus, Search } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import { PREVIEW_BRAND_COLORS } from "./platform-brand-palette";
+import PreviewAuthorAvatar from "./PreviewAuthorAvatar.vue";
+import { usePreviewAuthor } from "./use-preview-author";
 
 defineProps<{
   coverSrc: string | null;
   coverStyle: Record<string, string>;
   title: string;
+  isVideo?: boolean;
 }>();
 
 const emit = defineEmits<{ imageLoad: [event: Event] }>();
 const { t } = useI18n();
+const author = usePreviewAuthor();
 </script>
 
 <template>
@@ -45,22 +49,29 @@ const { t } = useI18n();
     </div>
 
     <div
-      class="min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto bg-surface-muted/45 p-2 [&::-webkit-scrollbar]:hidden"
+      class="min-h-0 flex-1 [scrollbar-width:none] overflow-x-hidden overflow-y-auto bg-surface-muted/45 p-2 [&::-webkit-scrollbar]:hidden"
     >
       <div class="grid grid-cols-2 items-start gap-2">
         <div class="space-y-2">
           <div class="overflow-hidden rounded-lg bg-surface-raised shadow-xs">
-            <div class="w-full overflow-hidden bg-surface-muted" :style="coverStyle">
+            <div class="relative w-full overflow-hidden bg-surface-muted" :style="coverStyle">
               <img
                 v-if="coverSrc"
                 :src="coverSrc"
-                alt="Xiaohongshu feed cover"
+                :alt="title"
                 class="size-full object-cover"
                 @load="emit('imageLoad', $event)"
               />
               <div v-else class="grid size-full place-items-center text-fg-tertiary/60">
                 <ImageOff class="size-6" :stroke-width="1.4" />
               </div>
+              <span
+                v-if="isVideo"
+                aria-hidden="true"
+                class="absolute top-2 right-2 grid size-5.5 place-items-center rounded-full bg-black/50 text-white backdrop-blur-xs"
+              >
+                <Play class="ml-0.5 size-2.5 fill-current" />
+              </span>
             </div>
             <div class="space-y-1.5 p-2">
               <p class="line-clamp-2 text-[12px] leading-[1.38] font-medium text-fg-primary">
@@ -68,12 +79,8 @@ const { t } = useI18n();
               </p>
               <div class="flex items-center justify-between gap-1 text-[10.5px] text-fg-tertiary">
                 <span class="flex min-w-0 items-center gap-1">
-                  <span
-                    class="grid size-3.5 shrink-0 place-items-center rounded-full bg-surface-inverse text-[8px] font-semibold text-fg-inverse"
-                  >
-                    K
-                  </span>
-                  <span class="truncate">{{ t("spaces.publishing.preview.authorName") }}</span>
+                  <PreviewAuthorAvatar size-class="size-3.5" text-class="text-[8px] font-semibold" />
+                  <span class="truncate">{{ author.name.value }}</span>
                 </span>
                 <span class="flex shrink-0 items-center gap-0.5 tabular-nums">
                   <Heart class="size-3" :stroke-width="1.6" /> 0

@@ -5,12 +5,14 @@ import { useI18n } from "vue-i18n";
 
 import type { SocialPostLength } from "../../../../shared/contracts/generated/ai/SocialPostLength";
 import type { SocialPostTone } from "../../../../shared/contracts/generated/ai/SocialPostTone";
+import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiSelect, { type SelectOption } from "../../../../shared/ui/UiSelect.vue";
 import UiSwitch from "../../../../shared/ui/UiSwitch.vue";
+import AiExecutionTargetField from "../../ai/presentation/AiExecutionTargetField.vue";
 
 defineProps<{
   generating: boolean;
@@ -24,6 +26,7 @@ const audience = defineModel<string>("audience", { required: true });
 const targetLanguage = defineModel<string>("targetLanguage", { required: true });
 const includeCitations = defineModel<boolean>("includeCitations", { required: true });
 const customInstruction = defineModel<string>("customInstruction", { required: true });
+const aiTarget = defineModel<TaskTarget | undefined>("aiTarget");
 
 const emit = defineEmits<{
   generateCurrent: [];
@@ -69,22 +72,37 @@ function triggerGenerateAll() {
 </script>
 
 <template>
-  <div class="inline-flex items-center">
-    <UiButton v-if="generating" size="sm" variant="dangerSubtle" @click="emit('cancel')">
+  <div class="inline-flex shrink-0 items-center gap-1.5">
+    <AiExecutionTargetField
+      v-model="aiTarget"
+      purpose="writing"
+      compact
+      ghost
+      :disabled="generating"
+      class="max-w-38 shrink-0"
+    />
+
+    <UiButton
+      v-if="generating"
+      size="sm"
+      variant="dangerSubtle"
+      class="shrink-0 whitespace-nowrap"
+      @click="emit('cancel')"
+    >
       <Square class="size-3" :stroke-width="1.8" />
       <span>{{ t("common.cancel") }}</span>
     </UiButton>
 
     <div
       v-else
-      class="inline-flex items-center overflow-hidden rounded-lg border border-stroke-divider bg-surface-raised shadow-xs"
+      class="inline-flex shrink-0 items-center overflow-hidden rounded-md border border-stroke-divider bg-surface-raised shadow-xs"
     >
       <button
         type="button"
-        class="inline-flex h-7 items-center gap-1.5 px-2.5 text-caption font-medium text-fg-primary transition-colors duration-120 hover:bg-surface-control-hover"
+        class="inline-flex h-7 shrink-0 items-center gap-1.5 px-2.5 text-caption-sm font-medium whitespace-nowrap text-fg-primary transition-colors duration-120 hover:bg-surface-control-hover"
         @click="emit('generateCurrent')"
       >
-        <UiKnovumAiIcon class="size-3.5 text-fg-accent" />
+        <UiKnovumAiIcon class="size-3.5 shrink-0 text-fg-accent" />
         <span>{{ t("spaces.publishing.ai.generateCurrent") }}</span>
       </button>
 

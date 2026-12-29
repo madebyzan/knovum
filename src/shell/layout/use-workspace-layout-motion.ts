@@ -20,8 +20,14 @@ interface WorkspaceLayoutMotionElements {
   rightSidebar: Ref<HTMLElement | null>;
 }
 
+export interface RightSidebarMotionState {
+  readonly sliding: boolean;
+  readonly geometryTransitioning: boolean;
+}
+
 interface WorkspaceLayoutMotionCallbacks {
   onMotionChange(animating: boolean): void;
+  onRightSidebarMotionChange?(state: RightSidebarMotionState): void;
   onExitRightSidebarExpanded(): void;
   onCloseSidebarPreview(): void;
 }
@@ -79,6 +85,12 @@ export function useWorkspaceLayoutMotion(
         leadingAnimating.value ||
         trailingAnimating.value,
     );
+    callbacks.onRightSidebarMotionChange?.({
+      sliding: trailingAnimating.value,
+      geometryTransitioning:
+        trailingSashDragging.value ||
+        (props.rightSidebarExpanded && (leadingAnimating.value || leadingSashDragging.value)),
+    });
   }
 
   function createTransitionTracker(flag: Ref<boolean>) {
@@ -127,6 +139,14 @@ export function useWorkspaceLayoutMotion(
     (pinned, prevPinned) => {
       if (!pinned && prevPinned) leadingOvershoot.value = { offsetPx: 0, progress: 0 };
       leadingTracker.start(elements.sidebarSurface.value);
+    },
+  );
+
+  watch(
+    () => props.rightSidebarExpanded,
+    (expanded) => {
+      if (expanded) trailingTracker.stop();
+      emitMotionState();
     },
   );
 

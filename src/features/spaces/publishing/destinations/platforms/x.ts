@@ -1,4 +1,4 @@
-import { defineDestinationSpec, PUBLISH_MB } from "../destination-spec";
+import { defineDestinationSpec, PUBLISH_MB, truncateCodePoints } from "../destination-spec";
 
 export const xSpec = defineDestinationSpec({
   id: "x",
@@ -6,7 +6,7 @@ export const xSpec = defineDestinationSpec({
   archetype: "short_thread",
   richFormat: "plain_text",
   supportsThread: true,
-  supportsVideo: true,
+  mediaMode: "video_or_images",
   scheduleConstraint: { minAheadMinutes: 5, maxAheadDays: 540, singlePostOnly: true },
   maxBodyChars: 280,
   maxTags: 3,
@@ -18,7 +18,7 @@ export const xSpec = defineDestinationSpec({
   urlWeight: 23,
   composeUrl: "https://x.com/compose/post",
   buildWebIntentUrl: ({ plainText }) =>
-    `https://x.com/intent/tweet?text=${encodeURIComponent(plainText.slice(0, 280))}`,
+    `https://x.com/intent/tweet?text=${encodeURIComponent(truncateCodePoints(plainText, 280))}`,
   promptGuide:
-    "X (Twitter) post or thread. Each tweet MUST fit within 280 weighted chars (CJK counts as 2, URLs count as 23). If the idea needs multiple points, populate ===THREAD=== with 2-6 sharp tweets separated by ---TWEET---, starting with a strong hook and ending with a clear takeaway/source.",
+    "X (Twitter) post or thread. Tweet 1 must work completely standalone—lead with the sharpest concrete claim, contrast, or number from the source (never 'Here is a thread' or '1/10'). Keep every tweet within 280 weighted chars (CJK=2, URL=23) with one distinct point per tweet, tight cadence, and a clean closing insight.",
 });

@@ -33,7 +33,7 @@ const historyExpanded = shallowRef(false);
 <template>
   <article
     data-testid="publish-content-group"
-    class="overflow-hidden rounded-lg border border-stroke-divider bg-surface-raised"
+    class="overflow-hidden rounded-panel border border-stroke-divider bg-surface-raised"
   >
     <header
       class="flex items-center justify-between gap-2 border-b border-stroke-divider bg-surface-muted/40 px-3 py-2"

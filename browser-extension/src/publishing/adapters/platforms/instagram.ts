@@ -5,10 +5,12 @@ import {
   fieldMismatch,
   fieldMissing,
   fieldOk,
+  normalizeUniqueTags,
   type PlatformAdapter,
+  resolveCoverImageAsset,
 } from "../../engine/adapter-contract";
 import { anyText } from "../../engine/dom-expr";
-import { fillProseText } from "../../engine/editor-strategies";
+import { fillProseText, sliceCodePoints } from "../../engine/editor-strategies";
 import { pad2, toLocalTime } from "../../engine/schedule-time";
 
 const DLG_TEXT = `[...document.querySelectorAll('[role=dialog]')].map((d) => d.innerText).join('\\n')`;
@@ -122,7 +124,10 @@ async function applySchedule(ctx: AdapterRunContext, epochMs: number): Promise<F
   return fieldOk("schedule", s.text);
 }
 
-async function advanceThroughCropAndCover(ctx: AdapterRunContext, coverPath?: string): Promise<void> {
+async function advanceThroughCropAndCover(
+  ctx: AdapterRunContext,
+  cover?: { localPath: string; fileName: string },
+): Promise<FieldDiagnostic | null> {
   if (
     await ctx.driver.evaluate<boolean>(ctx.tabId, `/Reels 的形式分享|shared as reels/i.test(${DLG_TEXT})`)
   ) {
@@ -137,14 +142,25 @@ async function advanceThroughCropAndCover(ctx: AdapterRunContext, coverPath?: st
   await sleep(400);
   await ctx.driver.click(ctx.tabId, anyText(["继续", "Next"]));
   await sleep(1_500);
-  if (coverPath) {
-    const coverInput = `document.querySelector('[role=dialog] input[type=file][accept="image/jpeg,image/png"]')`;
+  let coverDiag: FieldDiagnostic | null = null;
+  if (cover?.localPath) {
+    const coverInput = `document.querySelector('[role=dialog] input[type=file][accept*="image"]')`;
     if (await ctx.driver.waitFor(ctx.tabId, `!!(${coverInput})`, { timeoutMs: 15_000 })) {
-      await ctx.driver.setFiles(ctx.tabId, coverInput, [coverPath]);
+      await ctx.driver.setFiles(ctx.tabId, coverInput, [cover.localPath]);
       await sleep(2_500);
+      coverDiag = fieldOk("cover", cover.fileName);
+    } else {
+      coverDiag = fieldMissing("cover", "Instagram Reels cover input did not appear");
     }
   }
   await ctx.driver.click(ctx.tabId, anyText(["继续", "Next"]));
+  return coverDiag;
+}
+
+function resolveInstagramMedia(ctx: AdapterRunContext) {
+  const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/") && Boolean(a.localPath));
+  const images = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/") && Boolean(a.localPath));
+  return { video, media: video ? [video] : images.slice(0, 10) };
 }
 
 export const instagramAdapter: PlatformAdapter = {
@@ -157,9 +173,7 @@ export const instagramAdapter: PlatformAdapter = {
   },
   readyExpr: () => `!!(${NEW_POST_SVG})`,
   async uploadInitialMedia(ctx) {
-    const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/"));
-    const images = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/"));
-    const media = video ? [video] : images.slice(0, 10);
+    const { video, media } = resolveInstagramMedia(ctx);
     if (media.length === 0) return [fieldMissing("media", "Instagram requires at least 1 video or image")];
 
     await ctx.driver.click(ctx.tabId, NEW_POST_SVG);
@@ -182,17 +196,23 @@ export const instagramAdapter: PlatformAdapter = {
       return [fieldMismatch("media", "crop stage", "did not load")];
     }
     await sleep(1_200);
-    await advanceThroughCropAndCover(ctx, video ? images[0]?.localPath : undefined);
+    const coverAsset = video ? resolveCoverImageAsset(ctx.job) : null;
+    const coverDiag = await advanceThroughCropAndCover(ctx, coverAsset ?? undefined);
     if (!(await ctx.driver.waitFor(ctx.tabId, `!!(${CAPTION})`, { timeoutMs: 25_000 }))) {
       return [fieldMissing("body", "Instagram caption step did not open")];
     }
-    return [fieldOk(video ? "video" : "images", `${media.length} file(s) · Original ratio`)];
+    const mediaResults: FieldDiagnostic[] = [
+      fieldOk(video ? "video" : "images", `${media.length} file(s) · Original ratio`),
+    ];
+    if (coverDiag) mediaResults.push(coverDiag);
+    return mediaResults;
   },
   async fillFields(ctx) {
     const results: FieldDiagnostic[] = [];
     const { payload } = ctx.job;
-    const tagsLine = payload.tags.length > 0 ? `\n\n${payload.tags.map((t) => `#${t}`).join(" ")}` : "";
-    const caption = `${payload.plainText.trim()}${tagsLine}`.slice(0, 2_200);
+    const cleanTags = normalizeUniqueTags(payload.tags, 30);
+    const tagsLine = cleanTags.length > 0 ? `\n\n${cleanTags.map((t) => `#${t}`).join(" ")}` : "";
+    const caption = sliceCodePoints(`${payload.plainText.trim()}${tagsLine}`, 2_200);
     await ctx.driver.click(ctx.tabId, CAPTION);
     results.push(await fillProseText(ctx, { field: "body", elemExpr: CAPTION, text: caption }));
     await ctx.driver.click(ctx.tabId, anyText(["新 Reels", "New reel", "创建新帖子", "Create new post"]));

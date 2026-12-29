@@ -9,12 +9,16 @@ interface SegmentedOption<V extends string = string> {
   icon?: Component | undefined;
 }
 
-defineProps<{
-  modelValue: T;
-  options: readonly SegmentedOption<T>[];
-  iconOnly?: boolean;
-  ariaLabel?: string | undefined;
-}>();
+withDefaults(
+  defineProps<{
+    modelValue: T;
+    options: readonly SegmentedOption<T>[];
+    size?: "sm" | "md";
+    iconOnly?: boolean;
+    ariaLabel?: string | undefined;
+  }>(),
+  { size: "md", iconOnly: false },
+);
 
 const emit = defineEmits<{ "update:modelValue": [value: T] }>();
 
@@ -28,7 +32,7 @@ function handleUpdate(value: unknown) {
     type="single"
     :model-value="modelValue"
     :aria-label="ariaLabel"
-    class="inline-flex shrink-0 items-center rounded-md bg-surface-control/90 p-0.5"
+    class="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-surface-muted p-0.5 ring-1 ring-stroke-divider/80 select-none ring-inset"
     @update:model-value="handleUpdate"
   >
     <ToggleGroupItem
@@ -37,21 +41,22 @@ function handleUpdate(value: unknown) {
       :value="option.value"
       :title="option.title ?? option.label"
       :aria-label="option.title ?? option.label"
-      class="inline-flex items-center gap-1 rounded-[5px] text-caption-sm font-medium transition-[background-color,color,box-shadow] duration-120 ease-standard"
+      class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-[background-color,color,box-shadow] duration-120 ease-standard outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus"
       :class="[
-        iconOnly ? 'px-1.5 py-1' : option.icon ? 'px-2 py-0.5' : 'px-2.5 py-0.5',
+        size === 'sm' ? 'h-6 text-caption-sm' : 'h-7 text-caption',
+        iconOnly ? (size === 'sm' ? 'w-6 px-0' : 'w-7 px-0') : 'px-2.5',
         modelValue === option.value
-          ? 'bg-surface-raised text-fg-primary shadow-control'
-          : 'text-fg-secondary hover:text-fg-primary',
+          ? 'bg-surface-raised text-fg-primary shadow-xs ring-1 ring-stroke-default/70 ring-inset'
+          : 'text-fg-tertiary hover:text-fg-primary',
       ]"
     >
       <component
         :is="option.icon"
         v-if="option.icon"
         :class="iconOnly ? 'size-3.5' : 'size-3'"
-        :stroke-width="1.55"
+        :stroke-width="1.65"
       />
-      <span v-if="!iconOnly && option.label">{{ option.label }}</span>
+      <span v-if="!iconOnly && option.label" class="truncate">{{ option.label }}</span>
     </ToggleGroupItem>
   </ToggleGroupRoot>
 </template>

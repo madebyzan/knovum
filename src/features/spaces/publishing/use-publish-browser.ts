@@ -1,12 +1,13 @@
+import { clamp } from "es-toolkit";
 import { getCurrentScope, onScopeDispose, ref } from "vue";
 
 import { writeDesktopClipboardText } from "../../../foundation/desktop/clipboard";
 import { openExternalUrl } from "../../../foundation/desktop/opener";
-import { i18n } from "../../../foundation/i18n/instance";
 import type { EmbeddedPublishBounds } from "../../../shared/contracts/generated/spaces/EmbeddedPublishBounds";
 import type { EmbeddedPublishBrowserUpdate } from "../../../shared/contracts/generated/spaces/EmbeddedPublishBrowserUpdate";
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
-import { getPlatformSpec } from "./destinations/catalog";
+import { browserTabLabelFromUrl, faviconUrlFromUrl, normalizeBrowserInput } from "./browser-url";
+import { getPlatformSpec, resolvePlatformIdFromUrl } from "./destinations/catalog";
 import {
   closeEmbeddedPublishBrowser,
   findInEmbeddedPublishBrowser,
@@ -24,57 +25,51 @@ export interface EmbeddedBrowserTab {
   platformId?: SocialPlatformId | undefined;
   title: string;
   url: string;
+  /** Incremented only on explicit user navigation so in-page redirects don't re-invoke open(). */
+  navSeq: number;
+  /** True once the document commits in the native webview (keeps loading stage visible before commit). */
+  committed: boolean;
   loading?: boolean | undefined;
   faviconUrl?: string | undefined;
   zoom?: number | undefined;
 }
 
+const HIDDEN_BOUNDS: EmbeddedPublishBounds = { x: 0, y: 0, width: 1, height: 1 };
+
 const tabs = ref<EmbeddedBrowserTab[]>([]);
 const activeTabId = ref<string | null>(null);
-let activatedTabId: string | null = null;
+const mountedTabIds = new Set<string>();
+const syncedNavSeqByTab = new Map<string, number>();
+let nextTabSeq = 0;
 let unlistenUpdates: (() => void) | null = null;
 let pendingListen: Promise<void> | null = null;
 let listenerRefs = 0;
 
-function faviconUrlFromUrl(url: string): string | undefined {
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "http:" || parsed.protocol === "https:"
-      ? `${parsed.origin}/favicon.ico`
-      : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function normalizeInputUrl(raw: string): string {
-  const trimmed = raw.trim();
-  if (!trimmed) return "";
-  if (/^https?:\/\//iu.test(trimmed)) return trimmed;
-  if (trimmed.includes(".") && !trimmed.includes(" ")) return `https://${trimmed}`;
-  const encoded = encodeURIComponent(trimmed);
-  return String(i18n.global.locale.value) === "zh-CN"
-    ? `https://cn.bing.com/search?q=${encoded}`
-    : `https://www.google.com/search?q=${encoded}`;
-}
-
-function labelFromUrl(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./u, "");
-  } catch {
-    return url.slice(0, 24);
-  }
+function applyTabUrlUpdate(tab: EmbeddedBrowserTab, rawUrl: string): void {
+  const url = rawUrl.trim();
+  if (!url) return;
+  tab.url = url;
+  const matchedPlatform = resolvePlatformIdFromUrl(url);
+  if (matchedPlatform) tab.platformId = matchedPlatform;
+  tab.faviconUrl = faviconUrlFromUrl(url);
 }
 
 function applyBrowserUpdate(update: EmbeddedPublishBrowserUpdate): void {
   const tab = tabs.value.find((item) => item.id === update.tabId);
   if (!tab) return;
-  if (typeof update.url === "string" && update.url.trim()) {
-    tab.url = update.url.trim();
-    tab.faviconUrl = faviconUrlFromUrl(tab.url);
+  if (typeof update.url === "string") applyTabUrlUpdate(tab, update.url);
+  if (typeof update.title === "string" && update.title.trim()) {
+    tab.title = update.title.trim();
+    tab.committed = true;
   }
-  if (typeof update.title === "string" && update.title.trim()) tab.title = update.title.trim();
-  if (typeof update.loading === "boolean") tab.loading = update.loading;
+  if (typeof update.loading !== "boolean") return;
+  tab.loading = update.loading;
+  if (!update.loading) {
+    tab.committed = true;
+    if (tab.zoom && Math.abs(tab.zoom - 1) > 0.001) {
+      void setEmbeddedPublishBrowserZoom({ tabId: tab.id, zoom: tab.zoom }).catch(() => undefined);
+    }
+  }
 }
 
 function retainBrowserUpdates(): () => void {
@@ -86,7 +81,7 @@ function retainBrowserUpdates(): () => void {
         if (listenerRefs <= 0) unlisten();
         else unlistenUpdates = unlisten;
       } catch {
-        // Ignore when running outside the Tauri desktop runtime.
+        // Ignore outside the Tauri desktop runtime.
       } finally {
         pendingListen = null;
       }
@@ -104,113 +99,132 @@ function retainBrowserUpdates(): () => void {
   };
 }
 
+const isTabMounted = (tabId: string) => mountedTabIds.has(tabId);
+const getSyncedNavSeq = (tabId: string) => syncedNavSeqByTab.get(tabId);
+const setSyncedNavSeq = (tabId: string, navSeq: number) => void syncedNavSeqByTab.set(tabId, navSeq);
+const showNativeTab = (tabId: string, bounds: EmbeddedPublishBounds) =>
+  syncEmbeddedPublishBrowser({ tabId, bounds, visible: true });
+const hideAllNativeTabs = (tabId: string) =>
+  syncEmbeddedPublishBrowser({ tabId, bounds: HIDDEN_BOUNDS, visible: false });
+const applyNativeZoom = (tabId: string, zoom: number) => setEmbeddedPublishBrowserZoom({ tabId, zoom });
+const clearFindInTab = (tabId: string) => findInEmbeddedPublishBrowser({ tabId, query: "", forward: true });
+
+async function mountOrNavigateNativeTab(tabId: string, url: string, bounds: EmbeddedPublishBounds) {
+  await openEmbeddedPublishBrowser({ tabId, url, bounds });
+  mountedTabIds.add(tabId);
+}
+
 export function usePublishBrowser() {
   if (getCurrentScope()) onScopeDispose(retainBrowserUpdates());
 
   const activeTab = (): EmbeddedBrowserTab | undefined =>
     tabs.value.find((tab) => tab.id === activeTabId.value);
 
-  async function hideAllTabs(bounds: EmbeddedPublishBounds): Promise<void> {
-    activatedTabId = null;
-    await Promise.all(
-      tabs.value.map((tab) =>
-        syncEmbeddedPublishBrowser({ tabId: tab.id, bounds, visible: false }).catch(() => undefined),
-      ),
-    );
-  }
-
-  async function openTab(
-    options: { platformId?: SocialPlatformId | undefined; url: string; title?: string | undefined },
-    bounds: EmbeddedPublishBounds,
-  ): Promise<EmbeddedBrowserTab> {
-    const resolvedUrl = normalizeInputUrl(options.url);
+  function openTab(options: {
+    platformId?: SocialPlatformId | undefined;
+    url: string;
+    title?: string | undefined;
+    preserveExisting?: boolean | undefined;
+  }): EmbeddedBrowserTab | undefined {
+    const resolvedUrl = normalizeBrowserInput(options.url);
+    if (!resolvedUrl) return undefined;
+    const resolvedPlatformId = resolvePlatformIdFromUrl(resolvedUrl) ?? options.platformId;
     const existing = options.platformId
-      ? tabs.value.find((t) => t.platformId === options.platformId)
+      ? tabs.value.find((tab) => tab.platformId === options.platformId)
       : undefined;
+    if (existing && options.preserveExisting) {
+      activeTabId.value = existing.id;
+      return existing;
+    }
     const tab: EmbeddedBrowserTab = existing ?? {
-      id: options.platformId ? `plat-${options.platformId}` : `web-${Date.now()}`,
-      platformId: options.platformId,
-      title: options.title || labelFromUrl(resolvedUrl),
+      id: `web-${Date.now()}-${++nextTabSeq}`,
+      platformId: resolvedPlatformId,
+      title: options.title || browserTabLabelFromUrl(resolvedUrl),
       url: resolvedUrl,
+      navSeq: 0,
+      committed: false,
       loading: true,
       faviconUrl: faviconUrlFromUrl(resolvedUrl),
       zoom: 1,
     };
     tab.url = resolvedUrl;
+    tab.platformId = resolvedPlatformId;
+    tab.navSeq += 1;
     tab.loading = true;
     tab.faviconUrl = faviconUrlFromUrl(resolvedUrl);
     tab.zoom ??= 1;
     if (!existing) tabs.value = [...tabs.value, tab];
-    await hideAllTabs(bounds);
     activeTabId.value = tab.id;
-    activatedTabId = tab.id;
-    await openEmbeddedPublishBrowser({ tabId: tab.id, url: resolvedUrl, bounds });
     return tab;
   }
 
   function openPlatformTab(
     platformId: SocialPlatformId,
     title: string,
-    bounds: EmbeddedPublishBounds,
     customUrl?: string,
-  ): Promise<EmbeddedBrowserTab> {
-    return openTab({ platformId, title, url: customUrl || getPlatformSpec(platformId).composeUrl }, bounds);
+  ): EmbeddedBrowserTab | undefined {
+    return openTab({
+      platformId,
+      title,
+      url: customUrl || getPlatformSpec(platformId).composeUrl,
+      preserveExisting: !customUrl,
+    });
   }
 
-  async function selectTab(tabId: string | null, bounds: EmbeddedPublishBounds): Promise<void> {
-    if (tabId && tabId === activatedTabId) {
-      activeTabId.value = tabId;
-      return;
+  function openUrlTab(rawUrl: string, title?: string): EmbeddedBrowserTab | undefined {
+    const resolvedUrl = normalizeBrowserInput(rawUrl);
+    if (!resolvedUrl) return undefined;
+    const existing = tabs.value.find((tab) => tab.url === resolvedUrl);
+    if (existing) {
+      if (title?.trim()) existing.title = title.trim();
+      activeTabId.value = existing.id;
+      return existing;
     }
-    await hideAllTabs(bounds);
-    activeTabId.value = tabId;
-    const tab = tabId ? tabs.value.find((t) => t.id === tabId) : undefined;
-    if (!tab) return;
-    activatedTabId = tab.id;
-    await openEmbeddedPublishBrowser({ tabId: tab.id, url: tab.url, bounds });
+    return openTab({ url: resolvedUrl, title });
+  }
+
+  function navigateActiveToUrl(rawUrl: string): string | undefined {
+    const resolvedUrl = normalizeBrowserInput(rawUrl);
+    if (!resolvedUrl) return undefined;
+    const current = activeTab();
+    if (!current) {
+      openTab({ url: resolvedUrl });
+      return resolvedUrl;
+    }
+    current.url = resolvedUrl;
+    current.platformId = resolvePlatformIdFromUrl(resolvedUrl);
+    current.navSeq += 1;
+    current.loading = true;
+    current.faviconUrl = faviconUrlFromUrl(resolvedUrl);
+    current.title = browserTabLabelFromUrl(resolvedUrl);
+    return resolvedUrl;
   }
 
   async function closeTab(tabId: string): Promise<void> {
-    await closeEmbeddedPublishBrowser(tabId).catch(() => undefined);
-    if (activatedTabId === tabId) activatedTabId = null;
-    tabs.value = tabs.value.filter((t) => t.id !== tabId);
+    tabs.value = tabs.value.filter((tab) => tab.id !== tabId);
     if (activeTabId.value === tabId) activeTabId.value = tabs.value.at(-1)?.id ?? null;
-  }
-
-  async function syncActiveBounds(bounds: EmbeddedPublishBounds, visible: boolean): Promise<void> {
-    const current = activeTab();
-    if (!current || !visible) return hideAllTabs(bounds);
-    if (activatedTabId !== current.id) return selectTab(current.id, bounds);
-    await syncEmbeddedPublishBrowser({ tabId: current.id, bounds, visible: true }).catch(() => undefined);
+    await closeEmbeddedPublishBrowser(tabId).catch(() => undefined);
+    mountedTabIds.delete(tabId);
+    syncedNavSeqByTab.delete(tabId);
   }
 
   async function navigateActive(action: EmbeddedBrowserNavAction): Promise<void> {
     const current = activeTab();
     if (!current) return;
-    if (action === "reload") current.loading = true;
-    await navigateEmbeddedPublishBrowser({ tabId: current.id, action });
-  }
-
-  async function navigateActiveToUrl(rawUrl: string, bounds: EmbeddedPublishBounds): Promise<void> {
-    const resolvedUrl = normalizeInputUrl(rawUrl);
-    if (!resolvedUrl) return;
-    const current = activeTab();
-    if (!current) {
-      await openTab({ url: resolvedUrl }, bounds);
-      return;
+    if (action === "reload") {
+      if (!current.committed) {
+        navigateActiveToUrl(current.url);
+        return;
+      }
+      current.loading = true;
     }
-    current.url = resolvedUrl;
-    current.loading = true;
-    current.faviconUrl = faviconUrlFromUrl(resolvedUrl);
-    if (!current.platformId) current.title = labelFromUrl(resolvedUrl);
-    activatedTabId = current.id;
-    await openEmbeddedPublishBrowser({ tabId: current.id, url: resolvedUrl, bounds });
+    await navigateEmbeddedPublishBrowser({ tabId: current.id, action });
   }
 
   async function setActiveZoom(zoom: number): Promise<void> {
     const current = activeTab();
     if (!current) return;
-    const clamped = Math.round(Math.min(2, Math.max(0.5, zoom)) * 100) / 100;
+    const clamped = Math.round(clamp(zoom, 0.5, 2) * 100) / 100;
     current.zoom = clamped;
     await setEmbeddedPublishBrowserZoom({ tabId: current.id, zoom: clamped });
   }
@@ -236,14 +250,19 @@ export function usePublishBrowser() {
     tabs,
     activeTabId,
     activeTab,
-    openTab,
     openPlatformTab,
-    selectTab,
-    closeTab,
-    syncActiveBounds,
-    hideAllTabs,
-    navigateActive,
+    openUrlTab,
     navigateActiveToUrl,
+    closeTab,
+    isTabMounted,
+    getSyncedNavSeq,
+    setSyncedNavSeq,
+    mountOrNavigateNativeTab,
+    showNativeTab,
+    hideAllNativeTabs,
+    applyNativeZoom,
+    clearFindInTab,
+    navigateActive,
     setActiveZoom,
     findInActive,
     printActive: () => navigateActive("print"),

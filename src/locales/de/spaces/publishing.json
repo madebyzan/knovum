@@ -15,7 +15,6 @@
     "quotes": "Zitate",
     "assets": "Bilder",
     "citations": "Quellen",
-    "linkedEvidence": "Verknüpfte Belege",
     "relatedNodes": "Verknüpfte Knoten hinzufügen"
   },
   "platforms": {
@@ -41,7 +40,7 @@
     "audiencePlaceholder": "Zielgruppe (optional)",
     "includeCitations": "Quellen einbinden",
     "instructionPlaceholder": "Zusätzliche Hinweise (z. B. mit einem pointierten Einstieg beginnen)",
-    "generateCurrent": "Mit KI entwerfen",
+    "generateCurrent": "KI-Entwurf",
     "generateAll": "Alle entwerfen ({count})",
     "tones": {
       "insightful": "Tiefgründig",
@@ -61,8 +60,6 @@
     "digestPlaceholder": "Kurze Zusammenfassung in 1–2 Sätzen",
     "bodyPlaceholder": "Inhalt für diese Plattform schreiben oder mit KI erstellen…",
     "citationsHeading": "Quellen",
-    "proseTab": "Beitrag",
-    "cardsTab": "Visuelle Karten",
     "digest": "Zusammenfassung",
     "digestAndTags": "Zusammenfassung & Tags",
     "subredditPlaceholder": "Subreddit (z. B. LocalLLaMA)",
@@ -102,31 +99,6 @@
       "caution": "Vorsicht"
     }
   },
-  "cards": {
-    "title": "Visuelle Wissenskarten",
-    "aspect": "Seitenverhältnis",
-    "addSlide": "Karte hinzufügen",
-    "headingPlaceholder": "Kartenüberschrift",
-    "bulletsPlaceholder": "Ein Stichpunkt pro Zeile",
-    "stagedReady": "{count} PNG-Karte(n) gerendert und zum Hochladen bereit",
-    "templates": {
-      "minimalPaper": "Minimalpapier",
-      "editorialBold": "Editorial Bold",
-      "knowledgeGrid": "Wissensraster",
-      "darkSlate": "Dunkler Schiefer"
-    },
-    "autoBuild": "Aus Text automatisch erstellen",
-    "emptyHint": "Klare 3:4-Wissenskarten erzeugen und als PNG exportieren",
-    "renderToImages": "Als PNG rendern",
-    "untitledSlide": "Unbenannte Karte",
-    "coverLabel": "Titelbild",
-    "pointLabel": "Kernpunkt",
-    "defaultFooter": "Knovum Notiz",
-    "duplicateSlide": "Karte duplizieren",
-    "footerPlaceholder": "Fußzeile der Karte (optional)",
-    "moveLeft": "Karte nach links verschieben",
-    "moveRight": "Karte nach rechts verschieben"
-  },
   "thread": {
     "title": "Thread-Beiträge",
     "autoSplit": "Automatisch aufteilen",
@@ -139,8 +111,6 @@
   },
   "preview": {
     "livePreview": "Live-Vorschau",
-    "downloadPng": "PNG herunterladen",
-    "wechatAccount": "Knovum",
     "authorName": "Knovum",
     "authorBio": "Wissensarbeitsbereich",
     "today": "Heute",
@@ -181,7 +151,8 @@
     "market": "Shop",
     "messages": "Nachrichten",
     "me": "Ich",
-    "coin": "Münze"
+    "coin": "Münze",
+    "downvote": "Abwerten"
   },
   "actions": {
     "exportBundle": "Paket exportieren"
@@ -189,17 +160,17 @@
   "delivery": {
     "dispatchAction": "Öffnen & vorbefüllen · {platform}",
     "channels": {
-      "browserExtension": "Aktueller Chrome (Knovum-Erweiterung)",
-      "managedChrome": "Dedizierter Chrome (Ohne Erweiterung)"
+      "browserExtension": "Chrome-Erweiterung",
+      "managedChrome": "Eigener Chrome"
     },
-    "channel": "Automatisches Ausfüllen über",
+    "channel": "Übertragung",
     "copyFormatted": "Formatiert kopieren",
     "copied": "Formatierter Inhalt kopiert",
-    "managedChromeLogin": "Über dedizierten Chrome anmelden",
+    "managedChromeLogin": "In eigenem Chrome anmelden",
     "scheduleAction": "Planen · {platform}",
     "errors": {
-      "extensionNotConnected": "Die Knovum-Browsererweiterung ist nicht verbunden. Kopple sie oder wechsle zum dedizierten Chrome.",
-      "managedChromeMissing": "Kein Chromium-Browser (Chrome, Edge oder Brave) für den dedizierten Chrome gefunden.",
+      "extensionNotConnected": "Die Knovum-Browsererweiterung ist nicht verbunden. Koppeln Sie sie oder wechseln Sie zu Eigener Chrome.",
+      "managedChromeMissing": "Für Eigener Chrome wurde kein Chromium-Browser (Chrome, Edge oder Brave) gefunden.",
       "syncChannelUnavailable": "Verbinde die Knovum-Browsererweiterung oder installiere Chrome oder Edge, um Creator-Studio-Kennzahlen zu synchronisieren."
     }
   },
@@ -210,7 +181,7 @@
     "waitingLogin": "Warte auf Anmeldung",
     "fillingContent": "Formatierter Inhalt wird eingefügt",
     "uploadingAssets": "Bilder werden hochgeladen",
-    "readyToPublish": "Bereit — auf Veröffentlichen klicken",
+    "readyToPublish": "Entwurf ausgefüllt",
     "published": "Veröffentlicht",
     "failed": "Fehlgeschlagen",
     "cancelled": "Abgebrochen",
@@ -233,13 +204,20 @@
   },
   "media": {
     "addMedia": "Foto / Video hinzufügen",
-    "createCards": "Karten erstellen",
     "youtubeThumbnail": "Video-Thumbnail",
     "coverAndImages": "Cover & Bilder",
     "noteImages": "Beitragsbilder",
     "firstTweetMedia": "Medien für ersten Beitrag",
     "attachments": "Beitragsmedien",
-    "recommendedRatio": "Empfohlen {ratios}"
+    "recommendedRatio": "Empfohlen {ratios}",
+    "cover": "Cover",
+    "videoAndCover": "Video & Cover",
+    "videoCover": "Videocover",
+    "videoOnly": "Video",
+    "addVideo": "Video hinzufügen",
+    "addCover": "Cover hinzufügen",
+    "replaceCover": "Cover ersetzen",
+    "replaceVideo": "Video ersetzen"
   },
   "browser": {
     "newTab": "Neuer Tab",
@@ -262,7 +240,9 @@
     "dataCleared": "Browserdaten gelöscht",
     "copyUrl": "URL kopieren",
     "urlCopied": "URL kopiert",
-    "rotate": "Ausrichtung drehen"
+    "rotate": "Ausrichtung drehen",
+    "connecting": "Verbinden…",
+    "slowLoadHint": "Dauert länger als üblich — neu laden oder im externen Browser öffnen"
   },
   "validation": {
     "title": "Plattformprüfungen",
@@ -279,13 +259,14 @@
     "tooManyImages": "Zu viele Bilder ({actual}/{max})",
     "imageTooLarge": "„{name}“ überschreitet das {maxMb}-MB-Limit",
     "imageAspectMismatch": "„{name}“ empfohlenes Verhältnis: {recommended}",
-    "xiaohongshuNeedsImage": "Xiaohongshu-Beiträge benötigen mindestens 1 Bild oder eine Karte",
     "unsupportedTableFormatting": "Markdown-Tabellen werden hier nicht unterstützt; verwende Aufzählungen",
     "videoNeedsFaststart": "„{name}“ ist kein Faststart-MP4 (mit -movflags +faststart neu muxen)",
     "scheduleNotSupported": "Native Zeitplanung wird auf dieser Plattform nicht unterstützt; Inhalt wird als Entwurf oder sofort vorbefüllt",
     "scheduleXThreadUnsupported": "X unterstützt Zeitplanung nur für Einzelbeiträge; Zeitplan löschen oder Thread zusammenführen",
     "scheduleTooSoon": "Geplante Zeit muss mindestens {minutes} Minuten in der Zukunft liegen",
-    "scheduleTooFar": "Geplante Zeit darf höchstens {days} Tage in der Zukunft liegen"
+    "scheduleTooFar": "Geplante Zeit darf höchstens {days} Tage in der Zukunft liegen",
+    "mediaRequired": "Mindestens 1 Bild oder Video hinzufügen",
+    "videoRequired": "Für diese Plattform ist ein Video erforderlich"
   },
   "schedule": {
     "title": "Veröffentlichung planen",
@@ -365,5 +346,22 @@
       "editorTimeout": "Zeitüberschreitung beim Laden des Editors. Anmeldung prüfen und erneut versuchen.",
       "loginRequired": "Bitte zuerst bei dieser Plattform anmelden."
     }
+  },
+  "fields": {
+    "title": "Titel",
+    "body": "Text",
+    "post": "Beitrag",
+    "images": "Bilder",
+    "media": "Medien",
+    "video": "Video",
+    "cover": "Titelbild",
+    "digest": "Zusammenfassung",
+    "tags": "Tags",
+    "schedule": "Zeitplan",
+    "upload": "Upload"
+  },
+  "runStatus": {
+    "readyHint": "Inhalte ausgefüllt. Pflichtfelder auf der Seite prüfen und veröffentlichen.",
+    "partialHint": "Einige Felder müssen manuell auf der Seite ergänzt werden."
   }
 }

@@ -7,7 +7,7 @@
   "nodeActions": {
     "label": "ノード アクション",
     "goToTarget": "ターゲットに移動",
-    "openLink": "リンクを開く"
+    "openLink": "ページを開く"
   },
   "zoom": {
     "out": "ズームアウト",

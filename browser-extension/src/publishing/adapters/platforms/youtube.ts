@@ -6,7 +6,9 @@ import {
   fieldMismatch,
   fieldMissing,
   fieldOk,
+  normalizeUniqueTags,
   type PlatformAdapter,
+  resolveCoverImageAsset,
 } from "../../engine/adapter-contract";
 import { deepQ, deepQAll, deepQAny } from "../../engine/dom-expr";
 import { fillProseText, sliceCodePoints } from "../../engine/editor-strategies";
@@ -15,7 +17,7 @@ import { toLocalTime } from "../../engine/schedule-time";
 const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function hasVideo(job: AdapterJob): boolean {
-  return job.assets.some((a) => a.mimeType.startsWith("video/"));
+  return job.assets.some((a) => a.mimeType.startsWith("video/") && Boolean(a.localPath));
 }
 
 function sanitizeYoutubeText(raw: string): string {
@@ -95,10 +97,7 @@ async function fillStudioTags(
   ctx: AdapterRunContext,
   rawTags: readonly string[],
 ): Promise<FieldDiagnostic | null> {
-  const tags = rawTags
-    .slice(0, 15)
-    .map((raw) => sanitizeYoutubeText(raw.replace(/^#+/u, "").trim()))
-    .filter(Boolean);
+  const tags = normalizeUniqueTags(rawTags, 15).map(sanitizeYoutubeText);
   if (tags.length === 0) return null;
   await ctx.driver.evaluate(
     ctx.tabId,
@@ -117,9 +116,10 @@ async function fillStudioTags(
 
 async function fillStudioVideoFields(ctx: AdapterRunContext): Promise<FieldDiagnostic[]> {
   const { payload } = ctx.job;
-  const thumb = ctx.job.assets.find((a) => a.mimeType.startsWith("image/"));
+  const thumb = resolveCoverImageAsset(ctx.job);
   const safeTitle = sliceCodePoints(sanitizeYoutubeText(payload.title), 100);
-  const tagsLine = payload.tags.length > 0 ? `\n\n${payload.tags.map((t) => `#${t}`).join(" ")}` : "";
+  const cleanTags = normalizeUniqueTags(payload.tags, 15);
+  const tagsLine = cleanTags.length > 0 ? `\n\n${cleanTags.map((t) => `#${t}`).join(" ")}` : "";
   const safeDesc = sliceCodePoints(sanitizeYoutubeText(`${payload.plainText.trim()}${tagsLine}`), 5_000);
 
   const results: FieldDiagnostic[] = [
@@ -154,7 +154,7 @@ async function fillStudioVideoFields(ctx: AdapterRunContext): Promise<FieldDiagn
 
 async function fillCommunityPostFields(ctx: AdapterRunContext): Promise<FieldDiagnostic[]> {
   const { payload } = ctx.job;
-  const firstImg = ctx.job.assets.find((a) => a.mimeType.startsWith("image/"));
+  const firstImg = resolveCoverImageAsset(ctx.job);
   const placeholder = deepQ("#commentbox-placeholder");
   if (await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${placeholder})`)) {
     await ctx.driver.click(ctx.tabId, placeholder);
@@ -197,7 +197,8 @@ export const youtubeAdapter: PlatformAdapter = {
       : `!!(${deepQAny(["#create-icon", "#commentbox-placeholder", "#contenteditable-root[contenteditable='true']"])})`,
   async uploadInitialMedia(ctx) {
     if (!hasVideo(ctx.job)) return [];
-    const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/"))!;
+    const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/") && Boolean(a.localPath));
+    if (!video) return [fieldMissing("video", "YouTube requires a local video file")];
     await ctx.driver.setFiles(ctx.tabId, deepQ("input[type=file][name=Filedata]"), [video.localPath]);
     const formReady = await ctx.driver.waitFor(
       ctx.tabId,
@@ -209,11 +210,14 @@ export const youtubeAdapter: PlatformAdapter = {
     return [fieldOk("video", video.fileName)];
   },
   fillFields: (ctx) => (hasVideo(ctx.job) ? fillStudioVideoFields(ctx) : fillCommunityPostFields(ctx)),
-  uploadDoneExpr: `(() => {
+  uploadDoneExpr: (job) =>
+    hasVideo(job)
+      ? `(() => {
     const p = document.querySelector('ytcp-video-upload-progress');
     const t = (p && p.offsetParent ? p.innerText : '') || (document.querySelector('ytcp-multi-progress-monitor')?.innerText || '');
     return /上传完毕|Upload complete|处理|Processing|检查完毕|Checks complete/.test(t) && !/正在上传|Uploading/.test(t);
-  })()`,
+  })()`
+      : null,
   publishButtonExpr: deepQAny([
     "ytcp-uploads-dialog #done-button",
     "ytcp-uploads-dialog #next-button",

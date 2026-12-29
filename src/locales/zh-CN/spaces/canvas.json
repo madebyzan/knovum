@@ -7,7 +7,7 @@
   "nodeActions": {
     "label": "节点操作",
     "goToTarget": "前往目标",
-    "openLink": "访问网页"
+    "openLink": "打开网页"
   },
   "zoom": {
     "out": "缩小",

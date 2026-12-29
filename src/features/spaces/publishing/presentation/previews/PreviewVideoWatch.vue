@@ -8,7 +8,10 @@ import type { PublishDispatchPayload } from "../../../../../shared/contracts/gen
 import type { SocialPlatformId } from "../../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { StagedPublishAsset } from "../../../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import { isVideoAsset } from "../../draft-state";
+import { resolveVideoPosterUrl } from "./media-aspect";
 import { PREVIEW_BRAND_COLORS } from "./platform-brand-palette";
+import PreviewAuthorAvatar from "./PreviewAuthorAvatar.vue";
+import { usePreviewAuthor } from "./use-preview-author";
 
 const props = defineProps<{
   platformId: SocialPlatformId;
@@ -17,6 +20,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const author = usePreviewAuthor();
 const expanded = ref(false);
 const liked = ref(false);
 const starred = ref(false);
@@ -39,7 +43,7 @@ const visibleText = computed(() => {
       <video
         v-if="videoAsset"
         :src="toDesktopAssetUrl(videoAsset.assetPath)"
-        :poster="videoAsset.thumbnailPath ? toDesktopAssetUrl(videoAsset.thumbnailPath) : undefined"
+        :poster="resolveVideoPosterUrl(videoAsset, thumbnail)"
         controls
         playsinline
         preload="metadata"
@@ -82,16 +86,14 @@ const visibleText = computed(() => {
 
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <div
-            class="grid size-9 shrink-0 place-items-center rounded-full text-caption font-semibold"
-            :class="isBilibili ? 'text-fg-on-accent' : 'bg-surface-inverse text-fg-inverse'"
-            :style="isBilibili ? { backgroundColor: PREVIEW_BRAND_COLORS.bilibili.blue } : undefined"
-          >
-            K
-          </div>
+          <PreviewAuthorAvatar
+            size-class="size-9"
+            :fallback-class="isBilibili ? 'text-fg-on-accent' : 'bg-surface-inverse text-fg-inverse'"
+            :fallback-style="isBilibili ? { backgroundColor: PREVIEW_BRAND_COLORS.bilibili.blue } : undefined"
+          />
           <div>
             <p class="flex items-center gap-1.5 text-caption font-semibold text-fg-primary">
-              <span>{{ t("spaces.publishing.preview.authorName") }}</span>
+              <span>{{ author.name.value }}</span>
               <span
                 v-if="isBilibili"
                 class="rounded px-1 py-px text-[10px] font-semibold"
@@ -175,7 +177,7 @@ const visibleText = computed(() => {
         <p class="mb-1 text-caption-sm font-semibold text-fg-secondary">
           {{ t("spaces.publishing.preview.justNow") }}
         </p>
-        <p v-if="payload.plainText" class="whitespace-pre-line">
+        <p v-if="payload.plainText" class="break-words whitespace-pre-line">
           {{ visibleText }}
           <button
             v-if="hasFold"

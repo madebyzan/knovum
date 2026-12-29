@@ -20,6 +20,8 @@ import type { StagedPublishAsset } from "../../../../../shared/contracts/generat
 import { isVideoAsset } from "../../draft-state";
 import { useAdaptiveImageRatio } from "./media-aspect";
 import { PREVIEW_BRAND_COLORS } from "./platform-brand-palette";
+import PreviewAuthorAvatar from "./PreviewAuthorAvatar.vue";
+import { usePreviewAuthor } from "./use-preview-author";
 
 const props = defineProps<{
   platformId: SocialPlatformId;
@@ -28,6 +30,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const author = usePreviewAuthor();
 const linkedinExpanded = ref(false);
 const redditVote = ref<0 | 1 | -1>(0);
 const { recordImageLoad, resolveAspectStyle } = useAdaptiveImageRatio();
@@ -57,15 +60,15 @@ const redditSubreddit = computed(() => {
     <div class="space-y-3 p-4">
       <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-3">
-          <div
-            class="grid size-12 shrink-0 place-items-center rounded-full text-body font-bold text-fg-on-accent"
-            :style="{ backgroundColor: PREVIEW_BRAND_COLORS.linkedin.primary }"
-          >
-            K
-          </div>
+          <PreviewAuthorAvatar
+            size-class="size-12"
+            fallback-class="text-fg-on-accent"
+            :fallback-style="{ backgroundColor: PREVIEW_BRAND_COLORS.linkedin.primary }"
+            text-class="text-body font-bold"
+          />
           <div class="min-w-0">
             <p class="truncate text-[14px] font-semibold text-fg-primary">
-              {{ t("spaces.publishing.preview.authorName") }}
+              {{ author.name.value }}
             </p>
             <p class="truncate text-caption-sm text-fg-tertiary">
               {{ t("spaces.publishing.preview.authorBio") }}
@@ -80,7 +83,7 @@ const redditSubreddit = computed(() => {
       </div>
 
       <div v-if="payload.plainText" class="text-[14px] leading-[1.58] text-fg-primary">
-        <span class="whitespace-pre-line">{{ linkedinVisibleText }}</span>
+        <span class="break-words whitespace-pre-line">{{ linkedinVisibleText }}</span>
         <button
           v-if="linkedinHasFold"
           type="button"
@@ -224,6 +227,7 @@ const redditSubreddit = computed(() => {
         <button
           type="button"
           class="grid size-7 place-items-center rounded-full transition-colors hover:bg-surface-control-hover"
+          :aria-label="t('spaces.publishing.preview.upvote')"
           :class="redditVote === 1 ? '' : 'text-fg-secondary'"
           :style="redditVote === 1 ? { color: PREVIEW_BRAND_COLORS.reddit.upvote } : undefined"
           @click="redditVote = redditVote === 1 ? 0 : 1"
@@ -238,6 +242,7 @@ const redditSubreddit = computed(() => {
         <button
           type="button"
           class="grid size-7 place-items-center rounded-full transition-colors hover:bg-surface-control-hover"
+          :aria-label="t('spaces.publishing.preview.downvote')"
           :class="redditVote === -1 ? '' : 'text-fg-secondary'"
           :style="redditVote === -1 ? { color: PREVIEW_BRAND_COLORS.reddit.downvote } : undefined"
           @click="redditVote = redditVote === -1 ? 0 : -1"

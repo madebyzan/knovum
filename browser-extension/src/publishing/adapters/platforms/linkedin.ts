@@ -1,7 +1,12 @@
 import { sleep } from "../../drivers/driver-contract";
-import { type FieldDiagnostic, fieldOk, type PlatformAdapter } from "../../engine/adapter-contract";
+import {
+  type FieldDiagnostic,
+  fieldOk,
+  normalizeUniqueTags,
+  type PlatformAdapter,
+} from "../../engine/adapter-contract";
 import { anyText, qAny } from "../../engine/dom-expr";
-import { fillProseText } from "../../engine/editor-strategies";
+import { fillProseText, sliceCodePoints } from "../../engine/editor-strategies";
 
 const START_POST = qAny([
   "button.share-box-feed-entry__trigger",
@@ -33,8 +38,9 @@ export const linkedinAdapter: PlatformAdapter = {
       await ctx.driver.waitFor(ctx.tabId, `!!(${EDITOR})`, { timeoutMs: 12_000 });
     }
 
-    const tagsLine = payload.tags.length > 0 ? `\n\n${payload.tags.map((t) => `#${t}`).join(" ")}` : "";
-    const text = `${payload.plainText.trim()}${tagsLine}`.slice(0, 3_000);
+    const cleanTags = normalizeUniqueTags(payload.tags, 5);
+    const tagsLine = cleanTags.length > 0 ? `\n\n${cleanTags.map((t) => `#${t}`).join(" ")}` : "";
+    const text = sliceCodePoints(`${payload.plainText.trim()}${tagsLine}`, 3_000);
     results.push(await fillProseText(ctx, { field: "body", elemExpr: EDITOR, text }));
 
     const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/") && a.localPath);

@@ -11,7 +11,7 @@ import TaskCenter from "../tasks/TaskCenter.vue";
 import WorkspaceUpdateIndicator from "../updates/WorkspaceUpdateIndicator.vue";
 import { WORKSPACE_SIDEBAR_GEOMETRY } from "./sidebar-geometry";
 import type { SidebarPreviewZone } from "./use-sidebar-preview";
-import { useWorkspaceLayoutMotion } from "./use-workspace-layout-motion";
+import { useWorkspaceLayoutMotion, type RightSidebarMotionState } from "./use-workspace-layout-motion";
 import type { WorkspaceEdges } from "./workspace-edges";
 import WorkspaceNavigationControls from "./WorkspaceNavigationControls.vue";
 import WorkspaceOverlayScope from "./WorkspaceOverlayScope.vue";
@@ -43,6 +43,7 @@ const emit = defineEmits<{
   "set-right-sidebar-width": [value: number];
   "commit-layout": [];
   "layout-motion-change": [animating: boolean];
+  "right-sidebar-motion-change": [state: RightSidebarMotionState];
   "enter-sidebar-preview-zone": [zone: SidebarPreviewZone];
   "leave-sidebar-preview-zone": [zone: SidebarPreviewZone];
   "close-sidebar-preview": [];
@@ -59,6 +60,7 @@ const motion = useWorkspaceLayoutMotion(
   },
   {
     onMotionChange: (animating) => emit("layout-motion-change", animating),
+    onRightSidebarMotionChange: (state) => emit("right-sidebar-motion-change", state),
     onExitRightSidebarExpanded: () => emit("exit-right-sidebar-expanded"),
     onCloseSidebarPreview: () => emit("close-sidebar-preview"),
   },

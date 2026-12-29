@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronDown } from "@lucide/vue";
-import { computed, ref, watch } from "vue";
+import { useResizeObserver } from "@vueuse/core";
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
@@ -23,9 +24,20 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const extrasOpen = ref(false);
+const digestTextareaRef = useTemplateRef<HTMLTextAreaElement>("digestTextareaRef");
 const digestLength = computed(() => props.digest.trim().length);
 const hasFilledMeta = computed(() => digestLength.value > 0 || props.tags.length > 0);
 const showExtras = computed(() => extrasOpen.value || hasFilledMeta.value);
+
+function syncDigestHeight() {
+  const el = digestTextareaRef.value;
+  if (!el) return;
+  el.style.height = "0px";
+  el.style.height = `${Math.max(40, el.scrollHeight)}px`;
+}
+
+useResizeObserver(() => digestTextareaRef.value?.parentElement, syncDigestHeight);
+onMounted(() => void nextTick(syncDigestHeight));
 
 watch(
   () => props.platformId,
@@ -33,10 +45,11 @@ watch(
     extrasOpen.value = false;
   },
 );
+watch([() => props.digest, showExtras], () => void nextTick(syncDigestHeight), { immediate: true });
 </script>
 
 <template>
-  <div class="space-y-3 border-t border-stroke-divider/50 pt-3">
+  <div class="space-y-2.5">
     <button
       v-if="!hasFilledMeta"
       type="button"
@@ -54,7 +67,7 @@ watch(
     <template v-if="showExtras">
       <div
         v-if="supportsDigest"
-        class="space-y-1.5 rounded-lg border border-stroke-divider/60 bg-surface-muted/40 px-3.5 py-2.5 focus-within:border-stroke-focus/70"
+        class="space-y-1 rounded-lg border border-stroke-divider/70 bg-surface-muted/40 px-3 py-2 transition-colors duration-120 focus-within:border-stroke-focus/70"
       >
         <div class="flex items-center justify-between gap-2 text-caption-sm text-fg-tertiary">
           <span>{{ t("spaces.publishing.composer.digest") }}</span>
@@ -67,9 +80,10 @@ watch(
           </span>
         </div>
         <textarea
+          ref="digestTextareaRef"
           :value="digest"
-          rows="2"
-          class="w-full resize-none bg-transparent text-caption leading-relaxed text-fg-primary placeholder:text-fg-tertiary focus:outline-none"
+          rows="1"
+          class="w-full resize-none overflow-hidden bg-transparent text-caption leading-relaxed text-fg-primary placeholder:text-fg-tertiary focus:outline-none"
           :placeholder="t('spaces.publishing.composer.digestPlaceholder')"
           @input="emit('updateDigest', ($event.target as HTMLTextAreaElement).value)"
         />

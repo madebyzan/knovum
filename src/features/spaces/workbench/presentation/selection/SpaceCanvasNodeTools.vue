@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { RefreshCw } from "@lucide/vue";
+import { ArrowUpRight, RefreshCw } from "@lucide/vue";
 import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
+import { toast } from "vue-sonner";
 
+import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { LocalModelId } from "../../../../../shared/contracts/generated/ai/LocalModelId";
 import type {
   CreationIntentDecisions,
@@ -14,6 +16,7 @@ import { addVideoSubtitles } from "../../../derivation/subtitled-video";
 import SpaceNodeTranscriptionAction from "../../../media/presentation/SpaceNodeTranscriptionAction.vue";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import type { SpaceCredentialPayload } from "../../../model/nodes/node-payload";
+import { openExternalWebsiteUrl } from "../../../session/canvas/selection-actions";
 import {
   nodeSpeechOperationIds,
   type NodeSpeechOperation,
@@ -55,6 +58,7 @@ const { t } = useI18n();
 const { primary } = useNodePrimaryAction(toRef(props, "node"), props.actions);
 const speechOperations = computed(() => (props.node ? nodeSpeechOperationIds(props.node) : []));
 const isMedia = computed(() => props.node?.data.kind === "audio" || props.node?.data.kind === "video");
+const websiteUrl = computed(() => (props.node?.data.kind === "website" ? props.node.data.url : undefined));
 const isText = computed(() => props.node?.data.kind === "note" || props.node?.data.kind === "text");
 const credentialNode = computed(() =>
   props.node?.data.kind === "credential"
@@ -71,6 +75,10 @@ const hasNodeTools = computed(
     isText.value ||
     Boolean(props.actions.selectedVideoNode.value),
 );
+
+function handleOpenExternalWebsite(url: string) {
+  void openExternalWebsiteUrl(url).catch((caught) => toast.error(getErrorMessage(caught)));
+}
 </script>
 
 <template>
@@ -128,6 +136,13 @@ const hasNodeTools = computed(
       "
     />
   </template>
+  <SpaceCanvasActionTrigger
+    v-if="menuItem && websiteUrl"
+    :label="t('spaces.publishing.browser.openExternal')"
+    :icon="ArrowUpRight"
+    menu-item
+    @invoke="handleOpenExternalWebsite(websiteUrl)"
+  />
   <SpaceNodeTranscriptionAction v-if="menuItem && node && isMedia" :node="node" menu-item />
   <SpaceNodeSpeechActions
     v-if="menuItem && node && speechOperations.length"

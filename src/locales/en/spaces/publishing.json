@@ -15,7 +15,6 @@
     "quotes": "Quotes",
     "assets": "Images",
     "citations": "Citations",
-    "linkedEvidence": "Linked evidence",
     "relatedNodes": "Add linked nodes"
   },
   "platforms": {
@@ -41,7 +40,7 @@
     "audiencePlaceholder": "Target audience (optional)",
     "includeCitations": "Include citations",
     "instructionPlaceholder": "Extra guidance (e.g. start with a contrarian hook)",
-    "generateCurrent": "Draft with AI",
+    "generateCurrent": "AI Draft",
     "generateAll": "Draft all ({count})",
     "tones": {
       "insightful": "Insightful",
@@ -61,8 +60,6 @@
     "digestPlaceholder": "Short 1–2 sentence abstract",
     "bodyPlaceholder": "Write or generate your platform-ready content…",
     "citationsHeading": "References",
-    "proseTab": "Post",
-    "cardsTab": "Visual Cards",
     "digest": "Summary",
     "digestAndTags": "Summary & tags",
     "subredditPlaceholder": "Subreddit (e.g. LocalLLaMA)",
@@ -102,31 +99,6 @@
       "caution": "Caution"
     }
   },
-  "cards": {
-    "title": "Visual Knowledge Cards",
-    "aspect": "Aspect Ratio",
-    "addSlide": "Add card",
-    "headingPlaceholder": "Card headline",
-    "bulletsPlaceholder": "One bullet point per line",
-    "stagedReady": "{count} PNG card(s) rendered and ready to upload",
-    "templates": {
-      "minimalPaper": "Minimal Paper",
-      "editorialBold": "Editorial Bold",
-      "knowledgeGrid": "Knowledge Grid",
-      "darkSlate": "Dark Slate"
-    },
-    "autoBuild": "Auto-build from body",
-    "emptyHint": "Generate crisp 3:4 knowledge cards and export as PNGs",
-    "renderToImages": "Render PNGs",
-    "untitledSlide": "Untitled slide",
-    "coverLabel": "Cover",
-    "pointLabel": "Key Point",
-    "defaultFooter": "Knovum Note",
-    "duplicateSlide": "Duplicate slide",
-    "footerPlaceholder": "Card footer attribution (optional)",
-    "moveLeft": "Move card left",
-    "moveRight": "Move card right"
-  },
   "thread": {
     "title": "Thread Posts",
     "autoSplit": "Auto-split",
@@ -139,8 +111,6 @@
   },
   "preview": {
     "livePreview": "Live preview",
-    "downloadPng": "Download PNG",
-    "wechatAccount": "Knovum",
     "authorName": "Knovum",
     "authorBio": "Knowledge Workspace",
     "today": "Today",
@@ -181,7 +151,8 @@
     "market": "Shop",
     "messages": "Inbox",
     "me": "Me",
-    "coin": "Coin"
+    "coin": "Coin",
+    "downvote": "Downvote"
   },
   "actions": {
     "exportBundle": "Export bundle"
@@ -189,17 +160,17 @@
   "delivery": {
     "dispatchAction": "Open & Prefill · {platform}",
     "channels": {
-      "browserExtension": "Current Chrome (Knovum extension)",
-      "managedChrome": "Dedicated Chrome (No Extension)"
+      "browserExtension": "Chrome extension",
+      "managedChrome": "Managed Chrome"
     },
-    "channel": "Auto-fill via",
+    "channel": "Delivery",
     "copyFormatted": "Copy formatted",
     "copied": "Copied formatted content",
-    "managedChromeLogin": "Sign in via Dedicated Chrome",
+    "managedChromeLogin": "Sign in to Managed Chrome",
     "scheduleAction": "Schedule · {platform}",
     "errors": {
-      "extensionNotConnected": "The Knovum browser extension is not connected. Pair it or switch to Dedicated Chrome.",
-      "managedChromeMissing": "No Chromium browser (Chrome, Edge, or Brave) was found for Dedicated Chrome.",
+      "extensionNotConnected": "The Knovum browser extension is not connected. Pair it or switch to Managed Chrome.",
+      "managedChromeMissing": "No Chromium browser (Chrome, Edge, or Brave) was found for Managed Chrome.",
       "syncChannelUnavailable": "Connect the Knovum browser extension or install Chrome or Edge to sync creator studio metrics."
     }
   },
@@ -210,7 +181,7 @@
     "waitingLogin": "Waiting for sign-in",
     "fillingContent": "Filling formatted content",
     "uploadingAssets": "Uploading images",
-    "readyToPublish": "Ready — click Publish",
+    "readyToPublish": "Draft filled",
     "published": "Published",
     "failed": "Failed",
     "cancelled": "Cancelled",
@@ -233,13 +204,20 @@
   },
   "media": {
     "addMedia": "Add photo / video",
-    "createCards": "Create cards",
     "youtubeThumbnail": "Video thumbnail",
     "coverAndImages": "Cover & images",
     "noteImages": "Note images",
     "firstTweetMedia": "First post media",
     "attachments": "Post media",
-    "recommendedRatio": "Recommended {ratios}"
+    "recommendedRatio": "Recommended {ratios}",
+    "cover": "Cover",
+    "videoAndCover": "Video & cover",
+    "videoCover": "Video cover",
+    "videoOnly": "Video",
+    "addVideo": "Add video",
+    "addCover": "Add cover",
+    "replaceCover": "Replace cover",
+    "replaceVideo": "Replace video"
   },
   "browser": {
     "newTab": "New tab",
@@ -262,7 +240,9 @@
     "dataCleared": "Browsing data cleared",
     "copyUrl": "Copy URL",
     "urlCopied": "URL copied",
-    "rotate": "Rotate orientation"
+    "rotate": "Rotate orientation",
+    "connecting": "Connecting…",
+    "slowLoadHint": "Taking longer than usual — reload or open in external browser"
   },
   "validation": {
     "title": "Platform checks",
@@ -279,13 +259,14 @@
     "tooManyImages": "Too many images ({actual}/{max})",
     "imageTooLarge": "\"{name}\" exceeds {maxMb}MB limit",
     "imageAspectMismatch": "\"{name}\" recommended ratio: {recommended}",
-    "xiaohongshuNeedsImage": "Xiaohongshu notes require at least 1 image or card",
     "unsupportedTableFormatting": "Markdown tables are not supported here; use bullet points",
     "videoNeedsFaststart": "\"{name}\" is not faststart MP4 (re-mux with -movflags +faststart)",
     "scheduleNotSupported": "Native scheduling is not supported on this platform; it will prefill as draft or immediate",
     "scheduleXThreadUnsupported": "X only supports scheduling single posts; clear schedule or combine the thread",
     "scheduleTooSoon": "Scheduled time must be at least {minutes} minutes from now",
-    "scheduleTooFar": "Scheduled time cannot be more than {days} days ahead"
+    "scheduleTooFar": "Scheduled time cannot be more than {days} days ahead",
+    "mediaRequired": "Add at least 1 image or video",
+    "videoRequired": "A video is required for this platform"
   },
   "schedule": {
     "title": "Schedule Publish",
@@ -365,5 +346,22 @@
       "editorTimeout": "Platform editor timed out. Check your sign-in and retry.",
       "loginRequired": "Please sign in to this platform first."
     }
+  },
+  "fields": {
+    "title": "Title",
+    "body": "Body",
+    "post": "Post",
+    "images": "Images",
+    "media": "Media",
+    "video": "Video",
+    "cover": "Cover",
+    "digest": "Summary",
+    "tags": "Tags",
+    "schedule": "Schedule",
+    "upload": "Upload"
+  },
+  "runStatus": {
+    "readyHint": "Content filled. Review required platform fields on the page before publishing.",
+    "partialHint": "Some fields need manual completion on the page."
   }
 }

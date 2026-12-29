@@ -37,6 +37,8 @@ export function useShellController(
     () => rightSidebarRequested.value && workspace.rightSidebarAvailable.value,
   );
   const rightSidebarExpanded = shallowRef(false);
+  const rightSidebarPanelSliding = shallowRef(false);
+  const rightSidebarGeometryTransitioning = shallowRef(false);
 
   /** Keep the right sidebar subtree warm once opened so reopen never stalls slide motion. */
   const rightSidebarEverOpened = shallowRef(rightSidebarOpen.value);
@@ -125,11 +127,18 @@ export function useShellController(
     rightSidebarExpanded.value = !rightSidebarExpanded.value;
   }
   const exitRightSidebarExpanded = () => (rightSidebarExpanded.value = false);
+  function setRightSidebarMotion(state: { sliding: boolean; geometryTransitioning: boolean }) {
+    rightSidebarPanelSliding.value = state.sliding;
+    rightSidebarGeometryTransitioning.value = state.geometryTransitioning;
+  }
   const rightSidebar = {
     open: openRightSidebar,
     close: closeRightSidebar,
     openState: computed(() => rightSidebarOpen.value),
     expanded: computed(() => rightSidebarExpanded.value),
+    panelSliding: computed(() => rightSidebarPanelSliding.value),
+    geometryTransitioning: computed(() => rightSidebarGeometryTransitioning.value),
+    sidebarPreviewOpen: computed(() => sidebarPreview.value && !effectiveSidebarPinned.value),
     toggleExpand: toggleRightSidebarExpanded,
     exitExpand: exitRightSidebarExpanded,
   };
@@ -171,6 +180,7 @@ export function useShellController(
     setSidebarPinned,
     setSidebarWidth,
     setRightSidebarWidth,
+    setRightSidebarMotion,
     persistLayout: persist,
     enterSidebarPreviewZone,
     leaveSidebarPreviewZone,

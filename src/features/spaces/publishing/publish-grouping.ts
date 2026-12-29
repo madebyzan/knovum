@@ -140,7 +140,7 @@ function createGroup(
     spaceTitle: record.spaceTitle,
     sources: [...record.sources],
     records: [record],
-    hasSourceDrift: record.hasSourceDrift,
+    hasSourceDrift: false,
     totalViews: record.latestMetrics?.views ?? 0,
     viewsDelta: positiveDelta(record),
     totalEngagement: sumEngagement(record.latestMetrics),
@@ -150,7 +150,6 @@ function createGroup(
 
 function appendToGroup(group: MutableGroup, record: PublishRecord): void {
   group.records.push(record);
-  if (record.hasSourceDrift) group.hasSourceDrift = true;
   group.totalViews += record.latestMetrics?.views ?? 0;
   group.viewsDelta += positiveDelta(record);
   group.totalEngagement += sumEngagement(record.latestMetrics);
@@ -176,6 +175,7 @@ function finalizeGroup(group: MutableGroup): PublishContentGroup {
     latestRecords,
     earlierRecords,
     platformCount: seenPlatforms.size,
+    hasSourceDrift: latestRecords.some((record) => record.hasSourceDrift),
   };
 }
 

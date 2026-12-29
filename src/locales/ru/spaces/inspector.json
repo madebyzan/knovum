@@ -34,8 +34,6 @@
   "content": "Содержимое",
   "reader": {
     "read": "Чтение",
-    "readerMode": "Режим чтения",
-    "liveWeb": "Веб-просмотр",
     "decreaseFontSize": "Уменьшить текст",
     "increaseFontSize": "Увеличить текст",
     "searchPlaceholder": "Поиск в документе…",

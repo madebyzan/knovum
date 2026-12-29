@@ -23,7 +23,7 @@ const BODY = deepQAny([
 
 async function attachRedditMedia(ctx: AdapterRunContext): Promise<FieldDiagnostic | null> {
   const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/") && a.localPath);
-  const images = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/") && a.localPath).slice(0, 4);
+  const images = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/") && a.localPath).slice(0, 20);
   const chosen = video ? [video] : images;
   if (chosen.length === 0) return null;
 

@@ -34,8 +34,6 @@
   "content": "콘텐츠",
   "reader": {
     "read": "읽기",
-    "readerMode": "읽기 모드",
-    "liveWeb": "웹 보기",
     "decreaseFontSize": "글자 작게",
     "increaseFontSize": "글자 크게",
     "searchPlaceholder": "문서에서 찾기…",

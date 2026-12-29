@@ -1,63 +1,83 @@
+use std::sync::{Mutex, OnceLock};
+
 use tauri::{
-    webview::{PageLoadEvent, WebviewBuilder},
-    AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Url, WebviewUrl,
+    webview::{NewWindowResponse, PageLoadEvent, WebviewBuilder},
+    AppHandle, Emitter, Manager, Url,
 };
 
 use super::requests::{
     EmbeddedPublishBounds, EmbeddedPublishBrowserAction, EmbeddedPublishBrowserUpdate,
 };
-use crate::foundation::tauri_events::EMBEDDED_PUBLISH_BROWSER_UPDATED;
+use crate::foundation::{
+    app_error::{AppError, AppErrorCode},
+    child_webview::{
+        is_allowed_publish_dock_url, op_failed, parse_http_url, reposition_and_show,
+        resolve_bounds, show_or_create_child_webview, ChildInitialVisibility,
+        ChildNavigationPolicy, ChildWebviewRequest, HttpUrlSchemePolicy,
+    },
+    reader_webview::PUBLISH_DOCK_WEBVIEW_PREFIX,
+    tauri_events::EMBEDDED_PUBLISH_BROWSER_UPDATED,
+};
 
-const MAIN_WINDOW_LABEL: &str = "main";
 const MIN_BROWSER_ZOOM: f64 = 0.5;
 const MAX_BROWSER_ZOOM: f64 = 2.0;
 
-pub(crate) fn embedded_label(tab_id: &str) -> String {
+// WKWebView omits `Version/.. Safari/..` from its default UA, which causes sites like Baidu to
+// treat it as a bot and redirect to blank CAPTCHA stubs. Match the real macOS Safari token.
+#[cfg(target_os = "macos")]
+const DESKTOP_SAFARI_USER_AGENT: &str =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15";
+
+static ACTIVE_VISIBLE_LABEL: OnceLock<Mutex<Option<String>>> = OnceLock::new();
+
+fn active_visible_slot() -> &'static Mutex<Option<String>> {
+    ACTIVE_VISIBLE_LABEL.get_or_init(|| Mutex::new(None))
+}
+
+fn embedded_label(tab_id: &str) -> String {
     let clean: String = tab_id
         .chars()
         .filter(|ch| ch.is_ascii_alphanumeric() || *ch == '-' || *ch == '_')
         .take(36)
         .collect();
     format!(
-        "{}{}",
-        crate::foundation::reader_webview::PUBLISH_DOCK_WEBVIEW_PREFIX,
+        "{PUBLISH_DOCK_WEBVIEW_PREFIX}{}",
         if clean.is_empty() { "tab" } else { &clean }
     )
+}
+
+fn http_url_string(url: &Url) -> Option<String> {
+    matches!(url.scheme(), "http" | "https").then(|| url.to_string())
 }
 
 fn emit_browser_update(app: &AppHandle, update: EmbeddedPublishBrowserUpdate) {
     let _ = app.emit(EMBEDDED_PUBLISH_BROWSER_UPDATED, &update);
 }
 
-fn parse_http_url(raw: &str) -> Result<Url, String> {
-    let trimmed = raw.trim();
-    let with_scheme = if trimmed.starts_with("http://") || trimmed.starts_with("https://") {
-        trimmed.to_owned()
-    } else {
-        format!("https://{trimmed}")
-    };
-    let parsed =
-        Url::parse(&with_scheme).map_err(|_| "A valid HTTP(S) URL is required".to_owned())?;
-    if !matches!(parsed.scheme(), "http" | "https") || parsed.host_str().is_none() {
-        return Err("Only HTTP and HTTPS URLs are supported".to_owned());
+fn hide_sibling_webviews(app: &AppHandle, keep_label: Option<&str>) {
+    {
+        let mut slot = active_visible_slot()
+            .lock()
+            .unwrap_or_else(|err| err.into_inner());
+        if keep_label.is_some() && slot.as_deref() == keep_label {
+            return;
+        }
+        *slot = keep_label.map(str::to_owned);
     }
-    Ok(parsed)
+    for (label, webview) in app.webviews() {
+        if label.starts_with(PUBLISH_DOCK_WEBVIEW_PREFIX) && keep_label != Some(label.as_str()) {
+            let _ = webview.hide();
+        }
+    }
 }
 
-fn resolve_bounds(
-    bounds: &EmbeddedPublishBounds,
-) -> Result<(LogicalPosition<f64>, LogicalSize<f64>), String> {
-    if !bounds.x.is_finite()
-        || !bounds.y.is_finite()
-        || !bounds.width.is_finite()
-        || !bounds.height.is_finite()
-    {
-        return Err("Browser bounds must be finite numbers".to_owned());
+fn clear_active_visible_if_matches(label: &str) {
+    let mut slot = active_visible_slot()
+        .lock()
+        .unwrap_or_else(|err| err.into_inner());
+    if slot.as_deref() == Some(label) {
+        *slot = None;
     }
-    Ok((
-        LogicalPosition::new(bounds.x.max(0.0), bounds.y.max(0.0)),
-        LogicalSize::new(bounds.width.max(1.0), bounds.height.max(1.0)),
-    ))
 }
 
 #[cfg(target_os = "macos")]
@@ -65,108 +85,142 @@ fn dock_store_identifier() -> [u8; 16] {
     *b"knovum-pub-dock1"
 }
 
-pub(crate) fn show_child_webview(
+fn configure_browser_builder(
     app: &AppHandle,
+    label: &str,
     tab_id: &str,
-    raw_url: &str,
-    bounds: &EmbeddedPublishBounds,
-) -> Result<(), String> {
-    let target = parse_http_url(raw_url)?;
-    let (position, size) = resolve_bounds(bounds)?;
-    let label = embedded_label(tab_id);
-
-    if let Some(existing) = app.get_webview(&label) {
-        existing.set_position(position).map_err(|e| e.to_string())?;
-        existing.set_size(size).map_err(|e| e.to_string())?;
-        if existing.url().ok().as_ref() != Some(&target) {
-            existing.navigate(target).map_err(|e| e.to_string())?;
-        }
-        existing.show().map_err(|e| e.to_string())?;
-        return Ok(());
-    }
-
-    let window = app
-        .get_window(MAIN_WINDOW_LABEL)
-        .ok_or_else(|| "Main window is unavailable".to_owned())?;
+    builder: WebviewBuilder<tauri::Wry>,
+) -> Result<WebviewBuilder<tauri::Wry>, AppError> {
     let load_tab_id = tab_id.to_owned();
     let title_tab_id = tab_id.to_owned();
-    let nav_tab_id = tab_id.to_owned();
-    let nav_app = app.clone();
-    let mut builder = WebviewBuilder::new(&label, WebviewUrl::External(target))
-        .disable_drag_drop_handler()
+    let popup_app = app.clone();
+    let popup_label = label.to_owned();
+
+    let mut builder = builder
         .on_page_load(move |webview, payload| {
             emit_browser_update(
                 webview.app_handle(),
                 EmbeddedPublishBrowserUpdate {
                     tab_id: load_tab_id.clone(),
-                    url: Some(payload.url().to_string()),
+                    url: http_url_string(payload.url()),
                     title: None,
                     loading: Some(matches!(payload.event(), PageLoadEvent::Started)),
                 },
             );
         })
         .on_document_title_changed(move |webview, title| {
+            let url = webview.url().ok().and_then(|u| http_url_string(&u));
             emit_browser_update(
                 webview.app_handle(),
                 EmbeddedPublishBrowserUpdate {
                     tab_id: title_tab_id.clone(),
-                    url: webview.url().ok().map(|u| u.to_string()),
+                    url,
                     title: Some(title),
                     loading: None,
                 },
             );
         })
-        .on_navigation(move |url| {
-            let is_http = matches!(url.scheme(), "http" | "https");
-            if is_http {
-                emit_browser_update(
-                    &nav_app,
-                    EmbeddedPublishBrowserUpdate {
-                        tab_id: nav_tab_id.clone(),
-                        url: Some(url.to_string()),
-                        title: None,
-                        loading: None,
-                    },
-                );
+        .on_new_window(move |url, features| {
+            if !is_allowed_publish_dock_url(&url) {
+                return NewWindowResponse::Deny;
             }
-            is_http || url.scheme() == "about"
+            let is_http = matches!(url.scheme(), "http" | "https");
+            // Explicit-size OAuth popups (including `about:blank` popups with window features)
+            // need a popup window so `window.opener` works, while blocking unfeatured `about:blank`
+            // popups that bypass navigation controls.
+            if features.size().is_some() && (is_http || url.as_str() == "about:blank") {
+                return NewWindowResponse::Allow;
+            }
+            // Normal target="_blank" links hop off the main thread before navigating so WKUIDelegate
+            // / WebView2 NewWindowRequested returns Deny before navigate() runs on the next turn.
+            if is_http {
+                let app = popup_app.clone();
+                let label = popup_label.clone();
+                tauri::async_runtime::spawn(async move {
+                    if let Some(webview) = app.get_webview(&label) {
+                        if let Err(err) = webview.navigate(url) {
+                            log::warn!("embedded browser popup navigation failed: {err}");
+                        }
+                    }
+                });
+            }
+            NewWindowResponse::Deny
         });
 
     #[cfg(target_os = "macos")]
     {
-        builder = builder.data_store_identifier(dock_store_identifier());
+        builder = builder
+            .user_agent(DESKTOP_SAFARI_USER_AGENT)
+            .allow_link_preview(true)
+            .data_store_identifier(dock_store_identifier());
     }
     #[cfg(not(target_os = "macos"))]
     {
         let profile_dir = app
             .path()
             .app_data_dir()
-            .map_err(|e| e.to_string())?
+            .map_err(op_failed)?
             .join("publish-profiles")
             .join("dock");
-        let _ = std::fs::create_dir_all(&profile_dir);
+        std::fs::create_dir_all(&profile_dir).map_err(op_failed)?;
         builder = builder.data_directory(profile_dir);
     }
 
-    window
-        .add_child(builder, position, size)
-        .map_err(|e| e.to_string())?;
-    Ok(())
+    Ok(builder)
+}
+
+pub(crate) fn show_child_webview(
+    app: &AppHandle,
+    tab_id: &str,
+    raw_url: &str,
+    bounds: &EmbeddedPublishBounds,
+) -> Result<(), AppError> {
+    let target = parse_http_url(raw_url, HttpUrlSchemePolicy::DefaultHttps)?;
+    let resolved = resolve_bounds(bounds.x, bounds.y, bounds.width, bounds.height)?;
+    let label = embedded_label(tab_id);
+    hide_sibling_webviews(app, Some(&label));
+    let result = show_or_create_child_webview(
+        app,
+        ChildWebviewRequest {
+            label: &label,
+            target,
+            bounds: resolved,
+            navigation: ChildNavigationPolicy::Always,
+            initial_visibility: ChildInitialVisibility::HiddenOnCreate,
+        },
+        |builder| configure_browser_builder(app, &label, tab_id, builder),
+    );
+    if result.is_err() {
+        clear_active_visible_if_matches(&label);
+    }
+    result
 }
 
 pub(crate) fn sync_embedded_bounds(
     app: &AppHandle,
     tab_id: &str,
     bounds: &EmbeddedPublishBounds,
-) -> Result<(), String> {
+    visible: bool,
+) -> Result<(), AppError> {
+    if !visible {
+        hide_sibling_webviews(app, None);
+        return Ok(());
+    }
     let label = embedded_label(tab_id);
     let Some(webview) = app.get_webview(&label) else {
         return Ok(());
     };
-    let (position, size) = resolve_bounds(bounds)?;
-    webview.set_position(position).map_err(|e| e.to_string())?;
-    webview.set_size(size).map_err(|e| e.to_string())?;
-    webview.show().map_err(|e| e.to_string())?;
+    hide_sibling_webviews(app, Some(&label));
+    let resolved = resolve_bounds(bounds.x, bounds.y, bounds.width, bounds.height)?;
+    reposition_and_show(&webview, resolved)
+}
+
+pub(crate) fn close_child_webview(app: &AppHandle, tab_id: &str) -> Result<(), AppError> {
+    let label = embedded_label(tab_id);
+    clear_active_visible_if_matches(&label);
+    if let Some(webview) = app.get_webview(&label) {
+        webview.close().map_err(op_failed)?;
+    }
     Ok(())
 }
 
@@ -174,31 +228,33 @@ pub(crate) fn run_browser_action(
     app: &AppHandle,
     tab_id: &str,
     action: EmbeddedPublishBrowserAction,
-) -> Result<(), String> {
-    let label = embedded_label(tab_id);
-    let Some(webview) = app.get_webview(&label) else {
+) -> Result<(), AppError> {
+    let Some(webview) = app.get_webview(&embedded_label(tab_id)) else {
         return Ok(());
     };
-    let result = match action {
+    match action {
         EmbeddedPublishBrowserAction::Back => webview.eval("window.history.back()"),
         EmbeddedPublishBrowserAction::Forward => webview.eval("window.history.forward()"),
         EmbeddedPublishBrowserAction::Reload => webview.reload(),
         EmbeddedPublishBrowserAction::Print => webview.print(),
         EmbeddedPublishBrowserAction::ClearData => webview.clear_all_browsing_data(),
-    };
-    result.map_err(|e| e.to_string())
+    }
+    .map_err(op_failed)
 }
 
-pub(crate) fn set_browser_zoom(app: &AppHandle, tab_id: &str, zoom: f64) -> Result<(), String> {
+pub(crate) fn set_browser_zoom(app: &AppHandle, tab_id: &str, zoom: f64) -> Result<(), AppError> {
     if !zoom.is_finite() {
-        return Err("Zoom level must be a finite number".to_owned());
+        return Err(AppError::new(
+            AppErrorCode::InvalidArgument,
+            "Zoom level must be a finite number",
+        ));
     }
-    let label = embedded_label(tab_id);
-    let Some(webview) = app.get_webview(&label) else {
+    let Some(webview) = app.get_webview(&embedded_label(tab_id)) else {
         return Ok(());
     };
-    let clamped = zoom.clamp(MIN_BROWSER_ZOOM, MAX_BROWSER_ZOOM);
-    webview.set_zoom(clamped).map_err(|e| e.to_string())
+    webview
+        .set_zoom(zoom.clamp(MIN_BROWSER_ZOOM, MAX_BROWSER_ZOOM))
+        .map_err(op_failed)
 }
 
 pub(crate) fn find_in_browser(
@@ -206,18 +262,17 @@ pub(crate) fn find_in_browser(
     tab_id: &str,
     query: &str,
     forward: bool,
-) -> Result<(), String> {
-    let label = embedded_label(tab_id);
-    let Some(webview) = app.get_webview(&label) else {
+) -> Result<(), AppError> {
+    let Some(webview) = app.get_webview(&embedded_label(tab_id)) else {
         return Ok(());
     };
     if query.is_empty() {
         return webview
             .eval("window.getSelection()?.removeAllRanges()")
-            .map_err(|e| e.to_string());
+            .map_err(op_failed);
     }
-    let encoded = serde_json::to_string(query).map_err(|e| e.to_string())?;
+    let encoded = serde_json::to_string(query).map_err(op_failed)?;
     let backwards = !forward;
     let script = format!("window.find({encoded}, false, {backwards}, true, false, false, false)");
-    webview.eval(&script).map_err(|e| e.to_string())
+    webview.eval(&script).map_err(op_failed)
 }

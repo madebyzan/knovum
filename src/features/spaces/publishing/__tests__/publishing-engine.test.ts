@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import type { PublishSourceNode } from "../../../../shared/contracts/generated/spaces/PublishSourceNode";
-import { buildInitialCardSlides } from "../cards/card-templates";
 import { getPlatformSpec, SOCIAL_PLATFORM_CATALOG } from "../destinations/catalog";
 import { measurePlatformTextLength } from "../destinations/destination-spec";
 import { validatePlatformDraft } from "../destinations/validation";
-import { applyGeneratedTextToDraft, buildDispatchPayload, createInitialPlatformDraft } from "../draft-state";
+import { buildDispatchPayload } from "../draft-payload";
+import { applyGeneratedTextToDraft, createInitialPlatformDraft } from "../draft-state";
 import {
   applySlashCommand,
   detectSlashCommand,
@@ -138,7 +138,7 @@ describe("thread splitter & structured AI parser", () => {
     expect(segments[0]!.text).toContain("(1/");
   });
 
-  it("parses structured AI section blocks for Xiaohongshu cards and X threads", () => {
+  it("parses structured AI section blocks for X threads and tags", () => {
     const parsed = parseStructuredSocialPost(`
 ===TITLE===
 知识如何真正流动起来
@@ -152,20 +152,11 @@ describe("thread splitter & structured AI parser", () => {
 First tweet
 ---TWEET---
 Second tweet
-===CARDS===
-封面标题
-要点一
-要点二
----CARD---
-第二张卡
-核心结论
 ===TAGS===
 #知识管理, 本地优先, 效率工具
 `);
     expect(parsed.title).toBe("知识如何真正流动起来");
     expect(parsed.threadTexts).toEqual(["First tweet", "Second tweet"]);
-    expect(parsed.cardSlides).toHaveLength(2);
-    expect(parsed.cardSlides[0]!.bullets).toEqual(["要点一", "要点二"]);
     expect(parsed.tags).toEqual(["知识管理", "本地优先", "效率工具"]);
   });
 });
@@ -199,16 +190,10 @@ describe("privacy defaults & constraint validation", () => {
     const issues = validatePlatformDraft("xiaohongshu", payload, []);
     const codes = issues.map((i) => i.code);
     expect(codes).toContain("title-too-long");
-    expect(codes).toContain("xiaohongshu-needs-image");
+    expect(codes).toContain("media-required");
   });
 
-  it("builds initial slides and applies generated output cleanly", () => {
-    const slides = buildInitialCardSlides(
-      "Title",
-      "## Section A\n- Point 1\n## Section B\n- Point 2",
-      "Knovum",
-    );
-    expect(slides.length).toBeGreaterThanOrEqual(2);
+  it("applies generated thread and tag output cleanly", () => {
     const draft = createInitialPlatformDraft("x", [createSourceInclusion(sampleSourceNode())]);
     applyGeneratedTextToDraft(
       draft,

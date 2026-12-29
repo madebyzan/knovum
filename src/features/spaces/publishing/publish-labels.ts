@@ -1,6 +1,5 @@
 import type { PublishDispatchStatus } from "../../../shared/contracts/generated/spaces/PublishDispatchStatus";
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
-import type { VisualCardTemplateId } from "./cards/card-templates";
 import type { PublishConstraintIssue } from "./destinations/validation";
 import type { RichArticleCalloutLabels } from "./formatting/themes";
 
@@ -34,13 +33,6 @@ export function platformLabelKey(platformId: SocialPlatformId): string {
   return PUBLISH_PLATFORM_LABEL_KEYS[platformId];
 }
 
-export const PUBLISH_CARD_TEMPLATE_LABEL_KEYS: Record<VisualCardTemplateId, string> = {
-  "minimal-paper": "spaces.publishing.cards.templates.minimalPaper",
-  "editorial-bold": "spaces.publishing.cards.templates.editorialBold",
-  "knowledge-grid": "spaces.publishing.cards.templates.knowledgeGrid",
-  "dark-slate": "spaces.publishing.cards.templates.darkSlate",
-};
-
 export const PUBLISH_CONSTRAINT_LABEL_KEYS: Record<PublishConstraintIssue["code"], string> = {
   "empty-content": "spaces.publishing.validation.emptyContent",
   "title-too-long": "spaces.publishing.validation.titleTooLong",
@@ -52,7 +44,8 @@ export const PUBLISH_CONSTRAINT_LABEL_KEYS: Record<PublishConstraintIssue["code"
   "too-many-images": "spaces.publishing.validation.tooManyImages",
   "image-too-large": "spaces.publishing.validation.imageTooLarge",
   "image-aspect-mismatch": "spaces.publishing.validation.imageAspectMismatch",
-  "xiaohongshu-needs-image": "spaces.publishing.validation.xiaohongshuNeedsImage",
+  "media-required": "spaces.publishing.validation.mediaRequired",
+  "video-required": "spaces.publishing.validation.videoRequired",
   "unsupported-table-formatting": "spaces.publishing.validation.unsupportedTableFormatting",
   "video-needs-faststart": "spaces.publishing.validation.videoNeedsFaststart",
   "schedule-not-supported": "spaces.publishing.validation.scheduleNotSupported",
@@ -78,3 +71,58 @@ export const PUBLISH_STATUS_LABEL_KEYS: Record<PublishDispatchStatus, string> = 
   failed: "spaces.publishing.statuses.failed",
   cancelled: "spaces.publishing.statuses.cancelled",
 };
+
+export interface PublishStatusDisplay {
+  readonly dotClass: string;
+  readonly textClass: string;
+  readonly badgeClass: string;
+  readonly labelKey: string;
+}
+
+export function resolvePublishStatusDisplay(status: PublishDispatchStatus): PublishStatusDisplay {
+  switch (status) {
+    case "published":
+      return {
+        dotClass: "bg-fg-success",
+        textClass: "text-fg-success",
+        badgeClass: "bg-surface-success-subtle text-fg-success",
+        labelKey: "spaces.publishing.statuses.published",
+      };
+    case "scheduled":
+      return {
+        dotClass: "bg-fg-accent",
+        textClass: "text-fg-accent",
+        badgeClass: "bg-surface-accent-subtle text-fg-accent",
+        labelKey: "spaces.publishing.statuses.scheduled",
+      };
+    case "failed":
+      return {
+        dotClass: "bg-fg-danger",
+        textClass: "text-fg-danger",
+        badgeClass: "bg-surface-danger-subtle text-fg-danger",
+        labelKey: "spaces.publishing.statuses.failed",
+      };
+    case "ready_to_publish":
+    case "partial_filled":
+      return {
+        dotClass: "bg-fg-warning",
+        textClass: "text-fg-warning",
+        badgeClass: "bg-surface-warning-subtle text-fg-warning",
+        labelKey: "spaces.publishing.center.shortStatuses.pending",
+      };
+    case "cancelled":
+      return {
+        dotClass: "bg-fg-tertiary",
+        textClass: "text-fg-tertiary",
+        badgeClass: "bg-surface-control text-fg-tertiary",
+        labelKey: "spaces.publishing.statuses.cancelled",
+      };
+    default:
+      return {
+        dotClass: "bg-fg-accent",
+        textClass: "text-fg-secondary",
+        badgeClass: "bg-surface-control text-fg-secondary",
+        labelKey: "spaces.publishing.center.shortStatuses.running",
+      };
+  }
+}

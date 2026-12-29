@@ -22,7 +22,8 @@ export interface PublishConstraintIssue {
     | "too-many-images"
     | "image-too-large"
     | "image-aspect-mismatch"
-    | "xiaohongshu-needs-image"
+    | "media-required"
+    | "video-required"
     | "unsupported-table-formatting"
     | "video-needs-faststart"
     | "schedule-not-supported"
@@ -87,7 +88,7 @@ function collectTitleAndDigestIssues(
   payload: PublishDispatchPayload,
 ): PublishConstraintIssue[] {
   const issues: PublishConstraintIssue[] = [];
-  const titleLen = payload.title.trim().length;
+  const titleLen = [...payload.title.trim()].length;
   if (spec.supportsTitle && spec.maxTitleChars > 0 && titleLen > spec.maxTitleChars) {
     issues.push({
       id: "title-too-long",
@@ -96,7 +97,7 @@ function collectTitleAndDigestIssues(
       params: { actual: titleLen, max: spec.maxTitleChars },
     });
   }
-  const digestLen = payload.digest?.trim().length ?? 0;
+  const digestLen = [...(payload.digest?.trim() ?? "")].length;
   if (spec.supportsDigest && spec.maxDigestChars > 0 && digestLen > spec.maxDigestChars) {
     issues.push({
       id: "digest-too-long",
@@ -114,10 +115,9 @@ function collectTextIssues(
   hasMedia: boolean,
 ): PublishConstraintIssue[] {
   const issues: PublishConstraintIssue[] = [];
-  const hasText =
-    payload.plainText.trim().length > 0 ||
-    payload.bodyMarkdown.trim().length > 0 ||
-    payload.threadItems.some((item) => item.text.trim().length > 0);
+  const hasText = spec.supportsThread
+    ? payload.threadItems.some((item) => item.text.trim().length > 0)
+    : payload.plainText.trim().length > 0 || payload.bodyMarkdown.trim().length > 0;
   if (!hasText && !hasMedia) {
     issues.push({ id: "empty-content", severity: "error", code: "empty-content", params: {} });
   }
@@ -177,25 +177,37 @@ function checkSingleAsset(
 }
 
 function collectAssetIssues(
-  platformId: SocialPlatformId,
   spec: PlatformDestinationSpec,
   assets: readonly StagedPublishAsset[],
 ): PublishConstraintIssue[] {
   const issues: PublishConstraintIssue[] = [];
-  if (platformId === "xiaohongshu" && assets.length === 0) {
+  const videos = assets.filter(isVideoAsset);
+  const images = assets.filter((asset) => !isVideoAsset(asset));
+
+  if (spec.mediaMode === "video_required" && videos.length === 0) {
     issues.push({
-      id: "xiaohongshu-needs-image",
+      id: "video-required",
+      severity: "error",
+      code: "video-required",
+      params: {},
+    });
+  } else if (spec.requiresMedia && assets.length === 0) {
+    issues.push({
+      id: "media-required",
       severity: "warning",
-      code: "xiaohongshu-needs-image",
+      code: "media-required",
       params: {},
     });
   }
-  if (assets.length > spec.maxImages) {
+
+  const maxAllowedImages =
+    videos.length > 0 && spec.mediaMode !== "images_only" ? spec.maxVideoCovers : spec.maxImages;
+  if (images.length > maxAllowedImages) {
     issues.push({
       id: "too-many-images",
       severity: "error",
       code: "too-many-images",
-      params: { actual: assets.length, max: spec.maxImages },
+      params: { actual: images.length, max: maxAllowedImages },
     });
   }
   for (const asset of assets) issues.push(...checkSingleAsset(asset, spec));
@@ -210,7 +222,7 @@ export function validatePlatformDraft(
   const spec = getPlatformSpec(platformId);
   const issues: PublishConstraintIssue[] = [
     ...collectTextIssues(spec, payload, assets.length > 0),
-    ...collectAssetIssues(platformId, spec, assets),
+    ...collectAssetIssues(spec, assets),
     ...collectScheduleIssues(spec, payload),
   ];
   if (spec.maxTags > 0 && payload.tags.length > spec.maxTags) {

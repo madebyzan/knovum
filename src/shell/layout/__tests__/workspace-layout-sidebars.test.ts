@@ -48,14 +48,19 @@ it("hides unavailable panel controls while retaining the user's requested layout
         return () =>
           h(WorkspaceLayout, {
             workspace,
-            sidebarPinned: true,
+            sidebarPinned: controller.effectiveSidebarPinned.value,
             sidebarWidthPx: 260,
             sidebarPreview: false,
             rightSidebarOpen: controller.rightSidebarOpen.value,
             rightSidebarExpanded: controller.rightSidebarExpanded.value,
             rightSidebarContentMounted: controller.rightSidebarContentMounted.value,
             rightSidebarWidthPx: 380,
-            edges: { leading: 260, sidebar: 260, trailing: controller.rightSidebarOpen.value ? 380 : 0 },
+            edges: {
+              leading: controller.effectiveSidebarPinned.value ? 260 : 0,
+              sidebar: controller.effectiveSidebarPinned.value ? 260 : 0,
+              trailing: controller.rightSidebarOpen.value ? 380 : 0,
+            },
+            onRightSidebarMotionChange: controller.setRightSidebarMotion,
           });
       },
     },
@@ -145,14 +150,19 @@ it("pauses overlay visibility only inside main when the right sidebar is expande
         return () =>
           h(WorkspaceLayout, {
             workspace,
-            sidebarPinned: true,
+            sidebarPinned: controller.effectiveSidebarPinned.value,
             sidebarWidthPx: 260,
             sidebarPreview: false,
             rightSidebarOpen: controller.rightSidebarOpen.value,
             rightSidebarExpanded: controller.rightSidebarExpanded.value,
             rightSidebarContentMounted: controller.rightSidebarContentMounted.value,
             rightSidebarWidthPx: 380,
-            edges: { leading: 260, sidebar: 260, trailing: controller.rightSidebarOpen.value ? 380 : 0 },
+            edges: {
+              leading: controller.effectiveSidebarPinned.value ? 260 : 0,
+              sidebar: controller.effectiveSidebarPinned.value ? 260 : 0,
+              trailing: controller.rightSidebarOpen.value ? 380 : 0,
+            },
+            onRightSidebarMotionChange: controller.setRightSidebarMotion,
           });
       },
     },
@@ -174,6 +184,18 @@ it("pauses overlay visibility only inside main when the right sidebar is expande
   expect(rightSidebarVisible.value).toBe(true);
   expect(leftSidebarVisible.value).toBe(true);
   expect(rightSidebarController.openState!.value).toBe(true);
+  expect(rightSidebarController.panelSliding!.value).toBe(false);
+  expect(rightSidebarController.geometryTransitioning!.value).toBe(false);
+
+  // Toggling the docked left sidebar must never mark the right sidebar as sliding or transitioning.
+  controller.toggleSidebarFromControl();
+  await nextTick();
+  expect(rightSidebarController.panelSliding!.value).toBe(false);
+  expect(rightSidebarController.geometryTransitioning!.value).toBe(false);
+  controller.toggleSidebarFromControl();
+  await nextTick();
+  expect(rightSidebarController.panelSliding!.value).toBe(false);
+  expect(rightSidebarController.geometryTransitioning!.value).toBe(false);
 
   controller.toggleRightSidebarExpanded();
   await nextTick();
