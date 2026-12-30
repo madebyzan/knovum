@@ -62,7 +62,6 @@ export function openSpaceBrowserUrl(url: string, title?: string): void {
     return;
   }
   store.pendingBrowserUrl = { url: trimmed, title, nonce: Date.now() };
-  store.rightSidebarMode = "browser";
 }
 
 export function openExternalWebsiteUrl(url: string): Promise<void> {
