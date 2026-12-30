@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link2, Plus } from "@lucide/vue";
+import { Plus } from "@lucide/vue";
 import { computed } from "vue";
 
 import type {
@@ -30,50 +30,49 @@ const unresolvedAttachments = computed<ConversationAttachmentPresentation[]>(() 
   })),
 );
 const selectedCount = computed(() => props.selectedCandidates?.length ?? 0);
+const showSuggestion = computed(() => props.showSelectionHint && selectedCount.value > 0);
 </script>
 
 <template>
-  <div v-if="showSelectionHint && selectedCount > 0" class="border-b border-stroke-divider/55 px-2 py-1.5">
+  <div
+    v-if="attachments.length || unresolvedAttachments.length || showSuggestion"
+    class="flex max-h-32 min-w-0 flex-wrap items-start gap-1.5 overflow-y-auto px-3 pt-3 pb-0.5"
+    role="group"
+    :aria-label="$t('spaces.conversation.attachments.attached')"
+  >
+    <SpaceConversationAttachment
+      v-for="attachment in attachments"
+      :key="attachment.key"
+      :attachment="attachment"
+      @remove="emit('remove', $event)"
+      @preview="emit('preview', $event)"
+    />
+    <SpaceConversationAttachment
+      v-for="attachment in unresolvedAttachments"
+      :key="attachment.key"
+      :attachment="attachment"
+      unresolved
+      @remove="emit('discardReference', attachment.title)"
+    />
     <button
+      v-if="showSuggestion"
       type="button"
-      class="flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-caption-sm text-fg-secondary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+      class="flex h-8 max-w-56 min-w-0 items-center gap-1.5 rounded-lg border border-dashed border-stroke-strong px-2.5 text-caption text-fg-secondary transition-colors duration-100 hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+      :title="
+        selectedCount === 1
+          ? $t('spaces.conversation.attachments.addSelectedOne', { title: selectedCandidates![0]!.title })
+          : undefined
+      "
       @click="emit('addSelection')"
     >
-      <Link2 class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
-      <span class="min-w-0 flex-1 truncate">
+      <Plus class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
+      <span class="min-w-0 truncate">
         {{
           selectedCount === 1
-            ? $t("spaces.conversation.attachments.addSelectedOne", {
-                title: selectedCandidates![0]!.title,
-              })
+            ? selectedCandidates![0]!.title
             : $t("spaces.conversation.attachments.addCurrentSelection", { count: selectedCount })
         }}
       </span>
-      <Plus class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
     </button>
-  </div>
-  <div
-    v-if="attachments.length || unresolvedAttachments.length"
-    class="min-w-0 overflow-x-auto px-3 pt-3 pb-1 focus-visible:outline-2 focus-visible:outline-stroke-focus"
-    role="group"
-    tabindex="0"
-    :aria-label="$t('spaces.conversation.attachments.attached')"
-  >
-    <div class="flex w-max gap-2">
-      <SpaceConversationAttachment
-        v-for="attachment in attachments"
-        :key="attachment.key"
-        :attachment="attachment"
-        @remove="emit('remove', $event)"
-        @preview="emit('preview', $event)"
-      />
-      <SpaceConversationAttachment
-        v-for="attachment in unresolvedAttachments"
-        :key="attachment.key"
-        :attachment="attachment"
-        unresolved
-        @remove="emit('discardReference', attachment.title)"
-      />
-    </div>
   </div>
 </template>

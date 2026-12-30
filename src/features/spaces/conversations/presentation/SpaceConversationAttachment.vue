@@ -34,15 +34,16 @@ const emit = defineEmits<{ remove: [key: string]; preview: [key: string] }>();
         :image="attachment.isImage"
         :thumbnail="attachment.previewSource"
         :linked="attachment.kind === 'node'"
+        removable
       />
     </button>
     <button
       type="button"
-      class="attachment-remove absolute top-1 right-1 flex size-6 items-center justify-center rounded-md bg-surface-overlay text-fg-secondary opacity-0 shadow-control transition-[color,opacity] duration-150 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-surface-overlay hover:text-fg-primary hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
+      class="attachment-remove absolute top-1 right-1 flex size-6 items-center justify-center rounded-md text-fg-tertiary opacity-0 transition-[color,background-color,opacity] duration-150 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-surface-control-hover hover:text-fg-primary hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
       :aria-label="$t('spaces.conversation.attachments.remove', { name: attachment.title })"
       @click="emit('remove', attachment.key)"
     >
-      <X class="size-3.5" />
+      <X class="size-3.5" :stroke-width="1.75" />
     </button>
   </div>
 </template>

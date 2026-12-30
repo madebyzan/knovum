@@ -5,15 +5,16 @@ import { computed } from "vue";
 import { attachmentFileType } from "../conversation-attachment-presentation";
 
 // What an attachment looks like wherever the conversation shows one — waiting in the composer,
-// sent with a message, or added by a reply. An image is its picture; a document is a file row
-// that names it whole enough to recognise and says what kind of file it is, never a picture-sized
-// grey tile with the name cut down to fit.
+// sent with a message, or added by a reply. An image is its picture; anything else is a compact
+// chip that names it whole enough to recognise, with its file type beside the name.
 const props = defineProps<{
   title: string;
   image: boolean;
   thumbnail?: string | null;
   /** A canvas node rather than an uploaded file. */
   linked: boolean;
+  /** Reserves room for the remove button the composer overlays on the chip. */
+  removable?: boolean;
 }>();
 const fileType = computed(() => attachmentFileType(props.title));
 </script>
@@ -26,29 +27,18 @@ const fileType = computed(() => attachmentFileType(props.title));
       v-if="linked"
       class="absolute bottom-1 left-1 rounded-sm bg-surface-overlay/90 p-0.5 text-fg-accent"
     >
-      <Link2 class="size-2.5" />
+      <Link2 class="size-2.5" :stroke-width="1.75" />
     </span>
   </span>
-  <span v-else class="flex h-11 w-48 max-w-full min-w-0 items-center gap-2 px-2">
-    <span
-      class="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-muted"
-    >
-      <img v-if="thumbnail" :src="thumbnail" alt="" class="size-full object-cover" />
-      <File v-else class="size-3.5 text-fg-secondary" :stroke-width="1.5" />
-    </span>
-    <span class="flex min-w-0 flex-1 flex-col text-left">
-      <span class="truncate text-caption font-medium text-fg-primary">{{ title }}</span>
-      <span class="flex min-w-0 items-center gap-1 text-caption-sm text-fg-tertiary">
-        <Link2 v-if="linked" class="size-2.5 shrink-0 text-fg-accent" />
-        <span class="truncate">{{
-          fileType ??
-          $t(
-            linked
-              ? "spaces.conversation.attachments.canvasReference.shortLabel"
-              : "spaces.conversation.attachments.localFile.shortLabel",
-          )
-        }}</span>
-      </span>
-    </span>
+  <span
+    v-else
+    class="flex h-8 max-w-56 min-w-0 items-center gap-1.5 pl-2.5"
+    :class="removable ? 'pr-8' : 'pr-2.5'"
+  >
+    <img v-if="thumbnail" :src="thumbnail" alt="" class="size-4 shrink-0 rounded-sm object-cover" />
+    <Link2 v-else-if="linked" class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.6" />
+    <File v-else class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
+    <span class="min-w-0 truncate text-caption font-medium text-fg-primary">{{ title }}</span>
+    <span v-if="fileType" class="shrink-0 text-caption-sm text-fg-tertiary">{{ fileType }}</span>
   </span>
 </template>
