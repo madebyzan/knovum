@@ -76,7 +76,7 @@ async function previewAttachment(key: string) {
           session.activeConversationId !== session.selectedConversationId
         "
         type="button"
-        class="mx-3 mt-2 flex shrink-0 items-center gap-2 rounded-lg border border-stroke-divider/80 bg-surface-raised px-2.5 py-1.5 text-left text-caption text-fg-secondary transition-colors duration-100 hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+        class="mx-3 mt-2 flex shrink-0 items-center gap-2 rounded-md border border-stroke-divider bg-surface-muted px-2.5 py-1.5 text-left text-caption text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
         @click="session.selectConversation(session.activeConversationId)"
       >
         <UiSpinner size="sm" />

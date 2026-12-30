@@ -57,7 +57,7 @@ const {
         <UiButton
           variant="ghost"
           size="sm"
-          class="max-w-full min-w-0 justify-start gap-1.5 rounded-lg bg-surface-control/55 px-2 text-caption font-medium text-fg-secondary hover:bg-surface-control hover:text-fg-primary"
+          class="max-w-full min-w-0 justify-start gap-1.5 rounded-md bg-transparent px-2 text-caption font-medium text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary"
           :disabled="!settings.ready"
         >
           <Monitor
