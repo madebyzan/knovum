@@ -87,14 +87,14 @@ function submit(event?: KeyboardEvent) {
 </script>
 
 <template>
-  <footer class="min-w-0 shrink-0 bg-surface-panel px-3 pt-1 pb-3">
+  <footer class="min-w-0 shrink-0 border-t border-stroke-divider bg-surface-panel px-3 pt-2.5 pb-3">
     <div
       ref="composerRoot"
-      class="relative min-w-0 rounded-panel border border-stroke-default bg-surface-raised shadow-control transition-colors duration-150 focus-within:border-stroke-strong"
+      class="relative min-w-0 rounded-panel border border-stroke-default bg-surface-muted transition-colors duration-150 ease-standard focus-within:border-stroke-focus focus-within:bg-surface-raised"
     >
       <div
         v-if="fileHover"
-        class="pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-2 rounded-panel border-2 border-dashed border-stroke-focus bg-surface-raised/95 text-caption font-medium text-fg-accent"
+        class="pointer-events-none absolute inset-1 z-10 flex items-center justify-center gap-2 rounded-section-inner border border-stroke-accent bg-surface-accent-subtle text-caption font-medium text-fg-accent"
       >
         <FileUp class="size-4" :stroke-width="1.6" />
         {{ $t("spaces.conversation.attachments.dropFiles") }}
@@ -113,14 +113,14 @@ function submit(event?: KeyboardEvent) {
         ref="textarea"
         v-model="prompt"
         rows="1"
-        class="block max-h-48 min-h-[52px] w-full resize-none overflow-y-auto border-0 bg-transparent px-3.5 pt-3 pb-1.5 text-body leading-relaxed text-fg-primary outline-none placeholder:text-fg-tertiary"
+        class="block max-h-48 min-h-13 w-full resize-none overflow-y-auto border-0 bg-transparent px-3 pt-2.5 pb-1.5 text-body leading-relaxed text-fg-primary outline-none placeholder:text-fg-tertiary"
         :aria-label="$t('spaces.conversation.input.placeholder')"
         :placeholder="$t('spaces.conversation.input.placeholder')"
         @keydown.enter.exact="submit"
         @keydown.meta.enter="submit"
         @keydown.ctrl.enter="submit"
       />
-      <div class="flex min-w-0 items-center gap-1.5 px-2.5 pt-0.5 pb-2.5">
+      <div class="flex min-w-0 items-center gap-1 px-2 pt-0.5 pb-2">
         <SpaceConversationAttachmentPicker
           :candidates="attachmentCandidates"
           :picking-files="pickingFiles"
@@ -142,7 +142,7 @@ function submit(event?: KeyboardEvent) {
           size="sm"
           @click="emit('pause')"
         >
-          <Pause class="size-3.5" />
+          <Pause class="size-3.5" :stroke-width="1.6" />
         </UiIconButton>
         <UiIconButton
           v-if="running"
@@ -150,6 +150,7 @@ function submit(event?: KeyboardEvent) {
           tooltip
           size="sm"
           tone="primary"
+          class="rounded-md"
           :disabled="!cancellable"
           @click="emit('cancel')"
         >
@@ -162,7 +163,11 @@ function submit(event?: KeyboardEvent) {
           tooltip
           size="sm"
           :tone="canSend ? 'primary' : 'neutral'"
-          :class="!canSend && 'rounded-full bg-surface-control text-fg-tertiary'"
+          :class="
+            canSend
+              ? 'rounded-md'
+              : 'rounded-md bg-surface-control text-fg-tertiary disabled:opacity-100'
+          "
           :disabled="!canSend"
           @click="submit()"
         >

@@ -36,7 +36,7 @@ const showSuggestion = computed(() => props.showSelectionHint && selectedCount.v
 <template>
   <div
     v-if="attachments.length || unresolvedAttachments.length || showSuggestion"
-    class="flex max-h-32 min-w-0 flex-wrap items-start gap-1.5 overflow-y-auto px-3 pt-3 pb-0.5"
+    class="flex max-h-32 min-w-0 flex-wrap items-center gap-1.5 overflow-y-auto overscroll-contain border-b border-stroke-divider px-2.5 py-2"
     role="group"
     :aria-label="$t('spaces.conversation.attachments.attached')"
   >
@@ -57,7 +57,7 @@ const showSuggestion = computed(() => props.showSelectionHint && selectedCount.v
     <button
       v-if="showSuggestion"
       type="button"
-      class="flex h-8 max-w-56 min-w-0 items-center gap-1.5 rounded-lg border border-dashed border-stroke-strong px-2.5 text-caption text-fg-secondary transition-colors duration-100 hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+      class="flex h-7 max-w-52 min-w-0 items-center gap-1.5 rounded-md border border-stroke-divider bg-transparent px-2 text-caption text-fg-tertiary transition-colors duration-100 ease-standard hover:border-stroke-default hover:bg-surface-control hover:text-fg-primary active:bg-surface-control-pressed focus-visible:outline-2 focus-visible:outline-stroke-focus"
       :title="
         selectedCount === 1
           ? $t('spaces.conversation.attachments.addSelectedOne', { title: selectedCandidates![0]!.title })
@@ -65,7 +65,7 @@ const showSuggestion = computed(() => props.showSelectionHint && selectedCount.v
       "
       @click="emit('addSelection')"
     >
-      <Plus class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
+      <Plus class="size-3.5 shrink-0" :stroke-width="1.6" />
       <span class="min-w-0 truncate">
         {{
           selectedCount === 1

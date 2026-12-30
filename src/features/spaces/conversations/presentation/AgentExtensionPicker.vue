@@ -114,9 +114,14 @@ const isEmpty = computed(
       <UiIconButton
         :label="$t('spaces.conversation.extensions.label')"
         size="sm"
+        :active="open"
         :tooltip="!open"
         :disabled="disabled"
-        :class="count ? 'flex h-(--knovum-control-height-sm) w-auto items-center gap-1 px-2' : undefined"
+        :class="
+          count
+            ? 'flex h-(--knovum-control-height-sm) w-auto items-center gap-1 bg-surface-accent-subtle px-2 text-fg-accent hover:bg-surface-selected hover:text-fg-accent'
+            : undefined
+        "
         data-testid="conversation-extension-picker"
       >
         <Blocks class="size-3.5" :stroke-width="1.6" />
