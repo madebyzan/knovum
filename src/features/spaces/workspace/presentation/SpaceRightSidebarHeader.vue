@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { Ellipsis, GitBranch, Plus } from "@lucide/vue";
 import { storeToRefs } from "pinia";
-import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, inject, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
@@ -14,15 +15,18 @@ import { useConversationSessionStore } from "../../conversations/conversation-se
 import SpaceConversationHistory from "../../conversations/presentation/SpaceConversationHistory.vue";
 import { usePublishBrowser } from "../../publishing/use-publish-browser";
 import SpaceContextHeader from "../../session/presentation/SpaceContextHeader.vue";
-import { useSpaceStore } from "../../session/space-store";
+import type { CloseRightSidebarTabsResult } from "../right-sidebar-tab-store";
+import { useRightSidebarTabStore } from "../right-sidebar-tab-store";
 import SpaceRightSidebarTabStrip from "./SpaceRightSidebarTabStrip.vue";
-
-const MAX_VISIBLE_CHAT_TABS = 3;
+import { useRightSidebarTabMenu } from "./use-right-sidebar-tab-menu";
+import { useRightSidebarTabViews } from "./use-right-sidebar-tab-views";
 
 const { t } = useI18n();
-const spaceStore = useSpaceStore();
+const rightSidebar = inject(workspaceRightSidebarKey, undefined);
+const tabStore = useRightSidebarTabStore();
 const session = useConversationSessionStore();
 const browser = usePublishBrowser();
+const tabViews = useRightSidebarTabViews();
 const {
   conversations,
   branches,
@@ -39,18 +43,51 @@ const titleDraft = shallowRef("");
 let savingTitle = false;
 const titleInput = useTemplateRef<InstanceType<typeof UiInput>>("titleInput");
 
-const isChatMode = computed(() => spaceStore.rightSidebarMode === "chat");
-const isNewTabActive = computed(
-  () => spaceStore.rightSidebarMode === "browser" && !browser.activeTabId.value,
-);
-const visibleConversationTabs = computed(() => {
-  const list = conversations.value;
-  const active = selectedConversation.value;
-  if (!list.length) return active ? [active] : [];
-  const recent = list.slice(0, MAX_VISIBLE_CHAT_TABS);
-  if (!active || recent.some((item) => item.id === active.id)) return recent;
-  return [active, ...list.filter((item) => item.id !== active.id).slice(0, MAX_VISIBLE_CHAT_TABS - 1)];
+const isChatActive = computed(() => tabStore.activeTab?.kind === "chat");
+
+function finalizeClose(result: CloseRightSidebarTabsResult) {
+  for (const removed of result.removed) {
+    if (removed.kind === "browser") void browser.closeTab(removed.browserTabId);
+  }
+  if (result.collapsed) {
+    rightSidebar?.close();
+    return;
+  }
+  const active = tabStore.activeTab;
+  if (active?.kind === "browser") browser.activeTabId.value = active.browserTabId;
+  else if (active?.kind === "new-tab") browser.activeTabId.value = null;
+  else if (active?.kind === "chat" && active.conversationId !== (selectedConversationId.value ?? "")) {
+    void session.selectConversation(active.conversationId);
+  }
+}
+
+const openTabMenu = useRightSidebarTabMenu({
+  closeTab: (tabId) => finalizeClose(tabStore.closeTab(tabId)),
+  closeOtherTabs: (tabId) => finalizeClose(tabStore.closeOtherTabs(tabId)),
+  closeTabsToRight: (tabId) => finalizeClose(tabStore.closeTabsToRight(tabId)),
 });
+
+function activateTab(tabId: string) {
+  if (!tabStore.activateTab(tabId)) return;
+  const tab = tabStore.activeTab;
+  if (tab?.kind === "browser") browser.activeTabId.value = tab.browserTabId;
+  else if (tab?.kind === "new-tab") browser.activeTabId.value = null;
+  else if (tab?.kind === "chat" && tab.conversationId !== (selectedConversationId.value ?? "")) {
+    void session.selectConversation(tab.conversationId);
+  }
+}
+
+function selectConversationFromHistory(conversationId: string) {
+  tabStore.openChatTab(conversationId);
+  if (conversationId !== selectedConversationId.value) {
+    void session.selectConversation(conversationId);
+  }
+}
+
+function openNewTab() {
+  browser.activeTabId.value = null;
+  tabStore.openNewTab();
+}
 
 async function runChatAction(action: () => Promise<void>) {
   try {
@@ -61,40 +98,11 @@ async function runChatAction(action: () => Promise<void>) {
 }
 
 async function beginRename() {
-  if (!selectedConversation.value) return;
+  if (!selectedConversation.value || !isChatActive.value) return;
   titleDraft.value = selectedConversation.value.title;
   renaming.value = true;
   await nextTick();
   titleInput.value?.focus();
-}
-
-function activateChatTab(conversationId: string) {
-  spaceStore.rightSidebarMode = "chat";
-  if (conversationId !== selectedConversationId.value) {
-    void session.selectConversation(conversationId);
-  }
-}
-
-function activateBrowserTab(tabId: string) {
-  browser.activeTabId.value = tabId;
-  spaceStore.rightSidebarMode = "browser";
-}
-
-function openNewTab() {
-  browser.activeTabId.value = null;
-  spaceStore.rightSidebarMode = "browser";
-}
-
-async function closeBrowserTab(tabId: string) {
-  const wasActive = spaceStore.rightSidebarMode === "browser" && browser.activeTabId.value === tabId;
-  await browser.closeTab(tabId);
-  if (wasActive && browser.tabs.value.length === 0) spaceStore.rightSidebarMode = "chat";
-}
-
-function closeNewTab() {
-  const fallback = browser.tabs.value.at(-1);
-  if (fallback) browser.activeTabId.value = fallback.id;
-  else spaceStore.rightSidebarMode = "chat";
 }
 
 const chatActions = computed(() => [
@@ -146,7 +154,7 @@ async function saveTitle() {
     <template #leading>
       <div class="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
         <UiInput
-          v-if="renaming && isChatMode"
+          v-if="renaming && isChatActive"
           ref="titleInput"
           v-model="titleDraft"
           size="sm"
@@ -157,18 +165,11 @@ async function saveTitle() {
         />
         <template v-else>
           <SpaceRightSidebarTabStrip
-            :is-chat-mode="isChatMode"
-            :is-new-tab-active="isNewTabActive"
-            :selected-conversation-id="selectedConversationId"
-            :conversation-tabs="visibleConversationTabs"
-            :browser-tabs="browser.tabs.value"
-            :active-browser-tab-id="browser.activeTabId.value"
-            @activate-chat-tab="activateChatTab"
-            @activate-empty-chat="spaceStore.rightSidebarMode = 'chat'"
+            :tabs="tabViews"
+            @activate="activateTab"
+            @close="(tabId) => finalizeClose(tabStore.closeTab(tabId))"
+            @context-menu="openTabMenu"
             @begin-rename="beginRename"
-            @activate-browser-tab="activateBrowserTab"
-            @close-browser-tab="(tabId) => void closeBrowserTab(tabId)"
-            @close-new-tab="closeNewTab"
           />
           <UiIconButton
             :label="t('spaces.publishing.browser.newTab')"
@@ -184,7 +185,7 @@ async function saveTitle() {
       </div>
     </template>
     <template #actions>
-      <template v-if="isChatMode">
+      <template v-if="isChatActive">
         <UiDropdownMenu v-if="branches.length > 1" :items="branchItems" align="end">
           <template #trigger>
             <UiButton size="sm" variant="ghost" :disabled="loading" class="gap-1 text-fg-secondary">
@@ -203,7 +204,7 @@ async function saveTitle() {
           v-model:archived="showingArchived"
           :conversations="conversations"
           :selected-id="selectedConversationId"
-          @select="activateChatTab"
+          @select="selectConversationFromHistory"
           @refresh="session.refreshConversations"
         />
         <UiDropdownMenu v-if="selectedConversation" :items="chatActions">

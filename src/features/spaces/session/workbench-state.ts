@@ -18,7 +18,6 @@ import { createSpaceReaderState, useSpaceReaderStore } from "./reader-store";
 import { DEFAULT_RELATION_STATUS_FILTER } from "./space-view-session";
 
 export type { CanvasZoomMode, RevealRequest, SceneCue, ViewportRequest, ZoomRequest };
-export type SpaceRightSidebarMode = "chat" | "browser";
 
 export interface PendingSidebarBrowserRequest {
   url: string;
@@ -38,7 +37,6 @@ export function createSpaceUiState() {
     relationKindFilter: ref<RelationKind[]>([]),
     relationStatusFilter: ref<RelationStatus[]>([...DEFAULT_RELATION_STATUS_FILTER]),
     savedQueryFilter: ref<SpaceSavedViewFilter>({}),
-    rightSidebarMode: ref<SpaceRightSidebarMode>("chat"),
     pendingBrowserUrl: shallowRef<PendingSidebarBrowserRequest | undefined>(),
   };
 }

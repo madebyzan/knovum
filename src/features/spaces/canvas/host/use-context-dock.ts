@@ -8,6 +8,7 @@ import type { ConversationScope } from "../../model/conversations/conversation-s
 import type { KnowledgePeekTarget } from "../../model/knowledge/knowledge-peek-target";
 import type { AskSidebarOptions, OpenSourceOptions } from "../../session/right-sidebar-actions";
 import { useSpaceStore } from "../../session/space-store";
+import { useRightSidebarTabStore } from "../../workspace/right-sidebar-tab-store";
 
 export function useContextDock() {
   const rightSidebar = inject(workspaceRightSidebarKey);
@@ -17,6 +18,7 @@ export function useContextDock() {
 
 export function createContextDock(rightSidebar: WorkspaceRightSidebarController) {
   const store = useSpaceStore();
+  const rightSidebarTabs = useRightSidebarTabStore();
 
   function openNodeInfo(nodeId: string) {
     store.openSourceReader({ nodeId, pane: "info" });
@@ -28,7 +30,7 @@ export function createContextDock(rightSidebar: WorkspaceRightSidebarController)
 
   function openAsk(scope?: ConversationScope, options: AskSidebarOptions = {}) {
     if (scope) store.requestAsk(scope, options);
-    store.rightSidebarMode = "chat";
+    rightSidebarTabs.openChatTab(options.conversationId ?? "");
     rightSidebar.open();
   }
 
