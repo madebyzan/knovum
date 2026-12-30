@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, ChevronDown, Cpu, Globe, Layers, Monitor, SlidersHorizontal } from "@lucide/vue";
+import { Check, ChevronDown, Cpu, Monitor, SlidersHorizontal } from "@lucide/vue";
 import {
   DropdownMenuGroup,
   DropdownMenuItemIndicator,
@@ -13,17 +13,12 @@ import { openAiSettings } from "../../../../foundation/ai/ai-settings-navigation
 import { formatTargetKey } from "../../../../foundation/ai/target-key";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
-import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
 import { useConversationTargetOptions } from "./use-conversation-target-options";
 
-const props = defineProps<{
-  spaceId?: string | undefined;
-  sessionId?: string | undefined;
-}>();
 const target = defineModel<TaskTarget | undefined>();
 const available = defineModel<boolean>("available", { default: false });
 const { t } = useI18n();
@@ -39,14 +34,9 @@ const {
   desktopAgents,
   selectedKey,
   selectedLabel,
-  scopeBadgeKey,
   formatRateTooltip,
   select,
-  promoteToSpace,
-  promoteToGlobal,
 } = useConversationTargetOptions({
-  spaceId: () => props.spaceId,
-  sessionId: () => props.sessionId,
   target,
   available,
 });
@@ -77,9 +67,6 @@ const {
           />
           <Cpu v-else class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
           <span class="min-w-0 truncate">{{ selectedLabel }}</span>
-          <UiBadge v-if="scopeBadgeKey" size="sm" variant="neutral" class="shrink-0">
-            {{ t(scopeBadgeKey) }}
-          </UiBadge>
           <ChevronDown class="size-3 shrink-0 text-fg-tertiary" />
         </UiButton>
       </template>
@@ -165,15 +152,6 @@ const {
           </DropdownMenuGroup>
         </template>
       </DropdownMenuRadioGroup>
-      <template v-if="target && available">
-        <UiSeparator class="my-1.5" />
-        <UiDropdownMenuItem v-if="spaceId" class="gap-2.5 px-2.5 text-fg-secondary" @select="promoteToSpace">
-          <Layers class="size-4" />{{ t("spaces.conversation.agents.promoteSpace") }}
-        </UiDropdownMenuItem>
-        <UiDropdownMenuItem class="gap-2.5 px-2.5 text-fg-secondary" @select="promoteToGlobal">
-          <Globe class="size-4" />{{ t("spaces.conversation.agents.promoteGlobal") }}
-        </UiDropdownMenuItem>
-      </template>
       <UiSeparator class="my-1.5" />
       <UiDropdownMenuItem class="gap-2.5 px-2.5 text-fg-secondary" @select="openAiSettings('aiRouting')">
         <SlidersHorizontal class="size-4" />{{ t("spaces.conversation.agents.manage") }}

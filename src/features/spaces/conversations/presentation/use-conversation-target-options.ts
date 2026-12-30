@@ -2,8 +2,11 @@ import { computed, onMounted, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
-import { availableModelTargets } from "../../../../foundation/ai/ai-execution";
-import { useAiScopeStore } from "../../../../foundation/ai/ai-scope-store";
+import {
+  availableModelTargets,
+  defaultExecutionTarget,
+  resolveExecutionTarget,
+} from "../../../../foundation/ai/ai-execution";
 import { useAiSettingsStore } from "../../../../foundation/ai/ai-settings-store";
 import { mutateAiSettings } from "../../../../foundation/ai/settings-mutations";
 import { formatTargetKey } from "../../../../foundation/ai/target-key";
@@ -13,14 +16,11 @@ import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskT
 import { useKnovumCloudTextRates } from "./use-knovum-cloud-text-rates";
 
 export function useConversationTargetOptions(options: {
-  readonly spaceId: () => string | undefined;
-  readonly sessionId: () => string | undefined;
   readonly target: { value: TaskTarget | undefined };
   readonly available: { value: boolean };
 }) {
   const { t, locale } = useI18n();
   const settings = useAiSettingsStore();
-  const scopeStore = useAiScopeStore();
   const catalog = useExecutionCatalogQuery({ detectInstallations: false });
   const menuOpen = shallowRef(false);
   const hasOpenedMenu = shallowRef(false);
@@ -58,12 +58,12 @@ export function useConversationTargetOptions(options: {
     ),
   );
 
-  const effective = computed(() =>
-    scopeStore.resolveEffectiveTarget("agent", {
-      spaceId: options.spaceId(),
-      sessionId: options.sessionId(),
-    }),
-  );
+  const effectiveTarget = computed<TaskTarget | undefined>(() => {
+    const configured = defaultExecutionTarget(settings.settings, "agent");
+    return configured && resolveExecutionTarget(settings.settings, "agent", configured)
+      ? configured
+      : undefined;
+  });
   const selectedKey = computed(() => (options.target.value ? formatTargetKey(options.target.value) : ""));
   const selectedLabel = computed(() => {
     const model = models.value.find(({ value }) => value === selectedKey.value);
@@ -72,11 +72,6 @@ export function useConversationTargetOptions(options: {
       ({ kind }) => formatTargetKey({ type: "agent", runtimeKind: kind }) === selectedKey.value,
     );
     return agent ? agent.displayName : t("spaces.conversation.agents.select");
-  });
-  const scopeBadgeKey = computed(() => {
-    if (effective.value.origin === "session") return "spaces.conversation.agents.scopeSession";
-    if (effective.value.origin === "space") return "spaces.conversation.agents.scopeSpace";
-    return undefined;
   });
 
   function formatRateTooltip(modelIdentifier: string) {
@@ -104,61 +99,28 @@ export function useConversationTargetOptions(options: {
   );
 
   watch(
-    [() => effective.value.target, options.sessionId, options.spaceId],
-    () => {
-      options.target.value = effective.value.target ? { ...effective.value.target } : undefined;
+    effectiveTarget,
+    (next) => {
+      options.target.value = next ? { ...next } : undefined;
     },
     { immediate: true },
   );
 
-  function select(selected: TaskTarget) {
-    options.target.value = { ...selected };
-    const sessionId = options.sessionId();
-    if (sessionId) scopeStore.setSessionOverride(sessionId, "agent", selected);
-  }
-
-  async function promoteToSpace() {
-    const spaceId = options.spaceId();
-    const sessionId = options.sessionId();
-    if (!spaceId || !options.target.value) return;
-    const promoted = { ...options.target.value };
-    try {
-      await scopeStore.setSpacePolicy(spaceId, "agent", promoted);
-      if (sessionId) scopeStore.setSessionOverride(sessionId, "agent", undefined);
-      toast.success(t("spaces.conversation.agents.promotedToSpace"));
-    } catch (error) {
-      toast.error(getErrorMessage(error));
-    }
-  }
-
-  async function promoteToGlobal() {
-    if (!options.target.value) return;
-    const spaceId = options.spaceId();
-    const sessionId = options.sessionId();
-    const promoted = { ...options.target.value };
+  async function select(selected: TaskTarget) {
+    const previous = options.target.value ? { ...options.target.value } : undefined;
+    const next = { ...selected };
+    options.target.value = next;
     try {
       await mutateAiSettings(() =>
         settings.commit((draft) => {
-          draft.defaults.agent = promoted;
+          draft.defaults.agent = next;
         }),
       );
-      if (sessionId) scopeStore.setSessionOverride(sessionId, "agent", undefined);
-      if (spaceId && scopeStore.getSpacePolicy(spaceId, "agent")) {
-        await scopeStore.setSpacePolicy(spaceId, "agent", undefined);
-      }
-      toast.success(t("spaces.conversation.agents.promotedToGlobal"));
     } catch (error) {
+      options.target.value = previous;
       toast.error(getErrorMessage(error));
     }
   }
-
-  watch(
-    options.spaceId,
-    (spaceId) => {
-      void scopeStore.ensureSpacePolicyLoaded(spaceId).catch(() => undefined);
-    },
-    { immediate: true },
-  );
 
   onMounted(() => void settings.ensureLoaded());
 
@@ -173,10 +135,7 @@ export function useConversationTargetOptions(options: {
     desktopAgents,
     selectedKey,
     selectedLabel,
-    scopeBadgeKey,
     formatRateTooltip,
     select,
-    promoteToSpace,
-    promoteToGlobal,
   };
 }

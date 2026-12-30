@@ -5,14 +5,11 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive, ref } from "vue";
 
-import { useAiScopeStore } from "../../../../../foundation/ai/ai-scope-store";
 import { DEFAULT_AI_MODEL_SETTINGS } from "../../../../../foundation/ai/schema/model-settings";
 import type { TaskTarget } from "../../../../../shared/contracts/generated/ai/TaskTarget";
 import SpaceConversationTargetField from "../SpaceConversationTargetField.vue";
 
 const mocks = vi.hoisted(() => ({
-  invoke: vi.fn<(cmd: string, args?: Record<string, unknown>) => Promise<unknown>>(),
-  toastSuccess: vi.fn<(msg: string) => void>(),
   toastError: vi.fn<(msg: string) => void>(),
 }));
 
@@ -24,13 +21,12 @@ const aiStore = reactive({
   commit: vi.fn<(mutator: (draft: typeof DEFAULT_AI_MODEL_SETTINGS) => void) => Promise<void>>(),
 });
 
-vi.mock("../../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: mocks.invoke }));
 vi.mock("../../../../../foundation/ai/ai-settings-store", () => ({ useAiSettingsStore: () => aiStore }));
 vi.mock("../../../../../foundation/ai/use-execution-catalog-query", () => ({
   useExecutionCatalogQuery: () => ({ data: ref({ agents: [] }), error: ref(undefined) }),
 }));
 vi.mock("vue-sonner", () => ({
-  toast: { success: mocks.toastSuccess, error: mocks.toastError },
+  toast: { error: mocks.toastError },
 }));
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key, locale: ref("en") }) }));
 
@@ -49,7 +45,10 @@ function mountField(props: Record<string, unknown>) {
         DropdownMenuRadioGroup: { template: "<div><slot /></div>" },
         DropdownMenuGroup: { template: "<div><slot /></div>" },
         DropdownMenuLabel: { template: "<div><slot /></div>" },
-        DropdownMenuRadioItem: { template: "<div><slot /></div>" },
+        DropdownMenuRadioItem: {
+          emits: ["select"],
+          template: '<button type="button" role="menuitemradio" @click="$emit(\'select\')"><slot /></button>',
+        },
         DropdownMenuItemIndicator: { template: "<span />" },
       },
     },
@@ -80,24 +79,17 @@ describe("SpaceConversationTargetField", () => {
       mutator(next);
       aiStore.settings = next;
     });
-    mocks.invoke.mockImplementation(async (cmd, args) => {
-      if (cmd === "plugin:spaces|save_space_ai_policy") return args?.policy;
-      return { spaceId: args?.spaceId, purposeTargets: {} };
-    });
   });
 
   it("clears target when effectiveTarget becomes undefined after deleting the active model", async () => {
     const modelUpdates: Array<TaskTarget | undefined> = [];
     const wrapper = mountField({
-      spaceId: "space-1",
-      sessionId: "session-1",
       modelValue: undefined,
       "onUpdate:modelValue": (value: TaskTarget | undefined) => modelUpdates.push(value),
     });
     await flushPromises();
     expect(modelUpdates.at(-1)).toEqual({ type: "model", connectionId: "openai", modelId: "m1" });
 
-    // Remove the connection so effectiveTarget becomes undefined
     aiStore.settings.connections = [];
     aiStore.settings.defaults.agent = null;
     await flushPromises();
@@ -106,32 +98,43 @@ describe("SpaceConversationTargetField", () => {
     wrapper.unmount();
   });
 
-  it("clears the Space override when promoteToGlobal succeeds", async () => {
-    const scope = useAiScopeStore();
-    const spaceTarget: TaskTarget = { type: "model", connectionId: "openai", modelId: "m2" };
-    await scope.setSpacePolicy("space-1", "agent", spaceTarget);
-
+  it("persists the selected model directly as the global default agent target", async () => {
+    const modelUpdates: Array<TaskTarget | undefined> = [];
     const wrapper = mountField({
-      spaceId: "space-1",
-      sessionId: "session-1",
-      modelValue: spaceTarget,
-      available: true,
+      modelValue: { type: "model", connectionId: "openai", modelId: "m1" },
+      "onUpdate:modelValue": (value: TaskTarget | undefined) => modelUpdates.push(value),
     });
     await flushPromises();
 
-    const promoteGlobalBtn = wrapper
-      .findAll("button")
-      .find((btn) => btn.text().includes("spaces.conversation.agents.promoteGlobal"));
-    expect(promoteGlobalBtn?.exists()).toBe(true);
-    await promoteGlobalBtn!.trigger("click");
+    const m2Button = wrapper.findAll('[role="menuitemradio"]').find((btn) => btn.text().includes("M2"));
+    expect(m2Button?.exists()).toBe(true);
+    await m2Button!.trigger("click");
     await flushPromises();
 
-    expect(aiStore.settings.defaults.agent).toEqual(spaceTarget);
-    expect(scope.getSpacePolicy("space-1", "agent")).toBeUndefined();
-    expect(scope.resolveEffectiveTarget("agent", { spaceId: "space-1" })).toEqual({
-      target: spaceTarget,
-      origin: "global",
+    expect(aiStore.settings.defaults.agent).toEqual({
+      type: "model",
+      connectionId: "openai",
+      modelId: "m2",
     });
+    expect(modelUpdates.at(-1)).toEqual({ type: "model", connectionId: "openai", modelId: "m2" });
+    wrapper.unmount();
+  });
+
+  it("restores the previous target and shows an error toast if saving fails", async () => {
+    aiStore.commit.mockRejectedValueOnce(new Error("disk full"));
+    const modelUpdates: Array<TaskTarget | undefined> = [];
+    const wrapper = mountField({
+      modelValue: { type: "model", connectionId: "openai", modelId: "m1" },
+      "onUpdate:modelValue": (value: TaskTarget | undefined) => modelUpdates.push(value),
+    });
+    await flushPromises();
+
+    const m2Button = wrapper.findAll('[role="menuitemradio"]').find((btn) => btn.text().includes("M2"));
+    await m2Button!.trigger("click");
+    await flushPromises();
+
+    expect(modelUpdates.at(-1)).toEqual({ type: "model", connectionId: "openai", modelId: "m1" });
+    expect(mocks.toastError).toHaveBeenCalledWith("disk full");
     wrapper.unmount();
   });
 });

@@ -262,7 +262,6 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::external_agents::contracts::AgentApprovalDecision::export_all,
         crate::external_agents::contracts::AgentApprovalRequest::export_all,
         crate::external_agents::contracts::SandboxStatus::export_all,
-        crate::spaces::ai_policy::SpaceAiPolicy::export_all,
         knovum_ai::contracts::TaskTarget::export_all,
         knovum_ai::contracts::TaskTargetSelection::export_all,
         knovum_ai::contracts::ExecutionSource::export_all,

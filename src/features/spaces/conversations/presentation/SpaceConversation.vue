@@ -8,7 +8,6 @@ import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import { quotedFollowUp } from "../../model/conversations/answer-capture";
-import { useSpaceStore } from "../../session/space-store";
 import { useConversationSessionStore } from "../conversation-session-store";
 import AgentExtensionPicker from "./AgentExtensionPicker.vue";
 import ConversationToolInterventions from "./ConversationToolInterventions.vue";
@@ -17,7 +16,6 @@ import SpaceConversationMessages from "./SpaceConversationMessages.vue";
 import SpaceConversationRunStatus from "./SpaceConversationRunStatus.vue";
 
 const session = useConversationSessionStore();
-const spaceStore = useSpaceStore();
 const rightSidebar = inject(workspaceRightSidebarKey, undefined);
 const expanded = computed(() => rightSidebar?.expanded?.value ?? false);
 const composer = useTemplateRef<InstanceType<typeof SpaceConversationComposer>>("composer");
@@ -127,8 +125,6 @@ async function previewAttachment(key: string) {
         ref="composer"
         v-model="session.prompt"
         v-model:target="session.target"
-        :space-id="spaceStore.activeSpaceId ?? undefined"
-        :session-id="session.selectedConversationId || spaceStore.activeSpaceId || undefined"
         :attachments="session.visibleAttachments"
         :attachment-candidates="session.attachmentCandidates"
         :attachment-error="composerError"
