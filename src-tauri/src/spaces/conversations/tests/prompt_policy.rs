@@ -42,3 +42,11 @@ fn agents_cite_markdown_documents_and_keep_internal_cite_ids_out_of_non_markdown
     assert!(CONVERSATION_CITATIONS.contains("in Markdown documents published to Knovum"));
     assert!(CONVERSATION_CITATIONS.contains("never inside non-Markdown deliverable files"));
 }
+
+#[test]
+fn desktop_agent_prompt_uses_session_mcp_server_name_distinct_from_local_gateway() {
+    assert_ne!(DESKTOP_AGENT_MCP_SERVER_NAME, "knovum");
+    let policy = external_agent(false, ConfiguredMedia::default());
+    assert!(policy.contains(&format!("MCP server named {DESKTOP_AGENT_MCP_SERVER_NAME}")));
+    assert!(policy.contains(&format!("mcp__{DESKTOP_AGENT_MCP_SERVER_NAME}__")));
+}

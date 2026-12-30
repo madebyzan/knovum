@@ -166,3 +166,13 @@ fn tier_one_mcp_tools_are_aligned_and_specialized_actions_stay_progressive() {
         assert!(tool.annotations.as_ref().unwrap().read_only_hint.unwrap());
     }
 }
+
+#[test]
+fn desktop_agent_mcp_server_name_avoids_external_gateway_collision() {
+    let name = super::agent_server::DESKTOP_AGENT_MCP_SERVER_NAME;
+    assert_ne!(name, "knovum");
+    assert!(!name.is_empty());
+    assert!(name
+        .bytes()
+        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_'));
+}
