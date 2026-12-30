@@ -45,6 +45,22 @@ const titleInput = useTemplateRef<InstanceType<typeof UiInput>>("titleInput");
 
 const isChatActive = computed(() => tabStore.activeTab?.kind === "chat");
 
+function syncActiveTab() {
+  const active = tabStore.activeTab;
+  if (!active) return;
+  if (active.kind === "browser") {
+    browser.activeTabId.value = active.browserTabId;
+    return;
+  }
+  if (active.kind === "new-tab") {
+    browser.activeTabId.value = null;
+    return;
+  }
+  if (active.conversationId !== (selectedConversationId.value ?? "")) {
+    void session.selectConversation(active.conversationId);
+  }
+}
+
 function finalizeClose(result: CloseRightSidebarTabsResult) {
   for (const removed of result.removed) {
     if (removed.kind === "browser") void browser.closeTab(removed.browserTabId);
@@ -53,12 +69,7 @@ function finalizeClose(result: CloseRightSidebarTabsResult) {
     rightSidebar?.close();
     return;
   }
-  const active = tabStore.activeTab;
-  if (active?.kind === "browser") browser.activeTabId.value = active.browserTabId;
-  else if (active?.kind === "new-tab") browser.activeTabId.value = null;
-  else if (active?.kind === "chat" && active.conversationId !== (selectedConversationId.value ?? "")) {
-    void session.selectConversation(active.conversationId);
-  }
+  syncActiveTab();
 }
 
 const openTabMenu = useRightSidebarTabMenu({
@@ -69,12 +80,7 @@ const openTabMenu = useRightSidebarTabMenu({
 
 function activateTab(tabId: string) {
   if (!tabStore.activateTab(tabId)) return;
-  const tab = tabStore.activeTab;
-  if (tab?.kind === "browser") browser.activeTabId.value = tab.browserTabId;
-  else if (tab?.kind === "new-tab") browser.activeTabId.value = null;
-  else if (tab?.kind === "chat" && tab.conversationId !== (selectedConversationId.value ?? "")) {
-    void session.selectConversation(tab.conversationId);
-  }
+  syncActiveTab();
 }
 
 function selectConversationFromHistory(conversationId: string) {
