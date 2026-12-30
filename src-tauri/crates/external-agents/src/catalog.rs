@@ -4,8 +4,7 @@
 use std::sync::{Arc, LazyLock, RwLock};
 
 use super::{
-    contracts::{is_valid_agent_id, RemoteAgentSpec},
-    registry::is_pinned_adapter_spec,
+    contracts::{is_pinned_adapter_spec, is_valid_agent_id, RemoteAgentSpec},
     ExternalAgentConnectionKind, ExternalAgentDescriptor, ExternalAgentHelp, ExternalAgentKind,
 };
 

@@ -3,7 +3,7 @@ import type { ChartConfiguration, Plugin, ScriptableContext, TooltipItem } from 
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { OverviewDailySeries } from "../publish-analytics";
 import { formatCompactMetric } from "../publish-metrics-format";
-import { PLATFORM_BRAND_MARKS } from "./platform-brand-data";
+import { PLATFORM_BRAND_MARKS } from "./platform-brand-marks";
 
 interface ChartPalette {
   fgPrimary: string;

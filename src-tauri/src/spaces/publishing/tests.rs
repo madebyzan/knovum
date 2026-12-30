@@ -1,21 +1,21 @@
 use std::{collections::BTreeSet, fs};
 
-use super::{
-    assets::escape_html_text,
-    contracts::{
-        PublishAssetKind, PublishDeliveryChannel, PublishDispatchPayload, PublishDispatchStatus,
-        PublishFailureCategory, PublishFieldDiagnostic, PublishFieldStatus, PublishPostMode,
-        PublishRecord, PublishRecordSource, StagedPublishAsset,
-    },
-    dispatch::compute_content_hash,
-    dispatch_queue::PublishDispatchHub,
-    markdown_assets::decode_local_asset_url,
-    media_prep::check_mp4_faststart,
-    platform::SocialPlatformId,
-    repository::{self, PublishReportUpdate},
-    requests::{EmbeddedPublishBrowserAction, ListPublishRecordsRequest, PublishCoverAspect},
-    source_bundle,
+use super::contracts::{
+    PublishAssetKind, PublishDeliveryChannel, PublishDispatchPayload, PublishDispatchStatus,
+    PublishFailureCategory, PublishFieldDiagnostic, PublishFieldStatus, PublishPostMode,
+    PublishRecord, PublishRecordSource, StagedPublishAsset,
 };
+use super::delivery::dispatch::compute_content_hash;
+use super::media::assets::escape_html_text;
+use super::media::prep::check_mp4_faststart;
+use super::platform::SocialPlatformId;
+use super::queue::hub::PublishDispatchHub;
+use super::records::repository::{self, PublishReportUpdate};
+use super::requests::{
+    EmbeddedPublishBrowserAction, ListPublishRecordsRequest, PublishCoverAspect,
+};
+use super::sources::bundle;
+use super::sources::markdown_assets::decode_local_asset_url;
 
 async fn migrated_pool() -> sqlx::SqlitePool {
     let pool = sqlx::SqlitePool::connect("sqlite::memory:")
@@ -193,14 +193,10 @@ async fn source_bundle_collects_ordered_nodes_and_rejects_credentials() {
         sqlx::query(stmt).execute(&pool).await.expect("fixture");
     }
 
-    let nodes = source_bundle::collect_from_pool(
-        &pool,
-        None,
-        "s1",
-        &["n1".into(), "n2".into(), "n3".into()],
-    )
-    .await
-    .expect("collect");
+    let nodes =
+        bundle::collect_from_pool(&pool, None, "s1", &["n1".into(), "n2".into(), "n3".into()])
+            .await
+            .expect("collect");
     assert_eq!(nodes.len(), 3);
     assert_eq!(nodes[0].own_text, "Own synthesis from real note");
     assert!(nodes[1].quoted_excerpts[0].contains("Quoted key finding"));
@@ -208,7 +204,7 @@ async fn source_bundle_collects_ordered_nodes_and_rejects_credentials() {
     assert_eq!(nodes[2].assets.len(), 1);
     assert_eq!(nodes[2].assets[0].kind, PublishAssetKind::Video);
 
-    let err = source_bundle::collect_from_pool(&pool, None, "s1", &["secret".into()])
+    let err = bundle::collect_from_pool(&pool, None, "s1", &["secret".into()])
         .await
         .expect_err("credentials must never be publishable");
     assert!(err.contains("Credential"));
@@ -222,8 +218,9 @@ async fn dispatch_hub_enforces_active_lock_space_scope_and_removal() {
     assert!(hub.snapshot(2000).connected);
     assert!(!hub.snapshot(60_000).connected);
 
+    let base = crate::foundation::clock::unix_time_millis().unwrap();
     let payload = sample_payload();
-    hub.register_job(super::queued_job::RegisterJobInput {
+    hub.register_job(super::queue::job::RegisterJobInput {
         record_id: "pub-42".into(),
         space_id: "s1".into(),
         platform_id: SocialPlatformId::Xiaohongshu,
@@ -241,13 +238,13 @@ async fn dispatch_hub_enforces_active_lock_space_scope_and_removal() {
             asset_path: "/tmp/card-1.png".into(),
             kind: PublishAssetKind::RenderedCard,
         }],
-        created_at: 1000,
+        created_at: base,
         enqueue_for_extension: true,
     });
 
     assert!(hub.is_job_active("pub-42"));
     assert!(hub
-        .supersede_or_reject_active("s1", SocialPlatformId::Xiaohongshu, 2000)
+        .supersede_or_reject_active("s1", SocialPlatformId::Xiaohongshu, base + 1_000)
         .is_err());
     assert_eq!(
         hub.resolve_job_asset("pub-42", "card-1"),
@@ -258,7 +255,7 @@ async fn dispatch_hub_enforces_active_lock_space_scope_and_removal() {
     let other_space = BTreeSet::from(["s2".to_owned()]);
     let (denied_claim, _) = hub.wait_for_pending(0, Some(&other_space)).await;
     assert!(denied_claim.is_empty());
-    assert_eq!(hub.snapshot(2000).pending_job_count, 1);
+    assert_eq!(hub.snapshot(base + 1_000).pending_job_count, 1);
 
     let (claimed, metrics_claimed) = hub.wait_for_pending(10, None).await;
     assert_eq!(claimed.len(), 1);
@@ -267,43 +264,83 @@ async fn dispatch_hub_enforces_active_lock_space_scope_and_removal() {
 
     // After the 3-second debounce, re-clicking supersedes the stuck job instead of deadlocking.
     let superseded = hub
-        .supersede_or_reject_active("s1", SocialPlatformId::Xiaohongshu, 5000)
+        .supersede_or_reject_active("s1", SocialPlatformId::Xiaohongshu, base + 4_000)
         .expect("supersedes stale job after debounce");
     assert_eq!(superseded, vec!["pub-42".to_owned()]);
     assert!(!hub.is_job_active("pub-42"));
 
     // Deleting a queued job removes it from both active jobs and pending_ids.
-    hub.register_job(super::queued_job::RegisterJobInput {
+    hub.register_job(super::queue::job::RegisterJobInput {
         record_id: "pub-99".into(),
         space_id: "s1".into(),
         platform_id: SocialPlatformId::X,
         payload: sample_payload(),
         approved_assets: &[],
-        created_at: 6000,
+        created_at: base + 5_000,
         enqueue_for_extension: true,
     });
-    assert_eq!(hub.snapshot(6000).pending_job_count, 1);
+    assert_eq!(hub.snapshot(base + 5_000).pending_job_count, 1);
     hub.remove_job("pub-99");
     assert!(!hub.is_job_active("pub-99"));
-    assert_eq!(hub.snapshot(6000).pending_job_count, 0);
+    assert_eq!(hub.snapshot(base + 5_000).pending_job_count, 0);
+
+    // Stale non-terminal jobs expire automatically after PUBLISH_JOB_TTL_MS.
+    hub.register_job(super::queue::job::RegisterJobInput {
+        record_id: "pub-stale".into(),
+        space_id: "s1".into(),
+        platform_id: SocialPlatformId::Juejin,
+        payload: sample_payload(),
+        approved_assets: &[],
+        created_at: base + 10_000,
+        enqueue_for_extension: true,
+    });
+    assert!(hub.is_job_active("pub-stale"));
+    let after_ttl = base + 10_000 + super::queue::hub::PUBLISH_JOB_TTL_MS + 1;
+    assert_eq!(hub.snapshot(after_ttl).pending_job_count, 0);
+    assert!(!hub.is_job_active("pub-stale"));
+}
+
+#[test]
+fn publish_external_url_allows_only_credential_free_http_and_https() {
+    assert_eq!(super::requests::validate_external_url(None).unwrap(), None);
+    assert_eq!(
+        super::requests::validate_external_url(Some("   ")).unwrap(),
+        None
+    );
+    assert_eq!(
+        super::requests::validate_external_url(Some("https://x.com/user/status/123")).unwrap(),
+        Some("https://x.com/user/status/123".to_owned())
+    );
+    for invalid in [
+        "javascript:alert(1)",
+        "file:///etc/passwd",
+        "data:text/html,<script>alert(1)</script>",
+        "https://user:pass@x.com/post",
+        "not-a-url",
+    ] {
+        assert!(
+            super::requests::validate_external_url(Some(invalid)).is_err(),
+            "{invalid} must be rejected"
+        );
+    }
 }
 
 #[test]
 fn managed_chrome_runner_event_deserializes_ndjson_protocol() {
     let report_json = r#"{"type":"report","report":{"status":"ready_to_publish","failureCategory":null,"diagnostics":[{"field":"title","status":"verified","expectedSummary":null,"actualSummary":"12 chars","message":null}],"screenshotBase64":"abc","stepMessage":"done","externalUrl":null,"errorMessage":null}}"#;
-    let parsed: super::managed_chrome::RunnerEvent =
+    let parsed: super::delivery::managed_chrome::RunnerEvent =
         serde_json::from_str(report_json).expect("report event parses");
     assert!(matches!(
         parsed,
-        super::managed_chrome::RunnerEvent::Report { .. }
+        super::delivery::managed_chrome::RunnerEvent::Report { .. }
     ));
 
     let cb_json = r#"{"type":"clipboard_write","id":"cb-1","html":"<p>hi</p>","plain_text":"hi"}"#;
-    let cb: super::managed_chrome::RunnerEvent =
+    let cb: super::delivery::managed_chrome::RunnerEvent =
         serde_json::from_str(cb_json).expect("clipboard_write parses");
     assert!(matches!(
         cb,
-        super::managed_chrome::RunnerEvent::ClipboardWrite { .. }
+        super::delivery::managed_chrome::RunnerEvent::ClipboardWrite { .. }
     ));
 }
 
@@ -363,10 +400,9 @@ fn domain_enums_preserve_exact_wire_strings_and_html_title_escapes() {
 
 #[tokio::test]
 async fn metrics_repository_persists_deltas_backfills_urls_and_tracks_node_drift() {
-    use super::{
-        metrics_contracts::CollectedRecordMetricsItem,
-        metrics_repository::persist_collected_metrics, node_summaries::list_space_node_summaries,
-    };
+    use super::metrics::contracts::CollectedRecordMetricsItem;
+    use super::metrics::node_summaries::list_space_node_summaries;
+    use super::metrics::repository::persist_collected_metrics;
 
     let pool = migrated_pool().await;
     for stmt in [
@@ -524,7 +560,7 @@ fn mp4_faststart_detector_distinguishes_moov_and_mdat_order() {
 
 #[test]
 fn awaiting_watcher_backoff_progresses_smoothly_to_five_minutes() {
-    use super::awaiting_watcher::next_poll_delay_secs;
+    use super::delivery::awaiting_watcher::next_poll_delay_secs;
     assert_eq!(next_poll_delay_secs(0), 45);
     assert_eq!(next_poll_delay_secs(1), 90);
     assert_eq!(next_poll_delay_secs(2), 180);
@@ -536,15 +572,13 @@ fn awaiting_watcher_backoff_progresses_smoothly_to_five_minutes() {
 async fn awaiting_targets_and_metrics_backfill_promote_status_and_report_changes() {
     use std::collections::HashSet;
 
-    use super::{
-        contracts::{PublishDeliveryChannel, PublishDispatchStatus, PublishRecord},
-        metrics_contracts::CollectedRecordMetricsItem,
-        metrics_repository::persist_collected_metrics,
-        metrics_sync::filter_items_to_targets,
-        metrics_targets::{next_scheduled_awaiting_at, select_awaiting_targets},
-        platform::SocialPlatformId,
-        repository,
-    };
+    use super::contracts::{PublishDeliveryChannel, PublishDispatchStatus, PublishRecord};
+    use super::metrics::contracts::CollectedRecordMetricsItem;
+    use super::metrics::repository::persist_collected_metrics;
+    use super::metrics::sync::filter_items_to_targets;
+    use super::metrics::targets::{next_scheduled_awaiting_at, select_awaiting_targets};
+    use super::platform::SocialPlatformId;
+    use super::records::repository;
 
     let pool = migrated_pool().await;
     sqlx::query(
@@ -705,7 +739,7 @@ async fn awaiting_targets_and_metrics_backfill_promote_status_and_report_changes
 
 #[test]
 fn resolve_sync_match_text_uses_platform_posted_text() {
-    use super::metrics_targets::resolve_sync_match_text;
+    use super::metrics::targets::resolve_sync_match_text;
 
     let x_thread_json = serde_json::json!({
         "postMode": "post",
@@ -747,10 +781,9 @@ fn resolve_sync_match_text_uses_platform_posted_text() {
 
 #[tokio::test]
 async fn wechat_channels_promotes_without_url_and_zero_view_scheduled_stays_scheduled() {
-    use super::{
-        metrics_contracts::CollectedRecordMetricsItem,
-        metrics_repository::persist_collected_metrics, metrics_targets::select_awaiting_targets,
-    };
+    use super::metrics::contracts::CollectedRecordMetricsItem;
+    use super::metrics::repository::persist_collected_metrics;
+    use super::metrics::targets::select_awaiting_targets;
 
     let pool = migrated_pool().await;
     sqlx::query(
@@ -878,7 +911,7 @@ async fn source_bundle_extracts_all_node_kinds_and_resolves_portals() {
         sqlx::query(stmt).execute(&pool).await.expect("fixture");
     }
 
-    let nodes = source_bundle::collect_from_pool(
+    let nodes = bundle::collect_from_pool(
         &pool,
         None,
         "s1",
@@ -928,4 +961,158 @@ async fn source_bundle_extracts_all_node_kinds_and_resolves_portals() {
     assert!(nodes[5].own_text.contains("owner: Zane"));
     assert_eq!(nodes[6].node_id, "portal-1");
     assert!(nodes[6].own_text.contains("Core spec"));
+}
+
+#[test]
+fn publish_records_feed_aggregates_metrics_enforces_space_scope_and_resolves_titles() {
+    use std::collections::BTreeSet;
+
+    use super::contracts::{
+        PublishDeliveryChannel, PublishDispatchPayload, PublishDispatchStatus,
+        PublishMetricsSnapshot, PublishRecord,
+    };
+    use super::records::projection::build_publish_records_feed;
+
+    let make_record =
+        |id: &str,
+         space_id: &str,
+         platform_id: SocialPlatformId,
+         status: PublishDispatchStatus,
+         title: &str,
+         plain_text: &str,
+         metrics: Option<PublishMetricsSnapshot>| PublishRecord {
+            id: id.into(),
+            space_id: space_id.into(),
+            space_title: Some(format!("Space {space_id}")),
+            platform_id,
+            delivery_channel: PublishDeliveryChannel::BrowserExtension,
+            status,
+            failure_category: None,
+            diagnostics: Vec::new(),
+            screenshot_path: None,
+            content_hash: format!("hash-{id}"),
+            scheduled_at: None,
+            payload: PublishDispatchPayload {
+                title: title.into(),
+                subtitle: None,
+                digest: None,
+                body_markdown: String::new(),
+                body_html: String::new(),
+                plain_text: plain_text.into(),
+                thread_items: Vec::new(),
+                tags: Vec::new(),
+                citations: Vec::new(),
+                theme_id: None,
+                cover_asset_id: None,
+                subreddit: None,
+                scheduled_at: None,
+                post_mode: None,
+                asset_ids: Vec::new(),
+            },
+            external_url: Some(format!("https://example.com/{id}")),
+            error_message: None,
+            sources: Vec::new(),
+            latest_metrics: metrics,
+            has_source_drift: false,
+            created_at: 100,
+            updated_at: 200,
+            published_at: Some(200),
+        };
+
+    let records = vec![
+        make_record(
+            "r1",
+            "s-allowed",
+            SocialPlatformId::Juejin,
+            PublishDispatchStatus::Published,
+            "Specification-Driven Development",
+            "",
+            Some(PublishMetricsSnapshot {
+                views: Some(12),
+                likes: Some(3),
+                comments: Some(2),
+                favorites: Some(1),
+                shares: Some(0),
+                views_delta: Some(9),
+                likes_delta: Some(2),
+                collected_at: 5_000,
+            }),
+        ),
+        make_record(
+            "r2",
+            "s-allowed",
+            SocialPlatformId::X,
+            PublishDispatchStatus::Published,
+            "",
+            "First line of untitled X thread\nSecond line",
+            Some(PublishMetricsSnapshot {
+                views: Some(100),
+                likes: Some(10),
+                comments: None,
+                favorites: None,
+                shares: Some(4),
+                views_delta: Some(20),
+                likes_delta: None,
+                collected_at: 8_000,
+            }),
+        ),
+        make_record(
+            "r3",
+            "s-denied",
+            SocialPlatformId::X,
+            PublishDispatchStatus::Published,
+            "Secret space post",
+            "",
+            Some(PublishMetricsSnapshot {
+                views: Some(999),
+                likes: Some(99),
+                comments: None,
+                favorites: None,
+                shares: None,
+                views_delta: None,
+                likes_delta: None,
+                collected_at: 9_000,
+            }),
+        ),
+        make_record(
+            "r4",
+            "s-allowed",
+            SocialPlatformId::Zhihu,
+            PublishDispatchStatus::Cancelled,
+            "Cancelled draft",
+            "",
+            None,
+        ),
+    ];
+
+    let allowed: BTreeSet<String> = ["s-allowed".to_owned()].into_iter().collect();
+    let feed = build_publish_records_feed(records, Some(&allowed), 1);
+
+    assert_eq!(feed.overview.total_count, 2);
+    assert_eq!(feed.overview.published_count, 2);
+    assert_eq!(feed.overview.total_views, 112);
+    assert_eq!(feed.overview.views_delta, 29);
+    assert_eq!(feed.overview.total_engagement, 20);
+    assert_eq!(feed.overview.last_synced_at, Some(8_000));
+    assert_eq!(feed.records.len(), 1);
+    assert_eq!(feed.records[0].record_id, "r1");
+    assert_eq!(feed.records[0].title, "Specification-Driven Development");
+
+    let full_feed = build_publish_records_feed(
+        vec![make_record(
+            "r2",
+            "s-allowed",
+            SocialPlatformId::X,
+            PublishDispatchStatus::Published,
+            "",
+            "First line of untitled X thread\nSecond line",
+            None,
+        )],
+        None,
+        10,
+    );
+    assert_eq!(
+        full_feed.records[0].title,
+        "First line of untitled X thread"
+    );
 }

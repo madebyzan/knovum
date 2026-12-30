@@ -46,7 +46,7 @@ pub fn sql_error(error: sqlx::Error) -> String {
 }
 
 pub async fn begin_write(pool: &SqlitePool) -> Result<Transaction<'_, Sqlite>, String> {
-    pool.begin_with("BEGIN IMMEDIATE").await.map_err(sql_error)
+    knovum_sqlite::begin_write(pool).await.map_err(sql_error)
 }
 
 pub fn json_error(error: serde_json::Error) -> String {

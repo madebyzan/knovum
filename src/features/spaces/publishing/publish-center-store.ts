@@ -1,6 +1,8 @@
 import { defineStore } from "pinia";
 import { computed, ref, watch } from "vue";
 
+import { logDesktopError } from "../../../foundation/desktop/logger";
+import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
 import { i18n } from "../../../foundation/i18n/instance";
 import type { PublishDeliveryChannel } from "../../../shared/contracts/generated/spaces/PublishDeliveryChannel";
 import type { PublishDispatchStatus } from "../../../shared/contracts/generated/spaces/PublishDispatchStatus";
@@ -12,9 +14,13 @@ import {
   applyPublishJobUpdate,
   createEmptyPublishCompanionSnapshot,
   fetchPublishCompanionSnapshot,
+  isWithinPublishAutoSyncCooldown,
+  matchesPublishSearchQuery,
+  matchesPublishStatusFilter,
+  type PublishCenterStatusFilter,
 } from "./publish-companion-state";
 import {
-  computePublishKpiSummary,
+  computePublishKpiTotals,
   groupPublishRecordsByContent,
   type PublishCenterSortKey,
   sortPublishContentGroups,
@@ -29,36 +35,16 @@ import {
   updatePublishRecordStatus,
 } from "./publish-ipc";
 
-export type PublishCenterStatusFilter = "all" | "published" | "scheduled" | "pending" | "failed" | "drift";
+export type { PublishCenterStatusFilter };
 
 export interface PublishSpaceOption {
   readonly id: string;
   readonly title: string;
 }
 
-const AUTO_SYNC_COOLDOWN_MS = 15 * 60 * 1000;
 const ALL_SCOPES_KEY = "__all__";
 const SYNCABLE_STATUSES = new Set(["published", "scheduled", "ready_to_publish", "partial_filled"]);
-const TERMINAL_OR_SCHEDULED = new Set(["published", "scheduled", "failed", "cancelled"]);
 const lastSyncedByScope = new Map<string, number>();
-
-function matchesStatusFilter(record: PublishRecord, filter: PublishCenterStatusFilter): boolean {
-  if (filter === "all") return true;
-  if (filter === "drift") return record.hasSourceDrift;
-  if (filter === "pending") return !TERMINAL_OR_SCHEDULED.has(record.status);
-  return record.status === filter;
-}
-
-function matchesSearchQuery(record: PublishRecord, normalizedQuery: string): boolean {
-  if (!normalizedQuery) return true;
-  const hay = [record.payload.title, record.spaceTitle ?? "", ...record.sources.map((s) => s.sourceTitle)];
-  return hay.join(" ").toLowerCase().includes(normalizedQuery);
-}
-
-function isWithinAutoSyncCooldown(scopeKey: string, now: number): boolean {
-  const last = Math.max(lastSyncedByScope.get(ALL_SCOPES_KEY) ?? 0, lastSyncedByScope.get(scopeKey) ?? 0);
-  return now - last < AUTO_SYNC_COOLDOWN_MS;
-}
 
 export const usePublishCenterStore = defineStore("publishCenter", () => {
   const scopeSpaceId = ref<string | null>(null);
@@ -76,12 +62,9 @@ export const usePublishCenterStore = defineStore("publishCenter", () => {
 
   const availableSpaces = computed<PublishSpaceOption[]>(() => {
     const seen = new Map<string, string>();
-    for (const r of records.value) {
-      if (!seen.has(r.spaceId)) seen.set(r.spaceId, r.spaceTitle || r.spaceId);
-    }
+    for (const r of records.value) if (!seen.has(r.spaceId)) seen.set(r.spaceId, r.spaceTitle || r.spaceId);
     return [...seen.entries()].map(([id, title]) => ({ id, title }));
   });
-
   const scopedRecords = computed(() =>
     scopeSpaceId.value ? records.value.filter((r) => r.spaceId === scopeSpaceId.value) : records.value,
   );
@@ -93,7 +76,6 @@ export const usePublishCenterStore = defineStore("publishCenter", () => {
   const availablePlatforms = computed<SocialPlatformId[]>(() => [
     ...new Set(scopedRecords.value.map((r) => r.platformId)),
   ]);
-
   watch(availableSpaces, (spaces) => {
     if (scopeSpaceId.value && !spaces.some((s) => s.id === scopeSpaceId.value)) scopeSpaceId.value = null;
   });
@@ -102,7 +84,7 @@ export const usePublishCenterStore = defineStore("publishCenter", () => {
       platformFilter.value = "all";
   });
 
-  const kpi = computed(() => computePublishKpiSummary(scopedRecords.value));
+  const kpi = computed(() => computePublishKpiTotals(scopedRecords.value));
   const allGroups = computed(() => groupPublishRecordsByContent(scopedRecords.value));
   const driftCount = computed(() => allGroups.value.filter((g) => g.hasSourceDrift).length);
 
@@ -111,8 +93,8 @@ export const usePublishCenterStore = defineStore("publishCenter", () => {
     return scopedRecords.value.filter(
       (record) =>
         (platformFilter.value === "all" || record.platformId === platformFilter.value) &&
-        matchesStatusFilter(record, statusFilter.value) &&
-        matchesSearchQuery(record, q),
+        matchesPublishStatusFilter(record, statusFilter.value) &&
+        matchesPublishSearchQuery(record, q),
     );
   });
 
@@ -121,6 +103,7 @@ export const usePublishCenterStore = defineStore("publishCenter", () => {
   );
 
   let activeEpoch = 0;
+  let refreshSeq = 0;
   const cleanups: Array<() => void> = [];
 
   async function refreshCompanion(epoch = activeEpoch) {
@@ -129,26 +112,32 @@ export const usePublishCenterStore = defineStore("publishCenter", () => {
   }
 
   async function refreshRecords(epoch = activeEpoch) {
+    const seq = ++refreshSeq;
     loading.value = true;
     try {
       const [next, series] = await Promise.all([
         listPublishRecords({ spaceId: null, nodeId: null, platformId: null, limit: 200 }),
         listPublishMetricsSeries({ spaceId: null, days: 30 }).catch(() => []),
       ]);
-      if (epoch === activeEpoch) {
+      if (epoch === activeEpoch && seq === refreshSeq) {
         records.value = next;
         metricsSeries.value = series;
       }
     } finally {
-      if (epoch === activeEpoch) loading.value = false;
+      if (epoch === activeEpoch && seq === refreshSeq) loading.value = false;
     }
   }
 
-  function preferredSyncChannel(): PublishDeliveryChannel {
+  const refreshRecordsQuietly = (epoch: number) =>
+    void refreshRecords(epoch).catch(
+      (err: unknown) => void logDesktopError(`Publish center refresh failed: ${formatErrorDiagnostic(err)}`),
+    );
+
+  const preferredSyncChannel = (): PublishDeliveryChannel => {
     if (companion.value.connected) return "browser_extension";
     if (companion.value.managedChromeAvailable) return "managed_chrome_cdp";
     throw new Error(i18n.global.t("spaces.publishing.delivery.errors.syncChannelUnavailable"));
-  }
+  };
 
   async function syncMetrics(recordIds?: readonly string[]) {
     const epoch = activeEpoch;
@@ -161,7 +150,7 @@ export const usePublishCenterStore = defineStore("publishCenter", () => {
       deliveryChannel: preferredSyncChannel(),
     });
     if (!hasIds) lastSyncedByScope.set(targetSpace ?? ALL_SCOPES_KEY, Date.now());
-    if (epoch === activeEpoch && initial.targetCount > 0) syncState.value = initial;
+    if (epoch === activeEpoch) syncState.value = initial.targetCount > 0 ? initial : null;
     return initial;
   }
 
@@ -170,7 +159,7 @@ export const usePublishCenterStore = defineStore("publishCenter", () => {
       spaceId: record.spaceId,
       recordId: record.id,
       status,
-      externalUrl: externalUrl?.trim() ? externalUrl.trim() : null,
+      externalUrl: externalUrl?.trim() || null,
       errorMessage: null,
     });
     records.value = records.value.map((item) => (item.id === updated.id ? updated : item));
@@ -187,13 +176,15 @@ export const usePublishCenterStore = defineStore("publishCenter", () => {
     const targetSpace = scopeSpaceId.value;
     const scopeKey = targetSpace ?? ALL_SCOPES_KEY;
     const now = Date.now();
-    const skip =
+    if (
       epoch !== activeEpoch ||
       syncing.value ||
       !companion.value.connected ||
-      isWithinAutoSyncCooldown(scopeKey, now) ||
-      !scopedRecords.value.some((r) => SYNCABLE_STATUSES.has(r.status));
-    if (skip) return;
+      isWithinPublishAutoSyncCooldown(lastSyncedByScope, ALL_SCOPES_KEY, scopeKey, now) ||
+      !scopedRecords.value.some((r) => SYNCABLE_STATUSES.has(r.status))
+    ) {
+      return;
+    }
     lastSyncedByScope.set(scopeKey, now);
     try {
       const initial = await startPublishMetricsSync({
@@ -213,16 +204,16 @@ export const usePublishCenterStore = defineStore("publishCenter", () => {
         if (epoch !== activeEpoch) return;
         const next = applyPublishJobUpdate(records.value, update);
         if (next) records.value = next;
-        else void refreshRecords(epoch);
+        else refreshRecordsQuietly(epoch);
       }),
       listenPublishMetricsSyncUpdates((update) => {
         if (epoch !== activeEpoch) return;
         syncState.value = update;
-        if (update.phase === "completed") void refreshRecords(epoch);
+        if (update.phase === "completed") refreshRecordsQuietly(epoch);
       }),
     ]);
     if (epoch !== activeEpoch) {
-      for (const fn of fns) fn();
+      fns.forEach((fn) => fn());
       return false;
     }
     cleanups.push(...fns);
@@ -242,7 +233,7 @@ export const usePublishCenterStore = defineStore("publishCenter", () => {
 
   function deactivate() {
     activeEpoch += 1;
-    for (const fn of cleanups.splice(0)) fn();
+    cleanups.splice(0).forEach((fn) => fn());
   }
 
   return {

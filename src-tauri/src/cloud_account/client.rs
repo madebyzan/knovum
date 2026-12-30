@@ -1,6 +1,3 @@
-use std::sync::LazyLock;
-use std::time::Duration;
-
 use knovum_foundation::cloud;
 use reqwest::Method;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
@@ -12,25 +9,7 @@ use super::contracts::{
     CloudAccountUser, CloudCampaign, CloudDesktopDevice, CloudEntitlements, CloudFeatureFlags,
 };
 
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
-
-static PROD_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
-    knovum_outbound_http::client::client_builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .timeout(REQUEST_TIMEOUT)
-        .build()
-        .expect("Knovum Cloud production HTTP client")
-});
-
-static LOOPBACK_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
-    reqwest::Client::builder()
-        .no_proxy()
-        .redirect(reqwest::redirect::Policy::none())
-        .timeout(REQUEST_TIMEOUT)
-        .build()
-        .expect("Knovum Cloud loopback HTTP client")
-});
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -55,25 +34,7 @@ struct CampaignsEnvelope {
 }
 
 pub(super) fn validate_cloud_url(raw_url: &str) -> AppResult<(&'static reqwest::Client, Url)> {
-    let parsed =
-        Url::parse(raw_url).map_err(|_| AppError::invalid("Knovum Cloud API URL is invalid."))?;
-    let is_loopback = cloud::is_loopback_host(parsed.host_str());
-    let scheme_ok = parsed.scheme() == "https" || (parsed.scheme() == "http" && is_loopback);
-    if !scheme_ok
-        || parsed.host_str().is_none()
-        || !parsed.username().is_empty()
-        || parsed.password().is_some()
-    {
-        return Err(AppError::invalid(
-            "Knovum Cloud API URL must be a credential-free https:// URL (or localhost http:// for development).",
-        ));
-    }
-    let client = if is_loopback {
-        &*LOOPBACK_CLIENT
-    } else {
-        &*PROD_CLIENT
-    };
-    Ok((client, parsed))
+    knovum_outbound_http::cloud::validate_cloud_url(raw_url).map_err(AppError::invalid)
 }
 
 pub(super) fn parse_error_message(status: u16, body: &[u8]) -> String {
@@ -239,8 +200,12 @@ pub(super) async fn revoke_device(token: &str, device_id: &str) -> AppResult<()>
 }
 
 pub(super) async fn fetch_active_campaigns(tier: Option<&str>) -> Vec<CloudCampaign> {
-    let Ok((client, mut url)) = validate_cloud_url(&cloud::api_endpoint("/v1/campaigns")) else {
-        return Vec::new();
+    let (client, mut url) = match validate_cloud_url(&cloud::api_endpoint("/v1/campaigns")) {
+        Ok(pair) => pair,
+        Err(error) => {
+            log::warn!("Skipping Knovum Cloud campaigns fetch: {error}");
+            return Vec::new();
+        }
     };
     {
         let mut pairs = url.query_pairs_mut();
@@ -250,16 +215,35 @@ pub(super) async fn fetch_active_campaigns(tier: Option<&str>) -> Vec<CloudCampa
             pairs.append_pair("tier", value);
         }
     }
-    let Ok(response) = client.get(url).send().await else {
-        return Vec::new();
+    let response = match client.get(url).send().await {
+        Ok(response) => response,
+        Err(error) => {
+            log::warn!(
+                "Could not reach Knovum Cloud campaigns endpoint: {}",
+                error.without_url()
+            );
+            return Vec::new();
+        }
     };
     if !response.status().is_success() {
+        log::warn!(
+            "Knovum Cloud campaigns endpoint returned HTTP {}",
+            response.status().as_u16()
+        );
         return Vec::new();
     }
-    let Ok(bytes) = read_bounded_bytes(response).await else {
-        return Vec::new();
+    let bytes = match read_bounded_bytes(response).await {
+        Ok(bytes) => bytes,
+        Err(error) => {
+            log::warn!("Could not read Knovum Cloud campaigns response: {error}");
+            return Vec::new();
+        }
     };
-    serde_json::from_slice::<CampaignsEnvelope>(&bytes)
-        .map(|envelope| envelope.campaigns)
-        .unwrap_or_default()
+    match serde_json::from_slice::<CampaignsEnvelope>(&bytes) {
+        Ok(envelope) => envelope.campaigns,
+        Err(error) => {
+            log::warn!("Could not decode Knovum Cloud campaigns response: {error}");
+            Vec::new()
+        }
+    }
 }

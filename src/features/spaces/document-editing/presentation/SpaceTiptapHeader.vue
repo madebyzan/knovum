@@ -4,7 +4,7 @@ import type { Editor } from "@tiptap/vue-3";
 import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { NodePublishSummary } from "../../../../shared/contracts/generated/spaces/NodePublishSummary";
+import type { SpaceNodeExternalIndicator } from "../../../../shared/contracts/space-node-indicators";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiExportIcon from "../../../../shared/ui/UiExportIcon.vue";
@@ -32,7 +32,7 @@ const props = defineProps<{
   wordCount: number;
   characterCount: number;
   backlinkCount?: number;
-  publishSummary?: NodePublishSummary | undefined;
+  externalIndicator?: SpaceNodeExternalIndicator | undefined;
 }>();
 
 const emit = defineEmits<{
@@ -85,7 +85,7 @@ defineExpose({
       <SpaceMindMapViewToggle :view-mode="viewMode" @select="emit('setViewMode', $event)" />
       <template v-if="viewMode === 'document'">
         <button
-          v-if="publishSummary && publishSummary.totalCount > 0"
+          v-if="externalIndicator && externalIndicator.count > 0"
           type="button"
           data-testid="editor-publications-pill"
           :title="t('spaces.publishing.document.title')"
@@ -93,8 +93,8 @@ defineExpose({
           @click="emit('jumpToPublications')"
         >
           <UiPublishIcon class="size-3 text-fg-tertiary" />
-          <span>{{ publishSummary.totalCount }}</span>
-          <span v-if="publishSummary.hasSourceDrift" class="size-1.5 rounded-full bg-fg-warning" />
+          <span>{{ externalIndicator.count }}</span>
+          <span v-if="externalIndicator.hasDrift" class="size-1.5 rounded-full bg-fg-warning" />
         </button>
         <button
           v-if="backlinkCount"

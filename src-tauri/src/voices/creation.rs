@@ -1,4 +1,4 @@
-use crate::foundation::app_error::AppError;
+use crate::{foundation::app_error::AppError, spaces::voice_library};
 use knovum_media::{
     speech_voice::VoiceLibraryRevision, voice_contracts::CreateCandidateVoiceRequest,
 };
@@ -8,7 +8,5 @@ pub async fn create_profile_from_candidate(
     app: tauri::AppHandle,
     request: CreateCandidateVoiceRequest,
 ) -> Result<VoiceLibraryRevision, AppError> {
-    super::host::get(&app)?
-        .create_profile_from_candidate(app, request)
-        .await
+    voice_library::creation::create_profile_from_candidate(app, request).await
 }

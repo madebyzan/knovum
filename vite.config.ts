@@ -16,7 +16,6 @@ const VENDOR_CHUNKS = [
   ["/node_modules/katex/", "vendor-katex"],
   ["/node_modules/konva/", "vendor-konva"],
   ["/node_modules/vue-konva/", "vendor-konva"],
-  ["/node_modules/mediabunny/", "vendor-mediabunny"],
 ] as const;
 
 const LOCALE_CHUNK_RE = /\/src\/locales\/([^/]+)\//;
@@ -167,7 +166,6 @@ export default defineConfig(({ mode }) => {
         "@tauri-apps/plugin-store",
         "docx-preview",
         "fast-fuzzy",
-        "mediabunny",
         "mermaid",
         "pdfjs-dist/legacy/build/pdf.mjs",
         "pdfjs-dist/legacy/web/pdf_viewer.mjs",

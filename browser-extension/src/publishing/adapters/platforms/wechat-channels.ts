@@ -1,4 +1,3 @@
-import { repeatUntil, runSequential, sleep } from "../../drivers/driver-contract";
 import {
   type AdapterRunContext,
   type FieldDiagnostic,
@@ -7,11 +6,12 @@ import {
   fieldOk,
   normalizeUniqueTags,
   type PlatformAdapter,
-  resolveCoverImageAsset,
-} from "../../engine/adapter-contract";
-import { byText } from "../../engine/dom-expr";
-import { fillControlledField, fillProseText, sliceCodePoints } from "../../engine/editor-strategies";
-import { pad2, toBeijingTime } from "../../engine/schedule-time";
+} from "../../composer/adapter-contract";
+import { byText } from "../../composer/dom-expr";
+import { fillControlledField, fillProseText, sliceCodePoints } from "../../composer/editor-strategies";
+import { splitOrientationCovers } from "../../composer/publish-primitives";
+import { pad2, toBeijingTime } from "../../composer/schedule-time";
+import { repeatUntil, runSequential, sleep } from "../../drivers/driver-contract";
 
 // WeChat Channels mounts its entire creator form inside a `wujie-app` Shadow DOM.
 const ROOT = `document.querySelector('wujie-app')?.shadowRoot`;
@@ -129,11 +129,11 @@ export const wechatChannelsAdapter: PlatformAdapter = {
     return results;
   },
   uploadDoneExpr: `!(${ROOT}?.textContent || '').includes('取消上传')`,
+  needsFocusForAfterUpload: true,
   async afterUpload(ctx) {
-    const covers = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/") && Boolean(a.localPath));
-    const primary = resolveCoverImageAsset(ctx.job);
-    const vert = covers.find((a) => (a.height ?? 0) > (a.width ?? 0)) ?? primary;
-    const horiz = covers.find((a) => (a.width ?? 0) > (a.height ?? 0));
+    const { vertical: vert, horizontal: horiz } = splitOrientationCovers(ctx.job, {
+      preferVerticalFallback: true,
+    });
     const results: FieldDiagnostic[] = [];
 
     const setCoverSlot = async (wrapSel: string, filePath: string, label: string) => {

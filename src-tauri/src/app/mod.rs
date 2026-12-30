@@ -1,9 +1,7 @@
 pub(crate) mod resources;
 mod task_projection;
 pub(crate) mod tauri_commands;
-mod voices_host;
 
-use std::sync::Arc;
 use tauri::{AppHandle, Builder, Manager, Wry};
 
 use crate::desktop::{
@@ -181,9 +179,6 @@ fn finish(builder: Builder<Wry>) -> tauri::App<Wry> {
                 desktop::window::focus_main::<tauri::Wry>,
             ));
             crate::local_gateway::install(app.handle());
-            app.manage(crate::voices::VoicesHostHook(Arc::new(
-                voices_host::AppVoicesHost,
-            )));
             Ok(())
         })
         .build(tauri::generate_context!())

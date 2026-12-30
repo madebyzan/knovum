@@ -1,4 +1,4 @@
-import type { AdapterPlatformId } from "../engine/adapter-contract";
+import type { AdapterPlatformId } from "../composer/adapter-contract";
 
 export type PublishUrlSignal =
   | { readonly kind: "direct_post"; readonly externalUrl: string }

@@ -6,9 +6,9 @@ import type {
   MetricsPlatformOutcome,
   MetricsSyncReport,
   MetricsSyncTarget,
-  PlatformCollectResult,
+  PlatformMetricsCollection,
   QueuedMetricsSyncJob,
-} from "./types";
+} from "./metrics-contract";
 
 export interface RunMetricsSyncOptions {
   driver: BrowserDriver;
@@ -53,7 +53,7 @@ function emptyOutcome(
 function finalizeCollectResult(
   platformId: string,
   targets: readonly MetricsSyncTarget[],
-  res: PlatformCollectResult,
+  res: PlatformMetricsCollection,
 ): { items: CollectedRecordMetrics[]; outcome: MetricsPlatformOutcome } {
   if (res.status !== "ok") {
     return emptyOutcome(

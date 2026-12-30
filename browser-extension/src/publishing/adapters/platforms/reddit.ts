@@ -1,12 +1,14 @@
-import { sleep } from "../../drivers/driver-contract";
 import {
   type AdapterRunContext,
   type FieldDiagnostic,
+  fieldMissing,
   fieldOk,
   type PlatformAdapter,
-} from "../../engine/adapter-contract";
-import { deepQAny } from "../../engine/dom-expr";
-import { fillControlledField, fillRichHtml } from "../../engine/editor-strategies";
+} from "../../composer/adapter-contract";
+import { deepQAny } from "../../composer/dom-expr";
+import { fillControlledField, fillRichHtml } from "../../composer/editor-strategies";
+import { selectPublishMedia } from "../../composer/publish-primitives";
+import { sleep } from "../../drivers/driver-contract";
 
 const TITLE = deepQAny([
   'post-composer-title textarea[name="title"]',
@@ -22,9 +24,7 @@ const BODY = deepQAny([
 ]);
 
 async function attachRedditMedia(ctx: AdapterRunContext): Promise<FieldDiagnostic | null> {
-  const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/") && a.localPath);
-  const images = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/") && a.localPath).slice(0, 20);
-  const chosen = video ? [video] : images;
+  const { video, media: chosen } = selectPublishMedia(ctx.job.assets, { maxImages: 20 });
   if (chosen.length === 0) return null;
 
   const trigger = deepQAny([
@@ -38,7 +38,9 @@ async function attachRedditMedia(ctx: AdapterRunContext): Promise<FieldDiagnosti
     await ctx.driver.click(ctx.tabId, trigger);
     await sleep(500);
   }
-  if (!(await ctx.driver.waitFor(ctx.tabId, `!!(${inputExpr})`, { timeoutMs: 6_000 }))) return null;
+  if (!(await ctx.driver.waitFor(ctx.tabId, `!!(${inputExpr})`, { timeoutMs: 6_000 }))) {
+    return fieldMissing(video ? "video" : "images", "Reddit media upload input not found");
+  }
   await ctx.driver.setFiles(
     ctx.tabId,
     inputExpr,

@@ -5,23 +5,22 @@ use knovum_ai::tasks::{
 use tauri::{ipc::Channel, AppHandle};
 
 use super::{
-    assets, clipboard_hosting,
-    contracts::{PublishCompanionSnapshot, PublishRecord, PublishSourceNode, StagedPublishAsset},
-    dispatch, dispatch_queue, embedded_browser, managed_chrome, media_prep,
-    metrics_contracts::{NodePublishSummary, PublishMetricsDailyPoint, PublishMetricsSyncUpdate},
-    metrics_series, metrics_sync, node_summaries, repository,
+    contracts::{PublishRecord, StagedPublishAsset},
+    delivery::{dispatch, managed_chrome},
+    embedded_browser,
+    media::{assets, clipboard_hosting, prep, staging},
+    metrics::{contracts::PublishMetricsSyncUpdate, sync},
+    queue::hub,
+    records::repository,
     requests::{
-        CollectPublishSourcesRequest, CreatePublishDispatchRequest, ExportPublishBundleRequest,
+        CreatePublishDispatchRequest, ExportPublishBundleRequest,
         FindInEmbeddedPublishBrowserRequest, HostPublishClipboardRequest,
-        HostedPublishClipboardResult, ListNodePublishSummariesRequest,
-        ListPublishMetricsSeriesRequest, ListPublishRecordsRequest,
-        NavigateEmbeddedPublishBrowserRequest, OpenEmbeddedPublishBrowserRequest,
-        OpenManagedChromeLoginRequest, PreparePublishCoverRequest,
-        SetEmbeddedPublishBrowserZoomRequest, StagePublishAssetRequest,
+        HostedPublishClipboardResult, NavigateEmbeddedPublishBrowserRequest,
+        OpenEmbeddedPublishBrowserRequest, OpenManagedChromeLoginRequest,
+        PreparePublishCoverRequest, SetEmbeddedPublishBrowserZoomRequest, StagePublishAssetRequest,
         StagePublishMediaFileRequest, StartPublishMetricsSyncRequest,
         SyncEmbeddedPublishBrowserRequest, UpdatePublishRecordStatusRequest,
     },
-    source_bundle, staging,
 };
 use crate::{
     foundation::app_error::{AppError, AppErrorCode},
@@ -34,16 +33,6 @@ fn bad_request(message: impl Into<String>) -> AppError {
 
 fn op_failed(message: impl Into<String>) -> AppError {
     AppError::new(AppErrorCode::OperationFailed, message.into())
-}
-
-#[tauri::command]
-pub async fn collect_publish_sources(
-    app: AppHandle,
-    request: CollectPublishSourcesRequest,
-) -> Result<Vec<PublishSourceNode>, AppError> {
-    source_bundle::collect(&app, &request.space_id, &request.node_ids)
-        .await
-        .map_err(op_failed)
 }
 
 #[tauri::command]
@@ -93,11 +82,9 @@ pub async fn prepare_publish_cover(
 ) -> Result<StagedPublishAsset, AppError> {
     let source = request.source_asset_path;
     let aspect = request.aspect;
-    crate::foundation::blocking::run(move || {
-        media_prep::render_cover_variant(&app, &source, aspect)
-    })
-    .await
-    .map_err(bad_request)
+    crate::foundation::blocking::run(move || prep::render_cover_variant(&app, &source, aspect))
+        .await
+        .map_err(bad_request)
 }
 
 #[tauri::command]
@@ -126,42 +113,8 @@ pub async fn update_publish_record_status(
     )
     .await
     .map_err(op_failed)?;
-    dispatch_queue::hub(&app).update_job_state(&request.record_id, request.status, now);
+    hub::hub(&app).update_job_state(&request.record_id, request.status, now);
     Ok(updated)
-}
-
-#[tauri::command]
-pub async fn list_publish_records(
-    app: AppHandle,
-    request: ListPublishRecordsRequest,
-) -> Result<Vec<PublishRecord>, AppError> {
-    let pool = db::pool(&app).await.map_err(op_failed)?;
-    repository::list_records(pool, &request)
-        .await
-        .map_err(op_failed)
-}
-
-#[tauri::command]
-pub async fn list_node_publish_summaries(
-    app: AppHandle,
-    request: ListNodePublishSummariesRequest,
-) -> Result<Vec<NodePublishSummary>, AppError> {
-    let pool = db::pool(&app).await.map_err(op_failed)?;
-    node_summaries::list_space_node_summaries(pool, &request.space_id)
-        .await
-        .map_err(op_failed)
-}
-
-#[tauri::command]
-pub async fn list_publish_metrics_series(
-    app: AppHandle,
-    request: ListPublishMetricsSeriesRequest,
-) -> Result<Vec<PublishMetricsDailyPoint>, AppError> {
-    let now = crate::foundation::clock::unix_time_millis().map_err(op_failed)?;
-    let pool = db::pool(&app).await.map_err(op_failed)?;
-    metrics_series::list_daily_series(pool, request.space_id.as_deref(), request.days, now)
-        .await
-        .map_err(op_failed)
 }
 
 #[tauri::command]
@@ -169,7 +122,7 @@ pub async fn start_publish_metrics_sync(
     app: AppHandle,
     request: StartPublishMetricsSyncRequest,
 ) -> Result<PublishMetricsSyncUpdate, AppError> {
-    metrics_sync::start_metrics_sync(&app, request)
+    sync::start_metrics_sync(&app, request)
         .await
         .map_err(op_failed)
 }
@@ -184,7 +137,7 @@ pub async fn delete_publish_record(
     repository::delete_record(pool, &space_id, &record_id)
         .await
         .map_err(op_failed)?;
-    dispatch_queue::hub(&app).remove_job(&record_id);
+    hub::hub(&app).remove_job(&record_id);
     Ok(())
 }
 
@@ -204,18 +157,6 @@ pub async fn host_publish_clipboard_payload(
     request: HostPublishClipboardRequest,
 ) -> Result<HostedPublishClipboardResult, AppError> {
     clipboard_hosting::host_clipboard_payload(&app, request).await
-}
-
-#[tauri::command]
-pub async fn get_publish_companion_status(
-    app: AppHandle,
-) -> Result<PublishCompanionSnapshot, AppError> {
-    let now = crate::foundation::clock::unix_time_millis().map_err(op_failed)?;
-    crate::foundation::blocking::run(move || {
-        Ok::<_, String>(dispatch_queue::hub(&app).snapshot(now))
-    })
-    .await
-    .map_err(op_failed)
 }
 
 #[tauri::command]

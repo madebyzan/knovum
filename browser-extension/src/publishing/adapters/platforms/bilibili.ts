@@ -1,4 +1,3 @@
-import { repeatUntil, runSequential, sleep } from "../../drivers/driver-contract";
 import {
   type AdapterRunContext,
   type FieldDiagnostic,
@@ -8,10 +7,11 @@ import {
   normalizeUniqueTags,
   type PlatformAdapter,
   resolveCoverImageAsset,
-} from "../../engine/adapter-contract";
-import { byText, q } from "../../engine/dom-expr";
-import { fillControlledField, sliceCodePoints } from "../../engine/editor-strategies";
-import { pad2, toBeijingTime } from "../../engine/schedule-time";
+} from "../../composer/adapter-contract";
+import { byText, q } from "../../composer/dom-expr";
+import { fillControlledField, sliceCodePoints } from "../../composer/editor-strategies";
+import { pad2, toBeijingTime } from "../../composer/schedule-time";
+import { repeatUntil, runSequential, sleep } from "../../drivers/driver-contract";
 
 const TITLE = q('input[placeholder="请输入稿件标题"]');
 const TAG_INPUT = q('input[placeholder="按回车键Enter创建标签"]');

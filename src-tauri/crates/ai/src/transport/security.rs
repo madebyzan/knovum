@@ -51,11 +51,7 @@ fn normalize_endpoint(provider: &str, base_url: &str) -> AppResult<String> {
 pub fn validate_provider_endpoint(provider: &str, base_url: &str) -> AppResult<reqwest::Url> {
     let parsed = validate_endpoint(base_url)?;
     if crate::registry::is_managed(provider) {
-        let expected_raw = crate::registry::descriptor(provider)
-            .map(|descriptor| descriptor.default_base_url)
-            .filter(|url| !url.trim().is_empty())
-            .unwrap_or_else(|| knovum_foundation::cloud::api_base_url().to_owned());
-        let expected = reqwest::Url::parse(&expected_raw)
+        let expected = reqwest::Url::parse(knovum_foundation::cloud::api_base_url())
             .map_err(|_| AppError::invalid("Managed provider endpoint is invalid"))?;
         if parsed.origin() != expected.origin() {
             return Err(AppError::invalid(

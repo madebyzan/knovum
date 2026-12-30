@@ -8,7 +8,7 @@ import {
   fetchCdpVersion,
   validateLoopbackWsUrl,
 } from "./chrome-launcher";
-import { type BrowserDriver, type BrowserTabInfo, type CdpTransport, sleep } from "./driver-contract";
+import { type BrowserDriver, type BrowserTabSnapshot, type CdpTransport, sleep } from "./driver-contract";
 
 interface PendingCall {
   resolve: (value: unknown) => void;
@@ -186,7 +186,7 @@ export function createNodeCdpDriver(options: NodeCdpOptions = {}): BrowserDriver
       byTarget.set(targetId, id);
       return id;
     },
-    async getTab(tabId: string): Promise<BrowserTabInfo | null> {
+    async getTab(tabId: string): Promise<BrowserTabSnapshot | null> {
       await connect();
       const slot = tabs.get(tabId);
       if (!slot) return null;

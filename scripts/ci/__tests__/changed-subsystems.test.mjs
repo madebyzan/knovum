@@ -81,3 +81,24 @@ test("shared composite action and workflow edits fan out to every consumer", () 
     inference: false,
   });
 });
+
+test("shared env defaults and quick-capture/vitest entrypoints activate their owning gates", () => {
+  assert.deepEqual(classifyChangedFiles([".env.example"]), {
+    python: false,
+    web: true,
+    rust: true,
+    inference: false,
+  });
+  assert.deepEqual(classifyChangedFiles(["quick-capture.html"]), {
+    python: false,
+    web: true,
+    rust: false,
+    inference: false,
+  });
+  assert.deepEqual(classifyChangedFiles(["vitest.setup.ts"]), {
+    python: false,
+    web: true,
+    rust: false,
+    inference: false,
+  });
+});

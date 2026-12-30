@@ -1,5 +1,5 @@
-import type { AdapterPayload, AdapterPlatformId } from "../engine/adapter-contract";
-import type { CollectedRecordMetrics, CreatorPostItem, MetricsSyncTarget } from "./types";
+import type { AdapterPayload, AdapterPlatformId } from "../composer/adapter-contract";
+import type { CollectedRecordMetrics, CreatorPost, MetricsSyncTarget } from "./metrics-contract";
 
 const NUM_WITH_UNIT_RE = /([\d,.]+)\s*(?:([万千亿])|([wWkKmMbB])(?![a-zA-Z]))?/u;
 const EMPTY_METRIC_TOKENS = new Set(["", "-", "—", "--"]);
@@ -122,7 +122,7 @@ export function isTextContentMatch(expected: string, candidate: string): boolean
   return titleScore(expectedNorm, candidateNorm) > 0;
 }
 
-function toCollectedItem(target: MetricsSyncTarget, post: CreatorPostItem): CollectedRecordMetrics {
+function toCollectedItem(target: MetricsSyncTarget, post: CreatorPost): CollectedRecordMetrics {
   return {
     recordId: target.recordId,
     externalUrl: post.url ?? target.externalUrl,
@@ -139,7 +139,7 @@ function toCollectedItem(target: MetricsSyncTarget, post: CreatorPostItem): Coll
 function findDirectPostIndex(
   platformId: string,
   target: MetricsSyncTarget,
-  posts: readonly CreatorPostItem[],
+  posts: readonly CreatorPost[],
 ): number {
   const targetId = extractPlatformPostId(platformId, target.externalUrl);
   return posts.findIndex((post) => {
@@ -150,7 +150,7 @@ function findDirectPostIndex(
   });
 }
 
-function isStaleForUnlinkedTarget(target: MetricsSyncTarget, post: CreatorPostItem): boolean {
+function isStaleForUnlinkedTarget(target: MetricsSyncTarget, post: CreatorPost): boolean {
   return Boolean(
     !target.externalUrl && post.publishedAt && post.publishedAt < target.createdAt - PRE_CREATE_CLOCK_SKEW_MS,
   );
@@ -167,7 +167,7 @@ function isBetterCandidate(
 
 function findBestTitleMatchIndex(
   target: MetricsSyncTarget,
-  posts: readonly CreatorPostItem[],
+  posts: readonly CreatorPost[],
   used: ReadonlySet<number>,
 ): number {
   const targetNorm = normalizeTitleForMatch(target.title);
@@ -195,7 +195,7 @@ function findBestTitleMatchIndex(
 export function matchTargetsToPosts(
   platformId: string,
   targets: readonly MetricsSyncTarget[],
-  posts: readonly CreatorPostItem[],
+  posts: readonly CreatorPost[],
 ): CollectedRecordMetrics[] {
   const results: CollectedRecordMetrics[] = [];
   const used = new Set<number>();

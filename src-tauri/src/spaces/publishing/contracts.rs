@@ -2,7 +2,21 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::{metrics_contracts::PublishMetricsSnapshot, platform::SocialPlatformId};
+use super::platform::SocialPlatformId;
+
+#[derive(Clone, Debug, Deserialize, Serialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "spaces/")]
+pub struct PublishMetricsSnapshot {
+    pub views: Option<i64>,
+    pub likes: Option<i64>,
+    pub comments: Option<i64>,
+    pub favorites: Option<i64>,
+    pub shares: Option<i64>,
+    pub views_delta: Option<i64>,
+    pub likes_delta: Option<i64>,
+    pub collected_at: i64,
+}
 
 pub(crate) const MAX_PUBLISH_ASSET_BYTES: usize = 20 * 1024 * 1024;
 pub(crate) const MAX_PUBLISH_VIDEO_BYTES: usize = 2 * 1024 * 1024 * 1024;
@@ -325,25 +339,6 @@ pub struct PublishCompanionSnapshot {
     pub pending_job_count: u32,
     pub managed_chrome_available: bool,
     pub managed_chrome_path: Option<String>,
-}
-
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub(crate) enum PublishReportError {
-    NotFound(String),
-    Forbidden(String),
-    Conflict(String),
-    Internal(String),
-}
-
-impl PublishReportError {
-    pub(crate) fn message(&self) -> &str {
-        match self {
-            Self::NotFound(msg)
-            | Self::Forbidden(msg)
-            | Self::Conflict(msg)
-            | Self::Internal(msg) => msg,
-        }
-    }
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]

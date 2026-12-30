@@ -1,16 +1,17 @@
-import { runSequential, sleep } from "../../drivers/driver-contract";
 import {
   type AdapterRunContext,
   type FieldDiagnostic,
   fieldMissing,
   fieldOk,
-  normalizeUniqueTags,
   type PlatformAdapter,
   resolveCoverImageAsset,
-} from "../../engine/adapter-contract";
-import { byText, qAny } from "../../engine/dom-expr";
-import { fillControlledField } from "../../engine/editor-strategies";
-import { fillMarkdownWithCdnImages } from "../../engine/markdown-image-upload";
+} from "../../composer/adapter-contract";
+import { byText, qAny } from "../../composer/dom-expr";
+import { fillControlledField } from "../../composer/editor-strategies";
+import { fillMarkdownWithCdnImages } from "../../composer/markdown-image-upload";
+import { primaryModalField } from "../../composer/publish-primitives";
+import { pickDropdownOptionTags } from "../../composer/topic-autocomplete";
+import { sleep } from "../../drivers/driver-contract";
 
 const TITLE = qAny(["input.title-input", 'input[placeholder*="输入文章标题"]']);
 const EDITOR = qAny([
@@ -43,52 +44,6 @@ const PANEL_TAG_INPUT = qAny([
 ]);
 const CONFIRM_PUBLISH_BTN = `(${byText("确定并发布")} || ${OPEN_PUBLISH_BTN})`;
 
-async function pickSingleJuejinTag(ctx: AdapterRunContext, tag: string): Promise<boolean> {
-  if (!(await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${PANEL_TAG_INPUT})`))) {
-    await ctx.driver.click(ctx.tabId, PANEL_TAG_SELECT);
-    await sleep(220);
-  }
-  const hasInput = await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${PANEL_TAG_INPUT})`);
-  if (!hasInput) return false;
-  await ctx.driver.evaluate(
-    ctx.tabId,
-    `(() => { const el = ${PANEL_TAG_INPUT}; if (!el) return false; el.focus(); el.value = ""; el.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`,
-  );
-  await ctx.driver.insertText(ctx.tabId, tag);
-  await sleep(450);
-
-  const pickedOption = await ctx.driver.evaluate<boolean>(
-    ctx.tabId,
-    `(() => {
-      const want = ${JSON.stringify(tag.toLowerCase())};
-      const opts = [...document.querySelectorAll('.byte-select-option, .tag-option, .byte-select-dropdown li')]
-        .filter((el) => el.getClientRects().length > 0 && !el.classList.contains('byte-select-option--disabled') && !el.classList.contains('byte-select-option--selected'));
-      if (opts.length === 0) return false;
-      const exact = opts.find((el) => (el.textContent || "").trim().toLowerCase() === want);
-      const partial = opts.find((el) => (el.textContent || "").trim().toLowerCase().includes(want));
-      const chosen = exact || partial;
-      if (!chosen) return false;
-      chosen.click();
-      return true;
-    })()`,
-  );
-  await sleep(250);
-  return Boolean(pickedOption);
-}
-
-async function fillJuejinTags(ctx: AdapterRunContext, rawTags: readonly string[]): Promise<FieldDiagnostic> {
-  const tags = normalizeUniqueTags(rawTags, 5);
-  if (tags.length === 0) return { field: "tags", status: "skipped" };
-
-  let picked = 0;
-  await runSequential(tags, async (tag) => {
-    if (await pickSingleJuejinTag(ctx, tag)) picked += 1;
-  });
-  return picked > 0
-    ? fieldOk("tags", `${picked}/${tags.length}`)
-    : fieldMissing("tags", "No matching Juejin taxonomy tag found");
-}
-
 async function uploadJuejinCover(
   ctx: AdapterRunContext,
   cover: NonNullable<ReturnType<typeof resolveCoverImageAsset>>,
@@ -100,16 +55,24 @@ async function uploadJuejinCover(
   return fieldOk("cover", cover.fileName);
 }
 
-function primaryModalField(digest: string, cover: unknown): "digest" | "cover" | "tags" {
-  return digest ? "digest" : cover ? "cover" : "tags";
+function fillJuejinTags(ctx: AdapterRunContext, rawTags: readonly string[]): Promise<FieldDiagnostic | null> {
+  return pickDropdownOptionTags(ctx, {
+    rawTags,
+    maxTags: 5,
+    triggerExpr: PANEL_TAG_SELECT,
+    inputExpr: PANEL_TAG_INPUT,
+    optionSelector: ".byte-select-option, .tag-option, .byte-select-dropdown li",
+    excludeOptionClasses: ["byte-select-option--disabled", "byte-select-option--selected"],
+    triggerDelayMs: 220,
+    emptyMessage: "No matching Juejin taxonomy tag found",
+  });
 }
 
 async function fillJuejinPublishPanel(ctx: AdapterRunContext): Promise<FieldDiagnostic[]> {
   const { payload } = ctx.job;
   const cover = resolveCoverImageAsset(ctx.job);
   const digest = (payload.digest || "").trim();
-  const hasTags = payload.tags.length > 0;
-  if (!cover && !digest && !hasTags) return [];
+  if (!cover && !digest && payload.tags.length === 0) return [];
 
   await ctx.driver.click(ctx.tabId, OPEN_PUBLISH_BTN);
   const panelOpen = await ctx.driver.waitFor(ctx.tabId, `!!(${PUBLISH_PANEL})`, { timeoutMs: 6_000 });
@@ -131,7 +94,8 @@ async function fillJuejinPublishPanel(ctx: AdapterRunContext): Promise<FieldDiag
       }),
     );
   }
-  if (hasTags) results.push(await fillJuejinTags(ctx, payload.tags));
+  const tagDiag = await fillJuejinTags(ctx, payload.tags);
+  if (tagDiag) results.push(tagDiag);
   return results;
 }
 

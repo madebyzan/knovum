@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
-import { PLATFORM_BRAND_MARKS } from "./platform-brand-data";
+import { PLATFORM_BRAND_MARKS } from "./platform-brand-marks";
 
 const props = withDefaults(
   defineProps<{

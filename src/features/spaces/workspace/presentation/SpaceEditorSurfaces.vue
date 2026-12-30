@@ -25,17 +25,18 @@ function active(tab: SpaceEditorTab | SpacePublishTab) {
   return workbenchVisible() && store.activeTabId === tab.id;
 }
 
-function isMounted(tab: SpaceEditorTab) {
+function isMounted(tab: SpaceEditorTab | SpacePublishTab) {
   return active(tab) || mountedTabOrder.value.includes(tab.id);
 }
 
 watch(
-  () => [visible.value, store.activeTabId, store.surface.kind, store.editorTabs] as const,
-  ([, , , editorTabs]) => {
-    const validIds = new Set(editorTabs.map((tab) => tab.id));
+  () => [visible.value, store.activeTabId, store.surface.kind, store.editorTabs, store.publishTabs] as const,
+  ([, , , editorTabs, publishTabs]) => {
+    const surfaceTabs = [...editorTabs, ...publishTabs];
+    const validIds = new Set(surfaceTabs.map((tab) => tab.id));
     const next = mountedTabOrder.value.filter((id) => validIds.has(id));
     let activeTabId: string | undefined;
-    for (const tab of editorTabs) {
+    for (const tab of surfaceTabs) {
       if (active(tab)) {
         activeTabId = tab.id;
         break;
@@ -74,6 +75,7 @@ watch(
 
   <template v-for="tab in store.publishTabs" :key="tab.id">
     <section
+      v-if="isMounted(tab)"
       v-show="active(tab)"
       class="pointer-events-auto absolute inset-0 z-[36] bg-surface-canvas outline-none"
     >

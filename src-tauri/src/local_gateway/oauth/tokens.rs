@@ -8,8 +8,7 @@ use super::{
         },
         credentials::{decode_client, hash_token},
     },
-    contracts::ConsumedAuthCode,
-    protocol::access_level_to_scope,
+    contracts::{access_level_to_scope, ConsumedAuthCode},
     token_store::{
         insert_refreshed_access_token, insert_token_pair, prune_expired_tokens,
         prune_family_access_rows, revoke_family,
@@ -23,22 +22,22 @@ pub(super) const ACCESS_TOKEN_TTL_SECS: i64 = 7 * 24 * 3_600;
 pub(super) const REFRESH_TOKEN_TTL_SECS: i64 = 90 * 24 * 3_600;
 
 #[derive(Clone, Debug)]
-pub(super) struct IssuedOAuthTokens {
-    pub(super) gateway_client_id: String,
-    pub(super) client_name: String,
-    pub(super) access_token: String,
-    pub(super) refresh_token: String,
-    pub(super) expires_in: i64,
-    pub(super) scope: &'static str,
+pub(in crate::local_gateway) struct IssuedOAuthTokens {
+    pub(in crate::local_gateway) gateway_client_id: String,
+    pub(in crate::local_gateway) client_name: String,
+    pub(in crate::local_gateway) access_token: String,
+    pub(in crate::local_gateway) refresh_token: String,
+    pub(in crate::local_gateway) expires_in: i64,
+    pub(in crate::local_gateway) scope: &'static str,
 }
 
 #[derive(Debug)]
-pub(super) enum OAuthRefreshError {
+pub(in crate::local_gateway) enum OAuthRefreshError {
     InvalidGrant(&'static str),
     Internal(String),
 }
 
-pub(super) async fn exchange_authorization_code(
+pub(in crate::local_gateway) async fn exchange_authorization_code(
     pool: &SqlitePool,
     code: ConsumedAuthCode,
     now: i64,
@@ -120,7 +119,7 @@ pub(super) async fn exchange_authorization_code(
     })
 }
 
-pub(super) async fn refresh_access_token(
+pub(in crate::local_gateway) async fn refresh_access_token(
     pool: &SqlitePool,
     refresh_token: &str,
     presented_client_id: Option<&str>,
@@ -209,7 +208,7 @@ pub(super) async fn refresh_access_token(
     })
 }
 
-pub(super) async fn revoke_token(
+pub(in crate::local_gateway) async fn revoke_token(
     pool: &SqlitePool,
     presented_token: &str,
     presented_client_id: Option<&str>,

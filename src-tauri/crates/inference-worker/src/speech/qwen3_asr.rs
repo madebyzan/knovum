@@ -15,7 +15,7 @@ use super::{
     },
 };
 use crate::{
-    artifact, cancellation::Cancellation, initialization::VerifiedRuntime, protocol::Output,
+    artifact, cancellation::Cancellation, protocol::Output, verified_runtime::VerifiedRuntime,
 };
 use knovum_inference_contracts::{
     execution_profile::qwen3_asr,

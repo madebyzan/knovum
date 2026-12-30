@@ -11,7 +11,7 @@ use super::super::{
     audit::{self, AuditEvent},
     contracts::{GatewayAuditOperation, GatewayAuditOutcome, GatewayClient, GatewayClientSurface},
     credentials,
-    server::GatewayHttpState,
+    http_state::GatewayHttpState,
 };
 use crate::foundation::{
     app_error::{AppError, AppErrorCode},

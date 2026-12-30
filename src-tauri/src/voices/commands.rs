@@ -1,4 +1,4 @@
-use crate::foundation::app_error::AppError;
+use crate::{foundation::app_error::AppError, spaces::voice_library};
 use knovum_media::{
     preset_voices::{self, PresetVoice},
     speech_voice::{CreatePresetVoiceRequest, VoiceLibraryRevision},
@@ -6,7 +6,7 @@ use knovum_media::{
 
 #[tauri::command]
 pub async fn list_revisions(app: tauri::AppHandle) -> Result<Vec<VoiceLibraryRevision>, AppError> {
-    super::host::get(&app)?.list_revisions(app).await
+    voice_library::commands::list_revisions(app).await
 }
 
 #[tauri::command]
@@ -14,7 +14,7 @@ pub async fn create_preset(
     app: tauri::AppHandle,
     request: CreatePresetVoiceRequest,
 ) -> Result<VoiceLibraryRevision, AppError> {
-    super::host::get(&app)?.create_preset(app, request).await
+    voice_library::commands::create_preset(app, request).await
 }
 
 #[tauri::command]

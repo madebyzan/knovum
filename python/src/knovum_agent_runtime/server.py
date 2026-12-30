@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import importlib
 import json
 from contextlib import AsyncExitStack
@@ -49,6 +50,8 @@ class Server:
         self.saver: AsyncSqliteSaver | None = None
         self.execution: Execution | None = None
         self._execution_cleanup_registered = False
+        self._warm_handle: asyncio.Handle | None = None
+        self._warm_task: asyncio.Task[Any] | None = None
 
     async def dispatch(self, method: str, value: Any) -> Any:
         match method:
@@ -118,14 +121,34 @@ class Server:
             await self.saver.conn.execute(f"PRAGMA busy_timeout={SQLITE_BUSY_TIMEOUT_MS}")
             await self.saver.conn.execute("PRAGMA cache_size=-16384")
             await self.saver.conn.execute("PRAGMA temp_store=MEMORY")
+        self.lifetime.push_async_callback(self._cancel_warm_imports)
         # Pre-import the execution graph stack in the background so a warmed idle process is
         # immediately ready for Turn 1 without blocking the initialize handshake.
-        asyncio.get_running_loop().call_soon(self._schedule_warm_imports)
+        self._warm_handle = asyncio.get_running_loop().call_soon(self._schedule_warm_imports)
         return AgentReady(protocol_version=PROTOCOL_VERSION, graph_version=GRAPH_VERSION)
 
     def _schedule_warm_imports(self) -> None:
+        self._warm_handle = None
         task = asyncio.create_task(asyncio.to_thread(importlib.import_module, "knovum_agent_runtime.execution"))
-        task.add_done_callback(lambda completed: completed.exception() if not completed.cancelled() else None)
+        self._warm_task = task
+        task.add_done_callback(self._finish_warm_imports)
+
+    def _finish_warm_imports(self, completed: asyncio.Task[Any]) -> None:
+        if self._warm_task is completed:
+            self._warm_task = None
+        if not completed.cancelled():
+            completed.exception()
+
+    async def _cancel_warm_imports(self) -> None:
+        if self._warm_handle is not None:
+            self._warm_handle.cancel()
+            self._warm_handle = None
+        task = self._warm_task
+        if task is not None:
+            self._warm_task = None
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await task
 
 
 async def serve() -> None:

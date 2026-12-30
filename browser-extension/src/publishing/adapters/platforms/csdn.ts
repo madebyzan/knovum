@@ -1,16 +1,18 @@
-import { runSequential, sleep } from "../../drivers/driver-contract";
 import {
   type AdapterRunContext,
   type FieldDiagnostic,
+  fieldMismatch,
   fieldMissing,
   fieldOk,
   normalizeUniqueTags,
   type PlatformAdapter,
   resolveCoverImageAsset,
-} from "../../engine/adapter-contract";
-import { byText, qAny } from "../../engine/dom-expr";
-import { fillControlledField } from "../../engine/editor-strategies";
-import { fillMarkdownWithCdnImages } from "../../engine/markdown-image-upload";
+} from "../../composer/adapter-contract";
+import { byText, qAny } from "../../composer/dom-expr";
+import { fillControlledField } from "../../composer/editor-strategies";
+import { fillMarkdownWithCdnImages } from "../../composer/markdown-image-upload";
+import { primaryModalField } from "../../composer/publish-primitives";
+import { runSequential, sleep } from "../../drivers/driver-contract";
 
 const TITLE_DISPLAY = qAny([".article-bar__title-display", ".article-bar__input-box"]);
 const TITLE_INPUT = qAny([
@@ -50,6 +52,7 @@ const CONFIRM_PUBLISH_BTN = qAny([
 ]);
 
 const MODAL_NEUTRAL_HEADER = qAny([".modal__inner-2 h3", ".modal__inner-2 .modal__title", ".modal__inner-2"]);
+const MODAL_TAG_CHIPS = `[...document.querySelectorAll('.modal__inner-2 .el-tag, .modal__inner-2 .mark_selection_title_el_tag, .modal__inner-2 [class*="tag-item"]')].map((e) => (e.textContent || "").trim()).filter(Boolean)`;
 
 async function fillCsdnTags(ctx: AdapterRunContext, rawTags: readonly string[]): Promise<FieldDiagnostic> {
   const tags = normalizeUniqueTags(rawTags, 7);
@@ -62,7 +65,9 @@ async function fillCsdnTags(ctx: AdapterRunContext, rawTags: readonly string[]):
   const hasInput = await ctx.driver.waitFor(ctx.tabId, `!!(${MODAL_TAG_INPUT})`, { timeoutMs: 4_000 });
   if (!hasInput) return fieldMissing("tags", "CSDN tag input did not open");
 
-  let added = 0;
+  const beforeChips = await ctx.driver.evaluate<string[]>(ctx.tabId, MODAL_TAG_CHIPS);
+  const beforeCount = Array.isArray(beforeChips) ? beforeChips.length : 0;
+  let typed = 0;
   await runSequential(tags, async (tag) => {
     const focused = await ctx.driver.evaluate<boolean>(
       ctx.tabId,
@@ -73,13 +78,18 @@ async function fillCsdnTags(ctx: AdapterRunContext, rawTags: readonly string[]):
     await sleep(260);
     await ctx.driver.pressKey(ctx.tabId, "Enter");
     await sleep(260);
-    added += 1;
+    typed += 1;
   });
   await ctx.driver.click(ctx.tabId, MODAL_NEUTRAL_HEADER).catch(() => undefined);
   await sleep(180);
-  return added > 0
-    ? fieldOk("tags", `${added}/${tags.length}`)
-    : fieldMissing("tags", "CSDN tag input lost focus");
+  if (typed === 0) return fieldMissing("tags", "CSDN tag input lost focus");
+
+  const afterChips = await ctx.driver.evaluate<string[]>(ctx.tabId, MODAL_TAG_CHIPS);
+  const afterCount = Array.isArray(afterChips) ? afterChips.length : 0;
+  const accepted = Math.max(0, afterCount - beforeCount);
+  return accepted > 0
+    ? fieldOk("tags", `${accepted}/${tags.length}`)
+    : fieldMismatch("tags", `${tags.length} tags`, "0 accepted", "CSDN did not render accepted tag chips");
 }
 
 async function uploadCsdnCover(ctx: AdapterRunContext, localPath: string, fileName: string) {
@@ -95,10 +105,6 @@ async function uploadCsdnCover(ctx: AdapterRunContext, localPath: string, fileNa
   await ctx.driver.setFiles(ctx.tabId, MODAL_COVER_INPUT, [localPath]);
   await sleep(800);
   return fieldOk("cover", fileName);
-}
-
-function primaryModalField(digest: string, cover: unknown): "digest" | "cover" | "tags" {
-  return digest ? "digest" : cover ? "cover" : "tags";
 }
 
 async function fillCsdnPublishModal(ctx: AdapterRunContext): Promise<FieldDiagnostic[]> {

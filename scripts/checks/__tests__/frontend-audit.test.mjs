@@ -85,3 +85,21 @@ test("rejects pure-type model files across naming styles while allowing domain m
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("guards browser-extension/src module naming conventions", () => {
+  const root = makeTempRepo({
+    "src/app/main.ts": "export const ok = true;\n",
+    "browser-extension/src/publishing/metrics/types.ts": "export type Metric = string;\n",
+    "browser-extension/src/publishing/composer/topic-helpers.ts": "export const pick = () => true;\n",
+    "browser-extension/src/publishing/metrics/metrics-contract.ts": "export type Metric = string;\n",
+  });
+  try {
+    const auditReport = runFrontendAudit({ root });
+    const joined = auditReport.violations.join("\n");
+    assert.ok(joined.includes("browser-extension/src/publishing/metrics/types.ts"));
+    assert.ok(joined.includes("browser-extension/src/publishing/composer/topic-helpers.ts"));
+    assert.equal(joined.includes("metrics-contract.ts"), false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

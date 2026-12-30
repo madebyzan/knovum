@@ -87,6 +87,7 @@ describe("X orthogonal tier vs format controls and platform copy", () => {
       assets: [
         {
           assetId: "src-inline",
+          nodeId: "n1",
           fileName: "diagram.png",
           mimeType: "image/png",
           width: 1200,
@@ -96,7 +97,6 @@ describe("X orthogonal tier vs format controls and platform copy", () => {
           byteSize: 1024,
           assetPath: "/tmp/diagram.png",
           kind: "image",
-          faststartOk: null,
         },
       ],
       linkedNodes: [],

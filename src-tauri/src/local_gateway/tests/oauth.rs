@@ -26,18 +26,18 @@ use super::super::{
         UpdateGatewayClientRequest,
     },
     credentials,
-    mcp_routes::McpServicePool,
+    http_state::GatewayHttpState,
+    mcp_pool::McpServicePool,
     oauth::{
-        contracts::ApprovedGrant,
+        contracts::{build_redirect_url, ApprovedGrant},
         flow::OAuthFlowStore,
-        protocol::{
-            build_redirect_url, redirect_uri_matches_registered, suggest_access_level,
-            validate_loopback_redirect_uri,
-        },
         tokens as oauth_store,
     },
+    oauth_http::protocol::{
+        redirect_uri_matches_registered, suggest_access_level, validate_loopback_redirect_uri,
+    },
     pairing::PairingStore,
-    server::{build_router, GatewayHttpState},
+    server::build_router,
 };
 use crate::foundation::local_http::{RateLimitConfig, RateLimiter, LOOPBACK_HOST};
 

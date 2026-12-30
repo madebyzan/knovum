@@ -1,6 +1,8 @@
 import pLimit from "p-limit";
 
 import { toDesktopAssetUrl } from "../../../foundation/desktop/asset-url";
+import { logDesktopWarn } from "../../../foundation/desktop/logger";
+import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
 import type { StagedPublishAsset } from "../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import { renderMermaidToPngBase64 } from "../../../shared/rich-content/mermaid/export";
 import { stagePublishAsset } from "./publish-ipc";
@@ -85,7 +87,10 @@ function stageSingleDiagram(code: string, index: number): Promise<StagedPublishA
         height,
         kind: "rendered_card",
       });
-    } catch {
+    } catch (caught) {
+      void logDesktopWarn(
+        `Failed to rasterize Mermaid diagram #${index + 1}: ${formatErrorDiagnostic(caught)}`,
+      );
       stagedDiagramCache.delete(code);
       return null;
     }

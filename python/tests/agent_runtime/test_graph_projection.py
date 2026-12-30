@@ -3,6 +3,8 @@ from __future__ import annotations
 import asyncio
 import json
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
 import pytest
 from agent_runtime.production_fixtures import LedgerHost, bind_script
@@ -13,6 +15,7 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 from knovum_agent_runtime.contracts.generated.control import AgentExecute
 from knovum_agent_runtime.execution import Execution
+from knovum_agent_runtime.projection import export_projection
 from knovum_agent_runtime.transport import HostRejectedError
 
 
@@ -177,5 +180,22 @@ def test_agent_publishes_sdk_todos_through_the_product_projection(tmp_path: Path
             projections = [value for method, value in host.calls if method == "agentRuntime.commitProjection"]
             assert projections[-1]["plan"] == [{"content": "Read authorized sources", "state": "pending"}]
             assert set(host.states.values()) == {"committed"}
+
+    asyncio.run(run())
+
+
+def test_export_projection_handles_none_todos(tmp_path: Path) -> None:
+    async def run() -> None:
+        class FakeGraph:
+            async def aget_state_history(self, _config: Any) -> Any:
+                yield SimpleNamespace(
+                    config={"configurable": {"checkpoint_id": "cp-none-todos"}},
+                    values={"messages": [], "todos": None},
+                )
+
+        async with AsyncSqliteSaver.from_conn_string(str(tmp_path / "checkpoint.sqlite")) as saver:
+            projection = await export_projection(FakeGraph(), saver, "thread-none-todos", None)  # type: ignore[arg-type]
+            assert projection.checkpoint_id == "cp-none-todos"
+            assert projection.plan == []
 
     asyncio.run(run())

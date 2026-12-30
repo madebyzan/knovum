@@ -21,11 +21,10 @@ import { createAudioRecordingWriter } from "./recording-writer";
 import { useAudioInputDevices } from "./use-input-devices";
 import { useAudioLevelMeter } from "./use-level-meter";
 
+export type AudioRecorderStatus = "idle" | "requesting_permission" | "recording" | "paused" | "saving";
+
 export function useAudioRecorderController(options: AudioRecorderControllerOptions) {
-  const isRecording = ref(false);
-  const isPaused = ref(false);
-  const isRequestingPermission = ref(false);
-  const isSaving = ref(false);
+  const status = ref<AudioRecorderStatus>("idle");
   const captureProblem = ref<AudioCaptureProblem>();
   const timer = createRecordingTimer();
   const devices = useAudioInputDevices();
@@ -38,11 +37,11 @@ export function useAudioRecorderController(options: AudioRecorderControllerOptio
   let recordingSpaceId: string | undefined;
 
   async function start(deviceId = devices.selectedDeviceId.value || undefined) {
-    if (isRecording.value || isRequestingPermission.value || isSaving.value) return;
+    if (status.value !== "idle") return;
     const availability = requireAudioRecordingSpace(options.spaceId.value);
     if ("problem" in availability) return void (captureProblem.value = availability.problem);
     const sessionGeneration = ++generation;
-    isRequestingPermission.value = true;
+    status.value = "requesting_permission";
     captureProblem.value = undefined;
     await beginRecording(availability.spaceId, sessionGeneration, deviceId);
   }
@@ -63,7 +62,7 @@ export function useAudioRecorderController(options: AudioRecorderControllerOptio
         await cancelRecorderSession().catch(reportFailure);
       }
     } finally {
-      if (sessionGeneration === generation) isRequestingPermission.value = false;
+      if (sessionGeneration === generation && status.value === "requesting_permission") status.value = "idle";
     }
   }
 
@@ -71,8 +70,8 @@ export function useAudioRecorderController(options: AudioRecorderControllerOptio
     const current = recorder;
     const spaceId = recordingSpaceId;
     const session = recorderSession;
-    if (!current || current.state === "inactive" || !spaceId || !session || isSaving.value) return;
-    isSaving.value = true;
+    if (!current || current.state === "inactive" || !spaceId || !session || status.value === "saving") return;
+    status.value = "saving";
     const sessionGeneration = generation;
     try {
       await completeAudioRecording({
@@ -93,12 +92,14 @@ export function useAudioRecorderController(options: AudioRecorderControllerOptio
         },
       });
     } finally {
-      if (sessionGeneration === generation) isSaving.value = false;
+      if (sessionGeneration === generation) status.value = "idle";
     }
   }
 
   function handleInterruption(sessionGeneration: number) {
-    if (sessionGeneration !== generation || !isRecording.value || isSaving.value) return;
+    if (sessionGeneration !== generation || (status.value !== "recording" && status.value !== "paused")) {
+      return;
+    }
     cleanupMedia();
     captureProblem.value = "interrupted";
     void cancelRecorderSession().catch(reportFailure);
@@ -119,9 +120,9 @@ export function useAudioRecorderController(options: AudioRecorderControllerOptio
       .forEach((track) =>
         track.addEventListener?.("ended", () => handleInterruption(sessionGeneration), { once: true }),
       );
-    meter.start(stream, () => isPaused.value);
+    meter.start(stream, () => status.value === "paused");
     recorder.start(4_000);
-    isRecording.value = true;
+    status.value = "recording";
     timer.start();
   }
 
@@ -134,8 +135,8 @@ export function useAudioRecorderController(options: AudioRecorderControllerOptio
       timer.resume();
       recorder.resume();
     }
-    isPaused.value = recorder.state === "paused";
-    if (isPaused.value) meter.clear();
+    status.value = recorder.state === "paused" ? "paused" : "recording";
+    if (status.value === "paused") meter.clear();
   }
 
   async function switchDevice(deviceId: string) {
@@ -151,7 +152,7 @@ export function useAudioRecorderController(options: AudioRecorderControllerOptio
     const outcomes = await Promise.allSettled([settleAudioRecording(current, recordingWriter.settle)]);
     cleanupMedia();
     const cancelled = await Promise.allSettled([cancelRecorderSession()]);
-    isSaving.value = false;
+    status.value = "idle";
     const reasons = [...outcomes, ...cancelled].flatMap((o) => (o.status === "rejected" ? [o.reason] : []));
     if (reasons.length) throw new AggregateError(reasons, "Audio recording cleanup failed");
   }
@@ -164,7 +165,7 @@ export function useAudioRecorderController(options: AudioRecorderControllerOptio
     meter.stop();
     if (stream) stopAudioCapture(stream);
     recorder = stream = undefined;
-    isRecording.value = isPaused.value = isRequestingPermission.value = false;
+    if (status.value !== "saving") status.value = "idle";
   }
 
   async function cancelRecorderSession(session = recorderSession) {
@@ -179,10 +180,7 @@ export function useAudioRecorderController(options: AudioRecorderControllerOptio
 
   onScopeDispose(() => void invalidate().catch(reportFailure));
   return {
-    isRecording,
-    isPaused,
-    isRequestingPermission,
-    isSaving,
+    status,
     captureProblem,
     elapsedMs: timer.elapsedMs,
     elapsedLabel: timer.elapsedLabel,

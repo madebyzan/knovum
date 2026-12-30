@@ -59,6 +59,9 @@ pub struct CloudFeatureFlags {
     pub managed_ai_enabled: bool,
     pub redemptions_enabled: bool,
     pub referrals_enabled: bool,
+    pub cloud_backup_enabled: bool,
+    pub signups_enabled: bool,
+    pub maintenance_mode: bool,
 }
 
 #[derive(Clone, Debug, Serialize, ts_rs::TS)]

@@ -1,3 +1,4 @@
+import type { PublishPostMode } from "../../../../shared/contracts/generated/spaces/PublishPostMode";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 
 export type PlatformRegion = "china" | "international";
@@ -83,7 +84,12 @@ export interface PlatformDestinationSpec {
   readonly urlWeight: number | null;
   readonly composeUrl: string;
   readonly buildWebIntentUrl?:
-    | ((payload: { title: string; plainText: string; subreddit?: string }) => string)
+    | ((payload: {
+        title: string;
+        plainText: string;
+        subreddit?: string;
+        postMode?: PublishPostMode | null;
+      }) => string)
     | undefined;
   readonly promptGuide: string;
 }

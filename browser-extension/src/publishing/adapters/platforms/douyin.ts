@@ -1,17 +1,16 @@
-import { sleep } from "../../drivers/driver-contract";
 import {
   type AdapterRunContext,
   type FieldDiagnostic,
-  fieldMismatch,
   fieldMissing,
   fieldOk,
   type PlatformAdapter,
-  resolveCoverImageAsset,
-} from "../../engine/adapter-contract";
-import { byText, q } from "../../engine/dom-expr";
-import { fillControlledField, fillProseText, sliceCodePoints } from "../../engine/editor-strategies";
-import { toBeijingTime } from "../../engine/schedule-time";
-import { pickTopicsAutocomplete } from "../../engine/topic-helpers";
+} from "../../composer/adapter-contract";
+import { byText, q } from "../../composer/dom-expr";
+import { fillControlledField, fillProseText, sliceCodePoints } from "../../composer/editor-strategies";
+import { splitOrientationCovers } from "../../composer/publish-primitives";
+import { fillDatetimeScheduleInput, toBeijingTime } from "../../composer/schedule-time";
+import { pickTopicsAutocomplete } from "../../composer/topic-autocomplete";
+import { sleep } from "../../drivers/driver-contract";
 
 const TITLE = q('input[placeholder="填写作品标题，为作品获得更多流量"]');
 const EDITOR = q(".editor-kit-container[contenteditable=true]");
@@ -36,37 +35,21 @@ async function applySchedule(ctx: AdapterRunContext, epochMs: number): Promise<F
   if (!clicked || !(await ctx.driver.waitFor(ctx.tabId, `!!(${input})`, { timeoutMs: 5_000 }))) {
     return fieldMissing("schedule", "Douyin schedule option not found");
   }
-  await ctx.driver.evaluate(
-    ctx.tabId,
-    `(() => { const i = ${input}; i.focus(); i.select(); return true; })()`,
-  );
-  await ctx.driver.insertText(ctx.tabId, s.text);
-  await sleep(450);
-  await ctx.driver.pressKey(ctx.tabId, "Enter");
-  await sleep(350);
-  await ctx.driver.pressKey(ctx.tabId, "Escape");
-  await sleep(350);
-  await ctx.driver.evaluate(ctx.tabId, `(${input}).blur()`);
-  await sleep(350);
-  const got = await ctx.driver.evaluate<string>(ctx.tabId, `(${input}).value || ''`);
-  return got === s.text ? fieldOk("schedule", got) : fieldMismatch("schedule", s.text, got || "unset");
+  return fillDatetimeScheduleInput(ctx, {
+    inputExpr: input,
+    targetText: s.text,
+    pressEscape: true,
+    afterInsertDelayMs: 450,
+    afterEnterDelayMs: 350,
+    afterBlurDelayMs: 350,
+  });
 }
 
-function pickCoverPaths(ctx: AdapterRunContext): { horizPath: string | null; vertPath: string | null } {
-  const covers = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/") && Boolean(a.localPath));
-  const primary = resolveCoverImageAsset(ctx.job);
-  const horiz = covers.find((a) => (a.width ?? 0) > (a.height ?? 0)) ?? primary;
-  const vert = covers.find((a) => (a.height ?? 0) > (a.width ?? 0));
-  return { horizPath: horiz?.localPath ?? null, vertPath: vert?.localPath ?? null };
-}
-
-async function applyCovers(ctx: AdapterRunContext): Promise<FieldDiagnostic | null> {
-  const { horizPath, vertPath } = pickCoverPaths(ctx);
-  if (!horizPath && !vertPath) return null;
-  if (!(await ctx.driver.click(ctx.tabId, byText("选择封面", "document.body", true)))) return null;
-  if (!(await ctx.driver.waitFor(ctx.tabId, `!!(${COVER_INPUT})`, { timeoutMs: 15_000 }))) {
-    return fieldMissing("cover", "Cover dialog did not open");
-  }
+async function uploadCoverAssets(
+  ctx: AdapterRunContext,
+  horizPath: string | null,
+  vertPath: string | null,
+): Promise<FieldDiagnostic> {
   await sleep(1_200);
   if (horizPath) {
     await ctx.driver.setFiles(ctx.tabId, COVER_INPUT, [horizPath]);
@@ -81,6 +64,18 @@ async function applyCovers(ctx: AdapterRunContext): Promise<FieldDiagnostic | nu
   await ctx.driver.click(ctx.tabId, byText("完成"));
   await sleep(1_500);
   return fieldOk("cover", vertPath ? "4:3 + 3:4" : "cover set");
+}
+
+async function applyCovers(ctx: AdapterRunContext): Promise<FieldDiagnostic | null> {
+  const { horizontal, vertical } = splitOrientationCovers(ctx.job);
+  if (!horizontal && !vertical) return null;
+  if (!(await ctx.driver.click(ctx.tabId, byText("选择封面", "document.body", true)))) {
+    return fieldMissing("cover", "Douyin cover button not found");
+  }
+  if (!(await ctx.driver.waitFor(ctx.tabId, `!!(${COVER_INPUT})`, { timeoutMs: 15_000 }))) {
+    return fieldMissing("cover", "Cover dialog did not open");
+  }
+  return uploadCoverAssets(ctx, horizontal?.localPath ?? null, vertical?.localPath ?? null);
 }
 
 export const douyinAdapter: PlatformAdapter = {

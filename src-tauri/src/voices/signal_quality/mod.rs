@@ -53,9 +53,12 @@ pub async fn inspect_audio_signal(
     on_progress: Channel<u64>,
 ) -> Result<SpeechSignalReport, AppError> {
     let (cancellation, _lease) = speech_jobs::acquire(&job_id)?;
-    let (source, sha256) = crate::voices::host::get(&app)?
-        .authorize_speech_output_asset(app.clone(), project_id, revision_id)
-        .await?;
+    let (source, sha256) = crate::spaces::voice_library::authorize_speech_output_asset(
+        &app,
+        &project_id,
+        &revision_id,
+    )
+    .await?;
     let ffmpeg = tools::resolve_ffmpeg(&crate::foundation::tauri_paths::TauriAppPaths(&app))?
         .ok_or("Bundled FFmpeg is unavailable")?;
     Ok(

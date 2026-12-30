@@ -85,8 +85,7 @@ it("releases capture and the backend session when stopping fails", async () => {
   const { controller, failed } = createController();
   await controller.start();
   await controller.stop();
-  expect(controller.isSaving.value).toBe(false);
-  expect(controller.isRecording.value).toBe(false);
+  expect(controller.status.value).toBe("idle");
   expect(calls.cancel).toHaveBeenCalledOnce();
   expect(calls.stop).toHaveBeenCalledOnce();
   expect(failed).toHaveBeenCalledOnce();
@@ -107,11 +106,11 @@ it("releases the microphone before waiting for failed-session cancellation", asy
   const stopping = controller.stop();
   await vi.advanceTimersByTimeAsync(0);
   const releasedBeforeCancellation = calls.stop.mock.calls.length;
-  const recordingBeforeCancellation = controller.isRecording.value;
+  const statusBeforeCancellation = controller.status.value;
   release();
   await stopping;
   expect(releasedBeforeCancellation).toBe(1);
-  expect(recordingBeforeCancellation).toBe(false);
+  expect(statusBeforeCancellation).toBe("saving");
 });
 
 it("reports the original failure and cancellation failure while clearing UI state", async () => {
@@ -122,7 +121,7 @@ it("reports the original failure and cancellation failure while clearing UI stat
   const { controller, failed } = createController();
   await controller.start();
   await controller.stop();
-  expect(controller.isSaving.value).toBe(false);
+  expect(controller.status.value).toBe("idle");
   expect(failed).toHaveBeenCalledOnce();
   expect(calls.log).toHaveBeenCalledWith(expect.stringContaining("stop failed"));
   expect(calls.log).toHaveBeenCalledWith(expect.stringContaining("session cleanup failed"));
@@ -136,7 +135,7 @@ it("cancels the session and releases capture when pending chunk settlement fails
   expect(calls.finish).not.toHaveBeenCalled();
   expect(calls.cancel).toHaveBeenCalledOnce();
   expect(calls.stop).toHaveBeenCalledOnce();
-  expect(controller.isSaving.value).toBe(false);
+  expect(controller.status.value).toBe("idle");
   expect(failed).toHaveBeenCalledOnce();
 });
 
@@ -149,8 +148,7 @@ it("releases media even when invalidation cannot stop capture or cancel its sess
   await controller.start();
   await expect(controller.invalidate()).rejects.toBeInstanceOf(AggregateError);
   expect(calls.stop).toHaveBeenCalledOnce();
-  expect(controller.isSaving.value).toBe(false);
-  expect(controller.isRecording.value).toBe(false);
+  expect(controller.status.value).toBe("idle");
 });
 
 const asset: PersistedAudioSpaceAsset = {

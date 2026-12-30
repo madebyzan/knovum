@@ -24,6 +24,6 @@ export const BROWSER_DEVICE_PRESETS: readonly BrowserDevicePreset[] = [
   { id: "iphone-se", label: "iPhone SE", kind: "mobile", width: 375, height: 667, roundedFrame: true },
 ];
 
-export function getBrowserDevicePreset(id: BrowserDevicePresetId): BrowserDevicePreset {
-  return BROWSER_DEVICE_PRESETS.find((preset) => preset.id === id) ?? BROWSER_DEVICE_PRESETS[0]!;
+export function getBrowserDevicePreset(presetId: BrowserDevicePresetId): BrowserDevicePreset {
+  return BROWSER_DEVICE_PRESETS.find((preset) => preset.id === presetId) ?? BROWSER_DEVICE_PRESETS[0]!;
 }

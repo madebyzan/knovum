@@ -1,8 +1,9 @@
 import { defineStore } from "pinia";
-import { computed, shallowRef } from "vue";
+import { computed, onScopeDispose, shallowRef } from "vue";
 
 import type { CloudAccountSnapshot } from "../../shared/contracts/generated/settings/CloudAccountSnapshot";
 import { getErrorMessage } from "../errors/error-format";
+import { createAsyncDisposer } from "../lifecycle/async-disposer";
 import {
   completeCloudAuthCode,
   fetchCloudAccountSnapshot,
@@ -26,6 +27,7 @@ export const useCloudAccountStore = defineStore("cloud-account", () => {
   let listening = false;
   let lastLoadedAtMs = 0;
   let pendingRefresh: Promise<CloudAccountSnapshot | undefined> | undefined;
+  const eventSubscription = createAsyncDisposer();
 
   const signedIn = computed(() => Boolean(snapshot.value?.signedIn));
   const user = computed(() => snapshot.value?.user ?? undefined);
@@ -34,12 +36,21 @@ export const useCloudAccountStore = defineStore("cloud-account", () => {
   function ensureEventSubscription() {
     if (listening) return;
     listening = true;
-    void listenCloudAccountChanged(() => {
-      void refresh();
-    }).catch(() => {
-      listening = false;
-    });
+    void eventSubscription
+      .attach(
+        listenCloudAccountChanged(() => {
+          void refresh();
+        }),
+      )
+      .catch(() => {
+        listening = false;
+      });
   }
+
+  onScopeDispose(() => {
+    listening = false;
+    eventSubscription.dispose();
+  });
 
   async function refresh(): Promise<CloudAccountSnapshot | undefined> {
     ensureEventSubscription();
@@ -59,7 +70,6 @@ export const useCloudAccountStore = defineStore("cloud-account", () => {
       })
       .catch((cause) => {
         loadError.value = cause;
-        loaded.value = true;
         return undefined;
       })
       .finally(() => {

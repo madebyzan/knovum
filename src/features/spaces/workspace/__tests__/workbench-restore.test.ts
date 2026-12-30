@@ -81,7 +81,11 @@ function workbench(spaces: Space[] = [inbox]) {
 
 const save = (session: WorkbenchSession) => localStorage.setItem(SESSION_KEY, JSON.stringify(session));
 const strip = (context: SpaceSessionContext) =>
-  context.tabs.value.map((tab) => (tab.kind === "space" ? tab.spaceId : `${tab.kind}:${tab.nodeId}`));
+  context.tabs.value.map((tab) => {
+    if (tab.kind === "space") return tab.spaceId;
+    if (tab.kind === "publish") return `${tab.kind}:${tab.nodeIds.join(",")}`;
+    return `${tab.kind}:${tab.nodeId}`;
+  });
 const spaceTab = (spaceId: string) => ({ kind: "space" as const, spaceId });
 
 describe("restoreWorkbench", () => {

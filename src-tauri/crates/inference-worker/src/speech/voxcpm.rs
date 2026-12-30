@@ -1,5 +1,5 @@
 use super::{audio, ffi, stream::Publisher};
-use crate::{cancellation::Cancellation, initialization::VerifiedRuntime};
+use crate::{cancellation::Cancellation, verified_runtime::VerifiedRuntime};
 use ffi::voice::*;
 use knovum_inference_contracts::{
     execution_profile::voice,

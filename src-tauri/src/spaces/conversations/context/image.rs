@@ -35,9 +35,13 @@ pub(in crate::spaces::conversations) async fn image_input_from_file(
     image_part(image.bytes, image.media_type, allow_public_upload).await
 }
 
+const MAX_INLINE_IMAGE_BYTES: usize = 10 * 1024 * 1024;
+
 /// Conversation images follow one delivery rule: remote models receive a staged
 /// URL when object storage is available; local loopback models (or offline runs
 /// without object storage) receive pixels inline and never upload externally.
+/// If public staging fails (e.g. unverified email 403, rate limit, unsupported
+/// MIME), fall back cleanly to inline base64 when within inline size limits.
 pub(in crate::spaces::conversations) async fn image_part(
     bytes: Vec<u8>,
     media_type: &str,
@@ -45,13 +49,29 @@ pub(in crate::spaces::conversations) async fn image_part(
 ) -> Result<crate::agent_runtime::protocol::messages::AgentContentPart, String> {
     use crate::agent_runtime::protocol::messages::AgentContentPart;
     if allow_public_upload && crate::object_storage::available().await {
-        let url = crate::object_storage::upload_media(bytes, media_type)
-            .await
-            .map_err(|error| error.to_string())?;
-        return Ok(AgentContentPart::ImageLink {
-            mime_type: media_type.into(),
-            url,
-        });
+        if bytes.len() <= MAX_INLINE_IMAGE_BYTES {
+            match crate::object_storage::upload_media(bytes.clone(), media_type).await {
+                Ok(url) => {
+                    return Ok(AgentContentPart::ImageLink {
+                        mime_type: media_type.into(),
+                        url,
+                    });
+                }
+                Err(error) => {
+                    log::warn!(
+                        "Conversation image public staging failed ({error}); falling back to inline base64"
+                    );
+                }
+            }
+        } else {
+            let url = crate::object_storage::upload_media(bytes, media_type)
+                .await
+                .map_err(|error| error.to_string())?;
+            return Ok(AgentContentPart::ImageLink {
+                mime_type: media_type.into(),
+                url,
+            });
+        }
     }
     use base64::Engine;
     Ok(AgentContentPart::Image {

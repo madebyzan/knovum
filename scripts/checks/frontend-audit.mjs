@@ -22,10 +22,14 @@ function toPosix(root, targetPath) {
 }
 
 function getChangedSrcFiles(root) {
-  const gitStatus = spawnSync("git", ["status", "--porcelain", "--untracked-files=all", "--", "src"], {
-    cwd: root,
-    encoding: "utf8",
-  });
+  const gitStatus = spawnSync(
+    "git",
+    ["status", "--porcelain", "--untracked-files=all", "--", "src", "browser-extension/src"],
+    {
+      cwd: root,
+      encoding: "utf8",
+    },
+  );
   if (gitStatus.status !== 0) return null;
   const changedFiles = new Set();
   for (const line of gitStatus.stdout.split("\n")) {
@@ -42,7 +46,7 @@ function collectAncestorDirs(files) {
   const dirs = new Set();
   for (const rel of files) {
     let dir = path.posix.dirname(rel);
-    while (dir && dir !== "." && dir.startsWith("src/")) {
+    while (dir && dir !== "." && (dir.startsWith("src/") || dir.startsWith("browser-extension/src/"))) {
       dirs.add(dir);
       dir = path.posix.dirname(dir);
     }
@@ -117,6 +121,54 @@ function walkSourceTree(ctx, dir) {
   }
 }
 
+function walkNamingTests(ctx, dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkNamingTests(ctx, full);
+      continue;
+    }
+    const rel = toPosix(ctx.root, full);
+    if (!ctx.changedFiles || ctx.changedFiles.has(rel)) checkTestName(entry.name, rel, ctx.violations);
+  }
+}
+
+function auditNamingFile(ctx, siblingDirNames, full, entry) {
+  const isTs = /\.tsx?$/u.test(entry.name);
+  const isVue = entry.name.endsWith(".vue");
+  if (!isTs && !isVue) return;
+  const rel = toPosix(ctx.root, full);
+  if (ctx.changedFiles && !ctx.changedFiles.has(rel)) return;
+  ctx.checkedFiles += 1;
+  if (isTs) {
+    checkTypeScriptName(entry.name, rel, siblingDirNames, ctx.violations);
+    checkTypeOnlyModelFile(entry.name, rel, fs.readFileSync(full, "utf8"), ctx.violations);
+  } else {
+    checkVueName(entry.name, rel, ctx.violations);
+  }
+}
+
+function walkNamingOnlyTree(ctx, dir) {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const siblingDirNames = new Set(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name));
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (!entry.isDirectory()) {
+      auditNamingFile(ctx, siblingDirNames, full, entry);
+      continue;
+    }
+    if (IGNORE_DIRS.has(entry.name)) continue;
+    if (entry.name === "__tests__") {
+      walkNamingTests(ctx, full);
+      continue;
+    }
+    const relDir = toPosix(ctx.root, full);
+    if (!ctx.changedDirs || ctx.changedDirs.has(relDir))
+      checkDirectoryName(entry.name, relDir, ctx.violations);
+    walkNamingOnlyTree(ctx, full);
+  }
+}
+
 export function runFrontendAudit({
   root = path.resolve(import.meta.dirname, "../.."),
   maxVueLines = DEFAULT_LINE_LIMITS[".vue"],
@@ -140,6 +192,10 @@ export function runFrontendAudit({
     violations: [],
   };
   walkSourceTree(ctx, srcDir);
+  const extensionSrcDir = path.join(repoRoot, "browser-extension/src");
+  if (fs.existsSync(extensionSrcDir)) {
+    walkNamingOnlyTree(ctx, extensionSrcDir);
+  }
   return { checkedFiles: ctx.checkedFiles, violations: ctx.violations };
 }
 

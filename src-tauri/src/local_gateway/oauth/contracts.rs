@@ -1,7 +1,40 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
+use url::Url;
 
 use super::super::contracts::GatewayAccessLevel;
+
+pub(in crate::local_gateway) fn build_redirect_url(
+    redirect_uri: &str,
+    params: &[(&str, &str)],
+    state: Option<&str>,
+) -> Result<String, &'static str> {
+    let mut url = Url::parse(redirect_uri).map_err(|_| "oauth-redirect-uri-invalid")?;
+    {
+        let mut query = url.query_pairs_mut();
+        for (key, value) in params {
+            query.append_pair(key, value);
+        }
+        if let Some(state_value) = state {
+            query.append_pair("state", state_value);
+        }
+    }
+    Ok(url.into())
+}
+
+pub(in crate::local_gateway) const SCOPE_READ: &str = "knovum:read";
+pub(in crate::local_gateway) const SCOPE_CAPTURE: &str = "knovum:capture";
+pub(in crate::local_gateway) const SCOPE_WRITE: &str = "knovum:write";
+pub(in crate::local_gateway) const SUPPORTED_SCOPES: [&str; 3] =
+    [SCOPE_READ, SCOPE_CAPTURE, SCOPE_WRITE];
+
+pub(in crate::local_gateway) fn access_level_to_scope(level: GatewayAccessLevel) -> &'static str {
+    match level {
+        GatewayAccessLevel::ReadOnly => SCOPE_READ,
+        GatewayAccessLevel::Capture => SCOPE_CAPTURE,
+        GatewayAccessLevel::ReadWrite => SCOPE_WRITE,
+    }
+}
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

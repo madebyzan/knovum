@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { getPlatformAdapter } from "../adapters/registry";
+import type { AdapterAsset, AdapterJob, AdapterPlatformId } from "../composer/adapter-contract";
+import { runPublishAdapter } from "../composer/runner";
 import type { BrowserDriver } from "../drivers/driver-contract";
-import type { AdapterAsset, AdapterJob, AdapterPlatformId } from "../engine/adapter-contract";
-import { runPublishAdapter } from "../engine/runner";
 import { createMockDriver, mockEvaluate } from "./mock-driver";
 
 function makeArticleJob(
@@ -106,14 +106,26 @@ describe("Article publish modal & topic adapters (Juejin / CSDN / Zhihu)", () =>
       "img-2",
     );
 
+    const csdnTagChips: string[] = [];
+    let pendingTag = "";
     const driver = createMockDriver({
       getTab: vi.fn<BrowserDriver["getTab"]>(async () => ({
         id: "tab-1",
         url: "https://editor.csdn.net/md/",
         title: "CSDN",
       })),
+      insertText: vi.fn<BrowserDriver["insertText"]>(async (_tabId, text) => {
+        pendingTag = text;
+      }),
+      pressKey: vi.fn<BrowserDriver["pressKey"]>(async (_tabId, key) => {
+        if (key === "Enter" && pendingTag) {
+          csdnTagChips.push(pendingTag);
+          pendingTag = "";
+        }
+      }),
       evaluate: mockEvaluate(async (_tabId, expr) => {
         if (expr.includes(".login-box")) return false;
+        if (expr.includes("mark_selection_title_el_tag")) return [...csdnTagChips];
         if (expr.includes("?.value ??")) {
           return expr.includes("textarea") ? "Concise digest" : "Knovum Knowledge Post";
         }

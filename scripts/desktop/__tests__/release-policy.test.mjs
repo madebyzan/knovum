@@ -10,6 +10,7 @@ import {
   platformSigningConfiguration,
   publicKey,
   readVersion,
+  registryPublicKey,
   stableVersion,
   updaterConfiguration,
   validateReleaseArguments,
@@ -21,9 +22,15 @@ record.write("Ed");
 const key = Buffer.from(`untrusted comment: test public key\n${record.toString("base64")}\n`).toString(
   "base64",
 );
+const rawEd25519Pubkey = Buffer.alloc(32, 7).toString("base64");
+const spkiEd25519Pubkey = Buffer.concat([
+  Buffer.from("302a300506032b6570032100", "hex"),
+  Buffer.alloc(32, 9),
+]).toString("base64");
 const valid = {
   KNOVUM_UPDATER_ENDPOINT: "https://updates.example.test/stable.json",
   KNOVUM_UPDATER_PUBKEY: key,
+  KNOVUM_REGISTRY_PUBLIC_KEY: rawEd25519Pubkey,
   TAURI_SIGNING_PRIVATE_KEY: "test-only-private-key-path",
 };
 
@@ -62,6 +69,20 @@ test("public key validation rejects paths, malformed encodings and non-key mater
   for (const value of ["/tmp/key.pub", "not-base64", "", Buffer.from("a private key").toString("base64")])
     assert.throws(() => publicKey(value));
   assert.equal(publicKey(key), key);
+});
+
+test("registry public key validation requires canonical 32-byte raw or 44-byte SPKI Ed25519 base64", () => {
+  assert.equal(registryPublicKey(rawEd25519Pubkey), rawEd25519Pubkey);
+  assert.equal(registryPublicKey(spkiEd25519Pubkey), spkiEd25519Pubkey);
+  for (const bad of [
+    "",
+    "   ",
+    "not-base64!!!",
+    Buffer.alloc(31, 1).toString("base64"),
+    Buffer.alloc(44, 2).toString("base64"),
+  ]) {
+    assert.throws(() => registryPublicKey(bad));
+  }
 });
 
 test("stable versions exclude prereleases and ambiguous numeric forms", () => {

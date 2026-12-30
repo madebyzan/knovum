@@ -226,7 +226,7 @@ function removeSegment(idx: number) {
     <button
       type="button"
       :disabled="generating"
-      class="ml-10 inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-caption text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary disabled:pointer-events-none disabled:opacity-45"
+      class="ml-10 inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-caption text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary disabled:pointer-events-none disabled:opacity-40"
       @click="addSegment"
     >
       <Plus class="size-3.5" :stroke-width="1.65" />

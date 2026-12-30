@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { inject, useTemplateRef } from "vue";
 
-import type { NodePublishSummary } from "../../../../shared/contracts/generated/spaces/NodePublishSummary";
 import type { WikiLinkBacklink } from "../../../../shared/contracts/generated/spaces/WikiLinkBacklink";
+import type { SpaceNodeExternalIndicator } from "../../../../shared/contracts/space-node-indicators";
 import { SPACE_CAPABILITY_COMPONENTS_KEY } from "../../canvas/host/presentation/space-capability-components";
 import SpaceDocumentBacklinks from "./SpaceDocumentBacklinks.vue";
 
@@ -11,7 +11,7 @@ defineProps<{
   nodeId: string;
   backlinks: readonly WikiLinkBacklink[];
   unresolvedBacklinks: readonly WikiLinkBacklink[];
-  publishSummary: NodePublishSummary | undefined;
+  externalIndicator: SpaceNodeExternalIndicator | undefined;
 }>();
 
 const capabilities = inject(SPACE_CAPABILITY_COMPONENTS_KEY, undefined);
@@ -36,6 +36,6 @@ defineExpose({
     ref="publicationsPanel"
     :space-id="spaceId"
     :node-id="nodeId"
-    :summary="publishSummary"
+    :indicator="externalIndicator"
   />
 </template>

@@ -141,13 +141,19 @@ pub(crate) fn build_single_spec(
     })
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum WindowAttentionState {
+    Hidden,
+    Unfocused,
+    Focused,
+}
+
 pub(crate) fn resolve_delivery_channel(
-    window_visible: bool,
-    window_focused: bool,
+    attention: WindowAttentionState,
     active_space_id: Option<&str>,
     task_space_id: Option<&str>,
 ) -> DeliveryChannel {
-    if !window_visible || !window_focused {
+    if attention != WindowAttentionState::Focused {
         return DeliveryChannel::OsNotification;
     }
     if let Some(space_id) = task_space_id {

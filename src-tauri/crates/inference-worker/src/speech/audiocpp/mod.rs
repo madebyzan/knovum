@@ -11,7 +11,7 @@ pub(super) use output::Output;
 pub(super) use request::Request;
 
 use super::ffi::{self, audio::*};
-use crate::initialization::VerifiedRuntime;
+use crate::verified_runtime::VerifiedRuntime;
 use std::{ffi::CStr, path::Path, ptr};
 
 /// The C ABI this worker is built against (`audiocpp.h` 0.2.0, packed major/minor/patch).

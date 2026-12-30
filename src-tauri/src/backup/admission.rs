@@ -18,7 +18,7 @@ pub(super) async fn reserve<R: Runtime>(
         _preparation: knovum_local_resources::preparation::reserve_maintenance()?,
     };
     crate::spaces::backup::prepare_package_staging(app).await?;
-    let pool = crate::sqlite::connect_feature_database(app, "spaces.db").await?;
+    let pool = crate::spaces::db::pool(app).await?;
     let mut connection = pool.acquire().await.map_err(|error| error.to_string())?;
     crate::spaces::backup::assert_quiescent(&mut connection).await?;
     Ok(admission)

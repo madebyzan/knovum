@@ -18,7 +18,7 @@ import SpaceBrowserLoadingState from "./SpaceBrowserLoadingState.vue";
 import SpaceBrowserNewTab from "./SpaceBrowserNewTab.vue";
 import SpaceBrowserToolbar from "./SpaceBrowserToolbar.vue";
 import { useBrowserShortcuts } from "./use-browser-shortcuts";
-import { useNativeBrowserHost } from "./use-native-browser-host";
+import { useWebviewBrowserHost } from "./use-webview-browser-host";
 
 const props = defineProps<{ active: boolean }>();
 const emit = defineEmits<{ openChat: [] }>();
@@ -79,7 +79,7 @@ const effectiveDeviceZoom = computed(() =>
   deviceScaleRatio.value === null ? null : Math.max(MIN_NATIVE_WEBVIEW_ZOOM, deviceScaleRatio.value),
 );
 
-const { measuredViewport } = useNativeBrowserHost({
+const { measuredViewport } = useWebviewBrowserHost({
   browser,
   stageRef,
   viewportRef,

@@ -1,4 +1,4 @@
-use crate::initialization::VerifiedRuntime;
+use crate::verified_runtime::VerifiedRuntime;
 use std::{ffi::CString, path::PathBuf};
 
 #[allow(
@@ -113,35 +113,5 @@ fn windows_search_scope(path: &std::path::Path) -> Result<(), String> {
         parent.parent()
     }
     .ok_or("runtime_mismatch: library runtime root is missing")?;
-    prepare_search_directory(root)
-}
-
-#[cfg(windows)]
-pub(crate) fn prepare_search_directory(root: &std::path::Path) -> Result<(), String> {
-    use std::os::windows::ffi::OsStrExt;
-    use windows_sys::Win32::System::LibraryLoader::{
-        AddDllDirectory, SetDefaultDllDirectories, LOAD_LIBRARY_SEARCH_SYSTEM32,
-        LOAD_LIBRARY_SEARCH_USER_DIRS,
-    };
-    static SCOPE: std::sync::OnceLock<Result<(), String>> = std::sync::OnceLock::new();
-    SCOPE
-        .get_or_init(|| {
-            if unsafe {
-                SetDefaultDllDirectories(
-                    LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS,
-                )
-            } == 0
-            {
-                return Err(std::io::Error::last_os_error().to_string());
-            }
-            // Each worker owns one immutable runtime. OS directory cookies live until process exit.
-            for directory in [root.to_path_buf(), root.join("bin")] {
-                let wide: Vec<u16> = directory.as_os_str().encode_wide().chain(Some(0)).collect();
-                if unsafe { AddDllDirectory(wide.as_ptr()) }.is_null() {
-                    return Err(std::io::Error::last_os_error().to_string());
-                }
-            }
-            Ok(())
-        })
-        .clone()
+    crate::verified_runtime::prepare_search_directory(root)
 }

@@ -1,8 +1,9 @@
 use super::super::{
-    connectors::{cleanup, definitions},
+    connectors::definitions,
     contracts::{ConnectorDefinition, ExtensionChange, PluginConnectorConfiguration},
     database, mcp, plugins,
 };
+use super::cleanup;
 use crate::ExtensionRuntime;
 use knovum_foundation::app_error::{AppError, AppResult};
 pub async fn configure_plugin_connector(
@@ -49,7 +50,9 @@ async fn configure_plugin_connector_impl(
     let mut definition = previous.clone();
     definition.endpoint = Some(endpoint);
     definition.revision = uuid::Uuid::new_v4().to_string();
-    let mut tx = pool.begin().await.map_err(|error| error.to_string())?;
+    let mut tx = knovum_sqlite::begin_write(&pool)
+        .await
+        .map_err(|error| error.to_string())?;
     definitions::replace_on(&mut tx, &definition, Some(&previous)).await?;
     tx.commit().await.map_err(|error| error.to_string())?;
     mcp::sessions::revoke_connector(&app, &connector_id).await;

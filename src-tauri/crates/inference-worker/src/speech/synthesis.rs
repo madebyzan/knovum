@@ -1,5 +1,5 @@
 use super::{cloning::Cloner, credits::Credits, moss_tts::Moss, stream::Publisher, voxcpm::VoxCpm};
-use crate::{cancellation::Cancellation, initialization::VerifiedRuntime, protocol::Output};
+use crate::{cancellation::Cancellation, protocol::Output, verified_runtime::VerifiedRuntime};
 use knovum_inference_contracts::{
     runtime::{RuntimeAckChunkParams, RuntimeInitializeParams},
     speech_wire::{SpeechSynthesis, SpeechSynthesisEngine, SpeechSynthesizeParams},

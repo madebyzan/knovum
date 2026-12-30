@@ -47,7 +47,9 @@ pub(super) async fn commit(
         &super::super::connectors::definitions::list(&pool).await?,
     )?;
     let previous_skills = super::super::skills::list(&pool).await?;
-    let mut tx = pool.begin().await.map_err(|error| error.to_string())?;
+    let mut tx = knovum_sqlite::begin_write(&pool)
+        .await
+        .map_err(|error| error.to_string())?;
     sqlx::query("INSERT INTO plugins(id,document) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET document=excluded.document")
         .bind(plugin_id).bind(sqlx::types::Json(&installation)).execute(&mut *tx).await.map_err(|error| error.to_string())?;
     sqlx::query("DELETE FROM skills WHERE json_extract(document,'$.pluginId')=$1")
@@ -81,7 +83,7 @@ pub(super) async fn commit(
     Ok(ExtensionChange::committed(
         installation,
         [
-            super::super::connectors::cleanup::collect(app).await,
+            super::super::connector_lifecycle::cleanup::collect(app).await,
             super::super::reclamation::collect(app).await,
         ],
     ))
@@ -93,7 +95,9 @@ pub(super) async fn remove_installed(
 ) -> Result<ExtensionChange<()>, String> {
     let pool = database::pool(app).await?;
     plugins::load(&pool, plugin_id).await?;
-    let mut tx = pool.begin().await.map_err(|error| error.to_string())?;
+    let mut tx = knovum_sqlite::begin_write(&pool)
+        .await
+        .map_err(|error| error.to_string())?;
     sqlx::query("DELETE FROM plugins WHERE id=$1")
         .bind(plugin_id)
         .execute(&mut *tx)
@@ -119,7 +123,7 @@ pub(super) async fn remove_installed(
     Ok(ExtensionChange::committed(
         (),
         [
-            super::super::connectors::cleanup::collect(app).await,
+            super::super::connector_lifecycle::cleanup::collect(app).await,
             super::super::reclamation::collect(app).await,
         ],
     ))

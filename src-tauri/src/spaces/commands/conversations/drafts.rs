@@ -1,9 +1,7 @@
-use crate::{
-    foundation::app_error::AppError,
-    spaces::conversations::{
-        contracts::{ConversationDraft, SaveConversationDraftRequest},
-        repository,
-    },
+use crate::foundation::app_error::AppError;
+use crate::spaces::conversations::{
+    contracts::{ConversationDraft, SaveConversationDraftRequest},
+    repository,
 };
 
 #[tauri::command]

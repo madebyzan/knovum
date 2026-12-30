@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { effectScope } from "vue";
 
 import type { DesktopLogFn } from "../../desktop/testing";
 import type * as ipc from "../voice-ipc";
@@ -22,9 +23,14 @@ import { deferred } from "../../../shared/__tests__/support/deferred";
 import { useSpeechPreview } from "../use-speech-preview";
 
 class PreviewAudioContext {
+  static instances: PreviewAudioContext[] = [];
   state: AudioContextState = "suspended";
   currentTime = 0;
   readonly destination = {} as AudioDestinationNode;
+
+  constructor() {
+    PreviewAudioContext.instances.push(this);
+  }
 
   createAnalyser() {
     return {
@@ -45,6 +51,7 @@ class PreviewAudioContext {
 }
 
 beforeEach(() => {
+  PreviewAudioContext.instances = [];
   mocks.cancelSpeechGeneration.mockReset();
   mocks.cancelSpeechGeneration.mockResolvedValue(true);
   mocks.discardSpeechPreview.mockReset();
@@ -163,5 +170,43 @@ describe("speech preview playback controls", () => {
     expect(mocks.logError.mock.calls[0]?.[0]).toContain("Speech preview cleanup failed:");
     expect(mocks.logError.mock.calls[0]?.[0]).toContain("Stale cleanup failure");
     expect(preview.error.value).toBe("Current preview failure");
+  });
+
+  it("cancels active generation, closes AudioContext, and discards preview output on scope dispose", async () => {
+    const pending = deferred<{
+      path: string;
+      sha256: string;
+      sampleRate: number;
+      sampleCount: number;
+    }>();
+    mocks.previewVoice
+      .mockResolvedValueOnce({
+        path: "/tmp/first.wav",
+        sha256: "sha256:first",
+        sampleRate: 24_000,
+        sampleCount: 1,
+      })
+      .mockReturnValueOnce(pending.promise);
+
+    const scope = effectScope();
+    const preview = scope.run(() => useSpeechPreview())!;
+
+    await preview.previewSelection("first", "voice-1", {});
+    expect(preview.preview.value?.path).toBe("/tmp/first.wav");
+
+    const activeTask = preview.previewSelection("second", "voice-1", {});
+    await vi.waitFor(() => expect(mocks.previewVoice).toHaveBeenCalledTimes(2));
+    const activeJobId = preview.jobId.value;
+    const activeContext = PreviewAudioContext.instances.at(-1)!;
+    expect(activeContext.state).toBe("running");
+
+    scope.stop();
+
+    expect(activeContext.state).toBe("closed");
+    expect(mocks.cancelSpeechGeneration).toHaveBeenCalledWith(activeJobId);
+    expect(mocks.discardSpeechPreview).toHaveBeenCalledWith("/tmp/first.wav");
+
+    pending.reject(new Error("cancelled", { cause: { code: "cancelled" } }));
+    await activeTask;
   });
 });

@@ -1,15 +1,15 @@
 use super::super::{
     connector_requirements,
-    connectors::{cleanup, definitions},
+    connectors::definitions,
     contracts::{ConnectorDefinition, ExtensionChange},
-    database, mcp, plugin_lifecycle,
+    database, mcp,
 };
+use super::cleanup;
 use crate::ExtensionRuntime;
 use knovum_foundation::app_error::{AppError, AppResult};
 pub async fn list_connector_definitions(
     app: ExtensionRuntime,
 ) -> AppResult<Vec<ConnectorDefinition>> {
-    plugin_lifecycle::reconcile_bundled_plugins(&app).await?;
     definitions::list(&database::pool(&app).await?)
         .await
         .map_err(AppError::from)
@@ -46,7 +46,9 @@ pub async fn update_connector_definition(
     definition.plugin_id = None;
     definition.component_name = None;
     definition.revision = uuid::Uuid::new_v4().to_string();
-    let mut tx = pool.begin().await.map_err(|error| error.to_string())?;
+    let mut tx = knovum_sqlite::begin_write(&pool)
+        .await
+        .map_err(|error| error.to_string())?;
     definitions::replace_on(&mut tx, &definition, Some(&old)).await?;
     tx.commit().await.map_err(|error| error.to_string())?;
     mcp::sessions::revoke_connector(&app, &definition.id).await;
@@ -74,7 +76,9 @@ pub async fn delete_connector_definition(
             "connector-definition-changed-refresh-before-saving",
         ));
     }
-    let mut tx = pool.begin().await.map_err(|error| error.to_string())?;
+    let mut tx = knovum_sqlite::begin_write(&pool)
+        .await
+        .map_err(|error| error.to_string())?;
     definitions::delete_on(&mut tx, &connector_id).await?;
     tx.commit().await.map_err(|error| error.to_string())?;
     mcp::sessions::revoke_connector(&app, &connector_id).await;

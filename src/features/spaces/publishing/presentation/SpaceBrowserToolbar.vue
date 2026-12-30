@@ -43,7 +43,7 @@ const { t } = useI18n();
 const addressInput = useTemplateRef<HTMLInputElement>("addressInput");
 const addressFocused = shallowRef(false);
 const draftUrl = ref("");
-let skipBlurRestore = false;
+let restoreUrlOnBlur = true;
 
 watch(
   () => props.url,
@@ -70,8 +70,8 @@ function handleFocus() {
 
 function handleBlur() {
   addressFocused.value = false;
-  if (skipBlurRestore) {
-    skipBlurRestore = false;
+  if (!restoreUrlOnBlur) {
+    restoreUrlOnBlur = true;
     return;
   }
   draftUrl.value = formatCompactBrowserUrl(props.url);
@@ -89,7 +89,7 @@ function submitAddress() {
     return;
   }
   const normalized = normalizeBrowserInput(raw);
-  skipBlurRestore = true;
+  restoreUrlOnBlur = false;
   addressFocused.value = false;
   draftUrl.value = formatCompactBrowserUrl(normalized || props.url);
   emit("submitUrl", raw);

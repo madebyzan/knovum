@@ -5,8 +5,6 @@ import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
-import CloudAccountDock from "../../../../foundation/cloud-account/CloudAccountDock.vue";
-import CloudSidebarSpotlight from "../../../../foundation/cloud-account/CloudSidebarSpotlight.vue";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { isApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
@@ -15,6 +13,8 @@ import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
 import SpaceSidebarOutline from "../../outline/presentation/SpaceSidebarOutline.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { useSpaceContextMenu } from "../use-space-context-menu";
+import CloudAccountDock from "./CloudAccountDock.vue";
+import CloudSidebarSpotlight from "./CloudSidebarSpotlight.vue";
 
 const store = useSpaceStore();
 const sidebar = inject(workspaceSidebarKey, undefined);

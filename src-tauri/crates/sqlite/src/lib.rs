@@ -46,6 +46,14 @@ pub async fn connect_feature_database(
         .map_err(|error| error.to_string())
 }
 
+/// Starts an immediate write transaction (`BEGIN IMMEDIATE`) so SQLite acquires the write lock
+/// up front and honors `busy_timeout` instead of failing with `SQLITE_BUSY` on read-to-write upgrades.
+pub async fn begin_write(
+    pool: &SqlitePool,
+) -> Result<sqlx::Transaction<'_, sqlx::Sqlite>, sqlx::Error> {
+    pool.begin_with("BEGIN IMMEDIATE").await
+}
+
 /// Refresh the planner's statistics for the indexes a feature actually queries.
 pub async fn optimize(pool: &SqlitePool) {
     let mut conn = match pool.acquire().await {

@@ -1,7 +1,17 @@
 use crate::foundation::app_error::AppError;
 use tauri::{AppHandle, Runtime};
 
-use crate::spaces::knowledge::retrieval;
+use crate::spaces::knowledge::retrieval::{self, index_state::KnowledgeIndexState};
+
+/// What a search can reach in this Space today, and what indexing it would still have to do.
+#[tauri::command]
+pub async fn get_knowledge_index_state<R: Runtime>(
+    app: AppHandle<R>,
+    space_id: String,
+) -> Result<KnowledgeIndexState, AppError> {
+    let runtime = crate::spaces::knowledge::runtime(&app);
+    Ok(retrieval::index_state::read(&runtime, &space_id).await?)
+}
 
 #[tauri::command]
 pub async fn search_knowledge_hybrid<R: Runtime>(

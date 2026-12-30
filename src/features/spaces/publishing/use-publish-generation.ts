@@ -1,3 +1,4 @@
+import pLimit from "p-limit";
 import { onBeforeUnmount, ref, type Ref } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
@@ -10,7 +11,7 @@ import { effectivePlatformLimits } from "./destinations/destination-spec";
 import { buildPlatformPromptGuide } from "./destinations/prompt-guide";
 import { applyGeneratedTextToDraft, applyStreamingPreviewToDraft } from "./draft-generation-apply";
 import type { PlatformDraftState } from "./draft-state";
-import { cancelPublishAiJob, generateSocialPostStream } from "./publish-ipc";
+import { generateSocialPostStream } from "./publish-ipc";
 import {
   buildAiSourceFragments,
   pickPrimaryVisualAssetPath,
@@ -105,7 +106,6 @@ export function usePublishGeneration(options: {
     activeJobs.delete(platformId);
     running.controller.abort();
     running.cleanupOnCancel();
-    void cancelPublishAiJob(running.jobId).catch(() => undefined);
   }
 
   onBeforeUnmount(() => {
@@ -191,7 +191,8 @@ export function usePublishGeneration(options: {
   }
 
   async function generateForPlatforms(platformIds: readonly SocialPlatformId[]) {
-    await Promise.all(platformIds.map((platformId) => generateForPlatform(platformId)));
+    const limit = pLimit(3);
+    await Promise.all(platformIds.map((platformId) => limit(() => generateForPlatform(platformId))));
   }
 
   return {

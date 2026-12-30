@@ -93,7 +93,6 @@ jobs:
           TARGET: ${{ matrix.target }}
           BUNDLES: ${{ matrix.bundles }}
           KNOVUM_UPDATER_ENDPOINT: ${{ vars.KNOVUM_UPDATER_ENDPOINT || format('https://github.com/{0}/releases/latest/download/latest.json', github.repository) }}
-          KNOVUM_ANALYTICS_ENDPOINT: ${{ vars.KNOVUM_ANALYTICS_ENDPOINT }}
           KNOVUM_UPDATER_PUBKEY: ${{ vars.KNOVUM_UPDATER_PUBKEY }}
           KNOVUM_REGISTRY_PUBLIC_KEY: ${{ vars.KNOVUM_REGISTRY_PUBLIC_KEY }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -118,7 +117,6 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
           BUNDLES: ${{ matrix.bundles }}
-          KNOVUM_ANALYTICS_ENDPOINT: ${{ vars.KNOVUM_ANALYTICS_ENDPOINT }}
           KNOVUM_REGISTRY_PUBLIC_KEY: ${{ vars.KNOVUM_REGISTRY_PUBLIC_KEY }}
         run: pnpm package --target "$TARGET" --bundles "$BUNDLES"
       - name: Upload QA artifacts

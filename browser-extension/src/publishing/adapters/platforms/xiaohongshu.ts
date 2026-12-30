@@ -1,18 +1,18 @@
-import { sleep } from "../../drivers/driver-contract";
 import {
   type AdapterJob,
   type AdapterRunContext,
   type FieldDiagnostic,
-  fieldMismatch,
   fieldMissing,
   fieldOk,
   type PlatformAdapter,
   resolveCoverImageAsset,
-} from "../../engine/adapter-contract";
-import { byText, qAny } from "../../engine/dom-expr";
-import { fillControlledField, fillProseText, sliceCodePoints } from "../../engine/editor-strategies";
-import { toBeijingTime } from "../../engine/schedule-time";
-import { pickTopicsAutocomplete } from "../../engine/topic-helpers";
+} from "../../composer/adapter-contract";
+import { byText, qAny } from "../../composer/dom-expr";
+import { fillControlledField, fillProseText, sliceCodePoints } from "../../composer/editor-strategies";
+import { selectPublishMedia } from "../../composer/publish-primitives";
+import { fillDatetimeScheduleInput, toBeijingTime } from "../../composer/schedule-time";
+import { pickTopicsAutocomplete } from "../../composer/topic-autocomplete";
+import { sleep } from "../../drivers/driver-contract";
 
 const TITLE = qAny([
   'input[placeholder="填写标题会有更多赞哦"]',
@@ -37,18 +37,7 @@ async function applySchedule(ctx: AdapterRunContext, epochMs: number): Promise<F
   if (!(await ctx.driver.waitFor(ctx.tabId, `!!(${input})`, { timeoutMs: 5_000 }))) {
     return fieldMissing("schedule", "Schedule datetime input did not appear");
   }
-  await ctx.driver.evaluate(
-    ctx.tabId,
-    `(() => { const i = ${input}; i.focus(); i.select(); return true; })()`,
-  );
-  await ctx.driver.insertText(ctx.tabId, s.text);
-  await sleep(350);
-  await ctx.driver.pressKey(ctx.tabId, "Enter");
-  await sleep(450);
-  await ctx.driver.evaluate(ctx.tabId, `(${input}).blur()`);
-  await sleep(400);
-  const got = await ctx.driver.evaluate<string>(ctx.tabId, `(${input}).value || ''`);
-  return got === s.text ? fieldOk("schedule", got) : fieldMismatch("schedule", s.text, got || "unset");
+  return fillDatetimeScheduleInput(ctx, { inputExpr: input, targetText: s.text });
 }
 
 export const xiaohongshuAdapter: PlatformAdapter = {
@@ -66,11 +55,7 @@ export const xiaohongshuAdapter: PlatformAdapter = {
   async uploadInitialMedia(ctx) {
     const formOpen = await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${TITLE})`);
     if (formOpen) return [];
-    const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/") && Boolean(a.localPath));
-    const images = ctx.job.assets
-      .filter((a) => a.mimeType.startsWith("image/") && Boolean(a.localPath))
-      .slice(0, 18);
-    const chosen = video ? [video] : images;
+    const { video, media: chosen } = selectPublishMedia(ctx.job.assets, { maxImages: 18 });
     if (chosen.length === 0) {
       return [fieldMissing("media", "Xiaohongshu requires at least 1 image or video before form appears")];
     }
@@ -132,6 +117,7 @@ export const xiaohongshuAdapter: PlatformAdapter = {
     return !t.includes('上传中') && !t.includes('取消上传') && !!document.querySelector('.cover .default');
   })()`
       : null,
+  needsFocusForAfterUpload: true,
   async afterUpload(ctx) {
     if (!isVideoJob(ctx.job)) return [];
     const cover = resolveCoverImageAsset(ctx.job);

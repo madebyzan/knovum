@@ -2,8 +2,12 @@ from __future__ import annotations
 
 import asyncio
 import io
+import json
+import socket
+import time
 from contextlib import AsyncExitStack
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -11,6 +15,8 @@ from agent_runtime.test_execution import request_value
 
 import knovum_agent_runtime.execution as execution_module
 from knovum_agent_runtime.contracts.generated.control import (
+    AgentControl,
+    AgentControlOperation,
     AgentExecute,
     AgentExecutionIdentity,
     AgentExecutionObservation,
@@ -151,5 +157,154 @@ def test_server_dispatch_clears_execution_on_error(tmp_path: Path, monkeypatch: 
                     "agentRuntime.control",
                     {"identity": payload["identity"], "operation": "cancel"},
                 )
+
+    asyncio.run(run())
+
+
+def test_duplex_control_cancel_settles_execute_immediately_with_structured_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        started = asyncio.Event()
+        child_cancelled = asyncio.Event()
+
+        class BlockingGraph:
+            async def aget_state(self, _config: Any) -> Any:
+                return SimpleNamespace(config={"configurable": {}}, values={}, tasks=[])
+
+            async def astream(self, *_args: Any, **_kwargs: Any) -> Any:
+                started.set()
+                try:
+                    await asyncio.Future()
+                except asyncio.CancelledError:
+                    child_cancelled.set()
+                    raise
+                yield ()  # pragma: no cover
+
+        monkeypatch.setattr(execution_module, "create_agent_graph", lambda *_a, **_kw: BlockingGraph())
+
+        host_socket, worker_socket = socket.socketpair()
+        with (
+            host_socket,
+            worker_socket,
+            host_socket.makefile("rwb", buffering=0) as host_io,
+            worker_socket.makefile("rwb", buffering=0) as worker_io,
+        ):
+            host = Peer(host_io, host_io)
+            worker = Peer(worker_io, worker_io)
+
+            async def host_handler(method: str, _params: Any) -> Any:
+                if method == "agentRuntime.requireRecovery":
+                    return None
+                raise AssertionError(f"unexpected host call: {method}")
+
+            async with AsyncExitStack() as lifetime:
+                server = Server(worker, lifetime)
+                host_task = asyncio.create_task(host.run(host_handler))
+                worker_task = asyncio.create_task(worker.run(server.dispatch))
+                try:
+                    await asyncio.wait_for(host.request("agentRuntime.initialize", _init_request(tmp_path)), 2)
+                    execute_request = AgentExecute.model_validate_json(json.dumps(request_value(tmp_path)))
+                    exec_task = asyncio.create_task(host.request("agentRuntime.execute", execute_request))
+                    await asyncio.wait_for(started.wait(), 2)
+
+                    cancel_started = time.monotonic()
+                    await host.notify(
+                        "agentRuntime.control",
+                        AgentControl(identity=execute_request.identity, operation=AgentControlOperation.cancel),
+                    )
+                    with pytest.raises(HostRejectedError, match="agent-runtime-cancelled") as exc_info:
+                        await asyncio.wait_for(exec_task, 2)
+                    elapsed = time.monotonic() - cancel_started
+
+                    assert exc_info.value.code == -32000
+                    assert elapsed < 0.5
+                    assert child_cancelled.is_set()
+                    assert server.execution is None
+                finally:
+                    host.close()
+                    worker.close()
+                    host_socket.shutdown(socket.SHUT_RDWR)
+                    await asyncio.gather(host_task, worker_task, return_exceptions=True)
+
+    asyncio.run(run())
+
+
+def test_peer_teardown_cancels_child_execution_task_and_reraises_cancelled_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        started = asyncio.Event()
+        child_cancelled = asyncio.Event()
+
+        class BlockingGraph:
+            async def aget_state(self, _config: Any) -> Any:
+                return SimpleNamespace(config={"configurable": {}}, values={}, tasks=[])
+
+            async def astream(self, *_args: Any, **_kwargs: Any) -> Any:
+                started.set()
+                try:
+                    await asyncio.Future()
+                except asyncio.CancelledError:
+                    child_cancelled.set()
+                    raise
+                yield ()  # pragma: no cover
+
+        monkeypatch.setattr(execution_module, "create_agent_graph", lambda *_a, **_kw: BlockingGraph())
+
+        class StubPeer:
+            async def request(self, _method: str, _params: Any) -> Any:
+                return None
+
+            async def notify(self, _method: str, _params: Any) -> None:
+                return None
+
+        async with AsyncExitStack() as lifetime:
+            server = Server(Peer(io.BytesIO(), io.BytesIO()), lifetime)
+            await server.initialize(_init_request(tmp_path))
+            assert server.saver is not None
+            execute_request = AgentExecute.model_validate_json(json.dumps(request_value(tmp_path)))
+            execution = execution_module.Execution(execute_request, server.saver, StubPeer())  # type: ignore[arg-type]
+
+            outer_task = asyncio.create_task(execution.run())
+            await asyncio.wait_for(started.wait(), 2)
+            outer_task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await outer_task
+            assert child_cancelled.is_set()
+            assert not execution.is_running
+
+    asyncio.run(run())
+
+
+def test_server_tracks_and_cancels_warm_import_task_on_teardown(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import knovum_agent_runtime.server as server_module
+
+    async def run() -> None:
+        warm_started = asyncio.Event()
+        warm_cancelled = asyncio.Event()
+
+        async def blocking_to_thread(*_args: Any, **_kwargs: Any) -> Any:
+            warm_started.set()
+            try:
+                await asyncio.Future()
+            except asyncio.CancelledError:
+                warm_cancelled.set()
+                raise
+
+        monkeypatch.setattr(server_module.asyncio, "to_thread", blocking_to_thread)
+
+        async with AsyncExitStack() as lifetime:
+            server = Server(Peer(io.BytesIO(), io.BytesIO()), lifetime)
+            await server.initialize(_init_request(tmp_path))
+            await asyncio.wait_for(warm_started.wait(), 2)
+            assert server._warm_task is not None
+            tracked_task = server._warm_task
+
+        assert warm_cancelled.is_set()
+        assert tracked_task.cancelled()
+        assert server._warm_task is None
 
     asyncio.run(run())

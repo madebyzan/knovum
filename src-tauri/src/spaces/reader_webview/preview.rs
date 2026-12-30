@@ -12,14 +12,27 @@ use crate::foundation::reader_webview::{READER_PREVIEW_SCHEME, SOURCE_READER_WEB
 
 pub(super) const MAX_PREVIEW_ASSET_BYTES: usize = 16 * 1024 * 1024;
 
+const PREVIEW_HTML_CSP: &str = "default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; frame-ancestors 'none';";
+const PREVIEW_SVG_CSP: &str = "default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:;";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum AssetPreviewKind {
     Html,
     Svg,
 }
 
+impl AssetPreviewKind {
+    const fn content_security_policy(self) -> &'static str {
+        match self {
+            Self::Html => PREVIEW_HTML_CSP,
+            Self::Svg => PREVIEW_SVG_CSP,
+        }
+    }
+}
+
 struct ActivePreview {
     token: String,
+    kind: AssetPreviewKind,
     bytes: Vec<u8>,
 }
 
@@ -29,21 +42,24 @@ fn preview_slot() -> &'static Mutex<Option<ActivePreview>> {
     &ACTIVE_PREVIEW
 }
 
-pub(super) fn store_active_preview(bytes: Vec<u8>) -> String {
+pub(super) fn store_active_preview(kind: AssetPreviewKind, bytes: Vec<u8>) -> String {
     let token = Uuid::new_v4().to_string();
-    if let Ok(mut guard) = preview_slot().lock() {
-        *guard = Some(ActivePreview {
-            token: token.clone(),
-            bytes,
-        });
-    }
+    let mut guard = preview_slot()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    *guard = Some(ActivePreview {
+        token: token.clone(),
+        kind,
+        bytes,
+    });
     token
 }
 
 pub(super) fn clear_active_preview() {
-    if let Ok(mut guard) = preview_slot().lock() {
-        *guard = None;
-    }
+    let mut guard = preview_slot()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    *guard = None;
 }
 
 pub(super) fn preview_document_url(token: &str) -> Result<Url, AppError> {
@@ -71,23 +87,34 @@ pub fn handle_preview_protocol<R: Runtime>(
     ctx: UriSchemeContext<'_, R>,
     request: Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
-    if ctx.webview_label() != SOURCE_READER_WEBVIEW_LABEL {
+    build_preview_response(ctx.webview_label(), request.uri().path())
+}
+
+pub(super) fn build_preview_response(webview_label: &str, request_path: &str) -> Response<Vec<u8>> {
+    if webview_label != SOURCE_READER_WEBVIEW_LABEL {
         return empty_response(StatusCode::FORBIDDEN);
     }
-    let requested = request.uri().path().trim_start_matches('/');
-    let body = preview_slot().lock().ok().and_then(|guard| {
+    let requested = request_path.trim_start_matches('/');
+    let active = {
+        let guard = preview_slot()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         guard
             .as_ref()
-            .filter(|active| active.token == requested)
-            .map(|active| active.bytes.clone())
-    });
-    let Some(bytes) = body else {
+            .filter(|entry| entry.token == requested)
+            .map(|entry| (entry.kind, entry.bytes.clone()))
+    };
+    let Some((kind, bytes)) = active else {
         return empty_response(StatusCode::NOT_FOUND);
     };
     Response::builder()
         .status(StatusCode::OK)
         .header(header::CONTENT_TYPE, "text/html; charset=utf-8")
         .header(header::CACHE_CONTROL, "no-store")
+        .header(
+            header::CONTENT_SECURITY_POLICY,
+            kind.content_security_policy(),
+        )
         .body(bytes)
         .unwrap_or_else(|_| empty_response(StatusCode::INTERNAL_SERVER_ERROR))
 }

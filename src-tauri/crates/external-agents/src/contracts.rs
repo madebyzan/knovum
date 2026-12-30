@@ -66,9 +66,9 @@ impl ExternalAgentKind {
         Ok(Self(trimmed.to_owned()))
     }
 
-    pub fn from_static(id: &'static str) -> Self {
-        debug_assert!(is_valid_agent_id(id));
-        Self(id.to_owned())
+    pub fn from_static(agent_id: &'static str) -> Self {
+        debug_assert!(is_valid_agent_id(agent_id));
+        Self(agent_id.to_owned())
     }
 
     pub fn as_str(&self) -> &str {
@@ -76,14 +76,14 @@ impl ExternalAgentKind {
     }
 }
 
-pub fn is_valid_agent_id(id: &str) -> bool {
-    !id.is_empty()
-        && id.len() <= 64
-        && id
+pub fn is_valid_agent_id(agent_id: &str) -> bool {
+    !agent_id.is_empty()
+        && agent_id.len() <= 64
+        && agent_id
             .bytes()
             .next()
             .is_some_and(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
-        && id
+        && agent_id
             .bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'-' | b'_'))
 }
@@ -189,6 +189,56 @@ pub struct RemoteAgentSpec {
 
 const fn default_sort_order() -> i32 {
     100
+}
+
+/// Ensures npm adapter specs have a valid package name and are strictly pinned to an exact semver
+/// version (never `@latest`, unpinned, or option-flag-like names such as `--eval@1.0.0`).
+pub(super) fn is_pinned_adapter_spec(package: &str) -> bool {
+    let Some((name, version)) = package.rsplit_once('@') else {
+        return false;
+    };
+    if !is_valid_npm_package_name(name) || version.is_empty() || version == "latest" {
+        return false;
+    }
+    let (core, prerelease) = match version.split_once('-') {
+        Some((c, pre)) => (c, Some(pre)),
+        None => (version, None),
+    };
+    let core_ok = core.split('.').count() == 3
+        && core
+            .split('.')
+            .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()));
+    let pre_ok = prerelease.is_none_or(|pre| {
+        !pre.is_empty()
+            && pre
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-'))
+    });
+    core_ok && pre_ok
+}
+
+fn is_valid_npm_package_name(name: &str) -> bool {
+    if name.is_empty() || name.len() > 214 {
+        return false;
+    }
+    let valid_segment = |segment: &str| {
+        !segment.is_empty()
+            && segment
+                .bytes()
+                .next()
+                .is_some_and(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+            && segment.bytes().all(|b| {
+                b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'.' | b'-' | b'_')
+            })
+    };
+    if let Some(rest) = name.strip_prefix('@') {
+        let Some((scope, pkg)) = rest.split_once('/') else {
+            return false;
+        };
+        !pkg.contains('/') && valid_segment(scope) && valid_segment(pkg)
+    } else {
+        !name.contains('/') && valid_segment(name)
+    }
 }
 
 /// Optional media artifact deliverables an external Desktop Agent can produce via its own tools/MCP.

@@ -45,6 +45,10 @@ const extensions = defineComponent({
     ]),
 });
 
+const localGateway = defineComponent({
+  render: () => h("section", { "data-testid": "local-gateway-pane" }),
+});
+
 beforeEach(() => {
   ready.value = false;
   loadError.value = undefined;
@@ -65,6 +69,7 @@ it.each(["loading", "ready", "failed"])(
           component: SettingsView,
           props: {
             extensionsComponent: extensions,
+            localGatewayComponent: localGateway,
             voiceLibraryComponent: extensions,
             returnToWorkspace,
           },
@@ -94,7 +99,6 @@ it.each(["loading", "ready", "failed"])(
           AiRoutingSettings: true,
           PythonRuntimeSettings: { template: '<section data-testid="python-runtimes" />' },
           LocalModelsSettings: { template: '<section data-testid="local-models-pane" />' },
-          LocalGatewaySettingsPane: { template: '<section data-testid="local-gateway-pane" />' },
           UsageSettingsPane: { template: '<section data-testid="usage-pane" />' },
         },
       },
@@ -166,6 +170,7 @@ it("provides active overlay scope visibility to child panes", async () => {
         component: SettingsView,
         props: {
           extensionsComponent: Consumer,
+          localGatewayComponent: Consumer,
           voiceLibraryComponent: Consumer,
           returnToWorkspace: async () => {},
         },

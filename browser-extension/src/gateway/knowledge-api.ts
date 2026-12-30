@@ -1,12 +1,12 @@
 import { authHeaders, extractHost, gatewayBase, readGatewayError, type StoredGatewayConfig } from "./client";
 
-export interface GatewaySpaceItem {
+export interface GatewaySpace {
   readonly id: string;
   readonly title: string;
   readonly kind?: string;
 }
 
-export interface GatewaySectionItem {
+export interface GatewaySection {
   readonly sectionId: string;
   readonly title: string;
   readonly order: number;
@@ -51,7 +51,7 @@ export type CapturePayloadInput =
       readonly fileName?: string | undefined;
     });
 
-export interface CaptureResult {
+export interface CaptureOutcome {
   readonly ok: boolean;
   readonly alreadyExists?: boolean;
   readonly nodeId?: string;
@@ -123,14 +123,14 @@ export function buildCaptureRequestBody(input: CapturePayloadInput): Record<stri
   };
 }
 
-export async function listGatewaySpaces(config: StoredGatewayConfig): Promise<GatewaySpaceItem[]> {
+export async function listGatewaySpaces(config: StoredGatewayConfig): Promise<GatewaySpace[]> {
   try {
     const res = await fetch(`${gatewayBase(config.gatewayPort)}/spaces`, {
       headers: authHeaders(config.token),
       signal: AbortSignal.timeout(5_000),
     });
     if (!res.ok) return [];
-    const data = (await res.json()) as { spaces?: GatewaySpaceItem[] };
+    const data = (await res.json()) as { spaces?: GatewaySpace[] };
     return Array.isArray(data.spaces) ? data.spaces : [];
   } catch {
     return [];
@@ -140,21 +140,21 @@ export async function listGatewaySpaces(config: StoredGatewayConfig): Promise<Ga
 export async function getSpaceStructure(
   config: StoredGatewayConfig,
   spaceId: string,
-): Promise<GatewaySectionItem[]> {
+): Promise<GatewaySection[]> {
   try {
     const res = await fetch(
       `${gatewayBase(config.gatewayPort)}/spaces/${encodeURIComponent(spaceId)}/structure`,
       { headers: authHeaders(config.token), signal: AbortSignal.timeout(5_000) },
     );
     if (!res.ok) return [];
-    const data = (await res.json()) as { sections?: GatewaySectionItem[] };
+    const data = (await res.json()) as { sections?: GatewaySection[] };
     return Array.isArray(data.sections) ? data.sections.toSorted((a, b) => a.order - b.order) : [];
   } catch {
     return [];
   }
 }
 
-async function parseCaptureResponse(res: Response): Promise<CaptureResult> {
+async function parseCaptureResponse(res: Response): Promise<CaptureOutcome> {
   if (!res.ok) {
     return { ok: false, error: await readGatewayError(res, `Save failed (${res.status})`) };
   }
@@ -176,7 +176,7 @@ async function parseCaptureResponse(res: Response): Promise<CaptureResult> {
 export async function captureToGateway(
   config: StoredGatewayConfig,
   input: CapturePayloadInput,
-): Promise<CaptureResult> {
+): Promise<CaptureOutcome> {
   try {
     const res = await fetch(`${gatewayBase(config.gatewayPort)}/captures`, {
       method: "POST",
@@ -194,7 +194,7 @@ export async function captureBinaryImageToGateway(
   config: StoredGatewayConfig,
   blob: Blob,
   meta: { spaceId?: string | undefined; title?: string | undefined; fileName?: string | undefined },
-): Promise<CaptureResult> {
+): Promise<CaptureOutcome> {
   try {
     const params = new URLSearchParams(omitEmpty(meta) as Record<string, string>);
     const qs = params.toString();

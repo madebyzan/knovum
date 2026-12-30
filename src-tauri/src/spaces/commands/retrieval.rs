@@ -2,24 +2,12 @@ use serde::Serialize;
 use tauri::{ipc::Channel, AppHandle, Runtime};
 
 use crate::foundation::app_error::AppError;
-use crate::spaces::knowledge::retrieval::{
-    self, index_state::KnowledgeIndexState, rebuild::KnowledgeIndexingProgress,
-};
+use crate::spaces::knowledge::retrieval::{self, rebuild::KnowledgeIndexingProgress};
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct KnowledgeRetrievalIndexOutput {
     indexed: usize,
-}
-
-/// What a search can reach in this Space today, and what indexing it would still have to do.
-#[tauri::command]
-pub async fn get_knowledge_index_state<R: Runtime>(
-    app: AppHandle<R>,
-    space_id: String,
-) -> Result<KnowledgeIndexState, AppError> {
-    let runtime = crate::spaces::knowledge::runtime(&app);
-    Ok(retrieval::index_state::read(&runtime, &space_id).await?)
 }
 
 /// Indexing a Space is long Rust work and a Space has one pass at a time, so the Space names it:

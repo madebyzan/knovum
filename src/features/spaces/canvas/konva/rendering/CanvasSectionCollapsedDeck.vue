@@ -7,7 +7,7 @@ import type { ProjectedSection } from "../../core/document/structure-scene";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
 import CanvasSectionCollapseToggle from "./CanvasSectionCollapseToggle.vue";
 import CanvasSectionContentCount from "./CanvasSectionContentCount.vue";
-import CanvasSectionFolioPreview, { type CollapsedDeckPreviewCard } from "./CanvasSectionFolioPreview.vue";
+import CanvasSectionFolioPreview, { type CollapsedDeckNodePreview } from "./CanvasSectionFolioPreview.vue";
 
 const props = defineProps<{
   section: ProjectedSection;
@@ -32,7 +32,7 @@ const COVER_TOP = 54;
 const countText = computed(() => String(props.section.contentCount));
 const badgeWidth = computed(() => Math.max(22, countText.value.length * 7 + 12));
 
-const previewCards = computed<CollapsedDeckPreviewCard[]>(() => {
+const previewCards = computed<CollapsedDeckNodePreview[]>(() => {
   const nodes = props.section.previewNodes.slice(0, 3);
   if (nodes.length === 0) return [];
   const cx = props.width / 2;

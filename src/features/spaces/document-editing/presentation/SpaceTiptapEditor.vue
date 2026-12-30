@@ -3,10 +3,10 @@ import { EditorContent } from "@tiptap/vue-3";
 import { computed, inject, nextTick, shallowRef, toRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import { SPACE_NODE_INDICATORS_KEY } from "../../../../shared/contracts/space-node-indicators";
 import SpaceMarkdownMindMap from "../../mind-map/presentation/SpaceMarkdownMindMap.vue";
 import { convertSelectionToInlineMath, type MathEditTarget } from "../../rich-text/tiptap-math-rules";
 import SpaceEditorProblem from "../../session/presentation/SpaceEditorProblem.vue";
-import { SPACE_PUBLISH_SUMMARIES_KEY } from "../../session/publish-summaries-key";
 import { useSpaceStore } from "../../session/space-store";
 import type { SpaceEditorTab } from "../../session/workbench-tab";
 import { createSpaceSlashCallbacks } from "../slash-commands";
@@ -41,7 +41,7 @@ const titleField = useTemplateRef<InstanceType<typeof SpaceTiptapTitle>>("titleF
 const header = useTemplateRef<InstanceType<typeof SpaceTiptapHeader>>("header");
 const viewportOverlays = useTemplateRef<InstanceType<typeof SpaceTiptapViewportOverlays>>("viewportOverlays");
 const footerRelations = useTemplateRef<InstanceType<typeof SpaceDocumentFooterRelations>>("footerRelations");
-const publishSummaries = inject(SPACE_PUBLISH_SUMMARIES_KEY, undefined);
+const nodeIndicators = inject(SPACE_NODE_INDICATORS_KEY, undefined);
 const scrolled = shallowRef(false);
 const mathTarget = shallowRef<MathEditTarget | null>(null);
 const slashController = createSlashCommandController();
@@ -107,8 +107,8 @@ const openMindMapWikiLink = (title: string) => {
   const targetId = store.uniqueNodeByTitleNorm.get(title.trim().toLowerCase())?.id;
   if (targetId) openWikiLinkPeek(targetId);
 };
-const nodePublishSummary = computed(() =>
-  publishSummaries?.summaryByNodeId.value.get(doc.editorNode.value.id),
+const nodeExternalIndicator = computed(() =>
+  nodeIndicators?.indicatorByNodeId.value.get(doc.editorNode.value.id),
 );
 const publishCurrentDocument = () => {
   const spaceId = props.tab.spaceId;
@@ -152,7 +152,7 @@ const switchToDocument = async (index?: number) => {
         :word-count="doc.wordCount.value"
         :character-count="doc.characterCount.value"
         :backlink-count="nodeWikiLinks.totalBacklinkCount.value"
-        :publish-summary="nodePublishSummary"
+        :external-indicator="nodeExternalIndicator"
         @open-ai="writing.openPrompt()"
         @ask-in-chat="surface.askInChat()"
         @toggle-toolbar="showToolbar = !showToolbar"
@@ -245,7 +245,7 @@ const switchToDocument = async (index?: number) => {
               :node-id="doc.editorNode.value.id"
               :backlinks="nodeWikiLinks.backlinks.value"
               :unresolved-backlinks="nodeWikiLinks.unresolvedBacklinks.value"
-              :publish-summary="nodePublishSummary"
+              :external-indicator="nodeExternalIndicator"
             />
           </article>
         </div>

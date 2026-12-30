@@ -43,16 +43,23 @@ const statusDraft = ref<PublishDispatchStatus>("published");
 const urlDraft = ref("");
 const editingUrl = shallowRef(false);
 
+const normalizeEditableStatus = (status: PublishDispatchStatus): PublishDispatchStatus =>
+  status === "scheduled" || status === "published" ? status : "ready_to_publish";
+
+const baselineStatus = computed(() => normalizeEditableStatus(props.record.status));
 const isDirty = computed(
   () =>
-    statusDraft.value !== props.record.status || urlDraft.value.trim() !== (props.record.externalUrl ?? ""),
+    statusDraft.value !== baselineStatus.value || urlDraft.value.trim() !== (props.record.externalUrl ?? ""),
 );
 
 watch(
   () => [props.record.id, props.record.status, props.record.externalUrl] as const,
   ([id, status, externalUrl], prev) => {
-    if (id !== prev?.[0] || !isDirty.value) {
-      statusDraft.value = status === "scheduled" || status === "published" ? status : "ready_to_publish";
+    const wasDirty =
+      prev !== undefined &&
+      (statusDraft.value !== normalizeEditableStatus(prev[1]) || urlDraft.value.trim() !== (prev[2] ?? ""));
+    if (id !== prev?.[0] || !wasDirty) {
+      statusDraft.value = normalizeEditableStatus(status);
       urlDraft.value = externalUrl ?? "";
       editingUrl.value = false;
     }

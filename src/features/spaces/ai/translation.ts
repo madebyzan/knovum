@@ -1,7 +1,4 @@
-import { aiExecutionTargetPayload, loadAiExecutionTarget } from "../../../foundation/ai/ai-execution";
-import { createIpcChannel } from "../../../foundation/ipc/channel";
-import { invokeCommand } from "../../../foundation/ipc/invoke-command";
-import type { TaskCompletionOutput } from "../../../shared/contracts/generated/ai/TaskCompletionOutput";
+import { runStreamingAiCommand } from "../../../foundation/ai/ai-runtime";
 import type { TaskStreamEvent } from "../../../shared/contracts/generated/ai/TaskStreamEvent";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 import type { TranslationCommandRequest } from "../../../shared/contracts/generated/ai/TranslationCommandRequest";
@@ -52,17 +49,17 @@ export async function translateTextStream(
 ): Promise<string> {
   signal.throwIfAborted();
   if (!request.text.trim()) return "";
-  const executionTarget = await loadAiExecutionTarget("translation", request.executionTarget);
-  signal.throwIfAborted();
-  const channel = createIpcChannel<TaskStreamEvent>(onEvent);
-  const completion = await invokeCommand<TaskCompletionOutput>("plugin:ai|translate_text_stream", {
-    request: {
-      executionTarget: aiExecutionTargetPayload(executionTarget),
+  return runStreamingAiCommand<TranslationCommandRequest>({
+    command: "plugin:ai|translate_text_stream",
+    purpose: "translation",
+    target: request.executionTarget,
+    jobId,
+    onEvent,
+    signal,
+    buildRequest: (executionTarget) => ({
+      executionTarget,
       text: request.text,
       targetLanguage: request.target,
-    } satisfies TranslationCommandRequest,
-    jobId,
-    onEvent: channel,
+    }),
   });
-  return completion.text;
 }

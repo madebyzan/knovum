@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { PublishRecord } from "../../../../shared/contracts/generated/spaces/PublishRecord";
-import { computePublishKpiSummary, groupPublishRecordsByContent } from "../publish-grouping";
+import { computePublishKpiTotals, groupPublishRecordsByContent } from "../publish-grouping";
 import { formatCompactMetric, formatMetricDelta } from "../publish-metrics-format";
 
 function makeRecord(overrides: Partial<PublishRecord> = {}): PublishRecord {
@@ -118,7 +118,7 @@ describe("publish grouping and KPI summaries", () => {
     expect(groups[1]!.totalEngagement).toBe(298);
     expect(groups[1]!.hasSourceDrift).toBe(true);
 
-    const kpi = computePublishKpiSummary([r1, r2, r3]);
+    const kpi = computePublishKpiTotals([r1, r2, r3]);
     expect(kpi.publishedCount).toBe(2);
     expect(kpi.scheduledCount).toBe(1);
     expect(kpi.totalViews).toBe(4600);

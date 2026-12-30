@@ -1,6 +1,6 @@
 use tauri::ipc::Channel;
 
-use crate::foundation::app_error::AppError;
+use crate::{foundation::app_error::AppError, spaces::voice_library};
 use knovum_media::speech_voice::{
     PreviewVoiceRequest, SpeechAudioOutput, SpeechGenerationProgress, SpeechPreviewAudioChunk,
 };
@@ -12,12 +12,10 @@ pub async fn preview_voice(
     on_progress: Channel<SpeechGenerationProgress>,
     on_audio_chunk: Channel<SpeechPreviewAudioChunk>,
 ) -> Result<SpeechAudioOutput, AppError> {
-    super::host::get(&app)?
-        .preview(app, request, on_progress, on_audio_chunk)
-        .await
+    voice_library::preview::preview(app, request, on_progress, on_audio_chunk).await
 }
 
 #[tauri::command]
 pub async fn discard_preview(app: tauri::AppHandle, path: String) -> Result<(), AppError> {
-    super::host::get(&app)?.discard_preview(app, path).await
+    voice_library::preview::discard_preview(app, path).await
 }

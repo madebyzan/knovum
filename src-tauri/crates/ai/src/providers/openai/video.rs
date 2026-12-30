@@ -316,8 +316,8 @@ fn parse_status(
     }
 }
 
-pub(crate) fn video_status_url(endpoint: &str, id: &str) -> AppResult<reqwest::Url> {
-    validate_video_id(id)?;
+pub(crate) fn video_status_url(endpoint: &str, video_id: &str) -> AppResult<reqwest::Url> {
+    validate_video_id(video_id)?;
     let base = validate_endpoint(openai_endpoint(endpoint))?;
     if base.query().is_some() || base.fragment().is_some() {
         return Err(AppError::invalid(
@@ -325,23 +325,23 @@ pub(crate) fn video_status_url(endpoint: &str, id: &str) -> AppResult<reqwest::U
         ));
     }
     reqwest::Url::parse(&format!(
-        "{}/videos/{id}",
+        "{}/videos/{video_id}",
         base.as_str().trim_end_matches('/')
     ))
     .map_err(|error| AppError::new(AppErrorCode::InvalidResponse, error.to_string()))
 }
 
-pub(crate) fn video_content_url(endpoint: &str, id: &str) -> AppResult<reqwest::Url> {
-    let status = video_status_url(endpoint, id)?;
+pub(crate) fn video_content_url(endpoint: &str, video_id: &str) -> AppResult<reqwest::Url> {
+    let status = video_status_url(endpoint, video_id)?;
     reqwest::Url::parse(&format!("{status}/content"))
         .map_err(|error| AppError::new(AppErrorCode::InvalidResponse, error.to_string()))
 }
 
-fn validate_video_id(id: &str) -> AppResult<()> {
-    if id.is_empty()
-        || id.len() > MAX_VIDEO_ID_BYTES
-        || matches!(id, "." | "..")
-        || !id
+fn validate_video_id(video_id: &str) -> AppResult<()> {
+    if video_id.is_empty()
+        || video_id.len() > MAX_VIDEO_ID_BYTES
+        || matches!(video_id, "." | "..")
+        || !video_id
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
     {

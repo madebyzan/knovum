@@ -66,25 +66,21 @@ export async function executeQuickCaptureSubmission(
   const { tags, cleanedText } = extractInlineTags(input.inputText);
   const spaceId = input.destination.isInbox ? null : input.destination.spaceId;
   const sectionId = input.destination.sectionId;
-  const idempotencyKey = `qc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const idempotencyKey = `qc-${crypto.randomUUID()}`;
 
-  let outcomes: CaptureOutcome[];
-  if (input.attachedFiles.length > 0) {
-    outcomes = await Promise.all(
-      input.attachedFiles.map((file) =>
-        captureQuickFile({
-          filePath: file.filePath,
-          spaceId,
-          sectionId,
-          title: cleanedText || null,
-          tags,
-          idempotencyKey: `${idempotencyKey}-${file.fileName}`,
-        }),
-      ),
-    );
-  } else if (input.attachedImage) {
-    outcomes = [
-      await captureQuickImageBytes({
+  const attachmentTasks: Promise<CaptureOutcome>[] = input.attachedFiles.map((file, index) =>
+    captureQuickFile({
+      filePath: file.filePath,
+      spaceId,
+      sectionId,
+      title: cleanedText || null,
+      tags,
+      idempotencyKey: `${idempotencyKey}-file-${index}`,
+    }),
+  );
+  if (input.attachedImage) {
+    attachmentTasks.push(
+      captureQuickImageBytes({
         base64Data: input.attachedImage.base64Data,
         contentType: input.attachedImage.contentType,
         fileName: input.attachedImage.fileName,
@@ -92,9 +88,14 @@ export async function executeQuickCaptureSubmission(
         sectionId,
         title: cleanedText || null,
         tags,
-        idempotencyKey,
+        idempotencyKey: `${idempotencyKey}-image`,
       }),
-    ];
+    );
+  }
+
+  let outcomes: CaptureOutcome[];
+  if (attachmentTasks.length > 0) {
+    outcomes = await Promise.all(attachmentTasks);
   } else {
     const content = buildCaptureContent(cleanedText || input.inputText.trim(), input.sourceApp ?? undefined);
     outcomes = [

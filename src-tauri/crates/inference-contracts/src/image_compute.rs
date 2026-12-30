@@ -37,23 +37,9 @@ impl ImageModelVariant {
             Self::PpOcrV6Small => "pp-ocrv6-small",
         }
     }
-    pub fn capability(self) -> RuntimeCapability {
-        match self {
-            Self::RealEsrganGeneralX4v3 | Self::RealEsrganX4plus => {
-                RuntimeCapability::ImageUpscaling
-            }
-            Self::Lama => RuntimeCapability::ImageInpainting,
-            Self::MobileSam | Self::Sam2HieraTiny => RuntimeCapability::ImageSelection,
-            Self::DepthAnythingV2SmallUint8 | Self::DepthAnythingV2Small => {
-                RuntimeCapability::ImageDepth
-            }
-            Self::PpOcrV6Small => RuntimeCapability::ImageTextRecognition,
-        }
-    }
 }
 
 use super::image_wire::{ImageSegmentParams, TensorFileReference};
-use super::runtime::RuntimeCapability;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 

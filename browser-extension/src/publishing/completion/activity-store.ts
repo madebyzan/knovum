@@ -1,10 +1,10 @@
-import type { AdapterDispatchStatus, AdapterJob, AdapterPlatformId } from "../engine/adapter-contract";
+import type { AdapterJob, AdapterPlatformId } from "../composer/adapter-contract";
 import { derivePublishMatchText } from "../metrics/matching";
 
 export const WATCHED_TABS_KEY = "knovum_watched_publish_tabs";
-export const RECENT_ACTIVITY_KEY = "knovum_recent_publish_events";
+export const PENDING_REPORTS_KEY = "knovum_pending_publish_reports";
 const WATCH_TTL_MS = 2 * 60 * 60 * 1000;
-const MAX_RECENT_EVENTS = 6;
+const PENDING_REPORT_TTL_MS = 24 * 60 * 60 * 1000;
 
 let storageQueue: Promise<unknown> = Promise.resolve();
 
@@ -25,13 +25,13 @@ export interface WatchedPublishTab {
   readonly createdAt: number;
 }
 
-export interface RecentPublishEvent {
+export interface PendingPublishReport {
   readonly recordId: string;
   readonly platformId: AdapterPlatformId;
   readonly title: string;
-  readonly status: AdapterDispatchStatus;
+  readonly status: "published" | "scheduled";
   readonly externalUrl: string | null;
-  readonly updatedAt: number;
+  readonly verifiedAt: number;
 }
 
 export async function readWatchedTabs(nowMs = Date.now()): Promise<WatchedPublishTab[]> {
@@ -101,22 +101,41 @@ export function removeWatchedRecord(recordId: string): Promise<void> {
   });
 }
 
-export async function readRecentPublishEvents(): Promise<RecentPublishEvent[]> {
-  const raw = await chrome.storage.local.get(RECENT_ACTIVITY_KEY);
-  const list = raw[RECENT_ACTIVITY_KEY];
+export async function readPendingPublishReports(nowMs = Date.now()): Promise<PendingPublishReport[]> {
+  const raw = await chrome.storage.local.get(PENDING_REPORTS_KEY);
+  const list = raw[PENDING_REPORTS_KEY];
   if (!Array.isArray(list)) return [];
-  return (list as RecentPublishEvent[]).filter(
-    (entry) => typeof entry?.recordId === "string" && typeof entry?.platformId === "string",
+  return (list as PendingPublishReport[]).filter(
+    (entry) =>
+      typeof entry?.recordId === "string" &&
+      (entry.status === "published" || entry.status === "scheduled") &&
+      typeof entry.verifiedAt === "number" &&
+      nowMs - entry.verifiedAt < PENDING_REPORT_TTL_MS,
   );
 }
 
-export function recordRecentPublishEvent(event: RecentPublishEvent): Promise<void> {
+async function writePendingPublishReports(entries: readonly PendingPublishReport[]): Promise<void> {
+  if (entries.length === 0) {
+    await chrome.storage.local.remove(PENDING_REPORTS_KEY);
+    return;
+  }
+  await chrome.storage.local.set({ [PENDING_REPORTS_KEY]: entries });
+}
+
+export function enqueuePendingPublishReport(report: PendingPublishReport): Promise<void> {
   return enqueueStorageOp(async () => {
-    const current = await readRecentPublishEvents();
-    const next = [event, ...current.filter((item) => item.recordId !== event.recordId)].slice(
-      0,
-      MAX_RECENT_EVENTS,
-    );
-    await chrome.storage.local.set({ [RECENT_ACTIVITY_KEY]: next });
+    const current = await readPendingPublishReports(report.verifiedAt);
+    const next = [...current.filter((item) => item.recordId !== report.recordId), report];
+    await writePendingPublishReports(next);
+  });
+}
+
+export function removePendingPublishReport(recordId: string): Promise<void> {
+  return enqueueStorageOp(async () => {
+    const current = await readPendingPublishReports();
+    const next = current.filter((item) => item.recordId !== recordId);
+    if (next.length !== current.length) {
+      await writePendingPublishReports(next);
+    }
   });
 }

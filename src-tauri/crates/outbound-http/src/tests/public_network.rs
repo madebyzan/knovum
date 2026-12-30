@@ -86,3 +86,42 @@ fn ipv6_public_resources_exclude_special_purpose_ranges_at_their_boundaries() {
         assert!(public_address(address.parse().unwrap()), "{address}");
     }
 }
+
+#[tokio::test]
+async fn fetch_public_rejects_redirect_to_loopback() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let server = tokio::spawn(async move {
+        if let Ok((mut stream, _)) = listener.accept().await {
+            let mut buf = [0u8; 1024];
+            let _ = stream.read(&mut buf).await;
+            let response = format!(
+                "HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:{}/secret\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                addr.port()
+            );
+            let _ = stream.write_all(response.as_bytes()).await;
+        }
+    });
+
+    let start = reqwest::Url::parse(&format!("http://127.0.0.1:{}/start", addr.port())).unwrap();
+    let options = PublicFetchOptions {
+        allow_http: true,
+        max_redirects: 5,
+        timeout: std::time::Duration::from_secs(5),
+        headers: reqwest::header::HeaderMap::new(),
+        scope_headers_to_origin: false,
+    };
+    let error = fetch_public_with_policy(start, options, |hop, ip| {
+        if hop == 0 {
+            true
+        } else {
+            public_address(ip)
+        }
+    })
+    .await
+    .unwrap_err();
+    assert!(error.contains("public addresses"), "{error}");
+    let _ = server.await;
+}

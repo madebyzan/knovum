@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import type { PublishMetricsDailyPoint } from "../../../../shared/contracts/generated/spaces/PublishMetricsDailyPoint";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { buildOverviewDailySeries, computeEngagementRate, formatPercent } from "../publish-analytics";
-import type { PublishKpiSummary } from "../publish-grouping";
+import type { PublishKpiTotals } from "../publish-grouping";
 import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
 import { formatCompactMetric } from "../publish-metrics-format";
 import { buildPlatformTrafficTrendConfig, resolvePlatformBrandColor } from "./publish-chart-options";
@@ -14,7 +14,7 @@ import SpacePublishChart from "./SpacePublishChart.vue";
 const props = defineProps<{
   platformFilter: SocialPlatformId | "all";
   seriesPoints: readonly PublishMetricsDailyPoint[];
-  kpi: PublishKpiSummary;
+  kpi: PublishKpiTotals;
   connectionLabel: string;
   connectionDotClass: string;
 }>();

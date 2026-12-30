@@ -177,7 +177,7 @@ fn set_atomic_bounds(webview: &Webview, bounds: ChildWebviewBounds) -> Result<()
     webview.set_bounds(bounds.to_rect()).map_err(op_failed)
 }
 
-pub(crate) fn reposition_and_show(
+pub(crate) fn show_at_bounds(
     webview: &Webview,
     bounds: ChildWebviewBounds,
 ) -> Result<(), AppError> {

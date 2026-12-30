@@ -19,10 +19,7 @@ const selectedDeviceId = ref("");
 
 vi.mock("../../audio-recording/use-recorder-controller", () => ({
   useAudioRecorderController: () => ({
-    isRecording: ref(true),
-    isPaused: ref(false),
-    isRequestingPermission: ref(false),
-    isSaving: ref(false),
+    status: ref("recording"),
     captureProblem: ref(undefined),
     elapsedMs: ref(0),
     elapsedLabel: ref("00:00"),

@@ -6,8 +6,19 @@ export interface StoredGatewayConfig {
 
 export const DEFAULT_GATEWAY_PORT = 47821;
 export const GATEWAY_STORAGE_KEY = "knovumBridgeConfig";
+const MIN_GATEWAY_PORT = 1024;
+const MAX_GATEWAY_PORT = 65535;
+
+export function isValidGatewayPort(port: number): boolean {
+  return Number.isInteger(port) && port >= MIN_GATEWAY_PORT && port <= MAX_GATEWAY_PORT;
+}
 
 export function gatewayBase(port: number): string {
+  if (!isValidGatewayPort(port)) {
+    throw new RangeError(
+      `Invalid gateway port ${String(port)}: must be an integer between ${MIN_GATEWAY_PORT} and ${MAX_GATEWAY_PORT}.`,
+    );
+  }
   return `http://127.0.0.1:${port}/api/v1`;
 }
 
@@ -33,11 +44,16 @@ export function getExtensionVersion(): string {
 export async function loadGatewayConfig(): Promise<StoredGatewayConfig | null> {
   const result = await chrome.storage.local.get(GATEWAY_STORAGE_KEY);
   const raw = result[GATEWAY_STORAGE_KEY] as Partial<StoredGatewayConfig> | undefined;
-  if (!raw?.token) return null;
+  const token = typeof raw?.token === "string" ? raw.token.trim() : "";
+  if (!token) return null;
+  const gatewayPort =
+    typeof raw?.gatewayPort === "number" && isValidGatewayPort(raw.gatewayPort)
+      ? raw.gatewayPort
+      : DEFAULT_GATEWAY_PORT;
   return {
-    gatewayPort: raw.gatewayPort || DEFAULT_GATEWAY_PORT,
-    token: raw.token,
-    ...(raw.clientName ? { clientName: raw.clientName } : {}),
+    gatewayPort,
+    token,
+    ...(raw?.clientName ? { clientName: raw.clientName } : {}),
   };
 }
 
@@ -66,18 +82,27 @@ export async function pairWithGateway(
 ): Promise<
   { readonly ok: true; readonly config: StoredGatewayConfig } | { readonly ok: false; readonly error: string }
 > {
+  if (!isValidGatewayPort(port)) {
+    return {
+      ok: false,
+      error: `Gateway port must be an integer between ${MIN_GATEWAY_PORT} and ${MAX_GATEWAY_PORT}.`,
+    };
+  }
   try {
     const res = await fetch(`${gatewayBase(port)}/pair`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code: code.trim() }),
+      signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) return { ok: false, error: await readGatewayError(res, `HTTP ${res.status}`) };
-    const issued = (await res.json()) as { token: string; client?: { name?: string } };
+    const issued = (await res.json()) as { token?: unknown; client?: { name?: string } };
+    const token = typeof issued?.token === "string" ? issued.token.trim() : "";
+    if (!token) return { ok: false, error: "Gateway returned an empty pairing token." };
     const clientName = issued.client?.name;
     const config: StoredGatewayConfig = {
       gatewayPort: port,
-      token: issued.token,
+      token,
       ...(clientName ? { clientName } : {}),
     };
     await saveGatewayConfig(config);

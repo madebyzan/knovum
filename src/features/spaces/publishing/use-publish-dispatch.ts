@@ -1,21 +1,20 @@
 import { onBeforeUnmount, ref, type Ref } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
-import { i18n } from "../../../foundation/i18n/instance";
-import type { PublishCompanionSnapshot } from "../../../shared/contracts/generated/spaces/PublishCompanionSnapshot";
 import type { PublishDeliveryChannel } from "../../../shared/contracts/generated/spaces/PublishDeliveryChannel";
 import type { PublishDispatchStatus } from "../../../shared/contracts/generated/spaces/PublishDispatchStatus";
 import type { PublishJobUpdate } from "../../../shared/contracts/generated/spaces/PublishJobUpdate";
 import type { PublishRecord } from "../../../shared/contracts/generated/spaces/PublishRecord";
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
-import { prepareCoverAssetsForPlatform } from "./cover-prep";
 import { compileDraftAssets } from "./draft-media";
 import { buildDispatchPayload } from "./draft-payload";
 import type { PlatformDraftState } from "./draft-state";
 import type { RichArticleCalloutLabels } from "./formatting/themes";
 import {
   applyPublishJobUpdate,
+  assertPublishChannelReady,
   createEmptyPublishCompanionSnapshot,
+  dispatchSinglePublishDraft,
   fetchPublishCompanionSnapshot,
 } from "./publish-companion-state";
 import {
@@ -24,25 +23,15 @@ import {
   openPublishComposePage,
 } from "./publish-export-actions";
 import {
-  createPublishDispatch,
   deletePublishRecord,
   listPublishRecords,
   listenPublishJobUpdates,
   openManagedChromeLogin,
   updatePublishRecordStatus,
 } from "./publish-ipc";
-import { buildRecordSources, type SourceInclusionState } from "./source-inclusion";
+import type { SourceInclusionState } from "./source-inclusion";
 
 const openManagedLogin = (platformId: SocialPlatformId) => openManagedChromeLogin({ platformId });
-
-function assertChannelReady(channel: PublishDeliveryChannel, snap: PublishCompanionSnapshot): void {
-  if (channel === "browser_extension" && !snap.connected) {
-    throw new Error(i18n.global.t("spaces.publishing.delivery.errors.extensionNotConnected"));
-  }
-  if (channel === "managed_chrome_cdp" && !snap.managedChromeAvailable) {
-    throw new Error(i18n.global.t("spaces.publishing.delivery.errors.managedChromeMissing"));
-  }
-}
 
 export function usePublishDispatch(options: {
   spaceId: () => string;
@@ -62,6 +51,7 @@ export function usePublishDispatch(options: {
   const historyLoading = ref(false);
 
   let disposed = false;
+  let pollingActive = true;
   let unlisten: (() => void) | undefined;
   let pendingStart: Promise<void> | undefined;
   let pollHandle: ReturnType<typeof setInterval> | undefined;
@@ -104,6 +94,18 @@ export function usePublishDispatch(options: {
     }
   }
 
+  function stopPolling() {
+    if (!pollHandle) return;
+    clearInterval(pollHandle);
+    pollHandle = undefined;
+  }
+
+  function startPollingIfActive() {
+    if (pollingActive && !disposed && !pollHandle) {
+      pollHandle = setInterval(() => void refreshCompanionStatus(), 10_000);
+    }
+  }
+
   async function startListeners() {
     if (pendingStart) return pendingStart;
     pendingStart = (async () => {
@@ -113,30 +115,33 @@ export function usePublishDispatch(options: {
         const cleanup = await listenPublishJobUpdates((update) => {
           if (disposed) return;
           liveUpdates.value = { ...liveUpdates.value, [update.recordId]: update };
-          applyPublishJobUpdate(history.value, update);
+          const next = applyPublishJobUpdate(history.value, update);
+          if (next) history.value = next;
         });
-        if (disposed) {
-          cleanup();
-          return;
-        }
+        if (disposed) return cleanup();
         unlisten = cleanup;
       }
-      if (!pollHandle && !disposed) {
-        pollHandle = setInterval(() => void refreshCompanionStatus(), 10_000);
-      }
+      startPollingIfActive();
     })().finally(() => {
       pendingStart = undefined;
     });
     return pendingStart;
   }
 
+  function setPollingActive(active: boolean) {
+    if (pollingActive === active) return;
+    pollingActive = active;
+    if (!active) return stopPolling();
+    if (!disposed && unlisten && !pollHandle) {
+      void refreshCompanionStatus();
+      startPollingIfActive();
+    }
+  }
+
   function stopListeners() {
     unlisten?.();
     unlisten = undefined;
-    if (pollHandle) {
-      clearInterval(pollHandle);
-      pollHandle = undefined;
-    }
+    stopPolling();
   }
 
   onBeforeUnmount(() => {
@@ -167,47 +172,38 @@ export function usePublishDispatch(options: {
     drafts: readonly PlatformDraftState[],
     opts?: { channel?: PublishDeliveryChannel; force?: boolean },
   ) {
+    if (dispatching.value) {
+      return { succeeded: [], errors: [], actualChannel: opts?.channel ?? deliveryChannel.value };
+    }
+    await refreshCompanionStatus();
     const channel = opts?.channel ?? deliveryChannel.value;
-    if (dispatching.value) return { succeeded: [], errors: [], actualChannel: channel };
-    assertChannelReady(channel, companion.value);
+    if (disposed) return { succeeded: [], errors: [], actualChannel: channel };
+    assertPublishChannelReady(channel, companion.value);
 
     const succeeded: PublishRecord[] = [];
     const errors: Array<{ platformId: SocialPlatformId; message: string }> = [];
     dispatching.value = true;
     try {
       const outcomes = await Promise.allSettled(
-        drafts.map(async (draft) => {
-          const basePayload = payloadFor(draft);
-          const compiled = compileDraftAssets(draft, options.sources.value);
-          const prepared = await prepareCoverAssetsForPlatform(
-            draft.platformId,
-            compiled,
-            basePayload.coverAssetId,
-          );
-          return createPublishDispatch({
+        drafts.map((draft) =>
+          dispatchSinglePublishDraft({
             spaceId: options.spaceId(),
-            platformId: draft.platformId,
-            deliveryChannel: channel,
-            payload: {
-              ...basePayload,
-              coverAssetId: prepared.coverAssetId,
-              assetIds: prepared.assets.map((asset) => asset.assetId),
-            },
-            sources: buildRecordSources(options.sources.value),
-            approvedAssets: prepared.assets,
-            userConfirmedOutbound: true,
+            draft,
+            payload: payloadFor(draft),
+            sources: options.sources.value,
+            channel,
             force: Boolean(opts?.force),
-          });
-        }),
+          }),
+        ),
       );
       if (disposed) return { succeeded, errors, actualChannel: channel };
       outcomes.forEach((outcome, index) => {
         if (outcome.status === "fulfilled") {
           const record = outcome.value;
-          const bufferedUpdate = liveUpdates.value[record.id];
-          if (bufferedUpdate) applyPublishJobUpdate([record], bufferedUpdate);
-          succeeded.push(record);
-          activeRecordId.value = record.id;
+          const buffered = liveUpdates.value[record.id];
+          const merged = buffered ? (applyPublishJobUpdate([record], buffered)?.[0] ?? record) : record;
+          succeeded.push(merged);
+          activeRecordId.value = merged.id;
         } else {
           errors.push({ platformId: drafts[index]!.platformId, message: getErrorMessage(outcome.reason) });
         }
@@ -247,6 +243,7 @@ export function usePublishDispatch(options: {
     copying,
     historyLoading,
     selectChannel,
+    setPollingActive,
     startListeners,
     stopListeners,
     refreshCompanionStatus,

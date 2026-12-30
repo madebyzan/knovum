@@ -18,18 +18,24 @@ import { DEFAULT_GATEWAY_PORT, loadGatewayConfig, type StoredGatewayConfig } fro
 import {
   type DuplicateNodeMatch,
   findDuplicateWebpages,
-  type GatewaySpaceItem,
+  type GatewaySpace,
   listGatewaySpaces,
 } from "../gateway/knowledge-api";
-import type { BridgeDisconnectReply, BridgeStatusReply } from "../gateway/messages";
 import {
-  readRecentPublishEvents,
+  type BridgeDisconnectReply,
+  type BridgeStatusReply,
+  isPublishFeedUpdatedMessage,
+} from "../gateway/messages";
+import {
   readWatchedTabs,
-  RECENT_ACTIVITY_KEY,
-  type RecentPublishEvent,
   WATCHED_TABS_KEY,
   type WatchedPublishTab,
 } from "../publishing/completion/activity-store";
+import {
+  fetchPublishRecords,
+  type PublishRecordsFeed,
+  triggerPublishMetricsSync,
+} from "../publishing/gateway-api";
 import { sendBridgeMessage } from "./bridge-rpc";
 import PopupCapturePane, { type CapturedPayloadEvent } from "./PopupCapturePane.vue";
 import PopupPairView from "./PopupPairView.vue";
@@ -41,11 +47,14 @@ const status = ref<BridgeStatusReply | null>(null);
 const loading = ref(true);
 const config = ref<StoredGatewayConfig | null>(null);
 const page = ref<ExtractedPageSnapshot | null>(null);
-const spaces = ref<GatewaySpaceItem[]>([]);
+const spaces = ref<GatewaySpace[]>([]);
 const initialSpaceId = ref("");
 const duplicates = ref<DuplicateNodeMatch[]>([]);
 const watchedTabs = ref<WatchedPublishTab[]>([]);
-const recentEvents = ref<RecentPublishEvent[]>([]);
+const publishFeed = ref<PublishRecordsFeed | null>(null);
+const publishFeedLoading = ref(false);
+const publishFeedError = ref("");
+const publishMetricsSyncing = ref(false);
 const activeTab = ref<PopupTab>("capture");
 const errorMessage = ref("");
 const popoverOpen = ref(false);
@@ -53,6 +62,7 @@ const disconnectArmed = ref(false);
 const userPickedTab = ref(false);
 
 let disconnectTimer: ReturnType<typeof setTimeout> | undefined;
+let publishRefreshSeq = 0;
 
 function setError(message?: string): void {
   errorMessage.value = message ?? "";
@@ -65,27 +75,66 @@ function resetConnectedState(): void {
   initialSpaceId.value = "";
   duplicates.value = [];
   watchedTabs.value = [];
-  recentEvents.value = [];
+  publishFeed.value = null;
+  publishFeedLoading.value = false;
+  publishFeedError.value = "";
+  publishMetricsSyncing.value = false;
 }
 
-async function refreshPublishFeed(): Promise<number> {
-  const [watched, recent] = await Promise.all([readWatchedTabs(), readRecentPublishEvents()]);
+async function refreshPublishFeed(activeConfig = config.value): Promise<number> {
+  const watched = await readWatchedTabs();
   watchedTabs.value = watched;
-  recentEvents.value = recent;
+  if (!activeConfig) {
+    publishFeed.value = null;
+    publishFeedError.value = "";
+    return watched.length;
+  }
+
+  const seq = ++publishRefreshSeq;
+  publishFeedLoading.value = true;
+  publishFeedError.value = "";
+  try {
+    const feed = await fetchPublishRecords(activeConfig, { limit: 20 });
+    if (seq !== publishRefreshSeq) return watched.length;
+    publishFeed.value = feed;
+  } catch (err) {
+    if (seq !== publishRefreshSeq) return watched.length;
+    publishFeedError.value = err instanceof Error ? err.message : "Failed to load publish records.";
+  } finally {
+    if (seq === publishRefreshSeq) publishFeedLoading.value = false;
+  }
   return watched.length;
 }
 
+async function handleSyncPublishMetrics(): Promise<void> {
+  if (!config.value || publishMetricsSyncing.value) return;
+  publishMetricsSyncing.value = true;
+  publishFeedError.value = "";
+  try {
+    const update = await triggerPublishMetricsSync(config.value);
+    if (update.phase === "completed" || update.phase === "failed") {
+      publishMetricsSyncing.value = false;
+      if (update.errorMessage) publishFeedError.value = update.errorMessage;
+      await refreshPublishFeed(config.value);
+    }
+  } catch (err) {
+    publishMetricsSyncing.value = false;
+    publishFeedError.value = err instanceof Error ? err.message : "Failed to start metrics sync.";
+  }
+}
+
 async function hydrateConnected(): Promise<void> {
-  const [loadedConfig, watchingCount] = await Promise.all([loadGatewayConfig(), refreshPublishFeed()]);
+  const loadedConfig = await loadGatewayConfig();
   config.value = loadedConfig;
-  if (!userPickedTab.value && watchingCount > 0) activeTab.value = "publish";
   if (!loadedConfig) return;
 
-  const [snap, fetchedSpaces, preferred] = await Promise.all([
+  const [watchingCount, snap, fetchedSpaces, preferred] = await Promise.all([
+    refreshPublishFeed(loadedConfig),
     inspectCurrentTab(),
     listGatewaySpaces(loadedConfig),
     readLastClipSpaceId(),
   ]);
+  if (!userPickedTab.value && watchingCount > 0) activeTab.value = "publish";
   page.value = snap;
   spaces.value = fetchedSpaces;
   initialSpaceId.value =
@@ -120,7 +169,7 @@ async function refreshStatus(): Promise<void> {
   }
 }
 
-function onCaptured(captured: CapturedPayloadEvent): void {
+function handleCaptured(captured: CapturedPayloadEvent): void {
   if (captured.kind !== "webpage" || !captured.spaceId || !captured.nodeId) return;
   const spaceTitle = spaces.value.find((s) => s.id === captured.spaceId)?.title ?? "Knovum";
   const match: DuplicateNodeMatch = {
@@ -134,7 +183,7 @@ function onCaptured(captured: CapturedPayloadEvent): void {
   duplicates.value = [match, ...duplicates.value.filter((d) => d.nodeId !== match.nodeId)];
 }
 
-async function onDisconnectClick(): Promise<void> {
+async function handleDisconnectClick(): Promise<void> {
   if (!disconnectArmed.value) {
     disconnectArmed.value = true;
     clearTimeout(disconnectTimer);
@@ -150,21 +199,38 @@ async function onDisconnectClick(): Promise<void> {
   await refreshStatus();
 }
 
-function onStorageChanged(changes: Record<string, unknown>, area: string): void {
+function handleStorageChanged(changes: Record<string, unknown>, area: string): void {
   if (area !== "local" || !status.value?.connected) return;
-  if (WATCHED_TABS_KEY in changes || RECENT_ACTIVITY_KEY in changes) {
+  if (WATCHED_TABS_KEY in changes) {
     void refreshPublishFeed();
   }
 }
 
+function handleRuntimeMessage(message: unknown, sender: ChromeMessageSender): void {
+  if (sender.id !== chrome.runtime.id || !isPublishFeedUpdatedMessage(message)) return;
+  publishMetricsSyncing.value = false;
+  if (status.value?.connected && config.value) {
+    void refreshPublishFeed(config.value);
+  }
+}
+
+function handleTabChange(nextTab: string | number): void {
+  userPickedTab.value = true;
+  if (nextTab === "publish" && config.value) {
+    void refreshPublishFeed(config.value);
+  }
+}
+
 onMounted(() => {
-  chrome.storage.onChanged.addListener(onStorageChanged);
+  chrome.storage.onChanged.addListener(handleStorageChanged);
+  chrome.runtime.onMessage.addListener(handleRuntimeMessage);
   void refreshStatus();
 });
 
 onUnmounted(() => {
   clearTimeout(disconnectTimer);
-  chrome.storage.onChanged.removeListener(onStorageChanged);
+  chrome.storage.onChanged.removeListener(handleStorageChanged);
+  chrome.runtime.onMessage.removeListener(handleRuntimeMessage);
 });
 </script>
 
@@ -218,7 +284,7 @@ onUnmounted(() => {
                     ? 'bg-red-600 text-white hover:bg-red-700'
                     : 'border border-zinc-200/85 text-zinc-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:border-white/12 dark:text-zinc-300 dark:hover:border-red-500/30 dark:hover:bg-red-500/10 dark:hover:text-red-400',
                 ]"
-                @click="onDisconnectClick()"
+                @click="handleDisconnectClick()"
               >
                 <Unplug class="h-3 w-3" />
                 {{ disconnectArmed ? "Confirm?" : "Disconnect" }}
@@ -282,7 +348,7 @@ onUnmounted(() => {
       v-else-if="config && page"
       v-model="activeTab"
       class="flex flex-col"
-      @update:model-value="userPickedTab = true"
+      @update:model-value="handleTabChange"
     >
       <TabsList class="flex h-9 items-center gap-5 border-b border-zinc-200/75 px-3.5 dark:border-white/8">
         <TabsTrigger
@@ -302,6 +368,12 @@ onUnmounted(() => {
           >
             {{ watchedTabs.length }}
           </span>
+          <span
+            v-else-if="(publishFeed?.overview.totalCount ?? 0) > 0"
+            class="py-0.2 rounded-full bg-zinc-200/80 px-1.5 text-[10px] font-medium text-zinc-600 tabular-nums dark:bg-white/10 dark:text-zinc-300"
+          >
+            {{ publishFeed?.overview.totalCount }}
+          </span>
         </TabsTrigger>
       </TabsList>
       <TabsContent value="capture">
@@ -312,11 +384,19 @@ onUnmounted(() => {
           :initial-space-id="initialSpaceId"
           :duplicates="duplicates"
           @error="setError"
-          @captured="onCaptured"
+          @captured="handleCaptured"
         />
       </TabsContent>
       <TabsContent value="publish">
-        <PopupPublishPane :watched="watchedTabs" :recent="recentEvents" />
+        <PopupPublishPane
+          :watched="watchedTabs"
+          :feed="publishFeed"
+          :loading="publishFeedLoading"
+          :syncing="publishMetricsSyncing"
+          :error="publishFeedError"
+          @refresh="refreshPublishFeed()"
+          @sync-metrics="handleSyncPublishMetrics()"
+        />
       </TabsContent>
     </TabsRoot>
   </div>

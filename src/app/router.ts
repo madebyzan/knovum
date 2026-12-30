@@ -15,6 +15,9 @@ const voiceLibraryComponent = defineAsyncComponent(
 const extensionsComponent = defineAsyncComponent(
   () => import("../features/extensions/AgentExtensionsSettings.vue"),
 );
+const localGatewayComponent = defineAsyncComponent(
+  () => import("../features/local-gateway/LocalGatewaySettingsPane.vue"),
+);
 
 export const router = createRouter({
   history: createMemoryHistory(),
@@ -37,6 +40,7 @@ export const router = createRouter({
       props: () => ({
         voiceLibraryComponent,
         extensionsComponent,
+        localGatewayComponent,
         returnToWorkspace: () => returnToWorkspace(router),
       }),
     },

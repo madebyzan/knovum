@@ -7,10 +7,10 @@ defineProps<{
   sourceUpdates: number;
   /** Outputs derived from the node; selecting it draws their lineage instead. */
   derivedOutputs: number;
-  /** Social publish records linked to this node. */
-  publishedCount?: number;
-  /** Source node was edited after its latest publication. */
-  publishDrift?: boolean;
+  /** External records linked to this node. */
+  externalCount?: number;
+  /** Source node was edited after its latest external record. */
+  externalDrift?: boolean;
 }>();
 </script>
 
@@ -27,16 +27,16 @@ defineProps<{
        card world coordinates — never breaking the card silhouette, never colliding with video's
        bottom-right duration badge or bottom-center connectors, and never inflating on zoom-out. -->
   <div
-    v-if="sourceUpdates || derivedOutputs || publishedCount"
+    v-if="sourceUpdates || derivedOutputs || externalCount"
     aria-hidden="true"
     class="node-badges pointer-events-none absolute top-[calc(100%+5px)] left-0.5 z-20 flex items-center gap-2 text-caption-sm leading-none font-medium tabular-nums"
     :style="{ '--node-width': nodeWidth }"
   >
     <span
-      v-if="publishedCount"
+      v-if="externalCount"
       data-badge="published-count"
       class="flex h-[18px] items-center gap-[3px] px-0.5"
-      :class="publishDrift ? 'text-fg-warning' : 'text-fg-tertiary/85'"
+      :class="externalDrift ? 'text-fg-warning' : 'text-fg-tertiary/85'"
     >
       <svg class="size-[11px] shrink-0" viewBox="0 0 12 12" fill="none" aria-hidden="true">
         <path
@@ -47,7 +47,7 @@ defineProps<{
           stroke-linejoin="round"
         />
       </svg>
-      {{ publishedCount }}
+      {{ externalCount }}
     </span>
     <span
       v-if="sourceUpdates"

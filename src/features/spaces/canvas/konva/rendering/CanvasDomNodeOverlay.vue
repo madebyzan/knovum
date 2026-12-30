@@ -17,10 +17,10 @@ const props = defineProps<{
   derivedOutputs: number;
   /** Sources changed since this node was kept. */
   sourceUpdates: number;
-  /** Social publish records linked to this node. */
-  publishedCount?: number;
-  /** Source node edited after latest publish. */
-  publishDrift?: boolean;
+  /** External records linked to this node. */
+  externalCount?: number;
+  /** Source node edited after latest linked external record. */
+  externalDrift?: boolean;
 }>();
 const effectiveLayout = computed(
   () => props.layoutPreviewByNodeId.get(props.sceneNode.node.id) ?? props.sceneNode.layout,
@@ -76,8 +76,8 @@ const innerStyle = computed(() => {
         :node-width="effectiveFrame.width"
         :source-updates="sourceUpdates"
         :derived-outputs="selected ? 0 : derivedOutputs"
-        :published-count="publishedCount ?? 0"
-        :publish-drift="publishDrift ?? false"
+        :external-count="externalCount ?? 0"
+        :external-drift="externalDrift ?? false"
       />
     </div>
   </div>

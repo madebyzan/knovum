@@ -14,7 +14,7 @@ import {
   type DesktopWindowTheme,
 } from "../desktop/current-window";
 import { loadHostLocale } from "../desktop/host-platform";
-import { loadDesktopStore } from "../desktop/key-value-store";
+import { withSettingsStore } from "../desktop/settings-store";
 import { ensureLocaleLoaded, i18n, systemLocale, type AppLocale } from "../i18n/instance";
 import { invokeCommand } from "../ipc/invoke-command";
 import { isApplicationTransitioning } from "../lifecycle/application-transition";
@@ -29,7 +29,6 @@ import {
   type WorkbenchPreferences,
 } from "./schema/preferences";
 
-const SETTINGS_FILE = "settings.json";
 const SETTINGS_KEY = "preferences";
 let systemTheme: DesktopWindowTheme = "light";
 let osLocale: AppLocale = "en";
@@ -59,9 +58,10 @@ function activeLocale(locale: LocalePreference): AppLocale {
 }
 
 async function persist(state: Preferences): Promise<void> {
-  const store = await loadDesktopStore(SETTINGS_FILE, { autoSave: false });
-  await store.set(SETTINGS_KEY, { schemaVersion: preferencesSchemaVersion, value: state });
-  await store.save();
+  await withSettingsStore(async (store) => {
+    await store.set(SETTINGS_KEY, { schemaVersion: preferencesSchemaVersion, value: state });
+    await store.save();
+  });
 }
 
 async function syncSystemLocale(locale: LocalePreference): Promise<void> {
@@ -88,11 +88,10 @@ export const usePreferencesStore = defineStore("preferences", () => {
   function loadPreferences() {
     return serialize(async () => {
       loaded = false;
-      const store = await loadDesktopStore(SETTINGS_FILE, { autoSave: false });
       const [theme, locale, raw] = await Promise.all([
         loadCurrentWindowTheme(),
         loadHostLocale(),
-        store.get<unknown>(SETTINGS_KEY),
+        withSettingsStore((store) => store.get<unknown>(SETTINGS_KEY)),
       ]);
 
       systemTheme = theme ?? "light";

@@ -3,7 +3,6 @@ use super::{
     contracts::{ConnectorAuthorization, McpConnection, McpConnectionCatalog},
     database,
     mcp::{catalog, connections, sessions},
-    plugin_lifecycle,
 };
 use crate::ExtensionRuntime;
 use knovum_foundation::app_error::{AppError, AppResult};
@@ -19,7 +18,9 @@ pub async fn create_mcp_connection(
     if connector.plugin_id.is_some() {
         return Err(AppError::invalid("plugin-connections-owned-by-package"));
     }
-    let mut tx = pool.begin().await.map_err(|error| error.to_string())?;
+    let mut tx = knovum_sqlite::begin_write(&pool)
+        .await
+        .map_err(|error| error.to_string())?;
     let connection = connections::create_on(&mut tx, connector_id, name).await?;
     tx.commit().await.map_err(|error| error.to_string())?;
     Ok(connection)
@@ -67,7 +68,9 @@ async fn update_mcp_connection_impl(
             None => return Err(AppError::invalid("connector-not-connected")),
         }
     }
-    let mut tx = pool.begin().await.map_err(|error| error.to_string())?;
+    let mut tx = knovum_sqlite::begin_write(&pool)
+        .await
+        .map_err(|error| error.to_string())?;
     connections::require_revision_on(&mut tx, &connection.id, &connection.revision).await?;
     connection.revision = uuid::Uuid::new_v4().to_string();
     sqlx::query("UPDATE connections SET document=$1 WHERE id=$2")
@@ -81,7 +84,6 @@ async fn update_mcp_connection_impl(
     Ok(connection)
 }
 pub async fn list_mcp_connections(app: ExtensionRuntime) -> AppResult<Vec<McpConnection>> {
-    plugin_lifecycle::reconcile_bundled_plugins(&app).await?;
     connections::list(&database::pool(&app).await?)
         .await
         .map_err(AppError::from)
@@ -112,7 +114,9 @@ pub async fn delete_mcp_connection(
     if connector.plugin_id.is_some() {
         return Err(AppError::invalid("plugin-connections-owned-by-package"));
     }
-    let mut tx = pool.begin().await.map_err(|error| error.to_string())?;
+    let mut tx = knovum_sqlite::begin_write(&pool)
+        .await
+        .map_err(|error| error.to_string())?;
     connections::require_revision_on(&mut tx, &connection_id, &revision).await?;
     sqlx::query("DELETE FROM connections WHERE id=$1")
         .bind(&connection_id)

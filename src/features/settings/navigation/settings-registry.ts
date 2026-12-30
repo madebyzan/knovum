@@ -3,10 +3,11 @@ import {
   Archive,
   AudioLines,
   Bell,
-  Info,
   HardDrive,
+  Info,
   Keyboard,
   MonitorCog,
+  Radio,
   Terminal,
 } from "@lucide/vue";
 import type { Component } from "vue";
@@ -16,7 +17,6 @@ import { ACCOUNT_SETTINGS_DEFINITION } from "../account/settings-definition";
 import { AI_ROUTING_SETTINGS_DEFINITION } from "../ai/routing-settings-definition";
 import { AI_PROVIDERS_SETTINGS_DEFINITION } from "../ai/settings-definition";
 import { BACKUP_SETTINGS_DEFINITION } from "../backup/settings-definition";
-import { LOCAL_GATEWAY_SETTINGS_DEFINITION } from "../local-gateway/settings-definition";
 import { OBJECT_STORAGE_SETTINGS_DEFINITION } from "../object-storage/settings-definition";
 import type { SettingsPaneId } from "./settings-pane";
 
@@ -32,9 +32,9 @@ interface SettingsDefinition {
   locations?: readonly { id: string; labelKey: string; descriptionKey: string }[];
 }
 
-export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
-  ACCOUNT_SETTINGS_DEFINITION,
-  {
+const SETTINGS_DEFINITION_BY_ID: Record<SettingsPaneId, SettingsDefinition> = {
+  account: ACCOUNT_SETTINGS_DEFINITION,
+  appearance: {
     id: "appearance",
     group: "general",
     titleKey: "settings.appearance.title",
@@ -74,7 +74,7 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
       },
     ],
   },
-  {
+  notifications: {
     id: "notifications",
     group: "general",
     titleKey: "settings.notifications.title",
@@ -89,7 +89,7 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
       },
     ],
   },
-  {
+  shortcuts: {
     id: "shortcuts",
     group: "general",
     titleKey: "settings.shortcuts.title",
@@ -97,9 +97,9 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
     searchKeys: ["settings.shortcuts.global.title", "settings.shortcuts.dictation.label"],
     icon: Keyboard,
   },
-  AI_ROUTING_SETTINGS_DEFINITION,
-  AI_PROVIDERS_SETTINGS_DEFINITION,
-  {
+  aiRouting: AI_ROUTING_SETTINGS_DEFINITION,
+  aiProviders: AI_PROVIDERS_SETTINGS_DEFINITION,
+  localModels: {
     id: "localModels",
     group: "ai",
     titleKey: "settings.ai.localModels.title",
@@ -107,7 +107,7 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
     searchKeys: ["settings.ai.localModels.description"],
     icon: HardDrive,
   },
-  {
+  voices: {
     id: "voices",
     group: "ai",
     titleKey: "spaces.speech.library.title",
@@ -119,7 +119,7 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
     ],
     icon: AudioLines,
   },
-  {
+  desktopAgents: {
     id: "desktopAgents",
     group: "integrations",
     titleKey: "settings.agents.title",
@@ -134,7 +134,7 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
       },
     ],
   },
-  {
+  extensions: {
     id: "extensions",
     group: "integrations",
     titleKey: "extensions.overview.title",
@@ -146,10 +146,40 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
     ],
     icon: ModularExtensionIcon,
   },
-  LOCAL_GATEWAY_SETTINGS_DEFINITION,
-  BACKUP_SETTINGS_DEFINITION,
-  OBJECT_STORAGE_SETTINGS_DEFINITION,
-  {
+  localGateway: {
+    id: "localGateway",
+    group: "integrations",
+    titleKey: "settings.localGateway.title",
+    descriptionKey: "settings.localGateway.description",
+    searchKeys: [
+      "settings.localGateway.description",
+      "settings.localGateway.service.title",
+      "settings.localGateway.clients.title",
+      "settings.localGateway.pairing.title",
+      "settings.localGateway.audit.title",
+    ],
+    icon: Radio,
+    locations: [
+      {
+        id: "settings-local-gateway-service",
+        labelKey: "settings.localGateway.service.title",
+        descriptionKey: "settings.localGateway.service.description",
+      },
+      {
+        id: "settings-local-gateway-clients",
+        labelKey: "settings.localGateway.clients.title",
+        descriptionKey: "settings.localGateway.clients.description",
+      },
+      {
+        id: "settings-local-gateway-audit",
+        labelKey: "settings.localGateway.audit.title",
+        descriptionKey: "settings.localGateway.audit.description",
+      },
+    ],
+  },
+  backup: BACKUP_SETTINGS_DEFINITION,
+  objectStorage: OBJECT_STORAGE_SETTINGS_DEFINITION,
+  archivedSpaces: {
     id: "archivedSpaces",
     group: "data",
     titleKey: "settings.archivedSpaces.title",
@@ -157,7 +187,7 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
     searchKeys: ["settings.archivedSpaces.description"],
     icon: Archive,
   },
-  {
+  usage: {
     id: "usage",
     group: "information",
     titleKey: "settings.usage.title",
@@ -165,7 +195,7 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
     searchKeys: ["settings.usage.activity.title", "settings.usage.tokens.total"],
     icon: Activity,
   },
-  {
+  about: {
     id: "about",
     group: "information",
     titleKey: "settings.general.about.title",
@@ -177,7 +207,9 @@ export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = [
     ],
     icon: Info,
   },
-] as const;
+};
+
+export const SETTINGS_REGISTRY: readonly SettingsDefinition[] = Object.values(SETTINGS_DEFINITION_BY_ID);
 
 export const TITLE_KEY_BY_SETTINGS_GROUP: Record<SettingsGroupId, string> = {
   general: "settings.general.groups.general",
@@ -187,6 +219,6 @@ export const TITLE_KEY_BY_SETTINGS_GROUP: Record<SettingsGroupId, string> = {
   information: "settings.general.groups.information",
 };
 
-export function getSettingsDefinition(paneId: SettingsPaneId) {
-  return SETTINGS_REGISTRY.find((definition) => definition.id === paneId)!;
+export function getSettingsDefinition(paneId: SettingsPaneId): SettingsDefinition {
+  return SETTINGS_DEFINITION_BY_ID[paneId];
 }

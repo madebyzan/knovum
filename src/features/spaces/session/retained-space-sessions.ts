@@ -8,6 +8,21 @@ import {
   type SpaceViewSession,
 } from "./space-view-session";
 
+let hydratingContentDepth = 0;
+
+export function isHydratingSpaceContent(): boolean {
+  return hydratingContentDepth > 0;
+}
+
+export function withSpaceContentHydration<T>(action: () => T): T {
+  hydratingContentDepth += 1;
+  try {
+    return action();
+  } finally {
+    hydratingContentDepth -= 1;
+  }
+}
+
 /** The content of a Space that has none yet, such as an unsaved draft. */
 export function emptySpaceContent(): SpaceSessionContent {
   return {
@@ -74,11 +89,13 @@ export function hydrateActiveSpaceSession(
 }
 
 function applySpaceContent(context: SpaceSessionContext, content: SpaceSessionContent) {
-  context.nodes.value = content.nodes;
-  context.scenes.value = content.scenes;
-  context.relations.value = content.relations;
-  context.editSnapshot.value = content.editSnapshot;
-  context.canvasViewState.value = content.canvasViewState;
-  context.sessionRevision.value = content.sessionRevision;
-  if (context.thumbnailDirty) context.thumbnailDirty.value = false;
+  withSpaceContentHydration(() => {
+    context.nodes.value = content.nodes;
+    context.scenes.value = content.scenes;
+    context.relations.value = content.relations;
+    context.editSnapshot.value = content.editSnapshot;
+    context.canvasViewState.value = content.canvasViewState;
+    context.sessionRevision.value = content.sessionRevision;
+    if (context.thumbnailDirty) context.thumbnailDirty.value = false;
+  });
 }

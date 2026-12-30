@@ -1,12 +1,10 @@
-import { aiExecutionTargetPayload, loadAiExecutionTarget } from "../../../foundation/ai/ai-execution";
-import { createIpcChannel } from "../../../foundation/ipc/channel";
+import { runStreamingAiCommand } from "../../../foundation/ai/ai-runtime";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import { listenEvent } from "../../../foundation/ipc/listen-event";
 import type { SocialPostGenerationCommandRequest } from "../../../shared/contracts/generated/ai/SocialPostGenerationCommandRequest";
 import type { SocialPostLength } from "../../../shared/contracts/generated/ai/SocialPostLength";
 import type { SocialPostSourceFragment } from "../../../shared/contracts/generated/ai/SocialPostSourceFragment";
 import type { SocialPostTone } from "../../../shared/contracts/generated/ai/SocialPostTone";
-import type { TaskCompletionOutput } from "../../../shared/contracts/generated/ai/TaskCompletionOutput";
 import type { TaskStreamEvent } from "../../../shared/contracts/generated/ai/TaskStreamEvent";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 import { tauriEvents } from "../../../shared/contracts/generated/core/tauri-events";
@@ -152,10 +150,6 @@ export function listenPublishMetricsSyncUpdates(
   return listenEvent(tauriEvents.publishMetricsSyncUpdated, handler);
 }
 
-export function cancelPublishAiJob(jobId: string): Promise<void> {
-  return invokeCommand<void>("plugin:ai|cancel_job", { jobId });
-}
-
 export interface StreamSocialPostInput {
   platformId: SocialPlatformId;
   platformGuide: string;
@@ -174,29 +168,27 @@ export interface StreamSocialPostInput {
   signal: AbortSignal;
 }
 
-export async function generateSocialPostStream(input: StreamSocialPostInput): Promise<string> {
-  input.signal.throwIfAborted();
-  const resolved = await loadAiExecutionTarget("writing", input.target);
-  input.signal.throwIfAborted();
-  const channel = createIpcChannel<TaskStreamEvent>(input.onEvent);
-  const request: SocialPostGenerationCommandRequest = {
-    target: aiExecutionTargetPayload(resolved),
-    platformId: input.platformId,
-    platformGuide: input.platformGuide,
-    tone: input.tone,
-    length: input.length,
-    targetLanguage: input.targetLanguage,
-    includeCitations: input.includeCitations,
-    ...(input.audience ? { audience: input.audience } : {}),
-    ...(input.customInstruction ? { customInstruction: input.customInstruction } : {}),
-    ...(input.previousDraft ? { previousDraft: input.previousDraft } : {}),
-    ...(input.visualAssetPath ? { visualAssetPath: input.visualAssetPath } : {}),
-    sources: input.sources,
-  };
-  const completion = await invokeCommand<TaskCompletionOutput>("plugin:spaces|prepare_social_post_stream", {
-    request,
+export function generateSocialPostStream(input: StreamSocialPostInput): Promise<string> {
+  return runStreamingAiCommand<SocialPostGenerationCommandRequest>({
+    command: "plugin:spaces|prepare_social_post_stream",
+    purpose: "writing",
+    target: input.target,
     jobId: input.jobId,
-    onEvent: channel,
+    onEvent: input.onEvent,
+    signal: input.signal,
+    buildRequest: (target) => ({
+      target,
+      platformId: input.platformId,
+      platformGuide: input.platformGuide,
+      tone: input.tone,
+      length: input.length,
+      targetLanguage: input.targetLanguage,
+      includeCitations: input.includeCitations,
+      ...(input.audience ? { audience: input.audience } : {}),
+      ...(input.customInstruction ? { customInstruction: input.customInstruction } : {}),
+      ...(input.previousDraft ? { previousDraft: input.previousDraft } : {}),
+      ...(input.visualAssetPath ? { visualAssetPath: input.visualAssetPath } : {}),
+      sources: input.sources,
+    }),
   });
-  return completion.text;
 }

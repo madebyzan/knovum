@@ -37,7 +37,10 @@ export function checkDirectoryName(entryName, rel, violations) {
   } else if (BANNED_LAYER_DIRS.has(entryName)) {
     violations.push(`${rel}: forbidden generic layer directory "${entryName}"`);
   }
-  if (entryName === "components" && rel.startsWith("src/features/")) {
+  if (
+    entryName === "components" &&
+    (rel.startsWith("src/features/") || rel.startsWith("browser-extension/src/"))
+  ) {
     violations.push(`${rel}: forbidden generic "components/" inside feature; prefer "presentation/"`);
   }
   if (entryName === "shared" && rel !== "src/shared") {

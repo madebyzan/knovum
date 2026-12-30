@@ -163,13 +163,13 @@ async function reset() {
         :label="t('settings.objectStorage.credentials.accessKeyId')"
         :secret-key="OBJECT_STORAGE_ACCESS_KEY_ID"
         :disabled="form.busy.value"
-        @change="form.onSecretChange('accessKeyId', $event)"
+        @change="form.handleSecretChange('accessKeyId', $event)"
       />
       <SecretPreferenceField
         :label="t('settings.objectStorage.credentials.secretAccessKey')"
         :secret-key="OBJECT_STORAGE_SECRET_ACCESS_KEY"
         :disabled="form.busy.value"
-        @change="form.onSecretChange('secretAccessKey', $event)"
+        @change="form.handleSecretChange('secretAccessKey', $event)"
       />
     </UiSettingsSection>
   </div>

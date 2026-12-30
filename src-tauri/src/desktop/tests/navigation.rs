@@ -48,7 +48,6 @@ fn a_link_never_takes_the_window_away_from_the_app() {
 fn reader_webview_allows_http_about_and_local_preview_scheme_only() {
     for allowed in [
         "https://example.com/",
-        "http://localhost:8080/",
         "about:blank",
         "knovum-preview://localhost/abc-123",
         "http://knovum-preview.localhost/abc-123",
@@ -63,6 +62,12 @@ fn reader_webview_allows_http_about_and_local_preview_scheme_only() {
         "http://tauri.localhost./index.html",
         "http://asset.localhost/foo.html",
         "https://ipc.localhost/",
+        "http://localhost:8080/",
+        "http://127.0.0.1:8080/",
+        "http://[::1]:8080/",
+        "http://192.168.1.10/",
+        "http://169.254.169.254/latest/meta-data/",
+        "https://user:pass@example.com/",
         "javascript:alert(1)",
         "knovum-preview://evil.example/abc",
     ] {

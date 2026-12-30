@@ -1,5 +1,7 @@
 import { onScopeDispose, watch } from "vue";
 
+import { logDesktopError } from "../../../foundation/desktop/logger";
+import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import { listenEvent } from "../../../foundation/ipc/listen-event";
 import type { QuickCaptureNavigatePayload } from "../../../shared/contracts/generated/core/QuickCaptureNavigatePayload";
@@ -24,14 +26,18 @@ export function useExternalSpaceSync(context: SpaceSessionContext) {
     scheduleSpaceKnowledgeIndex(spaceId);
     invalidateSpaceWikiLinks(spaceId);
     if (context.activeSpaceId.value === spaceId) {
-      void refreshSpace(context);
+      void refreshSpace(context).catch((error: unknown) => {
+        void logDesktopError(`External Space sync refresh failed: ${formatErrorDiagnostic(error)}`);
+      });
       return;
     }
     context.runtime.retained.delete(spaceId);
   });
 
   const navigateSync = listenEvent(tauriEvents.quickCaptureNavigate, (payload) => {
-    void handleQuickCaptureNavigate(context, payload);
+    void handleQuickCaptureNavigate(context, payload).catch((error: unknown) => {
+      void logDesktopError(`Quick Capture navigation failed: ${formatErrorDiagnostic(error)}`);
+    });
   });
 
   let lastTraySignature = "";

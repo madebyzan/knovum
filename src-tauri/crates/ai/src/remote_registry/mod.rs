@@ -3,8 +3,8 @@
 //! Desktop ships zero hardcoded provider, model, or desktop agent catalog tables.
 //! 1. On startup, loads the last verified snapshot from `<app_cache_dir>/registry/snapshot.json` if present.
 //! 2. Syncs conditionally (`If-None-Match`) against the R2 CDN (`assets.knovum.app/registry/snapshot.json`)
-//!    with automatic fallback to `GET /v1/registry/snapshot`, verifies canonical SHA-256 + optional
-//!    Ed25519 signature, writes atomically to cache, and swaps all three stores.
+//!    with automatic fallback to `GET /v1/registry/snapshot`, verifies canonical SHA-256 + Ed25519
+//!    signature (mandatory in release builds), writes atomically to cache, and swaps all three stores.
 
 mod fetch;
 mod verify;
@@ -19,6 +19,7 @@ use serde::Serialize;
 use crate::{models::spec::catalog, registry, AiRuntime};
 
 const SNAPSHOT_CACHE_RELATIVE_PATH: &str = "registry/snapshot.json";
+const SNAPSHOT_ETAG_RELATIVE_PATH: &str = "registry/snapshot.etag";
 const MAX_SNAPSHOT_BYTES: usize = 4 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, ts_rs::TS)]
@@ -48,6 +49,7 @@ pub struct RemoteRegistrySyncOutcome {
 #[derive(Clone, Debug, Default)]
 struct ActiveState {
     sha256: Option<String>,
+    etag: Option<String>,
     version: u64,
     provider_count: u32,
     model_count: u32,
@@ -69,9 +71,18 @@ pub fn load_cached(app: &AiRuntime) -> Option<RemoteRegistrySyncOutcome> {
         );
         return None;
     }
+    let cached_etag = etag_cache_path(app)
+        .ok()
+        .and_then(|etag_path| std::fs::read_to_string(etag_path).ok())
+        .map(|value| value.trim().to_owned())
+        .filter(|value| !value.is_empty());
     let public_key = knovum_foundation::cloud::registry_public_key();
-    match verify::parse_and_verify(&bytes, public_key) {
-        Ok(snapshot) => Some(apply_snapshot(snapshot, RemoteRegistrySyncStatus::Updated)),
+    match verify::verify_snapshot(&bytes, public_key) {
+        Ok(snapshot) => Some(apply_snapshot(
+            snapshot,
+            cached_etag,
+            RemoteRegistrySyncStatus::Updated,
+        )),
         Err(error) => {
             log::warn!("Ignoring invalid cached registry snapshot: {error}");
             None
@@ -83,38 +94,34 @@ pub fn load_cached(app: &AiRuntime) -> Option<RemoteRegistrySyncOutcome> {
 /// using ETag conditional requests, verifies it fail-closed, caches it atomically, and swaps all
 /// three catalog stores.
 pub async fn sync(app: &AiRuntime) -> RemoteRegistrySyncOutcome {
-    let _sync_guard = SYNC_LOCK.lock().await;
     let urls = fetch::configured_registry_urls();
+    let public_key = knovum_foundation::cloud::registry_public_key();
+    let cache_dir = app.paths().app_cache_dir().ok();
+    sync_from_urls(cache_dir.as_deref(), &urls, public_key).await
+}
+
+pub(super) async fn sync_from_urls(
+    cache_dir: Option<&Path>,
+    urls: &[String],
+    public_key: Option<&str>,
+) -> RemoteRegistrySyncOutcome {
+    let _sync_guard = SYNC_LOCK.lock().await;
     if urls.is_empty() {
         return current_outcome(RemoteRegistrySyncStatus::Disabled, None);
     }
 
-    let (current_version, current_sha) = {
-        let state = ACTIVE_STATE
-            .read()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        (state.version, state.sha256.clone())
-    };
-    let etag = current_sha.as_deref().map(|sha| {
-        if current_version > 0 {
-            format!("\"v{current_version}-{sha}\"")
-        } else {
-            format!("\"{sha}\"")
-        }
-    });
+    let etag = current_request_etag();
+    let (bytes, response_etag) =
+        match fetch::fetch_registry_bytes(urls, etag.as_deref(), MAX_SNAPSHOT_BYTES).await {
+            Ok(Some(payload)) => payload,
+            Ok(None) => return current_outcome(RemoteRegistrySyncStatus::UpToDate, None),
+            Err(detail) => {
+                log::debug!("Remote registry sync failed: {detail}");
+                return current_outcome(RemoteRegistrySyncStatus::Failed, Some(detail));
+            }
+        };
 
-    let bytes = match fetch::fetch_registry_bytes(&urls, etag.as_deref(), MAX_SNAPSHOT_BYTES).await
-    {
-        Ok(Some(bytes)) => bytes,
-        Ok(None) => return current_outcome(RemoteRegistrySyncStatus::UpToDate, None),
-        Err(detail) => {
-            log::debug!("Remote registry sync failed: {detail}");
-            return current_outcome(RemoteRegistrySyncStatus::Failed, Some(detail));
-        }
-    };
-
-    let public_key = knovum_foundation::cloud::registry_public_key();
-    let snapshot = match verify::parse_and_verify(&bytes, public_key) {
+    let snapshot = match verify::verify_snapshot(&bytes, public_key) {
         Ok(snapshot) => snapshot,
         Err(error) => {
             log::warn!("Rejected remote registry snapshot: {error}");
@@ -136,26 +143,36 @@ pub async fn sync(app: &AiRuntime) -> RemoteRegistrySyncOutcome {
         log::warn!("{error}");
         return current_outcome(RemoteRegistrySyncStatus::Failed, Some(error));
     }
-    if active_version > 0
-        && snapshot.version == active_version
-        && active_sha
+    if active_version > 0 && snapshot.version == active_version {
+        if active_sha
             .as_deref()
-            .is_some_and(|sha| !sha.eq_ignore_ascii_case(&snapshot.sha256))
-    {
-        let error = format!(
-            "rejected registry snapshot substitution at v{active_version}: sha256 mismatch"
-        );
-        log::warn!("{error}");
-        return current_outcome(RemoteRegistrySyncStatus::Failed, Some(error));
+            .is_some_and(|sha| sha.eq_ignore_ascii_case(&snapshot.sha256))
+        {
+            if let Some(new_etag) = response_etag {
+                update_active_etag(cache_dir, new_etag).await;
+            }
+            return current_outcome(RemoteRegistrySyncStatus::UpToDate, None);
+        }
+        if active_sha.is_some() {
+            let error = format!(
+                "rejected registry snapshot substitution at v{active_version}: sha256 mismatch"
+            );
+            log::warn!("{error}");
+            return current_outcome(RemoteRegistrySyncStatus::Failed, Some(error));
+        }
     }
 
-    if let Ok(path) = cache_path(app) {
+    if let Some(dir) = cache_dir {
+        let path = dir.join(SNAPSHOT_CACHE_RELATIVE_PATH);
         if let Err(error) = write_cache_atomic(&path, &bytes).await {
             log::warn!("Could not persist remote registry cache: {error}");
         }
     }
+    if let Some(ref tag) = response_etag {
+        persist_etag_sidecar(cache_dir, tag).await;
+    }
 
-    let outcome = apply_snapshot(snapshot, RemoteRegistrySyncStatus::Updated);
+    let outcome = apply_snapshot(snapshot, response_etag, RemoteRegistrySyncStatus::Updated);
     log::info!(
         "Applied remote registry v{} ({} providers, {} models, {} agents)",
         outcome.version,
@@ -166,8 +183,51 @@ pub async fn sync(app: &AiRuntime) -> RemoteRegistrySyncOutcome {
     outcome
 }
 
+fn current_request_etag() -> Option<String> {
+    let state = ACTIVE_STATE
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(ref etag) = state.etag {
+        return Some(etag.clone());
+    }
+    state.sha256.as_deref().map(|sha| {
+        if state.version > 0 {
+            format!("\"v{}-{sha}\"", state.version)
+        } else {
+            format!("\"{sha}\"")
+        }
+    })
+}
+
+async fn update_active_etag(cache_dir: Option<&Path>, new_etag: String) {
+    let changed = {
+        let mut state = ACTIVE_STATE
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if state.etag.as_deref() == Some(new_etag.as_str()) {
+            false
+        } else {
+            state.etag = Some(new_etag.clone());
+            true
+        }
+    };
+    if changed {
+        persist_etag_sidecar(cache_dir, &new_etag).await;
+    }
+}
+
+async fn persist_etag_sidecar(cache_dir: Option<&Path>, etag: &str) {
+    if let Some(dir) = cache_dir {
+        let path = dir.join(SNAPSHOT_ETAG_RELATIVE_PATH);
+        if let Err(error) = write_cache_atomic(&path, etag.as_bytes()).await {
+            log::warn!("Could not persist remote registry ETag cache: {error}");
+        }
+    }
+}
+
 fn apply_snapshot(
     snapshot: verify::VerifiedSnapshot,
+    etag: Option<String>,
     status: RemoteRegistrySyncStatus,
 ) -> RemoteRegistrySyncOutcome {
     let provider_count = registry::apply_snapshot_providers(snapshot.providers) as u32;
@@ -177,6 +237,7 @@ fn apply_snapshot(
         .write()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     state.sha256 = Some(snapshot.sha256);
+    state.etag = etag;
     state.version = snapshot.version;
     state.provider_count = provider_count;
     state.model_count = model_count;
@@ -215,13 +276,21 @@ fn cache_path(app: &AiRuntime) -> Result<PathBuf, String> {
         .join(SNAPSHOT_CACHE_RELATIVE_PATH))
 }
 
+fn etag_cache_path(app: &AiRuntime) -> Result<PathBuf, String> {
+    Ok(app
+        .paths()
+        .app_cache_dir()?
+        .join(SNAPSHOT_ETAG_RELATIVE_PATH))
+}
+
 async fn write_cache_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         tokio::fs::create_dir_all(parent)
             .await
             .map_err(|error| error.to_string())?;
     }
-    let part = path.with_extension(format!("json.{}.part", uuid::Uuid::new_v4()));
+    let ext = path.extension().and_then(|v| v.to_str()).unwrap_or("tmp");
+    let part = path.with_extension(format!("{ext}.{}.part", uuid::Uuid::new_v4()));
     tokio::fs::write(&part, bytes)
         .await
         .map_err(|error| error.to_string())?;

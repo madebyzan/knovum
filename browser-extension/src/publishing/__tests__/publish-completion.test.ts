@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { evaluateDirectPostMatch, extractXStatusHandle, SNAPSHOT_READERS } from "../completion/page-verifier";
 import { classifyPostPublishUrl, resolveTargetPublishStatus } from "../completion/rules";
-import type { AdapterJob } from "../engine/adapter-contract";
+import type { AdapterJob } from "../composer/adapter-contract";
 import { derivePublishMatchText, isTextContentMatch } from "../metrics/matching";
 
 describe("classifyPostPublishUrl", () => {

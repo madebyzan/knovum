@@ -16,7 +16,7 @@ import { workspaceLayoutMotionKey } from "../../../../../shared/contracts/worksp
 import { isScrollableTarget } from "../../../../../shared/dom/scrollable-target";
 import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 import { normalizedWheelDelta, zoomViewportAt } from "../../core/viewport-math";
-import { createCameraPan } from "./camera-pan";
+import { useCameraPan } from "./camera-pan";
 import { createCanvasCamera } from "./canvas-camera";
 import { useStageSurfaceSize } from "./use-stage-surface-size";
 import { useViewportSpaceKey } from "./use-viewport-space-key";
@@ -99,7 +99,7 @@ export function useStageViewport(options: StageViewportOptions) {
     release?.();
   }
 
-  const pan = createCameraPan({
+  const pan = useCameraPan({
     abortAnimation: stopAnimation,
     camera,
     navigationEnabled: options.navigationEnabled,

@@ -1,12 +1,13 @@
-import { sleep } from "../../drivers/driver-contract";
 import {
   type FieldDiagnostic,
+  fieldMissing,
   fieldOk,
-  normalizeUniqueTags,
   type PlatformAdapter,
-} from "../../engine/adapter-contract";
-import { anyText, qAny } from "../../engine/dom-expr";
-import { fillProseText, sliceCodePoints } from "../../engine/editor-strategies";
+} from "../../composer/adapter-contract";
+import { anyText, qAny } from "../../composer/dom-expr";
+import { fillProseText, sliceCodePoints } from "../../composer/editor-strategies";
+import { appendHashtags, selectPublishMedia } from "../../composer/publish-primitives";
+import { sleep } from "../../drivers/driver-contract";
 
 const START_POST = qAny([
   "button.share-box-feed-entry__trigger",
@@ -38,14 +39,10 @@ export const linkedinAdapter: PlatformAdapter = {
       await ctx.driver.waitFor(ctx.tabId, `!!(${EDITOR})`, { timeoutMs: 12_000 });
     }
 
-    const cleanTags = normalizeUniqueTags(payload.tags, 5);
-    const tagsLine = cleanTags.length > 0 ? `\n\n${cleanTags.map((t) => `#${t}`).join(" ")}` : "";
-    const text = sliceCodePoints(`${payload.plainText.trim()}${tagsLine}`, 3_000);
+    const text = sliceCodePoints(appendHashtags(payload.plainText, payload.tags, 5), 3_000);
     results.push(await fillProseText(ctx, { field: "body", elemExpr: EDITOR, text }));
 
-    const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/") && a.localPath);
-    const images = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/") && a.localPath).slice(0, 9);
-    const chosen = video ? [video] : images;
+    const { video, media: chosen } = selectPublishMedia(ctx.job.assets, { maxImages: 9 });
     if (chosen.length > 0) {
       const mediaTrigger = qAny([
         'button[aria-label*="Add media"]',
@@ -67,6 +64,8 @@ export const linkedinAdapter: PlatformAdapter = {
           chosen.map((a) => a.localPath),
         );
         results.push(fieldOk(video ? "video" : "images", `${chosen.length} file(s)`));
+      } else {
+        results.push(fieldMissing(video ? "video" : "images", "LinkedIn media upload input not found"));
       }
     }
     return results;

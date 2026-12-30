@@ -155,7 +155,7 @@ export function useObjectStorageEditing() {
     });
   }
 
-  function onSecretChange(key: "accessKeyId" | "secretAccessKey", isConfigured: boolean) {
+  function handleSecretChange(key: "accessKeyId" | "secretAccessKey", isConfigured: boolean) {
     if (key === "accessKeyId") hasAccessKey.value = isConfigured;
     else hasSecretKey.value = isConfigured;
   }
@@ -172,6 +172,6 @@ export function useObjectStorageEditing() {
     saveField,
     test,
     reset,
-    onSecretChange,
+    handleSecretChange,
   };
 }

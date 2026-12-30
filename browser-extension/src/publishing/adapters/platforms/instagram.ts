@@ -1,17 +1,17 @@
-import { repeatUntil, sleep } from "../../drivers/driver-contract";
 import {
   type AdapterRunContext,
   type FieldDiagnostic,
   fieldMismatch,
   fieldMissing,
   fieldOk,
-  normalizeUniqueTags,
   type PlatformAdapter,
   resolveCoverImageAsset,
-} from "../../engine/adapter-contract";
-import { anyText } from "../../engine/dom-expr";
-import { fillProseText, sliceCodePoints } from "../../engine/editor-strategies";
-import { pad2, toLocalTime } from "../../engine/schedule-time";
+} from "../../composer/adapter-contract";
+import { anyText } from "../../composer/dom-expr";
+import { fillProseText, sliceCodePoints } from "../../composer/editor-strategies";
+import { appendHashtags, selectPublishMedia } from "../../composer/publish-primitives";
+import { pad2, toLocalTime } from "../../composer/schedule-time";
+import { repeatUntil, sleep } from "../../drivers/driver-contract";
 
 const DLG_TEXT = `[...document.querySelectorAll('[role=dialog]')].map((d) => d.innerText).join('\\n')`;
 const svgByLabels = (labels: readonly string[]) =>
@@ -157,12 +157,6 @@ async function advanceThroughCropAndCover(
   return coverDiag;
 }
 
-function resolveInstagramMedia(ctx: AdapterRunContext) {
-  const video = ctx.job.assets.find((a) => a.mimeType.startsWith("video/") && Boolean(a.localPath));
-  const images = ctx.job.assets.filter((a) => a.mimeType.startsWith("image/") && Boolean(a.localPath));
-  return { video, media: video ? [video] : images.slice(0, 10) };
-}
-
 export const instagramAdapter: PlatformAdapter = {
   id: "instagram",
   displayName: "Instagram",
@@ -173,7 +167,7 @@ export const instagramAdapter: PlatformAdapter = {
   },
   readyExpr: () => `!!(${NEW_POST_SVG})`,
   async uploadInitialMedia(ctx) {
-    const { video, media } = resolveInstagramMedia(ctx);
+    const { video, media } = selectPublishMedia(ctx.job.assets, { maxImages: 10 });
     if (media.length === 0) return [fieldMissing("media", "Instagram requires at least 1 video or image")];
 
     await ctx.driver.click(ctx.tabId, NEW_POST_SVG);
@@ -210,14 +204,15 @@ export const instagramAdapter: PlatformAdapter = {
   async fillFields(ctx) {
     const results: FieldDiagnostic[] = [];
     const { payload } = ctx.job;
-    const cleanTags = normalizeUniqueTags(payload.tags, 30);
-    const tagsLine = cleanTags.length > 0 ? `\n\n${cleanTags.map((t) => `#${t}`).join(" ")}` : "";
-    const caption = sliceCodePoints(`${payload.plainText.trim()}${tagsLine}`, 2_200);
+    const caption = sliceCodePoints(appendHashtags(payload.plainText, payload.tags, 30), 2_200);
     await ctx.driver.click(ctx.tabId, CAPTION);
     results.push(await fillProseText(ctx, { field: "body", elemExpr: CAPTION, text: caption }));
     await ctx.driver.click(ctx.tabId, anyText(["新 Reels", "New reel", "创建新帖子", "Create new post"]));
 
-    await ctx.driver.evaluate(ctx.tabId, POLARIS_UPLOAD_PATCH).catch(() => undefined);
+    const hasVideo = Boolean(selectPublishMedia(ctx.job.assets, { maxImages: 10 }).video);
+    if (hasVideo) {
+      await ctx.driver.evaluate(ctx.tabId, POLARIS_UPLOAD_PATCH).catch(() => undefined);
+    }
     if (payload.scheduledAt) results.push(await applySchedule(ctx, payload.scheduledAt));
     return results;
   },

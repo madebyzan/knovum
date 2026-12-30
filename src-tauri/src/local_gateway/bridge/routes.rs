@@ -18,7 +18,7 @@ use super::super::{
         GatewayClientSurface, LocalGatewayChangeKind,
     },
     credentials,
-    server::{emit_gateway_change, GatewayHttpState},
+    http_state::{emit_gateway_change, GatewayHttpState},
 };
 use super::{
     capture::captures_handler,
@@ -84,35 +84,43 @@ pub(in crate::local_gateway) fn router() -> Router<Arc<GatewayHttpState>> {
         )
         .route(
             "/api/v1/publish/heartbeat",
-            post(publish::heartbeat_handler).options(preflight_handler),
+            post(publish::dispatch::heartbeat_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/publish/records",
+            get(publish::records::list_records_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/publish/metrics/sync",
+            post(publish::records::trigger_metrics_sync_handler).options(preflight_handler),
         )
         .route(
             "/api/v1/publish/pending",
-            get(publish::pending_handler).options(preflight_handler),
+            get(publish::dispatch::pending_handler).options(preflight_handler),
         )
         .route(
             "/api/v1/publish/jobs/{job_id}",
-            get(publish::job_handler).options(preflight_handler),
+            get(publish::dispatch::job_handler).options(preflight_handler),
         )
         .route(
             "/api/v1/publish/jobs/{job_id}/assets/{asset_id}",
-            get(publish::job_asset_handler).options(preflight_handler),
+            get(publish::dispatch::job_asset_handler).options(preflight_handler),
         )
         .route(
             "/api/v1/publish/jobs/{job_id}/report",
-            post(publish::report_handler).options(preflight_handler),
+            post(publish::dispatch::report_handler).options(preflight_handler),
         )
         .route(
             "/api/v1/publish/jobs/{job_id}/clipboard",
-            post(publish::clipboard_stage_handler).options(preflight_handler),
+            post(publish::dispatch::clipboard_stage_handler).options(preflight_handler),
         )
         .route(
             "/api/v1/publish/jobs/{job_id}/clipboard/restore",
-            post(publish::clipboard_restore_handler).options(preflight_handler),
+            post(publish::dispatch::clipboard_restore_handler).options(preflight_handler),
         )
         .route(
             "/api/v1/publish/metrics/{sync_id}/report",
-            post(publish::metrics_report_handler).options(preflight_handler),
+            post(publish::dispatch::metrics_report_handler).options(preflight_handler),
         )
 }
 

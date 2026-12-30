@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from deepagents import create_deep_agent
@@ -18,8 +19,14 @@ from knovum_agent_runtime.contracts.generated.control import AgentExecute
 from knovum_agent_runtime.contracts.generated.models import AgentModelPurpose
 from knovum_agent_runtime.control import ControlMiddleware, ExecutionContext
 from knovum_agent_runtime.host_tools import create_tool
-from knovum_agent_runtime.model_binding import MODEL_PROVIDERS, close_shared_http_clients, create_model
+from knovum_agent_runtime.model_binding import (
+    MODEL_PROVIDERS,
+    close_shared_http_clients,
+    close_tracked_model_clients,
+    create_model,
+)
 from knovum_agent_runtime.skills import skill_files, skill_tool_resolver
+from knovum_agent_runtime.transport import HostRejectedError
 
 PLANNING_PROMPT = (
     "## Planning\n\nFor work with several distinct steps, keep a short plan with `write_todos`: "
@@ -31,11 +38,32 @@ PLANNING_TOOL = (
 )
 
 
+async def close_turn_model_clients() -> None:
+    await close_tracked_model_clients()
+
+
 async def close_model_clients() -> None:
     await close_shared_http_clients()
 
 
+def validate_workspace(workspace: str) -> Path:
+    if not workspace or "\x00" in workspace:
+        raise HostRejectedError(-32602, "agent-runtime-workspace-invalid")
+    path = Path(workspace)
+    if not path.is_absolute():
+        raise HostRejectedError(-32602, "agent-runtime-workspace-invalid")
+    try:
+        resolved = path.resolve(strict=True)
+        is_dir = resolved.is_dir()
+    except OSError:
+        raise HostRejectedError(-32602, "agent-runtime-workspace-invalid") from None
+    if path == Path(path.anchor) or resolved == Path(resolved.anchor) or not is_dir:
+        raise HostRejectedError(-32602, "agent-runtime-workspace-invalid")
+    return resolved
+
+
 def create_agent_graph(request: AgentExecute, saver: AsyncSqliteSaver) -> CompiledStateGraph[Any, Any, Any, Any]:
+    workspace_root = validate_workspace(request.workspace)
     provider = MODEL_PROVIDERS[request.model.protocol]
     register_harness_profile(
         f"{provider}:{request.model.model}",
@@ -46,7 +74,7 @@ def create_agent_graph(request: AgentExecute, saver: AsyncSqliteSaver) -> Compil
     # inside it. Knovum, not this backend, runs commands (`run_command`), so deepagents never
     # offers its own unrecorded `execute`. Offloaded tool results and history stay out of sight.
     backend = CompositeBackend(
-        default=FilesystemBackend(root_dir=request.workspace, virtual_mode=True),
+        default=FilesystemBackend(root_dir=workspace_root, virtual_mode=True),
         routes={"/skills/": skills_backend},
         artifacts_root="/.agent",
     )

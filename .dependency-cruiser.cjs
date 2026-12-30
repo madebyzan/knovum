@@ -22,11 +22,7 @@ const spacesPersistence =
 
 module.exports = {
   forbidden: [
-    {
-      name: "no-circular",
-      from: {},
-      to: { circular: true },
-    },
+    { name: "no-circular", from: {}, to: { circular: true } },
     {
       name: "production-does-not-import-tests",
       from: { path: "^src/", pathNot: "(?:^|/)__tests__/" },
@@ -103,7 +99,7 @@ module.exports = {
       name: "spaces-core-does-not-depend-on-presentation",
       comment: "Only the Space composition surfaces may import presentation components.",
       from: {
-        path: "^src/features/spaces/(?!SpaceView\\.vue$|SpacePublishingView\\.vue$|use-spaces-workspace\\.ts$)",
+        path: "^src/features/spaces/(?!SpaceView\\.vue$|use-spaces-workspace\\.ts$)",
         pathNot: "(?:^|/)(?:__tests__|presentation)/",
       },
       to: { path: spacesPresentation },
@@ -140,12 +136,17 @@ module.exports = {
       name: "spaces-l1-does-not-depend-on-upper-layers",
       comment: "Spaces L1 engines cannot depend on L2-L4 session, canvas UI, features, or workspace.",
       from: {
-        path: "^src/features/spaces/(?:canvas/core|ai|assets|credentials|enrichment|rich-text|structure|clipboard|canvas-exchange)(?:/|$)",
+        path: "^src/features/spaces/(?:canvas/core|ai|assets|credentials|enrichment|mind-map|rich-text|structure|clipboard|canvas-exchange)(?:/|$)",
         pathNot: "(?:^|/)__tests__/",
       },
       to: {
         path: `^src/features/spaces/(?:actions|session|canvas/(?:host|konva|minimap)|commands|workbench|workspace|${spacesL3})(?:/|$)`,
       },
+    },
+    {
+      name: "spaces-mind-map-is-pure-l1-surface",
+      from: { path: "^src/features/spaces/mind-map(?:/|$)", pathNot: "(?:^|/)__tests__/" },
+      to: { path: "^src/features/spaces/(?!(?:mind-map|model|assets)(?:/|$))" },
     },
     {
       name: "spaces-l2-session-does-not-depend-on-features-or-workbench",

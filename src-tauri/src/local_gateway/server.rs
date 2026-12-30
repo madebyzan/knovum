@@ -7,18 +7,19 @@ use std::{
 use axum::{body::Body, extract::State, http::Request, response::Response, routing::any, Router};
 use serde_json::json;
 use sqlx::SqlitePool;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Manager};
 use tokio::{net::TcpListener, task::JoinHandle};
 use tokio_util::sync::CancellationToken;
 
 use super::{
     bridge,
-    contracts::{
-        LocalGatewayChangeEvent, LocalGatewayChangeKind, LocalGatewayStatus, BRIDGE_API_PREFIX,
-    },
+    contracts::{LocalGatewayChangeKind, LocalGatewayStatus, BRIDGE_API_PREFIX},
     database::StoredGatewaySettings,
-    mcp_routes::{self, McpServicePool},
-    oauth::{self, flow::OAuthFlowStore},
+    http_state::{emit_gateway_change, GatewayHttpState},
+    mcp_pool::McpServicePool,
+    mcp_routes,
+    oauth::flow::OAuthFlowStore,
+    oauth_http,
     pairing::PairingStore,
 };
 use crate::foundation::local_http::{
@@ -26,23 +27,6 @@ use crate::foundation::local_http::{
 };
 
 const DISCOVERY_FILE_NAME: &str = "local-gateway.json";
-
-pub(super) struct GatewayHttpState {
-    pub(super) app: Option<AppHandle>,
-    pub(super) pool: SqlitePool,
-    pub(super) pairing: PairingStore,
-    pub(super) oauth_flow: OAuthFlowStore,
-    pub(super) expected_host: String,
-    pub(super) allowed_extension_ids: Arc<RwLock<Vec<String>>>,
-    pub(super) version: String,
-    pub(super) mcp_pool: McpServicePool,
-    pub(super) mcp_limiter: RateLimiter,
-    pub(super) bridge_limiter: RateLimiter,
-    pub(super) pair_limiter: RateLimiter,
-    pub(super) auth_fail_limiter: RateLimiter,
-    pub(super) oauth_register_limiter: RateLimiter,
-    pub(super) oauth_token_limiter: RateLimiter,
-}
 
 struct RunningServer {
     port: u16,
@@ -229,24 +213,10 @@ impl GatewayRuntime {
 
 pub(super) fn build_router(state: Arc<GatewayHttpState>) -> Router {
     bridge::routes::router()
-        .merge(oauth::routes::router())
-        .merge(oauth::handoff::router())
+        .merge(oauth_http::routes::router())
+        .merge(oauth_http::handoff::router())
         .route(MCP_PATH, any(mcp_dispatch))
         .with_state(state)
-}
-
-pub(super) fn emit_gateway_change(
-    app: Option<&AppHandle>,
-    kind: LocalGatewayChangeKind,
-    client_name: Option<String>,
-) {
-    let Some(app_handle) = app else {
-        return;
-    };
-    let _ = app_handle.emit(
-        crate::foundation::tauri_events::LOCAL_GATEWAY_CHANGED,
-        LocalGatewayChangeEvent { kind, client_name },
-    );
 }
 
 async fn mcp_dispatch(

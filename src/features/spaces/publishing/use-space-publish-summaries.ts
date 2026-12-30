@@ -1,14 +1,17 @@
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from "vue";
 
 import type { NodePublishSummary } from "../../../shared/contracts/generated/spaces/NodePublishSummary";
-import type { SpacePublishSummariesContext } from "../session/publish-summaries-key";
+import type {
+  SpaceNodeExternalIndicator,
+  SpaceNodeIndicatorsContext,
+} from "../../../shared/contracts/space-node-indicators";
 import {
   listNodePublishSummaries,
   listenPublishJobUpdates,
   listenPublishMetricsSyncUpdates,
 } from "./publish-ipc";
 
-export function useSpacePublishSummaries(spaceId: () => string | undefined): SpacePublishSummariesContext {
+export function useSpacePublishSummaries(spaceId: () => string | undefined): SpaceNodeIndicatorsContext {
   const items = shallowRef<readonly NodePublishSummary[]>([]);
   let requestSeq = 0;
   let disposed = false;
@@ -30,9 +33,15 @@ export function useSpacePublishSummaries(spaceId: () => string | undefined): Spa
     }
   }
 
-  const summaryByNodeId = computed<ReadonlyMap<string, NodePublishSummary>>(() => {
-    const map = new Map<string, NodePublishSummary>();
-    for (const item of items.value) map.set(item.nodeId, item);
+  const indicatorByNodeId = computed<ReadonlyMap<string, SpaceNodeExternalIndicator>>(() => {
+    const map = new Map<string, SpaceNodeExternalIndicator>();
+    for (const item of items.value) {
+      map.set(item.nodeId, {
+        count: item.totalCount,
+        hasDrift: item.hasSourceDrift,
+        latestActivityAt: item.latestActivityAt,
+      });
+    }
     return map;
   });
 
@@ -66,5 +75,5 @@ export function useSpacePublishSummaries(spaceId: () => string | undefined): Spa
     unlistenMetrics = undefined;
   });
 
-  return { summaryByNodeId, refresh };
+  return { indicatorByNodeId, refresh };
 }

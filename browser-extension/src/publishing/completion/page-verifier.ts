@@ -1,4 +1,4 @@
-import type { AdapterPlatformId } from "../engine/adapter-contract";
+import type { AdapterPlatformId } from "../composer/adapter-contract";
 import { extractPlatformPostId, isTextContentMatch, PRE_CREATE_CLOCK_SKEW_MS } from "../metrics/matching";
 
 export interface DirectPostPageSnapshot {
@@ -190,6 +190,62 @@ export async function verifyDirectPostTab(params: VerifyDirectPostTabParams): Pr
       matchText,
       ...(createdAt ? { createdAt } : {}),
     });
+  } catch {
+    return false;
+  }
+}
+
+const SCHEDULED_INDICATOR_RE = /(?:定时发布|定时发表|定时中|定时|已预约|待发布|scheduled)/iu;
+const SCHEDULED_ITEM_SELECTORS = [
+  "ytcp-video-row",
+  ".note-card",
+  '[class*="note-item"]',
+  '[class*="video-card-"]',
+  ".post-feed-item",
+  ".article-card",
+  ".archive-item",
+  '[class*="article-item"]',
+  '[class*="list-item"]',
+  "tbody tr",
+] as const;
+
+export function readScheduledListSnapshot(selectors: readonly string[]): string[] {
+  const wujieRoot = document.querySelector("wujie-app")?.shadowRoot;
+  const roots: ParentNode[] = wujieRoot ? [document, wujieRoot] : [document];
+  const joined = selectors.join(", ");
+  const seen = new Set<string>();
+  for (const root of roots) {
+    for (const el of root.querySelectorAll(joined)) {
+      const text = ((el as HTMLElement).innerText ?? el.textContent ?? "").trim();
+      if (text.length > 0 && text.length <= 1200) seen.add(text);
+      if (seen.size >= 40) return [...seen];
+    }
+  }
+  return [...seen];
+}
+
+export function evaluateScheduledPageMatch(items: readonly string[], matchText: string): boolean {
+  if (!matchText.trim()) return false;
+  return items.some((itemText) => {
+    if (!SCHEDULED_INDICATOR_RE.test(itemText)) return false;
+    if (isTextContentMatch(matchText, itemText)) return true;
+    return itemText.split(/\r?\n/u).some((line) => isTextContentMatch(matchText, line.trim()));
+  });
+}
+
+export async function verifyScheduledListTab(params: {
+  readonly tabId: number;
+  readonly matchText: string;
+}): Promise<boolean> {
+  if (!params.matchText.trim()) return false;
+  try {
+    const results = (await chrome.scripting.executeScript({
+      target: { tabId: params.tabId, allFrames: false },
+      func: readScheduledListSnapshot,
+      args: [[...SCHEDULED_ITEM_SELECTORS]],
+    })) as Array<{ result?: string[] }>;
+    const items = results?.[0]?.result ?? [];
+    return evaluateScheduledPageMatch(items, params.matchText);
   } catch {
     return false;
   }

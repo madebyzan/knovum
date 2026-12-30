@@ -1,23 +1,22 @@
 mod body;
 mod media_type;
 
-use std::net::SocketAddr;
 use std::time::Duration;
 
+use knovum_outbound_http::public_network::{self, PublicFetchOptions};
 use reqwest::{
-    header::{ACCEPT, ACCEPT_ENCODING, ACCEPT_LANGUAGE, LOCATION, USER_AGENT},
-    Client, Response, Url,
+    header::{HeaderMap, HeaderValue, ACCEPT, ACCEPT_ENCODING, ACCEPT_LANGUAGE, USER_AGENT},
+    Response, Url,
 };
-use url::Host;
-
-use crate::foundation::public_network::public_address;
 
 pub use media_type::WebDocumentKind;
 
 const MAX_DOCUMENT_BYTES: usize = 2 * 1024 * 1024;
 const MAX_IMAGE_BYTES: usize = 32 * 1024 * 1024;
 const MAX_PUBLIC_REDIRECTS: usize = 10;
+const CAPTURE_TIMEOUT: Duration = Duration::from_secs(20);
 const USER_AGENT_VALUE: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136 Safari/537.36 Knovum/1.0";
+const CAPTURE_ACCEPT_VALUE: &str = "text/html,application/xhtml+xml,application/json,text/plain,image/webp,image/png,image/jpeg,image/bmp,image/tiff;q=0.9,*/*;q=0.5";
 
 pub(crate) enum CapturedWebResource {
     Document {
@@ -34,22 +33,8 @@ pub(crate) enum CapturedWebResource {
 
 pub(crate) async fn capture(raw_url: &str) -> Result<CapturedWebResource, String> {
     let url = parse_url(raw_url)?;
-    let client = Client::builder()
-        .timeout(Duration::from_secs(20))
-        .build()
-        .map_err(|error| error.to_string())?;
-    let mut response = client
-        .get(url)
-        .header(USER_AGENT, USER_AGENT_VALUE)
-        .header(ACCEPT, "text/html,application/xhtml+xml,application/json,text/plain,image/webp,image/png,image/jpeg,image/bmp,image/tiff;q=0.9,*/*;q=0.5")
-        .header(ACCEPT_LANGUAGE, "zh-CN,zh;q=0.9,en;q=0.8")
-        .header(ACCEPT_ENCODING, "identity")
-        .send()
-        .await
-        .map_err(|error| error.to_string())?
-        .error_for_status()
-        .map_err(|error| error.to_string())?;
-    let final_url = response.url().clone();
+    let mut response = fetch_public_web(url, CAPTURE_ACCEPT_VALUE).await?;
+    let final_url = strip_userinfo(response.url().clone());
     let response_type = media_type::response_media_type(&response);
     let (mut bytes, overflow) = body::read_body_prefix(&mut response, MAX_DOCUMENT_BYTES).await?;
     if let Some(media_type) =
@@ -109,7 +94,7 @@ pub(crate) async fn capture_derived_image(
     raw_url: &str,
 ) -> Result<(Url, mime::Mime, Vec<u8>), String> {
     let url = parse_url(raw_url)?;
-    let response = public_response(
+    let response = fetch_public_web(
         url,
         "image/webp,image/png,image/jpeg,image/bmp,image/tiff;q=0.9,*/*;q=0.5",
     )
@@ -122,13 +107,13 @@ pub(crate) async fn capture_remote_resource(
     max_bytes: usize,
 ) -> Result<CapturedRemoteResource, String> {
     let url = parse_url(raw_url)?;
-    let mut response = public_response(url, "*/*").await?;
+    let mut response = fetch_public_web(url, "*/*").await?;
     if let Some(length) = response.content_length() {
         if length > max_bytes as u64 {
             return Err("Remote resource exceeds the size limit".into());
         }
     }
-    let final_url = response.url().clone();
+    let final_url = strip_userinfo(response.url().clone());
     let content_type =
         media_type::response_media_type(&response).map(|m| m.essence_str().to_owned());
     let mut bytes = Vec::new();
@@ -143,64 +128,32 @@ pub(crate) async fn capture_remote_resource(
     })
 }
 
-async fn public_response(mut url: Url, accept: &str) -> Result<Response, String> {
-    for redirect_count in 0..=MAX_PUBLIC_REDIRECTS {
-        validate_public_url(&url)?;
-        let host_str = url
-            .host_str()
-            .ok_or("Remote web resource URL has no host")?;
-        let port = url
-            .port_or_known_default()
-            .ok_or("Remote web resource URL has no port")?;
-        let addresses: Vec<SocketAddr> = match url.host() {
-            Some(Host::Ipv4(ip)) => vec![SocketAddr::from((ip, port))],
-            Some(Host::Ipv6(ip)) => vec![SocketAddr::from((ip, port))],
-            Some(Host::Domain(domain)) => tokio::net::lookup_host((domain, port))
-                .await
-                .map_err(|error| error.to_string())?
-                .collect(),
-            None => return Err("Remote web resource URL has no host".into()),
-        };
-        if addresses.is_empty()
-            || addresses
-                .iter()
-                .any(|address| !public_address(address.ip()))
-        {
-            return Err("Remote web resource must resolve only to public addresses".into());
-        }
-        let mut builder = Client::builder()
-            .no_proxy()
-            .timeout(Duration::from_secs(20))
-            .redirect(reqwest::redirect::Policy::none());
-        if matches!(url.host(), Some(Host::Domain(_))) {
-            builder = builder.resolve_to_addrs(host_str, &addresses);
-        }
-        let client = builder.build().map_err(|error| error.to_string())?;
-        let response = client
-            .get(url.clone())
-            .header(USER_AGENT, USER_AGENT_VALUE)
-            .header(ACCEPT, accept)
-            .header(ACCEPT_LANGUAGE, "zh-CN,zh;q=0.9,en;q=0.8")
-            .header(ACCEPT_ENCODING, "identity")
-            .send()
-            .await
-            .map_err(|error| error.without_url().to_string())?;
-        if !response.status().is_redirection() {
-            return response
-                .error_for_status()
-                .map_err(|error| error.without_url().to_string());
-        }
-        if redirect_count == MAX_PUBLIC_REDIRECTS {
-            return Err("Remote web resource exceeded redirect limit".into());
-        }
-        let location = response
-            .headers()
-            .get(LOCATION)
-            .and_then(|value| value.to_str().ok())
-            .ok_or("Remote web resource redirect has no location")?;
-        url = url.join(location).map_err(|error| error.to_string())?;
-    }
-    unreachable!("the redirect loop always returns or reaches its limit")
+async fn fetch_public_web(url: Url, accept: &'static str) -> Result<Response, String> {
+    let mut headers = HeaderMap::new();
+    headers.insert(USER_AGENT, HeaderValue::from_static(USER_AGENT_VALUE));
+    headers.insert(ACCEPT, HeaderValue::from_static(accept));
+    headers.insert(
+        ACCEPT_LANGUAGE,
+        HeaderValue::from_static("zh-CN,zh;q=0.9,en;q=0.8"),
+    );
+    headers.insert(ACCEPT_ENCODING, HeaderValue::from_static("identity"));
+    public_network::fetch_public(
+        url,
+        PublicFetchOptions {
+            allow_http: true,
+            max_redirects: MAX_PUBLIC_REDIRECTS,
+            timeout: CAPTURE_TIMEOUT,
+            headers,
+            scope_headers_to_origin: false,
+        },
+    )
+    .await
+}
+
+fn strip_userinfo(mut url: Url) -> Url {
+    let _ = url.set_username("");
+    let _ = url.set_password(None);
+    url
 }
 
 async fn read_image_response(
@@ -212,7 +165,7 @@ async fn read_image_response(
             return Err("Web image exceeds the size limit".into());
         }
     }
-    let final_url = response.url().clone();
+    let final_url = strip_userinfo(response.url().clone());
     let response_type = media_type::response_media_type(&response);
     let mut bytes = Vec::new();
     body::read_body_remainder(&mut response, &mut bytes, max_bytes).await?;
@@ -221,15 +174,9 @@ async fn read_image_response(
     Ok((final_url, media_type, bytes))
 }
 
+#[cfg(test)]
 fn validate_public_url(url: &Url) -> Result<(), String> {
-    if !matches!(url.scheme(), "http" | "https")
-        || url.host_str().is_none()
-        || !url.username().is_empty()
-        || url.password().is_some()
-    {
-        return Err("Remote web resource URL must use credential-free HTTP or HTTPS".into());
-    }
-    Ok(())
+    public_network::validate_public_url(url, true)
 }
 
 fn parse_url(raw_url: &str) -> Result<Url, String> {

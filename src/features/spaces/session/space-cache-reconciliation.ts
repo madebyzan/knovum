@@ -3,6 +3,7 @@ import type { Ref } from "vue";
 
 import { spaceMutationAdmissions, waitForSpaceMutations } from "../structure/history/mutation-barrier";
 import { releaseKnowledgeIndex } from "../structure/indexing/index-scheduler";
+import { withSpaceContentHydration } from "./retained-space-sessions";
 import { loadSpaceSessionProjection, type SpaceSessionContent } from "./space-projection";
 import type { SpaceSessionContext } from "./space-session-context";
 import { referencedSpaceIds } from "./workbench-tab";
@@ -46,17 +47,19 @@ export async function refreshSpace(context: SpaceSessionContext) {
 
 function applyRefreshedProjection(context: SpaceSessionContext, projection: SpaceSessionContent) {
   const wasThumbnailDirty = context.thumbnailDirty?.value ?? false;
-  reconcileById(context.nodes, projection.nodes);
-  reconcileById(context.scenes, projection.scenes);
-  reconcileById(context.relations, projection.relations);
-  if (!isEqual(context.editSnapshot.value, projection.editSnapshot)) {
-    context.editSnapshot.value = projection.editSnapshot;
-  }
-  if (!isEqual(context.canvasViewState.value, projection.canvasViewState)) {
-    context.canvasViewState.value = projection.canvasViewState;
-  }
-  context.sessionRevision.value = projection.sessionRevision;
-  if (context.thumbnailDirty && !wasThumbnailDirty) context.thumbnailDirty.value = false;
+  withSpaceContentHydration(() => {
+    reconcileById(context.nodes, projection.nodes);
+    reconcileById(context.scenes, projection.scenes);
+    reconcileById(context.relations, projection.relations);
+    if (!isEqual(context.editSnapshot.value, projection.editSnapshot)) {
+      context.editSnapshot.value = projection.editSnapshot;
+    }
+    if (!isEqual(context.canvasViewState.value, projection.canvasViewState)) {
+      context.canvasViewState.value = projection.canvasViewState;
+    }
+    context.sessionRevision.value = projection.sessionRevision;
+    if (context.thumbnailDirty && !wasThumbnailDirty) context.thumbnailDirty.value = false;
+  });
 }
 
 /**

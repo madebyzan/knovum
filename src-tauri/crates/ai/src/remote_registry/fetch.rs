@@ -33,13 +33,12 @@ fn parse_allowed_registry_url(raw: &str) -> Result<reqwest::Url, String> {
 
 fn build_client(url: &reqwest::Url) -> Result<reqwest::Client, String> {
     let builder = if crate::transport::is_loopback_url(url) {
-        reqwest::Client::builder()
-            .no_proxy()
-            .redirect(reqwest::redirect::Policy::none())
+        reqwest::Client::builder().no_proxy()
     } else {
         knovum_outbound_http::client::client_builder()
     };
     builder
+        .redirect(reqwest::redirect::Policy::none())
         .timeout(SYNC_TIMEOUT)
         .build()
         .map_err(|error| error.to_string())
@@ -71,7 +70,7 @@ pub(super) async fn fetch_registry_bytes(
     urls: &[String],
     etag: Option<&str>,
     max_bytes: usize,
-) -> Result<Option<Vec<u8>>, String> {
+) -> Result<Option<(Vec<u8>, Option<String>)>, String> {
     let mut last_error = None;
     for raw_url in urls {
         let parsed_url = match parse_allowed_registry_url(raw_url) {
@@ -116,8 +115,15 @@ pub(super) async fn fetch_registry_bytes(
             last_error = Some("registry snapshot exceeds size limit".to_owned());
             continue;
         }
+        let response_etag = response
+            .headers()
+            .get(reqwest::header::ETAG)
+            .and_then(|value| value.to_str().ok())
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .map(str::to_owned);
         match read_bounded_bytes(&mut response, max_bytes).await {
-            Ok(bytes) => return Ok(Some(bytes)),
+            Ok(bytes) => return Ok(Some((bytes, response_etag))),
             Err(detail) => last_error = Some(detail),
         }
     }

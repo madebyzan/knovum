@@ -24,7 +24,7 @@ const port = ref(props.defaultPort || DEFAULT_GATEWAY_PORT);
 const showPort = ref(false);
 const pairing = ref(false);
 
-function onCodeInput(event: Event): void {
+function handleCodeInput(event: Event): void {
   const input = event.target as HTMLInputElement;
   const clean = input.value
     .toUpperCase()
@@ -102,7 +102,7 @@ async function submitPair(): Promise<void> {
         spellcheck="false"
         placeholder="XXXX-XXXX"
         class="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-center font-mono text-[15px] font-medium tracking-[0.18em] text-zinc-900 transition outline-none placeholder:text-zinc-300 focus:border-zinc-900 dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-600 dark:focus:border-zinc-300"
-        @input="onCodeInput"
+        @input="handleCodeInput"
       />
     </div>
 

@@ -8,6 +8,7 @@ mod embedding;
 mod onnx;
 mod protocol;
 mod speech;
+mod verified_runtime;
 
 pub fn run() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();

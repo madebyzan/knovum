@@ -2,13 +2,11 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::{
-    contracts::{
-        PublishAssetKind, PublishDeliveryChannel, PublishDispatchPayload, PublishDispatchStatus,
-        PublishRecordSource, StagedPublishAsset,
-    },
-    platform::SocialPlatformId,
+use super::contracts::{
+    PublishAssetKind, PublishDeliveryChannel, PublishDispatchPayload, PublishDispatchStatus,
+    PublishRecordSource, StagedPublishAsset,
 };
+use super::platform::SocialPlatformId;
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema, TS)]
 #[serde(rename_all = "snake_case")]
@@ -228,6 +226,43 @@ pub struct NavigateEmbeddedPublishBrowserRequest {
 pub struct SetEmbeddedPublishBrowserZoomRequest {
     pub tab_id: String,
     pub zoom: f64,
+}
+
+pub(crate) enum PublishReportError {
+    Invalid(String),
+    NotFound(String),
+    Forbidden(String),
+    Conflict(String),
+    Internal(String),
+}
+
+impl PublishReportError {
+    pub(crate) fn message(&self) -> &str {
+        match self {
+            Self::Invalid(msg)
+            | Self::NotFound(msg)
+            | Self::Forbidden(msg)
+            | Self::Conflict(msg)
+            | Self::Internal(msg) => msg,
+        }
+    }
+}
+
+pub(crate) fn validate_external_url(raw: Option<&str>) -> Result<Option<String>, String> {
+    let Some(trimmed) = raw.map(str::trim).filter(|value| !value.is_empty()) else {
+        return Ok(None);
+    };
+    let parsed = url::Url::parse(trimmed).map_err(|_| {
+        "External URL must be a valid credential-free http:// or https:// URL".to_owned()
+    })?;
+    if !matches!(parsed.scheme(), "http" | "https")
+        || parsed.host_str().is_none()
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+    {
+        return Err("External URL must be a credential-free http:// or https:// URL".to_owned());
+    }
+    Ok(Some(trimmed.to_owned()))
 }
 
 #[derive(Clone, Debug, Deserialize, TS)]

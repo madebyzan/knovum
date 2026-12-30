@@ -4,8 +4,11 @@ mod commands;
 pub(crate) mod contracts;
 mod credentials;
 mod database;
+mod http_state;
+mod mcp_pool;
 mod mcp_routes;
 pub(crate) mod oauth;
+mod oauth_http;
 mod pairing;
 mod server;
 

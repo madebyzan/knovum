@@ -88,8 +88,8 @@ impl ProviderId {
         Ok(Self(trimmed.to_owned()))
     }
 
-    pub fn from_static(id: &'static str) -> Self {
-        Self(id.to_owned())
+    pub fn from_static(provider_id: &'static str) -> Self {
+        Self(provider_id.to_owned())
     }
 
     pub fn as_str(&self) -> &str {

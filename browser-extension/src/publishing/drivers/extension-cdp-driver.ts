@@ -1,7 +1,9 @@
 import { createCdpDriver } from "./cdp-primitives";
-import { type BrowserDriver, type BrowserTabInfo, type CdpTransport, sleep } from "./driver-contract";
+import { type BrowserDriver, type BrowserTabSnapshot, type CdpTransport, sleep } from "./driver-contract";
 
 const FOREIGN_EXT_FRAME_RE = /chrome-extension:\/\/ URL of different extension/iu;
+const ANOTHER_DEBUGGER_RE = /another debugger is already attached/iu;
+const OWN_DEBUGGER_RE = /debugger is already attached/iu;
 const attachedTabs = new Set<number>();
 let listenersInstalled = false;
 
@@ -43,14 +45,15 @@ async function removeForeignExtensionFrames(tabId: number): Promise<void> {
       func: (selfId: string) => {
         const isForeign = (frame: HTMLIFrameElement) =>
           Boolean(frame.src && frame.src.startsWith("chrome-extension://") && !frame.src.includes(selfId));
-        document.querySelectorAll("iframe").forEach((frame) => {
-          if (isForeign(frame)) frame.remove();
-        });
-        document.querySelectorAll("*").forEach((el) => {
-          if (el.shadowRoot && [...el.shadowRoot.querySelectorAll("iframe")].some(isForeign)) {
-            el.remove();
-          }
-        });
+        const pruneRoot = (root: Document | ShadowRoot) => {
+          root.querySelectorAll("iframe").forEach((frame) => {
+            if (isForeign(frame)) frame.remove();
+          });
+        };
+        pruneRoot(document);
+        for (const el of document.querySelectorAll("*")) {
+          if (el.shadowRoot) pruneRoot(el.shadowRoot);
+        }
       },
       args: [chrome.runtime.id],
     });
@@ -65,11 +68,24 @@ async function attachTab(tabId: number): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     chrome.debugger.attach({ tabId }, "1.3", () => {
       const err = chrome.runtime.lastError;
-      if (err && !/already attached/iu.test(err.message || "")) {
-        reject(new Error(err.message || "CDP attach failed"));
-      } else {
+      if (!err) {
         resolve();
+        return;
       }
+      const message = err.message || "";
+      if (ANOTHER_DEBUGGER_RE.test(message)) {
+        reject(
+          new Error(
+            `Cannot attach debugger to tab ${tabId}: DevTools or another debugger is already attached. Close DevTools on that tab and retry.`,
+          ),
+        );
+        return;
+      }
+      if (OWN_DEBUGGER_RE.test(message)) {
+        resolve();
+        return;
+      }
+      reject(new Error(message || "CDP attach failed"));
     });
   });
   attachedTabs.add(tabId);
@@ -124,7 +140,7 @@ export function createExtensionCdpDriver(
       if (typeof tab.id !== "number") throw new Error("Failed to create browser tab");
       return String(tab.id);
     },
-    async getTab(tabIdStr: string): Promise<BrowserTabInfo | null> {
+    async getTab(tabIdStr: string): Promise<BrowserTabSnapshot | null> {
       const tab = await chrome.tabs.get(Number(tabIdStr)).catch(() => null);
       if (!tab || typeof tab.id !== "number") return null;
       return { id: String(tab.id), url: tab.url ?? "", title: tab.title ?? "" };

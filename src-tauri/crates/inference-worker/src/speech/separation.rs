@@ -10,7 +10,7 @@ use super::{
     audio::{WaveStream, WaveWriter},
     audiocpp::{AudioView, Session, SessionSpec},
 };
-use crate::{cancellation::Cancellation, initialization::VerifiedRuntime};
+use crate::{cancellation::Cancellation, verified_runtime::VerifiedRuntime};
 use knovum_inference_contracts::{
     execution_profile::separation,
     runtime::RuntimeInitializeParams,

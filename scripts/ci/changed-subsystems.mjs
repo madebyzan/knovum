@@ -39,11 +39,14 @@ const WEB_ENTRIES = [
   "tests",
   "public",
   "index.html",
+  "quick-capture.html",
+  ".env.example",
   "package.json",
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
   "vite.config.ts",
   "vitest.config.ts",
+  "vitest.setup.ts",
   "wdio.conf.ts",
   ".oxlintrc.json",
   ".oxfmtrc.json",
@@ -57,6 +60,7 @@ const WEB_ENTRIES = [
 
 const RUST_ENTRIES = [
   "src-tauri",
+  ".env.example",
   "rust-toolchain.toml",
   "deny.toml",
   "package.json",

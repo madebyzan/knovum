@@ -133,12 +133,12 @@ export function useShortcutsEditor() {
     }
   }
 
-  async function handleReset(id: string, scope: "local" | "global" = "local") {
+  async function handleReset(shortcutId: string, scope: "local" | "global" = "local") {
     try {
-      if (scope === "global" && isGlobalShortcutAction(id)) {
-        await shortcutsStore.resetGlobalShortcut(id);
+      if (scope === "global" && isGlobalShortcutAction(shortcutId)) {
+        await shortcutsStore.resetGlobalShortcut(shortcutId);
       } else {
-        await shortcutsStore.resetCustomShortcut(id);
+        await shortcutsStore.resetCustomShortcut(shortcutId);
       }
       toast.success(t("settings.shortcuts.resetSuccess"));
     } catch (error) {

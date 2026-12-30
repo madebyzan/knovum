@@ -22,6 +22,7 @@ import { getErrorMessage } from "../../foundation/errors/error-format";
 import { registerWindowCloseCommit } from "../../foundation/lifecycle/window-close-coordinator";
 import { usePreferencesStore } from "../../foundation/preferences/preferences-store";
 import { overlayScopeVisibleKey } from "../../shared/contracts/overlay-scope-visibility";
+import { SPACE_NODE_INDICATORS_KEY } from "../../shared/contracts/space-node-indicators";
 import { workspaceRightSidebarKey } from "../../shared/contracts/workspace-right-sidebar";
 import UiButton from "../../shared/ui/UiButton.vue";
 import { restoreConversationRuns } from "./conversations/conversation-run-observation";
@@ -32,7 +33,6 @@ import { useSpacePublishSummaries } from "./publishing/use-space-publish-summari
 import SpaceReaderDock from "./reading/presentation/SpaceReaderDock.vue";
 import { useSpaceReaderDockLayout } from "./reading/presentation/use-space-reader-dock-layout";
 import { openSpaceNode as openCanvasNode, revealSpaceNode } from "./session/canvas/selection-actions";
-import { SPACE_PUBLISH_SUMMARIES_KEY } from "./session/publish-summaries-key";
 import { useSpaceStore } from "./session/space-store";
 import { useDesktopNotifications } from "./session/use-desktop-notifications";
 import SpaceCanvas from "./workbench/presentation/SpaceCanvas.vue";
@@ -104,8 +104,8 @@ function openRepurposeTab(spaceId: string, nodeIds: string[], title?: string) {
   void store.openPublishTab(spaceId, nodeIds, title);
 }
 
-const publishSummaries = useSpacePublishSummaries(() => store.activeSpaceId);
-provide(SPACE_PUBLISH_SUMMARIES_KEY, publishSummaries);
+const nodeIndicators = useSpacePublishSummaries(() => store.activeSpaceId);
+provide(SPACE_NODE_INDICATORS_KEY, nodeIndicators);
 
 const enrichmentJobs = useEnrichmentTaskProjection({ ready, openNode: openSpaceNode });
 provide(enrichmentProjectionKey, enrichmentJobs);

@@ -98,3 +98,16 @@ it("settles live viewport on flushView and ignores mismatched spaceId seeds", as
   activeSpaceId = "space-flush-b";
   session.dispose();
 });
+
+it("evicts cached cameras via forget() and falls back to null on out-of-range stored viewports", async () => {
+  canvasViewStateOperations.remember("evict-me", { x: 10, y: 20, zoom: 1 });
+  expect(canvasViewStateOperations.peek("evict-me")).toEqual({
+    known: true,
+    view: { x: 10, y: 20, zoom: 1 },
+  });
+  canvasViewStateOperations.forget("evict-me");
+  expect(canvasViewStateOperations.peek("evict-me")).toEqual({ known: false });
+
+  ipc.invoke.mockResolvedValueOnce({ x: 0, y: 0, zoom: 999 });
+  await expect(canvasViewStateOperations.load("corrupt-zoom-space")).resolves.toBeNull();
+});

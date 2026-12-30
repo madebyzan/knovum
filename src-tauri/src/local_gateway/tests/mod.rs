@@ -18,10 +18,11 @@ use super::{
         UpdateGatewayClientRequest, UpdateGatewaySettingsRequest,
     },
     credentials, database,
-    mcp_routes::McpServicePool,
+    http_state::GatewayHttpState,
+    mcp_pool::McpServicePool,
     oauth::flow::OAuthFlowStore,
     pairing::PairingStore,
-    server::{build_router, GatewayHttpState},
+    server::build_router,
 };
 use crate::foundation::local_http::{RateLimitConfig, RateLimiter, LOOPBACK_HOST};
 

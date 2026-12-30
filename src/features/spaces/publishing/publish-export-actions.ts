@@ -76,6 +76,7 @@ export async function openPublishComposePage(
         title: payload.title,
         plainText: intentText,
         ...(payload.subreddit ? { subreddit: payload.subreddit } : {}),
+        ...(payload.postMode ? { postMode: payload.postMode } : {}),
       })
     : spec.composeUrl;
   await openExternalUrl(url);

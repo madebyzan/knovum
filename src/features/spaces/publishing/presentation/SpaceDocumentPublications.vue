@@ -4,8 +4,8 @@ import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from "vue"
 import { useI18n } from "vue-i18n";
 
 import { openExternalUrl } from "../../../../foundation/desktop/opener";
-import type { NodePublishSummary } from "../../../../shared/contracts/generated/spaces/NodePublishSummary";
 import type { PublishRecord } from "../../../../shared/contracts/generated/spaces/PublishRecord";
+import type { SpaceNodeExternalIndicator } from "../../../../shared/contracts/space-node-indicators";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
 import { useSpaceStore } from "../../session/space-store";
@@ -21,7 +21,7 @@ import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
 const props = defineProps<{
   spaceId: string;
   nodeId: string;
-  summary: NodePublishSummary | undefined;
+  indicator: SpaceNodeExternalIndicator | undefined;
 }>();
 
 const store = useSpaceStore();
@@ -31,7 +31,7 @@ const expanded = shallowRef(false);
 const loading = shallowRef(false);
 const records = ref<PublishRecord[]>([]);
 
-const totalCount = computed(() => props.summary?.totalCount ?? 0);
+const totalCount = computed(() => props.indicator?.count ?? 0);
 
 async function loadRecords() {
   if (!props.spaceId || !props.nodeId) return;
@@ -44,7 +44,7 @@ async function loadRecords() {
 }
 
 watch(
-  () => [expanded.value, props.spaceId, props.nodeId, props.summary?.latestActivityAt] as const,
+  () => [expanded.value, props.spaceId, props.nodeId, props.indicator?.latestActivityAt] as const,
   ([isExpanded]) => {
     if (isExpanded) void loadRecords();
   },
@@ -103,7 +103,7 @@ defineExpose({ revealPublications });
           {{ totalCount }}
         </span>
         <span
-          v-if="summary?.hasSourceDrift"
+          v-if="indicator?.hasDrift"
           class="inline-flex items-center gap-1 rounded-full bg-surface-warning-subtle px-2 py-px text-caption-sm font-medium text-fg-warning"
         >
           <RefreshCw class="size-2.5" />

@@ -49,9 +49,48 @@ pub(super) fn allows<R: Runtime>(webview: &Webview<R>, url: &Url) -> bool {
     allowed
 }
 
+fn is_reader_preview_localhost(url: &Url) -> bool {
+    if url.scheme() != "http" {
+        return false;
+    }
+    url.host_str().is_some_and(|host| {
+        let normalized = host.trim_end_matches('.');
+        normalized
+            .strip_suffix(".localhost")
+            .or_else(|| normalized.strip_suffix(".LOCALHOST"))
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case(READER_PREVIEW_SCHEME))
+    })
+}
+
+fn is_disallowed_reader_host(url: &Url) -> bool {
+    if !url.username().is_empty() || url.password().is_some() {
+        return true;
+    }
+    let Some(raw_host) = url.host_str() else {
+        return true;
+    };
+    if is_app_internal_localhost_host(Some(raw_host)) {
+        return true;
+    }
+    let normalized = raw_host
+        .trim_end_matches('.')
+        .trim_start_matches('[')
+        .trim_end_matches(']');
+    if normalized.eq_ignore_ascii_case("localhost")
+        || normalized.to_ascii_lowercase().ends_with(".localhost")
+        || knovum_foundation::cloud::is_loopback_host(Some(normalized))
+    {
+        return true;
+    }
+    if let Ok(ip) = normalized.parse::<std::net::IpAddr>() {
+        return !crate::foundation::public_network::public_address(ip);
+    }
+    false
+}
+
 fn allows_reader_webview(url: &Url) -> bool {
     match url.scheme() {
-        "http" | "https" => !is_app_internal_localhost_host(url.host_str()),
+        "http" | "https" => is_reader_preview_localhost(url) || !is_disallowed_reader_host(url),
         "about" => true,
         READER_PREVIEW_SCHEME => url.host_str() == Some("localhost"),
         _ => false,

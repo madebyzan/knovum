@@ -1,3 +1,5 @@
+import { logDesktopWarn } from "../../../foundation/desktop/logger";
+import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { StagedPublishAsset } from "../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import { isVideoAsset } from "./draft-state";
@@ -71,7 +73,10 @@ export async function prepareCoverAssetsForPlatform(
     const next = [...assets];
     next[resolvedIdx] = rendered;
     return { assets: next, coverAssetId: rendered.assetId };
-  } catch {
+  } catch (caught) {
+    void logDesktopWarn(
+      `Failed to prepare ${aspect} cover for ${platformId}, falling back to original image: ${formatErrorDiagnostic(caught)}`,
+    );
     return { assets: [...assets], coverAssetId: fallbackCoverId };
   }
 }

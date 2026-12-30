@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { ALL_PLATFORM_ADAPTERS, getPlatformAdapter } from "../adapters/registry";
-import type { BrowserDriver } from "../drivers/driver-contract";
 import type {
   AdapterAsset,
   AdapterJob,
   AdapterPlatformId,
   JobProgressReport,
-} from "../engine/adapter-contract";
-import { runPublishAdapter } from "../engine/runner";
-import { toBeijingTime } from "../engine/schedule-time";
+} from "../composer/adapter-contract";
+import { runPublishAdapter } from "../composer/runner";
+import { toBeijingTime } from "../composer/schedule-time";
+import type { BrowserDriver } from "../drivers/driver-contract";
 import { createMockDriver, mockEvaluate } from "./mock-driver";
 
 const ALL_13_PLATFORMS: readonly AdapterPlatformId[] = [

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { logDesktopWarn } from "../../../../../foundation/desktop/logger";
 import { invokeCommand } from "../../../../../foundation/ipc/invoke-command";
 import type { CanvasViewport } from "../../core/contracts/canvas-editor-port";
 
@@ -20,6 +21,16 @@ const canvasViewStateSchema = z
 const views = new Map<string, CanvasViewport | null>();
 let writes = Promise.resolve();
 
+function parseStoredView(spaceId: string, view: CanvasViewport | null): CanvasViewport | null {
+  if (view === null) return null;
+  const parsed = canvasViewStateSchema.safeParse(view);
+  if (parsed.success) return parsed.data;
+  void logDesktopWarn(
+    `Ignoring invalid stored canvas viewport for Space ${spaceId}: ${parsed.error.message}`,
+  );
+  return null;
+}
+
 export const canvasViewStateOperations = {
   peek(spaceId: string): { known: true; view: CanvasViewport | null } | { known: false } {
     if (!views.has(spaceId)) return { known: false };
@@ -27,11 +38,14 @@ export const canvasViewStateOperations = {
   },
   seed(spaceId: string, view: CanvasViewport | null | undefined) {
     if (view === undefined || views.has(spaceId)) return;
-    views.set(spaceId, view === null ? null : canvasViewStateSchema.parse(view));
+    views.set(spaceId, parseStoredView(spaceId, view));
   },
   /** Records the user's latest camera synchronously in memory before the debounced IPC write. */
   remember(spaceId: string, view: CanvasViewport) {
     views.set(spaceId, canvasViewStateSchema.parse(view));
+  },
+  forget(spaceId: string) {
+    views.delete(spaceId);
   },
   async load(spaceId: string): Promise<CanvasViewport | null> {
     if (views.has(spaceId)) return views.get(spaceId)!;
@@ -39,7 +53,7 @@ export const canvasViewStateOperations = {
       spaceId,
     });
     // A camera written while this read was in flight is newer than what the read returned.
-    if (!views.has(spaceId)) views.set(spaceId, source === null ? null : canvasViewStateSchema.parse(source));
+    if (!views.has(spaceId)) views.set(spaceId, parseStoredView(spaceId, source));
     return views.get(spaceId)!;
   },
   save(spaceId: string, view: CanvasViewport): Promise<void> {

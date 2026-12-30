@@ -1,7 +1,7 @@
-import type { FieldDiagnostic, PlatformAdapter } from "../../engine/adapter-contract";
-import { extractWechatToken, qAny } from "../../engine/dom-expr";
-import { fillControlledField, fillProseText } from "../../engine/editor-strategies";
-import { fillRichBodyAndCover } from "../../engine/image-cdn-upload";
+import type { FieldDiagnostic, PlatformAdapter } from "../../composer/adapter-contract";
+import { extractWechatToken, qAny } from "../../composer/dom-expr";
+import { fillControlledField, fillProseText, sliceCodePoints } from "../../composer/editor-strategies";
+import { fillRichBodyWithCdnImages, uploadCoverAsset } from "../../composer/image-cdn-upload";
 
 const TITLE_PM = qAny([".title-editor__input .ProseMirror[contenteditable='true']"]);
 const TITLE_INPUT = qAny(["#title", 'input[placeholder*="标题"]']);
@@ -52,7 +52,7 @@ export const wechatOfficialAdapter: PlatformAdapter = {
           await fillProseText(ctx, {
             field: "title",
             elemExpr: TITLE_PM,
-            text: [...payload.title].slice(0, 64).join(""),
+            text: sliceCodePoints(payload.title, 64),
             clearFirst: true,
           }),
         );
@@ -81,13 +81,14 @@ export const wechatOfficialAdapter: PlatformAdapter = {
     }
 
     results.push(
-      ...(await fillRichBodyAndCover(ctx, {
+      ...(await fillRichBodyWithCdnImages(ctx, {
         platform: "wechat_official",
         platformLabel: "WeChat Official Account",
         bodyExpr: BODY,
-        coverInputExpr: COVER_INPUT,
       })),
     );
+    const coverDiag = await uploadCoverAsset(ctx, COVER_INPUT, "WeChat Official Account");
+    if (coverDiag) results.push(coverDiag);
     return results;
   },
   publishButtonExpr: qAny(["button.mass_send", "#js_send button", "#js_submit button"]),

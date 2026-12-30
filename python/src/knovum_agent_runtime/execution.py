@@ -9,7 +9,7 @@ from langchain_core.messages import BaseMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
-from knovum_agent_runtime.composition import close_model_clients, create_agent_graph
+from knovum_agent_runtime.composition import close_model_clients, close_turn_model_clients, create_agent_graph
 from knovum_agent_runtime.contracts.generated.control import (
     AgentExecute,
     AgentExecutionIdentity,
@@ -21,7 +21,7 @@ from knovum_agent_runtime.contracts.generated.messages import AgentContentDelta,
 from knovum_agent_runtime.control import ExecutionContext
 from knovum_agent_runtime.inputs import execution_input
 from knovum_agent_runtime.projection import ProjectionPublisher, export_projection, reasoning_text, visible_text
-from knovum_agent_runtime.transport import Peer
+from knovum_agent_runtime.transport import HostRejectedError, Peer
 
 DELTA_COALESCE_SECONDS = 0.016
 
@@ -96,66 +96,84 @@ class Execution:
         self.context.is_paused = True
 
     async def run(self) -> AgentExecutionObservation:
-        self.task = asyncio.current_task()
+        if self.context.is_cancelled:
+            with contextlib.suppress(Exception):
+                await close_turn_model_clients()
+            raise HostRejectedError(-32000, "agent-runtime-cancelled")
+        task = asyncio.create_task(self._run_graph())
+        self.task = task
+        try:
+            return await task
+        except asyncio.CancelledError:
+            if not task.done():
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
+            current = asyncio.current_task()
+            outer_cancelled = current is not None and current.cancelling() > 0
+            if self.context.is_cancelled and not outer_cancelled:
+                raise HostRejectedError(-32000, "agent-runtime-cancelled") from None
+            raise
+        finally:
+            self.task = None
+            with contextlib.suppress(Exception):
+                await close_turn_model_clients()
+
+    async def _run_graph(self) -> AgentExecutionObservation:
         config: RunnableConfig = {
             "configurable": {"thread_id": self.request.identity.thread_id},
             "recursion_limit": 512,
         }
-        try:
-            previous = await self.graph.aget_state(config)
-            if previous.config["configurable"].get("checkpoint_id"):
-                await self.publisher.commit()
-            await self.peer.request("agentRuntime.requireRecovery", self.request.identity)
-            inputs = await execution_input(self.request, self.graph, latest_state=previous)
-            deltas = _DeltaCoalescer(self.peer, self.request.identity)
-            stream_failed = False
-            try:
-                async for event in self.graph.astream(
-                    inputs,
-                    config,
-                    context=self.context,
-                    stream_mode=["messages", "updates"],
-                    subgraphs=True,
-                    durability="sync",
-                ):
-                    namespace, mode, payload = cast(tuple[tuple[str, ...], str, Any], event)
-                    if mode == "messages":
-                        if namespace:
-                            continue
-                        message, metadata = cast(tuple[BaseMessage, dict[str, Any]], payload)
-                        if "knovum:model:main" in metadata.get("tags", []) and message.id:
-                            thinking = reasoning_text(message)
-                            if thinking:
-                                await deltas.push("agentRuntime.reasoningDelta", message.id, thinking)
-                            text = visible_text(message)
-                            if text:
-                                await deltas.push("agentRuntime.contentDelta", message.id, text)
-                    elif mode == "updates":
-                        if not namespace:
-                            await deltas.flush()
-                        await self.publisher.commit()
-            except BaseException:
-                stream_failed = True
-                raise
-            finally:
-                if stream_failed:
-                    with contextlib.suppress(Exception, asyncio.CancelledError):
-                        await deltas.flush()
-                else:
-                    await deltas.flush()
-            snapshot = await self.graph.aget_state(config)
+        previous = await self.graph.aget_state(config)
+        if previous.config["configurable"].get("checkpoint_id"):
             await self.publisher.commit()
-            interrupts = [
-                AgentInterrupt.model_validate(item.value) for task in snapshot.tasks for item in task.interrupts
-            ]
-            return AgentExecutionObservation(
-                identity=self.request.identity,
-                checkpoint_id=snapshot.config["configurable"]["checkpoint_id"],
-                state=AgentExecutionState.interrupted if interrupts else AgentExecutionState.completed,
-                interrupts=interrupts,
-            )
+        await self.peer.request("agentRuntime.requireRecovery", self.request.identity)
+        inputs = await execution_input(self.request, self.graph, latest_state=previous)
+        deltas = _DeltaCoalescer(self.peer, self.request.identity)
+        stream_failed = False
+        try:
+            async for event in self.graph.astream(
+                inputs,
+                config,
+                context=self.context,
+                stream_mode=["messages", "updates"],
+                subgraphs=True,
+                durability="sync",
+            ):
+                namespace, mode, payload = cast(tuple[tuple[str, ...], str, Any], event)
+                if mode == "messages":
+                    if namespace:
+                        continue
+                    message, metadata = cast(tuple[BaseMessage, dict[str, Any]], payload)
+                    if "knovum:model:main" in metadata.get("tags", []) and message.id:
+                        thinking = reasoning_text(message)
+                        if thinking:
+                            await deltas.push("agentRuntime.reasoningDelta", message.id, thinking)
+                        text = visible_text(message)
+                        if text:
+                            await deltas.push("agentRuntime.contentDelta", message.id, text)
+                elif mode == "updates":
+                    if not namespace:
+                        await deltas.flush()
+                    await self.publisher.commit()
+        except BaseException:
+            stream_failed = True
+            raise
         finally:
-            self.task = None
+            if stream_failed:
+                with contextlib.suppress(Exception, asyncio.CancelledError):
+                    await deltas.flush()
+            else:
+                await deltas.flush()
+        snapshot = await self.graph.aget_state(config)
+        await self.publisher.commit()
+        interrupts = [AgentInterrupt.model_validate(item.value) for task in snapshot.tasks for item in task.interrupts]
+        return AgentExecutionObservation(
+            identity=self.request.identity,
+            checkpoint_id=snapshot.config["configurable"]["checkpoint_id"],
+            state=AgentExecutionState.interrupted if interrupts else AgentExecutionState.completed,
+            interrupts=interrupts,
+        )
 
     def cancel(self) -> None:
         self.context.is_cancelled = True

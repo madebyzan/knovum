@@ -1,5 +1,5 @@
 use super::{audio, ffi};
-use crate::{cancellation::Cancellation, initialization::VerifiedRuntime};
+use crate::{cancellation::Cancellation, verified_runtime::VerifiedRuntime};
 use ffi::sherpa::*;
 use knovum_inference_contracts::{
     runtime::RuntimeInitializeParams,

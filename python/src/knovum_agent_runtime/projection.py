@@ -122,7 +122,7 @@ async def export_projection(
         model_checkpoints=model_checkpoints,
         plan=[
             AgentPlanItem(content=item["content"], state=AgentPlanState(item["status"]))
-            for item in latest.values.get("todos", [])
+            for item in latest.values.get("todos") or []
         ],
     )
 

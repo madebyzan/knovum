@@ -17,8 +17,10 @@ export const xSpec = defineDestinationSpec({
   weightedCjk: true,
   urlWeight: 23,
   composeUrl: "https://x.com/compose/post",
-  buildWebIntentUrl: ({ plainText }) =>
-    `https://x.com/intent/tweet?text=${encodeURIComponent(truncateCodePoints(plainText, 280))}`,
+  buildWebIntentUrl: ({ plainText, postMode }) =>
+    postMode === "article"
+      ? "https://x.com/compose/articles"
+      : `https://x.com/intent/tweet?text=${encodeURIComponent(truncateCodePoints(plainText, 280))}`,
   promptGuide:
     "X (Twitter) single standalone post. Distill the sharpest concrete claim, contrast, or number from the source into ONE crisp post within 280 weighted chars (CJK=2, URL=23). Never split into a thread.",
 });

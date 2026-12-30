@@ -117,7 +117,9 @@ pub(crate) async fn commit_authorization(
     account: &ConnectorAccount,
     previous: &ConnectorAccount,
 ) -> Result<(), String> {
-    let mut tx = pool.begin().await.map_err(|error| error.to_string())?;
+    let mut tx = knovum_sqlite::begin_write(pool)
+        .await
+        .map_err(|error| error.to_string())?;
     let updated = sqlx::query(
         "UPDATE connector_accounts SET document=$1 WHERE connector_id=$2 AND document=$3",
     )

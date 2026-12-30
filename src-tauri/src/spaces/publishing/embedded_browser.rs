@@ -11,9 +11,9 @@ use super::requests::{
 use crate::foundation::{
     app_error::{AppError, AppErrorCode},
     child_webview::{
-        is_allowed_publish_dock_url, op_failed, parse_http_url, reposition_and_show,
-        resolve_bounds, show_or_create_child_webview, ChildInitialVisibility,
-        ChildNavigationPolicy, ChildWebviewRequest, HttpUrlSchemePolicy,
+        is_allowed_publish_dock_url, op_failed, parse_http_url, resolve_bounds, show_at_bounds,
+        show_or_create_child_webview, ChildInitialVisibility, ChildNavigationPolicy,
+        ChildWebviewRequest, HttpUrlSchemePolicy,
     },
     reader_webview::PUBLISH_DOCK_WEBVIEW_PREFIX,
     tauri_events::EMBEDDED_PUBLISH_BROWSER_UPDATED,
@@ -212,7 +212,7 @@ pub(crate) fn sync_embedded_bounds(
     };
     hide_sibling_webviews(app, Some(&label));
     let resolved = resolve_bounds(bounds.x, bounds.y, bounds.width, bounds.height)?;
-    reposition_and_show(&webview, resolved)
+    show_at_bounds(&webview, resolved)
 }
 
 pub(crate) fn close_child_webview(app: &AppHandle, tab_id: &str) -> Result<(), AppError> {

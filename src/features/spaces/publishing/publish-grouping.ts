@@ -22,7 +22,7 @@ export interface PublishContentGroup {
   readonly latestActivityAt: number;
 }
 
-export interface PublishKpiSummary {
+export interface PublishKpiTotals {
   readonly publishedCount: number;
   readonly scheduledCount: number;
   readonly pendingCount: number;
@@ -86,7 +86,7 @@ function accumulateMetrics(acc: MutableKpi, record: PublishRecord): void {
   acc.totalShares += m.shares ?? 0;
 }
 
-export function computePublishKpiSummary(records: readonly PublishRecord[]): PublishKpiSummary {
+export function computePublishKpiTotals(records: readonly PublishRecord[]): PublishKpiTotals {
   const acc: MutableKpi = {
     publishedCount: 0,
     scheduledCount: 0,

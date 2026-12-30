@@ -76,3 +76,50 @@ fn validates_and_clamps_bounds() {
     })
     .is_err());
 }
+
+#[test]
+fn preview_protocol_sets_strict_content_security_policy_and_isolates_webview() {
+    use tauri::http::{header, StatusCode};
+
+    let html_token = super::store_active_preview(
+        AssetPreviewKind::Html,
+        b"<!doctype html><html><body><p>ok</p></body></html>".to_vec(),
+    );
+    let forbidden = super::build_preview_response("main", &format!("/{html_token}"));
+    assert_eq!(forbidden.status(), StatusCode::FORBIDDEN);
+
+    let html_resp = super::build_preview_response(
+        crate::foundation::reader_webview::SOURCE_READER_WEBVIEW_LABEL,
+        &format!("/{html_token}"),
+    );
+    assert_eq!(html_resp.status(), StatusCode::OK);
+    let html_csp = html_resp
+        .headers()
+        .get(header::CONTENT_SECURITY_POLICY)
+        .and_then(|value| value.to_str().ok())
+        .expect("HTML preview must include Content-Security-Policy header");
+    assert!(html_csp.contains("default-src 'none'"), "{html_csp}");
+    assert!(html_csp.contains("frame-ancestors 'none'"), "{html_csp}");
+    assert!(!html_csp.contains("script-src"), "{html_csp}");
+    assert!(!html_csp.contains("connect-src"), "{html_csp}");
+
+    let svg_token = super::store_active_preview(
+        AssetPreviewKind::Svg,
+        b"<!doctype html><html><body><svg/></body></html>".to_vec(),
+    );
+    let svg_resp = super::build_preview_response(
+        crate::foundation::reader_webview::SOURCE_READER_WEBVIEW_LABEL,
+        &format!("/{svg_token}"),
+    );
+    assert_eq!(svg_resp.status(), StatusCode::OK);
+    let svg_csp = svg_resp
+        .headers()
+        .get(header::CONTENT_SECURITY_POLICY)
+        .and_then(|value| value.to_str().ok())
+        .expect("SVG preview must include Content-Security-Policy header");
+    assert!(svg_csp.contains("default-src 'none'"), "{svg_csp}");
+    assert!(!svg_csp.contains("script-src"), "{svg_csp}");
+    assert!(!svg_csp.contains("connect-src"), "{svg_csp}");
+
+    super::clear_active_preview();
+}

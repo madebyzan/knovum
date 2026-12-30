@@ -1,6 +1,70 @@
-import { authHeaders, gatewayBase, getExtensionVersion, type StoredGatewayConfig } from "../gateway/client";
-import type { AdapterJob, JobProgressReport } from "./engine/adapter-contract";
-import type { MetricsSyncReport, QueuedMetricsSyncJob } from "./metrics/types";
+import {
+  authHeaders,
+  gatewayBase,
+  getExtensionVersion,
+  readGatewayError,
+  type StoredGatewayConfig,
+} from "../gateway/client";
+import type {
+  AdapterDispatchStatus,
+  AdapterJob,
+  AdapterPlatformId,
+  JobProgressReport,
+} from "./composer/adapter-contract";
+import type { MetricsSyncReport, QueuedMetricsSyncJob } from "./metrics/metrics-contract";
+
+export type PublishRecordStatus = AdapterDispatchStatus | "draft" | "queued" | "cancelled";
+
+export interface PublishRecordMetrics {
+  readonly views: number | null;
+  readonly likes: number | null;
+  readonly comments: number | null;
+  readonly favorites: number | null;
+  readonly shares: number | null;
+  readonly viewsDelta: number | null;
+  readonly likesDelta: number | null;
+  readonly collectedAt: number;
+}
+
+export interface PublishRecordSummary {
+  readonly recordId: string;
+  readonly spaceId: string;
+  readonly spaceTitle: string | null;
+  readonly platformId: AdapterPlatformId;
+  readonly deliveryChannel: "browser_extension" | "managed_chrome_cdp";
+  readonly status: PublishRecordStatus;
+  readonly title: string;
+  readonly externalUrl: string | null;
+  readonly scheduledAt: number | null;
+  readonly publishedAt: number | null;
+  readonly createdAt: number;
+  readonly updatedAt: number;
+  readonly latestMetrics: PublishRecordMetrics | null;
+}
+
+export interface PublishOverviewStats {
+  readonly totalCount: number;
+  readonly publishedCount: number;
+  readonly scheduledCount: number;
+  readonly draftCount: number;
+  readonly totalViews: number;
+  readonly viewsDelta: number;
+  readonly totalEngagement: number;
+  readonly lastSyncedAt: number | null;
+}
+
+export interface PublishRecordsFeed {
+  readonly overview: PublishOverviewStats;
+  readonly records: readonly PublishRecordSummary[];
+}
+
+export interface PublishMetricsSyncTriggerResult {
+  readonly syncId: string;
+  readonly phase: "queued" | "running" | "completed" | "failed";
+  readonly targetCount: number;
+  readonly updatedCount: number;
+  readonly errorMessage: string | null;
+}
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
@@ -32,6 +96,7 @@ export async function reportPublishJob(
           externalUrl: report.externalUrl ?? null,
           errorMessage: report.errorMessage ?? null,
         }),
+        signal: AbortSignal.timeout(10_000),
       },
     );
     return res.ok;
@@ -46,6 +111,7 @@ export async function sendGatewayHeartbeat(config: StoredGatewayConfig): Promise
       method: "POST",
       headers: authHeaders(config.token, true),
       body: JSON.stringify({ extensionVersion: getExtensionVersion() }),
+      signal: AbortSignal.timeout(5_000),
     });
     return res.ok;
   } catch {
@@ -88,6 +154,7 @@ export async function reportMetricsSync(
       method: "POST",
       headers: authHeaders(config.token, true),
       body: JSON.stringify(report),
+      signal: AbortSignal.timeout(10_000),
     });
   } catch {
     // Desktop app may be temporarily unreachable.
@@ -102,7 +169,7 @@ export async function fetchJobAssetBase64(
   try {
     const res = await fetch(
       `${gatewayBase(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/assets/${encodeURIComponent(assetId)}`,
-      { headers: authHeaders(config.token) },
+      { headers: authHeaders(config.token), signal: AbortSignal.timeout(30_000) },
     );
     if (!res.ok) return null;
     return arrayBufferToBase64(await res.arrayBuffer());
@@ -124,6 +191,7 @@ export async function stageHostClipboard(
         method: "POST",
         headers: authHeaders(config.token, true),
         body: JSON.stringify({ html, plainText }),
+        signal: AbortSignal.timeout(8_000),
       },
     );
     return res.ok;
@@ -139,9 +207,44 @@ export async function restoreHostClipboard(config: StoredGatewayConfig, recordId
       {
         method: "POST",
         headers: authHeaders(config.token),
+        signal: AbortSignal.timeout(5_000),
       },
     );
   } catch {
     // Best-effort restore.
   }
+}
+
+export async function fetchPublishRecords(
+  config: StoredGatewayConfig,
+  options?: { readonly limit?: number; readonly platformId?: AdapterPlatformId },
+): Promise<PublishRecordsFeed> {
+  const params = new URLSearchParams();
+  if (typeof options?.limit === "number") params.set("limit", String(options.limit));
+  if (options?.platformId) params.set("platformId", options.platformId);
+  const query = params.toString();
+  const url = `${gatewayBase(config.gatewayPort)}/publish/records${query ? `?${query}` : ""}`;
+  const res = await fetch(url, {
+    headers: authHeaders(config.token),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) {
+    throw new Error(await readGatewayError(res, `Failed to load publish records (HTTP ${res.status})`));
+  }
+  return (await res.json()) as PublishRecordsFeed;
+}
+
+export async function triggerPublishMetricsSync(
+  config: StoredGatewayConfig,
+): Promise<PublishMetricsSyncTriggerResult> {
+  const res = await fetch(`${gatewayBase(config.gatewayPort)}/publish/metrics/sync`, {
+    method: "POST",
+    headers: authHeaders(config.token),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) {
+    throw new Error(await readGatewayError(res, `Failed to start metrics sync (HTTP ${res.status})`));
+  }
+  const payload = (await res.json()) as { update: PublishMetricsSyncTriggerResult };
+  return payload.update;
 }

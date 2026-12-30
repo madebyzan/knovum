@@ -5,6 +5,9 @@ import {
   performApplicationMenuEditing,
   resolveEditingMenuCommand,
 } from "../../foundation/commands/text-editing";
+import { logDesktopError } from "../../foundation/desktop/logger";
+import { formatErrorDiagnostic } from "../../foundation/errors/error-format";
+import { createAsyncDisposer } from "../../foundation/lifecycle/async-disposer";
 import type { QuickCaptureDestination } from "../../shared/contracts/generated/spaces/QuickCaptureDestination";
 import { syncQuickCaptureAppearance } from "./quick-capture-appearance";
 import { detectCaptureKind, extractInlineTags } from "./quick-capture-classifier";
@@ -46,7 +49,9 @@ export function useQuickCaptureSession(focusInput: () => void) {
   const receipt = shallowRef<CaptureReceipt | null>(null);
 
   let lastSubmittedText = "";
-  const unlisteners: Array<() => void> = [];
+  let disposed = false;
+  const openedListener = createAsyncDisposer();
+  const menuListener = createAsyncDisposer();
 
   const attachments = useQuickCaptureAttachments({ inputText, focusInput });
   const intelligence = useQuickCaptureIntelligence({
@@ -216,17 +221,23 @@ export function useQuickCaptureSession(focusInput: () => void) {
   }
 
   onMounted(async () => {
-    unlisteners.push(
-      await listenQuickCaptureOpened((payload) => refreshOnOpen(payload.sourceApp)),
-      await listenQuickCaptureMenuCommand(handleMenuCommand),
-    );
-    refreshOnOpen(null);
+    const registrations = await Promise.allSettled([
+      openedListener.attach(listenQuickCaptureOpened((payload) => refreshOnOpen(payload.sourceApp))),
+      menuListener.attach(listenQuickCaptureMenuCommand(handleMenuCommand)),
+    ]);
+    for (const r of registrations) {
+      if (r.status === "rejected")
+        void logDesktopError(`Quick capture listener failed: ${formatErrorDiagnostic(r.reason)}`);
+    }
+    if (!disposed) refreshOnOpen(null);
   });
 
   onUnmounted(() => {
+    disposed = true;
     autoHide.stop();
     clearDestFlash.stop();
-    for (const unlisten of unlisteners) unlisten();
+    openedListener.dispose();
+    menuListener.dispose();
   });
 
   return {

@@ -118,6 +118,8 @@ pub(super) async fn start(app: &AppHandle) -> AppResult<CloudBrowserAuthStart> {
         });
     }
 
+    let expected_state_for_open = expected_state.clone();
+    let pending_slot_for_open = Arc::clone(&pending_slot);
     spawn_callback_server(
         app.clone(),
         listener,
@@ -128,6 +130,15 @@ pub(super) async fn start(app: &AppHandle) -> AppResult<CloudBrowserAuthStart> {
     );
 
     if let Err(error) = app.opener().open_url(&authorization_url, None::<&str>) {
+        let mut guard = pending_slot_for_open.lock().await;
+        if guard
+            .as_ref()
+            .is_some_and(|pending| pending.expected_state == expected_state_for_open)
+        {
+            if let Some(mut pending) = guard.take() {
+                pending.cancel();
+            }
+        }
         log::warn!("Could not open system browser for Knovum Cloud sign-in: {error}");
         return Err(AppError::new(
             AppErrorCode::OperationFailed,

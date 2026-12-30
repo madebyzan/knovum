@@ -11,13 +11,15 @@ import {
   type BridgePairReply,
   type BridgeStatusReply,
   isBridgeMessage,
+  notifyPublishFeedUpdated,
 } from "./gateway/messages";
 import { getPlatformAdapter } from "./publishing/adapters/registry";
+import { flushPendingPublishReports } from "./publishing/completion/pending-reports";
 import { installPublishCompletionWatcher, watchFilledPublishTab } from "./publishing/completion/watcher";
+import type { AdapterJob } from "./publishing/composer/adapter-contract";
+import { runPublishAdapter } from "./publishing/composer/runner";
 import { sleep } from "./publishing/drivers/driver-contract";
 import { createExtensionCdpDriver } from "./publishing/drivers/extension-cdp-driver";
-import type { AdapterJob } from "./publishing/engine/adapter-contract";
-import { runPublishAdapter } from "./publishing/engine/runner";
 import {
   fetchJobAssetBase64,
   fetchPendingJobs,
@@ -27,8 +29,9 @@ import {
   sendGatewayHeartbeat,
   stageHostClipboard,
 } from "./publishing/gateway-api";
+import { createBridgeJobDispatcher, respondAsync } from "./publishing/job-dispatcher";
+import type { QueuedMetricsSyncJob } from "./publishing/metrics/metrics-contract";
 import { runMetricsSync } from "./publishing/metrics/runner";
-import type { QueuedMetricsSyncJob } from "./publishing/metrics/types";
 
 const ALARM_NAME = "knovum-bridge-keepalive";
 let pollingActive = false;
@@ -57,6 +60,7 @@ async function dispatchJob(config: StoredGatewayConfig, job: AdapterJob): Promis
     readAssetBase64: (asset) => fetchJobAssetBase64(config, job.recordId, asset.assetId),
     report: async (report) => {
       await reportPublishJob(config, job.recordId, report);
+      notifyPublishFeedUpdated();
     },
     onDraftReady: async (tabId, finalUrl) => {
       const numericTabId = Number(tabId);
@@ -72,9 +76,19 @@ async function dispatchMetricsSyncJob(config: StoredGatewayConfig, job: QueuedMe
   await runMetricsSync({
     driver,
     job,
-    report: (report) => reportMetricsSync(config, job.syncId, report),
+    report: async (report) => {
+      await reportMetricsSync(config, job.syncId, report);
+      if (report.phase === "completed" || report.phase === "failed") {
+        notifyPublishFeedUpdated();
+      }
+    },
   });
 }
+
+const dispatcher = createBridgeJobDispatcher({
+  runPublish: dispatchJob,
+  runMetrics: dispatchMetricsSyncJob,
+});
 
 async function pollStep(): Promise<void> {
   let shouldContinue = false;
@@ -83,11 +97,14 @@ async function pollStep(): Promise<void> {
     if (!config) return;
     const batch = await fetchPendingJobs(config);
     if (batch) {
-      for (const job of batch.jobs) void dispatchJob(config, job);
-      for (const metricsJob of batch.metricsJobs) void dispatchMetricsSyncJob(config, metricsJob);
+      for (const job of batch.jobs) dispatcher.enqueuePublish(config, job);
+      for (const metricsJob of batch.metricsJobs) dispatcher.enqueueMetrics(config, metricsJob);
     } else {
       await sleep(1_500);
     }
+    shouldContinue = true;
+  } catch {
+    await sleep(1_500);
     shouldContinue = true;
   } finally {
     pollingActive = false;
@@ -98,7 +115,9 @@ async function pollStep(): Promise<void> {
 function ensurePolling(): void {
   if (pollingActive) return;
   pollingActive = true;
-  void pollStep();
+  void pollStep().catch(() => {
+    pollingActive = false;
+  });
 }
 
 async function ensureKeepaliveAlarm(): Promise<void> {
@@ -111,7 +130,9 @@ async function ensureKeepaliveAlarm(): Promise<void> {
 async function handlePairRequest(port: number, code: string): Promise<BridgePairReply> {
   const result = await pairWithGateway(port, code);
   if (!result.ok) return result;
-  await sendGatewayHeartbeat(result.config);
+  if (await sendGatewayHeartbeat(result.config)) {
+    void flushPendingPublishReports(result.config).catch(() => undefined);
+  }
   ensurePolling();
   return {
     ok: true,
@@ -123,7 +144,10 @@ async function handleStatusRequest(): Promise<BridgeStatusReply> {
   const config = await loadGatewayConfig();
   if (!config) return { paired: false, connected: false, port: DEFAULT_GATEWAY_PORT };
   const connected = await sendGatewayHeartbeat(config);
-  if (connected) ensurePolling();
+  if (connected) {
+    void flushPendingPublishReports(config).catch(() => undefined);
+    ensurePolling();
+  }
   return {
     paired: true,
     connected,
@@ -132,20 +156,15 @@ async function handleStatusRequest(): Promise<BridgeStatusReply> {
   };
 }
 
-function respondAsync<T>(promise: Promise<T>, sendResponse: (value: T) => void): true {
-  void promise.then((reply) => {
-    sendResponse(reply);
-    return reply;
-  });
-  return true;
-}
-
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id || !isBridgeMessage(message)) return false;
   switch (message.type) {
     case "knovum-bridge-pair":
       return respondAsync(
-        handlePairRequest(Number(message.port) || DEFAULT_GATEWAY_PORT, String(message.code || "")),
+        handlePairRequest(
+          message.port === undefined ? DEFAULT_GATEWAY_PORT : Number(message.port),
+          String(message.code || ""),
+        ),
         sendResponse,
       );
     case "knovum-bridge-status":
@@ -160,24 +179,30 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name !== ALARM_NAME) return;
-  void loadGatewayConfig().then(async (cfg) => {
-    if (cfg && (await sendGatewayHeartbeat(cfg))) ensurePolling();
-    return undefined;
-  });
+  void loadGatewayConfig()
+    .then(async (cfg) => {
+      if (cfg && (await sendGatewayHeartbeat(cfg))) {
+        await flushPendingPublishReports(cfg);
+        ensurePolling();
+      }
+      return undefined;
+    })
+    .catch(() => undefined);
 });
 
 function startServices(): void {
-  void ensureKeepaliveAlarm();
+  void ensureKeepaliveAlarm().catch(() => undefined);
+  void flushPendingPublishReports().catch(() => undefined);
   ensurePolling();
 }
 
-function onLifecycleBoot(): void {
-  void syncCaptureContextMenus();
+function handleLifecycleBoot(): void {
+  void syncCaptureContextMenus().catch(() => undefined);
   startServices();
 }
 
 installPublishCompletionWatcher();
 installCaptureContextMenuListener();
-chrome.runtime.onStartup.addListener(onLifecycleBoot);
-chrome.runtime.onInstalled.addListener(onLifecycleBoot);
+chrome.runtime.onStartup.addListener(handleLifecycleBoot);
+chrome.runtime.onInstalled.addListener(handleLifecycleBoot);
 startServices();

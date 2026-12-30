@@ -65,6 +65,22 @@ pub enum RuntimeModel {
     },
 }
 
+impl super::image_compute::ImageModelVariant {
+    pub fn capability(self) -> RuntimeCapability {
+        match self {
+            Self::RealEsrganGeneralX4v3 | Self::RealEsrganX4plus => {
+                RuntimeCapability::ImageUpscaling
+            }
+            Self::Lama => RuntimeCapability::ImageInpainting,
+            Self::MobileSam | Self::Sam2HieraTiny => RuntimeCapability::ImageSelection,
+            Self::DepthAnythingV2SmallUint8 | Self::DepthAnythingV2Small => {
+                RuntimeCapability::ImageDepth
+            }
+            Self::PpOcrV6Small => RuntimeCapability::ImageTextRecognition,
+        }
+    }
+}
+
 impl RuntimeModel {
     /// The path this worker loads, whichever shape its model takes.
     pub fn path(&self) -> &str {

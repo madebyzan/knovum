@@ -76,6 +76,14 @@ function resetPreviewFocus() {
 }
 
 watch(
+  () => props.active,
+  (active) => {
+    wb.dispatch.setPollingActive(active);
+    if (active) void wb.dispatch.startListeners();
+  },
+  { immediate: true },
+);
+watch(
   () => [props.tab.spaceId, props.tab.nodeIds.join(",")] as const,
   () => {
     if (!props.tab.nodeIds.length) return;
@@ -100,15 +108,9 @@ watch(
 onBeforeUnmount(() => clearTimeout(copyResetTimer));
 
 usePublishWorkbenchShortcuts({
-  onTogglePreview: () => {
-    if (props.active) showPreview.value = !showPreview.value;
-  },
-  onCopyFormatted: () => {
-    if (props.active) void handleCopyFormatted();
-  },
-  onSelectPlatform: (id) => {
-    if (props.active) wb.selectActivePlatform(id);
-  },
+  onTogglePreview: () => props.active && (showPreview.value = !showPreview.value),
+  onCopyFormatted: () => props.active && void handleCopyFormatted(),
+  onSelectPlatform: (id) => props.active && wb.selectActivePlatform(id),
 });
 
 function updateActiveDraft(patch: Partial<PlatformDraftState>) {
@@ -126,13 +128,11 @@ function addTagToActive(tag: string) {
   draft.tags = [...draft.tags, tag];
   draft.userEdited = true;
 }
-
 function removeTagFromActive(tag: string) {
   const draft = wb.ensureDraft(wb.activePlatform.value);
   draft.tags = draft.tags.filter((item) => item !== tag);
   draft.userEdited = true;
 }
-
 async function runToastAction(action: () => Promise<void>) {
   try {
     await action();

@@ -5,7 +5,7 @@ use serde_json::json;
 use super::{
     apply_snapshot,
     verify::{
-        compute_content_digest, parse_and_verify, parse_and_verify_for_version,
+        compute_content_digest, verify_snapshot, verify_snapshot_for_version,
         REMOTE_SNAPSHOT_SCHEMA_VERSION,
     },
     RemoteRegistrySyncStatus,
@@ -112,7 +112,7 @@ fn verifies_signed_snapshot_and_rejects_tampering() {
     let pub_b64 = base64::engine::general_purpose::STANDARD.encode(pair.public_key().as_ref());
 
     let raw = sample_snapshot(3, Some(&pair));
-    let verified = parse_and_verify(&raw, Some(&pub_b64)).expect("valid signed snapshot");
+    let verified = verify_snapshot(&raw, Some(&pub_b64)).expect("valid signed snapshot");
     assert_eq!(verified.version, 3);
     assert_eq!(verified.key_id.as_deref(), Some("knovum-ed25519-v1"));
     assert_eq!(verified.providers.len(), 1);
@@ -121,14 +121,14 @@ fn verifies_signed_snapshot_and_rejects_tampering() {
     let mut tampered: serde_json::Value = serde_json::from_slice(&raw).unwrap();
     tampered["providers"][0]["displayName"] = json!("Evil Provider");
     let tampered_bytes = serde_json::to_vec(&tampered).unwrap();
-    assert!(parse_and_verify(&tampered_bytes, Some(&pub_b64)).is_err());
+    assert!(verify_snapshot(&tampered_bytes, Some(&pub_b64)).is_err());
 
     let unsigned = sample_snapshot(3, None);
-    assert!(parse_and_verify(&unsigned, Some(&pub_b64)).is_err());
+    assert!(verify_snapshot(&unsigned, Some(&pub_b64)).is_err());
 
     // Draft version 0 must always be rejected fail-closed.
     let draft_zero = sample_snapshot(0, None);
-    assert!(parse_and_verify(&draft_zero, None).is_err());
+    assert!(verify_snapshot(&draft_zero, None).is_err());
 }
 
 #[test]
@@ -137,8 +137,8 @@ fn applies_snapshot_fail_closed_and_cleans_up_stores() {
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let raw = sample_snapshot(4, None);
-    let verified = parse_and_verify(&raw, None).expect("valid unsigned snapshot");
-    let outcome = apply_snapshot(verified, RemoteRegistrySyncStatus::Updated);
+    let verified = verify_snapshot(&raw, None).expect("valid unsigned snapshot");
+    let outcome = apply_snapshot(verified, None, RemoteRegistrySyncStatus::Updated);
 
     assert_eq!(outcome.provider_count, 1);
     assert_eq!(outcome.model_count, 1);
@@ -165,9 +165,9 @@ fn applies_snapshot_fail_closed_and_cleans_up_stores() {
 #[test]
 fn enforces_min_app_version_and_skips_unrecognized_future_protocols_per_entry() {
     let raw = sample_snapshot(5, None);
-    assert!(parse_and_verify_for_version(&raw, None, "0.6.1").is_err());
-    assert!(parse_and_verify_for_version(&raw, None, "0.6.2").is_ok());
-    assert!(parse_and_verify_for_version(&raw, None, "1.0.0").is_ok());
+    assert!(verify_snapshot_for_version(&raw, None, "0.6.1").is_err());
+    assert!(verify_snapshot_for_version(&raw, None, "0.6.2").is_ok());
+    assert!(verify_snapshot_for_version(&raw, None, "1.0.0").is_ok());
 
     let mut payload: serde_json::Value = serde_json::from_slice(&raw).unwrap();
     payload["providers"].as_array_mut().unwrap().push(json!({
@@ -181,8 +181,125 @@ fn enforces_min_app_version_and_skips_unrecognized_future_protocols_per_entry() 
     payload["sha256"] = json!(compute_content_digest(&payload).expect("digest"));
     let updated = serde_json::to_vec(&payload).unwrap();
 
-    let verified =
-        parse_and_verify(&updated, None).expect("future entry should not brick snapshot");
+    let verified = verify_snapshot(&updated, None).expect("future entry should not brick snapshot");
     assert_eq!(verified.providers.len(), 1);
     assert_eq!(verified.providers[0].id, "fireworks-test");
+}
+
+#[test]
+fn sync_persists_http_etag_hits_304_and_short_circuits_same_version_200() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    let _guard = super::CATALOG_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    *super::ACTIVE_STATE
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = super::ActiveState::default();
+
+    let temp_dir = std::env::temp_dir().join(format!(
+        "knovum-registry-etag-test-{}",
+        uuid::Uuid::new_v4()
+    ));
+    std::fs::create_dir_all(&temp_dir).unwrap();
+
+    let raw = sample_snapshot(7, None);
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+
+    rt.block_on(async {
+        let raw_for_server = raw.clone();
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+
+        let server = tokio::spawn(async move {
+            let mut received_etags = Vec::new();
+            for step in 0..3 {
+                let (mut stream, _) = listener.accept().await.unwrap();
+                let mut buf = [0u8; 4096];
+                let n = stream.read(&mut buf).await.unwrap();
+                let req = String::from_utf8_lossy(&buf[..n]);
+                let if_none_match = req
+                    .lines()
+                    .find(|line| line.to_ascii_lowercase().starts_with("if-none-match:"))
+                    .and_then(|line| line.split_once(':'))
+                    .map(|(_, val)| val.trim().to_owned());
+                received_etags.push(if_none_match);
+
+                match step {
+                    0 => {
+                        let header = format!(
+                            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nETag: \"r2-md5-etag-1\"\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                            raw_for_server.len()
+                        );
+                        stream.write_all(header.as_bytes()).await.unwrap();
+                        stream.write_all(&raw_for_server).await.unwrap();
+                    }
+                    1 => {
+                        let resp = "HTTP/1.1 304 Not Modified\r\nETag: \"r2-md5-etag-1\"\r\nConnection: close\r\n\r\n";
+                        stream.write_all(resp.as_bytes()).await.unwrap();
+                    }
+                    _ => {
+                        let header = format!(
+                            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nETag: \"r2-md5-etag-2\"\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                            raw_for_server.len()
+                        );
+                        stream.write_all(header.as_bytes()).await.unwrap();
+                        stream.write_all(&raw_for_server).await.unwrap();
+                    }
+                }
+            }
+            received_etags
+        });
+
+        let urls = vec![format!(
+            "http://127.0.0.1:{}/registry/snapshot.json",
+            addr.port()
+        )];
+
+        let first = super::sync_from_urls(Some(&temp_dir), &urls, None).await;
+        assert_eq!(first.status, RemoteRegistrySyncStatus::Updated);
+        assert_eq!(first.version, 7);
+        let etag_file = temp_dir.join(super::SNAPSHOT_ETAG_RELATIVE_PATH);
+        assert_eq!(
+            std::fs::read_to_string(&etag_file).unwrap(),
+            "\"r2-md5-etag-1\""
+        );
+
+        let snapshot_file = temp_dir.join(super::SNAPSHOT_CACHE_RELATIVE_PATH);
+        assert!(snapshot_file.is_file());
+
+        let second = super::sync_from_urls(Some(&temp_dir), &urls, None).await;
+        assert_eq!(second.status, RemoteRegistrySyncStatus::UpToDate);
+        assert_eq!(second.version, 7);
+
+        // Remove snapshot.json to prove a same-version 200 short-circuits without rewriting snapshot.json.
+        std::fs::remove_file(&snapshot_file).unwrap();
+        let third = super::sync_from_urls(Some(&temp_dir), &urls, None).await;
+        assert_eq!(third.status, RemoteRegistrySyncStatus::UpToDate);
+        assert_eq!(third.version, 7);
+        assert!(
+            !snapshot_file.exists(),
+            "same-version 200 must short-circuit without rewriting snapshot.json"
+        );
+        assert_eq!(
+            std::fs::read_to_string(&etag_file).unwrap(),
+            "\"r2-md5-etag-2\""
+        );
+
+        let received_etags = server.await.unwrap();
+        assert_eq!(received_etags[0], None);
+        assert_eq!(received_etags[1].as_deref(), Some("\"r2-md5-etag-1\""));
+        assert_eq!(received_etags[2].as_deref(), Some("\"r2-md5-etag-1\""));
+    });
+
+    *super::ACTIVE_STATE
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = super::ActiveState::default();
+    registry::apply_snapshot_providers(Vec::new());
+    spec::catalog::apply_snapshot_models(Vec::new());
+    knovum_external_agents::apply_snapshot_agents(Vec::new());
+    let _ = std::fs::remove_dir_all(&temp_dir);
 }

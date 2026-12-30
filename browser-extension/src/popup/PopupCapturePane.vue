@@ -26,11 +26,11 @@ import { saveLastClipSpaceId } from "../capture/preferences";
 import type { StoredGatewayConfig } from "../gateway/client";
 import {
   type CapturePayloadInput,
-  type CaptureResult,
+  type CaptureOutcome,
   captureToGateway,
   type DuplicateNodeMatch,
-  type GatewaySectionItem,
-  type GatewaySpaceItem,
+  type GatewaySection,
+  type GatewaySpace,
   getSpaceStructure,
   openInKnovumDesktop,
 } from "../gateway/knowledge-api";
@@ -53,7 +53,7 @@ const isMac = /mac/iu.test(navigator.platform || navigator.userAgent);
 const props = defineProps<{
   config: StoredGatewayConfig;
   page: ExtractedPageSnapshot;
-  spaces: readonly GatewaySpaceItem[];
+  spaces: readonly GatewaySpace[];
   initialSpaceId: string;
   duplicates: readonly DuplicateNodeMatch[];
 }>();
@@ -71,7 +71,7 @@ const title = ref(props.page.clippable ? props.page.title : "");
 const tags = ref<string[]>([]);
 const selectedSpaceId = ref(props.initialSpaceId || props.spaces[0]?.id || INBOX_SPACE);
 const selectedSectionId = ref(NO_SECTION);
-const sections = ref<GatewaySectionItem[]>([]);
+const sections = ref<GatewaySection[]>([]);
 const saveState = ref<"idle" | "saving" | "saved">("idle");
 const savedTarget = ref<{ spaceId: string; nodeId?: string | undefined; label: string } | null>(null);
 
@@ -114,8 +114,8 @@ watch([() => props.initialSpaceId, () => props.spaces], ([nextInitial, nextSpace
 });
 
 watch(
-  () => [props.page.url, props.page] as const,
-  ([, snap]) => {
+  () => props.page,
+  (snap) => {
     kind.value = defaultKind(snap);
     title.value = snap.clippable ? snap.title : "";
     noteText.value = "";
@@ -238,7 +238,7 @@ async function submit(): Promise<void> {
   completeSave(result, spaceId);
 }
 
-function completeSave(result: CaptureResult, spaceId: string | undefined): void {
+function completeSave(result: CaptureOutcome, spaceId: string | undefined): void {
   const resolvedSpaceId = result.spaceId ?? spaceId ?? "";
   savedTarget.value = {
     spaceId: resolvedSpaceId,
@@ -258,7 +258,7 @@ function completeSave(result: CaptureResult, spaceId: string | undefined): void 
   if (kind.value === "note") title.value = "";
 }
 
-function onFormKeydown(event: KeyboardEvent): void {
+function handleFormKeydown(event: KeyboardEvent): void {
   if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
     event.preventDefault();
     if (saveState.value === "idle") void submit();
@@ -267,7 +267,7 @@ function onFormKeydown(event: KeyboardEvent): void {
 </script>
 
 <template>
-  <form class="flex flex-col gap-3 p-3.5" @submit.prevent="submit" @keydown="onFormKeydown">
+  <form class="flex flex-col gap-3 p-3.5" @submit.prevent="submit" @keydown="handleFormKeydown">
     <div v-if="kind !== 'note' && page.clippable" class="flex items-center justify-between gap-2">
       <div class="flex min-w-0 items-center gap-1.5">
         <img

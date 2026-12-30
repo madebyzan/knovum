@@ -6,8 +6,8 @@ import { beginSpaceMutation } from "./mutation-barrier";
 import { requireActiveSpaceId, type SpaceMutationContext } from "./mutation-context";
 import { replayNodeContent } from "./node-content-replay";
 import {
+  beginSpaceHistoryTransaction,
   clearSpaceHistory,
-  combineRecentSpaceHistory,
   recordSpaceHistory,
   redoSpaceHistory,
   type ReversibleSpaceChange,
@@ -74,12 +74,12 @@ export function createSpaceHistoryMutations(context: SpaceMutationContext) {
   }
 
   async function recordHistoryMutation(action: () => Promise<void>) {
-    const startIndex = history.undoStack.length;
+    const commitTransaction = beginSpaceHistoryTransaction(history);
     const releaseMutation = beginSpaceMutation(history);
     try {
       await action();
     } finally {
-      combineRecentSpaceHistory(history, startIndex);
+      commitTransaction();
       releaseMutation();
     }
   }
@@ -106,8 +106,9 @@ export function createSpaceHistoryMutations(context: SpaceMutationContext) {
     recordHistoryMutation,
     recordCanvasHistory: (entry: ReversibleSpaceChange) => recordSpaceHistory(history, entry),
     setCanvasMutationPending: (pending: boolean) => {
-      if (pending) canvasMutationLease = beginSpaceMutation(history);
-      else {
+      if (pending) {
+        if (!canvasMutationLease) canvasMutationLease = beginSpaceMutation(history);
+      } else {
         canvasMutationLease?.();
         canvasMutationLease = undefined;
       }

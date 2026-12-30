@@ -1,4 +1,3 @@
-import { runSequential, sleep } from "../../drivers/driver-contract";
 import {
   type AdapterAsset,
   type AdapterJob,
@@ -9,11 +8,13 @@ import {
   fieldOk,
   normalizeUniqueTags,
   type PlatformAdapter,
-} from "../../engine/adapter-contract";
-import { qAny } from "../../engine/dom-expr";
-import { fillProseText } from "../../engine/editor-strategies";
-import { toLocalTime } from "../../engine/schedule-time";
-import { fillXArticle } from "../../engine/x-article-engine";
+} from "../../composer/adapter-contract";
+import { qAny } from "../../composer/dom-expr";
+import { fillProseText } from "../../composer/editor-strategies";
+import { selectPublishMedia } from "../../composer/publish-primitives";
+import { toLocalTime } from "../../composer/schedule-time";
+import { runSequential, sleep } from "../../drivers/driver-contract";
+import { fillXArticle } from "./x-article";
 
 function isArticleMode(job: AdapterJob): boolean {
   return job.payload.postMode === "article";
@@ -33,15 +34,14 @@ function pickSegmentAssets(
   allAssets: readonly AdapterAsset[],
   assetIds: readonly string[],
   idx: number,
-): AdapterAsset[] {
+): readonly AdapterAsset[] {
   const matched =
     assetIds.length > 0
       ? allAssets.filter((a) => assetIds.includes(a.assetId))
       : idx === 0
         ? [...allAssets]
         : [];
-  const video = matched.find((a) => a.mimeType.startsWith("video/"));
-  return video ? [video] : matched.slice(0, 4);
+  return selectPublishMedia(matched, { maxImages: 4 }).media;
 }
 
 async function applySchedule(ctx: AdapterRunContext, epochMs: number): Promise<FieldDiagnostic> {
@@ -148,16 +148,24 @@ async function fillSingleThreadItem(ctx: AdapterRunContext, params: ThreadFillPa
     }),
   );
   const segAssets = pickSegmentAssets(ctx.job.assets, seg.assetIds, idx);
-  const paths = segAssets.map((a) => a.localPath).filter(Boolean);
-  if (paths.length > 0) {
+  if (segAssets.length > 0) {
+    const mediaField = idx === 0 ? "media" : `media_${idx + 1}`;
     const fileInputExpr = `(() => {
       const scope = document.querySelector('[role=dialog]') || document;
       const all = [...scope.querySelectorAll('input[data-testid="fileInput"], input[type=file]')];
       return all[${idx}] || all.at(-1) || null;
     })()`;
-    await ctx.driver.setFiles(ctx.tabId, fileInputExpr, paths);
-    results.push(fieldOk(idx === 0 ? "media" : `media_${idx + 1}`, `${paths.length} file(s)`));
-    await sleep(segAssets[0]!.mimeType.startsWith("video/") ? 2_500 : 700);
+    if (!(await ctx.driver.evaluate<boolean>(ctx.tabId, `!!(${fileInputExpr})`))) {
+      results.push(fieldMissing(mediaField, "X media file input not found"));
+    } else {
+      await ctx.driver.setFiles(
+        ctx.tabId,
+        fileInputExpr,
+        segAssets.map((a) => a.localPath),
+      );
+      results.push(fieldOk(mediaField, `${segAssets.length} file(s)`));
+      await sleep(segAssets[0]!.mimeType.startsWith("video/") ? 2_500 : 700);
+    }
   }
   return true;
 }
@@ -187,8 +195,19 @@ export const xAdapter: PlatformAdapter = {
       if (stopped) return;
       if (!(await fillSingleThreadItem(ctx, { seg, idx, allSegmentsText, results }))) stopped = true;
     });
-    if (payload.scheduledAt && segments.length === 1) {
-      results.push(await applySchedule(ctx, payload.scheduledAt));
+    if (payload.scheduledAt) {
+      if (segments.length === 1) {
+        results.push(await applySchedule(ctx, payload.scheduledAt));
+      } else {
+        results.push(
+          fieldMismatch(
+            "schedule",
+            "scheduled single post",
+            `${segments.length}-post thread`,
+            "X does not support scheduling multi-post threads",
+          ),
+        );
+      }
     }
     return results;
   },

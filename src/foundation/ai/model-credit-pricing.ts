@@ -12,13 +12,13 @@ export interface MediaCreditEstimateQuery {
   readonly count?: number | undefined;
 }
 
-export interface MediaCreditRangeSummary {
+export interface MediaCreditRange {
   readonly minCredits: number;
   readonly maxCredits: number;
   readonly billingUnit: MediaBillingUnit;
 }
 
-export interface TextCreditRateSummary {
+export interface TextCreditRate {
   readonly compactLabel: string;
   readonly inputPer1M: number;
   readonly outputPer1M: number;
@@ -75,7 +75,7 @@ export function estimateMediaCredits(
 /** Summarizes the credit rate range of a managed media model for inspection views. */
 export function summarizeMediaCreditRange(
   pricing: ModelCreditPricing | null | undefined,
-): MediaCreditRangeSummary | undefined {
+): MediaCreditRange | undefined {
   if (!pricing) return undefined;
   if (pricing.pricingTiers.length === 0) {
     return pricing.creditCostPerRequest > 0
@@ -116,7 +116,7 @@ export function formatCompactCredits(credits: number): string {
 /** Summarizes per-1M token input/output credit rates for managed Knovum Cloud text models. */
 export function summarizeTextCreditRate(
   pricing: ModelCreditPricing | null | undefined,
-): TextCreditRateSummary | undefined {
+): TextCreditRate | undefined {
   if (!pricing) return undefined;
   if (pricing.creditCostInputPer1M <= 0 && pricing.creditCostOutputPer1M <= 0) return undefined;
   return {

@@ -78,3 +78,49 @@ fn extracts_nested_and_flat_cloud_error_messages() {
         "Knovum Cloud returned HTTP 502."
     );
 }
+
+#[test]
+fn validates_temp_media_mime_types_and_size_bounds() {
+    use super::media::validate_temp_media_input;
+
+    for mime in [
+        "image/png",
+        "image/jpeg",
+        "IMAGE/WEBP; charset=utf-8",
+        "image/gif",
+        "video/mp4",
+        "video/webm",
+    ] {
+        assert!(validate_temp_media_input(1024, mime).is_ok(), "{mime}");
+    }
+    assert!(validate_temp_media_input(0, "image/png").is_err());
+    assert!(validate_temp_media_input(20 * 1024 * 1024 + 1, "image/png").is_err());
+    for bad in ["image/svg+xml", "text/html", "application/pdf", ""] {
+        assert!(validate_temp_media_input(1024, bad).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn cloud_feature_flags_deserialize_all_fields_with_defaults() {
+    use super::contracts::CloudFeatureFlags;
+
+    let parsed: CloudFeatureFlags = serde_json::from_str(
+        r#"{
+            "subscriptionsEnabled": true,
+            "managedAiEnabled": true,
+            "redemptionsEnabled": true,
+            "referralsEnabled": false,
+            "cloudBackupEnabled": true,
+            "signupsEnabled": true,
+            "maintenanceMode": false
+        }"#,
+    )
+    .expect("deserialize feature flags");
+    assert!(parsed.cloud_backup_enabled);
+    assert!(parsed.signups_enabled);
+    assert!(!parsed.maintenance_mode);
+
+    let defaults: CloudFeatureFlags = serde_json::from_str("{}").expect("defaults");
+    assert!(!defaults.cloud_backup_enabled);
+    assert!(!defaults.maintenance_mode);
+}

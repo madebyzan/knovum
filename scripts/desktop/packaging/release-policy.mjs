@@ -55,8 +55,35 @@ export function validateReleaseTag(root, tag) {
   return version;
 }
 
+const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
+
+export function registryPublicKey(value) {
+  const encoded = requireValue(value, "KNOVUM_REGISTRY_PUBLIC_KEY");
+  const stripped = encoded
+    .split(/\r?\n/)
+    .filter((line) => !line.trim().startsWith("-----"))
+    .map((line) => line.replace(/\s+/g, ""))
+    .join("");
+  if (!stripped) throw new Error("KNOVUM_REGISTRY_PUBLIC_KEY is required");
+  const bytes = Buffer.from(stripped, "base64");
+  if (bytes.toString("base64") !== stripped) {
+    throw new Error("KNOVUM_REGISTRY_PUBLIC_KEY must contain canonical base64");
+  }
+  const validRaw = bytes.length === 32;
+  const validSpki =
+    bytes.length === ED25519_SPKI_PREFIX.length + 32 &&
+    bytes.subarray(0, ED25519_SPKI_PREFIX.length).equals(ED25519_SPKI_PREFIX);
+  if (!validRaw && !validSpki) {
+    throw new Error(
+      "KNOVUM_REGISTRY_PUBLIC_KEY must be a base64 Ed25519 public key (32-byte raw or 44-byte SPKI)",
+    );
+  }
+  return encoded;
+}
+
 export function updaterConfiguration(env) {
   requireValue(env.TAURI_SIGNING_PRIVATE_KEY, "TAURI_SIGNING_PRIVATE_KEY");
+  registryPublicKey(env.KNOVUM_REGISTRY_PUBLIC_KEY);
   return {
     pubkey: publicKey(env.KNOVUM_UPDATER_PUBKEY),
     endpoints: [httpsUrl(env.KNOVUM_UPDATER_ENDPOINT, "KNOVUM_UPDATER_ENDPOINT").href],

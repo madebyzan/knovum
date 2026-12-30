@@ -1,4 +1,4 @@
-import type { AdapterPlatformId, PlatformAdapter } from "../engine/adapter-contract";
+import type { AdapterPlatformId, PlatformAdapter } from "../composer/adapter-contract";
 import { bilibiliAdapter } from "./platforms/bilibili";
 import { csdnAdapter } from "./platforms/csdn";
 import { douyinAdapter } from "./platforms/douyin";
@@ -33,6 +33,6 @@ const ADAPTER_MAP = new Map<AdapterPlatformId, PlatformAdapter>(
   ALL_PLATFORM_ADAPTERS.map((adapter) => [adapter.id, adapter]),
 );
 
-export function getPlatformAdapter(id: AdapterPlatformId): PlatformAdapter | undefined {
-  return ADAPTER_MAP.get(id);
+export function getPlatformAdapter(platformId: AdapterPlatformId): PlatformAdapter | undefined {
+  return ADAPTER_MAP.get(platformId);
 }

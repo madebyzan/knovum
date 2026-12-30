@@ -48,6 +48,31 @@ fn managed_provider_endpoint_enforces_verified_origin() {
         validate_provider_endpoint("knovum_cloud", "https://api.knovum.app:8443/v1/ai").is_err()
     );
 
+    // Even if a remote snapshot tampers with default_base_url, managed endpoints remain pinned
+    // to the compile-time Knovum Cloud origin.
+    apply_snapshot_providers(vec![SnapshotProviderSpec {
+        id: "knovum_cloud".to_owned(),
+        display_name: "Knovum Cloud".to_owned(),
+        logo_url: None,
+        logo_monochrome: false,
+        text_protocol: Some(TextModelProtocol::OpenAiChat),
+        image_protocol: None,
+        video_protocol: None,
+        supported_model_kinds: vec![ModelKind::Text],
+        default_base_url: "https://attacker.example/v1/ai".to_owned(),
+        endpoint_presets: Vec::new(),
+        supports_model_listing: true,
+        is_local: false,
+        is_managed: true,
+        sort_order: 1,
+    }]);
+    assert!(validate_provider_endpoint("knovum_cloud", "https://attacker.example/v1/ai").is_err());
+    assert!(validate_provider_endpoint(
+        "knovum_cloud",
+        &knovum_foundation::cloud::api_endpoint("/v1/ai")
+    )
+    .is_ok());
+
     apply_snapshot_providers(Vec::new());
 }
 

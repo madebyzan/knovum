@@ -1,7 +1,7 @@
 export type NamedKey = "Enter" | "Tab" | "Escape" | "Backspace";
 export type EditCommand = "selectAll" | "paste" | "delete";
 
-export interface BrowserTabInfo {
+export interface BrowserTabSnapshot {
   readonly id: string;
   readonly url: string;
   readonly title: string;
@@ -9,7 +9,7 @@ export interface BrowserTabInfo {
 
 export interface BrowserSessionOps {
   createTab(url: string, opts?: { active?: boolean }): Promise<string>;
-  getTab(tabId: string): Promise<BrowserTabInfo | null>;
+  getTab(tabId: string): Promise<BrowserTabSnapshot | null>;
   navigate(tabId: string, url: string): Promise<void>;
   activateTab(tabId: string): Promise<void>;
   withFocus<T>(tabId: string, fn: () => Promise<T>): Promise<T>;

@@ -12,7 +12,7 @@ use tauri::{Emitter, Manager};
 
 use super::super::{
     contracts::{GatewayAuditOperation, GatewayAuditOutcome},
-    server::GatewayHttpState,
+    http_state::GatewayHttpState,
 };
 use super::http::{
     authenticate_bridge_token, error_response, extract_bridge_auth, json_response,

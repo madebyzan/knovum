@@ -10,10 +10,9 @@ use uuid::Uuid;
 use super::{
     super::credentials::{hash_token, mint_prefixed_token},
     contracts::{
-        ApprovedGrant, ConsumedAuthCode, EnqueueAuthorizationInput, EnqueuedAuthorization,
-        OAuthDecisionOutcome, PendingOAuthAuthorization, WaitOutcome,
+        build_redirect_url, ApprovedGrant, ConsumedAuthCode, EnqueueAuthorizationInput,
+        EnqueuedAuthorization, OAuthDecisionOutcome, PendingOAuthAuthorization, WaitOutcome,
     },
-    protocol::build_redirect_url,
 };
 use crate::foundation::local_http::bearer_matches;
 

@@ -13,11 +13,42 @@ interface RenderJob {
 }
 
 export const useImageRenderWorker = createSharedComposable(() => {
-  const worker = new Worker(new URL("./image-render-worker.ts", import.meta.url), { type: "module" });
   const queuedJobByOwner = new Map<object, RenderJob>();
+  let worker: Worker | undefined;
   let running: RenderJob | undefined;
   let stopped = false;
-  let failure: Error | undefined;
+
+  function teardownWorker(target: Worker | undefined) {
+    if (!target) return;
+    if (worker === target) worker = undefined;
+    target.terminate();
+  }
+
+  function ensureWorker(): Worker {
+    if (worker) return worker;
+    const spawned = new Worker(new URL("./image-render-worker.ts", import.meta.url), { type: "module" });
+    spawned.addEventListener("message", (event: MessageEvent<ImageRenderResponse>) => {
+      if (worker !== spawned) return;
+      const response = event.data;
+      if ("error" in response) running?.reject(new Error(response.error));
+      else if (!running || running.cancelled) response.bitmap.close();
+      else running.resolve(response.bitmap);
+      finish();
+    });
+    spawned.addEventListener("error", (event) => {
+      if (worker !== spawned) return;
+      const error = new Error(event.message || "Image preview worker failed");
+      const current = running;
+      running = undefined;
+      const queued = [...queuedJobByOwner.values()];
+      queuedJobByOwner.clear();
+      teardownWorker(spawned);
+      current?.reject(error);
+      for (const job of queued) job.reject(error);
+    });
+    worker = spawned;
+    return spawned;
+  }
 
   function cancel(owner: object) {
     const pending = queuedJobByOwner.get(owner);
@@ -30,59 +61,65 @@ export const useImageRenderWorker = createSharedComposable(() => {
       running.resolve(undefined);
     }
   }
+
   function dispatch() {
-    if (running || stopped || failure || queuedJobByOwner.size === 0) return;
+    if (running || stopped || queuedJobByOwner.size === 0) return;
     const jobs = [...queuedJobByOwner.values()];
     const job = jobs.find((candidate) => candidate.priority) ?? jobs[0]!;
     queuedJobByOwner.delete(job.owner);
     running = job;
+    let activeWorker: Worker;
+    try {
+      activeWorker = ensureWorker();
+    } catch (error) {
+      job.reject(error);
+      finish();
+      return;
+    }
     void job
       .prepare()
       .then((request) => {
-        if (stopped || failure || job.cancelled) {
+        if (stopped || job.cancelled || running !== job || worker !== activeWorker) {
           request.image.close();
-          finish();
+          if (running === job) finish();
           return undefined;
         }
-        worker.postMessage(request, [request.image]);
+        try {
+          activeWorker.postMessage(request, [request.image]);
+        } catch (error) {
+          request.image.close();
+          job.reject(error);
+          finish();
+        }
         return undefined;
       })
       .catch((error) => {
-        job.reject(error);
-        finish();
+        if (running === job) {
+          job.reject(error);
+          finish();
+        }
       });
   }
+
   function finish() {
     running = undefined;
     dispatch();
   }
-  worker.addEventListener("message", (event: MessageEvent<ImageRenderResponse>) => {
-    const response = event.data;
-    if ("error" in response) running?.reject(new Error(response.error));
-    else if (!running || running.cancelled) response.bitmap.close();
-    else running.resolve(response.bitmap);
-    finish();
-  });
-  worker.addEventListener("error", (event) => {
-    failure = new Error(event.message || "Image preview worker failed");
-    running?.reject(failure);
-    for (const job of queuedJobByOwner.values()) job.reject(failure);
-    queuedJobByOwner.clear();
-    running = undefined;
-    worker.terminate();
-  });
+
   onScopeDispose(() => {
     stopped = true;
     running?.resolve(undefined);
+    running = undefined;
     for (const job of queuedJobByOwner.values()) job.resolve(undefined);
     queuedJobByOwner.clear();
-    worker.terminate();
+    teardownWorker(worker);
   });
+
   return {
     cancel,
     render(owner: object, prepare: RenderJob["prepare"], priority: boolean) {
       cancel(owner);
-      if (failure) return Promise.reject<ImageBitmap>(failure);
+      if (stopped) return Promise.resolve(undefined);
       return new Promise<ImageBitmap | undefined>((resolve, reject) => {
         queuedJobByOwner.set(owner, { owner, prepare, priority, resolve, reject, cancelled: false });
         dispatch();

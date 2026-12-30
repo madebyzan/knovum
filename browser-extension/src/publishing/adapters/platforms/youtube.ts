@@ -1,4 +1,3 @@
-import { runSequential, sleep } from "../../drivers/driver-contract";
 import {
   type AdapterJob,
   type AdapterRunContext,
@@ -9,10 +8,12 @@ import {
   normalizeUniqueTags,
   type PlatformAdapter,
   resolveCoverImageAsset,
-} from "../../engine/adapter-contract";
-import { deepQ, deepQAll, deepQAny } from "../../engine/dom-expr";
-import { fillProseText, sliceCodePoints } from "../../engine/editor-strategies";
-import { toLocalTime } from "../../engine/schedule-time";
+} from "../../composer/adapter-contract";
+import { deepQ, deepQAll, deepQAny } from "../../composer/dom-expr";
+import { fillProseText, sliceCodePoints } from "../../composer/editor-strategies";
+import { appendHashtags } from "../../composer/publish-primitives";
+import { toLocalTime } from "../../composer/schedule-time";
+import { runSequential, sleep } from "../../drivers/driver-contract";
 
 const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -26,6 +27,7 @@ function sanitizeYoutubeText(raw: string): string {
 
 const STUDIO_BOX = (idx: number) => `${deepQAll("#textbox[contenteditable]")}[${idx}] || null`;
 const TAG_INPUT = deepQAny(['input[aria-label="标签"]', 'input[aria-label="Tags"]']);
+const TAG_CHIP_COUNT = `${deepQAll("ytcp-free-text-chip-bar ytcp-chip, ytcp-chip-bar ytcp-chip")}.length`;
 
 async function setYoutubeScheduleDate(
   ctx: AdapterRunContext,
@@ -103,7 +105,10 @@ async function fillStudioTags(
     ctx.tabId,
     `(() => { const b = ${deepQ("#toggle-button")}; if (b && !(${TAG_INPUT})) b.click(); return true; })()`,
   );
-  if (!(await ctx.driver.waitFor(ctx.tabId, `!!(${TAG_INPUT})`, { timeoutMs: 8_000 }))) return null;
+  if (!(await ctx.driver.waitFor(ctx.tabId, `!!(${TAG_INPUT})`, { timeoutMs: 8_000 }))) {
+    return fieldMissing("tags", "YouTube Studio tag input not found");
+  }
+  const beforeCount = Number((await ctx.driver.evaluate<number>(ctx.tabId, TAG_CHIP_COUNT)) || 0);
   await ctx.driver.evaluate(ctx.tabId, `(${TAG_INPUT})?.focus()`);
   await runSequential(tags, async (clean) => {
     await ctx.driver.insertText(ctx.tabId, clean);
@@ -111,16 +116,21 @@ async function fillStudioTags(
     await ctx.driver.pressKey(ctx.tabId, "Enter");
     await sleep(250);
   });
-  return fieldOk("tags", `${tags.length} tags`);
+  const afterCount = Number((await ctx.driver.evaluate<number>(ctx.tabId, TAG_CHIP_COUNT)) || 0);
+  const accepted = Math.max(0, afterCount - beforeCount);
+  return accepted > 0
+    ? fieldOk("tags", `${accepted}/${tags.length} tags`)
+    : fieldMismatch("tags", `${tags.length} tags`, "0 accepted", "YouTube Studio did not accept tag chips");
 }
 
 async function fillStudioVideoFields(ctx: AdapterRunContext): Promise<FieldDiagnostic[]> {
   const { payload } = ctx.job;
   const thumb = resolveCoverImageAsset(ctx.job);
   const safeTitle = sliceCodePoints(sanitizeYoutubeText(payload.title), 100);
-  const cleanTags = normalizeUniqueTags(payload.tags, 15);
-  const tagsLine = cleanTags.length > 0 ? `\n\n${cleanTags.map((t) => `#${t}`).join(" ")}` : "";
-  const safeDesc = sliceCodePoints(sanitizeYoutubeText(`${payload.plainText.trim()}${tagsLine}`), 5_000);
+  const safeDesc = sliceCodePoints(
+    sanitizeYoutubeText(appendHashtags(payload.plainText, payload.tags, 15)),
+    5_000,
+  );
 
   const results: FieldDiagnostic[] = [
     await fillProseText(ctx, {
@@ -144,6 +154,8 @@ async function fillStudioVideoFields(ctx: AdapterRunContext): Promise<FieldDiagn
       await ctx.driver.setFiles(ctx.tabId, thumbInput, [thumb.localPath]);
       await sleep(2_500);
       results.push(fieldOk("cover", thumb.fileName));
+    } else {
+      results.push(fieldMissing("cover", "YouTube thumbnail upload input not found"));
     }
   }
   const tagDiag = await fillStudioTags(ctx, payload.tags);
@@ -178,6 +190,8 @@ async function fillCommunityPostFields(ctx: AdapterRunContext): Promise<FieldDia
     if (await ctx.driver.waitFor(ctx.tabId, `!!(${imgInput})`, { timeoutMs: 5_000 })) {
       await ctx.driver.setFiles(ctx.tabId, imgInput, [firstImg.localPath]);
       results.push(fieldOk("images", firstImg.fileName));
+    } else {
+      results.push(fieldMissing("images", "YouTube community post image input not found"));
     }
   }
   return results;

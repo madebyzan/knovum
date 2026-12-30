@@ -6979,7 +6979,6 @@ dependencies = [
  "dunce",
  "futures",
  "hex",
- "knovum-documents",
  "knovum-foundation",
  "knovum-outbound-http",
  "log",
@@ -7148,6 +7147,7 @@ version = "0.6.2"
 name = "knovum-outbound-http"
 version = "0.6.2"
 dependencies = [
+ "knovum-foundation",
  "reqwest 0.13.5",
  "tokio",
 ]

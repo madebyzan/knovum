@@ -23,7 +23,7 @@ DEPENDENCIES: dict[str, dict[str, set[str]]] = {
         "server": {"contracts", "execution", "retention", "transport"},
         "retention": {"contracts"},
         "execution": {"composition", "contracts", "control", "inputs", "projection", "transport"},
-        "composition": {"contracts", "control", "host_tools", "model_binding", "skills"},
+        "composition": {"contracts", "control", "host_tools", "model_binding", "skills", "transport"},
         "skills": {"contracts"},
         "control": {"contracts", "projection", "transport"},
         "inputs": {"contracts", "host_tools"},
@@ -98,6 +98,20 @@ def test_transport_and_contracts_never_import_agent_frameworks() -> None:
         for dependency in imports(path.read_text(), package):
             top = dependency.split(".")[0]
             assert top not in FRAMEWORK_PACKAGES, f"{module}: framework leak {dependency}"
+
+    checkpoint_helpers = [root / "checkpoints.py", root / "retention.py"]
+    for path in checkpoint_helpers:
+        module = ".".join(path.relative_to(SOURCE).with_suffix("").parts)
+        package = module.rsplit(".", 1)[0]
+        for dependency in imports(path.read_text(), package):
+            top = dependency.split(".")[0]
+            assert top not in {"langchain", "langchain_core", "deepagents"} and not top.startswith("langchain_"), (
+                f"{module}: agent framework leak {dependency}"
+            )
+            if top == "langgraph":
+                assert dependency == "langgraph" or dependency.startswith("langgraph.checkpoint"), (
+                    f"{module}: non-checkpoint langgraph leak {dependency}"
+                )
 
 
 def test_agent_spec_covers_all_declared_provider_packages() -> None:
@@ -180,8 +194,11 @@ asyncio.run(run())
 
 
 def test_python_source_files_stay_within_line_budget() -> None:
+    generated_root = SOURCE / "knovum_agent_runtime" / "contracts" / "generated"
     violations: list[str] = []
     for path in sorted(SOURCE.rglob("*.py")):
+        if path.is_relative_to(generated_root):
+            continue
         non_blank = sum(1 for line in path.read_text().splitlines() if line.strip())
         if non_blank > 350:
             violations.append(f"{path.relative_to(SOURCE)} ({non_blank} non-blank lines)")

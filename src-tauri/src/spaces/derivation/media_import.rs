@@ -62,7 +62,7 @@ pub(crate) async fn import_for_action(
 ) -> Result<ImportedMediaOutput, AppError> {
     match run_pipeline(&authority, &app, &request, &stages, cancellation).await {
         Ok(output) => Ok(output),
-        Err(error) => Err(fail_and_discard(&app, &request, error).await),
+        Err(error) => Err(abort_import(&app, &request, error).await),
     }
 }
 
@@ -78,7 +78,7 @@ async fn run_pipeline(
     execute(app, request, authority, stages, cancellation).await
 }
 
-async fn fail_and_discard(
+async fn abort_import(
     app: &AppHandle,
     request: &ImportMediaRequest,
     primary: AppError,

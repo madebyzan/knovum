@@ -22,7 +22,9 @@ async fn create(
 ) -> Result<McpConnection, String> {
     super::definitions::validate(&definition)?;
     super::definitions::initialize(&mut definition);
-    let mut tx = pool.begin().await.map_err(|error| error.to_string())?;
+    let mut tx = knovum_sqlite::begin_write(pool)
+        .await
+        .map_err(|error| error.to_string())?;
     definitions::replace_on(&mut tx, &definition, None).await?;
     let connection = mcp::connections::create_on(&mut tx, definition.id, definition.name).await?;
     tx.commit().await.map_err(|error| error.to_string())?;

@@ -17,7 +17,7 @@ export const youtubeSpec = defineDestinationSpec({
   maxImageBytes: 2 * PUBLISH_MB,
   maxVideoBytes: 500 * PUBLISH_MB,
   recommendedRatios: ["16:9", "9:16"],
-  composeUrl: "https://studio.youtube.com/",
+  composeUrl: "https://www.youtube.com/upload",
   promptGuide:
     "YouTube high-CTR & high-retention post. Title (<=100 chars) creates an authentic curiosity gap backed by concrete value from the source. First 2 lines of the description (above the 'Show more' fold) must immediately reinforce the core payoff without repeating the title verbatim, followed by scannable key takeaways/chapters and grounded references.",
 });

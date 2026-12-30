@@ -1,21 +1,21 @@
 import { loadGatewayConfig } from "../../gateway/client";
+import { notifyPublishFeedUpdated } from "../../gateway/messages";
+import type { AdapterJob, AdapterPlatformId } from "../composer/adapter-contract";
 import { sleep } from "../drivers/driver-contract";
 import { createExtensionCdpDriver } from "../drivers/extension-cdp-driver";
-import type { AdapterJob, AdapterPlatformId } from "../engine/adapter-contract";
-import { reportPublishJob } from "../gateway-api";
 import { getMetricsCollector } from "../metrics/collectors";
-import { hasScheduledXPost } from "../metrics/collectors-x";
 import { matchTargetsToPosts } from "../metrics/matching";
-import type { CollectedRecordMetrics, MetricsSyncTarget } from "../metrics/types";
+import type { CollectedRecordMetrics, MetricsSyncTarget } from "../metrics/metrics-contract";
+import { hasScheduledXPost } from "../metrics/platforms/x";
 import {
   readWatchedTabs,
-  recordRecentPublishEvent,
   removeWatchedRecord,
   removeWatchedTab,
   upsertWatchedTab,
   type WatchedPublishTab,
 } from "./activity-store";
-import { verifyDirectPostTab } from "./page-verifier";
+import { verifyDirectPostTab, verifyScheduledListTab } from "./page-verifier";
+import { reportOrPersistVerifiedOutcome, type VerifiedPublishOutcome } from "./pending-reports";
 import { classifyPostPublishUrl, type PublishUrlSignal, resolveTargetPublishStatus } from "./rules";
 
 const LANDING_SETTLE_DELAY_MS = 1_500;
@@ -41,15 +41,8 @@ export async function watchFilledPublishTab(
 ): Promise<void> {
   rejectionByRecord.delete(job.recordId);
   pendingUrlByRecord.delete(job.recordId);
-  const entry = await upsertWatchedTab(tabId, job, initialUrl);
-  await recordRecentPublishEvent({
-    recordId: entry.recordId,
-    platformId: entry.platformId,
-    title: entry.title,
-    status: "ready_to_publish",
-    externalUrl: null,
-    updatedAt: entry.createdAt,
-  });
+  await upsertWatchedTab(tabId, job, initialUrl);
+  notifyPublishFeedUpdated();
 }
 
 async function tryMatchPublishedPost(
@@ -110,23 +103,21 @@ async function verifyDirectPostWithRetry(
   return verifyDirectPostTab(params);
 }
 
-interface VerifiedPublishOutcome {
-  readonly status: "published" | "scheduled";
-  readonly externalUrl: string | null;
-}
-
 function normalizeMatchedUrl(matched: CollectedRecordMetrics | null): string | null {
   return matched?.externalUrl?.trim() || null;
 }
 
-async function verifyScheduledInAccount(entry: WatchedPublishTab): Promise<boolean> {
+async function verifyScheduledInAccount(tabId: number, entry: WatchedPublishTab): Promise<boolean> {
   const matchText = (entry.matchText || entry.title).trim();
   if (!matchText) return false;
   if (entry.platformId === "x") {
     await sleep(LANDING_SETTLE_DELAY_MS);
     return hasScheduledXPost(createExtensionCdpDriver(), matchText).catch(() => false);
   }
-  return false;
+  await sleep(LANDING_SETTLE_DELAY_MS);
+  if (await verifyScheduledListTab({ tabId, matchText })) return true;
+  await sleep(DIRECT_VERIFY_RETRY_DELAY_MS);
+  return verifyScheduledListTab({ tabId, matchText });
 }
 
 async function verifySignal(
@@ -147,7 +138,7 @@ async function verifySignal(
   }
 
   if (status === "scheduled") {
-    const confirmed = await verifyScheduledInAccount(entry);
+    const confirmed = await verifyScheduledInAccount(tabId, entry);
     return confirmed ? { status: "scheduled", externalUrl: null } : null;
   }
   const matched = await lookupPublishedInAccount(entry);
@@ -188,28 +179,17 @@ async function handlePotentialPublish(tabId: number, url: string, isComplete: bo
       });
       return;
     }
-    const reported = await reportPublishJob(config, entry.recordId, {
-      status: outcome.status,
-      ...(outcome.externalUrl ? { externalUrl: outcome.externalUrl } : {}),
-    });
-    if (!reported) return;
+    await reportOrPersistVerifiedOutcome(config, entry, outcome, nowMs);
     rejectionByRecord.delete(entry.recordId);
     pendingUrlByRecord.delete(entry.recordId);
     await removeWatchedRecord(entry.recordId);
-    await recordRecentPublishEvent({
-      recordId: entry.recordId,
-      platformId: entry.platformId,
-      title: entry.title,
-      status: outcome.status,
-      externalUrl: outcome.externalUrl,
-      updatedAt: nowMs,
-    });
+    notifyPublishFeedUpdated();
   } finally {
     inFlightRecords.delete(entry.recordId);
     const queued = pendingUrlByRecord.get(entry.recordId);
     if (queued) {
       pendingUrlByRecord.delete(entry.recordId);
-      void handlePotentialPublish(queued.tabId, queued.url, queued.isComplete);
+      void handlePotentialPublish(queued.tabId, queued.url, queued.isComplete).catch(() => undefined);
     }
   }
 }
@@ -230,10 +210,10 @@ export function installPublishCompletionWatcher(): void {
     const isComplete = changeInfo.status === "complete";
     const candidateUrl = changeInfo.url ?? (isComplete ? tab.url : undefined);
     if (!candidateUrl) return;
-    void handlePotentialPublish(tabId, candidateUrl, isComplete);
+    void handlePotentialPublish(tabId, candidateUrl, isComplete).catch(() => undefined);
   });
 
   chrome.tabs.onRemoved.addListener((tabId) => {
-    void handleTabRemoved(tabId);
+    void handleTabRemoved(tabId).catch(() => undefined);
   });
 }

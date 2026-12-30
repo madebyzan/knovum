@@ -1,4 +1,4 @@
-use super::{connectors, database, reclamation, ExtensionRuntime};
+use super::{connector_lifecycle, database, plugin_lifecycle, reclamation, ExtensionRuntime};
 
 pub async fn ready(runtime: &ExtensionRuntime) -> Result<(), String> {
     let state = runtime.state();
@@ -6,8 +6,11 @@ pub async fn ready(runtime: &ExtensionRuntime) -> Result<(), String> {
         .recovery
         .get_or_try_init(|| async {
             runtime.maintenance_gate().ready().await?;
-            let _guard = state.content_lock.lock().await;
-            connectors::cleanup::collect(runtime).await
+            {
+                let _guard = state.content_lock.lock().await;
+                connector_lifecycle::cleanup::collect(runtime).await?;
+            }
+            plugin_lifecycle::reconcile_bundled_plugins(runtime).await
         })
         .await
         .copied()

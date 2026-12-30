@@ -400,7 +400,25 @@ fn build_submodule_graph(
         let Ok(content) = fs::read_to_string(&file) else {
             continue;
         };
-        let deps = extract_prefixed_deps(&content, prefix, &mods, owner);
+        let mut deps = extract_prefixed_deps(&content, prefix, &mods, owner);
+        let components: Vec<String> = rel
+            .components()
+            .map(|c| c.as_os_str().to_string_lossy().into_owned())
+            .collect();
+        let is_depth_one =
+            components.len() == 1 || (components.len() == 2 && components[1] == "mod.rs");
+        let is_depth_two = (components.len() == 2 && components[1] != "mod.rs")
+            || (components.len() == 3 && components[2] == "mod.rs");
+        if is_depth_one {
+            deps.extend(extract_prefixed_deps(&content, "super::", &mods, owner));
+        } else if is_depth_two {
+            deps.extend(extract_prefixed_deps(
+                &content,
+                "super::super::",
+                &mods,
+                owner,
+            ));
+        }
         graph.entry(owner.to_owned()).or_default().extend(deps);
     }
     (mods, graph)
@@ -499,9 +517,6 @@ fn all_rust_module_and_spaces_subtrees_are_strictly_acyclic() {
             continue;
         }
         let crate_name = crate_entry.file_name().to_string_lossy().into_owned();
-        if crate_name == "inference-worker" {
-            continue;
-        }
         crate_parents.push((
             format!("crates/{crate_name}::"),
             crate_src,
@@ -548,13 +563,9 @@ fn top_level_rust_tier_boundaries_hold() {
         "secrets",
         "cloud_account",
         "preferences",
-        "file_inspection",
         "local_resources",
         "object_storage",
         "platform_os",
-        "media",
-        "images",
-        "documents",
         "web_capture",
         "ai",
         "external_agents",
@@ -603,10 +614,12 @@ fn top_level_rust_tier_boundaries_hold() {
         );
     }
     if let Some(voices_deps) = graph.get("voices") {
-        assert!(
-            !voices_deps.contains("spaces"),
-            "voices (L4) must not depend on `spaces`"
-        );
+        for forbidden in ["app", "desktop", "backup", "local_gateway"] {
+            assert!(
+                !voices_deps.contains(forbidden),
+                "voices (L4) must not depend on `{forbidden}`"
+            );
+        }
     }
     if let Some(platform_deps) = graph.get("platform_os") {
         for forbidden in ["documents", "preferences"] {
@@ -638,6 +651,20 @@ fn capabilities_forbid_default_wildcards() {
         assert!(
             !raw.contains(":default\""),
             "{}: wildcard `:default` permissions are forbidden",
+            path.display()
+        );
+        let parsed: serde_json::Value = serde_json::from_str(&raw).expect("parse capability json");
+        assert!(
+            parsed.get("windows").is_none(),
+            "{}: capabilities must scope via `webviews`, never `windows`",
+            path.display()
+        );
+        assert!(
+            parsed
+                .get("webviews")
+                .and_then(|value| value.as_array())
+                .is_some_and(|arr| !arr.is_empty()),
+            "{}: capabilities must declare a non-empty `webviews` scope",
             path.display()
         );
     }

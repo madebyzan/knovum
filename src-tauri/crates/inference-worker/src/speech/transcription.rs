@@ -3,7 +3,7 @@
 //! separate forced-alignment stage.
 
 use super::{qwen3_asr::Qwen3Asr, whisper::Whisper};
-use crate::{cancellation::Cancellation, initialization::VerifiedRuntime, protocol::Output};
+use crate::{cancellation::Cancellation, protocol::Output, verified_runtime::VerifiedRuntime};
 use knovum_inference_contracts::{
     runtime::RuntimeInitializeParams,
     speech_wire::{SpeechTranscribeParams, SpeechTranscription},

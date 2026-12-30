@@ -26,15 +26,21 @@ const controller = useAudioRecorderController({
   save: props.save,
   failed: () => emit("failed"),
 });
+const isCapturing = computed(
+  () => controller.status.value === "recording" || controller.status.value === "paused",
+);
+const isPaused = computed(() => controller.status.value === "paused");
+const isRequestingPermission = computed(() => controller.status.value === "requesting_permission");
+const isSaving = computed(() => controller.status.value === "saving");
 const captureProblemText = computed(() => {
   const problem = controller.captureProblem.value;
   return problem ? t(`spaces.media.recording.problems.${problem}`) : "";
 });
 const statusText = computed(() => {
-  if (controller.isSaving.value) return t("spaces.media.recording.saving");
-  if (controller.isRequestingPermission.value) return t("spaces.media.recording.starting");
+  if (isSaving.value) return t("spaces.media.recording.saving");
+  if (isRequestingPermission.value) return t("spaces.media.recording.starting");
   if (controller.captureProblem.value) return captureProblemText.value;
-  return t(controller.isPaused.value ? "spaces.media.recording.paused" : "spaces.media.recording.active");
+  return t(isPaused.value ? "spaces.media.recording.paused" : "spaces.media.recording.active");
 });
 let transition = Promise.resolve();
 let disposed = false;
@@ -46,7 +52,7 @@ function reportLifecycleError(error: unknown) {
   emit("failed");
 }
 function requestClose() {
-  if (controller.isRecording.value && controller.elapsedMs.value >= 2_000 && !confirmingDiscard.value) {
+  if (isCapturing.value && controller.elapsedMs.value >= 2_000 && !confirmingDiscard.value) {
     confirmingDiscard.value = true;
     return;
   }
@@ -99,37 +105,37 @@ watch(
       <SpaceAudioRecorderHeader
         :input-devices="controller.inputDevices.value"
         :selected-device-id="controller.selectedDeviceId.value"
-        :is-saving="controller.isSaving.value"
+        :is-saving="isSaving"
         @switch-device="switchDevice"
         @close="requestClose"
       />
       <div class="flex h-14 items-center px-2.5">
         <SpaceAudioRecorderMeter
-          :loading="controller.isRequestingPermission.value || controller.isSaving.value"
-          :recording="controller.isRecording.value"
-          :paused="controller.isPaused.value"
+          :loading="isRequestingPermission || isSaving"
+          :recording="isCapturing"
+          :paused="isPaused"
           :has-problem="Boolean(controller.captureProblem.value)"
           :elapsed-label="controller.elapsedLabel.value"
           :levels="controller.inputLevels.value"
           :status-text="statusText"
         />
         <div class="mx-2 h-6 w-px shrink-0 bg-stroke-divider" />
-        <template v-if="controller.isRecording.value">
+        <template v-if="isCapturing">
           <UiIconButton
-            :label="controller.isPaused.value ? t('common.resume') : t('common.pause')"
+            :label="isPaused ? t('common.resume') : t('common.pause')"
             size="sm"
             class="size-7"
-            :disabled="controller.isSaving.value"
+            :disabled="isSaving"
             @click="controller.togglePause"
           >
-            <Play v-if="controller.isPaused.value" class="size-3.5" />
+            <Play v-if="isPaused" class="size-3.5" />
             <Pause v-else class="size-3.5" />
           </UiIconButton>
           <UiButton
             size="sm"
             variant="secondary"
             class="ml-1.5 px-2"
-            :disabled="controller.isSaving.value"
+            :disabled="isSaving"
             @click="controller.stop"
           >
             <CircleStop class="size-3.5 text-fg-danger" />{{ t("spaces.media.recording.stopAndSave") }}
@@ -140,8 +146,8 @@ watch(
           size="sm"
           variant="secondary"
           :disabled="
-            controller.isRequestingPermission.value ||
-            controller.isSaving.value ||
+            isRequestingPermission ||
+            isSaving ||
             controller.captureProblem.value === 'unsupported' ||
             !spaceId
           "

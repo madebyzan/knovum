@@ -1,4 +1,4 @@
-use super::{is_webview_readable_key, validate_key};
+use super::{is_webview_mutable_key, is_webview_readable_key, validate_key};
 
 #[test]
 fn validates_product_secret_keys() {
@@ -55,6 +55,47 @@ async fn get_command_rejects_non_credential_node_namespaces() {
         error.code,
         crate::foundation::app_error::AppErrorCode::Forbidden
     );
+}
+
+#[test]
+fn restricts_webview_mutable_keys_to_renderer_owned_prefixes() {
+    for allowed in [
+        "spaces.credential:node-123",
+        "integrations.ai.connections.primary.api-key",
+        "ai.provider.openai",
+        "integrations.storage.object-storage.access-key-id",
+        "integrations.storage.object-storage.secret-access-key",
+    ] {
+        assert!(is_webview_mutable_key(allowed), "{allowed}");
+    }
+    for denied in [
+        "spaces.credential:",
+        "integrations.ai.connections.",
+        "ai.provider.",
+        "integrations.storage.object-storage.",
+        "cloud.account.session-token",
+        "cloud.account.device-id",
+        "extensions.foo",
+        "agent-extension:github",
+    ] {
+        assert!(!is_webview_mutable_key(denied), "{denied}");
+    }
+}
+
+#[tokio::test]
+async fn ipc_set_delete_inspect_reject_internal_namespaces_with_forbidden() {
+    use crate::foundation::app_error::AppErrorCode;
+
+    for key in ["cloud.account.session-token", "extensions.foo"] {
+        let set_err = super::set(key.into(), "tampered".into()).await.unwrap_err();
+        assert_eq!(set_err.code, AppErrorCode::Forbidden, "set {key}");
+
+        let delete_err = super::delete(key.into()).await.unwrap_err();
+        assert_eq!(delete_err.code, AppErrorCode::Forbidden, "delete {key}");
+
+        let inspect_err = super::inspect(key.into()).await.unwrap_err();
+        assert_eq!(inspect_err.code, AppErrorCode::Forbidden, "inspect {key}");
+    }
 }
 
 #[tokio::test]

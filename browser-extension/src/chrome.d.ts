@@ -47,6 +47,13 @@ declare const chrome: {
           sendResponse: (response: unknown) => void,
         ) => boolean | undefined | void,
       ): void;
+      removeListener(
+        listener: (
+          message: unknown,
+          sender: ChromeMessageSender,
+          sendResponse: (response: unknown) => void,
+        ) => boolean | undefined | void,
+      ): void;
     };
     readonly onStartup: {
       addListener(listener: () => void): void;

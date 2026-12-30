@@ -110,6 +110,7 @@ describe("publish draft state invariants", () => {
       assets: [
         {
           assetId: "vid-1",
+          nodeId: "n-media",
           fileName: "demo.mp4",
           mimeType: "video/mp4",
           width: 1920,
@@ -119,10 +120,10 @@ describe("publish draft state invariants", () => {
           byteSize: 1024,
           assetPath: "/tmp/demo.mp4",
           kind: "video",
-          faststartOk: true,
         },
         {
           assetId: "img-1",
+          nodeId: "n-media",
           fileName: "cover.png",
           mimeType: "image/png",
           width: 1200,
@@ -132,10 +133,10 @@ describe("publish draft state invariants", () => {
           byteSize: 1024,
           assetPath: "/tmp/cover.png",
           kind: "image",
-          faststartOk: null,
         },
         {
           assetId: "img-2",
+          nodeId: "n-media",
           fileName: "extra.png",
           mimeType: "image/png",
           width: 1200,
@@ -145,7 +146,6 @@ describe("publish draft state invariants", () => {
           byteSize: 1024,
           assetPath: "/tmp/extra.png",
           kind: "image",
-          faststartOk: null,
         },
       ],
       linkedNodes: [],

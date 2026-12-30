@@ -36,7 +36,7 @@ function hasClientPoint(event: PointerEvent): boolean {
  * floating chrome, across viewport edges, or through spurious WKWebView `lostpointercapture`
  * events can never stall or drop the active pan gesture.
  */
-export function createCameraPan(options: CameraPanOptions) {
+export function useCameraPan(options: CameraPanOptions) {
   const session = shallowRef<CameraPanSession>();
   let listeningWindow = false;
 

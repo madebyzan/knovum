@@ -1,3 +1,4 @@
+import { tryOnScopeDispose } from "@vueuse/core";
 import { readonly, shallowRef } from "vue";
 
 import type { SpeechAudioOutput } from "../../shared/contracts/generated/spaces/SpeechAudioOutput";
@@ -163,6 +164,10 @@ export function useSpeechPreview() {
       else void logDesktopError(`Speech preview cancellation failed: ${formatErrorDiagnostic(cause)}`);
     });
   }
+
+  tryOnScopeDispose(() => {
+    reset();
+  });
 
   return {
     preview: readonly(preview),

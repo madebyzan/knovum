@@ -7,20 +7,20 @@ import { toast, Toaster } from "vue-sonner";
 
 import AgentApprovalHost from "./app/AgentApprovalHost.vue";
 import ApplicationUpdates from "./app/ApplicationUpdates.vue";
+import { showBackupMaintenanceNotice } from "./app/backup-maintenance-notice";
+import CloudAuthDialog from "./app/CloudAuthDialog.vue";
+import CloudCampaignDialog from "./app/CloudCampaignDialog.vue";
 
 // oxlint-disable-next-line import/no-unassigned-import
 import "vue-sonner/style.css";
 
 import DictationOverlay from "./features/dictation/DictationOverlay.vue";
-import { showBackupMaintenanceNotice } from "./features/settings/backup-maintenance-notice";
-import LocalGatewayOAuthHost from "./features/settings/LocalGatewayOAuthHost.vue";
+import LocalGatewayOAuthHost from "./features/local-gateway/LocalGatewayOAuthHost.vue";
 import { registerSpacesRunHost } from "./features/spaces/space-startup";
 import { useSpaceArchiveSettings } from "./features/spaces/use-space-archive-settings";
 import { useSpacesWorkspace } from "./features/spaces/use-spaces-workspace";
 import { useCloudAccountStore } from "./foundation/cloud-account/cloud-account-store";
 import { useCloudCampaignsStore } from "./foundation/cloud-account/cloud-campaigns-store";
-import CloudAuthDialog from "./foundation/cloud-account/CloudAuthDialog.vue";
-import CloudCampaignDialog from "./foundation/cloud-account/CloudCampaignDialog.vue";
 import { useBootstrapStore } from "./foundation/desktop/bootstrap-store";
 import { getHostArch as arch, getHostPlatform as platform } from "./foundation/desktop/host-platform";
 import { getErrorMessage } from "./foundation/errors/error-format";

@@ -1,106 +1,23 @@
-use std::{
-    collections::HashMap,
-    sync::{Arc, Mutex},
-};
+use std::sync::Arc;
 
 use axum::{
     body::Body,
     http::{header, HeaderValue, Method, Request, StatusCode},
     response::Response,
 };
-use rmcp::transport::streamable_http_server::{
-    session::local::LocalSessionManager, StreamableHttpServerConfig, StreamableHttpService,
-};
 use serde_json::Value;
-use tauri::AppHandle;
-use tokio_util::sync::CancellationToken;
 
 use super::{
     audit::{self, AuditEvent},
     contracts::{GatewayAuditOperation, GatewayAuditOutcome, GatewayClient, GatewayClientSurface},
-    credentials, oauth,
-    server::GatewayHttpState,
+    credentials,
+    http_state::GatewayHttpState,
+    oauth, oauth_http,
 };
-use crate::{
-    foundation::local_http::{
-        check_origin, extract_bearer, read_bounded_body_parts, validate_host, OriginPolicy,
-        OriginVerdict, DEFAULT_MAX_BODY_BYTES,
-    },
-    spaces::agent_mcp_server::SpaceMcpServer,
+use crate::foundation::local_http::{
+    check_origin, extract_bearer, read_bounded_body_parts, validate_host, OriginPolicy,
+    OriginVerdict, DEFAULT_MAX_BODY_BYTES,
 };
-
-struct CachedMcpService {
-    policy_digest: String,
-    cancellation: CancellationToken,
-    service: Arc<StreamableHttpService<SpaceMcpServer, LocalSessionManager>>,
-}
-
-#[derive(Clone, Default)]
-pub(super) struct McpServicePool {
-    entries: Arc<Mutex<HashMap<String, CachedMcpService>>>,
-}
-
-impl McpServicePool {
-    pub(super) fn resolve_service(
-        &self,
-        app: &AppHandle,
-        client: &GatewayClient,
-    ) -> Arc<StreamableHttpService<SpaceMcpServer, LocalSessionManager>> {
-        let digest = policy_digest(client);
-        let mut guard = self
-            .entries
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if let Some(existing) = guard.get(&client.id) {
-            if existing.policy_digest == digest && !existing.cancellation.is_cancelled() {
-                return Arc::clone(&existing.service);
-            }
-            existing.cancellation.cancel();
-        }
-        let cancellation = CancellationToken::new();
-        let app_handle = app.clone();
-        let policy = client.to_mcp_policy();
-        let service = Arc::new(StreamableHttpService::new(
-            move || {
-                Ok(SpaceMcpServer::for_external_client(
-                    app_handle.clone(),
-                    policy.clone(),
-                ))
-            },
-            Default::default(),
-            StreamableHttpServerConfig::default().with_cancellation_token(cancellation.clone()),
-        ));
-        guard.insert(
-            client.id.clone(),
-            CachedMcpService {
-                policy_digest: digest,
-                cancellation,
-                service: Arc::clone(&service),
-            },
-        );
-        service
-    }
-
-    pub(super) fn evict(&self, client_id: &str) {
-        let mut guard = self
-            .entries
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if let Some(removed) = guard.remove(client_id) {
-            removed.cancellation.cancel();
-        }
-    }
-
-    pub(super) fn clear(&self) {
-        let mut guard = self
-            .entries
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        for (_, entry) in guard.drain() {
-            entry.cancellation.cancel();
-        }
-    }
-}
 
 pub(super) async fn handle_mcp_request(
     state: Arc<GatewayHttpState>,
@@ -232,7 +149,7 @@ fn unauthorized_with_challenge(
     state: &GatewayHttpState,
     invalid_token_description: Option<&str>,
 ) -> Response {
-    let metadata_url = oauth::protocol::protected_resource_metadata_url(state);
+    let metadata_url = oauth_http::protocol::protected_resource_metadata_url(state);
     let challenge = match invalid_token_description {
         Some(description) => format!(
             "Bearer error=\"invalid_token\", error_description=\"{description}\", resource_metadata=\"{metadata_url}\""
@@ -251,7 +168,7 @@ fn unauthorized_with_challenge(
                 header::CONTENT_TYPE,
                 HeaderValue::from_static("application/json"),
             );
-            oauth::protocol::apply_no_store_headers(&mut r);
+            oauth_http::protocol::apply_no_store_headers(&mut r);
             r
         }
         None => Response::new(Body::empty()),
@@ -284,14 +201,4 @@ fn extract_rpc_metadata(bytes: &[u8]) -> (Option<String>, Option<String>) {
         _ => None,
     };
     (label, space_id)
-}
-
-fn policy_digest(client: &GatewayClient) -> String {
-    format!(
-        "{}:{}:{}:{:?}",
-        client.updated_at,
-        client.name,
-        client.access_level.as_str(),
-        client.allowed_space_ids
-    )
 }

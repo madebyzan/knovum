@@ -11,6 +11,12 @@ use tokio::sync::OnceCell;
 
 const MAX_SECRET_KEY_LENGTH: usize = 128;
 const WEBVIEW_READABLE_KEY_PREFIX: &str = "spaces.credential:";
+const WEBVIEW_MUTABLE_KEY_PREFIXES: &[&str] = &[
+    "spaces.credential:",
+    "integrations.ai.connections.",
+    "ai.provider.",
+    "integrations.storage.object-storage.",
+];
 static APP: OnceLock<AppHandle> = OnceLock::new();
 static DATABASE: OnceCell<SqlitePool> = OnceCell::const_new();
 
@@ -23,6 +29,24 @@ fn is_webview_readable_key(secret_key: &str) -> bool {
     secret_key
         .strip_prefix(WEBVIEW_READABLE_KEY_PREFIX)
         .is_some_and(|rest| !rest.is_empty())
+}
+
+fn is_webview_mutable_key(secret_key: &str) -> bool {
+    WEBVIEW_MUTABLE_KEY_PREFIXES.iter().any(|prefix| {
+        secret_key
+            .strip_prefix(prefix)
+            .is_some_and(|rest| !rest.is_empty())
+    })
+}
+
+fn require_webview_mutable_key(secret_key: &str) -> Result<(), AppError> {
+    if !is_webview_mutable_key(secret_key) {
+        return Err(AppError::new(
+            crate::foundation::app_error::AppErrorCode::Forbidden,
+            "This credential namespace is managed internally and cannot be accessed from the renderer",
+        ));
+    }
+    Ok(())
 }
 
 fn validate_key(secret_key: &str) -> Result<(), String> {
@@ -106,16 +130,19 @@ pub async fn get(secret_key: String) -> Result<Option<String>, AppError> {
 
 #[tauri::command]
 pub async fn inspect(secret_key: String) -> Result<bool, AppError> {
+    require_webview_mutable_key(&secret_key)?;
     Ok(is_secret_configured(&secret_key).await?)
 }
 
 #[tauri::command]
 pub async fn set(secret_key: String, secret: String) -> Result<(), AppError> {
+    require_webview_mutable_key(&secret_key)?;
     Ok(write_secret(&secret_key, &secret).await?)
 }
 
 #[tauri::command]
 pub async fn delete(secret_key: String) -> Result<(), AppError> {
+    require_webview_mutable_key(&secret_key)?;
     Ok(remove_secret(&secret_key).await?)
 }
 

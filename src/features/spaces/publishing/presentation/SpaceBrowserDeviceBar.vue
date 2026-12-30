@@ -94,7 +94,7 @@ function openPresetMenu(event: MouseEvent) {
 
       <button
         type="button"
-        class="grid size-5 shrink-0 place-items-center rounded-full text-fg-secondary transition-colors duration-100 hover:bg-surface-control hover:text-fg-primary disabled:pointer-events-none disabled:opacity-35"
+        class="grid size-5 shrink-0 place-items-center rounded-full text-fg-secondary transition-colors duration-100 hover:bg-surface-control hover:text-fg-primary disabled:pointer-events-none disabled:opacity-40"
         :disabled="!canRotate"
         :aria-label="t('spaces.publishing.browser.rotate')"
         :title="t('spaces.publishing.browser.rotate')"

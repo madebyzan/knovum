@@ -1,5 +1,7 @@
 use super::copy;
-use super::policy::{resolve_delivery_channel, DeliveryChannel, NotificationSpec};
+use super::policy::{
+    resolve_delivery_channel, DeliveryChannel, NotificationSpec, WindowAttentionState,
+};
 use super::TaskHub;
 use crate::desktop::notifications;
 use crate::foundation::desktop_notifications::DesktopNotificationAlert;
@@ -41,15 +43,18 @@ pub(super) fn dispatch<R: Runtime>(app: &AppHandle<R>, hub: &TaskHub, spec: &Not
     if !hub.notifications.load(Ordering::SeqCst) {
         return;
     }
-    let (window_visible, window_focused) = app
+    let attention = app
         .get_webview_window("main")
         .map(|window| {
-            (
-                window.is_visible().unwrap_or(false),
-                window.is_focused().unwrap_or(false),
-            )
+            let visible = window.is_visible().unwrap_or(false);
+            let focused = window.is_focused().unwrap_or(false);
+            match (visible, focused) {
+                (false, _) => WindowAttentionState::Hidden,
+                (true, false) => WindowAttentionState::Unfocused,
+                (true, true) => WindowAttentionState::Focused,
+            }
         })
-        .unwrap_or((false, false));
+        .unwrap_or(WindowAttentionState::Hidden);
 
     let active_space_id = hub
         .active_space_id
@@ -58,8 +63,7 @@ pub(super) fn dispatch<R: Runtime>(app: &AppHandle<R>, hub: &TaskHub, spec: &Not
         .and_then(|guard| guard.clone());
 
     let channel = resolve_delivery_channel(
-        window_visible,
-        window_focused,
+        attention,
         active_space_id.as_deref(),
         spec.space_id.as_deref(),
     );

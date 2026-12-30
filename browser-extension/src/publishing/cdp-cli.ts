@@ -2,11 +2,11 @@ import fs from "node:fs";
 import readline from "node:readline";
 
 import { ALL_PLATFORM_ADAPTERS, getPlatformAdapter } from "./adapters/registry";
+import type { AdapterAsset, AdapterJob, JobProgressReport } from "./composer/adapter-contract";
+import { probeAdapterPreflight, runPublishAdapter } from "./composer/runner";
 import { createNodeCdpDriver } from "./drivers/node-cdp-driver";
-import type { AdapterAsset, AdapterJob, JobProgressReport } from "./engine/adapter-contract";
-import { probeAdapterPreflight, runPublishAdapter } from "./engine/runner";
+import type { MetricsSyncReport, QueuedMetricsSyncJob } from "./metrics/metrics-contract";
 import { runMetricsSync } from "./metrics/runner";
-import type { MetricsSyncReport, QueuedMetricsSyncJob } from "./metrics/types";
 
 export {
   ALL_PLATFORM_ADAPTERS,
