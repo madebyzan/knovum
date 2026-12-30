@@ -119,7 +119,7 @@ const isEmpty = computed(
         :disabled="disabled"
         :class="
           count
-            ? 'flex h-(--knovum-control-height-sm) w-auto items-center gap-1 bg-surface-accent-subtle px-2 text-fg-accent hover:bg-surface-selected hover:text-fg-accent'
+            ? 'flex h-(--knovum-control-height-sm) w-auto items-center gap-1 bg-surface-muted px-2 text-fg-primary hover:bg-surface-control-hover hover:text-fg-primary'
             : undefined
         "
         data-testid="conversation-extension-picker"

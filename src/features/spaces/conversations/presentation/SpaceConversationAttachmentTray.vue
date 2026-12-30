@@ -36,7 +36,7 @@ const showSuggestion = computed(() => props.showSelectionHint && selectedCount.v
 <template>
   <div
     v-if="attachments.length || unresolvedAttachments.length || showSuggestion"
-    class="flex max-h-32 min-w-0 flex-wrap items-center gap-1.5 overflow-y-auto overscroll-contain border-b border-stroke-divider px-2.5 py-2"
+    class="flex max-h-32 min-w-0 flex-wrap items-center gap-1.5 overflow-y-auto overscroll-contain px-2.5 pt-2.5 pb-0.5"
     role="group"
     :aria-label="$t('spaces.conversation.attachments.attached')"
   >

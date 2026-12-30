@@ -25,7 +25,7 @@ const fileType = computed(() => attachmentFileType(props.title));
     <FileImage v-else class="size-4 text-fg-tertiary" :stroke-width="1.5" />
     <span
       v-if="linked"
-      class="absolute bottom-1 left-1 rounded-sm bg-surface-overlay p-0.5 text-fg-accent"
+      class="absolute bottom-1 left-1 rounded-sm bg-surface-overlay p-0.5 text-fg-secondary"
     >
       <Link2 class="size-2.5" :stroke-width="1.75" />
     </span>
@@ -42,7 +42,7 @@ const fileType = computed(() => attachmentFileType(props.title));
       class="size-3.5 shrink-0 text-fg-warning"
       :stroke-width="1.6"
     />
-    <Link2 v-else-if="linked" class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.6" />
+    <Link2 v-else-if="linked" class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
     <File v-else class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
     <span
       class="min-w-0 truncate text-caption font-medium"

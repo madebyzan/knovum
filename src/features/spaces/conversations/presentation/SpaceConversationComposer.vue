@@ -87,10 +87,10 @@ function submit(event?: KeyboardEvent) {
 </script>
 
 <template>
-  <footer class="min-w-0 shrink-0 border-t border-stroke-divider bg-surface-panel px-3 pt-2.5 pb-3">
+  <footer class="min-w-0 shrink-0 bg-surface-panel px-3 pt-1 pb-3">
     <div
       ref="composerRoot"
-      class="relative min-w-0 rounded-panel border border-stroke-default bg-surface-muted transition-colors duration-150 ease-standard focus-within:border-stroke-focus focus-within:bg-surface-raised"
+      class="relative min-w-0 rounded-panel border border-stroke-default bg-surface-raised transition-colors duration-150 ease-standard hover:border-stroke-strong focus-within:border-stroke-strong"
     >
       <div
         v-if="fileHover"
@@ -166,7 +166,7 @@ function submit(event?: KeyboardEvent) {
           :class="
             canSend
               ? 'rounded-md'
-              : 'rounded-md bg-surface-control text-fg-tertiary disabled:opacity-100'
+              : 'rounded-md bg-surface-muted text-fg-tertiary disabled:opacity-100'
           "
           :disabled="!canSend"
           @click="submit()"

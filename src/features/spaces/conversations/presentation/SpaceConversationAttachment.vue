@@ -13,15 +13,12 @@ const emit = defineEmits<{ remove: [key: string]; preview: [key: string] }>();
 
 const containerClass = computed(() => {
   if (props.attachment.isImage) {
-    return "relative inline-flex rounded-md border border-stroke-default bg-surface-control transition-colors duration-100 ease-standard hover:border-stroke-strong";
+    return "relative inline-flex rounded-md border border-stroke-default bg-surface-muted transition-colors duration-100 ease-standard hover:border-stroke-strong";
   }
   if (props.unresolved) {
     return "inline-flex h-7 items-center rounded-md border border-stroke-warning/40 bg-surface-warning-subtle text-fg-warning";
   }
-  if (props.attachment.kind === "node") {
-    return "inline-flex h-7 items-center rounded-md bg-surface-accent-subtle text-fg-primary transition-colors duration-100 ease-standard hover:bg-surface-selected";
-  }
-  return "inline-flex h-7 items-center rounded-md bg-surface-control text-fg-primary transition-colors duration-100 ease-standard hover:bg-surface-control-hover";
+  return "inline-flex h-7 items-center rounded-md bg-surface-muted text-fg-primary transition-colors duration-100 ease-standard hover:bg-surface-control-hover";
 });
 
 function handleKeydown(event: KeyboardEvent) {
