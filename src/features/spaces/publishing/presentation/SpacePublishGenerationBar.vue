@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, Loader2, Square } from "@lucide/vue";
+import { ChevronDown, LoaderCircle, Square } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -12,6 +12,7 @@ import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiSelect, { type SelectOption } from "../../../../shared/ui/UiSelect.vue";
 import UiSwitch from "../../../../shared/ui/UiSwitch.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import AiExecutionTargetField from "../../ai/presentation/AiExecutionTargetField.vue";
 import type { PublishGenerationPhase } from "../draft-state";
 
@@ -99,7 +100,7 @@ function triggerGenerateAll() {
         aria-live="polite"
         class="inline-flex items-center gap-1.5 px-2.5 text-caption-sm font-medium text-fg-secondary"
       >
-        <Loader2 class="size-3.5 shrink-0 animate-spin text-fg-primary" :stroke-width="1.9" />
+        <LoaderCircle class="size-3.5 shrink-0 animate-spin text-fg-primary" :stroke-width="1.75" />
         <Transition name="phase-swap" mode="out-in">
           <span :key="generationPhase" class="whitespace-nowrap">{{ phaseLabel }}</span>
         </Transition>
@@ -109,10 +110,9 @@ function triggerGenerateAll() {
         type="button"
         class="inline-flex h-full items-center gap-1 px-2 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 hover:bg-surface-danger-subtle hover:text-fg-danger"
         :aria-label="t('common.cancel')"
-        :title="t('common.cancel')"
         @click="emit('cancel')"
       >
-        <Square class="size-2.5 fill-current" :stroke-width="1.8" />
+        <Square class="size-2.5 fill-current" :stroke-width="1.75" />
         <span>{{ t("common.cancel") }}</span>
       </button>
     </div>
@@ -132,14 +132,15 @@ function triggerGenerateAll() {
 
       <UiPopover v-model:open="styleOpen" align="end" class="w-80 space-y-3 p-3.5">
         <template #trigger>
-          <button
-            type="button"
-            class="grid h-7 w-6 place-items-center border-l border-stroke-divider text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
-            :aria-label="t('spaces.publishing.ai.tone')"
-            :title="t('spaces.publishing.ai.tone')"
-          >
-            <ChevronDown class="size-3" :stroke-width="1.8" />
-          </button>
+          <UiTooltip :text="t('spaces.publishing.ai.tone')" side="top" :disabled="styleOpen">
+            <button
+              type="button"
+              class="grid h-7 w-6 place-items-center border-l border-stroke-divider text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
+              :aria-label="t('spaces.publishing.ai.tone')"
+            >
+              <ChevronDown class="size-3" :stroke-width="1.75" />
+            </button>
+          </UiTooltip>
         </template>
 
         <div class="grid grid-cols-2 gap-2">

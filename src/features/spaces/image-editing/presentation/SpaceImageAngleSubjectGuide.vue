@@ -31,7 +31,7 @@ const FACE_CLASS =
       <div :class="FACE_CLASS" class="[transform:rotateY(90deg)_translateZ(64px)]">R</div>
       <div :class="FACE_CLASS" class="[transform:rotateY(180deg)_translateZ(64px)]" />
       <div :class="FACE_CLASS" class="[transform:rotateX(90deg)_translateZ(64px)]">
-        <ChevronUp class="size-3 text-fg-tertiary" :stroke-width="1.3" />
+        <ChevronUp class="size-3 text-fg-tertiary" :stroke-width="1.5" />
       </div>
       <div :class="FACE_CLASS" class="[transform:rotateX(-90deg)_translateZ(64px)]">B</div>
       <div :class="FACE_CLASS" class="[transform:translateZ(64px)] overflow-hidden p-1">

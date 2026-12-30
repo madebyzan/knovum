@@ -15,7 +15,7 @@ const emit = defineEmits<{ close: [] }>();
     <component
       :is="NODE_SPEECH_OPERATIONS[projectType].icon"
       class="size-3.5 shrink-0 text-fg-secondary"
-      :stroke-width="1.7"
+      :stroke-width="1.6"
     />
     <div class="flex min-w-0 flex-1 items-baseline gap-1.5">
       <h2 class="shrink-0 text-label font-semibold text-fg-primary">
@@ -29,7 +29,7 @@ const emit = defineEmits<{ close: [] }>();
         · {{ node.data.title }}
       </span>
     </div>
-    <UiIconButton :label="$t('common.close')" size="sm" tooltip @click="emit('close')"
+    <UiIconButton :label="$t('common.close')" size="sm" @click="emit('close')"
       ><X class="size-3.5"
     /></UiIconButton>
   </header>

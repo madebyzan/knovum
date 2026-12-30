@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, AlertTriangle, Layers } from "@lucide/vue";
+import { CircleAlert, Layers, TriangleAlert } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -102,8 +102,8 @@ function triggerAiFix() {
               class="inline-flex h-7 min-w-0 items-center gap-1.5 rounded-md px-2 text-caption-sm whitespace-nowrap transition-colors duration-120 hover:bg-surface-control-hover"
               :class="errorCount > 0 ? 'text-fg-danger' : 'text-fg-warning'"
             >
-              <AlertCircle v-if="errorCount > 0" class="size-3.5 shrink-0" :stroke-width="1.7" />
-              <AlertTriangle v-else class="size-3.5 shrink-0" :stroke-width="1.7" />
+              <CircleAlert v-if="errorCount > 0" class="size-3.5 shrink-0" :stroke-width="1.7" />
+              <TriangleAlert v-else class="size-3.5 shrink-0" :stroke-width="1.6" />
               <span v-if="issues.length === 1 && primaryIssue" class="truncate">
                 {{ formatIssue(primaryIssue) }}
               </span>
@@ -124,12 +124,12 @@ function triggerAiFix() {
                 class="flex items-start gap-2 text-caption"
                 :class="issue.severity === 'error' ? 'text-fg-danger' : 'text-fg-warning'"
               >
-                <AlertCircle
+                <CircleAlert
                   v-if="issue.severity === 'error'"
                   class="mt-0.5 size-3.5 shrink-0"
-                  :stroke-width="1.7"
+                  :stroke-width="1.6"
                 />
-                <AlertTriangle v-else class="mt-0.5 size-3.5 shrink-0" :stroke-width="1.7" />
+                <TriangleAlert v-else class="mt-0.5 size-3.5 shrink-0" :stroke-width="1.6" />
                 <span class="leading-snug">{{ formatIssue(issue) }}</span>
               </li>
             </ul>

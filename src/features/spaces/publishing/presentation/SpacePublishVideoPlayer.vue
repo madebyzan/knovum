@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 
 import { toDesktopAssetUrl } from "../../../../foundation/desktop/asset-url";
 import type { StagedPublishAsset } from "../../../../shared/contracts/generated/spaces/StagedPublishAsset";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { resolveVideoPosterUrl } from "./previews/media-aspect";
 
 defineProps<{
@@ -52,24 +53,24 @@ function formatSizeMb(bytes: number): string {
     <div
       class="invisible absolute top-2 right-2 flex items-center gap-1 group-focus-within:visible group-hover:visible"
     >
-      <button
-        type="button"
-        :disabled="pickingMedia"
-        class="grid size-6 place-items-center rounded-full bg-surface-stage/80 text-fg-on-image hover:bg-surface-stage focus-visible:opacity-100 disabled:opacity-40"
-        :title="t('spaces.publishing.media.replaceVideo')"
-        :aria-label="t('spaces.publishing.media.replaceVideo')"
-        @click="emit('replace')"
-      >
-        <RefreshCw class="size-3" :stroke-width="1.75" />
-      </button>
+      <UiTooltip :text="t('spaces.publishing.media.replaceVideo')" side="top">
+        <button
+          type="button"
+          :disabled="pickingMedia"
+          class="grid size-6 place-items-center rounded-full bg-surface-stage/80 text-fg-on-image hover:bg-surface-stage focus-visible:opacity-100 disabled:opacity-40"
+          :aria-label="t('spaces.publishing.media.replaceVideo')"
+          @click="emit('replace')"
+        >
+          <RefreshCw class="size-3" :stroke-width="1.75" />
+        </button>
+      </UiTooltip>
       <button
         type="button"
         class="grid size-6 place-items-center rounded-full bg-surface-stage/80 text-fg-on-image hover:bg-surface-stage focus-visible:opacity-100"
-        :title="t('common.remove')"
         :aria-label="t('common.remove')"
         @click="emit('remove')"
       >
-        <X class="size-3.5" :stroke-width="1.7" />
+        <X class="size-3.5" :stroke-width="1.6" />
       </button>
     </div>
   </div>

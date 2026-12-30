@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, CheckCircle2, ChevronRight, MinusCircle, ZoomIn } from "@lucide/vue";
+import { ChevronRight, CircleAlert, CircleCheck, MinusCircle, ZoomIn } from "@lucide/vue";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -7,6 +7,7 @@ import { toDesktopAssetUrl } from "../../../../foundation/desktop/asset-url";
 import type { PublishFieldDiagnostic } from "../../../../shared/contracts/generated/spaces/PublishFieldDiagnostic";
 import type { PublishRecord } from "../../../../shared/contracts/generated/spaces/PublishRecord";
 import UiImageLightbox from "../../../../shared/rich-content/UiImageLightbox.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 
 const FIELD_LABEL_KEYS: Record<string, string> = {
   title: "spaces.publishing.fields.title",
@@ -82,8 +83,8 @@ function diagnosticSummary(item: PublishFieldDiagnostic): string {
           class="size-3.5 shrink-0 text-fg-tertiary transition-transform duration-200 ease-standard"
           :class="expanded && 'rotate-90'"
         />
-        <AlertCircle v-if="hasIssues" class="size-3.5 shrink-0 text-fg-warning" />
-        <CheckCircle2 v-else class="size-3.5 shrink-0 text-fg-success" />
+        <CircleAlert v-if="hasIssues" class="size-3.5 shrink-0 text-fg-warning" />
+        <CircleCheck v-else class="size-3.5 shrink-0 text-fg-success" />
         <span class="truncate">{{ t("spaces.publishing.center.diagnostics.title") }}</span>
         <span
           v-if="record.diagnostics.length > 0"
@@ -98,21 +99,21 @@ function diagnosticSummary(item: PublishFieldDiagnostic): string {
         </span>
       </button>
 
-      <button
-        v-if="screenshotUrl && !expanded"
-        type="button"
-        :aria-label="t('spaces.richtext.image.zoomIn')"
-        :title="t('spaces.richtext.image.zoomIn')"
-        class="group/thumb relative h-6 w-10 shrink-0 cursor-zoom-in overflow-hidden rounded-xs border border-stroke-default bg-surface-muted transition-colors hover:border-stroke-strong"
-        @click="lightboxOpen = true"
-      >
-        <img :src="screenshotUrl" :alt="record.payload.title" class="size-full object-cover object-top" />
-        <span
-          class="invisible absolute inset-0 grid place-items-center bg-surface-inverse/45 text-fg-inverse group-hover/thumb:visible"
+      <UiTooltip v-if="screenshotUrl && !expanded" :text="t('spaces.richtext.image.zoomIn')" side="top">
+        <button
+          type="button"
+          :aria-label="t('spaces.richtext.image.zoomIn')"
+          class="group/thumb relative h-6 w-10 shrink-0 cursor-zoom-in overflow-hidden rounded-xs border border-stroke-default bg-surface-muted transition-colors hover:border-stroke-strong"
+          @click="lightboxOpen = true"
         >
-          <ZoomIn class="size-3" />
-        </span>
-      </button>
+          <img :src="screenshotUrl" :alt="record.payload.title" class="size-full object-cover object-top" />
+          <span
+            class="invisible absolute inset-0 grid place-items-center bg-surface-inverse/45 text-fg-inverse group-hover/thumb:visible"
+          >
+            <ZoomIn class="size-3" />
+          </span>
+        </button>
+      </UiTooltip>
     </div>
 
     <div
@@ -128,7 +129,7 @@ function diagnosticSummary(item: PublishFieldDiagnostic): string {
             class="divide-y divide-stroke-divider/70 border-t border-stroke-divider/70"
           >
             <div v-for="item in record.diagnostics" :key="item.field" class="flex items-start gap-2 py-2">
-              <CheckCircle2
+              <CircleCheck
                 v-if="item.status === 'verified'"
                 class="mt-0.5 size-3.5 shrink-0 text-fg-success"
               />
@@ -136,7 +137,7 @@ function diagnosticSummary(item: PublishFieldDiagnostic): string {
                 v-else-if="item.status === 'skipped'"
                 class="mt-0.5 size-3.5 shrink-0 text-fg-tertiary"
               />
-              <AlertCircle v-else class="mt-0.5 size-3.5 shrink-0 text-fg-warning" />
+              <CircleAlert v-else class="mt-0.5 size-3.5 shrink-0 text-fg-warning" />
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-2 text-caption-sm">
                   <span class="font-medium text-fg-primary">{{ fieldLabel(item.field) }}</span>

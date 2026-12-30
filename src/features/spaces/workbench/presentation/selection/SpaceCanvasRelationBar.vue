@@ -132,10 +132,7 @@ function openSourceDocument() {
     <template v-else>
       <UiDropdownMenu side="top" align="center" :side-offset="6" class="min-w-52">
         <template #trigger>
-          <UiIconButton
-            :label="t('spaces.knowledge.relations.title')"
-            :title="t('spaces.knowledge.relations.title')"
-          >
+          <UiIconButton :label="t('spaces.knowledge.relations.title')" tooltip>
             <SpaceCanvasRelationKindIcon class="size-4" />
           </UiIconButton>
         </template>
@@ -151,10 +148,7 @@ function openSourceDocument() {
       </UiDropdownMenu>
       <UiPopover v-model:open="rationaleOpen" side="top" align="center" :side-offset="8" class="w-72">
         <template #trigger>
-          <UiIconButton
-            :label="t('spaces.knowledge.relations.rationale.label')"
-            :title="t('spaces.knowledge.relations.rationale.label')"
-          >
+          <UiIconButton :label="t('spaces.knowledge.relations.rationale.label')" tooltip>
             <PenLine class="size-4" :stroke-width="1.6" />
           </UiIconButton>
         </template>

@@ -8,6 +8,7 @@ import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-side
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSidebarToggleIcon from "../../../../shared/ui/UiSidebarToggleIcon.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { useSpaceStore } from "../space-store";
 
 defineProps<{
@@ -39,27 +40,36 @@ const activeSpaceTitle = computed(() => spaceStore.activeSpace?.title || t("spac
     <div data-tauri-drag-region class="absolute inset-0" />
     <div class="workspace-context-header-controls relative z-10 flex min-w-0 flex-1 items-center gap-0.5">
       <template v-if="expanded && rightSidebar?.exitExpand">
-        <button
-          type="button"
-          class="flex h-7 max-w-44 shrink-0 items-center gap-1.5 rounded-md px-2 text-caption font-medium text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
-          :title="t('shell.layout.exitRightSidebarFullscreen')"
-          @click="rightSidebar.exitExpand()"
-        >
-          <LayoutGrid class="size-3.5 shrink-0" :stroke-width="1.6" />
-          <span class="truncate">{{ activeSpaceTitle }}</span>
-        </button>
-        <button
-          type="button"
-          class="flex size-6 shrink-0 items-center justify-center rounded-md text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
-          :aria-label="t('shell.layout.exitRightSidebarFullscreen')"
-          :title="t('shell.layout.exitRightSidebarFullscreen')"
-          @click="rightSidebar.exitExpand()"
-        >
-          <ChevronRight class="size-3.5" :stroke-width="1.7" />
-        </button>
+        <UiTooltip :text="t('shell.layout.exitRightSidebarFullscreen')" side="bottom">
+          <button
+            type="button"
+            class="flex h-7 max-w-44 shrink-0 items-center gap-1.5 rounded-md px-2 text-caption font-medium text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
+            @click="rightSidebar.exitExpand()"
+          >
+            <LayoutGrid class="size-3.5 shrink-0" :stroke-width="1.6" />
+            <span class="truncate">{{ activeSpaceTitle }}</span>
+          </button>
+        </UiTooltip>
+        <UiTooltip :text="t('shell.layout.exitRightSidebarFullscreen')" side="bottom">
+          <button
+            type="button"
+            class="flex size-6 shrink-0 items-center justify-center rounded-md text-fg-tertiary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+            :aria-label="t('shell.layout.exitRightSidebarFullscreen')"
+            @click="rightSidebar.exitExpand()"
+          >
+            <ChevronRight class="size-3.5" :stroke-width="1.6" />
+          </button>
+        </UiTooltip>
       </template>
-      <UiIconButton v-if="back" :label="t('common.back')" size="sm" @click="emit('back')">
-        <ArrowLeft class="size-3.5" :stroke-width="1.55" />
+      <UiIconButton
+        v-if="back"
+        :label="t('common.back')"
+        size="sm"
+        tooltip
+        tooltip-side="bottom"
+        @click="emit('back')"
+      >
+        <ArrowLeft class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
       <slot name="leading" />
       <div v-if="title || subtitle" class="min-w-0 flex-1">
@@ -86,6 +96,7 @@ const activeSpaceTitle = computed(() => spaceStore.activeSpace?.title || t("spac
           :label="t('shell.layout.expandRightSidebar')"
           size="sm"
           tooltip
+          tooltip-side="bottom"
           @click="rightSidebar.toggleExpand()"
         >
           <Maximize2 class="size-3.5" :stroke-width="1.6" />
@@ -97,13 +108,14 @@ const activeSpaceTitle = computed(() => spaceStore.activeSpace?.title || t("spac
         aria-controls="spaces-right-sidebar"
         aria-expanded="true"
         shortcut="$mod+Shift+B"
+        tooltip-side="bottom"
         size="sm"
         @click="rightSidebar.close()"
       >
         <UiSidebarToggleIcon class="size-4" side="right" :open="true" />
       </UiIconButton>
       <UiIconButton v-if="closable" :label="t('common.close')" size="sm" @click="emit('close')">
-        <X class="size-3.5" :stroke-width="1.55" />
+        <X class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
     </div>
   </header>

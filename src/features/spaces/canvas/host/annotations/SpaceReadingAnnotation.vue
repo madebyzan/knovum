@@ -3,7 +3,7 @@ import {
   Check,
   Highlighter,
   LocateFixed,
-  MessageSquare,
+  MessageCircle,
   PenTool,
   SquareDashed,
   StickyNote,
@@ -45,7 +45,7 @@ watch(
 
 const KIND_ICONS: Record<AnnotationKind, typeof Highlighter> = {
   highlight: Highlighter,
-  comment: MessageSquare,
+  comment: MessageCircle,
   area: SquareDashed,
   ink: PenTool,
 };

@@ -1,10 +1,10 @@
-import { ListCollapse } from "@lucide/vue";
+import { ListCollapse, PenLine } from "@lucide/vue";
 import type { Editor } from "@tiptap/core";
 import { search } from "fast-fuzzy";
 
 import { i18n } from "../../../foundation/i18n/instance";
 import { insertMathNode, type MathEditTarget } from "../rich-text/tiptap-math-rules";
-import { ContinueTextIcon, PolishTextIcon } from "./editor-icons";
+import { ContinueTextIcon } from "./editor-icons";
 import {
   buildSlashCommands,
   type SlashCommandCallbacks,
@@ -22,7 +22,7 @@ const SLASH_AI_SPECS: readonly SlashCommandSpec[] = [
     "spaces.richtext.slash.items.askAi.description",
     "⌘J",
     ["ai", "ask", "knovum", "prompt", "write", "draft", "写作", "指令", "提问"],
-    PolishTextIcon,
+    PenLine,
     (chain, range, callbacks) => (chain.run(), callbacks.openAiPrompt(range)),
   ],
   [

@@ -8,8 +8,8 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { isApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
+import PublishIcon from "../../../../shared/ui/icons/PublishIcon.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
 import SpaceSidebarOutline from "../../outline/presentation/SpaceSidebarOutline.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { useSpaceContextMenu } from "../use-space-context-menu";
@@ -66,7 +66,7 @@ function openGlobalSearch() {
         @click="navigate(() => store.openSpace(inbox!.id))"
         @contextmenu.prevent="showSpaceMenu(inbox)"
       >
-        <Inbox class="size-3.5" :stroke-width="1.55" />
+        <Inbox class="size-3.5" :stroke-width="1.6" />
         {{ t("spaces.space.inbox") }}
       </button>
       <button
@@ -76,7 +76,7 @@ function openGlobalSearch() {
         :aria-current="surface.kind === 'library' && libraryScope === 'all' ? 'page' : undefined"
         @click="navigate(() => store.showSpaceLibrary('all'))"
       >
-        <LayoutGrid class="size-3.5" :stroke-width="1.55" />
+        <LayoutGrid class="size-3.5" :stroke-width="1.6" />
         {{ t("spaces.space.sections.all") }}
       </button>
       <button
@@ -86,7 +86,7 @@ function openGlobalSearch() {
         :aria-current="surface.kind === 'library' && libraryScope === 'recent' ? 'page' : undefined"
         @click="navigate(() => store.showSpaceLibrary('recent'))"
       >
-        <Clock3 class="size-3.5" :stroke-width="1.55" />
+        <Clock3 class="size-3.5" :stroke-width="1.6" />
         {{ t("spaces.space.sections.recent") }}
       </button>
       <button
@@ -96,7 +96,7 @@ function openGlobalSearch() {
         :aria-current="surface.kind === 'library' && libraryScope === 'favorites' ? 'page' : undefined"
         @click="navigate(() => store.showSpaceLibrary('favorites'))"
       >
-        <Star class="size-3.5" :stroke-width="1.55" />
+        <Star class="size-3.5" :stroke-width="1.6" />
         {{ t("spaces.space.sections.favorites") }}
       </button>
       <button
@@ -107,7 +107,7 @@ function openGlobalSearch() {
         :aria-current="surface.kind === 'publishing' ? 'page' : undefined"
         @click="navigate(() => store.showSpacePublishing())"
       >
-        <UiPublishIcon class="size-3.5" />
+        <PublishIcon class="size-3.5" :stroke-width="1.6" />
         {{ t("spaces.publishing.center.title") }}
       </button>
     </nav>

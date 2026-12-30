@@ -219,7 +219,7 @@ function handlePaste(event: ClipboardEvent) {
           class="-ml-1 inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2 text-caption text-fg-secondary transition-colors duration-150 ease-standard hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
           @click="session.browseFiles"
         >
-          <Paperclip :stroke-width="1.65" class="size-3.5 text-fg-tertiary" />
+          <Paperclip :stroke-width="1.6" class="size-3.5 text-fg-tertiary" />
           <span>{{ t("quickCapture.actions.attach") }}</span>
         </button>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, Loader2, RefreshCw, Unplug } from "@lucide/vue";
+import { ChevronDown, LoaderCircle, RefreshCw, Unplug } from "@lucide/vue";
 import {
   PopoverContent,
   PopoverPortal,
@@ -306,7 +306,7 @@ onUnmounted(() => {
       v-if="!status && loading"
       class="flex flex-1 items-center justify-center gap-2 py-10 text-[12px] text-zinc-500 dark:text-zinc-400"
     >
-      <Loader2 class="h-3.5 w-3.5 animate-spin" />
+      <LoaderCircle class="h-3.5 w-3.5 animate-spin" />
       <span>Connecting…</span>
     </div>
 

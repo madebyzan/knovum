@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckCircle2, LogIn } from "@lucide/vue";
+import { CircleCheck, LogIn } from "@lucide/vue";
 import { computed, reactive, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -157,7 +157,7 @@ function save() {
         >
           <template v-if="cloudAccount.signedIn && cloudAccount.user">
             <div class="flex items-center gap-2 text-caption font-medium text-fg-primary">
-              <CheckCircle2 class="size-4 shrink-0 text-fg-success" />
+              <CircleCheck class="size-4 shrink-0 text-fg-success" />
               <span class="truncate">{{ cloudAccount.user.email }}</span>
             </div>
             <p class="text-caption text-fg-secondary">

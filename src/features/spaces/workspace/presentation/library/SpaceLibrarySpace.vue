@@ -46,7 +46,7 @@ const { d, t } = useI18n();
         class="size-full object-cover"
       />
       <div v-else class="grid size-full place-items-center text-fg-tertiary/40">
-        <LayoutGrid class="size-5" :stroke-width="1.25" />
+        <LayoutGrid class="size-5" :stroke-width="1.5" />
       </div>
     </div>
     <div
@@ -61,6 +61,7 @@ const { d, t } = useI18n();
           space.favorite ? 'opacity-100' : 'opacity-0',
         ]"
         size="sm"
+        tooltip
         :active="space.favorite"
         :label="t(space.favorite ? 'spaces.space.unfavorite' : 'spaces.space.favorite')"
         @click="emit('favorite')"

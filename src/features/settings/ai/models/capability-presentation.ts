@@ -1,4 +1,4 @@
-import { Image, MessageSquareText, ScanSearch, Video, Wrench } from "@lucide/vue";
+import { Film, Image, MessageSquareText, ScanSearch, Wrench } from "@lucide/vue";
 import type { Component } from "vue";
 
 import type { AiModelDefinition } from "../../../../shared/contracts/generated/ai/AiModelDefinition";
@@ -26,7 +26,7 @@ export const SELECTABLE_MODEL_KINDS: readonly {
 }[] = [
   { value: "text", labelKey: MODEL_KIND_LABEL_KEYS.text, icon: MessageSquareText },
   { value: "image", labelKey: MODEL_KIND_LABEL_KEYS.image, icon: Image },
-  { value: "video", labelKey: MODEL_KIND_LABEL_KEYS.video, icon: Video },
+  { value: "video", labelKey: MODEL_KIND_LABEL_KEYS.video, icon: Film },
 ];
 
 export const SELECTABLE_TEXT_TRAITS: readonly {

@@ -78,4 +78,32 @@ describe("UiTooltip", () => {
 
     wrapper.unmount();
   });
+
+  it("forwards outer popover trigger handlers and attributes when wrapping a slotted trigger", async () => {
+    const wrapper = mount(
+      {
+        components: { UiPopover, UiTooltip },
+        template: `
+          <UiPopover v-model:open="open">
+            <template #trigger>
+              <UiTooltip text="Options" :disabled="open">
+                <button type="button">Options</button>
+              </UiTooltip>
+            </template>
+            <p>panel</p>
+          </UiPopover>`,
+        data: () => ({ open: false }),
+      },
+      { attachTo: document.body },
+    );
+
+    await wrapper.get("button").trigger("click");
+    await nextTick();
+
+    const trigger = wrapper.get("button");
+    expect(trigger.attributes("aria-expanded")).toBe("true");
+    expect(document.body.textContent).toContain("panel");
+
+    wrapper.unmount();
+  });
 });

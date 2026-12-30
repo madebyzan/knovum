@@ -62,7 +62,7 @@ watch([() => props.digest, showExtras], () => void nextTick(syncDigestHeight), {
       <ChevronDown
         class="size-3.5 transition-transform duration-150"
         :class="showExtras ? 'rotate-180' : ''"
-        :stroke-width="1.7"
+        :stroke-width="1.6"
       />
     </button>
 

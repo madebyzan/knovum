@@ -9,6 +9,7 @@ import {
   formatImagePlainCaption,
   type LightboxImage,
 } from "../../../../shared/rich-content/markdown/image-group-layout";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 
 defineProps<{
   before: LightboxImage;
@@ -111,16 +112,17 @@ onBeforeUnmount(() => stopDrag());
     <span class="ui-image-compare-label" data-side="after">
       {{ formatImagePlainCaption(after.caption) || t("spaces.richtext.image.group.after") }}
     </span>
-    <button
-      type="button"
-      data-testid="image-compare-preview"
-      :aria-label="t('spaces.richtext.image.preview')"
-      :title="t('spaces.richtext.image.preview')"
-      class="absolute top-3 right-3 grid size-7 place-items-center rounded-md bg-neutral-950/72 text-white/85 opacity-0 shadow-md ring-1 ring-white/12 transition-opacity duration-150 group-hover/compare:opacity-100 hover:bg-neutral-950/88 hover:text-white"
-      @pointerdown.stop
-      @click.stop="emit('preview', 0)"
-    >
-      <Maximize2 class="size-3.5" :stroke-width="1.65" />
-    </button>
+    <UiTooltip :text="t('spaces.richtext.image.preview')" side="top">
+      <button
+        type="button"
+        data-testid="image-compare-preview"
+        :aria-label="t('spaces.richtext.image.preview')"
+        class="absolute top-3 right-3 grid size-7 place-items-center rounded-md bg-neutral-950/72 text-white/85 opacity-0 shadow-md ring-1 ring-white/12 transition-opacity duration-150 group-hover/compare:opacity-100 hover:bg-neutral-950/88 hover:text-white"
+        @pointerdown.stop
+        @click.stop="emit('preview', 0)"
+      >
+        <Maximize2 class="size-3.5" :stroke-width="1.6" />
+      </button>
+    </UiTooltip>
   </div>
 </template>

@@ -2,9 +2,9 @@
 import {
   ArrowBigDown,
   ArrowBigUp,
+  Ellipsis,
   Globe,
   MessageSquare,
-  MoreHorizontal,
   Repeat2,
   Send,
   Share2,
@@ -79,7 +79,7 @@ const redditSubreddit = computed(() => {
             </p>
           </div>
         </div>
-        <MoreHorizontal class="size-4 text-fg-tertiary" />
+        <Ellipsis class="size-4 text-fg-tertiary" />
       </div>
 
       <div v-if="payload.plainText" class="text-[14px] leading-[1.58] text-fg-primary">
@@ -184,7 +184,7 @@ const redditSubreddit = computed(() => {
         <span class="truncate font-semibold text-fg-primary">r/{{ redditSubreddit }}</span>
         <span class="text-fg-tertiary">• {{ t("spaces.publishing.preview.justNow") }}</span>
       </div>
-      <MoreHorizontal class="size-4 text-fg-tertiary" />
+      <Ellipsis class="size-4 text-fg-tertiary" />
     </div>
 
     <h3 class="mt-2.5 text-[19px] leading-snug font-semibold text-fg-primary">
@@ -234,7 +234,7 @@ const redditSubreddit = computed(() => {
         >
           <ArrowBigUp
             class="size-4.5"
-            :stroke-width="1.8"
+            :stroke-width="1.75"
             :style="redditVote === 1 ? { fill: PREVIEW_BRAND_COLORS.reddit.upvote } : undefined"
           />
         </button>
@@ -249,7 +249,7 @@ const redditSubreddit = computed(() => {
         >
           <ArrowBigDown
             class="size-4.5"
-            :stroke-width="1.8"
+            :stroke-width="1.75"
             :style="redditVote === -1 ? { fill: PREVIEW_BRAND_COLORS.reddit.downvote } : undefined"
           />
         </button>

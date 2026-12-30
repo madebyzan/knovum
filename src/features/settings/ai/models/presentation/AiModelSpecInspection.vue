@@ -81,7 +81,7 @@ const visible = computed(() => props.pending || Boolean(props.failure) || lines.
         <ChevronRight
           class="size-3.5 shrink-0 text-fg-tertiary transition-transform duration-150 group-hover:text-fg-secondary"
           :class="open && 'rotate-90'"
-          :stroke-width="1.8"
+          :stroke-width="1.75"
           aria-hidden="true"
         />
         <span class="text-caption font-medium text-fg-secondary group-hover:text-fg-primary">{{

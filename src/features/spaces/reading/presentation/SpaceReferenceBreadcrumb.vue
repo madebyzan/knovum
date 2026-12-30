@@ -97,7 +97,7 @@ watch(
         <ChevronRight
           v-if="index < entries.length - 1"
           class="size-3 shrink-0 text-fg-tertiary/60"
-          :stroke-width="1.65"
+          :stroke-width="1.6"
           aria-hidden="true"
         />
       </li>

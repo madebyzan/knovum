@@ -6,8 +6,8 @@ import { useI18n } from "vue-i18n";
 import { openExternalUrl } from "../../../../foundation/desktop/opener";
 import type { PublishRecord } from "../../../../shared/contracts/generated/spaces/PublishRecord";
 import type { SpaceNodeExternalIndicator } from "../../../../shared/contracts/space-node-indicators";
+import PublishIcon from "../../../../shared/ui/icons/PublishIcon.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
 import { useSpaceStore } from "../../session/space-store";
 import { loadNodePublishRecords } from "../node-publications-query";
 import {
@@ -93,7 +93,7 @@ defineExpose({ revealPublications });
           :class="expanded && 'rotate-90'"
           :stroke-width="1.75"
         />
-        <UiPublishIcon class="size-3.5 text-fg-tertiary" />
+        <PublishIcon class="size-3.5 text-fg-tertiary" :stroke-width="1.6" />
         <span class="text-caption font-medium text-fg-secondary group-hover:text-fg-primary">
           {{ t("spaces.publishing.document.title") }}
         </span>
@@ -117,7 +117,7 @@ defineExpose({ revealPublications });
         </UiButton>
         <UiButton size="sm" variant="secondary" @click="openWorkbench">
           <span>{{ t("spaces.publishing.center.actions.publishMore") }}</span>
-          <UiPublishIcon class="size-3.5" />
+          <PublishIcon class="size-3.5" :stroke-width="1.6" />
         </UiButton>
       </div>
     </div>

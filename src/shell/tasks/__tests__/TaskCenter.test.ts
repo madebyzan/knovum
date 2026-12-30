@@ -43,6 +43,7 @@ describe("TaskCenter", () => {
       global: {
         stubs: {
           UiPopover: { template: "<div><slot name='trigger' /><slot /></div>" },
+          UiTooltip: { inheritAttrs: false, template: "<slot />" },
         },
       },
     });
@@ -63,6 +64,7 @@ describe("TaskCenter", () => {
       global: {
         stubs: {
           UiPopover: { template: "<div><slot name='trigger' /><slot /></div>" },
+          UiTooltip: { inheritAttrs: false, template: "<slot />" },
         },
       },
     });
@@ -85,7 +87,12 @@ describe("TaskCenter", () => {
       listed: false,
     });
     const wrapper = shallowMount(TaskCenter, {
-      global: { stubs: { UiPopover: { template: "<div><slot name='trigger' /><slot /></div>" } } },
+      global: {
+        stubs: {
+          UiPopover: { template: "<div><slot name='trigger' /><slot /></div>" },
+          UiTooltip: { inheritAttrs: false, template: "<slot />" },
+        },
+      },
     });
 
     expect(wrapper.getComponent(TaskCenterActivity).props("tasks")).toEqual([]);
@@ -126,6 +133,7 @@ describe("TaskCenter", () => {
       global: {
         stubs: {
           UiPopover: { template: "<div><slot name='trigger' /><slot /></div>" },
+          UiTooltip: { inheritAttrs: false, template: "<slot />" },
         },
       },
     });
@@ -193,6 +201,7 @@ describe("TaskCenter", () => {
       global: {
         stubs: {
           UiPopover: { template: "<div><slot name='trigger' /><slot /></div>" },
+          UiTooltip: { inheritAttrs: false, template: "<slot />" },
         },
       },
     });

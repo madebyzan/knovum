@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight } from "@lucide/vue";
+import { ChevronRight, FilePlus2 } from "@lucide/vue";
 import { DropdownMenuPortal, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "reka-ui";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -17,7 +17,6 @@ import {
 import SpaceCanvasMenuTrigger from "../../../canvas/host/presentation/SpaceCanvasMenuTrigger.vue";
 import SpaceDerivationMenuOptions from "../SpaceDerivationMenuOptions.vue";
 import { hasVisibleCreationActions } from "../visible-derivation-actions";
-import SpaceCanvasCreateIcon from "./SpaceCanvasCreateIcon.vue";
 
 /**
  * Primary creation menu for the active canvas selection (document, image, video). Renders as a
@@ -38,7 +37,7 @@ const hasActions = computed(() => hasVisibleCreationActions(props.derivations));
     <DropdownMenuSubTrigger
       class="flex h-interaction cursor-default items-center gap-2 rounded-md px-2 text-label text-fg-primary outline-none data-[highlighted]:bg-surface-control-hover"
     >
-      <SpaceCanvasCreateIcon class="size-3.5 shrink-0" />
+      <FilePlus2 class="size-3.5 shrink-0" :stroke-width="1.6" />
       <span class="min-w-0 flex-1">{{ t("spaces.creation.shared.createAction") }}</span>
       <ChevronRight class="size-3 text-fg-tertiary" />
     </DropdownMenuSubTrigger>
@@ -51,7 +50,7 @@ const hasActions = computed(() => hasVisibleCreationActions(props.derivations));
   <UiDropdownMenu v-else-if="hasActions" side="top" align="center" :side-offset="6" class="min-w-44">
     <template #trigger>
       <SpaceCanvasMenuTrigger :label="t('spaces.creation.shared.createFromSelection')">
-        <SpaceCanvasCreateIcon class="size-4.5 shrink-0" />
+        <FilePlus2 class="size-4.5 shrink-0" :stroke-width="1.6" />
         <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]">{{
           t("spaces.creation.shared.createAction")
         }}</span>

@@ -72,10 +72,10 @@ const currentThemeLabel = computed(
           :aria-label="t('spaces.mindMap.hud.layoutLabel')"
           class="inline-flex h-5 items-center gap-1 rounded-sm px-1.5 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
         >
-          <Network v-if="layoutId === 'two-sided'" class="size-3 shrink-0" :stroke-width="1.55" />
-          <GitFork v-else class="size-3 shrink-0" :stroke-width="1.55" />
+          <Network v-if="layoutId === 'two-sided'" class="size-3 shrink-0" :stroke-width="1.6" />
+          <GitFork v-else class="size-3 shrink-0" :stroke-width="1.6" />
           <span>{{ currentLayoutLabel }}</span>
-          <ChevronDown class="size-2.5 shrink-0 text-fg-tertiary" :stroke-width="1.55" />
+          <ChevronDown class="size-2.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
         </button>
       </template>
       <UiDropdownMenuItem
@@ -96,9 +96,9 @@ const currentThemeLabel = computed(
           :aria-label="t('spaces.mindMap.hud.themeLabel')"
           class="inline-flex h-5 items-center gap-1 rounded-sm px-1.5 text-caption-sm font-medium text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
         >
-          <Palette class="size-3 shrink-0" :stroke-width="1.55" />
+          <Palette class="size-3 shrink-0" :stroke-width="1.6" />
           <span>{{ currentThemeLabel }}</span>
-          <ChevronDown class="size-2.5 shrink-0 text-fg-tertiary" :stroke-width="1.55" />
+          <ChevronDown class="size-2.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
         </button>
       </template>
       <UiDropdownMenuItem v-for="item in themeOptions" :key="item.id" @select="emit('selectTheme', item.id)">
@@ -116,8 +116,8 @@ const currentThemeLabel = computed(
       tooltip-side="top"
       @click="emit('toggleOverviewDepth')"
     >
-      <ChevronsUpDown v-if="hasFoldedNodes" class="size-3" :stroke-width="1.55" />
-      <ChevronsDownUp v-else class="size-3" :stroke-width="1.55" />
+      <ChevronsUpDown v-if="hasFoldedNodes" class="size-3" :stroke-width="1.6" />
+      <ChevronsDownUp v-else class="size-3" :stroke-width="1.6" />
     </UiIconButton>
 
     <span aria-hidden="true" class="mx-0.5 h-3 w-px bg-stroke-default" />
@@ -131,7 +131,7 @@ const currentThemeLabel = computed(
       tooltip-side="top"
       @click="emit('zoomOut')"
     >
-      <Minus class="size-3" :stroke-width="1.55" />
+      <Minus class="size-3" :stroke-width="1.6" />
     </UiIconButton>
     <span class="min-w-8 text-center text-caption-sm font-medium text-fg-secondary tabular-nums">
       {{ zoomPercent }}%
@@ -145,7 +145,7 @@ const currentThemeLabel = computed(
       tooltip-side="top"
       @click="emit('zoomIn')"
     >
-      <Plus class="size-3" :stroke-width="1.55" />
+      <Plus class="size-3" :stroke-width="1.6" />
     </UiIconButton>
     <UiIconButton
       size="sm"
@@ -157,7 +157,7 @@ const currentThemeLabel = computed(
       tooltip-side="top"
       @click="emit('fitView')"
     >
-      <Maximize2 class="size-3" :stroke-width="1.55" />
+      <Maximize2 class="size-3" :stroke-width="1.6" />
     </UiIconButton>
 
     <span aria-hidden="true" class="mx-0.5 h-3 w-px bg-stroke-default" />
@@ -171,7 +171,7 @@ const currentThemeLabel = computed(
       tooltip-side="top"
       @click="emit('exportSvg')"
     >
-      <Download class="size-3" :stroke-width="1.55" />
+      <Download class="size-3" :stroke-width="1.6" />
     </UiIconButton>
   </div>
 </template>

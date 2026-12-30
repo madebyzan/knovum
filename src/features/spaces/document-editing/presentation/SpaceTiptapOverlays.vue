@@ -43,7 +43,7 @@ const { t } = useI18n();
       'pointer-events-none fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 px-3 py-1.5 text-caption font-medium text-fg-primary',
     ]"
   >
-    <ImagePlus class="size-3.5 text-fg-accent" :stroke-width="1.65" />{{ t("spaces.richtext.image.dropNow") }}
+    <ImagePlus class="size-3.5 text-fg-accent" :stroke-width="1.6" />{{ t("spaces.richtext.image.dropNow") }}
   </div>
   <SpaceTiptapBubbleMenu
     :editor="editor"

@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 
 import { popupContextMenu } from "../../../../foundation/desktop/context-menu/popup";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import {
   BROWSER_DEVICE_PRESETS,
   getBrowserDevicePreset,
@@ -68,13 +69,13 @@ function openPresetMenu(event: MouseEvent) {
         class="inline-flex h-5 items-center gap-1.5 rounded-full px-2 text-caption-sm font-medium text-fg-primary transition-colors duration-100 hover:bg-surface-control"
         @click="openPresetMenu"
       >
-        <Tablet v-if="activePreset.kind === 'tablet'" class="size-3 text-fg-tertiary" :stroke-width="1.65" />
+        <Tablet v-if="activePreset.kind === 'tablet'" class="size-3 text-fg-tertiary" :stroke-width="1.6" />
         <Smartphone
           v-else-if="activePreset.kind === 'mobile'"
           class="size-3 text-fg-tertiary"
-          :stroke-width="1.65"
+          :stroke-width="1.6"
         />
-        <Monitor v-else class="size-3 text-fg-tertiary" :stroke-width="1.65" />
+        <Monitor v-else class="size-3 text-fg-tertiary" :stroke-width="1.6" />
         <span class="truncate">{{ activePresetLabel }}</span>
         <ChevronDown class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
       </button>
@@ -92,27 +93,21 @@ function openPresetMenu(event: MouseEvent) {
         {{ props.scalePercent }}%
       </span>
 
-      <button
-        type="button"
-        class="grid size-5 shrink-0 place-items-center rounded-full text-fg-secondary transition-colors duration-100 hover:bg-surface-control hover:text-fg-primary disabled:pointer-events-none disabled:opacity-40"
-        :disabled="!canRotate"
-        :aria-label="t('spaces.publishing.browser.rotate')"
-        :title="t('spaces.publishing.browser.rotate')"
-        @click="emit('rotate')"
-      >
-        <RotateCw class="size-3" :stroke-width="1.7" />
-      </button>
+      <UiTooltip :text="t('spaces.publishing.browser.rotate')" side="top" :disabled="!canRotate">
+        <button
+          type="button"
+          class="grid size-5 shrink-0 place-items-center rounded-full text-fg-secondary transition-colors duration-100 hover:bg-surface-control hover:text-fg-primary disabled:pointer-events-none disabled:opacity-40"
+          :disabled="!canRotate"
+          :aria-label="t('spaces.publishing.browser.rotate')"
+          @click="emit('rotate')"
+        >
+          <RotateCw class="size-3" :stroke-width="1.6" />
+        </button>
+      </UiTooltip>
     </div>
 
-    <UiIconButton
-      size="sm"
-      class="absolute right-2"
-      :label="t('common.close')"
-      :title="t('common.close')"
-      :tooltip="false"
-      @click="emit('close')"
-    >
-      <X class="size-3.5" :stroke-width="1.7" />
+    <UiIconButton size="sm" class="absolute right-2" :label="t('common.close')" @click="emit('close')">
+      <X class="size-3.5" :stroke-width="1.6" />
     </UiIconButton>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, Wrench } from "@lucide/vue";
+import { TriangleAlert, Wrench } from "@lucide/vue";
 
 import type { McpConnectionCatalog } from "../../../../shared/contracts/generated/extensions/McpConnectionCatalog";
 import type { McpToolPermission } from "../../../../shared/contracts/generated/extensions/McpToolPermission";
@@ -32,7 +32,7 @@ function change(name: string, policy: McpToolPolicy, readOnly: boolean) {
     <div
       class="flex items-start gap-2.5 rounded-lg border border-stroke-warning/30 bg-surface-warning-subtle p-3 text-caption text-fg-warning"
     >
-      <AlertTriangle class="mt-0.5 size-4 shrink-0" />
+      <TriangleAlert class="mt-0.5 size-4 shrink-0" />
       <span class="leading-relaxed">{{ $t("extensions.connections.tools.policy.hint") }}</span>
     </div>
 

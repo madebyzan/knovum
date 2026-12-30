@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ImagePlus, Plus, RefreshCw, Video, X } from "@lucide/vue";
+import { Film, ImagePlus, Plus, RefreshCw, X } from "@lucide/vue";
 import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { toDesktopAssetUrl } from "../../../../foundation/desktop/asset-url";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { StagedPublishAsset } from "../../../../shared/contracts/generated/spaces/StagedPublishAsset";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import type { PlatformMediaMode, XPostFormat } from "../destinations/destination-spec";
 import { isVideoAsset } from "../draft-state";
 import type { MediaPickKind } from "../media-staging";
@@ -141,7 +142,7 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
         :class="PICK_BTN_CLASS"
         @click="emit('pickMedia', 'video')"
       >
-        <Video class="size-3.5" :stroke-width="1.6" />
+        <Film class="size-3.5" :stroke-width="1.6" />
         <span>{{ t("spaces.publishing.media.addVideo") }}</span>
       </button>
       <button
@@ -151,7 +152,7 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
         :class="PICK_BTN_CLASS"
         @click="emit('pickMedia', 'cover')"
       >
-        <ImagePlus class="size-3.5" :stroke-width="1.55" />
+        <ImagePlus class="size-3.5" :stroke-width="1.6" />
         <span>{{ t(copy.emptyButtonKey) }}</span>
       </button>
     </div>
@@ -209,22 +210,22 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
               @mousedown.stop
               @click.stop="emit('removeAsset', img.assetId)"
             >
-              <X class="size-2.5" :stroke-width="1.8" />
+              <X class="size-2.5" :stroke-width="1.75" />
             </button>
           </div>
         </TransitionGroup>
 
-        <button
-          v-if="canAddMoreImages"
-          type="button"
-          :disabled="pickingMedia"
-          class="grid size-16 shrink-0 place-items-center rounded-lg border border-dashed border-stroke-default text-fg-tertiary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40"
-          :title="t(copy.addMoreKey)"
-          :aria-label="t(copy.addMoreKey)"
-          @click="emit('pickMedia', isVideoActive ? 'cover' : 'all')"
-        >
-          <Plus class="size-4" :stroke-width="1.55" />
-        </button>
+        <UiTooltip v-if="canAddMoreImages" :text="t(copy.addMoreKey)" side="top">
+          <button
+            type="button"
+            :disabled="pickingMedia"
+            class="grid size-16 shrink-0 place-items-center rounded-lg border border-dashed border-stroke-default text-fg-tertiary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary disabled:opacity-40"
+            :aria-label="t(copy.addMoreKey)"
+            @click="emit('pickMedia', isVideoActive ? 'cover' : 'all')"
+          >
+            <Plus class="size-4" :stroke-width="1.6" />
+          </button>
+        </UiTooltip>
 
         <button
           v-else-if="canReplaceCover"
@@ -233,7 +234,7 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
           :class="PICK_BTN_CLASS"
           @click="emit('pickMedia', 'cover')"
         >
-          <RefreshCw class="size-3" :stroke-width="1.65" />
+          <RefreshCw class="size-3" :stroke-width="1.6" />
           <span>{{ t(copy.replaceCoverKey) }}</span>
         </button>
 
@@ -244,7 +245,7 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
           :class="PICK_BTN_CLASS"
           @click="emit('pickMedia', 'video')"
         >
-          <Video class="size-3.5" :stroke-width="1.6" />
+          <Film class="size-3.5" :stroke-width="1.6" />
           <span>{{ t("spaces.publishing.media.addVideo") }}</span>
         </button>
       </div>
@@ -256,7 +257,7 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
           :class="PICK_BTN_CLASS"
           @click="emit('pickMedia', isVideoActive ? 'cover' : emptyPickKind)"
         >
-          <ImagePlus class="size-3.5" :stroke-width="1.55" />
+          <ImagePlus class="size-3.5" :stroke-width="1.6" />
           <span>{{ t(copy.emptyButtonKey) }}</span>
         </button>
       </div>

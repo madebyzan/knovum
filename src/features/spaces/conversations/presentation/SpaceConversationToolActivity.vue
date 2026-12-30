@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, ArrowUpRight, ChevronRight, Loader2, Wrench } from "@lucide/vue";
+import { ArrowUpRight, ChevronRight, CircleAlert, LoaderCircle, Wrench } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { z } from "zod";
 
@@ -70,12 +70,12 @@ function toggleTool(event: Event) {
           : ''
       "
     >
-      <Loader2 v-if="running" class="size-3.5 shrink-0 animate-spin text-fg-accent" :stroke-width="2" />
-      <AlertCircle v-else-if="failed" class="size-3.5 shrink-0 text-fg-danger" :stroke-width="1.8" />
+      <LoaderCircle v-if="running" class="size-3.5 shrink-0 animate-spin text-fg-accent" :stroke-width="2" />
+      <CircleAlert v-else-if="failed" class="size-3.5 shrink-0 text-fg-danger" :stroke-width="1.75" />
       <Wrench
         v-else
         class="size-3.5 shrink-0 text-fg-tertiary/85 transition-colors group-hover/tool:text-fg-secondary"
-        :stroke-width="1.65"
+        :stroke-width="1.6"
       />
 
       <SpaceConversationShimmerText v-if="running" class="shrink-0 font-medium">
@@ -164,7 +164,7 @@ function toggleTool(event: Event) {
           @click="store.requestReveal([createdNodeId], 'focus')"
         >
           <span>{{ $t("spaces.conversation.actions.viewCreated") }}</span>
-          <ArrowUpRight class="size-3" :stroke-width="1.8" />
+          <ArrowUpRight class="size-3" :stroke-width="1.75" />
         </button>
       </div>
     </div>

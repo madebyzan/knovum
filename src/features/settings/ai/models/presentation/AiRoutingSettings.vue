@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Image, Languages, PenLine, ScanSearch, Video } from "@lucide/vue";
+import { Cpu, Film, Image, Languages, PenLine, ScanSearch } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -15,7 +15,6 @@ import type { AiRoutingDefaults } from "../../../../../shared/contracts/generate
 import type { ExternalAgentSettings } from "../../../../../shared/contracts/generated/ai/ExternalAgentSettings";
 import type { RoutingPurpose } from "../../../../../shared/contracts/generated/ai/RoutingPurpose";
 import type { TaskTarget } from "../../../../../shared/contracts/generated/ai/TaskTarget";
-import AutonomousAgentIcon from "../../../../../shared/ui/icons/AutonomousAgentIcon.vue";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
 import UiSettingsSection from "../../../../../shared/ui/UiSettingsSection.vue";
@@ -36,12 +35,12 @@ const catalog = useExecutionCatalogQuery({ detectInstallations: false });
 
 /** Six explicit capability slots (local embedding stays dedicated and is never routed here). */
 const ROUTE_DEFINITIONS = [
-  ["agent", "agent", AutonomousAgentIcon],
+  ["agent", "agent", Cpu],
   ["writing", "writing", PenLine],
   ["translation", "translation", Languages],
   ["visualUnderstanding", "visual-understanding", ScanSearch],
   ["imageGeneration", "image-generation", Image],
-  ["videoGeneration", "video-generation", Video],
+  ["videoGeneration", "video-generation", Film],
 ] as const;
 
 const routeRows = computed(() =>

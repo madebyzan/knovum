@@ -47,6 +47,7 @@ const headingId = useId();
       />
       <UiIconButton
         size="sm"
+        tooltip
         :disabled="disabled"
         :label="$t('extensions.endpoint.configuration.removeField', { index: index + 1 })"
         @click="fields.splice(index, 1)"

@@ -23,17 +23,13 @@ const { enrichment, enrichmentLabel, work, workLabel } = useCanvasNodeStatus(
     :aria-label="enrichmentLabel"
     role="status"
   >
-    <CircleAlert v-if="enrichment.status === 'failed'" class="size-3 text-fg-danger" :stroke-width="1.65" />
+    <CircleAlert v-if="enrichment.status === 'failed'" class="size-3 text-fg-danger" :stroke-width="1.6" />
     <CircleAlert
       v-else-if="enrichment.status === 'awaiting_configuration'"
       class="size-3 text-fg-warning"
-      :stroke-width="1.65"
+      :stroke-width="1.6"
     />
-    <Clock3
-      v-else-if="enrichment.status === 'pending'"
-      class="size-3 text-fg-tertiary"
-      :stroke-width="1.65"
-    />
+    <Clock3 v-else-if="enrichment.status === 'pending'" class="size-3 text-fg-tertiary" :stroke-width="1.6" />
     <SpaceCanvasWorkEffect v-else placement="inline" />
   </span>
   <span
@@ -43,7 +39,7 @@ const { enrichment, enrichmentLabel, work, workLabel } = useCanvasNodeStatus(
     :aria-label="workLabel"
     role="status"
   >
-    <CircleAlert v-if="work.phase === 'failed'" class="size-3 text-fg-danger" :stroke-width="1.65" />
+    <CircleAlert v-if="work.phase === 'failed'" class="size-3 text-fg-danger" :stroke-width="1.6" />
     <SpaceCanvasWorkEffect v-else placement="inline" />
   </span>
   <span

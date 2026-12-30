@@ -59,7 +59,7 @@ function zoomToSelection() {
         class="size-5 rounded-sm"
         @click="zoomOut"
       >
-        <Minus class="size-3" :stroke-width="1.55" />
+        <Minus class="size-3" :stroke-width="1.6" />
       </UiIconButton>
     </ToolbarButton>
     <div class="h-4 w-px bg-stroke-default" />
@@ -100,7 +100,7 @@ function zoomToSelection() {
         class="size-5 rounded-sm"
         @click="zoomIn"
       >
-        <Plus class="size-3" :stroke-width="1.55" />
+        <Plus class="size-3" :stroke-width="1.6" />
       </UiIconButton>
     </ToolbarButton>
   </ToolbarRoot>

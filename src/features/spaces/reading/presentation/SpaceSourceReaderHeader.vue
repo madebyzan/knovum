@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, Info, Maximize2, Minimize2, MoreHorizontal, X } from "@lucide/vue";
+import { ChevronLeft, ChevronRight, Ellipsis, Info, Maximize2, Minimize2, X } from "@lucide/vue";
 import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -60,7 +60,7 @@ const menuItems = useReaderHeaderMenu({
           :disabled="!canBack"
           @click="emit('stepHistory', -1)"
         >
-          <ChevronLeft class="size-3.5" :stroke-width="1.65" />
+          <ChevronLeft class="size-3.5" :stroke-width="1.6" />
         </UiIconButton>
         <UiIconButton
           :label="t('spaces.space.forward')"
@@ -69,7 +69,7 @@ const menuItems = useReaderHeaderMenu({
           :disabled="!canForward"
           @click="emit('stepHistory', 1)"
         >
-          <ChevronRight class="size-3.5" :stroke-width="1.65" />
+          <ChevronRight class="size-3.5" :stroke-width="1.6" />
         </UiIconButton>
       </div>
       <component
@@ -115,8 +115,8 @@ const menuItems = useReaderHeaderMenu({
         </UiIconButton>
         <UiDropdownMenu v-model:open="menuOpen" :items="menuItems" align="end" class="min-w-44">
           <template #trigger>
-            <UiIconButton :label="t('common.more')" :title="t('common.more')" size="sm">
-              <MoreHorizontal class="size-3.5" :stroke-width="1.6" />
+            <UiIconButton :label="t('common.more')" size="sm" tooltip tooltip-side="bottom">
+              <Ellipsis class="size-3.5" :stroke-width="1.6" />
             </UiIconButton>
           </template>
           <component
@@ -127,7 +127,7 @@ const menuItems = useReaderHeaderMenu({
           />
         </UiDropdownMenu>
       </template>
-      <UiIconButton :label="t('common.close')" size="sm" tooltip @click="emit('close')">
+      <UiIconButton :label="t('common.close')" size="sm" @click="emit('close')">
         <X class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
     </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Code2, KeyRound, MoreHorizontal, Pencil, Plus, QrCode, RefreshCw, Trash2 } from "@lucide/vue";
+import { Code2, Ellipsis, KeyRound, Pencil, Plus, QrCode, RefreshCw, Trash2 } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -192,11 +192,12 @@ function menuItemsFor(client: GatewayClient) {
             <template #trigger>
               <UiIconButton
                 size="sm"
+                tooltip
                 :disabled="busy"
                 :data-testid="`gateway-client-menu-${client.id}`"
                 :label="t('settings.localGateway.clients.moreActions')"
               >
-                <MoreHorizontal class="size-3.5" />
+                <Ellipsis class="size-3.5" />
               </UiIconButton>
             </template>
           </UiDropdownMenu>

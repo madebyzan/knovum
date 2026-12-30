@@ -5,7 +5,7 @@ import { TabsTrigger } from "reka-ui";
 import { shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
+import PublishIcon from "../../../../shared/ui/icons/PublishIcon.vue";
 import type { WorkbenchTabView } from "./use-workbench-tab-views";
 
 const LOADING_REVEAL_DELAY_MS = 80;
@@ -13,7 +13,7 @@ const LOADING_REVEAL_DELAY_MS = 80;
 const props = defineProps<{ view: WorkbenchTabView }>();
 const emit = defineEmits<{ activate: []; close: []; contextMenu: [] }>();
 const { t } = useI18n();
-const ICONS = { space: LayoutDashboard, document: FileText, publish: UiPublishIcon, video: Film };
+const ICONS = { space: LayoutDashboard, document: FileText, publish: PublishIcon, video: Film };
 
 const showLoadingIndicator = shallowRef(false);
 const revealLoading = useTimeoutFn(
@@ -66,7 +66,7 @@ function handlePrimaryPointerDown(event: PointerEvent) {
         class="absolute inset-0 grid place-items-center rounded text-fg-tertiary opacity-0 transition-colors duration-120 group-hover:opacity-100 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:opacity-100"
         @click.stop="emit('close')"
       >
-        <X class="size-3" :stroke-width="1.8" />
+        <X class="size-3" :stroke-width="1.75" />
       </button>
     </div>
     <div

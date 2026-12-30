@@ -63,7 +63,7 @@ function sendSelectionToChat() {
         size="sm"
         @click="emit('convertToMath')"
       >
-        <InlineMathIcon class="size-3.5" :stroke-width="1.65" />
+        <InlineMathIcon class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
       <SpaceTiptapLinkControl :editor="props.editor" />
       <UiSeparator orientation="vertical" class="mx-0.5 !h-4" />

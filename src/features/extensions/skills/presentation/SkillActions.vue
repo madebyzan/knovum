@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Copy, Download, MoreHorizontal, Pencil, Trash2 } from "@lucide/vue";
+import { Copy, Download, Ellipsis, Pencil, Trash2 } from "@lucide/vue";
 
 import type { SkillRevision } from "../../../../shared/contracts/generated/extensions/SkillRevision";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
@@ -13,7 +13,7 @@ defineEmits<{ edit: []; toggle: []; copy: []; export: []; delete: [] }>();
   <UiDropdownMenu>
     <template #trigger
       ><UiIconButton :label="$t('extensions.skills.actions')" :tooltip="false" :disabled="busy"
-        ><MoreHorizontal class="size-4" /></UiIconButton
+        ><Ellipsis class="size-4" /></UiIconButton
     ></template>
     <UiDropdownMenuItem
       v-if="!skill.pluginId"

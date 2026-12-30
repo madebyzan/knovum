@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle } from "@lucide/vue";
+import { CircleAlert } from "@lucide/vue";
 import { TabsRoot } from "reka-ui";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -79,7 +79,7 @@ const connectionParameters = computed(() =>
       data-testid="gateway-stopped-snippet-notice"
       class="flex items-start gap-2 rounded-lg border border-stroke-default bg-surface-muted/70 px-3 py-2 text-caption text-fg-secondary"
     >
-      <AlertCircle class="mt-0.5 size-3.5 shrink-0 text-fg-tertiary" />
+      <CircleAlert class="mt-0.5 size-3.5 shrink-0 text-fg-tertiary" />
       <span>{{ t("settings.localGateway.snippets.gatewayStoppedNotice") }}</span>
     </div>
 

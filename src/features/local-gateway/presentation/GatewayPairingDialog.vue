@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, CheckCircle2, Clock, RefreshCw } from "@lucide/vue";
+import { CircleAlert, CircleCheck, Clock3, RefreshCw } from "@lucide/vue";
 import { useIntervalFn } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -122,7 +122,7 @@ function generate() {
       data-testid="gateway-pairing-success"
       class="flex flex-col items-center rounded-xl border border-stroke-default bg-surface-success-subtle px-5 py-7 text-center"
     >
-      <CheckCircle2 class="size-6 text-fg-success" />
+      <CircleCheck class="size-6 text-fg-success" />
       <div class="mt-2.5 text-label font-semibold text-fg-primary">
         {{ t("settings.localGateway.pairing.pairedTitle") }}
       </div>
@@ -136,7 +136,7 @@ function generate() {
       data-testid="gateway-pairing-stopped"
       class="flex flex-col items-center rounded-xl border border-stroke-default bg-surface-muted/60 px-5 py-7 text-center"
     >
-      <AlertCircle class="size-5 text-fg-secondary" />
+      <CircleAlert class="size-5 text-fg-secondary" />
       <p class="mt-2.5 max-w-sm text-body text-fg-primary">
         {{ t("settings.localGateway.pairing.requireRunningHint") }}
       </p>
@@ -164,7 +164,7 @@ function generate() {
         <div
           class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-surface-control px-2.5 py-0.5 text-caption-sm text-fg-secondary tabular-nums"
         >
-          <Clock class="size-3" />
+          <Clock3 class="size-3" />
           <span>{{ t("settings.localGateway.pairing.expiresIn", { time: countdownText }) }}</span>
         </div>
       </div>

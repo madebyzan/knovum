@@ -11,6 +11,7 @@ import { useTaskStore } from "../../foundation/tasks/task-store";
 import type { TaskReference } from "../../shared/contracts/task-reference";
 import UiButton from "../../shared/ui/UiButton.vue";
 import UiPopover from "../../shared/ui/UiPopover.vue";
+import UiTooltip from "../../shared/ui/UiTooltip.vue";
 import { formatTaskCountBadge } from "./task-presentation";
 import TaskActivityIndicator, { type TaskIndicatorVariant } from "./TaskActivityIndicator.vue";
 import TaskCenterActivity from "./TaskCenterActivity.vue";
@@ -89,20 +90,21 @@ watch(
     class="w-80 overflow-hidden rounded-xl p-0"
   >
     <template #trigger>
-      <button
-        type="button"
-        :title="t('tasks.summary', { count: listed.length })"
-        :aria-label="t('tasks.summary', { count: listed.length })"
-        class="inline-flex h-(--knovum-control-height-md) min-w-(--knovum-control-height-md) items-center justify-center gap-1 rounded-md px-1.5 text-caption text-fg-secondary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus motion-reduce:transition-none"
-      >
-        <TaskActivityIndicator v-if="activeCount" :variant="variant" :progress="activeProgress" />
-        <CircleX v-else-if="failed.length" class="size-3 text-fg-danger" />
-        <CircleAlert v-else-if="attention.length" class="size-3 text-fg-secondary" />
-        <CircleCheck v-else-if="completed.length" class="size-3 text-fg-success" />
-        <ListTodo v-else class="size-3" />
-        <span class="tabular-nums">{{ badgeCount }}</span>
-        <CircleX v-if="activeCount && failed.length" class="size-3 text-fg-danger" />
-      </button>
+      <UiTooltip :text="t('tasks.summary', { count: listed.length })" side="bottom" :disabled="open">
+        <button
+          type="button"
+          :aria-label="t('tasks.summary', { count: listed.length })"
+          class="inline-flex h-(--knovum-control-height-md) min-w-(--knovum-control-height-md) items-center justify-center gap-1 rounded-md px-1.5 text-caption text-fg-secondary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus motion-reduce:transition-none"
+        >
+          <TaskActivityIndicator v-if="activeCount" :variant="variant" :progress="activeProgress" />
+          <CircleX v-else-if="failed.length" class="size-3 text-fg-danger" />
+          <CircleAlert v-else-if="attention.length" class="size-3 text-fg-secondary" />
+          <CircleCheck v-else-if="completed.length" class="size-3 text-fg-success" />
+          <ListTodo v-else class="size-3" />
+          <span class="tabular-nums">{{ badgeCount }}</span>
+          <CircleX v-if="activeCount && failed.length" class="size-3 text-fg-danger" />
+        </button>
+      </UiTooltip>
     </template>
 
     <div class="border-b border-stroke-divider px-3 py-2">

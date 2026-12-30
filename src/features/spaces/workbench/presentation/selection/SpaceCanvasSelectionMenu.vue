@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import {
   Copy,
+  Ellipsis,
   Focus,
   Group,
   LockKeyhole,
-  MoreHorizontal,
   SquareDashed,
   Trash2,
   Ungroup,
@@ -46,8 +46,8 @@ const deleteShortcut = platform() === "macos" ? "Backspace" : "Delete";
   <UiDropdownMenu side="top" align="center" :side-offset="6" class="min-w-48">
     <template #trigger>
       <ToolbarButton as-child>
-        <UiIconButton :label="t('common.more')">
-          <MoreHorizontal class="size-4.5" :stroke-width="1.6" />
+        <UiIconButton :label="t('common.more')" tooltip>
+          <Ellipsis class="size-4.5" :stroke-width="1.6" />
         </UiIconButton>
       </ToolbarButton>
     </template>

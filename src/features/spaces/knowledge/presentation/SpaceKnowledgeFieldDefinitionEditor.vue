@@ -62,7 +62,12 @@ const kindOptions = computed(() =>
           @update:model-value="emit('required', $event)"
         />
       </label>
-      <UiIconButton :disabled="disabled" :label="t('spaces.knowledge.fields.remove')" @click="emit('remove')">
+      <UiIconButton
+        :disabled="disabled"
+        :label="t('spaces.knowledge.fields.remove')"
+        tooltip
+        @click="emit('remove')"
+      >
         <Trash2 class="size-3.5" />
       </UiIconButton>
     </div>

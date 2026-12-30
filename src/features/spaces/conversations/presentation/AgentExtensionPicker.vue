@@ -1,25 +1,29 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { Blocks, Check, SlidersHorizontal } from "@lucide/vue";
+import { computed, shallowRef } from "vue";
 import { useRouter } from "vue-router";
 
 import { usePluginLabels } from "../../../../foundation/extensions/plugin-labels";
 import type { AgentExtensionAvailability } from "../../../../shared/contracts/generated/extensions/AgentExtensionAvailability";
 import type { AgentExtensionSelection } from "../../../../shared/contracts/generated/extensions/AgentExtensionSelection";
-import ModularExtensionIcon from "../../../../shared/ui/icons/ModularExtensionIcon.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import UiCheckbox from "../../../../shared/ui/UiCheckbox.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiScrollArea from "../../../../shared/ui/UiScrollArea.vue";
+import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
 import ConversationMcpSelection from "./ConversationMcpSelection.vue";
+
 const selection = defineModel<AgentExtensionSelection>({ required: true });
 const props = defineProps<{
   availability?: AgentExtensionAvailability | undefined;
   disabled: boolean;
   error?: string | undefined;
 }>();
+
 const router = useRouter();
 const { describePlugin, describePluginSkill } = usePluginLabels();
+const open = shallowRef(false);
+
 const count = computed(
   () =>
     selection.value.pluginIds.length + selection.value.skillIds.length + selection.value.connections.length,
@@ -36,6 +40,15 @@ const hasUnavailableSelection = computed(
           !props.availability?.connections.some((connection) => connection.id === selected.connectionId),
       )),
 );
+
+function clearSelection() {
+  selection.value = { pluginIds: [], skillIds: [], connections: [] };
+}
+
+function isSelected(kind: "pluginIds" | "skillIds", extensionId: string) {
+  return selection.value[kind].includes(extensionId);
+}
+
 function toggleExtension(kind: "pluginIds" | "skillIds", extensionId: string) {
   const previous = selection.value[kind];
   selection.value = {
@@ -45,6 +58,12 @@ function toggleExtension(kind: "pluginIds" | "skillIds", extensionId: string) {
       : [...previous, extensionId],
   };
 }
+
+function openExtensionsSettings() {
+  open.value = false;
+  void router.push({ path: "/settings", query: { pane: "extensions" } });
+}
+
 const extensionGroups = computed(() =>
   [
     {
@@ -63,8 +82,7 @@ const extensionGroups = computed(() =>
           return {
             id: plugin.id,
             name: label.name,
-            description: label.description,
-            capabilities,
+            tooltip: label.description?.trim() || capabilities.join(" · "),
           };
         }) ?? [],
     },
@@ -75,122 +93,116 @@ const extensionGroups = computed(() =>
         props.availability?.skills.map((skill) => ({
           id: skill.id,
           name: skill.name,
-          description: skill.description,
-          capabilities: [] as string[],
+          tooltip: skill.description?.trim() ?? "",
         })) ?? [],
     },
   ].filter((group) => group.extensions.length),
 );
+
+const isEmpty = computed(
+  () =>
+    Boolean(props.availability) &&
+    !props.availability?.plugins.length &&
+    !props.availability?.skills.length &&
+    !props.availability?.connections.length,
+);
 </script>
 
 <template>
-  <UiPopover side="top" align="end" class="w-80 max-w-[calc(100vw-24px)] p-0">
+  <UiPopover v-model:open="open" side="top" align="end" class="w-64 max-w-[calc(100vw-24px)] p-1.5">
     <template #trigger>
       <UiIconButton
         :label="$t('spaces.conversation.extensions.label')"
-        :title="$t('spaces.conversation.extensions.label')"
         size="sm"
+        :tooltip="!open"
         :disabled="disabled"
         :class="count ? 'flex h-(--knovum-control-height-sm) w-auto items-center gap-1 px-2' : undefined"
         data-testid="conversation-extension-picker"
       >
-        <ModularExtensionIcon class="size-3.5" :stroke-width="1.6" />
+        <Blocks class="size-3.5" :stroke-width="1.6" />
         <span v-if="count" class="text-caption tabular-nums">{{ count }}</span>
       </UiIconButton>
     </template>
-    <header class="px-3 py-2.5 text-label font-medium text-fg-primary">
-      {{ $t("spaces.conversation.extensions.label") }}
-    </header>
+
     <UiScrollArea viewport-class="max-h-72">
-      <section class="space-y-3 px-3 pb-3" :aria-label="$t('spaces.conversation.extensions.label')">
-        <p v-if="error" role="alert" class="text-caption text-fg-danger">{{ error }}</p>
-        <p v-if="hasUnavailableSelection" role="alert" class="text-caption text-fg-warning">
-          {{ $t("spaces.conversation.extensions.unavailable") }}
+      <section :aria-label="$t('spaces.conversation.extensions.label')">
+        <p v-if="error" role="alert" class="px-2.5 py-1.5 text-caption text-fg-danger">
+          {{ error }}
+        </p>
+        <div
+          v-if="hasUnavailableSelection"
+          role="alert"
+          class="mb-1 flex items-center justify-between gap-2 rounded-md bg-surface-warning-subtle px-2.5 py-1.5 text-caption text-fg-warning"
+        >
+          <span class="min-w-0 flex-1">{{ $t("spaces.conversation.extensions.unavailable") }}</span>
           <UiButton
             size="sm"
             variant="ghost"
+            class="h-6 shrink-0 px-1.5 text-caption-sm"
             :disabled="disabled"
             data-testid="clear-conversation-extensions"
-            @click="selection = { pluginIds: [], skillIds: [], connections: [] }"
+            @click="clearSelection"
             >{{ $t("spaces.conversation.extensions.clearSelection") }}</UiButton
           >
-        </p>
+        </div>
 
-        <section v-for="group in extensionGroups" :key="group.kind" class="space-y-1">
-          <h3 class="pb-1 text-caption font-medium text-fg-tertiary">
+        <template v-for="(group, groupIndex) in extensionGroups" :key="group.kind">
+          <UiSeparator v-if="groupIndex > 0" class="my-1.5" />
+          <h3 class="px-2.5 pt-1.5 pb-1 text-caption-sm font-medium text-fg-tertiary">
             {{ $t(`extensions.overview.${group.label}`) }}
           </h3>
-          <label
+          <button
             v-for="extension in group.extensions"
             :key="extension.id"
-            class="flex cursor-default items-start gap-2.5 rounded-md p-2 hover:bg-surface-control-hover"
+            type="button"
+            role="checkbox"
+            :disabled="disabled"
+            :aria-checked="isSelected(group.kind, extension.id)"
+            :title="extension.tooltip || undefined"
+            :data-testid="`conversation-${group.label}-${extension.id}`"
+            class="flex min-h-interaction w-full cursor-default items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left transition-colors duration-100 outline-none hover:bg-surface-control-hover focus-visible:bg-surface-control-hover disabled:opacity-40"
+            @click="toggleExtension(group.kind, extension.id)"
           >
-            <UiCheckbox
-              class="mt-0.5"
-              :disabled="disabled"
-              :model-value="selection[group.kind].includes(extension.id)"
-              :label="extension.name"
-              :data-testid="`conversation-${group.label}-${extension.id}`"
-              @update:model-value="toggleExtension(group.kind, extension.id)"
+            <span class="min-w-0 flex-1 truncate text-label text-fg-primary">{{ extension.name }}</span>
+            <Check
+              v-if="isSelected(group.kind, extension.id)"
+              class="size-3.5 shrink-0 text-fg-primary"
+              :stroke-width="2"
             />
-            <span class="min-w-0 flex-1">
-              <span class="block text-label font-medium break-words text-fg-primary">{{
-                extension.name
-              }}</span>
-              <span
-                class="mt-0.5 line-clamp-2 text-caption break-words text-fg-secondary"
-                :title="extension.description ?? undefined"
-                >{{ extension.description }}</span
-              >
-              <span
-                v-if="extension.capabilities.length"
-                class="mt-1.5 flex flex-wrap gap-1"
-                data-testid="conversation-plugin-capabilities"
-              >
-                <span
-                  v-for="capability in extension.capabilities"
-                  :key="capability"
-                  class="rounded bg-surface-muted px-1.5 py-0.5 text-caption-sm text-fg-secondary"
-                  >{{ capability }}</span
-                >
-              </span>
-            </span>
-          </label>
-        </section>
-        <ConversationMcpSelection
-          v-if="availability"
-          v-model="selection"
-          :connections="availability.connections"
-          :disabled="disabled"
-        />
-        <p
-          v-if="
-            availability &&
-            !availability.plugins.length &&
-            !availability.skills.length &&
-            !availability.connections.length
-          "
-          class="py-2 text-caption text-fg-secondary"
-        >
+          </button>
+        </template>
+
+        <template v-if="availability?.connections.length">
+          <UiSeparator v-if="extensionGroups.length" class="my-1.5" />
+          <ConversationMcpSelection
+            v-model="selection"
+            :connections="availability.connections"
+            :disabled="disabled"
+          />
+        </template>
+
+        <p v-if="isEmpty" class="px-2.5 py-4 text-center text-caption text-fg-tertiary">
           {{ $t("spaces.conversation.extensions.empty") }}
         </p>
+
         <p
           v-for="diagnostic in availability?.diagnostics"
           :key="diagnostic"
-          class="text-caption text-fg-warning"
+          class="px-2.5 py-1 text-caption-sm text-fg-warning"
         >
           {{ diagnostic }}
         </p>
       </section>
     </UiScrollArea>
-    <footer class="border-t border-stroke-divider p-1.5">
-      <UiButton
-        size="sm"
-        variant="ghost"
-        class="w-full justify-start"
-        @click="router.push({ path: '/settings', query: { pane: 'extensions' } })"
-        >{{ $t("spaces.conversation.extensions.manage") }}</UiButton
-      >
-    </footer>
+
+    <UiSeparator class="my-1.5" />
+    <button
+      type="button"
+      class="flex min-h-interaction w-full cursor-default items-center gap-2.5 rounded-md px-2.5 text-label text-fg-secondary transition-colors duration-100 outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:bg-surface-control-hover"
+      @click="openExtensionsSettings"
+    >
+      <SlidersHorizontal class="size-3.5 shrink-0" :stroke-width="1.6" />
+      <span>{{ $t("spaces.conversation.extensions.manage") }}</span>
+    </button>
   </UiPopover>
 </template>

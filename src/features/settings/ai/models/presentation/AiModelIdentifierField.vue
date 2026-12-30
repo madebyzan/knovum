@@ -8,6 +8,7 @@ import { useI18n } from "vue-i18n";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { ProviderModelOption } from "../../../../../shared/contracts/generated/ai/ProviderModelOption";
 import { POPOVER_SURFACE_CLASSES, POPUP_ANIMATE_CLASSES } from "../../../../../shared/ui/ui-classes";
+import UiTooltip from "../../../../../shared/ui/UiTooltip.vue";
 import { fetchProviderModels } from "../../providers";
 import AiModelOptions from "./AiModelOptions.vue";
 
@@ -109,30 +110,32 @@ function choose(option: ProviderModelOption) {
             @keydown.escape="open = false"
           />
           <div v-if="canFetch" class="flex shrink-0 items-center gap-0.5 pr-1">
-            <button
-              type="button"
-              :aria-label="t('settings.ai.models.fetchModels')"
-              :title="t('settings.ai.models.fetchModels')"
-              :disabled="disabled || isFetching"
-              class="grid size-6 place-items-center rounded-sm text-fg-tertiary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus focus-visible:outline-none focus-visible:ring-inset active:bg-surface-control-pressed disabled:pointer-events-none disabled:opacity-40"
-              @click="fetchModels"
-            >
-              <RefreshCw class="size-3.5" :class="isFetching && 'animate-spin'" />
-            </button>
-            <PopoverTrigger as-child>
+            <UiTooltip :text="t('settings.ai.models.fetchModels')" side="top">
               <button
                 type="button"
-                :aria-label="t('settings.ai.models.selectModel')"
-                :title="t('settings.ai.models.selectModel')"
-                :disabled="disabled"
+                :aria-label="t('settings.ai.models.fetchModels')"
+                :disabled="disabled || isFetching"
                 class="grid size-6 place-items-center rounded-sm text-fg-tertiary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus focus-visible:outline-none focus-visible:ring-inset active:bg-surface-control-pressed disabled:pointer-events-none disabled:opacity-40"
-                @pointerdown.prevent
+                @click="fetchModels"
               >
-                <ChevronDown
-                  class="size-3.5 transition-transform duration-150"
-                  :class="open && 'rotate-180'"
-                />
+                <RefreshCw class="size-3.5" :class="isFetching && 'animate-spin'" />
               </button>
+            </UiTooltip>
+            <PopoverTrigger as-child>
+              <UiTooltip :text="t('settings.ai.models.selectModel')" side="top" :disabled="open">
+                <button
+                  type="button"
+                  :aria-label="t('settings.ai.models.selectModel')"
+                  :disabled="disabled"
+                  class="grid size-6 place-items-center rounded-sm text-fg-tertiary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus focus-visible:outline-none focus-visible:ring-inset active:bg-surface-control-pressed disabled:pointer-events-none disabled:opacity-40"
+                  @pointerdown.prevent
+                >
+                  <ChevronDown
+                    class="size-3.5 transition-transform duration-150"
+                    :class="open && 'rotate-180'"
+                  />
+                </button>
+              </UiTooltip>
             </PopoverTrigger>
           </div>
         </div>

@@ -8,7 +8,7 @@ import {
   Film,
   FlaskConical,
   GitBranch,
-  Globe2,
+  Globe,
   Image,
   KeyRound,
   Quote,
@@ -27,7 +27,7 @@ import {
 import type { SpaceNodeKind } from "../../../model/nodes/node-payload";
 
 const ICON_BY_NODE_KIND = {
-  website: Globe2,
+  website: Globe,
   markdown: FileText,
   note: StickyNote,
   text: Type,

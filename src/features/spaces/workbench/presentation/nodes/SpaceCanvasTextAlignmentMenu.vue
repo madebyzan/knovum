@@ -24,8 +24,8 @@ const selectedAlignment = computed(() => ALIGNMENTS.find(({ value }) => value ==
 <template>
   <UiDropdownMenu side="top" align="end" :side-offset="5" :modal="false" class="min-w-32">
     <template #trigger>
-      <UiIconButton :label="t(`spaces.canvas.textAlignments.${selected}`)" size="sm">
-        <component :is="selectedAlignment.icon" class="size-3.5" :stroke-width="1.7" />
+      <UiIconButton :label="t(`spaces.canvas.textAlignments.${selected}`)" size="sm" tooltip>
+        <component :is="selectedAlignment.icon" class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
     </template>
     <UiDropdownMenuItem
@@ -33,7 +33,7 @@ const selectedAlignment = computed(() => ALIGNMENTS.find(({ value }) => value ==
       :key="alignment.value"
       @select="editor.chain().focus().setTextAlign(alignment.value).run()"
     >
-      <component :is="alignment.icon" class="size-3.5" :stroke-width="1.7" />
+      <component :is="alignment.icon" class="size-3.5" :stroke-width="1.6" />
       {{ t(`spaces.canvas.textAlignments.${alignment.value}`) }}
       <Check class="ml-auto size-3" :class="selected === alignment.value ? 'opacity-100' : 'opacity-0'" />
     </UiDropdownMenuItem>

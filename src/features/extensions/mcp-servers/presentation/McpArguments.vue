@@ -36,6 +36,7 @@ const headingId = useId();
       />
       <UiIconButton
         size="sm"
+        tooltip
         :disabled="disabled"
         :label="$t('extensions.endpoint.process.arguments.remove', { index: index + 1 })"
         @click="args.splice(index, 1)"

@@ -24,6 +24,6 @@ const checkboxId = useId(props.id);
       )
     "
   >
-    <CheckboxIndicator><Check class="size-3" :stroke-width="2.5" /></CheckboxIndicator>
+    <CheckboxIndicator><Check class="size-3" :stroke-width="2" /></CheckboxIndicator>
   </CheckboxRoot>
 </template>

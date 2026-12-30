@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GitBranch, MoreHorizontal, Plus } from "@lucide/vue";
+import { Ellipsis, GitBranch, Plus } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -174,10 +174,11 @@ async function saveTitle() {
             :label="t('spaces.publishing.browser.newTab')"
             size="sm"
             tooltip
+            tooltip-side="bottom"
             class="shrink-0"
             @click="openNewTab"
           >
-            <Plus class="size-3.5" :stroke-width="1.65" />
+            <Plus class="size-3.5" :stroke-width="1.6" />
           </UiIconButton>
         </template>
       </div>
@@ -207,8 +208,13 @@ async function saveTitle() {
         />
         <UiDropdownMenu v-if="selectedConversation" :items="chatActions">
           <template #trigger>
-            <UiIconButton :label="t('spaces.conversation.conversations.actions')" size="sm" tooltip>
-              <MoreHorizontal class="size-3.5" :stroke-width="1.6" />
+            <UiIconButton
+              :label="t('spaces.conversation.conversations.actions')"
+              size="sm"
+              tooltip
+              tooltip-side="bottom"
+            >
+              <Ellipsis class="size-3.5" :stroke-width="1.6" />
             </UiIconButton>
           </template>
         </UiDropdownMenu>

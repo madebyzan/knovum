@@ -79,6 +79,7 @@ async function updateTags(update: (tags: readonly string[]) => string[]) {
         <UiIconButton
           :label="t('spaces.tags.add')"
           size="sm"
+          tooltip
           class="absolute top-0 right-0"
           :disabled="saving || !draft.trim() || !nodeOperations.allows('edit')"
           @click="applyTag()"
@@ -119,7 +120,7 @@ async function updateTags(update: (tags: readonly string[]) => string[]) {
             :aria-label="t('spaces.tags.remove', { tag })"
             @click="removeTag(tag)"
           >
-            <X class="size-2.5" :stroke-width="1.8" />
+            <X class="size-2.5" :stroke-width="1.75" />
           </button>
         </span>
       </div>

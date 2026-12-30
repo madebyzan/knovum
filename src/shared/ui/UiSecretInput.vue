@@ -56,6 +56,7 @@ function finish() {
       :label="reveal ? t('common.hideSecret') : t('common.showSecret')"
       :disabled="disabled"
       size="sm"
+      tooltip
       class="absolute top-1/2 right-1 -translate-y-1/2"
       @mousedown.prevent
       @click="reveal = !reveal"

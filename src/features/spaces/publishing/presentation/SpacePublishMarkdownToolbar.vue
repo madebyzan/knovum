@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Bold, Code, Heading2, Highlighter, Link2, Quote } from "@lucide/vue";
+import { Bold, Code2, Heading2, Highlighter, Link2, Quote } from "@lucide/vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { formatShortcutLabel } from "../../../../shared/ui/keyboard-shortcut-label";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import {
   applySlashCommand,
   detectSlashCommand,
@@ -173,37 +173,43 @@ const selectionActions = computed(() => [
   {
     id: "bold",
     icon: Bold,
-    title: `${t("spaces.publishing.composer.format.bold")} (${formatShortcutLabel("$mod+B")})`,
+    label: t("spaces.publishing.composer.format.bold"),
+    shortcut: "$mod+B",
     run: () => runInline("**", "**"),
   },
   {
     id: "mark",
     icon: Highlighter,
-    title: `${t("spaces.publishing.composer.format.highlight")} (${formatShortcutLabel("$mod+Shift+H")})`,
+    label: t("spaces.publishing.composer.format.highlight"),
+    shortcut: "$mod+Shift+H",
     run: () => runInline("==", "=="),
   },
   {
     id: "code",
-    icon: Code,
-    title: `${t("spaces.publishing.composer.format.inlineCode")} (${formatShortcutLabel("$mod+E")})`,
+    icon: Code2,
+    label: t("spaces.publishing.composer.format.inlineCode"),
+    shortcut: "$mod+E",
     run: () => runInline("`", "`"),
   },
   {
     id: "link",
     icon: Link2,
-    title: `${t("spaces.publishing.composer.format.link")} (${formatShortcutLabel("$mod+K")})`,
+    label: t("spaces.publishing.composer.format.link"),
+    shortcut: "$mod+K",
     run: () => runInline("[", "](https://)"),
   },
   {
     id: "h2",
     icon: Heading2,
-    title: t("spaces.publishing.composer.format.toggleHeading2"),
+    label: t("spaces.publishing.composer.format.toggleHeading2"),
+    shortcut: undefined,
     run: () => runLinePrefix("## "),
   },
   {
     id: "quote",
     icon: Quote,
-    title: t("spaces.publishing.composer.format.toggleQuote"),
+    label: t("spaces.publishing.composer.format.toggleQuote"),
+    shortcut: undefined,
     run: () => runLinePrefix("> "),
   },
 ]);
@@ -215,17 +221,22 @@ const selectionActions = computed(() => [
       v-if="hasSelection"
       class="absolute -top-10 right-0 z-20 inline-flex items-center gap-0.5 rounded-lg border border-stroke-divider material-overlay p-1 shadow-panel"
     >
-      <button
+      <UiTooltip
         v-for="action in selectionActions"
         :key="action.id"
-        type="button"
-        class="grid size-7 place-items-center rounded-md text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
-        :title="action.title"
-        :aria-label="action.title"
-        @mousedown.prevent="action.run()"
+        :text="action.label"
+        :shortcut="action.shortcut"
+        side="top"
       >
-        <component :is="action.icon" class="size-3.5" :stroke-width="1.75" />
-      </button>
+        <button
+          type="button"
+          class="grid size-7 place-items-center rounded-md text-fg-secondary transition-colors duration-120 hover:bg-surface-control-hover hover:text-fg-primary"
+          :aria-label="action.label"
+          @mousedown.prevent="action.run()"
+        >
+          <component :is="action.icon" class="size-3.5" :stroke-width="1.75" />
+        </button>
+      </UiTooltip>
     </div>
   </Transition>
 

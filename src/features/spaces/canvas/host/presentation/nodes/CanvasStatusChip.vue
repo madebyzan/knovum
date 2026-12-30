@@ -89,8 +89,8 @@ const actionsExpandedAtRest = computed(() => !props.revealActionsOnHover || prop
       <UiActivityMark v-else-if="tone === 'running'" size="sm" class="text-fg-accent" />
       <Check v-else-if="tone === 'done'" class="size-3 text-fg-success" :stroke-width="2" />
       <CircleAlert v-else-if="tone === 'failed'" class="size-3 text-fg-danger" :stroke-width="1.75" />
-      <Clock3 v-else-if="tone === 'pending'" class="size-3 text-fg-tertiary" :stroke-width="1.65" />
-      <PencilLine v-else class="size-3 text-fg-tertiary" :stroke-width="1.65" />
+      <Clock3 v-else-if="tone === 'pending'" class="size-3 text-fg-tertiary" :stroke-width="1.6" />
+      <PencilLine v-else class="size-3 text-fg-tertiary" :stroke-width="1.6" />
     </span>
 
     <span class="canvas-status-drawer" :class="!compactLabel && 'canvas-status-drawer--open'">
@@ -144,7 +144,7 @@ const actionsExpandedAtRest = computed(() => !props.revealActionsOnHover || prop
             @pointerdown.stop
             @click.stop="emit('cancel')"
           >
-            <X class="size-2.75" :stroke-width="1.85" />
+            <X class="size-2.75" :stroke-width="1.75" />
           </button>
           <button
             v-if="retryable"
@@ -168,7 +168,7 @@ const actionsExpandedAtRest = computed(() => !props.revealActionsOnHover || prop
             @pointerdown.stop
             @click.stop="emit('dismiss')"
           >
-            <X class="size-2.75" :stroke-width="1.85" />
+            <X class="size-2.75" :stroke-width="1.75" />
           </button>
         </span>
       </span>

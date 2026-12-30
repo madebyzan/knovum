@@ -126,8 +126,6 @@ function handleBodyClick(event: MouseEvent) {
       <UiIconButton
         size="sm"
         :label="t('common.close')"
-        tooltip
-        tooltip-side="left"
         class="-mt-0.5 -mr-1 shrink-0 text-fg-tertiary"
         @click="emit('dismiss')"
       >

@@ -173,7 +173,7 @@ const selectionBarGap = computed(() => {
             class="size-5 rounded-sm text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary"
             @click="scenesCollapsed = !scenesCollapsed"
           >
-            <Star class="size-3" :stroke-width="1.55" />
+            <Star class="size-3" :stroke-width="1.6" />
           </UiIconButton>
         </div>
       </template>

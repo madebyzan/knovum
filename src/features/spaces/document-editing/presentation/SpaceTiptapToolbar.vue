@@ -50,6 +50,7 @@ const ALIGNMENTS = [
         :key="alignment.value"
         :label="t(`spaces.richtext.align.${alignment.value}`)"
         size="sm"
+        tooltip
         :active="editor.isActive({ textAlign: alignment.value })"
         @click="editor.chain().focus().setTextAlign(alignment.value).run()"
       >

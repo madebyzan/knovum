@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import {
-  AlertTriangle,
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
   CornerUpLeft,
   Crosshair,
   PanelLeft,
+  TriangleAlert,
   X,
 } from "@lucide/vue";
 import { useTemplateRef } from "vue";
@@ -95,7 +95,7 @@ const { surfaceMounted } = useReaderSurfaceSuspension({
             :disabled="!reference.canBack.value"
             @click="reference.stepHistory(-1)"
           >
-            <ChevronLeft class="size-3.5" :stroke-width="1.65" />
+            <ChevronLeft class="size-3.5" :stroke-width="1.6" />
           </UiIconButton>
           <UiIconButton
             :label="t('spaces.space.forward')"
@@ -104,7 +104,7 @@ const { surfaceMounted } = useReaderSurfaceSuspension({
             :disabled="!reference.canForward.value"
             @click="reference.stepHistory(1)"
           >
-            <ChevronRight class="size-3.5" :stroke-width="1.65" />
+            <ChevronRight class="size-3.5" :stroke-width="1.6" />
           </UiIconButton>
         </div>
         <span
@@ -152,7 +152,7 @@ const { surfaceMounted } = useReaderSurfaceSuspension({
         >
           <Crosshair class="size-3.5" :stroke-width="1.6" />
         </UiIconButton>
-        <UiIconButton :label="t('common.close')" size="sm" tooltip @click="emit('close')">
+        <UiIconButton :label="t('common.close')" size="sm" @click="emit('close')">
           <X class="size-3.5" :stroke-width="1.6" />
         </UiIconButton>
       </div>
@@ -190,7 +190,7 @@ const { surfaceMounted } = useReaderSurfaceSuspension({
           }}
         </UiButton>
         <UiIconButton :label="t('common.close')" size="sm" @click="reference.store.dismissReferenceLoopCue()">
-          <X class="size-3" :stroke-width="1.7" />
+          <X class="size-3" :stroke-width="1.6" />
         </UiIconButton>
       </div>
     </div>
@@ -201,7 +201,7 @@ const { surfaceMounted } = useReaderSurfaceSuspension({
       role="status"
       class="flex shrink-0 items-center gap-2 border-b border-stroke-divider bg-surface-warning-subtle/60 px-3 py-1.5 text-caption text-fg-warning"
     >
-      <AlertTriangle class="size-3.5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
+      <TriangleAlert class="size-3.5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
       <span class="min-w-0 flex-1 truncate">{{ t("spaces.inspector.reader.staleReferenceHint") }}</span>
     </div>
 
@@ -231,7 +231,7 @@ const { surfaceMounted } = useReaderSurfaceSuspension({
         data-reference-unavailable
         class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center select-none"
       >
-        <AlertTriangle class="size-6 text-fg-warning" :stroke-width="1.6" aria-hidden="true" />
+        <TriangleAlert class="size-6 text-fg-warning" :stroke-width="1.6" aria-hidden="true" />
         <div class="max-w-xs space-y-1">
           <p class="text-label font-medium text-fg-primary">
             {{ t("spaces.inspector.reader.referenceUnavailableTitle") }}

@@ -71,12 +71,12 @@ const suggestionTooltip = computed(() => {
       >
         <Inbox
           v-if="destination.isInbox"
-          :stroke-width="1.65"
+          :stroke-width="1.6"
           class="size-3.5 shrink-0 text-fg-tertiary transition-colors group-hover:text-fg-secondary"
         />
         <Folder
           v-else
-          :stroke-width="1.65"
+          :stroke-width="1.6"
           class="size-3.5 shrink-0 text-fg-tertiary transition-colors group-hover:text-fg-secondary"
         />
         <span class="truncate">
@@ -134,7 +134,7 @@ const suggestionTooltip = computed(() => {
               class="inline-flex size-4 shrink-0 items-center justify-center rounded text-fg-tertiary/65 transition-colors duration-150 hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
               @click.stop="emit('dismissSuggestion')"
             >
-              <X :stroke-width="1.8" class="size-2.5" />
+              <X :stroke-width="1.75" class="size-2.5" />
             </button>
           </div>
         </div>

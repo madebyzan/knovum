@@ -131,12 +131,12 @@ const currentLabel = computed(() => {
         :aria-label="t('spaces.richtext.blockMenu.turnInto')"
       >
         <span class="max-w-24 truncate">{{ currentLabel }}</span>
-        <ChevronDown class="size-3 text-fg-tertiary" :stroke-width="1.65" />
+        <ChevronDown class="size-3 text-fg-tertiary" :stroke-width="1.6" />
       </button>
     </template>
 
     <UiDropdownMenuItem v-for="option in OPTIONS" :key="option.id" @select="option.apply(editor)">
-      <component :is="option.icon" class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
+      <component :is="option.icon" class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
       <span class="min-w-0 flex-1 truncate">{{ t(option.labelKey) }}</span>
       <Check v-if="option.active(editor)" class="ml-auto size-3 text-fg-accent" />
     </UiDropdownMenuItem>

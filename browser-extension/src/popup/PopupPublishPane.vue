@@ -4,10 +4,10 @@ import {
   Bookmark,
   Eye,
   Heart,
-  Loader2,
-  MessageSquare,
-  Radio,
+  LoaderCircle,
+  MessageCircle,
   RefreshCw,
+  Share,
   Share2,
 } from "@lucide/vue";
 import { computed, ref } from "vue";
@@ -62,7 +62,7 @@ function metricChips(metrics: PublishRecordMetrics) {
   return [
     { label: "Views", icon: Eye, value: metrics.views ?? 0, delta: metrics.viewsDelta ?? 0, always: true },
     { label: "Likes", icon: Heart, value: metrics.likes ?? 0, delta: 0, always: true },
-    { label: "Comments", icon: MessageSquare, value: metrics.comments ?? 0, delta: 0, always: true },
+    { label: "Comments", icon: MessageCircle, value: metrics.comments ?? 0, delta: 0, always: true },
     { label: "Favorites", icon: Bookmark, value: metrics.favorites ?? 0, delta: 0, always: false },
     { label: "Shares", icon: Share2, value: metrics.shares ?? 0, delta: 0, always: false },
   ].filter((chip) => chip.always || chip.value > 0);
@@ -131,7 +131,7 @@ function openExternal(url: string): void {
       v-if="loading && !feed"
       class="flex items-center justify-center gap-2 py-8 text-[12px] text-zinc-400"
     >
-      <Loader2 class="h-3.5 w-3.5 animate-spin" />
+      <LoaderCircle class="h-3.5 w-3.5 animate-spin" />
       <span>Syncing from Knovum…</span>
     </div>
 
@@ -287,7 +287,7 @@ function openExternal(url: string): void {
       </section>
 
       <div v-else-if="watched.length === 0" class="flex flex-col items-center gap-1.5 py-6 text-center">
-        <Radio class="h-4 w-4 text-zinc-300 dark:text-zinc-600" />
+        <Share class="h-4 w-4 text-zinc-300 dark:text-zinc-600" />
         <p class="m-0 text-[12.5px] font-medium text-zinc-500 dark:text-zinc-400">No publish records yet</p>
       </div>
     </template>

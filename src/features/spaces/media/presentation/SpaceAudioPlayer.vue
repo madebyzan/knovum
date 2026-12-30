@@ -10,6 +10,7 @@ import type { SpaceMediaPlaybackState } from "../../../../foundation/media/playb
 import { useMediaPlayback } from "../../../../foundation/media/use-media-playback";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import SpaceMediaTimeline from "../../../../shared/ui/UiMediaTimeline.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { mediaProviderDisplayName } from "../../model/media/provider-display-name";
 import type { SpaceMediaPayload } from "../../model/nodes/capabilities";
 
@@ -89,6 +90,7 @@ defineExpose({ seekTo: playback.seekTo, togglePlayback: playback.togglePlayback,
       class="nodrag pointer-events-auto row-span-2 size-9 self-center rounded-full border border-stroke-strong bg-surface-raised text-fg-primary shadow-control hover:bg-surface-control-hover"
       :label="playback.playing.value ? t('common.pause') : t('spaces.media.player.play')"
       size="sm"
+      tooltip
       @click.stop="requestPlayback"
     >
       <Pause v-if="playback.playing.value" class="size-3.5" fill="currentColor" />
@@ -108,19 +110,21 @@ defineExpose({ seekTo: playback.seekTo, togglePlayback: playback.togglePlayback,
         >{{ durationLabel }}
       </span>
       <template v-if="playback.loaded.value">
-        <button
-          type="button"
-          class="nodrag pointer-events-auto shrink-0 rounded px-1 py-0.5 font-mono text-caption-sm font-medium text-fg-secondary tabular-nums transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
-          :aria-label="t('spaces.media.player.speed')"
-          :title="t('spaces.media.player.speed')"
-          @click.stop="playback.cycleRate"
-        >
-          {{ playback.rate.value }}×
-        </button>
+        <UiTooltip :text="t('spaces.media.player.speed')" side="top">
+          <button
+            type="button"
+            class="nodrag pointer-events-auto shrink-0 rounded px-1 py-0.5 font-mono text-caption-sm font-medium text-fg-secondary tabular-nums transition-colors hover:bg-surface-control-hover hover:text-fg-primary"
+            :aria-label="t('spaces.media.player.speed')"
+            @click.stop="playback.cycleRate"
+          >
+            {{ playback.rate.value }}×
+          </button>
+        </UiTooltip>
         <UiIconButton
           class="nodrag pointer-events-auto size-6 shrink-0"
           :label="playback.muted.value ? t('spaces.media.player.unmute') : t('spaces.media.player.mute')"
           size="sm"
+          tooltip
           @click.stop="playback.toggleMute"
         >
           <VolumeX v-if="playback.muted.value" class="size-3" />

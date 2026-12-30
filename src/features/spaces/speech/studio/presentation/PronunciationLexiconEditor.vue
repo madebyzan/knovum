@@ -60,6 +60,7 @@ function updateRule(ruleId: string, patch: Partial<Pick<PronunciationRule, "word
       />
       <UiIconButton
         size="sm"
+        tooltip
         :disabled="disabled"
         :label="t('spaces.speech.audiobook.lexicon.remove')"
         @click="removeRule(entry.id)"

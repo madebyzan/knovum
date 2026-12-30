@@ -91,11 +91,11 @@ watch(
             </p>
             <div class="flex items-center gap-2">
               <UiButton size="sm" variant="secondary" @click="emit('reload')">
-                <RotateCw class="size-3.5" :stroke-width="1.65" />
+                <RotateCw class="size-3.5" :stroke-width="1.6" />
                 <span>{{ t("spaces.publishing.browser.reload") }}</span>
               </UiButton>
               <UiButton size="sm" variant="ghost" @click="emit('openExternal')">
-                <ExternalLink class="size-3.5" :stroke-width="1.65" />
+                <ExternalLink class="size-3.5" :stroke-width="1.6" />
                 <span>{{ t("spaces.publishing.browser.openExternal") }}</span>
               </UiButton>
             </div>

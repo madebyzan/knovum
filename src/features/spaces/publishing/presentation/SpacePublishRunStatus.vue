@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, Check, ExternalLink, X } from "@lucide/vue";
+import { Check, CircleAlert, ExternalLink, X } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -97,7 +97,7 @@ async function openPublishedUrl() {
       @click="void openPublishedUrl()"
     >
       <span>{{ t("spaces.publishing.history.openPost") }}</span>
-      <ExternalLink class="size-3 shrink-0" :stroke-width="1.8" />
+      <ExternalLink class="size-3 shrink-0" :stroke-width="1.75" />
     </button>
 
     <div v-if="visibleDiagnostics.length > 0" class="ml-auto flex flex-wrap items-center gap-1">
@@ -109,7 +109,7 @@ async function openPublishedUrl() {
         :class="diag.status === 'verified' ? 'text-fg-secondary' : 'text-fg-danger'"
       >
         <Check v-if="diag.status === 'verified'" class="size-3 shrink-0 text-fg-success" :stroke-width="2" />
-        <AlertCircle v-else class="size-3 shrink-0 text-fg-danger" :stroke-width="1.8" />
+        <CircleAlert v-else class="size-3 shrink-0 text-fg-danger" :stroke-width="1.75" />
         <span>{{ fieldLabel(diag) }}</span>
       </span>
     </div>
@@ -121,7 +121,7 @@ async function openPublishedUrl() {
       :aria-label="t('common.close')"
       @click="emit('dismiss')"
     >
-      <X class="size-3.5" :stroke-width="1.7" />
+      <X class="size-3.5" :stroke-width="1.6" />
     </button>
   </div>
 </template>

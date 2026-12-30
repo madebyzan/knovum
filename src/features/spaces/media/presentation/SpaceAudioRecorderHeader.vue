@@ -59,7 +59,7 @@ function onDeviceChange(option: string) {
       :disabled="isSaving"
       @click="emit('close')"
     >
-      <X class="size-3" :stroke-width="1.7" />
+      <X class="size-3" :stroke-width="1.6" />
     </UiIconButton>
   </header>
 </template>

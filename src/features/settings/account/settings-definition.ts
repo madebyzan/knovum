@@ -1,4 +1,4 @@
-import CloudAccountIcon from "../../../shared/ui/icons/CloudAccountIcon.vue";
+import { CircleUserRound } from "@lucide/vue";
 
 export const ACCOUNT_SETTINGS_DEFINITION = {
   id: "account",
@@ -6,7 +6,7 @@ export const ACCOUNT_SETTINGS_DEFINITION = {
   titleKey: "settings.account.title",
   descriptionKey: "settings.account.description",
   searchKeys: ["settings.account.description"],
-  icon: CloudAccountIcon,
+  icon: CircleUserRound,
   locations: [
     {
       id: "settings-account-overview",

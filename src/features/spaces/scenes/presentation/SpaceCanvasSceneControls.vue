@@ -102,19 +102,14 @@ async function duplicateScene(scene: SpaceScene) {
         :disabled="!canStep"
         @click="stepScene(-1)"
       >
-        <ChevronLeft class="size-3" :stroke-width="1.55" />
+        <ChevronLeft class="size-3" :stroke-width="1.6" />
       </UiIconButton>
     </ToolbarButton>
     <UiPopover v-model:open="open" side="top" align="center" :side-offset="6" class="p-0">
       <template #trigger>
         <ToolbarButton as-child>
-          <UiIconButton
-            :label="t('spaces.scenes.title')"
-            :title="t('spaces.scenes.title')"
-            size="sm"
-            class="size-5 rounded-sm"
-          >
-            <List class="size-3" :stroke-width="1.55" />
+          <UiIconButton :label="t('spaces.scenes.title')" size="sm" tooltip class="size-5 rounded-sm">
+            <List class="size-3" :stroke-width="1.6" />
           </UiIconButton>
         </ToolbarButton>
       </template>
@@ -141,7 +136,7 @@ async function duplicateScene(scene: SpaceScene) {
         :disabled="!canStep"
         @click="stepScene(1)"
       >
-        <ChevronRight class="size-3" :stroke-width="1.55" />
+        <ChevronRight class="size-3" :stroke-width="1.6" />
       </UiIconButton>
     </ToolbarButton>
   </ToolbarRoot>

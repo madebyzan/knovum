@@ -108,7 +108,7 @@ watch(
       <template v-else>
         <ReasoningTraceIcon
           class="size-3.5 shrink-0 text-fg-tertiary/80 transition-colors group-hover/think:text-fg-secondary"
-          :stroke-width="1.65"
+          :stroke-width="1.6"
         />
         <span
           class="shrink-0 text-fg-tertiary tabular-nums transition-colors group-hover/think:text-fg-secondary"

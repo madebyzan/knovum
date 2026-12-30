@@ -37,6 +37,7 @@ function handlePointerLeave() {
       aria-controls="spaces-sidebar"
       :aria-expanded="sidebarPinned"
       shortcut="$mod+B"
+      tooltip-side="bottom"
       size="sm"
       @click="emit('toggle-sidebar')"
     >

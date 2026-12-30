@@ -110,6 +110,7 @@ defineExpose({ seekTo, pause });
       <UiIconButton
         :label="playback.playing.value ? t('common.pause') : t('spaces.media.player.play')"
         size="sm"
+        tooltip
         tone="primary"
         @click="toggle"
       >

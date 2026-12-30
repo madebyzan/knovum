@@ -5,6 +5,7 @@ import { computed, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { useClipboardCopy } from "../../../../foundation/desktop/use-clipboard-copy";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import SpaceTiptapCodeLanguagePicker from "./SpaceTiptapCodeLanguagePicker.vue";
 import SpaceTiptapMermaidPreview from "./SpaceTiptapMermaidPreview.vue";
 
@@ -81,38 +82,45 @@ async function copyCode() {
         class="flex items-center gap-0.5 opacity-0 transition-opacity duration-100 ease-standard group-focus-within:opacity-100 group-hover:opacity-100"
         :class="(copied || isMermaid) && 'opacity-100'"
       >
-        <button
+        <UiTooltip
           v-if="isMermaid && mermaidMode !== 'code' && node.textContent.trim()"
-          type="button"
-          data-testid="mermaid-fullscreen"
-          :aria-label="t('spaces.richtext.image.preview')"
-          :title="t('spaces.richtext.image.preview')"
-          class="grid size-6 place-items-center rounded-md text-fg-tertiary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus"
-          @click="mermaidPreviewRef?.openFullscreen()"
+          :text="t('spaces.richtext.image.preview')"
+          side="top"
         >
-          <Maximize2 class="size-3.5" :stroke-width="1.6" />
-        </button>
-        <button
+          <button
+            type="button"
+            data-testid="mermaid-fullscreen"
+            :aria-label="t('spaces.richtext.image.preview')"
+            class="grid size-6 place-items-center rounded-md text-fg-tertiary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus"
+            @click="mermaidPreviewRef?.openFullscreen()"
+          >
+            <Maximize2 class="size-3.5" :stroke-width="1.6" />
+          </button>
+        </UiTooltip>
+        <UiTooltip
           v-if="!isMermaid || mermaidMode !== 'preview'"
-          type="button"
-          data-testid="code-block-wrap"
-          :aria-label="t('spaces.richtext.codeBlock.toggleWrap')"
-          :title="t('spaces.richtext.codeBlock.toggleWrap')"
-          :aria-pressed="wrapped"
-          class="grid size-6 place-items-center rounded-md text-fg-tertiary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus aria-pressed:bg-surface-control aria-pressed:text-fg-primary"
-          @click="wrapped = !wrapped"
+          :text="t('spaces.richtext.codeBlock.toggleWrap')"
+          side="top"
         >
-          <WrapText class="size-3.5" :stroke-width="1.6" />
-        </button>
+          <button
+            type="button"
+            data-testid="code-block-wrap"
+            :aria-label="t('spaces.richtext.codeBlock.toggleWrap')"
+            :aria-pressed="wrapped"
+            class="grid size-6 place-items-center rounded-md text-fg-tertiary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus aria-pressed:bg-surface-control aria-pressed:text-fg-primary"
+            @click="wrapped = !wrapped"
+          >
+            <WrapText class="size-3.5" :stroke-width="1.6" />
+          </button>
+        </UiTooltip>
         <button
           type="button"
           data-testid="code-block-copy"
           :aria-label="t('common.copy')"
-          :title="copied ? t('common.copied') : t('common.copy')"
           class="inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-caption-sm text-fg-tertiary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus"
           @click="copyCode"
         >
-          <Check v-if="copied" class="size-3 text-fg-success" :stroke-width="1.8" />
+          <Check v-if="copied" class="size-3 text-fg-success" :stroke-width="1.75" />
           <Copy v-else class="size-3" :stroke-width="1.6" />
           <span>{{ copied ? t("common.copied") : t("common.copy") }}</span>
         </button>

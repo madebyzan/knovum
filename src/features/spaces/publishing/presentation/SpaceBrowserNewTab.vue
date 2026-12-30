@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { CornerDownLeft, Globe, Search, X } from "@lucide/vue";
+import { CornerDownLeft, Globe, MessageCircle, Search, X } from "@lucide/vue";
 import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
-import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import { browserTabLabelFromUrl, looksLikeBrowserUrl } from "../browser-url";
 import { SOCIAL_PLATFORM_CATALOG } from "../destinations/catalog";
 import { isSelfNamedPlatformMark, PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
@@ -148,7 +147,7 @@ defineExpose({ focusOmnibar });
           role="search"
           class="flex h-10 items-center gap-2.5 rounded-full border border-stroke-default bg-surface-raised pr-2 pl-3.5 shadow-xs transition-colors duration-150 focus-within:border-stroke-focus hover:border-stroke-strong"
         >
-          <Search class="size-4 shrink-0 text-fg-tertiary" :stroke-width="1.65" />
+          <Search class="size-4 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
           <input
             ref="inputRef"
             v-model="query"
@@ -212,9 +211,9 @@ defineExpose({ focusOmnibar });
             <Globe
               v-else-if="item.kind === 'navigate'"
               class="size-3.5 shrink-0 text-fg-tertiary"
-              :stroke-width="1.65"
+              :stroke-width="1.6"
             />
-            <Search v-else class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.65" />
+            <Search v-else class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
             <span
               class="min-w-0 flex-1 truncate font-medium"
               :class="item.kind === 'platform' && isSelfNamedPlatformMark(item.platformId) && 'sr-only'"
@@ -257,7 +256,7 @@ defineExpose({ focusOmnibar });
             <span
               class="grid size-7 place-items-center rounded-lg bg-surface-raised ring-1 ring-stroke-divider"
             >
-              <UiKnovumAiIcon class="size-3.5 text-fg-secondary" />
+              <MessageCircle class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
             </span>
             <span class="w-full truncate text-caption font-medium text-fg-primary">
               {{ t("spaces.conversation.conversations.create") }}

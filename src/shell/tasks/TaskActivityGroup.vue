@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight, CircleStop, RotateCcw, Settings2, X } from "@lucide/vue";
+import { ChevronRight, CircleStop, RotateCcw, SlidersHorizontal, X } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -86,7 +86,7 @@ const statusMessage = computed(() => taskStatusMessage(props.group, badge.value)
         size="sm"
         @click="emit('resolve', group.resolvableTaskId)"
       >
-        <Settings2 class="size-3" />
+        <SlidersHorizontal class="size-3" />
       </UiIconButton>
       <UiIconButton
         v-if="group.cancellableTaskIds.length"

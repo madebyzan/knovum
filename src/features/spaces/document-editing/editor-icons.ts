@@ -6,7 +6,7 @@ function createEditorSvgIcon(name: string, elements: SvgSpec) {
   return defineComponent({
     name,
     props: {
-      strokeWidth: { type: [Number, String], default: 1.65 },
+      strokeWidth: { type: [Number, String], default: 1.6 },
     },
     setup(props, { attrs }) {
       return (): VNode =>
@@ -65,16 +65,6 @@ export const DividerBlockIcon = createEditorSvgIcon("DividerBlockIcon", [
   ["path", { d: "M6 17.5H18", opacity: 0.45 }],
 ]);
 
-/** Featherlight 2×3 solid-dot block drag grip. */
-export const DragGripIcon = createEditorSvgIcon("DragGripIcon", [
-  ["circle", { cx: 9.25, cy: 6.5, r: 1.35, fill: "currentColor", stroke: "none" }],
-  ["circle", { cx: 14.75, cy: 6.5, r: 1.35, fill: "currentColor", stroke: "none" }],
-  ["circle", { cx: 9.25, cy: 12, r: 1.35, fill: "currentColor", stroke: "none" }],
-  ["circle", { cx: 14.75, cy: 12, r: 1.35, fill: "currentColor", stroke: "none" }],
-  ["circle", { cx: 9.25, cy: 17.5, r: 1.35, fill: "currentColor", stroke: "none" }],
-  ["circle", { cx: 14.75, cy: 17.5, r: 1.35, fill: "currentColor", stroke: "none" }],
-]);
-
 /** Horizontal page-width expansion glyph (`|<->|`) for full-width document layout. */
 export const PageWidthIcon = createEditorSvgIcon("PageWidthIcon", [
   ["path", { d: "M3.5 5V19" }],
@@ -92,18 +82,6 @@ export const FormatToolbarIcon = createEditorSvgIcon("FormatToolbarIcon", [
   ["path", { d: "M13.5 9.5V14.5", opacity: 0.4 }],
   ["path", { d: "M16 10.25H18.5" }],
   ["path", { d: "M16 13.75H18" }],
-]);
-
-/** Editorial polish glyph: precision pen nib refining a prose line (zero sparkle cliché). */
-export const PolishTextIcon = createEditorSvgIcon("PolishTextIcon", [
-  ["path", { d: "M4 19.5H13.5" }],
-  [
-    "path",
-    {
-      d: "M13.25 15.75L19.5 9.5C20.2 8.8 20.2 7.65 19.5 6.95L17.05 4.5C16.35 3.8 15.2 3.8 14.5 4.5L8.25 10.75L7 16L13.25 15.75Z",
-    },
-  ],
-  ["path", { d: "M12.75 6.25L17.75 11.25" }],
 ]);
 
 /** Prose continuation glyph: flowing lines extending into a forward continuation cursor. */

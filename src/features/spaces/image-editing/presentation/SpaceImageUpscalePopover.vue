@@ -56,18 +56,20 @@ const UPSCALE_SIZES = [2048, 4096, 8192] as const;
   >
     <template #trigger>
       <ToolbarButton as-child>
-        <button
-          type="button"
-          :class="CANVAS_ACTION_BUTTON_CLASSES"
-          :disabled="busy"
-          :aria-label="t('spaces.media.imageEditor.upscale.action')"
-          :title="compact ? t('spaces.media.imageEditor.upscale.action') : undefined"
-        >
-          <Maximize2 class="size-4.5" :stroke-width="1.6" />
-          <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]">{{
-            t("spaces.media.imageEditor.upscale.action")
-          }}</span>
-        </button>
+        <UiTooltip :text="t('spaces.media.imageEditor.upscale.action')" side="top" :disabled="!compact">
+          <button
+            type="button"
+            :class="CANVAS_ACTION_BUTTON_CLASSES"
+            :disabled="busy"
+            :aria-label="t('spaces.media.imageEditor.upscale.action')"
+          >
+            <Maximize2 class="size-4.5" :stroke-width="1.6" />
+            <span
+              :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]"
+              >{{ t("spaces.media.imageEditor.upscale.action") }}</span
+            >
+          </button>
+        </UiTooltip>
       </ToolbarButton>
     </template>
     <div class="border-b border-stroke-divider p-1 pb-2">

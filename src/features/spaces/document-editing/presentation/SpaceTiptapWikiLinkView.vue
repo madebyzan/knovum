@@ -100,7 +100,7 @@ function handleContextMenu(event: MouseEvent) {
         :is="nodeIcon(resolvedNode.data.kind)"
         v-if="resolvedNode"
         class="mr-0.5 inline-block size-[0.86em] align-[-0.12em] text-fg-tertiary"
-        :stroke-width="1.65"
+        :stroke-width="1.6"
         aria-hidden="true"
       />{{ displayLabel }}
     </span>

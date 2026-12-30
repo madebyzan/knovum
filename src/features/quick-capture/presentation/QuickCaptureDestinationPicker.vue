@@ -146,7 +146,7 @@ onMounted(() => {
       class="flex h-11 shrink-0 items-center gap-2.5 border-b border-stroke-divider px-4"
       @mousedown.self="emit('dragStart')"
     >
-      <Search :stroke-width="1.65" class="size-3.5 shrink-0 text-fg-tertiary" />
+      <Search :stroke-width="1.6" class="size-3.5 shrink-0 text-fg-tertiary" />
       <input
         ref="searchInputRef"
         v-model="query"
@@ -185,15 +185,15 @@ onMounted(() => {
         <span class="flex min-w-0 items-center gap-2">
           <Inbox
             v-if="row.destination.isInbox && !row.destination.sectionId"
-            :stroke-width="1.65"
+            :stroke-width="1.6"
             class="size-3.5 shrink-0 text-fg-tertiary"
           />
           <Layers
             v-else-if="row.destination.sectionId"
-            :stroke-width="1.65"
+            :stroke-width="1.6"
             class="size-3.5 shrink-0 text-fg-tertiary"
           />
-          <Folder v-else :stroke-width="1.65" class="size-3.5 shrink-0 text-fg-tertiary" />
+          <Folder v-else :stroke-width="1.6" class="size-3.5 shrink-0 text-fg-tertiary" />
           <span class="truncate font-medium">
             {{ row.destination.sectionTitle ?? row.destination.spaceTitle }}
           </span>
@@ -201,7 +201,7 @@ onMounted(() => {
             {{ row.subtitle }}
           </span>
         </span>
-        <Check v-if="isRowSelected(row)" :stroke-width="1.8" class="size-3.5 shrink-0 text-fg-accent" />
+        <Check v-if="isRowSelected(row)" :stroke-width="1.75" class="size-3.5 shrink-0 text-fg-accent" />
       </button>
     </div>
 

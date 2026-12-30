@@ -3,10 +3,10 @@ import {
   ArrowLeft,
   ArrowRight,
   CornerDownLeft,
+  Ellipsis,
   Globe,
-  Lock,
+  LockKeyhole,
   MonitorSmartphone,
-  MoreHorizontal,
   RotateCw,
   Search,
   X,
@@ -14,8 +14,8 @@ import {
 import { computed, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { isMac } from "../../../../foundation/desktop/host-platform";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { formatCompactBrowserUrl, normalizeBrowserInput } from "../browser-url";
 import { openBrowserToolbarMenu } from "./browser-toolbar-menu";
 import SpaceBrowserProgressBar from "./SpaceBrowserProgressBar.vue";
@@ -56,7 +56,6 @@ watch(
 const isSecure = computed(() => props.url.startsWith("https://"));
 const zoomPercent = computed(() => Math.round(props.zoom * 100));
 const hasCustomZoom = computed(() => zoomPercent.value !== 100);
-const shortcutMod = isMac() ? "⌘" : "Ctrl+";
 
 function focusAddressBar() {
   addressInput.value?.focus();
@@ -130,8 +129,8 @@ defineExpose({ focusAddressBar });
       <UiIconButton
         size="sm"
         :label="t('common.back')"
-        :title="`${t('common.back')}  (${shortcutMod}[)`"
-        :tooltip="false"
+        tooltip
+        tooltip-side="top"
         @click="emit('navigate', 'back')"
       >
         <ArrowLeft class="size-3.5" :stroke-width="1.6" />
@@ -139,8 +138,8 @@ defineExpose({ focusAddressBar });
       <UiIconButton
         size="sm"
         :label="t('spaces.publishing.browser.forward')"
-        :title="`${t('spaces.publishing.browser.forward')}  (${shortcutMod}])`"
-        :tooltip="false"
+        tooltip
+        tooltip-side="top"
         @click="emit('navigate', 'forward')"
       >
         <ArrowRight class="size-3.5" :stroke-width="1.6" />
@@ -148,8 +147,8 @@ defineExpose({ focusAddressBar });
       <UiIconButton
         size="sm"
         :label="t('spaces.publishing.browser.reload')"
-        :title="`${t('spaces.publishing.browser.reload')}  (${shortcutMod}R)`"
-        :tooltip="false"
+        tooltip
+        tooltip-side="top"
         @click="emit('navigate', 'reload')"
       >
         <RotateCw class="size-3.5" :stroke-width="1.6" />
@@ -161,7 +160,7 @@ defineExpose({ focusAddressBar });
       class="mx-1 flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-full border border-transparent bg-surface-control/60 px-2.5 transition-colors duration-120 focus-within:border-stroke-focus focus-within:bg-surface-raised hover:bg-surface-control"
     >
       <Search v-if="addressFocused" class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
-      <Lock v-else-if="isSecure" class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
+      <LockKeyhole v-else-if="isSecure" class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
       <Globe v-else class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
 
       <input
@@ -188,7 +187,7 @@ defineExpose({ focusAddressBar });
           @mousedown.prevent
           @click="draftUrl = ''"
         >
-          <X class="size-3" :stroke-width="1.8" />
+          <X class="size-3" :stroke-width="1.75" />
         </button>
         <button
           type="button"
@@ -198,39 +197,37 @@ defineExpose({ focusAddressBar });
           @mousedown.prevent
           @click="submitAddress"
         >
-          <CornerDownLeft class="size-3" :stroke-width="1.8" />
+          <CornerDownLeft class="size-3" :stroke-width="1.75" />
         </button>
       </template>
-      <button
+      <UiTooltip
         v-else-if="hasCustomZoom && !addressFocused"
-        type="button"
-        class="shrink-0 rounded-full bg-surface-raised px-1.5 py-px text-caption-sm font-medium text-fg-secondary tabular-nums ring-1 ring-stroke-divider transition-colors hover:text-fg-primary"
-        :title="t('spaces.publishing.browser.zoomReset')"
-        @click="emit('zoomChange', 1)"
+        :text="t('spaces.publishing.browser.zoomReset')"
+        side="top"
       >
-        {{ zoomPercent }}%
-      </button>
+        <button
+          type="button"
+          class="shrink-0 rounded-full bg-surface-raised px-1.5 py-px text-caption-sm font-medium text-fg-secondary tabular-nums ring-1 ring-stroke-divider transition-colors hover:text-fg-primary"
+          @click="emit('zoomChange', 1)"
+        >
+          {{ zoomPercent }}%
+        </button>
+      </UiTooltip>
     </div>
 
     <div class="flex shrink-0 items-center gap-0.5">
       <UiIconButton
         size="sm"
         :label="t('spaces.publishing.browser.deviceToolbar')"
-        :title="t('spaces.publishing.browser.deviceToolbar')"
-        :tooltip="false"
+        tooltip
+        tooltip-side="top"
         :class="deviceBarOpen && 'bg-surface-selected text-fg-accent hover:bg-surface-selected'"
         @click="emit('toggleDeviceBar')"
       >
         <MonitorSmartphone class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
-      <UiIconButton
-        size="sm"
-        :label="t('common.more')"
-        :title="t('common.more')"
-        :tooltip="false"
-        @click="openMoreMenu"
-      >
-        <MoreHorizontal class="size-3.5" :stroke-width="1.65" />
+      <UiIconButton size="sm" :label="t('common.more')" tooltip tooltip-side="top" @click="openMoreMenu">
+        <Ellipsis class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
     </div>
 

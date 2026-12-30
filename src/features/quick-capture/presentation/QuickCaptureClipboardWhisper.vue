@@ -66,15 +66,15 @@ const summary = computed(() => {
         />
         <Link2
           v-else-if="summary.kind === 'url'"
-          :stroke-width="1.65"
+          :stroke-width="1.6"
           class="size-3.5 shrink-0 text-fg-accent"
         />
         <FileText
           v-else-if="summary.kind === 'file'"
-          :stroke-width="1.65"
+          :stroke-width="1.6"
           class="size-3.5 shrink-0 text-fg-tertiary"
         />
-        <Clipboard v-else :stroke-width="1.65" class="size-3.5 shrink-0 text-fg-tertiary" />
+        <Clipboard v-else :stroke-width="1.6" class="size-3.5 shrink-0 text-fg-tertiary" />
 
         <span class="shrink-0 text-caption-sm text-fg-tertiary">
           {{ t("quickCapture.clipboard.prefix") }}

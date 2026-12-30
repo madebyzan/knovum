@@ -31,7 +31,12 @@ function action(run: () => void) {
 <template>
   <UiPopover v-model:open="open" align="start" :side-offset="6" class="w-72 p-3">
     <template #trigger>
-      <UiIconButton :label="t('spaces.richtext.table.title')" size="sm" :active="editor.isActive('table')">
+      <UiIconButton
+        :label="t('spaces.richtext.table.title')"
+        size="sm"
+        tooltip
+        :active="editor.isActive('table')"
+      >
         <Table2 class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
     </template>

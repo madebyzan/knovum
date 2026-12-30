@@ -30,8 +30,8 @@ const starred = ref(false);
       <div
         class="pointer-events-none absolute inset-x-0 top-0 flex h-11 items-center justify-between bg-gradient-to-b from-black/65 to-transparent px-3.5"
       >
-        <ChevronLeft class="size-5 text-white drop-shadow" :stroke-width="1.8" />
-        <Share2 class="size-4.5 text-white drop-shadow" :stroke-width="1.7" />
+        <ChevronLeft class="size-5 text-white drop-shadow" :stroke-width="1.75" />
+        <Share2 class="size-4.5 text-white drop-shadow" :stroke-width="1.6" />
       </div>
 
       <div
@@ -86,7 +86,7 @@ const starred = ref(false);
         >
           <Heart
             class="size-4"
-            :stroke-width="1.7"
+            :stroke-width="1.6"
             :style="liked ? { fill: PREVIEW_BRAND_COLORS.xiaohongshu.primary } : undefined"
           />
           <span>{{ t("spaces.publishing.preview.like") }}</span>
@@ -99,13 +99,13 @@ const starred = ref(false);
         >
           <Star
             class="size-4"
-            :stroke-width="1.7"
+            :stroke-width="1.6"
             :style="starred ? { fill: PREVIEW_BRAND_COLORS.xiaohongshu.star } : undefined"
           />
           <span>{{ t("spaces.publishing.preview.collect") }}</span>
         </button>
         <span class="flex items-center gap-1 text-white/80">
-          <MessageCircle class="size-4" :stroke-width="1.7" />
+          <MessageCircle class="size-4" :stroke-width="1.6" />
           <span>{{ t("spaces.publishing.preview.comment") }}</span>
         </span>
       </div>

@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { Check, ChevronDown, Columns2, KeyRound, Loader2, MoreHorizontal } from "@lucide/vue";
+import { Check, ChevronDown, Columns2, Download, Ellipsis, KeyRound, LoaderCircle } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { PublishCompanionSnapshot } from "../../../../shared/contracts/generated/spaces/PublishCompanionSnapshot";
 import type { PublishDeliveryChannel } from "../../../../shared/contracts/generated/spaces/PublishDeliveryChannel";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
-import UiExportIcon from "../../../../shared/ui/UiExportIcon.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import UiKbd from "../../../../shared/ui/UiKbd.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { getPlatformSpec } from "../destinations/catalog";
 import { platformLabelKey } from "../publish-labels";
 import SpacePublishDestinations from "./SpacePublishDestinations.vue";
@@ -126,7 +127,7 @@ function pickChannel(next: PublishDeliveryChannel) {
           :disabled="dispatchDisabled"
           @click="emit('dispatch')"
         >
-          <Loader2 v-if="dispatching" class="size-3.5 shrink-0 animate-spin" :stroke-width="2" />
+          <LoaderCircle v-if="dispatching" class="size-3.5 shrink-0 animate-spin" :stroke-width="2" />
           <span>{{ primaryActionLabel }}</span>
         </button>
         <span
@@ -136,19 +137,20 @@ function pickChannel(next: PublishDeliveryChannel) {
         />
         <UiPopover v-model:open="channelOpen" align="end" class="w-48 p-1">
           <template #trigger>
-            <button
-              type="button"
-              class="grid w-6.5 place-items-center transition-colors duration-100 outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus focus-visible:ring-inset"
-              :class="
-                dispatchDisabled
-                  ? 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
-                  : 'hover:bg-surface-inverse-hover'
-              "
-              :aria-label="t('spaces.publishing.delivery.channel')"
-              :title="t('spaces.publishing.delivery.channel')"
-            >
-              <ChevronDown class="size-3.5" :stroke-width="1.8" />
-            </button>
+            <UiTooltip :text="t('spaces.publishing.delivery.channel')" side="bottom">
+              <button
+                type="button"
+                class="grid w-6.5 place-items-center transition-colors duration-100 outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus focus-visible:ring-inset"
+                :class="
+                  dispatchDisabled
+                    ? 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
+                    : 'hover:bg-surface-inverse-hover'
+                "
+                :aria-label="t('spaces.publishing.delivery.channel')"
+              >
+                <ChevronDown class="size-3.5" :stroke-width="1.75" />
+              </button>
+            </UiTooltip>
           </template>
 
           <p class="px-2 py-1 text-caption-sm font-medium text-fg-tertiary">
@@ -193,7 +195,7 @@ function pickChannel(next: PublishDeliveryChannel) {
       <UiPopover v-model:open="moreOpen" align="end" class="w-44 p-1">
         <template #trigger>
           <UiIconButton size="sm" :label="t('common.more')" tooltip>
-            <MoreHorizontal class="size-3.5" :stroke-width="1.7" />
+            <Ellipsis class="size-3.5" :stroke-width="1.6" />
           </UiIconButton>
         </template>
 
@@ -211,7 +213,10 @@ function pickChannel(next: PublishDeliveryChannel) {
               <Columns2 class="size-3.5" :stroke-width="1.6" />
               <span>{{ t("spaces.publishing.tabs.preview") }}</span>
             </span>
-            <Check v-if="showPreview" class="size-3.5 text-fg-primary" :stroke-width="2" />
+            <span class="flex items-center gap-1.5">
+              <UiKbd shortcut="$mod+\\" />
+              <Check v-if="showPreview" class="size-3.5 text-fg-primary" :stroke-width="2" />
+            </span>
           </button>
 
           <button
@@ -222,7 +227,7 @@ function pickChannel(next: PublishDeliveryChannel) {
               emit('exportBundle');
             "
           >
-            <UiExportIcon class="size-3.5" />
+            <Download class="size-3.5" :stroke-width="1.6" />
             <span>{{ t("spaces.publishing.actions.exportBundle") }}</span>
           </button>
         </div>

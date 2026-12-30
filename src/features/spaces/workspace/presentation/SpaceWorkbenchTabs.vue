@@ -145,6 +145,7 @@ watchEffect(() => {
           class="shrink-0"
           :label="t('spaces.space.new')"
           shortcut="$mod+T"
+          tooltip-side="bottom"
           size="sm"
           @click="createSpace"
         >
@@ -153,7 +154,13 @@ watchEffect(() => {
       </div>
       <UiDropdownMenu v-if="tabViews.length > 1" :items="overflowTabItems" align="end">
         <template #trigger>
-          <UiIconButton class="shrink-0" :label="t('spaces.space.tabs.label')" size="sm">
+          <UiIconButton
+            class="shrink-0"
+            :label="t('spaces.space.tabs.label')"
+            tooltip
+            tooltip-side="bottom"
+            size="sm"
+          >
             <ChevronDown class="size-3.5" :stroke-width="1.6" />
           </UiIconButton>
         </template>

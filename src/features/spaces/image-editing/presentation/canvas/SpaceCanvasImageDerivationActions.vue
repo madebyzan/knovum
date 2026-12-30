@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Eraser, Layers3, MousePointer2, ScanLine, Sticker } from "@lucide/vue";
+import { Eraser, Layers, MousePointer2, ScanLine, Sticker } from "@lucide/vue";
 
 import type { ImageExecutionTarget } from "../../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
 import type { ImageActionAvailability } from "./image-action-availability";
@@ -65,7 +65,7 @@ const emit = defineEmits<{
     <SpaceCanvasImageActionTrigger
       :availability="availabilityByDerivation['split-image-layers']"
       :reason="reasonByDerivation['split-image-layers']"
-      :icon="Layers3"
+      :icon="Layers"
       :label-key="DERIVATION_LABEL_KEY['split-image-layers']"
       menu-item
       @begin="emit('runDirect', 'split-image-layers')"

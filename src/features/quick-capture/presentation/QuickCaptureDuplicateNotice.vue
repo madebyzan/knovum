@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, ArrowUpRight } from "@lucide/vue";
+import { ArrowUpRight, CircleAlert } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import type { DuplicateNodeMatch } from "../../../shared/contracts/generated/spaces/DuplicateNodeMatch";
@@ -27,7 +27,7 @@ const { t } = useI18n();
         class="flex h-8 min-w-0 items-center justify-between gap-2 border-t border-stroke-divider bg-surface-warning-subtle/60 px-4 text-caption text-fg-warning"
       >
         <span class="flex min-w-0 items-center gap-1.5">
-          <AlertCircle :stroke-width="1.65" class="size-3.5 shrink-0" />
+          <CircleAlert :stroke-width="1.6" class="size-3.5 shrink-0" />
           <span class="truncate">
             {{ t("quickCapture.intelligence.duplicateIn", { space: duplicate.spaceTitle }) }}
           </span>

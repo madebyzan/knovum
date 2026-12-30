@@ -105,7 +105,7 @@ function handleDismiss() {
           class="-mr-1 grid size-5 shrink-0 place-items-center rounded-md text-fg-tertiary opacity-0 transition-opacity duration-150 outline-none group-hover:opacity-100 hover:bg-surface-control hover:text-fg-primary focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-stroke-focus"
           @click="handleDismiss"
         >
-          <X class="size-3" :stroke-width="1.8" />
+          <X class="size-3" :stroke-width="1.75" />
         </button>
       </div>
 
@@ -142,7 +142,7 @@ function handleDismiss() {
           @click="handleOpenCta"
         >
           <span>{{ activeSpotlight.ctaLabel }}</span>
-          <ArrowUpRight class="size-3 shrink-0" :stroke-width="1.8" />
+          <ArrowUpRight class="size-3 shrink-0" :stroke-width="1.75" />
         </button>
       </div>
     </div>

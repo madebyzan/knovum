@@ -10,6 +10,7 @@ import { usePreferencesStore } from "../../../../foundation/preferences/preferen
 import type { CanvasBackgroundPattern } from "../../../../shared/contracts/generated/core/CanvasBackgroundPattern";
 import { canvasBackgroundPatterns } from "../../../../shared/contracts/generated/core/contract-values";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { useSpaceStore } from "../../session/space-store";
 
 const PATTERN_ICON_BY_VALUE: Readonly<Record<CanvasBackgroundPattern, Component>> = {
@@ -118,7 +119,7 @@ function pick(value: CanvasBackgroundPattern) {
       :aria-expanded="open"
       @click="toggle"
     >
-      <component :is="PATTERN_ICON_BY_VALUE[effectiveSpacePattern]" class="size-3" :stroke-width="1.55" />
+      <component :is="PATTERN_ICON_BY_VALUE[effectiveSpacePattern]" class="size-3" :stroke-width="1.6" />
     </UiIconButton>
   </div>
   <Teleport to="body">
@@ -128,30 +129,35 @@ function pick(value: CanvasBackgroundPattern) {
       class="fixed inset-0 z-40 cursor-default"
       @pointerdown="open = false"
     />
-    <button
+    <UiTooltip
       v-for="(value, index) in canvasBackgroundPatterns"
-      ref="orbitButtons"
       :key="value"
-      type="button"
-      data-pattern-orbit
-      :data-pattern-value="value"
-      :data-open="open"
-      :aria-label="t(CANVAS_PATTERN_LABEL_KEY[value])"
-      :title="t(CANVAS_PATTERN_LABEL_KEY[value])"
-      :aria-pressed="value === effectiveSpacePattern"
-      :inert="!open"
-      :style="orbitStyle(index)"
-      :class="
-        value === effectiveSpacePattern
-          ? 'border-stroke-accent/60 bg-surface-accent-subtle text-fg-accent'
-          : 'border-stroke-strong bg-surface-overlay text-fg-secondary hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed'
-      "
-      class="pattern-orbit fixed z-50 flex size-6 cursor-default items-center justify-center rounded-full border outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus"
-      @keydown="handleOrbitKeydown(index, $event)"
-      @click="pick(value)"
+      :text="t(CANVAS_PATTERN_LABEL_KEY[value])"
+      side="top"
+      :disabled="!open"
     >
-      <component :is="PATTERN_ICON_BY_VALUE[value]" class="size-3" :stroke-width="1.55" />
-    </button>
+      <button
+        ref="orbitButtons"
+        type="button"
+        data-pattern-orbit
+        :data-pattern-value="value"
+        :data-open="open"
+        :aria-label="t(CANVAS_PATTERN_LABEL_KEY[value])"
+        :aria-pressed="value === effectiveSpacePattern"
+        :inert="!open"
+        :style="orbitStyle(index)"
+        :class="
+          value === effectiveSpacePattern
+            ? 'border-stroke-accent/60 bg-surface-accent-subtle text-fg-accent'
+            : 'border-stroke-strong bg-surface-overlay text-fg-secondary hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed'
+        "
+        class="pattern-orbit fixed z-50 flex size-6 cursor-default items-center justify-center rounded-full border outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus"
+        @keydown="handleOrbitKeydown(index, $event)"
+        @click="pick(value)"
+      >
+        <component :is="PATTERN_ICON_BY_VALUE[value]" class="size-3" :stroke-width="1.6" />
+      </button>
+    </UiTooltip>
   </Teleport>
 </template>
 

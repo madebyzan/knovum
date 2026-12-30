@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
           :active="editor.isActive('bulletList')"
           @click="editor.chain().focus().toggleBulletList().run()"
         >
-          <List class="size-3.5" :stroke-width="1.7" />
+          <List class="size-3.5" :stroke-width="1.6" />
         </UiIconButton>
         <UiSeparator orientation="vertical" class="mx-0.5 h-4" />
         <UiDropdownMenu side="top" align="center" :side-offset="5" :modal="false" class="min-w-20">

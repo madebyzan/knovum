@@ -91,7 +91,7 @@ function clearSchedule() {
         "
         :title="t('spaces.publishing.schedule.title')"
       >
-        <CalendarClock class="size-3.5 shrink-0" :stroke-width="1.65" />
+        <CalendarClock class="size-3.5 shrink-0" :stroke-width="1.6" />
         <span class="tabular-nums">
           {{ scheduledAt ? formatShortDateTime(scheduledAt) : t("spaces.publishing.schedule.button") }}
         </span>

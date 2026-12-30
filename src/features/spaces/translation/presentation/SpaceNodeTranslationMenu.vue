@@ -35,7 +35,7 @@ const open = shallowRef(false);
     <DropdownMenuSubTrigger
       class="flex h-interaction cursor-default items-center gap-2 rounded-md px-2 text-label text-fg-primary outline-none data-[highlighted]:bg-surface-control-hover"
     >
-      <Languages class="size-3.5 shrink-0" :stroke-width="1.65" />
+      <Languages class="size-3.5 shrink-0" :stroke-width="1.6" />
       <span class="min-w-0 flex-1">{{ t("spaces.translation.action") }}</span>
       <ChevronRight class="size-3 text-fg-tertiary" />
     </DropdownMenuSubTrigger>

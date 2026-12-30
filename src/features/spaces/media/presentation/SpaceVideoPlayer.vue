@@ -62,7 +62,7 @@ defineExpose({ seekTo: playback.seekTo, togglePlayback: playback.togglePlayback,
         class="block size-full object-cover"
       />
       <span v-else class="grid size-full place-items-center bg-surface-control text-fg-tertiary">
-        <Film class="size-8" :stroke-width="1.35" />
+        <Film class="size-8" :stroke-width="1.5" />
       </span>
       <span
         v-if="coverDuration"
@@ -76,7 +76,7 @@ defineExpose({ seekTo: playback.seekTo, togglePlayback: playback.togglePlayback,
         :aria-label="t('spaces.media.player.load', { title: data.title })"
         @click.stop="requestPlayback"
       >
-        <Play class="ml-0.5 size-4" fill="currentColor" :stroke-width="1.4" />
+        <Play class="ml-0.5 size-4" fill="currentColor" :stroke-width="1.5" />
       </button>
     </div>
     <div

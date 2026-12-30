@@ -50,6 +50,7 @@ const cwd = computed({
           required
         /><UiIconButton
           :label="$t('extensions.endpoint.process.executable.choose')"
+          tooltip
           :disabled="disabled || choosing"
           @click="choosePath('executable')"
           ><FolderOpen class="size-4"
@@ -67,6 +68,7 @@ const cwd = computed({
           data-testid="mcp-working-directory"
         /><UiIconButton
           :label="$t('extensions.endpoint.process.directory.choose')"
+          tooltip
           :disabled="disabled || choosing"
           @click="choosePath('cwd')"
           ><FolderOpen class="size-4"

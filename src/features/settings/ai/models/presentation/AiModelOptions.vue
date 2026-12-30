@@ -44,7 +44,7 @@ const { t } = useI18n();
       <Check
         v-if="option.id === selectedId"
         class="size-3.5 shrink-0 text-fg-accent"
-        :stroke-width="2.2"
+        :stroke-width="2"
         aria-hidden="true"
       />
     </button>

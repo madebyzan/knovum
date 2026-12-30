@@ -72,7 +72,7 @@ const status = computed(() => {
         </button>
       </ToolbarButton>
       <ToolbarButton as-child>
-        <UiIconButton size="md" :label="t('common.close')" tooltip @click="emit('close')"
+        <UiIconButton size="md" :label="t('common.close')" @click="emit('close')"
           ><X class="size-4.5" :stroke-width="1.6"
         /></UiIconButton>
       </ToolbarButton>

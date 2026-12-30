@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Copy, KeyRound, User } from "@lucide/vue";
+import { Copy, KeyRound, UserRound } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -62,7 +62,7 @@ async function copyField(field: SpaceCredentialField) {
   <template v-else>
     <SpaceCanvasActionTrigger
       :label="t('spaces.credentials.copyUsername')"
-      :icon="User"
+      :icon="UserRound"
       :compact="compact"
       :menu-item="menuItem"
       :disabled="!configured || copying"

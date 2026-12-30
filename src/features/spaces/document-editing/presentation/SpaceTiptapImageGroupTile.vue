@@ -9,6 +9,7 @@ import {
   type ImageGroupLayout,
   type LightboxImage,
 } from "../../../../shared/rich-content/markdown/image-group-layout";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import SpaceTiptapImageGroupCaption from "./SpaceTiptapImageGroupCaption.vue";
 
 const props = defineProps<{
@@ -64,20 +65,23 @@ function beginEdit() {
         class="absolute right-1.5 bottom-1.5 inline-flex transform-gpu items-center gap-0.5 rounded-full bg-neutral-950/66 p-0.5 text-white/90 opacity-0 backdrop-blur-xs transition-opacity duration-150 [backface-visibility:hidden] group-hover/item:opacity-100"
         @mousedown.prevent.stop
       >
-        <button
+        <UiTooltip
           v-if="!isRichCaption && !plainCaption && !editing"
-          type="button"
-          :aria-label="t('spaces.richtext.image.caption.label')"
-          :title="t('spaces.richtext.image.caption.label')"
-          class="grid size-5 place-items-center rounded-full transition-colors hover:bg-white/18 hover:text-white"
-          @click.stop="beginEdit"
+          :text="t('spaces.richtext.image.caption.label')"
+          side="top"
         >
-          <PenLine class="pointer-events-none size-2.5" :stroke-width="2" />
-        </button>
+          <button
+            type="button"
+            :aria-label="t('spaces.richtext.image.caption.label')"
+            class="grid size-5 place-items-center rounded-full transition-colors hover:bg-white/18 hover:text-white"
+            @click.stop="beginEdit"
+          >
+            <PenLine class="pointer-events-none size-2.5" :stroke-width="2" />
+          </button>
+        </UiTooltip>
         <button
           type="button"
           :aria-label="t('common.delete')"
-          :title="t('common.delete')"
           class="grid size-5 place-items-center rounded-full transition-colors hover:bg-red-500/90 hover:text-white"
           @click.stop="emit('remove')"
         >

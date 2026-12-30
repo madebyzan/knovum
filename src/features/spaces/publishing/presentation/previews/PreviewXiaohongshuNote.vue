@@ -141,7 +141,7 @@ function stepSlide(delta: number) {
               v-else
               class="flex size-full flex-col items-center justify-center gap-2 px-6 text-center text-fg-tertiary"
             >
-              <ImageOff class="size-7 opacity-45" :stroke-width="1.4" />
+              <ImageOff class="size-7 opacity-45" :stroke-width="1.5" />
               <p class="text-caption">{{ t("spaces.publishing.validation.mediaRequired") }}</p>
             </div>
 

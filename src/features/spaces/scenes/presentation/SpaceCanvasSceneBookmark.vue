@@ -134,6 +134,7 @@ const menuItems = computed(() => [
         <UiIconButton
           :label="t('common.more')"
           size="sm"
+          tooltip
           class="absolute top-1/2 right-1 z-10 size-6 -translate-y-1/2 rounded-sm opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:bg-surface-control data-[state=open]:opacity-100"
           @click.stop
         >

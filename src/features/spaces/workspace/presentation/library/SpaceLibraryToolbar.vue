@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FileInput, Grid2X2, List, Plus } from "@lucide/vue";
+import { FileInput, Grid2x2, List, Plus } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -37,14 +37,18 @@ watch(
     </UiIconButton>
     <UiIconButton
       size="sm"
+      tooltip
+      tooltip-side="bottom"
       :active="libraryLayout === 'grid'"
       :label="t('spaces.space.views.grid')"
       @click="libraryLayout = 'grid'"
     >
-      <Grid2X2 class="size-3.5" :stroke-width="1.6" />
+      <Grid2x2 class="size-3.5" :stroke-width="1.6" />
     </UiIconButton>
     <UiIconButton
       size="sm"
+      tooltip
+      tooltip-side="bottom"
       :active="libraryLayout === 'list'"
       :label="t('spaces.space.views.list')"
       @click="libraryLayout = 'list'"

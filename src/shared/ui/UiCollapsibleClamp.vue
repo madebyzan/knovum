@@ -65,7 +65,7 @@ onMounted(async () => {
       <ChevronDown
         class="size-3 text-fg-tertiary transition-transform duration-150 ease-standard group-hover/clamp:text-fg-secondary"
         :class="expanded && 'rotate-180'"
-        :stroke-width="1.8"
+        :stroke-width="1.75"
       />
     </button>
   </div>

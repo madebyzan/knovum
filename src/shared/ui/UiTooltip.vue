@@ -6,12 +6,15 @@ import {
   TooltipProvider,
   TooltipRoot,
   TooltipTrigger,
+  useForwardExpose,
 } from "reka-ui";
-import { shallowRef, watch, type FunctionalComponent, type HTMLAttributes } from "vue";
+import { shallowRef, useAttrs, watch, type FunctionalComponent, type HTMLAttributes } from "vue";
 
 import { cn } from "./cn";
 import { OVERLAY_LAYER_CLASSES, POPUP_ANIMATE_CLASSES } from "./ui-classes";
 import UiKbd from "./UiKbd.vue";
+
+defineOptions({ inheritAttrs: false });
 
 const Passthrough: FunctionalComponent = (_, { slots }) => slots.default?.();
 
@@ -29,6 +32,8 @@ const props = withDefaults(
   },
 );
 
+const attrs = useAttrs();
+const { forwardRef } = useForwardExpose();
 const open = shallowRef(false);
 // Inherit the application-wide TooltipProvider so sibling tooltips share skip-delay-duration;
 // fall back to a local provider only in isolated component mounts (e.g. unit tests).
@@ -49,7 +54,7 @@ watch(
 <template>
   <component :is="ProviderHost" v-bind="providerProps">
     <TooltipRoot v-model:open="open" :ignore-non-keyboard-focus="true" :disabled="disabled">
-      <TooltipTrigger as-child><slot /></TooltipTrigger>
+      <TooltipTrigger :ref="forwardRef" as-child v-bind="attrs"><slot /></TooltipTrigger>
       <TooltipPortal>
         <TooltipContent
           :side="side"

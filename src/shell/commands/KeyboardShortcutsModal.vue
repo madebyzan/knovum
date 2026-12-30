@@ -76,7 +76,12 @@ const groupedSections = computed(() => {
               {{ t("shell.shortcuts.title") }}
             </DialogTitle>
             <div class="flex items-center gap-1">
-              <UiIconButton :label="t('settings.shortcuts.title')" size="sm" @click="handleOpenCustomize">
+              <UiIconButton
+                :label="t('settings.shortcuts.title')"
+                size="sm"
+                tooltip
+                @click="handleOpenCustomize"
+              >
                 <Settings class="size-3.5" :stroke-width="1.6" />
               </UiIconButton>
               <DialogClose as-child>

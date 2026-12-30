@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GitBranch, RefreshCw } from "@lucide/vue";
+import { ArrowUpRight, GitBranch, RefreshCw } from "@lucide/vue";
 
 defineProps<{
   nodeWidth: number;
@@ -38,15 +38,7 @@ defineProps<{
       class="flex h-[18px] items-center gap-[3px] px-0.5"
       :class="externalDrift ? 'text-fg-warning' : 'text-fg-tertiary/85'"
     >
-      <svg class="size-[11px] shrink-0" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-        <path
-          d="M2.2 9.8 9.8 2.2M4.4 2.2h5.4v5.4"
-          stroke="currentColor"
-          stroke-width="1.35"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
+      <ArrowUpRight class="size-3 shrink-0" :stroke-width="1.75" aria-hidden="true" />
       {{ externalCount }}
     </span>
     <span
@@ -62,7 +54,7 @@ defineProps<{
       data-badge="derived-outputs"
       class="inline-flex items-center gap-1 text-fg-tertiary/85"
     >
-      <GitBranch class="size-2.5 shrink-0" :stroke-width="1.8" aria-hidden="true" />
+      <GitBranch class="size-2.5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
       <span>{{ derivedOutputs }}</span>
     </span>
   </div>

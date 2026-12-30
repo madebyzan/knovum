@@ -27,6 +27,7 @@ const props = withDefaults(
   {
     active: false,
     disabled: false,
+    tooltip: undefined,
     size: "md",
     tone: "neutral",
     tooltipSide: "top",

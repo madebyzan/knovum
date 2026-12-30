@@ -127,7 +127,7 @@ const containerClass = computed(() => (props.viewportMode === "mobile" ? "max-w-
           "
           @click="vote = vote === 1 ? 0 : 1"
         >
-          <ChevronUp class="size-4" :stroke-width="2.2" />
+          <ChevronUp class="size-4" :stroke-width="2" />
           <span class="tabular-nums">{{ t("spaces.publishing.preview.upvote") }} {{ 42 + vote }}</span>
         </button>
         <button
@@ -145,7 +145,7 @@ const containerClass = computed(() => (props.viewportMode === "mobile" ? "max-w-
           "
           @click="vote = vote === -1 ? 0 : -1"
         >
-          <ChevronDown class="size-4" :stroke-width="2.2" />
+          <ChevronDown class="size-4" :stroke-width="2" />
         </button>
       </div>
 

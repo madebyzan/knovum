@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, ChevronDown, Globe, Layers, Monitor, Settings2 } from "@lucide/vue";
+import { Check, ChevronDown, Cpu, Globe, Layers, Monitor, SlidersHorizontal } from "@lucide/vue";
 import {
   DropdownMenuGroup,
   DropdownMenuItemIndicator,
@@ -13,7 +13,6 @@ import { openAiSettings } from "../../../../foundation/ai/ai-settings-navigation
 import { formatTargetKey } from "../../../../foundation/ai/target-key";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
-import AutonomousAgentIcon from "../../../../shared/ui/icons/AutonomousAgentIcon.vue";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
@@ -71,8 +70,12 @@ const {
           class="max-w-full min-w-0 justify-start gap-1.5 rounded-lg bg-surface-control/55 px-2 text-caption font-medium text-fg-secondary hover:bg-surface-control hover:text-fg-primary"
           :disabled="!settings.ready"
         >
-          <Monitor v-if="target?.type === 'agent'" class="size-3.5 shrink-0 text-fg-tertiary" />
-          <AutonomousAgentIcon v-else class="size-3.5 shrink-0 text-fg-tertiary" />
+          <Monitor
+            v-if="target?.type === 'agent'"
+            class="size-3.5 shrink-0 text-fg-tertiary"
+            :stroke-width="1.6"
+          />
+          <Cpu v-else class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
           <span class="min-w-0 truncate">{{ selectedLabel }}</span>
           <UiBadge v-if="scopeBadgeKey" size="sm" variant="neutral" class="shrink-0">
             {{ t(scopeBadgeKey) }}
@@ -173,7 +176,7 @@ const {
       </template>
       <UiSeparator class="my-1.5" />
       <UiDropdownMenuItem class="gap-2.5 px-2.5 text-fg-secondary" @select="openAiSettings('aiRouting')">
-        <Settings2 class="size-4" />{{ t("spaces.conversation.agents.manage") }}
+        <SlidersHorizontal class="size-4" />{{ t("spaces.conversation.agents.manage") }}
       </UiDropdownMenuItem>
     </UiDropdownMenu>
   </div>

@@ -72,7 +72,12 @@ async function visit() {
 <template>
   <UiPopover v-model:open="open" align="center" :side-offset="7" class="w-88 overflow-hidden rounded-xl p-0">
     <template #trigger>
-      <UiIconButton :label="t('spaces.richtext.link.label')" size="sm" :active="editor.isActive('link')">
+      <UiIconButton
+        :label="t('spaces.richtext.link.label')"
+        size="sm"
+        tooltip
+        :active="editor.isActive('link')"
+      >
         <Link2 class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
     </template>

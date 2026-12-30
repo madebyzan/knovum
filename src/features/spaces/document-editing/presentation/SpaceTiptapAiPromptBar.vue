@@ -67,6 +67,7 @@ defineExpose({ inputEl });
       v-if="isStreaming"
       data-testid="tiptap-ai-stop"
       :label="t('common.stop')"
+      tooltip
       tone="primary"
       size="sm"
       @click="emit('cancel')"
@@ -77,13 +78,14 @@ defineExpose({ inputEl });
       v-else
       data-testid="tiptap-ai-submit"
       :label="t('spaces.richtext.ai.panel.ask')"
+      shortcut="Enter"
       :tone="canSubmit ? 'primary' : 'neutral'"
       :class="!canSubmit && 'rounded-full bg-surface-control text-fg-tertiary'"
       size="sm"
       :disabled="!canSubmit"
       @click="emit('submit')"
     >
-      <ArrowUp class="size-4" :stroke-width="2.1" />
+      <ArrowUp class="size-4" :stroke-width="2" />
     </UiIconButton>
     <UiIconButton data-testid="tiptap-ai-close" :label="t('common.close')" size="sm" @click="emit('close')">
       <X class="size-3.5" :stroke-width="1.6" />

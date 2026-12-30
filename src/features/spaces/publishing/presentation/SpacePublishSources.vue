@@ -180,7 +180,7 @@ function visibleToggles(item: SourceInclusionState) {
                 "
                 @click="toggleField(item, toggle.field)"
               >
-                <Check v-if="toggle.active" class="size-2.5 shrink-0" :stroke-width="2.2" />
+                <Check v-if="toggle.active" class="size-2.5 shrink-0" :stroke-width="2" />
                 <span>{{ toggle.label }}</span>
               </button>
             </div>

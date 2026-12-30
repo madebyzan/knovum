@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, X } from "@lucide/vue";
+import { CircleAlert, X } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
@@ -36,7 +36,7 @@ const { t } = useI18n();
     role="alert"
     aria-atomic="true"
   >
-    <AlertCircle class="size-3 shrink-0" :stroke-width="1.6" />
+    <CircleAlert class="size-3 shrink-0" :stroke-width="1.6" />
     <span class="line-clamp-2 min-w-0 flex-1 wrap-break-word">{{ error }}</span>
     <UiIconButton :label="t('common.close')" size="sm" @click="emit('dismissError')">
       <X class="size-3" />

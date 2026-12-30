@@ -4,6 +4,7 @@ import { clamp } from "es-toolkit";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiTooltip from "../../../../../../shared/ui/UiTooltip.vue";
 import type { SpaceNodeAnnotation } from "../../../../canvas/host/annotations/annotation-operations";
 import type { PdfReaderSession } from "../pdf-editor-params";
 import SpacePdfHighlights from "./SpacePdfHighlights.vue";
@@ -82,33 +83,37 @@ function endResize(event: PointerEvent) {
     :style="{ width: `${width}px` }"
   >
     <div class="grid shrink-0 grid-cols-2 gap-0.5 border-b border-stroke-divider p-1">
-      <button
-        type="button"
-        :title="t('spaces.inspector.reader.thumbnails')"
-        class="inline-flex h-7 items-center justify-center gap-1 rounded-sm text-caption-sm transition-colors"
-        :class="
-          activeTab === 'thumbnails'
-            ? 'bg-surface-raised font-medium text-fg-primary shadow-2xs'
-            : 'text-fg-secondary hover:bg-surface-control-hover'
-        "
-        @click="activeTab = 'thumbnails'"
-      >
-        <LayoutGrid class="size-3.5" />
-      </button>
-      <button
-        type="button"
-        :title="t('spaces.inspector.reader.annotations')"
-        class="inline-flex h-7 items-center justify-center gap-1 rounded-sm text-caption-sm transition-colors"
-        :class="
-          activeTab === 'highlights'
-            ? 'bg-surface-raised font-medium text-fg-primary shadow-2xs'
-            : 'text-fg-secondary hover:bg-surface-control-hover'
-        "
-        @click="activeTab = 'highlights'"
-      >
-        <Bookmark class="size-3.5" />
-        <span v-if="totalNotes" class="text-[10px] tabular-nums">{{ totalNotes }}</span>
-      </button>
+      <UiTooltip :text="t('spaces.inspector.reader.thumbnails')" side="bottom">
+        <button
+          type="button"
+          :aria-label="t('spaces.inspector.reader.thumbnails')"
+          class="inline-flex h-7 items-center justify-center gap-1 rounded-sm text-caption-sm transition-colors"
+          :class="
+            activeTab === 'thumbnails'
+              ? 'bg-surface-raised font-medium text-fg-primary shadow-2xs'
+              : 'text-fg-secondary hover:bg-surface-control-hover'
+          "
+          @click="activeTab = 'thumbnails'"
+        >
+          <LayoutGrid class="size-3.5" />
+        </button>
+      </UiTooltip>
+      <UiTooltip :text="t('spaces.inspector.reader.annotations')" side="bottom">
+        <button
+          type="button"
+          :aria-label="t('spaces.inspector.reader.annotations')"
+          class="inline-flex h-7 items-center justify-center gap-1 rounded-sm text-caption-sm transition-colors"
+          :class="
+            activeTab === 'highlights'
+              ? 'bg-surface-raised font-medium text-fg-primary shadow-2xs'
+              : 'text-fg-secondary hover:bg-surface-control-hover'
+          "
+          @click="activeTab = 'highlights'"
+        >
+          <Bookmark class="size-3.5" />
+          <span v-if="totalNotes" class="text-[10px] tabular-nums">{{ totalNotes }}</span>
+        </button>
+      </UiTooltip>
     </div>
 
     <div class="min-h-0 flex-1 overflow-y-auto">

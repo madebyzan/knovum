@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, BellRing, ExternalLink, ShieldCheck } from "@lucide/vue";
+import { BellRing, ExternalLink, ShieldCheck, TriangleAlert } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, onBeforeUnmount, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
@@ -154,7 +154,7 @@ onBeforeUnmount(() => {
       class="flex items-start justify-between gap-3 rounded-panel border border-stroke-default bg-surface-warning-subtle px-4 py-3"
     >
       <div class="flex min-w-0 items-start gap-2.5">
-        <AlertTriangle class="mt-0.5 size-4 shrink-0 text-fg-warning" />
+        <TriangleAlert class="mt-0.5 size-4 shrink-0 text-fg-warning" />
         <div class="min-w-0">
           <p class="text-body-sm font-medium text-fg-primary">
             {{ t("settings.notifications.permission.deniedTitle") }}

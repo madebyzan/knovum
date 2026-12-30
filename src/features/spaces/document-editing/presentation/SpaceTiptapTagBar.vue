@@ -170,7 +170,7 @@ defineExpose({
         :aria-label="t('spaces.tags.remove', { tag })"
         @click="void tagEditor.removeTag(tag)"
       >
-        <X class="size-2.5" :stroke-width="1.8" />
+        <X class="size-2.5" :stroke-width="1.75" />
       </button>
     </span>
 
@@ -213,7 +213,7 @@ defineExpose({
           @mouseenter="activeIndex = index"
           @mousedown.prevent="void commitTag(suggestion.label)"
         >
-          <Plus v-if="suggestion.isNew" class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.8" />
+          <Plus v-if="suggestion.isNew" class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.75" />
           <span v-else class="font-semibold" :style="{ color: tagAccentColor(suggestion.label) }">#</span>
           <span class="min-w-0 flex-1 truncate">{{ suggestion.label }}</span>
           <span v-if="suggestion.count !== undefined" class="text-caption-sm text-fg-tertiary tabular-nums">

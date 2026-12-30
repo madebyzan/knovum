@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Link, Link2Off } from "@lucide/vue";
+import { Check, Link2, Unlink2 } from "@lucide/vue";
 import { ToolbarButton, ToolbarToggleGroup, ToolbarToggleItem } from "reka-ui";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -160,7 +160,7 @@ function edit(dimension: keyof SectionSize, value: number) {
         :disabled="disabled || section.autoLayout"
         @click="emit('layout', { aspectLocked: !section.aspectLocked })"
       >
-        <component :is="section.aspectLocked ? Link : Link2Off" class="size-3.5" :stroke-width="1.8" />
+        <component :is="section.aspectLocked ? Link2 : Unlink2" class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
     </ToolbarButton>
     <SpaceCanvasFrameDimension

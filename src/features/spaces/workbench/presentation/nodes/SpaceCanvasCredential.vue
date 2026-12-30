@@ -63,6 +63,7 @@ const kindLabel = computed(() =>
       :disabled="!interactive || !nodeDraft.available.value"
       :label="t('spaces.credentials.edit')"
       size="sm"
+      tooltip
       @pointerdown.stop
       @dblclick.stop
       @click.stop="beginEditor"

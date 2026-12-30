@@ -106,18 +106,15 @@ function pick(execution: ImageExecutionTarget) {
     >
       <template #trigger>
         <ToolbarButton as-child>
-          <button
-            type="button"
-            :class="CANVAS_ACTION_BUTTON_CLASSES"
-            :aria-label="t(labelKey)"
-            :title="compact ? t(labelKey) : undefined"
-          >
-            <component :is="icon" class="size-4.5" :stroke-width="1.6" />
-            <span
-              :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]"
-              >{{ t(labelKey) }}</span
-            >
-          </button>
+          <UiTooltip :text="t(labelKey)" side="top" :disabled="!compact">
+            <button type="button" :class="CANVAS_ACTION_BUTTON_CLASSES" :aria-label="t(labelKey)">
+              <component :is="icon" class="size-4.5" :stroke-width="1.6" />
+              <span
+                :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]"
+                >{{ t(labelKey) }}</span
+              >
+            </button>
+          </UiTooltip>
         </ToolbarButton>
       </template>
       <UiTooltip v-for="(option, index) in options" :key="index" :text="option.label" disabled>

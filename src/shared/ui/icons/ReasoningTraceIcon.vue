@@ -4,7 +4,7 @@
  * terminating in a verified conclusion node.
  */
 withDefaults(defineProps<{ strokeWidth?: number | string }>(), {
-  strokeWidth: 1.65,
+  strokeWidth: 1.6,
 });
 </script>
 
@@ -21,6 +21,6 @@ withDefaults(defineProps<{ strokeWidth?: number | string }>(), {
     <path d="M5.5 5.5V16A2 2 0 0 0 7.5 18H14.5" />
     <path d="M5.5 6.5H13.5" />
     <path d="M5.5 12H16.5" />
-    <circle cx="17.5" cy="18" r="2" fill="currentColor" fill-opacity="0.14" />
+    <circle cx="17.5" cy="18" r="2" />
   </svg>
 </template>

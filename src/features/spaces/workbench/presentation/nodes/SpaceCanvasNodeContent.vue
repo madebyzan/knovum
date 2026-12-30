@@ -135,7 +135,7 @@ const textPresentation = computed(() =>
           <component
             :is="presentation.icon"
             class="size-3.5 shrink-0 text-fg-secondary"
-            :stroke-width="1.55"
+            :stroke-width="1.6"
           />
           <span class="min-w-0 flex-1">
             <strong class="block truncate text-label font-medium">{{ presentation.title }}</strong>

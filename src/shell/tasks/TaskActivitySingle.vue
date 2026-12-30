@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, CircleStop, RotateCcw, Settings2, X } from "@lucide/vue";
+import { ArrowUpRight, CircleStop, RotateCcw, SlidersHorizontal, X } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -91,7 +91,7 @@ const presentation = computed(() => describeTaskActivity(props.task, t));
         size="sm"
         @click="emit('resolve', task.id)"
       >
-        <Settings2 class="size-3" />
+        <SlidersHorizontal class="size-3" />
       </UiIconButton>
       <UiIconButton
         v-if="task.status === 'attention' && task.openable"

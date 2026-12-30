@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * Knovum's signature intelligence mark on Lucide's 24px optical grid: a sculpted four-point nova
- * star with a subtle luminous fill paired with a companion spark, echoing Know + Novum.
+ * Knovum's architectural prism mark on Lucide's 24px optical grid: two 180°-symmetric interlocking
+ * folded planes echoing the Knovum app icon — crisp monochrome hairline strokes with zero sparkle cliché.
  */
 withDefaults(defineProps<{ strokeWidth?: number | string }>(), {
-  strokeWidth: 1.65,
+  strokeWidth: 1.6,
 });
 </script>
 
@@ -19,14 +19,10 @@ withDefaults(defineProps<{ strokeWidth?: number | string }>(), {
     aria-hidden="true"
   >
     <path
-      d="M11 4.25C11.55 9.15 14.85 12.45 19.75 13C14.85 13.55 11.55 16.85 11 21.75C10.45 16.85 7.15 13.55 2.25 13C7.15 12.45 10.45 9.15 11 4.25Z"
-      fill="currentColor"
-      fill-opacity="0.12"
+      d="M12.5 8.5V4.5a1 1 0 0 0-1.5-.86L5.5 6.82a1.5 1.5 0 0 0-.75 1.3v6.56a1.5 1.5 0 0 0 .75 1.3l4.25 2.45"
     />
     <path
-      d="M18.75 3.25C18.95 4.85 19.9 5.8 21.5 6C19.9 6.2 18.95 7.15 18.75 8.75C18.55 7.15 17.6 6.2 16 6C17.6 5.8 18.55 4.85 18.75 3.25Z"
-      fill="currentColor"
-      stroke="none"
+      d="M11.5 15.5v4a1 1 0 0 0 1.5.86l5.5-3.18a1.5 1.5 0 0 0 .75-1.3V9.32a1.5 1.5 0 0 0-.75-1.3l-4.25-2.45"
     />
   </svg>
 </template>

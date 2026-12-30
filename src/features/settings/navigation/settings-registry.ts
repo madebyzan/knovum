@@ -3,6 +3,7 @@ import {
   Archive,
   AudioLines,
   Bell,
+  Blocks,
   HardDrive,
   Info,
   Keyboard,
@@ -12,7 +13,6 @@ import {
 } from "@lucide/vue";
 import type { Component } from "vue";
 
-import ModularExtensionIcon from "../../../shared/ui/icons/ModularExtensionIcon.vue";
 import { ACCOUNT_SETTINGS_DEFINITION } from "../account/settings-definition";
 import { AI_ROUTING_SETTINGS_DEFINITION } from "../ai/routing-settings-definition";
 import { AI_PROVIDERS_SETTINGS_DEFINITION } from "../ai/settings-definition";
@@ -144,7 +144,7 @@ const SETTINGS_DEFINITION_BY_ID: Record<SettingsPaneId, SettingsDefinition> = {
       "extensions.overview.skills",
       "extensions.overview.connectors",
     ],
-    icon: ModularExtensionIcon,
+    icon: Blocks,
   },
   localGateway: {
     id: "localGateway",

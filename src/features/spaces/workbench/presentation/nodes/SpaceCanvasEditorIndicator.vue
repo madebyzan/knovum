@@ -23,6 +23,6 @@ const opened = computed(() =>
     :title="t('spaces.editor.tabs.opened')"
     :aria-label="t('spaces.editor.tabs.opened')"
   >
-    <PencilLine class="size-3.5 text-fg-accent" :stroke-width="1.65" />
+    <PencilLine class="size-3.5 text-fg-accent" :stroke-width="1.6" />
   </span>
 </template>

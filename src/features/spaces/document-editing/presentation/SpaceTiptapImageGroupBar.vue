@@ -18,6 +18,7 @@ import {
   type ImageGroupFit,
   type ImageGroupLayout,
 } from "../../../../shared/rich-content/markdown/image-group-layout";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import SpaceTiptapImageLayoutIcon from "./SpaceTiptapImageLayoutIcon.vue";
 
 const props = defineProps<{
@@ -103,7 +104,7 @@ function flipEditorialSide() {
           >
             <SpaceTiptapImageLayoutIcon :kind="activeIconKind" class="size-3.5 shrink-0" />
             <span>{{ t(activeOption.labelKey) }}</span>
-            <ChevronDown class="pointer-events-none size-3 shrink-0 opacity-70" :stroke-width="1.8" />
+            <ChevronDown class="pointer-events-none size-3 shrink-0 opacity-70" :stroke-width="1.75" />
           </button>
         </PopoverTrigger>
         <PopoverPortal>
@@ -150,73 +151,82 @@ function flipEditorialSide() {
 
       <span class="mx-0.5 h-3.5 w-px bg-white/16" />
 
-      <button
+      <UiTooltip
         v-if="canToggleFit"
-        type="button"
-        data-testid="image-group-fit"
-        :title="
+        :text="
           fit === 'contain'
             ? t('spaces.richtext.image.group.fitCover')
             : t('spaces.richtext.image.group.fitContain')
         "
-        :aria-label="
-          fit === 'contain'
-            ? t('spaces.richtext.image.group.fitCover')
-            : t('spaces.richtext.image.group.fitContain')
-        "
-        class="grid size-6 place-items-center rounded-md transition-colors hover:bg-white/14 hover:text-white"
-        :class="fit === 'contain' ? 'bg-white/18 text-white' : 'text-white/80'"
-        @mousedown.prevent.stop
-        @click.stop="emit('toggleFit')"
+        side="top"
       >
-        <Maximize2 v-if="fit === 'contain'" class="pointer-events-none size-3.5" :stroke-width="1.7" />
-        <Minimize2 v-else class="pointer-events-none size-3.5" :stroke-width="1.7" />
-      </button>
+        <button
+          type="button"
+          data-testid="image-group-fit"
+          :aria-label="
+            fit === 'contain'
+              ? t('spaces.richtext.image.group.fitCover')
+              : t('spaces.richtext.image.group.fitContain')
+          "
+          class="grid size-6 place-items-center rounded-md transition-colors hover:bg-white/14 hover:text-white"
+          :class="fit === 'contain' ? 'bg-white/18 text-white' : 'text-white/80'"
+          @mousedown.prevent.stop
+          @click.stop="emit('toggleFit')"
+        >
+          <Maximize2 v-if="fit === 'contain'" class="pointer-events-none size-3.5" :stroke-width="1.6" />
+          <Minimize2 v-else class="pointer-events-none size-3.5" :stroke-width="1.6" />
+        </button>
+      </UiTooltip>
 
-      <button
-        v-if="isEditorial"
-        type="button"
-        data-testid="image-group-flip"
-        :title="t('spaces.richtext.image.group.flipSide')"
-        :aria-label="t('spaces.richtext.image.group.flipSide')"
-        class="grid size-6 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
-        @mousedown.prevent.stop
-        @click.stop="flipEditorialSide"
-      >
-        <ArrowLeftRight class="pointer-events-none size-3.5" :stroke-width="1.7" />
-      </button>
+      <UiTooltip v-if="isEditorial" :text="t('spaces.richtext.image.group.flipSide')" side="top">
+        <button
+          type="button"
+          data-testid="image-group-flip"
+          :aria-label="t('spaces.richtext.image.group.flipSide')"
+          class="grid size-6 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
+          @mousedown.prevent.stop
+          @click.stop="flipEditorialSide"
+        >
+          <ArrowLeftRight class="pointer-events-none size-3.5" :stroke-width="1.6" />
+        </button>
+      </UiTooltip>
 
-      <button
-        type="button"
-        data-testid="image-group-add"
-        :title="t('spaces.richtext.image.group.addImage')"
-        :aria-label="t('spaces.richtext.image.group.addImage')"
-        class="grid size-6 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
-        @mousedown.prevent.stop
-        @click.stop="emit('addImages')"
-      >
-        <ImagePlus class="pointer-events-none size-3.5" :stroke-width="1.7" />
-      </button>
+      <UiTooltip :text="t('spaces.richtext.image.group.addImage')" side="top">
+        <button
+          type="button"
+          data-testid="image-group-add"
+          :aria-label="t('spaces.richtext.image.group.addImage')"
+          class="grid size-6 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
+          @mousedown.prevent.stop
+          @click.stop="emit('addImages')"
+        >
+          <ImagePlus class="pointer-events-none size-3.5" :stroke-width="1.6" />
+        </button>
+      </UiTooltip>
 
-      <button
-        type="button"
-        data-testid="image-group-split"
-        :title="
+      <UiTooltip
+        :text="
           imageCount === 1
             ? t('spaces.richtext.image.group.unwrapSingle')
             : t('spaces.richtext.image.group.split')
         "
-        :aria-label="
-          imageCount === 1
-            ? t('spaces.richtext.image.group.unwrapSingle')
-            : t('spaces.richtext.image.group.split')
-        "
-        class="grid size-6 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
-        @mousedown.prevent.stop
-        @click.stop="emit('splitGroup')"
+        side="top"
       >
-        <SplitSquareVertical class="pointer-events-none size-3.5" :stroke-width="1.7" />
-      </button>
+        <button
+          type="button"
+          data-testid="image-group-split"
+          :aria-label="
+            imageCount === 1
+              ? t('spaces.richtext.image.group.unwrapSingle')
+              : t('spaces.richtext.image.group.split')
+          "
+          class="grid size-6 place-items-center rounded-md text-white/80 transition-colors hover:bg-white/14 hover:text-white"
+          @mousedown.prevent.stop
+          @click.stop="emit('splitGroup')"
+        >
+          <SplitSquareVertical class="pointer-events-none size-3.5" :stroke-width="1.6" />
+        </button>
+      </UiTooltip>
     </div>
   </div>
 </template>

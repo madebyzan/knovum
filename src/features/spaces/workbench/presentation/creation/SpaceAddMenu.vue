@@ -76,6 +76,7 @@ async function beginAudioRecording() {
           :label="t('spaces.canvas.addContent.title')"
           :disabled="!nodeOperations.allows('create')"
           size="sm"
+          tooltip
           tooltip-side="bottom"
         >
           <Plus class="size-3.5" :stroke-width="1.6" />

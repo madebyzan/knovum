@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, Check, Copy, RotateCcw } from "@lucide/vue";
+import { Check, CircleAlert, Copy, RotateCcw } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -125,7 +125,7 @@ function removeExtensionId(target: string) {
       class="flex items-center justify-between gap-3 border-b border-stroke-divider bg-surface-danger-subtle px-4 py-2.5 text-caption text-fg-danger"
     >
       <div class="flex min-w-0 flex-1 items-start gap-2">
-        <AlertCircle class="mt-0.5 size-3.5 shrink-0" />
+        <CircleAlert class="mt-0.5 size-3.5 shrink-0" />
         <span class="min-w-0 flex-1 break-all">{{ status.lastError }}</span>
       </div>
       <UiButton

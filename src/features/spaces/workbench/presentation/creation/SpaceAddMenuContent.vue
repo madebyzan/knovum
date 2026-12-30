@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import {
   ChevronRight,
-  FileText,
   FileInput,
-  Globe2,
+  FileText,
+  Globe,
   KeyRound,
   LayoutPanelTop,
   LockKeyhole,
@@ -86,7 +86,7 @@ const KNOWLEDGE_OPTIONS: readonly SystemKnowledgeObjectKind[] = [
   </UiDropdownMenuItem>
   <UiSeparator class="my-1" />
   <UiDropdownMenuItem @select="emit('website')">
-    <Globe2 class="size-3.5" />{{ t("spaces.importExport.website.add") }}…
+    <Globe class="size-3.5" />{{ t("spaces.importExport.website.add") }}…
   </UiDropdownMenuItem>
   <UiDropdownMenuItem @select="emit('importFile')">
     <FileInput class="size-3.5" />{{ t("spaces.canvas.addContent.importFiles") }}

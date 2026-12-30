@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, LoaderCircle, Mic, Radio } from "@lucide/vue";
+import { LoaderCircle, Mic, Radio, TriangleAlert } from "@lucide/vue";
 
 defineProps<{
   loading: boolean;
@@ -19,9 +19,9 @@ defineProps<{
       v-else-if="recording"
       class="size-3.5"
       :class="paused ? 'text-fg-tertiary' : 'text-fg-danger'"
-      :stroke-width="1.7"
+      :stroke-width="1.6"
     />
-    <AlertTriangle v-else-if="hasProblem" class="size-3.5 text-fg-warning" />
+    <TriangleAlert v-else-if="hasProblem" class="size-3.5 text-fg-warning" />
     <Mic v-else class="size-3.5 text-fg-secondary" />
   </span>
   <div class="ml-2 min-w-0 flex-1">

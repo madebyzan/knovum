@@ -11,6 +11,7 @@ import VoiceCandidateOptions from "../../../../../foundation/voices/VoiceCandida
 import VoiceReferenceSelection from "../../../../../foundation/voices/VoiceReferenceSelection.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import UiPopover from "../../../../../shared/ui/UiPopover.vue";
+import UiTooltip from "../../../../../shared/ui/UiTooltip.vue";
 import { CANVAS_ACTION_BUTTON_CLASSES } from "../../../canvas/host/presentation/canvas-action-classes";
 import {
   NODE_ACTION_LABEL_CLASS,
@@ -57,14 +58,14 @@ function auditionSelection() {
   >
     <template #trigger
       ><ToolbarButton as-child
-        ><button
-          type="button"
-          :class="CANVAS_ACTION_BUTTON_CLASSES"
-          :aria-label="t('spaces.speech.voice.options')"
-          :title="t('spaces.speech.voice.options')"
-          :disabled="form.busy || form.preparingReference"
-        >
-          <SlidersHorizontal class="size-4.5" :stroke-width="1.6" /></button></ToolbarButton
+        ><UiTooltip :text="t('spaces.speech.voice.options')" side="top" :disabled="openPopover === 'options'"
+          ><button
+            type="button"
+            :class="CANVAS_ACTION_BUTTON_CLASSES"
+            :aria-label="t('spaces.speech.voice.options')"
+            :disabled="form.busy || form.preparingReference"
+          >
+            <SlidersHorizontal class="size-4.5" :stroke-width="1.6" /></button></UiTooltip></ToolbarButton
     ></template>
     <VoiceCandidateOptions
       v-model:mode="form.mode"

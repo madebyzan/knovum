@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle } from "@lucide/vue";
+import { CircleAlert } from "@lucide/vue";
 import { useDebounceFn, useMutationObserver } from "@vueuse/core";
 import { computed, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -115,7 +115,7 @@ defineExpose({
       role="alert"
       class="mx-4 my-3 flex max-w-full items-start gap-2 rounded-md border border-stroke-danger/35 bg-surface-danger-subtle/60 px-3 py-2 text-caption text-fg-danger"
     >
-      <AlertCircle class="mt-0.5 size-3.5 shrink-0" :stroke-width="1.6" />
+      <CircleAlert class="mt-0.5 size-3.5 shrink-0" :stroke-width="1.6" />
       <span class="break-words">{{ t("spaces.richtext.mermaid.syntaxError") }}: {{ errorMessage }}</span>
     </div>
   </div>

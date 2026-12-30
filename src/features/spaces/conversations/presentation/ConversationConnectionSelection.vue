@@ -62,8 +62,8 @@ function removeTemplate(index: number) {
 </script>
 
 <template>
-  <fieldset :disabled="disabled" class="space-y-2 border-t border-stroke-divider pt-2 text-caption">
-    <h4 class="font-medium">{{ connection.name }}</h4>
+  <fieldset :disabled="disabled" class="mt-1 space-y-1.5 rounded-lg bg-surface-muted p-2 text-caption">
+    <h4 class="text-caption-sm font-medium text-fg-secondary">{{ connection.name }}</h4>
     <label v-for="tool in availableTools" :key="tool.name" class="flex items-center gap-2"
       ><UiCheckbox
         :disabled="disabled"

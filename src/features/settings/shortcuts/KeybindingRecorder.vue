@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, X } from "@lucide/vue";
+import { TriangleAlert, X } from "@lucide/vue";
 import { useEventListener } from "@vueuse/core";
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from "reka-ui";
 import { computed, shallowRef, watch } from "vue";
@@ -105,7 +105,7 @@ function save() {
           v-if="conflictCommand"
           class="mt-3 flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-caption text-amber-500"
         >
-          <AlertTriangle class="size-4 shrink-0" />
+          <TriangleAlert class="size-4 shrink-0" />
           <span>{{ t("settings.shortcuts.inAppConflict", { command: conflictCommand.title }) }}</span>
         </div>
 

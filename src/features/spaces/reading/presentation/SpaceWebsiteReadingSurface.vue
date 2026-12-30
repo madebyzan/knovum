@@ -113,7 +113,7 @@ watch(
           :title="node.data.url"
           @click="openOriginalWeb"
         >
-          <Globe class="size-3.5 text-fg-tertiary" :stroke-width="1.65" />
+          <Globe class="size-3.5 text-fg-tertiary" :stroke-width="1.6" />
           <span>{{ t("spaces.canvas.nodeActions.openLink") }}</span>
         </UiButton>
       </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle } from "@lucide/vue";
+import { TriangleAlert } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import {
   computed,
@@ -141,7 +141,7 @@ onMounted(() => void initialize());
   <div class="relative isolate flex h-full min-h-0 flex-col bg-surface-canvas">
     <div v-if="initializationError" class="grid h-full place-items-center p-8 text-center">
       <div class="max-w-sm">
-        <AlertTriangle class="mx-auto size-7 text-fg-warning" />
+        <TriangleAlert class="mx-auto size-7 text-fg-warning" />
         <h2 class="mt-3 text-title font-semibold">{{ t("spaces.space.load.failed") }}</h2>
         <p class="mt-1 text-body text-fg-secondary">
           {{ t("spaces.space.load.hint") }}

@@ -113,7 +113,7 @@ async function visitHref() {
         </UiButton>
       </template>
       <template v-else>
-        <Link2 class="ml-0.5 size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.65" />
+        <Link2 class="ml-0.5 size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
         <button
           type="button"
           class="max-w-52 truncate rounded-sm px-1 py-0.5 text-left text-caption text-fg-accent hover:underline"
@@ -122,19 +122,20 @@ async function visitHref() {
         >
           {{ activeHrefLabel }}
         </button>
-        <UiIconButton :label="t('spaces.richtext.link.open')" size="sm" @click="visitHref">
+        <UiIconButton :label="t('spaces.richtext.link.open')" size="sm" tooltip @click="visitHref">
           <ExternalLink class="size-3.5" :stroke-width="1.6" />
         </UiIconButton>
-        <UiIconButton :label="t('spaces.richtext.link.copy')" size="sm" @click="copyHref">
-          <Check v-if="copied" class="size-3.5 text-fg-success" :stroke-width="1.9" />
+        <UiIconButton :label="t('spaces.richtext.link.copy')" size="sm" tooltip @click="copyHref">
+          <Check v-if="copied" class="size-3.5 text-fg-success" :stroke-width="1.75" />
           <Copy v-else class="size-3.5" :stroke-width="1.6" />
         </UiIconButton>
-        <UiIconButton :label="t('spaces.richtext.link.edit')" size="sm" @click="beginEdit">
+        <UiIconButton :label="t('spaces.richtext.link.edit')" size="sm" tooltip @click="beginEdit">
           <Pencil class="size-3.5" :stroke-width="1.6" />
         </UiIconButton>
         <UiIconButton
           :label="t('spaces.richtext.link.remove')"
           size="sm"
+          tooltip
           class="text-fg-danger"
           @click="editor.chain().focus().extendMarkRange('link').unsetLink().run()"
         >

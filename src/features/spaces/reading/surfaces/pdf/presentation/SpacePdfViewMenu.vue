@@ -26,8 +26,9 @@ const { t } = useI18n();
     <template #trigger>
       <UiIconButton
         :label="t('spaces.inspector.reader.viewOptions')"
-        :title="t('spaces.inspector.reader.viewOptions')"
         size="sm"
+        tooltip
+        tooltip-side="bottom"
         :disabled="disabled"
       >
         <SlidersHorizontal class="size-3.5" />

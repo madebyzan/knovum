@@ -76,7 +76,7 @@ function handleTagKeydown(event: KeyboardEvent) {
           :aria-label="t('common.remove')"
           @click="emit('removeTag', tag)"
         >
-          <X class="size-3" :stroke-width="1.65" />
+          <X class="size-3" :stroke-width="1.6" />
         </button>
       </span>
     </TransitionGroup>

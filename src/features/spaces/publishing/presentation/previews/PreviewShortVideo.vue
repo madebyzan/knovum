@@ -84,7 +84,7 @@ const captionText = computed(() => {
                 : PREVIEW_BRAND_COLORS.douyin.primary,
             }"
           >
-            <Plus class="size-3" :stroke-width="2.5" />
+            <Plus class="size-3" :stroke-width="2" />
           </span>
         </div>
 

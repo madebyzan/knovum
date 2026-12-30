@@ -8,7 +8,6 @@ import {
   LogOut,
   Settings,
   ShieldAlert,
-  User,
   UserRound,
 } from "@lucide/vue";
 import { storeToRefs } from "pinia";
@@ -251,7 +250,7 @@ async function handleSignOut() {
           aria-hidden="true"
           class="flex size-6 shrink-0 items-center justify-center rounded-full border border-stroke-strong bg-surface-control text-fg-secondary"
         >
-          <User class="size-3.5" :stroke-width="1.6" />
+          <UserRound class="size-3.5" :stroke-width="1.6" />
         </span>
         <span class="min-w-0 flex-1 truncate text-label font-medium text-fg-primary">
           {{ t("settings.account.dock.signIn") }}

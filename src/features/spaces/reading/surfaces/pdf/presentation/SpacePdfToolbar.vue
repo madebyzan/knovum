@@ -3,6 +3,7 @@ import { Crop, PanelLeft, PenTool, Search, ZoomIn, ZoomOut } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../../../shared/ui/UiIconButton.vue";
+import UiTooltip from "../../../../../../shared/ui/UiTooltip.vue";
 import type { PdfReaderSession, PdfSpreadMode } from "../pdf-editor-params";
 import SpacePdfPageControl from "./SpacePdfPageControl.vue";
 import SpacePdfViewMenu from "./SpacePdfViewMenu.vue";
@@ -42,6 +43,7 @@ const { t } = useI18n();
         :label="t('spaces.inspector.reader.thumbnails')"
         size="sm"
         tooltip
+        tooltip-side="bottom"
         :disabled="!session"
         :class="sidebarOpen && 'bg-surface-control text-fg-primary'"
         @click="emit('toggleSidebar')"
@@ -61,7 +63,8 @@ const { t } = useI18n();
       <UiIconButton
         :label="t('spaces.inspector.reader.searchPlaceholder')"
         size="sm"
-        tooltip
+        shortcut="$mod+F"
+        tooltip-side="bottom"
         :disabled="!session"
         :class="findOpen && 'bg-surface-control text-fg-primary'"
         @click="emit('toggleFind')"
@@ -73,6 +76,7 @@ const { t } = useI18n();
         :label="t('spaces.inspector.reader.areaCapture')"
         size="sm"
         tooltip
+        tooltip-side="bottom"
         :disabled="!session"
         :class="areaMode && 'bg-surface-accent-subtle text-fg-accent'"
         @click="emit('toggleArea')"
@@ -84,6 +88,7 @@ const { t } = useI18n();
         :label="t('spaces.inspector.reader.markup')"
         size="sm"
         tooltip
+        tooltip-side="bottom"
         :disabled="!session"
         class="relative"
         :class="markupOpen && 'bg-surface-accent-subtle text-fg-accent'"
@@ -99,24 +104,28 @@ const { t } = useI18n();
       <UiIconButton
         :label="t('spaces.inspector.pdfReader.zoomOut')"
         size="sm"
-        tooltip
+        shortcut="$mod+-"
+        tooltip-side="bottom"
         :disabled="!session"
         @click="session?.zoom(-1)"
       >
         <ZoomOut class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
-      <button
-        type="button"
-        class="min-w-9 rounded-sm px-1 py-0.5 text-center text-caption-sm text-fg-secondary tabular-nums hover:bg-surface-control-hover hover:text-fg-primary"
-        :disabled="!session"
-        @click="session?.resetFit()"
-      >
-        {{ scalePercent }}%
-      </button>
+      <UiTooltip :text="t('spaces.canvas.shortcuts.zoomReset')" shortcut="$mod+0" side="bottom">
+        <button
+          type="button"
+          class="min-w-9 rounded-sm px-1 py-0.5 text-center text-caption-sm text-fg-secondary tabular-nums hover:bg-surface-control-hover hover:text-fg-primary"
+          :disabled="!session"
+          @click="session?.resetFit()"
+        >
+          {{ scalePercent }}%
+        </button>
+      </UiTooltip>
       <UiIconButton
         :label="t('spaces.inspector.pdfReader.zoomIn')"
         size="sm"
-        tooltip
+        shortcut="$mod+="
+        tooltip-side="bottom"
         :disabled="!session"
         @click="session?.zoom(1)"
       >

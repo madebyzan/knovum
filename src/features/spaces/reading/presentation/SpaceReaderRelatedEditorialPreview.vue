@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AudioLines, Globe2 } from "@lucide/vue";
+import { AudioLines, Globe } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import type { EditorialRelatedNodePreview } from "../related-node-preview-projection";
@@ -37,7 +37,7 @@ const { t } = useI18n();
             loading="lazy"
             decoding="async"
           />
-          <Globe2 v-else class="size-2.5 text-fg-tertiary" :stroke-width="1.75" />
+          <Globe v-else class="size-2.5 text-fg-tertiary" :stroke-width="1.75" />
         </span>
         <span class="truncate font-medium">
           {{ preview.domainLabel ?? t("spaces.nodeTypes.website") }}
@@ -60,7 +60,7 @@ const { t } = useI18n();
           <span
             class="grid size-4 shrink-0 place-items-center rounded-[4px] border border-stroke-divider bg-surface-muted text-fg-secondary"
           >
-            <AudioLines class="size-2.5" :stroke-width="1.8" />
+            <AudioLines class="size-2.5" :stroke-width="1.75" />
           </span>
           <span aria-hidden="true" class="flex h-2.5 items-center gap-[1.5px]">
             <span

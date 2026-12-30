@@ -170,7 +170,7 @@ function submit(event?: KeyboardEvent) {
           :disabled="!canSend"
           @click="submit()"
         >
-          <ArrowUp class="size-4" :stroke-width="2.1" />
+          <ArrowUp class="size-4" :stroke-width="2" />
         </UiIconButton>
       </div>
     </div>

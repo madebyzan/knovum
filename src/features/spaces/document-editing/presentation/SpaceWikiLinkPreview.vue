@@ -220,6 +220,7 @@ function submitEdit() {
             <UiIconButton
               v-if="editable"
               :label="t('spaces.richtext.wikilink.inspector.editAlias')"
+              tooltip
               size="sm"
               @click="emit('enterEdit')"
             >
@@ -228,6 +229,7 @@ function submitEdit() {
             <UiIconButton
               v-if="editable"
               :label="t('spaces.richtext.wikilink.inspector.unlink')"
+              tooltip
               size="sm"
               class="text-fg-danger"
               @click="emit('unlink', state.trigger)"
@@ -264,6 +266,7 @@ function submitEdit() {
             <div class="flex-1" />
             <UiIconButton
               :label="t('spaces.richtext.wikilink.inspector.editLink')"
+              tooltip
               size="sm"
               @click="emit('enterEdit')"
             >
@@ -271,6 +274,7 @@ function submitEdit() {
             </UiIconButton>
             <UiIconButton
               :label="t('spaces.richtext.wikilink.inspector.unlink')"
+              tooltip
               size="sm"
               class="text-fg-danger"
               @click="emit('unlink', state.trigger)"

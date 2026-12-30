@@ -108,12 +108,12 @@ defineExpose({
         <template v-if="hasSelection">
           <div class="my-1 h-px bg-stroke-divider" />
           <button type="button" :class="ITEM_CLASS" @click="subView = 'tone'">
-            <MessageSquareMore class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.7" />
+            <MessageSquareMore class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
             <span class="min-w-0 flex-1">{{ t("spaces.richtext.ai.actions.adjustTone") }}</span>
             <ChevronRight class="size-3 text-fg-tertiary" />
           </button>
           <button type="button" :class="ITEM_CLASS" @click="subView = 'translate'">
-            <Languages class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.7" />
+            <Languages class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
             <span class="min-w-0 flex-1">{{ t("spaces.richtext.ai.actions.translate") }}</span>
             <ChevronRight class="size-3 text-fg-tertiary" />
           </button>

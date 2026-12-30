@@ -1,9 +1,9 @@
-import { ListCollapse, ListPlus, ScanText, SpellCheck2 } from "@lucide/vue";
+import { ListCollapse, ListPlus, PenLine, ScanText, SpellCheck2 } from "@lucide/vue";
 import type { Component } from "vue";
 
 import type { EditorTransformAction } from "../../../shared/contracts/generated/ai/EditorTransformAction";
 import type { TranslationTarget } from "../ai/translation";
-import { ContinueTextIcon, PolishTextIcon } from "./editor-icons";
+import { ContinueTextIcon } from "./editor-icons";
 
 export type RunningAction = EditorTransformAction | `translate:${TranslationTarget}`;
 
@@ -32,7 +32,7 @@ export const AI_INLINE_COMMANDS: readonly AiInlineCommand[] = [
   {
     action: "improve",
     labelKey: "spaces.richtext.ai.actions.improve",
-    icon: PolishTextIcon,
+    icon: PenLine,
     needsSelection: true,
   },
   {

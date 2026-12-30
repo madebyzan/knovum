@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Package, Settings2 } from "@lucide/vue";
+import { Package, SlidersHorizontal } from "@lucide/vue";
 import { useQuery } from "@tanstack/vue-query";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
@@ -81,7 +81,7 @@ function openRelease(item: (typeof releases.value)[number]) {
         :options="sourceOptions"
       />
       <UiButton :disabled="busy" data-testid="manage-marketplaces" @click="isSourcesOpen = true"
-        ><Settings2 class="size-4" />{{ $t("extensions.plugins.catalogs.title") }}</UiButton
+        ><SlidersHorizontal class="size-4" />{{ $t("extensions.plugins.catalogs.title") }}</UiButton
       >
     </div>
     <p v-if="catalogError" role="alert" class="text-body text-fg-danger">

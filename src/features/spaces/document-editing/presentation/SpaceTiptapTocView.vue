@@ -5,6 +5,7 @@ import { useDebounceFn } from "@vueuse/core";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { spaceTiptapHeadings, type SpaceTiptapHeading } from "../tiptap-outline";
 
 const props = defineProps(nodeViewProps);
@@ -61,16 +62,16 @@ function jumpToHeading(position: number) {
       <div class="text-[0.9375rem] leading-[1.4] font-semibold tracking-[-0.01em] text-fg-primary">
         {{ t("spaces.richtext.toc.title") }}
       </div>
-      <button
-        v-if="editor.isEditable"
-        type="button"
-        :aria-label="t('common.delete')"
-        :title="t('common.delete')"
-        class="grid size-6 place-items-center rounded-md text-fg-tertiary opacity-0 transition-opacity duration-100 group-hover:opacity-100 hover:bg-surface-danger-subtle hover:text-fg-danger focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
-        @click="deleteNode"
-      >
-        <Trash2 class="size-3.5" :stroke-width="1.65" />
-      </button>
+      <UiTooltip v-if="editor.isEditable" :text="t('common.delete')" side="top">
+        <button
+          type="button"
+          :aria-label="t('common.delete')"
+          class="grid size-6 place-items-center rounded-md text-fg-tertiary opacity-0 transition-opacity duration-100 group-hover:opacity-100 hover:bg-surface-danger-subtle hover:text-fg-danger focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          @click="deleteNode"
+        >
+          <Trash2 class="size-3.5" :stroke-width="1.6" />
+        </button>
+      </UiTooltip>
     </div>
 
     <ol v-if="headings.length" class="m-0 list-none space-y-0.5 p-0">

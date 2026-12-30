@@ -88,7 +88,7 @@ defineExpose({ focusInput });
         @mousedown.prevent
         @click="clearQuery"
       >
-        <X class="size-3" :stroke-width="1.8" />
+        <X class="size-3" :stroke-width="1.75" />
       </button>
     </div>
 
@@ -97,34 +97,28 @@ defineExpose({ focusInput });
         size="sm"
         class="size-6"
         :label="t('spaces.publishing.browser.findPrevious')"
-        :title="t('spaces.publishing.browser.findPrevious')"
-        :tooltip="false"
+        shortcut="Shift+Enter"
+        tooltip-side="top"
         :disabled="!query.trim()"
         @click="triggerFind(false)"
       >
-        <ChevronUp class="size-3.5" :stroke-width="1.7" />
+        <ChevronUp class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
       <UiIconButton
         size="sm"
         class="size-6"
         :label="t('spaces.publishing.browser.findNext')"
-        :title="t('spaces.publishing.browser.findNext')"
-        :tooltip="false"
+        shortcut="Enter"
+        tooltip-side="top"
         :disabled="!query.trim()"
         @click="triggerFind(true)"
       >
-        <ChevronDown class="size-3.5" :stroke-width="1.7" />
+        <ChevronDown class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
     </div>
 
-    <UiIconButton
-      size="sm"
-      :label="t('common.close')"
-      :title="t('common.close')"
-      :tooltip="false"
-      @click="closeBar"
-    >
-      <X class="size-3.5" :stroke-width="1.7" />
+    <UiIconButton size="sm" :label="t('common.close')" @click="closeBar">
+      <X class="size-3.5" :stroke-width="1.6" />
     </UiIconButton>
   </div>
 </template>

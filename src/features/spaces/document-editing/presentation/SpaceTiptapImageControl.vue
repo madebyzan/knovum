@@ -63,7 +63,7 @@ function insertUrl() {
 <template>
   <UiPopover v-model:open="open" align="start" :side-offset="7" class="w-72 overflow-hidden rounded-xl p-0">
     <template #trigger>
-      <UiIconButton :label="t('spaces.richtext.image.insert')" size="sm">
+      <UiIconButton :label="t('spaces.richtext.image.insert')" size="sm" tooltip>
         <ImagePlus class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
     </template>
@@ -102,7 +102,7 @@ function insertUrl() {
         :disabled="busy"
         @click="choose"
       >
-        <Upload class="size-4" :stroke-width="1.4" />
+        <Upload class="size-4" :stroke-width="1.5" />
         <span class="text-caption">{{ t("spaces.richtext.image.choose") }}</span>
       </button>
       <p class="text-caption-sm text-fg-tertiary">

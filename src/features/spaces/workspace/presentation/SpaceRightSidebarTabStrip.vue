@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { Compass, Plus, X } from "@lucide/vue";
+import { Compass, MessageCircle, Plus, X } from "@lucide/vue";
 import { nextTick, reactive, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { Conversation } from "../../../../shared/contracts/generated/spaces/Conversation";
 import { scrollChildIntoHorizontalView } from "../../../../shared/dom/scrollable-target";
-import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import { useHorizontalEdgeFade } from "../../../../shared/ui/use-horizontal-edge-fade";
 import SpacePublishPlatformMark from "../../publishing/presentation/SpacePublishPlatformMark.vue";
 import type { EmbeddedBrowserTab } from "../../publishing/use-publish-browser";
@@ -83,7 +82,7 @@ watch(
       @click="emit('activateChatTab', tab.id)"
       @dblclick="isChatMode && tab.id === selectedConversationId && emit('beginRename')"
     >
-      <UiKnovumAiIcon class="size-3.5 shrink-0 text-fg-secondary" />
+      <MessageCircle class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
       <span class="truncate">{{ tab.title }}</span>
     </button>
     <button
@@ -95,7 +94,7 @@ watch(
       :class="[TAB_PILL_CLASS, 'max-w-36 px-2.5']"
       @click="emit('activateEmptyChat')"
     >
-      <UiKnovumAiIcon class="size-3.5 shrink-0 text-fg-secondary" />
+      <MessageCircle class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
       <span class="truncate">{{ t("spaces.conversation.title") }}</span>
     </button>
     <div
@@ -138,12 +137,12 @@ watch(
         :aria-label="t('common.close')"
         @click.stop="emit('closeBrowserTab', tab.id)"
       >
-        <X class="size-3" :stroke-width="1.7" />
+        <X class="size-3" :stroke-width="1.6" />
       </button>
     </div>
     <div v-if="isNewTabActive" data-active="true" :class="[TAB_PILL_CLASS, 'max-w-36 pr-1.5 pl-2.5']">
       <span role="tab" aria-selected="true" class="flex min-w-0 flex-1 items-center gap-1.5">
-        <Plus class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.65" />
+        <Plus class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
         <span class="truncate">{{ t("spaces.publishing.browser.newTab") }}</span>
       </span>
       <button
@@ -152,7 +151,7 @@ watch(
         :aria-label="t('common.close')"
         @click.stop="emit('closeNewTab')"
       >
-        <X class="size-3" :stroke-width="1.7" />
+        <X class="size-3" :stroke-width="1.6" />
       </button>
     </div>
   </div>

@@ -123,12 +123,7 @@ it("selects a complete plugin once without exposing its Skills or services as in
   });
   try {
     expect(wrapper.findAll('[role="checkbox"]')).toHaveLength(1);
-    expect(wrapper.get('[data-testid="conversation-plugin-capabilities"]').text()).toContain(
-      "evidence-synthesis",
-    );
-    expect(wrapper.get('[data-testid="conversation-plugin-capabilities"]').text()).toContain(
-      "contradiction-audit",
-    );
+    expect(wrapper.get('[data-testid="conversation-plugins-package"]').text()).toBe("Knowledge");
     await wrapper.get('[data-testid="conversation-plugins-package"]').trigger("click");
     expect(wrapper.emitted("update:modelValue")).toEqual([
       [{ pluginIds: ["package"], skillIds: [], connections: [] }],

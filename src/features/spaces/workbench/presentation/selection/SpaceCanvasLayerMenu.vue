@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BringToFront, ChevronRight, Layers3, SendToBack } from "@lucide/vue";
+import { BringToFront, ChevronRight, Layers, SendToBack } from "@lucide/vue";
 import { DropdownMenuPortal, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "reka-ui";
 import { useI18n } from "vue-i18n";
 
@@ -20,7 +20,7 @@ const LAYER_MOVES: readonly { mode: CanvasLayerMove; label: string; icon: typeof
 <template>
   <DropdownMenuSub>
     <DropdownMenuSubTrigger :class="rowClass">
-      <Layers3 class="size-3.5" />
+      <Layers class="size-3.5" />
       <span class="min-w-0 flex-1">{{ t("spaces.canvas.layerOrder") }}</span>
       <ChevronRight class="size-3 text-fg-tertiary" />
     </DropdownMenuSubTrigger>

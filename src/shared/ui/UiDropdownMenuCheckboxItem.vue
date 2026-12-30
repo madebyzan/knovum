@@ -43,14 +43,14 @@ const emit = defineEmits<{
       v-if="!trailingCheck"
       class="absolute left-1.5 flex items-center justify-center"
     >
-      <Check class="size-3 text-fg-accent" :stroke-width="2.2" />
+      <Check class="size-3 text-fg-accent" :stroke-width="2" />
     </DropdownMenuItemIndicator>
     <slot />
     <DropdownMenuItemIndicator
       v-if="trailingCheck"
       class="ml-auto flex shrink-0 items-center justify-center pl-2"
     >
-      <Check class="size-3.5 text-fg-accent" :stroke-width="2.2" />
+      <Check class="size-3.5 text-fg-accent" :stroke-width="2" />
     </DropdownMenuItemIndicator>
   </DropdownMenuCheckboxItem>
 </template>

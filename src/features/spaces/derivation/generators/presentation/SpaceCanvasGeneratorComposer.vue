@@ -79,7 +79,7 @@ onMounted(() => {
         class="flex h-8 items-center gap-2 border-b border-stroke-divider bg-surface-accent-subtle pr-1.5 pl-3.5 text-caption"
         role="status"
       >
-        <MousePointerClick class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.8" />
+        <MousePointerClick class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.75" />
         <span class="min-w-0 flex-1 truncate" :class="refused ? 'text-fg-warning' : 'text-fg-accent'">
           {{
             refused
@@ -122,7 +122,7 @@ onMounted(() => {
         role="status"
         class="flex items-start gap-1.5 px-3.5 pb-1.5 text-caption text-fg-secondary"
       >
-        <CircleAlert class="mt-px size-3.5 shrink-0 text-fg-warning" :stroke-width="1.8" />
+        <CircleAlert class="mt-px size-3.5 shrink-0 text-fg-warning" :stroke-width="1.75" />
         <span class="min-w-0 flex-1">{{ notice }}</span>
       </p>
       <AiReadinessNotice :readiness="readiness" class="px-3.5 pb-1.5" />
@@ -144,7 +144,7 @@ onMounted(() => {
                   size="sm"
                   class="shrink-0 text-fg-secondary hover:text-fg-primary"
                 >
-                  <Plus class="size-3.5" :stroke-width="1.8" />
+                  <Plus class="size-3.5" :stroke-width="1.75" />
                 </UiIconButton>
               </template>
             </UiDropdownMenu>
@@ -178,7 +178,7 @@ onMounted(() => {
               data-generator-submit
               @click="submit()"
             >
-              <ArrowUp class="size-3.5" :stroke-width="2.1" />
+              <ArrowUp class="size-3.5" :stroke-width="2" />
             </UiIconButton>
           </div>
         </div>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { Download } from "@lucide/vue";
 import { ToolbarButton } from "reka-ui";
 import { useI18n } from "vue-i18n";
 
-import UiExportIcon from "../../../../../shared/ui/UiExportIcon.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import type { ExportTarget } from "../../../assets/export/target";
 import SpaceExportMenu from "../../../export/presentation/SpaceExportMenu.vue";
@@ -16,8 +16,8 @@ const { t } = useI18n();
   <SpaceExportMenu :target="target" side="top" align="center" @save="emit('save', $event)">
     <template #trigger>
       <ToolbarButton as-child>
-        <UiIconButton :label="t('common.export')" :title="t('common.export')" :disabled="!target">
-          <UiExportIcon class="size-4" />
+        <UiIconButton :label="t('common.export')" tooltip :disabled="!target">
+          <Download class="size-4" :stroke-width="1.6" />
         </UiIconButton>
       </ToolbarButton>
     </template>

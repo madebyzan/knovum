@@ -79,7 +79,7 @@ defineExpose({
           {{ t("spaces.conversation.sourcePeek.noText") }}
         </p>
         <UiButton v-if="website.url" size="sm" variant="secondary" @click="emit('openOriginal')">
-          <Globe class="size-3.5" :stroke-width="1.65" />
+          <Globe class="size-3.5" :stroke-width="1.6" />
           <span>{{ t("spaces.canvas.nodeActions.openLink") }}</span>
         </UiButton>
       </div>

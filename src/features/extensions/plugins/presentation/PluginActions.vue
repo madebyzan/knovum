@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MoreHorizontal, RefreshCw, Trash2 } from "@lucide/vue";
+import { Ellipsis, RefreshCw, Trash2 } from "@lucide/vue";
 
 import type { PluginInstallation } from "../../../../shared/contracts/generated/extensions/PluginInstallation";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
@@ -17,7 +17,7 @@ defineEmits<{ toggle: []; update: []; uninstall: [] }>();
         :tooltip="false"
         :disabled="busy"
         :data-testid="`plugin-actions-${plugin.id}`"
-        ><MoreHorizontal class="size-4" /></UiIconButton
+        ><Ellipsis class="size-4" /></UiIconButton
     ></template>
     <UiDropdownMenuItem
       v-if="!plugin.builtin"

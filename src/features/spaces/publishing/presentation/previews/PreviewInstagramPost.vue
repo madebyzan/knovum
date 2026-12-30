@@ -3,10 +3,10 @@ import {
   Bookmark,
   ChevronLeft,
   ChevronRight,
+  Ellipsis,
   Heart,
   ImageOff,
   MessageCircle,
-  MoreHorizontal,
   Send,
 } from "@lucide/vue";
 import { computed, ref } from "vue";
@@ -67,7 +67,7 @@ function step(delta: number) {
         class="pointer-events-none absolute inset-x-0 top-0 flex h-11 items-center justify-between bg-gradient-to-b from-black/65 to-transparent px-4"
       >
         <span class="text-[15px] font-semibold tracking-tight text-white">Reels</span>
-        <MoreHorizontal class="size-5 text-white/90" :stroke-width="1.75" />
+        <Ellipsis class="size-5 text-white/90" :stroke-width="1.75" />
       </div>
 
       <div class="absolute right-3 bottom-16 z-10 flex flex-col items-center gap-4 text-white">
@@ -130,7 +130,7 @@ function step(delta: number) {
         </div>
         <span class="truncate text-[13px] font-semibold text-fg-primary">{{ author.handle.value }}</span>
       </div>
-      <MoreHorizontal class="size-4.5 text-fg-primary" :stroke-width="1.75" />
+      <Ellipsis class="size-4.5 text-fg-primary" :stroke-width="1.75" />
     </div>
 
     <div
@@ -150,7 +150,7 @@ function step(delta: number) {
           @load="recordImageLoad(currentImage.assetId, $event)"
         />
         <div v-else class="flex size-full flex-col items-center justify-center gap-1.5 text-fg-tertiary">
-          <ImageOff class="size-7 opacity-45" :stroke-width="1.4" />
+          <ImageOff class="size-7 opacity-45" :stroke-width="1.5" />
           <span class="text-caption-sm">4:5 / 1:1 / 1.91:1</span>
         </div>
 
@@ -192,11 +192,11 @@ function step(delta: number) {
                   ? { color: PREVIEW_BRAND_COLORS.instagram.like, fill: PREVIEW_BRAND_COLORS.instagram.like }
                   : undefined
               "
-              :stroke-width="1.7"
+              :stroke-width="1.6"
             />
           </button>
-          <MessageCircle class="size-5 text-fg-primary" :stroke-width="1.7" />
-          <Send class="size-5 text-fg-primary" :stroke-width="1.7" />
+          <MessageCircle class="size-5 text-fg-primary" :stroke-width="1.6" />
+          <Send class="size-5 text-fg-primary" :stroke-width="1.6" />
         </div>
 
         <div v-if="imageAssets.length > 1" class="flex items-center gap-1">
@@ -210,7 +210,7 @@ function step(delta: number) {
         </div>
 
         <button type="button" :aria-label="t('spaces.publishing.preview.collect')" @click="saved = !saved">
-          <Bookmark class="size-5 text-fg-primary" :class="saved ? 'fill-current' : ''" :stroke-width="1.7" />
+          <Bookmark class="size-5 text-fg-primary" :class="saved ? 'fill-current' : ''" :stroke-width="1.6" />
         </button>
       </div>
 

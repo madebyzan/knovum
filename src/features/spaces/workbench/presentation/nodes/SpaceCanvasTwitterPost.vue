@@ -4,6 +4,7 @@ import { computed } from "vue";
 import SpacePreviewImage from "../../../assets/presentation/previews/SpacePreviewImage.vue";
 import type { CanvasNodePresentationContext } from "../../../canvas/core/preview-policy";
 import type { SpaceWebsitePayload } from "../../../model/nodes/node-payload";
+import SpacePublishPlatformMark from "../../../publishing/presentation/SpacePublishPlatformMark.vue";
 import SpaceCanvasNodeStatus from "./SpaceCanvasNodeStatus.vue";
 import { showsWebsitePreviewImage, websitePreviewSource } from "./website-projection";
 
@@ -84,11 +85,12 @@ const hasImage = computed(() =>
 
       <div class="flex shrink-0 items-center gap-1.5">
         <SpaceCanvasNodeStatus :id="id" :data="data" />
-        <svg viewBox="0 0 24 24" class="size-3.5 fill-current text-fg-primary opacity-75" aria-label="X">
-          <path
-            d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 24.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
-          />
-        </svg>
+        <SpacePublishPlatformMark
+          platform-id="x"
+          monochrome
+          class="size-3.5 text-fg-primary opacity-75"
+          aria-label="X"
+        />
       </div>
     </div>
 

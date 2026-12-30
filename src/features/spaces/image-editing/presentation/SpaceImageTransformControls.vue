@@ -47,7 +47,12 @@ function setRotation(event: Event) {
     </label>
     <div class="flex h-full items-center border-l border-stroke-divider px-1">
       <ToolbarButton as-child>
-        <UiIconButton :label="t('spaces.media.transform.rotateClockwise')" :disabled="busy" @click="rotate">
+        <UiIconButton
+          :label="t('spaces.media.transform.rotateClockwise')"
+          tooltip
+          :disabled="busy"
+          @click="rotate"
+        >
           <RotateCw class="size-4.5" :stroke-width="1.6" />
         </UiIconButton>
       </ToolbarButton>

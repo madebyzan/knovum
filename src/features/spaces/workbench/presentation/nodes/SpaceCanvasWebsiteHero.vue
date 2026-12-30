@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Globe2 } from "@lucide/vue";
+import { Globe } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -59,7 +59,7 @@ const emptyMessage = computed(() =>
               class="size-3 object-contain"
               draggable="false"
             />
-            <Globe2 v-else class="size-2.5 text-fg-tertiary" :stroke-width="1.5" />
+            <Globe v-else class="size-2.5 text-fg-tertiary" :stroke-width="1.5" />
           </div>
           <span v-if="sourceName" class="truncate font-medium text-fg-secondary">{{ sourceName }}</span>
           <span v-if="sourceName" class="shrink-0 text-fg-tertiary">·</span>

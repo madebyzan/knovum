@@ -168,6 +168,7 @@ function leavePreviewZone(zone: SidebarPreviewZone) {
                 aria-controls="spaces-right-sidebar"
                 :aria-expanded="rightSidebarOpen"
                 shortcut="$mod+Shift+B"
+                tooltip-side="bottom"
                 size="sm"
                 @click="emit('toggle-right-sidebar')"
               >

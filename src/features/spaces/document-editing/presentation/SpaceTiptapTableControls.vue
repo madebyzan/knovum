@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Grip, MoreHorizontal, MoreVertical, Plus } from "@lucide/vue";
+import { Ellipsis, EllipsisVertical, Grip, Plus } from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import SpaceTiptapTableHandleMenu from "./SpaceTiptapTableHandleMenu.vue";
 import { useSpaceTiptapTableControls } from "./use-space-tiptap-table-controls";
 
@@ -92,148 +93,156 @@ function handleCellsClick(event: MouseEvent) {
       "
     />
 
-    <button
+    <UiTooltip
       v-if="controls.geometry.value.cellSelection"
-      type="button"
-      data-table-control
-      data-testid="table-cells-handle"
-      :aria-label="t('spaces.richtext.table.cellActions')"
-      :title="t('spaces.richtext.table.cellActions')"
-      :style="{
-        left: `${controls.geometry.value.cellSelection.right - (cellsGripExpanded ? 10 : 6)}px`,
-        top: `${controls.geometry.value.cellSelection.centerY - (cellsGripExpanded ? 10 : 6)}px`,
-      }"
-      class="group absolute z-30 grid place-items-center rounded-full"
-      :class="[
-        cellsGripExpanded ? 'size-5' : 'size-3 hover:size-5 hover:-translate-x-1 hover:-translate-y-1',
-        controls.selectingCells.value && 'pointer-events-none opacity-0',
-      ]"
-      @mouseenter="controls.cancelHide"
-      @mousedown.prevent
-      @click="handleCellsClick"
+      :text="t('spaces.richtext.table.cellActions')"
+      side="top"
     >
-      <span
-        v-if="!cellsGripExpanded"
-        class="size-2 rounded-full bg-fg-accent ring-2 ring-surface-canvas transition-all duration-100 group-hover:hidden"
-      />
-      <span
-        class="size-5 place-items-center rounded-full bg-fg-accent text-white shadow-sm transition-transform duration-100 hover:scale-105"
-        :class="cellsGripExpanded ? 'grid' : 'hidden group-hover:grid'"
+      <button
+        type="button"
+        data-table-control
+        data-testid="table-cells-handle"
+        :aria-label="t('spaces.richtext.table.cellActions')"
+        :style="{
+          left: `${controls.geometry.value.cellSelection.right - (cellsGripExpanded ? 10 : 6)}px`,
+          top: `${controls.geometry.value.cellSelection.centerY - (cellsGripExpanded ? 10 : 6)}px`,
+        }"
+        class="group absolute z-30 grid place-items-center rounded-full"
+        :class="[
+          cellsGripExpanded ? 'size-5' : 'size-3 hover:size-5 hover:-translate-x-1 hover:-translate-y-1',
+          controls.selectingCells.value && 'pointer-events-none opacity-0',
+        ]"
+        @mouseenter="controls.cancelHide"
+        @mousedown.prevent
+        @click="handleCellsClick"
       >
-        <Grip class="pointer-events-none size-3" :stroke-width="2.1" />
-      </span>
-    </button>
+        <span
+          v-if="!cellsGripExpanded"
+          class="size-2 rounded-full bg-fg-accent ring-2 ring-surface-canvas transition-all duration-100 group-hover:hidden"
+        />
+        <span
+          class="size-5 place-items-center rounded-full bg-fg-accent text-white shadow-sm transition-transform duration-100 hover:scale-105"
+          :class="cellsGripExpanded ? 'grid' : 'hidden group-hover:grid'"
+        >
+          <Grip class="pointer-events-none size-3" :stroke-width="2" />
+        </span>
+      </button>
+    </UiTooltip>
 
     <template v-if="showHoverControls">
-      <button
-        v-if="controls.geometry.value.row"
-        type="button"
-        data-table-control
-        data-testid="table-row-handle"
-        :aria-label="t('spaces.richtext.table.rowActions')"
-        :title="t('spaces.richtext.table.rowActions')"
-        :style="{
-          left: `${controls.geometry.value.tableRect.left - 20}px`,
-          top: `${controls.geometry.value.row.top}px`,
-          height: `${Math.max(24, controls.geometry.value.row.height)}px`,
-        }"
-        class="group/handle absolute z-30 flex w-5 transform-gpu cursor-grab items-center justify-center py-0.5 pr-1 active:cursor-grabbing"
-        @mouseenter="controls.setHoveredHandle('row')"
-        @mouseleave="controls.setHoveredHandle(null)"
-        @mousedown.prevent.stop="controls.startRowHandle"
-      >
-        <span
-          class="flex h-full w-3 items-center justify-center rounded-full transition-colors duration-100"
-          :class="
-            controls.menu.value?.kind === 'row' &&
-            controls.menu.value.index === controls.geometry.value.row.index
-              ? 'bg-fg-accent text-white shadow-sm'
-              : 'bg-surface-control/95 text-fg-tertiary shadow-2xs group-hover/handle:bg-fg-accent group-hover/handle:text-white'
-          "
+      <UiTooltip v-if="controls.geometry.value.row" :text="t('spaces.richtext.table.rowActions')" side="left">
+        <button
+          type="button"
+          data-table-control
+          data-testid="table-row-handle"
+          :aria-label="t('spaces.richtext.table.rowActions')"
+          :style="{
+            left: `${controls.geometry.value.tableRect.left - 20}px`,
+            top: `${controls.geometry.value.row.top}px`,
+            height: `${Math.max(24, controls.geometry.value.row.height)}px`,
+          }"
+          class="group/handle absolute z-30 flex w-5 transform-gpu cursor-grab items-center justify-center py-0.5 pr-1 active:cursor-grabbing"
+          @mouseenter="controls.setHoveredHandle('row')"
+          @mouseleave="controls.setHoveredHandle(null)"
+          @mousedown.prevent.stop="controls.startRowHandle"
         >
-          <MoreVertical class="pointer-events-none size-3" :stroke-width="2.1" />
-        </span>
-      </button>
+          <span
+            class="flex h-full w-3 items-center justify-center rounded-full transition-colors duration-100"
+            :class="
+              controls.menu.value?.kind === 'row' &&
+              controls.menu.value.index === controls.geometry.value.row.index
+                ? 'bg-fg-accent text-white shadow-sm'
+                : 'bg-surface-control/95 text-fg-tertiary shadow-2xs group-hover/handle:bg-fg-accent group-hover/handle:text-white'
+            "
+          >
+            <EllipsisVertical class="pointer-events-none size-3" :stroke-width="2" />
+          </span>
+        </button>
+      </UiTooltip>
 
-      <button
+      <UiTooltip
         v-if="controls.geometry.value.col"
-        type="button"
-        data-table-control
-        data-testid="table-col-handle"
-        :aria-label="t('spaces.richtext.table.columnActions')"
-        :title="t('spaces.richtext.table.columnActions')"
-        :style="{
-          left: `${controls.geometry.value.col.left}px`,
-          top: `${controls.geometry.value.tableRect.top - 20}px`,
-          width: `${Math.max(28, controls.geometry.value.col.width)}px`,
-        }"
-        class="group/handle absolute z-30 flex h-5 transform-gpu cursor-grab items-center justify-center px-0.5 pb-1 active:cursor-grabbing"
-        @mouseenter="controls.setHoveredHandle('col')"
-        @mouseleave="controls.setHoveredHandle(null)"
-        @mousedown.prevent.stop="controls.startColHandle"
+        :text="t('spaces.richtext.table.columnActions')"
+        side="top"
       >
-        <span
-          class="flex h-3 w-full items-center justify-center rounded-full transition-colors duration-100"
-          :class="
-            controls.menu.value?.kind === 'col' &&
-            controls.menu.value.index === controls.geometry.value.col.index
-              ? 'bg-fg-accent text-white shadow-sm'
-              : 'bg-surface-control/95 text-fg-tertiary shadow-2xs group-hover/handle:bg-fg-accent group-hover/handle:text-white'
-          "
+        <button
+          type="button"
+          data-table-control
+          data-testid="table-col-handle"
+          :aria-label="t('spaces.richtext.table.columnActions')"
+          :style="{
+            left: `${controls.geometry.value.col.left}px`,
+            top: `${controls.geometry.value.tableRect.top - 20}px`,
+            width: `${Math.max(28, controls.geometry.value.col.width)}px`,
+          }"
+          class="group/handle absolute z-30 flex h-5 transform-gpu cursor-grab items-center justify-center px-0.5 pb-1 active:cursor-grabbing"
+          @mouseenter="controls.setHoveredHandle('col')"
+          @mouseleave="controls.setHoveredHandle(null)"
+          @mousedown.prevent.stop="controls.startColHandle"
         >
-          <MoreHorizontal class="pointer-events-none size-3" :stroke-width="2.1" />
-        </span>
-      </button>
+          <span
+            class="flex h-3 w-full items-center justify-center rounded-full transition-colors duration-100"
+            :class="
+              controls.menu.value?.kind === 'col' &&
+              controls.menu.value.index === controls.geometry.value.col.index
+                ? 'bg-fg-accent text-white shadow-sm'
+                : 'bg-surface-control/95 text-fg-tertiary shadow-2xs group-hover/handle:bg-fg-accent group-hover/handle:text-white'
+            "
+          >
+            <Ellipsis class="pointer-events-none size-3" :stroke-width="2" />
+          </span>
+        </button>
+      </UiTooltip>
 
-      <button
-        v-if="showAddRowEdge"
-        type="button"
-        data-table-control
-        data-table-edge="row"
-        data-testid="table-edge-add-row"
-        :aria-label="t('spaces.richtext.table.addRow')"
-        :title="t('spaces.richtext.table.addRow')"
-        :style="{
-          left: `${controls.geometry.value.tableRect.left}px`,
-          top: `${controls.geometry.value.tableRect.top + controls.geometry.value.tableRect.height}px`,
-          width: `${controls.geometry.value.tableRect.width}px`,
-        }"
-        class="group/edge absolute z-20 flex pt-1"
-        @mouseenter="controls.cancelHide"
-        @mousedown.prevent
-        @click="controls.appendRow"
-      >
-        <span
-          class="flex h-4 w-full items-center justify-center rounded-md bg-surface-control/75 text-fg-tertiary transition-colors duration-100 group-hover/edge:bg-surface-control-hover group-hover/edge:text-fg-primary"
+      <UiTooltip v-if="showAddRowEdge" :text="t('spaces.richtext.table.addRow')" side="bottom">
+        <button
+          type="button"
+          data-table-control
+          data-table-edge="row"
+          data-testid="table-edge-add-row"
+          :aria-label="t('spaces.richtext.table.addRow')"
+          :style="{
+            left: `${controls.geometry.value.tableRect.left}px`,
+            top: `${controls.geometry.value.tableRect.top + controls.geometry.value.tableRect.height}px`,
+            width: `${controls.geometry.value.tableRect.width}px`,
+          }"
+          class="group/edge absolute z-20 flex pt-1"
+          @mouseenter="controls.cancelHide"
+          @mousedown.prevent
+          @click="controls.appendRow"
         >
-          <Plus class="pointer-events-none size-3" :stroke-width="1.8" />
-        </span>
-      </button>
+          <span
+            class="flex h-4 w-full items-center justify-center rounded-md bg-surface-control/75 text-fg-tertiary transition-colors duration-100 group-hover/edge:bg-surface-control-hover group-hover/edge:text-fg-primary"
+          >
+            <Plus class="pointer-events-none size-3" :stroke-width="1.75" />
+          </span>
+        </button>
+      </UiTooltip>
 
-      <button
-        v-if="showAddColEdge"
-        type="button"
-        data-table-control
-        data-table-edge="col"
-        data-testid="table-edge-add-column"
-        :aria-label="t('spaces.richtext.table.addColumn')"
-        :title="t('spaces.richtext.table.addColumn')"
-        :style="{
-          left: `${controls.geometry.value.tableRect.left + controls.geometry.value.tableRect.width}px`,
-          top: `${controls.geometry.value.tableRect.top}px`,
-          height: `${controls.geometry.value.tableRect.height}px`,
-        }"
-        class="group/edge absolute z-20 flex pl-1"
-        @mouseenter="controls.cancelHide"
-        @mousedown.prevent
-        @click="controls.appendColumn"
-      >
-        <span
-          class="flex h-full w-4 items-center justify-center rounded-md bg-surface-control/75 text-fg-tertiary transition-colors duration-100 group-hover/edge:bg-surface-control-hover group-hover/edge:text-fg-primary"
+      <UiTooltip v-if="showAddColEdge" :text="t('spaces.richtext.table.addColumn')" side="right">
+        <button
+          type="button"
+          data-table-control
+          data-table-edge="col"
+          data-testid="table-edge-add-column"
+          :aria-label="t('spaces.richtext.table.addColumn')"
+          :style="{
+            left: `${controls.geometry.value.tableRect.left + controls.geometry.value.tableRect.width}px`,
+            top: `${controls.geometry.value.tableRect.top}px`,
+            height: `${controls.geometry.value.tableRect.height}px`,
+          }"
+          class="group/edge absolute z-20 flex pl-1"
+          @mouseenter="controls.cancelHide"
+          @mousedown.prevent
+          @click="controls.appendColumn"
         >
-          <Plus class="pointer-events-none size-3" :stroke-width="1.8" />
-        </span>
-      </button>
+          <span
+            class="flex h-full w-4 items-center justify-center rounded-md bg-surface-control/75 text-fg-tertiary transition-colors duration-100 group-hover/edge:bg-surface-control-hover group-hover/edge:text-fg-primary"
+          >
+            <Plus class="pointer-events-none size-3" :stroke-width="1.75" />
+          </span>
+        </button>
+      </UiTooltip>
     </template>
 
     <div

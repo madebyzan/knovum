@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Copy, Loader2 } from "@lucide/vue";
+import { Check, Copy, LoaderCircle } from "@lucide/vue";
 import { useResizeObserver } from "@vueuse/core";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -241,13 +241,13 @@ const updateSegments = (threadItems: PublishThreadSegment[]) =>
           bodyCopied ? t('spaces.publishing.delivery.copied') : t('spaces.publishing.delivery.copyFormatted')
         "
         :disabled="bodyCopying"
-        tooltip
+        shortcut="$mod+Shift+C"
         class="absolute top-3 right-0 z-10 text-fg-tertiary hover:text-fg-primary"
         @click="emit('copyBody')"
       >
-        <Loader2 v-if="bodyCopying" class="size-3.5 animate-spin" :stroke-width="2" />
+        <LoaderCircle v-if="bodyCopying" class="size-3.5 animate-spin" :stroke-width="2" />
         <Check v-else-if="bodyCopied" class="size-3.5 text-fg-success" :stroke-width="2" />
-        <Copy v-else class="size-3.5" :stroke-width="1.65" />
+        <Copy v-else class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
       <textarea
         ref="bodyTextareaRef"

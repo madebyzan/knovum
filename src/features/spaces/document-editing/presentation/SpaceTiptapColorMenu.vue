@@ -7,6 +7,7 @@ import { useI18n } from "vue-i18n";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 
 const props = defineProps<{ editor: Editor }>();
 const { t } = useI18n();
@@ -58,24 +59,25 @@ watch(
 <template>
   <UiDropdownMenu align="start" :side-offset="6" class="max-h-80 w-48 overflow-y-auto">
     <template #trigger>
-      <button
-        type="button"
-        data-testid="bubble-color-trigger"
-        :aria-label="t('spaces.richtext.colorMenu.title')"
-        :title="t('spaces.richtext.colorMenu.title')"
-        class="inline-flex h-(--knovum-control-height-sm) items-center gap-0.5 rounded-md px-1.5 text-label font-semibold text-fg-secondary transition-colors duration-100 outline-none hover:bg-surface-control-hover hover:text-fg-primary data-[state=open]:bg-surface-control"
-      >
-        <span
-          class="grid size-4.5 place-items-center rounded text-[12px] leading-none font-semibold"
-          :style="{
-            color: activeTextColor || undefined,
-            backgroundColor: activeHighlight || undefined,
-          }"
+      <UiTooltip :text="t('spaces.richtext.colorMenu.title')" side="top">
+        <button
+          type="button"
+          data-testid="bubble-color-trigger"
+          :aria-label="t('spaces.richtext.colorMenu.title')"
+          class="inline-flex h-(--knovum-control-height-sm) items-center gap-0.5 rounded-md px-1.5 text-label font-semibold text-fg-secondary transition-colors duration-100 outline-none hover:bg-surface-control-hover hover:text-fg-primary data-[state=open]:bg-surface-control"
         >
-          A
-        </span>
-        <ChevronDown class="size-3 text-fg-tertiary" :stroke-width="1.65" />
-      </button>
+          <span
+            class="grid size-4.5 place-items-center rounded text-[12px] leading-none font-semibold"
+            :style="{
+              color: activeTextColor || undefined,
+              backgroundColor: activeHighlight || undefined,
+            }"
+          >
+            A
+          </span>
+          <ChevronDown class="size-3 text-fg-tertiary" :stroke-width="1.6" />
+        </button>
+      </UiTooltip>
     </template>
 
     <div class="px-2 py-1 text-[11px] font-medium text-fg-tertiary">

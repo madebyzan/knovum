@@ -26,8 +26,8 @@ export function openBrowserToolbarMenu(options: BrowserToolbarMenuOptions): void
   void popupContextMenu(
     [
       [
-        { text: t("spaces.publishing.browser.findInPage"), accelerator: "$mod+F", action: options.onFind },
-        { text: t("spaces.publishing.browser.reload"), accelerator: "$mod+R", action: options.onReload },
+        { text: t("spaces.publishing.browser.findInPage"), action: options.onFind },
+        { text: t("spaces.publishing.browser.reload"), action: options.onReload },
         { text: t("spaces.publishing.browser.print"), action: options.onPrint },
       ],
       [
@@ -36,19 +36,16 @@ export function openBrowserToolbarMenu(options: BrowserToolbarMenuOptions): void
           items: [
             {
               text: `${t("spaces.publishing.browser.zoom")} +10%`,
-              accelerator: "$mod+=",
               enabled: zoom < 2,
               action: () => stepZoom(BROWSER_ZOOM_STEP),
             },
             {
               text: `${t("spaces.publishing.browser.zoom")} -10%`,
-              accelerator: "$mod+-",
               enabled: zoom > 0.5,
               action: () => stepZoom(-BROWSER_ZOOM_STEP),
             },
             {
               text: `${t("spaces.publishing.browser.zoomReset")} (100%)`,
-              accelerator: "$mod+0",
               enabled: zoomPercent !== 100,
               action: () => options.onZoomChange(1),
             },

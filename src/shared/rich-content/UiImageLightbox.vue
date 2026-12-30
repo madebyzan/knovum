@@ -5,6 +5,7 @@ import { clamp } from "es-toolkit";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiTooltip from "../ui/UiTooltip.vue";
 import type { LightboxImage } from "./markdown/image-group-layout";
 
 const props = defineProps<{
@@ -104,29 +105,35 @@ watch(
       <div
         class="fixed top-4 right-5 flex items-center gap-0.5 rounded-lg bg-neutral-900/80 p-1 text-white/85 shadow-lg ring-1 ring-white/12 backdrop-blur-md"
       >
-        <button
-          type="button"
-          :aria-label="t('spaces.richtext.image.zoomOut')"
-          class="grid size-7 place-items-center rounded-md transition-colors hover:bg-white/12 hover:text-white"
-          @click="adjustZoom(-0.25)"
-        >
-          <ZoomOut class="size-3.5" :stroke-width="1.65" />
-        </button>
-        <button
-          type="button"
-          class="h-7 min-w-12 rounded-md px-1.5 text-caption-sm font-medium text-white/85 tabular-nums transition-colors hover:bg-white/12 hover:text-white"
-          @click="zoom = 1"
-        >
-          {{ Math.round(zoom * 100) }}%
-        </button>
-        <button
-          type="button"
-          :aria-label="t('spaces.richtext.image.zoomIn')"
-          class="grid size-7 place-items-center rounded-md transition-colors hover:bg-white/12 hover:text-white"
-          @click="adjustZoom(0.25)"
-        >
-          <ZoomIn class="size-3.5" :stroke-width="1.65" />
-        </button>
+        <UiTooltip :text="t('spaces.richtext.image.zoomOut')" shortcut="-" side="bottom">
+          <button
+            type="button"
+            :aria-label="t('spaces.richtext.image.zoomOut')"
+            class="grid size-7 place-items-center rounded-md transition-colors hover:bg-white/12 hover:text-white"
+            @click="adjustZoom(-0.25)"
+          >
+            <ZoomOut class="size-3.5" :stroke-width="1.6" />
+          </button>
+        </UiTooltip>
+        <UiTooltip :text="t('spaces.canvas.shortcuts.zoomReset')" side="bottom">
+          <button
+            type="button"
+            class="h-7 min-w-12 rounded-md px-1.5 text-caption-sm font-medium text-white/85 tabular-nums transition-colors hover:bg-white/12 hover:text-white"
+            @click="zoom = 1"
+          >
+            {{ Math.round(zoom * 100) }}%
+          </button>
+        </UiTooltip>
+        <UiTooltip :text="t('spaces.richtext.image.zoomIn')" shortcut="+" side="bottom">
+          <button
+            type="button"
+            :aria-label="t('spaces.richtext.image.zoomIn')"
+            class="grid size-7 place-items-center rounded-md transition-colors hover:bg-white/12 hover:text-white"
+            @click="adjustZoom(0.25)"
+          >
+            <ZoomIn class="size-3.5" :stroke-width="1.6" />
+          </button>
+        </UiTooltip>
         <span class="mx-0.5 h-3.5 w-px bg-white/15" />
         <button
           type="button"

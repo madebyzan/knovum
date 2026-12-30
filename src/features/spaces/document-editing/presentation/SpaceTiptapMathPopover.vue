@@ -8,6 +8,7 @@ import { useI18n } from "vue-i18n";
 import { isComposing } from "../../../../shared/dom/composition";
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
 import UiButton from "../../../../shared/ui/UiButton.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { setMathEditingPos } from "../../rich-text/tiptap-math";
 import { validateKatexSyntax, type MathEditTarget } from "../../rich-text/tiptap-math-rules";
 import {
@@ -135,17 +136,17 @@ onBeforeUnmount(() => {
           class="max-h-40 min-h-7 min-w-0 flex-1 resize-none overflow-y-auto rounded-md bg-transparent px-2 py-1 font-mono text-caption leading-5 text-fg-primary outline-none placeholder:text-fg-tertiary"
           @keydown="handleKeydown"
         />
-        <button
-          v-if="!target.createdEmpty || latex.trim()"
-          type="button"
-          data-testid="tiptap-math-delete"
-          :aria-label="t('common.delete')"
-          :title="t('common.delete')"
-          class="grid size-7 shrink-0 place-items-center rounded-md text-fg-tertiary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-danger"
-          @click="removeEquation"
-        >
-          <Trash2 class="size-3.5" :stroke-width="1.6" />
-        </button>
+        <UiTooltip v-if="!target.createdEmpty || latex.trim()" :text="t('common.delete')" side="top">
+          <button
+            type="button"
+            data-testid="tiptap-math-delete"
+            :aria-label="t('common.delete')"
+            class="grid size-7 shrink-0 place-items-center rounded-md text-fg-tertiary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-danger"
+            @click="removeEquation"
+          >
+            <Trash2 class="size-3.5" :stroke-width="1.6" />
+          </button>
+        </UiTooltip>
         <UiButton
           data-testid="tiptap-math-save"
           size="sm"

@@ -7,6 +7,7 @@ import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import SpaceTiptapInlineMarks from "./SpaceTiptapInlineMarks.vue";
 import SpaceTiptapLinkControl from "./SpaceTiptapLinkControl.vue";
 
@@ -25,16 +26,17 @@ const HIGHLIGHTS = [
 
   <UiDropdownMenu align="start" :side-offset="5" class="min-w-44">
     <template #trigger>
-      <button
-        type="button"
-        class="flex h-(--knovum-control-height-sm) min-w-11 items-center justify-center gap-0.5 rounded-md px-1.5 text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary data-[state=open]:bg-surface-control"
-        :class="editor.isActive('highlight') && 'bg-(--knovum-sidebar-item-bg-selected) text-fg-primary'"
-        :aria-label="t('spaces.richtext.highlight')"
-        :title="t('spaces.richtext.highlight')"
-      >
-        <Highlighter class="size-3.5" :stroke-width="1.6" />
-        <ChevronDown class="size-3" :stroke-width="1.6" />
-      </button>
+      <UiTooltip :text="t('spaces.richtext.highlight')" side="top">
+        <button
+          type="button"
+          class="flex h-(--knovum-control-height-sm) min-w-11 items-center justify-center gap-0.5 rounded-md px-1.5 text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary data-[state=open]:bg-surface-control"
+          :class="editor.isActive('highlight') && 'bg-(--knovum-sidebar-item-bg-selected) text-fg-primary'"
+          :aria-label="t('spaces.richtext.highlight')"
+        >
+          <Highlighter class="size-3.5" :stroke-width="1.6" />
+          <ChevronDown class="size-3" :stroke-width="1.6" />
+        </button>
+      </UiTooltip>
     </template>
 
     <UiDropdownMenuItem

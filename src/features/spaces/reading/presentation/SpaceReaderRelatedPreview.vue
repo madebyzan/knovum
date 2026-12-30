@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Globe2, LocateFixed, Play } from "@lucide/vue";
+import { Globe, LocateFixed, Play } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { isVisualRelatedNodePreview, type RelatedNodePreview } from "../related-node-preview-projection";
 import SpaceReaderRelatedEditorialPreview from "./SpaceReaderRelatedEditorialPreview.vue";
 
@@ -118,7 +119,7 @@ const usesPaperFrame = computed(() => !hasVisualMedia.value || isFileCover.value
             loading="lazy"
             decoding="async"
           />
-          <Globe2 v-else class="size-2.5 text-white/90" :stroke-width="1.8" />
+          <Globe v-else class="size-2.5 text-white/90" :stroke-width="1.75" />
         </span>
 
         <!-- Multi-stop velvet bottom title veil gliding upward on hover -->
@@ -138,20 +139,21 @@ const usesPaperFrame = computed(() => !hasVisualMedia.value || isFileCover.value
       <SpaceReaderRelatedEditorialPreview v-else :preview="preview" @open="emit('open', $event)" />
 
       <!-- Quiet locate-on-canvas action revealed on hover -->
-      <button
-        type="button"
-        class="rail-locate absolute top-1.5 right-1.5 z-10 grid size-5 scale-90 cursor-pointer place-items-center rounded-md opacity-0 group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:scale-100 group-hover:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
-        :class="
-          usesPaperFrame
-            ? 'border border-stroke-default bg-surface-document/95 text-fg-tertiary hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-primary'
-            : 'bg-black/62 text-white hover:bg-black/86'
-        "
-        :aria-label="`${t('spaces.canvas.revealInCanvas')}: ${preview.title}`"
-        :title="t('spaces.canvas.revealInCanvas')"
-        @click.stop="emit('locate')"
-      >
-        <LocateFixed class="size-2.5" :stroke-width="1.8" />
-      </button>
+      <UiTooltip :text="t('spaces.canvas.revealInCanvas')" side="top">
+        <button
+          type="button"
+          class="rail-locate absolute top-1.5 right-1.5 z-10 grid size-5 scale-90 cursor-pointer place-items-center rounded-md opacity-0 group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:scale-100 group-hover:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus"
+          :class="
+            usesPaperFrame
+              ? 'border border-stroke-default bg-surface-document/95 text-fg-tertiary hover:border-stroke-default-hover hover:bg-surface-control-hover hover:text-fg-primary'
+              : 'bg-black/62 text-white hover:bg-black/86'
+          "
+          :aria-label="`${t('spaces.canvas.revealInCanvas')}: ${preview.title}`"
+          @click.stop="emit('locate')"
+        >
+          <LocateFixed class="size-2.5" :stroke-width="1.75" />
+        </button>
+      </UiTooltip>
     </div>
   </div>
 </template>

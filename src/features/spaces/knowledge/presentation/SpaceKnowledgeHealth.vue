@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, CheckCircle2, ChevronDown, RefreshCw, ShieldAlert } from "@lucide/vue";
+import { ChevronDown, CircleCheck, RefreshCw, ShieldAlert, TriangleAlert } from "@lucide/vue";
 import { whenever } from "@vueuse/core";
 import { storeToRefs } from "pinia";
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "reka-ui";
@@ -56,13 +56,13 @@ function askAboutIssue(issue: SpaceKnowledgeHealthIssue) {
           >
             {{ issues.length }}
           </span>
-          <CheckCircle2 v-else-if="!loading" class="size-3 text-fg-success" />
+          <CircleCheck v-else-if="!loading" class="size-3 text-fg-success" />
           <ChevronDown
             class="size-3 text-fg-tertiary transition-transform"
             :class="expanded && 'rotate-180'"
           />
         </CollapsibleTrigger>
-        <UiIconButton :label="t('common.refresh')" size="sm" :disabled="loading" @click="refetch()">
+        <UiIconButton :label="t('common.refresh')" size="sm" tooltip :disabled="loading" @click="refetch()">
           <RefreshCw class="size-3" :class="loading && 'animate-spin'" />
         </UiIconButton>
       </div>
@@ -74,7 +74,7 @@ function askAboutIssue(issue: SpaceKnowledgeHealthIssue) {
           <h3 class="flex items-center gap-1.5 text-caption font-semibold text-fg-secondary">
             <ShieldAlert class="size-3" />{{ t("spaces.knowledge.health.title") }}
           </h3>
-          <UiIconButton :label="t('common.refresh')" size="sm" :disabled="loading" @click="refetch()">
+          <UiIconButton :label="t('common.refresh')" size="sm" tooltip :disabled="loading" @click="refetch()">
             <RefreshCw class="size-3" :class="loading && 'animate-spin'" />
           </UiIconButton>
         </div>
@@ -87,13 +87,14 @@ function askAboutIssue(issue: SpaceKnowledgeHealthIssue) {
           :class="!inDialog && 'mt-3'"
         >
           <span class="flex items-center gap-2">
-            <CheckCircle2 class="size-3.5 shrink-0 text-fg-success" />
+            <CircleCheck class="size-3.5 shrink-0 text-fg-success" />
             <span>{{ t("spaces.knowledge.health.clean") }}</span>
           </span>
           <UiIconButton
             v-if="inDialog"
             :label="t('common.refresh')"
             size="sm"
+            tooltip
             :disabled="loading"
             @click="refetch()"
           >
@@ -105,7 +106,13 @@ function askAboutIssue(issue: SpaceKnowledgeHealthIssue) {
             <h3 class="flex items-center gap-1.5 text-caption font-semibold text-fg-secondary">
               <ShieldAlert class="size-3" />{{ t("spaces.knowledge.health.title") }}
             </h3>
-            <UiIconButton :label="t('common.refresh')" size="sm" :disabled="loading" @click="refetch()">
+            <UiIconButton
+              :label="t('common.refresh')"
+              size="sm"
+              tooltip
+              :disabled="loading"
+              @click="refetch()"
+            >
               <RefreshCw class="size-3" :class="loading && 'animate-spin'" />
             </UiIconButton>
           </div>
@@ -120,7 +127,7 @@ function askAboutIssue(issue: SpaceKnowledgeHealthIssue) {
                 class="flex min-w-0 flex-1 items-start gap-2 rounded-md p-2 text-left"
                 @click="reveal(issue)"
               >
-                <AlertTriangle
+                <TriangleAlert
                   class="mt-0.5 size-3 shrink-0"
                   :class="issue.severity === 'critical' ? 'text-fg-danger' : 'text-fg-warning'"
                 />

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, RotateCcw } from "@lucide/vue";
+import { RotateCcw, TriangleAlert } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import UiButton from "../shared/ui/UiButton.vue";
@@ -19,7 +19,7 @@ function reload() {
       v-if="failure"
       class="w-full max-w-130 rounded-xl border border-stroke-strong bg-surface-raised p-5 shadow-dialog"
     >
-      <AlertTriangle class="mb-3 size-5 text-fg-danger" />
+      <TriangleAlert class="mb-3 size-5 text-fg-danger" />
       <h1 class="m-0 text-title-sm font-semibold text-fg-primary">
         {{ t("errors.bootstrap.title") }}
       </h1>

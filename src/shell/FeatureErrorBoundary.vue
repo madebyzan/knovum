@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, RotateCcw } from "@lucide/vue";
+import { RotateCcw, TriangleAlert } from "@lucide/vue";
 import { ErrorCodes, onErrorCaptured, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -45,7 +45,7 @@ function retry() {
     class="grid h-full place-items-center bg-surface-canvas p-6"
   >
     <section class="flex max-w-sm flex-col items-center text-center">
-      <AlertTriangle aria-hidden="true" class="mb-3 size-5 text-fg-secondary" />
+      <TriangleAlert aria-hidden="true" class="mb-3 size-5 text-fg-secondary" />
       <h2 class="m-0 text-label font-medium text-fg-primary">{{ t("errors.feature.title") }}</h2>
       <p class="mt-1.5 text-body text-fg-secondary">{{ t("errors.feature.description") }}</p>
       <UiButton class="mt-4" size="sm" @click="retry">

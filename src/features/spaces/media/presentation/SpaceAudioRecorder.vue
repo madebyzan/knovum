@@ -124,6 +124,7 @@ watch(
           <UiIconButton
             :label="isPaused ? t('common.resume') : t('common.pause')"
             size="sm"
+            tooltip
             class="size-7"
             :disabled="isSaving"
             @click="controller.togglePause"

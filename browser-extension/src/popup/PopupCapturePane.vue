@@ -8,7 +8,7 @@ import {
   Hash,
   Highlighter,
   Layers,
-  Loader2,
+  LoaderCircle,
   X,
 } from "@lucide/vue";
 import { useTextareaAutosize } from "@vueuse/core";
@@ -433,7 +433,7 @@ function handleFormKeydown(event: KeyboardEvent): void {
         :disabled="saveState === 'saving'"
         class="ml-auto inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-zinc-900 px-3 text-[12px] font-medium text-white shadow-xs transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
       >
-        <Loader2 v-if="saveState === 'saving'" class="h-3.5 w-3.5 animate-spin" />
+        <LoaderCircle v-if="saveState === 'saving'" class="h-3.5 w-3.5 animate-spin" />
         <span>{{ buttonLabel }}</span>
         <kbd
           v-if="saveState === 'idle'"

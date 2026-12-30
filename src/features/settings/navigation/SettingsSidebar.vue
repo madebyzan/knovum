@@ -39,7 +39,7 @@ function isSearchMatchActive(id: SettingsPaneId, location?: string) {
         class="flex h-(--knovum-control-height-md) w-full items-center gap-2 rounded-md px-2 text-left text-label text-fg-secondary transition-colors duration-100 hover:bg-(--knovum-sidebar-item-bg-hover) hover:text-fg-primary"
         @click="emit('back')"
       >
-        <ArrowLeft class="size-3.5" :stroke-width="1.65" /><span>{{ t("settings.general.backToApp") }}</span>
+        <ArrowLeft class="size-3.5" :stroke-width="1.6" /><span>{{ t("settings.general.backToApp") }}</span>
       </button>
       <UiSearchInput
         v-model="query"

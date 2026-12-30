@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Archive, ChevronDown, MoreHorizontal, Pause, Play, RotateCcw, Star, Trash2 } from "@lucide/vue";
+import { Archive, ChevronDown, Ellipsis, Pause, Play, RotateCcw, Star, Trash2 } from "@lucide/vue";
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "reka-ui";
 import { computed, shallowRef, watch, type DeepReadonly } from "vue";
 import { useI18n } from "vue-i18n";
@@ -112,6 +112,7 @@ function setDirty(value: boolean) {
                 : t('spaces.speech.preview.action')
           "
           size="sm"
+          tooltip
           :active="audition.playing || audition.generating"
           :disabled="disabled || audition.busy"
           data-testid="voice-audition"
@@ -146,6 +147,7 @@ function setDirty(value: boolean) {
           v-if="!profile.archivedAt && !isDefault"
           :label="t('spaces.speech.library.setDefault')"
           size="sm"
+          tooltip
           :disabled="disabled"
           @click="emit('setDefault')"
         >
@@ -153,8 +155,8 @@ function setDirty(value: boolean) {
         </UiIconButton>
         <UiDropdownMenu :items="menuItems">
           <template #trigger>
-            <UiIconButton :label="t('common.more')" size="sm" :disabled="disabled || isEditorDirty">
-              <MoreHorizontal class="size-3.5" />
+            <UiIconButton :label="t('common.more')" size="sm" tooltip :disabled="disabled || isEditorDirty">
+              <Ellipsis class="size-3.5" />
             </UiIconButton>
           </template>
         </UiDropdownMenu>

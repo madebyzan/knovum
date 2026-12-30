@@ -64,7 +64,7 @@ const places = computed(() =>
           class="flex size-10 flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed border-stroke-strong bg-surface-canvas/70 text-fg-secondary transition-colors duration-100 ease-standard hover:border-stroke-accent hover:bg-surface-accent-subtle hover:text-fg-accent focus-visible:border-stroke-focus"
           @click="store.startPicking()"
         >
-          <Plus class="size-3.5 shrink-0" :stroke-width="1.8" />
+          <Plus class="size-3.5 shrink-0" :stroke-width="1.75" />
           <span v-if="slot.label" class="max-w-9 truncate text-[10px] leading-none font-medium">
             {{ slot.label }}
           </span>
@@ -114,7 +114,7 @@ const places = computed(() =>
           :aria-label="slot.removeLabel"
           @click="store.removeReference(generatorId, slot.reference.nodeId)"
         >
-          <X class="size-2.5" :stroke-width="2.25" />
+          <X class="size-2.5" :stroke-width="2" />
         </button>
       </div>
 
@@ -147,7 +147,7 @@ const places = computed(() =>
               :is="slot.reference.icon"
               v-else
               class="size-3.5 shrink-0 text-fg-tertiary"
-              :stroke-width="1.7"
+              :stroke-width="1.6"
             />
             <span class="min-w-0 truncate text-caption font-medium text-fg-primary">
               {{ slot.reference.title }}
@@ -160,7 +160,7 @@ const places = computed(() =>
           :aria-label="slot.removeLabel"
           @click="store.removeReference(generatorId, slot.reference.nodeId)"
         >
-          <X class="size-3" :stroke-width="1.9" />
+          <X class="size-3" :stroke-width="1.75" />
         </button>
       </div>
     </li>

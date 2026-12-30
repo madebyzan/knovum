@@ -125,7 +125,7 @@ function remove(event: KeyboardEvent) {
         v-if="suspendedState"
         class="generator-mark relative inline-flex items-center gap-1.5 rounded-full border border-stroke-strong/75 bg-surface-overlay px-3 py-1.5 text-caption font-medium text-fg-secondary shadow-control"
       >
-        <CircleAlert class="size-3.5 shrink-0 text-fg-warning" :stroke-width="1.8" />
+        <CircleAlert class="size-3.5 shrink-0 text-fg-warning" :stroke-width="1.75" />
         <span>{{ t(runStateLabelKey(suspendedState)) }}</span>
       </div>
       <div

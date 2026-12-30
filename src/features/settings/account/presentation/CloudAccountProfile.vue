@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckCircle2, ExternalLink, Laptop, LogOut, ShieldAlert, Trash2 } from "@lucide/vue";
+import { CircleCheck, ExternalLink, Laptop, LogOut, ShieldAlert, Trash2 } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
@@ -85,7 +85,7 @@ function formatDeviceSeenAt(raw: string): string | null {
             </div>
             <div class="mt-0.5 flex items-center gap-1.5 text-caption text-fg-secondary">
               <span class="truncate">{{ user.email }}</span>
-              <CheckCircle2
+              <CircleCheck
                 v-if="user.emailVerified"
                 class="size-3.5 shrink-0 text-fg-success"
                 :aria-label="t('settings.account.profile.verified')"
@@ -167,6 +167,7 @@ function formatDeviceSeenAt(raw: string): string | null {
           </div>
           <UiIconButton
             size="sm"
+            tooltip
             :label="t('settings.account.devices.revokeAction')"
             :disabled="revokingId === device.id"
             class="hover:text-fg-danger"

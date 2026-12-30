@@ -42,7 +42,7 @@ const emit = defineEmits<{
         :key="file.filePath"
         class="inline-flex max-w-full items-center gap-1.5 rounded-md bg-surface-muted px-2 py-0.5 text-caption text-fg-secondary"
       >
-        <FileText :stroke-width="1.65" class="size-3 shrink-0 text-fg-tertiary" />
+        <FileText :stroke-width="1.6" class="size-3 shrink-0 text-fg-tertiary" />
         <span class="truncate">{{ file.fileName }}</span>
         <button
           type="button"

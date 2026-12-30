@@ -144,7 +144,7 @@ function handleOpenAutoFocus(event: Event) {
               closeButtonToneClass,
             ]"
           >
-            <X class="size-3.5" :stroke-width="1.9" />
+            <X class="size-3.5" :stroke-width="1.75" />
           </button>
         </DialogClose>
 
@@ -217,7 +217,7 @@ function handleOpenAutoFocus(event: Event) {
                     aria-hidden="true"
                     class="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-surface-control text-fg-primary"
                   >
-                    <Check class="size-2.5" :stroke-width="2.5" />
+                    <Check class="size-2.5" :stroke-width="2" />
                   </span>
                   <span class="min-w-0 flex-1 leading-snug">{{ item }}</span>
                 </li>

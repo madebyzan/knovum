@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2 } from "@lucide/vue";
+import { LoaderCircle } from "@lucide/vue";
 import { Primitive } from "reka-ui";
 import { computed, type HTMLAttributes } from "vue";
 
@@ -65,7 +65,7 @@ const variantClass = computed(
       )
     "
   >
-    <Loader2 v-if="loading" class="size-3.5 shrink-0 animate-spin" aria-hidden="true" />
+    <LoaderCircle v-if="loading" class="size-3.5 shrink-0 animate-spin" aria-hidden="true" />
     <slot />
   </Primitive>
 </template>

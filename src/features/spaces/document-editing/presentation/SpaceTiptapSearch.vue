@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronRight, ChevronUp, ReplaceAll, ReplaceIcon, Search, X } from "@lucide/vue";
+import { ChevronDown, ChevronRight, ChevronUp, Replace, ReplaceAll, Search, X } from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
 import { useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
@@ -20,7 +20,14 @@ defineExpose({ show: search.show });
 
 <template>
   <div class="relative flex items-center">
-    <UiIconButton :label="t('spaces.richtext.find.title')" size="sm" :active="open" @click="open = !open">
+    <UiIconButton
+      :label="t('spaces.richtext.find.title')"
+      shortcut="$mod+F"
+      tooltip-side="bottom"
+      size="sm"
+      :active="open"
+      @click="open = !open"
+    >
       <Search class="size-3.5" :stroke-width="1.6" />
     </UiIconButton>
     <div
@@ -58,6 +65,7 @@ defineExpose({ show: search.show });
         </UiIconButton>
         <UiIconButton
           :label="t('spaces.richtext.find.previous')"
+          tooltip
           size="sm"
           :disabled="!query || matchTotal === 0"
           @click="search.move('previous')"
@@ -66,6 +74,7 @@ defineExpose({ show: search.show });
         </UiIconButton>
         <UiIconButton
           :label="t('spaces.richtext.find.next')"
+          tooltip
           size="sm"
           :disabled="!query || matchTotal === 0"
           @click="search.move('next')"
@@ -77,7 +86,7 @@ defineExpose({ show: search.show });
         </UiIconButton>
       </div>
       <div v-if="showReplace" class="flex w-80 items-center gap-1">
-        <ReplaceIcon class="ml-1 size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.5" />
+        <Replace class="ml-1 size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.5" />
         <input
           ref="replaceInput"
           v-model="replaceTerm"
@@ -93,7 +102,7 @@ defineExpose({ show: search.show });
           :disabled="!query || matchTotal === 0"
           @click="search.replaceMatch"
         >
-          <ReplaceIcon class="size-3" />
+          <Replace class="size-3" />
         </UiIconButton>
         <UiIconButton
           :label="t('spaces.richtext.find.replaceAll')"

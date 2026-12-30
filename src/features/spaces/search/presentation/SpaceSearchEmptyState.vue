@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, Search } from "@lucide/vue";
+import { CircleAlert, Search } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
@@ -34,7 +34,7 @@ const { t } = useI18n();
           : 'border-stroke-divider bg-surface-document text-fg-tertiary'
       "
     >
-      <AlertCircle v-if="variant === 'error'" class="size-4" :stroke-width="1.5" />
+      <CircleAlert v-if="variant === 'error'" class="size-4" :stroke-width="1.5" />
       <Search v-else class="size-4" :stroke-width="1.5" />
     </span>
     <p class="max-w-60 text-caption" :class="variant === 'error' ? 'text-fg-danger' : 'text-fg-tertiary'">

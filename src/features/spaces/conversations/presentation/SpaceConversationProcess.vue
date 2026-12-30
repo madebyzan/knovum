@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, Check, ChevronRight } from "@lucide/vue";
+import { Check, ChevronRight, CircleAlert } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -102,12 +102,12 @@ function toggle() {
         </span>
       </template>
       <template v-else>
-        <AlertCircle
+        <CircleAlert
           v-if="summary.hasUnfinished"
           class="size-3.5 shrink-0 text-fg-warning"
-          :stroke-width="1.8"
+          :stroke-width="1.75"
         />
-        <Check v-else class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.8" />
+        <Check v-else class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
         <span class="truncate font-medium tabular-nums">{{ settledSummary }}</span>
       </template>
       <ChevronRight

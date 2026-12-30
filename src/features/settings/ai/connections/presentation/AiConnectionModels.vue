@@ -212,12 +212,19 @@ async function syncFromEndpoint() {
               </UiBadge>
             </div>
           </div>
-          <UiIconButton :label="t('common.edit')" size="sm" :disabled="busy" @click="openModel(model.id)">
+          <UiIconButton
+            :label="t('common.edit')"
+            size="sm"
+            tooltip
+            :disabled="busy"
+            @click="openModel(model.id)"
+          >
             <Pencil class="size-3.5" />
           </UiIconButton>
           <UiIconButton
             :label="t('common.delete')"
             size="sm"
+            tooltip
             class="hover:text-fg-danger"
             :disabled="busy"
             @click="removeModel(model)"

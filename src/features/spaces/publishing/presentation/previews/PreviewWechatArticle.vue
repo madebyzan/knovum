@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, Eye, MoreHorizontal, Share2, Star, ThumbsUp } from "@lucide/vue";
+import { ChevronLeft, Ellipsis, Eye, Share2, Star, ThumbsUp } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -34,14 +34,14 @@ const hasBody = computed(
     <div
       class="flex h-10 shrink-0 items-center justify-between border-b border-stroke-divider bg-surface-raised px-3.5 text-fg-primary"
     >
-      <ChevronLeft class="size-4.5" :stroke-width="1.8" />
+      <ChevronLeft class="size-4.5" :stroke-width="1.75" />
       <div class="flex min-w-0 items-center gap-1.5">
         <PreviewAuthorAvatar size-class="size-5" text-class="text-[10px] font-semibold" />
         <span class="truncate text-caption font-medium">
           {{ author.name.value }}
         </span>
       </div>
-      <MoreHorizontal class="size-4.5" :stroke-width="1.8" />
+      <Ellipsis class="size-4.5" :stroke-width="1.75" />
     </div>
 
     <div
@@ -109,7 +109,7 @@ const hasBody = computed(
           :class="liked ? 'text-fg-accent' : 'hover:text-fg-primary'"
           @click="liked = !liked"
         >
-          <ThumbsUp class="size-4" :stroke-width="1.65" />
+          <ThumbsUp class="size-4" :stroke-width="1.6" />
           <span v-if="liked" class="tabular-nums">1</span>
         </button>
         <button
@@ -119,7 +119,7 @@ const hasBody = computed(
           :class="wowed ? 'text-fg-accent' : 'hover:text-fg-primary'"
           @click="wowed = !wowed"
         >
-          <Eye class="size-4" :stroke-width="1.65" />
+          <Eye class="size-4" :stroke-width="1.6" />
         </button>
         <button
           type="button"
@@ -128,9 +128,9 @@ const hasBody = computed(
           :class="starred ? 'text-fg-accent' : 'hover:text-fg-primary'"
           @click="starred = !starred"
         >
-          <Star class="size-4" :stroke-width="1.65" :class="starred ? 'fill-current' : ''" />
+          <Star class="size-4" :stroke-width="1.6" :class="starred ? 'fill-current' : ''" />
         </button>
-        <Share2 class="size-4" :stroke-width="1.65" />
+        <Share2 class="size-4" :stroke-width="1.6" />
       </div>
     </div>
   </PreviewPhoneChrome>

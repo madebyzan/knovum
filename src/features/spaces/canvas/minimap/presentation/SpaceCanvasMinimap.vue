@@ -233,7 +233,7 @@ function toggle() {
         class="size-5 rounded-sm focus-visible:ring-2 focus-visible:ring-stroke-focus focus-visible:outline-none focus-visible:ring-inset"
         @click="toggle"
       >
-        <MapIcon class="size-3" :stroke-width="1.55" />
+        <MapIcon class="size-3" :stroke-width="1.6" />
       </UiIconButton>
     </div>
 
@@ -289,7 +289,7 @@ function toggle() {
             class="size-5 rounded-sm bg-transparent text-fg-tertiary opacity-45 transition-[opacity,color,background-color] duration-150 ease-standard group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus focus-visible:outline-none focus-visible:ring-inset active:bg-surface-control-pressed motion-reduce:transition-none"
             @click="toggle"
           >
-            <Minimize2 class="size-3" :stroke-width="1.65" />
+            <Minimize2 class="size-3" :stroke-width="1.6" />
           </UiIconButton>
         </div>
       </div>

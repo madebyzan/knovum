@@ -73,8 +73,8 @@ const menuItems = computed(() =>
       <ToolbarButton as-child>
         <UiIconButton
           :disabled="disabled"
-          :label="t('spaces.space.moveTo')"
-          :title="disabled ? t('spaces.editor.tabs.protected') : t('spaces.space.moveTo')"
+          :label="disabled ? t('spaces.editor.tabs.protected') : t('spaces.space.moveTo')"
+          tooltip
         >
           <FolderInput class="size-4.5" :stroke-width="1.6" />
         </UiIconButton>

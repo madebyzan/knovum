@@ -36,7 +36,7 @@ const CONTROL =
         <span class="truncate"
           >{{ t("spaces.media.imageComparison.before") }} {{ formatComparisonDimension(beforeSize) }}</span
         >
-        <ArrowRight class="size-3 shrink-0 text-white/35" :stroke-width="1.8" />
+        <ArrowRight class="size-3 shrink-0 text-white/35" :stroke-width="1.75" />
         <span class="truncate text-white/80"
           >{{ t("spaces.media.imageComparison.after") }} {{ formatComparisonDimension(afterSize) }}</span
         >
@@ -54,7 +54,7 @@ const CONTROL =
           :disabled="!presets.zoomOut"
           @click="emit('step', -1)"
         >
-          <ZoomOut class="size-3.5" :stroke-width="1.8" />
+          <ZoomOut class="size-3.5" :stroke-width="1.75" />
         </button>
       </UiTooltip>
       <span class="min-w-11 text-center font-medium text-white tabular-nums">
@@ -68,7 +68,7 @@ const CONTROL =
           :disabled="!presets.zoomIn"
           @click="emit('step', 1)"
         >
-          <ZoomIn class="size-3.5" :stroke-width="1.8" />
+          <ZoomIn class="size-3.5" :stroke-width="1.75" />
         </button>
       </UiTooltip>
 

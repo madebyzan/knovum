@@ -6,6 +6,7 @@ import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiScrollArea from "../../../../shared/ui/UiScrollArea.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import type { ImageAdjustments } from "../../model/media/image-edit";
 import { IMAGE_ADJUSTMENT_GROUPS, type ImageAdjustmentGroupId } from "./image-adjustment-groups";
 import SpaceImageToneSlider from "./SpaceImageToneSlider.vue";
@@ -62,14 +63,16 @@ function syncActive() {
     <header class="flex items-center justify-between px-1 pb-2">
       <h3 class="text-title-sm font-semibold">{{ t("spaces.media.imageEditor.adjust.title") }}</h3>
       <div class="flex items-center gap-1">
-        <button
-          type="button"
-          class="flex size-(--knovum-control-height-md) items-center justify-center rounded-md text-fg-secondary hover:bg-surface-control-hover focus-visible:ring-2 focus-visible:ring-stroke-focus"
-          :aria-label="t('common.reset')"
-          @click="emit('reset')"
-        >
-          <RotateCcw class="size-3.5" />
-        </button>
+        <UiTooltip :text="t('common.reset')" side="top">
+          <button
+            type="button"
+            class="flex size-(--knovum-control-height-md) items-center justify-center rounded-md text-fg-secondary hover:bg-surface-control-hover focus-visible:ring-2 focus-visible:ring-stroke-focus"
+            :aria-label="t('common.reset')"
+            @click="emit('reset')"
+          >
+            <RotateCcw class="size-3.5" />
+          </button>
+        </UiTooltip>
         <button
           type="button"
           class="flex size-(--knovum-control-height-md) items-center justify-center rounded-md text-fg-secondary hover:bg-surface-control-hover focus-visible:ring-2 focus-visible:ring-stroke-focus"

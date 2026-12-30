@@ -47,12 +47,12 @@ const juejinActiveStyle = (active: boolean) =>
         :style="juejinActiveStyle(liked)"
         @click="liked = !liked"
       >
-        <ThumbsUp class="size-4" :stroke-width="1.65" />
+        <ThumbsUp class="size-4" :stroke-width="1.6" />
       </button>
       <div
         class="grid size-10 place-items-center rounded-full border border-stroke-divider bg-surface-raised text-fg-secondary shadow-control"
       >
-        <MessageSquare class="size-4" :stroke-width="1.65" />
+        <MessageSquare class="size-4" :stroke-width="1.6" />
       </div>
       <button
         type="button"
@@ -64,14 +64,14 @@ const juejinActiveStyle = (active: boolean) =>
       >
         <Bookmark
           class="size-4"
-          :stroke-width="1.65"
+          :stroke-width="1.6"
           :style="starred ? { fill: juejin.primary } : undefined"
         />
       </button>
       <div
         class="grid size-10 place-items-center rounded-full border border-stroke-divider bg-surface-raised text-fg-secondary shadow-control"
       >
-        <Share2 class="size-4" :stroke-width="1.65" />
+        <Share2 class="size-4" :stroke-width="1.6" />
       </div>
     </div>
 

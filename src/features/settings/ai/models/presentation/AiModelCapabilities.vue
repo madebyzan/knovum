@@ -125,7 +125,7 @@ function chipClass(active: boolean) {
           :class="chipClass(kind === option.value)"
           @click="selectKind(option.value)"
         >
-          <component :is="option.icon" class="size-4 shrink-0" :stroke-width="1.8" aria-hidden="true" />
+          <component :is="option.icon" class="size-4 shrink-0" :stroke-width="1.75" aria-hidden="true" />
           <span class="min-w-0 flex-1 truncate text-caption font-medium">{{ option.label }}</span>
         </button>
       </div>
@@ -150,12 +150,12 @@ function chipClass(active: boolean) {
           :class="chipClass(traits.includes(trait.value))"
           @click="toggleTrait(trait.value)"
         >
-          <component :is="trait.icon" class="size-4 shrink-0" :stroke-width="1.8" aria-hidden="true" />
+          <component :is="trait.icon" class="size-4 shrink-0" :stroke-width="1.75" aria-hidden="true" />
           <span class="min-w-0 flex-1 truncate text-caption font-medium">{{ trait.label }}</span>
           <Check
             v-if="traits.includes(trait.value)"
             class="size-3.5 shrink-0"
-            :stroke-width="2.4"
+            :stroke-width="2"
             aria-hidden="true"
           />
         </button>
@@ -168,7 +168,7 @@ function chipClass(active: boolean) {
       class="flex items-start gap-1.5 text-caption text-fg-warning"
       role="status"
     >
-      <CircleAlert class="mt-px size-3.5 shrink-0" :stroke-width="1.8" aria-hidden="true" />
+      <CircleAlert class="mt-px size-3.5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
       <span class="min-w-0">{{
         t("settings.ai.models.capabilities.notInCatalog", {
           capabilities: t(`settings.ai.models.kinds.${kind}`),
@@ -181,7 +181,7 @@ function chipClass(active: boolean) {
       class="flex items-start gap-1.5 text-caption text-fg-secondary"
       role="status"
     >
-      <Info class="mt-px size-3.5 shrink-0" :stroke-width="1.8" aria-hidden="true" />
+      <Info class="mt-px size-3.5 shrink-0" :stroke-width="1.75" aria-hidden="true" />
       <span class="min-w-0">{{
         t("settings.ai.models.capabilities.releasesDefaults", { purposes: releasedPurposeNames })
       }}</span>

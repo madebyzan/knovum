@@ -3,6 +3,9 @@
  * Minimal curved directed-relation glyph on Lucide's 24px optical grid, echoing the bezier
  * connectors drawn on Knovum's canvas.
  */
+withDefaults(defineProps<{ strokeWidth?: number | string }>(), {
+  strokeWidth: 1.6,
+});
 </script>
 
 <template>
@@ -10,7 +13,7 @@
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="1.65"
+    :stroke-width="strokeWidth"
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"

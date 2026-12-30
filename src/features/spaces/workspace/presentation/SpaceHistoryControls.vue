@@ -17,6 +17,7 @@ const { t } = useI18n();
     <UiIconButton
       :label="t('spaces.space.back')"
       shortcut="Alt+ArrowLeft"
+      tooltip-side="bottom"
       size="sm"
       :disabled="!canNavigateBack"
       @click="runAppCommandById('spaces.navigate-back')"
@@ -26,6 +27,7 @@ const { t } = useI18n();
     <UiIconButton
       :label="t('spaces.space.forward')"
       shortcut="Alt+ArrowRight"
+      tooltip-side="bottom"
       size="sm"
       :disabled="!canNavigateForward"
       @click="runAppCommandById('spaces.navigate-forward')"

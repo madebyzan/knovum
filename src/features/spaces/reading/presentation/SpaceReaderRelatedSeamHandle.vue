@@ -3,6 +3,8 @@ import { ChevronLeft, ChevronRight } from "@lucide/vue";
 import { onBeforeUnmount, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
+
 const MAX_MAGNET_OFFSET_PX = 26;
 const MAGNET_DAMPING = 0.14;
 const SEAM_EDGE_PADDING_PX = 40;
@@ -103,33 +105,34 @@ onBeforeUnmount(cancelMagnetFrame);
   />
 
   <!-- Unified living magnetic seam pill: rides with the drawer edge on open & close -->
-  <button
-    type="button"
-    class="seam-trigger absolute top-1/2 left-full z-30 flex cursor-pointer items-center bg-transparent py-7 pr-4 pl-1 focus-visible:outline-none"
-    :class="props.collapsed ? 'seam-trigger-collapsed' : 'seam-trigger-expanded'"
-    :style="{ '--magnet-offset-y': magnetOffsetY }"
-    :aria-expanded="!props.collapsed"
-    :aria-label="props.collapsed ? t('spaces.knowledge.related.title') : t('common.collapse')"
-    :title="props.collapsed ? t('spaces.inspector.reader.contextRelated') : t('common.collapse')"
-    @pointerenter="handleSeamPointerEnter"
-    @pointermove="handleSeamPointerMove"
-    @pointerleave="handleSeamPointerLeave"
-    @click="emit('toggle')"
-  >
-    <span class="seam-capsule inline-flex items-center justify-center overflow-hidden rounded-full">
-      <span v-if="!props.collapsed" class="seam-content inline-flex items-center text-fg-secondary">
-        <ChevronLeft class="seam-chevron-left size-3.5" :stroke-width="2" />
+  <UiTooltip :text="t('common.collapse')" side="right" :disabled="props.collapsed">
+    <button
+      type="button"
+      class="seam-trigger absolute top-1/2 left-full z-30 flex cursor-pointer items-center bg-transparent py-7 pr-4 pl-1 focus-visible:outline-none"
+      :class="props.collapsed ? 'seam-trigger-collapsed' : 'seam-trigger-expanded'"
+      :style="{ '--magnet-offset-y': magnetOffsetY }"
+      :aria-expanded="!props.collapsed"
+      :aria-label="props.collapsed ? t('spaces.knowledge.related.title') : t('common.collapse')"
+      @pointerenter="handleSeamPointerEnter"
+      @pointermove="handleSeamPointerMove"
+      @pointerleave="handleSeamPointerLeave"
+      @click="emit('toggle')"
+    >
+      <span class="seam-capsule inline-flex items-center justify-center overflow-hidden rounded-full">
+        <span v-if="!props.collapsed" class="seam-content inline-flex items-center text-fg-secondary">
+          <ChevronLeft class="seam-chevron-left size-3.5" :stroke-width="2" />
+        </span>
+        <span
+          v-else
+          class="seam-content inline-flex items-center gap-1 text-[11px] font-medium whitespace-nowrap text-fg-primary"
+        >
+          <span class="size-1.5 shrink-0 rounded-full bg-fg-accent" />
+          <span>{{ t("spaces.inspector.reader.contextRelated") }}</span>
+          <ChevronRight class="seam-chevron-right size-3 text-fg-tertiary" :stroke-width="2" />
+        </span>
       </span>
-      <span
-        v-else
-        class="seam-content inline-flex items-center gap-1 text-[11px] font-medium whitespace-nowrap text-fg-primary"
-      >
-        <span class="size-1.5 shrink-0 rounded-full bg-fg-accent" />
-        <span>{{ t("spaces.inspector.reader.contextRelated") }}</span>
-        <ChevronRight class="seam-chevron-right size-3 text-fg-tertiary" :stroke-width="2.1" />
-      </span>
-    </span>
-  </button>
+    </button>
+  </UiTooltip>
 </template>
 
 <style scoped>

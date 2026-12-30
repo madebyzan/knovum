@@ -14,6 +14,7 @@ import {
 import { useUpdateStore } from "../../foundation/updates/update-store";
 import { isApplicationLeaveCancelled } from "../../shared/contracts/application-leave";
 import UiPopover from "../../shared/ui/UiPopover.vue";
+import UiTooltip from "../../shared/ui/UiTooltip.vue";
 import TaskActivityIndicator from "../tasks/TaskActivityIndicator.vue";
 import WorkspaceUpdatePopover from "./WorkspaceUpdatePopover.vue";
 
@@ -92,25 +93,26 @@ async function perform(action: () => Promise<unknown>) {
     class="w-86 overflow-hidden rounded-xl p-0"
   >
     <template #trigger>
-      <button
-        type="button"
-        data-testid="workspace-update-indicator"
-        :aria-label="triggerTitle"
-        :title="triggerTitle"
-        class="inline-flex items-center justify-center gap-1.5 rounded-md text-caption font-medium transition-colors duration-100 ease-standard outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus motion-reduce:transition-none"
-        :class="triggerClasses"
-      >
-        <RotateCw v-if="state.status === 'ready'" class="size-3 shrink-0" :stroke-width="1.9" />
-        <TaskActivityIndicator
-          v-else-if="state.status === 'downloading' || state.status === 'verifying'"
-          variant="ring"
-          :progress="progressPercent"
-        />
-        <ArrowUpCircle v-else class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.75" />
-        <span :class="state.status === 'available' ? 'text-fg-primary tabular-nums' : 'tabular-nums'">
-          {{ triggerLabel }}
-        </span>
-      </button>
+      <UiTooltip :text="triggerTitle" side="bottom" :disabled="open">
+        <button
+          type="button"
+          data-testid="workspace-update-indicator"
+          :aria-label="triggerTitle"
+          class="inline-flex items-center justify-center gap-1.5 rounded-md text-caption font-medium transition-colors duration-100 ease-standard outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus motion-reduce:transition-none"
+          :class="triggerClasses"
+        >
+          <RotateCw v-if="state.status === 'ready'" class="size-3 shrink-0" :stroke-width="1.75" />
+          <TaskActivityIndicator
+            v-else-if="state.status === 'downloading' || state.status === 'verifying'"
+            variant="ring"
+            :progress="progressPercent"
+          />
+          <ArrowUpCircle v-else class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.75" />
+          <span :class="state.status === 'available' ? 'text-fg-primary tabular-nums' : 'tabular-nums'">
+            {{ triggerLabel }}
+          </span>
+        </button>
+      </UiTooltip>
     </template>
 
     <WorkspaceUpdatePopover

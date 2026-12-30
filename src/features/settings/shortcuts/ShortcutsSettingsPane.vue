@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, RotateCcw } from "@lucide/vue";
+import { RotateCcw, TriangleAlert } from "@lucide/vue";
 import { useI18n } from "vue-i18n";
 
 import type { GlobalShortcutAction } from "../../../shared/contracts/generated/core/GlobalShortcutAction";
@@ -50,7 +50,7 @@ function statusForGlobal(id: string) {
           v-if="statusForGlobal(cmd.id) && !statusForGlobal(cmd.id)?.registered"
           class="mb-3 flex items-start gap-2.5 rounded-lg border border-stroke-warning bg-surface-warning-subtle p-3 text-caption text-fg-warning"
         >
-          <AlertTriangle class="size-4 shrink-0 translate-y-0.5" />
+          <TriangleAlert class="size-4 shrink-0 translate-y-0.5" />
           <div class="leading-relaxed">
             {{ statusForGlobal(cmd.id)?.error ?? t("settings.shortcuts.conflictWarning") }}
           </div>

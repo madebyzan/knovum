@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle } from "@lucide/vue";
+import { TriangleAlert } from "@lucide/vue";
 import { reactive, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -63,7 +63,7 @@ function confirmDelete() {
     <div class="space-y-4">
       <div class="rounded-lg border border-stroke-warning/30 bg-surface-warning-subtle px-3 py-2.5">
         <div class="flex items-start gap-2 text-caption text-fg-warning">
-          <AlertTriangle class="mt-0.5 size-4 shrink-0" :stroke-width="1.8" aria-hidden="true" />
+          <TriangleAlert class="mt-0.5 size-4 shrink-0" :stroke-width="1.75" aria-hidden="true" />
           <div class="min-w-0 flex-1 space-y-1">
             <p class="font-medium">{{ t("settings.ai.models.deleteCascade.affectedHeading") }}</p>
             <ul class="list-disc space-y-0.5 pl-4">

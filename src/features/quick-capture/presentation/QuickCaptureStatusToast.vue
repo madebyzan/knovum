@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, CheckCircle2, RotateCcw } from "@lucide/vue";
+import { ArrowUpRight, CircleCheck, RotateCcw } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -29,7 +29,7 @@ const savedCountSuffix = computed(() =>
     @mouseenter="emit('pauseAutoHide')"
   >
     <span class="flex min-w-0 items-center gap-2 text-fg-primary">
-      <CheckCircle2 :stroke-width="1.75" class="size-3.5 shrink-0 text-fg-success" />
+      <CircleCheck :stroke-width="1.75" class="size-3.5 shrink-0 text-fg-success" />
       <span class="truncate">
         {{
           receipt.undone

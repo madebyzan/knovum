@@ -45,10 +45,10 @@ const { t } = useI18n();
             loading="lazy"
             decoding="async"
           />
-          <component :is="nodeIcon(item.nodeKind)" v-else class="size-3" :stroke-width="1.55" />
+          <component :is="nodeIcon(item.nodeKind)" v-else class="size-3" :stroke-width="1.6" />
         </span>
         <span class="min-w-0 flex-1 truncate">{{ item.title }}</span>
-        <Check v-if="item.attached" class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.85" />
+        <Check v-if="item.attached" class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.75" />
         <Plus
           v-else
           class="size-3.5 shrink-0 text-fg-tertiary opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-visible:opacity-100"

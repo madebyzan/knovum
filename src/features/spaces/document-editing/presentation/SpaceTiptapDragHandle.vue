@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus } from "@lucide/vue";
+import { GripVertical, Plus } from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
 import { useEventListener } from "@vueuse/core";
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot } from "reka-ui";
@@ -7,7 +7,7 @@ import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { POPOVER_SURFACE_CLASSES, POPUP_ANIMATE_CLASSES } from "../../../../shared/ui/ui-classes";
-import { DragGripIcon } from "../editor-icons";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import {
   deleteTopLevelBlock,
   duplicateTopLevelBlock,
@@ -86,31 +86,33 @@ function addBlockBelow() {
       class="absolute -left-[66px] z-10 flex items-center gap-0.5 pr-2 select-none"
       :class="dragging && 'pointer-events-none opacity-0'"
     >
-      <button
-        type="button"
-        draggable="false"
-        data-testid="tiptap-add-block"
-        :aria-label="t('spaces.richtext.blockMenu.addBelow')"
-        :title="t('spaces.richtext.blockMenu.addBelow')"
-        class="grid size-5.5 place-items-center rounded-md text-fg-tertiary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus"
-        @mousedown.prevent
-        @click.stop="addBlockBelow"
-      >
-        <Plus class="size-3.5" :stroke-width="1.6" />
-      </button>
-      <PopoverAnchor as-child>
+      <UiTooltip :text="t('spaces.richtext.blockMenu.addBelow')" side="top">
         <button
           type="button"
           draggable="false"
-          data-testid="tiptap-drag-handle"
-          :aria-label="t('spaces.richtext.blockMenu.trigger')"
-          :title="t('spaces.richtext.blockMenu.trigger')"
-          class="grid size-5.5 cursor-grab touch-none place-items-center rounded-md text-fg-tertiary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus active:cursor-grabbing"
-          :class="menuOpen && 'bg-surface-control text-fg-primary'"
-          @pointerdown="drag.onHandlePointerDown"
+          data-testid="tiptap-add-block"
+          :aria-label="t('spaces.richtext.blockMenu.addBelow')"
+          class="grid size-5.5 place-items-center rounded-md text-fg-tertiary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus"
+          @mousedown.prevent
+          @click.stop="addBlockBelow"
         >
-          <DragGripIcon class="size-3.5" />
+          <Plus class="size-3.5" :stroke-width="1.6" />
         </button>
+      </UiTooltip>
+      <PopoverAnchor as-child>
+        <UiTooltip :text="t('spaces.richtext.blockMenu.trigger')" side="top" :disabled="menuOpen">
+          <button
+            type="button"
+            draggable="false"
+            data-testid="tiptap-drag-handle"
+            :aria-label="t('spaces.richtext.blockMenu.trigger')"
+            class="grid size-5.5 cursor-grab touch-none place-items-center rounded-md text-fg-tertiary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus active:cursor-grabbing"
+            :class="menuOpen && 'bg-surface-control text-fg-primary'"
+            @pointerdown="drag.onHandlePointerDown"
+          >
+            <GripVertical class="size-3.5" :stroke-width="1.6" />
+          </button>
+        </UiTooltip>
       </PopoverAnchor>
     </div>
 
@@ -154,7 +156,7 @@ function addBlockBelow() {
         'pointer-events-none fixed top-0 left-0 z-50 flex max-w-64 items-center gap-1.5 px-2.5 py-1.5 text-caption text-fg-primary',
       ]"
     >
-      <DragGripIcon class="size-3 shrink-0 text-fg-tertiary" />
+      <GripVertical class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
       <span class="truncate">{{ ghost.label || t("spaces.richtext.paragraph") }}</span>
     </div>
   </Teleport>

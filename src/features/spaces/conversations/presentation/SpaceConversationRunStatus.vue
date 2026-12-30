@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle } from "@lucide/vue";
+import { CircleAlert } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -79,7 +79,7 @@ const toolWaitMessage = computed(() => {
     role="alert"
     class="mx-3 mb-2 flex shrink-0 items-start gap-2 rounded-lg border border-stroke-danger/30 bg-surface-danger-subtle px-3 py-2 text-caption text-fg-danger"
   >
-    <AlertCircle class="mt-0.5 size-3.5 shrink-0" />
+    <CircleAlert class="mt-0.5 size-3.5 shrink-0" />
     <span class="min-w-0 wrap-break-word">{{ error }}</span>
   </p>
 </template>

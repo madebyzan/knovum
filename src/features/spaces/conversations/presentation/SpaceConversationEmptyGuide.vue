@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight, MessageSquare } from "@lucide/vue";
+import { ArrowUpRight, MessageCircle } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -158,7 +158,7 @@ function formatRecentTime(updatedAt: number) {
           :class="[ROW_CLASS, 'text-fg-secondary hover:text-fg-primary']"
           @click="session.selectConversation(conversation.id)"
         >
-          <MessageSquare class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" aria-hidden="true" />
+          <MessageCircle class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" aria-hidden="true" />
           <span class="min-w-0 flex-1 truncate">{{ conversation.title }}</span>
           <time
             class="shrink-0 text-caption-sm text-fg-tertiary tabular-nums"

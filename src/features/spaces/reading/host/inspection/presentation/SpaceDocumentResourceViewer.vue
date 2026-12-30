@@ -68,8 +68,9 @@ function cleanContext(context: string, altText: string | null): string {
         <template #trigger>
           <UiIconButton
             :label="t('common.export')"
-            :title="t('common.export')"
             size="sm"
+            tooltip
+            tooltip-side="bottom"
             :disabled="!exportTarget"
           >
             <Download class="size-3.5" />

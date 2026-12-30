@@ -32,6 +32,7 @@ const hasChangedSource = computed(() => props.sources.some((source) => !source.c
         v-if="source.nodeId !== null"
         :label="t('spaces.inspector.openSource')"
         size="sm"
+        tooltip
         @click="source.nodeId !== null && revealSpaceNode(source.nodeId)"
       >
         <ExternalLink class="size-3" />

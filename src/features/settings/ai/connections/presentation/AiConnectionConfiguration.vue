@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  Activity,
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  CircleAlert,
-  Settings,
-  Trash2,
-} from "@lucide/vue";
+import { Activity, ChevronDown, ChevronRight, CircleAlert, CircleCheck, Settings, Trash2 } from "@lucide/vue";
 import { shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -151,7 +143,7 @@ async function testConnection() {
           data-testid="connection-probe-success"
           class="mr-1 inline-flex items-center gap-1 text-caption text-fg-success tabular-nums"
         >
-          <CheckCircle2 class="size-3.5" />
+          <CircleCheck class="size-3.5" />
           {{ t("settings.ai.connections.probe.ok", { ms: probeReceipt.latencyMs }) }}
         </span>
         <UiButton
@@ -165,12 +157,13 @@ async function testConnection() {
           <Activity v-else class="size-3.5" />
           {{ t("settings.ai.connections.probe.action") }}
         </UiButton>
-        <UiIconButton :label="t('common.settings')" size="sm" :disabled="busy" @click="emit('edit')">
+        <UiIconButton :label="t('common.settings')" size="sm" tooltip :disabled="busy" @click="emit('edit')">
           <Settings class="size-3.5" />
         </UiIconButton>
         <UiIconButton
           :label="t('settings.ai.connections.delete.action')"
           size="sm"
+          tooltip
           class="hover:text-fg-danger"
           :disabled="busy"
           @click="emit('remove')"

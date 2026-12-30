@@ -3,8 +3,8 @@ import { BookOpen, Info } from "@lucide/vue";
 import { ToolbarButton } from "reka-ui";
 import { useI18n } from "vue-i18n";
 
+import PublishIcon from "../../../../../shared/ui/icons/PublishIcon.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
-import UiPublishIcon from "../../../../../shared/ui/UiPublishIcon.vue";
 import type { ExportTarget } from "../../../assets/export/target";
 import type { NodeReaderAction } from "../../../reading/use-node-reader-action";
 import SpaceCanvasExportMenu from "./SpaceCanvasExportMenu.vue";
@@ -43,7 +43,7 @@ const { t } = useI18n();
         data-testid="canvas-publish-trigger"
         @click="emit('publish')"
       >
-        <UiPublishIcon class="size-4" />
+        <PublishIcon class="size-4" :stroke-width="1.6" />
       </UiIconButton>
     </ToolbarButton>
     <SpaceCanvasExportMenu :target="exportTarget" @save="emit('save', $event)" />

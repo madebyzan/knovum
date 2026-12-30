@@ -109,7 +109,7 @@ watch(open, (isOpen) => {
               :aria-label="t('common.close')"
               class="grid size-8 place-items-center rounded-lg bg-white/[0.05] text-white/75 ring-1 ring-white/10 transition-colors hover:bg-white/12 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
             >
-              <X class="size-4" :stroke-width="1.8" />
+              <X class="size-4" :stroke-width="1.75" />
             </DialogClose>
           </div>
         </header>

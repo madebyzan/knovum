@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Captions, Clapperboard, FilePenLine, Image, Layers3, ScanLine, Sticker } from "@lucide/vue";
+import { Captions, Clapperboard, FilePenLine, Image, Layers, ScanLine, Sticker } from "@lucide/vue";
 import { computed, type Component } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -23,7 +23,7 @@ const ICONS = {
   clapperboard: Clapperboard,
   "file-pen": FilePenLine,
   image: Image,
-  layers: Layers3,
+  layers: Layers,
   scan: ScanLine,
   sticker: Sticker,
 } satisfies Record<CreationIntentIcon, Component>;

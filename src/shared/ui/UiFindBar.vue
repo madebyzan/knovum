@@ -62,6 +62,8 @@ onMounted(() => {
     </span>
     <UiIconButton
       :label="t('spaces.inspector.pdfReader.previousPage')"
+      shortcut="Shift+Enter"
+      tooltip-side="bottom"
       size="sm"
       :disabled="!matchTotal"
       @click="emit('prev')"
@@ -70,6 +72,8 @@ onMounted(() => {
     </UiIconButton>
     <UiIconButton
       :label="t('spaces.inspector.pdfReader.nextPage')"
+      shortcut="Enter"
+      tooltip-side="bottom"
       size="sm"
       :disabled="!matchTotal"
       @click="emit('next')"

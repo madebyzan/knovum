@@ -121,7 +121,7 @@ function chooseNote(targetId: string) {
             :class="compact ? 'w-7 px-0' : 'gap-1.5 px-2.5'"
             @click="emit('createNote')"
           >
-            <StickyNote class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.65" />
+            <StickyNote class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
             <span v-if="!compact" class="whitespace-nowrap">{{
               t("spaces.conversation.capture.saveSelection")
             }}</span>
@@ -136,7 +136,7 @@ function chooseNote(targetId: string) {
             :class="compact ? 'w-7 px-0' : 'gap-1.5 px-2.5'"
             @click="emit('createEvidence')"
           >
-            <FilePlus2 class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.65" />
+            <FilePlus2 class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
             <span v-if="!compact" class="whitespace-nowrap">{{
               t("spaces.conversation.evidence.extract")
             }}</span>

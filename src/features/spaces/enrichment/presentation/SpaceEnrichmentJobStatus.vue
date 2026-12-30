@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RefreshCw, Settings2 } from "@lucide/vue";
+import { RefreshCw, SlidersHorizontal } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
@@ -64,7 +64,7 @@ async function retry() {
   >
     <span class="min-w-0">{{ waitingMessage }}</span>
     <UiButton v-if="requirement" size="sm" variant="secondary" @click="configure">
-      <Settings2 class="size-3" />{{ t("tasks.resolve") }}
+      <SlidersHorizontal class="size-3" />{{ t("tasks.resolve") }}
     </UiButton>
   </div>
   <div

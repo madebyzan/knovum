@@ -67,7 +67,7 @@ watch(source, () => {
         class="pointer-events-none absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-md bg-surface-raised/92 text-fg-primary opacity-0 shadow-control ring-1 ring-stroke-default transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
         aria-hidden="true"
       >
-        <Maximize2 class="size-3" :stroke-width="1.8" />
+        <Maximize2 class="size-3" :stroke-width="1.75" />
       </span>
       <div
         v-if="!failed"

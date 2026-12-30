@@ -49,7 +49,7 @@ const selectedCount = computed(() => props.selectedCandidates?.length ?? 0);
             : $t("spaces.conversation.attachments.addCurrentSelection", { count: selectedCount })
         }}
       </span>
-      <Plus class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.8" />
+      <Plus class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
     </button>
   </div>
   <div

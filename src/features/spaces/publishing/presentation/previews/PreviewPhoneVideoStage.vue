@@ -100,8 +100,8 @@ function handleSeek(event: MouseEvent) {
       :aria-label="muted ? t('spaces.media.player.unmute') : t('spaces.media.player.mute')"
       @click.stop="toggleMute"
     >
-      <VolumeX v-if="muted" class="size-3.5" :stroke-width="1.8" />
-      <Volume2 v-else class="size-3.5" :stroke-width="1.8" />
+      <VolumeX v-if="muted" class="size-3.5" :stroke-width="1.75" />
+      <Volume2 v-else class="size-3.5" :stroke-width="1.75" />
     </button>
 
     <div class="absolute inset-x-0 bottom-0 z-20 flex h-3 cursor-pointer items-end" @click.stop="handleSeek">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, ChevronRight, RotateCcw } from "@lucide/vue";
+import { ChevronRight, RotateCcw, TriangleAlert } from "@lucide/vue";
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "reka-ui";
 import { computed, toRef } from "vue";
 import { useI18n } from "vue-i18n";
@@ -64,7 +64,7 @@ function runInsights(targetId?: string) {
         v-if="media.stale.value"
         class="mt-2.5 flex gap-2 rounded-lg border border-stroke-warning/35 bg-surface-warning-subtle px-2.5 py-2 text-caption text-fg-warning"
       >
-        <AlertTriangle class="mt-0.5 size-3.5 shrink-0" />
+        <TriangleAlert class="mt-0.5 size-3.5 shrink-0" />
         <span>{{ t("spaces.media.analysis.knowledge.stale") }}</span>
       </div>
       <div v-if="!media.insights.value" class="mt-2.5">

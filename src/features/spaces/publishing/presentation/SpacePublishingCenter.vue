@@ -7,8 +7,8 @@ import { toast } from "vue-sonner";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { PublishDispatchStatus } from "../../../../shared/contracts/generated/spaces/PublishDispatchStatus";
 import type { PublishRecord } from "../../../../shared/contracts/generated/spaces/PublishRecord";
+import PublishIcon from "../../../../shared/ui/icons/PublishIcon.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
 import UiScrollArea from "../../../../shared/ui/UiScrollArea.vue";
 import { usePublishCenterStore } from "../publish-center-store";
 import type { PublishContentGroup } from "../publish-grouping";
@@ -192,7 +192,7 @@ async function handleRemove(record: PublishRecord) {
           class="flex flex-1 flex-col items-center justify-center px-6 py-20 text-center"
         >
           <div class="grid size-11 place-items-center rounded-panel bg-surface-muted text-fg-tertiary">
-            <UiPublishIcon class="size-5" />
+            <PublishIcon class="size-5" :stroke-width="1.5" />
           </div>
           <p class="mt-3.5 text-label font-medium text-fg-primary">
             {{ t("spaces.publishing.history.empty") }}

@@ -19,7 +19,7 @@ const { t } = useI18n();
     <span>{{ t("spaces.scenes.focus.mode", { count }) }}</span>
     <UiKbd shortcut="Escape" variant="badge" />
     <UiIconButton :label="t('spaces.scenes.focus.exit')" size="sm" @click="emit('exit')">
-      <X class="size-3" :stroke-width="1.7" />
+      <X class="size-3" :stroke-width="1.6" />
     </UiIconButton>
   </div>
 </template>

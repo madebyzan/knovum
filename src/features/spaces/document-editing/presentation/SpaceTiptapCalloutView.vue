@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { AlertCircle, AlertTriangle, Check, Info, Lightbulb, OctagonAlert } from "@lucide/vue";
+import { Check, CircleAlert, Info, Lightbulb, OctagonAlert, TriangleAlert } from "@lucide/vue";
 import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from "@tiptap/vue-3";
 import { computed, type Component } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { CALLOUT_KINDS, normalizeCalloutKind, type CalloutKind } from "../../rich-text/tiptap-callout";
 
 const props = defineProps<NodeViewProps>();
@@ -14,8 +15,8 @@ const { t } = useI18n();
 const ICON_BY_KIND: Record<CalloutKind, Component> = {
   note: Info,
   tip: Lightbulb,
-  important: AlertCircle,
-  warning: AlertTriangle,
+  important: CircleAlert,
+  warning: TriangleAlert,
   caution: OctagonAlert,
 };
 
@@ -43,16 +44,17 @@ function selectKind(next: CalloutKind) {
     <div contenteditable="false" class="mt-[1px] shrink-0 select-none">
       <UiDropdownMenu align="start" :side-offset="6" class="min-w-36">
         <template #trigger>
-          <button
-            type="button"
-            data-testid="callout-kind-trigger"
-            :disabled="!editor.isEditable"
-            :aria-label="t(LABEL_KEY_BY_KIND[kind])"
-            :title="t(LABEL_KEY_BY_KIND[kind])"
-            class="space-callout-icon grid size-6 place-items-center rounded-md transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover focus-visible:ring-2 focus-visible:ring-stroke-focus disabled:pointer-events-none"
-          >
-            <component :is="ICON_BY_KIND[kind]" class="size-4" :stroke-width="1.75" />
-          </button>
+          <UiTooltip :text="t(LABEL_KEY_BY_KIND[kind])" side="top" :disabled="!editor.isEditable">
+            <button
+              type="button"
+              data-testid="callout-kind-trigger"
+              :disabled="!editor.isEditable"
+              :aria-label="t(LABEL_KEY_BY_KIND[kind])"
+              class="space-callout-icon grid size-6 place-items-center rounded-md transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover focus-visible:ring-2 focus-visible:ring-stroke-focus disabled:pointer-events-none"
+            >
+              <component :is="ICON_BY_KIND[kind]" class="size-4" :stroke-width="1.75" />
+            </button>
+          </UiTooltip>
         </template>
         <UiDropdownMenuItem v-for="option in CALLOUT_KINDS" :key="option" @select="selectKind(option)">
           <component :is="ICON_BY_KIND[option]" class="size-3.5 shrink-0" :stroke-width="1.6" />

@@ -150,7 +150,7 @@ function handleInteractOutside(event: Event) {
             @mouseenter="openSubmenu = null"
             @click="action.run"
           >
-            <component :is="action.icon" class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
+            <component :is="action.icon" class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
             <span class="flex-1">{{ t(action.labelKey) }}</span>
             <Check v-if="action.active" class="size-3.5 text-fg-accent" :stroke-width="2" />
           </button>
@@ -166,9 +166,9 @@ function handleInteractOutside(event: Event) {
               @mouseenter="openSubmenu = 'color'"
               @click="openSubmenu = openSubmenu === 'color' ? null : 'color'"
             >
-              <PaintBucket class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
+              <PaintBucket class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
               <span class="flex-1">{{ t("spaces.richtext.table.color") }}</span>
-              <ChevronRight class="size-3.5 text-fg-tertiary" :stroke-width="1.65" />
+              <ChevronRight class="size-3.5 text-fg-tertiary" :stroke-width="1.6" />
             </button>
           </PopoverAnchor>
           <PopoverPortal>
@@ -221,9 +221,9 @@ function handleInteractOutside(event: Event) {
               @mouseenter="openSubmenu = 'align'"
               @click="openSubmenu = openSubmenu === 'align' ? null : 'align'"
             >
-              <AlignLeft class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
+              <AlignLeft class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
               <span class="flex-1">{{ t("spaces.richtext.table.alignment") }}</span>
-              <ChevronRight class="size-3.5 text-fg-tertiary" :stroke-width="1.65" />
+              <ChevronRight class="size-3.5 text-fg-tertiary" :stroke-width="1.6" />
             </button>
           </PopoverAnchor>
           <PopoverPortal>
@@ -250,7 +250,7 @@ function handleInteractOutside(event: Event) {
                 :class="ITEM_CLASS"
                 @click="emit('setAlign', align)"
               >
-                <component :is="ALIGN_ICON[align]" class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
+                <component :is="ALIGN_ICON[align]" class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
                 <span class="flex-1">{{ t(`spaces.richtext.align.${align}`) }}</span>
                 <Check
                   v-if="selectedStyle.align === align"
@@ -268,7 +268,7 @@ function handleInteractOutside(event: Event) {
           @mouseenter="openSubmenu = null"
           @click="emit('clearCells')"
         >
-          <Eraser class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
+          <Eraser class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
           <span class="flex-1">{{ t(clearLabelKey) }}</span>
         </button>
 
@@ -280,7 +280,7 @@ function handleInteractOutside(event: Event) {
           @mouseenter="openSubmenu = null"
           @click="handleDelete"
         >
-          <Trash2 class="size-3.5" :stroke-width="1.65" />
+          <Trash2 class="size-3.5" :stroke-width="1.6" />
           <span class="flex-1">{{ t(deleteLabelKey) }}</span>
         </button>
       </PopoverContent>

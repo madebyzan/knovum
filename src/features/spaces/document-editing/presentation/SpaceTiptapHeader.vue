@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { Check, Code2, Eye, Link2, MessageSquareQuote, MoreHorizontal } from "@lucide/vue";
+import { Check, Code2, Download, Ellipsis, Eye, Link2, MessageSquareQuote } from "@lucide/vue";
 import type { Editor } from "@tiptap/vue-3";
 import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { SpaceNodeExternalIndicator } from "../../../../shared/contracts/space-node-indicators";
+import PublishIcon from "../../../../shared/ui/icons/PublishIcon.vue";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../shared/ui/UiDropdownMenuItem.vue";
-import UiExportIcon from "../../../../shared/ui/UiExportIcon.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiKbd from "../../../../shared/ui/UiKbd.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
-import UiPublishIcon from "../../../../shared/ui/UiPublishIcon.vue";
 import UiSeparator from "../../../../shared/ui/UiSeparator.vue";
+import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import SpaceMindMapViewToggle from "../../mind-map/presentation/SpaceMindMapViewToggle.vue";
 import type { MindMapViewMode } from "../../model/mind-map/document";
 import { FormatToolbarIcon, PageWidthIcon } from "../editor-icons";
@@ -84,29 +84,37 @@ defineExpose({
     <div class="flex shrink-0 items-center gap-2">
       <SpaceMindMapViewToggle :view-mode="viewMode" @select="emit('setViewMode', $event)" />
       <template v-if="viewMode === 'document'">
-        <button
+        <UiTooltip
           v-if="externalIndicator && externalIndicator.count > 0"
-          type="button"
-          data-testid="editor-publications-pill"
-          :title="t('spaces.publishing.document.title')"
-          class="inline-flex h-6 items-center gap-1 rounded-md bg-surface-control px-2 text-caption-sm font-medium text-fg-secondary tabular-nums transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
-          @click="emit('jumpToPublications')"
+          :text="t('spaces.publishing.document.title')"
+          side="bottom"
         >
-          <UiPublishIcon class="size-3 text-fg-tertiary" />
-          <span>{{ externalIndicator.count }}</span>
-          <span v-if="externalIndicator.hasDrift" class="size-1.5 rounded-full bg-fg-warning" />
-        </button>
-        <button
+          <button
+            type="button"
+            data-testid="editor-publications-pill"
+            class="inline-flex h-6 items-center gap-1 rounded-md bg-surface-control px-2 text-caption-sm font-medium text-fg-secondary tabular-nums transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+            @click="emit('jumpToPublications')"
+          >
+            <PublishIcon class="size-3 text-fg-tertiary" :stroke-width="1.75" />
+            <span>{{ externalIndicator.count }}</span>
+            <span v-if="externalIndicator.hasDrift" class="size-1.5 rounded-full bg-fg-warning" />
+          </button>
+        </UiTooltip>
+        <UiTooltip
           v-if="backlinkCount"
-          type="button"
-          data-testid="editor-backlinks-pill"
-          :title="t('spaces.richtext.wikilink.backlinks.count', { count: backlinkCount }, backlinkCount)"
-          class="inline-flex h-6 items-center gap-1 rounded-md bg-surface-control px-2 text-caption-sm font-medium text-fg-secondary tabular-nums transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
-          @click="emit('jumpToBacklinks')"
+          :text="t('spaces.richtext.wikilink.backlinks.count', { count: backlinkCount }, backlinkCount)"
+          side="bottom"
         >
-          <Link2 class="size-3 text-fg-tertiary" :stroke-width="1.6" />
-          <span>{{ backlinkCount }}</span>
-        </button>
+          <button
+            type="button"
+            data-testid="editor-backlinks-pill"
+            class="inline-flex h-6 items-center gap-1 rounded-md bg-surface-control px-2 text-caption-sm font-medium text-fg-secondary tabular-nums transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
+            @click="emit('jumpToBacklinks')"
+          >
+            <Link2 class="size-3 text-fg-tertiary" :stroke-width="1.6" />
+            <span>{{ backlinkCount }}</span>
+          </button>
+        </UiTooltip>
         <span
           v-if="wordCount || characterCount"
           class="hidden text-caption-sm text-fg-tertiary tabular-nums md:block"
@@ -123,8 +131,10 @@ defineExpose({
               data-testid="editor-page-menu"
               :label="t('spaces.richtext.modes.pageOptions')"
               size="sm"
+              tooltip
+              tooltip-side="bottom"
             >
-              <MoreHorizontal class="size-4" :stroke-width="1.6" />
+              <Ellipsis class="size-4" :stroke-width="1.6" />
             </UiIconButton>
           </template>
           <UiDropdownMenuItem v-if="editor && !sourceMode" @select="emit('openAi')">
@@ -138,12 +148,12 @@ defineExpose({
           </UiDropdownMenuItem>
           <UiSeparator class="my-1" />
           <UiDropdownMenuItem v-if="!sourceMode" @select="emit('toggleToolbar')">
-            <FormatToolbarIcon class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
+            <FormatToolbarIcon class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
             <span class="min-w-0 flex-1">{{ t("spaces.richtext.modes.formattingBar") }}</span>
             <Check v-if="showToolbar" class="ml-auto size-3.5 text-fg-accent" :stroke-width="1.75" />
           </UiDropdownMenuItem>
           <UiDropdownMenuItem @select="emit('toggleFullWidth')">
-            <PageWidthIcon class="size-3.5 text-fg-secondary" :stroke-width="1.65" />
+            <PageWidthIcon class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
             <span class="min-w-0 flex-1">{{ t("spaces.richtext.modes.fullWidth") }}</span>
             <Check v-if="fullWidth" class="ml-auto size-3.5 text-fg-accent" :stroke-width="1.75" />
           </UiDropdownMenuItem>
@@ -156,11 +166,11 @@ defineExpose({
           </UiDropdownMenuItem>
           <UiSeparator class="my-1" />
           <UiDropdownMenuItem @select="emit('publishDocument')">
-            <UiPublishIcon class="size-3.5 text-fg-secondary" />
+            <PublishIcon class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
             <span class="min-w-0 flex-1">{{ t("spaces.publishing.document.publishAction") }}</span>
           </UiDropdownMenuItem>
           <UiDropdownMenuItem @select="emit('exportMarkdown')">
-            <UiExportIcon class="size-3.5 text-fg-secondary" />
+            <Download class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
             <span class="min-w-0 flex-1">{{ t("spaces.importExport.markdown.export") }}</span>
           </UiDropdownMenuItem>
         </UiDropdownMenu>

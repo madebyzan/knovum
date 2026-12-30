@@ -21,7 +21,7 @@ const { t } = useI18n();
     size="sm"
     @click="editor.chain().focus().insertContent(':').run()"
   >
-    <SmilePlus class="size-3.5" :stroke-width="1.65" />
+    <SmilePlus class="size-3.5" :stroke-width="1.6" />
   </UiIconButton>
   <UiIconButton
     :label="t('spaces.richtext.toc.title')"
@@ -29,7 +29,7 @@ const { t } = useI18n();
     size="sm"
     @click="editor.chain().focus().insertTableOfContents().run()"
   >
-    <ListTree class="size-3.5" :stroke-width="1.65" />
+    <ListTree class="size-3.5" :stroke-width="1.6" />
   </UiIconButton>
   <UiIconButton
     :label="t('spaces.richtext.horizontalRule')"
@@ -37,6 +37,6 @@ const { t } = useI18n();
     size="sm"
     @click="editor.chain().focus().setHorizontalRule().run()"
   >
-    <DividerBlockIcon class="size-3.5" :stroke-width="1.65" />
+    <DividerBlockIcon class="size-3.5" :stroke-width="1.6" />
   </UiIconButton>
 </template>

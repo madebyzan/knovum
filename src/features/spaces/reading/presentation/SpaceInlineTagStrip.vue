@@ -66,7 +66,7 @@ function onInputBlur(event: FocusEvent) {
         :aria-label="t('spaces.tags.remove', { tag })"
         @click="void tagEditor.removeTag(tag)"
       >
-        <X class="size-2.5" :stroke-width="1.8" />
+        <X class="size-2.5" :stroke-width="1.75" />
       </button>
     </span>
 
@@ -107,7 +107,7 @@ function onInputBlur(event: FocusEvent) {
       class="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md border border-dashed border-stroke-default px-2 text-caption-sm text-fg-tertiary transition-colors duration-120 hover:border-stroke-strong hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
       @click="void openInput()"
     >
-      <Plus class="size-2.5 shrink-0" :stroke-width="1.8" />
+      <Plus class="size-2.5 shrink-0" :stroke-width="1.75" />
       <span>{{ t("spaces.tags.add") }}</span>
     </button>
   </div>

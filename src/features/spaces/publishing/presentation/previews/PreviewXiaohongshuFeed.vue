@@ -21,7 +21,7 @@ const author = usePreviewAuthor();
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <div class="flex h-10 shrink-0 items-center justify-between px-4 text-[13px]">
-      <Menu class="size-4 text-fg-secondary" :stroke-width="1.7" />
+      <Menu class="size-4 text-fg-secondary" :stroke-width="1.6" />
       <div class="flex items-center gap-4">
         <span class="text-fg-tertiary">{{ t("spaces.publishing.preview.follow") }}</span>
         <span class="relative font-semibold text-fg-primary">
@@ -33,7 +33,7 @@ const author = usePreviewAuthor();
         </span>
         <span class="text-fg-tertiary">{{ t("spaces.publishing.preview.nearby") }}</span>
       </div>
-      <Search class="size-4 text-fg-secondary" :stroke-width="1.7" />
+      <Search class="size-4 text-fg-secondary" :stroke-width="1.6" />
     </div>
 
     <div
@@ -45,7 +45,7 @@ const author = usePreviewAuthor();
         <span>{{ t("spaces.publishing.preview.shortDrama") }}</span>
         <span>{{ t("spaces.publishing.preview.travel") }}</span>
       </div>
-      <ChevronDown class="size-3.5 shrink-0 opacity-60" :stroke-width="1.7" />
+      <ChevronDown class="size-3.5 shrink-0 opacity-60" :stroke-width="1.6" />
     </div>
 
     <div
@@ -63,7 +63,7 @@ const author = usePreviewAuthor();
                 @load="emit('imageLoad', $event)"
               />
               <div v-else class="grid size-full place-items-center text-fg-tertiary/60">
-                <ImageOff class="size-6" :stroke-width="1.4" />
+                <ImageOff class="size-6" :stroke-width="1.5" />
               </div>
               <span
                 v-if="isVideo"
@@ -126,7 +126,7 @@ const author = usePreviewAuthor();
         class="grid h-6.5 w-8.5 place-items-center rounded-lg text-fg-on-accent"
         :style="{ backgroundColor: PREVIEW_BRAND_COLORS.xiaohongshu.primary }"
       >
-        <Plus class="size-4" :stroke-width="2.4" />
+        <Plus class="size-4" :stroke-width="2" />
       </span>
       <span>{{ t("spaces.publishing.preview.messages") }}</span>
       <span>{{ t("spaces.publishing.preview.me") }}</span>

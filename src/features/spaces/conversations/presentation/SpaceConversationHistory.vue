@@ -65,8 +65,9 @@ function toggleArchived() {
     <template #trigger>
       <UiIconButton
         :label="$t('spaces.conversation.conversations.history')"
-        :title="$t('spaces.conversation.conversations.history')"
         size="sm"
+        tooltip
+        tooltip-side="bottom"
       >
         <History class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, CheckCircle2, Database, LoaderCircle, RefreshCw } from "@lucide/vue";
+import { CircleCheck, Database, LoaderCircle, RefreshCw, TriangleAlert } from "@lucide/vue";
 import { useIntervalFn, whenever } from "@vueuse/core";
 import { storeToRefs } from "pinia";
 import { computed, watch } from "vue";
@@ -95,6 +95,7 @@ async function index() {
       <UiIconButton
         :label="t('common.refresh')"
         size="sm"
+        tooltip
         :disabled="isFetching"
         @click="() => void refetch()"
       >
@@ -111,8 +112,8 @@ async function index() {
           v-if="reading.condition === 'indexing'"
           class="size-3.5 shrink-0 animate-spin text-fg-accent"
         />
-        <CheckCircle2 v-else-if="reading.condition === 'current'" class="size-3.5 shrink-0 text-fg-success" />
-        <AlertTriangle
+        <CircleCheck v-else-if="reading.condition === 'current'" class="size-3.5 shrink-0 text-fg-success" />
+        <TriangleAlert
           v-else
           class="size-3.5 shrink-0"
           :class="reading.condition === 'unbuilt' ? 'text-fg-danger' : 'text-fg-warning'"
