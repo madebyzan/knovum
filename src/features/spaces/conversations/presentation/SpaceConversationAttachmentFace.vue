@@ -31,17 +31,8 @@ const fileType = computed(() => attachmentFileType(props.title));
     </span>
   </span>
   <span v-else class="flex max-w-52 min-w-0 items-center gap-1.5">
-    <img
-      v-if="thumbnail"
-      :src="thumbnail"
-      alt=""
-      class="size-3.5 shrink-0 rounded-sm object-cover"
-    />
-    <TriangleAlert
-      v-else-if="unresolved"
-      class="size-3.5 shrink-0 text-fg-warning"
-      :stroke-width="1.6"
-    />
+    <img v-if="thumbnail" :src="thumbnail" alt="" class="size-3.5 shrink-0 rounded-sm object-cover" />
+    <TriangleAlert v-else-if="unresolved" class="size-3.5 shrink-0 text-fg-warning" :stroke-width="1.6" />
     <Link2 v-else-if="linked" class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
     <File v-else class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
     <span

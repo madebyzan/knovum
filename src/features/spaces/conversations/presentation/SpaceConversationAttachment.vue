@@ -39,7 +39,7 @@ function handleKeydown(event: KeyboardEvent) {
     <button
       type="button"
       class="flex min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus"
-      :class="attachment.isImage ? undefined : 'h-full items-center pl-2 pr-1'"
+      :class="attachment.isImage ? undefined : 'h-full items-center pr-1 pl-2'"
       :title="attachment.title"
       :aria-label="
         unresolved

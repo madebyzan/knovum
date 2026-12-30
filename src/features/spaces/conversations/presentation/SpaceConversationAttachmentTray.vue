@@ -57,7 +57,7 @@ const showSuggestion = computed(() => props.showSelectionHint && selectedCount.v
     <button
       v-if="showSuggestion"
       type="button"
-      class="flex h-7 max-w-52 min-w-0 items-center gap-1.5 rounded-md border border-stroke-divider bg-transparent px-2 text-caption text-fg-tertiary transition-colors duration-100 ease-standard hover:border-stroke-default hover:bg-surface-control hover:text-fg-primary active:bg-surface-control-pressed focus-visible:outline-2 focus-visible:outline-stroke-focus"
+      class="flex h-7 max-w-52 min-w-0 items-center gap-1.5 rounded-md border border-stroke-divider bg-transparent px-2 text-caption text-fg-tertiary transition-colors duration-100 ease-standard hover:border-stroke-default hover:bg-surface-control hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus active:bg-surface-control-pressed"
       :title="
         selectedCount === 1
           ? $t('spaces.conversation.attachments.addSelectedOne', { title: selectedCandidates![0]!.title })

@@ -40,7 +40,7 @@ function handleDoubleClick() {
       role="tab"
       :aria-selected="view.active"
       :title="view.title"
-      class="flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-md pl-2.5 pr-1 text-left outline-none focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus"
+      class="flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-md pr-1 pl-2.5 text-left outline-none focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus"
       @click="emit('activate')"
       @dblclick="handleDoubleClick"
     >

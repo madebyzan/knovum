@@ -50,7 +50,9 @@ export function findRightSidebarChatTab(
   tabs: readonly RightSidebarTab[],
   conversationId: string,
 ): RightSidebarChatTab | undefined {
-  return tabs.find((tab): tab is RightSidebarChatTab => isRightSidebarChatTab(tab) && tab.conversationId === conversationId);
+  return tabs.find(
+    (tab): tab is RightSidebarChatTab => isRightSidebarChatTab(tab) && tab.conversationId === conversationId,
+  );
 }
 
 export function findRightSidebarBrowserTab(
@@ -58,7 +60,8 @@ export function findRightSidebarBrowserTab(
   browserTabId: string,
 ): RightSidebarBrowserTab | undefined {
   return tabs.find(
-    (tab): tab is RightSidebarBrowserTab => isRightSidebarBrowserTab(tab) && tab.browserTabId === browserTabId,
+    (tab): tab is RightSidebarBrowserTab =>
+      isRightSidebarBrowserTab(tab) && tab.browserTabId === browserTabId,
   );
 }
 

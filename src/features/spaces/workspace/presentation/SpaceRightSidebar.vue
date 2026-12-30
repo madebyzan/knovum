@@ -88,11 +88,7 @@ watch(
     <div v-show="isChatVisible" class="dock-pane min-h-0 flex-1 overflow-hidden select-text">
       <SpaceConversation class="h-full" />
     </div>
-    <div
-      v-if="browserMounted"
-      v-show="isBrowserVisible"
-      class="min-h-0 flex-1 overflow-hidden select-text"
-    >
+    <div v-if="browserMounted" v-show="isBrowserVisible" class="min-h-0 flex-1 overflow-hidden select-text">
       <SpacePublishBrowserStage :active="isBrowserVisible" class="h-full" @open-chat="handleOpenNewChat" />
     </div>
   </aside>

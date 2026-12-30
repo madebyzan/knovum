@@ -64,7 +64,12 @@ function chooseFiles() {
     "
   >
     <template #trigger>
-      <UiIconButton :label="$t('spaces.conversation.attachments.add')" size="sm" :active="open" :tooltip="!open">
+      <UiIconButton
+        :label="$t('spaces.conversation.attachments.add')"
+        size="sm"
+        :active="open"
+        :tooltip="!open"
+      >
         <Paperclip class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
     </template>

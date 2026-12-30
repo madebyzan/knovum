@@ -90,7 +90,7 @@ function submit(event?: KeyboardEvent) {
   <footer class="min-w-0 shrink-0 bg-surface-panel px-3 pt-1 pb-3">
     <div
       ref="composerRoot"
-      class="relative min-w-0 rounded-panel border border-stroke-default bg-surface-raised transition-colors duration-150 ease-standard hover:border-stroke-strong focus-within:border-stroke-strong"
+      class="relative min-w-0 rounded-panel border border-stroke-default bg-surface-raised transition-colors duration-150 ease-standard focus-within:border-stroke-strong hover:border-stroke-strong"
     >
       <div
         v-if="fileHover"
@@ -164,9 +164,7 @@ function submit(event?: KeyboardEvent) {
           size="sm"
           :tone="canSend ? 'primary' : 'neutral'"
           :class="
-            canSend
-              ? 'rounded-md'
-              : 'rounded-md bg-surface-muted text-fg-tertiary disabled:opacity-100'
+            canSend ? 'rounded-md' : 'rounded-md bg-surface-muted text-fg-tertiary disabled:opacity-100'
           "
           :disabled="!canSend"
           @click="submit()"

@@ -28,7 +28,10 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
   const activeTabId = shallowRef<string>();
   const activeTab = computed(() => tabs.value.find(({ id }) => id === activeTabId.value));
 
-  function insertTab(tab: RightSidebarTab, index = rightSidebarTabInsertionIndex(tabs.value, activeTabId.value)) {
+  function insertTab(
+    tab: RightSidebarTab,
+    index = rightSidebarTabInsertionIndex(tabs.value, activeTabId.value),
+  ) {
     const next = [...tabs.value];
     next.splice(Math.min(index, next.length), 0, tab);
     tabs.value = next;
