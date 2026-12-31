@@ -15,6 +15,7 @@ import {
 import { computed, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import type { EmbeddedPublishBrowserUserAgent } from "../../../../shared/contracts/generated/spaces/EmbeddedPublishBrowserUserAgent";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { formatCompactBrowserUrl, looksLikeBrowserUrl, normalizeBrowserInput } from "../browser-url";
@@ -26,12 +27,16 @@ const props = defineProps<{
   loading: boolean;
   zoom: number;
   deviceBarOpen: boolean;
+  canGoBack: boolean;
+  canGoForward: boolean;
+  userAgent: EmbeddedPublishBrowserUserAgent;
 }>();
 
 const emit = defineEmits<{
-  navigate: [action: "back" | "forward" | "reload"];
+  navigate: [action: "back" | "forward" | "reload" | "stop"];
   submitUrl: [rawUrl: string];
   toggleDeviceBar: [];
+  toggleUserAgent: [];
   toggleFindBar: [];
   openExternal: [];
   print: [];
@@ -110,12 +115,14 @@ function openMoreMenu(event: MouseEvent) {
     event,
     zoom: props.zoom,
     deviceBarOpen: props.deviceBarOpen,
+    userAgent: props.userAgent,
     t,
     onFind: () => emit("toggleFindBar"),
     onReload: () => emit("navigate", "reload"),
     onPrint: () => emit("print"),
     onZoomChange: (zoom) => emit("zoomChange", zoom),
     onToggleDeviceBar: () => emit("toggleDeviceBar"),
+    onToggleUserAgent: () => emit("toggleUserAgent"),
     onOpenExternal: () => emit("openExternal"),
     onCopyUrl: () => emit("copyUrl"),
     onClearData: () => emit("clearData"),
@@ -136,6 +143,7 @@ defineExpose({ focusAddressBar });
         shortcut="$mod+["
         tooltip
         tooltip-side="top"
+        :disabled="!canGoBack"
         @click="emit('navigate', 'back')"
       >
         <ArrowLeft class="size-3.5" :stroke-width="1.6" />
@@ -146,19 +154,21 @@ defineExpose({ focusAddressBar });
         shortcut="$mod+]"
         tooltip
         tooltip-side="top"
+        :disabled="!canGoForward"
         @click="emit('navigate', 'forward')"
       >
         <ArrowRight class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
       <UiIconButton
         size="sm"
-        :label="t('spaces.publishing.browser.reload')"
-        shortcut="$mod+R"
+        :label="loading ? t('spaces.publishing.browser.stopLoading') : t('spaces.publishing.browser.reload')"
+        :shortcut="loading ? undefined : '$mod+R'"
         tooltip
         tooltip-side="top"
-        @click="emit('navigate', 'reload')"
+        @click="emit('navigate', loading ? 'stop' : 'reload')"
       >
-        <RotateCw class="size-3.5" :stroke-width="1.6" />
+        <X v-if="loading" class="size-3.5" :stroke-width="1.6" />
+        <RotateCw v-else class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
     </div>
 

@@ -1,7 +1,14 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { createI18n } from "vue-i18n";
 
+import {
+  clearBrowserHistory,
+  getBrowserHistoryState,
+  recordBrowserNavigation,
+  stepBrowserHistory,
+} from "../browser-history";
+import { readOriginZoom, writeOriginZoom } from "../browser-preferences";
 import {
   browserTabLabelFromUrl,
   formatCompactBrowserUrl,
@@ -24,6 +31,8 @@ const i18n = createI18n({
           browser: {
             forward: "前进",
             reload: "刷新",
+            stopLoading: "停止加载",
+            mobileSite: "移动端视图",
             urlPlaceholder: "输入网址或搜索",
             zoomReset: "重置缩放",
             deviceToolbar: "设备模拟",
@@ -80,6 +89,44 @@ describe("browser-url", () => {
   });
 });
 
+describe("browser-history", () => {
+  beforeEach(() => clearBrowserHistory("tab-1"));
+
+  it("tracks back/forward state across navigations, steps, and branch truncation", () => {
+    expect(getBrowserHistoryState("tab-1")).toEqual({ canGoBack: false, canGoForward: false });
+    expect(recordBrowserNavigation("tab-1", "https://a.example/")).toEqual({
+      canGoBack: false,
+      canGoForward: false,
+    });
+    expect(recordBrowserNavigation("tab-1", "https://b.example/")).toEqual({
+      canGoBack: true,
+      canGoForward: false,
+    });
+    expect(stepBrowserHistory("tab-1", "back")).toEqual({
+      canGoBack: false,
+      canGoForward: true,
+    });
+    expect(recordBrowserNavigation("tab-1", "https://c.example/")).toEqual({
+      canGoBack: true,
+      canGoForward: false,
+    });
+  });
+});
+
+describe("browser-preferences", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("persists per-origin zoom clamped to valid bounds and removes default 100%", () => {
+    writeOriginZoom("https://github.com/madebyzan/knovum", 0.8);
+    expect(readOriginZoom("https://github.com/other/repo")).toBe(0.8);
+    expect(readOriginZoom("https://example.com/")).toBeUndefined();
+    writeOriginZoom("https://github.com/madebyzan/knovum", 0.1);
+    expect(readOriginZoom("https://github.com/")).toBe(0.25);
+    writeOriginZoom("https://github.com/", 1);
+    expect(readOriginZoom("https://github.com/")).toBeUndefined();
+  });
+});
+
 describe("SpaceBrowserToolbar", () => {
   it("submits address on Enter, ignores IME composition Enter, and keeps draft on submit blur", async () => {
     const wrapper = mount(SpaceBrowserToolbar, {
@@ -88,6 +135,9 @@ describe("SpaceBrowserToolbar", () => {
         loading: false,
         zoom: 1,
         deviceBarOpen: false,
+        canGoBack: false,
+        canGoForward: false,
+        userAgent: "desktop",
       },
       global: { plugins: [i18n] },
     });

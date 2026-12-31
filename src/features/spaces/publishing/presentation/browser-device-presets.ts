@@ -1,3 +1,5 @@
+import { readStorageItem, writeStorageItem } from "../../../../foundation/storage/local-storage";
+
 export type BrowserDevicePresetId = "responsive" | "desktop" | "ipad-air" | "iphone-15-pro" | "iphone-se";
 
 export interface BrowserDevicePreset {
@@ -8,6 +10,8 @@ export interface BrowserDevicePreset {
   readonly height?: number;
   readonly roundedFrame: boolean;
 }
+
+const DEVICE_PRESET_STORAGE_KEY = "knovum:publishing:browser:device-preset";
 
 export const BROWSER_DEVICE_PRESETS: readonly BrowserDevicePreset[] = [
   { id: "responsive", kind: "responsive", roundedFrame: false },
@@ -26,4 +30,14 @@ export const BROWSER_DEVICE_PRESETS: readonly BrowserDevicePreset[] = [
 
 export function getBrowserDevicePreset(presetId: BrowserDevicePresetId): BrowserDevicePreset {
   return BROWSER_DEVICE_PRESETS.find((preset) => preset.id === presetId) ?? BROWSER_DEVICE_PRESETS[0]!;
+}
+
+export function readPreferredDevicePresetId(): BrowserDevicePresetId {
+  const stored = readStorageItem(DEVICE_PRESET_STORAGE_KEY);
+  const matched = BROWSER_DEVICE_PRESETS.find((preset) => preset.id === stored);
+  return matched ? matched.id : "responsive";
+}
+
+export function writePreferredDevicePresetId(presetId: BrowserDevicePresetId): void {
+  writeStorageItem(DEVICE_PRESET_STORAGE_KEY, presetId);
 }

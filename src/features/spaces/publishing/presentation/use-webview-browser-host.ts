@@ -4,10 +4,18 @@ import { toast } from "vue-sonner";
 
 import { useWebviewHost, type WebviewSlotBounds } from "../../../../foundation/desktop/use-webview-host";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { EmbeddedBrowserTab, usePublishBrowser } from "../use-publish-browser";
+import {
+  applyWebviewZoom,
+  getSyncedNavSeq,
+  hideAllWebviewTabs,
+  isTabMounted,
+  mountOrNavigateWebviewTab,
+  setSyncedNavSeq,
+  showWebviewTab,
+} from "../browser-runtime-bridge";
+import type { EmbeddedBrowserTab } from "../use-publish-browser";
 
 interface WebviewBrowserHostOptions {
-  readonly browser: ReturnType<typeof usePublishBrowser>;
   readonly stageRef: Ref<HTMLDivElement | null>;
   readonly viewportRef: Ref<HTMLDivElement | null>;
   readonly currentTab: ComputedRef<EmbeddedBrowserTab | undefined>;
@@ -27,7 +35,7 @@ const MAX_EFFECTIVE_ZOOM = 2;
  * and composes device-emulation scale into webview zoom cleanly.
  */
 export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
-  const { browser, stageRef, viewportRef, currentTab, shouldShow, geometryTransitioning, deviceScaleRatio } =
+  const { stageRef, viewportRef, currentTab, shouldShow, geometryTransitioning, deviceScaleRatio } =
     options;
 
   let webviewVisible = false;
@@ -41,14 +49,14 @@ export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
     webviewVisible = false;
     lastLayoutSignature = "";
     if (!tabId) return;
-    await browser.hideAllWebviewTabs(tabId).catch(() => undefined);
+    await hideAllWebviewTabs(tabId).catch(() => undefined);
   }
 
   async function ensureTabNavigated(tab: EmbeddedBrowserTab, bounds: WebviewSlotBounds): Promise<boolean> {
-    const prevNavSeq = browser.getSyncedNavSeq(tab.id);
-    if (browser.isTabMounted(tab.id) && prevNavSeq === tab.navSeq) return false;
-    await browser.mountOrNavigateWebviewTab(tab.id, tab.url, bounds);
-    browser.setSyncedNavSeq(tab.id, tab.navSeq);
+    const prevNavSeq = getSyncedNavSeq(tab.id);
+    if (isTabMounted(tab.id) && prevNavSeq === tab.navSeq) return false;
+    await mountOrNavigateWebviewTab(tab.id, tab.url, bounds, tab.userAgent);
+    setSyncedNavSeq(tab.id, tab.navSeq);
     lastTabId = tab.id;
     lastAppliedZoomKey = "";
     if (!tab.committed) {
@@ -64,7 +72,7 @@ export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
       Math.round(clamp((tab.zoom ?? 1) * scale, MIN_EFFECTIVE_ZOOM, MAX_EFFECTIVE_ZOOM) * 100) / 100;
     const zoomKey = `${tab.id}:${tab.navSeq}:${effective}`;
     if (zoomKey === lastAppliedZoomKey) return;
-    await browser.applyWebviewZoom(tab.id, effective).catch(() => undefined);
+    await applyWebviewZoom(tab.id, effective).catch(() => undefined);
     lastAppliedZoomKey = zoomKey;
   }
 
@@ -76,7 +84,7 @@ export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
     stateTriggers: [
       () =>
         currentTab.value
-          ? `${currentTab.value.id}:${currentTab.value.navSeq}:${currentTab.value.committed}:${currentTab.value.loading ?? false}:${currentTab.value.zoom ?? 1}`
+          ? `${currentTab.value.id}:${currentTab.value.navSeq}:${currentTab.value.committed}:${currentTab.value.loading ?? false}:${currentTab.value.zoom ?? 1}:${currentTab.value.userAgent}`
           : "",
       deviceScaleRatio,
     ],
@@ -96,7 +104,7 @@ export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
       }
       const signature = `${tab.id}:${bounds.x},${bounds.y},${bounds.width},${bounds.height}`;
       if (navigated || !webviewVisible || signature !== lastLayoutSignature) {
-        await browser.showWebviewTab(tab.id, bounds);
+        await showWebviewTab(tab.id, bounds);
         lastTabId = tab.id;
         lastLayoutSignature = signature;
         webviewVisible = true;

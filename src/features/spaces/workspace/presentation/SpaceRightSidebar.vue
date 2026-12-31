@@ -82,7 +82,11 @@ watch(
 watch(
   () => browser.activeTabId.value,
   (browserTabId) => {
-    if (browserTabId && tabStore.activeTab?.kind === "new-tab") {
+    if (!browserTabId) return;
+    const alreadyTracked = tabStore.tabs.some(
+      (tab) => tab.kind === "browser" && tab.browserTabId === browserTabId,
+    );
+    if (!alreadyTracked || tabStore.activeTab?.kind === "new-tab") {
       tabStore.openBrowserTab(browserTabId);
     }
   },

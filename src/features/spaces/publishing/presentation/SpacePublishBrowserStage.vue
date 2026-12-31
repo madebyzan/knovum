@@ -10,9 +10,15 @@ import type { SocialPlatformId } from "../../../../shared/contracts/generated/sp
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import { hasOpenModalDialog } from "../../../../shared/ui/dialog-overlay-state";
+import { clearFindInTab } from "../browser-runtime-bridge";
 import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
 import { usePublishBrowser } from "../use-publish-browser";
-import { getBrowserDevicePreset, type BrowserDevicePresetId } from "./browser-device-presets";
+import {
+  getBrowserDevicePreset,
+  readPreferredDevicePresetId,
+  writePreferredDevicePresetId,
+  type BrowserDevicePresetId,
+} from "./browser-device-presets";
 import SpaceBrowserDeviceBar from "./SpaceBrowserDeviceBar.vue";
 import SpaceBrowserFindBar from "./SpaceBrowserFindBar.vue";
 import SpaceBrowserLoadingState from "./SpaceBrowserLoadingState.vue";
@@ -37,7 +43,7 @@ const findBarRef = useTemplateRef<InstanceType<typeof SpaceBrowserFindBar>>("fin
 const newTabRef = useTemplateRef<InstanceType<typeof SpaceBrowserNewTab>>("newTabRef");
 
 const deviceBarOpen = shallowRef(false);
-const devicePresetId = shallowRef<BrowserDevicePresetId>("responsive");
+const devicePresetId = shallowRef<BrowserDevicePresetId>(readPreferredDevicePresetId());
 const deviceRotated = shallowRef(false);
 const findBarOpen = shallowRef(false);
 
@@ -81,7 +87,6 @@ const effectiveDeviceZoom = computed(() =>
 );
 
 const { measuredViewport } = useWebviewBrowserHost({
-  browser,
   stageRef,
   viewportRef,
   currentTab,
@@ -153,7 +158,7 @@ function openFindBar() {
 function closeFindBar() {
   if (!findBarOpen.value) return;
   findBarOpen.value = false;
-  if (currentTab.value) void browser.clearFindInTab(currentTab.value.id).catch(() => undefined);
+  if (currentTab.value) void clearFindInTab(currentTab.value.id).catch(() => undefined);
 }
 
 function toggleFindBar() {
@@ -176,12 +181,28 @@ useBrowserShortcuts({
   setZoom: (zoom) => browser.setActiveZoom(zoom),
 });
 
-watch(devicePresetId, () => (deviceRotated.value = false));
+function toggleUserAgent() {
+  if (!currentTab.value) return;
+  browser.setActiveUserAgent(currentTab.value.userAgent === "mobile" ? "desktop" : "mobile");
+}
+
+watch(devicePresetId, (presetId) => {
+  deviceRotated.value = false;
+  writePreferredDevicePresetId(presetId);
+});
+
+watch([deviceBarOpen, activePreset], ([open, preset]) => {
+  if (!currentTab.value) return;
+  if (open && preset.kind === "mobile") browser.setActiveUserAgent("mobile");
+  else if (!open && currentTab.value.userAgent === "mobile" && preset.kind === "mobile") {
+    browser.setActiveUserAgent("desktop");
+  }
+});
 watch(
   () => currentTab.value?.id,
   (nextId, prevId) => {
     if (!findBarOpen.value || nextId === prevId) return;
-    if (prevId) void browser.clearFindInTab(prevId).catch(() => undefined);
+    if (prevId) void clearFindInTab(prevId).catch(() => undefined);
     findBarOpen.value = false;
   },
 );
@@ -196,9 +217,13 @@ watch(
       :loading="Boolean(currentTab.loading)"
       :zoom="currentTab.zoom ?? 1"
       :device-bar-open="deviceBarOpen"
+      :can-go-back="currentTab.canGoBack"
+      :can-go-forward="currentTab.canGoForward"
+      :user-agent="currentTab.userAgent"
       @navigate="(action) => void runBrowserAction(() => browser.navigateActive(action))"
       @submit-url="(raw) => browser.navigateActiveToUrl(raw)"
       @toggle-device-bar="deviceBarOpen = !deviceBarOpen"
+      @toggle-user-agent="toggleUserAgent"
       @toggle-find-bar="toggleFindBar"
       @open-external="void runBrowserAction(() => browser.openActiveInExternalBrowser())"
       @print="void runBrowserAction(() => browser.printActive())"

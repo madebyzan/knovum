@@ -1,4 +1,5 @@
 import { popupContextMenu } from "../../../../foundation/desktop/context-menu/popup";
+import type { EmbeddedPublishBrowserUserAgent } from "../../../../shared/contracts/generated/spaces/EmbeddedPublishBrowserUserAgent";
 
 export const BROWSER_ZOOM_STEP = 0.1;
 
@@ -6,19 +7,21 @@ interface BrowserToolbarMenuOptions {
   readonly event: MouseEvent;
   readonly zoom: number;
   readonly deviceBarOpen: boolean;
+  readonly userAgent: EmbeddedPublishBrowserUserAgent;
   readonly t: (key: string) => string;
   readonly onFind: () => void;
   readonly onReload: () => void;
   readonly onPrint: () => void;
   readonly onZoomChange: (zoom: number) => void;
   readonly onToggleDeviceBar: () => void;
+  readonly onToggleUserAgent: () => void;
   readonly onOpenExternal: () => void;
   readonly onCopyUrl: () => void;
   readonly onClearData: () => void;
 }
 
 export function openBrowserToolbarMenu(options: BrowserToolbarMenuOptions): void {
-  const { event, zoom, deviceBarOpen, t } = options;
+  const { event, zoom, deviceBarOpen, userAgent, t } = options;
   const rect = (event.currentTarget as HTMLElement | null)?.getBoundingClientRect();
   const position = rect ? { x: Math.round(rect.left), y: Math.round(rect.bottom + 4) } : undefined;
   const zoomPercent = Math.round(zoom * 100);
@@ -55,6 +58,11 @@ export function openBrowserToolbarMenu(options: BrowserToolbarMenuOptions): void
           text: t("spaces.publishing.browser.deviceToolbar"),
           checked: deviceBarOpen,
           action: options.onToggleDeviceBar,
+        },
+        {
+          text: t("spaces.publishing.browser.mobileSite"),
+          checked: userAgent === "mobile",
+          action: options.onToggleUserAgent,
         },
       ],
       [

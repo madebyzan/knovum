@@ -10,6 +10,7 @@ import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarg
 import { tauriEvents } from "../../../shared/contracts/generated/core/tauri-events";
 import type { CollectPublishSourcesRequest } from "../../../shared/contracts/generated/spaces/CollectPublishSourcesRequest";
 import type { CreatePublishDispatchRequest } from "../../../shared/contracts/generated/spaces/CreatePublishDispatchRequest";
+import type { EmbeddedPublishBrowserOpenTab } from "../../../shared/contracts/generated/spaces/EmbeddedPublishBrowserOpenTab";
 import type { EmbeddedPublishBrowserUpdate } from "../../../shared/contracts/generated/spaces/EmbeddedPublishBrowserUpdate";
 import type { ExportPublishBundleRequest } from "../../../shared/contracts/generated/spaces/ExportPublishBundleRequest";
 import type { FindInEmbeddedPublishBrowserRequest } from "../../../shared/contracts/generated/spaces/FindInEmbeddedPublishBrowserRequest";
@@ -138,6 +139,12 @@ export function listenEmbeddedPublishBrowserUpdates(
   handler: (update: EmbeddedPublishBrowserUpdate) => void,
 ): Promise<() => void> {
   return listenEvent(tauriEvents.embeddedPublishBrowserUpdated, handler);
+}
+
+export function listenEmbeddedPublishBrowserOpenTab(
+  handler: (payload: EmbeddedPublishBrowserOpenTab) => void,
+): Promise<() => void> {
+  return listenEvent(tauriEvents.embeddedPublishBrowserOpenTab, handler);
 }
 
 export function listenPublishJobUpdates(handler: (update: PublishJobUpdate) => void): Promise<() => void> {
