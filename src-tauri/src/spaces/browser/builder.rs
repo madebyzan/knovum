@@ -6,18 +6,17 @@ use tauri::{
 };
 use tauri_plugin_opener::OpenerExt;
 
-use super::platform::emit_update_with_nav_state;
 use super::contracts::{
-    SpaceBrowserDownload, SpaceBrowserOpenTab, SpaceBrowserUpdate,
-    SpaceBrowserUserAgent,
+    SpaceBrowserDownload, SpaceBrowserOpenTab, SpaceBrowserUpdate, SpaceBrowserUserAgent,
 };
+use super::platform::emit_update_with_nav_state;
+#[cfg(not(target_os = "macos"))]
+use crate::foundation::child_webview::op_failed;
 use crate::foundation::{
     app_error::AppError,
     child_webview::is_allowed_space_browser_url,
     tauri_events::{SPACE_BROWSER_DOWNLOAD, SPACE_BROWSER_OPEN_TAB},
 };
-#[cfg(not(target_os = "macos"))]
-use crate::foundation::child_webview::op_failed;
 
 // WKWebView omits `Version/.. Safari/..` from its default UA, which causes sites like Baidu to
 // treat it as a bot and redirect to blank CAPTCHA stubs. Match the real macOS Safari token.

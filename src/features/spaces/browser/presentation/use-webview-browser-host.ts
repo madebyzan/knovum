@@ -4,13 +4,9 @@ import { toast } from "vue-sonner";
 import { useWebviewHost, type WebviewSlotBounds } from "../../../../foundation/desktop/use-webview-host";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { SpaceBrowserBounds } from "../../../../shared/contracts/generated/spaces/SpaceBrowserBounds";
+import { openSpaceBrowser, setSpaceBrowserZoom, syncSpaceBrowser } from "../browser-ipc";
 import { normalizeBrowserZoom } from "../browser-preferences";
 import { getSyncedNavSeq, isTabMounted, markTabMounted, setSyncedNavSeq } from "../browser-runtime-bridge";
-import {
-  openSpaceBrowser,
-  setSpaceBrowserZoom,
-  syncSpaceBrowser,
-} from "../browser-ipc";
 import type { SpaceBrowserTab } from "../use-space-browser";
 
 interface WebviewBrowserHostOptions {
@@ -32,8 +28,7 @@ const HIDDEN_BOUNDS: SpaceBrowserBounds = { x: 0, y: 0, width: 1, height: 1 };
  * and composes device-emulation scale into webview zoom cleanly.
  */
 export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
-  const { stageRef, viewportRef, currentTab, shouldShow, geometryTransitioning, deviceScaleRatio } =
-    options;
+  const { stageRef, viewportRef, currentTab, shouldShow, geometryTransitioning, deviceScaleRatio } = options;
 
   let webviewVisible = false;
   let lastLayoutSignature = "";
