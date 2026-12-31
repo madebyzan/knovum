@@ -26,12 +26,9 @@ pub(crate) struct AgentMcpBinding {
 impl AgentMcpBinding {
     pub(crate) fn server(&self) -> McpServer {
         McpServer::Http(
-            McpServerHttp::new(DESKTOP_AGENT_MCP_SERVER_NAME, self.endpoint.clone()).headers(
-                vec![HttpHeader::new(
-                    "Authorization",
-                    self.authorization.clone(),
-                )],
-            ),
+            McpServerHttp::new(DESKTOP_AGENT_MCP_SERVER_NAME, self.endpoint.clone()).headers(vec![
+                HttpHeader::new("Authorization", self.authorization.clone()),
+            ]),
         )
     }
 
