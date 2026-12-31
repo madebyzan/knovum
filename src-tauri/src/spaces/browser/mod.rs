@@ -155,7 +155,10 @@ pub(crate) fn show_child_webview(
         .as_deref()
         == Some(label.as_str());
     // Newly created or previously hidden webviews stay hidden until sync_browser_bounds reveals them.
-    hide_sibling_webviews(app, (existed && was_active_visible).then_some(label.as_str()));
+    hide_sibling_webviews(
+        app,
+        (existed && was_active_visible).then_some(label.as_str()),
+    );
     let result = show_or_create_child_webview(
         app,
         ChildWebviewRequest {
@@ -251,7 +254,10 @@ pub(crate) fn run_browser_action(
             SpaceBrowserAction::Back | SpaceBrowserAction::Forward
         )
     {
-        let url = webview.url().ok().and_then(|u| builder::http_url_string(&u));
+        let url = webview
+            .url()
+            .ok()
+            .and_then(|u| builder::http_url_string(&u));
         platform::emit_update_with_nav_state(
             &webview,
             SpaceBrowserUpdate {

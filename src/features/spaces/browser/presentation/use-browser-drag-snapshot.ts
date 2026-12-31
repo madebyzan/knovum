@@ -83,12 +83,9 @@ export function useBrowserDragSnapshot(options: BrowserDragSnapshotOptions) {
       .catch(() => undefined);
   });
 
-  watch(
-    [() => options.currentTab.value?.id, options.stageInteractive],
-    ([, interactive]) => {
-      if (!interactive || !options.geometryTransitioning.value) resetSnapshot();
-    },
-  );
+  watch([() => options.currentTab.value?.id, options.stageInteractive], ([, interactive]) => {
+    if (!interactive || !options.geometryTransitioning.value) resetSnapshot();
+  });
 
   onScopeDispose(resetSnapshot);
 

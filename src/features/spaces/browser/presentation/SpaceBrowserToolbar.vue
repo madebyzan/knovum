@@ -177,7 +177,7 @@ function openMoreMenu(event: MouseEvent) {
 
     <div
       role="search"
-      class="mx-1 flex h-(--knovum-control-height-sm) min-w-0 flex-1 cursor-text items-center gap-1.5 rounded-md border border-transparent bg-surface-control px-2 transition-[background-color,border-color] duration-100 ease-standard hover:bg-surface-control-hover focus-within:border-stroke-focus focus-within:bg-surface-raised focus-within:hover:bg-surface-raised"
+      class="mx-1 flex h-(--knovum-control-height-sm) min-w-0 flex-1 cursor-text items-center gap-1.5 rounded-md border border-transparent bg-surface-control px-2 transition-[background-color,border-color] duration-100 ease-standard focus-within:border-stroke-focus focus-within:bg-surface-raised hover:bg-surface-control-hover focus-within:hover:bg-surface-raised"
       @mousedown="handleAddressBarMouseDown"
     >
       <Search v-if="showSearchIcon" class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
@@ -211,10 +211,14 @@ function openMoreMenu(event: MouseEvent) {
       >
         <X class="size-3" :stroke-width="1.75" />
       </button>
-      <UiTooltip v-else-if="hasCustomZoom && !addressFocused" :text="t('spaces.browser.zoomReset')" side="top">
+      <UiTooltip
+        v-else-if="hasCustomZoom && !addressFocused"
+        :text="t('spaces.browser.zoomReset')"
+        side="top"
+      >
         <button
           type="button"
-          class="shrink-0 rounded-sm bg-surface-raised px-1.5 py-px text-caption-sm font-medium text-fg-secondary tabular-nums ring-1 ring-stroke-default ring-inset transition-colors duration-100 hover:text-fg-primary"
+          class="shrink-0 rounded-sm bg-surface-raised px-1.5 py-px text-caption-sm font-medium text-fg-secondary tabular-nums ring-1 ring-stroke-default transition-colors duration-100 ring-inset hover:text-fg-primary"
           @click="emit('zoomChange', 1)"
         >
           {{ zoomPercent }}%

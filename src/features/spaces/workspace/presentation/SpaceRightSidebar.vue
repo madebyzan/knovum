@@ -52,8 +52,11 @@ const spaceWebsites = computed<SpaceWebsiteEntry[]>(() => {
     if (!url || seenUrls.has(url)) continue;
     seenUrls.add(url);
     const host = browserTabLabelFromUrl(url);
-    const title = node.data.pageTitle?.trim() || node.data.title?.trim() || node.data.siteName?.trim() || host;
-    const faviconUrl = node.data.faviconPath ? toDesktopAssetUrl(node.data.faviconPath) : faviconUrlFromUrl(url);
+    const title =
+      node.data.pageTitle?.trim() || node.data.title?.trim() || node.data.siteName?.trim() || host;
+    const faviconUrl = node.data.faviconPath
+      ? toDesktopAssetUrl(node.data.faviconPath)
+      : faviconUrlFromUrl(url);
     entries.push({ id: node.id, url, title, host, faviconUrl });
   }
   return entries;
