@@ -255,7 +255,10 @@
     "connecting": "正在連線…",
     "slowLoadHint": "載入時間較長，可重新整理或改用外部瀏覽器開啟",
     "stopLoading": "停止載入",
-    "mobileSite": "行動版檢視"
+    "mobileSite": "行動版檢視",
+    "clearDataConfirmDescription": "將清除所有側邊欄瀏覽器分頁的 Cookie、快取和登入狀態，已登入的帳號需要重新登入。",
+    "downloadCompleted": "已下載「{file}」",
+    "downloadFailed": "下載「{file}」失敗"
   },
   "validation": {
     "title": "平台規範檢查",

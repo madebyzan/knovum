@@ -255,7 +255,10 @@
     "connecting": "Connexion…",
     "slowLoadHint": "Chargement plus long que prévu — actualisez ou ouvrez dans le navigateur",
     "stopLoading": "Arrêter le chargement",
-    "mobileSite": "Site mobile"
+    "mobileSite": "Site mobile",
+    "clearDataConfirmDescription": "Efface les cookies, le cache et les sessions connectées de tous les onglets du navigateur latéral. Vous devrez vous reconnecter.",
+    "downloadCompleted": "« {file} » téléchargé",
+    "downloadFailed": "Échec du téléchargement de « {file} »"
   },
   "validation": {
     "title": "Vérifications de la plateforme",
@@ -377,7 +380,7 @@
   },
   "fields": {
     "title": "Titre",
-    "body": "Contenu",
+    "body": "Contenue",
     "post": "Publication",
     "images": "Images",
     "media": "Médias",

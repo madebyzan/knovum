@@ -255,7 +255,10 @@
     "connecting": "Connessione…",
     "slowLoadHint": "Caricamento più lento del previsto — ricarica o apri nel browser esterno",
     "stopLoading": "Interrompi caricamento",
-    "mobileSite": "Sito mobile"
+    "mobileSite": "Sito mobile",
+    "clearDataConfirmDescription": "Cancella cookie, cache e sessioni di accesso in tutte le schede del browser laterale. Dovrai accedere di nuovo.",
+    "downloadCompleted": "«{file}» scaricato",
+    "downloadFailed": "Download di «{file}» non riuscito"
   },
   "validation": {
     "title": "Controlli piattaforma",

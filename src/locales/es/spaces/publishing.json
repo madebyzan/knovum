@@ -255,7 +255,10 @@
     "connecting": "Conectando…",
     "slowLoadHint": "Tarda más de lo habitual — recarga o abre en el navegador externo",
     "stopLoading": "Detener carga",
-    "mobileSite": "Sitio móvil"
+    "mobileSite": "Sitio móvil",
+    "clearDataConfirmDescription": "Borra cookies, caché y sesiones iniciadas en todas las pestañas del navegador lateral. Tendrás que volver a iniciar sesión.",
+    "downloadCompleted": "Se descargó «{file}»",
+    "downloadFailed": "Error al descargar «{file}»"
   },
   "validation": {
     "title": "Comprobaciones de plataforma",

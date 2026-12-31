@@ -255,7 +255,10 @@
     "connecting": "接続中…",
     "slowLoadHint": "読み込みに時間がかかっています。再読み込みか外部ブラウザをお試しください",
     "stopLoading": "読み込みを中止",
-    "mobileSite": "モバイルサイト"
+    "mobileSite": "モバイルサイト",
+    "clearDataConfirmDescription": "サイドバーブラウザの全タブのCookie、キャッシュ、ログイン状態が消去されます。再度ログインが必要です。",
+    "downloadCompleted": "「{file}」をダウンロードしました",
+    "downloadFailed": "「{file}」のダウンロードに失敗しました"
   },
   "validation": {
     "title": "プラットフォームチェック",

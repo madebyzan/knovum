@@ -255,7 +255,10 @@
     "connecting": "正在连接…",
     "slowLoadHint": "加载时间较长，可刷新重试或改用外部浏览器打开",
     "stopLoading": "停止加载",
-    "mobileSite": "移动端视图"
+    "mobileSite": "移动端视图",
+    "clearDataConfirmDescription": "将清除所有侧边栏浏览器标签页的 Cookie、缓存和登录状态，已登录的账号需要重新登录。",
+    "downloadCompleted": "已下载「{file}」",
+    "downloadFailed": "下载「{file}」失败"
   },
   "validation": {
     "title": "平台规范校验",

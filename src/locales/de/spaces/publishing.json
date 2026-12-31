@@ -255,7 +255,10 @@
     "connecting": "Verbinden…",
     "slowLoadHint": "Dauert länger als üblich — neu laden oder im externen Browser öffnen",
     "stopLoading": "Laden stoppen",
-    "mobileSite": "Mobile Website"
+    "mobileSite": "Mobile Website",
+    "clearDataConfirmDescription": "Löscht Cookies, Cache und Anmeldesitzungen in allen Browser-Tabs der Seitenleiste. Sie müssen sich erneut anmelden.",
+    "downloadCompleted": "„{file}“ heruntergeladen",
+    "downloadFailed": "Download von „{file}“ fehlgeschlagen"
   },
   "validation": {
     "title": "Plattformprüfungen",

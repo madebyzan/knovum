@@ -255,7 +255,10 @@
     "connecting": "Connecting…",
     "slowLoadHint": "Taking longer than usual — reload or open in external browser",
     "stopLoading": "Stop loading",
-    "mobileSite": "Mobile site"
+    "mobileSite": "Mobile site",
+    "clearDataConfirmDescription": "Clears cookies, cache, and sign-in sessions across all sidebar browser tabs. You will need to sign in again.",
+    "downloadCompleted": "Downloaded \"{file}\"",
+    "downloadFailed": "Failed to download \"{file}\""
   },
   "validation": {
     "title": "Platform checks",
