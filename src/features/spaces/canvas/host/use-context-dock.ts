@@ -7,8 +7,8 @@ import {
 import type { ConversationScope } from "../../model/conversations/conversation-scope";
 import type { KnowledgePeekTarget } from "../../model/knowledge/knowledge-peek-target";
 import type { AskSidebarOptions, OpenSourceOptions } from "../../session/right-sidebar-actions";
+import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 import { useSpaceStore } from "../../session/space-store";
-import { useRightSidebarTabStore } from "../../workspace/right-sidebar-tab-store";
 
 export function useContextDock() {
   const rightSidebar = inject(workspaceRightSidebarKey);

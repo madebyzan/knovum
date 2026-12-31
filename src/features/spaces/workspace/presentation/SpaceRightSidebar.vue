@@ -5,8 +5,8 @@ import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace
 import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import SpaceConversation from "../../conversations/presentation/SpaceConversation.vue";
 import { usePublishBrowser } from "../../publishing/use-publish-browser";
+import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 import { useSpaceStore } from "../../session/space-store";
-import { useRightSidebarTabStore } from "../right-sidebar-tab-store";
 import SpaceRightSidebarHeader from "./SpaceRightSidebarHeader.vue";
 
 const SpacePublishBrowserStage = defineAsyncComponent(
@@ -88,7 +88,11 @@ watch(
     <div v-show="isChatVisible" class="dock-pane min-h-0 flex-1 overflow-hidden select-text">
       <SpaceConversation class="h-full" />
     </div>
-    <div v-if="browserMounted" v-show="isBrowserVisible" class="min-h-0 flex-1 overflow-hidden select-text">
+    <div
+      v-if="browserMounted"
+      v-show="isBrowserVisible"
+      class="min-h-0 flex-1 overflow-hidden select-text"
+    >
       <SpacePublishBrowserStage :active="isBrowserVisible" class="h-full" @open-chat="handleOpenNewChat" />
     </div>
   </aside>

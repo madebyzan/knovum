@@ -15,8 +15,8 @@ import { useConversationSessionStore } from "../../conversations/conversation-se
 import SpaceConversationHistory from "../../conversations/presentation/SpaceConversationHistory.vue";
 import { usePublishBrowser } from "../../publishing/use-publish-browser";
 import SpaceContextHeader from "../../session/presentation/SpaceContextHeader.vue";
-import type { CloseRightSidebarTabsResult } from "../right-sidebar-tab-store";
-import { useRightSidebarTabStore } from "../right-sidebar-tab-store";
+import type { CloseRightSidebarTabsResult } from "../../session/right-sidebar-tab-store";
+import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 import SpaceRightSidebarTabStrip from "./SpaceRightSidebarTabStrip.vue";
 import { useRightSidebarTabMenu } from "./use-right-sidebar-tab-menu";
 import { useRightSidebarTabViews } from "./use-right-sidebar-tab-views";
