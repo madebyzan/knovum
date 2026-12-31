@@ -24,32 +24,56 @@ interface WebviewHostOptions {
 const MIN_SLOT_DIMENSION_PX = 20;
 
 /**
- * Synchronizes a DOM slot element with a child desktop webview over a serialized IPC queue.
- * Prevents show/hide/bounds race conditions across resize observers, transitions, and modal toggles.
+ * Synchronizes a DOM slot element with a child desktop webview over a coalesced IPC queue.
+ * Prevents show/hide/bounds race conditions across resize observers, transitions, and modal toggles,
+ * while collapsing rapid resize bursts so native bounds track the latest layout without lag.
  */
 export function useWebviewHost(options: WebviewHostOptions) {
   const { viewportRef, shouldShow, geometryTransitioning } = options;
   const measuredViewport = reactive({ width: 0, height: 0 });
 
   let syncToken = 0;
-  let ipcChain: Promise<void> = Promise.resolve();
+  let ipcInFlight = false;
+  let pendingTask: (() => Promise<void>) | null = null;
+  let lastDispatchedBoundsKey = "";
 
-  function enqueueIpc(task: () => Promise<void>): Promise<void> {
-    const next = ipcChain.then(task, task);
-    ipcChain = next.catch(() => undefined);
-    return next;
+  function runLatestIpc(task: () => Promise<void>): Promise<void> {
+    if (ipcInFlight) {
+      pendingTask = task;
+      return Promise.resolve();
+    }
+    ipcInFlight = true;
+    return (async () => {
+      let current: (() => Promise<void>) | null = task;
+      while (current) {
+        const nextTask = current;
+        current = null;
+        try {
+          await nextTask();
+        } catch {
+          // Handled inside individual tasks.
+        }
+        if (pendingTask) {
+          current = pendingTask;
+          pendingTask = null;
+        }
+      }
+      ipcInFlight = false;
+    })();
   }
 
   function readViewportBounds(): WebviewSlotBounds | undefined {
     const rect = viewportRef.value?.getBoundingClientRect();
     if (!rect || rect.width < MIN_SLOT_DIMENSION_PX || rect.height < MIN_SLOT_DIMENSION_PX) return undefined;
-    const x = Math.floor(rect.left);
-    const y = Math.floor(rect.top);
+    // Use ceil on left/top and floor on right/bottom so the native child webview stays strictly
+    // inside the DOM slot and never bleeds 1px over adjacent borders or split sashes.
+    const x = Math.ceil(rect.left);
+    const y = Math.ceil(rect.top);
     const bounds: WebviewSlotBounds = {
       x,
       y,
-      width: Math.max(1, Math.ceil(rect.right) - x),
-      height: Math.max(1, Math.ceil(rect.bottom) - y),
+      width: Math.max(1, Math.floor(rect.right) - x),
+      height: Math.max(1, Math.floor(rect.bottom) - y),
     };
     measuredViewport.width = bounds.width;
     measuredViewport.height = bounds.height;
@@ -57,20 +81,24 @@ export function useWebviewHost(options: WebviewHostOptions) {
   }
 
   function hide(): Promise<void> {
+    lastDispatchedBoundsKey = "";
     const token = ++syncToken;
     const isStale = () => token !== syncToken;
-    return enqueueIpc(async () => {
+    return runLatestIpc(async () => {
       if (isStale()) return;
       await options.onHide(isStale);
     });
   }
 
-  function sync(): Promise<void> {
-    const token = ++syncToken;
-    const isStale = () => token !== syncToken;
+  function sync(force = true): Promise<void> {
     const bounds = shouldShow.value ? readViewportBounds() : undefined;
     if (!bounds) return hide();
-    return enqueueIpc(async () => {
+    const boundsKey = `${bounds.x},${bounds.y},${bounds.width},${bounds.height}`;
+    if (!force && boundsKey === lastDispatchedBoundsKey) return Promise.resolve();
+    lastDispatchedBoundsKey = boundsKey;
+    const token = ++syncToken;
+    const isStale = () => token !== syncToken;
+    return runLatestIpc(async () => {
       if (isStale()) return;
       try {
         await options.onSync(bounds, isStale);
@@ -80,10 +108,10 @@ export function useWebviewHost(options: WebviewHostOptions) {
     });
   }
 
-  const singleFrameSync = useRafFn(() => void sync(), { immediate: false, once: true });
+  const singleFrameSync = useRafFn(() => void sync(false), { immediate: false, once: true });
   const continuousGeometrySync = useRafFn(
     () => {
-      if (shouldShow.value) void sync();
+      if (shouldShow.value) void sync(false);
     },
     { immediate: false },
   );
@@ -120,7 +148,7 @@ export function useWebviewHost(options: WebviewHostOptions) {
         void hide();
         return;
       }
-      if (slot) void sync();
+      if (slot) void sync(true);
     },
     { immediate: true, flush: "post" },
   );
@@ -134,7 +162,7 @@ export function useWebviewHost(options: WebviewHostOptions) {
     singleFrameSync.pause();
     if (options.onDispose) {
       syncToken += 1;
-      void enqueueIpc(async () => {
+      void runLatestIpc(async () => {
         await options.onDispose?.();
       });
       return;

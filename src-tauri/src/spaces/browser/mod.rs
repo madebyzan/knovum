@@ -17,8 +17,9 @@ use self::contracts::{
 use crate::foundation::{
     app_error::{AppError, AppErrorCode},
     child_webview::{
-        op_failed, parse_http_url, resolve_bounds, show_at_bounds, show_or_create_child_webview,
-        ChildInitialVisibility, ChildNavigationPolicy, ChildWebviewRequest, HttpUrlSchemePolicy,
+        op_failed, parse_http_url, resolve_bounds, set_atomic_bounds, show_at_bounds,
+        show_or_create_child_webview, ChildInitialVisibility, ChildNavigationPolicy,
+        ChildWebviewRequest, HttpUrlSchemePolicy,
     },
     reader_webview::SPACE_BROWSER_WEBVIEW_PREFIX,
 };
@@ -148,8 +149,13 @@ pub(crate) fn show_child_webview(
     )?;
     let label = resolve_label_for_open(app, &request.tab_id, request.user_agent)?;
     let existed = app.get_webview(&label).is_some();
-    // Newly created webviews start hidden until committed; keep ACTIVE_VISIBLE_LABEL in sync.
-    hide_sibling_webviews(app, existed.then_some(label.as_str()));
+    let was_active_visible = active_visible_slot()
+        .lock()
+        .unwrap_or_else(|err| err.into_inner())
+        .as_deref()
+        == Some(label.as_str());
+    // Newly created or previously hidden webviews stay hidden until sync_browser_bounds reveals them.
+    hide_sibling_webviews(app, (existed && was_active_visible).then_some(label.as_str()));
     let result = show_or_create_child_webview(
         app,
         ChildWebviewRequest {
@@ -189,9 +195,17 @@ pub(crate) fn sync_browser_bounds(
     let Some(webview) = app.get_webview(&label) else {
         return Ok(());
     };
+    let resolved = resolve_bounds(bounds.x, bounds.y, bounds.width, bounds.height)?;
+    let already_visible = active_visible_slot()
+        .lock()
+        .unwrap_or_else(|err| err.into_inner())
+        .as_deref()
+        == Some(label.as_str());
+    if already_visible {
+        return set_atomic_bounds(&webview, resolved);
+    }
     hide_sibling_webviews(app, Some(&label));
     platform::set_media_suspended(&webview, false);
-    let resolved = resolve_bounds(bounds.x, bounds.y, bounds.width, bounds.height)?;
     show_at_bounds(&webview, resolved)
 }
 
@@ -232,10 +246,7 @@ pub(crate) fn run_browser_action(
             SpaceBrowserAction::Back | SpaceBrowserAction::Forward
         )
     {
-        let url = webview
-            .url()
-            .ok()
-            .and_then(|u| builder::http_url_string(&u));
+        let url = webview.url().ok().and_then(|u| builder::http_url_string(&u));
         platform::emit_update_with_nav_state(
             &webview,
             SpaceBrowserUpdate {

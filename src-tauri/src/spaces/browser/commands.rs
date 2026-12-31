@@ -19,10 +19,7 @@ pub async fn sync_space_browser(
     app: AppHandle,
     request: SyncSpaceBrowserRequest,
 ) -> Result<(), AppError> {
-    crate::foundation::blocking::run(move || {
-        super::sync_browser_bounds(&app, &request.tab_id, &request.bounds, request.visible)
-    })
-    .await
+    super::sync_browser_bounds(&app, &request.tab_id, &request.bounds, request.visible)
 }
 
 #[tauri::command]

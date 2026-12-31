@@ -192,7 +192,7 @@ pub(crate) fn op_failed(error: impl ToString) -> AppError {
     AppError::new(AppErrorCode::OperationFailed, error.to_string())
 }
 
-fn set_atomic_bounds(webview: &Webview, bounds: ChildWebviewBounds) -> Result<(), AppError> {
+pub(crate) fn set_atomic_bounds(webview: &Webview, bounds: ChildWebviewBounds) -> Result<(), AppError> {
     let clamped = clamp_bounds_to_window(webview.app_handle(), bounds);
     webview.set_bounds(clamped.to_rect()).map_err(op_failed)
 }
