@@ -253,7 +253,9 @@
     "urlCopied": "已复制网址",
     "rotate": "旋转方向",
     "connecting": "正在连接…",
-    "slowLoadHint": "加载时间较长，可刷新重试或改用外部浏览器打开"
+    "slowLoadHint": "加载时间较长，可刷新重试或改用外部浏览器打开",
+    "stopLoading": "停止加载",
+    "mobileSite": "移动端视图"
   },
   "validation": {
     "title": "平台规范校验",

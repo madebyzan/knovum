@@ -253,7 +253,9 @@
     "urlCopied": "已複製網址",
     "rotate": "旋轉方向",
     "connecting": "正在連線…",
-    "slowLoadHint": "載入時間較長，可重新整理或改用外部瀏覽器開啟"
+    "slowLoadHint": "載入時間較長，可重新整理或改用外部瀏覽器開啟",
+    "stopLoading": "停止載入",
+    "mobileSite": "行動版檢視"
   },
   "validation": {
     "title": "平台規範檢查",
