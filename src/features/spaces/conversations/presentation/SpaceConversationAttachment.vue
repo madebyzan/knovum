@@ -39,7 +39,7 @@ function handleKeydown(event: KeyboardEvent) {
     <button
       type="button"
       class="flex min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stroke-focus"
-      :class="attachment.isImage ? undefined : 'h-full items-center pr-1 pl-2'"
+      :class="attachment.isImage ? undefined : 'h-full items-center pl-2 pr-1'"
       :title="attachment.title"
       :aria-label="
         unresolved
@@ -65,7 +65,7 @@ function handleKeydown(event: KeyboardEvent) {
           ? 'attachment-image-remove absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-surface-overlay text-fg-secondary opacity-0 transition-[color,background-color,opacity] duration-100 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-surface-inverse hover:text-fg-inverse focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus'
           : unresolved
             ? 'mr-1 flex size-5 shrink-0 items-center justify-center rounded-sm text-fg-warning opacity-80 transition-[color,background-color,opacity] duration-100 hover:bg-surface-warning-subtle-hover hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus'
-            : 'mr-1 flex size-5 shrink-0 items-center justify-center rounded-sm text-fg-tertiary opacity-60 transition-[color,background-color,opacity] duration-100 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-surface-control-pressed hover:text-fg-primary hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus'
+            : 'mr-1 flex size-5 shrink-0 items-center justify-center rounded-sm text-fg-tertiary opacity-60 transition-[color,background-color,opacity] duration-100 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-surface-control-hover hover:text-fg-primary hover:opacity-100 active:bg-surface-control-pressed focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-stroke-focus'
       "
       :aria-label="$t('spaces.conversation.attachments.remove', { name: attachment.title })"
       @click="emit('remove', attachment.key)"
