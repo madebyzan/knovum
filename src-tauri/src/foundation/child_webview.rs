@@ -135,10 +135,10 @@ fn is_internal_localhost_host(host: Option<&str>) -> bool {
         .is_some_and(|prefix| prefix.eq_ignore_ascii_case(READER_PREVIEW_SCHEME))
 }
 
-/// Canonical navigation allowlist for embedded publish-dock webviews: permits normal web browser
+/// Canonical navigation allowlist for space browser webviews: permits normal web browser
 /// schemes while blocking local file access, Knovum internal schemes/hosts, and arbitrary OS URL
 /// handlers.
-pub(crate) fn is_allowed_publish_dock_url(url: &Url) -> bool {
+pub(crate) fn is_allowed_space_browser_url(url: &Url) -> bool {
     match url.scheme() {
         "http" | "https" => !is_internal_localhost_host(url.host_str()),
         "about" | "javascript" | "data" | "mailto" | "tel" => true,
