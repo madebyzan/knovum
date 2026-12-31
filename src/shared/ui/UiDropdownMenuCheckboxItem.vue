@@ -27,7 +27,7 @@ const emit = defineEmits<{
 
 <template>
   <DropdownMenuCheckboxItem
-    v-model:checked="checked"
+    v-model="checked"
     :disabled="disabled"
     :class="
       cn(
