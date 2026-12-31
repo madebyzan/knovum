@@ -145,8 +145,6 @@ function openMoreMenu(event: MouseEvent) {
     onClearData: () => emit("clearData"),
   });
 }
-
-defineExpose({ focusAddressBar });
 </script>
 
 <template>

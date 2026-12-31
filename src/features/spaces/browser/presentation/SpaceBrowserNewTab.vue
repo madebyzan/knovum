@@ -4,10 +4,10 @@ import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch } from
 import { useI18n } from "vue-i18n";
 
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
-import { SOCIAL_PLATFORM_CATALOG } from "../../publishing/destinations/catalog";
-import SpacePublishPlatformMark from "../../publishing/presentation/SpacePublishPlatformMark.vue";
-import { isSelfNamedPlatformMark, PUBLISH_PLATFORM_LABEL_KEYS } from "../../publishing/publish-labels";
 import { browserTabLabelFromUrl, looksLikeBrowserUrl } from "../browser-url";
+import { SOCIAL_PLATFORM_CATALOG } from "../../publishing/destinations/catalog";
+import { isSelfNamedPlatformMark, PUBLISH_PLATFORM_LABEL_KEYS } from "../../publishing/publish-labels";
+import SpacePublishPlatformMark from "../../publishing/presentation/SpacePublishPlatformMark.vue";
 
 const FEATURED_PLATFORM_IDS: readonly SocialPlatformId[] = [
   "x",
@@ -122,11 +122,6 @@ function handleKeyDown(event: KeyboardEvent) {
   }
 }
 
-function focusOmnibar() {
-  inputRef.value?.focus();
-  inputRef.value?.select();
-}
-
 onMounted(() => {
   if (props.autofocus) void nextTick(() => inputRef.value?.focus());
 });
@@ -137,8 +132,6 @@ watch(
     if (shouldFocus) void nextTick(() => inputRef.value?.focus());
   },
 );
-
-defineExpose({ focusOmnibar });
 </script>
 
 <template>
@@ -147,7 +140,7 @@ defineExpose({ focusOmnibar });
       <div class="relative">
         <div
           role="search"
-          class="flex h-10 items-center gap-2.5 rounded-full border border-stroke-default bg-surface-raised pr-2 pl-3.5 shadow-xs transition-colors duration-150 focus-within:border-stroke-focus hover:border-stroke-strong"
+          class="flex h-10 items-center gap-2.5 rounded-full border border-stroke-default bg-surface-raised pr-2 pl-3.5 shadow-control transition-[border-color,box-shadow] duration-150 ease-standard hover:border-stroke-strong focus-within:border-stroke-focus focus-within:ring-2 focus-within:ring-stroke-focus/35"
         >
           <Search class="size-4 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
           <input
@@ -158,80 +151,82 @@ defineExpose({ focusOmnibar });
             autocomplete="off"
             spellcheck="false"
             :placeholder="t('spaces.browser.urlPlaceholder')"
-            class="min-w-0 flex-1 bg-transparent text-body text-fg-primary outline-none placeholder:text-fg-tertiary"
+            class="min-w-0 flex-1 bg-transparent text-body text-fg-primary outline-none selection:bg-surface-selected placeholder:text-fg-tertiary"
             @focus="focused = true"
             @blur="focused = false"
             @keydown="handleKeyDown"
           />
-          <template v-if="query.trim()">
-            <button
-              type="button"
-              class="grid size-6 shrink-0 place-items-center rounded-full text-fg-tertiary transition-colors hover:bg-surface-control hover:text-fg-primary"
-              :aria-label="t('common.clearSearch')"
-              @mousedown.prevent
-              @click="query = ''"
-            >
-              <X class="size-3.5" :stroke-width="1.75" />
-            </button>
-            <button
-              type="button"
-              class="grid size-6 shrink-0 place-items-center rounded-full bg-surface-inverse text-fg-inverse transition-opacity hover:opacity-90"
-              :aria-label="t('spaces.browser.urlPlaceholder')"
-              @mousedown.prevent
-              @click="submitQuery"
-            >
-              <CornerDownLeft class="size-3.5" :stroke-width="1.75" />
-            </button>
-          </template>
+          <Transition
+            enter-active-class="transition-[opacity,transform] duration-120 ease-standard"
+            leave-active-class="transition-[opacity,transform] duration-100 ease-standard"
+            enter-from-class="opacity-0 scale-90"
+            leave-to-class="opacity-0 scale-90"
+          >
+            <div v-if="query.trim()" class="flex shrink-0 items-center gap-0.5">
+              <button
+                type="button"
+                class="grid size-6 shrink-0 place-items-center rounded-full text-fg-tertiary transition-[color,background-color,transform] duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:scale-90"
+                :aria-label="t('common.clearSearch')"
+                @mousedown.prevent
+                @click="query = ''"
+              >
+                <X class="size-3.5" :stroke-width="1.75" />
+              </button>
+              <button
+                type="button"
+                class="grid size-6 shrink-0 place-items-center rounded-full text-fg-accent transition-[color,background-color,transform] duration-100 hover:bg-surface-selected active:scale-90"
+                :aria-label="t('spaces.browser.urlPlaceholder')"
+                @mousedown.prevent
+                @click="submitQuery"
+              >
+                <CornerDownLeft class="size-3.5" :stroke-width="1.85" />
+              </button>
+            </div>
+          </Transition>
         </div>
 
-        <div
-          v-if="showSuggestions"
-          role="listbox"
-          class="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-xl border border-stroke-default bg-surface-overlay p-1 shadow-panel"
+        <Transition
+          enter-active-class="transition-[opacity,transform] duration-140 ease-standard"
+          leave-active-class="transition-[opacity,transform] duration-100 ease-standard"
+          enter-from-class="opacity-0 -translate-y-1"
+          leave-to-class="opacity-0 -translate-y-1"
         >
-          <button
-            v-for="(item, index) in suggestions"
-            :key="item.key"
-            type="button"
-            role="option"
-            :aria-selected="index === highlightedIndex"
-            class="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-caption transition-colors duration-100"
-            :class="
-              index === highlightedIndex
-                ? 'bg-surface-control text-fg-primary'
-                : 'text-fg-secondary hover:bg-surface-control/60 hover:text-fg-primary'
-            "
-            @mousedown.prevent="activateSuggestion(item)"
-            @pointerenter="highlightedIndex = index"
+          <div
+            v-if="showSuggestions"
+            role="listbox"
+            class="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-xl border border-stroke-default bg-surface-overlay p-1 shadow-popover"
           >
-            <SpacePublishPlatformMark
-              v-if="item.kind === 'platform'"
-              :platform-id="item.platformId"
-              class="size-4 shrink-0"
-            />
-            <Globe
-              v-else-if="item.kind === 'navigate'"
-              class="size-3.5 shrink-0 text-fg-tertiary"
-              :stroke-width="1.6"
-            />
-            <Search v-else class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
-            <span
-              class="min-w-0 flex-1 truncate font-medium"
-              :class="item.kind === 'platform' && isSelfNamedPlatformMark(item.platformId) && 'sr-only'"
+            <button
+              v-for="(item, index) in suggestions"
+              :key="item.key"
+              type="button"
+              role="option"
+              :aria-selected="index === highlightedIndex"
+              class="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-caption transition-colors duration-100"
+              :class="
+                index === highlightedIndex
+                  ? 'bg-surface-control text-fg-primary'
+                  : 'text-fg-secondary hover:bg-surface-control/60 hover:text-fg-primary'
+              "
+              @mousedown.prevent="activateSuggestion(item)"
+              @pointerenter="highlightedIndex = index"
             >
-              {{ item.label }}
-            </span>
-            <span v-if="item.kind === 'platform'" class="shrink-0 text-caption-sm text-fg-tertiary">
-              {{ item.host }}
-            </span>
-            <CornerDownLeft
-              v-else-if="index === highlightedIndex"
-              class="size-3 shrink-0 text-fg-tertiary"
-              :stroke-width="1.6"
-            />
-          </button>
-        </div>
+              <SpacePublishPlatformMark v-if="item.kind === 'platform'" :platform-id="item.platformId" class="size-4 shrink-0" />
+              <Globe v-else-if="item.kind === 'navigate'" class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+              <Search v-else class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+              <span
+                class="min-w-0 flex-1 truncate font-medium"
+                :class="item.kind === 'platform' && isSelfNamedPlatformMark(item.platformId) && 'sr-only'"
+              >
+                {{ item.label }}
+              </span>
+              <span v-if="item.kind === 'platform'" class="shrink-0 text-caption-sm text-fg-tertiary">
+                {{ item.host }}
+              </span>
+              <CornerDownLeft v-else-if="index === highlightedIndex" class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+            </button>
+          </div>
+        </Transition>
       </div>
 
       <section class="mt-8">
@@ -252,12 +247,10 @@ defineExpose({ focusOmnibar });
         <div class="mt-2.5 grid grid-cols-2 gap-2 @min-[440px]:grid-cols-3">
           <button
             type="button"
-            class="flex flex-col items-start gap-2.5 rounded-xl bg-surface-control/55 px-3 py-2.5 text-left transition-colors duration-140 hover:bg-surface-control focus-visible:ring-1 focus-visible:ring-stroke-focus focus-visible:outline-none"
+            class="flex flex-col items-start gap-2.5 rounded-xl bg-surface-control/55 px-3 py-2.5 text-left transition-[background-color,transform] duration-140 hover:bg-surface-control active:scale-[0.98] focus-visible:ring-1 focus-visible:ring-stroke-focus focus-visible:outline-none"
             @click="emit('openChat')"
           >
-            <span
-              class="grid size-7 place-items-center rounded-lg bg-surface-raised ring-1 ring-stroke-divider"
-            >
+            <span class="grid size-7 place-items-center rounded-lg bg-surface-raised ring-1 ring-stroke-divider">
               <MessageCircle class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
             </span>
             <span class="w-full truncate text-caption font-medium text-fg-primary">
@@ -269,12 +262,10 @@ defineExpose({ focusOmnibar });
             v-for="spec in visiblePlatforms"
             :key="spec.id"
             type="button"
-            class="flex flex-col items-start gap-2.5 rounded-xl bg-surface-control/55 px-3 py-2.5 text-left transition-colors duration-140 hover:bg-surface-control focus-visible:ring-1 focus-visible:ring-stroke-focus focus-visible:outline-none"
+            class="flex flex-col items-start gap-2.5 rounded-xl bg-surface-control/55 px-3 py-2.5 text-left transition-[background-color,transform] duration-140 hover:bg-surface-control active:scale-[0.98] focus-visible:ring-1 focus-visible:ring-stroke-focus focus-visible:outline-none"
             @click="emit('openPlatform', spec.id)"
           >
-            <span
-              class="grid size-7 place-items-center rounded-lg bg-surface-raised ring-1 ring-stroke-divider"
-            >
+            <span class="grid size-7 place-items-center rounded-lg bg-surface-raised ring-1 ring-stroke-divider">
               <SpacePublishPlatformMark :platform-id="spec.id" class="size-3.5" />
             </span>
             <span class="w-full truncate text-caption font-medium text-fg-primary">

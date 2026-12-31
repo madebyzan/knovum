@@ -10,8 +10,8 @@ import type { SocialPlatformId } from "../../../../shared/contracts/generated/sp
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import { hasOpenModalDialog } from "../../../../shared/ui/dialog-overlay-state";
-import { PUBLISH_PLATFORM_LABEL_KEYS } from "../../publishing/publish-labels";
 import { MIN_BROWSER_ZOOM } from "../browser-preferences";
+import { PUBLISH_PLATFORM_LABEL_KEYS } from "../../publishing/publish-labels";
 import { useSpaceBrowser } from "../use-space-browser";
 import {
   getBrowserDevicePreset,
@@ -24,23 +24,19 @@ import SpaceBrowserFindBar from "./SpaceBrowserFindBar.vue";
 import SpaceBrowserLoadingState from "./SpaceBrowserLoadingState.vue";
 import SpaceBrowserNewTab from "./SpaceBrowserNewTab.vue";
 import SpaceBrowserToolbar from "./SpaceBrowserToolbar.vue";
-import { useBrowserShortcuts } from "./use-browser-shortcuts";
 import { useWebviewBrowserHost } from "./use-webview-browser-host";
 
 const props = defineProps<{ active: boolean }>();
-const emit = defineEmits<{ openChat: []; closeActiveTab: [] }>();
+const emit = defineEmits<{ openChat: [] }>();
 
 const { t } = useI18n();
 const browser = useSpaceBrowser();
 const scopeVisible = inject(overlayScopeVisibleKey, undefined);
 const rightSidebar = inject(workspaceRightSidebarKey, undefined);
-const sectionRef = useTemplateRef<HTMLElement>("sectionRef");
 const stageRef = useTemplateRef<HTMLDivElement>("stageRef");
 const viewportRef = useTemplateRef<HTMLDivElement>("viewportRef");
 const { width: stageWidth, height: stageHeight } = useElementSize(stageRef);
-const toolbarRef = useTemplateRef<InstanceType<typeof SpaceBrowserToolbar>>("toolbarRef");
 const findBarRef = useTemplateRef<InstanceType<typeof SpaceBrowserFindBar>>("findBarRef");
-const newTabRef = useTemplateRef<InstanceType<typeof SpaceBrowserNewTab>>("newTabRef");
 
 const deviceBarOpen = shallowRef(false);
 const devicePresetId = shallowRef<BrowserDevicePresetId>(readPreferredDevicePresetId());
@@ -154,11 +150,6 @@ function clearFindForTab(tabId: string): void {
   void browser.clearFindInTab(tabId);
 }
 
-function openFindBar() {
-  findBarOpen.value = true;
-  void nextTick(() => findBarRef.value?.focusInput());
-}
-
 function closeFindBar() {
   if (!findBarOpen.value) return;
   findBarOpen.value = false;
@@ -166,24 +157,13 @@ function closeFindBar() {
 }
 
 function toggleFindBar() {
-  if (findBarOpen.value) closeFindBar();
-  else openFindBar();
+  if (findBarOpen.value) {
+    closeFindBar();
+    return;
+  }
+  findBarOpen.value = true;
+  void nextTick(() => findBarRef.value?.focusInput());
 }
-
-useBrowserShortcuts({
-  isActive: () => stageInteractive.value,
-  isFocusScoped: (target) =>
-    Boolean(rightSidebar?.expanded?.value) ||
-    Boolean(target instanceof Node && sectionRef.value?.contains(target)),
-  hasTab: () => Boolean(currentTab.value),
-  currentZoom: () => currentTab.value?.zoom ?? 1,
-  focusAddressBar: () =>
-    currentTab.value ? toolbarRef.value?.focusAddressBar() : newTabRef.value?.focusOmnibar(),
-  openFindBar,
-  closeActiveTab: () => emit("closeActiveTab"),
-  navigate: (action) => void runBrowserAction(() => browser.navigateActive(action)),
-  setZoom: (zoom) => browser.setActiveZoom(zoom),
-});
 
 function toggleUserAgent() {
   if (!currentTab.value) return;
@@ -218,10 +198,9 @@ watch(
 </script>
 
 <template>
-  <section ref="sectionRef" class="flex h-full min-h-0 flex-col bg-surface-canvas">
+  <section class="flex h-full min-h-0 flex-col bg-surface-canvas">
     <SpaceBrowserToolbar
       v-if="currentTab"
-      ref="toolbarRef"
       :url="currentTab.url"
       :loading="Boolean(currentTab.loading)"
       :zoom="currentTab.zoom ?? 1"
@@ -276,7 +255,6 @@ watch(
       >
         <SpaceBrowserNewTab
           v-if="!currentTab"
-          ref="newTabRef"
           :autofocus="stageInteractive"
           class="h-full overflow-y-auto"
           @navigate="(raw) => browser.navigateActiveToUrl(raw)"

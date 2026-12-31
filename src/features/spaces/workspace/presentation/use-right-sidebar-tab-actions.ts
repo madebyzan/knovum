@@ -1,8 +1,8 @@
 import { inject } from "vue";
 
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
-import { useSpaceBrowser } from "../../browser/use-space-browser";
 import { useConversationSessionStore } from "../../conversations/conversation-session-store";
+import { useSpaceBrowser } from "../../browser/use-space-browser";
 import {
   useRightSidebarTabStore,
   type CloseRightSidebarTabsResult,
@@ -59,11 +59,6 @@ export function useRightSidebarTabActions() {
     finalizeClose(tabStore.closeTab(tabId));
   }
 
-  function closeActiveTab(): void {
-    const active = tabStore.activeTab;
-    if (active) closeTab(active.id);
-  }
-
   function closeOtherTabs(tabId: string): void {
     finalizeClose(tabStore.closeOtherTabs(tabId));
   }
@@ -81,7 +76,6 @@ export function useRightSidebarTabActions() {
     syncActiveSelection,
     activateTab,
     closeTab,
-    closeActiveTab,
     closeOtherTabs,
     closeTabsToRight,
     openNewTab,
