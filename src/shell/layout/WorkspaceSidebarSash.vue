@@ -31,10 +31,11 @@ const { begin, collapseArmed, dragging, end, keydown, move, reset } = useSidebar
 
 <template>
   <!--
-    The divider sits directly on the column seam with zero layout width and reaches out symmetrically
-    for its pointer hit area. On the leading edge it clears the 12px top/bottom stage curve so hover
-    highlighting never breaks the arc geometry; on the trailing edge the highlight line aligns on
-    top of the sidebar's 1px left border and expands symmetrically on drag.
+    The divider sits directly on the column seam with zero layout width. On the leading edge the
+    hit area reaches out symmetrically and clears the 12px top/bottom stage curve; on the trailing
+    edge the hit area covers the 1px sidebar border and canvas side (`-8px..+1px`) without extending
+    underneath the native child WKWebView (`>= +1px`), preventing macOS dual-WKWebView cursor fights
+    while keeping the highlight line aligned dead-on the 1px border.
   -->
   <div
     class="workspace-sash absolute inset-y-0 z-50 w-0 outline-none"
@@ -52,8 +53,8 @@ const { begin, collapseArmed, dragging, end, keydown, move, reset } = useSidebar
     @keydown="keydown"
   >
     <span
-      class="absolute -left-1.5 flex w-3 cursor-col-resize touch-none"
-      :class="edge === 'leading' ? 'inset-y-3' : 'inset-y-0'"
+      class="absolute flex cursor-col-resize touch-none"
+      :class="edge === 'leading' ? 'inset-y-3 -left-1.5 w-3' : 'inset-y-0 -left-2 w-[9px]'"
       @pointerdown="begin"
       @pointermove="move"
       @pointerup="end"
