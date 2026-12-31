@@ -138,7 +138,7 @@ function handleOpenExternalWebsite(url: string) {
   </template>
   <SpaceCanvasActionTrigger
     v-if="menuItem && websiteUrl"
-    :label="t('spaces.publishing.browser.openExternal')"
+    :label="t('spaces.browser.openExternal')"
     :icon="ArrowUpRight"
     menu-item
     @invoke="handleOpenExternalWebsite(websiteUrl)"

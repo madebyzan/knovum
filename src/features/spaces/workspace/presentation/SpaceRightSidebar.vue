@@ -6,30 +6,30 @@ import { toast } from "vue-sonner";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import SpaceConversation from "../../conversations/presentation/SpaceConversation.vue";
-import { mountBrowserRuntimeListeners, usePublishBrowser } from "../../publishing/use-publish-browser";
+import { mountBrowserRuntimeListeners, useSpaceBrowser } from "../../browser/use-space-browser";
 import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceRightSidebarHeader from "./SpaceRightSidebarHeader.vue";
-import { useRightSidebarActions } from "./use-right-sidebar-actions";
+import { useRightSidebarTabActions } from "./use-right-sidebar-tab-actions";
 
-const SpacePublishBrowserStage = defineAsyncComponent(
-  () => import("../../publishing/presentation/SpacePublishBrowserStage.vue"),
+const SpaceBrowserStage = defineAsyncComponent(
+  () => import("../../browser/presentation/SpaceBrowserStage.vue"),
 );
 
 const { t } = useI18n();
 const store = useSpaceStore();
 const session = useConversationSessionStore();
-const browser = usePublishBrowser();
+const browser = useSpaceBrowser();
 const tabStore = useRightSidebarTabStore();
 const rightSidebar = inject(workspaceRightSidebarKey, undefined);
-const { syncActiveSelection, closeActiveTab } = useRightSidebarActions();
+const { syncActiveSelection, closeActiveTab } = useRightSidebarTabActions();
 const browserMounted = ref(false);
 
 mountBrowserRuntimeListeners((download) => {
   if (download.success) {
-    toast.success(t("spaces.publishing.browser.downloadCompleted", { file: download.fileName }));
+    toast.success(t("spaces.browser.downloadCompleted", { file: download.fileName }));
   } else {
-    toast.error(t("spaces.publishing.browser.downloadFailed", { file: download.fileName }));
+    toast.error(t("spaces.browser.downloadFailed", { file: download.fileName }));
   }
 });
 
@@ -120,7 +120,7 @@ watch(
       <SpaceConversation class="h-full" />
     </div>
     <div v-if="browserMounted" v-show="isBrowserVisible" class="min-h-0 flex-1 overflow-hidden select-text">
-      <SpacePublishBrowserStage
+      <SpaceBrowserStage
         :active="isBrowserVisible"
         class="h-full"
         @open-chat="handleOpenNewChat"

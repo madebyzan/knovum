@@ -80,7 +80,7 @@ export function useReaderHeaderMenu(options: ReaderHeaderMenuOptions) {
               id: "open-external",
               label: t(
                 isWebsiteWithUrl
-                  ? "spaces.publishing.browser.openExternal"
+                  ? "spaces.browser.openExternal"
                   : "spaces.importExport.openExternally",
               ),
               icon: ArrowUpRight,

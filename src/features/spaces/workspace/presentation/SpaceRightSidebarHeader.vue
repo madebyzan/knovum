@@ -12,20 +12,20 @@ import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import SpaceConversationHistory from "../../conversations/presentation/SpaceConversationHistory.vue";
-import { usePublishBrowser } from "../../publishing/use-publish-browser";
+import { useSpaceBrowser } from "../../browser/use-space-browser";
 import SpaceContextHeader from "../../session/presentation/SpaceContextHeader.vue";
 import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 import SpaceRightSidebarTabStrip from "./SpaceRightSidebarTabStrip.vue";
-import { useRightSidebarActions } from "./use-right-sidebar-actions";
+import { useRightSidebarTabActions } from "./use-right-sidebar-tab-actions";
 import { useRightSidebarTabMenu } from "./use-right-sidebar-tab-menu";
 import { useRightSidebarTabViews } from "./use-right-sidebar-tab-views";
 
 const { t } = useI18n();
 const tabStore = useRightSidebarTabStore();
 const session = useConversationSessionStore();
-const browser = usePublishBrowser();
+const browser = useSpaceBrowser();
 const tabViews = useRightSidebarTabViews();
-const { activateTab, closeTab, closeOtherTabs, closeTabsToRight, openNewTab } = useRightSidebarActions();
+const { activateTab, closeTab, closeOtherTabs, closeTabsToRight, openNewTab } = useRightSidebarTabActions();
 const {
   conversations,
   branches,
@@ -59,7 +59,7 @@ const openTabMenu = useRightSidebarTabMenu({
   reloadBrowserTab: (browserTabId) => void runAction(() => browser.reloadTab(browserTabId)),
   copyBrowserTabUrl: (browserTabId) =>
     void runAction(async () => {
-      if (await browser.copyTabUrl(browserTabId)) toast.success(t("spaces.publishing.browser.urlCopied"));
+      if (await browser.copyTabUrl(browserTabId)) toast.success(t("spaces.browser.urlCopied"));
     }),
   openBrowserTabExternal: (browserTabId) =>
     void runAction(() => browser.openTabInExternalBrowser(browserTabId)),
@@ -147,7 +147,7 @@ async function saveTitle() {
             @begin-rename="beginRename"
           />
           <UiIconButton
-            :label="t('spaces.publishing.browser.newTab')"
+            :label="t('spaces.browser.newTab')"
             size="sm"
             tooltip
             tooltip-side="bottom"

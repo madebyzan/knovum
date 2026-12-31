@@ -3,7 +3,7 @@ import { useI18n } from "vue-i18n";
 
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { useConversationSessionStore } from "../../conversations/conversation-session-store";
-import { usePublishBrowser } from "../../publishing/use-publish-browser";
+import { useSpaceBrowser } from "../../browser/use-space-browser";
 import type { RightSidebarTab } from "../../session/right-sidebar-tab";
 import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 
@@ -23,7 +23,7 @@ export function useRightSidebarTabViews() {
   const { t } = useI18n();
   const tabStore = useRightSidebarTabStore();
   const session = useConversationSessionStore();
-  const browser = usePublishBrowser();
+  const browser = useSpaceBrowser();
 
   return computed<readonly RightSidebarTabView[]>(() => {
     const conversationById = new Map(session.conversations.map((item) => [item.id, item]));
@@ -46,7 +46,7 @@ export function useRightSidebarTabViews() {
         return {
           id: tab.id,
           kind: "browser",
-          title: browserTab?.title || t("spaces.publishing.browser.newTab"),
+          title: browserTab?.title || t("spaces.browser.newTab"),
           active,
           browserTabId: tab.browserTabId,
           faviconUrl: browserTab?.faviconUrl,
@@ -57,7 +57,7 @@ export function useRightSidebarTabViews() {
       return {
         id: tab.id,
         kind: "new-tab",
-        title: t("spaces.publishing.browser.newTab"),
+        title: t("spaces.browser.newTab"),
         active,
       };
     });
