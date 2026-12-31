@@ -74,7 +74,7 @@ function markFaviconBroken(id: string) {
 
 <template>
   <div class="flex min-h-full w-full flex-col justify-center bg-surface-canvas select-none">
-    <div class="mx-auto w-full max-w-88 px-6 py-10">
+    <div class="mx-auto w-full max-w-xl px-4 py-8">
       <div class="divide-y divide-stroke-divider">
         <div class="py-0.5">
           <div
