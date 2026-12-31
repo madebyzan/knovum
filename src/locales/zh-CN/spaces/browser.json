@@ -26,5 +26,6 @@
   "mobileSite": "移动端视图",
   "clearDataConfirmDescription": "将清除所有侧边栏浏览器标签页的 Cookie、缓存和登录状态，已登录的账号需要重新登录。",
   "downloadCompleted": "已下载「{file}」",
-  "downloadFailed": "下载「{file}」失败"
+  "downloadFailed": "下载「{file}」失败",
+  "desktop": "桌面端"
 }

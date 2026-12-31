@@ -26,5 +26,6 @@
   "mobileSite": "Site móvel",
   "clearDataConfirmDescription": "Limpa cookies, cache e sessões conectadas em todas as abas do navegador lateral. Você precisará entrar novamente.",
   "downloadCompleted": "“{file}” baixado",
-  "downloadFailed": "Falha ao baixar “{file}”"
+  "downloadFailed": "Falha ao baixar “{file}”",
+  "desktop": "Desktop"
 }

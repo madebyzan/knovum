@@ -26,5 +26,6 @@
   "mobileSite": "モバイルサイト",
   "clearDataConfirmDescription": "サイドバーブラウザの全タブのCookie、キャッシュ、ログイン状態が消去されます。再度ログインが必要です。",
   "downloadCompleted": "「{file}」をダウンロードしました",
-  "downloadFailed": "「{file}」のダウンロードに失敗しました"
+  "downloadFailed": "「{file}」のダウンロードに失敗しました",
+  "desktop": "デスクトップ"
 }

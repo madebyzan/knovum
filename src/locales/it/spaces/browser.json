@@ -26,5 +26,6 @@
   "mobileSite": "Sito mobile",
   "clearDataConfirmDescription": "Cancella cookie, cache e sessioni di accesso in tutte le schede del browser laterale. Dovrai accedere di nuovo.",
   "downloadCompleted": "«{file}» scaricato",
-  "downloadFailed": "Download di «{file}» non riuscito"
+  "downloadFailed": "Download di «{file}» non riuscito",
+  "desktop": "Desktop"
 }

@@ -26,5 +26,6 @@
   "mobileSite": "Mobile site",
   "clearDataConfirmDescription": "Clears cookies, cache, and sign-in sessions across all sidebar browser tabs. You will need to sign in again.",
   "downloadCompleted": "Downloaded \"{file}\"",
-  "downloadFailed": "Failed to download \"{file}\""
+  "downloadFailed": "Failed to download \"{file}\"",
+  "desktop": "Desktop"
 }

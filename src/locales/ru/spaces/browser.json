@@ -26,5 +26,6 @@
   "mobileSite": "Мобильная версия",
   "clearDataConfirmDescription": "Будут удалены файлы cookie, кеш и сессии входа во всех вкладках встроенного браузера. Потребуется войти снова.",
   "downloadCompleted": "Файл «{file}» скачан",
-  "downloadFailed": "Не удалось скачать «{file}»"
+  "downloadFailed": "Не удалось скачать «{file}»",
+  "desktop": "Десктоп"
 }

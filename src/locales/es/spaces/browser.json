@@ -26,5 +26,6 @@
   "mobileSite": "Sitio móvil",
   "clearDataConfirmDescription": "Borra cookies, caché y sesiones iniciadas en todas las pestañas del navegador lateral. Tendrás que volver a iniciar sesión.",
   "downloadCompleted": "Se descargó «{file}»",
-  "downloadFailed": "Error al descargar «{file}»"
+  "downloadFailed": "Error al descargar «{file}»",
+  "desktop": "Escritorio"
 }

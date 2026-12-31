@@ -26,5 +26,6 @@
   "mobileSite": "Site mobile",
   "clearDataConfirmDescription": "Efface les cookies, le cache et les sessions connectées de tous les onglets du navigateur latéral. Vous devrez vous reconnecter.",
   "downloadCompleted": "« {file} » téléchargé",
-  "downloadFailed": "Échec du téléchargement de « {file} »"
+  "downloadFailed": "Échec du téléchargement de « {file} »",
+  "desktop": "Bureau"
 }
