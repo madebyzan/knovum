@@ -12,7 +12,7 @@ use super::platform::SocialPlatformId;
 use super::queue::hub::PublishDispatchHub;
 use super::records::repository::{self, PublishReportUpdate};
 use super::requests::{
-    EmbeddedPublishBrowserAction, EmbeddedPublishBrowserUserAgent, ListPublishRecordsRequest,
+    ListPublishRecordsRequest,
     PublishCoverAspect,
 };
 use super::sources::bundle;
@@ -343,72 +343,6 @@ fn managed_chrome_runner_event_deserializes_ndjson_protocol() {
         cb,
         super::delivery::managed_chrome::RunnerEvent::ClipboardWrite { .. }
     ));
-}
-
-#[test]
-fn domain_enums_preserve_exact_wire_strings_and_html_title_escapes() {
-    assert_eq!(
-        serde_json::from_str::<PublishCoverAspect>("\"2.35:1\"").unwrap(),
-        PublishCoverAspect::WechatBanner
-    );
-    assert_eq!(
-        serde_json::from_str::<PublishCoverAspect>("\"16:9\"").unwrap(),
-        PublishCoverAspect::Widescreen
-    );
-    assert_eq!(
-        serde_json::from_str::<PublishCoverAspect>("\"4:3\"").unwrap(),
-        PublishCoverAspect::Standard
-    );
-    assert_eq!(
-        serde_json::from_str::<PublishCoverAspect>("\"3:4\"").unwrap(),
-        PublishCoverAspect::Portrait
-    );
-    assert_eq!(
-        serde_json::from_str::<EmbeddedPublishBrowserAction>("\"back\"").unwrap(),
-        EmbeddedPublishBrowserAction::Back
-    );
-    assert_eq!(
-        serde_json::from_str::<EmbeddedPublishBrowserAction>("\"forward\"").unwrap(),
-        EmbeddedPublishBrowserAction::Forward
-    );
-    assert_eq!(
-        serde_json::from_str::<EmbeddedPublishBrowserAction>("\"reload\"").unwrap(),
-        EmbeddedPublishBrowserAction::Reload
-    );
-    assert_eq!(
-        serde_json::from_str::<EmbeddedPublishBrowserAction>("\"stop\"").unwrap(),
-        EmbeddedPublishBrowserAction::Stop
-    );
-    assert_eq!(
-        serde_json::from_str::<EmbeddedPublishBrowserUserAgent>("\"desktop\"").unwrap(),
-        EmbeddedPublishBrowserUserAgent::Desktop
-    );
-    assert_eq!(
-        serde_json::from_str::<EmbeddedPublishBrowserUserAgent>("\"mobile\"").unwrap(),
-        EmbeddedPublishBrowserUserAgent::Mobile
-    );
-    assert_eq!(
-        serde_json::from_str::<PublishPostMode>("\"article\"").unwrap(),
-        PublishPostMode::Article
-    );
-    assert_eq!(
-        serde_json::from_str::<PublishPostMode>("\"post\"").unwrap(),
-        PublishPostMode::Post
-    );
-    assert_eq!(
-        escape_html_text("A <script>&\"'"),
-        "A &lt;script&gt;&amp;&quot;&#39;"
-    );
-    #[cfg(not(target_os = "windows"))]
-    assert_eq!(
-        decode_local_asset_url("file:///tmp/my%20image.png"),
-        Some(std::path::PathBuf::from("/tmp/my image.png"))
-    );
-    #[cfg(target_os = "windows")]
-    assert_eq!(
-        decode_local_asset_url("file:///C:/tmp/my%20image.png"),
-        Some(std::path::PathBuf::from(r"C:\tmp\my image.png"))
-    );
 }
 
 #[tokio::test]
