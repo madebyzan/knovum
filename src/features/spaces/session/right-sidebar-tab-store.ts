@@ -18,15 +18,34 @@ export interface CloseRightSidebarTabsResult {
   readonly collapsed: boolean;
 }
 
+interface SpaceRightSidebarSnapshot {
+  readonly tabs: readonly RightSidebarTab[];
+  readonly activeTabId: string | undefined;
+}
+
 /**
- * Single source of truth for opened panels in the right sidebar.
+ * Single source of truth for opened panels in the right sidebar, scoped per Space.
  * Mirrors the workbench tab state contract so chat, browser, and future panel kinds
  * share uniform opening, activation, and closing semantics.
  */
 export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", () => {
+  const snapshotsBySpace = new Map<string, SpaceRightSidebarSnapshot>();
+  let currentSpaceId: string | undefined;
+
   const tabs = shallowRef<readonly RightSidebarTab[]>([]);
   const activeTabId = shallowRef<string>();
   const activeTab = computed(() => tabs.value.find(({ id }) => id === activeTabId.value));
+
+  function activateSpace(spaceId: string | undefined): void {
+    if (!spaceId || spaceId === currentSpaceId) return;
+    if (currentSpaceId) {
+      snapshotsBySpace.set(currentSpaceId, { tabs: tabs.value, activeTabId: activeTabId.value });
+    }
+    currentSpaceId = spaceId;
+    const restored = snapshotsBySpace.get(spaceId);
+    tabs.value = restored?.tabs ?? [];
+    activeTabId.value = restored?.activeTabId;
+  }
 
   function insertTab(
     tab: RightSidebarTab,
@@ -135,15 +154,11 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     return closeTabs(tabs.value.slice(index + 1).map(({ id }) => id));
   }
 
-  function removeBrowserTabRef(browserTabId: string): CloseRightSidebarTabsResult {
-    const tab = findRightSidebarBrowserTab(tabs.value, browserTabId);
-    return tab ? closeTab(tab.id) : { removed: [], collapsed: tabs.value.length === 0 };
-  }
-
   return {
     tabs,
     activeTabId,
     activeTab,
+    activateSpace,
     ensureInitialTab,
     activateTab,
     openChatTab,
@@ -154,6 +169,5 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     closeTab,
     closeOtherTabs,
     closeTabsToRight,
-    removeBrowserTabRef,
   };
 });

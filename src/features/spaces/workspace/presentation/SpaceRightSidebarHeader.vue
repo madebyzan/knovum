@@ -72,10 +72,25 @@ function finalizeClose(result: CloseRightSidebarTabsResult) {
   syncActiveTab();
 }
 
+async function runBrowserTabAction(action: () => Promise<void>) {
+  try {
+    await action();
+  } catch (cause) {
+    toast.error(getErrorMessage(cause));
+  }
+}
+
 const openTabMenu = useRightSidebarTabMenu({
   closeTab: (tabId) => finalizeClose(tabStore.closeTab(tabId)),
   closeOtherTabs: (tabId) => finalizeClose(tabStore.closeOtherTabs(tabId)),
   closeTabsToRight: (tabId) => finalizeClose(tabStore.closeTabsToRight(tabId)),
+  reloadBrowserTab: (browserTabId) => void runBrowserTabAction(() => browser.reloadTab(browserTabId)),
+  copyBrowserTabUrl: (browserTabId) =>
+    void runBrowserTabAction(async () => {
+      if (await browser.copyTabUrl(browserTabId)) toast.success(t("spaces.publishing.browser.urlCopied"));
+    }),
+  openBrowserTabExternal: (browserTabId) =>
+    void runBrowserTabAction(() => browser.openTabInExternalBrowser(browserTabId)),
 });
 
 function activateTab(tabId: string) {

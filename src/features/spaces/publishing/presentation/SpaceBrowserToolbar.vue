@@ -5,6 +5,7 @@ import {
   CornerDownLeft,
   Ellipsis,
   Globe,
+  Link2,
   LockKeyhole,
   MonitorSmartphone,
   RotateCw,
@@ -16,7 +17,7 @@ import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
-import { formatCompactBrowserUrl, normalizeBrowserInput } from "../browser-url";
+import { formatCompactBrowserUrl, looksLikeBrowserUrl, normalizeBrowserInput } from "../browser-url";
 import { openBrowserToolbarMenu } from "./browser-toolbar-menu";
 import SpaceBrowserProgressBar from "./SpaceBrowserProgressBar.vue";
 
@@ -54,6 +55,9 @@ watch(
 );
 
 const isSecure = computed(() => props.url.startsWith("https://"));
+const showSearchIcon = computed(
+  () => addressFocused.value && Boolean(draftUrl.value.trim()) && !looksLikeBrowserUrl(draftUrl.value),
+);
 const zoomPercent = computed(() => Math.round(props.zoom * 100));
 const hasCustomZoom = computed(() => zoomPercent.value !== 100);
 
@@ -129,6 +133,7 @@ defineExpose({ focusAddressBar });
       <UiIconButton
         size="sm"
         :label="t('common.back')"
+        shortcut="$mod+["
         tooltip
         tooltip-side="top"
         @click="emit('navigate', 'back')"
@@ -138,6 +143,7 @@ defineExpose({ focusAddressBar });
       <UiIconButton
         size="sm"
         :label="t('spaces.publishing.browser.forward')"
+        shortcut="$mod+]"
         tooltip
         tooltip-side="top"
         @click="emit('navigate', 'forward')"
@@ -147,6 +153,7 @@ defineExpose({ focusAddressBar });
       <UiIconButton
         size="sm"
         :label="t('spaces.publishing.browser.reload')"
+        shortcut="$mod+R"
         tooltip
         tooltip-side="top"
         @click="emit('navigate', 'reload')"
@@ -159,7 +166,7 @@ defineExpose({ focusAddressBar });
       role="search"
       class="mx-1 flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-full border border-transparent bg-surface-control/60 px-2.5 transition-colors duration-120 focus-within:border-stroke-focus focus-within:bg-surface-raised hover:bg-surface-control"
     >
-      <Search v-if="addressFocused" class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
+      <Search v-if="showSearchIcon" class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
       <LockKeyhole v-else-if="isSecure" class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
       <Globe v-else class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
 
@@ -203,6 +210,7 @@ defineExpose({ focusAddressBar });
       <UiTooltip
         v-else-if="hasCustomZoom && !addressFocused"
         :text="t('spaces.publishing.browser.zoomReset')"
+        shortcut="$mod+0"
         side="top"
       >
         <button
@@ -216,6 +224,15 @@ defineExpose({ focusAddressBar });
     </div>
 
     <div class="flex shrink-0 items-center gap-0.5">
+      <UiIconButton
+        size="sm"
+        :label="t('spaces.publishing.browser.copyUrl')"
+        tooltip
+        tooltip-side="top"
+        @click="emit('copyUrl')"
+      >
+        <Link2 class="size-3.5" :stroke-width="1.6" />
+      </UiIconButton>
       <UiIconButton
         size="sm"
         :label="t('spaces.publishing.browser.deviceToolbar')"

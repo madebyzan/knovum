@@ -24,16 +24,48 @@ const activeKind = computed(() => tabStore.activeTab?.kind);
 const isChatVisible = computed(() => activeKind.value === "chat");
 const isBrowserVisible = computed(() => activeKind.value === "browser" || activeKind.value === "new-tab");
 
+function syncBrowserActiveSelection() {
+  const active = tabStore.activeTab;
+  browser.activeTabId.value = active?.kind === "browser" ? active.browserTabId : null;
+}
+
 function handleOpenNewChat() {
   tabStore.openChatTab("");
   void session.selectConversation("");
 }
+
+function handleCloseActiveTab() {
+  const active = tabStore.activeTab;
+  if (!active) return;
+  const result = tabStore.closeTab(active.id);
+  for (const removed of result.removed) {
+    if (removed.kind === "browser") void browser.closeTab(removed.browserTabId);
+  }
+  if (result.collapsed) {
+    rightSidebar?.close();
+    return;
+  }
+  syncBrowserActiveSelection();
+}
+
+watch(
+  () => store.activeSpaceId,
+  (spaceId) => {
+    tabStore.activateSpace(spaceId);
+    if (rightSidebar?.openState?.value !== false && tabStore.tabs.length === 0) {
+      tabStore.ensureInitialTab(session.selectedConversationId ?? "");
+    }
+    syncBrowserActiveSelection();
+  },
+  { immediate: true },
+);
 
 watch(
   () => rightSidebar?.openState?.value,
   (open) => {
     if (open !== false && tabStore.tabs.length === 0) {
       tabStore.ensureInitialTab(session.selectedConversationId ?? "");
+      syncBrowserActiveSelection();
     }
   },
   { immediate: true },
@@ -89,7 +121,12 @@ watch(
       <SpaceConversation class="h-full" />
     </div>
     <div v-if="browserMounted" v-show="isBrowserVisible" class="min-h-0 flex-1 overflow-hidden select-text">
-      <SpacePublishBrowserStage :active="isBrowserVisible" class="h-full" @open-chat="handleOpenNewChat" />
+      <SpacePublishBrowserStage
+        :active="isBrowserVisible"
+        class="h-full"
+        @open-chat="handleOpenNewChat"
+        @close-active-tab="handleCloseActiveTab"
+      />
     </div>
   </aside>
 </template>

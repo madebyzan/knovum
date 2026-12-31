@@ -41,7 +41,7 @@ export function openBrowserToolbarMenu(options: BrowserToolbarMenuOptions): void
             },
             {
               text: `${t("spaces.publishing.browser.zoom")} -10%`,
-              enabled: zoom > 0.5,
+              enabled: zoom > 0.25,
               action: () => stepZoom(-BROWSER_ZOOM_STEP),
             },
             {

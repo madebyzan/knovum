@@ -9,16 +9,30 @@ export interface RightSidebarTabMenuActions {
   readonly closeTab: (tabId: string) => void;
   readonly closeOtherTabs: (tabId: string) => void;
   readonly closeTabsToRight: (tabId: string) => void;
+  readonly reloadBrowserTab: (browserTabId: string) => void;
+  readonly copyBrowserTabUrl: (browserTabId: string) => void;
+  readonly openBrowserTabExternal: (browserTabId: string) => void;
 }
 
-/** Uniform context menu for every right sidebar tab kind, mirroring the workbench tab menu. */
+/** Uniform context menu for every right sidebar tab kind, with browser-specific actions when applicable. */
 export function useRightSidebarTabMenu(actions: RightSidebarTabMenuActions) {
   const tabStore = useRightSidebarTabStore();
   const { t } = useI18n();
 
   return (view: RightSidebarTabView) => {
     const index = tabStore.tabs.findIndex(({ id }) => id === view.id);
-    const items: readonly ContextMenuItem[] = [
+    const groups: ContextMenuItem[][] = [];
+    if (view.kind === "browser" && view.browserTabId) {
+      const browserTabId = view.browserTabId;
+      groups.push([
+        spaceMenuItem(t("spaces.publishing.browser.reload"), () => actions.reloadBrowserTab(browserTabId)),
+        spaceMenuItem(t("spaces.publishing.browser.copyUrl"), () => actions.copyBrowserTabUrl(browserTabId)),
+        spaceMenuItem(t("spaces.publishing.browser.openExternal"), () =>
+          actions.openBrowserTabExternal(browserTabId),
+        ),
+      ]);
+    }
+    groups.push([
       spaceMenuItem(t("spaces.space.tabs.close"), () => actions.closeTab(view.id)),
       spaceMenuItem(t("spaces.space.tabs.closeOthers"), () => actions.closeOtherTabs(view.id), {
         enabled: tabStore.tabs.length > 1,
@@ -26,7 +40,7 @@ export function useRightSidebarTabMenu(actions: RightSidebarTabMenuActions) {
       spaceMenuItem(t("spaces.space.tabs.closeToRight"), () => actions.closeTabsToRight(view.id), {
         enabled: index >= 0 && index < tabStore.tabs.length - 1,
       }),
-    ];
-    return popupSpaceContextMenu([items]);
+    ]);
+    return popupSpaceContextMenu(groups);
   };
 }

@@ -4,6 +4,7 @@ import { computed, inject, nextTick, shallowRef, useTemplateRef, watch } from "v
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { confirmAction } from "../../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
@@ -21,7 +22,7 @@ import { useBrowserShortcuts } from "./use-browser-shortcuts";
 import { useWebviewBrowserHost } from "./use-webview-browser-host";
 
 const props = defineProps<{ active: boolean }>();
-const emit = defineEmits<{ openChat: [] }>();
+const emit = defineEmits<{ openChat: []; closeActiveTab: [] }>();
 
 const { t } = useI18n();
 const browser = usePublishBrowser();
@@ -67,7 +68,7 @@ const activeDeviceSize = computed<{ width: number; height: number } | null>(() =
     : { width: activePreset.value.width, height: activePreset.value.height };
 });
 const DEVICE_STAGE_PADDING_PX = 40;
-const MIN_NATIVE_WEBVIEW_ZOOM = 0.5;
+const MIN_NATIVE_WEBVIEW_ZOOM = 0.25;
 const deviceScaleRatio = computed(() => {
   if (!activeDeviceSize.value) return null;
   const availW = Math.max(0, stageWidth.value - DEVICE_STAGE_PADDING_PX);
@@ -131,6 +132,13 @@ async function handleCopyUrl() {
 }
 
 async function handleClearData() {
+  const confirmed = await confirmAction({
+    title: t("spaces.publishing.browser.clearData"),
+    description: t("spaces.publishing.browser.clearData"),
+    confirmLabel: t("common.confirm"),
+    danger: true,
+  });
+  if (!confirmed) return;
   await runBrowserAction(async () => {
     await browser.clearActiveData();
     toast.success(t("spaces.publishing.browser.dataCleared"));
@@ -142,8 +150,14 @@ function openFindBar() {
   void nextTick(() => findBarRef.value?.focusInput());
 }
 
+function closeFindBar() {
+  if (!findBarOpen.value) return;
+  findBarOpen.value = false;
+  if (currentTab.value) void browser.clearFindInTab(currentTab.value.id).catch(() => undefined);
+}
+
 function toggleFindBar() {
-  if (findBarOpen.value) findBarOpen.value = false;
+  if (findBarOpen.value) closeFindBar();
   else openFindBar();
 }
 
@@ -157,8 +171,9 @@ useBrowserShortcuts({
   focusAddressBar: () =>
     currentTab.value ? toolbarRef.value?.focusAddressBar() : newTabRef.value?.focusOmnibar(),
   openFindBar,
+  closeActiveTab: () => emit("closeActiveTab"),
   navigate: (action) => void runBrowserAction(() => browser.navigateActive(action)),
-  setZoom: (zoom) => void runBrowserAction(() => browser.setActiveZoom(zoom)),
+  setZoom: (zoom) => browser.setActiveZoom(zoom),
 });
 
 watch(devicePresetId, () => (deviceRotated.value = false));
@@ -187,7 +202,7 @@ watch(
       @toggle-find-bar="toggleFindBar"
       @open-external="void runBrowserAction(() => browser.openActiveInExternalBrowser())"
       @print="void runBrowserAction(() => browser.printActive())"
-      @zoom-change="(zoom) => void runBrowserAction(() => browser.setActiveZoom(zoom))"
+      @zoom-change="(zoom) => browser.setActiveZoom(zoom)"
       @copy-url="void handleCopyUrl()"
       @clear-data="void handleClearData()"
     />

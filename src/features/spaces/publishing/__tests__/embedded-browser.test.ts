@@ -28,6 +28,7 @@ const i18n = createI18n({
             zoomReset: "重置缩放",
             deviceToolbar: "设备模拟",
             openExternal: "外部打开",
+            copyUrl: "复制网址",
           },
         },
       },
@@ -36,8 +37,10 @@ const i18n = createI18n({
 });
 
 describe("browser-url", () => {
-  it("normalizes local dev URLs, bare domains, explicit URLs, and search queries consistently", () => {
+  it("normalizes local dev URLs, single-label host:port, bare domains, explicit URLs, and search queries consistently", () => {
     expect(normalizeBrowserInput("localhost:3000/app")).toBe("http://localhost:3000/app");
+    expect(normalizeBrowserInput("intranet:8080/dashboard")).toBe("http://intranet:8080/dashboard");
+    expect(normalizeBrowserInput("studio:3000")).toBe("http://studio:3000");
     expect(normalizeBrowserInput("127.0.0.1:8080")).toBe("http://127.0.0.1:8080");
     expect(normalizeBrowserInput("192.168.1.10:5173")).toBe("http://192.168.1.10:5173");
     expect(normalizeBrowserInput("baidu.com")).toBe("https://baidu.com");
@@ -49,6 +52,7 @@ describe("browser-url", () => {
 
   it("classifies URLs and formats compact labels", () => {
     expect(looksLikeBrowserUrl("localhost:5173")).toBe(true);
+    expect(looksLikeBrowserUrl("intranet:8080")).toBe(true);
     expect(looksLikeBrowserUrl("github.com")).toBe(true);
     expect(looksLikeBrowserUrl("hello world")).toBe(false);
     expect(looksLikeBrowserUrl("v1.0")).toBe(false);

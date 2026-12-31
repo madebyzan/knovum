@@ -100,6 +100,12 @@ function submitQuery() {
 
 function handleKeyDown(event: KeyboardEvent) {
   if (event.isComposing) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    query.value = "";
+    inputRef.value?.blur();
+    return;
+  }
   if (event.key === "Enter") {
     event.preventDefault();
     submitQuery();
@@ -113,10 +119,6 @@ function handleKeyDown(event: KeyboardEvent) {
     event.preventDefault();
     highlightedIndex.value =
       (highlightedIndex.value - 1 + suggestions.value.length) % suggestions.value.length;
-  } else if (event.key === "Escape") {
-    event.preventDefault();
-    query.value = "";
-    inputRef.value?.blur();
   }
 }
 

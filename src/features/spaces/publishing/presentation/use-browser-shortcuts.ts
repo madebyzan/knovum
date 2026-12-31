@@ -9,6 +9,7 @@ interface BrowserShortcutOptions {
   readonly currentZoom: () => number;
   readonly focusAddressBar: () => void;
   readonly openFindBar: () => void;
+  readonly closeActiveTab?: () => void;
   readonly navigate: (action: "back" | "forward" | "reload") => void;
   readonly setZoom: (zoom: number) => void;
 }
@@ -29,6 +30,11 @@ export function useBrowserShortcuts(options: BrowserShortcutOptions): void {
     if (key === "l") {
       event.preventDefault();
       options.focusAddressBar();
+      return;
+    }
+    if (key === "w" && options.closeActiveTab) {
+      event.preventDefault();
+      options.closeActiveTab();
       return;
     }
     if (!options.hasTab()) return;

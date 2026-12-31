@@ -16,6 +16,7 @@ export interface RightSidebarTabView {
   readonly browserTabId?: string | undefined;
   readonly faviconUrl?: string | undefined;
   readonly platformId?: SocialPlatformId | undefined;
+  readonly loading?: boolean | undefined;
 }
 
 export function useRightSidebarTabViews() {
@@ -50,6 +51,7 @@ export function useRightSidebarTabViews() {
           browserTabId: tab.browserTabId,
           faviconUrl: browserTab?.faviconUrl,
           platformId: browserTab?.platformId,
+          loading: Boolean(browserTab?.loading),
         };
       }
       return {

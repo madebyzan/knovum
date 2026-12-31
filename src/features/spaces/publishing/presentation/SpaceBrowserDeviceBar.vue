@@ -59,23 +59,27 @@ function openPresetMenu(event: MouseEvent) {
 
 <template>
   <div
-    class="relative flex h-9 shrink-0 items-center justify-center border-b border-stroke-divider bg-surface-chrome/75 px-9 select-none"
+    class="relative flex h-9 shrink-0 items-center justify-center border-b border-stroke-divider bg-surface-chrome/75 pr-9 pl-2 select-none"
   >
     <div
       class="flex h-6.5 max-w-full items-center gap-1.5 rounded-full bg-surface-raised px-1 ring-1 ring-stroke-default"
     >
       <button
         type="button"
-        class="inline-flex h-5 items-center gap-1.5 rounded-full px-2 text-caption-sm font-medium text-fg-primary transition-colors duration-100 hover:bg-surface-control"
+        class="inline-flex h-5 min-w-0 items-center gap-1.5 rounded-full px-2 text-caption-sm font-medium text-fg-primary transition-colors duration-100 hover:bg-surface-control"
         @click="openPresetMenu"
       >
-        <Tablet v-if="activePreset.kind === 'tablet'" class="size-3 text-fg-tertiary" :stroke-width="1.6" />
-        <Smartphone
-          v-else-if="activePreset.kind === 'mobile'"
-          class="size-3 text-fg-tertiary"
+        <Tablet
+          v-if="activePreset.kind === 'tablet'"
+          class="size-3 shrink-0 text-fg-tertiary"
           :stroke-width="1.6"
         />
-        <Monitor v-else class="size-3 text-fg-tertiary" :stroke-width="1.6" />
+        <Smartphone
+          v-else-if="activePreset.kind === 'mobile'"
+          class="size-3 shrink-0 text-fg-tertiary"
+          :stroke-width="1.6"
+        />
+        <Monitor v-else class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
         <span class="truncate">{{ activePresetLabel }}</span>
         <ChevronDown class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
       </button>

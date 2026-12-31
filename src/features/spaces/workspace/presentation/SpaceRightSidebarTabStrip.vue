@@ -22,6 +22,14 @@ const { t } = useI18n();
 const tabsViewport = useTemplateRef<HTMLDivElement>("tabsViewport");
 const { maskStyle: tabEdgeMaskStyle, sync: syncTabScrollEdges } = useHorizontalEdgeFade(tabsViewport);
 
+function handleTabsWheel(event: WheelEvent) {
+  const viewport = tabsViewport.value;
+  if (!viewport || viewport.scrollWidth <= viewport.clientWidth) return;
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  event.preventDefault();
+  viewport.scrollLeft += event.deltaY;
+}
+
 watch(
   () => [props.tabs.length, props.tabs.find((tab) => tab.active)?.id],
   async () => {
@@ -43,6 +51,7 @@ watch(
     class="pointer-events-auto scrollbar-none flex min-w-0 items-center gap-1 overflow-x-auto py-1"
     :style="tabEdgeMaskStyle"
     @scroll.passive="syncTabScrollEdges"
+    @wheel="handleTabsWheel"
   >
     <SpaceRightSidebarTab
       v-for="tab in tabs"
