@@ -1,4 +1,5 @@
 mod builder;
+mod platform;
 
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
@@ -6,7 +7,8 @@ use std::sync::{Mutex, OnceLock};
 use tauri::{AppHandle, Manager};
 
 use super::requests::{
-    EmbeddedPublishBounds, EmbeddedPublishBrowserAction, EmbeddedPublishBrowserUserAgent,
+    EmbeddedPublishBounds, EmbeddedPublishBrowserAction, EmbeddedPublishBrowserUpdate,
+    EmbeddedPublishBrowserUserAgent, OpenEmbeddedPublishBrowserRequest,
 };
 use crate::foundation::{
     app_error::{AppError, AppErrorCode},
@@ -19,31 +21,45 @@ use crate::foundation::{
 
 const MIN_BROWSER_ZOOM: f64 = 0.25;
 const MAX_BROWSER_ZOOM: f64 = 2.0;
-const PAUSE_MEDIA_SCRIPT: &str =
-    "document.querySelectorAll('video,audio').forEach((m)=>{try{m.pause()}catch{}})";
+
+struct TabRuntimeState {
+    label: String,
+    generation: u32,
+    user_agent: EmbeddedPublishBrowserUserAgent,
+    last_find_query: Option<String>,
+}
 
 static ACTIVE_VISIBLE_LABEL: OnceLock<Mutex<Option<String>>> = OnceLock::new();
-static TAB_USER_AGENTS: OnceLock<Mutex<HashMap<String, EmbeddedPublishBrowserUserAgent>>> =
-    OnceLock::new();
+static TAB_STATES: OnceLock<Mutex<HashMap<String, TabRuntimeState>>> = OnceLock::new();
 
 fn active_visible_slot() -> &'static Mutex<Option<String>> {
     ACTIVE_VISIBLE_LABEL.get_or_init(|| Mutex::new(None))
 }
 
-fn tab_user_agents() -> &'static Mutex<HashMap<String, EmbeddedPublishBrowserUserAgent>> {
-    TAB_USER_AGENTS.get_or_init(|| Mutex::new(HashMap::new()))
+fn tab_states() -> &'static Mutex<HashMap<String, TabRuntimeState>> {
+    TAB_STATES.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-fn embedded_label(tab_id: &str) -> String {
+fn format_webview_label(tab_id: &str, generation: u32) -> String {
     let clean: String = tab_id
         .chars()
         .filter(|ch| ch.is_ascii_alphanumeric() || *ch == '-' || *ch == '_')
-        .take(36)
+        .take(32)
         .collect();
-    format!(
-        "{PUBLISH_DOCK_WEBVIEW_PREFIX}{}",
-        if clean.is_empty() { "tab" } else { &clean }
-    )
+    let stem = if clean.is_empty() { "tab" } else { &clean };
+    if generation == 0 {
+        format!("{PUBLISH_DOCK_WEBVIEW_PREFIX}{stem}")
+    } else {
+        format!("{PUBLISH_DOCK_WEBVIEW_PREFIX}{stem}-g{generation}")
+    }
+}
+
+fn current_label(tab_id: &str) -> String {
+    let states = tab_states().lock().unwrap_or_else(|e| e.into_inner());
+    states
+        .get(tab_id)
+        .map(|s| s.label.clone())
+        .unwrap_or_else(|| format_webview_label(tab_id, 0))
 }
 
 fn hide_sibling_webviews(app: &AppHandle, keep_label: Option<&str>) {
@@ -58,7 +74,7 @@ fn hide_sibling_webviews(app: &AppHandle, keep_label: Option<&str>) {
     }
     for (label, webview) in app.webviews() {
         if label.starts_with(PUBLISH_DOCK_WEBVIEW_PREFIX) && keep_label != Some(label.as_str()) {
-            let _ = webview.eval(PAUSE_MEDIA_SCRIPT);
+            platform::set_media_suspended(&webview, true);
             let _ = webview.hide();
         }
     }
@@ -73,39 +89,63 @@ fn clear_active_visible_if_matches(label: &str) {
     }
 }
 
-fn recreate_if_user_agent_changed(
+fn resolve_label_for_open(
     app: &AppHandle,
-    label: &str,
+    tab_id: &str,
     user_agent: EmbeddedPublishBrowserUserAgent,
-) -> Result<(), AppError> {
-    let mut map = tab_user_agents()
-        .lock()
-        .unwrap_or_else(|err| err.into_inner());
-    let changed = map.get(label).is_some_and(|prev| *prev != user_agent);
-    map.insert(label.to_owned(), user_agent);
-    drop(map);
-    if changed {
-        clear_active_visible_if_matches(label);
-        if let Some(existing) = app.get_webview(label) {
+) -> Result<String, AppError> {
+    let mut old_label: Option<String> = None;
+    let next_label = {
+        let mut states = tab_states().lock().unwrap_or_else(|e| e.into_inner());
+        match states.get_mut(tab_id) {
+            Some(state) if state.user_agent != user_agent => {
+                old_label = Some(state.label.clone());
+                state.generation = state.generation.wrapping_add(1);
+                state.user_agent = user_agent;
+                state.last_find_query = None;
+                state.label = format_webview_label(tab_id, state.generation);
+                state.label.clone()
+            }
+            Some(state) => state.label.clone(),
+            None => {
+                let label = format_webview_label(tab_id, 0);
+                states.insert(
+                    tab_id.to_owned(),
+                    TabRuntimeState {
+                        label: label.clone(),
+                        generation: 0,
+                        user_agent,
+                        last_find_query: None,
+                    },
+                );
+                label
+            }
+        }
+    };
+    if let Some(prev) = old_label {
+        clear_active_visible_if_matches(&prev);
+        if let Some(existing) = app.get_webview(&prev) {
             existing.close().map_err(op_failed)?;
         }
     }
-    Ok(())
+    Ok(next_label)
 }
 
 pub(crate) fn show_child_webview(
     app: &AppHandle,
-    tab_id: &str,
-    raw_url: &str,
-    bounds: &EmbeddedPublishBounds,
-    user_agent: EmbeddedPublishBrowserUserAgent,
+    request: &OpenEmbeddedPublishBrowserRequest,
 ) -> Result<(), AppError> {
-    let target = parse_http_url(raw_url, HttpUrlSchemePolicy::DefaultHttps)?;
-    let resolved = resolve_bounds(bounds.x, bounds.y, bounds.width, bounds.height)?;
-    let label = embedded_label(tab_id);
-    recreate_if_user_agent_changed(app, &label, user_agent)?;
+    let target = parse_http_url(&request.url, HttpUrlSchemePolicy::DefaultHttps)?;
+    let resolved = resolve_bounds(
+        request.bounds.x,
+        request.bounds.y,
+        request.bounds.width,
+        request.bounds.height,
+    )?;
+    let label = resolve_label_for_open(app, &request.tab_id, request.user_agent)?;
     let existed = app.get_webview(&label).is_some();
-    hide_sibling_webviews(app, Some(&label));
+    // Newly created webviews start hidden until committed; keep ACTIVE_VISIBLE_LABEL in sync.
+    hide_sibling_webviews(app, existed.then_some(label.as_str()));
     let result = show_or_create_child_webview(
         app,
         ChildWebviewRequest {
@@ -115,7 +155,9 @@ pub(crate) fn show_child_webview(
             navigation: ChildNavigationPolicy::Always,
             initial_visibility: ChildInitialVisibility::HiddenOnCreate,
         },
-        |wv_builder| builder::configure_browser_builder(app, tab_id, user_agent, wv_builder),
+        |wv_builder| {
+            builder::configure_browser_builder(app, &request.tab_id, request.user_agent, wv_builder)
+        },
     );
     if result.is_err() {
         clear_active_visible_if_matches(&label);
@@ -123,7 +165,7 @@ pub(crate) fn show_child_webview(
     }
     if !existed {
         if let Some(webview) = app.get_webview(&label) {
-            builder::configure_platform_webview(&webview);
+            platform::configure_platform_webview(&webview);
         }
     }
     Ok(())
@@ -139,22 +181,24 @@ pub(crate) fn sync_embedded_bounds(
         hide_sibling_webviews(app, None);
         return Ok(());
     }
-    let label = embedded_label(tab_id);
+    let label = current_label(tab_id);
     let Some(webview) = app.get_webview(&label) else {
         return Ok(());
     };
     hide_sibling_webviews(app, Some(&label));
+    platform::set_media_suspended(&webview, false);
     let resolved = resolve_bounds(bounds.x, bounds.y, bounds.width, bounds.height)?;
     show_at_bounds(&webview, resolved)
 }
 
 pub(crate) fn close_child_webview(app: &AppHandle, tab_id: &str) -> Result<(), AppError> {
-    let label = embedded_label(tab_id);
-    clear_active_visible_if_matches(&label);
-    tab_user_agents()
+    let label = tab_states()
         .lock()
         .unwrap_or_else(|err| err.into_inner())
-        .remove(&label);
+        .remove(tab_id)
+        .map(|s| s.label)
+        .unwrap_or_else(|| format_webview_label(tab_id, 0));
+    clear_active_visible_if_matches(&label);
     if let Some(webview) = app.get_webview(&label) {
         webview.close().map_err(op_failed)?;
     }
@@ -166,10 +210,10 @@ pub(crate) fn run_browser_action(
     tab_id: &str,
     action: EmbeddedPublishBrowserAction,
 ) -> Result<(), AppError> {
-    let Some(webview) = app.get_webview(&embedded_label(tab_id)) else {
+    let Some(webview) = app.get_webview(&current_label(tab_id)) else {
         return Ok(());
     };
-    match action {
+    let result = match action {
         EmbeddedPublishBrowserAction::Back => webview.eval("window.history.back()"),
         EmbeddedPublishBrowserAction::Forward => webview.eval("window.history.forward()"),
         EmbeddedPublishBrowserAction::Reload => webview.reload(),
@@ -177,7 +221,27 @@ pub(crate) fn run_browser_action(
         EmbeddedPublishBrowserAction::Print => webview.print(),
         EmbeddedPublishBrowserAction::ClearData => webview.clear_all_browsing_data(),
     }
-    .map_err(op_failed)
+    .map_err(op_failed);
+    if result.is_ok()
+        && matches!(
+            action,
+            EmbeddedPublishBrowserAction::Back | EmbeddedPublishBrowserAction::Forward
+        )
+    {
+        let url = webview.url().ok().and_then(|u| builder::http_url_string(&u));
+        platform::emit_update_with_nav_state(
+            &webview,
+            EmbeddedPublishBrowserUpdate {
+                tab_id: tab_id.to_owned(),
+                url,
+                title: None,
+                loading: None,
+                can_go_back: None,
+                can_go_forward: None,
+            },
+        );
+    }
+    result
 }
 
 pub(crate) fn set_browser_zoom(app: &AppHandle, tab_id: &str, zoom: f64) -> Result<(), AppError> {
@@ -187,7 +251,7 @@ pub(crate) fn set_browser_zoom(app: &AppHandle, tab_id: &str, zoom: f64) -> Resu
             "Zoom level must be a finite number",
         ));
     }
-    let Some(webview) = app.get_webview(&embedded_label(tab_id)) else {
+    let Some(webview) = app.get_webview(&current_label(tab_id)) else {
         return Ok(());
     };
     webview
@@ -201,13 +265,30 @@ pub(crate) fn find_in_browser(
     query: &str,
     forward: bool,
 ) -> Result<(), AppError> {
-    let Some(webview) = app.get_webview(&embedded_label(tab_id)) else {
+    let Some(webview) = app.get_webview(&current_label(tab_id)) else {
         return Ok(());
     };
     if query.is_empty() {
-        return webview
-            .eval("window.getSelection()?.removeAllRanges()")
-            .map_err(op_failed);
+        let prev = tab_states()
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get_mut(tab_id)
+            .and_then(|s| s.last_find_query.take());
+        let Some(last) = prev else {
+            return Ok(());
+        };
+        let encoded = serde_json::to_string(&last).map_err(op_failed)?;
+        let script = format!(
+            "(()=>{{const s=window.getSelection?.();if(s&&s.toString().trim().toLowerCase()==={encoded}.trim().toLowerCase())s.removeAllRanges()}})()"
+        );
+        return webview.eval(&script).map_err(op_failed);
+    }
+    if let Some(state) = tab_states()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get_mut(tab_id)
+    {
+        state.last_find_query = Some(query.to_owned());
     }
     let encoded = serde_json::to_string(query).map_err(op_failed)?;
     let backwards = !forward;

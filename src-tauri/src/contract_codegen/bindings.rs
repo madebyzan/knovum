@@ -160,6 +160,7 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::spaces::publishing::requests::EmbeddedPublishBrowserUserAgent::export_all,
         crate::spaces::publishing::requests::EmbeddedPublishBrowserUpdate::export_all,
         crate::spaces::publishing::requests::EmbeddedPublishBrowserOpenTab::export_all,
+        crate::spaces::publishing::requests::EmbeddedPublishBrowserDownload::export_all,
         crate::spaces::publishing::requests::OpenEmbeddedPublishBrowserRequest::export_all,
         crate::spaces::publishing::requests::SyncEmbeddedPublishBrowserRequest::export_all,
         crate::spaces::publishing::requests::NavigateEmbeddedPublishBrowserRequest::export_all,

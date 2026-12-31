@@ -1,18 +1,20 @@
+use std::path::{Path, PathBuf};
+
 use tauri::{
-    webview::{NewWindowResponse, PageLoadEvent, WebviewBuilder},
-    AppHandle, Emitter, Url, Webview,
+    webview::{DownloadEvent, NewWindowResponse, PageLoadEvent, WebviewBuilder},
+    AppHandle, Emitter, Manager, Url,
 };
-#[cfg(not(target_os = "macos"))]
-use tauri::Manager;
 use tauri_plugin_opener::OpenerExt;
 
+use super::platform::emit_update_with_nav_state;
 use super::super::requests::{
-    EmbeddedPublishBrowserOpenTab, EmbeddedPublishBrowserUpdate, EmbeddedPublishBrowserUserAgent,
+    EmbeddedPublishBrowserDownload, EmbeddedPublishBrowserOpenTab, EmbeddedPublishBrowserUpdate,
+    EmbeddedPublishBrowserUserAgent,
 };
 use crate::foundation::{
     app_error::AppError,
     child_webview::is_allowed_publish_dock_url,
-    tauri_events::{EMBEDDED_PUBLISH_BROWSER_OPEN_TAB, EMBEDDED_PUBLISH_BROWSER_UPDATED},
+    tauri_events::{EMBEDDED_PUBLISH_BROWSER_DOWNLOAD, EMBEDDED_PUBLISH_BROWSER_OPEN_TAB},
 };
 #[cfg(not(target_os = "macos"))]
 use crate::foundation::child_webview::op_failed;
@@ -31,12 +33,8 @@ fn dock_store_identifier() -> [u8; 16] {
     *b"knovum-pub-dock1"
 }
 
-fn http_url_string(url: &Url) -> Option<String> {
+pub(super) fn http_url_string(url: &Url) -> Option<String> {
     matches!(url.scheme(), "http" | "https").then(|| url.to_string())
-}
-
-fn emit_browser_update(app: &AppHandle, update: EmbeddedPublishBrowserUpdate) {
-    let _ = app.emit(EMBEDDED_PUBLISH_BROWSER_UPDATED, &update);
 }
 
 fn emit_open_tab(app: &AppHandle, source_tab_id: &str, url: String) {
@@ -49,10 +47,47 @@ fn emit_open_tab(app: &AppHandle, source_tab_id: &str, url: String) {
     );
 }
 
-fn open_mailto_externally(app: &AppHandle, url: &Url) {
+fn emit_download(app: &AppHandle, payload: EmbeddedPublishBrowserDownload) {
+    let _ = app.emit(EMBEDDED_PUBLISH_BROWSER_DOWNLOAD, &payload);
+}
+
+fn is_external_handoff_scheme(scheme: &str) -> bool {
+    matches!(scheme, "mailto" | "tel")
+}
+
+fn open_externally(app: &AppHandle, url: &Url) {
     if let Err(err) = app.opener().open_url(url.as_str(), None::<&str>) {
-        log::warn!("embedded browser mailto dispatch failed: {err}");
+        log::warn!("embedded browser external scheme dispatch failed: {err}");
     }
+}
+
+fn unique_download_path(dir: &Path, suggested: &Path) -> PathBuf {
+    let raw_name = suggested
+        .file_name()
+        .and_then(|n| n.to_str())
+        .map(str::trim)
+        .filter(|n| !n.is_empty())
+        .unwrap_or("download");
+    let candidate = dir.join(raw_name);
+    if !candidate.exists() {
+        return candidate;
+    }
+    let stem = Path::new(raw_name)
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("download");
+    let ext = Path::new(raw_name).extension().and_then(|e| e.to_str());
+    for index in 1..=999 {
+        let name = match ext {
+            Some(ext) => format!("{stem} ({index}).{ext}"),
+            None => format!("{stem} ({index})"),
+        };
+        let next = dir.join(name);
+        if !next.exists() {
+            return next;
+        }
+    }
+    candidate
 }
 
 pub(super) fn configure_browser_builder(
@@ -66,28 +101,33 @@ pub(super) fn configure_browser_builder(
     let nav_app = app.clone();
     let popup_app = app.clone();
     let popup_tab_id = tab_id.to_owned();
+    let download_tab_id = tab_id.to_owned();
 
     let mut builder = builder
         .on_page_load(move |webview, payload| {
-            emit_browser_update(
-                webview.app_handle(),
+            emit_update_with_nav_state(
+                &webview,
                 EmbeddedPublishBrowserUpdate {
                     tab_id: load_tab_id.clone(),
                     url: http_url_string(payload.url()),
                     title: None,
                     loading: Some(matches!(payload.event(), PageLoadEvent::Started)),
+                    can_go_back: None,
+                    can_go_forward: None,
                 },
             );
         })
         .on_document_title_changed(move |webview, title| {
             let url = webview.url().ok().and_then(|u| http_url_string(&u));
-            emit_browser_update(
-                webview.app_handle(),
+            emit_update_with_nav_state(
+                &webview,
                 EmbeddedPublishBrowserUpdate {
                     tab_id: title_tab_id.clone(),
                     url,
                     title: Some(title),
                     loading: None,
+                    can_go_back: None,
+                    can_go_forward: None,
                 },
             );
         })
@@ -95,8 +135,8 @@ pub(super) fn configure_browser_builder(
             if !is_allowed_publish_dock_url(url) {
                 return false;
             }
-            if url.scheme() == "mailto" {
-                open_mailto_externally(&nav_app, url);
+            if is_external_handoff_scheme(url.scheme()) {
+                open_externally(&nav_app, url);
                 return false;
             }
             true
@@ -105,23 +145,49 @@ pub(super) fn configure_browser_builder(
             if !is_allowed_publish_dock_url(&url) {
                 return NewWindowResponse::Deny;
             }
-            if url.scheme() == "mailto" {
-                open_mailto_externally(&popup_app, &url);
+            if is_external_handoff_scheme(url.scheme()) {
+                open_externally(&popup_app, &url);
                 return NewWindowResponse::Deny;
             }
             let is_http = matches!(url.scheme(), "http" | "https");
-            // Explicit-size OAuth popups (including `about:blank` popups with window features)
-            // need a popup window so `window.opener` works, while blocking unfeatured `about:blank`
-            // popups that bypass navigation controls.
             if features.size().is_some() && (is_http || url.as_str() == "about:blank") {
                 return NewWindowResponse::Allow;
             }
-            // Normal `target="_blank"` links open as a new right-sidebar tab instead of hijacking
-            // the current page.
             if is_http {
                 emit_open_tab(&popup_app, &popup_tab_id, url.to_string());
             }
             NewWindowResponse::Deny
+        })
+        .on_download(move |webview, event| {
+            let app_handle = webview.app_handle();
+            match event {
+                DownloadEvent::Requested { destination, .. } => {
+                    if let Ok(downloads_dir) = app_handle.path().download_dir() {
+                        *destination = unique_download_path(&downloads_dir, destination);
+                    }
+                    true
+                }
+                DownloadEvent::Finished { path, success, .. } => {
+                    let file_name = path
+                        .as_ref()
+                        .and_then(|p| p.file_name())
+                        .and_then(|n| n.to_str())
+                        .unwrap_or("download")
+                        .to_owned();
+                    let path_str = path.map(|p| p.to_string_lossy().into_owned());
+                    emit_download(
+                        app_handle,
+                        EmbeddedPublishBrowserDownload {
+                            tab_id: download_tab_id.clone(),
+                            file_name,
+                            path: path_str,
+                            success,
+                        },
+                    );
+                    true
+                }
+                _ => true,
+            }
         });
 
     builder = apply_platform_profile(app, user_agent, builder)?;
@@ -161,23 +227,3 @@ fn apply_platform_profile(
     }
     Ok(builder)
 }
-
-#[cfg(target_os = "macos")]
-pub(super) fn configure_platform_webview(webview: &Webview) {
-    let _ = webview.with_webview(|platform| {
-        use objc2::{
-            msg_send,
-            runtime::{AnyObject, Bool},
-        };
-        let wk_webview = platform.inner().cast::<AnyObject>();
-        if !wk_webview.is_null() {
-            unsafe {
-                let _: () =
-                    msg_send![wk_webview, setAllowsBackForwardNavigationGestures: Bool::YES];
-            }
-        }
-    });
-}
-
-#[cfg(not(target_os = "macos"))]
-pub(super) fn configure_platform_webview(_webview: &Webview) {}

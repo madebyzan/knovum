@@ -141,7 +141,7 @@ fn is_internal_localhost_host(host: Option<&str>) -> bool {
 pub(crate) fn is_allowed_publish_dock_url(url: &Url) -> bool {
     match url.scheme() {
         "http" | "https" => !is_internal_localhost_host(url.host_str()),
-        "about" | "javascript" | "data" | "mailto" => true,
+        "about" | "javascript" | "data" | "mailto" | "tel" => true,
         "blob" => Url::parse(url.path()).is_ok_and(|inner| {
             matches!(inner.scheme(), "http" | "https")
                 && !is_internal_localhost_host(inner.host_str())
@@ -168,12 +168,33 @@ pub(crate) fn resolve_bounds(
     })
 }
 
+fn clamp_bounds_to_window(app: &AppHandle, bounds: ChildWebviewBounds) -> ChildWebviewBounds {
+    let Some(window) = main_window(app) else {
+        return bounds;
+    };
+    let Ok(inner) = window.inner_size() else {
+        return bounds;
+    };
+    let scale = window.scale_factor().unwrap_or(1.0).max(0.5);
+    let max_w = (f64::from(inner.width) / scale).max(1.0);
+    let max_h = (f64::from(inner.height) / scale).max(1.0);
+    let x = bounds.position.x.clamp(0.0, (max_w - 1.0).max(0.0));
+    let y = bounds.position.y.clamp(0.0, (max_h - 1.0).max(0.0));
+    let width = bounds.size.width.min((max_w - x).max(1.0)).max(1.0);
+    let height = bounds.size.height.min((max_h - y).max(1.0)).max(1.0);
+    ChildWebviewBounds {
+        position: LogicalPosition::new(x, y),
+        size: LogicalSize::new(width, height),
+    }
+}
+
 pub(crate) fn op_failed(error: impl ToString) -> AppError {
     AppError::new(AppErrorCode::OperationFailed, error.to_string())
 }
 
 fn set_atomic_bounds(webview: &Webview, bounds: ChildWebviewBounds) -> Result<(), AppError> {
-    webview.set_bounds(bounds.to_rect()).map_err(op_failed)
+    let clamped = clamp_bounds_to_window(webview.app_handle(), bounds);
+    webview.set_bounds(clamped.to_rect()).map_err(op_failed)
 }
 
 pub(crate) fn show_at_bounds(
@@ -192,8 +213,9 @@ pub(crate) fn show_or_create_child_webview<F>(
 where
     F: FnOnce(WebviewBuilder<tauri::Wry>) -> Result<WebviewBuilder<tauri::Wry>, AppError>,
 {
+    let bounds = clamp_bounds_to_window(app, request.bounds);
     if let Some(existing) = app.get_webview(request.label) {
-        set_atomic_bounds(&existing, request.bounds)?;
+        set_atomic_bounds(&existing, bounds)?;
         let should_navigate = match request.navigation {
             ChildNavigationPolicy::Always => true,
             ChildNavigationPolicy::IfChanged => {
@@ -216,7 +238,7 @@ where
             .disable_drag_drop_handler(),
     )?;
     let created = window
-        .add_child(builder, request.bounds.position, request.bounds.size)
+        .add_child(builder, bounds.position, bounds.size)
         .map_err(op_failed)?;
     if matches!(
         request.initial_visibility,

@@ -62,6 +62,18 @@ pub struct EmbeddedPublishBrowserUpdate {
     pub url: Option<String>,
     pub title: Option<String>,
     pub loading: Option<bool>,
+    pub can_go_back: Option<bool>,
+    pub can_go_forward: Option<bool>,
+}
+
+#[derive(Clone, Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export_to = "spaces/")]
+pub struct EmbeddedPublishBrowserDownload {
+    pub tab_id: String,
+    pub file_name: String,
+    pub path: Option<String>,
+    pub success: bool,
 }
 
 #[derive(Clone, Debug, Serialize, TS)]

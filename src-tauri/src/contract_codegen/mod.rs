@@ -158,12 +158,18 @@ fn export_tauri_events(core_output: &Path) -> Result<(), String> {
             ev::EMBEDDED_PUBLISH_BROWSER_OPEN_TAB,
             "EmbeddedPublishBrowserOpenTab",
         ),
+        (
+            "embeddedPublishBrowserDownload",
+            ev::EMBEDDED_PUBLISH_BROWSER_DOWNLOAD,
+            "EmbeddedPublishBrowserDownload",
+        ),
     ];
     let mut source = String::from(concat!(
         "// Generated from Rust contracts. Do not edit.\n",
         "import type { AgentApprovalRequest } from \"../ai/AgentApprovalRequest\";\n",
         "import type { DictationSnapshot } from \"../dictation/DictationSnapshot\";\n",
         "import type { LocalGatewayChangeEvent } from \"../settings/LocalGatewayChangeEvent\";\n",
+        "import type { EmbeddedPublishBrowserDownload } from \"../spaces/EmbeddedPublishBrowserDownload\";\n",
         "import type { EmbeddedPublishBrowserOpenTab } from \"../spaces/EmbeddedPublishBrowserOpenTab\";\n",
         "import type { EmbeddedPublishBrowserUpdate } from \"../spaces/EmbeddedPublishBrowserUpdate\";\n",
         "import type { EnrichmentJobUpdate } from \"../spaces/EnrichmentJobUpdate\";\n",
