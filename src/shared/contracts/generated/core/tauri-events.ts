@@ -2,6 +2,7 @@
 import type { AgentApprovalRequest } from "../ai/AgentApprovalRequest";
 import type { DictationSnapshot } from "../dictation/DictationSnapshot";
 import type { LocalGatewayChangeEvent } from "../settings/LocalGatewayChangeEvent";
+import type { EmbeddedPublishBrowserOpenTab } from "../spaces/EmbeddedPublishBrowserOpenTab";
 import type { EmbeddedPublishBrowserUpdate } from "../spaces/EmbeddedPublishBrowserUpdate";
 import type { EnrichmentJobUpdate } from "../spaces/EnrichmentJobUpdate";
 import type { PublishJobUpdate } from "../spaces/PublishJobUpdate";
@@ -32,6 +33,7 @@ export const tauriEvents = {
   publishJobUpdated: "knovum://spaces/publish-job-updated",
   publishMetricsSyncUpdated: "knovum://spaces/publish-metrics-sync-updated",
   embeddedPublishBrowserUpdated: "knovum://publishing/browser-tab-updated",
+  embeddedPublishBrowserOpenTab: "knovum://publishing/browser-open-tab",
 } as const;
 
 export interface TauriEventMap {
@@ -53,4 +55,5 @@ export interface TauriEventMap {
   "knovum://spaces/publish-job-updated": PublishJobUpdate;
   "knovum://spaces/publish-metrics-sync-updated": PublishMetricsSyncUpdate;
   "knovum://publishing/browser-tab-updated": EmbeddedPublishBrowserUpdate;
+  "knovum://publishing/browser-open-tab": EmbeddedPublishBrowserOpenTab;
 }

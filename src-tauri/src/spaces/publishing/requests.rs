@@ -40,8 +40,18 @@ pub enum EmbeddedPublishBrowserAction {
     Back,
     Forward,
     Reload,
+    Stop,
     Print,
     ClearData,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize, JsonSchema, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export_to = "spaces/")]
+pub enum EmbeddedPublishBrowserUserAgent {
+    #[default]
+    Desktop,
+    Mobile,
 }
 
 #[derive(Clone, Debug, Serialize, TS)]
@@ -52,6 +62,14 @@ pub struct EmbeddedPublishBrowserUpdate {
     pub url: Option<String>,
     pub title: Option<String>,
     pub loading: Option<bool>,
+}
+
+#[derive(Clone, Debug, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export_to = "spaces/")]
+pub struct EmbeddedPublishBrowserOpenTab {
+    pub source_tab_id: String,
+    pub url: String,
 }
 
 #[derive(Clone, Debug, Deserialize, TS)]
@@ -201,6 +219,8 @@ pub struct OpenEmbeddedPublishBrowserRequest {
     pub tab_id: String,
     pub url: String,
     pub bounds: EmbeddedPublishBounds,
+    #[serde(default)]
+    pub user_agent: EmbeddedPublishBrowserUserAgent,
 }
 
 #[derive(Clone, Debug, Deserialize, TS)]

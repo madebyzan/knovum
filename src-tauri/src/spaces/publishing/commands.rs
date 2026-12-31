@@ -176,7 +176,13 @@ pub async fn open_embedded_publish_browser(
     request: OpenEmbeddedPublishBrowserRequest,
 ) -> Result<(), AppError> {
     crate::foundation::blocking::run(move || {
-        embedded_browser::show_child_webview(&app, &request.tab_id, &request.url, &request.bounds)
+        embedded_browser::show_child_webview(
+            &app,
+            &request.tab_id,
+            &request.url,
+            &request.bounds,
+            request.user_agent,
+        )
     })
     .await
 }
