@@ -28,15 +28,15 @@ const i18n = createI18n({
       common: { back: "返回", more: "更多", clearSearch: "清空" },
       spaces: {
         browser: {
-            forward: "前进",
-            reload: "刷新",
-            stopLoading: "停止加载",
-            mobileSite: "移动端视图",
-            urlPlaceholder: "输入网址或搜索",
-            zoomReset: "重置缩放",
-            deviceToolbar: "设备模拟",
-            openExternal: "外部打开",
-            copyUrl: "复制网址",
+          forward: "前进",
+          reload: "刷新",
+          stopLoading: "停止加载",
+          mobileSite: "移动端视图",
+          urlPlaceholder: "输入网址或搜索",
+          zoomReset: "重置缩放",
+          deviceToolbar: "设备模拟",
+          openExternal: "外部打开",
+          copyUrl: "复制网址",
         },
       },
     },
@@ -127,7 +127,7 @@ describe("browser-preferences", () => {
 });
 
 describe("SpaceBrowserToolbar", () => {
-  it("submits address on Enter, ignores IME composition Enter, hides submit until edited, and keeps draft on submit blur", async () => {
+  it("submits address on Enter, ignores IME composition Enter, clears draft, and keeps draft on submit blur", async () => {
     const wrapper = mount(SpaceBrowserToolbar, {
       props: {
         url: "https://www.baidu.com/",
@@ -143,11 +143,7 @@ describe("SpaceBrowserToolbar", () => {
 
     const input = wrapper.get<HTMLInputElement>('[data-testid="browser-address-input"]');
     await input.trigger("focus");
-    // Merely focusing without editing must not show the submit button.
-    expect(wrapper.find('[data-testid="browser-address-submit"]').exists()).toBe(false);
-
     await input.setValue("github.com");
-    expect(wrapper.find('[data-testid="browser-address-submit"]').exists()).toBe(true);
 
     // IME composing Enter must NOT submit prematurely.
     await input.trigger("keydown", { key: "Enter", isComposing: true });
@@ -159,10 +155,9 @@ describe("SpaceBrowserToolbar", () => {
     await input.trigger("blur");
     expect(input.element.value).toBe("github.com");
 
-    // Clicking the explicit submit button after editing also works.
+    // Clear button empties the draft while focused.
     await input.trigger("focus");
-    await input.setValue("localhost:3000");
-    await wrapper.get('[data-testid="browser-address-submit"]').trigger("click");
-    expect(wrapper.emitted("submitUrl")).toEqual([["github.com"], ["localhost:3000"]]);
+    await wrapper.get('[data-testid="browser-address-clear"]').trigger("click");
+    expect(input.element.value).toBe("");
   });
 });

@@ -2,7 +2,6 @@
 import {
   ArrowLeft,
   ArrowRight,
-  CornerDownLeft,
   Ellipsis,
   Globe,
   LockKeyhole,
@@ -60,26 +59,18 @@ watch(
 
 const isSecure = computed(() => props.url.startsWith("https://"));
 const trimmedDraft = computed(() => draftUrl.value.trim());
-const isDraftDirty = computed(
-  () => Boolean(trimmedDraft.value) && trimmedDraft.value !== props.url.trim(),
-);
 const showSearchIcon = computed(
   () => addressFocused.value && Boolean(trimmedDraft.value) && !looksLikeBrowserUrl(draftUrl.value),
 );
 const zoomPercent = computed(() => Math.round(props.zoom * 100));
 const hasCustomZoom = computed(() => zoomPercent.value !== 100);
-const ICON_BTN_MOTION = "active:scale-95 transition-[color,background-color,opacity,transform] duration-120";
 
-function focusAddressBar() {
-  addressInput.value?.focus();
-}
-
-function handlePillMouseDown(event: MouseEvent) {
+function handleAddressBarMouseDown(event: MouseEvent) {
   if (addressFocused.value) return;
   if (event.target instanceof Element && event.target.closest("button")) return;
   if (event.target === addressInput.value) return;
   event.preventDefault();
-  focusAddressBar();
+  addressInput.value?.focus();
 }
 
 function handleFocus() {
@@ -154,7 +145,6 @@ function openMoreMenu(event: MouseEvent) {
     <div class="flex shrink-0 items-center gap-0.5">
       <UiIconButton
         size="sm"
-        :class="ICON_BTN_MOTION"
         :label="t('common.back')"
         tooltip
         tooltip-side="top"
@@ -165,7 +155,6 @@ function openMoreMenu(event: MouseEvent) {
       </UiIconButton>
       <UiIconButton
         size="sm"
-        :class="ICON_BTN_MOTION"
         :label="t('spaces.browser.forward')"
         tooltip
         tooltip-side="top"
@@ -176,7 +165,6 @@ function openMoreMenu(event: MouseEvent) {
       </UiIconButton>
       <UiIconButton
         size="sm"
-        :class="ICON_BTN_MOTION"
         :label="loading ? t('spaces.browser.stopLoading') : t('spaces.browser.reload')"
         tooltip
         tooltip-side="top"
@@ -189,12 +177,12 @@ function openMoreMenu(event: MouseEvent) {
 
     <div
       role="search"
-      class="group mx-1 flex h-7 min-w-0 flex-1 cursor-text items-center gap-1.5 rounded-full border border-stroke-divider bg-surface-control/70 px-2.5 transition-[background-color,border-color,box-shadow] duration-150 ease-standard hover:border-stroke-default hover:bg-surface-control focus-within:border-stroke-focus focus-within:bg-surface-raised focus-within:shadow-control focus-within:ring-2 focus-within:ring-stroke-focus/35"
-      @mousedown="handlePillMouseDown"
+      class="mx-1 flex h-(--knovum-control-height-sm) min-w-0 flex-1 cursor-text items-center gap-1.5 rounded-md border border-transparent bg-surface-control px-2 transition-[background-color,border-color] duration-100 ease-standard hover:bg-surface-control-hover focus-within:border-stroke-focus focus-within:bg-surface-raised focus-within:hover:bg-surface-raised"
+      @mousedown="handleAddressBarMouseDown"
     >
-      <Search v-if="showSearchIcon" class="size-3 shrink-0 text-fg-accent transition-colors duration-150" :stroke-width="1.75" />
-      <LockKeyhole v-else-if="isSecure" class="size-3 shrink-0 text-fg-tertiary transition-colors duration-150 group-focus-within:text-fg-secondary" :stroke-width="1.75" />
-      <Globe v-else class="size-3 shrink-0 text-fg-tertiary transition-colors duration-150 group-focus-within:text-fg-secondary" :stroke-width="1.75" />
+      <Search v-if="showSearchIcon" class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+      <LockKeyhole v-else-if="isSecure" class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+      <Globe v-else class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
 
       <input
         ref="addressInput"
@@ -205,52 +193,33 @@ function openMoreMenu(event: MouseEvent) {
         spellcheck="false"
         data-testid="browser-address-input"
         :placeholder="t('spaces.browser.urlPlaceholder')"
-        class="min-w-0 flex-1 truncate bg-transparent text-caption text-fg-primary outline-none selection:bg-surface-selected placeholder:text-fg-tertiary"
+        class="min-w-0 flex-1 truncate bg-transparent text-caption text-fg-primary outline-none placeholder:text-fg-tertiary"
         @focus="handleFocus"
         @blur="handleBlur"
         @keydown.enter="handleEnter"
         @keydown.escape.prevent="handleEscape"
       />
 
-      <Transition
-        mode="out-in"
-        enter-active-class="transition-[opacity,transform] duration-120 ease-standard"
-        leave-active-class="transition-[opacity,transform] duration-100 ease-standard"
-        enter-from-class="opacity-0 scale-90"
-        leave-to-class="opacity-0 scale-90"
+      <button
+        v-if="addressFocused && trimmedDraft"
+        type="button"
+        data-testid="browser-address-clear"
+        class="grid size-4 shrink-0 place-items-center rounded-sm text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
+        :aria-label="t('common.clearSearch')"
+        @mousedown.prevent
+        @click="clearDraft"
       >
-        <div v-if="addressFocused && trimmedDraft" key="editing-actions" class="flex shrink-0 items-center gap-0.5">
-          <button
-            type="button"
-            class="grid size-4.5 shrink-0 place-items-center rounded-full text-fg-tertiary transition-[color,background-color,transform] duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:scale-90"
-            :aria-label="t('common.clearSearch')"
-            @mousedown.prevent
-            @click="clearDraft"
-          >
-            <X class="size-3" :stroke-width="1.75" />
-          </button>
-          <button
-            v-if="isDraftDirty"
-            type="button"
-            data-testid="browser-address-submit"
-            class="grid size-5 shrink-0 place-items-center rounded-full text-fg-accent transition-[color,background-color,transform] duration-100 hover:bg-surface-selected active:scale-90"
-            :aria-label="t('spaces.browser.urlPlaceholder')"
-            @mousedown.prevent
-            @click="submitAddress"
-          >
-            <CornerDownLeft class="size-3" :stroke-width="1.85" />
-          </button>
-        </div>
-        <UiTooltip v-else-if="hasCustomZoom && !addressFocused" key="zoom-pill" :text="t('spaces.browser.zoomReset')" side="top">
-          <button
-            type="button"
-            class="shrink-0 rounded-full bg-surface-raised px-1.5 py-px text-caption-sm font-medium text-fg-secondary tabular-nums ring-1 ring-stroke-divider transition-[color,background-color,transform] duration-100 hover:text-fg-primary active:scale-95"
-            @click="emit('zoomChange', 1)"
-          >
-            {{ zoomPercent }}%
-          </button>
-        </UiTooltip>
-      </Transition>
+        <X class="size-3" :stroke-width="1.75" />
+      </button>
+      <UiTooltip v-else-if="hasCustomZoom && !addressFocused" :text="t('spaces.browser.zoomReset')" side="top">
+        <button
+          type="button"
+          class="shrink-0 rounded-sm bg-surface-raised px-1.5 py-px text-caption-sm font-medium text-fg-secondary tabular-nums ring-1 ring-stroke-default ring-inset transition-colors duration-100 hover:text-fg-primary"
+          @click="emit('zoomChange', 1)"
+        >
+          {{ zoomPercent }}%
+        </button>
+      </UiTooltip>
     </div>
 
     <div class="flex shrink-0 items-center gap-0.5">
@@ -260,19 +229,11 @@ function openMoreMenu(event: MouseEvent) {
         tooltip
         tooltip-side="top"
         :active="deviceBarOpen"
-        :class="[ICON_BTN_MOTION, deviceBarOpen && 'bg-surface-selected text-fg-accent hover:bg-surface-selected']"
         @click="emit('toggleDeviceBar')"
       >
         <MonitorSmartphone class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
-      <UiIconButton
-        size="sm"
-        :class="ICON_BTN_MOTION"
-        :label="t('common.more')"
-        tooltip
-        tooltip-side="top"
-        @click="openMoreMenu"
-      >
+      <UiIconButton size="sm" :label="t('common.more')" tooltip tooltip-side="top" @click="openMoreMenu">
         <Ellipsis class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
     </div>

@@ -62,11 +62,11 @@ function openPresetMenu(event: MouseEvent) {
     class="relative flex h-9 shrink-0 items-center justify-center border-b border-stroke-divider bg-surface-chrome/75 pr-9 pl-2 select-none"
   >
     <div
-      class="flex h-6.5 max-w-full items-center gap-1.5 rounded-full bg-surface-raised px-1 shadow-panel ring-1 ring-stroke-default"
+      class="flex h-6.5 max-w-full items-center gap-1 rounded-md bg-surface-raised px-1 ring-1 ring-stroke-default ring-inset"
     >
       <button
         type="button"
-        class="inline-flex h-5 min-w-0 items-center gap-1.5 rounded-full px-2 text-caption-sm font-medium text-fg-primary transition-[color,background-color,transform] duration-100 hover:bg-surface-control-hover active:scale-95"
+        class="inline-flex h-5 min-w-0 items-center gap-1.5 rounded-sm px-1.5 text-caption-sm font-medium text-fg-primary transition-colors duration-100 hover:bg-surface-control-hover active:bg-surface-control-pressed"
         @click="openPresetMenu"
       >
         <Tablet
@@ -81,7 +81,7 @@ function openPresetMenu(event: MouseEvent) {
         />
         <Monitor v-else class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
         <span class="truncate">{{ activePresetLabel }}</span>
-        <ChevronDown class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.75" />
+        <ChevronDown class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
       </button>
 
       <span aria-hidden="true" class="h-3 w-px shrink-0 bg-stroke-divider" />
@@ -92,7 +92,7 @@ function openPresetMenu(event: MouseEvent) {
 
       <span
         v-if="props.scalePercent && props.scalePercent < 100"
-        class="shrink-0 rounded-full bg-surface-control/75 px-1.5 py-px font-mono text-caption-sm text-fg-tertiary tabular-nums"
+        class="shrink-0 rounded-sm bg-surface-control px-1.5 py-px font-mono text-caption-sm text-fg-tertiary tabular-nums"
       >
         {{ props.scalePercent }}%
       </span>
@@ -100,7 +100,7 @@ function openPresetMenu(event: MouseEvent) {
       <UiTooltip :text="t('spaces.browser.rotate')" side="top" :disabled="!canRotate">
         <button
           type="button"
-          class="grid size-5 shrink-0 place-items-center rounded-full text-fg-secondary transition-[color,background-color,transform] duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:scale-90 disabled:pointer-events-none disabled:opacity-40"
+          class="grid size-5 shrink-0 place-items-center rounded-sm text-fg-secondary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed disabled:pointer-events-none disabled:opacity-40"
           :disabled="!canRotate"
           :aria-label="t('spaces.browser.rotate')"
           @click="emit('rotate')"
@@ -110,12 +110,7 @@ function openPresetMenu(event: MouseEvent) {
       </UiTooltip>
     </div>
 
-    <UiIconButton
-      size="sm"
-      class="absolute right-2 active:scale-95 transition-[color,background-color,opacity,transform] duration-120"
-      :label="t('common.close')"
-      @click="emit('close')"
-    >
+    <UiIconButton size="sm" class="absolute right-2" :label="t('common.close')" @click="emit('close')">
       <X class="size-3.5" :stroke-width="1.6" />
     </UiIconButton>
   </div>

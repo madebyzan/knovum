@@ -4,6 +4,7 @@ import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch } from
 import { useI18n } from "vue-i18n";
 
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
+import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
 import { browserTabLabelFromUrl, looksLikeBrowserUrl } from "../browser-url";
 import { SOCIAL_PLATFORM_CATALOG } from "../../publishing/destinations/catalog";
 import { isSelfNamedPlatformMark, PUBLISH_PLATFORM_LABEL_KEYS } from "../../publishing/publish-labels";
@@ -140,9 +141,9 @@ watch(
       <div class="relative">
         <div
           role="search"
-          class="flex h-10 items-center gap-2.5 rounded-full border border-stroke-default bg-surface-raised pr-2 pl-3.5 shadow-control transition-[border-color,box-shadow] duration-150 ease-standard hover:border-stroke-strong focus-within:border-stroke-focus focus-within:ring-2 focus-within:ring-stroke-focus/35"
+          class="flex h-9 items-center gap-2 rounded-lg border border-stroke-default bg-surface-raised pr-1.5 pl-3 transition-colors duration-100 ease-standard hover:border-stroke-strong focus-within:border-stroke-focus"
         >
-          <Search class="size-4 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+          <Search class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
           <input
             ref="inputRef"
             v-model="query"
@@ -151,92 +152,69 @@ watch(
             autocomplete="off"
             spellcheck="false"
             :placeholder="t('spaces.browser.urlPlaceholder')"
-            class="min-w-0 flex-1 bg-transparent text-body text-fg-primary outline-none selection:bg-surface-selected placeholder:text-fg-tertiary"
+            class="min-w-0 flex-1 bg-transparent text-label text-fg-primary outline-none placeholder:text-fg-tertiary"
             @focus="focused = true"
             @blur="focused = false"
             @keydown="handleKeyDown"
           />
-          <Transition
-            enter-active-class="transition-[opacity,transform] duration-120 ease-standard"
-            leave-active-class="transition-[opacity,transform] duration-100 ease-standard"
-            enter-from-class="opacity-0 scale-90"
-            leave-to-class="opacity-0 scale-90"
+          <button
+            v-if="query.trim()"
+            type="button"
+            class="grid size-6 shrink-0 place-items-center rounded-sm text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
+            :aria-label="t('common.clearSearch')"
+            @mousedown.prevent
+            @click="query = ''"
           >
-            <div v-if="query.trim()" class="flex shrink-0 items-center gap-0.5">
-              <button
-                type="button"
-                class="grid size-6 shrink-0 place-items-center rounded-full text-fg-tertiary transition-[color,background-color,transform] duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:scale-90"
-                :aria-label="t('common.clearSearch')"
-                @mousedown.prevent
-                @click="query = ''"
-              >
-                <X class="size-3.5" :stroke-width="1.75" />
-              </button>
-              <button
-                type="button"
-                class="grid size-6 shrink-0 place-items-center rounded-full text-fg-accent transition-[color,background-color,transform] duration-100 hover:bg-surface-selected active:scale-90"
-                :aria-label="t('spaces.browser.urlPlaceholder')"
-                @mousedown.prevent
-                @click="submitQuery"
-              >
-                <CornerDownLeft class="size-3.5" :stroke-width="1.85" />
-              </button>
-            </div>
-          </Transition>
+            <X class="size-3.5" :stroke-width="1.75" />
+          </button>
         </div>
 
-        <Transition
-          enter-active-class="transition-[opacity,transform] duration-140 ease-standard"
-          leave-active-class="transition-[opacity,transform] duration-100 ease-standard"
-          enter-from-class="opacity-0 -translate-y-1"
-          leave-to-class="opacity-0 -translate-y-1"
+        <div
+          v-if="showSuggestions"
+          role="listbox"
+          class="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden p-1"
+          :class="POPOVER_SURFACE_CLASSES"
         >
-          <div
-            v-if="showSuggestions"
-            role="listbox"
-            class="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-xl border border-stroke-default bg-surface-overlay p-1 shadow-popover"
+          <button
+            v-for="(item, index) in suggestions"
+            :key="item.key"
+            type="button"
+            role="option"
+            :aria-selected="index === highlightedIndex"
+            class="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-caption transition-colors duration-100"
+            :class="
+              index === highlightedIndex
+                ? 'bg-surface-control-hover text-fg-primary'
+                : 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
+            "
+            @mousedown.prevent="activateSuggestion(item)"
+            @pointerenter="highlightedIndex = index"
           >
-            <button
-              v-for="(item, index) in suggestions"
-              :key="item.key"
-              type="button"
-              role="option"
-              :aria-selected="index === highlightedIndex"
-              class="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-caption transition-colors duration-100"
-              :class="
-                index === highlightedIndex
-                  ? 'bg-surface-control text-fg-primary'
-                  : 'text-fg-secondary hover:bg-surface-control/60 hover:text-fg-primary'
-              "
-              @mousedown.prevent="activateSuggestion(item)"
-              @pointerenter="highlightedIndex = index"
+            <SpacePublishPlatformMark v-if="item.kind === 'platform'" :platform-id="item.platformId" class="size-4 shrink-0" />
+            <Globe v-else-if="item.kind === 'navigate'" class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+            <Search v-else class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+            <span
+              class="min-w-0 flex-1 truncate font-medium"
+              :class="item.kind === 'platform' && isSelfNamedPlatformMark(item.platformId) && 'sr-only'"
             >
-              <SpacePublishPlatformMark v-if="item.kind === 'platform'" :platform-id="item.platformId" class="size-4 shrink-0" />
-              <Globe v-else-if="item.kind === 'navigate'" class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
-              <Search v-else class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
-              <span
-                class="min-w-0 flex-1 truncate font-medium"
-                :class="item.kind === 'platform' && isSelfNamedPlatformMark(item.platformId) && 'sr-only'"
-              >
-                {{ item.label }}
-              </span>
-              <span v-if="item.kind === 'platform'" class="shrink-0 text-caption-sm text-fg-tertiary">
-                {{ item.host }}
-              </span>
-              <CornerDownLeft v-else-if="index === highlightedIndex" class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
-            </button>
-          </div>
-        </Transition>
+              {{ item.label }}
+            </span>
+            <span v-if="item.kind === 'platform'" class="shrink-0 text-caption-sm text-fg-tertiary">
+              {{ item.host }}
+            </span>
+            <CornerDownLeft v-else-if="index === highlightedIndex" class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+          </button>
+        </div>
       </div>
 
-      <section class="mt-8">
+      <section class="mt-7">
         <div class="flex items-center justify-between gap-2 px-1">
           <h2 class="text-caption-sm font-medium text-fg-tertiary">
             {{ t("spaces.browser.quickOpen") }}
           </h2>
           <button
             type="button"
-            class="rounded-md px-1.5 py-0.5 text-caption-sm text-fg-tertiary transition-colors duration-120 hover:bg-surface-control hover:text-fg-primary"
+            class="rounded-md px-1.5 py-0.5 text-caption-sm text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
             :aria-expanded="expanded"
             @click="expanded = !expanded"
           >
@@ -244,13 +222,13 @@ watch(
           </button>
         </div>
 
-        <div class="mt-2.5 grid grid-cols-2 gap-2 @min-[440px]:grid-cols-3">
+        <div class="mt-2 grid grid-cols-2 gap-2 @min-[440px]:grid-cols-3">
           <button
             type="button"
-            class="flex flex-col items-start gap-2.5 rounded-xl bg-surface-control/55 px-3 py-2.5 text-left transition-[background-color,transform] duration-140 hover:bg-surface-control active:scale-[0.98] focus-visible:ring-1 focus-visible:ring-stroke-focus focus-visible:outline-none"
+            class="flex flex-col items-start gap-2 rounded-lg bg-surface-control/60 px-3 py-2.5 text-left transition-colors duration-100 hover:bg-surface-control-hover active:bg-surface-control-pressed focus-visible:outline-1 focus-visible:outline-stroke-focus"
             @click="emit('openChat')"
           >
-            <span class="grid size-7 place-items-center rounded-lg bg-surface-raised ring-1 ring-stroke-divider">
+            <span class="grid size-7 place-items-center rounded-md bg-surface-raised ring-1 ring-stroke-default ring-inset">
               <MessageCircle class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
             </span>
             <span class="w-full truncate text-caption font-medium text-fg-primary">
@@ -262,10 +240,10 @@ watch(
             v-for="spec in visiblePlatforms"
             :key="spec.id"
             type="button"
-            class="flex flex-col items-start gap-2.5 rounded-xl bg-surface-control/55 px-3 py-2.5 text-left transition-[background-color,transform] duration-140 hover:bg-surface-control active:scale-[0.98] focus-visible:ring-1 focus-visible:ring-stroke-focus focus-visible:outline-none"
+            class="flex flex-col items-start gap-2 rounded-lg bg-surface-control/60 px-3 py-2.5 text-left transition-colors duration-100 hover:bg-surface-control-hover active:bg-surface-control-pressed focus-visible:outline-1 focus-visible:outline-stroke-focus"
             @click="emit('openPlatform', spec.id)"
           >
-            <span class="grid size-7 place-items-center rounded-lg bg-surface-raised ring-1 ring-stroke-divider">
+            <span class="grid size-7 place-items-center rounded-md bg-surface-raised ring-1 ring-stroke-default ring-inset">
               <SpacePublishPlatformMark :platform-id="spec.id" class="size-3.5" />
             </span>
             <span class="w-full truncate text-caption font-medium text-fg-primary">
