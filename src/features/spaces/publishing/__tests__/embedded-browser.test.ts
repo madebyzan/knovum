@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createI18n } from "vue-i18n";
 
 import {
-  clearBrowserHistory,
-  getBrowserHistoryState,
-  recordBrowserNavigation,
-  stepBrowserHistory,
-} from "../browser-history";
-import { readOriginZoom, writeOriginZoom } from "../browser-preferences";
+  normalizeBrowserZoom,
+  readOriginZoom,
+  readPersistedSpaceBrowserTabs,
+  writeOriginZoom,
+  writePersistedSpaceBrowserTabs,
+} from "../browser-preferences";
 import {
   browserTabLabelFromUrl,
   formatCompactBrowserUrl,
@@ -89,34 +89,12 @@ describe("browser-url", () => {
   });
 });
 
-describe("browser-history", () => {
-  beforeEach(() => clearBrowserHistory("tab-1"));
-
-  it("tracks back/forward state across navigations, steps, and branch truncation", () => {
-    expect(getBrowserHistoryState("tab-1")).toEqual({ canGoBack: false, canGoForward: false });
-    expect(recordBrowserNavigation("tab-1", "https://a.example/")).toEqual({
-      canGoBack: false,
-      canGoForward: false,
-    });
-    expect(recordBrowserNavigation("tab-1", "https://b.example/")).toEqual({
-      canGoBack: true,
-      canGoForward: false,
-    });
-    expect(stepBrowserHistory("tab-1", "back")).toEqual({
-      canGoBack: false,
-      canGoForward: true,
-    });
-    expect(recordBrowserNavigation("tab-1", "https://c.example/")).toEqual({
-      canGoBack: true,
-      canGoForward: false,
-    });
-  });
-});
-
 describe("browser-preferences", () => {
   beforeEach(() => localStorage.clear());
 
   it("persists per-origin zoom clamped to valid bounds and removes default 100%", () => {
+    expect(normalizeBrowserZoom(0.1)).toBe(0.25);
+    expect(normalizeBrowserZoom(3.5)).toBe(2);
     writeOriginZoom("https://github.com/madebyzan/knovum", 0.8);
     expect(readOriginZoom("https://github.com/other/repo")).toBe(0.8);
     expect(readOriginZoom("https://example.com/")).toBeUndefined();
@@ -124,6 +102,29 @@ describe("browser-preferences", () => {
     expect(readOriginZoom("https://github.com/")).toBe(0.25);
     writeOriginZoom("https://github.com/", 1);
     expect(readOriginZoom("https://github.com/")).toBeUndefined();
+  });
+
+  it("persists and restores browser tabs isolated per space", () => {
+    writePersistedSpaceBrowserTabs("space-a", [
+      { id: "web-1", url: "https://github.com/madebyzan/knovum", title: "Knovum", userAgent: "desktop" },
+    ]);
+    writePersistedSpaceBrowserTabs("space-b", [
+      { id: "web-2", url: "https://x.com/home", title: "X", platformId: "x", userAgent: "mobile" },
+    ]);
+    expect(readPersistedSpaceBrowserTabs("space-a")).toEqual([
+      {
+        id: "web-1",
+        url: "https://github.com/madebyzan/knovum",
+        title: "Knovum",
+        platformId: undefined,
+        userAgent: "desktop",
+      },
+    ]);
+    expect(readPersistedSpaceBrowserTabs("space-b")).toEqual([
+      { id: "web-2", url: "https://x.com/home", title: "X", platformId: "x", userAgent: "mobile" },
+    ]);
+    writePersistedSpaceBrowserTabs("space-a", []);
+    expect(readPersistedSpaceBrowserTabs("space-a")).toEqual([]);
   });
 });
 

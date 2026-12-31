@@ -1,18 +1,16 @@
-import { clamp } from "es-toolkit";
 import type { ComputedRef, Ref, WatchSource } from "vue";
 import { toast } from "vue-sonner";
 
 import { useWebviewHost, type WebviewSlotBounds } from "../../../../foundation/desktop/use-webview-host";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import type { EmbeddedPublishBounds } from "../../../../shared/contracts/generated/spaces/EmbeddedPublishBounds";
+import { normalizeBrowserZoom } from "../browser-preferences";
+import { getSyncedNavSeq, isTabMounted, markTabMounted, setSyncedNavSeq } from "../browser-runtime-bridge";
 import {
-  applyWebviewZoom,
-  getSyncedNavSeq,
-  hideAllWebviewTabs,
-  isTabMounted,
-  mountOrNavigateWebviewTab,
-  setSyncedNavSeq,
-  showWebviewTab,
-} from "../browser-runtime-bridge";
+  openEmbeddedPublishBrowser,
+  setEmbeddedPublishBrowserZoom,
+  syncEmbeddedPublishBrowser,
+} from "../publish-ipc";
 import type { EmbeddedBrowserTab } from "../use-publish-browser";
 
 interface WebviewBrowserHostOptions {
@@ -25,12 +23,11 @@ interface WebviewBrowserHostOptions {
   readonly layoutTriggers: readonly WatchSource<unknown>[];
 }
 
-const MIN_EFFECTIVE_ZOOM = 0.25;
-const MAX_EFFECTIVE_ZOOM = 2;
+const HIDDEN_BOUNDS: EmbeddedPublishBounds = { x: 0, y: 0, width: 1, height: 1 };
 
 /**
  * Synchronizes a DOM viewport placeholder with its child desktop WKWebView/WebView2.
- * Keeps newly navigating tabs hidden behind the HTML loading stage until WebKit commits,
+ * Keeps newly navigating tabs hidden behind the HTML loading stage until committed,
  * persists navigation sync state across remounts so tab switches never force-reload live pages,
  * and composes device-emulation scale into webview zoom cleanly.
  */
@@ -49,13 +46,14 @@ export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
     webviewVisible = false;
     lastLayoutSignature = "";
     if (!tabId) return;
-    await hideAllWebviewTabs(tabId).catch(() => undefined);
+    await syncEmbeddedPublishBrowser({ tabId, bounds: HIDDEN_BOUNDS, visible: false }).catch(() => undefined);
   }
 
   async function ensureTabNavigated(tab: EmbeddedBrowserTab, bounds: WebviewSlotBounds): Promise<boolean> {
     const prevNavSeq = getSyncedNavSeq(tab.id);
     if (isTabMounted(tab.id) && prevNavSeq === tab.navSeq) return false;
-    await mountOrNavigateWebviewTab(tab.id, tab.url, bounds, tab.userAgent);
+    await openEmbeddedPublishBrowser({ tabId: tab.id, url: tab.url, bounds, userAgent: tab.userAgent });
+    markTabMounted(tab.id);
     setSyncedNavSeq(tab.id, tab.navSeq);
     lastTabId = tab.id;
     lastAppliedZoomKey = "";
@@ -67,12 +65,10 @@ export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
   }
 
   async function syncEffectiveZoom(tab: EmbeddedBrowserTab): Promise<void> {
-    const scale = deviceScaleRatio.value ?? 1;
-    const effective =
-      Math.round(clamp((tab.zoom ?? 1) * scale, MIN_EFFECTIVE_ZOOM, MAX_EFFECTIVE_ZOOM) * 100) / 100;
+    const effective = normalizeBrowserZoom((tab.zoom ?? 1) * (deviceScaleRatio.value ?? 1));
     const zoomKey = `${tab.id}:${tab.navSeq}:${effective}`;
     if (zoomKey === lastAppliedZoomKey) return;
-    await applyWebviewZoom(tab.id, effective).catch(() => undefined);
+    await setEmbeddedPublishBrowserZoom({ tabId: tab.id, zoom: effective }).catch(() => undefined);
     lastAppliedZoomKey = zoomKey;
   }
 
@@ -104,7 +100,7 @@ export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
       }
       const signature = `${tab.id}:${bounds.x},${bounds.y},${bounds.width},${bounds.height}`;
       if (navigated || !webviewVisible || signature !== lastLayoutSignature) {
-        await showWebviewTab(tab.id, bounds);
+        await syncEmbeddedPublishBrowser({ tabId: tab.id, bounds, visible: true });
         lastTabId = tab.id;
         lastLayoutSignature = signature;
         webviewVisible = true;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ChevronDown, ChevronUp, Search, X } from "@lucide/vue";
+import { watchDebounced } from "@vueuse/core";
 import { nextTick, onMounted, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -22,6 +23,21 @@ function triggerFind(forward: boolean) {
   emit("find", trimmed, forward);
 }
 
+watchDebounced(
+  query,
+  (raw) => {
+    const trimmed = raw.trim();
+    if (trimmed) {
+      hasSearched = true;
+      emit("find", trimmed, true);
+    } else if (hasSearched) {
+      hasSearched = false;
+      emit("find", "", true);
+    }
+  },
+  { debounce: 180 },
+);
+
 function clearQuery() {
   query.value = "";
   if (hasSearched) {
@@ -31,14 +47,6 @@ function clearQuery() {
   inputRef.value?.focus();
 }
 
-function closeBar() {
-  if (hasSearched) {
-    hasSearched = false;
-    emit("find", "", true);
-  }
-  emit("close");
-}
-
 function handleKeyDown(event: KeyboardEvent) {
   if (event.isComposing) return;
   if (event.key === "Enter") {
@@ -46,7 +54,7 @@ function handleKeyDown(event: KeyboardEvent) {
     triggerFind(!event.shiftKey);
   } else if (event.key === "Escape") {
     event.preventDefault();
-    closeBar();
+    emit("close");
   }
 }
 
@@ -117,7 +125,7 @@ defineExpose({ focusInput });
       </UiIconButton>
     </div>
 
-    <UiIconButton size="sm" :label="t('common.close')" @click="closeBar">
+    <UiIconButton size="sm" :label="t('common.close')" @click="emit('close')">
       <X class="size-3.5" :stroke-width="1.6" />
     </UiIconButton>
   </div>

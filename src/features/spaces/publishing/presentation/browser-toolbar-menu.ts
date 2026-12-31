@@ -1,7 +1,11 @@
 import { popupContextMenu } from "../../../../foundation/desktop/context-menu/popup";
 import type { EmbeddedPublishBrowserUserAgent } from "../../../../shared/contracts/generated/spaces/EmbeddedPublishBrowserUserAgent";
-
-export const BROWSER_ZOOM_STEP = 0.1;
+import {
+  BROWSER_ZOOM_STEP,
+  MAX_BROWSER_ZOOM,
+  MIN_BROWSER_ZOOM,
+  normalizeBrowserZoom,
+} from "../browser-preferences";
 
 interface BrowserToolbarMenuOptions {
   readonly event: MouseEvent;
@@ -25,7 +29,7 @@ export function openBrowserToolbarMenu(options: BrowserToolbarMenuOptions): void
   const rect = (event.currentTarget as HTMLElement | null)?.getBoundingClientRect();
   const position = rect ? { x: Math.round(rect.left), y: Math.round(rect.bottom + 4) } : undefined;
   const zoomPercent = Math.round(zoom * 100);
-  const stepZoom = (delta: number) => options.onZoomChange(Math.round((zoom + delta) * 100) / 100);
+  const stepZoom = (delta: number) => options.onZoomChange(normalizeBrowserZoom(zoom + delta));
   void popupContextMenu(
     [
       [
@@ -39,12 +43,12 @@ export function openBrowserToolbarMenu(options: BrowserToolbarMenuOptions): void
           items: [
             {
               text: `${t("spaces.publishing.browser.zoom")} +10%`,
-              enabled: zoom < 2,
+              enabled: zoom < MAX_BROWSER_ZOOM,
               action: () => stepZoom(BROWSER_ZOOM_STEP),
             },
             {
               text: `${t("spaces.publishing.browser.zoom")} -10%`,
-              enabled: zoom > 0.25,
+              enabled: zoom > MIN_BROWSER_ZOOM,
               action: () => stepZoom(-BROWSER_ZOOM_STEP),
             },
             {

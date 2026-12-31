@@ -10,6 +10,7 @@ import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarg
 import { tauriEvents } from "../../../shared/contracts/generated/core/tauri-events";
 import type { CollectPublishSourcesRequest } from "../../../shared/contracts/generated/spaces/CollectPublishSourcesRequest";
 import type { CreatePublishDispatchRequest } from "../../../shared/contracts/generated/spaces/CreatePublishDispatchRequest";
+import type { EmbeddedPublishBrowserDownload } from "../../../shared/contracts/generated/spaces/EmbeddedPublishBrowserDownload";
 import type { EmbeddedPublishBrowserOpenTab } from "../../../shared/contracts/generated/spaces/EmbeddedPublishBrowserOpenTab";
 import type { EmbeddedPublishBrowserUpdate } from "../../../shared/contracts/generated/spaces/EmbeddedPublishBrowserUpdate";
 import type { ExportPublishBundleRequest } from "../../../shared/contracts/generated/spaces/ExportPublishBundleRequest";
@@ -147,6 +148,12 @@ export function listenEmbeddedPublishBrowserOpenTab(
   return listenEvent(tauriEvents.embeddedPublishBrowserOpenTab, handler);
 }
 
+export function listenEmbeddedPublishBrowserDownload(
+  handler: (payload: EmbeddedPublishBrowserDownload) => void,
+): Promise<() => void> {
+  return listenEvent(tauriEvents.embeddedPublishBrowserDownload, handler);
+}
+
 export function listenPublishJobUpdates(handler: (update: PublishJobUpdate) => void): Promise<() => void> {
   return listenEvent(tauriEvents.publishJobUpdated, handler);
 }
@@ -157,7 +164,7 @@ export function listenPublishMetricsSyncUpdates(
   return listenEvent(tauriEvents.publishMetricsSyncUpdated, handler);
 }
 
-export interface StreamSocialPostInput {
+interface StreamSocialPostInput {
   platformId: SocialPlatformId;
   platformGuide: string;
   tone: SocialPostTone;

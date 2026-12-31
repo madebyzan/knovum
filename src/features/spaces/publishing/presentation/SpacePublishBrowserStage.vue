@@ -10,7 +10,8 @@ import type { SocialPlatformId } from "../../../../shared/contracts/generated/sp
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import { hasOpenModalDialog } from "../../../../shared/ui/dialog-overlay-state";
-import { clearFindInTab } from "../browser-runtime-bridge";
+import { MIN_BROWSER_ZOOM } from "../browser-preferences";
+import { findInEmbeddedPublishBrowser } from "../publish-ipc";
 import { PUBLISH_PLATFORM_LABEL_KEYS } from "../publish-labels";
 import { usePublishBrowser } from "../use-publish-browser";
 import {
@@ -45,6 +46,7 @@ const newTabRef = useTemplateRef<InstanceType<typeof SpaceBrowserNewTab>>("newTa
 const deviceBarOpen = shallowRef(false);
 const devicePresetId = shallowRef<BrowserDevicePresetId>(readPreferredDevicePresetId());
 const deviceRotated = shallowRef(false);
+const autoMobileUa = shallowRef(false);
 const findBarOpen = shallowRef(false);
 
 const currentTab = computed(() => browser.activeTab());
@@ -74,7 +76,6 @@ const activeDeviceSize = computed<{ width: number; height: number } | null>(() =
     : { width: activePreset.value.width, height: activePreset.value.height };
 });
 const DEVICE_STAGE_PADDING_PX = 40;
-const MIN_NATIVE_WEBVIEW_ZOOM = 0.25;
 const deviceScaleRatio = computed(() => {
   if (!activeDeviceSize.value) return null;
   const availW = Math.max(0, stageWidth.value - DEVICE_STAGE_PADDING_PX);
@@ -83,7 +84,7 @@ const deviceScaleRatio = computed(() => {
   return Math.min(1, availW / activeDeviceSize.value.width, availH / activeDeviceSize.value.height);
 });
 const effectiveDeviceZoom = computed(() =>
-  deviceScaleRatio.value === null ? null : Math.max(MIN_NATIVE_WEBVIEW_ZOOM, deviceScaleRatio.value),
+  deviceScaleRatio.value === null ? null : Math.max(MIN_BROWSER_ZOOM, deviceScaleRatio.value),
 );
 
 const { measuredViewport } = useWebviewBrowserHost({
@@ -139,7 +140,7 @@ async function handleCopyUrl() {
 async function handleClearData() {
   const confirmed = await confirmAction({
     title: t("spaces.publishing.browser.clearData"),
-    description: t("spaces.publishing.browser.clearData"),
+    description: t("spaces.publishing.browser.clearDataConfirmDescription"),
     confirmLabel: t("common.confirm"),
     danger: true,
   });
@@ -150,6 +151,10 @@ async function handleClearData() {
   });
 }
 
+function clearFindForTab(tabId: string): void {
+  void findInEmbeddedPublishBrowser({ tabId, query: "", forward: true }).catch(() => undefined);
+}
+
 function openFindBar() {
   findBarOpen.value = true;
   void nextTick(() => findBarRef.value?.focusInput());
@@ -158,7 +163,7 @@ function openFindBar() {
 function closeFindBar() {
   if (!findBarOpen.value) return;
   findBarOpen.value = false;
-  if (currentTab.value) void clearFindInTab(currentTab.value.id).catch(() => undefined);
+  if (currentTab.value) clearFindForTab(currentTab.value.id);
 }
 
 function toggleFindBar() {
@@ -183,6 +188,7 @@ useBrowserShortcuts({
 
 function toggleUserAgent() {
   if (!currentTab.value) return;
+  autoMobileUa.value = false;
   browser.setActiveUserAgent(currentTab.value.userAgent === "mobile" ? "desktop" : "mobile");
 }
 
@@ -192,17 +198,21 @@ watch(devicePresetId, (presetId) => {
 });
 
 watch([deviceBarOpen, activePreset], ([open, preset]) => {
-  if (!currentTab.value) return;
-  if (open && preset.kind === "mobile") browser.setActiveUserAgent("mobile");
-  else if (!open && currentTab.value.userAgent === "mobile" && preset.kind === "mobile") {
+  if (!open || !currentTab.value) return;
+  if (preset.kind === "mobile") {
+    autoMobileUa.value = true;
+    browser.setActiveUserAgent("mobile");
+  } else if (autoMobileUa.value) {
+    autoMobileUa.value = false;
     browser.setActiveUserAgent("desktop");
   }
 });
+
 watch(
   () => currentTab.value?.id,
   (nextId, prevId) => {
     if (!findBarOpen.value || nextId === prevId) return;
-    if (prevId) void clearFindInTab(prevId).catch(() => undefined);
+    if (prevId) clearFindForTab(prevId);
     findBarOpen.value = false;
   },
 );
@@ -217,8 +227,8 @@ watch(
       :loading="Boolean(currentTab.loading)"
       :zoom="currentTab.zoom ?? 1"
       :device-bar-open="deviceBarOpen"
-      :can-go-back="currentTab.canGoBack"
-      :can-go-forward="currentTab.canGoForward"
+      :can-go-back="currentTab.canGoBack !== false"
+      :can-go-forward="currentTab.canGoForward !== false"
       :user-agent="currentTab.userAgent"
       @navigate="(action) => void runBrowserAction(() => browser.navigateActive(action))"
       @submit-url="(raw) => browser.navigateActiveToUrl(raw)"
@@ -245,7 +255,7 @@ watch(
       :key="currentTab.id"
       ref="findBarRef"
       @find="(q, fwd) => void runBrowserAction(() => browser.findInActive(q, fwd))"
-      @close="findBarOpen = false"
+      @close="closeFindBar"
     />
     <div
       ref="stageRef"

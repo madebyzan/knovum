@@ -1,6 +1,6 @@
 import { useEventListener } from "@vueuse/core";
 
-import { BROWSER_ZOOM_STEP } from "./browser-toolbar-menu";
+import { BROWSER_ZOOM_STEP } from "../browser-preferences";
 
 interface BrowserShortcutOptions {
   readonly isActive: () => boolean;
