@@ -6,17 +6,18 @@ use tauri::{
 };
 use tauri_plugin_opener::OpenerExt;
 
-use super::contracts::{
-    SpaceBrowserDownload, SpaceBrowserOpenTab, SpaceBrowserUpdate, SpaceBrowserUserAgent,
-};
 use super::platform::emit_update_with_nav_state;
-#[cfg(not(target_os = "macos"))]
-use crate::foundation::child_webview::op_failed;
+use super::contracts::{
+    SpaceBrowserDownload, SpaceBrowserOpenTab, SpaceBrowserUpdate,
+    SpaceBrowserUserAgent,
+};
 use crate::foundation::{
     app_error::AppError,
     child_webview::is_allowed_space_browser_url,
     tauri_events::{SPACE_BROWSER_DOWNLOAD, SPACE_BROWSER_OPEN_TAB},
 };
+#[cfg(not(target_os = "macos"))]
+use crate::foundation::child_webview::op_failed;
 
 // WKWebView omits `Version/.. Safari/..` from its default UA, which causes sites like Baidu to
 // treat it as a bot and redirect to blank CAPTCHA stubs. Match the real macOS Safari token.
@@ -29,7 +30,7 @@ const MOBILE_USER_AGENT: &str =
 
 #[cfg(target_os = "macos")]
 fn browser_store_identifier() -> [u8; 16] {
-    *b"knovum-pub-dock1"
+    *b"knovum-browser-1"
 }
 
 pub(super) fn http_url_string(url: &Url) -> Option<String> {
@@ -219,8 +220,8 @@ fn apply_platform_profile(
             .path()
             .app_data_dir()
             .map_err(op_failed)?
-            .join("publish-profiles")
-            .join("dock");
+            .join("space-browser")
+            .join("profile");
         std::fs::create_dir_all(&profile_dir).map_err(op_failed)?;
         builder = builder.data_directory(profile_dir);
     }

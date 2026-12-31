@@ -54,7 +54,7 @@ fn parses_http_urls_case_insensitively_and_rejects_non_http_schemes() {
 }
 
 #[test]
-fn publish_dock_allowlist_blocks_internal_hosts_blobs_and_unknown_schemes() {
+fn space_browser_allowlist_blocks_internal_hosts_blobs_and_unknown_schemes() {
     for allowed in [
         "https://www.baidu.com/",
         "http://localhost:3000/",
