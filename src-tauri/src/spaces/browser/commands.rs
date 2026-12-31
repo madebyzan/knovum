@@ -23,6 +23,14 @@ pub async fn sync_space_browser(
 }
 
 #[tauri::command]
+pub async fn capture_space_browser_snapshot(
+    app: AppHandle,
+    tab_id: String,
+) -> Result<Option<String>, AppError> {
+    Ok(super::capture_browser_snapshot(&app, &tab_id).await)
+}
+
+#[tauri::command]
 pub async fn navigate_space_browser(
     app: AppHandle,
     request: NavigateSpaceBrowserRequest,

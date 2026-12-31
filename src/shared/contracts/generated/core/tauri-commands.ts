@@ -157,6 +157,7 @@ const tauriCommands = [
   "plugin:spaces|capture_quick_content",
   "plugin:spaces|capture_quick_file",
   "plugin:spaces|capture_quick_image_bytes",
+  "plugin:spaces|capture_space_browser_snapshot",
   "plugin:spaces|capture_video_frame",
   "plugin:spaces|capture_web_resource",
   "plugin:spaces|check_derivation_comparable",

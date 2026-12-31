@@ -209,6 +209,11 @@ pub(crate) fn sync_browser_bounds(
     show_at_bounds(&webview, resolved)
 }
 
+pub(crate) async fn capture_browser_snapshot(app: &AppHandle, tab_id: &str) -> Option<String> {
+    let webview = app.get_webview(&current_label(tab_id))?;
+    platform::capture_snapshot_data_url(&webview).await
+}
+
 pub(crate) fn close_child_webview(app: &AppHandle, tab_id: &str) -> Result<(), AppError> {
     let label = tab_states()
         .lock()

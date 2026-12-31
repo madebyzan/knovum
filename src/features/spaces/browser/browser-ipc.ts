@@ -18,6 +18,10 @@ export function syncSpaceBrowser(request: SyncSpaceBrowserRequest): Promise<void
   return invokeCommand<void>("plugin:spaces|sync_space_browser", { request });
 }
 
+export function captureSpaceBrowserSnapshot(tabId: string): Promise<string | null> {
+  return invokeCommand<string | null>("plugin:spaces|capture_space_browser_snapshot", { tabId });
+}
+
 export function navigateSpaceBrowser(request: NavigateSpaceBrowserRequest): Promise<void> {
   return invokeCommand<void>("plugin:spaces|navigate_space_browser", { request });
 }

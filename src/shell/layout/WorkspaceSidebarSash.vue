@@ -31,11 +31,10 @@ const { begin, collapseArmed, dragging, end, keydown, move, reset } = useSidebar
 
 <template>
   <!--
-    The divider sits directly on the column seam with zero layout width. The visual highlight line
-    is always anchored directly on the seam (never offset). On the leading edge the hit area clears
-    the 12px top/bottom stage curve; on the trailing edge it extends on the canvas side up to the
-    1px sidebar border so native child webviews inside the right sidebar never overlap the cursor
-    hit target or clip the 2px active drag line.
+    The divider sits directly on the column seam with zero layout width and reaches out symmetrically
+    for its pointer hit area. On the leading edge it clears the 12px top/bottom stage curve so hover
+    highlighting never breaks the arc geometry; on the trailing edge the highlight line aligns on
+    top of the sidebar's 1px left border and expands symmetrically on drag.
   -->
   <div
     class="workspace-sash absolute inset-y-0 z-50 w-0 outline-none"
@@ -53,8 +52,8 @@ const { begin, collapseArmed, dragging, end, keydown, move, reset } = useSidebar
     @keydown="keydown"
   >
     <span
-      class="absolute flex cursor-col-resize touch-none"
-      :class="edge === 'leading' ? 'inset-y-3 -left-1.5 w-3' : 'inset-y-0 -left-2 w-[9px]'"
+      class="absolute -left-1.5 flex w-3 cursor-col-resize touch-none"
+      :class="edge === 'leading' ? 'inset-y-3' : 'inset-y-0'"
       @pointerdown="begin"
       @pointermove="move"
       @pointerup="end"

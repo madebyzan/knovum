@@ -24,6 +24,7 @@ import SpaceBrowserFindBar from "./SpaceBrowserFindBar.vue";
 import SpaceBrowserLoadingState from "./SpaceBrowserLoadingState.vue";
 import SpaceBrowserNewTab from "./SpaceBrowserNewTab.vue";
 import SpaceBrowserToolbar from "./SpaceBrowserToolbar.vue";
+import { useBrowserDragSnapshot } from "./use-browser-drag-snapshot";
 import { useWebviewBrowserHost } from "./use-webview-browser-host";
 
 const props = defineProps<{ active: boolean }>();
@@ -61,7 +62,15 @@ const stageInteractive = computed(
     !sidebarSliding.value &&
     !coveredByLeftPreview.value,
 );
-const shouldShowNativeWebview = computed(() => stageInteractive.value && Boolean(currentTab.value));
+const { dragSnapshot, dragFrozen } = useBrowserDragSnapshot({
+  viewportRef,
+  currentTab,
+  stageInteractive,
+  geometryTransitioning,
+});
+const shouldShowNativeWebview = computed(
+  () => stageInteractive.value && Boolean(currentTab.value) && !dragFrozen.value,
+);
 
 const activePreset = computed(() => getBrowserDevicePreset(devicePresetId.value));
 const activeDeviceSize = computed<{ width: number; height: number } | null>(() => {
@@ -242,7 +251,7 @@ watch(
     >
       <div
         ref="viewportRef"
-        class="relative min-h-0"
+        class="relative min-h-0 overflow-hidden"
         :class="
           activeDeviceSize
             ? [
@@ -268,6 +277,14 @@ watch(
           :favicon-url="currentTab.faviconUrl"
           @reload="void runBrowserAction(() => browser.navigateActive('reload'))"
           @open-external="void runBrowserAction(() => browser.openActiveInExternalBrowser())"
+        />
+        <img
+          v-else-if="dragSnapshot"
+          :src="dragSnapshot.url"
+          alt=""
+          draggable="false"
+          class="pointer-events-none absolute top-0 left-0 max-w-none select-none"
+          :style="{ width: `${dragSnapshot.width}px`, height: `${dragSnapshot.height}px` }"
         />
       </div>
     </div>

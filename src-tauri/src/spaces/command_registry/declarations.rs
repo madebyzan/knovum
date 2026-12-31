@@ -104,6 +104,7 @@ macro_rules! knovum_workspace_commands {
             crate::spaces::publishing::commands::open_managed_chrome_login,
             crate::spaces::browser::commands::open_space_browser,
             crate::spaces::browser::commands::sync_space_browser,
+            crate::spaces::browser::commands::capture_space_browser_snapshot,
             crate::spaces::browser::commands::navigate_space_browser,
             crate::spaces::browser::commands::set_space_browser_zoom,
             crate::spaces::browser::commands::find_in_space_browser,
