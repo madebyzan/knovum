@@ -6,13 +6,11 @@ import { toast } from "vue-sonner";
 
 import { confirmAction } from "../../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import { hasOpenModalDialog } from "../../../../shared/ui/dialog-overlay-state";
 import { MIN_BROWSER_ZOOM } from "../browser-preferences";
-import { PUBLISH_PLATFORM_LABEL_KEYS } from "../../publishing/publish-labels";
-import { useSpaceBrowser } from "../use-space-browser";
+import { useSpaceBrowser, type SpaceWebsiteEntry } from "../use-space-browser";
 import {
   getBrowserDevicePreset,
   readPreferredDevicePresetId,
@@ -27,7 +25,13 @@ import SpaceBrowserToolbar from "./SpaceBrowserToolbar.vue";
 import { useBrowserDragSnapshot } from "./use-browser-drag-snapshot";
 import { useWebviewBrowserHost } from "./use-webview-browser-host";
 
-const props = defineProps<{ active: boolean }>();
+const props = withDefaults(
+  defineProps<{
+    active: boolean;
+    websites?: readonly SpaceWebsiteEntry[];
+  }>(),
+  { websites: () => [] },
+);
 const emit = defineEmits<{ openChat: [] }>();
 
 const { t } = useI18n();
@@ -131,8 +135,12 @@ async function runBrowserAction(action: () => Promise<void>) {
   }
 }
 
-function handleOpenPlatform(platformId: SocialPlatformId) {
-  browser.openPlatformTab(platformId, t(PUBLISH_PLATFORM_LABEL_KEYS[platformId]));
+function handleNewTabNavigate(rawUrl: string, title?: string) {
+  if (title) {
+    browser.openUrlTab(rawUrl, title);
+    return;
+  }
+  browser.navigateActiveToUrl(rawUrl);
 }
 
 async function handleCopyUrl() {
@@ -264,10 +272,9 @@ watch(
       >
         <SpaceBrowserNewTab
           v-if="!currentTab"
-          :autofocus="stageInteractive"
+          :websites="websites"
           class="h-full overflow-y-auto"
-          @navigate="(raw) => browser.navigateActiveToUrl(raw)"
-          @open-platform="handleOpenPlatform"
+          @navigate="handleNewTabNavigate"
           @open-chat="emit('openChat')"
         />
         <SpaceBrowserLoadingState

@@ -1,253 +1,183 @@
 <script setup lang="ts">
-import { CornerDownLeft, Globe, MessageCircle, Search, X } from "@lucide/vue";
-import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch } from "vue";
+import { ChevronDown, CornerDownLeft, Globe, MessageCircle, X } from "@lucide/vue";
+import { nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
-import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
-import { browserTabLabelFromUrl, looksLikeBrowserUrl } from "../browser-url";
-import { SOCIAL_PLATFORM_CATALOG } from "../../publishing/destinations/catalog";
-import { isSelfNamedPlatformMark, PUBLISH_PLATFORM_LABEL_KEYS } from "../../publishing/publish-labels";
-import SpacePublishPlatformMark from "../../publishing/presentation/SpacePublishPlatformMark.vue";
+import type { SpaceWebsiteEntry } from "../use-space-browser";
 
-const FEATURED_PLATFORM_IDS: readonly SocialPlatformId[] = [
-  "x",
-  "linkedin",
-  "reddit",
-  "youtube",
-  "instagram",
-];
-
-const props = withDefaults(defineProps<{ autofocus?: boolean }>(), { autofocus: true });
+const props = withDefaults(
+  defineProps<{
+    websites?: readonly SpaceWebsiteEntry[];
+  }>(),
+  { websites: () => [] },
+);
 const emit = defineEmits<{
-  navigate: [rawUrl: string];
-  openPlatform: [platformId: SocialPlatformId];
+  navigate: [rawUrl: string, title?: string];
   openChat: [];
 }>();
 
 const { t } = useI18n();
 const inputRef = useTemplateRef<HTMLInputElement>("inputRef");
+const browserInputOpen = shallowRef(false);
 const query = shallowRef("");
-const expanded = shallowRef(false);
-const focused = shallowRef(false);
-const highlightedIndex = shallowRef(0);
+const websitesExpanded = shallowRef(true);
+const brokenFaviconIds = shallowRef<ReadonlySet<string>>(new Set());
 
-type SuggestionItem =
-  | { readonly key: string; readonly kind: "navigate"; readonly value: string; readonly label: string }
-  | { readonly key: string; readonly kind: "search"; readonly value: string; readonly label: string }
-  | {
-      readonly key: string;
-      readonly kind: "platform";
-      readonly platformId: SocialPlatformId;
-      readonly label: string;
-      readonly host: string;
-    };
+watch(
+  () => props.websites,
+  () => {
+    if (brokenFaviconIds.value.size > 0) brokenFaviconIds.value = new Set();
+  },
+);
 
-const visiblePlatforms = computed(() => {
-  if (expanded.value) return SOCIAL_PLATFORM_CATALOG;
-  const byId = new Map(SOCIAL_PLATFORM_CATALOG.map((spec) => [spec.id, spec]));
-  return FEATURED_PLATFORM_IDS.map((id) => byId.get(id)).filter(
-    (spec): spec is (typeof SOCIAL_PLATFORM_CATALOG)[number] => Boolean(spec),
-  );
-});
+function openBrowserInput() {
+  browserInputOpen.value = true;
+  void nextTick(() => inputRef.value?.focus());
+}
 
-const suggestions = computed<SuggestionItem[]>(() => {
-  const trimmed = query.value.trim();
-  if (!trimmed) return [];
-  const lower = trimmed.toLowerCase();
-  const primary: SuggestionItem = looksLikeBrowserUrl(trimmed)
-    ? { key: "go", kind: "navigate", value: trimmed, label: trimmed }
-    : { key: "search", kind: "search", value: trimmed, label: trimmed };
-  const matches: SuggestionItem[] = SOCIAL_PLATFORM_CATALOG.filter((spec) => {
-    const label = t(PUBLISH_PLATFORM_LABEL_KEYS[spec.id]).toLowerCase();
-    const host = browserTabLabelFromUrl(spec.composeUrl).toLowerCase();
-    return label.includes(lower) || host.includes(lower) || spec.id.includes(lower);
-  })
-    .slice(0, 4)
-    .map((spec) => ({
-      key: `plat-${spec.id}`,
-      kind: "platform",
-      platformId: spec.id,
-      label: t(PUBLISH_PLATFORM_LABEL_KEYS[spec.id]),
-      host: browserTabLabelFromUrl(spec.composeUrl),
-    }));
-  return [primary, ...matches];
-});
-
-const showSuggestions = computed(() => focused.value && suggestions.value.length > 0);
-watch(suggestions, () => (highlightedIndex.value = 0));
-
-function activateSuggestion(item: SuggestionItem) {
-  if (item.kind === "platform") {
-    emit("openPlatform", item.platformId);
-  } else {
-    emit("navigate", item.value);
-  }
+function closeBrowserInput() {
   query.value = "";
-  focused.value = false;
+  browserInputOpen.value = false;
 }
 
 function submitQuery() {
-  const active = suggestions.value[highlightedIndex.value];
-  if (active) {
-    activateSuggestion(active);
-    return;
-  }
   const raw = query.value.trim();
   if (!raw) return;
   emit("navigate", raw);
-  query.value = "";
+  closeBrowserInput();
+}
+
+function handleBlur() {
+  if (!query.value.trim()) browserInputOpen.value = false;
 }
 
 function handleKeyDown(event: KeyboardEvent) {
   if (event.isComposing) return;
   if (event.key === "Escape") {
     event.preventDefault();
-    query.value = "";
-    inputRef.value?.blur();
+    closeBrowserInput();
     return;
   }
   if (event.key === "Enter") {
     event.preventDefault();
     submitQuery();
-    return;
-  }
-  if (!suggestions.value.length) return;
-  if (event.key === "ArrowDown") {
-    event.preventDefault();
-    highlightedIndex.value = (highlightedIndex.value + 1) % suggestions.value.length;
-  } else if (event.key === "ArrowUp") {
-    event.preventDefault();
-    highlightedIndex.value =
-      (highlightedIndex.value - 1 + suggestions.value.length) % suggestions.value.length;
   }
 }
 
-onMounted(() => {
-  if (props.autofocus) void nextTick(() => inputRef.value?.focus());
-});
-
-watch(
-  () => props.autofocus,
-  (shouldFocus) => {
-    if (shouldFocus) void nextTick(() => inputRef.value?.focus());
-  },
-);
+function markFaviconBroken(id: string) {
+  if (brokenFaviconIds.value.has(id)) return;
+  const next = new Set(brokenFaviconIds.value);
+  next.add(id);
+  brokenFaviconIds.value = next;
+}
 </script>
 
 <template>
-  <div class="@container flex min-h-full w-full flex-col justify-center bg-surface-canvas select-none">
-    <div class="mx-auto w-full max-w-128 px-5 py-10">
-      <div class="relative">
-        <div
-          role="search"
-          class="flex h-9 items-center gap-2 rounded-lg border border-stroke-default bg-surface-raised pr-1.5 pl-3 transition-colors duration-100 ease-standard hover:border-stroke-strong focus-within:border-stroke-focus"
-        >
-          <Search class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
-          <input
-            ref="inputRef"
-            v-model="query"
-            type="text"
-            enterkeyhint="go"
-            autocomplete="off"
-            spellcheck="false"
-            :placeholder="t('spaces.browser.urlPlaceholder')"
-            class="min-w-0 flex-1 bg-transparent text-label text-fg-primary outline-none placeholder:text-fg-tertiary"
-            @focus="focused = true"
-            @blur="focused = false"
-            @keydown="handleKeyDown"
-          />
-          <button
-            v-if="query.trim()"
-            type="button"
-            class="grid size-6 shrink-0 place-items-center rounded-sm text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
-            :aria-label="t('common.clearSearch')"
-            @mousedown.prevent
-            @click="query = ''"
+  <div class="flex min-h-full w-full flex-col justify-center bg-surface-canvas select-none">
+    <div class="mx-auto w-full max-w-88 px-6 py-10">
+      <div class="divide-y divide-stroke-divider">
+        <div class="py-0.5">
+          <div
+            v-if="browserInputOpen"
+            role="search"
+            class="flex h-10 items-center gap-2.5 rounded-md bg-surface-raised px-2 ring-1 ring-stroke-focus"
           >
-            <X class="size-3.5" :stroke-width="1.75" />
+            <Globe class="size-4 shrink-0 text-fg-secondary" :stroke-width="1.6" />
+            <input
+              ref="inputRef"
+              v-model="query"
+              type="text"
+              enterkeyhint="go"
+              autocomplete="off"
+              spellcheck="false"
+              :placeholder="t('spaces.browser.urlPlaceholder')"
+              class="min-w-0 flex-1 bg-transparent text-label text-fg-primary outline-none placeholder:text-fg-tertiary"
+              @blur="handleBlur"
+              @keydown="handleKeyDown"
+            />
+            <button
+              v-if="query.trim()"
+              type="button"
+              class="grid size-6 shrink-0 place-items-center rounded-sm text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
+              :aria-label="t('common.confirm')"
+              @mousedown.prevent
+              @click="submitQuery"
+            >
+              <CornerDownLeft class="size-3.5" :stroke-width="1.7" />
+            </button>
+            <button
+              type="button"
+              class="grid size-6 shrink-0 place-items-center rounded-sm text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
+              :aria-label="t('common.close')"
+              @mousedown.prevent
+              @click="closeBrowserInput"
+            >
+              <X class="size-3.5" :stroke-width="1.7" />
+            </button>
+          </div>
+
+          <button
+            v-else
+            type="button"
+            class="flex h-10 w-full items-center gap-2.5 rounded-md px-2 text-left text-label font-medium text-fg-primary transition-colors duration-100 hover:bg-surface-control-hover active:bg-surface-control-pressed focus-visible:outline-1 focus-visible:outline-stroke-focus"
+            @click="openBrowserInput"
+          >
+            <Globe class="size-4 shrink-0 text-fg-secondary" :stroke-width="1.6" />
+            <span class="truncate">{{ t("spaces.browser.openBrowser") }}</span>
           </button>
         </div>
 
-        <div
-          v-if="showSuggestions"
-          role="listbox"
-          class="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden p-1"
-          :class="POPOVER_SURFACE_CLASSES"
-        >
+        <div class="py-0.5">
           <button
-            v-for="(item, index) in suggestions"
-            :key="item.key"
             type="button"
-            role="option"
-            :aria-selected="index === highlightedIndex"
-            class="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-caption transition-colors duration-100"
-            :class="
-              index === highlightedIndex
-                ? 'bg-surface-control-hover text-fg-primary'
-                : 'text-fg-secondary hover:bg-surface-control-hover hover:text-fg-primary'
-            "
-            @mousedown.prevent="activateSuggestion(item)"
-            @pointerenter="highlightedIndex = index"
+            class="flex h-10 w-full items-center gap-2.5 rounded-md px-2 text-left text-label font-medium text-fg-primary transition-colors duration-100 hover:bg-surface-control-hover active:bg-surface-control-pressed focus-visible:outline-1 focus-visible:outline-stroke-focus"
+            @click="emit('openChat')"
           >
-            <SpacePublishPlatformMark v-if="item.kind === 'platform'" :platform-id="item.platformId" class="size-4 shrink-0" />
-            <Globe v-else-if="item.kind === 'navigate'" class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
-            <Search v-else class="size-3.5 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
-            <span
-              class="min-w-0 flex-1 truncate font-medium"
-              :class="item.kind === 'platform' && isSelfNamedPlatformMark(item.platformId) && 'sr-only'"
-            >
-              {{ item.label }}
-            </span>
-            <span v-if="item.kind === 'platform'" class="shrink-0 text-caption-sm text-fg-tertiary">
-              {{ item.host }}
-            </span>
-            <CornerDownLeft v-else-if="index === highlightedIndex" class="size-3 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+            <MessageCircle class="size-4 shrink-0 text-fg-secondary" :stroke-width="1.6" />
+            <span class="truncate">{{ t("spaces.conversation.conversations.create") }}</span>
           </button>
         </div>
       </div>
 
-      <section class="mt-7">
-        <div class="flex items-center justify-between gap-2 px-1">
-          <h2 class="text-caption-sm font-medium text-fg-tertiary">
-            {{ t("spaces.browser.quickOpen") }}
-          </h2>
-          <button
-            type="button"
-            class="rounded-md px-1.5 py-0.5 text-caption-sm text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
-            :aria-expanded="expanded"
-            @click="expanded = !expanded"
-          >
-            {{ expanded ? t("common.collapse") : t("spaces.browser.allPlatforms") }}
-          </button>
-        </div>
+      <section v-if="websites.length > 0" class="mt-6">
+        <button
+          type="button"
+          class="flex items-center gap-1 rounded-sm px-2 py-1 text-caption-sm font-medium text-fg-tertiary transition-colors duration-100 hover:text-fg-secondary"
+          :aria-expanded="websitesExpanded"
+          @click="websitesExpanded = !websitesExpanded"
+        >
+          <span>{{ t("spaces.browser.spaceWebsites") }} ({{ websites.length }})</span>
+          <ChevronDown
+            class="size-3.5 transition-transform duration-150 ease-standard"
+            :class="!websitesExpanded && '-rotate-90'"
+            :stroke-width="1.75"
+          />
+        </button>
 
-        <div class="mt-2 grid grid-cols-2 gap-2 @min-[440px]:grid-cols-3">
+        <div v-if="websitesExpanded" class="mt-1 flex flex-col gap-0.5">
           <button
+            v-for="site in websites"
+            :key="site.id"
             type="button"
-            class="flex flex-col items-start gap-2 rounded-lg bg-surface-control/60 px-3 py-2.5 text-left transition-colors duration-100 hover:bg-surface-control-hover active:bg-surface-control-pressed focus-visible:outline-1 focus-visible:outline-stroke-focus"
-            @click="emit('openChat')"
+            class="flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-left transition-colors duration-100 hover:bg-surface-control-hover active:bg-surface-control-pressed focus-visible:outline-1 focus-visible:outline-stroke-focus"
+            @click="emit('navigate', site.url, site.title)"
           >
-            <span class="grid size-7 place-items-center rounded-md bg-surface-raised ring-1 ring-stroke-default ring-inset">
-              <MessageCircle class="size-3.5 text-fg-secondary" :stroke-width="1.6" />
+            <img
+              v-if="site.faviconUrl && !brokenFaviconIds.has(site.id)"
+              :src="site.faviconUrl"
+              alt=""
+              class="size-4 shrink-0 rounded-xs object-contain"
+              @error="markFaviconBroken(site.id)"
+            />
+            <Globe v-else class="size-4 shrink-0 text-fg-tertiary" :stroke-width="1.6" />
+            <span class="min-w-0 flex-1 truncate text-caption font-medium text-fg-primary">
+              {{ site.title }}
             </span>
-            <span class="w-full truncate text-caption font-medium text-fg-primary">
-              {{ t("spaces.conversation.conversations.create") }}
-            </span>
-          </button>
-
-          <button
-            v-for="spec in visiblePlatforms"
-            :key="spec.id"
-            type="button"
-            class="flex flex-col items-start gap-2 rounded-lg bg-surface-control/60 px-3 py-2.5 text-left transition-colors duration-100 hover:bg-surface-control-hover active:bg-surface-control-pressed focus-visible:outline-1 focus-visible:outline-stroke-focus"
-            @click="emit('openPlatform', spec.id)"
-          >
-            <span class="grid size-7 place-items-center rounded-md bg-surface-raised ring-1 ring-stroke-default ring-inset">
-              <SpacePublishPlatformMark :platform-id="spec.id" class="size-3.5" />
-            </span>
-            <span class="w-full truncate text-caption font-medium text-fg-primary">
-              {{ t(PUBLISH_PLATFORM_LABEL_KEYS[spec.id]) }}
+            <span
+              v-if="site.host && site.host !== site.title"
+              class="max-w-28 shrink-0 truncate text-caption-sm text-fg-tertiary"
+            >
+              {{ site.host }}
             </span>
           </button>
         </div>

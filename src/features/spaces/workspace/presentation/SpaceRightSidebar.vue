@@ -3,10 +3,16 @@ import { computed, defineAsyncComponent, inject, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+import { toDesktopAssetUrl } from "../../../../foundation/desktop/asset-url";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
+import { browserTabLabelFromUrl, faviconUrlFromUrl } from "../../browser/browser-url";
+import {
+  mountBrowserRuntimeListeners,
+  useSpaceBrowser,
+  type SpaceWebsiteEntry,
+} from "../../browser/use-space-browser";
 import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import SpaceConversation from "../../conversations/presentation/SpaceConversation.vue";
-import { mountBrowserRuntimeListeners, useSpaceBrowser } from "../../browser/use-space-browser";
 import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceRightSidebarHeader from "./SpaceRightSidebarHeader.vue";
@@ -36,6 +42,22 @@ mountBrowserRuntimeListeners((download) => {
 const activeKind = computed(() => tabStore.activeTab?.kind);
 const isChatVisible = computed(() => activeKind.value === "chat");
 const isBrowserVisible = computed(() => activeKind.value === "browser" || activeKind.value === "new-tab");
+
+const spaceWebsites = computed<SpaceWebsiteEntry[]>(() => {
+  const seenUrls = new Set<string>();
+  const entries: SpaceWebsiteEntry[] = [];
+  for (const node of store.nodes) {
+    if (node.hidden || node.data.kind !== "website") continue;
+    const url = node.data.url.trim();
+    if (!url || seenUrls.has(url)) continue;
+    seenUrls.add(url);
+    const host = browserTabLabelFromUrl(url);
+    const title = node.data.pageTitle?.trim() || node.data.title?.trim() || node.data.siteName?.trim() || host;
+    const faviconUrl = node.data.faviconPath ? toDesktopAssetUrl(node.data.faviconPath) : faviconUrlFromUrl(url);
+    entries.push({ id: node.id, url, title, host, faviconUrl });
+  }
+  return entries;
+});
 
 function handleOpenNewChat() {
   tabStore.openChatTab("");
@@ -122,6 +144,7 @@ watch(
     <div v-if="browserMounted" v-show="isBrowserVisible" class="min-h-0 flex-1 overflow-hidden select-text">
       <SpaceBrowserStage
         :active="isBrowserVisible"
+        :websites="spaceWebsites"
         class="h-full"
         @open-chat="handleOpenNewChat"
       />
