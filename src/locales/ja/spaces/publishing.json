@@ -253,7 +253,9 @@
     "urlCopied": "URL をコピーしました",
     "rotate": "画面を回転",
     "connecting": "接続中…",
-    "slowLoadHint": "読み込みに時間がかかっています。再読み込みか外部ブラウザをお試しください"
+    "slowLoadHint": "読み込みに時間がかかっています。再読み込みか外部ブラウザをお試しください",
+    "stopLoading": "読み込みを中止",
+    "mobileSite": "モバイルサイト"
   },
   "validation": {
     "title": "プラットフォームチェック",

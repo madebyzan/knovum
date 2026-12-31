@@ -253,7 +253,9 @@
     "urlCopied": "URL이 복사되었습니다",
     "rotate": "방향 회전",
     "connecting": "연결 중…",
-    "slowLoadHint": "로딩이 지연되고 있습니다. 새로고침하거나 외부 브라우저로 열어보세요"
+    "slowLoadHint": "로딩이 지연되고 있습니다. 새로고침하거나 외부 브라우저로 열어보세요",
+    "stopLoading": "로딩 중지",
+    "mobileSite": "모바일 사이트"
   },
   "validation": {
     "title": "플랫폼 검사",
