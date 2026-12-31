@@ -11,8 +11,8 @@ use std::sync::{Mutex, OnceLock};
 use tauri::{AppHandle, Manager};
 
 use self::contracts::{
-    SpaceBrowserBounds, SpaceBrowserAction, SpaceBrowserUpdate,
-    SpaceBrowserUserAgent, OpenSpaceBrowserRequest,
+    OpenSpaceBrowserRequest, SpaceBrowserAction, SpaceBrowserBounds, SpaceBrowserUpdate,
+    SpaceBrowserUserAgent,
 };
 use crate::foundation::{
     app_error::{AppError, AppErrorCode},
@@ -232,7 +232,10 @@ pub(crate) fn run_browser_action(
             SpaceBrowserAction::Back | SpaceBrowserAction::Forward
         )
     {
-        let url = webview.url().ok().and_then(|u| builder::http_url_string(&u));
+        let url = webview
+            .url()
+            .ok()
+            .and_then(|u| builder::http_url_string(&u));
         platform::emit_update_with_nav_state(
             &webview,
             SpaceBrowserUpdate {

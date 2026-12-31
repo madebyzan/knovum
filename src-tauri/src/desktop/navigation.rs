@@ -9,7 +9,7 @@ use crate::foundation::child_webview::{
     is_allowed_space_browser_url, is_app_internal_localhost_host,
 };
 use crate::foundation::reader_webview::{
-    SPACE_BROWSER_WEBVIEW_PREFIX, READER_PREVIEW_SCHEME, SOURCE_READER_WEBVIEW_LABEL,
+    READER_PREVIEW_SCHEME, SOURCE_READER_WEBVIEW_LABEL, SPACE_BROWSER_WEBVIEW_PREFIX,
 };
 
 pub(super) fn allows<R: Runtime>(webview: &Webview<R>, url: &Url) -> bool {

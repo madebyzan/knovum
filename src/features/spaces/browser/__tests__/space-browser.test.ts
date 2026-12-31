@@ -2,6 +2,7 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createI18n } from "vue-i18n";
 
+import { resolvePlatformIdFromUrl } from "../../publishing/destinations/catalog";
 import {
   normalizeBrowserZoom,
   readOriginZoom,
@@ -15,7 +16,6 @@ import {
   looksLikeBrowserUrl,
   normalizeBrowserInput,
 } from "../browser-url";
-import { resolvePlatformIdFromUrl } from "../../publishing/destinations/catalog";
 import SpaceBrowserToolbar from "../presentation/SpaceBrowserToolbar.vue";
 
 const i18n = createI18n({

@@ -10,8 +10,8 @@ import type { SocialPlatformId } from "../../../../shared/contracts/generated/sp
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import { hasOpenModalDialog } from "../../../../shared/ui/dialog-overlay-state";
-import { MIN_BROWSER_ZOOM } from "../browser-preferences";
 import { PUBLISH_PLATFORM_LABEL_KEYS } from "../../publishing/publish-labels";
+import { MIN_BROWSER_ZOOM } from "../browser-preferences";
 import { useSpaceBrowser } from "../use-space-browser";
 import {
   getBrowserDevicePreset,

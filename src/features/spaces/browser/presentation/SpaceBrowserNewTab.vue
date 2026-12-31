@@ -4,10 +4,10 @@ import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch } from
 import { useI18n } from "vue-i18n";
 
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
-import { browserTabLabelFromUrl, looksLikeBrowserUrl } from "../browser-url";
 import { SOCIAL_PLATFORM_CATALOG } from "../../publishing/destinations/catalog";
-import { isSelfNamedPlatformMark, PUBLISH_PLATFORM_LABEL_KEYS } from "../../publishing/publish-labels";
 import SpacePublishPlatformMark from "../../publishing/presentation/SpacePublishPlatformMark.vue";
+import { isSelfNamedPlatformMark, PUBLISH_PLATFORM_LABEL_KEYS } from "../../publishing/publish-labels";
+import { browserTabLabelFromUrl, looksLikeBrowserUrl } from "../browser-url";
 
 const FEATURED_PLATFORM_IDS: readonly SocialPlatformId[] = [
   "x",

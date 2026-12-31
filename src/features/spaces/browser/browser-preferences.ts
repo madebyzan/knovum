@@ -1,8 +1,8 @@
 import { clamp } from "es-toolkit";
 
 import { readStorageItem, writeStorageItem } from "../../../foundation/storage/local-storage";
-import type { SpaceBrowserUserAgent } from "../../../shared/contracts/generated/spaces/SpaceBrowserUserAgent";
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
+import type { SpaceBrowserUserAgent } from "../../../shared/contracts/generated/spaces/SpaceBrowserUserAgent";
 
 export const MIN_BROWSER_ZOOM = 0.25;
 export const MAX_BROWSER_ZOOM = 2;

@@ -1,8 +1,8 @@
 import { inject } from "vue";
 
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
-import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import { useSpaceBrowser } from "../../browser/use-space-browser";
+import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import {
   useRightSidebarTabStore,
   type CloseRightSidebarTabsResult,

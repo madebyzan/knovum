@@ -10,9 +10,9 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
+import { useSpaceBrowser } from "../../browser/use-space-browser";
 import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import SpaceConversationHistory from "../../conversations/presentation/SpaceConversationHistory.vue";
-import { useSpaceBrowser } from "../../browser/use-space-browser";
 import SpaceContextHeader from "../../session/presentation/SpaceContextHeader.vue";
 import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 import SpaceRightSidebarTabStrip from "./SpaceRightSidebarTabStrip.vue";
@@ -86,9 +86,7 @@ const chatActions = computed(() => [
   {
     label: t(showingArchived.value ? "common.restore" : "common.archive"),
     onSelect: () =>
-      void runAction(() =>
-        showingArchived.value ? session.unarchiveSelected() : session.archiveSelected(),
-      ),
+      void runAction(() => (showingArchived.value ? session.unarchiveSelected() : session.archiveSelected())),
   },
   {
     label: t("common.delete"),

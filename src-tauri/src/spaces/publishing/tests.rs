@@ -11,10 +11,7 @@ use super::media::prep::check_mp4_faststart;
 use super::platform::SocialPlatformId;
 use super::queue::hub::PublishDispatchHub;
 use super::records::repository::{self, PublishReportUpdate};
-use super::requests::{
-    ListPublishRecordsRequest,
-    PublishCoverAspect,
-};
+use super::requests::{ListPublishRecordsRequest, PublishCoverAspect};
 use super::sources::bundle;
 use super::sources::markdown_assets::decode_local_asset_url;
 

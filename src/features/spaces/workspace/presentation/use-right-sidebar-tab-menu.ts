@@ -27,9 +27,7 @@ export function useRightSidebarTabMenu(actions: RightSidebarTabMenuActions) {
       groups.push([
         spaceMenuItem(t("spaces.browser.reload"), () => actions.reloadBrowserTab(browserTabId)),
         spaceMenuItem(t("spaces.browser.copyUrl"), () => actions.copyBrowserTabUrl(browserTabId)),
-        spaceMenuItem(t("spaces.browser.openExternal"), () =>
-          actions.openBrowserTabExternal(browserTabId),
-        ),
+        spaceMenuItem(t("spaces.browser.openExternal"), () => actions.openBrowserTabExternal(browserTabId)),
       ]);
     }
     groups.push([

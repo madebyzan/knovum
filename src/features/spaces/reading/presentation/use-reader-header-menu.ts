@@ -79,9 +79,7 @@ export function useReaderHeaderMenu(options: ReaderHeaderMenuOptions) {
             {
               id: "open-external",
               label: t(
-                isWebsiteWithUrl
-                  ? "spaces.browser.openExternal"
-                  : "spaces.importExport.openExternally",
+                isWebsiteWithUrl ? "spaces.browser.openExternal" : "spaces.importExport.openExternally",
               ),
               icon: ArrowUpRight,
               onSelect: () => void openExternally(),

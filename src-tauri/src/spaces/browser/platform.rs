@@ -26,10 +26,7 @@ pub(super) fn configure_platform_webview(webview: &Webview) {
 #[cfg(not(target_os = "macos"))]
 pub(super) fn configure_platform_webview(_webview: &Webview) {}
 
-pub(super) fn emit_update_with_nav_state(
-    webview: &Webview,
-    mut update: SpaceBrowserUpdate,
-) {
+pub(super) fn emit_update_with_nav_state(webview: &Webview, mut update: SpaceBrowserUpdate) {
     let app = webview.app_handle().clone();
     #[cfg(target_os = "macos")]
     {

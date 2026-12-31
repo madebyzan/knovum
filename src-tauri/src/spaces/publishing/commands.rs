@@ -12,11 +12,9 @@ use super::{
     queue::hub,
     records::repository,
     requests::{
-        CreatePublishDispatchRequest, ExportPublishBundleRequest,
-        HostPublishClipboardRequest,
-        HostedPublishClipboardResult, OpenManagedChromeLoginRequest,
-        PreparePublishCoverRequest, StagePublishAssetRequest,
-        StagePublishMediaFileRequest, StartPublishMetricsSyncRequest,
+        CreatePublishDispatchRequest, ExportPublishBundleRequest, HostPublishClipboardRequest,
+        HostedPublishClipboardResult, OpenManagedChromeLoginRequest, PreparePublishCoverRequest,
+        StagePublishAssetRequest, StagePublishMediaFileRequest, StartPublishMetricsSyncRequest,
         UpdatePublishRecordStatusRequest,
     },
 };

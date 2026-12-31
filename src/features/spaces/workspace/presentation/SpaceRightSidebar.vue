@@ -4,9 +4,9 @@ import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
+import { mountBrowserRuntimeListeners, useSpaceBrowser } from "../../browser/use-space-browser";
 import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import SpaceConversation from "../../conversations/presentation/SpaceConversation.vue";
-import { mountBrowserRuntimeListeners, useSpaceBrowser } from "../../browser/use-space-browser";
 import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceRightSidebarHeader from "./SpaceRightSidebarHeader.vue";
