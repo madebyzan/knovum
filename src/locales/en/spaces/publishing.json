@@ -253,7 +253,9 @@
     "urlCopied": "URL copied",
     "rotate": "Rotate orientation",
     "connecting": "Connecting…",
-    "slowLoadHint": "Taking longer than usual — reload or open in external browser"
+    "slowLoadHint": "Taking longer than usual — reload or open in external browser",
+    "stopLoading": "Stop loading",
+    "mobileSite": "Mobile site"
   },
   "validation": {
     "title": "Platform checks",

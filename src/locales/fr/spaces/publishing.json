@@ -253,7 +253,9 @@
     "urlCopied": "URL copiée",
     "rotate": "Pivoter l’orientation",
     "connecting": "Connexion…",
-    "slowLoadHint": "Chargement plus long que prévu — actualisez ou ouvrez dans le navigateur"
+    "slowLoadHint": "Chargement plus long que prévu — actualisez ou ouvrez dans le navigateur",
+    "stopLoading": "Arrêter le chargement",
+    "mobileSite": "Site mobile"
   },
   "validation": {
     "title": "Vérifications de la plateforme",

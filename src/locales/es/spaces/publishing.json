@@ -253,7 +253,9 @@
     "urlCopied": "URL copiada",
     "rotate": "Rotar orientación",
     "connecting": "Conectando…",
-    "slowLoadHint": "Tarda más de lo habitual — recarga o abre en el navegador externo"
+    "slowLoadHint": "Tarda más de lo habitual — recarga o abre en el navegador externo",
+    "stopLoading": "Detener carga",
+    "mobileSite": "Sitio móvil"
   },
   "validation": {
     "title": "Comprobaciones de plataforma",
