@@ -43,11 +43,13 @@ export function useWebviewHost(options: WebviewHostOptions) {
   function readViewportBounds(): WebviewSlotBounds | undefined {
     const rect = viewportRef.value?.getBoundingClientRect();
     if (!rect || rect.width < MIN_SLOT_DIMENSION_PX || rect.height < MIN_SLOT_DIMENSION_PX) return undefined;
+    const x = Math.floor(rect.left);
+    const y = Math.floor(rect.top);
     const bounds: WebviewSlotBounds = {
-      x: Math.round(rect.left),
-      y: Math.round(rect.top),
-      width: Math.round(rect.width),
-      height: Math.round(rect.height),
+      x,
+      y,
+      width: Math.max(1, Math.ceil(rect.right) - x),
+      height: Math.max(1, Math.ceil(rect.bottom) - y),
     };
     measuredViewport.width = bounds.width;
     measuredViewport.height = bounds.height;

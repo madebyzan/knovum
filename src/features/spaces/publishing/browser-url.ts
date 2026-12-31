@@ -1,5 +1,6 @@
 const EXPLICIT_HTTP_RE = /^https?:\/\//iu;
 const LOCAL_HOST_RE = /^(?:localhost|\[::1\])(?::(\d{1,5}))?(?:[/?#].*)?$/iu;
+const SINGLE_LABEL_HOST_PORT_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?:(\d{1,5})(?:[/?#].*)?$/iu;
 const IPV4_INPUT_RE = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?::(\d{1,5}))?(?:[/?#].*)?$/u;
 const DOMAIN_HOST_RE =
   /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}(?::(\d{1,5}))?(?:[/?#].*)?$/iu;
@@ -44,6 +45,7 @@ export function looksLikeBrowserUrl(raw: string): boolean {
   return (
     isValidExplicitHttpUrl(trimmed) ||
     matchesWithValidPort(LOCAL_HOST_RE, trimmed) ||
+    matchesWithValidPort(SINGLE_LABEL_HOST_PORT_RE, trimmed) ||
     parseValidIpv4Octets(trimmed) !== null ||
     matchesWithValidPort(DOMAIN_HOST_RE, trimmed)
   );
@@ -54,7 +56,12 @@ export function normalizeBrowserInput(raw: string): string {
   if (!trimmed) return "";
   if (isValidExplicitHttpUrl(trimmed)) return trimmed;
   if (!/\s/u.test(trimmed)) {
-    if (matchesWithValidPort(LOCAL_HOST_RE, trimmed)) return `http://${trimmed}`;
+    if (
+      matchesWithValidPort(LOCAL_HOST_RE, trimmed) ||
+      matchesWithValidPort(SINGLE_LABEL_HOST_PORT_RE, trimmed)
+    ) {
+      return `http://${trimmed}`;
+    }
     const octets = parseValidIpv4Octets(trimmed);
     if (octets) return `${isLocalOrPrivateIpv4(octets) ? "http" : "https"}://${trimmed}`;
     if (matchesWithValidPort(DOMAIN_HOST_RE, trimmed)) return `https://${trimmed}`;

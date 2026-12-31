@@ -17,6 +17,9 @@ interface WebviewBrowserHostOptions {
   readonly layoutTriggers: readonly WatchSource<unknown>[];
 }
 
+const MIN_EFFECTIVE_ZOOM = 0.25;
+const MAX_EFFECTIVE_ZOOM = 2;
+
 /**
  * Synchronizes a DOM viewport placeholder with its child desktop WKWebView/WebView2.
  * Keeps newly navigating tabs hidden behind the HTML loading stage until WebKit commits,
@@ -47,6 +50,7 @@ export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
     await browser.mountOrNavigateWebviewTab(tab.id, tab.url, bounds);
     browser.setSyncedNavSeq(tab.id, tab.navSeq);
     lastTabId = tab.id;
+    lastAppliedZoomKey = "";
     if (!tab.committed) {
       webviewVisible = false;
       lastLayoutSignature = "";
@@ -56,8 +60,9 @@ export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
 
   async function syncEffectiveZoom(tab: EmbeddedBrowserTab): Promise<void> {
     const scale = deviceScaleRatio.value ?? 1;
-    const effective = Math.round(clamp((tab.zoom ?? 1) * scale, 0.5, 2) * 100) / 100;
-    const zoomKey = `${tab.id}:${effective}`;
+    const effective =
+      Math.round(clamp((tab.zoom ?? 1) * scale, MIN_EFFECTIVE_ZOOM, MAX_EFFECTIVE_ZOOM) * 100) / 100;
+    const zoomKey = `${tab.id}:${tab.navSeq}:${effective}`;
     if (zoomKey === lastAppliedZoomKey) return;
     await browser.applyWebviewZoom(tab.id, effective).catch(() => undefined);
     lastAppliedZoomKey = zoomKey;
@@ -71,7 +76,7 @@ export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
     stateTriggers: [
       () =>
         currentTab.value
-          ? `${currentTab.value.id}:${currentTab.value.navSeq}:${currentTab.value.committed}:${currentTab.value.zoom ?? 1}`
+          ? `${currentTab.value.id}:${currentTab.value.navSeq}:${currentTab.value.committed}:${currentTab.value.loading ?? false}:${currentTab.value.zoom ?? 1}`
           : "",
       deviceScaleRatio,
     ],

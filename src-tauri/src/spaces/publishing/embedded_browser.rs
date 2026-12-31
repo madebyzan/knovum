@@ -19,8 +19,10 @@ use crate::foundation::{
     tauri_events::EMBEDDED_PUBLISH_BROWSER_UPDATED,
 };
 
-const MIN_BROWSER_ZOOM: f64 = 0.5;
+const MIN_BROWSER_ZOOM: f64 = 0.25;
 const MAX_BROWSER_ZOOM: f64 = 2.0;
+const PAUSE_MEDIA_SCRIPT: &str =
+    "document.querySelectorAll('video,audio').forEach((m)=>{try{m.pause()}catch{}})";
 
 // WKWebView omits `Version/.. Safari/..` from its default UA, which causes sites like Baidu to
 // treat it as a bot and redirect to blank CAPTCHA stubs. Match the real macOS Safari token.
@@ -66,6 +68,7 @@ fn hide_sibling_webviews(app: &AppHandle, keep_label: Option<&str>) {
     }
     for (label, webview) in app.webviews() {
         if label.starts_with(PUBLISH_DOCK_WEBVIEW_PREFIX) && keep_label != Some(label.as_str()) {
+            let _ = webview.eval(PAUSE_MEDIA_SCRIPT);
             let _ = webview.hide();
         }
     }
