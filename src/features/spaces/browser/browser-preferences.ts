@@ -1,7 +1,6 @@
 import { clamp } from "es-toolkit";
 
 import { readStorageItem, writeStorageItem } from "../../../foundation/storage/local-storage";
-import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { SpaceBrowserUserAgent } from "../../../shared/contracts/generated/spaces/SpaceBrowserUserAgent";
 
 export const MIN_BROWSER_ZOOM = 0.25;
@@ -18,7 +17,6 @@ export interface PersistedBrowserTab {
   readonly id: string;
   readonly url: string;
   readonly title: string;
-  readonly platformId?: SocialPlatformId | undefined;
   readonly userAgent: SpaceBrowserUserAgent;
 }
 
@@ -87,7 +85,6 @@ function parsePersistedTab(raw: unknown): PersistedBrowserTab | null {
     id: item.id,
     url: item.url,
     title: item.title,
-    platformId: typeof item.platformId === "string" ? (item.platformId as SocialPlatformId) : undefined,
     userAgent: item.userAgent === "mobile" ? "mobile" : "desktop",
   };
 }

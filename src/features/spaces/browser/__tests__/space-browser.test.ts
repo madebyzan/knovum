@@ -2,7 +2,6 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createI18n } from "vue-i18n";
 
-import { resolvePlatformIdFromUrl } from "../../publishing/destinations/catalog";
 import {
   normalizeBrowserZoom,
   readOriginZoom,
@@ -76,15 +75,6 @@ describe("browser-url", () => {
     expect(formatCompactBrowserUrl("http://localhost:3000/docs?a=1#top")).toBe("localhost:3000/docs?a=1#top");
     expect(browserTabLabelFromUrl("https://www.github.com/org")).toBe("github.com");
   });
-
-  it("derives known platform marks strictly from the current URL host", () => {
-    expect(resolvePlatformIdFromUrl("https://member.bilibili.com/platform/home")).toBe("bilibili");
-    expect(resolvePlatformIdFromUrl("https://www.bilibili.com/video/BV1xx")).toBe("bilibili");
-    expect(resolvePlatformIdFromUrl("https://mp.weixin.qq.com/")).toBe("wechat_official");
-    expect(resolvePlatformIdFromUrl("https://channels.weixin.qq.com/platform")).toBe("wechat_channels");
-    expect(resolvePlatformIdFromUrl("https://www.qq.com/")).toBeUndefined();
-    expect(resolvePlatformIdFromUrl("https://www.baidu.com/")).toBeUndefined();
-  });
 });
 
 describe("browser-preferences", () => {
@@ -107,19 +97,18 @@ describe("browser-preferences", () => {
       { id: "web-1", url: "https://github.com/madebyzan/knovum", title: "Knovum", userAgent: "desktop" },
     ]);
     writePersistedSpaceBrowserTabs("space-b", [
-      { id: "web-2", url: "https://x.com/home", title: "X", platformId: "x", userAgent: "mobile" },
+      { id: "web-2", url: "https://x.com/home", title: "X", userAgent: "mobile" },
     ]);
     expect(readPersistedSpaceBrowserTabs("space-a")).toEqual([
       {
         id: "web-1",
         url: "https://github.com/madebyzan/knovum",
         title: "Knovum",
-        platformId: undefined,
         userAgent: "desktop",
       },
     ]);
     expect(readPersistedSpaceBrowserTabs("space-b")).toEqual([
-      { id: "web-2", url: "https://x.com/home", title: "X", platformId: "x", userAgent: "mobile" },
+      { id: "web-2", url: "https://x.com/home", title: "X", userAgent: "mobile" },
     ]);
     writePersistedSpaceBrowserTabs("space-a", []);
     expect(readPersistedSpaceBrowserTabs("space-a")).toEqual([]);

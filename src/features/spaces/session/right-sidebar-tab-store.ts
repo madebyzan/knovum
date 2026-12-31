@@ -36,22 +36,27 @@ function isValidTab(raw: unknown): raw is RightSidebarTab {
   return item.kind === "new-tab";
 }
 
+function parseSpaceSnapshot(value: unknown): SpaceRightSidebarSnapshot | null {
+  if (!value || typeof value !== "object") return null;
+  const snap = value as Record<string, unknown>;
+  const validTabs = Array.isArray(snap.tabs) ? snap.tabs.filter(isValidTab) : [];
+  const activeId = typeof snap.activeTabId === "string" ? snap.activeTabId : undefined;
+  return {
+    tabs: validTabs,
+    activeTabId: validTabs.some((t) => t.id === activeId) ? activeId : validTabs[0]?.id,
+  };
+}
+
 function readPersistedSnapshots(): Map<string, SpaceRightSidebarSnapshot> {
-  const raw = readStorageItem(STORAGE_KEY);
   const map = new Map<string, SpaceRightSidebarSnapshot>();
+  const raw = readStorageItem(STORAGE_KEY);
   if (!raw) return map;
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return map;
     for (const [spaceId, value] of Object.entries(parsed)) {
-      if (!value || typeof value !== "object") continue;
-      const snap = value as Record<string, unknown>;
-      const validTabs = Array.isArray(snap.tabs) ? snap.tabs.filter(isValidTab) : [];
-      const activeId = typeof snap.activeTabId === "string" ? snap.activeTabId : undefined;
-      map.set(spaceId, {
-        tabs: validTabs,
-        activeTabId: validTabs.some((t) => t.id === activeId) ? activeId : validTabs[0]?.id,
-      });
+      const snapshot = parseSpaceSnapshot(value);
+      if (snapshot) map.set(spaceId, snapshot);
     }
   } catch {
     return map;
@@ -207,8 +212,7 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     openNewTab,
     closeTabs,
     closeTab: (tabId: string) => closeTabs([tabId]),
-    closeOtherTabs: (tabId: string) =>
-      closeTabs(tabs.value.filter(({ id }) => id !== tabId).map(({ id }) => id)),
+    closeOtherTabs: (tabId: string) => closeTabs(tabs.value.filter(({ id }) => id !== tabId).map(({ id }) => id)),
     closeTabsToRight: (tabId: string) => {
       const index = tabs.value.findIndex(({ id }) => id === tabId);
       return index < 0

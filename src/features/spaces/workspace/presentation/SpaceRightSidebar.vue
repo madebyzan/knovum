@@ -31,6 +31,8 @@ const rightSidebar = inject(workspaceRightSidebarKey, undefined);
 const { syncActiveSelection } = useRightSidebarTabActions();
 const browserMounted = ref(false);
 
+type SpaceNodeItem = (typeof store.nodes)[number];
+
 mountBrowserRuntimeListeners((download) => {
   if (download.success) {
     toast.success(t("spaces.browser.downloadCompleted", { file: download.fileName }));
@@ -43,21 +45,24 @@ const activeKind = computed(() => tabStore.activeTab?.kind);
 const isChatVisible = computed(() => activeKind.value === "chat");
 const isBrowserVisible = computed(() => activeKind.value === "browser" || activeKind.value === "new-tab");
 
+function toSpaceWebsiteEntry(node: SpaceNodeItem): SpaceWebsiteEntry | null {
+  if (node.hidden || node.data.kind !== "website") return null;
+  const url = node.data.url.trim();
+  if (!url) return null;
+  const host = browserTabLabelFromUrl(url);
+  const title = node.data.pageTitle?.trim() || node.data.title?.trim() || node.data.siteName?.trim() || host;
+  const faviconUrl = node.data.faviconPath ? toDesktopAssetUrl(node.data.faviconPath) : faviconUrlFromUrl(url);
+  return { id: node.id, url, title, host, faviconUrl };
+}
+
 const spaceWebsites = computed<SpaceWebsiteEntry[]>(() => {
   const seenUrls = new Set<string>();
   const entries: SpaceWebsiteEntry[] = [];
   for (const node of store.nodes) {
-    if (node.hidden || node.data.kind !== "website") continue;
-    const url = node.data.url.trim();
-    if (!url || seenUrls.has(url)) continue;
-    seenUrls.add(url);
-    const host = browserTabLabelFromUrl(url);
-    const title =
-      node.data.pageTitle?.trim() || node.data.title?.trim() || node.data.siteName?.trim() || host;
-    const faviconUrl = node.data.faviconPath
-      ? toDesktopAssetUrl(node.data.faviconPath)
-      : faviconUrlFromUrl(url);
-    entries.push({ id: node.id, url, title, host, faviconUrl });
+    const entry = toSpaceWebsiteEntry(node);
+    if (!entry || seenUrls.has(entry.url)) continue;
+    seenUrls.add(entry.url);
+    entries.push(entry);
   }
   return entries;
 });

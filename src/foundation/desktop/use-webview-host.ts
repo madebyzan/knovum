@@ -37,29 +37,27 @@ export function useWebviewHost(options: WebviewHostOptions) {
   let pendingTask: (() => Promise<void>) | null = null;
   let lastDispatchedBoundsKey = "";
 
+  async function drainLatestIpc(task: () => Promise<void>): Promise<void> {
+    try {
+      await task();
+    } catch {
+      // Handled inside individual tasks.
+    }
+    const next = pendingTask;
+    if (next) {
+      pendingTask = null;
+      return drainLatestIpc(next);
+    }
+    ipcInFlight = false;
+  }
+
   function runLatestIpc(task: () => Promise<void>): Promise<void> {
     if (ipcInFlight) {
       pendingTask = task;
       return Promise.resolve();
     }
     ipcInFlight = true;
-    return (async () => {
-      let current: (() => Promise<void>) | null = task;
-      while (current) {
-        const nextTask = current;
-        current = null;
-        try {
-          await nextTask();
-        } catch {
-          // Handled inside individual tasks.
-        }
-        if (pendingTask) {
-          current = pendingTask;
-          pendingTask = null;
-        }
-      }
-      ipcInFlight = false;
-    })();
+    return drainLatestIpc(task);
   }
 
   function readViewportBounds(): WebviewSlotBounds | undefined {

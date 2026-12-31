@@ -2,8 +2,9 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
-import { useSpaceBrowser } from "../../browser/use-space-browser";
+import { useSpaceBrowser, type SpaceBrowserTab } from "../../browser/use-space-browser";
 import { useConversationSessionStore } from "../../conversations/conversation-session-store";
+import { resolvePlatformIdFromUrl } from "../../publishing/destinations/catalog";
 import type { RightSidebarTab } from "../../session/right-sidebar-tab";
 import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 
@@ -19,6 +20,39 @@ export interface RightSidebarTabView {
   readonly loading?: boolean | undefined;
 }
 
+function toChatTabView(
+  tab: Extract<RightSidebarTab, { kind: "chat" }>,
+  active: boolean,
+  title: string | undefined,
+  fallbackTitle: string,
+): RightSidebarTabView {
+  return {
+    id: tab.id,
+    kind: "chat",
+    title: title || fallbackTitle,
+    active,
+    conversationId: tab.conversationId,
+  };
+}
+
+function toBrowserTabView(
+  tab: Extract<RightSidebarTab, { kind: "browser" }>,
+  active: boolean,
+  browserTab: SpaceBrowserTab | undefined,
+  fallbackTitle: string,
+): RightSidebarTabView {
+  return {
+    id: tab.id,
+    kind: "browser",
+    title: browserTab?.title || fallbackTitle,
+    active,
+    browserTabId: tab.browserTabId,
+    faviconUrl: browserTab?.faviconUrl,
+    platformId: browserTab ? resolvePlatformIdFromUrl(browserTab.url) : undefined,
+    loading: Boolean(browserTab?.loading),
+  };
+}
+
 export function useRightSidebarTabViews() {
   const { t } = useI18n();
   const tabStore = useRightSidebarTabStore();
@@ -28,38 +62,19 @@ export function useRightSidebarTabViews() {
   return computed<readonly RightSidebarTabView[]>(() => {
     const conversationById = new Map(session.conversations.map((item) => [item.id, item]));
     const browserById = new Map(browser.tabs.value.map((item) => [item.id, item]));
+    const defaultChatTitle = t("spaces.conversation.title");
+    const defaultBrowserTitle = t("spaces.browser.newTab");
 
     return tabStore.tabs.map((tab): RightSidebarTabView => {
       const active = tab.id === tabStore.activeTabId;
       if (tab.kind === "chat") {
         const conversation = tab.conversationId ? conversationById.get(tab.conversationId) : undefined;
-        return {
-          id: tab.id,
-          kind: "chat",
-          title: conversation?.title || t("spaces.conversation.title"),
-          active,
-          conversationId: tab.conversationId,
-        };
+        return toChatTabView(tab, active, conversation?.title, defaultChatTitle);
       }
       if (tab.kind === "browser") {
-        const browserTab = browserById.get(tab.browserTabId);
-        return {
-          id: tab.id,
-          kind: "browser",
-          title: browserTab?.title || t("spaces.browser.newTab"),
-          active,
-          browserTabId: tab.browserTabId,
-          faviconUrl: browserTab?.faviconUrl,
-          platformId: browserTab?.platformId,
-          loading: Boolean(browserTab?.loading),
-        };
+        return toBrowserTabView(tab, active, browserById.get(tab.browserTabId), defaultBrowserTitle);
       }
-      return {
-        id: tab.id,
-        kind: "new-tab",
-        title: t("spaces.browser.newTab"),
-        active,
-      };
+      return { id: tab.id, kind: "new-tab", title: defaultBrowserTitle, active };
     });
   });
 }

@@ -2,10 +2,21 @@ import type { SpaceBrowserDownload } from "../../../shared/contracts/generated/s
 import type { SpaceBrowserOpenTab } from "../../../shared/contracts/generated/spaces/SpaceBrowserOpenTab";
 import type { SpaceBrowserUpdate } from "../../../shared/contracts/generated/spaces/SpaceBrowserUpdate";
 import {
+  captureSpaceBrowserSnapshot,
   listenSpaceBrowserDownload,
   listenSpaceBrowserOpenTab,
   listenSpaceBrowserUpdates,
+  openSpaceBrowser,
+  setSpaceBrowserZoom,
+  syncSpaceBrowser,
 } from "./browser-ipc";
+
+export {
+  captureSpaceBrowserSnapshot,
+  openSpaceBrowser,
+  setSpaceBrowserZoom,
+  syncSpaceBrowser,
+};
 
 export interface BrowserRuntimeHandlers {
   readonly onUpdate: (update: SpaceBrowserUpdate) => void;

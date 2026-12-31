@@ -1,6 +1,6 @@
 import { onScopeDispose, shallowRef, watch, type ComputedRef, type Ref } from "vue";
 
-import { captureSpaceBrowserSnapshot } from "../browser-ipc";
+import { captureSpaceBrowserSnapshot } from "../browser-runtime-bridge";
 import type { SpaceBrowserTab } from "../use-space-browser";
 
 export interface BrowserDragSnapshot {
@@ -51,41 +51,61 @@ export function useBrowserDragSnapshot(options: BrowserDragSnapshotOptions) {
     dragSnapshot.value = null;
   }
 
-  watch(options.geometryTransitioning, (transitioning) => {
-    cancelClearTimer();
-    if (!transitioning) {
-      captureSeq += 1;
-      dragFrozen.value = false;
-      if (dragSnapshot.value) {
-        clearTimer = setTimeout(() => {
-          clearTimer = undefined;
-          dragSnapshot.value = null;
-        }, REVEAL_CLEANUP_DELAY_MS);
-      }
-      return;
+  function releaseDragFreeze() {
+    captureSeq += 1;
+    dragFrozen.value = false;
+    if (!dragSnapshot.value) return;
+    clearTimer = setTimeout(() => {
+      clearTimer = undefined;
+      dragSnapshot.value = null;
+    }, REVEAL_CLEANUP_DELAY_MS);
+  }
+
+  function isCaptureStillValid(tabId: string, seq: number): boolean {
+    return (
+      seq === captureSeq &&
+      options.geometryTransitioning.value &&
+      options.currentTab.value?.id === tabId
+    );
+  }
+
+  async function captureFrozenSnapshot(tabId: string, width: number, height: number, seq: number) {
+    try {
+      const url = await captureSpaceBrowserSnapshot(tabId);
+      if (!url || !isCaptureStillValid(tabId, seq)) return;
+      await decodeImage(url);
+      if (!isCaptureStillValid(tabId, seq)) return;
+      dragSnapshot.value = { url, width, height };
+      dragFrozen.value = true;
+    } catch {
+      // Ignore snapshot failures and allow live webview sync to proceed.
     }
+  }
+
+  function startDragCapture() {
     const tab = options.currentTab.value;
     const rect = options.viewportRef.value?.getBoundingClientRect();
     const width = rect ? Math.round(rect.width) : 0;
     const height = rect ? Math.round(rect.height) : 0;
     if (!options.stageInteractive.value || !tab?.committed || width <= 0 || height <= 0) return;
-    const tabId = tab.id;
-    const seq = ++captureSeq;
-    void captureSpaceBrowserSnapshot(tabId)
-      .then(async (url) => {
-        if (!url || seq !== captureSeq || !options.geometryTransitioning.value) return;
-        if (options.currentTab.value?.id !== tabId) return;
-        await decodeImage(url);
-        if (seq !== captureSeq || !options.geometryTransitioning.value) return;
-        dragSnapshot.value = { url, width, height };
-        dragFrozen.value = true;
-      })
-      .catch(() => undefined);
+    void captureFrozenSnapshot(tab.id, width, height, ++captureSeq);
+  }
+
+  watch(options.geometryTransitioning, (transitioning) => {
+    cancelClearTimer();
+    if (!transitioning) {
+      releaseDragFreeze();
+      return;
+    }
+    startDragCapture();
   });
 
-  watch([() => options.currentTab.value?.id, options.stageInteractive], ([, interactive]) => {
-    if (!interactive || !options.geometryTransitioning.value) resetSnapshot();
-  });
+  watch(
+    [() => options.currentTab.value?.id, options.stageInteractive],
+    ([, interactive]) => {
+      if (!interactive || !options.geometryTransitioning.value) resetSnapshot();
+    },
+  );
 
   onScopeDispose(resetSnapshot);
 

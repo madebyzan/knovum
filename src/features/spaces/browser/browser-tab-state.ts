@@ -1,17 +1,18 @@
 import { ref } from "vue";
 
-import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { SpaceBrowserOpenTab } from "../../../shared/contracts/generated/spaces/SpaceBrowserOpenTab";
 import type { SpaceBrowserUpdate } from "../../../shared/contracts/generated/spaces/SpaceBrowserUpdate";
 import type { SpaceBrowserUserAgent } from "../../../shared/contracts/generated/spaces/SpaceBrowserUserAgent";
-import { resolvePlatformIdFromUrl } from "../publishing/destinations/catalog";
-import { extractHttpOrigin, readOriginZoom, writePersistedSpaceBrowserTabs } from "./browser-preferences";
+import {
+  extractHttpOrigin,
+  readOriginZoom,
+  writePersistedSpaceBrowserTabs,
+} from "./browser-preferences";
 import { browserTabLabelFromUrl, faviconUrlFromUrl, normalizeBrowserInput } from "./browser-url";
 
 export interface SpaceBrowserTab {
   id: string;
   spaceId: string;
-  platformId?: SocialPlatformId | undefined;
   title: string;
   url: string;
   navSeq: number;
@@ -65,7 +66,6 @@ export function persistBrowserSpaceTabs(spaceId: string): void {
         id: tab.id,
         url: tab.url,
         title: tab.title,
-        platformId: tab.platformId,
         userAgent: tab.userAgent,
       })),
   );
@@ -83,7 +83,6 @@ export function createBrowserTabRecord(options: {
   id?: string | undefined;
   spaceId: string;
   url: string;
-  platformId?: SocialPlatformId | undefined;
   title?: string | undefined;
   userAgent?: SpaceBrowserUserAgent | undefined;
   loading?: boolean | undefined;
@@ -91,7 +90,6 @@ export function createBrowserTabRecord(options: {
   return {
     id: options.id ?? `web-${Date.now()}-${++nextTabSeq}`,
     spaceId: options.spaceId,
-    platformId: options.platformId,
     title: options.title || browserTabLabelFromUrl(options.url),
     url: options.url,
     navSeq: 1,
@@ -106,12 +104,10 @@ export function createBrowserTabRecord(options: {
 export function beginBrowserTabNavigation(
   tab: SpaceBrowserTab,
   resolvedUrl: string,
-  platformId: SocialPlatformId | undefined,
   title?: string,
 ): void {
   Object.assign(tab, {
     url: resolvedUrl,
-    platformId,
     navSeq: tab.navSeq + 1,
     committed: false,
     loading: true,
@@ -123,49 +119,57 @@ export function beginBrowserTabNavigation(
   persistBrowserSpaceTabs(tab.spaceId);
 }
 
-export function applyBrowserUpdateEvent(update: SpaceBrowserUpdate): void {
-  const tab = browserTabs.value.find((item) => item.id === update.tabId);
-  if (!tab) return;
-  let dirty = false;
-  if (typeof update.url === "string" && update.url.trim()) {
-    const nextUrl = update.url.trim();
-    if (nextUrl !== tab.url) {
-      Object.assign(tab, {
-        url: nextUrl,
-        platformId: resolvePlatformIdFromUrl(nextUrl),
-        faviconUrl: faviconUrlFromUrl(nextUrl),
-        zoom: resolveNavigationZoom(tab.url, nextUrl, tab.zoom),
-      });
-      dirty = true;
-    }
-  }
-  if (typeof update.canGoBack === "boolean") tab.canGoBack = update.canGoBack;
-  if (typeof update.canGoForward === "boolean") tab.canGoForward = update.canGoForward;
-  if (typeof update.title === "string" && update.title.trim()) {
-    const nextTitle = update.title.trim();
-    if (nextTitle !== tab.title) dirty = true;
-    tab.title = nextTitle;
+function applyBrowserUrlUpdate(tab: SpaceBrowserTab, rawUrl: string | null | undefined): boolean {
+  const nextUrl = typeof rawUrl === "string" ? rawUrl.trim() : "";
+  if (!nextUrl || nextUrl === tab.url) return false;
+  Object.assign(tab, {
+    url: nextUrl,
+    faviconUrl: faviconUrlFromUrl(nextUrl),
+    zoom: resolveNavigationZoom(tab.url, nextUrl, tab.zoom),
+  });
+  return true;
+}
+
+function applyBrowserTitleUpdate(tab: SpaceBrowserTab, rawTitle: string | null | undefined): boolean {
+  const nextTitle = typeof rawTitle === "string" ? rawTitle.trim() : "";
+  if (!nextTitle) return false;
+  const changed = nextTitle !== tab.title;
+  tab.title = nextTitle;
+  tab.committed = true;
+  clearBrowserCommitTimer(tab.id);
+  return changed;
+}
+
+function applyBrowserLoadingUpdate(tab: SpaceBrowserTab, loading: boolean | null | undefined): void {
+  if (typeof loading !== "boolean") return;
+  tab.loading = loading;
+  if (!loading) {
     tab.committed = true;
     clearBrowserCommitTimer(tab.id);
   }
-  if (typeof update.loading === "boolean") {
-    tab.loading = update.loading;
-    if (!update.loading) {
-      tab.committed = true;
-      clearBrowserCommitTimer(tab.id);
-    }
-  }
-  if (dirty) persistBrowserSpaceTabs(tab.spaceId);
 }
 
-export function applyBrowserOpenTabEvent(payload: SpaceBrowserOpenTab, fallbackSpaceId: string): void {
+export function applyBrowserUpdateEvent(update: SpaceBrowserUpdate): void {
+  const tab = browserTabs.value.find((item) => item.id === update.tabId);
+  if (!tab) return;
+  const urlChanged = applyBrowserUrlUpdate(tab, update.url);
+  if (typeof update.canGoBack === "boolean") tab.canGoBack = update.canGoBack;
+  if (typeof update.canGoForward === "boolean") tab.canGoForward = update.canGoForward;
+  const titleChanged = applyBrowserTitleUpdate(tab, update.title);
+  applyBrowserLoadingUpdate(tab, update.loading);
+  if (urlChanged || titleChanged) persistBrowserSpaceTabs(tab.spaceId);
+}
+
+export function applyBrowserOpenTabEvent(
+  payload: SpaceBrowserOpenTab,
+  fallbackSpaceId: string,
+): void {
   const resolvedUrl = normalizeBrowserInput(payload.url);
   if (!resolvedUrl) return;
   const sourceTab = browserTabs.value.find((item) => item.id === payload.sourceTabId);
   const tab = createBrowserTabRecord({
     spaceId: sourceTab?.spaceId ?? fallbackSpaceId,
     url: resolvedUrl,
-    platformId: resolvePlatformIdFromUrl(resolvedUrl),
     userAgent: sourceTab?.userAgent ?? "desktop",
   });
   browserTabs.value = [...browserTabs.value, tab];
