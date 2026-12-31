@@ -2,7 +2,6 @@ pub(crate) mod chrome;
 pub(crate) mod commands;
 pub(crate) mod contracts;
 pub(crate) mod delivery;
-pub(crate) mod embedded_browser;
 pub(crate) mod media;
 pub(crate) mod metrics;
 pub(crate) mod platform;
