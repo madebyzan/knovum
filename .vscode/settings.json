@@ -20,8 +20,11 @@
     "CARGO_BUILD_JOBS": "4"
   },
   "cSpell.words": [
+    "bilibili",
+    "csdn",
     "genai",
     "groq",
+    "juejin",
     "KNOVUM",
     "konva",
     "linkify",
