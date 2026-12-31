@@ -6,15 +6,11 @@ use tokio_util::sync::CancellationToken;
 use agent_client_protocol::schema::v1::{HttpHeader, McpServer, McpServerHttp};
 
 use super::agent_turn::{AgentTurn, AgentTurns};
-use crate::spaces::external_conversations::{ExternalAgentMcpBinding, McpBoxFuture};
+use crate::spaces::{
+    conversations::prompt_policy::DESKTOP_AGENT_MCP_SERVER_NAME,
+    external_conversations::{ExternalAgentMcpBinding, McpBoxFuture},
+};
 use knovum_extensions::contracts::AgentExtensionSnapshot;
-
-/// ACP MCP server name announced to in-app desktop Agent sessions.
-///
-/// Kept distinct from `"knovum"` (which Knovum's Local Access guide recommends for external MCP
-/// client configs such as `~/.codex/config.toml`) so ACP adapters like `codex-acp` do not skip
-/// the per-session server when the user already defines `[mcp_servers.knovum]` locally.
-pub(crate) const DESKTOP_AGENT_MCP_SERVER_NAME: &str = "knovum_session";
 
 /// The Knovum MCP server one desktop Agent runtime is given. It is announced to the Agent once,
 /// when its session is created, and serves every turn of that runtime; each turn binds the
