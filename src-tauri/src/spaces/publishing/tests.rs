@@ -12,7 +12,8 @@ use super::platform::SocialPlatformId;
 use super::queue::hub::PublishDispatchHub;
 use super::records::repository::{self, PublishReportUpdate};
 use super::requests::{
-    EmbeddedPublishBrowserAction, ListPublishRecordsRequest, PublishCoverAspect,
+    EmbeddedPublishBrowserAction, EmbeddedPublishBrowserUserAgent, ListPublishRecordsRequest,
+    PublishCoverAspect,
 };
 use super::sources::bundle;
 use super::sources::markdown_assets::decode_local_asset_url;
@@ -373,6 +374,18 @@ fn domain_enums_preserve_exact_wire_strings_and_html_title_escapes() {
     assert_eq!(
         serde_json::from_str::<EmbeddedPublishBrowserAction>("\"reload\"").unwrap(),
         EmbeddedPublishBrowserAction::Reload
+    );
+    assert_eq!(
+        serde_json::from_str::<EmbeddedPublishBrowserAction>("\"stop\"").unwrap(),
+        EmbeddedPublishBrowserAction::Stop
+    );
+    assert_eq!(
+        serde_json::from_str::<EmbeddedPublishBrowserUserAgent>("\"desktop\"").unwrap(),
+        EmbeddedPublishBrowserUserAgent::Desktop
+    );
+    assert_eq!(
+        serde_json::from_str::<EmbeddedPublishBrowserUserAgent>("\"mobile\"").unwrap(),
+        EmbeddedPublishBrowserUserAgent::Mobile
     );
     assert_eq!(
         serde_json::from_str::<PublishPostMode>("\"article\"").unwrap(),
