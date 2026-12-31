@@ -1,14 +1,18 @@
 import { ref } from "vue";
 
-import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { SpaceBrowserOpenTab } from "../../../shared/contracts/generated/spaces/SpaceBrowserOpenTab";
 import type { SpaceBrowserUpdate } from "../../../shared/contracts/generated/spaces/SpaceBrowserUpdate";
 import type { SpaceBrowserUserAgent } from "../../../shared/contracts/generated/spaces/SpaceBrowserUserAgent";
-import { resolvePlatformIdFromUrl } from "../publishing/destinations/catalog";
-import { extractHttpOrigin, readOriginZoom, writePersistedSpaceBrowserTabs } from "./browser-preferences";
+import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
+import {
+  extractHttpOrigin,
+  readOriginZoom,
+  writePersistedSpaceBrowserTabs,
+} from "./browser-preferences";
 import { browserTabLabelFromUrl, faviconUrlFromUrl, normalizeBrowserInput } from "./browser-url";
+import { resolvePlatformIdFromUrl } from "../publishing/destinations/catalog";
 
-export interface EmbeddedBrowserTab {
+export interface SpaceBrowserTab {
   id: string;
   spaceId: string;
   platformId?: SocialPlatformId | undefined;
@@ -26,7 +30,7 @@ export interface EmbeddedBrowserTab {
 
 const COMMIT_REVEAL_TIMEOUT_MS = 2500;
 
-export const browserTabs = ref<EmbeddedBrowserTab[]>([]);
+export const browserTabs = ref<SpaceBrowserTab[]>([]);
 export const activeBrowserTabId = ref<string | null>(null);
 
 const commitTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -40,7 +44,7 @@ export function clearBrowserCommitTimer(tabId: string): void {
   }
 }
 
-export function scheduleBrowserCommitReveal(tab: EmbeddedBrowserTab): void {
+export function scheduleBrowserCommitReveal(tab: SpaceBrowserTab): void {
   clearBrowserCommitTimer(tab.id);
   const expectedSeq = tab.navSeq;
   commitTimers.set(
@@ -87,7 +91,7 @@ export function createBrowserTabRecord(options: {
   title?: string | undefined;
   userAgent?: SpaceBrowserUserAgent | undefined;
   loading?: boolean | undefined;
-}): EmbeddedBrowserTab {
+}): SpaceBrowserTab {
   return {
     id: options.id ?? `web-${Date.now()}-${++nextTabSeq}`,
     spaceId: options.spaceId,
@@ -104,7 +108,7 @@ export function createBrowserTabRecord(options: {
 }
 
 export function beginBrowserTabNavigation(
-  tab: EmbeddedBrowserTab,
+  tab: SpaceBrowserTab,
   resolvedUrl: string,
   platformId: SocialPlatformId | undefined,
   title?: string,
@@ -158,7 +162,10 @@ export function applyBrowserUpdateEvent(update: SpaceBrowserUpdate): void {
   if (dirty) persistBrowserSpaceTabs(tab.spaceId);
 }
 
-export function applyBrowserOpenTabEvent(payload: SpaceBrowserOpenTab, fallbackSpaceId: string): void {
+export function applyBrowserOpenTabEvent(
+  payload: SpaceBrowserOpenTab,
+  fallbackSpaceId: string,
+): void {
   const resolvedUrl = normalizeBrowserInput(payload.url);
   if (!resolvedUrl) return;
   const sourceTab = browserTabs.value.find((item) => item.id === payload.sourceTabId);

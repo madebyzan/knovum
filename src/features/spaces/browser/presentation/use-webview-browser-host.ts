@@ -4,15 +4,19 @@ import { toast } from "vue-sonner";
 import { useWebviewHost, type WebviewSlotBounds } from "../../../../foundation/desktop/use-webview-host";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { SpaceBrowserBounds } from "../../../../shared/contracts/generated/spaces/SpaceBrowserBounds";
-import { openSpaceBrowser, setSpaceBrowserZoom, syncSpaceBrowser } from "../browser-ipc";
 import { normalizeBrowserZoom } from "../browser-preferences";
 import { getSyncedNavSeq, isTabMounted, markTabMounted, setSyncedNavSeq } from "../browser-runtime-bridge";
-import type { EmbeddedBrowserTab } from "../use-space-browser";
+import {
+  openSpaceBrowser,
+  setSpaceBrowserZoom,
+  syncSpaceBrowser,
+} from "../browser-ipc";
+import type { SpaceBrowserTab } from "../use-space-browser";
 
 interface WebviewBrowserHostOptions {
   readonly stageRef: Ref<HTMLDivElement | null>;
   readonly viewportRef: Ref<HTMLDivElement | null>;
-  readonly currentTab: ComputedRef<EmbeddedBrowserTab | undefined>;
+  readonly currentTab: ComputedRef<SpaceBrowserTab | undefined>;
   readonly shouldShow: ComputedRef<boolean>;
   readonly geometryTransitioning: ComputedRef<boolean>;
   readonly deviceScaleRatio: ComputedRef<number | null>;
@@ -28,7 +32,8 @@ const HIDDEN_BOUNDS: SpaceBrowserBounds = { x: 0, y: 0, width: 1, height: 1 };
  * and composes device-emulation scale into webview zoom cleanly.
  */
 export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
-  const { stageRef, viewportRef, currentTab, shouldShow, geometryTransitioning, deviceScaleRatio } = options;
+  const { stageRef, viewportRef, currentTab, shouldShow, geometryTransitioning, deviceScaleRatio } =
+    options;
 
   let webviewVisible = false;
   let lastLayoutSignature = "";
@@ -44,7 +49,7 @@ export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
     await syncSpaceBrowser({ tabId, bounds: HIDDEN_BOUNDS, visible: false }).catch(() => undefined);
   }
 
-  async function ensureTabNavigated(tab: EmbeddedBrowserTab, bounds: WebviewSlotBounds): Promise<boolean> {
+  async function ensureTabNavigated(tab: SpaceBrowserTab, bounds: WebviewSlotBounds): Promise<boolean> {
     const prevNavSeq = getSyncedNavSeq(tab.id);
     if (isTabMounted(tab.id) && prevNavSeq === tab.navSeq) return false;
     await openSpaceBrowser({ tabId: tab.id, url: tab.url, bounds, userAgent: tab.userAgent });
@@ -59,7 +64,7 @@ export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
     return true;
   }
 
-  async function syncEffectiveZoom(tab: EmbeddedBrowserTab): Promise<void> {
+  async function syncEffectiveZoom(tab: SpaceBrowserTab): Promise<void> {
     const effective = normalizeBrowserZoom((tab.zoom ?? 1) * (deviceScaleRatio.value ?? 1));
     const zoomKey = `${tab.id}:${tab.navSeq}:${effective}`;
     if (zoomKey === lastAppliedZoomKey) return;

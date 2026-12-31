@@ -57,7 +57,7 @@ fn is_external_handoff_scheme(scheme: &str) -> bool {
 
 fn open_externally(app: &AppHandle, url: &Url) {
     if let Err(err) = app.opener().open_url(url.as_str(), None::<&str>) {
-        log::warn!("embedded browser external scheme dispatch failed: {err}");
+        log::warn!("space browser external scheme dispatch failed: {err}");
     }
 }
 

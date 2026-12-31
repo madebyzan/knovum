@@ -29,7 +29,7 @@ const { t } = useI18n();
 
 function resolvePresetLabel(preset: (typeof BROWSER_DEVICE_PRESETS)[number]): string {
   if (preset.kind === "responsive") return t("spaces.browser.responsive");
-  if (preset.kind === "desktop") return t("spaces.publishing.preview.desktop");
+  if (preset.kind === "desktop") return t("spaces.browser.desktop");
   return preset.label ?? "";
 }
 
@@ -52,7 +52,7 @@ function openPresetMenu(event: MouseEvent) {
         },
       };
     }),
-    { position, scope: "EmbeddedBrowserDevicePreset" },
+    { position, scope: "SpaceBrowserDevicePreset" },
   );
 }
 </script>

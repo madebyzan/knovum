@@ -75,6 +75,6 @@ export function openBrowserToolbarMenu(options: BrowserToolbarMenuOptions): void
         { text: t("spaces.browser.clearData"), action: options.onClearData },
       ],
     ],
-    { position, scope: "EmbeddedBrowserToolbar" },
+    { position, scope: "SpaceBrowserToolbar" },
   );
 }

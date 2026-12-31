@@ -2,13 +2,15 @@ import { onScopeDispose } from "vue";
 
 import { writeDesktopClipboardText } from "../../../foundation/desktop/clipboard";
 import { openExternalUrl } from "../../../foundation/desktop/opener";
-import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
 import type { SpaceBrowserAction } from "../../../shared/contracts/generated/spaces/SpaceBrowserAction";
 import type { SpaceBrowserDownload } from "../../../shared/contracts/generated/spaces/SpaceBrowserDownload";
 import type { SpaceBrowserUserAgent } from "../../../shared/contracts/generated/spaces/SpaceBrowserUserAgent";
-import { getPlatformSpec, resolvePlatformIdFromUrl } from "../publishing/destinations/catalog";
-import { closeSpaceBrowser, findInSpaceBrowser, navigateSpaceBrowser } from "./browser-ipc";
-import { normalizeBrowserZoom, readPersistedSpaceBrowserTabs, writeOriginZoom } from "./browser-preferences";
+import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
+import {
+  normalizeBrowserZoom,
+  readPersistedSpaceBrowserTabs,
+  writeOriginZoom,
+} from "./browser-preferences";
 import { clearMountedTabTracking, retainBrowserRuntimeListeners } from "./browser-runtime-bridge";
 import {
   activeBrowserTabId,
@@ -20,16 +22,24 @@ import {
   createBrowserTabRecord,
   persistBrowserSpaceTabs,
   scheduleBrowserCommitReveal,
-  type EmbeddedBrowserTab,
+  type SpaceBrowserTab,
 } from "./browser-tab-state";
 import { browserTabLabelFromUrl, normalizeBrowserInput } from "./browser-url";
+import { getPlatformSpec, resolvePlatformIdFromUrl } from "../publishing/destinations/catalog";
+import {
+  closeSpaceBrowser,
+  findInSpaceBrowser,
+  navigateSpaceBrowser,
+} from "./browser-ipc";
 
-export type { EmbeddedBrowserTab } from "./browser-tab-state";
+export type { SpaceBrowserTab } from "./browser-tab-state";
 
 const hydratedSpaces = new Set<string>();
 let currentSpaceId = "";
 
-export function mountBrowserRuntimeListeners(onDownload?: (payload: SpaceBrowserDownload) => void): void {
+export function mountBrowserRuntimeListeners(
+  onDownload?: (payload: SpaceBrowserDownload) => void,
+): void {
   const release = retainBrowserRuntimeListeners({
     onUpdate: applyBrowserUpdateEvent,
     onOpenTab: (payload) => applyBrowserOpenTabEvent(payload, currentSpaceId),
@@ -59,14 +69,12 @@ export function useSpaceBrowser() {
     url: string;
     title?: string | undefined;
     preserveExisting?: boolean | undefined;
-  }): EmbeddedBrowserTab | undefined {
+  }): SpaceBrowserTab | undefined {
     const resolvedUrl = normalizeBrowserInput(options.url);
     if (!resolvedUrl) return undefined;
     const resolvedPlatformId = resolvePlatformIdFromUrl(resolvedUrl) ?? options.platformId;
     const existing = options.platformId
-      ? browserTabs.value.find(
-          (tab) => tab.spaceId === currentSpaceId && tab.platformId === options.platformId,
-        )
+      ? browserTabs.value.find((tab) => tab.spaceId === currentSpaceId && tab.platformId === options.platformId)
       : undefined;
     if (existing && options.preserveExisting) {
       activeBrowserTabId.value = existing.id;
@@ -91,19 +99,12 @@ export function useSpaceBrowser() {
   }
 
   const openPlatformTab = (platformId: SocialPlatformId, title: string, customUrl?: string) =>
-    openTab({
-      platformId,
-      title,
-      url: customUrl || getPlatformSpec(platformId).composeUrl,
-      preserveExisting: !customUrl,
-    });
+    openTab({ platformId, title, url: customUrl || getPlatformSpec(platformId).composeUrl, preserveExisting: !customUrl });
 
-  function openUrlTab(rawUrl: string, title?: string): EmbeddedBrowserTab | undefined {
+  function openUrlTab(rawUrl: string, title?: string): SpaceBrowserTab | undefined {
     const resolvedUrl = normalizeBrowserInput(rawUrl);
     if (!resolvedUrl) return undefined;
-    const existing = browserTabs.value.find(
-      (tab) => tab.spaceId === currentSpaceId && tab.url === resolvedUrl,
-    );
+    const existing = browserTabs.value.find((tab) => tab.spaceId === currentSpaceId && tab.url === resolvedUrl);
     if (!existing) return openTab({ url: resolvedUrl, title });
     if (!existing.committed && title?.trim()) existing.title = title.trim();
     activeBrowserTabId.value = existing.id;
@@ -115,12 +116,7 @@ export function useSpaceBrowser() {
     if (!resolvedUrl) return undefined;
     const current = activeTab();
     if (!current) return openTab({ url: resolvedUrl })?.url;
-    beginBrowserTabNavigation(
-      current,
-      resolvedUrl,
-      resolvePlatformIdFromUrl(resolvedUrl),
-      browserTabLabelFromUrl(resolvedUrl),
-    );
+    beginBrowserTabNavigation(current, resolvedUrl, resolvePlatformIdFromUrl(resolvedUrl), browserTabLabelFromUrl(resolvedUrl));
     return resolvedUrl;
   }
 
@@ -210,8 +206,7 @@ export function useSpaceBrowser() {
     clearActiveData: () => navigateActive("clear_data"),
     copyTabUrl,
     openTabInExternalBrowser,
-    copyActiveUrl: () =>
-      activeBrowserTabId.value ? copyTabUrl(activeBrowserTabId.value) : Promise.resolve(false),
+    copyActiveUrl: () => (activeBrowserTabId.value ? copyTabUrl(activeBrowserTabId.value) : Promise.resolve(false)),
     openActiveInExternalBrowser: () =>
       activeBrowserTabId.value ? openTabInExternalBrowser(activeBrowserTabId.value) : Promise.resolve(),
   };
