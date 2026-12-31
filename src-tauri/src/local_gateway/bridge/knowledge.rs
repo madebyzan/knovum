@@ -8,7 +8,7 @@ use axum::{
 };
 use serde::Deserialize;
 use serde_json::json;
-use tauri::{Emitter, Manager};
+use tauri::Emitter;
 
 use super::super::{
     contracts::{GatewayAuditOperation, GatewayAuditOutcome},
@@ -21,7 +21,9 @@ use super::http::{
 };
 use crate::{
     foundation::{
-        desktop_notifications::DesktopNotificationTarget, tauri_events::NOTIFICATION_NAVIGATE,
+        desktop_notifications::DesktopNotificationTarget,
+        main_window::{main_window, MAIN_WINDOW_LABEL},
+        tauri_events::NOTIFICATION_NAVIGATE,
     },
     spaces::{
         ingestion::{contracts::KnowledgeMatchRequest, knowledge_match::match_knowledge},
@@ -226,7 +228,7 @@ pub(super) async fn open_target_handler(
         .map(|value| value.trim().to_owned())
         .filter(|value| !value.is_empty());
 
-    let Some(window) = app.get_webview_window("main") else {
+    let Some(window) = main_window(app) else {
         return error_response(
             StatusCode::SERVICE_UNAVAILABLE,
             "bridge-window-unavailable",
@@ -242,7 +244,7 @@ pub(super) async fn open_target_handler(
         node_id,
         ..DesktopNotificationTarget::default()
     };
-    if let Err(error) = app.emit_to("main", NOTIFICATION_NAVIGATE, target) {
+    if let Err(error) = app.emit_to(MAIN_WINDOW_LABEL, NOTIFICATION_NAVIGATE, target) {
         log::warn!("local_gateway open_target emit failed: {error}");
         return error_response(
             StatusCode::SERVICE_UNAVAILABLE,

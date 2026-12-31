@@ -7,6 +7,7 @@ pub use knovum_local_http as local_http;
 pub use knovum_outbound_http::{client as http, public_network};
 
 pub(crate) mod child_webview;
+pub(crate) mod main_window;
 pub(crate) mod maintenance_gate;
 pub(crate) mod tauri_events;
 pub(crate) mod tauri_paths;

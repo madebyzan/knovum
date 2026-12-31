@@ -4,9 +4,8 @@ use tauri::{
 };
 
 use super::app_error::{AppError, AppErrorCode};
+use super::main_window::main_window;
 use super::reader_webview::READER_PREVIEW_SCHEME;
-
-const MAIN_WINDOW_LABEL: &str = "main";
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct ChildWebviewBounds {
@@ -210,9 +209,7 @@ where
         return Ok(());
     }
 
-    let window = app
-        .get_window(MAIN_WINDOW_LABEL)
-        .ok_or_else(|| op_failed("Main window is unavailable"))?;
+    let window = main_window(app).ok_or_else(|| op_failed("Main window is unavailable"))?;
     let builder = configure(
         WebviewBuilder::new(request.label, WebviewUrl::External(request.target))
             .accept_first_mouse(true)
