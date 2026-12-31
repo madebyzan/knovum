@@ -1,61 +1,56 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, inject, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { toast } from "vue-sonner";
 
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import SpaceConversation from "../../conversations/presentation/SpaceConversation.vue";
-import { usePublishBrowser } from "../../publishing/use-publish-browser";
+import { mountBrowserRuntimeListeners, usePublishBrowser } from "../../publishing/use-publish-browser";
 import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceRightSidebarHeader from "./SpaceRightSidebarHeader.vue";
+import { useRightSidebarActions } from "./use-right-sidebar-actions";
 
 const SpacePublishBrowserStage = defineAsyncComponent(
   () => import("../../publishing/presentation/SpacePublishBrowserStage.vue"),
 );
 
+const { t } = useI18n();
 const store = useSpaceStore();
 const session = useConversationSessionStore();
 const browser = usePublishBrowser();
 const tabStore = useRightSidebarTabStore();
 const rightSidebar = inject(workspaceRightSidebarKey, undefined);
+const { syncActiveSelection, closeActiveTab } = useRightSidebarActions();
 const browserMounted = ref(false);
+
+mountBrowserRuntimeListeners((download) => {
+  if (download.success) {
+    toast.success(t("spaces.publishing.browser.downloadCompleted", { file: download.fileName }));
+  } else {
+    toast.error(t("spaces.publishing.browser.downloadFailed", { file: download.fileName }));
+  }
+});
 
 const activeKind = computed(() => tabStore.activeTab?.kind);
 const isChatVisible = computed(() => activeKind.value === "chat");
 const isBrowserVisible = computed(() => activeKind.value === "browser" || activeKind.value === "new-tab");
-
-function syncBrowserActiveSelection() {
-  const active = tabStore.activeTab;
-  browser.activeTabId.value = active?.kind === "browser" ? active.browserTabId : null;
-}
 
 function handleOpenNewChat() {
   tabStore.openChatTab("");
   void session.selectConversation("");
 }
 
-function handleCloseActiveTab() {
-  const active = tabStore.activeTab;
-  if (!active) return;
-  const result = tabStore.closeTab(active.id);
-  for (const removed of result.removed) {
-    if (removed.kind === "browser") void browser.closeTab(removed.browserTabId);
-  }
-  if (result.collapsed) {
-    rightSidebar?.close();
-    return;
-  }
-  syncBrowserActiveSelection();
-}
-
 watch(
   () => store.activeSpaceId,
   (spaceId) => {
+    browser.activateSpace(spaceId);
     tabStore.activateSpace(spaceId);
     if (rightSidebar?.openState?.value !== false && tabStore.tabs.length === 0) {
       tabStore.ensureInitialTab(session.selectedConversationId ?? "");
     }
-    syncBrowserActiveSelection();
+    syncActiveSelection();
   },
   { immediate: true },
 );
@@ -65,7 +60,7 @@ watch(
   (open) => {
     if (open !== false && tabStore.tabs.length === 0) {
       tabStore.ensureInitialTab(session.selectedConversationId ?? "");
-      syncBrowserActiveSelection();
+      syncActiveSelection();
     }
   },
   { immediate: true },
@@ -129,7 +124,7 @@ watch(
         :active="isBrowserVisible"
         class="h-full"
         @open-chat="handleOpenNewChat"
-        @close-active-tab="handleCloseActiveTab"
+        @close-active-tab="closeActiveTab"
       />
     </div>
   </aside>

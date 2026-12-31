@@ -4,7 +4,6 @@ import { computed, inject, provide, watch, type HTMLAttributes } from "vue";
 
 import { overlayScopeVisibleKey } from "../contracts/overlay-scope-visibility";
 import { cn } from "./cn";
-import { useModalDialogPresence } from "./dialog-overlay-state";
 import { POPUP_ANIMATE_CLASSES, POPOVER_SURFACE_CLASSES } from "./ui-classes";
 
 const open = defineModel<boolean>("open", { default: false });
@@ -12,7 +11,6 @@ const emit = defineEmits<{ openAutoFocus: [event: Event] }>();
 const scopeVisible = inject(overlayScopeVisibleKey, undefined);
 const scopeActive = computed(() => scopeVisible?.value !== false);
 const popoverVisible = computed(() => scopeActive.value && open.value);
-useModalDialogPresence(popoverVisible);
 provide(overlayScopeVisibleKey, popoverVisible);
 watch(
   scopeActive,

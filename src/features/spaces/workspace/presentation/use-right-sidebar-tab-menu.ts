@@ -5,7 +5,7 @@ import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 import { popupSpaceContextMenu, spaceMenuItem } from "../../session/space-menu";
 import type { RightSidebarTabView } from "./use-right-sidebar-tab-views";
 
-export interface RightSidebarTabMenuActions {
+interface RightSidebarTabMenuActions {
   readonly closeTab: (tabId: string) => void;
   readonly closeOtherTabs: (tabId: string) => void;
   readonly closeTabsToRight: (tabId: string) => void;

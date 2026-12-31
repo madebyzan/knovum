@@ -8,7 +8,7 @@ export interface WebviewSlotBounds {
   readonly height: number;
 }
 
-export interface WebviewHostOptions {
+interface WebviewHostOptions {
   readonly viewportRef: Ref<HTMLElement | null>;
   readonly observeTargets?: readonly (Ref<HTMLElement | null> | (() => HTMLElement | null))[];
   readonly shouldShow: ComputedRef<boolean>;

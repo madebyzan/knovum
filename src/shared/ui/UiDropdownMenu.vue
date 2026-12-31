@@ -4,7 +4,6 @@ import { computed, inject, watch, type Component, type HTMLAttributes } from "vu
 
 import { overlayScopeVisibleKey } from "../contracts/overlay-scope-visibility";
 import { cn } from "./cn";
-import { useModalDialogPresence } from "./dialog-overlay-state";
 import { POPUP_ANIMATE_CLASSES, POPOVER_SURFACE_CLASSES } from "./ui-classes";
 import UiDropdownMenuCheckboxItem from "./UiDropdownMenuCheckboxItem.vue";
 import UiDropdownMenuItem from "./UiDropdownMenuItem.vue";
@@ -27,7 +26,6 @@ const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ closeAutoFocus: [event: Event] }>();
 const scopeVisible = inject(overlayScopeVisibleKey, undefined);
 const scopeActive = computed(() => scopeVisible?.value !== false);
-useModalDialogPresence(computed(() => scopeActive.value && open.value));
 watch(
   scopeActive,
   (visible) => {
