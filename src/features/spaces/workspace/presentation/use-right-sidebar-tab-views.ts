@@ -4,8 +4,8 @@ import { useI18n } from "vue-i18n";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import { usePublishBrowser } from "../../publishing/use-publish-browser";
-import type { RightSidebarTab } from "../right-sidebar-tab";
-import { useRightSidebarTabStore } from "../right-sidebar-tab-store";
+import type { RightSidebarTab } from "../../session/right-sidebar-tab";
+import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 
 export interface RightSidebarTabView {
   readonly id: string;

@@ -22,15 +22,15 @@ export interface RightSidebarNewTab {
  */
 export type RightSidebarTab = RightSidebarChatTab | RightSidebarBrowserTab | RightSidebarNewTab;
 
-export function isRightSidebarChatTab(tab: RightSidebarTab): tab is RightSidebarChatTab {
+function isRightSidebarChatTab(tab: RightSidebarTab): tab is RightSidebarChatTab {
   return tab.kind === "chat";
 }
 
-export function isRightSidebarBrowserTab(tab: RightSidebarTab): tab is RightSidebarBrowserTab {
+function isRightSidebarBrowserTab(tab: RightSidebarTab): tab is RightSidebarBrowserTab {
   return tab.kind === "browser";
 }
 
-export function isRightSidebarNewTab(tab: RightSidebarTab): tab is RightSidebarNewTab {
+function isRightSidebarNewTab(tab: RightSidebarTab): tab is RightSidebarNewTab {
   return tab.kind === "new-tab";
 }
 

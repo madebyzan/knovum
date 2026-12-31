@@ -1,8 +1,8 @@
 import { useI18n } from "vue-i18n";
 
 import type { ContextMenuItem } from "../../../../foundation/desktop/context-menu/popup";
+import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 import { popupSpaceContextMenu, spaceMenuItem } from "../../session/space-menu";
-import { useRightSidebarTabStore } from "../right-sidebar-tab-store";
 import type { RightSidebarTabView } from "./use-right-sidebar-tab-views";
 
 export interface RightSidebarTabMenuActions {

@@ -9,7 +9,7 @@ import {
   findRightSidebarNewTab,
   nextRightSidebarTabId,
   rightSidebarTabInsertionIndex,
-} from "../workspace/right-sidebar-tab";
+} from "../session/right-sidebar-tab";
 
 describe("right sidebar tab helpers", () => {
   it("inserts new tabs immediately right of the active tab", () => {
