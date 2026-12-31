@@ -6,10 +6,11 @@ use super::TaskHub;
 use crate::desktop::notifications;
 use crate::foundation::desktop_notifications::DesktopNotificationAlert;
 use crate::foundation::desktop_tasks::DesktopTask;
+use crate::foundation::main_window::main_window;
 use std::sync::atomic::Ordering;
 use tauri::{
     window::{ProgressBarState, ProgressBarStatus},
-    AppHandle, Manager, Runtime,
+    AppHandle, Runtime,
 };
 
 pub(super) fn progress<'a, R: Runtime>(
@@ -17,7 +18,7 @@ pub(super) fn progress<'a, R: Runtime>(
     tasks: impl Iterator<Item = &'a DesktopTask>,
 ) -> Result<(), String> {
     let tasks: Vec<_> = tasks.collect();
-    let Some(window) = app.get_webview_window("main") else {
+    let Some(window) = main_window(app) else {
         return Err("main window is unavailable".into());
     };
     let (status, progress) = if tasks.is_empty() {
@@ -43,8 +44,7 @@ pub(super) fn dispatch<R: Runtime>(app: &AppHandle<R>, hub: &TaskHub, spec: &Not
     if !hub.notifications.load(Ordering::SeqCst) {
         return;
     }
-    let attention = app
-        .get_webview_window("main")
+    let attention = main_window(app)
         .map(|window| {
             let visible = window.is_visible().unwrap_or(false);
             let focused = window.is_focused().unwrap_or(false);

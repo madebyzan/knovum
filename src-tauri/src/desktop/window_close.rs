@@ -6,12 +6,11 @@ use std::{
     time::{Duration, Instant},
 };
 
-use tauri::{AppHandle, Manager, Runtime};
+use tauri::{AppHandle, Runtime};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
-use crate::foundation::app_error::AppError;
+use crate::foundation::{app_error::AppError, main_window::main_window};
 
-const MAIN_WINDOW_LABEL: &str = "main";
 static NEXT_REQUEST: AtomicU64 = AtomicU64::new(1);
 static PENDING: Mutex<Option<CloseRequest>> = Mutex::new(None);
 
@@ -115,7 +114,7 @@ pub(crate) async fn complete_window_close<R: Runtime>(
     if !matches!(action, WindowCloseAction::Hide) {
         return Ok(());
     }
-    let window = app.get_webview_window(MAIN_WINDOW_LABEL).ok_or_else(|| {
+    let window = main_window(&app).ok_or_else(|| {
         AppError::new(
             crate::foundation::app_error::AppErrorCode::Internal,
             "Main window is unavailable",

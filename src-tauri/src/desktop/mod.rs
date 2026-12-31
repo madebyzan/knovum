@@ -1,4 +1,5 @@
 use crate::foundation::app_error::AppError;
+use crate::foundation::main_window::MAIN_WINDOW_LABEL;
 mod exit;
 pub(crate) mod file_drop;
 pub(crate) mod frontmost_app;
@@ -28,8 +29,6 @@ pub(crate) use window_close::WindowCloseAction;
 #[cfg(target_os = "macos")]
 use tauri::menu::{Menu, MenuEvent};
 use tauri::{plugin::TauriPlugin, AppHandle, Manager, RunEvent, Runtime, Window, WindowEvent, Wry};
-
-const MAIN_WINDOW_LABEL: &str = "main";
 
 #[cfg(target_os = "macos")]
 pub fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {

@@ -1,5 +1,6 @@
+use crate::foundation::main_window::main_webview;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use tauri::{AppHandle, Manager, Runtime};
+use tauri::{AppHandle, Runtime};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
 static GENERATION: AtomicU64 = AtomicU64::new(0);
@@ -58,9 +59,9 @@ pub(crate) fn fail<R: Runtime>(app: &AppHandle<R>, reason: &str) {
                 super::exit::approve(&handle);
                 return;
             }
-            if let Some(window) = handle.get_webview_window("main") {
+            if let Some(webview) = main_webview(&handle) {
                 begin(&handle);
-                if let Err(error) = window.eval("location.reload()") {
+                if let Err(error) = webview.eval("location.reload()") {
                     fail(&handle, &error.to_string());
                 }
             } else {
