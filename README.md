@@ -162,10 +162,10 @@ See [`AGENTS.md`](AGENTS.md) for module boundaries, architectural invariants, an
 
 ## On-Device AI & Privacy Boundary
 
-| Boundary                               | What Runs Here                                                                                       | Data Leaving Your Machine                      |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| **Always Local (No Account Needed)**   | Canvas, notes, FTS5 + LanceDB embeddings, dictation, diarization, vocal split, TTS, OCR, image/video | **None**                                       |
-| **Optional AI Providers (Your Choice)** | OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Ollama, any OpenAI-compatible endpoint, or ACP agents     | Only the explicit task context you choose send |
+| Boundary                                | What Runs Here                                                                                       | Data Leaving Your Machine                         |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **Always Local (No Account Needed)**    | Canvas, notes, FTS5 + LanceDB embeddings, dictation, diarization, vocal split, TTS, OCR, image/video | **None**                                          |
+| **Optional AI Providers (Your Choice)** | OpenAI, Anthropic, Gemini, DeepSeek, Qwen, Ollama, any OpenAI-compatible endpoint, or ACP agents     | Only the explicit task context you choose to send |
 
 - **Zero account, zero Knovum cloud** — Your Spaces, databases, search indexes, and assets stay in local application data.
 - **Isolated credentials** — Provider keys and gateway tokens live in separate `secrets.db` and `local_gateway.db` files (`0600` on Unix, read-only to the Rust core, excluded from backups and logs).
