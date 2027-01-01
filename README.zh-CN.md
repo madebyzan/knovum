@@ -10,7 +10,9 @@
   <p>
     面向视觉思考与可验证研究的本地优先桌面 AI 工作空间。
     <br />
-    在无限画布上串联原始资料，点击任意 AI 结论直达 PDF 原文页或音频秒级位置，源文件改动时自动预警——无需账号即可离线使用。
+    在无限画布上串联资料，点击 AI 引用直达 PDF 原文页或音频秒级位置，
+    <br />
+    源文件改动时自动预警——无需账号即可离线使用。
   </p>
 
   <p>
@@ -33,7 +35,9 @@
   </p>
 </div>
 
-<img src="static/readme/screenshot.png" width="100%" alt="Knovum 桌面工作空间截图：无限画布上串联原始资料、论点、证据与产出文稿，右侧展示带原文定位引用的 AI 回答。" />
+<p align="center">
+  <img src="static/readme/screenshot.png" width="100%" alt="Knovum 桌面工作空间截图：无限画布上串联原始资料、论点、证据与产出文稿，右侧展示带原文定位引用的 AI 回答。" />
+</p>
 
 <p align="center">
   <a href="https://github.com/madebyzan/knovum/releases/latest"><strong>下载 macOS 与 Windows 安装包</strong></a>
@@ -52,13 +56,13 @@ brew tap madebyzan/knovum && brew install --cask knovum
 
 Knovum 将**空间化思考**、**版本锁定引用**、**端侧媒体工具**与**开放的本地 Agent 协议**放进一个运行在你自己设备上的原生桌面工作空间。
 
-| 核心关注点   | **Knovum（本地优先）**                             | 云端 AI 笔记本             | 纯 Markdown 笔记库     | 云端白板               |
-| ------------ | -------------------------------------------------- | -------------------------- | ---------------------- | ---------------------- |
-| 所有权与离线 | 本地数据库与磁盘文件；支持完全离线                 | 账号绑定的云端存储         | 本地文件；支持离线     | 强依赖云端 SaaS        |
-| 空间化思考   | 无限画布、思维导图与右侧独立原生浏览器             | 线性对话与资料侧栏         | 线性文件或基础关系图   | 空间画板；私有格式锁定 |
-| 可验证引用   | 直达 PDF 原文页或音频秒级位置；源文件变更自动提醒  | 仅云端引用；无本地变更守卫 | 仅支持手动双链         | 无                     |
-| 端侧媒体工具 | 内置离线转写、语音合成、音频分轨、无损修图与 OCR   | 仅支持云端转写             | 依赖零散第三方插件     | 无                     |
-| 本地 Agent   | 内置 Agent、ACP 桌面 Agent 与本机回环 MCP OAuth 2.1 | 封闭 Web 界面              | 社区脚本与文件读写插件 | 私有云端 API           |
+| 核心能力   | **Knovum（本地优先）**                           | 云端 AI 笔记本       | 纯 Markdown 库   | 云端白板           |
+| ---------- | ------------------------------------------------ | -------------------- | ---------------- | ------------------ |
+| 存储与离线 | 本地数据库与磁盘文件；支持离线                   | 账号绑定云端         | 本地文件；可离线 | 仅云端 SaaS        |
+| 空间思考   | 无限画布、思维导图与右侧原生浏览器               | 线性对话与侧栏       | 线性文件 / 图谱  | 私有空间画板       |
+| 可验证引用 | PDF/音频秒级跳转；磁盘变更自动提醒               | 仅云端；无本地比对   | 仅手动双链       | 无                 |
+| 端侧媒体   | 离线转写、配音、人声分轨、修图与 OCR             | 仅云端转写           | 依赖外部插件     | 无                 |
+| 本地 Agent | 内置 Agent、ACP 客户端与本机回环 MCP OAuth 2.1   | 封闭 Web 界面        | 社区脚本         | 私有云端 API       |
 
 ## 核心工作流
 
@@ -71,7 +75,7 @@ Knovum 将**空间化思考**、**版本锁定引用**、**端侧媒体工具**�
 
 ### 与源文件版本绑定的可验证引用
 
-- **点击引用，直达原文** — 每条 AI 回答都附带可点击引用，直接打开高亮定位的 PDF 页码、音视频时间戳或笔记标题。
+- **点击引用，直达原文** — 基于资料生成的 AI 回答会附带可点击引用，直接打开高亮定位的 PDF 页码、音视频时间戳或笔记标题。
 - **源文件变更守卫** — 派生文稿与媒体自动保存派生凭证，记录完整输入与源文件版本；当磁盘上的原始资料发生修改时，Knovum 会在你复用旧数据前标记受影响的结论。
 - **离线混合检索** — 在单个 Space 或全局资料库内本地按精确词法与语义相关性混合检索，工作区内容零字节离开你的设备。
 
@@ -83,7 +87,7 @@ Knovum 将**空间化思考**、**版本锁定引用**、**端侧媒体工具**�
 
 ### 发布工作室与浏览器伴侣
 
-- **从可溯源研究直达成品输出** — 从 Space 中选取已核验素材生成适配多平台的草稿并实时预览桌面与移动端效果，也可导出为 DOCX、PDF、PPTX、HTML 与 Markdown。
+- **从可溯源研究直达成品输出** — 在发布工作室（Publishing Studio）中从 Space 选取已核验素材生成适配多平台的草稿并实时预览桌面与移动端效果，也可导出为 DOCX、PDF、PPTX、HTML 与 Markdown。
 - **Chrome 伴侣扩展（[`browser-extension/`](browser-extension/README.md)）** — 通过本机回环桥接直接剪藏网页、高亮摘录与图片到 Knovum，支持发布表单预填待确认以及创作者数据同步。
 
 ### 本地 Agent 与本机回环 MCP
@@ -123,18 +127,18 @@ Knovum 将**空间化思考**、**版本锁定引用**、**端侧媒体工具**�
 
 ## 下载安装
 
-前往 **[GitHub Releases 下载最新版本](https://github.com/madebyzan/knovum/releases/latest)**，或在 macOS 上使用 Homebrew 安装：
-
-```bash
-brew tap madebyzan/knovum
-brew install --cask knovum
-```
+**[前往 GitHub Releases 下载最新版本](https://github.com/madebyzan/knovum/releases/latest)**
 
 | 平台    | 系统要求                         | 安装包                           |
 | ------- | -------------------------------- | -------------------------------- |
 | macOS   | macOS 14 及以上（Apple Silicon） | `Knovum_<version>_aarch64.dmg`   |
 | macOS   | macOS 14 及以上（Intel）         | `Knovum_<version>_x64.dmg`       |
 | Windows | Windows 10 2004 及以上（x64）    | `Knovum_<version>_x64-setup.exe` |
+
+```bash
+brew tap madebyzan/knovum
+brew install --cask knovum
+```
 
 > 桌面端 Linux 完整适配仍在推进中；暂不支持 Windows on ARM。安装后的应用内更新均经过发布签名校验。
 
@@ -220,7 +224,9 @@ setx HF_ENDPOINT "https://hf-mirror.com"
 - **macOS：** 打开 **系统设置 → 隐私与安全性**，找到 **已阻止“Knovum”以保护你的 Mac**，点击 **仍要打开** 并确认一次。
 - **Windows：** 在 SmartScreen 提示框中点击 **更多信息 → 仍要运行**。
 
-<img src="static/guides/macos-open-anyway.png" width="420" alt="macOS 隐私与安全性设置中允许打开 Knovum 的操作示意图。" />
+<p>
+  <img src="static/guides/macos-open-anyway.png" width="420" alt="macOS 隐私与安全性设置中允许打开 Knovum 的操作示意图。" />
+</p>
 
 </details>
 
@@ -268,9 +274,11 @@ pnpm desktop:dev
 
 本项目基于 [MIT License](LICENSE) 开源，第三方依赖组件遵循各自原有协议。
 
-<a href="https://star-history.com/#madebyzan/knovum&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=madebyzan/knovum&type=Date&theme=dark" />
-    <img alt="madebyzan/knovum Star 趋势图" src="https://api.star-history.com/svg?repos=madebyzan/knovum&type=Date" />
-  </picture>
-</a>
+<p align="center">
+  <a href="https://star-history.com/#madebyzan/knovum&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=madebyzan/knovum&type=Date&theme=dark" />
+      <img alt="madebyzan/knovum Star 趋势图" src="https://api.star-history.com/svg?repos=madebyzan/knovum&type=Date" />
+    </picture>
+  </a>
+</p>

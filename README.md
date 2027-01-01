@@ -10,7 +10,9 @@
   <p>
     A local-first desktop AI workspace for visual thinking and verifiable research.
     <br />
-    Arrange sources on an infinite canvas, jump from any AI claim to the exact PDF page or audio second, and catch stale citations when files change on disk — no account required.
+    Map sources on an infinite canvas, jump to the exact PDF page or audio second,
+    <br />
+    and catch stale citations when files change on disk — no account required.
   </p>
 
   <p>
@@ -33,7 +35,9 @@
   </p>
 </div>
 
-<img src="static/readme/screenshot.png" width="100%" alt="Knovum desktop workspace showing sources, claims, evidence, and a brief connected on an infinite canvas alongside an AI answer with clickable source citations." />
+<p align="center">
+  <img src="static/readme/screenshot.png" width="100%" alt="Knovum desktop workspace showing sources, claims, evidence, and a brief connected on an infinite canvas alongside an AI answer with clickable source citations." />
+</p>
 
 <p align="center">
   <a href="https://github.com/madebyzan/knovum/releases/latest"><strong>Download for macOS &amp; Windows</strong></a>
@@ -52,13 +56,13 @@ Most knowledge work is split across tools that don't trust each other. Cloud AI 
 
 Knovum brings **spatial thinking**, **revision-locked citations**, **on-device media tools**, and **open local-agent protocols** into one native desktop workspace that stays on your machine.
 
-| What Matters          | **Knovum (Local-first)**                                      | Cloud AI Notebooks                  | Markdown Vaults                    | Cloud Whiteboards             |
-| --------------------- | ------------------------------------------------------------- | ----------------------------------- | ---------------------------------- | ----------------------------- |
-| Ownership & Offline   | Local database and files on your disk; works offline          | Account-gated cloud storage         | Local files; offline-capable       | Cloud-only SaaS boards        |
-| Spatial Thinking      | Infinite canvas, Mind Map, and built-in side-by-side browser  | Linear chat and source sidebar      | Linear files or basic graph view   | Spatial board; locked formats |
-| Verifiable Citations  | Jumps to exact PDF page or audio second; flags stale sources  | Cloud-grounded; no local disk guard | Manual links only                  | None                          |
-| On-Device Media Tools | Built-in offline transcription, voice, audio, image, and OCR  | Cloud transcription only            | External plugins required          | None                          |
-| Local Agent Access    | Builtin Agent, ACP desktop agents, and loopback MCP OAuth 2.1 | Closed web interface                | Community scripts and file plugins | Proprietary REST APIs         |
+| Capability        | **Knovum (Local-first)**                            | Cloud AI Notebooks       | Markdown Vaults       | Cloud Whiteboards       |
+| ----------------- | --------------------------------------------------- | ------------------------ | --------------------- | ----------------------- |
+| Storage & Offline | Local DB and files on disk; works offline           | Account-gated cloud      | Local files; offline  | Cloud-only SaaS         |
+| Spatial Thinking  | Infinite canvas, Mind Map, and side-by-side browser | Linear chat & sidebar    | Linear files / graph  | Locked spatial boards   |
+| Citations         | PDF page & audio jumps; flags stale disk sources    | Cloud only; no disk diff | Manual links only     | None                    |
+| Media AI          | Offline transcription, voice, stem split, OCR, edit | Cloud transcription only | External plugins only | None                    |
+| Local Agents      | Builtin Agent, ACP clients, loopback MCP OAuth 2.1  | Closed web UI            | Community scripts     | Proprietary REST APIs   |
 
 ## How It Works
 
@@ -71,7 +75,7 @@ Knovum brings **spatial thinking**, **revision-locked citations**, **on-device m
 
 ### Citations Tied to Source Revisions
 
-- **Jump straight to the proof** — Every AI answer cites the passages it relied on, opening the exact highlighted PDF page, audio/video timestamp, or note heading.
+- **Jump straight to the proof** — Grounded AI answers cite the passages they relied on, opening the exact highlighted PDF page, audio/video timestamp, or note heading.
 - **Stale-source guard** — Generated documents and media keep derivation receipts recording their exact inputs and source revisions. When a source file changes on disk, Knovum flags affected claims before you reuse outdated numbers.
 - **Offline hybrid search** — Search one Space or your entire library locally by exact phrase and semantic meaning, with zero workspace content leaving your machine.
 
@@ -83,7 +87,7 @@ Knovum brings **spatial thinking**, **revision-locked citations**, **on-device m
 
 ### Publishing & Browser Companion
 
-- **From verified research to finished output** — Pick sources from your Space to draft platform-adapted posts with live desktop and mobile previews, or export cleanly to DOCX, PDF, PPTX, HTML, and Markdown.
+- **From verified research to finished output** — Pick sources from your Space in Publishing Studio to draft platform-adapted posts with live desktop and mobile previews, or export cleanly to DOCX, PDF, PPTX, HTML, and Markdown.
 - **Chrome companion extension ([`browser-extension/`](browser-extension/README.md))** — Clip webpages, highlights, and images directly into Knovum, prefill publishing forms for final review, and sync creator analytics over the local bridge.
 
 ### Local Agents & Loopback MCP
@@ -123,18 +127,18 @@ Create a scoped client under **Settings → Local Access** to generate a one-tim
 
 ## Download
 
-**[Download the latest release](https://github.com/madebyzan/knovum/releases/latest)**, or install on macOS via Homebrew:
-
-```bash
-brew tap madebyzan/knovum
-brew install --cask knovum
-```
+**[Download the latest release](https://github.com/madebyzan/knovum/releases/latest)**
 
 | Platform | Requirement                           | Installer                        |
 | -------- | ------------------------------------- | -------------------------------- |
 | macOS    | macOS 14 or later, Apple Silicon      | `Knovum_<version>_aarch64.dmg`   |
 | macOS    | macOS 14 or later, Intel              | `Knovum_<version>_x64.dmg`       |
 | Windows  | Windows 10 version 2004 or later, x64 | `Knovum_<version>_x64-setup.exe` |
+
+```bash
+brew tap madebyzan/knovum
+brew install --cask knovum
+```
 
 > Full desktop Linux adaptation is in progress; Windows on ARM is not supported yet. In-app updates are verified against the release signature.
 
@@ -220,7 +224,9 @@ Releases are not yet Apple-notarized or Authenticode-signed, so macOS Gatekeeper
 - **macOS:** Open **System Settings → Privacy & Security**, locate **"Knovum" was blocked to protect your Mac**, click **Open Anyway**, and confirm once.
 - **Windows:** In the SmartScreen prompt, click **More info → Run anyway**.
 
-<img src="static/guides/macos-open-anyway.png" width="420" alt="macOS Privacy and Security settings showing the Open Anyway confirmation for Knovum." />
+<p>
+  <img src="static/guides/macos-open-anyway.png" width="420" alt="macOS Privacy and Security settings showing the Open Anyway confirmation for Knovum." />
+</p>
 
 </details>
 
@@ -268,9 +274,11 @@ pnpm desktop:dev
 
 Released under the [MIT License](LICENSE). Third-party components retain their own licenses.
 
-<a href="https://star-history.com/#madebyzan/knovum&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=madebyzan/knovum&type=Date&theme=dark" />
-    <img alt="Star history for madebyzan/knovum" src="https://api.star-history.com/svg?repos=madebyzan/knovum&type=Date" />
-  </picture>
-</a>
+<p align="center">
+  <a href="https://star-history.com/#madebyzan/knovum&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=madebyzan/knovum&type=Date&theme=dark" />
+      <img alt="Star history for madebyzan/knovum" src="https://api.star-history.com/svg?repos=madebyzan/knovum&type=Date" />
+    </picture>
+  </a>
+</p>
