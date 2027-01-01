@@ -1,11 +1,13 @@
 <div align="center">
-  <a href="https://github.com/madebyzan/knovum/releases/latest">
-    <img src="static/readme/banner.png" width="100%" alt="Knovum — local-first desktop AI knowledge workspace" />
+  <a href="https://knovum.app">
+    <img src="public/app-icon.png" width="112" height="112" alt="Knovum" />
   </a>
 
-  <h1>AI answers you can audit back to the byte.</h1>
+  <h1>Knovum</h1>
 
   <p>
+    <strong>AI answers you can audit back to the byte.</strong>
+    <br />
     An MIT-licensed, local-first Rust &amp; Tauri desktop workspace unifying an infinite spatial canvas, SQLite FTS5 + LanceDB hybrid search, a typed knowledge graph, a native sidebar browser, on-device speech &amp; vision runtimes, and revision-locked Derivation Receipts.
   </p>
 

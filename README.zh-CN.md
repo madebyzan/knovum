@@ -1,11 +1,13 @@
 <div align="center">
-  <a href="https://github.com/madebyzan/knovum/releases/latest">
-    <img src="static/readme/banner.png" width="100%" alt="Knovum — 可追溯、可验证的本地优先 AI 知识工作空间" />
+  <a href="https://knovum.app">
+    <img src="public/app-icon.png" width="112" height="112" alt="Knovum" />
   </a>
 
-  <h1>可追溯、可验证的本地优先 AI 知识工作空间</h1>
+  <h1>Knovum</h1>
 
   <p>
+    <strong>可追溯、可验证的本地优先 AI 知识工作空间</strong>
+    <br />
     基于 Rust 与 Tauri 2 的 MIT 开源桌面应用——集无限空间画布、SQLite FTS5 + LanceDB 本地混合检索、结构化知识图谱、原生侧边栏浏览器、端侧语音/视觉运行时与版本锁定的派生凭证（Derivation Receipts）于一体。
   </p>
 
