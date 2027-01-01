@@ -5,14 +5,12 @@
 
   <h1>Knovum</h1>
 
-  <p><strong>Think spatially. Prove every claim. Own everything.</strong></p>
+  <p><strong>Think spatially. Prove every claim.</strong></p>
 
   <p>
-    One native, local-first desktop app uniting an <strong>infinite research canvas</strong>,
-    <strong>revision-locked AI citations</strong>, a <strong>full offline audio/video/image AI studio</strong>,
-    <strong>multi-platform publishing</strong>, and a <strong>loopback MCP server</strong> for your local agents.
+    A local-first desktop AI workspace for visual thinking and verifiable research.
     <br />
-    MIT licensed · No account required · Built with Rust, Tauri 2, and Vue 3.
+    Arrange sources on an infinite canvas, jump from any AI claim to the exact PDF page or audio second, and catch stale citations when files change on disk — no account required.
   </p>
 
   <p>
@@ -23,75 +21,70 @@
   </p>
 
   <p>
-    <a href="#install"><strong>Install in 10s</strong></a> ·
-    <a href="#why-people-switch-to-knovum">Why Knovum</a> ·
-    <a href="#from-raw-chaos-to-published-proof">What It Does</a> ·
-    <a href="#built-like-a-native-instrument">Architecture</a> ·
-    <a href="#local-first--privacy-contract">Privacy</a> ·
+    <a href="#download"><strong>Download</strong></a> ·
+    <a href="#why-knovum">Why Knovum</a> ·
+    <a href="#how-it-works">How It Works</a> ·
+    <a href="#architecture">Architecture</a> ·
+    <a href="#privacy--local-first-boundaries">Privacy</a> ·
+    <a href="#faq">FAQ</a> ·
     <a href="#build-from-source">Build</a> ·
     <a href="https://knovum.app">Website</a> ·
     <a href="README.zh-CN.md">简体中文</a>
   </p>
 </div>
 
-<img src="static/readme/screenshot.png" width="100%" alt="Knovum desktop app showing sources, claims, evidence, and a brief connected on an infinite canvas alongside an AI answer with clickable source citations." />
+<img src="static/readme/screenshot.png" width="100%" alt="Knovum desktop workspace showing sources, claims, evidence, and a brief connected on an infinite canvas alongside an AI answer with clickable source citations." />
 
 <p align="center">
-  <sub>
-    Recognized by <strong>Konva</strong> (Showcase) · <strong>Reka UI</strong> (Showcase) ·
-    <strong>KaTeX</strong> (Users) · <strong>sherpa-onnx</strong> (Reference) ·
-    <strong>ACP</strong> (Clients) · <strong>JSON Canvas</strong> · <strong>audio.cpp</strong>
-  </sub>
+  <a href="https://github.com/madebyzan/knovum/releases/latest"><strong>Download for macOS &amp; Windows</strong></a>
+  &nbsp;·&nbsp;
+  macOS Homebrew: <code>brew tap madebyzan/knovum &amp;&amp; brew install --cask knovum</code>
 </p>
 
-```bash
-# macOS (Homebrew) — or grab macOS / Windows installers from GitHub Releases
-brew tap madebyzan/knovum && brew install --cask knovum
-```
+## Why Knovum
 
-## Why People Switch to Knovum
+Most knowledge work is split across tools that don't trust each other. Cloud AI notebooks summarize quickly, but lock your library behind an account and silently serve stale claims when source files change. Markdown vaults keep files local, but box thinking into linear text with no spatial canvas or native media tools. Cloud whiteboards give you room to think, but trap your notes inside proprietary SaaS boards.
 
-Right now, serious thinking is split across five disconnected tools: cloud AI notebooks that lock your research behind an account and silently serve stale claims when files change; Markdown vaults trapped in linear text; cloud whiteboards that can't read a PDF or run a model; and paid cloud media tools that meter every minute of transcription, vocal separation, or image editing.
+Knovum brings **spatial thinking**, **revision-locked citations**, **on-device media tools**, and **open local-agent protocols** into one native desktop workspace that stays on your machine.
 
-**Knovum replaces that entire fragmented stack with one native desktop app that runs on your own machine.**
+| What Matters          | **Knovum (Local-first)**                                      | Cloud AI Notebooks                  | Markdown Vaults                    | Cloud Whiteboards             |
+| --------------------- | ------------------------------------------------------------- | ----------------------------------- | ---------------------------------- | ----------------------------- |
+| Ownership & Offline   | Local database and files on your disk; works offline          | Account-gated cloud storage         | Local files; offline-capable       | Cloud-only SaaS boards        |
+| Spatial Thinking      | Infinite canvas, Mind Map, and built-in side-by-side browser  | Linear chat and source sidebar      | Linear files or basic graph view   | Spatial board; locked formats |
+| Verifiable Citations  | Jumps to exact PDF page or audio second; flags stale sources  | Cloud-grounded; no local disk guard | Manual links only                  | None                          |
+| On-Device Media Tools | Built-in offline transcription, voice, audio, image, and OCR  | Cloud transcription only            | External plugins required          | None                          |
+| Local Agent Access    | Builtin Agent, ACP desktop agents, and loopback MCP OAuth 2.1 | Closed web interface                | Community scripts and file plugins | Proprietary REST APIs         |
 
-| What You Need         | **Knovum (Local-first)**                                         | Cloud AI Notebooks                  | Markdown Vaults                    | Cloud Whiteboards             |
-| --------------------- | ---------------------------------------------------------------- | ----------------------------------- | ---------------------------------- | ----------------------------- |
-| Ownership & Offline   | Local SQLite, LanceDB, and disk assets; works completely offline | Account-gated cloud storage         | Local files; offline-capable       | Cloud-only SaaS boards        |
-| Spatial Thinking      | Infinite Konva canvas + Mind Map + built-in side-by-side browser | Linear chat and source sidebar      | Linear files or basic graph view   | Spatial board; locked formats |
-| Verifiable AI Answers | Revision-locked PDF/audio jumps + stale-claim detection on disk  | Cloud-grounded; no local disk guard | Manual links only                  | None                          |
-| Offline Media AI      | Local Whisper, diarization, stem split, dubbing, TTS, OCR, edit  | Cloud transcription only            | External plugins required          | None                          |
-| Local Agent Protocol  | Builtin Agent + ACP desktop agents + loopback MCP OAuth 2.1      | Closed web interface                | Community scripts and file plugins | Proprietary REST APIs         |
+## How It Works
 
-## From Raw Chaos to Published Proof
+### Spatial Canvas, Mind Map & Built-In Browser
 
-### Research Without Tab Hell
+- **One canvas for all your material** — Arrange notes, Markdown, PDFs, Office documents, webpages, audio, video, images, code, and Space Portals in a single Space with Sections, Groups, Focus Mode, and saved Scenes.
+- **Document & Mind Map, two ways** — Write in a rich block editor with bidirectional `[[WikiLinks]]`, LaTeX math, tables, and inline citations, or switch to an interactive Mind Map and export SVG.
+- **Structured knowledge when you want it** — Link `Claim`, `Evidence`, `Question`, `Decision`, `Concept`, and `Experiment` objects with typed relations, version history, Inbox triage, and automated checks for unsupported claims or stale sources. Use as much or as little structure as your work needs.
+- **Side-by-side native browser** — Read live web pages next to your canvas with per-Space tabs, desktop/mobile view modes, per-origin zoom, in-page search, print, and download tracking.
 
-- **Infinite Canvas, Mind Map & Knowledge Graph** — Lay out PDFs, notes, webpages, audio, video, images, code, and Space Portals on one Konva canvas; flip any document into a bidirectional Mind Map (with SVG export) or link `Claim`, `Evidence`, `Question`, `Decision`, `Concept`, and `Experiment` objects with typed relations and automated health checks.
-- **Built-In Right-Sidebar Native Browser** — Read live web pages right next to your canvas with per-Space tab isolation, Desktop/Mobile UA switching, per-origin zoom, responsive device presets, in-page search, print, and download tracking.
-- **Instant Capture & Open Portability** — Capture text, links, or push-to-talk **Voice to Inbox** dictation globally into your Inbox with triage suggestions; exchange canvases via open **JSON Canvas** (`.canvas`) or move a full Space package with assets and citations.
+### Citations Tied to Source Revisions
 
-### AI That Shows Its Receipts
+- **Jump straight to the proof** — Every AI answer cites the passages it relied on, opening the exact highlighted PDF page, audio/video timestamp, or note heading.
+- **Stale-source guard** — Generated documents and media keep derivation receipts recording their exact inputs and source revisions. When a source file changes on disk, Knovum flags affected claims before you reuse outdated numbers.
+- **Offline hybrid search** — Search one Space or your entire library locally by exact phrase and semantic meaning, with zero workspace content leaving your machine.
 
-- **Click Any Claim, Land on the Proof** — Synthesized answers link directly to the exact highlighted PDF page, audio/video timestamp, or note heading they relied on.
-- **Revision Guard Against Stale Numbers** — Generated notes and media store **Derivation Receipts** (exact inputs, source revisions, and model metadata). Edit an underlying file on disk and Knovum flags affected claims before you cite outdated data.
-- **100% Offline Hybrid Search** — Query one Space or your entire library by exact phrase (`SQLite FTS5`) and meaning (`LanceDB` + local-only `Qwen3-Embedding-0.6B`) with zero workspace bytes leaving your machine.
+### Offline Audio, Video & Image Studio
 
-### A Full Offline Media AI Studio — Zero Cloud Bills
+- **Voice to Inbox & audio workflows** — Trigger global push-to-talk local dictation that saves silently to your Inbox; transcribe recordings with speaker labels, align word-level timestamps, and separate vocals from background music offline.
+- **Speech & video production** — Produce multi-chapter audiobooks (WAV/MP3/M4B with pronunciation lexicon and cover art), clone or design voices, dub videos across multiple audio tracks while keeping original background audio, and export subtitled videos (SRT/WebVTT).
+- **Non-destructive image editing & OCR** — Crop, adjust color, remove backgrounds, cut out objects, erase and repair regions, upscale, estimate depth, and extract text from scans and screenshots locally.
 
-- **Audio & Voice Pipeline** — Local `Whisper` / `Qwen3-ASR` transcription, multi-speaker diarization (`Pyannote 3.0` + `ERes2Net` / `CAM++`), word-level alignment (`Qwen3 Forced Aligner`), and `HTDemucs` vocal/accompaniment stem separation.
-- **Audiobooks & Multi-Track Video Dubbing** — Produce multi-chapter audiobooks (WAV/MP3/M4B with pronunciation lexicon and cover art), voice cloning/design, multi-audio-track video dubbing with preserved background stems, and burned-in subtitle exports (SRT/WebVTT).
-- **Non-Destructive Image Studio & OCR** — Crop, color-grade, remove backgrounds (`BiRefNet`, `BEN2`, `IS-Net Anime`), cut out objects (`MobileSAM`, `SAM 2.1`), erase/inpaint (`Big LaMa`), upscale (`Real-ESRGAN`), estimate depth (`Depth Anything V2`), and run local `PP-OCRv6` OCR.
+### Publishing & Browser Companion
 
-### Turn Verified Research Into Published Work
+- **From verified research to finished output** — Pick sources from your Space to draft platform-adapted posts with live desktop and mobile previews, or export cleanly to DOCX, PDF, PPTX, HTML, and Markdown.
+- **Chrome companion extension ([`browser-extension/`](browser-extension/README.md))** — Clip webpages, highlights, and images directly into Knovum, prefill publishing forms for final review, and sync creator analytics over the local bridge.
 
-- **Multi-Platform Publishing Studio** — Pick verified nodes from your Space, generate platform-adapted drafts with live desktop/mobile previews, or export cleanly to DOCX, PDF, PPTX, HTML, and Markdown.
-- **Chrome Companion Extension ([`browser-extension/`](browser-extension/README.md))** — Manifest V3 companion over the loopback Local Bridge (`/api/v1`) for clipping webpages, highlights, and images straight into Knovum, prefilling publishing forms, and syncing creator studio metrics.
+### Local Agents & Loopback MCP
 
-### Give Your Local Agents a Real Brain (`127.0.0.1`)
-
-- **Builtin Agent & ACP Desktop Agents** — Run Knovum's bundled Python agent for read-only Space research and validated atomic edits, or hand tasks to desktop agents already installed on your machine via the **Agent Client Protocol (ACP)**.
-- **Loopback-Only MCP Server with Native OAuth 2.1** — Disabled by default under **Settings → Local Access**, listening strictly on `127.0.0.1:47821/mcp`. Clients authenticate with PKCE S256 and a native approval dialog where you scope exact Spaces and permissions (`Read-only`, `Read & Capture`, or `Read & Write`) and revoke anytime; `credential` nodes always stay hidden.
+- **Builtin Agent & desktop agents (ACP)** — Use Knovum's bundled Python agent for read-only Space research and validated atomic edits, or hand tasks to desktop agents already installed on your machine through the Agent Client Protocol (ACP).
+- **Loopback-only MCP gateway** — Off by default under **Settings → Local Access**, listening strictly on `127.0.0.1:47821/mcp`. Compatible clients sign in via OAuth 2.1 with a native approval dialog where you choose exact Spaces and permissions (`Read-only`, `Read & Capture`, or `Read & Write`) and revoke anytime; `credential` nodes always stay hidden.
 
 ```json
 {
@@ -123,7 +116,26 @@ Create a scoped client under **Settings → Local Access** to generate a one-tim
 
 </details>
 
-## Built Like a Native Instrument
+## Download
+
+**[Download the latest release](https://github.com/madebyzan/knovum/releases/latest)**, or install on macOS via Homebrew:
+
+```bash
+brew tap madebyzan/knovum
+brew install --cask knovum
+```
+
+| Platform | Requirement                           | Installer                        |
+| -------- | ------------------------------------- | -------------------------------- |
+| macOS    | macOS 14 or later, Apple Silicon      | `Knovum_<version>_aarch64.dmg`   |
+| macOS    | macOS 14 or later, Intel              | `Knovum_<version>_x64.dmg`       |
+| Windows  | Windows 10 version 2004 or later, x64 | `Knovum_<version>_x64-setup.exe` |
+
+> Full desktop Linux adaptation is in progress; Windows on ARM is not supported yet. In-app updates are verified against the release signature.
+
+**A simple way to start:** create a Space, drop in two or three PDFs, notes, or recordings you are already working with, and write down one question. Add an AI provider in Settings only when you want AI-generated answers.
+
+## Architecture
 
 <p align="center">
   <picture>
@@ -133,23 +145,23 @@ Create a scoped client under **Settings → Local Access** to generate a one-tim
   </picture>
 </p>
 
-- **Renderer (`src/`)** — Vue 3, TypeScript, Konva, and TipTap over auto-generated typed IPC contracts (`ts-rs` + JSON Schema).
-- **Rust Core (`src-tauri/`)** — Tauri 2 shell and modular Rust workspace crates owning SQLite (`sqlx` + FTS5), LanceDB, provenance/derivation state, validated backups, and the loopback MCP/Bridge gateway.
+- **Renderer (`src/`)** — Vue 3, TypeScript, Konva, and TipTap communicating over generated typed IPC contracts (`ts-rs` + JSON Schema).
+- **Rust Core (`src-tauri/`)** — Tauri 2 shell and modular Rust workspace crates owning SQLite (`sqlx` + FTS5), LanceDB, provenance/derivation state, validated backups, and the loopback MCP/Local Bridge gateway.
 - **Out-of-Process Inference Worker (`knovum-inference-worker`)** — Isolated Rust worker running `Candle`, `whisper.cpp`, `audio.cpp`, `sherpa-onnx`, and `ONNX Runtime`, with Metal acceleration on Apple Silicon.
 - **Bundled Python Agent Runtime (`python/`)** — Isolated Python 3.11 runtime (`LangGraph` / `deepagents`) working alongside external ACP desktop agents.
 
-See [`AGENTS.md`](AGENTS.md) for crate boundaries, invariants, and repository layout.
+See [`AGENTS.md`](AGENTS.md) for crate boundaries, architectural invariants, and repository layout.
 
-## Local-First & Privacy Contract
+## Privacy & Local-First Boundaries
 
-| Surface                           | Behavior                                                                                               | Network Activity                                            |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| **Core Workspace & On-Device AI** | Spaces, SQLite, LanceDB embeddings, dictation, diarization, stem split, TTS, OCR, image/video editing  | **Offline** (no account required)                           |
-| **Opt-In Cloud & Providers**      | Your configured AI providers, Ollama/local endpoints, ACP agents, or optional Knovum account features  | Sends only the explicit request context you choose to invoke |
+| Surface                           | What Runs Here                                                                                        | Network Activity                                            |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| **Core Workspace & On-Device AI** | Spaces, SQLite, LanceDB embeddings, dictation, diarization, stem split, TTS, OCR, image/video editing | **Offline** (no account required)                           |
+| **Opt-In Cloud & Providers**      | Your configured AI providers, Ollama/local endpoints, ACP agents, or optional Knovum account features | Sends only the explicit request context you choose to invoke |
 
-- **Isolated credentials** — Provider keys and gateway tokens live in separate `secrets.db` and `local_gateway.db` files (`0600` on Unix, `journal_mode=DELETE` so secrets never linger in WAL sidecars, excluded from backups and blocked from general renderer reads).
-- **SHA-256 verified weights** — Local models download on first use, verify against pinned SHA-256 digests with persisted receipts, and can be removed anytime in Settings.
-- **Minimal opt-out telemetry** — Knovum sends one anonymous daily `app_started` ping (`installId`, `appVersion`, `platform`, `locale` — zero workspace content, prompts, or filenames) that can be turned off in Settings. Full details in [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
+- **Isolated credential storage** — Provider keys and gateway tokens live in separate `secrets.db` and `local_gateway.db` files (`0600` on Unix, `journal_mode=DELETE` so secrets never linger in WAL sidecars, excluded from backups and blocked from general renderer reads).
+- **SHA-256 verified local models** — Models download only on first use, verify against pinned SHA-256 digests with persisted receipts, and can be removed anytime in Settings.
+- **Minimal opt-out telemetry** — Knovum sends one anonymous daily `app_started` ping (`installId`, `appVersion`, `platform`, `locale` — zero workspace content, prompts, or filenames) that can be turned off in Settings. See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
 
 <details>
 <summary><strong>On-device model catalog &amp; <code>HF_ENDPOINT</code> mirror setup</strong></summary>
@@ -179,30 +191,51 @@ setx HF_ENDPOINT "https://hf-mirror.com"
 
 </details>
 
-## Install
-
-Download from **[GitHub Releases](https://github.com/madebyzan/knovum/releases/latest)** or install via Homebrew (`brew tap madebyzan/knovum && brew install --cask knovum`).
-
-| Platform | Requirement                           | Installer                        |
-| -------- | ------------------------------------- | -------------------------------- |
-| macOS    | macOS 14 or later, Apple Silicon      | `Knovum_<version>_aarch64.dmg`   |
-| macOS    | macOS 14 or later, Intel              | `Knovum_<version>_x64.dmg`       |
-| Windows  | Windows 10 version 2004 or later, x64 | `Knovum_<version>_x64-setup.exe` |
-
-> Full desktop Linux adaptation is in progress; Windows on ARM is not supported yet. In-app updates are verified against the release signature.
+## FAQ
 
 <details>
-<summary><strong>First-launch security prompt on macOS / Windows</strong></summary>
+<summary><strong>Does Knovum work offline without an account?</strong></summary>
 
-Releases are not yet Apple-notarized or Authenticode-signed, so Gatekeeper and SmartScreen ask you to confirm the first launch. On macOS, open **System Settings → Privacy & Security**, find **"Knovum" was blocked to protect your Mac**, and choose **Open Anyway**.
+Yes. Editing, canvas organization, hybrid keyword and semantic search, Voice to Inbox dictation, transcription, OCR, speech synthesis, and local image/video tools all run on your device without an account. Only actions you send to a cloud AI provider or optional cloud features use the network.
+
+</details>
+
+<details>
+<summary><strong>Can I bring in my existing notes and canvases?</strong></summary>
+
+Yes. Import Markdown, PDFs, Office documents, images, audio, and video directly. Import and export canvases with the open **JSON Canvas** format (`.canvas`), or move an entire Space with its assets, relations, and citations as a portable Space package.
+
+</details>
+
+<details>
+<summary><strong>What should I do if macOS or Windows shows a first-launch security prompt?</strong></summary>
+
+Releases are not yet Apple-notarized or Authenticode-signed, so macOS Gatekeeper and Windows SmartScreen ask you to confirm the first launch.
+
+- **macOS:** Open **System Settings → Privacy & Security**, locate **"Knovum" was blocked to protect your Mac**, click **Open Anyway**, and confirm once.
+- **Windows:** In the SmartScreen prompt, click **More info → Run anyway**.
 
 <img src="static/guides/macos-open-anyway.png" width="420" alt="macOS Privacy and Security settings showing the Open Anyway confirmation for Knovum." />
 
 </details>
 
+<details>
+<summary><strong>Can I use Ollama or my own AI provider?</strong></summary>
+
+Yes. Connect Ollama, any OpenAI-compatible local endpoint, major cloud providers, or desktop agents installed on your machine over ACP. None of the built-in on-device media or search capabilities require Ollama.
+
+</details>
+
+<details>
+<summary><strong>Is Knovum free and open source?</strong></summary>
+
+Yes. Knovum is released under the [MIT License](LICENSE). You can use, inspect, modify, and build it freely under the terms of the license.
+
+</details>
+
 ## Build from Source
 
-Requires **Node.js 22.13+** (Corepack), the Rust toolchain in `rust-toolchain.toml`, and **uv** on **macOS** or **Windows (x64)**. Build scripts automatically fetch the SHA-256-pinned prebuilt `knovum-inference-runtime` and FFmpeg binaries; native CMake/LLVM/Protobuf toolchains are only needed if building local inference suppliers from source (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+Requires **Node.js 22.13+** (with Corepack), the Rust toolchain pinned in `rust-toolchain.toml`, and **uv** on **macOS** or **Windows (x64)**. Build scripts automatically fetch the SHA-256-pinned prebuilt `knovum-inference-runtime` and FFmpeg binaries on macOS and Windows (and currently panic on Linux until Linux packaging lands); native CMake/LLVM/Protobuf toolchains are only needed when building local inference suppliers from source (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ```bash
 git clone https://github.com/madebyzan/knovum.git
@@ -220,6 +253,7 @@ pnpm desktop:dev
 | `pnpm check:rust`              | `cargo fmt`, `clippy -D warnings`, and Rust workspace tests           |
 | `pnpm check:python`            | `ruff`, strict `mypy`, and `pytest` for the Agent runtime             |
 | `pnpm check:docs`              | Validate repository documentation paths and integrity                 |
+| `pnpm e2e`                     | WebdriverIO end-to-end suite against a debug build                    |
 | `pnpm build:browser-extension` | Build the Manifest V3 Chrome companion extension                      |
 | `pnpm package`                 | Build release desktop bundles for the current platform                |
 
