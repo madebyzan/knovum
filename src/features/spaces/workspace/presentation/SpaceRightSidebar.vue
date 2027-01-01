@@ -59,7 +59,9 @@ function toSpaceWebsiteEntry(node: SpaceNodeItem): SpaceWebsiteEntry | null {
   if (!url) return null;
   const host = browserTabLabelFromUrl(url);
   const title = firstNonEmpty([node.data.pageTitle, node.data.title, node.data.siteName]) ?? host;
-  const faviconUrl = node.data.faviconPath ? toDesktopAssetUrl(node.data.faviconPath) : faviconUrlFromUrl(url);
+  const faviconUrl = node.data.faviconPath
+    ? toDesktopAssetUrl(node.data.faviconPath)
+    : faviconUrlFromUrl(url);
   return { id: node.id, url, title, host, faviconUrl };
 }
 
