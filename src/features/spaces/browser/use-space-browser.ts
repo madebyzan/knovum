@@ -6,11 +6,7 @@ import type { SpaceBrowserAction } from "../../../shared/contracts/generated/spa
 import type { SpaceBrowserDownload } from "../../../shared/contracts/generated/spaces/SpaceBrowserDownload";
 import type { SpaceBrowserUserAgent } from "../../../shared/contracts/generated/spaces/SpaceBrowserUserAgent";
 import { closeSpaceBrowser, findInSpaceBrowser, navigateSpaceBrowser } from "./browser-ipc";
-import {
-  normalizeBrowserZoom,
-  readPersistedSpaceBrowserTabs,
-  writeOriginZoom,
-} from "./browser-preferences";
+import { normalizeBrowserZoom, readPersistedSpaceBrowserTabs, writeOriginZoom } from "./browser-preferences";
 import { clearMountedTabTracking, retainBrowserRuntimeListeners } from "./browser-runtime-bridge";
 import {
   activeBrowserTabId,
@@ -184,9 +180,7 @@ const spaceBrowserApi = {
   openActiveInExternalBrowser,
 } as const;
 
-export function mountBrowserRuntimeListeners(
-  onDownload?: (payload: SpaceBrowserDownload) => void,
-): void {
+export function mountBrowserRuntimeListeners(onDownload?: (payload: SpaceBrowserDownload) => void): void {
   const release = retainBrowserRuntimeListeners({
     onUpdate: applyBrowserUpdateEvent,
     onOpenTab: (payload) => applyBrowserOpenTabEvent(payload, currentSpaceId),

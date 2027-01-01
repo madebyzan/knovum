@@ -35,8 +35,7 @@ const HIDDEN_BOUNDS: SpaceBrowserBounds = { x: 0, y: 0, width: 1, height: 1 };
  * and composes device-emulation scale into webview zoom cleanly.
  */
 export function useWebviewBrowserHost(options: WebviewBrowserHostOptions) {
-  const { stageRef, viewportRef, currentTab, shouldShow, geometryTransitioning, deviceScaleRatio } =
-    options;
+  const { stageRef, viewportRef, currentTab, shouldShow, geometryTransitioning, deviceScaleRatio } = options;
 
   let webviewVisible = false;
   let lastLayoutSignature = "";

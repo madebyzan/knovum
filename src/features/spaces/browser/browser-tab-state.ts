@@ -3,11 +3,7 @@ import { ref } from "vue";
 import type { SpaceBrowserOpenTab } from "../../../shared/contracts/generated/spaces/SpaceBrowserOpenTab";
 import type { SpaceBrowserUpdate } from "../../../shared/contracts/generated/spaces/SpaceBrowserUpdate";
 import type { SpaceBrowserUserAgent } from "../../../shared/contracts/generated/spaces/SpaceBrowserUserAgent";
-import {
-  extractHttpOrigin,
-  readOriginZoom,
-  writePersistedSpaceBrowserTabs,
-} from "./browser-preferences";
+import { extractHttpOrigin, readOriginZoom, writePersistedSpaceBrowserTabs } from "./browser-preferences";
 import { browserTabLabelFromUrl, faviconUrlFromUrl, normalizeBrowserInput } from "./browser-url";
 
 export interface SpaceBrowserTab {
@@ -101,11 +97,7 @@ export function createBrowserTabRecord(options: {
   };
 }
 
-export function beginBrowserTabNavigation(
-  tab: SpaceBrowserTab,
-  resolvedUrl: string,
-  title?: string,
-): void {
+export function beginBrowserTabNavigation(tab: SpaceBrowserTab, resolvedUrl: string, title?: string): void {
   Object.assign(tab, {
     url: resolvedUrl,
     navSeq: tab.navSeq + 1,
@@ -160,10 +152,7 @@ export function applyBrowserUpdateEvent(update: SpaceBrowserUpdate): void {
   if (urlChanged || titleChanged) persistBrowserSpaceTabs(tab.spaceId);
 }
 
-export function applyBrowserOpenTabEvent(
-  payload: SpaceBrowserOpenTab,
-  fallbackSpaceId: string,
-): void {
+export function applyBrowserOpenTabEvent(payload: SpaceBrowserOpenTab, fallbackSpaceId: string): void {
   const resolvedUrl = normalizeBrowserInput(payload.url);
   if (!resolvedUrl) return;
   const sourceTab = browserTabs.value.find((item) => item.id === payload.sourceTabId);

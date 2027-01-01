@@ -212,7 +212,8 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     openNewTab,
     closeTabs,
     closeTab: (tabId: string) => closeTabs([tabId]),
-    closeOtherTabs: (tabId: string) => closeTabs(tabs.value.filter(({ id }) => id !== tabId).map(({ id }) => id)),
+    closeOtherTabs: (tabId: string) =>
+      closeTabs(tabs.value.filter(({ id }) => id !== tabId).map(({ id }) => id)),
     closeTabsToRight: (tabId: string) => {
       const index = tabs.value.findIndex(({ id }) => id === tabId);
       return index < 0

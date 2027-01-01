@@ -11,12 +11,7 @@ import {
   syncSpaceBrowser,
 } from "./browser-ipc";
 
-export {
-  captureSpaceBrowserSnapshot,
-  openSpaceBrowser,
-  setSpaceBrowserZoom,
-  syncSpaceBrowser,
-};
+export { captureSpaceBrowserSnapshot, openSpaceBrowser, setSpaceBrowserZoom, syncSpaceBrowser };
 
 export interface BrowserRuntimeHandlers {
   readonly onUpdate: (update: SpaceBrowserUpdate) => void;

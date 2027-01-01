@@ -63,9 +63,7 @@ export function useBrowserDragSnapshot(options: BrowserDragSnapshotOptions) {
 
   function isCaptureStillValid(tabId: string, seq: number): boolean {
     return (
-      seq === captureSeq &&
-      options.geometryTransitioning.value &&
-      options.currentTab.value?.id === tabId
+      seq === captureSeq && options.geometryTransitioning.value && options.currentTab.value?.id === tabId
     );
   }
 
@@ -100,12 +98,9 @@ export function useBrowserDragSnapshot(options: BrowserDragSnapshotOptions) {
     startDragCapture();
   });
 
-  watch(
-    [() => options.currentTab.value?.id, options.stageInteractive],
-    ([, interactive]) => {
-      if (!interactive || !options.geometryTransitioning.value) resetSnapshot();
-    },
-  );
+  watch([() => options.currentTab.value?.id, options.stageInteractive], ([, interactive]) => {
+    if (!interactive || !options.geometryTransitioning.value) resetSnapshot();
+  });
 
   onScopeDispose(resetSnapshot);
 
