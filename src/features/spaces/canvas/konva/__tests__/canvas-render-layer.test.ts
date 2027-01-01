@@ -125,7 +125,9 @@ describe("canvas render ownership", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(dummyContext);
 
     const layer = new CanvasRenderLayer({ id: "clear-test" });
-    layer.setSize({ width: 100, height: 50 });
+    const nativeCanvas = layer.getNativeCanvasElement();
+    nativeCanvas.width = 200;
+    nativeCanvas.height = 100;
     const sceneCanvas = layer.getCanvas();
     context.fillRect.mockClear();
     context.clearRect.mockClear();
