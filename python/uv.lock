@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.11.*"
 resolution-markers = [
     "python_full_version >= '3.11.5'",
@@ -366,7 +366,7 @@ json-validation = [
 
 [[package]]
 name = "datamodel-code-generator"
-version = "0.114.0"
+version = "0.117.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "argcomplete" },
@@ -379,9 +379,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/99/39/3c9d66ff472f3ccb53f30886690b4df9cfd3bc170b962db20a3518179982/datamodel_code_generator-0.114.0.tar.gz", hash = "sha256:7bdf28b8b591f93a81277ecf9625e1f199ee8394b2b608001a0f7b8413803800", size = 16110107, upload-time = "2026-12-18T10:50:51.243Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c5/c0/9088395bc1214f107b36c191f7755f53e0a5841997e8e41430142cf6b7a2/datamodel_code_generator-0.117.0.tar.gz", hash = "sha256:65185d4227690243a68f1ede50408325503597a00dded55f1d9a6f6634c52bbf", size = 17064934, upload-time = "2026-12-26T02:56:55.118Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0e/b4/acb21937002ce02a38a32af55791c6af98e7a82b07d1e365c0c4312fed14/datamodel_code_generator-0.114.0-py3-none-any.whl", hash = "sha256:3c1d4dd0fa3512a66f80c675986f8f13e12e31893460503b6bcd14d5fa17c2b0", size = 2825231, upload-time = "2026-12-18T10:50:48.202Z" },
+    { url = "https://files.pythonhosted.org/packages/df/5a/edbd2c0e6387e41e8cc22ba582dfda02005802cbbfc3818576209dc36ffc/datamodel_code_generator-0.117.0-py3-none-any.whl", hash = "sha256:ef28930fac1d1e487d0fa695a27b720123460b18ebe9a52badd30690d1e54a2e", size = 2843265, upload-time = "2026-12-26T02:56:52.793Z" },
 ]
 
 [[package]]
@@ -718,6 +718,7 @@ wheels = [
 name = "knovum-agent"
 version = "0.1.0"
 source = { editable = "." }
+default-groups = []
 dependencies = [
     { name = "deepagents" },
     { name = "langchain-anthropic" },
@@ -761,7 +762,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-contracts = [{ name = "datamodel-code-generator", specifier = "==0.114.0" }]
+contracts = [{ name = "datamodel-code-generator", specifier = "==0.117.0" }]
 packaging = [
     { name = "cyclonedx-python-lib", extras = ["json-validation"], specifier = "==11.14.0" },
     { name = "packageurl-python", specifier = "==0.17.6" },
@@ -1775,7 +1776,7 @@ resolution-markers = [
     "python_full_version < '3.11.5'",
 ]
 dependencies = [
-    { name = "bracex", version = "3.2.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11.5'" },
+    { name = "bracex", version = "3.2.4", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/5c/95/a3da8f664ecc0700479de06a9e32178e53bd2c1166e77bf7d19fd43c4c89/wcmatch-13.0.tar.gz", hash = "sha256:ca57423a80aed39b7fb7f8b5def379df1eeab7b7a9c413e34f5a45c8a119e70c", size = 189360, upload-time = "2026-12-01T15:24:00.979Z" }
 wheels = [
@@ -1790,7 +1791,7 @@ resolution-markers = [
     "python_full_version >= '3.11.5'",
 ]
 dependencies = [
-    { name = "bracex", version = "3.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11.5'" },
+    { name = "bracex", version = "3.4", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/73/4d/175fe4afa45e3dbdfdb7fb261f46b8061233e11f0251c09a3d08f14a0cf2/wcmatch-13.0.2.tar.gz", hash = "sha256:d11f6f1990fdd1e789228af4149ad7967ba9cd8a1c94a2aba9fa7d68afdb12c2", size = 202211, upload-time = "2026-12-19T21:28:30.018Z" }
 wheels = [
