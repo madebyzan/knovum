@@ -38,8 +38,13 @@
 <p align="center">
   <a href="https://github.com/madebyzan/knovum/releases/latest"><strong>下载 macOS 与 Windows 安装包</strong></a>
   &nbsp;·&nbsp;
-  macOS Homebrew：<code>brew tap madebyzan/knovum &amp;&amp; brew install --cask knovum</code>
+  <a href="#下载安装">查看平台要求</a>
 </p>
+
+```bash
+# macOS（Homebrew）
+brew tap madebyzan/knovum && brew install --cask knovum
+```
 
 ## 为什么是 Knovum
 

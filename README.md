@@ -38,8 +38,13 @@
 <p align="center">
   <a href="https://github.com/madebyzan/knovum/releases/latest"><strong>Download for macOS &amp; Windows</strong></a>
   &nbsp;·&nbsp;
-  macOS Homebrew: <code>brew tap madebyzan/knovum &amp;&amp; brew install --cask knovum</code>
+  <a href="#download">Platform details</a>
 </p>
+
+```bash
+# macOS (Homebrew)
+brew tap madebyzan/knovum && brew install --cask knovum
+```
 
 ## Why Knovum
 
