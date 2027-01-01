@@ -157,7 +157,11 @@ onScopeDispose(() => {
 </script>
 
 <template>
-  <KonvaCanvasLayer ref="relationsLayer" :config="RELATIONS_LAYER_CONFIG">
+  <KonvaCanvasLayer
+    v-if="relations.length > 0 || Boolean(connectorDraft)"
+    ref="relationsLayer"
+    :config="RELATIONS_LAYER_CONFIG"
+  >
     <CanvasRelationShape
       v-for="relation in relations"
       :key="relation.key"

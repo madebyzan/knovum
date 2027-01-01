@@ -136,11 +136,13 @@ defineExpose({ flushViewport: runtime.viewport.flushViewport });
         :lit-section-ids="litSectionIds"
       />
       <CanvasMarquee
+        layer-id="canvas-marquee-layer"
         :bounds="runtime.selection.marqueeRect.value"
         :palette="runtime.palette.value"
         :zoom="runtime.viewport.zoom.value"
       />
       <CanvasMarquee
+        layer-id="canvas-section-draft-layer"
         :bounds="runtime.pointer.sectionDraft.value"
         :palette="runtime.palette.value"
         :zoom="runtime.viewport.zoom.value"
