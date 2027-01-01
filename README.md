@@ -107,31 +107,31 @@ To expose your local Spaces to external desktop Agents, enable the loopback-only
 
 Canvas editing, hybrid search, transcription, OCR, speech synthesis, and image tools run locally **without an AI account**. Model weights download on demand, verify against pinned SHA-256 digests, and can be removed anytime in Settings.
 
-| Domain | Local Runtime | Execution Boundary |
-| :--- | :--- | :--- |
-| Hybrid semantic embeddings | Candle + LanceDB | Permanently local-only (never sent to cloud) |
-| Speech transcription, alignment & separation | `whisper.cpp` / `audio.cpp` / `sherpa-onnx` | Local on-device |
-| Speech synthesis, cloning & design | `audio.cpp` | Local on-device |
-| Vision editing & document OCR | ONNX Runtime | Local on-device |
-| Answers, synthesis & agent reasoning | BYOK / Ollama / OpenAI-compatible / ACP | Your chosen local endpoint or cloud provider |
+| Domain                                       | Local Runtime                               | Execution Boundary                           |
+| :------------------------------------------- | :------------------------------------------ | :------------------------------------------- |
+| Hybrid semantic embeddings                   | Candle + LanceDB                            | Permanently local-only (never sent to cloud) |
+| Speech transcription, alignment & separation | `whisper.cpp` / `audio.cpp` / `sherpa-onnx` | Local on-device                              |
+| Speech synthesis, cloning & design           | `audio.cpp`                                 | Local on-device                              |
+| Vision editing & document OCR                | ONNX Runtime                                | Local on-device                              |
+| Answers, synthesis & agent reasoning         | BYOK / Ollama / OpenAI-compatible / ACP     | Your chosen local endpoint or cloud provider |
 
 <details>
 <summary><strong>Full downloadable on-device model &amp; runtime catalog</strong></summary>
 
-| Capability | Models | Runtime |
-| :--- | :--- | :--- |
-| Speech transcription | Whisper (default) / Qwen3-ASR 1.7B + Silero VAD | `whisper.cpp` / `audio.cpp` |
-| Speaker diarization | Pyannote 3.0 + ERes2Net | `sherpa-onnx` |
-| Vocal / accompaniment separation | HTDemucs | `audio.cpp` |
-| Speech synthesis, voice cloning & design | MOSS-TTS-Nano, VoxCPM2, IndexTTS2, Qwen3-TTS, Fun-CosyVoice3 | `audio.cpp` |
-| Word-level transcript alignment | Qwen3 Forced Aligner | `audio.cpp` |
-| Semantic-search embeddings | Qwen3-Embedding-0.6B | Candle + LanceDB |
-| Background removal | BiRefNet, BEN2, IS-Net Anime | ONNX Runtime |
-| Image upscaling | Real-ESRGAN | ONNX Runtime |
-| Inpainting / repair | Big LaMa | ONNX Runtime |
-| Smart selection | MobileSAM, SAM 2.1 Hiera-Tiny | ONNX Runtime |
-| Relative depth | Depth Anything V2 | ONNX Runtime |
-| Text recognition (scans & screenshots) | PP-OCRv6 small | ONNX Runtime |
+| Capability                               | Models                                                       | Runtime                     |
+| :--------------------------------------- | :----------------------------------------------------------- | :-------------------------- |
+| Speech transcription                     | Whisper (default) / Qwen3-ASR 1.7B + Silero VAD              | `whisper.cpp` / `audio.cpp` |
+| Speaker diarization                      | Pyannote 3.0 + ERes2Net                                      | `sherpa-onnx`               |
+| Vocal / accompaniment separation         | HTDemucs                                                     | `audio.cpp`                 |
+| Speech synthesis, voice cloning & design | MOSS-TTS-Nano, VoxCPM2, IndexTTS2, Qwen3-TTS, Fun-CosyVoice3 | `audio.cpp`                 |
+| Word-level transcript alignment          | Qwen3 Forced Aligner                                         | `audio.cpp`                 |
+| Semantic-search embeddings               | Qwen3-Embedding-0.6B                                         | Candle + LanceDB            |
+| Background removal                       | BiRefNet, BEN2, IS-Net Anime                                 | ONNX Runtime                |
+| Image upscaling                          | Real-ESRGAN                                                  | ONNX Runtime                |
+| Inpainting / repair                      | Big LaMa                                                     | ONNX Runtime                |
+| Smart selection                          | MobileSAM, SAM 2.1 Hiera-Tiny                                | ONNX Runtime                |
+| Relative depth                           | Depth Anything V2                                            | ONNX Runtime                |
+| Text recognition (scans & screenshots)   | PP-OCRv6 small                                               | ONNX Runtime                |
 
 Embeddings and transcription use Metal on Apple Silicon. None of the capabilities above require Ollama or another model server.
 
@@ -168,12 +168,12 @@ See [AGENTS.md](AGENTS.md), `.dependency-cruiser.cjs`, `src/styles/tokens.css`, 
 
 ## Download and platform support
 
-| Platform | Target / Requirement | Status | Installer |
-| :--- | :--- | :--- | :--- |
-| **macOS** | macOS 14+ (Apple Silicon) | First-class | `Knovum_<version>_aarch64.dmg` |
-| **macOS** | macOS 14+ (Intel) | First-class | `Knovum_<version>_x64.dmg` |
-| **Windows** | Windows 10 2004+ (x64) | First-class | `Knovum_<version>_x64-setup.exe` |
-| **Linux** | Desktop & native inference runtime | Adaptation in progress | Not yet packaged |
+| Platform    | Target / Requirement               | Status                 | Installer                        |
+| :---------- | :--------------------------------- | :--------------------- | :------------------------------- |
+| **macOS**   | macOS 14+ (Apple Silicon)          | First-class            | `Knovum_<version>_aarch64.dmg`   |
+| **macOS**   | macOS 14+ (Intel)                  | First-class            | `Knovum_<version>_x64.dmg`       |
+| **Windows** | Windows 10 2004+ (x64)             | First-class            | `Knovum_<version>_x64-setup.exe` |
+| **Linux**   | Desktop & native inference runtime | Adaptation in progress | Not yet packaged                 |
 
 **[Download the latest release](https://github.com/madebyzan/knovum/releases/latest)** — or install on macOS via Homebrew:
 
@@ -205,13 +205,13 @@ pnpm install --frozen-lockfile
 pnpm desktop:dev
 ```
 
-| Command | Purpose |
-| :--- | :--- |
-| `pnpm desktop:dev` | Run the desktop app with the Agent environment prepared |
-| `node scripts/checks/run.mjs fast --changed` | Fast targeted verification while iterating |
-| `pnpm check` | Full quality gate: web, Rust, Python, and docs integrity |
-| `pnpm check:docs` | Verify Markdown relative links, source path references, and retired terms |
-| `pnpm package` | Build desktop installers for the current platform |
+| Command                                      | Purpose                                                                   |
+| :------------------------------------------- | :------------------------------------------------------------------------ |
+| `pnpm desktop:dev`                           | Run the desktop app with the Agent environment prepared                   |
+| `node scripts/checks/run.mjs fast --changed` | Fast targeted verification while iterating                                |
+| `pnpm check`                                 | Full quality gate: web, Rust, Python, and docs integrity                  |
+| `pnpm check:docs`                            | Verify Markdown relative links, source path references, and retired terms |
+| `pnpm package`                               | Build desktop installers for the current platform                         |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for prerequisites (Node.js 22.13+, `rust-toolchain.toml`, `uv`, optional native supplier tooling) and [scripts/README.md](scripts/README.md) for build scripts, packaging modules, and Windows `MAX_PATH` notes.
 

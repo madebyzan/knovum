@@ -106,31 +106,31 @@ Knovum 内置运行在独立 Python Sidecar 中的 **Builtin Agent**，支持任
 
 画布编辑、混合检索、语音转写、OCR、语音合成与图像工具均**无需任何 AI 账号**即可在本地运行。模型权重按需下载并校验固定 SHA-256 摘要，可随时在设置中清理。
 
-| 能力域 | 本地运行时 | 执行边界 |
-| :--- | :--- | :--- |
-| 语义检索向量嵌入 | Candle + LanceDB | 永久仅本地运行（绝不上传云端） |
-| 语音转写、对齐与人声分离 | `whisper.cpp` / `audio.cpp` / `sherpa-onnx` | 端侧本地执行 |
-| 语音合成、克隆与音色设计 | `audio.cpp` | 端侧本地执行 |
-| 图像编辑与文档 OCR | ONNX Runtime | 端侧本地执行 |
-| 问答、综合分析与 Agent 推理 | BYOK / Ollama / OpenAI 兼容接口 / ACP | 由你指定的本地端点或云端模型 |
+| 能力域                      | 本地运行时                                  | 执行边界                       |
+| :-------------------------- | :------------------------------------------ | :----------------------------- |
+| 语义检索向量嵌入            | Candle + LanceDB                            | 永久仅本地运行（绝不上传云端） |
+| 语音转写、对齐与人声分离    | `whisper.cpp` / `audio.cpp` / `sherpa-onnx` | 端侧本地执行                   |
+| 语音合成、克隆与音色设计    | `audio.cpp`                                 | 端侧本地执行                   |
+| 图像编辑与文档 OCR          | ONNX Runtime                                | 端侧本地执行                   |
+| 问答、综合分析与 Agent 推理 | BYOK / Ollama / OpenAI 兼容接口 / ACP       | 由你指定的本地端点或云端模型   |
 
 <details>
 <summary><strong>展开查看完整可下载端侧模型与运行时清单</strong></summary>
 
-| 能力 | 模型 | 运行时 |
-| :--- | :--- | :--- |
-| 语音转写 | Whisper（默认）/ Qwen3-ASR 1.7B + Silero VAD | `whisper.cpp` / `audio.cpp` |
-| 说话人分离 | Pyannote 3.0 + ERes2Net | `sherpa-onnx` |
-| 人声 / 伴奏分离 | HTDemucs | `audio.cpp` |
-| 语音合成、声音克隆与音色设计 | MOSS-TTS-Nano、VoxCPM2、IndexTTS2、Qwen3-TTS、Fun-CosyVoice3 | `audio.cpp` |
-| 词级字幕对齐 | Qwen3 Forced Aligner | `audio.cpp` |
-| 语义检索向量嵌入 | Qwen3-Embedding-0.6B | Candle + LanceDB |
-| 背景移除 | BiRefNet、BEN2、IS-Net Anime | ONNX Runtime |
-| 图像超分辨率 | Real-ESRGAN | ONNX Runtime |
-| 图像修复 / 消除 | Big LaMa | ONNX Runtime |
-| 智能选区 | MobileSAM、SAM 2.1 Hiera-Tiny | ONNX Runtime |
-| 相对深度估计 | Depth Anything V2 | ONNX Runtime |
-| 文字识别（扫描件与截图） | PP-OCRv6 small | ONNX Runtime |
+| 能力                         | 模型                                                         | 运行时                      |
+| :--------------------------- | :----------------------------------------------------------- | :-------------------------- |
+| 语音转写                     | Whisper（默认）/ Qwen3-ASR 1.7B + Silero VAD                 | `whisper.cpp` / `audio.cpp` |
+| 说话人分离                   | Pyannote 3.0 + ERes2Net                                      | `sherpa-onnx`               |
+| 人声 / 伴奏分离              | HTDemucs                                                     | `audio.cpp`                 |
+| 语音合成、声音克隆与音色设计 | MOSS-TTS-Nano、VoxCPM2、IndexTTS2、Qwen3-TTS、Fun-CosyVoice3 | `audio.cpp`                 |
+| 词级字幕对齐                 | Qwen3 Forced Aligner                                         | `audio.cpp`                 |
+| 语义检索向量嵌入             | Qwen3-Embedding-0.6B                                         | Candle + LanceDB            |
+| 背景移除                     | BiRefNet、BEN2、IS-Net Anime                                 | ONNX Runtime                |
+| 图像超分辨率                 | Real-ESRGAN                                                  | ONNX Runtime                |
+| 图像修复 / 消除              | Big LaMa                                                     | ONNX Runtime                |
+| 智能选区                     | MobileSAM、SAM 2.1 Hiera-Tiny                                | ONNX Runtime                |
+| 相对深度估计                 | Depth Anything V2                                            | ONNX Runtime                |
+| 文字识别（扫描件与截图）     | PP-OCRv6 small                                               | ONNX Runtime                |
 
 向量嵌入与语音转写在 Apple Silicon 上默认启用 Metal 加速；以上能力均无需额外安装 Ollama 或外部模型服务。
 
@@ -167,12 +167,12 @@ Knovum 将界面交互、Rust 特权核心、隔离计算子进程与本地持�
 
 ## 下载与平台支持
 
-| 平台 | 系统要求 | 支持状态 | 安装包 |
-| :--- | :--- | :--- | :--- |
-| **macOS** | macOS 14+（Apple Silicon） | 一等支持 | `Knovum_<version>_aarch64.dmg` |
-| **macOS** | macOS 14+（Intel） | 一等支持 | `Knovum_<version>_x64.dmg` |
-| **Windows** | Windows 10 2004+（x64） | 一等支持 | `Knovum_<version>_x64-setup.exe` |
-| **Linux** | 桌面端与原生推理运行时 | 完整适配进行中 | 暂未发布安装包 |
+| 平台        | 系统要求                   | 支持状态       | 安装包                           |
+| :---------- | :------------------------- | :------------- | :------------------------------- |
+| **macOS**   | macOS 14+（Apple Silicon） | 一等支持       | `Knovum_<version>_aarch64.dmg`   |
+| **macOS**   | macOS 14+（Intel）         | 一等支持       | `Knovum_<version>_x64.dmg`       |
+| **Windows** | Windows 10 2004+（x64）    | 一等支持       | `Knovum_<version>_x64-setup.exe` |
+| **Linux**   | 桌面端与原生推理运行时     | 完整适配进行中 | 暂未发布安装包                   |
 
 **[前往 GitHub Releases 下载最新版本](https://github.com/madebyzan/knovum/releases/latest)** — macOS 也可通过 Homebrew 安装：
 
@@ -204,13 +204,13 @@ pnpm install --frozen-lockfile
 pnpm desktop:dev
 ```
 
-| 命令 | 用途 |
-| :--- | :--- |
-| `pnpm desktop:dev` | 准备 Agent 环境并启动桌面端开发模式 |
-| `node scripts/checks/run.mjs fast --changed` | 开发迭代期间的快速增量校验 |
-| `pnpm check` | 完整质量门禁：前端、Rust、Python 与文档完整性 |
-| `pnpm check:docs` | 校验 Markdown 相对链接、源码路径引用与废弃术语 |
-| `pnpm package` | 构建当前平台的桌面端安装包 |
+| 命令                                         | 用途                                           |
+| :------------------------------------------- | :--------------------------------------------- |
+| `pnpm desktop:dev`                           | 准备 Agent 环境并启动桌面端开发模式            |
+| `node scripts/checks/run.mjs fast --changed` | 开发迭代期间的快速增量校验                     |
+| `pnpm check`                                 | 完整质量门禁：前端、Rust、Python 与文档完整性  |
+| `pnpm check:docs`                            | 校验 Markdown 相对链接、源码路径引用与废弃术语 |
+| `pnpm package`                               | 构建当前平台的桌面端安装包                     |
 
 环境前置要求（Node.js 22.13+、`rust-toolchain.toml`、`uv` 与可选原生推理编译工具）见 [CONTRIBUTING.md](CONTRIBUTING.md)，构建脚本、打包模块与 Windows `MAX_PATH` 说明见 [scripts/README.md](scripts/README.md)。
 
