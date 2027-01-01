@@ -1,96 +1,117 @@
 <div align="center">
   <a href="https://knovum.app">
-    <img src="public/app-icon.png" width="112" height="112" alt="Knovum" />
+    <img src="public/app-icon.png" width="104" height="104" alt="Knovum" />
   </a>
 
   <h1>Knovum</h1>
 
+  <p><strong>空间化思考，每一条结论皆可溯源。</strong></p>
+
   <p>
-    <strong>可追溯、可验证的本地优先 AI 知识工作空间</strong>
+    面向深度阅读、视觉思考与可验证研究的本地优先原生桌面 AI 工作空间。
     <br />
-    基于 Rust 与 Tauri 2 的 MIT 开源桌面应用——集无限空间画布、SQLite FTS5 + LanceDB 本地混合检索、结构化知识图谱、原生侧边栏浏览器、端侧语音/视觉运行时与版本锁定的派生凭证（Derivation Receipts）于一体。
+    所有数据留在你的设备上——无需账号，没有云端锁定。
   </p>
 
   <p>
-    <a href="https://github.com/madebyzan/knovum/releases/latest"><img src="https://img.shields.io/github/v/release/madebyzan/knovum?label=download&color=2563eb" alt="Latest release" /></a>
-    <a href="https://github.com/madebyzan/knovum/actions/workflows/quality.yml"><img src="https://github.com/madebyzan/knovum/actions/workflows/quality.yml/badge.svg" alt="Quality CI" /></a>
-    <a href="https://github.com/madebyzan/knovum/stargazers"><img src="https://img.shields.io/github/stars/madebyzan/knovum?style=flat&color=f5b301" alt="GitHub stars" /></a>
-    <img src="https://img.shields.io/badge/macOS%20%7C%20Windows-native-111111" alt="支持 macOS 与 Windows 原生客户端" />
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-16a34a" alt="License: MIT" /></a>
+    <a href="https://github.com/madebyzan/knovum/releases/latest"><img src="https://img.shields.io/github/v/release/madebyzan/knovum?label=download&color=2563eb" alt="最新版本下载" /></a>
+    <a href="https://github.com/madebyzan/knovum/actions/workflows/quality.yml"><img src="https://img.shields.io/github/actions/workflow/status/madebyzan/knovum/quality.yml?branch=main&label=CI" alt="Quality CI" /></a>
+    <a href="https://github.com/madebyzan/knovum/stargazers"><img src="https://img.shields.io/github/stars/madebyzan/knovum?style=flat&color=f5b301" alt="GitHub Stars" /></a>
+    <img src="https://img.shields.io/badge/macOS-14%2B-111111?logo=apple&logoColor=white" alt="macOS 14+（Apple Silicon 与 Intel）" />
+    <img src="https://img.shields.io/badge/Windows-10%202004%2B-0078D6?logo=windows&logoColor=white" alt="Windows 10 2004+（x64）" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT 开源协议" /></a>
   </p>
 
   <p>
     <a href="https://knovum.app"><strong>官网</strong></a> ·
-    <a href="#安装与下载"><strong>安装下载</strong></a> ·
+    <a href="#安装与开始"><strong>下载安装</strong></a> ·
+    <a href="#为什么是-knovum">为什么是 Knovum</a> ·
+    <a href="#核心能力">核心能力</a> ·
     <a href="#系统架构">系统架构</a> ·
-    <a href="#本地回环-agent-网关">MCP 与 ACP</a> ·
-    <a href="#端侧-ai-与隐私边界">隐私边界</a> ·
     <a href="#从源码构建">从源码构建</a> ·
     <a href="README.md">English</a>
   </p>
 </div>
 
-<img src="static/readme/screenshot.png" width="100%" alt="Knovum 桌面端界面：无限画布上串联资料、观点、证据与简报，右侧展示带精准溯源引用的 AI 回答。" />
+<img src="static/readme/screenshot.png" width="100%" alt="Knovum 桌面工作空间截图：无限画布上串联原始资料、论点、证据与产出文稿，右侧展示带原文定位引用的 AI 回答。" />
 
-## 安装与下载
+<p align="center">
+  <sub>
+    获以下开源生态与标准收录：<strong>Konva</strong>（官方 Showcase）· <strong>Reka UI</strong>（官方 Showcase）·
+    <strong>KaTeX</strong>（官方 Users）· <strong>sherpa-onnx</strong>（官方 Reference）·
+    <strong>ACP</strong>（官方 Clients）· <strong>JSON Canvas</strong> · <strong>audio.cpp</strong>
+  </sub>
+</p>
 
-**[前往 GitHub Releases 下载最新版本](https://github.com/madebyzan/knovum/releases/latest)** — macOS 也可通过 Homebrew 一键安装：
+## 为什么是 Knovum
+
+当下的知识工具迫使你做糟糕的取舍：云端 AI 笔记本总结很快，却把资料锁在账号背后，源文件一改，引用就静默失效；纯 Markdown 笔记库保住了本地文件，却把思考困在线性文本里，既没有空间画布，也缺乏原生音视频智能；云端白板给了空间自由，却把你的知识变成锁死在 SaaS 里的绘图。
+
+Knovum 拒绝这种割裂。它把**空间化思考**、**版本锁定的可验证引用**、**离线端侧媒体智能**与**开放的本地 Agent 协议**整合进一个真正归你所有的原生桌面工作空间。
+
+| 维度         | **Knovum（本地优先）**                             | 云端 AI 笔记本           | 纯 Markdown 笔记库         | 云端白板               |
+| ------------ | -------------------------------------------------- | ------------------------ | -------------------------- | ---------------------- |
+| 存储与离线   | 本地 SQLite、LanceDB 与磁盘文件；离线可用          | 账号绑定的云端存储       | 本地文件；支持离线         | 强依赖云端 SaaS        |
+| 空间画布     | 无限 Konva 画布 + 思维导图 + 开放 `.canvas` 互通   | 线性对话与资料侧栏       | 线性文件或基础关系图       | 空间画板；私有格式锁定 |
+| 引用与可验证 | 锁定源文件版本的 PDF/音视频定位跳转 + 过期变更提醒 | 仅云端引用；无本地变更守卫 | 仅支持手动双链             | 无                     |
+| 端侧媒体 AI  | 内置本地转写、声纹分离、人声分离、TTS、OCR 与视频   | 仅支持云端转写           | 依赖零散第三方插件         | 无                     |
+| Agent 协议   | 原生 ACP 客户端 + 本机回环 MCP OAuth 2.1           | 封闭 Web 界面            | 社区脚本与文件读写插件     | 私有云端 API           |
+
+## 安装与开始
+
+macOS 可通过 Homebrew 一键安装：
 
 ```bash
 brew tap madebyzan/knovum
 brew install --cask knovum
 ```
 
-| 平台 | 系统要求 | 支持状态 | 安装包 |
-| :--- | :--- | :--- | :--- |
-| **macOS** | macOS 14+（Apple Silicon） | 一等支持 | `Knovum_<version>_aarch64.dmg` |
-| **macOS** | macOS 14+（Intel） | 一等支持 | `Knovum_<version>_x64.dmg` |
-| **Windows** | Windows 10 2004+（x64） | 一等支持 | `Knovum_<version>_x64-setup.exe` |
-| **Linux** | 桌面端与原生推理运行时 | 完整适配进行中 | 暂未发布安装包 |
+或前往 **[GitHub Releases](https://github.com/madebyzan/knovum/releases/latest)** 下载最新安装包。
+
+| 平台    | 支持状态     | 系统要求                        | 安装包                           |
+| ------- | ------------ | ------------------------------- | -------------------------------- |
+| macOS   | 一等支持     | macOS 14 及以上（Apple Silicon） | `Knovum_<version>_aarch64.dmg`   |
+| macOS   | 一等支持     | macOS 14 及以上（Intel）         | `Knovum_<version>_x64.dmg`       |
+| Windows | 一等支持     | Windows 10 2004 及以上（x64）    | `Knovum_<version>_x64-setup.exe` |
+| Linux   | 完整适配推进中 | 桌面端 Linux（x64）             | 支持源码构建（持续推进完整适配） |
+
+> 暂不支持 Windows on ARM。首次安装后，应用内更新均经过发布签名校验。
 
 <details>
-<summary><strong>首次启动签名提示（macOS Gatekeeper / Windows SmartScreen）</strong></summary>
+<summary><strong>macOS / Windows 首次打开安全提示说明</strong></summary>
 
-当前发布包尚未完成 Apple 公证或 Windows Authenticode 签名，首次打开时系统会弹出安全确认；后续应用内更新均会校验发布签名。
+当前版本尚未完成 Apple 公证或 Windows Authenticode 代码签名，因此首次启动时系统会要求手动确认。
 
-macOS 用户请在 **系统设置 → 隐私与安全性** 中找到 **已阻止使用 “Knovum”**，点击 **仍要打开** 并输入管理员密码确认即可。
+在 macOS 上，请打开 **系统设置 → 隐私与安全性**，找到 **已阻止“Knovum”以保护你的 Mac**，点击 **仍要打开** 并验证管理员密码，之后即可直接启动。
 
-<img src="static/guides/macos-open-anyway.png" width="420" alt="macOS 隐私与安全性设置中点击仍要打开 Knovum 的操作示意。" />
+<img src="static/guides/macos-open-anyway.png" width="420" alt="macOS 隐私与安全性设置中允许打开 Knovum 的操作示意图。" />
 
 </details>
 
 ## 核心能力
 
-深度研究与创作经常在碎片化工具之间断层：文件散落各处、网页标签堆满浏览器、录音转写躺在外部工具里，而 AI 摘要一旦遇到原文修改，引用就会静默失效。Knovum 将整条工作流收拢进同一个本地优先桌面运行时，数据以开放格式留在本机，每次 AI 回答与派生均附带锁定到原文版本的 **Derivation Receipt**。
+### 空间化思考与并排深度研究
 
-- **无限画布与结构化知识图谱**：60fps Konva 空间画布，支持分区、分组、标签、Saved Views、思维导图、双向 `[[WikiLinks]]`、结构化知识对象（**Concept、Question、Claim、Evidence、Experiment、Decision**）、语义关系（`supports`、`contradicts`、`answers`、`depends on`、`supersedes`、`derives from`）、知识体检，以及开放的 **JSON Canvas**（`.canvas`）与 `.knovumspace` 完整迁移。
-- **原生侧边栏浏览器与全局采集**：内置右侧边栏原生浏览器（按 Space 隔离标签页、页内查找、站点缩放、下载与一键入画布）；`Cmd/Ctrl+Shift+K` 全局速记；`Cmd/Ctrl+Shift+Space` 本地 Whisper 全局听写；支持 PDF、Office、代码、网页与 B站/YouTube/TikTok/Vimeo 视频导入。
-- **本地混合检索与变更感知溯源**：`Cmd/Ctrl+Shift+F` 全局检索，融合 **SQLite FTS5** 与 **LanceDB** 本地向量嵌入（RRF 融合）；引用直达 PDF 原文高亮页码、录音时间戳或笔记标题，上游源文档一旦修改，受影响的引用会自动标记为失效/分离。
-- **音视频、离线语音与 Publishing Studio**：富文本/Markdown 编辑与多格式导出（DOCX、PDF、PPTX、HTML、Markdown、TXT），本地 Speech Studio（多角色有声书、发音词典、配音旁白、人声分离、声音克隆与音色设计），绝对时间轴视频工作台，ONNX 视觉与 OCR 工具，以及搭配 Chrome Manifest V3 伴侣扩展（`browser-extension/`）的 Publishing Studio。
-- **本地回环 Agent 网关（MCP OAuth 2.1 + ACP）**：内置 Python Agent Sidecar（支持原子化变更集）、兼容外部桌面 ACP Agent，并提供按 Space 细粒度授权的本机回环 MCP 服务（`127.0.0.1:47821`）。
+- **无限画布与思维导图** — 在同一块 Konva 无限画布上自由编排 PDF、笔记、网页、音视频、图片与代码；支持切换思维导图，并用语义关系串联类型化知识对象（`Concept`、`Question`、`Claim`、`Evidence`、`Experiment`、`Decision`）。
+- **右侧独立原生浏览器** — 直接在画布旁浏览实时网页，按 Space 隔离标签页，支持页内搜索、按域名缩放、下载管理与一键剪藏。
+- **零摩擦收集与开放格式** — 任意界面按下 `Cmd/Ctrl+Shift+K` 随时收集进 Inbox；支持开放的 **JSON Canvas**（`.canvas`）双向互通，也可将整个 Space 连同素材、关系与引用打包为可迁移的 `.knovumspace` 文件。
 
-## 系统架构
+### 版本锁定引用与离线混合检索
 
-Knovum 将表现层、Rust 特权核心、零密钥计算子进程与本地持久化严格拆分为无环分层：
+- **每一条结论直达原文** — AI 回答中的每处引用都保留精确源定位：PDF 高亮页码、音视频时间戳或笔记标题，点击即刻跳转核验。
+- **派生凭证与变更守卫** — 由所选素材生成的文稿与媒体都会记录完整输入、源文件版本与模型信息；当磁盘上的原始资料发生修改时，Knovum 会在你误引旧数据前标记失效结论。
+- **离线混合检索（`Cmd/Ctrl+Shift+F`）** — 一条本地查询同时穿透所有 Space 的 PDF、转写稿、OCR 扫描件、网页剪藏与笔记，结合精确词法（SQLite FTS5）与语义向量（LanceDB + 永久本地的 `Qwen3-Embedding-0.6B`），零字节外发。
 
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="static/readme/architecture-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="static/readme/architecture-light.png" />
-    <img src="static/readme/architecture-light.png" width="100%" alt="Knovum 系统架构图：展示表现层、Rust 核心运行时、隔离端侧子进程、本地持久化与外部信任边界。" />
-  </picture>
-</div>
+### 内置离线媒体与发布工作室
 
-- **表现层（`src/`）**：Vue 3、TypeScript、Konva、TipTap、Markmap 与 Tailwind CSS v4（内置多语言 UI，见 `src/locales/README.md`），仅通过自动生成的强类型契约与 Rust 通信。
-- **核心运行时（`src-tauri/`）**：知识图谱引擎、AI 编排与审批策略、Typst/FFmpeg 文档与媒体运行时、以及本地回环 MCP/HTTP 网关。
-- **隔离计算子进程（零密钥权限）**：独立 `inference-worker`（Candle、ONNX Runtime、`whisper.cpp`、`audio.cpp`）与内置 Python `knovum-agent` Sidecar（`python/README.md`）。
-- **本地持久化层**：SQLite（`sqlx` + FTS5）作为单一事实来源，搭配 LanceDB 本地向量索引与 `0600` 隔离凭证库。
+- **语音与音频工作流** — 按住 `Cmd/Ctrl+Shift+Space` 在任意应用内全局调用本地 Whisper 听写；完整支持多说话人分离（`Pyannote` + `Qwen3-ASR`）、`HTDemucs` 人声伴奏分离，以及离线语音工作室（朗读、配音、音色克隆）。
+- **图像图层与视频工作台** — 本地 Vision OCR 识别扫描件与截图，端侧完成抠图、深度分层、局部修复与超分放大；视频工作台支持代理剪辑与字幕烧录。
+- **发布工作室与浏览器伴侣** — 将可溯源研究一键导出为 DOCX、PDF、PPTX、HTML、Markdown，或配合 Manifest V3 浏览器扩展（[`browser-extension/`](browser-extension/README.md)）直连发布工作流。
 
-仓库机械架构约束见 [AGENTS.md](AGENTS.md)、`.dependency-cruiser.cjs`、`src/styles/tokens.css`、`src-tauri/src/architecture_tests.rs` 与 `python/tests/test_architecture.py`。
+### 向本地 Agent 开放，对云端保持封闭
 
-## 本地回环 Agent 网关
-
-在 **设置 → 本地访问** 开启本机回环 MCP 服务（`http://127.0.0.1:47821/mcp`）。支持 MCP OAuth 2.1（RFC 9728 / RFC 8414 自动发现、动态注册、PKCE S256）的客户端只需填入 URL——发起连接时 Knovum 会自动弹出原生授权框，由你选择 `Read-only`、`Capture` 或 `Read & write` 并限定允许访问的 Space：
+- **内置 Agent 与 ACP 桌面 Agent** — 内置 Python Agent 支持只读研究 Space 与原子化变更集；同时支持通过 **Agent Client Protocol（ACP）** 直接调用本机已安装的桌面 Agent。
+- **仅限本机回环的 MCP 网关** — 在 **设置 → 本地访问** 中按需开启 `http://127.0.0.1:47821/mcp`（默认关闭）。支持原生 **OAuth 2.1（PKCE S256）** 弹窗授权，按 Space 精确限定权限（`Read-only`、`Capture` 或 `Read & write`），随时一键撤销。
 
 ```json
 {
@@ -103,9 +124,9 @@ Knovum 将表现层、Rust 特权核心、零密钥计算子进程与本地持�
 ```
 
 <details>
-<summary><strong>静态 Bearer Token 配置（适用于暂不支持 OAuth 2.1 的客户端）</strong></summary>
+<summary><strong>静态 Bearer Token 配置（适用于暂不支持 OAuth 的 MCP 客户端）</strong></summary>
 
-在 **设置 → 本地访问** 中签发一枚单次展示的作用域令牌：
+在 **设置 → 本地访问** 中新建客户端并复制一次性作用域 Token：
 
 ```json
 {
@@ -122,52 +143,65 @@ Knovum 将表现层、Rust 特权核心、零密钥计算子进程与本地持�
 
 </details>
 
+## 系统架构
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="static/readme/architecture-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="static/readme/architecture-light.png" />
+    <img src="static/readme/architecture-light.png" width="100%" alt="Knovum 系统架构图：展示 Vue 3 渲染层、Tauri 2 Rust 核心层、独立本地推理 Worker 与内置 Python Agent 运行时。" />
+  </picture>
+</p>
+
+- **渲染层（Vue 3 + TypeScript + Konva）** — 承载空间画布、思维导图、富文本/Markdown 编辑器、右侧原生浏览器与媒体工作台，通过生成的强类型契约与核心通信。
+- **Rust 核心层（Tauri 2 + SQLite + LanceDB）** — 统一掌管工作空间状态、全文与向量索引、派生凭证、系统集成以及本机回环 MCP / Local Access 网关。
+- **独立本地推理 Worker** — 进程隔离运行语义向量（`Candle`）、音视频语音（`whisper.cpp`、`audio.cpp`、`sherpa-onnx`）与视觉模型（`ONNX Runtime`），在 Apple Silicon 上启用 Metal 加速。
+- **内置 Python Agent 运行时** — 负责任务规划、只读知识检索与受校验的原子变更，并与外部 ACP 桌面 Agent 协同工作。
+
+更多模块边界与工程不变量见 [`AGENTS.md`](AGENTS.md)。
+
 ## 端侧 AI 与隐私边界
 
-画布编辑、混合检索、语音转写、OCR、离线语音合成与视觉工具均**无需任何 AI 账号**即可离线运行。模型权重按需下载并校验固定 SHA-256 摘要，可随时在设置中清理。
+| 能力边界                 | 运行内容                                                                         | 离开本机的数据         |
+| ------------------------ | -------------------------------------------------------------------------------- | ---------------------- |
+| **始终本地（无需账号）** | 画布、笔记、FTS5 + LanceDB 向量检索、听写、声纹分离、人声分离、TTS、OCR、音视频  | **无**                 |
+| **按需接入 AI 服务商**   | OpenAI、Anthropic、Gemini、DeepSeek、Qwen、Ollama、任意 OpenAI 兼容接口或 ACP 等 | 仅发送你主动提交的上下文 |
 
-| 能力域 | 本地运行时 | 执行边界 |
-| :--- | :--- | :--- |
-| 语义检索向量嵌入 | Candle + LanceDB | 永久仅本地运行（绝不上传云端） |
-| 语音转写、对齐与人声分离 | `whisper.cpp` / `audio.cpp` / `sherpa-onnx` | 端侧本地执行 |
-| 语音合成、克隆与音色设计 | `audio.cpp` | 端侧本地执行 |
-| 图像编辑与文档 OCR | ONNX Runtime | 端侧本地执行 |
-| 问答、综合分析与 Agent 推理 | BYOK / Ollama / OpenAI 兼容接口 / ACP | 由你指定的本地端点或云端模型 |
-
-问答与生成支持接入 Ollama、任意 OpenAI 兼容接口、你的自有 API Key（OpenAI、Anthropic、Google Gemini、DeepSeek、Qwen、智谱、Moonshot、OpenRouter 等），或直接交给本机已安装的 ACP 桌面 Agent。
+- **无账号，无 Knovum 云端** — 所有 Space、数据库、检索索引与本地素材均保存在设备本地应用数据目录。
+- **凭据强隔离** — API 密钥与本机网关凭据保存在独立的 `secrets.db` 与 `local_gateway.db` 中（Unix 下 `0600` 权限，仅 Rust 核心可读，不进入备份与日志）。
+- **模型校验与可控清理** — 本地模型仅在首次使用对应功能时按需下载，严格校验固定 SHA-256 摘要，并可随时在设置中移除。详见 [PRIVACY.md](PRIVACY.md) 与 [SECURITY.md](SECURITY.md)。
 
 <details>
-<summary><strong>展开查看端侧模型清单与国内 <code>HF_ENDPOINT</code> 镜像配置</strong></summary>
+<summary><strong>端侧模型清单与 <code>HF_ENDPOINT</code> 镜像配置</strong></summary>
 
-| 能力 | 模型 | 运行时 |
-| :--- | :--- | :--- |
-| 语音转写 | Whisper（默认）/ Qwen3-ASR 1.7B + Silero VAD | `whisper.cpp` / `audio.cpp` |
-| 说话人分离 | Pyannote 3.0 + ERes2Net | `sherpa-onnx` |
-| 人声 / 伴奏分离 | HTDemucs | `audio.cpp` |
-| 语音合成、声音克隆与音色设计 | MOSS-TTS-Nano、VoxCPM2、IndexTTS2、Qwen3-TTS、Fun-CosyVoice3 | `audio.cpp` |
-| 词级字幕对齐 | Qwen3 Forced Aligner | `audio.cpp` |
-| 语义检索向量嵌入 | Qwen3-Embedding-0.6B | Candle + LanceDB |
-| 背景移除 | BiRefNet、BEN2、IS-Net Anime | ONNX Runtime |
-| 图像超分辨率 | Real-ESRGAN | ONNX Runtime |
-| 图像修复 / 消除 | Big LaMa | ONNX Runtime |
-| 智能选区 | MobileSAM、SAM 2.1 Hiera-Tiny | ONNX Runtime |
-| 相对深度估计 | Depth Anything V2 | ONNX Runtime |
-| 文字识别（扫描件与截图） | PP-OCRv6 small | ONNX Runtime |
+| 能力             | 模型                                                         | 推理引擎                |
+| ---------------- | ------------------------------------------------------------ | ----------------------- |
+| 语音转写         | Whisper（默认）/ Qwen3-ASR 1.7B + Silero VAD                 | whisper.cpp / audio.cpp |
+| 说话人分离       | Pyannote 3.0 + ERes2Net                                      | sherpa-onnx             |
+| 人声 / 伴奏分离  | HTDemucs                                                     | audio.cpp               |
+| 语音合成与克隆   | MOSS-TTS-Nano、VoxCPM2、IndexTTS2、Qwen3-TTS、Fun-CosyVoice3 | audio.cpp               |
+| 词级时间戳对齐   | Qwen3 Forced Aligner                                         | audio.cpp               |
+| 语义检索向量     | Qwen3-Embedding-0.6B                                         | Candle                  |
+| 背景移除与抠图   | BiRefNet、BEN2、IS-Net Anime                                 | ONNX Runtime            |
+| 图像超分与修复   | Real-ESRGAN、Big LaMa                                        | ONNX Runtime            |
+| 智能选区与深度图 | MobileSAM、SAM 2.1 Hiera-Tiny、Depth Anything V2             | ONNX Runtime            |
+| 文字识别（OCR）  | PP-OCRv6 small                                               | ONNX Runtime            |
 
-向量嵌入与语音转写在 Apple Silicon 上默认启用 Metal 加速。如网络访问 `huggingface.co` 受限，在启动 Knovum 前配置 `HF_ENDPOINT="https://hf-mirror.com"`（下载文件依然校验固定 SHA-256）：
+如果网络访问 `huggingface.co` 受限，可配置标准环境变量 `HF_ENDPOINT` 使用镜像源（如 `https://hf-mirror.com`）后重启 Knovum：
 
-- **macOS**：`echo 'export HF_ENDPOINT="https://hf-mirror.com"' >> ~/.zshrc && source ~/.zshrc`
-- **Windows**：`setx HF_ENDPOINT "https://hf-mirror.com"`（或 **Win + R → `sysdm.cpl` → 高级 → 环境变量**）
+```bash
+# macOS / Linux（写入 ~/.zshrc 或 ~/.bashrc）
+export HF_ENDPOINT="https://hf-mirror.com"
+
+# Windows（命令提示符）
+setx HF_ENDPOINT "https://hf-mirror.com"
+```
 
 </details>
 
-- **本地数据主权**：Space、数据库、向量索引与备份均保存在本机（macOS：`~/Library/Application Support/com.zand.knovum`；Windows：`%APPDATA%\com.zand.knovum`）。
-- **隔离凭证库**：API Key 与本地网关凭证保存在独立的 `secrets.db` / `local_gateway.db` 中（macOS `0600` 权限），排除在备份之外，仅由 Rust 核心读取，绝不暴露给日志、前端状态、Python Sidecar 或外部 MCP 客户端。
-- **零内容遥测**：仅在调用云端模型时发送当前任务所需上下文；可选云端端点默认关闭。完整隐私说明及极简匿名每日安装计数见 [PRIVACY.md](PRIVACY.md)。
-
 ## 从源码构建
 
-支持的 macOS 与 Windows 平台会自动拉取经 SHA-256 校验的预编译 `knovum-inference-runtime`，日常开发无需本地编译 C++ 推理依赖。
+需要 **Node.js 22.13+**（启用 Corepack）、`rust-toolchain.toml` 指定的 Rust 工具链以及 **uv**。本地开发时会自动拉取预编译的 `knovum-inference-runtime`，无需手工配置 CMake / LLVM / Protobuf（仅在自行编译原生推理后端时需要，详见 [CONTRIBUTING.md](CONTRIBUTING.md)）。
 
 ```bash
 git clone https://github.com/madebyzan/knovum.git
@@ -177,23 +211,28 @@ pnpm install --frozen-lockfile
 pnpm desktop:dev
 ```
 
-| 命令 | 用途 |
-| :--- | :--- |
-| `pnpm desktop:dev` | 准备 Agent 环境并启动桌面端开发模式 |
-| `node scripts/checks/run.mjs fast --changed` | 开发迭代期间的快速增量校验 |
-| `pnpm check` | 完整质量门禁（Web、Rust、Python 与文档完整性） |
-| `pnpm check:docs` | 校验 Markdown 链接、源码路径与废弃术语 |
-| `pnpm package` | 构建当前平台的桌面端安装包 |
+| 命令                           | 说明                                                                   |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| `pnpm desktop:dev`             | 启动桌面端开发模式（自动准备内置 Agent 运行时）                        |
+| `pnpm check`                   | 运行 Web、Rust 与 Python 全量质量门禁                                  |
+| `pnpm check:web`               | 运行类型检查、oxlint、dependency-cruiser、Vitest、knip、jscpd 与 oxfmt |
+| `pnpm check:rust`              | 运行 `cargo fmt`、`clippy -D warnings` 与 Rust 工作空间测试            |
+| `pnpm check:python`            | 运行内置 Agent 的 `ruff`、严格 `mypy` 与 `pytest`                      |
+| `pnpm check:docs`              | 校验仓库文档路径与结构完整性                                           |
+| `pnpm build:browser-extension` | 构建 Manifest V3 发布工作室浏览器伴侣扩展                              |
+| `pnpm package`                 | 打包当前平台的正式桌面安装包                                           |
 
-前置环境与协作规范见 [CONTRIBUTING.md](CONTRIBUTING.md)，构建脚本与 Windows `MAX_PATH` 说明见 [scripts/README.md](scripts/README.md)，安全漏洞私密披露见 [SECURITY.md](SECURITY.md)，常见问题见 [SUPPORT.md](SUPPORT.md)，社区行为准则见 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
+**文档与社区治理：** [参与贡献](CONTRIBUTING.md) · [架构规范（`AGENTS.md`）](AGENTS.md) · [支持与排障](SUPPORT.md) · [隐私说明](PRIVACY.md) · [安全策略](SECURITY.md) · [行为准则](CODE_OF_CONDUCT.md)
 
 ## 开源协议与 Star 趋势
 
-基于 [MIT License](LICENSE) 开源，第三方依赖保留各自原始许可协议。
+本项目基于 [MIT License](LICENSE) 开源，第三方依赖组件遵循各自原有协议。
 
 <a href="https://star-history.com/#madebyzan/knovum&Date">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=madebyzan/knovum&type=Date&theme=dark" />
-    <img alt="Star history for madebyzan/knovum" src="https://api.star-history.com/svg?repos=madebyzan/knovum&type=Date" />
+    <img alt="madebyzan/knovum Star 趋势图" src="https://api.star-history.com/svg?repos=madebyzan/knovum&type=Date" />
   </picture>
 </a>
+
+<p align="center"><em>掌控你的知识库，证明每一个想法。</em></p>
