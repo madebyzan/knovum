@@ -2,18 +2,16 @@ use std::{collections::BTreeSet, fs};
 
 use super::contracts::{
     PublishAssetKind, PublishDeliveryChannel, PublishDispatchPayload, PublishDispatchStatus,
-    PublishFailureCategory, PublishFieldDiagnostic, PublishFieldStatus, PublishPostMode,
-    PublishRecord, PublishRecordSource, StagedPublishAsset,
+    PublishFailureCategory, PublishFieldDiagnostic, PublishFieldStatus, PublishRecord,
+    PublishRecordSource, StagedPublishAsset,
 };
 use super::delivery::dispatch::compute_content_hash;
-use super::media::assets::escape_html_text;
 use super::media::prep::check_mp4_faststart;
 use super::platform::SocialPlatformId;
 use super::queue::hub::PublishDispatchHub;
 use super::records::repository::{self, PublishReportUpdate};
-use super::requests::{ListPublishRecordsRequest, PublishCoverAspect};
+use super::requests::ListPublishRecordsRequest;
 use super::sources::bundle;
-use super::sources::markdown_assets::decode_local_asset_url;
 
 async fn migrated_pool() -> sqlx::SqlitePool {
     let pool = sqlx::SqlitePool::connect("sqlite::memory:")
