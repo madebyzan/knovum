@@ -13,7 +13,6 @@ interface ClearBounds {
 }
 
 interface PatchedSceneContext {
-  _context?: CanvasRenderingContext2D;
   clear(bounds?: ClearBounds): void;
 }
 
@@ -46,12 +45,10 @@ function hasCopyClearApi(ctx: CanvasRenderingContext2D): boolean {
  * transparent rect with `globalCompositeOperation = "copy"` under an identity transform
  * forces the GPU compositor to overwrite every pixel without reallocating the backing store.
  */
-export function clearSceneCanvasSurface(canvas: LayerSceneCanvas | undefined): boolean {
-  const context = canvas?.getContext() as unknown as PatchedSceneContext | undefined;
-  const nativeContext = context?._context;
-  const element = (canvas as unknown as { _canvas?: HTMLCanvasElement } | undefined)?._canvas;
-  if (!nativeContext || !element) return false;
-  if (!hasValidDimensions(element) || !hasCopyClearApi(nativeContext)) return false;
+export function clearSceneCanvasSurface(element: HTMLCanvasElement | undefined): boolean {
+  if (!element || !hasValidDimensions(element)) return false;
+  const nativeContext = element.getContext("2d");
+  if (!nativeContext || !hasCopyClearApi(nativeContext)) return false;
   nativeContext.save();
   nativeContext.setTransform(1, 0, 0, 1, 0, 0);
   nativeContext.globalCompositeOperation = "copy";
@@ -61,12 +58,12 @@ export function clearSceneCanvasSurface(canvas: LayerSceneCanvas | undefined): b
   return true;
 }
 
-function installReliableSceneClear(canvas: LayerSceneCanvas | undefined) {
-  const context = canvas?.getContext() as unknown as PatchedSceneContext | undefined;
+function installReliableSceneClear(layer: Layer) {
+  const context = layer.getCanvas()?.getContext() as unknown as PatchedSceneContext | undefined;
   if (!context || typeof context.clear !== "function" || patchedSceneContexts.has(context)) return;
   const originalClear = context.clear.bind(context);
   context.clear = (bounds?: ClearBounds) => {
-    if (bounds || !clearSceneCanvasSurface(canvas)) {
+    if (bounds || !clearSceneCanvasSurface(layer.getNativeCanvasElement())) {
       originalClear(bounds);
     }
   };
@@ -79,7 +76,7 @@ export class CanvasRenderLayer extends Layer {
 
   constructor(config?: ConstructorParameters<typeof Layer>[0]) {
     super(config);
-    installReliableSceneClear(this.getCanvas());
+    installReliableSceneClear(this);
   }
 
   setCameraOwned(value: boolean) {
@@ -87,7 +84,7 @@ export class CanvasRenderLayer extends Layer {
   }
 
   override drawScene(can?: LayerSceneCanvas, top?: Konva.Node) {
-    if (!can) installReliableSceneClear(this.getCanvas());
+    if (!can) installReliableSceneClear(this);
     return super.drawScene(can, top);
   }
 

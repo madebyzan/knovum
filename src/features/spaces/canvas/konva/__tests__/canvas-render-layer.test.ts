@@ -15,20 +15,26 @@ import { createCanvasCamera } from "../viewport/canvas-camera";
 import { useCameraStage } from "../viewport/use-camera-stage";
 import { useTestAnimationFrames } from "./support/animation-frames";
 
-type LayerSceneCanvas = ReturnType<Layer["getCanvas"]>;
-
 function createMockNativeContext() {
   const calls: string[] = [];
   const context = {
     globalCompositeOperation: "source-over",
     fillStyle: "#000000",
-    save: vi.fn(() => calls.push("save")),
-    setTransform: vi.fn((...args: number[]) => calls.push(`setTransform:${args.join(",")}`)),
-    fillRect: vi.fn((x: number, y: number, w: number, h: number) =>
-      calls.push(`fillRect:${x},${y},${w},${h}:${context.globalCompositeOperation}:${context.fillStyle}`),
-    ),
-    clearRect: vi.fn(() => calls.push("clearRect")),
-    restore: vi.fn(() => calls.push("restore")),
+    save: vi.fn<() => void>(() => {
+      calls.push("save");
+    }),
+    setTransform: vi.fn<(...args: number[]) => void>((...args) => {
+      calls.push(`setTransform:${args.join(",")}`);
+    }),
+    fillRect: vi.fn<(x: number, y: number, w: number, h: number) => void>((x, y, w, h) => {
+      calls.push(`fillRect:${x},${y},${w},${h}:${context.globalCompositeOperation}:${context.fillStyle}`);
+    }),
+    clearRect: vi.fn<(x: number, y: number, w: number, h: number) => void>(() => {
+      calls.push("clearRect");
+    }),
+    restore: vi.fn<() => void>(() => {
+      calls.push("restore");
+    }),
   };
   return { context, calls };
 }
@@ -87,12 +93,13 @@ describe("canvas render ownership", () => {
 
   it("clears scene backing surfaces in device pixels with copy compositing instead of clearRect", () => {
     const { context, calls } = createMockNativeContext();
-    const sceneCanvas = {
-      _canvas: { width: 3072, height: 2048 },
-      getContext: () => ({ _context: context }),
-    } as unknown as LayerSceneCanvas;
+    const canvasElement = {
+      width: 3072,
+      height: 2048,
+      getContext: () => context,
+    } as unknown as HTMLCanvasElement;
 
-    expect(clearSceneCanvasSurface(sceneCanvas)).toBe(true);
+    expect(clearSceneCanvasSurface(canvasElement)).toBe(true);
     expect(calls).toEqual([
       "save",
       "setTransform:1,0,0,1,0,0",
