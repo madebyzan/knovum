@@ -45,15 +45,21 @@ const activeKind = computed(() => tabStore.activeTab?.kind);
 const isChatVisible = computed(() => activeKind.value === "chat");
 const isBrowserVisible = computed(() => activeKind.value === "browser" || activeKind.value === "new-tab");
 
+function firstNonEmpty(values: readonly (string | undefined)[]): string | undefined {
+  for (const value of values) {
+    const trimmed = value?.trim();
+    if (trimmed) return trimmed;
+  }
+  return undefined;
+}
+
 function toSpaceWebsiteEntry(node: SpaceNodeItem): SpaceWebsiteEntry | null {
   if (node.hidden || node.data.kind !== "website") return null;
   const url = node.data.url.trim();
   if (!url) return null;
   const host = browserTabLabelFromUrl(url);
-  const title = node.data.pageTitle?.trim() || node.data.title?.trim() || node.data.siteName?.trim() || host;
-  const faviconUrl = node.data.faviconPath
-    ? toDesktopAssetUrl(node.data.faviconPath)
-    : faviconUrlFromUrl(url);
+  const title = firstNonEmpty([node.data.pageTitle, node.data.title, node.data.siteName]) ?? host;
+  const faviconUrl = node.data.faviconPath ? toDesktopAssetUrl(node.data.faviconPath) : faviconUrlFromUrl(url);
   return { id: node.id, url, title, host, faviconUrl };
 }
 
