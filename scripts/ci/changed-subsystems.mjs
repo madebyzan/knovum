@@ -92,11 +92,19 @@ function matchesWebConfig(filePath) {
   return /^tsconfig[^/]*\.json$/u.test(filePath) || /^README(?:\.[^/]+)?\.md$/u.test(filePath);
 }
 
+function isDocsOnlyFile(filePath) {
+  return matchesAny(filePath, KNOVUM_DOCS_CONFIG.docs) || /^README(?:\.[^/]+)?\.md$/u.test(filePath);
+}
+
 export function classifyChangedFiles(files) {
   const result = { python: false, web: false, rust: false, inference: false };
   for (const rawPath of files) {
     const filePath = normalizePath(rawPath);
     if (!filePath) continue;
+    if (isDocsOnlyFile(filePath)) {
+      result.web = true;
+      continue;
+    }
     if (matchesAny(filePath, PYTHON_ENTRIES)) result.python = true;
     if (matchesAny(filePath, WEB_ENTRIES) || matchesWebConfig(filePath)) result.web = true;
     if (matchesAny(filePath, RUST_ENTRIES)) result.rust = true;
