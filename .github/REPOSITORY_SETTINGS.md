@@ -1,8 +1,8 @@
 # GitHub repository settings
 
-This document records the repository-level controls that cannot be expressed by files in the Git tree. Review it when maintainership or the CI matrix changes.
+This document records the repository-level controls that cannot be expressed by files in the Git tree. Review it when maintainership, metadata, or the CI matrix changes.
 
-Last audited: 2026-12-08.
+Last audited: 2027-01-01.
 
 ## Current findings
 
@@ -14,6 +14,13 @@ Last audited: 2026-12-08.
 - The squash-merge default is not configured to use the PR title.
 
 The integration used for this audit could not read the detailed branch-protection endpoint (HTTP 403). Recheck the settings in the GitHub UI before changing them.
+
+## Repository metadata (About & Topics)
+
+Keep the GitHub repository **About** description and **Topics** aligned with Knovum's open-protocol, local-first positioning:
+
+- **Description:** Concise, architectural one-liner describing Knovum as an MIT-licensed local-first Rust & Tauri desktop AI knowledge workspace with spatial canvas, hybrid search, typed knowledge graph, and Derivation Receipts.
+- **Topics:** Use architectural, stack, and open-protocol tags only (`local-first`, `offline-first`, `rust`, `tauri`, `vue3`, `knowledge-graph`, `infinite-canvas`, `json-canvas`, `mcp`, `oauth2`, `agent-client-protocol`, `sqlite-fts5`, `lancedb`, `onnx`, `whisper`, `hybrid-search`, `ai-provenance`, `desktop-app`, `pkm`, `mit-license`). Never use `*-alternative` tags or name other products.
 
 ## Protect `main`
 
