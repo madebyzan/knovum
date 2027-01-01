@@ -153,7 +153,7 @@ async function handleClearData() {
   const confirmed = await confirmAction({
     title: t("spaces.browser.clearData"),
     description: t("spaces.browser.clearDataConfirmDescription"),
-    confirmLabel: t("common.confirm"),
+    confirmLabel: t("spaces.browser.clearData"),
     danger: true,
   });
   if (!confirmed) return;
