@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import type Konva from "konva";
 import { useTemplateRef, watch } from "vue";
-import { Layer as KonvaLayer, Rect as KonvaRect, type VueKonvaRef } from "vue-konva/core";
+import { Rect as KonvaRect, type VueKonvaRef } from "vue-konva/core";
 
 import type { CanvasRect } from "../../core/contracts/canvas-editor-port";
 import type { CanvasPalette } from "../../host/use-canvas-palette";
+import { KonvaCanvasLayer } from "./canvas-render-layer";
+
+const CANDIDATE_LAYER_CONFIG = {
+  id: "canvas-section-candidate-feedback",
+  listening: false,
+} as const;
 
 const props = defineProps<{
   bounds: readonly CanvasRect[];
@@ -32,7 +38,7 @@ watch(
 </script>
 
 <template>
-  <KonvaLayer ref="candidateLayer" :config="{ id: 'canvas-section-candidate-feedback', listening: false }">
+  <KonvaCanvasLayer v-if="bounds.length > 0" ref="candidateLayer" :config="CANDIDATE_LAYER_CONFIG">
     <KonvaRect
       v-for="(frame, index) in bounds"
       :key="index"
@@ -46,5 +52,5 @@ watch(
         perfectDrawEnabled: false,
       }"
     />
-  </KonvaLayer>
+  </KonvaCanvasLayer>
 </template>

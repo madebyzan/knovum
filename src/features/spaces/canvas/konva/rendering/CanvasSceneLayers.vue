@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type Konva from "konva";
-import { computed, shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { computed, onScopeDispose, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import type { VueKonvaRef } from "vue-konva/core";
 
 import type { CanvasNodeLayoutV1 } from "../../core/schema/document";
@@ -68,6 +68,7 @@ const emit = defineEmits<{
   transformStart: [];
 }>();
 const transformingSelection = shallowRef(false);
+const dragActive = shallowRef(false);
 const interactionLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("interactionLayer");
 const overviewLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("overviewLayer");
 const dragLayer = useTemplateRef<VueKonvaRef<Konva.Layer>>("dragLayer");
@@ -103,6 +104,18 @@ const {
   visibleRelations,
 } = useCanvasSceneLayerProjection(props);
 
+const hasTransformer = computed(
+  () => Boolean(props.stage) && !props.connectorDraft && selectedFrames.value.length > 0,
+);
+const hasTargetHighlight = computed(() => Boolean(props.connectorDraft?.target && connectorTargetNode.value));
+const hasInteractionContent = computed(
+  () =>
+    hasTransformer.value ||
+    Boolean(connectorNode.value) ||
+    hasTargetHighlight.value ||
+    Boolean(props.feedback),
+);
+
 function beginSelectionTransform() {
   transformingSelection.value = true;
   emit("transformStart");
@@ -130,6 +143,25 @@ function syncDragCanvas() {
   canvas.style.pointerEvents = "none";
 }
 
+let stopObservingDrag: (() => void) | undefined;
+watch(
+  () => props.dragChannel,
+  (channel) => {
+    stopObservingDrag?.();
+    stopObservingDrag = undefined;
+    dragActive.value = Boolean(channel?.get());
+    if (!channel) return;
+    stopObservingDrag = channel.observe((translation) => {
+      dragActive.value = Boolean(translation);
+    });
+  },
+  { flush: "sync", immediate: true },
+);
+onScopeDispose(() => {
+  stopObservingDrag?.();
+  stopObservingDrag = undefined;
+});
+
 watch(interactionLayer, syncInteractionCanvas, { flush: "post", immediate: true });
 watch(dragLayer, syncDragCanvas, { flush: "post", immediate: true });
 // During drag, `konvaGlobal.autoDrawEnabled` is false so vue-konva prop updates do not trigger
@@ -145,7 +177,7 @@ watch(
 
 <template>
   <KonvaCanvasLayer ref="overviewLayer" :config="OVERVIEW_LAYER_CONFIG" />
-  <KonvaCanvasLayer ref="nodeLayer" :config="NODE_LAYER_CONFIG">
+  <KonvaCanvasLayer v-if="selectedProxyNodes.length > 0" ref="nodeLayer" :config="NODE_LAYER_CONFIG">
     <CanvasNodeShape
       :interactive="interactive"
       v-for="sceneNode in selectedProxyNodes"
@@ -156,7 +188,7 @@ watch(
       @pointer-down="relayPointerDown"
     />
   </KonvaCanvasLayer>
-  <KonvaCanvasLayer ref="dragLayer" :config="DRAG_LAYER_CONFIG" />
+  <KonvaCanvasLayer v-if="dragActive" ref="dragLayer" :config="DRAG_LAYER_CONFIG" />
   <CanvasRelationsLayer
     :interactive="interactive"
     :connector-draft="connectorDraft"
@@ -170,9 +202,9 @@ watch(
     :zoom="zoom"
     @pointer-down="(relationIds, event) => emit('relationPointerDown', relationIds, event)"
   />
-  <KonvaCanvasLayer ref="interactionLayer" :config="INTERACTION_LAYER_CONFIG">
+  <KonvaCanvasLayer v-if="hasInteractionContent" ref="interactionLayer" :config="INTERACTION_LAYER_CONFIG">
     <CanvasSelectionTransformer
-      v-if="stage && !connectorDraft && selectedFrames.length"
+      v-if="hasTransformer && stage"
       :interactive="interactive"
       :visible="selectionChromeVisible"
       :policy="transformPolicy"
@@ -195,7 +227,7 @@ watch(
       @start="(nodeId, side) => emit('connectorStart', nodeId, side)"
     />
     <CanvasConnectionTargetHighlight
-      v-if="connectorDraft?.target && connectorTargetNode"
+      v-if="hasTargetHighlight && connectorDraft?.target && connectorTargetNode"
       :scene-node="connectorTargetNode"
       :palette="palette"
       :target="connectorDraft.target"

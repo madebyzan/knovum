@@ -6,10 +6,32 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, effectScope, shallowRef } from "vue";
 import { Stage as KonvaStage } from "vue-konva/core";
 
-import { CanvasRenderLayer, KonvaCanvasLayer } from "../rendering/canvas-render-layer";
+import {
+  CanvasRenderLayer,
+  clearSceneCanvasSurface,
+  KonvaCanvasLayer,
+} from "../rendering/canvas-render-layer";
 import { createCanvasCamera } from "../viewport/canvas-camera";
 import { useCameraStage } from "../viewport/use-camera-stage";
 import { useTestAnimationFrames } from "./support/animation-frames";
+
+type LayerSceneCanvas = ReturnType<Layer["getCanvas"]>;
+
+function createMockNativeContext() {
+  const calls: string[] = [];
+  const context = {
+    globalCompositeOperation: "source-over",
+    fillStyle: "#000000",
+    save: vi.fn(() => calls.push("save")),
+    setTransform: vi.fn((...args: number[]) => calls.push(`setTransform:${args.join(",")}`)),
+    fillRect: vi.fn((x: number, y: number, w: number, h: number) =>
+      calls.push(`fillRect:${x},${y},${w},${h}:${context.globalCompositeOperation}:${context.fillStyle}`),
+    ),
+    clearRect: vi.fn(() => calls.push("clearRect")),
+    restore: vi.fn(() => calls.push("restore")),
+  };
+  return { context, calls };
+}
 
 describe("canvas render ownership", () => {
   afterEach(() => {
@@ -34,6 +56,7 @@ describe("canvas render ownership", () => {
     layer.batchDraw();
     expect(scheduled).toHaveBeenCalledTimes(2);
   });
+
   it("engages layer ownership before stage changes and releases it on settlement", () => {
     const frames = useTestAnimationFrames();
     const scheduled = vi.spyOn(Layer.prototype, "batchDraw").mockReturnThis();
@@ -60,6 +83,53 @@ describe("canvas render ownership", () => {
     frames.run();
     expect(scheduled).toHaveBeenCalled();
     scope.stop();
+  });
+
+  it("clears scene backing surfaces in device pixels with copy compositing instead of clearRect", () => {
+    const { context, calls } = createMockNativeContext();
+    const sceneCanvas = {
+      _canvas: { width: 3072, height: 2048 },
+      getContext: () => ({ _context: context }),
+    } as unknown as LayerSceneCanvas;
+
+    expect(clearSceneCanvasSurface(sceneCanvas)).toBe(true);
+    expect(calls).toEqual([
+      "save",
+      "setTransform:1,0,0,1,0,0",
+      "fillRect:0,0,3072,2048:copy:rgba(0, 0, 0, 0)",
+      "restore",
+    ]);
+    expect(context.clearRect).not.toHaveBeenCalled();
+  });
+
+  it("delegates bounded clears to Konva while using reliable copy clear for full-layer clears", () => {
+    const { context } = createMockNativeContext();
+    const dummyContext = new Proxy(context as unknown as CanvasRenderingContext2D, {
+      get(target, prop) {
+        if (prop === "canvas") return { width: 200, height: 100 };
+        if (prop in target) return target[prop as keyof typeof target];
+        return () => {};
+      },
+      set(target, prop, value) {
+        (target as unknown as Record<PropertyKey, unknown>)[prop] = value;
+        return true;
+      },
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(dummyContext);
+
+    const layer = new CanvasRenderLayer({ id: "clear-test" });
+    layer.setSize({ width: 100, height: 50 });
+    const sceneCanvas = layer.getCanvas();
+    context.fillRect.mockClear();
+    context.clearRect.mockClear();
+
+    sceneCanvas.getContext().clear();
+    expect(context.fillRect).toHaveBeenCalledTimes(1);
+    expect(context.clearRect).not.toHaveBeenCalled();
+
+    sceneCanvas.getContext().clear({ x: 10, y: 10, width: 20, height: 20 });
+    expect(context.clearRect).toHaveBeenCalledWith(10, 10, 20, 20);
+    layer.destroy();
   });
 
   it("mounts KonvaCanvasLayer as a CanvasRenderLayer without registering duplicate components on target app", () => {
