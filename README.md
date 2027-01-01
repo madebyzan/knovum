@@ -151,6 +151,14 @@ Your library â€” Spaces, files, SQLite databases, LanceDB indexes, and backups â
 
 Knovum separates UI interaction, privileged Rust core, isolated compute subprocesses, and local persistence into strict acyclic layers:
 
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="static/readme/architecture-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="static/readme/architecture-light.png" />
+    <img src="static/readme/architecture-light.png" width="100%" alt="Knovum system architecture showing presentation layer, Rust core runtime, isolated on-device subprocesses, local persistence, and external trust boundaries." />
+  </picture>
+</div>
+
 - **Presentation layer (WebView):** Vue 3, TypeScript, Konva, TipTap, Markmap, and Tailwind CSS v4 (with full multi-language UI under `src/locales/README.md`), communicating with Rust strictly via generated typed contracts.
 - **Core runtime (Rust / Tauri 2):** Knowledge graph engine, AI orchestrator & approval policy, Typst/FFmpeg document & media runtime, and loopback MCP/HTTP gateway (`127.0.0.1:47821`).
 - **On-device subprocesses (zero secret access):** Dedicated `inference-worker` (Candle, ONNX Runtime, `whisper.cpp`, `audio.cpp`) and bundled Python `knovum-agent` sidecar.

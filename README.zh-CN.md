@@ -150,6 +150,14 @@ Knovum 内置运行在独立 Python Sidecar 中的 **Builtin Agent**，支持任
 
 Knovum 将界面交互、Rust 特权核心、隔离计算子进程与本地持久化严格拆分为无环分层：
 
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="static/readme/architecture-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="static/readme/architecture-light.png" />
+    <img src="static/readme/architecture-light.png" width="100%" alt="Knovum 系统架构图：展示表现层、Rust 核心运行时、隔离端侧子进程、本地持久化与外部信任边界。" />
+  </picture>
+</div>
+
 - **表现层（WebView）**：Vue 3、TypeScript、Konva、TipTap、Markmap 与 Tailwind CSS v4（内置多语言界面，见 `src/locales/README.md`），仅通过自动生成的强类型契约与 Rust 通信。
 - **核心运行时（Rust / Tauri 2）**：知识图谱引擎、AI 编排与审批策略、Typst/FFmpeg 文档与媒体运行时、以及本地回环 MCP/HTTP 网关（`127.0.0.1:47821`）。
 - **端侧计算子进程（零密钥权限）**：独立 `inference-worker`（Candle、ONNX Runtime、`whisper.cpp`、`audio.cpp`）与内置 Python `knovum-agent` Sidecar。
