@@ -15,7 +15,7 @@ export function useSpacesWorkspace(): WorkspaceDefinition {
     rightSidebar: defineAsyncComponent(() => import("./workspace/presentation/SpaceRightSidebar.vue")),
     toolbarLeading: defineAsyncComponent(() => import("./workspace/presentation/SpaceHistoryControls.vue")),
     rightSidebarLayout: {
-      defaultWidthPx: 460,
+      defaultWidthPx: 520,
       minWidthPx: 360,
       maxWidthPx: workbenchWidthLimits.rightSidebar[1],
     },
