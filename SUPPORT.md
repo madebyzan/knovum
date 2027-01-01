@@ -6,6 +6,8 @@ Thanks for using Knovum. The best place to ask for help depends on what you need
 
 Use [GitHub Discussions](https://github.com/madebyzan/knovum/discussions) for usage questions, configuration help, ideas, and conversations that are not confirmed bugs.
 
+For local data locations, network boundaries, and uninstall steps, see [PRIVACY.md](PRIVACY.md).
+
 ## Bug reports
 
 Use the [Bug Report issue form](https://github.com/madebyzan/knovum/issues/new?template=bug_report.yml) for reproducible problems. Include the Knovum version, operating system, steps to reproduce, and the expected and actual behavior.
@@ -22,8 +24,9 @@ Do not report suspected vulnerabilities in public Issues or Discussions. Follow 
 
 ## Common desktop issues
 
-- **Bootstrap error from corrupted preferences**: Use the **Reset Settings** action to clear corrupted preferences and saved provider credentials as one recoverable step; your Spaces and databases remain intact.
-- **Global wake shortcut unavailable**: Another application may already own `Cmd/Ctrl+Shift+Space`. Knovum continues running normally via the Dock, Taskbar, or Tray.
+- **Bootstrap error from corrupted preferences:** Use the **Reset Settings** action to clear corrupted preferences and saved provider credentials as one recoverable step; your Spaces and databases remain intact.
+- **Global shortcuts unavailable:** Another application may already own `Cmd/Ctrl+Shift+Space` (system-wide dictation) or `Cmd/Ctrl+Shift+K` (Quick Capture). Knovum continues running normally via the Dock, Taskbar, or Tray, and shortcuts can be adjusted in Settings.
+- **Local model downloads time out:** On networks with restricted access to `huggingface.co`, set the `HF_ENDPOINT` environment variable to a mirror such as `https://hf-mirror.com` and restart Knovum. See [docs/architecture/on-device-ai.md](docs/architecture/on-device-ai.md) for platform instructions.
 
 ## Scope
 

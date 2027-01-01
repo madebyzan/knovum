@@ -1,20 +1,20 @@
 # Security
 
-Knovum is a desktop application with access to local repositories, team data, credentials, files, and OS capabilities. Security boundaries are part of the product architecture.
+Knovum is a local-first desktop knowledge workspace with access to local Spaces, user files, provider credentials, loopback HTTP/MCP services, and OS capabilities. Security boundaries are enforced as part of the product architecture.
 
 ## Security expectations
 
 - Grant the minimum Tauri capability and scope required by the current feature.
 - Keep Shell, arbitrary filesystem, HTTP/WebSocket, updater, and custom command permissions closed until an explicit feature needs them.
-- Store tokens and credentials only in the OS credential store. Never log them or persist them in Tauri Store, localStorage, SQLite, Pinia, or query caches.
-- Validate all external input: deep links, files, network payloads, IPC payloads, persisted schema data, and user-entered paths/URLs.
+- Store API keys, provider credentials, and local gateway tokens only in Knovum's dedicated isolated secrets databases (`secrets.db` and `local_gateway.db`, managed by `src-tauri/src/secrets/store.rs` and `src-tauri/src/local_gateway/database.rs` with owner-only `0600` file-mode isolation on Unix). Exclude them from backups, restrict reads to the privileged Rust core, and never log them or expose them to Tauri Store, `localStorage`, Pinia, query caches, the Python agent sidecar, or external MCP clients.
+- Validate all external input: deep links, files, network payloads, IPC payloads, persisted schema data, and user-entered paths or URLs.
 - Keep CSP changes narrow and review every new origin.
-- Do not bypass certificate or signature verification for production updates.
-- Do not commit signing certificates, updater private keys, API secrets, private registry credentials, or local `.env` values.
+- Verify pinned SHA-256 digests for downloaded runtime/model archives, and never bypass signature verification for production updates.
+- Never commit signing certificates, updater private keys, API secrets, private registry credentials, or local `.env` values.
 
 ## Security-sensitive changes
 
-Any PR that changes capabilities, permissions, CSP, credentials, updater behavior, Rust commands, file or network scopes, deep links, or window types must call out the security impact in the PR description. Reviewers should verify the narrowest capability and data-access boundary that supports the change.
+Any PR that changes capabilities, permissions, CSP, credentials, loopback gateway auth, updater behavior, Rust commands, file or network scopes, deep links, or window types must call out the security impact in the PR description. Reviewers should verify the narrowest capability and data-access boundary that supports the change.
 
 ## Reporting a vulnerability
 
