@@ -26,7 +26,7 @@ Do not report suspected vulnerabilities in public Issues or Discussions. Follow 
 
 - **Bootstrap error from corrupted preferences:** Use the **Reset Settings** action to clear corrupted preferences and saved provider credentials as one recoverable step; your Spaces and databases remain intact.
 - **Global shortcuts unavailable:** Another application may already own `Cmd/Ctrl+Shift+Space` (system-wide dictation) or `Cmd/Ctrl+Shift+K` (Quick Capture). Knovum continues running normally via the Dock, Taskbar, or Tray, and shortcuts can be adjusted in Settings.
-- **Local model downloads time out:** On networks with restricted access to `huggingface.co`, set the `HF_ENDPOINT` environment variable to a mirror such as `https://hf-mirror.com` and restart Knovum. See [docs/architecture/on-device-ai.md](docs/architecture/on-device-ai.md) for platform instructions.
+- **Local model downloads time out:** On networks with restricted access to `huggingface.co`, set the `HF_ENDPOINT` environment variable to a mirror such as `https://hf-mirror.com` (`export HF_ENDPOINT="https://hf-mirror.com"` in `~/.zshrc` on macOS, or `setx HF_ENDPOINT "https://hf-mirror.com"` on Windows) and restart Knovum. Downloaded weights remain verified against pinned SHA-256 digests.
 
 ## Scope
 

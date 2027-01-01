@@ -114,7 +114,27 @@ Knovum 内置运行在独立 Python Sidecar 中的 **Builtin Agent**，支持任
 | 图像编辑与文档 OCR | ONNX Runtime | 端侧本地执行 |
 | 问答、综合分析与 Agent 推理 | BYOK / Ollama / OpenAI 兼容接口 / ACP | 由你指定的本地端点或云端模型 |
 
-完整的可下载端侧模型清单、硬件加速说明及国内网络 `HF_ENDPOINT` 镜像配置详见 [docs/architecture/on-device-ai.md](docs/architecture/on-device-ai.md)。
+<details>
+<summary><strong>展开查看完整可下载端侧模型与运行时清单</strong></summary>
+
+| 能力 | 模型 | 运行时 |
+| :--- | :--- | :--- |
+| 语音转写 | Whisper（默认）/ Qwen3-ASR 1.7B + Silero VAD | `whisper.cpp` / `audio.cpp` |
+| 说话人分离 | Pyannote 3.0 + ERes2Net | `sherpa-onnx` |
+| 人声 / 伴奏分离 | HTDemucs | `audio.cpp` |
+| 语音合成、声音克隆与音色设计 | MOSS-TTS-Nano、VoxCPM2、IndexTTS2、Qwen3-TTS、Fun-CosyVoice3 | `audio.cpp` |
+| 词级字幕对齐 | Qwen3 Forced Aligner | `audio.cpp` |
+| 语义检索向量嵌入 | Qwen3-Embedding-0.6B | Candle + LanceDB |
+| 背景移除 | BiRefNet、BEN2、IS-Net Anime | ONNX Runtime |
+| 图像超分辨率 | Real-ESRGAN | ONNX Runtime |
+| 图像修复 / 消除 | Big LaMa | ONNX Runtime |
+| 智能选区 | MobileSAM、SAM 2.1 Hiera-Tiny | ONNX Runtime |
+| 相对深度估计 | Depth Anything V2 | ONNX Runtime |
+| 文字识别（扫描件与截图） | PP-OCRv6 small | ONNX Runtime |
+
+向量嵌入与语音转写在 Apple Silicon 上默认启用 Metal 加速；以上能力均无需额外安装 Ollama 或外部模型服务。
+
+</details>
 
 **支持的模型服务（BYOK 与本地端点）**：OpenAI · Anthropic · Google Gemini · DeepSeek · Qwen · 智谱（Zhipu）· Moonshot · 豆包（Doubao）· MiniMax · 阶跃星辰（StepFun）· 硅基流动（SiliconFlow）· Mistral · Groq · Grok · Together · OpenRouter · 可灵（Kling）· Ollama · 任意 OpenAI 兼容接口。
 
@@ -184,7 +204,7 @@ pnpm desktop:dev
 | `pnpm check:docs` | 校验 Markdown 相对链接、源码路径引用与废弃术语 |
 | `pnpm package` | 构建当前平台的桌面端安装包 |
 
-环境前置要求（Node.js 22.13+、`rust-toolchain.toml`、`uv`、原生推理源码构建与 Windows `MAX_PATH` 说明）详见 [docs/contributing/first-build.md](docs/contributing/first-build.md)，内置运行时打包说明详见 [docs/packaging.md](docs/packaging.md)。
+环境前置要求（Node.js 22.13+、`rust-toolchain.toml`、`uv` 与可选原生推理编译工具）见 [CONTRIBUTING.md](CONTRIBUTING.md)，构建脚本、打包模块与 Windows `MAX_PATH` 说明见 [scripts/README.md](scripts/README.md)。
 
 ## 常见问题
 
@@ -212,7 +232,10 @@ pnpm desktop:dev
 <details>
 <summary><strong>国内网络下载端侧模型超时怎么办？</strong></summary>
 
-配置标准的 `HF_ENDPOINT` 环境变量指向镜像站（例如 `https://hf-mirror.com`）后重启 Knovum 即可，所有下载文件依然会严格校验固定的 SHA-256 摘要。macOS 与 Windows 的具体配置命令见 [docs/architecture/on-device-ai.md](docs/architecture/on-device-ai.md)。
+配置标准的 `HF_ENDPOINT` 环境变量指向镜像站（例如 `https://hf-mirror.com`）后重启 Knovum 即可，所有下载文件依然会严格校验固定的 SHA-256 摘要：
+
+- **macOS**：在 `~/.zshrc` 中添加 `export HF_ENDPOINT="https://hf-mirror.com"`，执行 `source ~/.zshrc` 后重启 Knovum。
+- **Windows**：在命令提示符执行 `setx HF_ENDPOINT "https://hf-mirror.com"`（或通过 **Win + R → `sysdm.cpl` → 高级 → 环境变量** 添加）后重启 Knovum。
 
 </details>
 

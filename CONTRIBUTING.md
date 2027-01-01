@@ -10,12 +10,16 @@ For usage questions and support, see [SUPPORT.md](SUPPORT.md). For privacy discl
 - Use the Bug Report or Feature Request form for actionable product issues. Use [Discussions](https://github.com/madebyzan/knovum/discussions) for questions and exploratory ideas.
 - For substantial product or architectural changes, open an Issue or Discussion first so the problem and intended scope can be discussed before implementation.
 - Read [AGENTS.md](AGENTS.md) for the project contract, architectural boundaries, hard red lines, and verification commands.
-- Read [docs/contributing/first-build.md](docs/contributing/first-build.md) for fast local setup (supported macOS and Windows targets automatically fetch precompiled `knovum-inference-runtime` archives).
 - For UI translations, read [src/locales/README.md](src/locales/README.md) before editing locale files.
+
+## Local setup
+
+- **Standard development (macOS 14+ / Windows 10 2004+ x64):** Install **Node.js 22.13+** with Corepack (`corepack enable`), the Rust toolchain pinned in `rust-toolchain.toml`, and **uv** (for `python/`). On supported macOS and Windows targets, `src-tauri/crates/inference-runtime/build_support/prebuilt.rs` automatically fetches and verifies the SHA-256-pinned precompiled `knovum-inference-runtime` archive — no local C++ inference compilation is required.
+- **Full native inference supplier builds (optional):** Only required when modifying native inference suppliers directly; install **CMake**, **Protobuf (`protoc`)**, and **LLVM / `libclang`**. See [scripts/README.md](scripts/README.md) for script taxonomy, packaging modules, and Windows `MAX_PATH` notes.
 
 ## Development and verification
 
-Keep pull requests focused and small enough to review. Avoid unrelated refactors, formatting churn, lockfile changes, or new dependencies.
+Keep pull requests focused and small enough to review. Avoid unrelated refactors, formatting churn, lockfile changes, or new dependencies. Run Cargo commands **serially** (never overlap parallel builds on the same workspace target directory).
 
 Run the narrowest relevant checks while iterating:
 

@@ -115,7 +115,27 @@ Canvas editing, hybrid search, transcription, OCR, speech synthesis, and image t
 | Vision editing & document OCR | ONNX Runtime | Local on-device |
 | Answers, synthesis & agent reasoning | BYOK / Ollama / OpenAI-compatible / ACP | Your chosen local endpoint or cloud provider |
 
-See [docs/architecture/on-device-ai.md](docs/architecture/on-device-ai.md) for the full downloadable model catalog, hardware acceleration notes, and `HF_ENDPOINT` mirror setup.
+<details>
+<summary><strong>Full downloadable on-device model &amp; runtime catalog</strong></summary>
+
+| Capability | Models | Runtime |
+| :--- | :--- | :--- |
+| Speech transcription | Whisper (default) / Qwen3-ASR 1.7B + Silero VAD | `whisper.cpp` / `audio.cpp` |
+| Speaker diarization | Pyannote 3.0 + ERes2Net | `sherpa-onnx` |
+| Vocal / accompaniment separation | HTDemucs | `audio.cpp` |
+| Speech synthesis, voice cloning & design | MOSS-TTS-Nano, VoxCPM2, IndexTTS2, Qwen3-TTS, Fun-CosyVoice3 | `audio.cpp` |
+| Word-level transcript alignment | Qwen3 Forced Aligner | `audio.cpp` |
+| Semantic-search embeddings | Qwen3-Embedding-0.6B | Candle + LanceDB |
+| Background removal | BiRefNet, BEN2, IS-Net Anime | ONNX Runtime |
+| Image upscaling | Real-ESRGAN | ONNX Runtime |
+| Inpainting / repair | Big LaMa | ONNX Runtime |
+| Smart selection | MobileSAM, SAM 2.1 Hiera-Tiny | ONNX Runtime |
+| Relative depth | Depth Anything V2 | ONNX Runtime |
+| Text recognition (scans & screenshots) | PP-OCRv6 small | ONNX Runtime |
+
+Embeddings and transcription use Metal on Apple Silicon. None of the capabilities above require Ollama or another model server.
+
+</details>
 
 **Supported model providers (BYOK & local):** OpenAI · Anthropic · Google Gemini · DeepSeek · Qwen · Zhipu · Moonshot · Doubao · MiniMax · StepFun · SiliconFlow · Mistral · Groq · Grok · Together · OpenRouter · Kling · Ollama · any OpenAI-compatible endpoint.
 
@@ -185,7 +205,7 @@ pnpm desktop:dev
 | `pnpm check:docs` | Verify Markdown relative links, source path references, and retired terms |
 | `pnpm package` | Build desktop installers for the current platform |
 
-See [docs/contributing/first-build.md](docs/contributing/first-build.md) for prerequisites (Node.js 22.13+, `rust-toolchain.toml`, `uv`, native supplier builds, and Windows `MAX_PATH` notes) and [docs/packaging.md](docs/packaging.md) for bundled runtime packaging.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for prerequisites (Node.js 22.13+, `rust-toolchain.toml`, `uv`, optional native supplier tooling) and [scripts/README.md](scripts/README.md) for build scripts, packaging modules, and Windows `MAX_PATH` notes.
 
 ## FAQ
 
@@ -213,7 +233,10 @@ Yes. Connect Ollama or any OpenAI-compatible local endpoint for answers, synthes
 <details>
 <summary><strong>What if local model downloads time out on restricted networks?</strong></summary>
 
-Set the standard `HF_ENDPOINT` environment variable to a mirror such as `https://hf-mirror.com` and restart Knovum (all downloaded weights are still verified against pinned SHA-256 digests). See [docs/architecture/on-device-ai.md](docs/architecture/on-device-ai.md) for exact macOS and Windows commands.
+Set the standard `HF_ENDPOINT` environment variable to a mirror such as `https://hf-mirror.com` and restart Knovum. All downloaded weights are still verified against pinned SHA-256 digests.
+
+- **macOS:** Add `export HF_ENDPOINT="https://hf-mirror.com"` to `~/.zshrc`, run `source ~/.zshrc`, and restart Knovum.
+- **Windows:** Run `setx HF_ENDPOINT "https://hf-mirror.com"` in Command Prompt (or set it under **Win + R → `sysdm.cpl` → Advanced → Environment Variables**) and restart Knovum.
 
 </details>
 
