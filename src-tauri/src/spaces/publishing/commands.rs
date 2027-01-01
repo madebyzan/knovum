@@ -7,19 +7,15 @@ use tauri::{ipc::Channel, AppHandle};
 use super::{
     contracts::{PublishRecord, StagedPublishAsset},
     delivery::{dispatch, managed_chrome},
-    embedded_browser,
     media::{assets, clipboard_hosting, prep, staging},
     metrics::{contracts::PublishMetricsSyncUpdate, sync},
     queue::hub,
     records::repository,
     requests::{
-        CreatePublishDispatchRequest, ExportPublishBundleRequest,
-        FindInEmbeddedPublishBrowserRequest, HostPublishClipboardRequest,
-        HostedPublishClipboardResult, NavigateEmbeddedPublishBrowserRequest,
-        OpenEmbeddedPublishBrowserRequest, OpenManagedChromeLoginRequest,
-        PreparePublishCoverRequest, SetEmbeddedPublishBrowserZoomRequest, StagePublishAssetRequest,
-        StagePublishMediaFileRequest, StartPublishMetricsSyncRequest,
-        SyncEmbeddedPublishBrowserRequest, UpdatePublishRecordStatusRequest,
+        CreatePublishDispatchRequest, ExportPublishBundleRequest, HostPublishClipboardRequest,
+        HostedPublishClipboardResult, OpenManagedChromeLoginRequest, PreparePublishCoverRequest,
+        StagePublishAssetRequest, StagePublishMediaFileRequest, StartPublishMetricsSyncRequest,
+        UpdatePublishRecordStatusRequest,
     },
 };
 use crate::{
@@ -168,73 +164,4 @@ pub async fn open_managed_chrome_login(
     crate::foundation::blocking::run(move || managed_chrome::open_login_tab(&app, platform_id))
         .await
         .map_err(op_failed)
-}
-
-#[tauri::command]
-pub async fn open_embedded_publish_browser(
-    app: AppHandle,
-    request: OpenEmbeddedPublishBrowserRequest,
-) -> Result<(), AppError> {
-    crate::foundation::blocking::run(move || {
-        embedded_browser::show_child_webview(&app, &request.tab_id, &request.url, &request.bounds)
-    })
-    .await
-}
-
-#[tauri::command]
-pub async fn sync_embedded_publish_browser(
-    app: AppHandle,
-    request: SyncEmbeddedPublishBrowserRequest,
-) -> Result<(), AppError> {
-    crate::foundation::blocking::run(move || {
-        embedded_browser::sync_embedded_bounds(
-            &app,
-            &request.tab_id,
-            &request.bounds,
-            request.visible,
-        )
-    })
-    .await
-}
-
-#[tauri::command]
-pub async fn navigate_embedded_publish_browser(
-    app: AppHandle,
-    request: NavigateEmbeddedPublishBrowserRequest,
-) -> Result<(), AppError> {
-    crate::foundation::blocking::run(move || {
-        embedded_browser::run_browser_action(&app, &request.tab_id, request.action)
-    })
-    .await
-}
-
-#[tauri::command]
-pub async fn set_embedded_publish_browser_zoom(
-    app: AppHandle,
-    request: SetEmbeddedPublishBrowserZoomRequest,
-) -> Result<(), AppError> {
-    crate::foundation::blocking::run(move || {
-        embedded_browser::set_browser_zoom(&app, &request.tab_id, request.zoom)
-    })
-    .await
-}
-
-#[tauri::command]
-pub async fn find_in_embedded_publish_browser(
-    app: AppHandle,
-    request: FindInEmbeddedPublishBrowserRequest,
-) -> Result<(), AppError> {
-    crate::foundation::blocking::run(move || {
-        embedded_browser::find_in_browser(&app, &request.tab_id, &request.query, request.forward)
-    })
-    .await
-}
-
-#[tauri::command]
-pub async fn close_embedded_publish_browser(
-    app: AppHandle,
-    tab_id: String,
-) -> Result<(), AppError> {
-    crate::foundation::blocking::run(move || embedded_browser::close_child_webview(&app, &tab_id))
-        .await
 }

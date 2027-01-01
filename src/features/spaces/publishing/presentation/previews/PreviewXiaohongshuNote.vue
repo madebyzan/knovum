@@ -164,7 +164,7 @@ function stepSlide(delta: number) {
               <button
                 type="button"
                 class="absolute top-1/2 right-2 grid size-6.5 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white opacity-0 backdrop-blur-xs transition-opacity group-hover:opacity-100 hover:bg-black/55 focus-visible:opacity-100"
-                :aria-label="t('spaces.publishing.browser.forward')"
+                :aria-label="t('spaces.browser.forward')"
                 @click="stepSlide(1)"
               >
                 <ChevronRight class="size-3.5" :stroke-width="2" />

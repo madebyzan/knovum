@@ -172,7 +172,7 @@ function step(delta: number) {
           </button>
           <button
             type="button"
-            :aria-label="t('spaces.publishing.browser.forward')"
+            :aria-label="t('spaces.browser.forward')"
             class="absolute top-1/2 right-2 grid size-6.5 -translate-y-1/2 place-items-center rounded-full bg-black/40 text-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
             @click="step(1)"
           >

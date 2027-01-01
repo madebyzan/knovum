@@ -1,6 +1,6 @@
 use tauri::Url;
 
-use super::{is_allowed_publish_dock_url, parse_http_url, resolve_bounds, HttpUrlSchemePolicy};
+use super::{is_allowed_space_browser_url, parse_http_url, resolve_bounds, HttpUrlSchemePolicy};
 
 fn url(raw: &str) -> Url {
     Url::parse(raw).unwrap()
@@ -54,7 +54,7 @@ fn parses_http_urls_case_insensitively_and_rejects_non_http_schemes() {
 }
 
 #[test]
-fn publish_dock_allowlist_blocks_internal_hosts_blobs_and_unknown_schemes() {
+fn space_browser_allowlist_blocks_internal_hosts_blobs_and_unknown_schemes() {
     for allowed in [
         "https://www.baidu.com/",
         "http://localhost:3000/",
@@ -64,7 +64,7 @@ fn publish_dock_allowlist_blocks_internal_hosts_blobs_and_unknown_schemes() {
         "javascript:void(0)",
         "mailto:hello@example.com",
     ] {
-        assert!(is_allowed_publish_dock_url(&url(allowed)), "{allowed}");
+        assert!(is_allowed_space_browser_url(&url(allowed)), "{allowed}");
     }
     for refused in [
         "file:///etc/passwd",
@@ -83,7 +83,7 @@ fn publish_dock_allowlist_blocks_internal_hosts_blobs_and_unknown_schemes() {
         "smb://server/share",
         "vscode://file/tmp/a",
     ] {
-        assert!(!is_allowed_publish_dock_url(&url(refused)), "{refused}");
+        assert!(!is_allowed_space_browser_url(&url(refused)), "{refused}");
     }
 }
 

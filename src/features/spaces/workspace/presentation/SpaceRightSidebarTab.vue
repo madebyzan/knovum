@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Compass, MessageCircle, Plus, X } from "@lucide/vue";
-import { reactive } from "vue";
+import { Compass, Loader2, MessageCircle, Plus, X } from "@lucide/vue";
+import { reactive, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import SpacePublishPlatformMark from "../../publishing/presentation/SpacePublishPlatformMark.vue";
@@ -16,6 +16,13 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const failedFavicons = reactive<Record<string, boolean>>({});
+
+watch(
+  () => props.view.loading,
+  (loading) => {
+    if (loading && props.view.faviconUrl) failedFavicons[props.view.faviconUrl] = false;
+  },
+);
 
 function markFaviconFailed(url: string | undefined) {
   if (url) failedFavicons[url] = true;
@@ -50,8 +57,13 @@ function handleDoubleClick() {
         :stroke-width="1.6"
       />
       <template v-else-if="view.kind === 'browser'">
+        <Loader2
+          v-if="view.loading"
+          class="size-3.5 shrink-0 animate-spin text-fg-tertiary"
+          :stroke-width="1.75"
+        />
         <SpacePublishPlatformMark
-          v-if="view.platformId"
+          v-else-if="view.platformId"
           :platform-id="view.platformId"
           class="size-3.5 shrink-0"
         />

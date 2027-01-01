@@ -76,7 +76,7 @@ fn reader_webview_allows_http_about_and_local_preview_scheme_only() {
 }
 
 #[test]
-fn publish_dock_webview_behaves_like_browser_while_protecting_app_internal_schemes() {
+fn space_browser_webview_behaves_like_browser_while_protecting_app_internal_schemes() {
     for allowed in [
         "https://creator.xiaohongshu.com/publish/publish",
         "https://x.com/compose/post",
@@ -87,7 +87,7 @@ fn publish_dock_webview_behaves_like_browser_while_protecting_app_internal_schem
         "javascript:void(0)",
         "mailto:hello@example.com",
     ] {
-        assert!(allows_publish_dock_webview(&url(allowed)), "{allowed}");
+        assert!(allows_space_browser_webview(&url(allowed)), "{allowed}");
     }
     for refused in [
         "file:///etc/passwd",
@@ -101,7 +101,7 @@ fn publish_dock_webview_behaves_like_browser_while_protecting_app_internal_schem
         "blob:tauri://localhost/abc",
         "smb://server/share",
     ] {
-        assert!(!allows_publish_dock_webview(&url(refused)), "{refused}");
+        assert!(!allows_space_browser_webview(&url(refused)), "{refused}");
     }
 }
 

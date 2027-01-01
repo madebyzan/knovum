@@ -10,10 +10,8 @@ const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ openAutoFocus: [event: Event] }>();
 const scopeVisible = inject(overlayScopeVisibleKey, undefined);
 const scopeActive = computed(() => scopeVisible?.value !== false);
-provide(
-  overlayScopeVisibleKey,
-  computed(() => scopeActive.value && open.value),
-);
+const popoverVisible = computed(() => scopeActive.value && open.value);
+provide(overlayScopeVisibleKey, popoverVisible);
 watch(
   scopeActive,
   (visible) => {

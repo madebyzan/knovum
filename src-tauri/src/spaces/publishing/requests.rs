@@ -33,27 +33,6 @@ impl PublishCoverAspect {
     }
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, JsonSchema, TS)]
-#[serde(rename_all = "snake_case")]
-#[ts(export_to = "spaces/")]
-pub enum EmbeddedPublishBrowserAction {
-    Back,
-    Forward,
-    Reload,
-    Print,
-    ClearData,
-}
-
-#[derive(Clone, Debug, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export_to = "spaces/")]
-pub struct EmbeddedPublishBrowserUpdate {
-    pub tab_id: String,
-    pub url: Option<String>,
-    pub title: Option<String>,
-    pub loading: Option<bool>,
-}
-
 #[derive(Clone, Debug, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(export_to = "spaces/")]
@@ -184,50 +163,6 @@ pub struct OpenManagedChromeLoginRequest {
     pub platform_id: SocialPlatformId,
 }
 
-#[derive(Clone, Debug, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "spaces/")]
-pub struct EmbeddedPublishBounds {
-    pub x: f64,
-    pub y: f64,
-    pub width: f64,
-    pub height: f64,
-}
-
-#[derive(Clone, Debug, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "spaces/")]
-pub struct OpenEmbeddedPublishBrowserRequest {
-    pub tab_id: String,
-    pub url: String,
-    pub bounds: EmbeddedPublishBounds,
-}
-
-#[derive(Clone, Debug, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "spaces/")]
-pub struct SyncEmbeddedPublishBrowserRequest {
-    pub tab_id: String,
-    pub bounds: EmbeddedPublishBounds,
-    pub visible: bool,
-}
-
-#[derive(Clone, Debug, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "spaces/")]
-pub struct NavigateEmbeddedPublishBrowserRequest {
-    pub tab_id: String,
-    pub action: EmbeddedPublishBrowserAction,
-}
-
-#[derive(Clone, Debug, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "spaces/")]
-pub struct SetEmbeddedPublishBrowserZoomRequest {
-    pub tab_id: String,
-    pub zoom: f64,
-}
-
 pub(crate) enum PublishReportError {
     Invalid(String),
     NotFound(String),
@@ -263,13 +198,4 @@ pub(crate) fn validate_external_url(raw: Option<&str>) -> Result<Option<String>,
         return Err("External URL must be a credential-free http:// or https:// URL".to_owned());
     }
     Ok(Some(trimmed.to_owned()))
-}
-
-#[derive(Clone, Debug, Deserialize, TS)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[ts(export_to = "spaces/")]
-pub struct FindInEmbeddedPublishBrowserRequest {
-    pub tab_id: String,
-    pub query: String,
-    pub forward: bool,
 }

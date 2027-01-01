@@ -17,4 +17,6 @@ pub const AGENT_APPROVAL_REQUESTED: &str = "knovum://ai/agent-approval-requested
 pub const AGENT_APPROVAL_RESOLVED: &str = "knovum://ai/agent-approval-resolved";
 pub const PUBLISH_JOB_UPDATED: &str = "knovum://spaces/publish-job-updated";
 pub const PUBLISH_METRICS_SYNC_UPDATED: &str = "knovum://spaces/publish-metrics-sync-updated";
-pub const EMBEDDED_PUBLISH_BROWSER_UPDATED: &str = "knovum://publishing/browser-tab-updated";
+pub const SPACE_BROWSER_UPDATED: &str = "knovum://spaces/browser-tab-updated";
+pub const SPACE_BROWSER_OPEN_TAB: &str = "knovum://spaces/browser-open-tab";
+pub const SPACE_BROWSER_DOWNLOAD: &str = "knovum://spaces/browser-download";

@@ -5,6 +5,7 @@ pub(crate) mod agent_mcp_server;
 pub(crate) mod assets;
 pub(crate) mod authorization;
 pub(crate) mod backup;
+pub(crate) mod browser;
 pub(crate) mod canvas_exchange;
 mod canvas_view_state;
 pub(crate) mod command_registry;

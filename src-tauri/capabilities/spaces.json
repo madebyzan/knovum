@@ -219,11 +219,12 @@
     "spaces:allow-host-publish-clipboard-payload",
     "spaces:allow-get-publish-companion-status",
     "spaces:allow-open-managed-chrome-login",
-    "spaces:allow-open-embedded-publish-browser",
-    "spaces:allow-sync-embedded-publish-browser",
-    "spaces:allow-navigate-embedded-publish-browser",
-    "spaces:allow-set-embedded-publish-browser-zoom",
-    "spaces:allow-find-in-embedded-publish-browser",
-    "spaces:allow-close-embedded-publish-browser"
+    "spaces:allow-open-space-browser",
+    "spaces:allow-sync-space-browser",
+    "spaces:allow-capture-space-browser-snapshot",
+    "spaces:allow-navigate-space-browser",
+    "spaces:allow-set-space-browser-zoom",
+    "spaces:allow-find-in-space-browser",
+    "spaces:allow-close-space-browser"
   ]
 }

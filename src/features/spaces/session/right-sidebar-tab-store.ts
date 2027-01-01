@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { computed, shallowRef } from "vue";
 
+import { readStorageItem, writeStorageItem } from "../../../foundation/storage/local-storage";
 import {
   createRightSidebarBrowserTab,
   createRightSidebarChatTab,
@@ -18,15 +19,82 @@ export interface CloseRightSidebarTabsResult {
   readonly collapsed: boolean;
 }
 
+interface SpaceRightSidebarSnapshot {
+  readonly tabs: readonly RightSidebarTab[];
+  readonly activeTabId: string | undefined;
+}
+
+const STORAGE_KEY = "knovum:right-sidebar:space-tabs";
+const MAX_STORED_SPACES = 24;
+
+function isValidTab(raw: unknown): raw is RightSidebarTab {
+  if (!raw || typeof raw !== "object") return false;
+  const item = raw as Record<string, unknown>;
+  if (typeof item.id !== "string" || typeof item.kind !== "string") return false;
+  if (item.kind === "chat") return typeof item.conversationId === "string";
+  if (item.kind === "browser") return typeof item.browserTabId === "string";
+  return item.kind === "new-tab";
+}
+
+function parseSpaceSnapshot(value: unknown): SpaceRightSidebarSnapshot | null {
+  if (!value || typeof value !== "object") return null;
+  const snap = value as Record<string, unknown>;
+  const validTabs = Array.isArray(snap.tabs) ? snap.tabs.filter(isValidTab) : [];
+  const activeId = typeof snap.activeTabId === "string" ? snap.activeTabId : undefined;
+  return {
+    tabs: validTabs,
+    activeTabId: validTabs.some((t) => t.id === activeId) ? activeId : validTabs[0]?.id,
+  };
+}
+
+function readPersistedSnapshots(): Map<string, SpaceRightSidebarSnapshot> {
+  const map = new Map<string, SpaceRightSidebarSnapshot>();
+  const raw = readStorageItem(STORAGE_KEY);
+  if (!raw) return map;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return map;
+    for (const [spaceId, value] of Object.entries(parsed)) {
+      const snapshot = parseSpaceSnapshot(value);
+      if (snapshot) map.set(spaceId, snapshot);
+    }
+  } catch {
+    return map;
+  }
+  return map;
+}
+
+function writePersistedSnapshots(snapshots: Map<string, SpaceRightSidebarSnapshot>): void {
+  const entries = [...snapshots.entries()].slice(-MAX_STORED_SPACES);
+  writeStorageItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)));
+}
+
 /**
- * Single source of truth for opened panels in the right sidebar.
- * Mirrors the workbench tab state contract so chat, browser, and future panel kinds
- * share uniform opening, activation, and closing semantics.
+ * Single source of truth for opened panels in the right sidebar, scoped and persisted per Space.
  */
 export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", () => {
+  const snapshotsBySpace = readPersistedSnapshots();
+  let currentSpaceId: string | undefined;
+
   const tabs = shallowRef<readonly RightSidebarTab[]>([]);
   const activeTabId = shallowRef<string>();
   const activeTab = computed(() => tabs.value.find(({ id }) => id === activeTabId.value));
+
+  function persistCurrent(): void {
+    if (!currentSpaceId) return;
+    snapshotsBySpace.delete(currentSpaceId);
+    snapshotsBySpace.set(currentSpaceId, { tabs: tabs.value, activeTabId: activeTabId.value });
+    writePersistedSnapshots(snapshotsBySpace);
+  }
+
+  function activateSpace(spaceId: string | undefined): void {
+    if (!spaceId || spaceId === currentSpaceId) return;
+    if (currentSpaceId) persistCurrent();
+    currentSpaceId = spaceId;
+    const restored = snapshotsBySpace.get(spaceId);
+    tabs.value = restored?.tabs ?? [];
+    activeTabId.value = restored?.activeTabId;
+  }
 
   function insertTab(
     tab: RightSidebarTab,
@@ -36,6 +104,7 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     next.splice(Math.min(index, next.length), 0, tab);
     tabs.value = next;
     activeTabId.value = tab.id;
+    persistCurrent();
     return tab;
   }
 
@@ -46,6 +115,7 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     next.splice(index, 1, replacement);
     tabs.value = next;
     if (activeTabId.value === tabId) activeTabId.value = replacement.id;
+    persistCurrent();
     return replacement;
   }
 
@@ -55,6 +125,7 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     const first = tabs.value[0];
     if (first) {
       activeTabId.value = first.id;
+      persistCurrent();
       return first;
     }
     return insertTab(createRightSidebarChatTab(conversationId), 0);
@@ -63,6 +134,7 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
   function activateTab(tabId: string): boolean {
     if (!tabs.value.some(({ id }) => id === tabId)) return false;
     activeTabId.value = tabId;
+    persistCurrent();
     return true;
   }
 
@@ -70,6 +142,7 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     const existing = findRightSidebarChatTab(tabs.value, conversationId);
     if (existing) {
       activeTabId.value = existing.id;
+      persistCurrent();
       return existing;
     }
     const newTab = activeTab.value?.kind === "new-tab" ? activeTab.value : undefined;
@@ -82,6 +155,7 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     if (existing && existing.id !== tabId) {
       closeTabs([tabId]);
       activeTabId.value = existing.id;
+      persistCurrent();
       return;
     }
     const index = tabs.value.findIndex((tab) => tab.id === tabId && tab.kind === "chat");
@@ -89,12 +163,14 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     const next = [...tabs.value];
     next[index] = { id: tabId, kind: "chat", conversationId };
     tabs.value = next;
+    persistCurrent();
   }
 
   function openBrowserTab(browserTabId: string): RightSidebarTab {
     const existing = findRightSidebarBrowserTab(tabs.value, browserTabId);
     if (existing) {
       activeTabId.value = existing.id;
+      persistCurrent();
       return existing;
     }
     const newTab = activeTab.value?.kind === "new-tab" ? activeTab.value : undefined;
@@ -106,6 +182,7 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     const existing = findRightSidebarNewTab(tabs.value);
     if (existing) {
       activeTabId.value = existing.id;
+      persistCurrent();
       return existing;
     }
     return insertTab(createRightSidebarNewTab());
@@ -118,32 +195,15 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     const nextActiveId = nextRightSidebarTabId(tabs.value, closing, activeTabId.value);
     tabs.value = tabs.value.filter(({ id }) => !closing.has(id));
     activeTabId.value = nextActiveId;
+    persistCurrent();
     return { removed, collapsed: tabs.value.length === 0 };
-  }
-
-  function closeTab(tabId: string): CloseRightSidebarTabsResult {
-    return closeTabs([tabId]);
-  }
-
-  function closeOtherTabs(tabId: string): CloseRightSidebarTabsResult {
-    return closeTabs(tabs.value.filter(({ id }) => id !== tabId).map(({ id }) => id));
-  }
-
-  function closeTabsToRight(tabId: string): CloseRightSidebarTabsResult {
-    const index = tabs.value.findIndex(({ id }) => id === tabId);
-    if (index < 0) return { removed: [], collapsed: tabs.value.length === 0 };
-    return closeTabs(tabs.value.slice(index + 1).map(({ id }) => id));
-  }
-
-  function removeBrowserTabRef(browserTabId: string): CloseRightSidebarTabsResult {
-    const tab = findRightSidebarBrowserTab(tabs.value, browserTabId);
-    return tab ? closeTab(tab.id) : { removed: [], collapsed: tabs.value.length === 0 };
   }
 
   return {
     tabs,
     activeTabId,
     activeTab,
+    activateSpace,
     ensureInitialTab,
     activateTab,
     openChatTab,
@@ -151,9 +211,14 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     openBrowserTab,
     openNewTab,
     closeTabs,
-    closeTab,
-    closeOtherTabs,
-    closeTabsToRight,
-    removeBrowserTabRef,
+    closeTab: (tabId: string) => closeTabs([tabId]),
+    closeOtherTabs: (tabId: string) =>
+      closeTabs(tabs.value.filter(({ id }) => id !== tabId).map(({ id }) => id)),
+    closeTabsToRight: (tabId: string) => {
+      const index = tabs.value.findIndex(({ id }) => id === tabId);
+      return index < 0
+        ? { removed: [], collapsed: tabs.value.length === 0 }
+        : closeTabs(tabs.value.slice(index + 1).map(({ id }) => id));
+    },
   };
 });
