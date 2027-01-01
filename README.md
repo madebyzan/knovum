@@ -56,13 +56,13 @@ Most knowledge work is split across tools that don't trust each other. Cloud AI 
 
 Knovum brings **spatial thinking**, **revision-locked citations**, **on-device media tools**, and **open local-agent protocols** into one native desktop workspace that stays on your machine.
 
-| Capability        | **Knovum (Local-first)**                            | Cloud AI Notebooks       | Markdown Vaults       | Cloud Whiteboards       |
-| ----------------- | --------------------------------------------------- | ------------------------ | --------------------- | ----------------------- |
-| Storage & Offline | Local DB and files on disk; works offline           | Account-gated cloud      | Local files; offline  | Cloud-only SaaS         |
-| Spatial Thinking  | Infinite canvas, Mind Map, and side-by-side browser | Linear chat & sidebar    | Linear files / graph  | Locked spatial boards   |
-| Citations         | PDF page & audio jumps; flags stale disk sources    | Cloud only; no disk diff | Manual links only     | None                    |
-| Media AI          | Offline transcription, voice, stem split, OCR, edit | Cloud transcription only | External plugins only | None                    |
-| Local Agents      | Builtin Agent, ACP clients, loopback MCP OAuth 2.1  | Closed web UI            | Community scripts     | Proprietary REST APIs   |
+| Capability        | **Knovum (Local-first)**                            | Cloud AI Notebooks       | Markdown Vaults       | Cloud Whiteboards     |
+| ----------------- | --------------------------------------------------- | ------------------------ | --------------------- | --------------------- |
+| Storage & Offline | Local DB and files on disk; works offline           | Account-gated cloud      | Local files; offline  | Cloud-only SaaS       |
+| Spatial Thinking  | Infinite canvas, Mind Map, and side-by-side browser | Linear chat & sidebar    | Linear files / graph  | Locked spatial boards |
+| Citations         | PDF page & audio jumps; flags stale disk sources    | Cloud only; no disk diff | Manual links only     | None                  |
+| Media AI          | Offline transcription, voice, stem split, OCR, edit | Cloud transcription only | External plugins only | None                  |
+| Local Agents      | Builtin Agent, ACP clients, loopback MCP OAuth 2.1  | Closed web UI            | Community scripts     | Proprietary REST APIs |
 
 ## How It Works
 
@@ -163,9 +163,9 @@ See [`AGENTS.md`](AGENTS.md) for crate boundaries, architectural invariants, and
 
 ## Privacy & Local-First Boundaries
 
-| Surface                           | What Runs Here                                                                                        | Network Activity                                            |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| **Core Workspace & On-Device AI** | Spaces, SQLite, LanceDB embeddings, dictation, diarization, stem split, TTS, OCR, image/video editing | **Offline** (no account required)                           |
+| Surface                           | What Runs Here                                                                                        | Network Activity                                             |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| **Core Workspace & On-Device AI** | Spaces, SQLite, LanceDB embeddings, dictation, diarization, stem split, TTS, OCR, image/video editing | **Offline** (no account required)                            |
 | **Opt-In Cloud & Providers**      | Your configured AI providers, Ollama/local endpoints, ACP agents, or optional Knovum account features | Sends only the explicit request context you choose to invoke |
 
 - **Isolated credential storage** — Provider keys and gateway tokens live in separate `secrets.db` and `local_gateway.db` files (`0600` on Unix, `journal_mode=DELETE` so secrets never linger in WAL sidecars, excluded from backups and blocked from general renderer reads).
