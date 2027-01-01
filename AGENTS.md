@@ -1,6 +1,6 @@
 # Knovum Agent Contract
 
-Local-first desktop AI knowledge workbench built with Vue 3 + TypeScript (`src/`), Tauri 2 + Rust (`src-tauri/`), and a Python agent runtime (`python/`).
+Local-first desktop AI knowledge workspace built with Vue 3 + TypeScript (`src/`), Tauri 2 + Rust (`src-tauri/`), a bundled Python agent runtime (`python/`), and a Manifest V3 Chrome companion extension (`browser-extension/`).
 
 ## Verification
 
@@ -8,7 +8,8 @@ Run the narrowest check while iterating; widen before merge:
 
 - Fast inner loop: `node scripts/checks/run.mjs fast --changed`
 - Targeted tests: `pnpm exec vitest run <file>` · `cargo test --manifest-path src-tauri/Cargo.toml --lib -- <filter>` · `uv run --project python --locked pytest <file>`
-- Per-stack gates: `pnpm check:web` · `pnpm check:design` · `pnpm check:rust` · `pnpm check:python`
+- Per-stack gates: `pnpm check:web` · `pnpm check:design` · `pnpm check:docs` · `pnpm check:rust` · `pnpm check:python`
+- Companion extension build: `pnpm build:browser-extension`
 - Wire contracts: `pnpm contracts:generate` after changing Rust contracts; verify with `pnpm check:contracts`
 - Full pre-merge: `pnpm check`
 
@@ -20,6 +21,7 @@ Let the automated checks stay the single source of truth for exact rules, line c
 - Frontend boundaries & naming: `.dependency-cruiser.cjs`, `scripts/checks/frontend/module-naming.mjs`
 - Rust layering, crate isolation & naming: `src-tauri/src/architecture_tests.rs`
 - Python boundaries: `python/tests/test_architecture.py`
+- Docs link & path integrity: `scripts/checks/docs-integrity.mjs`
 
 ## Engineering Principles
 
@@ -32,7 +34,7 @@ Let the automated checks stay the single source of truth for exact rules, line c
 ## Hard Boundaries
 
 - **Never** modify, rename, or delete shipped SQLite migrations (migrations are append-only).
-- **Never** expose secrets to renderer state, browser storage, logs, or backups.
+- **Never** expose secrets (`secrets.db` / `local_gateway.db`) to renderer state, browser storage, logs, backups, the Python agent sidecar, or MCP clients.
 - **Never** hand-edit generated cross-language contracts.
 - **Always** run Cargo commands serially against the shared workspace target directory.
 - **Ask first** before adding external dependencies, pushing commits, rewriting git history, or making breaking wire/storage changes.

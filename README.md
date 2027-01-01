@@ -1,111 +1,82 @@
 <div align="center">
   <a href="https://github.com/madebyzan/knovum/releases/latest">
-    <img src="static/readme/banner.png" width="100%" alt="Knovum — a local-first AI knowledge workspace" />
+    <img src="static/readme/banner.png" width="100%" alt="Knovum — local-first desktop AI knowledge workspace" />
   </a>
 
+  <h1>AI answers you can audit back to the byte.</h1>
+
   <p>
-    <strong>Bring your knowledge together. Make it useful.</strong>
-    <br />
-    A local-first AI workspace for research, learning, and creation.
+    A local-first desktop workspace that connects notes, PDFs, web pages, and recordings on an infinite canvas —
+    with revision-locked citations, Derivation Receipts, on-device speech &amp; vision runtimes, and a loopback MCP OAuth 2.1 gateway.
   </p>
 
   <p>
     <a href="https://github.com/madebyzan/knovum/releases/latest"><img src="https://img.shields.io/github/v/release/madebyzan/knovum?label=download&color=2563eb" alt="Latest release" /></a>
     <a href="https://github.com/madebyzan/knovum/actions/workflows/quality.yml"><img src="https://github.com/madebyzan/knovum/actions/workflows/quality.yml/badge.svg" alt="Quality CI" /></a>
     <a href="https://github.com/madebyzan/knovum/stargazers"><img src="https://img.shields.io/github/stars/madebyzan/knovum?style=flat&color=f5b301" alt="GitHub stars" /></a>
-    <img src="https://img.shields.io/badge/macOS-14%2B-111111?logo=apple&logoColor=white" alt="macOS 14 or later, Apple Silicon and Intel" />
-    <img src="https://img.shields.io/badge/Windows-10%202004%2B-0078D6?logo=windows&logoColor=white" alt="Windows 10 version 2004 or later, x64" />
+    <img src="https://img.shields.io/badge/macOS%20%7C%20Windows-native-111111" alt="macOS and Windows native builds" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-16a34a" alt="License: MIT" /></a>
   </p>
 
   <p>
     <a href="https://knovum.app"><strong>Website</strong></a> ·
-    <a href="https://github.com/madebyzan/knovum/releases/latest"><strong>Download Knovum</strong></a> ·
-    <a href="#what-you-can-do">What you can do</a> ·
-    <a href="#local-first-by-design">Privacy</a> ·
-    <a href="#faq">FAQ</a> ·
+    <a href="https://github.com/madebyzan/knovum/releases/latest"><strong>Download</strong></a> ·
+    <a href="#how-knovum-works">How it works</a> ·
+    <a href="#architecture">Architecture</a> ·
+    <a href="#local-first-and-privacy">Privacy</a> ·
     <a href="#build-from-source">Build from source</a> ·
     <a href="README.zh-CN.md">简体中文</a>
   </p>
 </div>
 
-## What is Knovum?
+## Why Knovum
 
-Knovum is a **local-first desktop workspace for gathering, exploring, and creating with your own knowledge**.
+Research workflows break across disconnected tools: files live in one app, web tabs in another, transcripts in a third, and AI summaries quietly lose track of what they quoted the moment a source changes.
 
-Bring your notes, saved webpages and videos, meeting recordings, PDFs, Office documents, images, and code into one visual space. Organize them on an infinite canvas, discover connections, search across your library, and ask questions with answers that link back to the source passage, page, or timestamp.
+Knovum unifies **spatial thinking, hybrid local retrieval, a typed knowledge graph, a native sidebar browser, media & publishing studios, and local/BYOK AI agents** inside one MIT-licensed Rust & Tauri desktop runtime. Your library stays on disk in open formats, and every AI answer or generated deliverable carries a **Derivation Receipt** pinned to the exact source revision behind it.
 
-Turn the material you have collected into documents and media without losing the trail back to the sources behind them.
+<img src="static/readme/screenshot.png" width="100%" alt="Knovum desktop workspace showing sources, claims, evidence, and a brief connected on an infinite canvas alongside an answer with source citations." />
 
-Your library lives on your machine. There is no Knovum account or Knovum cloud. Search, transcription, OCR, and other supported AI capabilities can run locally; when you choose a cloud model for an answer or generation task, Knovum sends only the context needed for that task to the provider you selected.
-
-<img src="static/readme/screenshot.png" width="100%" alt="Knovum desktop app showing sources, claims, evidence and a brief connected on an infinite canvas, alongside an answer with source citations." />
-
-## What you can do
-
-- **Bring everything into one place.** Collect notes, webpages, videos, recordings, PDFs, Office files, images, and code in a Space.
-- **See how ideas connect.** Arrange material on an infinite canvas, connect claims with evidence, and keep related questions and decisions close to their sources.
-- **Ask questions and check the answer.** Search by keyword or meaning, ask a connected AI model about your material, and follow citations back to the exact source location.
-- **Create from what you know.** Turn selected material into documents, images, videos, subtitles, or voice output, with a record of the inputs and model used.
-- **Keep control of your data and AI.** Store your library locally, use supported on-device capabilities, and choose the model provider or compatible desktop Agent for each task.
-
-## How it works
+## How Knovum works
 
 <div align="center">
-  <img src="static/readme/source-to-work.png" width="100%" alt="A knowledge workflow: collect sources, connect ideas, ask questions, and create work you can trace back to its sources." />
-  <sub>From scattered sources to connected knowledge and work you can trace.</sub>
+  <img src="static/readme/source-to-work.png" width="100%" alt="Knowledge workflow: collect sources, connect ideas, ask verifiable questions, and create traceable work." />
+  <sub>From scattered material to connected knowledge and source-traceable output.</sub>
 </div>
 
-1. **Collect.** Paste a link to save a webpage or a YouTube, Bilibili, TikTok, or Vimeo video. Add recordings, PDFs, Office files, images, code, and notes. Recordings can be transcribed locally with timestamps and speaker labels.
-2. **Organize.** Arrange material in sections and groups. Add claims, evidence, questions, and decisions as knowledge objects, then connect them with meaningful relationships.
-3. **Explore.** Search one Space or your whole library by keyword or meaning. Ask questions about your sources and follow each citation to its original location.
-4. **Create.** Select the material you need and create a document, image, video, or voice track. Export your work while keeping a record of the sources and revisions behind it.
+### Capture and read side-by-side
 
-## Explore the features
+- **Native right-sidebar browser:** Research web pages directly inside a Space with per-space tab isolation, in-page search, origin zoom, downloads, and instant clipping into your workspace.
+- **Quick Capture & global dictation:** Capture thoughts from anywhere via `Cmd/Ctrl+Shift+K`, or hold `Cmd/Ctrl+Shift+Space` to transcribe speech locally with Whisper into any active app.
+- **Multi-format ingestion:** Drop in PDFs, Office documents, code, images, audio, video, or links to web pages and videos. Recordings transcribe locally with timestamps and speaker diarization.
 
-### Spaces: one canvas for all kinds of material
+### Spatial canvas, mind maps, and typed knowledge graph
 
-Rich notes, Markdown, webpages, PDFs, Office documents, images, audio, video, code, and ordinary files share one [infinite spatial canvas](https://knovum.app/spatial-canvas). Organize content with sections, groups, tags, and Saved Views; navigate with an outline; and undo the last 100 edits. A system **Inbox** gives new material a place to land before you organize it.
+- **Infinite canvas:** Arrange notes, documents, media, and web clips on a 60fps [spatial canvas](https://knovum.app/spatial-canvas) with sections, groups, tags, outlines, Saved Views, and an Inbox for untriaged captures.
+- **Structured thinking without lock-in:** Use built-in knowledge object types (**Concept, Question, Claim, Evidence, Experiment, Decision**) or define custom schemas; link them with typed semantic relations (`supports`, `contradicts`, `answers`, `depends on`, `supersedes`, `derives from`) and bidirectional `[[WikiLinks]]`.
+- **Mind maps & knowledge checks:** Visualize structure as interactive mind maps, and run checks to surface unsupported claims, ungrounded evidence, or notes whose upstream sources have drifted.
+- **Open portability:** Import and export canvases via the open **JSON Canvas** (`.canvas`) format, or package an entire Space — content, assets, relations, derivations, and citations — into a portable `.knovumspace` archive.
 
-Knovum supports the open **JSON Canvas** format (`.canvas`) for exchanging canvases with compatible tools. You can also move a complete Space — including its content, assets, relations, derivations, and citations — as a portable `.knovumspace` package.
+### Hybrid local search and mutation-aware provenance
 
-### Ask questions and follow the sources
+- **Local hybrid retrieval:** Press `Cmd/Ctrl+Shift+F` to search within a Space or across your entire library using **SQLite FTS5** combined with **LanceDB** local-only vector embeddings (RRF fusion).
+- **Revision-locked citations:** [Verifiable AI answers](https://knovum.app/verifiable-ai) link directly to the source PDF page (with passage highlight), audio timestamp, or note heading.
+- **Derivation Receipts:** Citations and generated outputs bind to the exact source revision they quoted. When an upstream source is edited, affected citations flag as detached instead of silently misattributing stale text.
 
-Ask questions about your own material with a connected model. [Verifiable AI answers](https://knovum.app/verifiable-ai) cite the passages they rely on, and each citation keeps its location in the source: a page in a PDF, a time range in a recording, or a heading in a note.
+### Media, offline voice, and Publishing Studio
 
-Citations are tied to the source revision they quote. When a source changes, a citation can become detached instead of silently pointing to content that has moved. A PDF citation opens the original in the built-in reader at the relevant page, with the passage highlighted.
+- **Rich editing & export:** Write in rich text or Markdown with tables, inline citations, and exports to DOCX, PDF, PPTX, HTML, Markdown, and TXT.
+- **[Speech Studio & offline voice](https://knovum.app/offline-voice):** Produce audiobooks with speaker roles and pronunciation lexicons, narration, dubbing, vocal/accompaniment separation, voice cloning, and voice design locally.
+- **Video & vision tools:** Edit on an absolute-time timeline with burned-in subtitles, or run on-device background removal, upscaling, inpainting, segmentation, depth estimation, and OCR.
+- **Publishing Studio & Chrome companion:** Turn Space selections into platform-ready drafts and publish via the built-in Publishing Studio paired with the Manifest V3 companion extension (`browser-extension/`) over the local HTTP bridge.
 
-### Find information across your library
+## Loopback agent gateway (MCP OAuth 2.1 + ACP)
 
-Hybrid keyword and vector search runs on your machine using Qwen3 embeddings and LanceDB. Search within one Space or across all Spaces, and find related material by meaning as well as exact terms.
+Knovum ships a **Builtin Agent** running in a bundled Python sidecar that plans with todos, inspects your Space, and applies validated atomic change sets. You can also connect already-installed desktop Agents through the **Agent Client Protocol (ACP)** with their own credentials and tools.
 
-### Connect ideas into structured knowledge
+To expose your local Spaces to external desktop Agents, enable the loopback-only [MCP server](https://knovum.app/mcp) at `http://127.0.0.1:47821/mcp` under **Settings → Local Access**:
 
-Use six built-in knowledge object types — **Concept, Question, Claim, Evidence, Experiment, and Decision** — or create your own. Connect them with relationships such as _supports_, _contradicts_, _answers_, _depends on_, _supersedes_, and _derives from_.
-
-Knowledge checks can surface unsupported or contested claims, evidence without grounding, answered questions, and notes whose sources have changed. You can use as much or as little structure as your work needs.
-
-### Create from selection, with a record of where it came from
-
-Turn a selection into a new resource without losing its context. Create documents, generate images or videos, remove backgrounds, split image layers, or add subtitles. Each run records the engine, model, inputs, and input revisions, so you can trace a result back to the material used to create it.
-
-### Work with documents, media, and voice
-
-- **Editors:** Rich notes and Markdown with tables, images, find and replace, inline citations, and bidirectional `[[WikiLinks]]` with backlinks.
-- **Export:** Notes and captures to DOCX, PDF, PPTX, HTML, Markdown, and TXT; image and audio conversion.
-- **Video workbench:** An absolute-time timeline, proxy playback, and burned-in subtitles.
-- **[Speech studio & offline voice](https://knovum.app/offline-voice):** Audiobooks with roles and a pronunciation lexicon, narration, dubbing, vocal/accompaniment separation, voice cloning, and voice design.
-- **System-wide dictation:** Hold a global shortcut, speak, and release. Whisper transcribes locally and inserts the text into the app currently in front.
-
-### Connect compatible AI agents
-
-Knovum includes a Builtin Agent that can plan with todos, research your Space read-only, and make changes through validated, atomic change sets. You can also use desktop Agents already installed on your machine through the Agent Client Protocol (ACP), with their own sign-in and tools.
-
-Knovum exposes your Space to compatible desktop Agents through a loopback-only [MCP server](https://knovum.app/mcp), and can connect outbound MCP servers as Agent extensions. Skills, plugins, connectors, and apps can be managed in one place.
-
-An MCP client reaches the same Space through the loopback gateway at `http://127.0.0.1:47821/mcp` (enable it under **Settings → Local Access**):
-
-- **Interactive OAuth 2.1 sign-in (recommended):** Clients that support MCP OAuth (RFC 9728 / RFC 8414 discovery, Dynamic Client Registration, and PKCE S256) only need the endpoint URL — no token copying. When the client signs in, Knovum brings itself to the front with a native approval dialog where you can name the client, choose its access level (`Read-only`, `Capture`, or `Read & write`), and limit which Spaces it can reach; you can edit or revoke it anytime under **Settings → Local Access**.
+- **Interactive OAuth 2.1 (recommended):** Clients supporting MCP OAuth (RFC 9728 / RFC 8414 discovery, Dynamic Client Registration, PKCE S256) only need the endpoint URL. On sign-in, Knovum brings a native approval dialog to the foreground where you pick the access level (`Read-only`, `Capture`, or `Read & write`) and scope it to specific Spaces.
 
 ```json
 {
@@ -117,7 +88,7 @@ An MCP client reaches the same Space through the loopback gateway at `http://127
 }
 ```
 
-- **Static bearer token:** For clients that only accept a static header, add a client under **Settings → Local Access** to generate a scoped token (shown once) and pass it in `Authorization: Bearer ...`:
+- **Static bearer token:** For clients that only support static headers, issue a scoped token (displayed once) under **Settings → Local Access**:
 
 ```json
 {
@@ -132,150 +103,99 @@ An MCP client reaches the same Space through the loopback gateway at `http://127
 }
 ```
 
-## Local-first by design
+## On-device AI and BYOK boundary
 
-Your knowledge library is stored on your device: Spaces, files, extracted text, search indexes, and backups stay in local application data. Knovum does not require an account and does not run a Knovum cloud service.
+Canvas editing, hybrid search, transcription, OCR, speech synthesis, and image tools run locally **without an AI account**. Model weights download on demand, verify against pinned SHA-256 digests, and can be removed anytime in Settings.
 
-The distinction between local and cloud AI is explicit:
+| Domain                                       | Local Runtime                               | Execution Boundary                           |
+| :------------------------------------------- | :------------------------------------------ | :------------------------------------------- |
+| Hybrid semantic embeddings                   | Candle + LanceDB                            | Permanently local-only (never sent to cloud) |
+| Speech transcription, alignment & separation | `whisper.cpp` / `audio.cpp` / `sherpa-onnx` | Local on-device                              |
+| Speech synthesis, cloning & design           | `audio.cpp`                                 | Local on-device                              |
+| Vision editing & document OCR                | ONNX Runtime                                | Local on-device                              |
+| Answers, synthesis & agent reasoning         | BYOK / Ollama / OpenAI-compatible / ACP     | Your chosen local endpoint or cloud provider |
 
-- **Local by default for supported capabilities.** Editing, keyword and semantic search, transcription, speaker recognition, OCR, speech synthesis, and the listed image tools run on your machine after their models are downloaded.
-- **Your choice for answers and generation.** Connect a provider you already use, run a compatible local endpoint, or hand a task to a desktop Agent.
-- **Only the task context is sent to a cloud provider.** When you choose a cloud model, the action sends the selection and context it needs to the provider you chose. Provider-side handling is governed by that provider's terms and settings.
+<details>
+<summary><strong>Full downloadable on-device model &amp; runtime catalog</strong></summary>
 
-Model files are downloaded only when a feature needs them, verified against pinned SHA-256 digests, and can be removed from Settings. Download progress and cancellation are available in the Task Center.
+| Capability                               | Models                                                       | Runtime                     |
+| :--------------------------------------- | :----------------------------------------------------------- | :-------------------------- |
+| Speech transcription                     | Whisper (default) / Qwen3-ASR 1.7B + Silero VAD              | `whisper.cpp` / `audio.cpp` |
+| Speaker diarization                      | Pyannote 3.0 + ERes2Net                                      | `sherpa-onnx`               |
+| Vocal / accompaniment separation         | HTDemucs                                                     | `audio.cpp`                 |
+| Speech synthesis, voice cloning & design | MOSS-TTS-Nano, VoxCPM2, IndexTTS2, Qwen3-TTS, Fun-CosyVoice3 | `audio.cpp`                 |
+| Word-level transcript alignment          | Qwen3 Forced Aligner                                         | `audio.cpp`                 |
+| Semantic-search embeddings               | Qwen3-Embedding-0.6B                                         | Candle + LanceDB            |
+| Background removal                       | BiRefNet, BEN2, IS-Net Anime                                 | ONNX Runtime                |
+| Image upscaling                          | Real-ESRGAN                                                  | ONNX Runtime                |
+| Inpainting / repair                      | Big LaMa                                                     | ONNX Runtime                |
+| Smart selection                          | MobileSAM, SAM 2.1 Hiera-Tiny                                | ONNX Runtime                |
+| Relative depth                           | Depth Anything V2                                            | ONNX Runtime                |
+| Text recognition (scans & screenshots)   | PP-OCRv6 small                                               | ONNX Runtime                |
 
-## Use your own AI provider
+Embeddings and transcription use Metal on Apple Silicon. None of the capabilities above require Ollama or another model server.
 
-Canvas editing, keyword and semantic search, transcription, and the on-device capabilities below work **without an AI account**.
+</details>
 
-For AI answers and generation, connect a provider you already use:
+**Supported model providers (BYOK & local):** OpenAI · Anthropic · Google Gemini · DeepSeek · Qwen · Zhipu · Moonshot · Doubao · MiniMax · StepFun · SiliconFlow · Mistral · Groq · Grok · Together · OpenRouter · Kling · Ollama · any OpenAI-compatible endpoint.
 
-**OpenAI · Anthropic · Google Gemini · DeepSeek · Qwen · Zhipu · Moonshot · Doubao · MiniMax · StepFun · SiliconFlow · Mistral · Groq · Grok · Together · OpenRouter · Kling · Ollama · any OpenAI-compatible endpoint**
+## Local-first and privacy
 
-You can also hand a task to a desktop Agent that brings its own credentials. Keys are stored in a dedicated local secrets database and are never written to logs.
+Your library — Spaces, files, SQLite databases, LanceDB indexes, and backups — lives directly on your machine (`~/Library/Application Support/com.zand.knovum` on macOS, `%APPDATA%\com.zand.knovum` on Windows).
 
-## Download and get started
+- **Isolated secrets vault:** API keys and local gateway credentials live in dedicated `secrets.db` and `local_gateway.db` files (restricted to owner-only `0600` permissions on macOS), excluded from backups, read strictly by the Rust core, and never exposed to logs, frontend state, the Python agent sidecar, or MCP clients.
+- **Explicit network boundary:** When you invoke a cloud model, only the context required for that task is sent to the provider you chose. Optional cloud/sync endpoints remain off by default.
+- **Transparent privacy policy:** Knovum collects zero content or usage telemetry; see [PRIVACY.md](PRIVACY.md) for exact storage paths, uninstall behavior, and disclosure of the minimal anonymous daily install counter.
 
-| Platform | Requirement                           | Installer                        |
-| -------- | ------------------------------------- | -------------------------------- |
-| macOS    | macOS 14 or later, Apple Silicon      | `Knovum_<version>_aarch64.dmg`   |
-| macOS    | macOS 14 or later, Intel              | `Knovum_<version>_x64.dmg`       |
-| Windows  | Windows 10 version 2004 or later, x64 | `Knovum_<version>_x64-setup.exe` |
+## Architecture
 
-**[Download the latest release](https://github.com/madebyzan/knovum/releases/latest)**
+Knovum separates UI interaction, privileged Rust core, isolated compute subprocesses, and local persistence into strict acyclic layers:
 
-On macOS you can install from the Homebrew tap instead:
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="static/readme/architecture-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="static/readme/architecture-light.png" />
+    <img src="static/readme/architecture-light.png" width="100%" alt="Knovum system architecture showing presentation layer, Rust core runtime, isolated on-device subprocesses, local persistence, and external trust boundaries." />
+  </picture>
+</div>
+
+- **Presentation layer (WebView):** Vue 3, TypeScript, Konva, TipTap, Markmap, and Tailwind CSS v4 (with full multi-language UI under `src/locales/README.md`), communicating with Rust strictly via generated typed contracts.
+- **Core runtime (Rust / Tauri 2):** Knowledge graph engine, AI orchestrator & approval policy, Typst/FFmpeg document & media runtime, and loopback MCP/HTTP gateway (`127.0.0.1:47821`).
+- **On-device subprocesses (zero secret access):** Dedicated `inference-worker` (Candle, ONNX Runtime, `whisper.cpp`, `audio.cpp`) and bundled Python `knovum-agent` sidecar.
+- **Local persistence:** SQLite (`sqlx` + FTS5) as single source of truth, LanceDB local vector index, and isolated secrets vault.
+
+See [AGENTS.md](AGENTS.md), `.dependency-cruiser.cjs`, `src/styles/tokens.css`, and `src-tauri/src/architecture_tests.rs` for enforced repository invariants.
+
+## Download and platform support
+
+| Platform    | Target / Requirement               | Status                 | Installer                        |
+| :---------- | :--------------------------------- | :--------------------- | :------------------------------- |
+| **macOS**   | macOS 14+ (Apple Silicon)          | First-class            | `Knovum_<version>_aarch64.dmg`   |
+| **macOS**   | macOS 14+ (Intel)                  | First-class            | `Knovum_<version>_x64.dmg`       |
+| **Windows** | Windows 10 2004+ (x64)             | First-class            | `Knovum_<version>_x64-setup.exe` |
+| **Linux**   | Desktop & native inference runtime | Adaptation in progress | Not yet packaged                 |
+
+**[Download the latest release](https://github.com/madebyzan/knovum/releases/latest)** — or install on macOS via Homebrew:
 
 ```bash
 brew tap madebyzan/knovum
 brew install --cask knovum
 ```
 
-Builds are not yet notarized by Apple or Authenticode-signed, so macOS and Windows ask you to confirm the first launch. Updates after that are delivered in the app and verified against the release signature. Linux and Windows on ARM are not supported yet.
-
-**A simple way to start:** create a Space, add two or three sources you are already working with, and write down one question you want to answer. Add an AI connection in Settings when you want AI-generated answers or content.
-
-## FAQ
-
 <details>
-<summary><strong>Does Knovum work offline?</strong></summary>
+<summary><strong>First-launch signing notice (macOS Gatekeeper / Windows SmartScreen)</strong></summary>
 
-Yes. Editing, organizing, keyword and semantic search, transcription, speaker recognition, OCR, speech synthesis, and the listed image tools run on your machine once their models are downloaded. Only actions you send to a cloud model need an internet connection.
+Releases are not yet notarized by Apple or Authenticode-signed, so the OS asks you to confirm the first launch. Subsequent in-app updates are verified against the release signature.
+
+On macOS, open **System Settings → Privacy & Security**, locate the **"Knovum" was blocked to protect your Mac** entry, click **Open Anyway**, and confirm with your administrator password.
+
+<img src="static/guides/macos-open-anyway.png" width="420" alt="macOS Privacy & Security settings showing the Open Anyway confirmation for Knovum." />
 
 </details>
-
-<details>
-<summary><strong>Where is my data stored? Does anything get uploaded?</strong></summary>
-
-Your library is stored in local application data: SQLite keeps the structure, LanceDB stores the semantic index, and managed files store assets. A separate local database stores secrets. Content is not uploaded to a Knovum cloud. When you ask a cloud model to perform an action, only the context needed for that action is sent to the provider you selected.
-
-</details>
-
-<details>
-<summary><strong>Do I need an AI account to use Knovum?</strong></summary>
-
-No account is needed to use Knovum or its local editing, organization, search, transcription, OCR, and other listed on-device capabilities. AI answers and generation require a model connection, which can be a cloud provider or a compatible local endpoint.
-
-</details>
-
-<details>
-<summary><strong>How is Knovum different from NotebookLM, Obsidian Canvas, or Heptabase?</strong></summary>
-
-Knovum brings source-grounded AI answers, a visual canvas for thinking, and structured knowledge into one local-first desktop workspace. It also works with audio and video, supports on-device AI capabilities, and keeps track of the sources and revisions behind generated results.
-
-</details>
-
-<details>
-<summary><strong>Can I use local models with Ollama?</strong></summary>
-
-Yes. Ollama and any OpenAI-compatible endpoint can be connected as a model for answers and the Builtin Agent. The on-device capabilities listed below do not need Ollama or another model server.
-
-</details>
-
-<details>
-<summary><strong>What should I do if local model downloads fail or time out?</strong></summary>
-
-On-device capabilities such as OCR, Whisper transcription, and image processing download their model weights on first use. If your network has restricted access to `huggingface.co`, configure the standard `HF_ENDPOINT` environment variable to use a mirror, for example `https://hf-mirror.com`.
-
-- **Windows:** Set a persistent user environment variable. Press `Win + R`, enter `sysdm.cpl`, then open **Advanced → Environment Variables**. Add `HF_ENDPOINT` with the value `https://hf-mirror.com`. Alternatively, run `setx HF_ENDPOINT "https://hf-mirror.com"` in Command Prompt and restart Knovum.
-- **macOS / Linux:** Add the following to your shell configuration, such as `~/.zshrc` or `~/.bashrc`:
-
-```bash
-echo 'export HF_ENDPOINT="https://hf-mirror.com"' >> ~/.zshrc
-source ~/.zshrc
-```
-
-Downloaded model files are verified against pinned SHA-256 digests.
-
-</details>
-
-<details>
-<summary><strong>What should I do if macOS says Knovum was blocked?</strong></summary>
-
-Releases are not notarized by Apple yet, so Gatekeeper asks you to confirm the app the first time it opens. Open **System Settings → Privacy & Security**, find the **"Knovum" was blocked to protect your Mac** entry, choose **Open Anyway**, and confirm with an administrator password. Later launches open directly.
-
-<img src="static/guides/macos-open-anyway.png" width="420" alt="macOS Privacy &amp; Security settings showing the blocked Knovum entry, and the Open Anyway confirmation dialog that asks for an administrator password." />
-
-</details>
-
-<details>
-<summary><strong>Can I bring in my existing notes and canvases?</strong></summary>
-
-Import Markdown, documents, and media files directly. Import and export canvases through the open JSON Canvas format (`.canvas`). A complete Space can also be exported as a portable `.knovumspace` package.
-
-</details>
-
-<details>
-<summary><strong>Is Knovum open source and free?</strong></summary>
-
-Yes. Knovum is free and open-source software under the [MIT License](LICENSE). You can use, read, build, modify, and distribute it under the terms of the license.
-
-</details>
-
-## On-device AI capabilities
-
-The following capabilities run locally. Models are downloaded on first use, verified against pinned SHA-256 digests, and can be removed from Settings.
-
-| Capability                               | Model                                                        | Runtime                 |
-| ---------------------------------------- | ------------------------------------------------------------ | ----------------------- |
-| Speech transcription                     | Whisper (default) / Qwen3-ASR 1.7B + Silero VAD              | whisper.cpp / audio.cpp |
-| Speaker diarization                      | Pyannote 3.0 + ERes2Net                                      | sherpa-onnx             |
-| Vocal / accompaniment separation         | HTDemucs                                                     | audio.cpp               |
-| Speech synthesis, voice cloning & design | MOSS-TTS-Nano, VoxCPM2, IndexTTS2, Qwen3-TTS, Fun-CosyVoice3 | audio.cpp               |
-| Word-level transcript alignment          | Qwen3 Forced Aligner                                         | audio.cpp               |
-| Semantic-search embeddings               | Qwen3-Embedding-0.6B                                         | Candle                  |
-| Background removal                       | BiRefNet, BEN2, IS-Net Anime                                 | ONNX Runtime            |
-| Image upscaling                          | Real-ESRGAN                                                  | ONNX Runtime            |
-| Inpainting / repair                      | Big LaMa                                                     | ONNX Runtime            |
-| Smart selection                          | MobileSAM, SAM 2.1 Hiera-Tiny                                | ONNX Runtime            |
-| Relative depth                           | Depth Anything V2                                            | ONNX Runtime            |
-| Text recognition (scans, screenshots)    | PP-OCRv6 small                                               | ONNX Runtime            |
-
-Embeddings and transcription use Metal on Apple Silicon. None of the capabilities above requires Ollama or another model server.
 
 ## Build from source
 
-You need **Node.js 22.13+** with **Corepack**, the Rust toolchain pinned in `rust-toolchain.toml`, and the native tooling used by the desktop build: **uv**, **CMake**, **Protobuf**, and **LLVM/libclang**.
+Supported macOS and Windows targets automatically fetch the SHA-256-verified precompiled `knovum-inference-runtime` archive during build — no local C++ inference compilation is required for everyday development.
 
 ```bash
 git clone https://github.com/madebyzan/knovum.git
@@ -285,37 +205,59 @@ pnpm install --frozen-lockfile
 pnpm desktop:dev
 ```
 
-The first build compiles the native inference worker and takes longer; later starts are faster.
+| Command                                      | Purpose                                                                   |
+| :------------------------------------------- | :------------------------------------------------------------------------ |
+| `pnpm desktop:dev`                           | Run the desktop app with the Agent environment prepared                   |
+| `node scripts/checks/run.mjs fast --changed` | Fast targeted verification while iterating                                |
+| `pnpm check`                                 | Full quality gate: web, Rust, Python, and docs integrity                  |
+| `pnpm check:docs`                            | Verify Markdown relative links, source path references, and retired terms |
+| `pnpm package`                               | Build desktop installers for the current platform                         |
 
-| Command             | Purpose                                                               |
-| ------------------- | --------------------------------------------------------------------- |
-| `pnpm desktop:dev`  | Run the desktop app with the Agent environment prepared               |
-| `pnpm check`        | Full quality gate: web, Rust, and Python                              |
-| `pnpm check:web`    | Typecheck, oxlint, dependency-cruiser, Vitest, knip, jscpd, and oxfmt |
-| `pnpm check:rust`   | cargo fmt, clippy (`-D warnings`), and workspace tests                |
-| `pnpm check:python` | ruff, mypy (strict), and pytest for the Agent runtime                 |
-| `pnpm e2e`          | WebdriverIO end-to-end run against a debug build                      |
-| `pnpm package`      | Build desktop bundles for the current platform                        |
+See [CONTRIBUTING.md](CONTRIBUTING.md) for prerequisites (Node.js 22.13+, `rust-toolchain.toml`, `uv`, optional native supplier tooling) and [scripts/README.md](scripts/README.md) for build scripts, packaging modules, and Windows `MAX_PATH` notes.
 
-CI runs these checks on macOS (Apple Silicon and Intel) and Windows. Pushing a `v*` tag builds the macOS and Windows packages into a draft GitHub Release.
+## FAQ
 
-### Architecture
+<details>
+<summary><strong>How is Knovum different from cloud AI notebooks, plain-file graph editors, or standalone whiteboards?</strong></summary>
 
-A Rust core owns data, inference, and OS integration; a Vue 3 renderer owns interaction; generated contracts connect the two. Local models run in a separate inference worker, and the Builtin Agent runs in a bundled Python runtime.
+Cloud AI notebooks keep your library on vendor servers and rarely let you arrange sources spatially; plain-file graph tools and standalone whiteboards leave transcription, hybrid vector search, browser research, and citation provenance fragmented across plugins. Knovum brings spatial canvas thinking, local hybrid search, typed knowledge relations, on-device media/voice runtimes, and revision-locked Derivation Receipts into one MIT-licensed desktop runtime.
 
-**Tauri 2 · Rust · Vue 3 · TypeScript · SQLite (sqlx) · LanceDB · Candle · ONNX Runtime · whisper.cpp · Konva · Tailwind CSS v4**
+</details>
 
-See `AGENTS.md`, `.dependency-cruiser.cjs`, `src/styles/tokens.css`, and `src-tauri/src/architecture_tests.rs` for repository architecture and invariants.
+<details>
+<summary><strong>Does Knovum work completely offline?</strong></summary>
 
-## Contributing
+Yes. Editing, spatial organization, SQLite FTS5 + LanceDB hybrid search, transcription, diarization, OCR, speech synthesis, and image tools all run locally once their models are downloaded. Only requests you route to a cloud LLM provider require internet access.
 
-Bug reports, focused feature proposals, translations, and documentation fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+</details>
 
-When [opening an issue](https://github.com/madebyzan/knovum/issues), include your platform, Knovum version, and steps to reproduce. Remove credentials from logs. Report security issues privately as described in [SECURITY.md](SECURITY.md).
+<details>
+<summary><strong>Can I use Ollama or another local LLM server?</strong></summary>
 
-If Knovum is useful to you, a ⭐ helps other people find it.
+Yes. Connect Ollama or any OpenAI-compatible local endpoint for answers, synthesis, and the Builtin Agent. The on-device speech, embedding, vision, and OCR capabilities work directly without needing Ollama.
 
-## License
+</details>
+
+<details>
+<summary><strong>What if local model downloads time out on restricted networks?</strong></summary>
+
+Set the standard `HF_ENDPOINT` environment variable to a mirror such as `https://hf-mirror.com` and restart Knovum. All downloaded weights are still verified against pinned SHA-256 digests.
+
+- **macOS:** Add `export HF_ENDPOINT="https://hf-mirror.com"` to `~/.zshrc`, run `source ~/.zshrc`, and restart Knovum.
+- **Windows:** Run `setx HF_ENDPOINT "https://hf-mirror.com"` in Command Prompt (or set it under **Win + R → `sysdm.cpl` → Advanced → Environment Variables**) and restart Knovum.
+
+</details>
+
+<details>
+<summary><strong>Can I import and export my existing notes and canvases?</strong></summary>
+
+Yes. Import Markdown, PDFs, Office documents, code, and media directly; exchange spatial boards through the open **JSON Canvas** (`.canvas`) standard; or archive/move an entire Space with assets and citations as a `.knovumspace` package.
+
+</details>
+
+## Contributing & license
+
+Bug reports, focused feature proposals, translations (`src/locales/README.md`), and documentation improvements are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening a pull request. Report security issues privately per [SECURITY.md](SECURITY.md), and see [SUPPORT.md](SUPPORT.md) for usage help.
 
 Knovum is released under the [MIT License](LICENSE). Third-party components retain their own licenses.
 

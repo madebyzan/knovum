@@ -9,7 +9,7 @@ compiled dependency evidence and `media-manifest.json`.
 
 The package command copies the current application Worker to `resources/python-worker/` and
 its five trusted descriptors to `resources/python-<profile>-descriptor.json`, with an explicit resource
-list for exactly one supported platform. See `docs/packaging.md` for producer and release inputs.
+list for exactly one supported platform. See `scripts/README.md` for desktop packaging and release scripts.
 
 Desktop development automatically prepares and verifies the same host FFmpeg resource before
 starting Vite. Developer and release builds do not need separately configured FFmpeg URLs.

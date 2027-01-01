@@ -2,7 +2,7 @@
 
 Thank you for your interest in improving Knovum. Bug reports, focused feature proposals, code, translations, and documentation improvements are welcome.
 
-For usage questions and support, see [SUPPORT.md](SUPPORT.md). For security issues, follow [SECURITY.md](SECURITY.md); do not disclose vulnerabilities publicly.
+For usage questions and support, see [SUPPORT.md](SUPPORT.md). For privacy disclosures, see [PRIVACY.md](PRIVACY.md). For security issues, follow [SECURITY.md](SECURITY.md); do not disclose vulnerabilities publicly.
 
 ## Before you start
 
@@ -10,15 +10,27 @@ For usage questions and support, see [SUPPORT.md](SUPPORT.md). For security issu
 - Use the Bug Report or Feature Request form for actionable product issues. Use [Discussions](https://github.com/madebyzan/knovum/discussions) for questions and exploratory ideas.
 - For substantial product or architectural changes, open an Issue or Discussion first so the problem and intended scope can be discussed before implementation.
 - Read [AGENTS.md](AGENTS.md) for the project contract, architectural boundaries, hard red lines, and verification commands.
+- For UI translations, read [src/locales/README.md](src/locales/README.md) before editing locale files.
+
+## Local setup
+
+- **Standard development (macOS 14+ / Windows 10 2004+ x64):** Install **Node.js 22.13+** with Corepack (`corepack enable`), the Rust toolchain pinned in `rust-toolchain.toml`, and **uv** (for `python/`). On supported macOS and Windows targets, `src-tauri/crates/inference-runtime/build_support/prebuilt.rs` automatically fetches and verifies the SHA-256-pinned precompiled `knovum-inference-runtime` archive — no local C++ inference compilation is required.
+- **Full native inference supplier builds (optional):** Only required when modifying native inference suppliers directly; install **CMake**, **Protobuf (`protoc`)**, and **LLVM / `libclang`**. See [scripts/README.md](scripts/README.md) for script taxonomy, packaging modules, and Windows `MAX_PATH` notes.
 
 ## Development and verification
 
-Keep pull requests focused and small enough to review. Avoid unrelated refactors, formatting churn, lockfile changes, or new dependencies.
+Keep pull requests focused and small enough to review. Avoid unrelated refactors, formatting churn, lockfile changes, or new dependencies. Run Cargo commands **serially** (never overlap parallel builds on the same workspace target directory).
 
 Run the narrowest relevant checks while iterating:
 
 ```bash
 node scripts/checks/run.mjs fast --changed
+```
+
+When editing Markdown documentation or links, run:
+
+```bash
+pnpm check:docs
 ```
 
 Before requesting review, run the full quality gate:
@@ -27,12 +39,12 @@ Before requesting review, run the full quality gate:
 pnpm check
 ```
 
-When a platform-specific check cannot be run locally, state that clearly in the PR and rely on the matching CI job. Do not describe an unrun check as passing.
+If your changes touch the Manifest V3 Chrome companion extension (`browser-extension/`), verify the extension build and tests as well. When a platform-specific check cannot be run locally, state that clearly in the PR and rely on the matching CI job. Do not describe an unrun check as passing.
 
-All architectural layering, naming, generated contracts, Tauri capabilities, SQLite migration rules, and Python packaging invariants are enforced mechanically by the repository checks. In particular:
+All architectural layering, naming, generated contracts, Tauri capabilities, SQLite migration rules, docs integrity, and Python packaging invariants are enforced mechanically by the repository checks. In particular:
 
 - Shipped SQLite migrations are append-only. Add a new numbered migration; never edit or remove one that has shipped.
-- Generated wire contracts must be regenerated through the documented command, not hand-edited.
+- Generated wire contracts must be regenerated through the documented command (`pnpm contracts:generate`), not hand-edited.
 - New third-party dependencies require a clear capability and maintenance rationale. See the dependency and custom-subsystem notes in the PR template.
 - Security-sensitive changes must describe their trust boundary, permissions, data exposure, and verification.
 
