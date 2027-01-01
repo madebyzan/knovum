@@ -99,7 +99,7 @@ function markFaviconBroken(id: string) {
               v-if="query.trim()"
               type="button"
               class="grid size-6 shrink-0 place-items-center rounded-sm text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
-              :aria-label="t('common.confirm')"
+              :aria-label="t('spaces.browser.openBrowser')"
               @mousedown.prevent
               @click="submitQuery"
             >
@@ -119,7 +119,7 @@ function markFaviconBroken(id: string) {
           <button
             v-else
             type="button"
-            class="flex h-10 w-full items-center gap-2.5 rounded-md px-2 text-left text-label font-medium text-fg-primary transition-colors duration-100 hover:bg-surface-control-hover focus-visible:outline-1 focus-visible:outline-stroke-focus active:bg-surface-control-pressed"
+            class="flex h-10 w-full items-center gap-2.5 rounded-md px-2 text-left text-label font-medium text-fg-primary transition-colors duration-100 hover:bg-surface-control-hover active:bg-surface-control-pressed focus-visible:outline-1 focus-visible:outline-stroke-focus"
             @click="openBrowserInput"
           >
             <Globe class="size-4 shrink-0 text-fg-secondary" :stroke-width="1.6" />
@@ -130,7 +130,7 @@ function markFaviconBroken(id: string) {
         <div class="py-0.5">
           <button
             type="button"
-            class="flex h-10 w-full items-center gap-2.5 rounded-md px-2 text-left text-label font-medium text-fg-primary transition-colors duration-100 hover:bg-surface-control-hover focus-visible:outline-1 focus-visible:outline-stroke-focus active:bg-surface-control-pressed"
+            class="flex h-10 w-full items-center gap-2.5 rounded-md px-2 text-left text-label font-medium text-fg-primary transition-colors duration-100 hover:bg-surface-control-hover active:bg-surface-control-pressed focus-visible:outline-1 focus-visible:outline-stroke-focus"
             @click="emit('openChat')"
           >
             <MessageCircle class="size-4 shrink-0 text-fg-secondary" :stroke-width="1.6" />
@@ -159,7 +159,7 @@ function markFaviconBroken(id: string) {
             v-for="site in websites"
             :key="site.id"
             type="button"
-            class="flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-left transition-colors duration-100 hover:bg-surface-control-hover focus-visible:outline-1 focus-visible:outline-stroke-focus active:bg-surface-control-pressed"
+            class="flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-left transition-colors duration-100 hover:bg-surface-control-hover active:bg-surface-control-pressed focus-visible:outline-1 focus-visible:outline-stroke-focus"
             @click="emit('navigate', site.url, site.title)"
           >
             <img
