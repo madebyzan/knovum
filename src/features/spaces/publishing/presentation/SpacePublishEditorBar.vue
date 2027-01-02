@@ -8,6 +8,7 @@ import type { SocialPostTone } from "../../../../shared/contracts/generated/ai/S
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
+import UiProgress from "../../../../shared/ui/UiProgress.vue";
 import type { PublishConstraintIssue } from "../destinations/validation";
 import type { PublishGenerationPhase } from "../draft-state";
 import { PUBLISH_CONSTRAINT_LABEL_KEYS } from "../publish-labels";
@@ -72,7 +73,7 @@ function triggerAiFix() {
 
 <template>
   <div
-    class="relative flex h-10 shrink-0 items-center justify-between gap-2 border-b border-stroke-divider bg-surface-canvas px-6 select-none"
+    class="relative flex h-10 shrink-0 items-center justify-between gap-3 border-b border-stroke-divider bg-surface-canvas px-5 select-none"
   >
     <div class="flex min-w-0 items-center gap-1.5">
       <UiPopover
@@ -176,44 +177,11 @@ function triggerAiFix() {
       @cancel="emit('cancelGeneration')"
     />
 
-    <div
+    <UiProgress
       v-if="anyGenerating"
       aria-hidden="true"
-      class="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-stroke-divider/60"
-    >
-      <div
-        v-if="isBatchRunning"
-        class="h-full bg-fg-accent/80 transition-[width] duration-300 ease-out"
-        :style="{ width: `${batchProgressPercent}%` }"
-      />
-      <div
-        v-else
-        class="publish-ai-beam h-full w-1/3 rounded-full bg-fg-accent/70"
-        :class="generationPhase === 'streaming' && 'is-streaming'"
-      />
-    </div>
+      :value="isBatchRunning ? batchProgressPercent : null"
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] rounded-none bg-stroke-divider/60"
+    />
   </div>
 </template>
-
-<style scoped>
-.publish-ai-beam {
-  animation: publish-ai-sweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-.publish-ai-beam.is-streaming {
-  animation-duration: 0.95s;
-}
-@keyframes publish-ai-sweep {
-  0% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(340%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .publish-ai-beam {
-    width: 100%;
-    animation: none;
-  }
-}
-</style>

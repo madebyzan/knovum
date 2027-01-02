@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { LoaderCircle, Square } from "@lucide/vue";
+import { Square } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { SpeechProjectOverview } from "../../../../../shared/contracts/generated/spaces/SpeechProjectOverview";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
+import UiSpinner from "../../../../../shared/ui/UiSpinner.vue";
 
 const props = defineProps<{
   canGenerate: boolean;
@@ -45,7 +46,7 @@ const generationLabelKey = computed(() => {
         data-testid="speech-cancel"
         @click="emit('cancel')"
       >
-        <LoaderCircle v-if="isCancelling" class="size-3.5 animate-spin motion-reduce:animate-none" />
+        <UiSpinner v-if="isCancelling" size="sm" tone="current" decorative />
         <Square v-else class="size-3.5" />{{ t("common.cancel") }}
       </UiButton>
       <UiButton
@@ -53,13 +54,11 @@ const generationLabelKey = computed(() => {
         data-testid="speech-generate"
         size="sm"
         variant="primary"
-        :disabled="!canGenerate || isSaving || isSubmitting || isGenerating"
+        :loading="isSaving || isSubmitting"
+        :disabled="!canGenerate || isGenerating"
         @click="emit('generate')"
       >
-        <LoaderCircle
-          v-if="isSaving || isSubmitting"
-          class="size-3.5 animate-spin motion-reduce:animate-none"
-        />{{
+        {{
           t(
             isSaving
               ? "spaces.speech.project.saving"

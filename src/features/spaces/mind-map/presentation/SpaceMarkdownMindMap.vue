@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { MarkdownCitations } from "../../../../shared/rich-content/markdown/renderer";
 import { toast } from "../../../../shared/ui/toast";
+import UiSkeleton from "../../../../shared/ui/UiSkeleton.vue";
 import {
   buildParsedMindMapDocument,
   extractMindMapBranchBodyMarkdown,
@@ -170,15 +171,15 @@ async function exportSvg() {
       aria-hidden="true"
       class="pointer-events-none absolute inset-0 flex items-center justify-center"
     >
-      <div class="flex items-center gap-6 opacity-60">
+      <div class="flex items-center gap-6 opacity-75">
         <div class="flex flex-col gap-3">
-          <div class="h-3.5 w-32 animate-pulse rounded-full bg-surface-control" />
-          <div class="h-3.5 w-24 animate-pulse rounded-full bg-surface-control" />
+          <UiSkeleton rounded="full" class="h-3.5 w-32" />
+          <UiSkeleton rounded="full" :delay-ms="80" class="h-3.5 w-24" />
         </div>
-        <div class="h-5 w-40 animate-pulse rounded-md bg-surface-control" />
+        <UiSkeleton rounded="md" :delay-ms="40" class="h-5 w-40" />
         <div class="flex flex-col gap-3">
-          <div class="h-3.5 w-28 animate-pulse rounded-full bg-surface-control" />
-          <div class="h-3.5 w-36 animate-pulse rounded-full bg-surface-control" />
+          <UiSkeleton rounded="full" :delay-ms="120" class="h-3.5 w-28" />
+          <UiSkeleton rounded="full" :delay-ms="160" class="h-3.5 w-36" />
         </div>
       </div>
     </div>
@@ -195,12 +196,7 @@ async function exportSvg() {
       }"
     />
 
-    <Transition
-      enter-active-class="transition-[opacity,transform] duration-150 ease-standard"
-      enter-from-class="opacity-0 translate-y-1"
-      leave-active-class="transition-[opacity,transform] duration-100 ease-standard"
-      leave-to-class="opacity-0 translate-y-1"
-    >
+    <Transition name="ui-float">
       <SpaceMindMapInspector
         v-if="inspectedNodeProjection"
         :node-projection="inspectedNodeProjection"

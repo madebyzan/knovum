@@ -14,8 +14,8 @@ import { useUpdateStore } from "../../foundation/updates/update-store";
 import { isApplicationLeaveCancelled } from "../../shared/contracts/application-leave";
 import { toast } from "../../shared/ui/toast";
 import UiPopover from "../../shared/ui/UiPopover.vue";
+import UiSpinner from "../../shared/ui/UiSpinner.vue";
 import UiTooltip from "../../shared/ui/UiTooltip.vue";
-import TaskActivityIndicator from "../tasks/TaskActivityIndicator.vue";
 import WorkspaceUpdatePopover from "./WorkspaceUpdatePopover.vue";
 
 const emit = defineEmits<{ openSettings: [] }>();
@@ -102,10 +102,12 @@ async function perform(action: () => Promise<unknown>) {
           :class="triggerClasses"
         >
           <RotateCw v-if="state.status === 'ready'" class="size-3 shrink-0" :stroke-width="1.75" />
-          <TaskActivityIndicator
+          <UiSpinner
             v-else-if="state.status === 'downloading' || state.status === 'verifying'"
-            variant="ring"
+            size="sm"
+            tone="accent"
             :progress="progressPercent"
+            decorative
           />
           <ArrowUpCircle v-else class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.75" />
           <span :class="state.status === 'available' ? 'text-fg-primary tabular-nums' : 'tabular-nums'">

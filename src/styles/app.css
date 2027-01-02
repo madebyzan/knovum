@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "katex/dist/katex.min.css";
 @import "./tokens.css";
+@import "./motion.css";
 @import "../shared/rich-content/citation-badge.css";
 @import "../shared/rich-content/rich-blocks.css";
 @import "../shared/rich-content/rich-image-groups.css";

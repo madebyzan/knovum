@@ -62,7 +62,7 @@ watch(
   <div
     class="flex h-full w-full flex-col items-center justify-center bg-surface-canvas px-6 text-center select-none"
   >
-    <Transition name="stage-fade">
+    <Transition name="ui-fade">
       <div v-if="statusVisible" class="flex max-w-xs flex-col items-center">
         <div
           class="grid size-10 place-items-center rounded-xl bg-surface-raised shadow-xs ring-1 ring-stroke-divider"
@@ -84,7 +84,7 @@ watch(
           {{ t("spaces.browser.connecting") }}
         </p>
 
-        <Transition name="stage-fade">
+        <Transition name="ui-fade">
           <div v-if="slowLoad" class="mt-5 flex flex-col items-center gap-3">
             <p class="text-caption-sm text-fg-tertiary">
               {{ t("spaces.browser.slowLoadHint") }}
@@ -105,13 +105,3 @@ watch(
     </Transition>
   </div>
 </template>
-
-<style scoped>
-.stage-fade-enter-active {
-  transition: opacity 180ms var(--ease-standard);
-}
-
-.stage-fade-enter-from {
-  opacity: 0;
-}
-</style>

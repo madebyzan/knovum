@@ -32,7 +32,7 @@ const emit = defineEmits<{
   branch: [message: ConversationMessage];
   regenerate: [message: ConversationMessage];
   quote: [text: string];
-  scrollPosition: [key: string, top: number];
+  scrollPosition: [key: string, top: number | undefined];
   suggest: [prompt: string];
   inspectActivity: [runId: string];
 }>();
@@ -74,7 +74,7 @@ const { atTail, rows, totalSize, measureElement, updateScrollPosition, scrollToT
 watch(
   () => props.eventsByRunId,
   async () => {
-    if (!atTail.value) return;
+    if (!atTail.value || props.live === undefined) return;
     await nextTick();
     scrollToTail();
   },
@@ -125,12 +125,7 @@ watch(
       </div>
       <UiScrollEdgeFade surface="panel" top-class="h-5" bottom-class="h-8" />
     </div>
-    <Transition
-      enter-active-class="transition-[opacity,transform] duration-150 ease-standard"
-      leave-active-class="transition-[opacity,transform] duration-100 ease-standard"
-      enter-from-class="translate-y-1 opacity-0"
-      leave-to-class="translate-y-1 opacity-0"
-    >
+    <Transition name="ui-float">
       <UiButton
         v-if="!atTail && turns.length > 0"
         size="sm"

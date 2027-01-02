@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { LoaderCircle, Plus } from "@lucide/vue";
+import { Plus } from "@lucide/vue";
 import { nextTick, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
+import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import type { SpaceScene } from "../../model/scenes/scene";
 import SpaceCanvasSceneBookmark from "./SpaceCanvasSceneBookmark.vue";
 
@@ -50,7 +51,7 @@ watch(
         :aria-busy="saving"
         @click="emit('create')"
       >
-        <LoaderCircle v-if="saving" class="size-3.5 animate-spin" :stroke-width="1.6" />
+        <UiSpinner v-if="saving" size="sm" tone="current" decorative />
         <Plus v-else class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
     </header>
@@ -80,7 +81,7 @@ watch(
         :aria-busy="saving"
         @click="emit('create')"
       >
-        <LoaderCircle v-if="saving" class="size-3 animate-spin" />
+        <UiSpinner v-if="saving" size="xs" tone="current" decorative />
         {{ t("spaces.scenes.save") }}
       </button>
     </div>

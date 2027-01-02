@@ -232,7 +232,7 @@ function visibleToggles(item: SourceInclusionState) {
 
 <style scoped>
 .source-card-move {
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 200ms var(--ease-standard);
 }
 
 @media (prefers-reduced-motion: reduce) {

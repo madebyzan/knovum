@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { LoaderCircle, Mic, Radio, TriangleAlert } from "@lucide/vue";
+import { Mic, Radio, TriangleAlert } from "@lucide/vue";
+
+import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 
 defineProps<{
   loading: boolean;
@@ -14,7 +16,7 @@ defineProps<{
 
 <template>
   <span class="grid size-6 shrink-0 place-items-center">
-    <LoaderCircle v-if="loading" class="size-3.5 animate-spin text-fg-secondary" />
+    <UiSpinner v-if="loading" size="sm" tone="muted" decorative />
     <Radio
       v-else-if="recording"
       class="size-3.5"

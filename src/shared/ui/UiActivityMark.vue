@@ -4,17 +4,23 @@ import type { HTMLAttributes } from "vue";
 import { cn } from "./cn";
 import UiKnovumAiIcon from "./UiKnovumAiIcon.vue";
 
+const TONE_CLASSES = {
+  current: "text-current",
+  muted: "text-fg-secondary",
+  accent: "text-fg-accent",
+} as const;
+
 const props = withDefaults(
   defineProps<{
     variant?: "bars" | "spark";
     size?: "sm" | "md";
-    barClass?: string | undefined;
+    tone?: keyof typeof TONE_CLASSES;
     class?: HTMLAttributes["class"];
   }>(),
   {
     variant: "bars",
     size: "sm",
-    barClass: undefined,
+    tone: "current",
   },
 );
 </script>
@@ -24,7 +30,8 @@ const props = withDefaults(
     v-if="variant === 'spark'"
     :class="
       cn(
-        'ui-activity-spark inline-flex shrink-0 items-center justify-center text-current',
+        'ui-activity-spark inline-flex shrink-0 items-center justify-center',
+        TONE_CLASSES[tone],
         size === 'md' ? 'size-4' : 'size-3.5',
         props.class,
       )
@@ -37,7 +44,8 @@ const props = withDefaults(
     v-else
     :class="
       cn(
-        'inline-flex shrink-0 items-center justify-center gap-0.5 text-current',
+        'inline-flex shrink-0 items-center justify-center gap-0.5',
+        TONE_CLASSES[tone],
         size === 'md' ? 'size-4' : 'size-3.5',
         props.class,
       )
@@ -51,7 +59,6 @@ const props = withDefaults(
         cn(
           'ui-activity-bar rounded-full bg-current',
           size === 'md' ? (bar === 2 ? 'h-3 w-0.5' : 'h-2 w-0.5') : bar === 2 ? 'h-2.5 w-0.5' : 'h-1.5 w-0.5',
-          barClass,
         )
       "
     />
@@ -61,7 +68,7 @@ const props = withDefaults(
 <style scoped>
 .ui-activity-bar {
   transform-origin: center;
-  animation: ui-activity-bar 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: ui-activity-bar 1.45s var(--ease-loop) infinite;
 }
 
 .ui-activity-bar:nth-child(2) {
@@ -73,7 +80,7 @@ const props = withDefaults(
 }
 
 .ui-activity-spark {
-  animation: ui-activity-spark 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: ui-activity-spark 2.1s var(--ease-loop) infinite;
 }
 
 @keyframes ui-activity-bar {

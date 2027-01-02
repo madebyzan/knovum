@@ -148,7 +148,7 @@ onBeforeUnmount(cancelMagnetFrame);
 
 .seam-trigger {
   transform: translateY(calc(-50% + var(--magnet-offset-y, 0px)));
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--knovum-motion-panel) var(--ease-standard);
 }
 
 .seam-capsule {
@@ -157,13 +157,13 @@ onBeforeUnmount(cancelMagnetFrame);
   background-color: color-mix(in oklch, var(--color-fg-primary) 18%, transparent);
   border: 1px solid transparent;
   transition:
-    width 280ms cubic-bezier(0.22, 1.24, 0.36, 1),
-    height 260ms cubic-bezier(0.22, 1.24, 0.36, 1),
-    padding 220ms ease,
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 240ms ease,
-    scale 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    width var(--knovum-motion-panel) var(--ease-standard),
+    height var(--knovum-motion-panel) var(--ease-standard),
+    padding 200ms var(--ease-standard),
+    background-color 200ms var(--ease-standard),
+    border-color 200ms var(--ease-standard),
+    box-shadow var(--knovum-motion-panel) var(--ease-standard),
+    scale var(--knovum-motion-base) var(--ease-standard);
 }
 
 .seam-trigger-collapsed .seam-capsule {
@@ -211,7 +211,7 @@ onBeforeUnmount(cancelMagnetFrame);
 
 .seam-chevron-left,
 .seam-chevron-right {
-  transition: translate 220ms cubic-bezier(0.22, 1.24, 0.36, 1);
+  transition: translate 200ms var(--ease-standard);
 }
 
 .seam-trigger:hover .seam-chevron-left {

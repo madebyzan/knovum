@@ -21,12 +21,18 @@
   --knovum-titlebar-height: 2.5rem;
   --knovum-titlebar-navigation-padding-start: 0.625rem;
   /*
-   * Sidebars, the work area edge and the toolbar columns that track it move on one shared clock. Panels
-   * travel a long way, so the curve starts gently and settles long: a front-loaded curve covers most of the
-   * distance in the first two frames and reads as a snap rather than as motion.
+   * Motion rhythm & panel travel.
+   * Fast (100ms) handles crisp control feedback; base (160ms) handles fades, floats and skeleton
+   * dissolves; panel (240ms) drives sidebars, the work area edge and tracking toolbar columns on
+   * one shared clock so long-travel geometry glides gently into place instead of snapping.
    */
-  --knovum-panel-motion-duration: 240ms;
-  --knovum-panel-motion-easing: cubic-bezier(0.2, 0, 0, 1);
+  --knovum-motion-fast: 100ms;
+  --knovum-motion-base: 160ms;
+  --knovum-motion-panel: 240ms;
+  --knovum-panel-motion-duration: var(--knovum-motion-panel);
+  --knovum-panel-motion-easing: var(--ease-panel);
+  --knovum-sheen-duration: 1.8s;
+  --knovum-sheen-angle: 108deg;
   --knovum-workspace-gutter: 0.5rem;
   --knovum-command-palette-item-height: 2.75rem;
   --knovum-setting-min-height: 3.25rem;
@@ -134,6 +140,9 @@
   --tracking-label-uppercase: 0.055em;
   --ease-standard: cubic-bezier(0.22, 0.72, 0, 1);
   --ease-decelerate: cubic-bezier(0, 0, 0.58, 1);
+  --ease-panel: cubic-bezier(0.2, 0, 0, 1);
+  --ease-loop: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --radius-panel: 0.625rem;
   --radius-section-inner: 0.5625rem;
   --blur-overlay: 1.75rem;

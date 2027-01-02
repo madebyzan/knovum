@@ -43,12 +43,12 @@ defineProps<{ placement: "field" | "skeleton" | "inline" | "selection" }>();
 
 .work-aura--primary {
   background: radial-gradient(circle at 32% 38%, var(--knovum-work-aura) 0%, transparent 62%);
-  animation: work-aura-drift 4.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+  animation: work-aura-drift 4.6s ease-in-out infinite alternate;
 }
 
 .work-aura--secondary {
   background: radial-gradient(circle at 72% 68%, var(--knovum-work-aura-secondary) 0%, transparent 60%);
-  animation: work-aura-counter 5.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+  animation: work-aura-counter 5.4s ease-in-out infinite alternate;
 }
 
 /* Broad feathered diagonal silver sheen sweeping seamlessly without edge clipping on tall cards. */
@@ -59,7 +59,7 @@ defineProps<{ placement: "field" | "skeleton" | "inline" | "selection" }>();
   left: -50%;
   width: 200%;
   background-image: linear-gradient(
-    112deg,
+    var(--knovum-sheen-angle),
     transparent 28%,
     var(--knovum-shimmer-sheen) 45%,
     var(--knovum-work-sheen) 50%,
@@ -67,7 +67,7 @@ defineProps<{ placement: "field" | "skeleton" | "inline" | "selection" }>();
     transparent 72%
   );
   transform: translateX(-50%);
-  animation: work-sheen-sweep 1.95s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: knovum-sheen-sweep 1.95s var(--ease-loop) infinite;
   will-change: transform;
 }
 
@@ -117,16 +117,6 @@ defineProps<{ placement: "field" | "skeleton" | "inline" | "selection" }>();
   to {
     opacity: 0.95;
     transform: translate(-8%, -5%) scale(0.94);
-  }
-}
-
-@keyframes work-sheen-sweep {
-  0% {
-    transform: translateX(-50%);
-  }
-  70%,
-  100% {
-    transform: translateX(50%);
   }
 }
 

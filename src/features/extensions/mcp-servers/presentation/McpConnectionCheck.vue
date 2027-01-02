@@ -2,7 +2,6 @@
 import { RefreshCw } from "@lucide/vue";
 
 import UiButton from "../../../../shared/ui/UiButton.vue";
-import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 
 defineProps<{ disabled: boolean; checking: boolean }>();
 const emit = defineEmits<{ check: [] }>();
@@ -16,8 +15,7 @@ const emit = defineEmits<{ check: [] }>();
     variant="secondary"
     @click="emit('check')"
   >
-    <UiSpinner v-if="checking" class="size-3.5" />
-    <RefreshCw v-else class="size-3.5" />
+    <RefreshCw class="size-3.5" :class="checking && 'animate-spin'" />
     <span>{{ $t("extensions.connections.check") }}</span>
   </UiButton>
 </template>

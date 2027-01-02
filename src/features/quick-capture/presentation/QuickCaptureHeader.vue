@@ -15,6 +15,8 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { isMac } from "../../../foundation/desktop/host-platform";
+import UiActivityMark from "../../../shared/ui/UiActivityMark.vue";
+import UiShimmerText from "../../../shared/ui/UiShimmerText.vue";
 import type { DetectedCaptureKind } from "../quick-capture-classifier";
 import type { SelectedDestination } from "../quick-capture-submission";
 import type { SuggestedDestination } from "../use-quick-capture-intelligence";
@@ -114,11 +116,8 @@ const suggestionTooltip = computed(() => {
               class="flex min-w-0 items-center gap-1.5 text-left focus-visible:outline-none"
               @click="emit('acceptSuggestion')"
             >
-              <span
-                class="size-1.5 shrink-0 rounded-full bg-fg-accent"
-                :class="matching ? 'animate-pulse' : ''"
-                aria-hidden="true"
-              />
+              <UiActivityMark v-if="matching" size="sm" tone="accent" class="size-3" />
+              <span v-else class="size-1.5 shrink-0 rounded-full bg-fg-accent" aria-hidden="true" />
               <span class="shrink-0 font-medium text-fg-primary">
                 {{ suggestion.spaceTitle }}
               </span>
@@ -147,10 +146,9 @@ const suggestionTooltip = computed(() => {
           @mousedown="emit('dragStart')"
         >
           <span class="h-3 w-px shrink-0 bg-stroke-default" aria-hidden="true" />
-          <span class="size-1.5 shrink-0 animate-pulse rounded-full bg-fg-accent/75" aria-hidden="true" />
-          <span class="qc-text-shimmer truncate">
+          <UiShimmerText indicator="bars" class="min-w-0">
             {{ t("quickCapture.intelligence.matching") }}
-          </span>
+          </UiShimmerText>
         </div>
 
         <div

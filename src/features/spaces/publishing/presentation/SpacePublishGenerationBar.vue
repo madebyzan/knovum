@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, LoaderCircle, RefreshCw, Square } from "@lucide/vue";
+import { ChevronDown, RefreshCw, Square } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -10,6 +10,7 @@ import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiSelect, { type SelectOption } from "../../../../shared/ui/UiSelect.vue";
+import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import UiSwitch from "../../../../shared/ui/UiSwitch.vue";
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import AiExecutionTargetField from "../../ai/presentation/AiExecutionTargetField.vue";
@@ -112,17 +113,17 @@ function triggerMenuAction(action: "current" | "all") {
 </script>
 
 <template>
-  <div class="inline-flex shrink-0 items-center gap-1.5">
+  <div class="inline-flex min-w-0 shrink items-center gap-1.5">
     <AiExecutionTargetField
       v-model="aiTarget"
       purpose="writing"
       compact
       ghost
       :disabled="generating"
-      class="max-w-38 shrink-0"
+      class="max-w-36 min-w-0"
     />
 
-    <Transition name="ai-pill" mode="out-in">
+    <Transition name="ui-fade-fast" mode="out-in">
       <div
         v-if="generating"
         key="running"
@@ -133,8 +134,8 @@ function triggerMenuAction(action: "current" | "all") {
           aria-live="polite"
           class="inline-flex items-center gap-1.5 px-2.5 text-caption-sm font-medium text-fg-primary tabular-nums"
         >
-          <LoaderCircle class="size-3.5 shrink-0 animate-spin text-fg-accent" :stroke-width="1.8" />
-          <Transition name="phase-swap" mode="out-in">
+          <UiSpinner size="sm" tone="accent" decorative />
+          <Transition name="ui-swap" mode="out-in">
             <span :key="runningLabel" class="whitespace-nowrap">{{ runningLabel }}</span>
           </Transition>
         </div>
@@ -254,26 +255,3 @@ function triggerMenuAction(action: "current" | "all") {
     </Transition>
   </div>
 </template>
-
-<style scoped>
-.ai-pill-enter-active,
-.ai-pill-leave-active,
-.phase-swap-enter-active,
-.phase-swap-leave-active {
-  transition: opacity 140ms var(--ease-standard);
-}
-.ai-pill-enter-from,
-.ai-pill-leave-to,
-.phase-swap-enter-from,
-.phase-swap-leave-to {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ai-pill-enter-active,
-  .ai-pill-leave-active,
-  .phase-swap-enter-active,
-  .phase-swap-leave-active {
-    transition-duration: 0.01ms;
-  }
-}
-</style>

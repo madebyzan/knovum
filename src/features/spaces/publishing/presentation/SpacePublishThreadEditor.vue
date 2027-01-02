@@ -6,6 +6,7 @@ import { useI18n } from "vue-i18n";
 import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import type { PublishThreadSegment } from "../../../../shared/contracts/generated/spaces/PublishThreadSegment";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
+import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import { getPlatformSpec } from "../destinations/catalog";
 import {
   isNearCharLimit,
@@ -121,16 +122,12 @@ function removeSegment(idx: number) {
           {{ displaySegments.length }} {{ t("spaces.publishing.thread.posts") }}
         </span>
       </div>
-      <span
-        v-if="isStreaming"
-        class="inline-flex items-center gap-1.5 text-caption-sm font-medium text-fg-secondary"
-      >
-        <span class="size-1.5 animate-pulse rounded-full bg-fg-primary" />
-        <span>{{ t("spaces.publishing.ai.writing") }}</span>
-      </span>
+      <UiShimmerText v-if="isStreaming" indicator="bars" class="text-caption-sm font-medium">
+        {{ t("spaces.publishing.ai.writing") }}
+      </UiShimmerText>
     </div>
 
-    <TransitionGroup name="thread-item" tag="div" class="space-y-1">
+    <TransitionGroup name="ui-float" tag="div" class="space-y-1">
       <div
         v-for="item in renderedSegments"
         :key="item.seg.id"
@@ -234,17 +231,3 @@ function removeSegment(idx: number) {
     </button>
   </section>
 </template>
-
-<style scoped>
-.thread-item-enter-active,
-.thread-item-leave-active {
-  transition:
-    opacity 150ms var(--ease-standard),
-    transform 150ms var(--ease-standard);
-}
-.thread-item-enter-from,
-.thread-item-leave-to {
-  opacity: 0;
-  transform: translateY(4px);
-}
-</style>

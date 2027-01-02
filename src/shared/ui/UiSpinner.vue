@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { clamp } from "es-toolkit";
 import { computed, type HTMLAttributes } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -18,56 +19,97 @@ const TONE_CLASSES = {
   current: "text-current",
 } as const;
 
+const RING_RADIUS = 9;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+const INDETERMINATE_ARC_DASH = `${(RING_CIRCUMFERENCE * 0.28).toFixed(2)} ${RING_CIRCUMFERENCE.toFixed(2)}`;
+
 const props = withDefaults(
   defineProps<{
     label?: string | undefined;
     size?: keyof typeof SIZE_CLASSES | undefined;
     tone?: keyof typeof TONE_CLASSES | undefined;
+    /** Optional 0–100 determinate progress; renders an anchored radial progress ring instead of spinning. */
+    progress?: number | undefined;
+    /** Marks the indicator as decorative when adjacent text or `aria-busy` already conveys loading. */
+    decorative?: boolean | undefined;
     class?: HTMLAttributes["class"];
   }>(),
   {
     label: undefined,
     size: "md",
     tone: "muted",
+    progress: undefined,
+    decorative: false,
   },
 );
 
-const { t } = useI18n();
-const accessibleLabel = computed(() => props.label ?? t("common.loading"));
+function tryUseTranslator(): ((key: string) => string) | undefined {
+  try {
+    return useI18n().t;
+  } catch {
+    return undefined;
+  }
+}
+
+const translate = tryUseTranslator();
+const clampedProgress = computed(() =>
+  props.progress === undefined ? undefined : Math.round(clamp(props.progress, 0, 100)),
+);
+const isDeterminate = computed(() => clampedProgress.value !== undefined);
+const strokeDashoffset = computed(() =>
+  clampedProgress.value === undefined ? undefined : RING_CIRCUMFERENCE * (1 - clampedProgress.value / 100),
+);
+const accessibleLabel = computed(() => {
+  if (props.decorative) return undefined;
+  return props.label ?? translate?.("common.loading") ?? "Loading";
+});
 </script>
 
 <template>
   <svg
-    :class="cn('ui-spinner-rotator shrink-0', SIZE_CLASSES[size], TONE_CLASSES[tone], props.class)"
+    :class="
+      cn(
+        'shrink-0',
+        !isDeterminate && 'ui-spinner-rotator',
+        SIZE_CLASSES[size],
+        TONE_CLASSES[tone],
+        props.class,
+      )
+    "
     viewBox="0 0 24 24"
     fill="none"
-    role="status"
+    :role="decorative ? undefined : isDeterminate ? 'progressbar' : 'status'"
+    :aria-hidden="decorative ? 'true' : undefined"
     :aria-label="accessibleLabel"
+    :aria-valuenow="isDeterminate ? clampedProgress : undefined"
+    :aria-valuemin="isDeterminate ? 0 : undefined"
+    :aria-valuemax="isDeterminate ? 100 : undefined"
   >
-    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.1" class="opacity-15" />
+    <circle cx="12" cy="12" :r="RING_RADIUS" stroke="currentColor" stroke-width="2" class="opacity-18" />
     <circle
       cx="12"
       cy="12"
-      r="9"
+      :r="RING_RADIUS"
       stroke="currentColor"
-      stroke-width="2.1"
+      stroke-width="2"
       stroke-linecap="round"
-      class="ui-spinner-arc"
+      :stroke-dasharray="isDeterminate ? RING_CIRCUMFERENCE : INDETERMINATE_ARC_DASH"
+      :stroke-dashoffset="strokeDashoffset"
+      :class="
+        isDeterminate
+          ? 'origin-center -rotate-90 transition-[stroke-dashoffset] duration-200 ease-standard'
+          : undefined
+      "
     />
   </svg>
 </template>
 
 <style scoped>
+/* Calm, constant-velocity hairline arc tailored for native macOS/desktop chrome (zero Material bounce). */
 .ui-spinner-rotator {
   transform-box: border-box;
   transform-origin: center;
-  animation: ui-spinner-rotate 1.45s linear infinite;
-}
-
-.ui-spinner-arc {
-  stroke-dasharray: 12 57;
-  stroke-dashoffset: 0;
-  animation: ui-spinner-dash 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: ui-spinner-rotate 0.8s linear infinite;
 }
 
 @keyframes ui-spinner-rotate {
@@ -76,29 +118,9 @@ const accessibleLabel = computed(() => props.label ?? t("common.loading"));
   }
 }
 
-@keyframes ui-spinner-dash {
-  0% {
-    stroke-dasharray: 8 57;
-    stroke-dashoffset: 0;
-  }
-  50% {
-    stroke-dasharray: 40 57;
-    stroke-dashoffset: -14;
-  }
-  100% {
-    stroke-dasharray: 8 57;
-    stroke-dashoffset: -56.55;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ui-spinner-rotator,
-  .ui-spinner-arc {
+  .ui-spinner-rotator {
     animation: none;
-  }
-
-  .ui-spinner-arc {
-    stroke-dasharray: 34 57;
   }
 }
 </style>

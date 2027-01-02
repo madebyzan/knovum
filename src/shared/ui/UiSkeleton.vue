@@ -43,25 +43,15 @@ const props = withDefaults(
   left: -50%;
   width: 200%;
   background-image: linear-gradient(
-    108deg,
+    var(--knovum-sheen-angle),
     transparent 28%,
     var(--knovum-shimmer-sheen) 50%,
     transparent 72%
   );
   transform: translateX(-50%);
-  animation: ui-skeleton-sheen 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: knovum-sheen-sweep var(--knovum-sheen-duration) var(--ease-loop) infinite;
   animation-delay: var(--ui-skeleton-delay, 0ms);
   will-change: transform;
-}
-
-@keyframes ui-skeleton-sheen {
-  0% {
-    transform: translateX(-50%);
-  }
-  68%,
-  100% {
-    transform: translateX(50%);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

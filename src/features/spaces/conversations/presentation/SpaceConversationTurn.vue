@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import type { ConversationMessage } from "../../../../shared/contracts/generated/spaces/ConversationMessage";
 import type { RunEvent } from "../../../../shared/contracts/generated/spaces/RunEvent";
 import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
+import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import { spaceActionLabel } from "../../actions/catalog/action-label";
 import { conversationToolItems } from "../conversation-activity-projection";
 import { conversationTimeline, partitionTurnTimeline } from "../conversation-timeline";
@@ -13,7 +14,6 @@ import type { ConversationTurn } from "../conversation-turns";
 import SpaceConversationMessage from "./SpaceConversationMessage.vue";
 import SpaceConversationPlan from "./SpaceConversationPlan.vue";
 import SpaceConversationProcess from "./SpaceConversationProcess.vue";
-import SpaceConversationShimmerText from "./SpaceConversationShimmerText.vue";
 
 const props = defineProps<{
   turn: ConversationTurn;
@@ -77,7 +77,7 @@ watch(
     <div v-if="turn.runId || waiting || blocks.length" class="flex min-w-0 flex-col gap-2.5">
       <SpaceConversationPlan v-if="turn.runId" :events="events" :active="turn.active" />
       <p v-if="waiting" role="status" class="flex items-center py-1 text-caption text-fg-secondary">
-        <SpaceConversationShimmerText indicator>{{ $t(waiting) }}</SpaceConversationShimmerText>
+        <UiShimmerText indicator>{{ $t(waiting) }}</UiShimmerText>
       </p>
       <SpaceConversationProcess
         v-if="partitioned.process.length"
@@ -98,6 +98,7 @@ watch(
         <UiMarkdown
           v-else-if="block.kind === 'text'"
           :content="block.text"
+          citations="preview"
           class="w-full min-w-0 text-body leading-relaxed wrap-break-word text-fg-primary"
         />
       </template>

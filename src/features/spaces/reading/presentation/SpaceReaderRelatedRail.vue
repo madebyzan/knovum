@@ -121,16 +121,16 @@ watch(
 .rail-drawer {
   background-color: var(--rail-surface);
   transition:
-    width 340ms cubic-bezier(0.32, 0.72, 0, 1),
-    opacity 240ms cubic-bezier(0.32, 0.72, 0, 1);
+    width var(--knovum-motion-panel) var(--ease-panel),
+    opacity var(--knovum-motion-panel) var(--ease-panel);
 }
 
 /* Staggered preview wave on open */
 .rail-preview-slot {
   transition:
-    opacity 250ms cubic-bezier(0.22, 1, 0.36, 1),
-    translate 350ms cubic-bezier(0.22, 1, 0.36, 1),
-    scale 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity var(--knovum-motion-panel) var(--ease-standard),
+    translate 300ms var(--ease-standard),
+    scale 280ms var(--ease-standard);
 }
 
 .rail-preview-slot-revealed {
@@ -152,7 +152,7 @@ watch(
 }
 
 .rail-scroll-fade {
-  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity var(--knovum-motion-panel) var(--ease-standard);
 }
 
 .rail-scroll-fade-top {

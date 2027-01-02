@@ -1,0 +1,157 @@
+/* Shared desktop motion presets and continuous loading keyframes.
+ * Tokens live in src/styles/tokens.css; global prefers-reduced-motion lives in src/styles/app.css.
+ */
+
+/* 1. Pure dissolve (skeleton exit, media reveal, preview overlays). */
+.ui-fade-enter-active {
+  transition: opacity var(--knovum-motion-base) var(--ease-standard);
+}
+
+.ui-fade-leave-active {
+  transition: opacity var(--knovum-motion-fast) var(--ease-standard);
+}
+
+.ui-fade-enter-from,
+.ui-fade-leave-to {
+  opacity: 0;
+}
+
+/* 2. Crisp hover preview fade (citations, wiki-links). */
+.ui-fade-fast-enter-active,
+.ui-fade-fast-leave-active {
+  transition: opacity var(--knovum-motion-fast) var(--ease-standard);
+}
+
+.ui-fade-fast-enter-from,
+.ui-fade-fast-leave-to {
+  opacity: 0;
+}
+
+/* 3. Quiet 4px float reveal (floating toolbars, scroll-to-bottom pill, run dock). */
+.ui-float-enter-active {
+  transition:
+    opacity var(--knovum-motion-base) var(--ease-standard),
+    transform var(--knovum-motion-base) var(--ease-standard);
+}
+
+.ui-float-leave-active {
+  transition:
+    opacity var(--knovum-motion-fast) var(--ease-standard),
+    transform var(--knovum-motion-fast) var(--ease-standard);
+}
+
+.ui-float-enter-from,
+.ui-float-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+/* 4. Mode="out-in" inline state / phase / preview swap. */
+.ui-swap-enter-active {
+  transition:
+    opacity var(--knovum-motion-base) var(--ease-standard),
+    transform var(--knovum-motion-base) var(--ease-standard);
+}
+
+.ui-swap-leave-active {
+  transition:
+    opacity var(--knovum-motion-fast) var(--ease-standard),
+    transform var(--knovum-motion-fast) var(--ease-standard);
+}
+
+.ui-swap-enter-from {
+  opacity: 0;
+  transform: translateY(2px);
+}
+
+.ui-swap-leave-to {
+  opacity: 0;
+  transform: translateY(-2px);
+}
+
+/* Shared GPU-composited surface sheen sweep used by UiSkeleton, media loaders, and canvas work. */
+@keyframes knovum-sheen-sweep {
+  0% {
+    transform: translateX(-50%);
+  }
+  68%,
+  100% {
+    transform: translateX(50%);
+  }
+}
+
+/* Shared specular ink sweep for live AI / background work labels. */
+.ui-text-shimmer {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--color-fg-secondary);
+  background-image: linear-gradient(
+    90deg,
+    var(--color-fg-tertiary) 0%,
+    var(--color-fg-secondary) 36%,
+    var(--color-fg-primary) 50%,
+    var(--color-fg-secondary) 64%,
+    var(--color-fg-tertiary) 100%
+  );
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: knovum-text-shimmer 1.85s var(--ease-loop) infinite;
+}
+
+@keyframes knovum-text-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+/* Shared indeterminate beam and active determinate glint for UiProgress. */
+@keyframes knovum-progress-sweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(210%);
+  }
+}
+
+@keyframes knovum-progress-glint {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Quiet hardware-style breathing indicator (live microphone recording LED, live waveform pulse). */
+.ui-live-breathe {
+  animation: knovum-live-breathe 1.6s var(--ease-loop) infinite;
+}
+
+@keyframes knovum-live-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .ui-text-shimmer {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .ui-live-breathe {
+    animation: none;
+  }
+}

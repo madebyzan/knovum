@@ -66,7 +66,7 @@ watch(
     </div>
 
     <div class="preview-stage min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 pt-11 pb-6">
-      <Transition name="preview-swap" mode="out-in">
+      <Transition name="ui-swap" mode="out-in">
         <PreviewWechatArticle
           v-if="platformId === 'wechat_official'"
           :key="`wechat-${viewportMode}`"
@@ -153,19 +153,6 @@ watch(
     transparent 1px
   );
   background-size: 18px 18px;
-}
-
-.preview-swap-enter-active,
-.preview-swap-leave-active {
-  transition:
-    opacity 140ms var(--ease-standard),
-    transform 140ms var(--ease-standard);
-}
-
-.preview-swap-enter-from,
-.preview-swap-leave-to {
-  opacity: 0;
-  transform: translateY(3px);
 }
 
 :deep(.publish-html-preview) {

@@ -327,18 +327,31 @@
 }
 
 :is(.reader-prose, .ui-markdown) figure.ui-md-media-pending .ui-md-media-shimmer {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-panel);
   border: 1px solid var(--color-stroke-divider);
-  background: linear-gradient(
-    90deg,
-    var(--color-surface-muted) 25%,
-    color-mix(in oklab, var(--color-surface-muted) 65%, var(--color-surface-canvas)) 50%,
-    var(--color-surface-muted) 75%
+  background: var(--color-surface-skeleton);
+}
+
+:is(.reader-prose, .ui-markdown) figure.ui-md-media-pending .ui-md-media-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -50%;
+  width: 200%;
+  background-image: linear-gradient(
+    var(--knovum-sheen-angle),
+    transparent 28%,
+    var(--knovum-shimmer-sheen) 50%,
+    transparent 72%
   );
-  background-size: 200% 100%;
-  animation: ui-md-media-pulse 1.6s ease-in-out infinite;
+  transform: translateX(-50%);
+  animation: knovum-sheen-sweep var(--knovum-sheen-duration) var(--ease-loop) infinite;
+  will-change: transform;
 }
 
 :is(.reader-prose, .ui-markdown) figure:is(.ui-md-video, .ui-md-audio, .ui-md-media-pending) figcaption {
@@ -348,18 +361,10 @@
   text-align: center;
 }
 
-@keyframes ui-md-media-pulse {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  :is(.reader-prose, .ui-markdown) figure.ui-md-media-pending .ui-md-media-shimmer {
+  :is(.reader-prose, .ui-markdown) figure.ui-md-media-pending .ui-md-media-shimmer::after {
     animation: none;
+    display: none;
   }
 }
 /* Unified table cell background tones & alignment across Editor, Reading Mode, and UiMarkdown. */

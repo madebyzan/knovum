@@ -85,10 +85,7 @@ async function consumeSeekRequest(request: typeof mediaSeekRequest.value) {
       @unload="store.clearMediaPlayback(id)"
       @playback-error="toast.error($event)"
     />
-    <Transition
-      leave-active-class="transition-opacity duration-220 motion-reduce:transition-none"
-      leave-to-class="opacity-0"
-    >
+    <Transition name="ui-fade">
       <SpaceCanvasProcessingState
         v-if="work?.surface === 'content'"
         class="absolute inset-0"

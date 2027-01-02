@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { ArrowUpRight, ChevronRight, CircleAlert, LoaderCircle, Wrench } from "@lucide/vue";
+import { ArrowUpRight, ChevronRight, CircleAlert, Wrench } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { z } from "zod";
 
 import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
+import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
+import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import { useSpaceStore } from "../../session/space-store";
 import {
   formatActivityInline,
@@ -13,7 +15,6 @@ import {
   type ToolProgress,
 } from "../conversation-activity-projection";
 import SpaceConversationSearchMatches from "./SpaceConversationSearchMatches.vue";
-import SpaceConversationShimmerText from "./SpaceConversationShimmerText.vue";
 
 const props = defineProps<{ item: ActivityItem; active: boolean }>();
 const store = useSpaceStore();
@@ -70,7 +71,7 @@ function toggleTool(event: Event) {
           : ''
       "
     >
-      <LoaderCircle v-if="running" class="size-3.5 shrink-0 animate-spin text-fg-accent" :stroke-width="2" />
+      <UiSpinner v-if="running" size="sm" tone="accent" decorative />
       <CircleAlert v-else-if="failed" class="size-3.5 shrink-0 text-fg-danger" :stroke-width="1.75" />
       <Wrench
         v-else
@@ -78,9 +79,9 @@ function toggleTool(event: Event) {
         :stroke-width="1.6"
       />
 
-      <SpaceConversationShimmerText v-if="running" class="shrink-0 font-medium">
+      <UiShimmerText v-if="running" class="shrink-0 font-medium">
         {{ item.title }}
-      </SpaceConversationShimmerText>
+      </UiShimmerText>
       <span
         v-else
         class="shrink-0 text-caption font-medium text-fg-secondary transition-colors group-hover/tool:text-fg-primary"

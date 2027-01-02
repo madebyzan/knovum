@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Copy, LoaderCircle } from "@lucide/vue";
+import { Check, Copy } from "@lucide/vue";
 import { useResizeObserver } from "@vueuse/core";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -8,7 +8,9 @@ import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import type { PublishThreadSegment } from "../../../../shared/contracts/generated/spaces/PublishThreadSegment";
 import type { StagedPublishAsset } from "../../../../shared/contracts/generated/spaces/StagedPublishAsset";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
-import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
+import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
+import UiSkeleton from "../../../../shared/ui/UiSkeleton.vue";
+import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import { getPlatformSpec } from "../destinations/catalog";
 import {
   effectivePlatformLimits,
@@ -196,17 +198,16 @@ const updateSegments = (threadItems: PublishThreadSegment[]) =>
       @remove-tag="emit('removeTag', $event)"
     />
 
-    <Transition name="ai-thinking">
+    <Transition name="ui-float">
       <div
         v-if="isThinking"
         class="space-y-2 rounded-panel border border-stroke-divider bg-surface-muted/70 px-4 py-3"
       >
-        <div class="flex items-center gap-2 text-caption font-medium text-fg-secondary">
-          <UiKnovumAiIcon class="size-3.5 shrink-0 animate-pulse text-fg-primary" />
-          <span>{{ t("spaces.publishing.ai.thinkingHint") }}</span>
-        </div>
-        <div class="h-2 w-4/5 animate-pulse rounded-full bg-surface-control" />
-        <div class="h-2 w-3/5 animate-pulse rounded-full bg-surface-control" />
+        <UiShimmerText indicator="spark" class="text-caption font-medium">
+          {{ t("spaces.publishing.ai.thinkingHint") }}
+        </UiShimmerText>
+        <UiSkeleton rounded="full" class="h-2 w-4/5" />
+        <UiSkeleton rounded="full" :delay-ms="90" class="h-2 w-3/5" />
       </div>
     </Transition>
 
@@ -245,7 +246,7 @@ const updateSegments = (threadItems: PublishThreadSegment[]) =>
         class="absolute top-3 right-0 z-10 text-fg-tertiary hover:text-fg-primary"
         @click="emit('copyBody')"
       >
-        <LoaderCircle v-if="bodyCopying" class="size-3.5 animate-spin" :stroke-width="2" />
+        <UiSpinner v-if="bodyCopying" size="sm" tone="current" decorative />
         <Check v-else-if="bodyCopied" class="size-3.5 text-fg-success" :stroke-width="2" />
         <Copy v-else class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
@@ -260,10 +261,9 @@ const updateSegments = (threadItems: PublishThreadSegment[]) =>
         @input="emit('updateField', { bodyMarkdown: ($event.target as HTMLTextAreaElement).value })"
       />
       <div class="flex items-center justify-between gap-2 text-caption-sm text-fg-tertiary">
-        <span v-if="isStreaming" class="inline-flex items-center gap-1.5 font-medium text-fg-secondary">
-          <span class="size-1.5 animate-pulse rounded-full bg-fg-primary" />
-          <span>{{ t("spaces.publishing.ai.writing") }}</span>
-        </span>
+        <UiShimmerText v-if="isStreaming" indicator="bars" class="font-medium">
+          {{ t("spaces.publishing.ai.writing") }}
+        </UiShimmerText>
         <span v-else-if="showLinkedInFoldHint">{{ t("spaces.publishing.composer.linkedinFoldHint") }}</span>
         <span v-else-if="showMarkdownAssist" class="opacity-75">{{
           t("spaces.publishing.composer.markdownAssistHint")
@@ -276,17 +276,3 @@ const updateSegments = (threadItems: PublishThreadSegment[]) =>
     </div>
   </div>
 </template>
-
-<style scoped>
-.ai-thinking-enter-active,
-.ai-thinking-leave-active {
-  transition:
-    opacity 160ms var(--ease-standard),
-    transform 160ms var(--ease-standard);
-}
-.ai-thinking-enter-from,
-.ai-thinking-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
-}
-</style>

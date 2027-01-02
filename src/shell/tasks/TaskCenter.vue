@@ -9,11 +9,12 @@ import { isRetryableTask, type TaskAction, type TaskStatus } from "../../foundat
 import { useTaskStore } from "../../foundation/tasks/task-store";
 import type { TaskReference } from "../../shared/contracts/task-reference";
 import { toast } from "../../shared/ui/toast";
+import UiActivityMark from "../../shared/ui/UiActivityMark.vue";
 import UiButton from "../../shared/ui/UiButton.vue";
 import UiPopover from "../../shared/ui/UiPopover.vue";
+import UiSpinner from "../../shared/ui/UiSpinner.vue";
 import UiTooltip from "../../shared/ui/UiTooltip.vue";
 import { formatTaskCountBadge } from "./task-presentation";
-import TaskActivityIndicator, { type TaskIndicatorVariant } from "./TaskActivityIndicator.vue";
 import TaskCenterActivity from "./TaskCenterActivity.vue";
 
 type TaskFilter = "all" | "current";
@@ -21,11 +22,9 @@ type TaskFilter = "all" | "current";
 const props = withDefaults(
   defineProps<{
     currentScope?: TaskReference | undefined;
-    variant?: TaskIndicatorVariant;
   }>(),
   {
     currentScope: undefined,
-    variant: "waveform",
   },
 );
 const store = useTaskStore();
@@ -96,7 +95,14 @@ watch(
           :aria-label="t('tasks.summary', { count: listed.length })"
           class="inline-flex h-(--knovum-control-height-md) min-w-(--knovum-control-height-md) items-center justify-center gap-1 rounded-md px-1.5 text-caption text-fg-secondary transition-colors duration-100 ease-standard outline-none hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-stroke-focus motion-reduce:transition-none"
         >
-          <TaskActivityIndicator v-if="activeCount" :variant="variant" :progress="activeProgress" />
+          <UiSpinner
+            v-if="activeCount && activeProgress !== undefined"
+            size="sm"
+            tone="accent"
+            :progress="activeProgress"
+            decorative
+          />
+          <UiActivityMark v-else-if="activeCount" size="sm" tone="accent" />
           <CircleX v-else-if="failed.length" class="size-3 text-fg-danger" />
           <CircleAlert v-else-if="attention.length" class="size-3 text-fg-secondary" />
           <CircleCheck v-else-if="completed.length" class="size-3 text-fg-success" />

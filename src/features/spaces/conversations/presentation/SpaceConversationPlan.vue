@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import type { AgentPlanItem } from "../../../../shared/contracts/generated/spaces/AgentPlanItem";
 import type { RunEvent } from "../../../../shared/contracts/generated/spaces/RunEvent";
-import SpaceConversationShimmerText from "./SpaceConversationShimmerText.vue";
+import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 
 const props = defineProps<{ events: readonly RunEvent[]; active?: boolean }>();
 const planStepSchema = z.strictObject({
@@ -32,9 +32,9 @@ const plan = computed<AgentPlanItem[]>(() => {
     :aria-label="$t('spaces.conversation.activity.plan')"
   >
     <div v-for="(item, index) in plan" :key="index" class="flex items-start gap-2 py-1">
-      <SpaceConversationShimmerText v-if="active && item.state === 'in_progress'" indicator>
+      <UiShimmerText v-if="active && item.state === 'in_progress'" indicator>
         {{ item.content }}
-      </SpaceConversationShimmerText>
+      </UiShimmerText>
       <template v-else>
         <Check v-if="item.state === 'completed'" class="mt-0.5 size-3.5 shrink-0 text-fg-tertiary" />
         <Circle v-else class="mt-0.5 size-3.5 shrink-0 text-fg-tertiary" />

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { LoaderCircle } from "@lucide/vue";
 import { Primitive } from "reka-ui";
 import { computed, type HTMLAttributes } from "vue";
 
 import { cn } from "./cn";
+import UiSpinner from "./UiSpinner.vue";
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "dangerSubtle";
 type ButtonSize = "sm" | "md";
@@ -65,7 +65,7 @@ const variantClass = computed(
       )
     "
   >
-    <LoaderCircle v-if="loading" class="size-3.5 shrink-0 animate-spin" aria-hidden="true" />
+    <UiSpinner v-if="loading" size="sm" tone="current" decorative />
     <slot />
   </Primitive>
 </template>

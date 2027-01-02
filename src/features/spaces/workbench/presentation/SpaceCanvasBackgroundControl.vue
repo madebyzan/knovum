@@ -167,9 +167,9 @@ function pick(value: CanvasBackgroundPattern) {
   pointer-events: none;
   transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.55);
   transition-property: transform, opacity, background-color, border-color, color;
-  transition-duration: 165ms, 115ms, 100ms, 100ms, 100ms;
+  transition-duration: var(--knovum-motion-base), var(--knovum-motion-fast), var(--knovum-motion-fast), var(--knovum-motion-fast), var(--knovum-motion-fast);
   transition-timing-function:
-    cubic-bezier(0.4, 0, 0.2, 1), ease-out, var(--ease-standard), var(--ease-standard), var(--ease-standard);
+    var(--ease-loop), var(--ease-decelerate), var(--ease-standard), var(--ease-standard), var(--ease-standard);
   transition-delay: var(--orbit-delay, 0ms), var(--orbit-delay, 0ms), 0ms, 0ms, 0ms;
 }
 
@@ -178,9 +178,9 @@ function pick(value: CanvasBackgroundPattern) {
   pointer-events: auto;
   will-change: transform, opacity;
   transform: translate(-50%, -50%) translate3d(var(--orbit-x, 0px), var(--orbit-y, 0px), 0) scale(1);
-  transition-duration: 240ms, 150ms, 100ms, 100ms, 100ms;
+  transition-duration: var(--knovum-motion-panel), var(--knovum-motion-base), var(--knovum-motion-fast), var(--knovum-motion-fast), var(--knovum-motion-fast);
   transition-timing-function:
-    cubic-bezier(0.22, 1.1, 0.36, 1), var(--ease-decelerate), var(--ease-standard), var(--ease-standard),
+    var(--ease-standard), var(--ease-decelerate), var(--ease-standard), var(--ease-standard),
     var(--ease-standard);
 }
 

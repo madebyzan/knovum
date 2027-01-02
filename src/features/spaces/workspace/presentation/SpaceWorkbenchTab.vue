@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { FileText, Film, LayoutDashboard, X } from "@lucide/vue";
-import { useTimeoutFn } from "@vueuse/core";
 import { TabsTrigger } from "reka-ui";
-import { shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import PublishIcon from "../../../../shared/ui/icons/PublishIcon.vue";
+import UiProgress from "../../../../shared/ui/UiProgress.vue";
+import { useDelayedLoading } from "../../../../shared/ui/use-delayed-loading";
 import type { WorkbenchTabView } from "./use-workbench-tab-views";
 
 const LOADING_REVEAL_DELAY_MS = 80;
@@ -15,24 +15,9 @@ const emit = defineEmits<{ activate: []; close: []; contextMenu: [] }>();
 const { t } = useI18n();
 const ICONS = { space: LayoutDashboard, document: FileText, publish: PublishIcon, video: Film };
 
-const showLoadingIndicator = shallowRef(false);
-const revealLoading = useTimeoutFn(
-  () => {
-    if (props.view.loading) showLoadingIndicator.value = true;
-  },
-  LOADING_REVEAL_DELAY_MS,
-  { immediate: false },
-);
-
-watch(
-  () => props.view.loading,
-  (loading) => {
-    revealLoading.stop();
-    if (loading) revealLoading.start();
-    else showLoadingIndicator.value = false;
-  },
-  { immediate: true },
-);
+const showLoadingIndicator = useDelayedLoading(() => Boolean(props.view.loading), {
+  delayMs: LOADING_REVEAL_DELAY_MS,
+});
 
 function handlePrimaryPointerDown(event: PointerEvent) {
   if (event.button !== 0 || event.ctrlKey || props.view.active) return;
@@ -69,29 +54,11 @@ function handlePrimaryPointerDown(event: PointerEvent) {
         <X class="size-3" :stroke-width="1.75" />
       </button>
     </div>
-    <div
+    <UiProgress
       v-if="showLoadingIndicator"
       aria-hidden="true"
-      class="pointer-events-none absolute inset-x-2 bottom-0 h-[1.5px] overflow-hidden rounded-full bg-fg-accent/15"
-    >
-      <span
-        class="tab-load-shimmer block h-full w-1/2 rounded-full bg-fg-accent/70 motion-reduce:w-full motion-reduce:animate-none"
-      />
-    </div>
+      :value="null"
+      class="pointer-events-none absolute inset-x-2 bottom-0 h-[1.5px] bg-fg-accent/15"
+    />
   </div>
 </template>
-
-<style scoped>
-.tab-load-shimmer {
-  animation: tab-load-shimmer 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@keyframes tab-load-shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(200%);
-  }
-}
-</style>

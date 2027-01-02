@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { LoaderCircle, Plus, TriangleAlert, X } from "@lucide/vue";
+import { Plus, TriangleAlert, X } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiSpinner from "../../../../../shared/ui/UiSpinner.vue";
 import UiTooltip from "../../../../../shared/ui/UiTooltip.vue";
 import { useCanvasGeneratorStore } from "../generator-store";
 import type { FramePlace, ReferenceSlot, ReferenceView } from "./use-reference-readings";
@@ -99,10 +100,11 @@ const places = computed(() =>
               v-if="slot.reference.state !== 'ready'"
               class="pointer-events-none absolute inset-0 grid place-items-center bg-surface-raised/55"
             >
-              <LoaderCircle
+              <UiSpinner
                 v-if="slot.reference.state === 'preparing'"
-                class="size-4 animate-spin text-fg-secondary"
-                :stroke-width="2"
+                size="md"
+                tone="muted"
+                decorative
               />
               <TriangleAlert v-else class="size-4 text-fg-warning" :stroke-width="2" />
             </span>
@@ -133,10 +135,11 @@ const places = computed(() =>
             tabindex="0"
             :aria-label="slot.statusText"
           >
-            <LoaderCircle
+            <UiSpinner
               v-if="slot.reference.state === 'preparing'"
-              class="size-3.5 shrink-0 animate-spin text-fg-secondary"
-              :stroke-width="2"
+              size="sm"
+              tone="muted"
+              decorative
             />
             <TriangleAlert
               v-else-if="slot.reference.state === 'unreadable'"

@@ -271,14 +271,6 @@
   border-radius: 0.18rem;
   background: color-mix(in oklab, var(--color-fg-accent) 30%, transparent);
 }
-@keyframes reasoning-trace-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
 :deep(.space-tiptap-prose .reasoning-trace) {
   border-radius: 0.2rem;
   background: linear-gradient(
@@ -287,8 +279,9 @@
     color-mix(in oklab, var(--color-fg-accent) 26%, transparent) 50%,
     color-mix(in oklab, var(--color-fg-accent) 10%, transparent) 100%
   );
-  background-size: 200% 100%;
-  animation: reasoning-trace-shimmer 1.6s ease-in-out infinite;
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  animation: knovum-text-shimmer 1.85s var(--ease-loop) infinite;
   box-decoration-break: clone;
 }
 :deep(.space-tiptap-prose .grounded-citation-source) {

@@ -53,10 +53,7 @@ const applyingRegion = computed<CSSProperties | undefined>(() => {
 </script>
 
 <template>
-  <Transition
-    leave-active-class="transition-opacity duration-180 ease-out motion-reduce:transition-none"
-    leave-to-class="opacity-0"
-  >
+  <Transition name="ui-fade">
     <div
       v-if="unavailableWork"
       :key="unavailableWork.phase"

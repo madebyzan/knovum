@@ -39,7 +39,7 @@ const emit = defineEmits<{
 <style scoped>
 .sheet-scrim-enter-active,
 .sheet-scrim-leave-active {
-  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity var(--knovum-motion-base) var(--ease-standard);
 }
 
 .sheet-scrim-enter-from,
@@ -49,14 +49,14 @@ const emit = defineEmits<{
 
 .sheet-drawer-enter-active {
   transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 180ms ease-out;
+    transform var(--knovum-motion-panel) var(--ease-panel),
+    opacity var(--knovum-motion-base) var(--ease-decelerate);
 }
 
 .sheet-drawer-leave-active {
   transition:
-    transform 160ms cubic-bezier(0.4, 0, 1, 1),
-    opacity 140ms ease-in;
+    transform var(--knovum-motion-base) var(--ease-exit),
+    opacity var(--knovum-motion-base) var(--ease-exit);
 }
 
 .sheet-drawer-enter-from,

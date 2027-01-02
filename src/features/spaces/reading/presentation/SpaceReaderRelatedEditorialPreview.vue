@@ -113,8 +113,8 @@ const { t } = useI18n();
 .audio-wave-bar {
   transform-origin: center;
   transition:
-    scale 280ms cubic-bezier(0.22, 1.24, 0.36, 1),
-    background-color 220ms ease;
+    scale var(--knovum-motion-panel) var(--ease-standard),
+    background-color var(--knovum-motion-base) var(--ease-standard);
 }
 
 .group:hover .audio-wave-bar:nth-child(3n + 1) {

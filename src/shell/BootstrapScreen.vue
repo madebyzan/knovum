@@ -76,7 +76,7 @@ function reload() {
     oklch(1 0 0 / 0.25) 55%,
     transparent 65%
   );
-  animation: beam-sweep 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: beam-sweep 2.4s var(--ease-loop) infinite;
 }
 
 @keyframes beam-sweep {

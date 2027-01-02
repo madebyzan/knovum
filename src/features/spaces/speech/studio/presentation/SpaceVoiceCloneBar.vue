@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Check, LoaderCircle, Mic2, X } from "@lucide/vue";
+import { Check, Mic2, X } from "@lucide/vue";
 import { ToolbarButton, ToolbarRoot, ToolbarSeparator } from "reka-ui";
 import { computed, nextTick, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
+import UiSpinner from "../../../../../shared/ui/UiSpinner.vue";
 import { CANVAS_ACTION_BAR_CLASSES } from "../../../canvas/host/presentation/canvas-action-classes";
 import {
   NODE_ACTION_LABEL_CLASS,
@@ -98,12 +99,8 @@ watch(
           :title="compact ? referenceActionLabel : undefined"
           @click="reference.jobId ? reference.cancel() : reference.prepare()"
         >
-          <component
-            :is="reference.jobId ? LoaderCircle : Check"
-            class="size-4.5"
-            :class="reference.jobId && 'animate-spin motion-reduce:animate-none'"
-            :stroke-width="1.6"
-          />
+          <UiSpinner v-if="reference.jobId" size="md" tone="current" decorative class="size-4.5" />
+          <Check v-else class="size-4.5" :stroke-width="1.6" />
           <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]">{{
             referenceActionLabel
           }}</span>

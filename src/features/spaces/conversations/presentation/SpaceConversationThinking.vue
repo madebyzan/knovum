@@ -4,7 +4,7 @@ import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import ReasoningTraceIcon from "../../../../shared/ui/icons/ReasoningTraceIcon.vue";
-import SpaceConversationShimmerText from "./SpaceConversationShimmerText.vue";
+import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 
 const props = defineProps<{
   text: string;
@@ -100,9 +100,9 @@ watch(
       @click="toggle"
     >
       <template v-if="active">
-        <SpaceConversationShimmerText indicator class="shrink-0">
+        <UiShimmerText indicator class="shrink-0">
           {{ $t("spaces.conversation.activity.thinking") }}
-        </SpaceConversationShimmerText>
+        </UiShimmerText>
         <span class="flex-1" />
       </template>
       <template v-else>

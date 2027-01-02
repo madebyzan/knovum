@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, ChevronDown, Columns2, Download, Ellipsis, KeyRound, LoaderCircle, Send } from "@lucide/vue";
+import { Check, ChevronDown, Columns2, Download, Ellipsis, KeyRound, Send } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -11,6 +11,7 @@ import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiKbd from "../../../../shared/ui/UiKbd.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import UiSegmentedControl from "../../../../shared/ui/UiSegmentedControl.vue";
+import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { getPlatformSpec } from "../destinations/catalog";
 import { platformLabelKey } from "../publish-labels";
@@ -163,7 +164,7 @@ function pickChannel(next: PublishDeliveryChannel) {
             :disabled="dispatchDisabled"
             @click="emit('dispatchPrimary')"
           >
-            <LoaderCircle v-if="dispatching" class="size-3.5 shrink-0 animate-spin" :stroke-width="2" />
+            <UiSpinner v-if="dispatching" size="sm" tone="current" decorative />
             <span>{{ primaryActionLabel }}</span>
           </button>
           <span

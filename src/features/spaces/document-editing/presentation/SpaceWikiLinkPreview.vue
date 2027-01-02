@@ -99,12 +99,7 @@ function submitEdit() {
 
 <template>
   <Teleport to="body">
-    <Transition
-      enter-active-class="transition-opacity duration-100 ease-out"
-      enter-from-class="opacity-0"
-      leave-active-class="transition-opacity duration-100 ease-in"
-      leave-to-class="opacity-0"
-    >
+    <Transition name="ui-fade-fast">
       <div
         v-if="state"
         role="dialog"

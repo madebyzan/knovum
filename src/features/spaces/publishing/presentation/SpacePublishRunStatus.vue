@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, CircleAlert, Clock3, ExternalLink, LoaderCircle, X } from "@lucide/vue";
+import { Check, CircleAlert, Clock3, ExternalLink, X } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -10,6 +10,7 @@ import type { PublishFieldDiagnostic } from "../../../../shared/contracts/genera
 import type { PublishJobUpdate } from "../../../../shared/contracts/generated/spaces/PublishJobUpdate";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { toast } from "../../../../shared/ui/toast";
+import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import { describePublishError } from "../publish-diagnostics";
 import {
   isPublishStatusInFlight,
@@ -138,7 +139,7 @@ async function openPublishedUrl(raw?: string | null) {
               : 'bg-surface-success-subtle text-fg-success'
         "
       >
-        <LoaderCircle v-if="hasActiveRun" class="size-3 shrink-0 animate-spin" :stroke-width="2" />
+        <UiSpinner v-if="hasActiveRun" size="xs" tone="current" decorative />
         <CircleAlert v-else-if="failedCount > 0" class="size-3 shrink-0" :stroke-width="2" />
         <Check v-else class="size-3 shrink-0" :stroke-width="2.2" />
         <span>{{ batchHeaderLabel }}</span>
@@ -159,11 +160,7 @@ async function openPublishedUrl(raw?: string | null) {
         >
           <SpacePublishPlatformMark :platform-id="item.platformId" class="size-3 shrink-0" />
           <span class="whitespace-nowrap">{{ t(platformLabelKey(item.platformId)) }}</span>
-          <LoaderCircle
-            v-if="isStepRunning(item.status)"
-            class="size-3 shrink-0 animate-spin text-fg-accent"
-            :stroke-width="2"
-          />
+          <UiSpinner v-if="isStepRunning(item.status)" size="xs" tone="accent" decorative />
           <Clock3
             v-else-if="item.status === 'queued'"
             class="size-3 shrink-0 text-fg-tertiary"
@@ -206,13 +203,9 @@ async function openPublishedUrl(raw?: string | null) {
         class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-caption-sm font-medium"
         :class="focusedStatusDisplay.badgeClass"
       >
-        <LoaderCircle
-          v-if="isStepRunning(focusedUpdate.status)"
-          class="size-3 shrink-0 animate-spin"
-          :stroke-width="2"
-        />
+        <UiSpinner v-if="isStepRunning(focusedUpdate.status)" size="xs" tone="current" decorative />
         <span v-else class="size-1.5 rounded-full" :class="focusedStatusDisplay.dotClass" />
-        <Transition name="status-swap" mode="out-in">
+        <Transition name="ui-swap" mode="out-in">
           <span :key="focusedUpdate.status">{{ t(PUBLISH_STATUS_LABEL_KEYS[focusedUpdate.status]) }}</span>
         </Transition>
       </span>
@@ -273,20 +266,3 @@ async function openPublishedUrl(raw?: string | null) {
     </div>
   </div>
 </template>
-
-<style scoped>
-.status-swap-enter-active,
-.status-swap-leave-active {
-  transition: opacity 140ms var(--ease-standard);
-}
-.status-swap-enter-from,
-.status-swap-leave-to {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .status-swap-enter-active,
-  .status-swap-leave-active {
-    transition-duration: 0.01ms;
-  }
-}
-</style>

@@ -290,6 +290,6 @@ const usesContainFit = (asset: StagedPublishAsset) => asset.kind === "rendered_c
 
 <style scoped>
 .media-tile-move {
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 200ms var(--ease-standard);
 }
 </style>

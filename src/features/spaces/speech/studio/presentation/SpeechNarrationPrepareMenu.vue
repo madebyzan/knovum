@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AudioLines, LoaderCircle, RotateCcw, Square } from "@lucide/vue";
+import { AudioLines, RotateCcw, Square } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -12,6 +12,7 @@ import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import UiKnovumAiIcon from "../../../../../shared/ui/UiKnovumAiIcon.vue";
 import UiPopover from "../../../../../shared/ui/UiPopover.vue";
 import UiSelect from "../../../../../shared/ui/UiSelect.vue";
+import UiSpinner from "../../../../../shared/ui/UiSpinner.vue";
 import { useNarrationTarget } from "../use-narration-target";
 
 const props = defineProps<{
@@ -63,7 +64,7 @@ function start(mode: NarrationPreparationMode) {
   <div class="flex shrink-0 items-center gap-1">
     <template v-if="preparing">
       <UiButton size="sm" variant="ghost" @click="emit('cancel')">
-        <LoaderCircle class="size-3 animate-spin motion-reduce:animate-none" />
+        <UiSpinner size="xs" tone="current" decorative />
         <Square class="size-2.5" />
         <span v-if="progressLabel" class="tabular-nums">{{ progressLabel }}</span>
         <span>{{ t("common.cancel") }}</span>

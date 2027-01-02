@@ -91,12 +91,7 @@ watch(
 </script>
 
 <template>
-  <Transition
-    enter-active-class="transition-[opacity,transform] duration-150 ease-standard motion-reduce:transition-none"
-    enter-from-class="translate-y-1 opacity-0"
-    leave-active-class="transition-[opacity,transform] duration-100 ease-standard motion-reduce:transition-none"
-    leave-to-class="translate-y-1 opacity-0"
-  >
+  <Transition name="ui-float">
     <section
       v-if="open"
       class="w-76 overflow-hidden rounded-md border border-stroke-default bg-surface-overlay shadow-none"

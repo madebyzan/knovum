@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { Check, LoaderCircle, Plus, X } from "@lucide/vue";
+import { Check, Plus, X } from "@lucide/vue";
 import { useRafFn, useResizeObserver } from "@vueuse/core";
 import { computed, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { PublishJobUpdate } from "../../../../shared/contracts/generated/spaces/PublishJobUpdate";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
+import UiActivityMark from "../../../../shared/ui/UiActivityMark.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
+import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { listPlatformsByRegion } from "../destinations/catalog";
 import {
@@ -163,14 +165,12 @@ watch(
             class="pointer-events-none grid place-items-center"
             :class="selected.length > 1 ? 'group-focus-within/tab:invisible group-hover/tab:invisible' : ''"
           >
-            <LoaderCircle
-              v-if="resolveBadge(id) === 'generating'"
-              class="size-3 shrink-0 animate-spin text-fg-accent"
-              :stroke-width="2"
-            />
-            <span
+            <UiSpinner v-if="resolveBadge(id) === 'generating'" size="xs" tone="accent" decorative />
+            <UiActivityMark
               v-else-if="resolveBadge(id) === 'running'"
-              class="size-1.5 shrink-0 animate-pulse rounded-full bg-fg-accent"
+              size="sm"
+              tone="accent"
+              class="size-3"
             />
             <Check
               v-else-if="resolveBadge(id) === 'done'"
@@ -265,8 +265,8 @@ watch(
 <style scoped>
 .platform-active-pill {
   transition:
-    left 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    left var(--knovum-motion-panel) var(--ease-standard),
+    width var(--knovum-motion-panel) var(--ease-standard);
 }
 @media (prefers-reduced-motion: reduce) {
   .platform-active-pill {

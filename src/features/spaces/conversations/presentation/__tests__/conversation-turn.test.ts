@@ -7,8 +7,8 @@ import type { RunEvent } from "../../../../../shared/contracts/generated/spaces/
 import { conversationMessage, runEvent } from "../../__tests__/support/conversation-transcripts";
 import type { LiveTranscript } from "../../conversation-transcript";
 import type { ConversationTurn } from "../../conversation-turns";
+import UiShimmerText from "../../../../../shared/ui/UiShimmerText.vue";
 import SpaceConversationProcess from "../SpaceConversationProcess.vue";
-import SpaceConversationShimmerText from "../SpaceConversationShimmerText.vue";
 import SpaceConversationTurn from "../SpaceConversationTurn.vue";
 
 function createTurn(overrides: Partial<ConversationTurn> = {}): ConversationTurn {
@@ -65,12 +65,12 @@ describe("SpaceConversationTurn", () => {
   it("shows one waiting line until the run has something to show", async () => {
     const wrapper = mountTurn(createTurn({ runId: undefined }));
     try {
-      const shimmer = wrapper.findComponent(SpaceConversationShimmerText);
+      const shimmer = wrapper.findComponent(UiShimmerText);
       expect(shimmer.props("indicator")).toBe(true);
-      expect(shimmer.findAll(".conversation-work-mark")).toHaveLength(3);
+      expect(shimmer.findAll(".ui-activity-bar")).toHaveLength(3);
 
       await wrapper.setProps({ turn: createTurn() });
-      expect(wrapper.findComponent(SpaceConversationShimmerText).exists()).toBe(true);
+      expect(wrapper.findComponent(UiShimmerText).exists()).toBe(true);
 
       await wrapper.setProps({ turn: createTurn({ live: [{ kind: "text", text: "Here" }] }) });
       expect(wrapper.find('[role="status"]').exists()).toBe(false);

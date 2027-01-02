@@ -3,9 +3,9 @@ import { Check, ChevronRight, CircleAlert } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import { formatActivityInline } from "../conversation-activity-projection";
 import { summarizeProcessBlocks, type TimelineBlock } from "../conversation-timeline";
-import SpaceConversationShimmerText from "./SpaceConversationShimmerText.vue";
 import SpaceConversationThinking from "./SpaceConversationThinking.vue";
 import SpaceConversationToolActivity from "./SpaceConversationToolActivity.vue";
 
@@ -94,9 +94,9 @@ function toggle() {
       @click="toggle"
     >
       <template v-if="working">
-        <SpaceConversationShimmerText indicator class="shrink-0 font-medium">
+        <UiShimmerText indicator class="shrink-0 font-medium">
           {{ liveHeadline }}
-        </SpaceConversationShimmerText>
+        </UiShimmerText>
         <span v-if="liveToolContext" class="min-w-0 truncate font-mono text-[11px] text-fg-tertiary">
           {{ liveToolContext }}
         </span>

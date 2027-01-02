@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AudioWaveform, Headphones, LoaderCircle } from "@lucide/vue";
+import { AudioWaveform, Headphones } from "@lucide/vue";
 import { ToolbarButton } from "reka-ui";
 import { computed, nextTick, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -9,6 +9,7 @@ import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiCheckbox from "../../../../../shared/ui/UiCheckbox.vue";
 import UiPopover from "../../../../../shared/ui/UiPopover.vue";
 import UiScrollArea from "../../../../../shared/ui/UiScrollArea.vue";
+import UiSpinner from "../../../../../shared/ui/UiSpinner.vue";
 import UiTextarea from "../../../../../shared/ui/UiTextarea.vue";
 import { CANVAS_ACTION_BUTTON_CLASSES } from "../../../canvas/host/presentation/canvas-action-classes";
 import {
@@ -60,11 +61,7 @@ watch(
           ref="auditionTriggerRef"
           data-testid="clone-audition-options"
         >
-          <LoaderCircle
-            v-if="generating"
-            class="size-4.5 animate-spin motion-reduce:animate-none"
-            :stroke-width="1.6"
-          />
+          <UiSpinner v-if="generating" size="md" tone="current" decorative class="size-4.5" />
           <AudioWaveform v-else class="size-4.5" :stroke-width="1.6" />
           <span :class="[NODE_ACTION_LABEL_CLASS, nodeActionLabelState(compact ? 'compact' : 'expanded')]">{{
             t("spaces.speech.voice.candidate.generate")

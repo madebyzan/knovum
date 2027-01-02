@@ -141,7 +141,7 @@ function reportFailure(error: unknown) {
   >
     <span
       v-if="session.state.value.phase === 'recording'"
-      class="size-2 shrink-0 animate-pulse rounded-full bg-surface-danger"
+      class="ui-live-breathe size-2 shrink-0 rounded-full bg-surface-danger"
       aria-hidden="true"
     />
     <div class="min-w-0">

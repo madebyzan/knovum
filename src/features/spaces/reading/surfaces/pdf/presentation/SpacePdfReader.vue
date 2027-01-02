@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 
 import UiFindBar from "../../../../../../shared/ui/UiFindBar.vue";
 import UiOutlineRail from "../../../../../../shared/ui/UiOutlineRail.vue";
+import UiSkeleton from "../../../../../../shared/ui/UiSkeleton.vue";
 import { sanitizeCitationLinkElements } from "../../../../model/knowledge/citation-trigger";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import type { ReaderViewState } from "../../../../model/reading/reader-navigation-snapshot";
@@ -222,7 +223,7 @@ watchDebounced(findQuery, (q) => findOpen.value && lifecycle.session.value?.find
             @ink-complete="pdfAnnotations.handleInkComplete"
             @text-annotate="(loc, quote) => void pdfAnnotations.handleTextAnnotate(loc, quote)"
           />
-          <Transition name="pdf-skeleton">
+          <Transition name="ui-fade">
             <div
               v-if="showLoadingSkeleton"
               aria-hidden="true"
@@ -231,14 +232,14 @@ watchDebounced(findQuery, (q) => findOpen.value && lifecycle.session.value?.find
               <div
                 class="flex h-[min(86%,760px)] w-full max-w-[680px] flex-col gap-3 rounded-xs bg-surface-raised p-8 shadow-xs ring-1 ring-stroke-divider/60"
               >
-                <div class="h-5 w-2/5 animate-pulse rounded bg-surface-muted" />
-                <div class="mt-2 h-3 w-full animate-pulse rounded bg-surface-muted/80" />
-                <div class="h-3 w-11/12 animate-pulse rounded bg-surface-muted/80" />
-                <div class="h-3 w-4/5 animate-pulse rounded bg-surface-muted/80" />
-                <div class="mt-4 h-3 w-full animate-pulse rounded bg-surface-muted/70" />
-                <div class="h-3 w-5/6 animate-pulse rounded bg-surface-muted/70" />
-                <div class="h-3 w-3/4 animate-pulse rounded bg-surface-muted/70" />
-                <div class="mt-5 h-36 w-full animate-pulse rounded bg-surface-muted/50" />
+                <UiSkeleton rounded="sm" class="h-5 w-2/5" />
+                <UiSkeleton rounded="sm" :delay-ms="40" class="mt-2 h-3 w-full" />
+                <UiSkeleton rounded="sm" :delay-ms="80" class="h-3 w-11/12" />
+                <UiSkeleton rounded="sm" :delay-ms="120" class="h-3 w-4/5" />
+                <UiSkeleton rounded="sm" :delay-ms="160" class="mt-4 h-3 w-full" />
+                <UiSkeleton rounded="sm" :delay-ms="200" class="h-3 w-5/6" />
+                <UiSkeleton rounded="sm" :delay-ms="240" class="h-3 w-3/4" />
+                <UiSkeleton rounded="md" :delay-ms="280" class="mt-5 h-36 w-full" />
               </div>
             </div>
           </Transition>
@@ -258,19 +259,3 @@ watchDebounced(findQuery, (q) => findOpen.value && lifecycle.session.value?.find
     </div>
   </div>
 </template>
-
-<style scoped>
-.pdf-skeleton-leave-active {
-  transition: opacity 160ms ease-out;
-}
-
-.pdf-skeleton-leave-to {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pdf-skeleton-leave-active {
-    transition: none;
-  }
-}
-</style>

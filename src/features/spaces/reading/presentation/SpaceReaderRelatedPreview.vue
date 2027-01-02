@@ -165,12 +165,12 @@ const usesPaperFrame = computed(() => !hasVisualMedia.value || isFileCover.value
 
 .rail-preview-surface {
   transition:
-    scale 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 200ms ease;
+    scale var(--knovum-motion-base) var(--ease-standard),
+    border-color 200ms var(--ease-standard);
 }
 
 .rail-media {
-  transition: scale 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: scale 360ms var(--ease-standard);
 }
 
 .rail-paper-fade {
@@ -191,17 +191,17 @@ const usesPaperFrame = computed(() => !hasVisualMedia.value || isFileCover.value
     transparent 100%
   );
   transition:
-    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    translate 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity var(--knovum-motion-panel) var(--ease-standard),
+    translate var(--knovum-motion-panel) var(--ease-standard);
 }
 
 .rail-locate {
   transition:
-    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    scale 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease;
+    opacity var(--knovum-motion-base) var(--ease-standard),
+    scale 200ms var(--ease-standard),
+    background-color var(--knovum-motion-fast) var(--ease-standard),
+    border-color var(--knovum-motion-fast) var(--ease-standard),
+    color var(--knovum-motion-fast) var(--ease-standard);
 }
 
 @media (prefers-reduced-motion: reduce) {

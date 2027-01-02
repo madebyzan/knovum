@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { LoaderCircle } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -48,7 +47,7 @@ const separationDisabled = computed(
       <template #trigger="{ multiple }">
         <SpaceCanvasActionTrigger
           :label="t(separating ? 'spaces.speech.separation.running' : NODE_SPEECH_OPERATIONS.separate.label)"
-          :icon="separating ? LoaderCircle : NODE_SPEECH_OPERATIONS.separate.icon"
+          :icon="NODE_SPEECH_OPERATIONS.separate.icon"
           :compact="compact"
           :menu-item="menuItem"
           :disabled="Boolean(separationUnavailableReason) || (separationBusy && !separating)"

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { CircleAlert, CircleCheck, Info, LoaderCircle, TriangleAlert, X } from "@lucide/vue";
+import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "@lucide/vue";
 import { Toaster } from "vue-sonner";
 
 // oxlint-disable-next-line import/no-unassigned-import
 import "vue-sonner/style.css";
 // oxlint-disable-next-line import/no-unassigned-import
 import "./toast.css";
+import UiSpinner from "./UiSpinner.vue";
 
 defineProps<{
   theme: "light" | "dark" | "system";
@@ -37,7 +38,7 @@ defineProps<{
       <Info class="size-4 text-fg-accent" :stroke-width="1.6" />
     </template>
     <template #loading-icon>
-      <LoaderCircle class="size-4 animate-spin text-fg-secondary" :stroke-width="1.6" />
+      <UiSpinner size="md" tone="muted" decorative />
     </template>
     <template #close-icon>
       <X class="size-3" :stroke-width="1.75" />

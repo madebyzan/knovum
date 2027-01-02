@@ -58,7 +58,7 @@ const activeDeterminate = computed(() => ratio.value !== null && ratio.value > 0
     var(--color-surface-accent) 58%,
     transparent 100%
   );
-  animation: ui-progress-sweep 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: knovum-progress-sweep 1.5s var(--ease-loop) infinite;
   will-change: transform;
 }
 
@@ -68,26 +68,8 @@ const activeDeterminate = computed(() => ratio.value !== null && ratio.value > 0
   position: absolute;
   inset: 0;
   background-image: linear-gradient(90deg, transparent 0%, oklch(1 0 0 / 0.36) 50%, transparent 100%);
-  animation: ui-progress-glint 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: knovum-progress-glint 1.8s var(--ease-loop) infinite;
   will-change: transform;
-}
-
-@keyframes ui-progress-sweep {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(210%);
-  }
-}
-
-@keyframes ui-progress-glint {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

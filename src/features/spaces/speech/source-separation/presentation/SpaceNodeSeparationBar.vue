@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Check, CircleAlert, LoaderCircle, Music2, RotateCcw, Square, X } from "@lucide/vue";
+import { Check, CircleAlert, Music2, RotateCcw, Square, X } from "@lucide/vue";
 import { ToolbarButton, ToolbarRoot } from "reka-ui";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { runStateLabelKey } from "../../../../../foundation/runs/run-state-label";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
+import UiSpinner from "../../../../../shared/ui/UiSpinner.vue";
 import {
   CANVAS_ACTION_BAR_CLASSES,
   CANVAS_ACTION_BUTTON_CLASSES,
@@ -35,13 +36,12 @@ const status = computed(() => {
       :aria-label="t('spaces.speech.separation.title')"
       :loop="false"
     >
+      <UiSpinner v-if="busy" size="md" tone="muted" decorative class="ml-2 size-4.5" />
       <component
-        :is="busy ? LoaderCircle : completed ? Check : separation.error.value ? CircleAlert : Music2"
+        :is="completed ? Check : separation.error.value ? CircleAlert : Music2"
+        v-else
         class="ml-2 size-4.5 shrink-0"
-        :class="[
-          busy && 'animate-spin motion-reduce:animate-none',
-          separation.error.value ? 'text-fg-danger' : 'text-fg-secondary',
-        ]"
+        :class="separation.error.value ? 'text-fg-danger' : 'text-fg-secondary'"
         :stroke-width="1.6"
       />
       <span
