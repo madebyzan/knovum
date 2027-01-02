@@ -5,18 +5,15 @@
   "sampleTitle": "Te damos la bienvenida a Knovum",
   "inbox": "Bandeja de entrada",
   "empty": {
-    "title": "Donde el conocimiento florece",
-    "description": "Suelta archivos o pega enlaces — indexados en local para consultar y crear.",
-    "titlePrefix": "Donde el conocimiento ",
-    "titleHighlight": "florece",
-    "loadSample": "Cargar lienzo de ejemplo",
+    "prompt": "Suelta archivos, pega un enlace o empieza aquí",
+    "loadSample": "Explorar ejemplo",
     "actions": {
-      "importTitle": "Importar fuentes",
-      "importDescription": "PDF, imágenes, audio y vídeo con OCR y transcripción locales",
-      "askTitle": "Preguntar a Knovum",
-      "askDescription": "Conversa con este espacio y salta a cada fuente citada",
+      "importTitle": "Importar archivos",
+      "websiteTitle": "Añadir página web",
       "noteTitle": "Nueva nota",
-      "noteDescription": "Conecta ideas o crea documentos y medios desde tu selección"
+      "documentTitle": "Nuevo documento",
+      "recordAudio": "Grabar voz",
+      "askTitle": "Preguntar a Knovum"
     }
   },
   "rename": "Cambiar nombre del espacio",

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BookOpen, ChevronRight, FileText, Upload } from "@lucide/vue";
+import { BookOpen, FileText, Globe, Mic, StickyNote, Upload } from "@lucide/vue";
 import { computed, inject, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -8,30 +8,30 @@ import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace
 import { toast } from "../../../../shared/ui/toast";
 import UiKbd from "../../../../shared/ui/UiKbd.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
-import { useCanvasToolStore } from "../../canvas/host/canvas-tool-store";
 import { createContextDock } from "../../canvas/host/use-context-dock";
 import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
 import { getCanvasEditorSession } from "../../session/canvas/editor-session";
-import { usePickerImport } from "../../session/import/use-picker-import";
 import { useSpaceStore } from "../../session/space-store";
-import elfImage from "./assets/canvas-knowledge-elf.png";
+import SpaceAddWebsiteDialog from "./creation/SpaceAddWebsiteDialog.vue";
+import { useAddMenu } from "./creation/use-add-menu";
 import { useCanvasTextCreation } from "./use-canvas-text-creation";
+
+const props = withDefaults(defineProps<{ leftInsetPx?: number }>(), { leftInsetPx: 0 });
 
 const { t } = useI18n();
 const store = useSpaceStore();
-const tools = useCanvasToolStore();
 const nodeOperations = useNodeOperationGate();
 const editorSession = getCanvasEditorSession();
 const createText = useCanvasTextCreation();
-const importFromPicker = usePickerImport({ allowJsonCanvas: true });
+const { websiteOpen, website, normalizedWebsite, addMarkdown, importFromPicker, addWebsite } = useAddMenu();
 const rightSidebar = inject(workspaceRightSidebarKey, undefined);
 const dock = rightSidebar ? createContextDock(rightSidebar) : undefined;
 const loadingSample = shallowRef(false);
 
-const SHORTCUT_HINTS = [
-  { key: "T", label: "spaces.editor.text.new", action: () => tools.selectTool("text") },
-  { key: "S", label: "spaces.canvas.tools.section", action: () => tools.selectTool("section") },
-] as const;
+const stageStyle = computed(() => ({
+  left: `calc(var(--workspace-leading-edge, 0px) + ${Math.round(Math.max(0, props.leftInsetPx))}px)`,
+  right: "var(--workspace-trailing-edge, 0px)",
+}));
 
 async function createNote() {
   if (!nodeOperations.allows("create")) return;
@@ -40,9 +40,17 @@ async function createNote() {
   await createText("note", point);
 }
 
-async function handleImport() {
+function openWebsiteDialog() {
+  if (nodeOperations.allows("create")) websiteOpen.value = true;
+}
+
+async function beginAudioRecording() {
   if (!nodeOperations.allows("create")) return;
-  await importFromPicker();
+  try {
+    await store.beginAudioRecording();
+  } catch (error) {
+    toast.error(t("spaces.media.recording.startFailed"), { description: getErrorMessage(error) });
+  }
 }
 
 async function handleLoadSample() {
@@ -57,129 +65,117 @@ async function handleLoadSample() {
   }
 }
 
-const starterActions = computed(() => [
+const primaryActions = computed(() => [
   {
     id: "import",
     icon: Upload,
-    title: t("spaces.space.empty.actions.importTitle"),
-    description: t("spaces.space.empty.actions.importDescription"),
+    label: t("spaces.space.empty.actions.importTitle"),
     shortcut: undefined,
-    action: (): void => void handleImport(),
+    action: (): void => void importFromPicker(),
+  },
+  {
+    id: "website",
+    icon: Globe,
+    label: t("spaces.space.empty.actions.websiteTitle"),
+    shortcut: undefined,
+    action: openWebsiteDialog,
+  },
+  {
+    id: "note",
+    icon: StickyNote,
+    label: t("spaces.space.empty.actions.noteTitle"),
+    shortcut: "N",
+    action: (): void => void createNote(),
+  },
+  {
+    id: "document",
+    icon: FileText,
+    label: t("spaces.space.empty.actions.documentTitle"),
+    shortcut: undefined,
+    action: addMarkdown,
+  },
+]);
+
+const secondaryActions = computed(() => [
+  {
+    id: "audio",
+    icon: Mic,
+    label: t("spaces.space.empty.actions.recordAudio"),
+    disabled: false,
+    action: (): void => void beginAudioRecording(),
   },
   ...(dock
     ? [
         {
           id: "ask",
           icon: UiKnovumAiIcon,
-          title: t("spaces.space.empty.actions.askTitle"),
-          description: t("spaces.space.empty.actions.askDescription"),
-          shortcut: undefined,
+          label: t("spaces.space.empty.actions.askTitle"),
+          disabled: false,
           action: (): void => dock.openAsk(),
         },
       ]
     : []),
   {
-    id: "note",
-    icon: FileText,
-    title: t("spaces.space.empty.actions.noteTitle"),
-    description: t("spaces.space.empty.actions.noteDescription"),
-    shortcut: "N",
-    action: (): void => void createNote(),
+    id: "sample",
+    icon: BookOpen,
+    label: t("spaces.space.empty.loadSample"),
+    disabled: loadingSample.value,
+    action: (): void => void handleLoadSample(),
   },
 ]);
 </script>
 
 <template>
-  <div class="pointer-events-none absolute inset-0 grid place-items-center p-6 select-none">
-    <div
-      class="flex w-full max-w-[680px] -translate-y-3 flex-col items-center gap-6 md:flex-row md:items-center md:gap-9"
-    >
-      <img
-        :src="elfImage"
-        alt=""
-        class="w-48 shrink-0 object-contain select-none md:w-56"
-        draggable="false"
-      />
+  <div
+    class="pointer-events-none absolute inset-y-0 grid place-items-center p-6 select-none"
+    :style="stageStyle"
+  >
+    <div class="flex max-w-[560px] -translate-y-4 flex-col items-center text-center">
+      <p class="text-body-lg font-medium text-fg-secondary">
+        {{ t("spaces.space.empty.prompt") }}
+      </p>
 
-      <div class="flex w-full max-w-[400px] flex-col text-left">
-        <h2
-          class="text-title font-semibold tracking-title text-fg-primary"
-          :aria-label="t('spaces.space.empty.title')"
+      <div class="pointer-events-auto mt-4 flex flex-wrap items-center justify-center gap-2">
+        <button
+          v-for="item in primaryActions"
+          :key="item.id"
+          type="button"
+          class="group inline-flex h-8 cursor-default items-center gap-1.5 rounded-lg border border-stroke-default bg-surface-canvas px-3 text-label text-fg-primary transition-colors duration-100 hover:border-stroke-strong hover:bg-surface-control-hover focus-visible:ring-1 focus-visible:ring-stroke-focus focus-visible:outline-none active:bg-surface-control-pressed"
+          @click="item.action"
         >
-          {{ t("spaces.space.empty.titlePrefix")
-          }}<span class="relative inline-block text-fg-primary">
-            {{ t("spaces.space.empty.titleHighlight") }}
-            <svg
-              class="pointer-events-none absolute -bottom-1 -left-[12%] -z-1 h-3 w-[142%] overflow-visible text-fg-accent"
-              viewBox="0 0 254 26"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M 2 22 C 25 18, 70 5, 120 2 C 160 1, 210 2, 252 9 C 254 10, 254 11, 251 12 C 210 13, 160 13, 120 13 C 70 15, 25 24, 2 25 C 0 25, 0 23, 2 22 Z"
-                fill="currentColor"
-                fill-opacity="0.26"
-              />
-            </svg>
-          </span>
-        </h2>
+          <component
+            :is="item.icon"
+            class="size-3.5 shrink-0 text-fg-tertiary group-hover:text-fg-primary"
+            :stroke-width="1.6"
+          />
+          <span>{{ item.label }}</span>
+          <UiKbd v-if="item.shortcut" :shortcut="item.shortcut" variant="badge" class="ml-0.5" />
+        </button>
+      </div>
 
-        <p class="mt-1.5 text-caption leading-relaxed text-fg-tertiary">
-          {{ t("spaces.space.empty.description") }}
-        </p>
-
-        <div class="pointer-events-auto -mx-2.5 mt-3.5 flex flex-col gap-0.5">
+      <div
+        class="pointer-events-auto mt-3.5 flex flex-wrap items-center justify-center gap-1 text-caption text-fg-tertiary"
+      >
+        <template v-for="(item, index) in secondaryActions" :key="item.id">
+          <span v-if="index > 0" aria-hidden="true" class="px-0.5 text-fg-tertiary/45">·</span>
           <button
-            v-for="item in starterActions"
-            :key="item.id"
             type="button"
-            class="group flex w-full cursor-default items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-100 hover:bg-surface-control-hover focus-visible:ring-1 focus-visible:ring-stroke-focus focus-visible:outline-none active:bg-surface-control-pressed"
+            :disabled="item.disabled"
+            class="inline-flex h-7 cursor-default items-center gap-1.5 rounded-md px-2 text-fg-tertiary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:ring-1 focus-visible:ring-stroke-focus focus-visible:outline-none active:bg-surface-control-pressed disabled:opacity-40"
             @click="item.action"
           >
-            <component
-              :is="item.icon"
-              class="size-4 shrink-0 text-fg-secondary transition-colors duration-100 group-hover:text-fg-primary"
-              :stroke-width="1.6"
-            />
-            <span class="min-w-0 flex-1">
-              <span class="block text-label font-medium text-fg-primary">{{ item.title }}</span>
-              <span class="block truncate text-caption text-fg-tertiary">{{ item.description }}</span>
-            </span>
-            <UiKbd v-if="item.shortcut" :shortcut="item.shortcut" variant="badge" class="shrink-0" />
-            <ChevronRight
-              v-else
-              class="size-3.5 shrink-0 text-fg-tertiary/60 transition-colors duration-100 group-hover:text-fg-secondary"
-              :stroke-width="1.6"
-            />
+            <component :is="item.icon" class="size-3.5 shrink-0" :stroke-width="1.6" />
+            <span>{{ item.label }}</span>
           </button>
-        </div>
-
-        <div
-          class="pointer-events-auto mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-stroke-divider/70 pt-2.5 text-caption text-fg-tertiary"
-        >
-          <div class="-ml-1.5 flex items-center gap-1">
-            <button
-              v-for="item in SHORTCUT_HINTS"
-              :key="item.key"
-              type="button"
-              class="inline-flex h-6 cursor-default items-center gap-1.5 rounded-md px-1.5 transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed"
-              @click="item.action"
-            >
-              <UiKbd :shortcut="item.key" variant="badge" />
-              <span>{{ t(item.label) }}</span>
-            </button>
-          </div>
-          <button
-            type="button"
-            class="-mr-1.5 inline-flex h-6 cursor-default items-center gap-1.5 rounded-md px-1.5 text-fg-secondary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary active:bg-surface-control-pressed disabled:opacity-40"
-            :disabled="loadingSample"
-            @click="handleLoadSample"
-          >
-            <BookOpen class="size-3.5 shrink-0 opacity-75" :stroke-width="1.6" />
-            <span>{{ t("spaces.space.empty.loadSample") }}</span>
-          </button>
-        </div>
+        </template>
       </div>
     </div>
   </div>
+
+  <SpaceAddWebsiteDialog
+    v-model:open="websiteOpen"
+    v-model:website="website"
+    :can-submit="Boolean(normalizedWebsite) && nodeOperations.allows('create')"
+    @submit="addWebsite"
+  />
 </template>

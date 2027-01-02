@@ -5,18 +5,15 @@
   "sampleTitle": "Willkommen bei Knovum",
   "inbox": "Posteingang",
   "empty": {
-    "title": "Wissen wachsen lassen",
-    "description": "Dateien ablegen oder Links einfügen — lokal indexiert für Fragen und Erstellung.",
-    "titlePrefix": "Wissen ",
-    "titleHighlight": "wachsen lassen",
-    "loadSample": "Beispiel-Canvas laden",
+    "prompt": "Dateien ablegen, Link einfügen oder hier starten",
+    "loadSample": "Beispielbereich öffnen",
     "actions": {
-      "importTitle": "Quellen importieren",
-      "importDescription": "PDFs, Bilder, Audio & Video mit lokaler OCR und Transkription",
-      "askTitle": "Knovum fragen",
-      "askDescription": "Fragen zum Space stellen mit direkten Quellenverweisen",
+      "importTitle": "Dateien importieren",
+      "websiteTitle": "Webseite hinzufügen",
       "noteTitle": "Neue Notiz",
-      "noteDescription": "Ideen verbinden oder aus Auswahlen direkt erstellen"
+      "documentTitle": "Neues Dokument",
+      "recordAudio": "Sprachnotiz",
+      "askTitle": "Knovum fragen"
     }
   },
   "rename": "Leerzeichen umbenennen",

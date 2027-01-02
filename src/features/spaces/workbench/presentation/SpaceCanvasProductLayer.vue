@@ -144,6 +144,7 @@ const selectionBarGap = computed(() => {
       <SpaceCanvasFocusBadge :count="store.canvasFocusIds.length" @exit="store.clearCanvasFocus" />
     </div>
     <div
+      v-if="!empty"
       ref="viewChrome"
       class="pointer-events-auto absolute bottom-1 flex h-6 items-center overflow-hidden rounded-md border border-stroke-strong bg-surface-canvas"
       :style="leftChromeStyle"
@@ -226,7 +227,12 @@ const selectionBarGap = computed(() => {
         @invoke-derivation="derivations.run"
       />
     </SpaceCanvasSelectionAnchor>
-    <SpaceCanvasFeedback :empty="empty" :file-hover="fileHover" :file-hover-position="fileHoverPosition" />
+    <SpaceCanvasFeedback
+      :empty="empty"
+      :left-inset-px="leftInsetPx"
+      :file-hover="fileHover"
+      :file-hover-position="fileHoverPosition"
+    />
     <SpaceSearchWorkbench v-if="store.findOpen" v-model:open="store.findOpen" initial-scope="space" />
     <SpaceInboxTriageDialog v-if="triageOpen" v-model:open="triageOpen" />
   </div>

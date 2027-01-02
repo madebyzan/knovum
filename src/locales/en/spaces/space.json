@@ -5,18 +5,15 @@
   "sampleTitle": "Welcome to Knovum",
   "inbox": "Inbox",
   "empty": {
-    "title": "Let knowledge grow here",
-    "description": "Drop files or paste links — indexed locally for cited Q&A and creation.",
-    "titlePrefix": "Let knowledge grow ",
-    "titleHighlight": "here",
-    "loadSample": "Load example canvas",
+    "prompt": "Drop files, paste a link, or start here",
+    "loadSample": "Explore sample space",
     "actions": {
-      "importTitle": "Import sources",
-      "importDescription": "PDFs, images, audio & video with local OCR and transcription",
-      "askTitle": "Ask Knovum",
-      "askDescription": "Chat with this Space and jump straight to cited pages",
+      "importTitle": "Import files",
+      "websiteTitle": "Add webpage",
       "noteTitle": "New note",
-      "noteDescription": "Capture ideas, connect thoughts, or turn selections into drafts"
+      "documentTitle": "New document",
+      "recordAudio": "Record voice",
+      "askTitle": "Ask Knovum"
     }
   },
   "rename": "Rename Space",

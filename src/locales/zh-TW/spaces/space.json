@@ -5,18 +5,15 @@
   "sampleTitle": "歡迎使用 Knovum",
   "inbox": "收集箱",
   "empty": {
-    "title": "讓知識，在這裡生長",
-    "description": "拖入檔案或貼上連結，本機解析內容，在畫布上提問與創作。",
-    "titlePrefix": "讓知識，在這裡",
-    "titleHighlight": "生長",
-    "loadSample": "載入範例畫布",
+    "prompt": "拖入檔案、貼上連結，或從這裡開始",
+    "loadSample": "體驗範例空間",
     "actions": {
       "importTitle": "匯入資料",
-      "importDescription": "PDF、圖片與影音，本機自動辨識與轉寫",
-      "askTitle": "問 Knovum",
-      "askDescription": "圍繞空間資料對話，回答可直達原文出處",
-      "noteTitle": "新增便箋",
-      "noteDescription": "記下想法與連線整理，選取即可 AI 創作"
+      "websiteTitle": "新增網頁",
+      "noteTitle": "新增便條",
+      "documentTitle": "新增文件",
+      "recordAudio": "錄製語音",
+      "askTitle": "問 Knovum"
     }
   },
   "rename": "重新命名空間",

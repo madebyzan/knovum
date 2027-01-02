@@ -5,18 +5,15 @@
   "sampleTitle": "Benvenuto in Knovum",
   "inbox": "Posta in arrivo",
   "empty": {
-    "title": "Lascia crescere la conoscenza qui",
-    "description": "Trascina file o incolla link — indicizzati in locale per chiedere e creare.",
-    "titlePrefix": "Lascia crescere la ",
-    "titleHighlight": "conoscenza",
-    "loadSample": "Carica esempio",
+    "prompt": "Trascina file, incolla un link o inizia da qui",
+    "loadSample": "Esplora esempio",
     "actions": {
-      "importTitle": "Importa fonti",
-      "importDescription": "PDF, immagini, audio e video con OCR e trascrizione locali",
-      "askTitle": "Chiedi a Knovum",
-      "askDescription": "Dialoga con lo spazio e vai subito alle fonti citate",
+      "importTitle": "Importa file",
+      "websiteTitle": "Aggiungi pagina web",
       "noteTitle": "Nuova nota",
-      "noteDescription": "Collega idee o genera contenuti dalla tua selezione"
+      "documentTitle": "Nuovo documento",
+      "recordAudio": "Registra voce",
+      "askTitle": "Chiedi a Knovum"
     }
   },
   "rename": "Rinomina spazio",
