@@ -46,7 +46,7 @@ vi.mock("../local-gateway-operations", async (importOriginal) => {
 });
 
 import { useLocalGateway } from "../use-local-gateway";
-import { useLocalGatewayOAuth } from "../use-local-gateway-oauth";
+import { useLocalGatewayOAuth } from "../use-local-gateway-approvals";
 
 describe("local-gateway event subscription lifecycle", () => {
   beforeEach(() => {

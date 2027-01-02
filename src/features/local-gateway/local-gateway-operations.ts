@@ -2,12 +2,14 @@ import { invokeCommand } from "../../foundation/ipc/invoke-command";
 import type { CompanionExtensionStatus } from "../../shared/contracts/generated/settings/CompanionExtensionStatus";
 import type { CreateGatewayClientRequest } from "../../shared/contracts/generated/settings/CreateGatewayClientRequest";
 import type { CreatePairingChallengeRequest } from "../../shared/contracts/generated/settings/CreatePairingChallengeRequest";
+import type { DecideCompanionApprovalRequest } from "../../shared/contracts/generated/settings/DecideCompanionApprovalRequest";
 import type { DecideOAuthAuthorizationRequest } from "../../shared/contracts/generated/settings/DecideOAuthAuthorizationRequest";
 import type { GatewayAuditEvent } from "../../shared/contracts/generated/settings/GatewayAuditEvent";
 import type { GatewayClient } from "../../shared/contracts/generated/settings/GatewayClient";
 import type { IssuedGatewayClient } from "../../shared/contracts/generated/settings/IssuedGatewayClient";
 import type { LocalGatewayStatus } from "../../shared/contracts/generated/settings/LocalGatewayStatus";
 import type { PairingChallenge } from "../../shared/contracts/generated/settings/PairingChallenge";
+import type { PendingCompanionApproval } from "../../shared/contracts/generated/settings/PendingCompanionApproval";
 import type { PendingOAuthAuthorization } from "../../shared/contracts/generated/settings/PendingOAuthAuthorization";
 import type { UpdateGatewayClientRequest } from "../../shared/contracts/generated/settings/UpdateGatewayClientRequest";
 import type { UpdateGatewaySettingsRequest } from "../../shared/contracts/generated/settings/UpdateGatewaySettingsRequest";
@@ -94,6 +96,20 @@ export function decideOAuthAuthorization(
   request: DecideOAuthAuthorizationRequest,
 ): Promise<PendingOAuthAuthorization | null> {
   return invokeCommand<PendingOAuthAuthorization | null>("plugin:local-gateway|decide_oauth_authorization", {
+    request,
+  });
+}
+
+export function loadPendingCompanionApproval(): Promise<PendingCompanionApproval | null> {
+  return invokeCommand<PendingCompanionApproval | null>(
+    "plugin:local-gateway|get_pending_companion_approval",
+  );
+}
+
+export function decideCompanionApproval(
+  request: DecideCompanionApprovalRequest,
+): Promise<PendingCompanionApproval | null> {
+  return invokeCommand<PendingCompanionApproval | null>("plugin:local-gateway|decide_companion_approval", {
     request,
   });
 }

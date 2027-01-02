@@ -4,24 +4,24 @@
   "service": {
     "title": "Lokales Gateway",
     "description": "Lauscht ausschließlich auf 127.0.0.1 mit strikter Host- und Origin-Prüfung. Standardmäßig deaktiviert.",
-    "enableLabel": "Lokales Gateway aktivieren",
-    "enableDescription": "Stellt sowohl den Streamable-HTTP-MCP-Endpunkt (/mcp) als auch die Local-Bridge-API (/api/v1) bereit.",
+    "enableLabel": "Lokales Gateway",
+    "enableDescription": "Stellt MCP- und Browser-Verbindungen nur lokal über 127.0.0.1 bereit.",
     "statusRunning": "Aktiv auf 127.0.0.1:{port}",
     "statusStopped": "Gestoppt",
     "statusError": "Start fehlgeschlagen",
     "portLabel": "Loopback-Port",
-    "portDescription": "Nicht-privilegierter Port zwischen 1024 und 65535. Eine Änderung startet das lokale Gateway neu.",
+    "portDescription": "1024–65535. Wird bei Änderung automatisch neu gestartet.",
     "mcpEndpoint": "MCP-Endpunkt",
     "bridgeEndpoint": "Local-Bridge-API",
     "extensionAllowlistLabel": "Erlaubte Browser-Erweiterungs-IDs",
-    "extensionAllowlistDescription": "Die offizielle Knovum-Browsererweiterung wird automatisch vertraut. Fügen Sie hier nur eigene oder Drittanbieter-Erweiterungs-IDs hinzu; reguläre Websites und /mcp-Origins werden stets abgelehnt.",
+    "extensionAllowlistDescription": "Die offizielle Erweiterung ist standardmäßig vertrauenswürdig. IDs nur für eigene Erweiterungen hinzufügen.",
     "extensionAllowlistPlaceholder": "Chrome-, Edge-, Firefox- oder Safari-Erweiterungs-ID einfügen",
     "extensionAllowlistAdd": "ID hinzufügen",
     "extensionAllowlistRemove": "Erweiterungs-ID {id} entfernen",
     "extensionAllowlistCount": "{count} Erweiterung | {count} Erweiterungen",
-    "extensionAllowlistEmpty": "Keine",
-    "oauthSignInHint": "OAuth-2.1-fähige MCP-Clients können sich direkt über diese URL ohne manuelles Token anmelden.",
-    "copyOAuthConfig": "OAuth-Konfig kopieren"
+    "advancedLabel": "Erweitert",
+    "portSummary": "Port {port}",
+    "copyOAuthAction": "OAuth-Konfig"
   },
   "surfaces": {
     "externalMcp": "Externes MCP",
@@ -53,7 +53,7 @@
     "title": "Autorisierte Clients",
     "description": "Jeder Client erhält ein bereichsbezogenes Bearer-Token, das nur als SHA-256-Hash gespeichert wird. Widerruf oder Rotation trennt aktive Sitzungen sofort.",
     "createAction": "Neuer Client",
-    "empty": "Noch keine externen Clients autorisiert. Erstellen Sie ein Token für einen MCP-Client oder koppeln Sie eine Browser-Erweiterung.",
+    "empty": "Noch keine externen Clients autorisiert.",
     "disabledBadge": "Deaktiviert",
     "lastUsedAt": "Zuletzt genutzt {time}",
     "neverUsed": "Nie genutzt",
@@ -109,7 +109,6 @@
     "oauthDialogDescription": "{name} meldet sich automatisch über OAuth 2.1 an – ein manueller Bearer-Header ist nicht erforderlich."
   },
   "pairing": {
-    "action": "Erweiterung koppeln",
     "title": "Local-Bridge-Client koppeln",
     "description": "Erzeugt einen 3 Minuten gültigen Einmal-Kopplungscode, den eine Browser-Erweiterung oder ein lokales Tool gegen ein eigenes Token tauschen kann.",
     "defaultLabel": "Browser-Begleiter",
@@ -183,10 +182,20 @@
   },
   "companionExtension": {
     "title": "Chrome-Begleiterweiterung",
-    "description": "Wird mit Knovum Desktop ausgeliefert und automatisch in einen festen lokalen Ordner synchronisiert. Updates überschreiben die Dateien direkt, sodass beim Neuladen die Kopplung erhalten bleibt.",
-    "openFolderAction": "Erweiterungsordner öffnen",
-    "folderLabel": "Verwalteter Ordner",
-    "installHint": "Öffnen Sie die Chrome-Erweiterungen, aktivieren Sie den Entwicklermodus, laden Sie den Ordner einmalig und koppeln Sie. Bei Updates einfach in der Erweiterung neu laden statt neu installieren.",
-    "unavailableHint": "Gebündelte Erweiterungsdateien wurden nicht gefunden. Führen Sie in der Entwicklung zuerst pnpm build:browser-extension aus."
+    "description": "Webseiten sichern und über deine Chrome-Sitzung veröffentlichen.",
+    "connectedBadge": "Verbunden",
+    "openFolderAction": "Ordner öffnen",
+    "stepOpenExtensions": "Öffne die Chrome-Erweiterungsseite und aktiviere den Entwicklermodus",
+    "stepLoadExtension": "Klicke auf Ordner öffnen, ziehe den markierten Ordner in Chrome und bestätige mit Erlauben.",
+    "unavailableHint": "Gebündelte Erweiterungsdateien nicht gefunden. Führe in der Entwicklung zuerst pnpm build:browser-extension aus.",
+    "moreActions": "Weitere Aktionen",
+    "manualPairAction": "Mit Code koppeln"
+  },
+  "companionApproval": {
+    "title": "Chrome-Erweiterung verbinden?",
+    "description": "Die offizielle Knovum-Browsererweiterung bittet um Zugriff auf deinen lokalen Arbeitsbereich für Web-Clipping und Veröffentlichung.",
+    "badge": "Chrome-Erweiterung",
+    "approveAction": "Erlauben",
+    "denyAction": "Ablehnen"
   }
 }

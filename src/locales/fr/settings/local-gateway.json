@@ -4,24 +4,24 @@
   "service": {
     "title": "Passerelle locale",
     "description": "Écoute uniquement sur 127.0.0.1 avec vérification stricte des en-têtes Host et Origin. Désactivée par défaut.",
-    "enableLabel": "Activer la passerelle locale",
-    "enableDescription": "Fournit à la fois le point de terminaison MCP Streamable HTTP (/mcp) et l'API Local Bridge (/api/v1).",
+    "enableLabel": "Passerelle locale",
+    "enableDescription": "Fournit les connexions MCP et navigateur uniquement sur 127.0.0.1.",
     "statusRunning": "À l'écoute sur 127.0.0.1:{port}",
     "statusStopped": "Arrêtée",
     "statusError": "Échec du démarrage",
     "portLabel": "Port local",
-    "portDescription": "Port non privilégié entre 1024 et 65535. Modifier le port redémarre la passerelle locale.",
+    "portDescription": "1024–65535. Redémarre automatiquement après modification.",
     "mcpEndpoint": "Point de terminaison MCP",
     "bridgeEndpoint": "API Local Bridge",
     "extensionAllowlistLabel": "ID d'extensions navigateur autorisés",
-    "extensionAllowlistDescription": "L’extension officielle Knovum est approuvée automatiquement. Ajoutez ici uniquement des ID d’extensions personnalisées ou tierces ; les sites web et les origines /mcp sont toujours refusés.",
+    "extensionAllowlistDescription": "L’extension officielle est approuvée par défaut. Ajoutez des ID uniquement pour vos propres extensions.",
     "extensionAllowlistPlaceholder": "Collez un ID d'extension Chrome, Edge, Firefox ou Safari",
     "extensionAllowlistAdd": "Ajouter l'ID",
     "extensionAllowlistRemove": "Supprimer l'ID d'extension {id}",
     "extensionAllowlistCount": "{count} extension | {count} extensions",
-    "extensionAllowlistEmpty": "Aucune",
-    "oauthSignInHint": "Les clients MCP compatibles OAuth 2.1 peuvent se connecter directement via cette URL sans jeton manuel.",
-    "copyOAuthConfig": "Copier la config OAuth"
+    "advancedLabel": "Avancé",
+    "portSummary": "Port {port}",
+    "copyOAuthAction": "Config OAuth"
   },
   "surfaces": {
     "externalMcp": "MCP externe",
@@ -53,7 +53,7 @@
     "title": "Clients autorisés",
     "description": "Chaque client reçoit un jeton Bearer limité stocké uniquement sous forme de hachage SHA-256. La révocation ou la rotation déconnecte immédiatement les sessions actives.",
     "createAction": "Nouveau client",
-    "empty": "Aucun client externe autorisé. Créez un jeton pour un client MCP ou appairez une extension navigateur.",
+    "empty": "Aucun client externe autorisé pour le moment.",
     "disabledBadge": "Désactivé",
     "lastUsedAt": "Dernière utilisation {time}",
     "neverUsed": "Jamais utilisé",
@@ -109,7 +109,6 @@
     "oauthDialogDescription": "{name} se connecte automatiquement via OAuth 2.1 : aucun en-tête Bearer manuel n'est nécessaire."
   },
   "pairing": {
-    "action": "Appairer une extension",
     "title": "Appairer un client Local Bridge",
     "description": "Générez un code d'appairage à usage unique valable 3 minutes pour qu'une extension navigateur ou un utilitaire local l'échange contre un jeton dédié.",
     "defaultLabel": "Compagnon navigateur",
@@ -183,10 +182,20 @@
   },
   "companionExtension": {
     "title": "Extension compagnon Chrome",
-    "description": "Intégrée à Knovum Desktop et synchronisée automatiquement dans un dossier local fixe. Les mises à jour écrasent les fichiers sur place : rechargez l’extension sans refaire l’appairage.",
+    "description": "Capturez des pages web et publiez avec votre session Chrome.",
+    "connectedBadge": "Connectée",
     "openFolderAction": "Ouvrir le dossier",
-    "folderLabel": "Dossier géré",
-    "installHint": "Ouvrez les extensions Chrome, activez le mode développeur, chargez le dossier ci-dessus une fois puis appairez. Lors des mises à jour, rechargez simplement l’extension pour conserver l’appairage.",
-    "unavailableHint": "Les fichiers intégrés de l’extension sont absents. En développement, exécutez d’abord pnpm build:browser-extension."
+    "stepOpenExtensions": "Ouvrez la page des extensions Chrome et activez le Mode développeur",
+    "stepLoadExtension": "Cliquez sur Ouvrir le dossier, glissez le dossier sélectionné dans Chrome puis cliquez sur Autoriser.",
+    "unavailableHint": "Fichiers d’extension introuvables. Exécutez pnpm build:browser-extension en développement.",
+    "moreActions": "Plus d’actions",
+    "manualPairAction": "Associer par code"
+  },
+  "companionApproval": {
+    "title": "Autoriser la connexion de l’extension Chrome ?",
+    "description": "L’extension officielle Knovum demande l’accès à votre espace local pour la capture web et la publication.",
+    "badge": "Extension Chrome",
+    "approveAction": "Autoriser",
+    "denyAction": "Refuser"
   }
 }

@@ -4,24 +4,24 @@
   "service": {
     "title": "Локальный шлюз",
     "description": "Слушает только 127.0.0.1 со строгой проверкой Host и Origin. По умолчанию выключен.",
-    "enableLabel": "Включить локальный шлюз",
-    "enableDescription": "Предоставляет одновременно Streamable HTTP MCP (/mcp) и Local Bridge API (/api/v1).",
+    "enableLabel": "Локальный шлюз",
+    "enableDescription": "Предоставляет MCP и подключения браузера только на 127.0.0.1.",
     "statusRunning": "Работает на 127.0.0.1:{port}",
     "statusStopped": "Остановлен",
     "statusError": "Ошибка запуска",
     "portLabel": "Порт loopback",
-    "portDescription": "Непривилегированный порт от 1024 до 65535. Изменение перезапустит локальный шлюз.",
+    "portDescription": "1024–65535. Перезапускается автоматически после изменения.",
     "mcpEndpoint": "Точка входа MCP",
     "bridgeEndpoint": "API локального моста",
     "extensionAllowlistLabel": "Разрешённые ID расширений браузера",
-    "extensionAllowlistDescription": "Официальное расширение Knovum доверяется автоматически. Добавляйте сюда только ID сторонних или собственных расширений; обычные сайты и запросы /mcp с заголовком Origin всегда отклоняются.",
+    "extensionAllowlistDescription": "Официальное расширение доверенное по умолчанию. Добавляйте ID только для собственных расширений.",
     "extensionAllowlistPlaceholder": "Вставьте ID расширения Chrome, Edge, Firefox или Safari",
     "extensionAllowlistAdd": "Добавить ID",
     "extensionAllowlistRemove": "Удалить ID расширения {id}",
     "extensionAllowlistCount": "{count} расширение | {count} расширения | {count} расширений",
-    "extensionAllowlistEmpty": "Нет",
-    "oauthSignInHint": "MCP-клиенты с поддержкой OAuth 2.1 могут войти напрямую по этому URL без ручного токена.",
-    "copyOAuthConfig": "Копировать OAuth-конфиг"
+    "advancedLabel": "Дополнительно",
+    "portSummary": "Порт {port}",
+    "copyOAuthAction": "OAuth-конфиг"
   },
   "surfaces": {
     "externalMcp": "Внешний MCP",
@@ -53,7 +53,7 @@
     "title": "Авторизованные клиенты",
     "description": "Каждый клиент получает Bearer-токен с ограниченной областью, хранящийся только как SHA-256 хеш. Отзыв или ротация немедленно разрывают активные сессии.",
     "createAction": "Новый клиент",
-    "empty": "Внешние клиенты ещё не авторизованы. Создайте токен для MCP-клиента либо подключите расширение браузера.",
+    "empty": "Пока нет авторизованных клиентов.",
     "disabledBadge": "Отключён",
     "lastUsedAt": "Последнее использование: {time}",
     "neverUsed": "Не использовался",
@@ -109,7 +109,6 @@
     "oauthDialogDescription": "{name} автоматически авторизуется через OAuth 2.1 — ручной заголовок Bearer не требуется."
   },
   "pairing": {
-    "action": "Подключить расширение",
     "title": "Привязка клиента Local Bridge",
     "description": "Создайте одноразовый код на 3 минуты, чтобы расширение браузера или локальная утилита обменяли его на собственный токен.",
     "defaultLabel": "Расширение браузера",
@@ -183,10 +182,20 @@
   },
   "companionExtension": {
     "title": "Расширение-компаньон для Chrome",
-    "description": "Поставляется вместе с Knovum Desktop и автоматически синхронизируется в постоянную локальную папку. При обновлениях файлы перезаписываются на месте, поэтому сопряжение сохраняется после перезагрузки расширения.",
-    "openFolderAction": "Открыть папку расширения",
-    "folderLabel": "Управляемая папка",
-    "installHint": "Откройте расширения Chrome, включите режим разработчика, загрузите папку выше один раз и выполните сопряжение. При обновлении Knovum просто перезагрузите расширение без переустановки.",
-    "unavailableHint": "Встроенные файлы расширения не найдены. В режиме разработки сначала выполните pnpm build:browser-extension."
+    "description": "Сохранение веб-страниц и публикация через сессию Chrome.",
+    "connectedBadge": "Подключено",
+    "openFolderAction": "Открыть папку",
+    "stepOpenExtensions": "Откройте страницу расширений Chrome и включите «Режим разработчика»",
+    "stepLoadExtension": "Нажмите «Открыть папку», перетащите выделенную папку в Chrome и нажмите «Разрешить».",
+    "unavailableHint": "Встроенные файлы расширения не найдены. В разработке сначала выполните pnpm build:browser-extension.",
+    "moreActions": "Другие действия",
+    "manualPairAction": "Подключить по коду"
+  },
+  "companionApproval": {
+    "title": "Разрешить подключение расширения Chrome?",
+    "description": "Официальное расширение Knovum запрашивает доступ к локальному пространству для веб-клиппинга и публикаций.",
+    "badge": "Расширение Chrome",
+    "approveAction": "Разрешить",
+    "denyAction": "Отклонить"
   }
 }

@@ -10,7 +10,7 @@ import { showBackupMaintenanceNotice } from "./app/backup-maintenance-notice";
 import CloudAuthDialog from "./app/CloudAuthDialog.vue";
 import CloudCampaignDialog from "./app/CloudCampaignDialog.vue";
 import DictationOverlay from "./features/dictation/DictationOverlay.vue";
-import LocalGatewayOAuthHost from "./features/local-gateway/LocalGatewayOAuthHost.vue";
+import LocalGatewayApprovalHost from "./features/local-gateway/LocalGatewayApprovalHost.vue";
 import { registerSpacesRunHost } from "./features/spaces/space-startup";
 import { useSpaceArchiveSettings } from "./features/spaces/use-space-archive-settings";
 import { useSpacesWorkspace } from "./features/spaces/use-spaces-workspace";
@@ -87,7 +87,7 @@ watch([() => cloudAccount.loaded, () => cloudAccount.entitlements?.tier], ([load
       <ApplicationUpdates />
       <DictationOverlay v-if="dictationSupported" />
       <AgentApprovalHost />
-      <LocalGatewayOAuthHost />
+      <LocalGatewayApprovalHost />
       <CloudAuthDialog />
       <CloudCampaignDialog :active="workspaceActive" />
       <UiConfirmAction />

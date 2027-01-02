@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus, QrCode, RefreshCw, Trash2 } from "@lucide/vue";
+import { Plus, RefreshCw, Trash2 } from "@lucide/vue";
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from "reka-ui";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -135,7 +135,7 @@ async function handleEnableFromPairing() {
 </script>
 
 <template>
-  <div class="space-y-6" data-testid="local-gateway-settings-pane">
+  <div class="space-y-5" data-testid="local-gateway-settings-pane">
     <UiSettingsHeaderActions v-if="statusAppearance">
       <span
         data-testid="gateway-status-badge"
@@ -146,8 +146,6 @@ async function handleEnableFromPairing() {
         <span>{{ statusAppearance.label }}</span>
       </span>
     </UiSettingsHeaderActions>
-
-    <p class="max-w-2xl text-body text-fg-secondary">{{ t("settings.localGateway.description") }}</p>
 
     <div
       v-if="gateway.statusQuery.isPending.value"
@@ -179,8 +177,11 @@ async function handleEnableFromPairing() {
 
       <GatewayCompanionExtensionSection
         :extension="companionExtension"
+        :connected="clients.some((client) => client.surface === 'local_bridge' && client.enabled)"
+        :gateway-running="gatewayRunning"
         :opening="gateway.openingCompanionExtension.value"
         @open-folder="actions.openCompanionExtensionDir"
+        @open-pairing="openPairingDialog"
       />
 
       <TabsRoot v-model="activeTab" class="space-y-3">
@@ -200,16 +201,6 @@ async function handleEnableFromPairing() {
           </TabsList>
 
           <div v-if="activeTab === 'clients'" class="flex shrink-0 items-center gap-2">
-            <UiButton
-              size="sm"
-              variant="secondary"
-              data-testid="gateway-open-pairing"
-              :disabled="gateway.mutatingClient.value || !gatewayRunning"
-              :title="gatewayRunning ? undefined : t('settings.localGateway.pairing.requireRunningHint')"
-              @click="openPairingDialog"
-            >
-              <QrCode class="size-3.5" />{{ t("settings.localGateway.pairing.action") }}
-            </UiButton>
             <UiButton
               size="sm"
               variant="primary"
@@ -249,10 +240,8 @@ async function handleEnableFromPairing() {
           <GatewayClientsSection
             :clients="clients"
             :spaces="spaces"
-            :gateway-running="gatewayRunning"
             :busy="gateway.mutatingClient.value"
             @create="openClientModal({})"
-            @open-pairing="openPairingDialog"
             @view-snippets="(client) => openClientModal({ snippets: client })"
             @edit="(client) => openClientModal({ editing: client })"
             @toggle-enabled="handleToggleClient"

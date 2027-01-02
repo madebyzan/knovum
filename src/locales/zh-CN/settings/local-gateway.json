@@ -4,24 +4,24 @@
   "service": {
     "title": "本地网关服务",
     "description": "仅监听 127.0.0.1，并强制校验 Host 与 Origin。默认关闭，开启后生效。",
-    "enableLabel": "启用本地网关",
-    "enableDescription": "同时提供 Streamable HTTP MCP 端点（/mcp）与本地桥接 API（/api/v1）。",
+    "enableLabel": "本地网关",
+    "enableDescription": "仅在本机回环地址提供 MCP 与浏览器连接。",
     "statusRunning": "运行中 127.0.0.1:{port}",
     "statusStopped": "未启动",
     "statusError": "启动失败",
     "portLabel": "回环端口",
-    "portDescription": "支持 1024 至 65535 之间的非特权端口。修改端口后将自动重启本地网关。",
+    "portDescription": "支持 1024–65535，修改后自动重启。",
     "mcpEndpoint": "外部 MCP 端点",
     "bridgeEndpoint": "本地桥接 API",
     "extensionAllowlistLabel": "允许的浏览器扩展 ID",
-    "extensionAllowlistDescription": "官方 Knovum 浏览器扩展已自动信任。此处仅用于额外授权其他自建或第三方浏览器扩展；普通网页和任何带 Origin 的 /mcp 请求始终会被拒绝。",
+    "extensionAllowlistDescription": "官方扩展已默认信任，仅在接入自建或第三方扩展时配置。",
     "extensionAllowlistPlaceholder": "输入 Chrome、Edge、Firefox 或 Safari 扩展 ID",
     "extensionAllowlistAdd": "添加 ID",
     "extensionAllowlistRemove": "移除扩展 ID {id}",
     "extensionAllowlistCount": "{count} 个扩展",
-    "extensionAllowlistEmpty": "未配置",
-    "oauthSignInHint": "支持 OAuth 2.1 的 MCP 客户端可直接使用此地址登录，无需手动复制令牌。",
-    "copyOAuthConfig": "复制 OAuth 配置"
+    "advancedLabel": "高级设置",
+    "portSummary": "端口 {port}",
+    "copyOAuthAction": "OAuth 配置"
   },
   "surfaces": {
     "externalMcp": "外部 MCP",
@@ -53,7 +53,7 @@
     "title": "已授权客户端",
     "description": "每个客户端使用独立作用域的 Bearer 令牌，数据库仅保存其 SHA-256 哈希。吊销或轮换会立即断开活跃会话。",
     "createAction": "新建客户端",
-    "empty": "暂未授权任何外部客户端。你可以为 MCP 客户端创建令牌，或生成配对码连接浏览器扩展。",
+    "empty": "暂未授权任何外部客户端。",
     "disabledBadge": "已停用",
     "lastUsedAt": "最近使用 {time}",
     "neverUsed": "尚未使用",
@@ -109,7 +109,6 @@
     "oauthDialogDescription": "{name} 通过 OAuth 2.1 自动完成登录授权，无需手动填写 Bearer 认证请求头。"
   },
   "pairing": {
-    "action": "配对扩展",
     "title": "配对本地桥接客户端",
     "description": "生成 3 分钟内有效的一次性配对码，供浏览器插件或本地配套工具自动换取独立作用域令牌。",
     "defaultLabel": "浏览器采集助手",
@@ -183,10 +182,20 @@
   },
   "companionExtension": {
     "title": "Chrome 配套扩展",
-    "description": "随 Knovum 桌面端内置并自动同步到本机固定目录。以后桌面端更新时会自动原地覆盖扩展文件，在扩展中一键重载即可完成更新，无需重新配对。",
+    "description": "用于网页剪藏与复用浏览器登录态发布。",
+    "connectedBadge": "已连接",
     "openFolderAction": "打开扩展目录",
-    "folderLabel": "固定扩展目录",
-    "installHint": "在 Chrome 中打开扩展管理页，开启「开发者模式」后加载上方目录并完成一次配对即可。请勿删除扩展重装，更新时直接点扩展内重载即可保留配对。",
-    "unavailableHint": "未找到内置扩展文件。开发环境下请先运行 pnpm build:browser-extension。"
+    "stepOpenExtensions": "在 Chrome 打开扩展管理页并开启右上角「开发者模式」",
+    "stepLoadExtension": "点击「打开扩展目录」，将选中的文件夹拖入 Chrome 并在弹窗点「允许连接」。",
+    "unavailableHint": "未找到内置扩展文件。开发环境下请先运行 pnpm build:browser-extension。",
+    "moreActions": "更多操作",
+    "manualPairAction": "使用配对码连接"
+  },
+  "companionApproval": {
+    "title": "允许 Chrome 扩展连接？",
+    "description": "官方 Knovum 浏览器扩展正在请求连接本机工作区，用于网页剪藏与多平台发布。",
+    "badge": "Chrome 扩展",
+    "approveAction": "允许连接",
+    "denyAction": "拒绝"
   }
 }

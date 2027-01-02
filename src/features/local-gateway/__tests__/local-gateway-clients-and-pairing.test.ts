@@ -89,8 +89,12 @@ describe("LocalGatewaySettingsPane clients, pairing, and audit", () => {
     document.body.querySelector<HTMLButtonElement>('[data-testid="gateway-token-done"]')!.click();
     await flushPromises();
 
-    // Open setup snippets for existing client without rotating token.
-    await wrapper.get('[data-testid="gateway-client-snippets-client-1"]').trigger("click");
+    // Open setup snippets for existing client via its overflow menu without rotating token.
+    await wrapper
+      .get('[data-testid="gateway-client-menu-client-1"]')
+      .trigger("keydown", { key: "ArrowDown" });
+    await flushPromises();
+    document.body.querySelector<HTMLElement>('[role="menuitem"]')!.click();
     await flushPromises();
     expect(document.body.querySelector('[data-testid="gateway-snippet-code"]')?.textContent).toContain(
       "YOUR_KNOVUM_TOKEN",
@@ -109,7 +113,11 @@ describe("LocalGatewaySettingsPane clients, pairing, and audit", () => {
     const wrapper = mountLocalGatewaySettingsPane();
     await flushPromises();
 
-    await wrapper.get('[data-testid="gateway-open-pairing"]').trigger("click");
+    await wrapper.get('[data-testid="gateway-extension-more"]').trigger("keydown", { key: "ArrowDown" });
+    await flushPromises();
+    const pairMenuItem = document.body.querySelector<HTMLElement>('[role="menuitem"]');
+    expect(pairMenuItem).not.toBeNull();
+    pairMenuItem!.click();
     await flushPromises();
 
     document.body.querySelector<HTMLButtonElement>('[data-testid="gateway-pairing-generate"]')!.click();

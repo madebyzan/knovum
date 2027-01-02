@@ -4,29 +4,37 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 
 import { i18n } from "../../../foundation/i18n/instance";
 import type { CompanionExtensionStatus } from "../../../shared/contracts/generated/settings/CompanionExtensionStatus";
+import type { DecideCompanionApprovalRequest } from "../../../shared/contracts/generated/settings/DecideCompanionApprovalRequest";
 import type { DecideOAuthAuthorizationRequest } from "../../../shared/contracts/generated/settings/DecideOAuthAuthorizationRequest";
 import type { GatewayAuditEvent } from "../../../shared/contracts/generated/settings/GatewayAuditEvent";
 import type { GatewayClient } from "../../../shared/contracts/generated/settings/GatewayClient";
 import type { LocalGatewayChangeEvent } from "../../../shared/contracts/generated/settings/LocalGatewayChangeEvent";
 import type { LocalGatewayStatus } from "../../../shared/contracts/generated/settings/LocalGatewayStatus";
 import type { PairingChallenge } from "../../../shared/contracts/generated/settings/PairingChallenge";
+import type { PendingCompanionApproval } from "../../../shared/contracts/generated/settings/PendingCompanionApproval";
 import type { PendingOAuthAuthorization } from "../../../shared/contracts/generated/settings/PendingOAuthAuthorization";
 import type * as LocalGatewayOperationsModule from "../local-gateway-operations";
 import type { GatewaySpaceOption } from "../local-gateway-operations";
-import LocalGatewayOAuthHost from "../LocalGatewayOAuthHost.vue";
+import LocalGatewayApprovalHost from "../LocalGatewayApprovalHost.vue";
 import LocalGatewaySettingsPane from "../LocalGatewaySettingsPane.vue";
 
-const eventHandlers = vi.hoisted(() => ({
-  onGatewayChange: undefined as ((payload: LocalGatewayChangeEvent) => void) | undefined,
-}));
+const eventHandlers = vi.hoisted(() => {
+  const listeners = new Set<(payload: LocalGatewayChangeEvent) => void>();
+  return {
+    listeners,
+    onGatewayChange(payload: LocalGatewayChangeEvent) {
+      for (const listener of listeners) listener(payload);
+    },
+  };
+});
 
 vi.mock("../../../foundation/ipc/listen-event", () => ({
   listenEvent: vi.fn<
     (_event: string, handler: (payload: LocalGatewayChangeEvent) => void) => Promise<() => void>
   >(async (_event, handler) => {
-    eventHandlers.onGatewayChange = handler;
+    eventHandlers.listeners.add(handler);
     return () => {
-      eventHandlers.onGatewayChange = undefined;
+      eventHandlers.listeners.delete(handler);
     };
   }),
 }));
@@ -41,6 +49,9 @@ const operations = vi.hoisted(() => ({
   loadPendingOAuthAuthorization: vi.fn<() => Promise<PendingOAuthAuthorization | null>>(),
   decideOAuthAuthorization:
     vi.fn<(request: DecideOAuthAuthorizationRequest) => Promise<PendingOAuthAuthorization | null>>(),
+  loadPendingCompanionApproval: vi.fn<() => Promise<PendingCompanionApproval | null>>(),
+  decideCompanionApproval:
+    vi.fn<(request: DecideCompanionApprovalRequest) => Promise<PendingCompanionApproval | null>>(),
   listSelectableGatewaySpaces: vi.fn<() => Promise<GatewaySpaceOption[]>>(),
 }));
 
@@ -68,7 +79,7 @@ function createPending(overrides: Partial<PendingOAuthAuthorization> = {}): Pend
 }
 
 function mountHost() {
-  const wrapper = mount(LocalGatewayOAuthHost, {
+  const wrapper = mount(LocalGatewayApprovalHost, {
     attachTo: document.body,
     global: {
       plugins: [i18n],
@@ -80,12 +91,14 @@ function mountHost() {
   return wrapper;
 }
 
-describe("LocalGatewayOAuthHost", () => {
+describe("LocalGatewayApprovalHost", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    eventHandlers.onGatewayChange = undefined;
+    eventHandlers.listeners.clear();
     operations.loadPendingOAuthAuthorization.mockResolvedValue(null);
     operations.decideOAuthAuthorization.mockResolvedValue(null);
+    operations.loadPendingCompanionApproval.mockResolvedValue(null);
+    operations.decideCompanionApproval.mockResolvedValue(null);
     operations.listSelectableGatewaySpaces.mockResolvedValue([
       { id: "space-inbox", kind: "inbox", title: "Inbox" },
       { id: "space-research", kind: "custom", title: "Research" },
@@ -235,7 +248,9 @@ describe("LocalGatewayOAuthHost", () => {
     expect(wrapper.find('[data-testid="gateway-client-oauth-badge"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="gateway-copy-oauth-config"]').exists()).toBe(true);
 
-    await wrapper.get('[data-testid="gateway-client-snippets-oauth-1"]').trigger("click");
+    await wrapper.get('[data-testid="gateway-client-menu-oauth-1"]').trigger("keydown", { key: "ArrowDown" });
+    await flushPromises();
+    document.body.querySelector<HTMLElement>('[role="menuitem"]')!.click();
     await flushPromises();
     const snippet = document.body.querySelector('[data-testid="gateway-snippet-code"]')?.textContent ?? "";
     expect(snippet).toContain("http://127.0.0.1:47821/mcp");

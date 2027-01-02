@@ -4,23 +4,41 @@ import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import type { GatewayAccessLevel } from "../../../shared/contracts/generated/settings/GatewayAccessLevel";
-import type { PendingOAuthAuthorization } from "../../../shared/contracts/generated/settings/PendingOAuthAuthorization";
 import UiBadge from "../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiDialog from "../../../shared/ui/UiDialog.vue";
 import type { GatewaySpaceOption } from "../local-gateway-operations";
 import { validateClientName, validateSpaceScope } from "../local-gateway-validation";
-import type { OAuthApprovePayload } from "../use-local-gateway-oauth";
+import type { GatewayGrantApprovePayload } from "../use-local-gateway-approvals";
 import GatewayClientGrantFields from "./GatewayClientGrantFields.vue";
 
+export interface GatewayGrantApprovalView {
+  readonly requestId: string;
+  readonly clientName: string;
+  readonly initialName: string;
+  readonly suggestedAccessLevel: GatewayAccessLevel;
+  readonly initialAllowedSpaceIds: readonly string[] | null;
+  readonly expiresAt: number;
+  readonly title: string;
+  readonly description: string;
+  readonly badge: string;
+  readonly sourceUri: string;
+  readonly sourceUriTestId?: string;
+  readonly queuePositionText?: string;
+  readonly approveLabel: string;
+  readonly denyLabel: string;
+  readonly dialogTestId: string;
+  readonly testIdPrefix: string;
+}
+
 const props = defineProps<{
-  request: PendingOAuthAuthorization | null;
+  request: GatewayGrantApprovalView | null;
   spaces: readonly GatewaySpaceOption[];
   busy: boolean;
 }>();
 
 const emit = defineEmits<{
-  approve: [payload: OAuthApprovePayload];
+  approve: [payload: GatewayGrantApprovePayload];
   deny: [requestId: string];
   expired: [];
 }>();
@@ -64,9 +82,9 @@ watch(
     if (!isSameRequest) {
       decisionSubmitted.value = false;
       attempted.value = false;
-      nameDraft.value = next.existingClientName ?? next.clientName;
+      nameDraft.value = next.initialName;
       accessLevelDraft.value = next.suggestedAccessLevel;
-      allowedSpaceIdsDraft.value = next.existingAllowedSpaceIds ? [...next.existingAllowedSpaceIds] : null;
+      allowedSpaceIdsDraft.value = next.initialAllowedSpaceIds ? [...next.initialAllowedSpaceIds] : null;
     }
     updateCountdown(next.expiresAt);
     countdown.resume();
@@ -79,7 +97,6 @@ watch(
 );
 
 const isOpen = computed(() => props.request !== null);
-const isReauth = computed(() => Boolean(props.request?.existingClientId));
 const nameErrorKey = computed(() => validateClientName(nameDraft.value));
 const scopeErrorKey = computed(() => validateSpaceScope(allowedSpaceIdsDraft.value));
 
@@ -125,11 +142,11 @@ function handleOpenChange(nextOpen: boolean) {
   <UiDialog
     :open="isOpen"
     class="max-w-[460px]"
-    :title="isReauth ? t('settings.localGateway.oauth.reauthTitle') : t('settings.localGateway.oauth.title')"
-    :description="t('settings.localGateway.oauth.description')"
+    :title="request?.title ?? ''"
+    :description="request?.description ?? ''"
     @update:open="handleOpenChange"
   >
-    <div v-if="request" class="space-y-4" data-testid="gateway-oauth-consent-dialog">
+    <div v-if="request" class="space-y-4" :data-testid="request.dialogTestId">
       <div class="space-y-1 rounded-lg border border-stroke-divider bg-surface-muted/60 px-3 py-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex min-w-0 items-center gap-1.5">
@@ -137,24 +154,24 @@ function handleOpenChange(nextOpen: boolean) {
               {{ request.clientName }}
             </span>
             <UiBadge variant="accent" size="sm">
-              {{ t("settings.localGateway.oauth.protocolBadge") }}
+              {{ request.badge }}
             </UiBadge>
           </div>
           <div class="flex shrink-0 items-center gap-2 text-caption-sm text-fg-tertiary tabular-nums">
-            <span v-if="request.pendingCount > 1" data-testid="gateway-oauth-queue-count">
-              {{ t("settings.localGateway.oauth.queuePosition", { total: request.pendingCount }) }}
+            <span v-if="request.queuePositionText" :data-testid="`${request.testIdPrefix}-queue-count`">
+              {{ request.queuePositionText }}
             </span>
-            <span data-testid="gateway-oauth-countdown">
+            <span :data-testid="`${request.testIdPrefix}-countdown`">
               {{ t("settings.localGateway.pairing.expiresIn", { time: formattedCountdown }) }}
             </span>
           </div>
         </div>
         <div
-          data-testid="gateway-oauth-redirect-uri"
+          :data-testid="request.sourceUriTestId"
           class="truncate font-mono text-caption-sm text-fg-tertiary"
-          :title="request.redirectUri"
+          :title="request.sourceUri"
         >
-          {{ request.redirectUri }}
+          {{ request.sourceUri }}
         </div>
       </div>
 
@@ -168,7 +185,7 @@ function handleOpenChange(nextOpen: boolean) {
           :busy="busy"
           :attempted="attempted"
           name-label-key="settings.localGateway.clientDialog.nameLabel"
-          name-test-id="gateway-oauth-name-input"
+          :name-test-id="`${request.testIdPrefix}-name-input`"
           :name-error-key="nameErrorKey ?? undefined"
           :scope-error-key="scopeErrorKey ?? undefined"
           @commit="submitApprove"
@@ -177,11 +194,21 @@ function handleOpenChange(nextOpen: boolean) {
     </div>
 
     <template #footer>
-      <UiButton variant="ghost" data-testid="gateway-oauth-deny" :disabled="busy" @click="submitDeny">
-        {{ t("settings.localGateway.oauth.denyAction") }}
+      <UiButton
+        variant="ghost"
+        :data-testid="`${request?.testIdPrefix ?? 'gateway-grant'}-deny`"
+        :disabled="busy"
+        @click="submitDeny"
+      >
+        {{ request?.denyLabel ?? "" }}
       </UiButton>
-      <UiButton variant="primary" data-testid="gateway-oauth-approve" :disabled="busy" @click="submitApprove">
-        {{ t("settings.localGateway.oauth.approveAction") }}
+      <UiButton
+        variant="primary"
+        :data-testid="`${request?.testIdPrefix ?? 'gateway-grant'}-approve`"
+        :disabled="busy"
+        @click="submitApprove"
+      >
+        {{ request?.approveLabel ?? "" }}
       </UiButton>
     </template>
   </UiDialog>

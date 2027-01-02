@@ -4,24 +4,24 @@
   "service": {
     "title": "Puerta de enlace local",
     "description": "Escucha solo en 127.0.0.1 con verificación estricta de Host y Origin. Desactivada por defecto.",
-    "enableLabel": "Activar puerta de enlace local",
-    "enableDescription": "Expone tanto el punto de conexión MCP Streamable HTTP (/mcp) como la API Local Bridge (/api/v1).",
+    "enableLabel": "Puerta de enlace local",
+    "enableDescription": "Ofrece conexiones MCP y de navegador solo en 127.0.0.1.",
     "statusRunning": "Escuchando en 127.0.0.1:{port}",
     "statusStopped": "Detenida",
     "statusError": "Error al iniciar",
     "portLabel": "Puerto local",
-    "portDescription": "Puerto no privilegiado entre 1024 y 65535. Cambiarlo reinicia la puerta de enlace local.",
+    "portDescription": "1024–65535. Se reinicia automáticamente al cambiar.",
     "mcpEndpoint": "Punto de conexión MCP",
     "bridgeEndpoint": "API Local Bridge",
     "extensionAllowlistLabel": "ID de extensiones de navegador permitidas",
-    "extensionAllowlistDescription": "La extensión oficial de Knovum es de confianza automáticamente. Agrega aquí solo IDs de extensiones propias o de terceros; los sitios web y orígenes /mcp siempre se rechazan.",
+    "extensionAllowlistDescription": "La extensión oficial es de confianza por defecto. Agrega IDs solo para extensiones propias.",
     "extensionAllowlistPlaceholder": "Pega un ID de extensión de Chrome, Edge, Firefox o Safari",
     "extensionAllowlistAdd": "Añadir ID",
     "extensionAllowlistRemove": "Eliminar ID de extensión {id}",
     "extensionAllowlistCount": "{count} extensión | {count} extensiones",
-    "extensionAllowlistEmpty": "Ninguna",
-    "oauthSignInHint": "Los clientes MCP compatibles con OAuth 2.1 pueden iniciar sesión directamente con esta URL sin token manual.",
-    "copyOAuthConfig": "Copiar config OAuth"
+    "advancedLabel": "Avanzado",
+    "portSummary": "Puerto {port}",
+    "copyOAuthAction": "Config OAuth"
   },
   "surfaces": {
     "externalMcp": "MCP externo",
@@ -53,7 +53,7 @@
     "title": "Clientes autorizados",
     "description": "Cada cliente recibe un token Bearer con alcance limitado almacenado solo como hash SHA-256. Revocar o rotar desconecta al instante las sesiones activas.",
     "createAction": "Nuevo cliente",
-    "empty": "Aún no hay clientes externos autorizados. Crea un token para un cliente MCP o vincula una extensión de navegador.",
+    "empty": "Aún no hay clientes externos autorizados.",
     "disabledBadge": "Desactivado",
     "lastUsedAt": "Último uso {time}",
     "neverUsed": "Sin uso",
@@ -109,7 +109,6 @@
     "oauthDialogDescription": "{name} inicia sesión automáticamente mediante OAuth 2.1; no requiere cabecera Bearer manual."
   },
   "pairing": {
-    "action": "Vincular extensión",
     "title": "Vincular cliente de Local Bridge",
     "description": "Genera un código de un solo uso válido durante 3 minutos para que una extensión o herramienta local lo canjee por un token con alcance limitado.",
     "defaultLabel": "Complemento de navegador",
@@ -183,10 +182,20 @@
   },
   "companionExtension": {
     "title": "Extensión complementaria de Chrome",
-    "description": "Incluida con Knovum Desktop y sincronizada automáticamente en una carpeta local fija. Las actualizaciones sobrescriben los archivos en su sitio para recargar sin volver a emparejar.",
-    "openFolderAction": "Abrir carpeta de extensión",
-    "folderLabel": "Carpeta administrada",
-    "installHint": "Abre las extensiones de Chrome, activa el modo de desarrollador, carga la carpeta anterior una vez y empareja. Al actualizar Knovum, recarga desde la extensión sin reinstalar para conservar el emparejamiento.",
-    "unavailableHint": "No se encontraron los archivos integrados de la extensión. En desarrollo, ejecuta primero pnpm build:browser-extension."
+    "description": "Recorta páginas web y publica con tu sesión de Chrome.",
+    "connectedBadge": "Conectada",
+    "openFolderAction": "Abrir carpeta",
+    "stepOpenExtensions": "Abre la página de extensiones de Chrome y activa el Modo de desarrollador",
+    "stepLoadExtension": "Haz clic en Abrir carpeta, arrastra la carpeta seleccionada a Chrome y pulsa Permitir.",
+    "unavailableHint": "No se encontraron los archivos de la extensión. Ejecuta pnpm build:browser-extension en desarrollo.",
+    "moreActions": "Más acciones",
+    "manualPairAction": "Vincular con código"
+  },
+  "companionApproval": {
+    "title": "¿Permitir conexión de la extensión de Chrome?",
+    "description": "La extensión oficial de Knovum solicita acceso a tu espacio local para capturar páginas y publicar.",
+    "badge": "Extensión de Chrome",
+    "approveAction": "Permitir",
+    "denyAction": "Rechazar"
   }
 }

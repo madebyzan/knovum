@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Code2, Ellipsis, KeyRound, Pencil, Plus, QrCode, RefreshCw, Trash2 } from "@lucide/vue";
+import { Code2, Ellipsis, KeyRound, Pencil, Plus, RefreshCw, Trash2 } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -16,13 +16,11 @@ import type { GatewaySpaceOption } from "../local-gateway-operations";
 const props = defineProps<{
   clients: readonly GatewayClient[];
   spaces: readonly GatewaySpaceOption[];
-  gatewayRunning: boolean;
   busy: boolean;
 }>();
 
 const emit = defineEmits<{
   create: [];
-  openPairing: [];
   viewSnippets: [client: GatewayClient];
   edit: [client: GatewayClient];
   toggleEnabled: [client: GatewayClient, enabled: boolean];
@@ -58,6 +56,13 @@ function scopeTooltip(client: GatewayClient): string | undefined {
 
 function menuItemsFor(client: GatewayClient) {
   const items = [
+    {
+      id: "snippets",
+      label: t("settings.localGateway.clients.snippetsAction"),
+      icon: Code2,
+      disabled: false,
+      onSelect: () => emit("viewSnippets", client),
+    },
     {
       id: "edit",
       label: t("common.edit"),
@@ -99,20 +104,10 @@ function menuItemsFor(client: GatewayClient) {
       <p class="mt-3 max-w-md text-body text-fg-secondary">
         {{ t("settings.localGateway.clients.empty") }}
       </p>
-      <div class="mt-4 flex items-center gap-2">
+      <div class="mt-4">
         <UiButton size="sm" variant="primary" :disabled="busy" @click="emit('create')">
           <Plus class="size-3.5" />
           {{ t("settings.localGateway.clients.createAction") }}
-        </UiButton>
-        <UiButton
-          size="sm"
-          variant="secondary"
-          :disabled="busy || !gatewayRunning"
-          :title="gatewayRunning ? undefined : t('settings.localGateway.pairing.requireRunningHint')"
-          @click="emit('openPairing')"
-        >
-          <QrCode class="size-3.5" />
-          {{ t("settings.localGateway.pairing.action") }}
         </UiButton>
       </div>
     </div>
@@ -150,16 +145,11 @@ function menuItemsFor(client: GatewayClient) {
               {{ t("settings.localGateway.clients.disabledBadge") }}
             </UiBadge>
           </div>
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption text-fg-secondary">
+          <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-caption text-fg-secondary">
             <span>{{ t(GATEWAY_ACCESS_LEVEL_LABEL_KEYS[client.accessLevel]) }}</span>
-            <span aria-hidden="true" class="text-fg-tertiary">/</span>
+            <span aria-hidden="true" class="text-fg-tertiary">·</span>
             <span :title="scopeTooltip(client)">{{ formatScope(client) }}</span>
-            <span aria-hidden="true" class="text-fg-tertiary">/</span>
-            <span v-if="client.authMethod === 'oauth'" class="text-fg-tertiary">
-              {{ t("settings.localGateway.oauth.protocolBadge") }}
-            </span>
-            <span v-else class="font-mono text-fg-tertiary">{{ client.tokenPrefix }}…</span>
-            <span aria-hidden="true" class="text-fg-tertiary">/</span>
+            <span aria-hidden="true" class="text-fg-tertiary">·</span>
             <span class="text-fg-tertiary">
               {{
                 client.lastUsedAt
@@ -179,15 +169,6 @@ function menuItemsFor(client: GatewayClient) {
             :label="t(client.enabled ? 'common.disable' : 'common.enable', { name: client.name })"
             @update:model-value="(enabled) => emit('toggleEnabled', client, enabled)"
           />
-          <UiIconButton
-            size="sm"
-            tooltip
-            :data-testid="`gateway-client-snippets-${client.id}`"
-            :label="t('settings.localGateway.clients.snippetsAction')"
-            @click="emit('viewSnippets', client)"
-          >
-            <Code2 class="size-3.5" />
-          </UiIconButton>
           <UiDropdownMenu :items="menuItemsFor(client)">
             <template #trigger>
               <UiIconButton

@@ -4,24 +4,24 @@
   "service": {
     "title": "本機閘道服務",
     "description": "僅監聽 127.0.0.1，並嚴格驗證 Host 與 Origin。預設關閉，啟用後生效。",
-    "enableLabel": "啟用本機閘道",
-    "enableDescription": "同時提供 Streamable HTTP MCP 端點（/mcp）與本機橋接 API（/api/v1）。",
+    "enableLabel": "本機閘道",
+    "enableDescription": "僅在本機迴環位址提供 MCP 與瀏覽器連線。",
     "statusRunning": "執行中 127.0.0.1:{port}",
     "statusStopped": "已停止",
     "statusError": "啟動失敗",
     "portLabel": "回環連接埠",
-    "portDescription": "介於 1024 至 65535 的非特權連接埠。變更連接埠會自動重新啟動本機閘道。",
+    "portDescription": "支援 1024–65535，修改後自動重啟。",
     "mcpEndpoint": "外部 MCP 端點",
     "bridgeEndpoint": "本機橋接 API",
     "extensionAllowlistLabel": "允許的瀏覽器擴充功能 ID",
-    "extensionAllowlistDescription": "官方 Knovum 瀏覽器擴充功能已自動信任。此處僅用於額外授權其他自建或第三方瀏覽器擴充功能；一般網頁與任何帶 Origin 的 /mcp 請求一律會被拒絕。",
+    "extensionAllowlistDescription": "官方擴充功能已預設信任，僅在接入自建或第三方擴充功能時設定。",
     "extensionAllowlistPlaceholder": "貼上 Chrome、Edge、Firefox 或 Safari 擴充功能 ID",
     "extensionAllowlistAdd": "新增 ID",
     "extensionAllowlistRemove": "移除擴充功能 ID {id}",
     "extensionAllowlistCount": "{count} 個擴充功能",
-    "extensionAllowlistEmpty": "未設定",
-    "oauthSignInHint": "支援 OAuth 2.1 的 MCP 用戶端可直接使用此網址登入，無須手動複製權杖。",
-    "copyOAuthConfig": "複製 OAuth 設定"
+    "advancedLabel": "進階設定",
+    "portSummary": "連接埠 {port}",
+    "copyOAuthAction": "OAuth 設定"
   },
   "surfaces": {
     "externalMcp": "外部 MCP",
@@ -53,7 +53,7 @@
     "title": "已授權用戶端",
     "description": "每個用戶端皆擁有獨立作用域的 Bearer 權杖，僅以 SHA-256 雜湊儲存。撤銷或輪換會立即中斷作用中連線。",
     "createAction": "新增用戶端",
-    "empty": "尚未授權任何外部用戶端。您可以為 MCP 用戶端建立權杖，或配對瀏覽器擴充功能。",
+    "empty": "暫未授權任何外部用戶端。",
     "disabledBadge": "已停用",
     "lastUsedAt": "最後使用 {time}",
     "neverUsed": "從未使用",
@@ -109,7 +109,6 @@
     "oauthDialogDescription": "{name} 會透過 OAuth 2.1 自動完成登入授權，無須手動填寫 Bearer 驗證標頭。"
   },
   "pairing": {
-    "action": "配對擴充功能",
     "title": "配對本機橋接用戶端",
     "description": "產生 3 分鐘內有效的一次性配對碼，供瀏覽器擴充功能或本機輔助工具換取獨立作用域權杖。",
     "defaultLabel": "瀏覽器採集助手",
@@ -183,10 +182,20 @@
   },
   "companionExtension": {
     "title": "Chrome 配套擴充功能",
-    "description": "隨 Knovum 桌面端內建並自動同步至本機固定目錄。日後桌面端更新時會自動原地覆寫檔案，在擴充功能內一鍵重新載入即可完成更新，無需重新配對。",
-    "openFolderAction": "開啟擴充目錄",
-    "folderLabel": "固定擴充目錄",
-    "installHint": "在 Chrome 開啟擴充管理頁並啟用「開發人員模式」，載入上方目錄並配對一次即可。更新時請勿移除重裝，直接於擴充功能內重新載入即可保留配對。",
-    "unavailableHint": "找不到內建擴充功能檔案。開發環境下請先執行 pnpm build:browser-extension。"
+    "description": "用於網頁剪藏與沿用瀏覽器登入態發佈。",
+    "connectedBadge": "已連線",
+    "openFolderAction": "開啟擴充資料夾",
+    "stepOpenExtensions": "在 Chrome 開啟擴充功能管理頁並啟用右上角「開發人員模式」",
+    "stepLoadExtension": "點擊「開啟擴充資料夾」，將選取的資料夾拖進 Chrome 並在確認窗點「允許連線」。",
+    "unavailableHint": "找不到內建擴充檔案。開發環境下請先執行 pnpm build:browser-extension。",
+    "moreActions": "更多操作",
+    "manualPairAction": "使用配對碼連線"
+  },
+  "companionApproval": {
+    "title": "允許 Chrome 擴充功能連線？",
+    "description": "官方 Knovum 瀏覽器擴充功能正在請求連線本機工作區，用於網頁剪藏與多平台發佈。",
+    "badge": "Chrome 擴充功能",
+    "approveAction": "允許連線",
+    "denyAction": "拒絕"
   }
 }

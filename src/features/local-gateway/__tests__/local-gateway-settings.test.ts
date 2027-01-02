@@ -53,16 +53,19 @@ describe("LocalGatewaySettingsPane connection and status", () => {
     await flushPromises();
 
     expect(wrapper.get('[data-testid="gateway-mcp-url"]').text()).toBe("http://127.0.0.1:47821/mcp");
-    expect(wrapper.get('[data-testid="gateway-bridge-url"]').text()).toBe("http://127.0.0.1:47821/api/v1");
-    expect(wrapper.get('[data-testid="gateway-extension-install-dir"]').text()).toContain(
-      "browser-extension",
-    );
+    expect(wrapper.get('[data-testid="gateway-extension-version"]').text()).toBe("v0.6.2");
     expect(wrapper.find('[data-testid="gateway-client-row-client-1"]').exists()).toBe(true);
 
     // Opening the managed companion extension directory triggers the backend IPC command.
     await wrapper.get('[data-testid="gateway-open-extension-dir"]').trigger("click");
     await flushPromises();
     expect(operations.openCompanionExtensionDir).toHaveBeenCalledTimes(1);
+
+    // Expand Advanced settings to inspect bridge URL, port, and custom extension allowlist.
+    expect(wrapper.find('[data-testid="gateway-port-input"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="gateway-advanced-toggle"]').trigger("click");
+    await flushPromises();
+    expect(wrapper.get('[data-testid="gateway-bridge-url"]').text()).toBe("http://127.0.0.1:47821/api/v1");
 
     // Invalid port shows inline error and disables save.
     await wrapper.get('[data-testid="gateway-port-input"]').setValue("80");
@@ -104,7 +107,7 @@ describe("LocalGatewaySettingsPane connection and status", () => {
     expect(wrapper.find('[data-testid="gateway-mcp-url"]').exists()).toBe(true);
   });
 
-  it("disables pairing when gateway is stopped and offers retry when port binding fails", async () => {
+  it("offers retry when port binding fails", async () => {
     operations.loadLocalGatewayStatus.mockResolvedValue(
       createGatewayStatus({
         enabled: true,
@@ -118,9 +121,7 @@ describe("LocalGatewaySettingsPane connection and status", () => {
     const wrapper = mountLocalGatewaySettingsPane();
     await flushPromises();
 
-    expect((wrapper.get('[data-testid="gateway-open-pairing"]').element as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    expect(wrapper.find('[data-testid="gateway-mcp-url"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="gateway-bind-error"]').exists()).toBe(true);
     await wrapper.get('[data-testid="gateway-bind-retry"]').trigger("click");
     await flushPromises();

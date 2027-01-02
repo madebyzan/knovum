@@ -4,24 +4,24 @@
   "service": {
     "title": "Local Gateway",
     "description": "Listens only on 127.0.0.1 with strict Host and Origin verification. Disabled by default until turned on.",
-    "enableLabel": "Enable local gateway",
-    "enableDescription": "Serves both the Streamable HTTP MCP endpoint (/mcp) and the Local Bridge API (/api/v1).",
+    "enableLabel": "Local gateway",
+    "enableDescription": "Serve MCP and browser connections on loopback (127.0.0.1) only.",
     "statusRunning": "Listening on 127.0.0.1:{port}",
     "statusStopped": "Stopped",
     "statusError": "Start failed",
     "portLabel": "Loopback port",
-    "portDescription": "Unprivileged port between 1024 and 65535. Changing the port restarts the local gateway.",
+    "portDescription": "1024–65535. Restarts automatically when changed.",
     "mcpEndpoint": "MCP Endpoint",
     "bridgeEndpoint": "Local Bridge API",
     "extensionAllowlistLabel": "Allowed browser extension IDs",
-    "extensionAllowlistDescription": "The official Knovum browser extension is trusted automatically. Add custom or third-party extension IDs here; regular websites and /mcp origins are always rejected.",
+    "extensionAllowlistDescription": "Official extension is trusted by default. Add IDs only for custom extensions.",
     "extensionAllowlistPlaceholder": "Paste a Chrome, Edge, Firefox, or Safari extension ID",
     "extensionAllowlistAdd": "Add ID",
     "extensionAllowlistRemove": "Remove extension ID {id}",
     "extensionAllowlistCount": "{count} extension | {count} extensions",
-    "extensionAllowlistEmpty": "None",
-    "oauthSignInHint": "OAuth 2.1 MCP clients can sign in directly using this URL without a manual token.",
-    "copyOAuthConfig": "Copy OAuth config"
+    "advancedLabel": "Advanced",
+    "portSummary": "Port {port}",
+    "copyOAuthAction": "OAuth config"
   },
   "surfaces": {
     "externalMcp": "External MCP",
@@ -53,7 +53,7 @@
     "title": "Authorized Clients",
     "description": "Each client receives a scoped bearer token stored only as a SHA-256 hash. Revoking or rotating disconnects active sessions immediately.",
     "createAction": "New client",
-    "empty": "No external clients authorized yet. Create a client token for an MCP client, or pair a browser extension.",
+    "empty": "No external clients authorized yet.",
     "disabledBadge": "Disabled",
     "lastUsedAt": "Last used {time}",
     "neverUsed": "Never used",
@@ -109,7 +109,6 @@
     "oauthDialogDescription": "{name} signs in with OAuth 2.1 automatically—no manual bearer token header is required."
   },
   "pairing": {
-    "action": "Pair extension",
     "title": "Pair Local Bridge Client",
     "description": "Generate a single-use pairing code valid for 3 minutes so a browser extension or local helper can exchange it for a scoped token.",
     "defaultLabel": "Browser Companion",
@@ -182,11 +181,21 @@
     "denyAction": "Deny"
   },
   "companionExtension": {
-    "title": "Chrome Companion Extension",
-    "description": "Bundled with Knovum Desktop and synced automatically into a fixed local folder. Future desktop updates overwrite files in place so reloading the extension keeps your pairing intact.",
+    "title": "Chrome companion extension",
+    "description": "Clip webpages and publish with your Chrome session.",
+    "connectedBadge": "Connected",
     "openFolderAction": "Open extension folder",
-    "folderLabel": "Managed folder",
-    "installHint": "Open Chrome Extensions, enable Developer mode, load the folder above once, and pair. When Knovum updates, click Reload in the extension instead of reinstalling to keep pairing.",
-    "unavailableHint": "Bundled extension files are not present. In development, run pnpm build:browser-extension first."
+    "stepOpenExtensions": "Open the Chrome Extensions page and switch on Developer mode",
+    "stepLoadExtension": "Click Open extension folder, drag the highlighted folder into Chrome, then click Allow.",
+    "unavailableHint": "Bundled extension files were not found. Run pnpm build:browser-extension in development first.",
+    "moreActions": "More actions",
+    "manualPairAction": "Pair with code"
+  },
+  "companionApproval": {
+    "title": "Allow Chrome extension to connect?",
+    "description": "The official Knovum browser extension is requesting access to your local workspace for web clipping and publishing.",
+    "badge": "Chrome Extension",
+    "approveAction": "Allow",
+    "denyAction": "Deny"
   }
 }

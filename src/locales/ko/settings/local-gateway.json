@@ -4,24 +4,24 @@
   "service": {
     "title": "로컬 게이트웨이",
     "description": "127.0.0.1에서만 수신하며 Host와 Origin을 엄격히 검증합니다. 직접 켜기 전까지 기본 비활성 상태입니다.",
-    "enableLabel": "로컬 게이트웨이 활성화",
-    "enableDescription": "Streamable HTTP MCP 엔드포인트(/mcp)와 Local Bridge API(/api/v1)를 함께 제공합니다.",
+    "enableLabel": "로컬 게이트웨이",
+    "enableDescription": "127.0.0.1에서만 MCP 및 브라우저 연결을 제공합니다.",
     "statusRunning": "127.0.0.1:{port}에서 실행 중",
     "statusStopped": "중지됨",
     "statusError": "시작 실패",
     "portLabel": "루프백 포트",
-    "portDescription": "1024~65535 사이의 비권한 포트를 사용합니다. 포트를 변경하면 게이트웨이가 재시작됩니다.",
+    "portDescription": "1024–65535. 변경 시 자동으로 재시작됩니다.",
     "mcpEndpoint": "MCP 엔드포인트",
     "bridgeEndpoint": "로컬 브리지 API",
     "extensionAllowlistLabel": "허용된 브라우저 확장 ID",
-    "extensionAllowlistDescription": "공식 Knovum 브라우저 확장 프로그램은 자동으로 신뢰됩니다. 여기에는 사용자 지정 또는 서드파티 확장 ID만 추가하세요. 일반 웹사이트와 /mcp Origin은 항상 거부됩니다.",
+    "extensionAllowlistDescription": "공식 확장 프로그램은 기본 신뢰됩니다. 직접 제작한 확장 프로그램을 연결할 때만 ID를 추가하세요.",
     "extensionAllowlistPlaceholder": "Chrome, Edge, Firefox 또는 Safari 확장 ID 입력",
     "extensionAllowlistAdd": "ID 추가",
     "extensionAllowlistRemove": "확장 ID {id} 제거",
     "extensionAllowlistCount": "확장 {count}개",
-    "extensionAllowlistEmpty": "없음",
-    "oauthSignInHint": "OAuth 2.1 지원 MCP 클라이언트는 수동 토큰 없이 이 URL로 바로 로그인할 수 있습니다.",
-    "copyOAuthConfig": "OAuth 설정 복사"
+    "advancedLabel": "고급 설정",
+    "portSummary": "포트 {port}",
+    "copyOAuthAction": "OAuth 설정"
   },
   "surfaces": {
     "externalMcp": "외부 MCP",
@@ -53,7 +53,7 @@
     "title": "승인된 클라이언트",
     "description": "각 클라이언트는 SHA-256 해시로만 저장되는 범위 지정 Bearer 토큰을 받습니다. 철회하거나 교체하면 활성 세션이 즉시 종료됩니다.",
     "createAction": "새 클라이언트",
-    "empty": "승인된 외부 클라이언트가 없습니다. MCP 클라이언트용 토큰을 만들거나 브라우저 확장을 페어링하세요.",
+    "empty": "승인된 외부 클라이언트가 아직 없습니다.",
     "disabledBadge": "비활성화됨",
     "lastUsedAt": "최근 사용 {time}",
     "neverUsed": "사용 기록 없음",
@@ -109,7 +109,6 @@
     "oauthDialogDescription": "{name}은(는) OAuth 2.1로 자동 로그인하므로 수동 Bearer 헤더가 필요하지 않습니다."
   },
   "pairing": {
-    "action": "확장 페어링",
     "title": "Local Bridge 클라이언트 페어링",
     "description": "3분간 유효한 일회용 페어링 코드를 생성하여 브라우저 확장이나 로컬 도구가 범위 지정 토큰으로 교환할 수 있게 합니다.",
     "defaultLabel": "브라우저 컴패니언",
@@ -182,11 +181,21 @@
     "denyAction": "거부"
   },
   "companionExtension": {
-    "title": "Chrome 컴패니언 확장 프로그램",
-    "description": "Knovum 데스크톱에 내장되어 고정된 로컬 폴더로 자동 동기화됩니다. 이후 앱 업데이트 시 파일이 제자리에 덮어쓰이므로 확장 프로그램에서 새로고침만 누르면 다시 페어링할 필요가 없습니다.",
+    "title": "Chrome 연동 확장 프로그램",
+    "description": "웹 클리핑 및 Chrome 로그인 세션 기반 게시에 사용됩니다.",
+    "connectedBadge": "연결됨",
     "openFolderAction": "확장 폴더 열기",
-    "folderLabel": "고정 폴더",
-    "installHint": "Chrome 확장 프로그램 페이지에서 개발자 모드를 켜고 위 폴더를 한 번 불러온 뒤 페어링하세요. 업데이트 시 삭제하지 말고 확장 내에서 다시 불러오면 페어링이 유지됩니다.",
-    "unavailableHint": "내장된 확장 파일이 없습니다. 개발 환경에서는 먼저 pnpm build:browser-extension 을 실행하세요."
+    "stepOpenExtensions": "Chrome 확장 프로그램 페이지를 열고 오른쪽 상단의 개발자 모드를 켭니다",
+    "stepLoadExtension": "확장 폴더 열기를 누른 뒤 선택된 폴더를 Chrome으로 끌어다 놓고 연결 허용을 누르세요.",
+    "unavailableHint": "내장 확장 파일을 찾을 수 없습니다. 개발 환경에서는 먼저 pnpm build:browser-extension을 실행하세요.",
+    "moreActions": "더 보기",
+    "manualPairAction": "페어링 코드로 연결"
+  },
+  "companionApproval": {
+    "title": "Chrome 확장 프로그램 연결을 허용할까요?",
+    "description": "공식 Knovum 브라우저 확장 프로그램이 웹 클리핑과 게시를 위해 로컬 워크스페이스 연결을 요청하고 있습니다.",
+    "badge": "Chrome 확장 프로그램",
+    "approveAction": "연결 허용",
+    "denyAction": "거부"
   }
 }
