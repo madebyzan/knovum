@@ -3,17 +3,12 @@ import { storeToRefs } from "pinia";
 import { TooltipProvider } from "reka-ui";
 import { computed, nextTick, onScopeDispose, provide, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { toast, Toaster } from "vue-sonner";
 
 import AgentApprovalHost from "./app/AgentApprovalHost.vue";
 import ApplicationUpdates from "./app/ApplicationUpdates.vue";
 import { showBackupMaintenanceNotice } from "./app/backup-maintenance-notice";
 import CloudAuthDialog from "./app/CloudAuthDialog.vue";
 import CloudCampaignDialog from "./app/CloudCampaignDialog.vue";
-
-// oxlint-disable-next-line import/no-unassigned-import
-import "vue-sonner/style.css";
-
 import DictationOverlay from "./features/dictation/DictationOverlay.vue";
 import LocalGatewayOAuthHost from "./features/local-gateway/LocalGatewayOAuthHost.vue";
 import { registerSpacesRunHost } from "./features/spaces/space-startup";
@@ -30,6 +25,8 @@ import {
   restoreResourceRuns,
 } from "./foundation/runs/resource-run-observation";
 import { archiveSettingsKey } from "./shared/contracts/archive-settings";
+import { toast } from "./shared/ui/toast";
+import UiToaster from "./shared/ui/UiToaster.vue";
 import AppShell from "./shell/AppShell.vue";
 import BootstrapScreen from "./shell/BootstrapScreen.vue";
 import UiConfirmAction from "./shell/UiConfirmAction.vue";
@@ -94,7 +91,7 @@ watch([() => cloudAccount.loaded, () => cloudAccount.entitlements?.tier], ([load
       <CloudAuthDialog />
       <CloudCampaignDialog :active="workspaceActive" />
       <UiConfirmAction />
-      <Toaster :theme="theme" position="bottom-center" :visible-toasts="4" close-button />
+      <UiToaster :theme="theme" />
     </TooltipProvider>
 
     <Transition name="bootstrap-fade">

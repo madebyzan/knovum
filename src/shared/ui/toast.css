@@ -1,0 +1,180 @@
+/* Desktop-native toast surface built on Knovum's tokens.css variables. */
+
+[data-sonner-toaster].knovum-toaster {
+  --border-radius: var(--radius-panel);
+  --normal-bg: var(--color-surface-overlay);
+  --normal-border: var(--color-stroke-strong);
+  --normal-text: var(--color-fg-primary);
+  z-index: 95;
+  font-family: var(--font-sans);
+  max-width: calc(100vw - 32px);
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] {
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  background-color: var(--color-surface-overlay);
+  backdrop-filter: blur(var(--blur-overlay)) saturate(1.18);
+  border: 1px solid var(--color-stroke-strong);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-popover);
+  color: var(--color-fg-primary);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  user-select: none;
+  cursor: default;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] {
+    backdrop-filter: none;
+  }
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"]:focus-visible {
+  box-shadow:
+    var(--shadow-popover),
+    0 0 0 2px var(--color-stroke-focus);
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-icon] {
+  width: 16px;
+  height: 18px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-icon] svg {
+  margin: 0;
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-content] {
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 2px;
+  padding-right: 18px;
+}
+
+[data-sonner-toaster].knovum-toaster
+  [data-sonner-toast][data-styled="true"]:has([data-button])
+  [data-content] {
+  padding-right: 0;
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-title] {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: 500;
+  color: var(--color-fg-primary);
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-description] {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: 400;
+  color: var(--color-fg-secondary);
+  white-space: pre-line;
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-button] {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--color-stroke-default);
+  background-color: var(--color-surface-control);
+  color: var(--color-fg-primary);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: 1;
+  align-self: center;
+  margin-left: 0;
+  margin-right: 0;
+  cursor: default;
+  transition:
+    background-color 120ms var(--ease-standard),
+    border-color 120ms var(--ease-standard);
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-button]:first-of-type {
+  margin-left: auto;
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-button]:last-of-type {
+  margin-right: 18px;
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-button]:hover {
+  background-color: var(--color-surface-control-hover);
+  border-color: var(--color-stroke-strong);
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-button]:active {
+  background-color: var(--color-surface-control-pressed);
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-button]:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-stroke-focus);
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-button][data-cancel] {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--color-fg-secondary);
+}
+
+[data-sonner-toaster].knovum-toaster
+  [data-sonner-toast][data-styled="true"]
+  [data-button][data-cancel]:hover {
+  background-color: var(--color-surface-control-hover);
+  color: var(--color-fg-primary);
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-close-button] {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  left: unset;
+  bottom: unset;
+  transform: none;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 5px;
+  background-color: transparent;
+  color: var(--color-fg-tertiary);
+  opacity: 0;
+  cursor: default;
+  transition:
+    opacity 120ms var(--ease-standard),
+    background-color 120ms var(--ease-standard),
+    color 120ms var(--ease-standard);
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"]:hover [data-close-button],
+[data-sonner-toaster].knovum-toaster
+  [data-sonner-toast][data-styled="true"]:focus-within
+  [data-close-button] {
+  opacity: 1;
+}
+
+[data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-close-button]:hover {
+  background-color: var(--color-surface-control-hover);
+  color: var(--color-fg-primary);
+}
+
+[data-sonner-toaster].knovum-toaster
+  [data-sonner-toast][data-styled="true"]
+  [data-close-button]:focus-visible {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--color-stroke-focus);
+}
+
+@media (hover: none) {
+  [data-sonner-toaster].knovum-toaster [data-sonner-toast][data-styled="true"] [data-close-button] {
+    opacity: 1;
+  }
+}

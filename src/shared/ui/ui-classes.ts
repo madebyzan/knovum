@@ -21,6 +21,7 @@ export type DialogLayer = keyof typeof DIALOG_LAYER_CLASSES;
  */
 export const OVERLAY_LAYER_CLASSES = {
   dictation: "z-60",
+  toast: "z-95",
   tooltip: "z-100",
 } as const;
 
