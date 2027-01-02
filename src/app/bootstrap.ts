@@ -2,12 +2,14 @@ import type { Pinia } from "pinia";
 import { nextTick } from "vue";
 import type { Router } from "vue-router";
 
+import { prepareSpacesWorkspace } from "../features/spaces/space-startup";
 import { installAiSettingsNavigation } from "../foundation/ai/ai-settings-navigation";
 import { useAnalyticsPreferencesStore } from "../foundation/analytics/analytics-preferences";
 import { useBootstrapStore } from "../foundation/desktop/bootstrap-store";
 import { logDesktopError } from "../foundation/desktop/logger";
 import { installWindowActivityState } from "../foundation/desktop/window-activity";
 import { formatErrorDiagnostic } from "../foundation/errors/error-format";
+import { i18n } from "../foundation/i18n/instance";
 import { invokeCommand } from "../foundation/ipc/invoke-command";
 import { initializeExitCoordination } from "../foundation/lifecycle/window-close-coordinator";
 import { usePreferencesStore } from "../foundation/preferences/preferences-store";
@@ -49,6 +51,15 @@ export async function bootstrap(pinia: Pinia, router: Router): Promise<void> {
     await restoreWorkspaceSession(router, { restorePrevious: preferences.restorePreviousWorkspace });
     await router.isReady();
     installWorkspaceSessionPersistence(router);
+    if (router.currentRoute.value.name === "spaces") {
+      await prepareSpacesWorkspace(
+        pinia,
+        i18n.global.t("spaces.space.inbox"),
+        preferences.restorePreviousWorkspace,
+      ).catch((reason) =>
+        logDesktopError(`Failed to pre-initialize Spaces workspace: ${formatErrorDiagnostic(reason)}`),
+      );
+    }
     state.ready();
     await nextTick();
   } catch (reason) {

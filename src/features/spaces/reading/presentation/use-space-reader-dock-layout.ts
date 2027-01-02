@@ -131,9 +131,7 @@ export function useSpaceReaderDockLayout(options: SpaceReaderDockLayoutOptions) 
       !store.readerFocusMode &&
       !store.referenceTarget &&
       !store.loading &&
-      store.surface.kind !== "library" &&
-      store.surface.kind !== "publishing" &&
-      store.surface.kind !== "publish",
+      (store.surface.kind === "canvas" || store.surface.kind === "document"),
   );
   const canvasLeftInsetPx = computed(() =>
     readerActive.value && !readerFocused.value ? readerInsetPx.value : 0,

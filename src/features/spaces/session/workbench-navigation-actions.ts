@@ -32,6 +32,7 @@ import {
   requireWorkbenchTab,
   selectWorkbenchTab,
   takeClosedWorkbenchTab,
+  type WorkbenchTabSelectionMode,
 } from "./workbench-tab-state";
 
 /**
@@ -62,7 +63,7 @@ export async function openSpace(context: SpaceSessionContext, spaceId: string) {
   const existing = findSpaceCanvasTab(context.tabs.value, spaceId);
   if (existing) return activateWorkbenchTab(context, existing.id);
   requireAvailableSpace(context, spaceId);
-  return enterWorkbenchTab(context, createSpaceCanvasTab(spaceId), {});
+  return enterWorkbenchTab(context, createSpaceCanvasTab(spaceId), { insertion: {} });
 }
 
 export async function openSpaceCanvas(context: SpaceSessionContext) {
@@ -77,7 +78,7 @@ export async function openEditorTab(
   const spaceId = requireActiveSpaceId(context);
   const existing = findEditorTab(context.tabs.value, { spaceId, kind, nodeId });
   if (existing) return activateWorkbenchTab(context, existing.id);
-  return enterWorkbenchTab(context, createSpaceEditorTab(spaceId, kind, nodeId), {});
+  return enterWorkbenchTab(context, createSpaceEditorTab(spaceId, kind, nodeId), { insertion: {} });
 }
 
 export async function openPublishTab(
@@ -97,7 +98,9 @@ export async function openPublishTab(
           .map((id) => context.nodes.value.find((node) => node.id === id)?.data.title.trim())
           .find((candidate): candidate is string => Boolean(candidate))
       : undefined);
-  return enterWorkbenchTab(context, createSpacePublishTab(spaceId, nodeIds, resolvedTitle), {});
+  return enterWorkbenchTab(context, createSpacePublishTab(spaceId, nodeIds, resolvedTitle), {
+    insertion: {},
+  });
 }
 
 export async function activateWorkbenchTab(context: SpaceSessionContext, tabId: string) {
@@ -117,7 +120,11 @@ export async function reopenClosedWorkbenchTab(context: SpaceSessionContext) {
     consumed = true;
     takeClosedWorkbenchTab(context);
   };
-  if (!(await enterWorkbenchTab(context, closed.tab, { index: closed.index, onInserted: consume }))) {
+  if (
+    !(await enterWorkbenchTab(context, closed.tab, {
+      insertion: { index: closed.index, onInserted: consume },
+    }))
+  ) {
     return false;
   }
   recordWorkbenchNavigation(context, closed.tab.id);
@@ -134,7 +141,7 @@ export async function navigateWorkbenchHistory(context: SpaceSessionContext, dir
     updatedIndex = true;
     context.navigationIndex.value = nextIndex;
   };
-  await enterWorkbenchTab(context, requireWorkbenchTab(context, tabId), undefined, markActivated);
+  await enterWorkbenchTab(context, requireWorkbenchTab(context, tabId), { onActivated: markActivated });
 }
 
 interface TabInsertionOptions {
@@ -142,97 +149,78 @@ interface TabInsertionOptions {
   onInserted?: () => void;
 }
 
-/**
- * Activates one tab unconditionally on Frame 0 so clicking a tab never waits for outgoing SQLite
- * writes, autosaves, or in-flight mutations.
- *
- * - Outgoing non-interactive participants (camera viewport, reader state, drafts, inline notes,
- *   and dirty editor autosaves) capture their outgoing context synchronously and settle in the
- *   background after the tab switches.
- * - Uncached Spaces activate immediately in their in-tab loading state and hydrate once loaded;
- *   the returned promise resolves once the target Space is hydrated (or `false` if superseded).
- */
-export async function enterWorkbenchTab(
-  context: SpaceSessionContext,
-  tab: SpaceWorkbenchTab,
-  insertion?: TabInsertionOptions,
-  onActivated?: () => void,
-): Promise<boolean> {
-  if (!insertion && context.activeTabId.value === tab.id) {
-    reselectActiveTab(context, tab);
-    onActivated?.();
-    return true;
-  }
-  const needsSession = tab.spaceId !== context.activeSpaceId.value;
-  clearDeferredRefresh(context);
-  const switchPlan = needsSession ? prepareSpaceSessionSwitch(context, tab.spaceId) : undefined;
-  const generation = context.runtime.openGeneration;
-  return executeWorkbenchTabSwitch({ context, tab, switchPlan, generation, insertion, onActivated });
+export interface EnterWorkbenchTabOptions {
+  readonly insertion?: TabInsertionOptions;
+  readonly onActivated?: () => void;
+  readonly selectionMode?: WorkbenchTabSelectionMode;
 }
 
-async function executeWorkbenchTabSwitch(params: {
-  context: SpaceSessionContext;
-  tab: SpaceWorkbenchTab;
-  switchPlan: SpaceSessionSwitchPlan | undefined;
-  generation: number;
-  insertion?: TabInsertionOptions | undefined;
-  onActivated?: (() => void) | undefined;
-}): Promise<boolean> {
-  const { context, tab, switchPlan, generation, insertion, onActivated } = params;
-  if (needsDeferredEditorInsert(tab, switchPlan, insertion)) {
-    if (!(await switchPlan!.preload())) return false;
-  }
-  const activateParams: ActivateTabParams = { context, tab, switchPlan, generation, insertion, onActivated };
-  if (!activateTargetTab(activateParams)) return false;
+interface TabActivationPlan {
+  readonly context: SpaceSessionContext;
+  readonly tab: SpaceWorkbenchTab;
+  readonly switchPlan: SpaceSessionSwitchPlan | undefined;
+  readonly generation: number;
+  readonly options: EnterWorkbenchTabOptions;
+}
+
+function needsEditorPreload({ tab, switchPlan, options }: TabActivationPlan): boolean {
+  return Boolean(options.insertion && isSpaceEditorTab(tab) && switchPlan && !switchPlan.ready);
+}
+
+async function runTabSwitchPlan(plan: TabActivationPlan): Promise<boolean> {
+  const { context, tab, switchPlan } = plan;
+  if (needsEditorPreload(plan) && !(await switchPlan!.preload())) return false;
+  if (!activateTargetTab(plan)) return false;
   if (switchPlan && !(await switchPlan.complete())) return false;
   if (switchPlan?.retained) scheduleBackgroundRevalidate(context, tab.spaceId);
   return true;
 }
 
-function needsDeferredEditorInsert(
+/**
+ * Activates one tab unconditionally on Frame 0 so clicking a tab never waits for outgoing SQLite
+ * writes, autosaves, or in-flight mutations. Uncached Spaces hydrate in place once loaded.
+ */
+export async function enterWorkbenchTab(
+  context: SpaceSessionContext,
   tab: SpaceWorkbenchTab,
-  switchPlan: SpaceSessionSwitchPlan | undefined,
-  insertion: TabInsertionOptions | undefined,
-): boolean {
-  return Boolean(insertion && isSpaceEditorTab(tab) && switchPlan && !switchPlan.ready);
+  options: EnterWorkbenchTabOptions = {},
+): Promise<boolean> {
+  const selectionMode = options.selectionMode ?? "focus-workbench";
+  if (!options.insertion && context.activeTabId.value === tab.id) {
+    if (context.runtime.pendingSpaceId !== tab.spaceId) cancelPendingSpaceOpen(context);
+    selectWorkbenchTab(context, tab.id, selectionMode);
+    options.onActivated?.();
+    return true;
+  }
+  clearDeferredRefresh(context);
+  const switchPlan =
+    tab.spaceId !== context.activeSpaceId.value ? prepareSpaceSessionSwitch(context, tab.spaceId) : undefined;
+  return runTabSwitchPlan({
+    context,
+    tab,
+    switchPlan,
+    generation: context.runtime.openGeneration,
+    options,
+  });
 }
 
-function reselectActiveTab(context: SpaceSessionContext, tab: SpaceWorkbenchTab) {
-  if (context.runtime.pendingSpaceId !== tab.spaceId) cancelPendingSpaceOpen(context);
-  selectWorkbenchTab(context, tab.id);
-}
-
-interface ActivateTabParams {
-  context: SpaceSessionContext;
-  tab: SpaceWorkbenchTab;
-  switchPlan: SpaceSessionSwitchPlan | undefined;
-  generation: number;
-  insertion?: TabInsertionOptions | undefined;
-  onActivated?: (() => void) | undefined;
-}
-
-function activateTargetTab(params: ActivateTabParams): boolean {
-  const { context } = params;
+function activateTargetTab(plan: TabActivationPlan): boolean {
+  const { context, tab, switchPlan, generation, options } = plan;
   const outgoingScope = context.activeSpaceId.value ? { spaceIds: [context.activeSpaceId.value] } : undefined;
   void flushSpaceSessionBackground(outgoingScope).catch((error: unknown) => {
     void logDesktopError(`Background Space session flush failed: ${formatErrorDiagnostic(error)}`).catch(
       () => {},
     );
   });
-  return commitTabActivation(params);
-}
-
-function commitTabActivation(params: ActivateTabParams): boolean {
-  const { context, tab, switchPlan, generation, insertion, onActivated } = params;
   if (generation !== context.runtime.openGeneration) return false;
   if (switchPlan && !switchPlan.commitSwitch()) return false;
-  if (insertion) {
+  if (options.insertion) {
     if (isSpaceEditorTab(tab)) openEditorSession(context, tab);
-    insertWorkbenchTab(context, tab, insertion.index);
-    insertion.onInserted?.();
+    insertWorkbenchTab(context, tab, options.insertion.index);
+    options.insertion.onInserted?.();
   }
-  selectWorkbenchTab(context, tab.id);
-  onActivated?.();
+  selectWorkbenchTab(context, tab.id, options.selectionMode ?? "focus-workbench");
+  options.onActivated?.();
   return true;
 }
 

@@ -115,14 +115,25 @@ export function useSpaceActions(state: SpaceState, placement: SpacePlacement) {
     placement,
     state,
   });
-  return {
-    ...actions,
-    initialize: async (inboxTitle: string, restorePreviousWorkspace = true) => {
-      if (await actions.initialize(inboxTitle, restorePreviousWorkspace))
+  let initializingSpaces: Promise<void> | undefined;
+  const initialize = (inboxTitle: string, restorePreviousWorkspace = true): Promise<void> => {
+    if (state.ready.value) return Promise.resolve();
+    if (initializingSpaces) return initializingSpaces;
+    const run = (async () => {
+      if (await actions.initialize(inboxTitle, restorePreviousWorkspace)) {
         await seedSampleSpace(spaceContext, state, canvasImport.importJsonCanvas).catch((error: unknown) => {
           toast.error(getErrorMessage(error));
         });
-    },
+      }
+    })();
+    initializingSpaces = run.finally(() => {
+      if (initializingSpaces === run) initializingSpaces = undefined;
+    });
+    return initializingSpaces;
+  };
+  return {
+    ...actions,
+    initialize,
     ...editors,
     ...audioRecording,
     ensureActiveSpacePersisted,

@@ -11,7 +11,13 @@ const spaceStore = {
   activeSpaceId: ref<string | undefined>(undefined),
   surface: ref({ kind: "canvas" as const }),
   libraryScope: ref("all" as const),
-  workbench: { outline: false },
+  workbench: ref({
+    ready: true,
+    tabSurface: true,
+    canvas: true,
+    outline: false,
+    rightSidebar: true,
+  }),
   globalFindOpen: false,
   openSpace: vi.fn<() => Promise<void>>(),
   showSpaceLibrary: vi.fn<() => Promise<void>>(),
@@ -31,6 +37,13 @@ vi.mock("../use-space-context-menu", () => ({
 
 describe("SpaceSidebar global search trigger", () => {
   it("opens global search and dismisses an active floating sidebar preview", async () => {
+    spaceStore.workbench.value = {
+      ready: true,
+      tabSurface: true,
+      canvas: true,
+      outline: false,
+      rightSidebar: true,
+    };
     spaceStore.globalFindOpen = false;
     const dismissPreview = vi.fn<() => void>();
     const wrapper = mount(SpaceSidebar, {
@@ -57,6 +70,31 @@ describe("SpaceSidebar global search trigger", () => {
 
     expect(dismissPreview).toHaveBeenCalledTimes(1);
     expect(spaceStore.globalFindOpen).toBe(true);
+    wrapper.unmount();
+  });
+
+  it("withholds sidebar navigation and global search until the workspace is initialized", () => {
+    spaceStore.workbench.value = {
+      ready: false,
+      tabSurface: false,
+      canvas: false,
+      outline: false,
+      rightSidebar: false,
+    };
+    const wrapper = mount(SpaceSidebar, {
+      global: {
+        plugins: [i18n],
+        stubs: {
+          RouterLink: { template: "<a><slot /></a>" },
+          SpaceSidebarOutline: true,
+          CloudAccountDock: true,
+          CloudSidebarSpotlight: true,
+        },
+      },
+    });
+
+    expect(wrapper.find('[data-testid="sidebar-global-search"]').exists()).toBe(false);
+    expect(wrapper.find("nav").exists()).toBe(false);
     wrapper.unmount();
   });
 });

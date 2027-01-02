@@ -8,12 +8,12 @@ import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { useSpaceStore } from "../../session/space-store";
 
 const store = useSpaceStore();
-const { canNavigateBack, canNavigateForward, surface } = storeToRefs(store);
+const { canNavigateBack, canNavigateForward, workbench } = storeToRefs(store);
 const { t } = useI18n();
 </script>
 
 <template>
-  <div v-if="surface.kind !== 'library' && surface.kind !== 'publishing'" class="flex items-center gap-0.5">
+  <div v-if="workbench.tabSurface" class="flex items-center gap-0.5">
     <UiIconButton
       :label="t('spaces.space.back')"
       shortcut="Alt+ArrowLeft"

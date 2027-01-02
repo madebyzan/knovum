@@ -76,8 +76,40 @@ describe("Space lifecycle", () => {
     await archiveSpace(state, research.id);
 
     expect(state.activeSpaceId.value).toBe("inbox");
+    expect(state.surface.value.kind).toBe("canvas");
     expect(state.tabs.value.map(({ spaceId }) => spaceId)).toEqual(["inbox"]);
     expect(state.closedTabs.value).toHaveLength(0);
+  });
+
+  it("preserves the Library destination when archiving the background active Space from All Spaces", async () => {
+    const research = space();
+    const state = createTestSessionContext({
+      spaces: [createTestSpace(), research],
+      activeSpaceId: research.id,
+    });
+    state.workspaceDestination.value = "library";
+
+    await archiveSpace(state, research.id);
+
+    expect(state.workspaceDestination.value).toBe("library");
+    expect(state.surface.value.kind).toBe("library");
+    expect(state.activeSpaceId.value).toBe("inbox");
+    expect(state.tabs.value.map(({ spaceId }) => spaceId)).toEqual(["inbox"]);
+  });
+
+  it("preserves Publishing destination when archiving the background active Space", async () => {
+    const research = space();
+    const state = createTestSessionContext({
+      spaces: [createTestSpace(), research],
+      activeSpaceId: research.id,
+    });
+    state.workspaceDestination.value = "publishing";
+
+    await archiveSpace(state, research.id);
+
+    expect(state.workspaceDestination.value).toBe("publishing");
+    expect(state.surface.value.kind).toBe("publishing");
+    expect(state.activeSpaceId.value).toBe("inbox");
   });
 
   it("restores an archived Space", async () => {

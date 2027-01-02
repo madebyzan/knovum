@@ -44,10 +44,11 @@ export function createSpaceWorkbenchTabs(source: WorkbenchSpaceSource) {
     return inbox ? findSpaceCanvasTab(tabs.value, inbox.id)?.id : undefined;
   });
   const surface = computed<SpaceSurface>(() => {
+    const tab = activeTab.value;
+    if (!tab) return { kind: "uninitialized" };
     if (workspaceDestination.value === "library") return { kind: "library" };
     if (workspaceDestination.value === "publishing") return { kind: "publishing" };
-    const tab = activeTab.value;
-    return tab ? workbenchTabSurface(tab) : { kind: "canvas" };
+    return workbenchTabSurface(tab);
   });
   return {
     tabs,
@@ -66,16 +67,24 @@ export function createSpaceWorkbenchTabs(source: WorkbenchSpaceSource) {
 
 export type SpaceWorkbenchTabState = ReturnType<typeof createSpaceWorkbenchTabs>;
 
+export type WorkbenchTabSelectionMode = "focus-workbench" | "preserve-destination";
+
 export function requireWorkbenchTab(state: SpaceWorkbenchTabState, tabId: string) {
   const tab = state.tabs.value.find(({ id }) => id === tabId);
   if (!tab) throw new Error(`Unknown workbench tab: ${tabId}`);
   return tab;
 }
 
-export function selectWorkbenchTab(state: SpaceWorkbenchTabState, tabId: string) {
+export function selectWorkbenchTab(
+  state: SpaceWorkbenchTabState,
+  tabId: string,
+  mode: WorkbenchTabSelectionMode = "focus-workbench",
+) {
   requireWorkbenchTab(state, tabId);
   state.activeTabId.value = tabId;
-  state.workspaceDestination.value = "workbench";
+  if (mode === "focus-workbench") {
+    state.workspaceDestination.value = "workbench";
+  }
 }
 
 export function insertWorkbenchTab(

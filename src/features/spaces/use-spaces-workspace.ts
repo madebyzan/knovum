@@ -1,5 +1,6 @@
 import { computed, defineAsyncComponent } from "vue";
 
+import { i18n } from "../../foundation/i18n/instance";
 import { workbenchWidthLimits } from "../../shared/contracts/generated/core/contract-values";
 import type { WorkspaceDefinition } from "../../shared/contracts/workspace-definition";
 import { useSpaceCommands } from "./commands/use-space-commands";
@@ -22,8 +23,15 @@ export function useSpacesWorkspace(): WorkspaceDefinition {
     openDefaultRightSidebar: () => {},
     rightSidebarAvailable: computed(() => store.workbench.rightSidebar),
     currentScope: computed(() =>
-      store.activeSpace
-        ? { kind: "space", id: store.activeSpace.id, label: store.activeSpace.title }
+      store.workbench.tabSurface && store.activeSpace
+        ? {
+            kind: "space",
+            id: store.activeSpace.id,
+            label:
+              store.activeSpace.kind === "inbox"
+                ? i18n.global.t("spaces.space.inbox")
+                : store.activeSpace.title,
+          }
         : undefined,
     ),
     toolbar: defineAsyncComponent(() => import("./workspace/presentation/SpaceWorkbenchTabs.vue")),

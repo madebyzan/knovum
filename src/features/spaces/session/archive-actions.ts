@@ -16,7 +16,9 @@ import {
 } from "./space-operations";
 import type { SpaceSessionContext } from "./space-session-context";
 import { discardSpaceTabs } from "./workbench-close-actions";
-import { openSpace } from "./workbench-navigation-actions";
+import { enterWorkbenchTab } from "./workbench-navigation-actions";
+import { createSpaceCanvasTab, findSpaceCanvasTab, successorTabId } from "./workbench-tab";
+import { requireWorkbenchTab } from "./workbench-tab-state";
 
 export async function archiveSpace(context: SpaceSessionContext, spaceId: string) {
   const space = editableSpace(context, spaceId);
@@ -72,8 +74,27 @@ function editableSpace(context: SpaceSessionContext, spaceId: string) {
 
 async function leaveUnavailableSpace(context: SpaceSessionContext, spaceId: string) {
   if (context.activeSpaceId.value !== spaceId) return;
+  const closingIds = new Set(context.tabs.value.filter((tab) => tab.spaceId === spaceId).map(({ id }) => id));
+  const nextTabId = successorTabId(context.tabs.value, closingIds, context.activeTabId.value);
+  if (nextTabId) {
+    await enterWorkbenchTab(context, requireWorkbenchTab(context, nextTabId), {
+      selectionMode: "preserve-destination",
+    });
+    return;
+  }
   const inbox = context.spaces.value.find((candidate) => candidate.kind === "inbox");
-  if (inbox) await openSpace(context, inbox.id);
+  if (!inbox) return;
+  const existingInboxTab = findSpaceCanvasTab(context.tabs.value, inbox.id);
+  if (existingInboxTab) {
+    await enterWorkbenchTab(context, existingInboxTab, {
+      selectionMode: "preserve-destination",
+    });
+    return;
+  }
+  await enterWorkbenchTab(context, createSpaceCanvasTab(inbox.id), {
+    insertion: {},
+    selectionMode: "preserve-destination",
+  });
 }
 
 type CredentialBackup = readonly [nodeId: string, credential: SpaceCredential | undefined];

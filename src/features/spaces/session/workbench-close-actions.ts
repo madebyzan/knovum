@@ -50,7 +50,7 @@ export async function closeWorkbenchTabsToRight(context: SpaceSessionContext, ta
 export async function discardWorkbenchTab(context: SpaceSessionContext, tab: SpaceWorkbenchTab) {
   const successor = closingSuccessor(context, [tab]);
   await runCanvasSessionTransition(async () => {
-    if (successor) selectWorkbenchTab(context, successor.id);
+    if (successor) selectWorkbenchTab(context, successor.id, "preserve-destination");
     const previousSpaceIds = referencedSpaceIds(context.tabs.value);
     discardWorkbenchTabs(context, [tab]);
     await finishTabRemoval(context, [tab], previousSpaceIds);
@@ -81,8 +81,11 @@ async function closeTabs(
     // Leaving the active Space: finalize closing tabs as soon as Frame-0 activation commits so
     // an interrupted or failed successor load cannot drop the close or leak editor cleanup.
     let removal: Promise<void> | undefined;
-    await enterWorkbenchTab(context, successor, undefined, () => {
-      removal = removeClosedTabs(context, closing, finalizeClose);
+    await enterWorkbenchTab(context, successor, {
+      selectionMode: "preserve-destination",
+      onActivated: () => {
+        removal = removeClosedTabs(context, closing, finalizeClose);
+      },
     });
     if (removal) await removal;
     return;
@@ -90,7 +93,7 @@ async function closeTabs(
   // Staying inside the active Space: the save decisions above already covered the closing editors,
   // so only canvas interaction has to pause while their views unmount.
   await runCanvasSessionTransition(async () => {
-    if (successor) selectWorkbenchTab(context, successor.id);
+    if (successor) selectWorkbenchTab(context, successor.id, "preserve-destination");
     await removeClosedTabs(context, closing, finalizeClose);
   });
 }

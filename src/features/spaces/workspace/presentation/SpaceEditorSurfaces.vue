@@ -17,7 +17,7 @@ const visible = inject(overlayScopeVisibleKey)!;
 const mountedTabOrder = shallowRef<readonly string[]>([]);
 
 function workbenchVisible() {
-  return visible.value && store.surface.kind !== "library" && store.surface.kind !== "publishing";
+  return visible.value && store.workbench.tabSurface;
 }
 
 /** Open editors mount lazily on first activation and remain pooled up to the bounded LRU limit. */

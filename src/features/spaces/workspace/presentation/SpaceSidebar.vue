@@ -19,7 +19,7 @@ import CloudSidebarSpotlight from "./CloudSidebarSpotlight.vue";
 const store = useSpaceStore();
 const sidebar = inject(workspaceSidebarKey, undefined);
 const { show: showSpaceMenu } = useSpaceContextMenu();
-const { spaces, activeSpaceId, surface, libraryScope } = storeToRefs(store);
+const { spaces, activeSpaceId, surface, libraryScope, workbench } = storeToRefs(store);
 const { t } = useI18n();
 const ROW_CLASS =
   "flex h-interaction w-full items-center gap-2 rounded-md px-2 text-left text-label text-fg-secondary hover:bg-(--knovum-sidebar-item-bg-hover) hover:text-fg-primary data-[active=true]:bg-(--knovum-sidebar-item-bg-selected) data-[active=true]:text-fg-primary";
@@ -40,6 +40,7 @@ function openGlobalSearch() {
     <header class="flex h-(--knovum-control-height-lg) shrink-0 items-center justify-between gap-2 pr-2 pl-3">
       <strong class="min-w-0 truncate text-title-sm font-semibold">{{ t("spaces.space.title") }}</strong>
       <UiIconButton
+        v-if="workbench.ready"
         data-testid="sidebar-global-search"
         :label="t('spaces.search.allSpaces.title')"
         shortcut="$mod+Shift+F"
@@ -50,18 +51,12 @@ function openGlobalSearch() {
         <Search class="size-3.5" :stroke-width="1.6" />
       </UiIconButton>
     </header>
-    <nav class="shrink-0 space-y-0.5 px-2.5" :aria-label="t('spaces.space.title')">
+    <nav v-if="workbench.ready" class="shrink-0 space-y-0.5 px-2.5" :aria-label="t('spaces.space.title')">
       <button
         v-if="inbox"
         type="button"
-        :data-active="
-          surface.kind !== 'library' && surface.kind !== 'publishing' && activeSpaceId === inbox.id
-        "
-        :aria-current="
-          surface.kind !== 'library' && surface.kind !== 'publishing' && activeSpaceId === inbox.id
-            ? 'page'
-            : undefined
-        "
+        :data-active="workbench.tabSurface && activeSpaceId === inbox.id"
+        :aria-current="workbench.tabSurface && activeSpaceId === inbox.id ? 'page' : undefined"
         :class="ROW_CLASS"
         @click="navigate(() => store.openSpace(inbox!.id))"
         @contextmenu.prevent="showSpaceMenu(inbox)"

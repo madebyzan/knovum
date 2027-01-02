@@ -61,7 +61,7 @@ it("routes commands and contextual panes to the active work surface", async () =
   expect(commands.value.map(({ id }) => id)).not.toContain("spaces.zoom-in");
   save.resolve();
   await switching;
-  expect(store.workbench.rightSidebar).toBe(false);
+  expect(store.workbench.rightSidebar).toBe(true);
   expect(store.workbench.outline).toBe(false);
   expect(commands.value.map(({ id }) => id)).not.toContain("spaces.zoom-in");
   commands.value.find(({ id }) => id === "document.undo")!.run();
@@ -83,4 +83,36 @@ it("routes commands and contextual panes to the active work surface", async () =
   await store.openSpaceCanvas();
   expect(store.surface.kind).toBe("canvas");
   expect(store.workbench.outline).toBe(true);
+});
+
+it("reports an uninitialized surface and withholds workspace commands before initialization", () => {
+  const pinia = createPinia();
+  setActivePinia(pinia);
+  const store = useSpaceStore();
+
+  expect(store.surface).toEqual({ kind: "uninitialized" });
+  expect(store.workbench).toEqual({
+    ready: false,
+    tabSurface: false,
+    canvas: false,
+    outline: false,
+    rightSidebar: false,
+  });
+
+  let commands!: ReturnType<typeof useSpaceCommands>;
+  const wrapper = mount(
+    {
+      setup() {
+        commands = useSpaceCommands({
+          sidebar: { pinned: ref(false), reveal: () => {}, collapse: () => {}, dismissPreview: () => {} },
+          rightSidebar: { open: () => {}, close: () => {} },
+        });
+        return () => null;
+      },
+    },
+    { global: { plugins: [pinia, i18n] } },
+  );
+  onTestFinished(() => wrapper.unmount());
+
+  expect(commands.value).toEqual([]);
 });

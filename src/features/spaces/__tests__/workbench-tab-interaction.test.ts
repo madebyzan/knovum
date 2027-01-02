@@ -159,3 +159,18 @@ it("localizes the Inbox tab title dynamically according to the active locale", a
   await flushPromises();
   expect(inboxLabel.text()).toBe("Inbox");
 });
+
+it("withholds the tab strip and new-space button until initialization populates a surface", async () => {
+  const wrapper = mountWorkbenchStrip();
+  await flushPromises();
+
+  expect(wrapper.find('[role="tablist"]').exists()).toBe(false);
+  expect(wrapper.find("button").exists()).toBe(false);
+
+  await openWorkbenchWithDocuments();
+  await flushPromises();
+
+  expect(wrapper.find('[role="tablist"]').exists()).toBe(true);
+  expect(wrapper.findAll('[role="tab"]')).toHaveLength(3);
+  expect(wrapper.find(`button[aria-label="${i18n.global.t("spaces.space.new")}"]`).exists()).toBe(true);
+});

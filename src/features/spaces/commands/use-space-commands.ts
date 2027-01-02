@@ -46,6 +46,7 @@ export function useSpaceCommands({ sidebar, rightSidebar }: WorkspaceCommandCont
   };
   const structureCommands = useSpaceStructureCommands({ selectedStructureNodeIds, sidebar });
   return computed<readonly AppCommand[]>(() => {
+    if (!store.workbench.ready) return [];
     const workbenchCommands = [...workbenchTabCommands.value, ...globalFindCommand.value];
     if (transitioning.value) return workbenchCommands;
     if (store.surface.kind === "library") return [...workbenchCommands, ...libraryCommands.value];

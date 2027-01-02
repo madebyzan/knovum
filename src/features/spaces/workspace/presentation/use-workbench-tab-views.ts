@@ -68,9 +68,9 @@ export function useWorkbenchTabViews() {
   }
 
   return computed<readonly WorkbenchTabView[]>(() => {
-    const workbenchVisible = store.surface.kind !== "library" && store.surface.kind !== "publishing";
+    const tabSurfaceVisible = store.workbench.tabSurface;
     return store.tabs.map((tab) => {
-      const active = workbenchVisible && store.activeTabId === tab.id;
+      const active = tabSurfaceVisible && store.activeTabId === tab.id;
       return {
         id: tab.id,
         kind: tab.kind,

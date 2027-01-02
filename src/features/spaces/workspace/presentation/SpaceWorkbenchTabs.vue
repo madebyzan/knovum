@@ -25,7 +25,7 @@ import { useWorkbenchTabViews } from "./use-workbench-tab-views";
 
 const store = useSpaceStore();
 const route = useRoute();
-const { activeTabId, closedTabs, permanentTabId, surface } = storeToRefs(store);
+const { activeTabId, closedTabs, permanentTabId, surface, workbench } = storeToRefs(store);
 const { locale, t } = useI18n();
 const tabViews = useWorkbenchTabViews();
 const tabsViewport = useTemplateRef<HTMLDivElement>("tabsViewport");
@@ -100,11 +100,11 @@ watch([activeTabId, () => tabViews.value.length], async ([tabId]) => {
 
 watchEffect(() => {
   void locale.value;
-  const onSpaceSurface = surface.value.kind !== "library" && surface.value.kind !== "publishing";
   void syncWorkspaceMenuState({
     workspaceActive: route.name === "spaces",
-    canClose: onSpaceSurface && Boolean(activeTabId.value) && activeTabId.value !== permanentTabId.value,
-    canReopen: closedTabs.value.length > 0,
+    canClose:
+      workbench.value.tabSurface && Boolean(activeTabId.value) && activeTabId.value !== permanentTabId.value,
+    canReopen: workbench.value.ready && closedTabs.value.length > 0,
   }).catch((error) =>
     logError(`Failed to synchronize workspace menu state: ${formatErrorDiagnostic(error)}`),
   );
@@ -116,7 +116,7 @@ watchEffect(() => {
     <SpaceLibraryToolbar v-if="surface.kind === 'library'" @create="createSpace" />
     <SpacePublishCenterToolbar v-else-if="surface.kind === 'publishing'" />
     <TabsRoot
-      v-else
+      v-else-if="workbench.tabSurface"
       activation-mode="manual"
       :model-value="activeTabId ?? ''"
       class="flex min-w-0 flex-1 items-center gap-1"

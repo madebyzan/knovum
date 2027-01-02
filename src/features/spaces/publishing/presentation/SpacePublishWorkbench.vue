@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { refAutoReset, useWindowSize } from "@vueuse/core";
-import { computed, ref, watch } from "vue";
+import { refAutoReset, useElementSize } from "@vueuse/core";
+import { computed, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
@@ -34,12 +34,13 @@ const workbench = usePublishWorkbench({
 
 const showPreview = ref(true);
 const narrowPane = ref<"edit" | "preview">("edit");
-const { width: viewportWidth } = useWindowSize();
+const workbenchRoot = useTemplateRef<HTMLElement>("workbenchRoot");
+const { width: workbenchWidth } = useElementSize(workbenchRoot);
 const copied = refAutoReset(false, 1800);
 const activeSlideIndex = ref(0);
 const focusedThreadIndex = ref(0);
 
-const narrowViewport = computed(() => viewportWidth.value < 860);
+const narrowViewport = computed(() => workbenchWidth.value > 0 && workbenchWidth.value < 780);
 const activePlatformHasErrors = computed(() =>
   workbench.activeIssues.value.some((issue) => issue.severity === "error"),
 );
@@ -152,7 +153,10 @@ async function handleDispatchPrimary() {
 </script>
 
 <template>
-  <section class="flex h-full min-h-0 min-w-0 flex-col overflow-x-hidden bg-surface-canvas">
+  <section
+    ref="workbenchRoot"
+    class="flex h-full min-h-0 min-w-0 flex-col overflow-x-hidden bg-surface-canvas"
+  >
     <SpacePublishTopBar
       v-model:show-preview="showPreview"
       v-model:narrow-pane="narrowPane"

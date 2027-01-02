@@ -21,9 +21,7 @@ export function createSpaceState() {
     ...content,
     ...workbench,
     ...ui,
-    workbench: computed(() =>
-      spaceWorkbenchCapabilities(workbench.surface.value, workbench.activeSpaceId.value ? "loaded" : "none"),
-    ),
+    workbench: computed(() => spaceWorkbenchCapabilities(workbench.surface.value)),
     ...playback,
     ...createSpaceHistoryState(),
     ...createWorkbenchNavigationState(),
