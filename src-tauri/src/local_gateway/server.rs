@@ -12,7 +12,9 @@ use tokio::{net::TcpListener, task::JoinHandle};
 use tokio_util::sync::CancellationToken;
 
 use super::{
-    bridge, companion_extension,
+    bridge,
+    companion_approval::CompanionApprovalStore,
+    companion_extension,
     contracts::{LocalGatewayChangeKind, LocalGatewayStatus, BRIDGE_API_PREFIX},
     database::StoredGatewaySettings,
     http_state::{emit_gateway_change, GatewayHttpState},
@@ -33,6 +35,7 @@ struct RunningServer {
     allowed_extension_ids: Arc<RwLock<Vec<String>>>,
     cancellation: CancellationToken,
     mcp_pool: McpServicePool,
+    companion_approval: CompanionApprovalStore,
     oauth_flow: OAuthFlowStore,
     handle: JoinHandle<()>,
 }
@@ -73,6 +76,7 @@ impl GatewayRuntime {
         app: &AppHandle,
         pool: SqlitePool,
         pairing: PairingStore,
+        companion_approval: CompanionApprovalStore,
         oauth_flow: OAuthFlowStore,
         settings: &StoredGatewaySettings,
     ) -> LocalGatewayStatus {
@@ -96,7 +100,10 @@ impl GatewayRuntime {
             }
         }
         self.stop(Some(app)).await;
-        match self.start(app, pool, pairing, oauth_flow, settings).await {
+        match self
+            .start(app, pool, pairing, companion_approval, oauth_flow, settings)
+            .await
+        {
             Ok(()) => {
                 self.last_error = None;
             }
@@ -115,6 +122,9 @@ impl GatewayRuntime {
     pub(super) async fn stop(&mut self, app: Option<&AppHandle>) {
         if let Some(server) = self.running.take() {
             let now = crate::foundation::clock::unix_time_millis().unwrap_or(0);
+            if server.companion_approval.clear() {
+                emit_gateway_change(app, LocalGatewayChangeKind::CompanionApprovalPending, None);
+            }
             if server.oauth_flow.cancel_all(now) {
                 emit_gateway_change(app, LocalGatewayChangeKind::OAuthPending, None);
             }
@@ -138,6 +148,7 @@ impl GatewayRuntime {
         app: &AppHandle,
         pool: SqlitePool,
         pairing: PairingStore,
+        companion_approval: CompanionApprovalStore,
         oauth_flow: OAuthFlowStore,
         settings: &StoredGatewaySettings,
     ) -> Result<(), String> {
@@ -161,6 +172,7 @@ impl GatewayRuntime {
             app: Some(app.clone()),
             pool,
             pairing,
+            companion_approval: companion_approval.clone(),
             oauth_flow: oauth_flow.clone(),
             expected_host: format!("{LOOPBACK_HOST}:{bound_port}"),
             allowed_extension_ids: Arc::clone(&allowed_extension_ids),
@@ -208,6 +220,7 @@ impl GatewayRuntime {
             allowed_extension_ids,
             cancellation,
             mcp_pool,
+            companion_approval,
             oauth_flow,
             handle,
         });

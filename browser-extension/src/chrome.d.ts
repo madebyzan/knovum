@@ -61,7 +61,7 @@ declare const chrome: {
       addListener(listener: () => void): void;
     };
     readonly onInstalled: {
-      addListener(listener: () => void): void;
+      addListener(listener: (details?: { readonly reason?: string }) => void): void;
     };
   };
   readonly storage: {

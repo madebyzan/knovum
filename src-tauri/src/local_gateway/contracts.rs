@@ -182,6 +182,7 @@ pub enum LocalGatewayChangeKind {
     Clients,
     #[serde(rename = "oauth_pending")]
     OAuthPending,
+    CompanionApprovalPending,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
@@ -205,6 +206,39 @@ pub struct CompanionExtensionStatus {
     pub version: String,
     pub install_dir: Option<String>,
     pub ready: bool,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "settings/")]
+pub struct PendingCompanionApproval {
+    pub request_id: String,
+    pub client_name: String,
+    pub extension_id: String,
+    pub suggested_access_level: GatewayAccessLevel,
+    pub expires_at: i64,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, TS)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+#[ts(export_to = "settings/")]
+pub enum CompanionApprovalDecision {
+    #[serde(rename_all = "camelCase")]
+    Approve {
+        name: String,
+        access_level: GatewayAccessLevel,
+        #[serde(default)]
+        allowed_space_ids: Option<Vec<String>>,
+    },
+    Deny,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "settings/")]
+pub struct DecideCompanionApprovalRequest {
+    pub request_id: String,
+    pub decision: CompanionApprovalDecision,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]

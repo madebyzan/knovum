@@ -1,8 +1,9 @@
 import { withQuery } from "ufo";
 
 import {
-  authHeaders,
-  gatewayBase,
+  buildAuthHeaders,
+  buildGatewayBaseUrl,
+  buildJsonAuthHeaders,
   getExtensionVersion,
   readGatewayError,
   type StoredGatewayConfig,
@@ -85,10 +86,10 @@ export async function reportPublishJob(
 ): Promise<boolean> {
   try {
     const res = await fetch(
-      `${gatewayBase(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/report`,
+      `${buildGatewayBaseUrl(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/report`,
       {
         method: "POST",
-        headers: authHeaders(config.token, true),
+        headers: buildJsonAuthHeaders(config.token),
         body: JSON.stringify({
           status: report.status,
           failureCategory: report.failureCategory ?? null,
@@ -113,9 +114,9 @@ export type GatewayHeartbeatResult =
 
 export async function sendGatewayHeartbeat(config: StoredGatewayConfig): Promise<GatewayHeartbeatResult> {
   try {
-    const res = await fetch(`${gatewayBase(config.gatewayPort)}/publish/heartbeat`, {
+    const res = await fetch(`${buildGatewayBaseUrl(config.gatewayPort)}/publish/heartbeat`, {
       method: "POST",
-      headers: authHeaders(config.token, true),
+      headers: buildJsonAuthHeaders(config.token),
       body: JSON.stringify({ extensionVersion: getExtensionVersion() }),
       signal: AbortSignal.timeout(5_000),
     });
@@ -138,8 +139,8 @@ export interface PendingBridgeBatch {
 
 export async function fetchPendingJobs(config: StoredGatewayConfig): Promise<PendingBridgeBatch | null> {
   try {
-    const res = await fetch(`${gatewayBase(config.gatewayPort)}/publish/pending?waitMs=20000`, {
-      headers: authHeaders(config.token),
+    const res = await fetch(`${buildGatewayBaseUrl(config.gatewayPort)}/publish/pending?waitMs=20000`, {
+      headers: buildAuthHeaders(config.token),
       signal: AbortSignal.timeout(25_000),
     });
     if (!res.ok) return null;
@@ -162,12 +163,15 @@ export async function reportMetricsSync(
   report: MetricsSyncReport,
 ): Promise<void> {
   try {
-    await fetch(`${gatewayBase(config.gatewayPort)}/publish/metrics/${encodeURIComponent(syncId)}/report`, {
-      method: "POST",
-      headers: authHeaders(config.token, true),
-      body: JSON.stringify(report),
-      signal: AbortSignal.timeout(10_000),
-    });
+    await fetch(
+      `${buildGatewayBaseUrl(config.gatewayPort)}/publish/metrics/${encodeURIComponent(syncId)}/report`,
+      {
+        method: "POST",
+        headers: buildJsonAuthHeaders(config.token),
+        body: JSON.stringify(report),
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
   } catch {
     // Desktop app may be temporarily unreachable.
   }
@@ -180,8 +184,8 @@ export async function fetchJobAssetBase64(
 ): Promise<string | null> {
   try {
     const res = await fetch(
-      `${gatewayBase(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/assets/${encodeURIComponent(assetId)}`,
-      { headers: authHeaders(config.token), signal: AbortSignal.timeout(30_000) },
+      `${buildGatewayBaseUrl(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/assets/${encodeURIComponent(assetId)}`,
+      { headers: buildAuthHeaders(config.token), signal: AbortSignal.timeout(30_000) },
     );
     if (!res.ok) return null;
     return arrayBufferToBase64(await res.arrayBuffer());
@@ -198,10 +202,10 @@ export async function stageHostClipboard(
 ): Promise<boolean> {
   try {
     const res = await fetch(
-      `${gatewayBase(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/clipboard`,
+      `${buildGatewayBaseUrl(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/clipboard`,
       {
         method: "POST",
-        headers: authHeaders(config.token, true),
+        headers: buildJsonAuthHeaders(config.token),
         body: JSON.stringify({ html, plainText }),
         signal: AbortSignal.timeout(8_000),
       },
@@ -215,10 +219,10 @@ export async function stageHostClipboard(
 export async function restoreHostClipboard(config: StoredGatewayConfig, recordId: string): Promise<void> {
   try {
     await fetch(
-      `${gatewayBase(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/clipboard/restore`,
+      `${buildGatewayBaseUrl(config.gatewayPort)}/publish/jobs/${encodeURIComponent(recordId)}/clipboard/restore`,
       {
         method: "POST",
-        headers: authHeaders(config.token),
+        headers: buildAuthHeaders(config.token),
         signal: AbortSignal.timeout(5_000),
       },
     );
@@ -231,12 +235,12 @@ export async function fetchPublishRecords(
   config: StoredGatewayConfig,
   options?: { readonly limit?: number; readonly platformId?: AdapterPlatformId },
 ): Promise<PublishRecordsFeed> {
-  const url = withQuery(`${gatewayBase(config.gatewayPort)}/publish/records`, {
+  const url = withQuery(`${buildGatewayBaseUrl(config.gatewayPort)}/publish/records`, {
     ...(typeof options?.limit === "number" ? { limit: options.limit } : {}),
     ...(options?.platformId ? { platformId: options.platformId } : {}),
   });
   const res = await fetch(url, {
-    headers: authHeaders(config.token),
+    headers: buildAuthHeaders(config.token),
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) {
@@ -248,9 +252,9 @@ export async function fetchPublishRecords(
 export async function triggerPublishMetricsSync(
   config: StoredGatewayConfig,
 ): Promise<PublishMetricsSyncTriggerResult> {
-  const res = await fetch(`${gatewayBase(config.gatewayPort)}/publish/metrics/sync`, {
+  const res = await fetch(`${buildGatewayBaseUrl(config.gatewayPort)}/publish/metrics/sync`, {
     method: "POST",
-    headers: authHeaders(config.token),
+    headers: buildAuthHeaders(config.token),
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) {

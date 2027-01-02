@@ -4,6 +4,7 @@ use sqlx::SqlitePool;
 use tauri::{AppHandle, Emitter};
 
 use super::{
+    companion_approval::CompanionApprovalStore,
     contracts::{LocalGatewayChangeEvent, LocalGatewayChangeKind},
     mcp_pool::McpServicePool,
     oauth::flow::OAuthFlowStore,
@@ -15,6 +16,7 @@ pub(super) struct GatewayHttpState {
     pub(super) app: Option<AppHandle>,
     pub(super) pool: SqlitePool,
     pub(super) pairing: PairingStore,
+    pub(super) companion_approval: CompanionApprovalStore,
     pub(super) oauth_flow: OAuthFlowStore,
     pub(super) expected_host: String,
     pub(super) allowed_extension_ids: Arc<RwLock<Vec<String>>>,

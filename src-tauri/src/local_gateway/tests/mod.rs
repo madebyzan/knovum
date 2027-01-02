@@ -12,6 +12,7 @@ use tokio::net::TcpListener;
 
 use super::{
     audit::{self, AuditEvent},
+    companion_approval::CompanionApprovalStore,
     contracts::{
         CreateGatewayClientRequest, CreatePairingChallengeRequest, GatewayAccessLevel,
         GatewayAuditOperation, GatewayAuditOutcome, GatewayClientSurface,
@@ -271,6 +272,7 @@ async fn gateway_http_enforces_preflight_origins_host_pairing_and_surface_separa
         app: None,
         pool: pool.clone(),
         pairing: pairing.clone(),
+        companion_approval: CompanionApprovalStore::default(),
         oauth_flow: OAuthFlowStore::default(),
         expected_host: format!("{LOOPBACK_HOST}:{port}"),
         allowed_extension_ids: Arc::new(RwLock::new(vec!["knovumext123".into()])),
@@ -519,4 +521,133 @@ fn companion_extension_syncs_in_place_and_prunes_obsolete_files() {
     assert!(!dst.join("obsolete.js").exists());
 
     let _ = std::fs::remove_dir_all(&root);
+}
+
+#[tokio::test]
+async fn companion_pair_request_requires_official_origin_and_supports_approve_and_deny() {
+    use super::companion_extension::{effective_extension_allowlist, OFFICIAL_EXTENSION_ID};
+
+    let pool = test_pool().await;
+    let companion_approval = CompanionApprovalStore::default();
+    let listener = TcpListener::bind((LOOPBACK_HOST, 0)).await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let state = Arc::new(GatewayHttpState {
+        app: None,
+        pool: pool.clone(),
+        pairing: PairingStore::default(),
+        companion_approval: companion_approval.clone(),
+        oauth_flow: OAuthFlowStore::default(),
+        expected_host: format!("{LOOPBACK_HOST}:{port}"),
+        allowed_extension_ids: Arc::new(RwLock::new(effective_extension_allowlist(&[
+            "thirdpartyext123".into(),
+        ]))),
+        version: "0.6.2".into(),
+        mcp_pool: McpServicePool::default(),
+        mcp_limiter: RateLimiter::new(RateLimitConfig {
+            max_requests: 60,
+            window: Duration::from_secs(60),
+        }),
+        bridge_limiter: RateLimiter::new(RateLimitConfig {
+            max_requests: 60,
+            window: Duration::from_secs(60),
+        }),
+        pair_limiter: RateLimiter::new(RateLimitConfig {
+            max_requests: 10,
+            window: Duration::from_secs(60),
+        }),
+        auth_fail_limiter: RateLimiter::new(RateLimitConfig {
+            max_requests: 20,
+            window: Duration::from_secs(60),
+        }),
+        oauth_register_limiter: RateLimiter::new(RateLimitConfig {
+            max_requests: 20,
+            window: Duration::from_secs(60),
+        }),
+        oauth_token_limiter: RateLimiter::new(RateLimitConfig {
+            max_requests: 30,
+            window: Duration::from_secs(60),
+        }),
+    });
+    let server_handle = tokio::spawn(async move {
+        let _ = axum::serve(listener, build_router(state)).await;
+    });
+    let client = reqwest::Client::new();
+    let url = format!("http://{LOOPBACK_HOST}:{port}/api/v1/pair/request");
+
+    // Non-official extension (even if manually allowlisted) cannot trigger one-click approval.
+    let rejected = client
+        .post(&url)
+        .header(header::ORIGIN, "chrome-extension://thirdpartyext123")
+        .json(&json!({ "clientName": "Third Party" }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(rejected.status(), reqwest::StatusCode::FORBIDDEN);
+
+    // Official extension origin enqueues pending approval and receives issued token on approval.
+    let official_origin = format!("chrome-extension://{OFFICIAL_EXTENSION_ID}");
+    let approval_store = companion_approval.clone();
+    let approval_pool = pool.clone();
+    let approver = tokio::spawn(async move {
+        let pending = loop {
+            let now = crate::foundation::clock::unix_time_millis().unwrap();
+            if let Some(item) = approval_store.current(now) {
+                break item;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        };
+        let issued = credentials::create_client(
+            &approval_pool,
+            CreateGatewayClientRequest {
+                name: pending.client_name,
+                surface: GatewayClientSurface::LocalBridge,
+                access_level: GatewayAccessLevel::ReadWrite,
+                allowed_space_ids: None,
+            },
+        )
+        .await
+        .unwrap();
+        let now = crate::foundation::clock::unix_time_millis().unwrap();
+        approval_store
+            .approve(&pending.request_id, issued, now)
+            .unwrap();
+    });
+
+    let approved = client
+        .post(&url)
+        .header(header::ORIGIN, &official_origin)
+        .json(&json!({ "clientName": "Chrome Companion" }))
+        .send()
+        .await
+        .unwrap();
+    approver.await.unwrap();
+    assert_eq!(approved.status(), reqwest::StatusCode::CREATED);
+    let body: Value = approved.json().await.unwrap();
+    assert!(body["token"].as_str().unwrap().starts_with("knv_gw_"));
+    assert_eq!(body["client"]["name"], "Chrome Companion");
+
+    // Denial returns 403 immediately.
+    let deny_store = companion_approval.clone();
+    let denier = tokio::spawn(async move {
+        let pending = loop {
+            let now = crate::foundation::clock::unix_time_millis().unwrap();
+            if let Some(item) = deny_store.current(now) {
+                break item;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        };
+        let now = crate::foundation::clock::unix_time_millis().unwrap();
+        deny_store.deny(&pending.request_id, now).unwrap();
+    });
+    let denied = client
+        .post(&url)
+        .header(header::ORIGIN, &official_origin)
+        .json(&json!({}))
+        .send()
+        .await
+        .unwrap();
+    denier.await.unwrap();
+    assert_eq!(denied.status(), reqwest::StatusCode::FORBIDDEN);
+
+    server_handle.abort();
 }

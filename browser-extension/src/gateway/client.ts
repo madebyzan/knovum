@@ -13,7 +13,7 @@ export function isValidGatewayPort(port: number): boolean {
   return Number.isInteger(port) && port >= MIN_GATEWAY_PORT && port <= MAX_GATEWAY_PORT;
 }
 
-export function gatewayBase(port: number): string {
+export function buildGatewayBaseUrl(port: number): string {
   if (!isValidGatewayPort(port)) {
     throw new RangeError(
       `Invalid gateway port ${String(port)}: must be an integer between ${MIN_GATEWAY_PORT} and ${MAX_GATEWAY_PORT}.`,
@@ -22,11 +22,12 @@ export function gatewayBase(port: number): string {
   return `http://127.0.0.1:${port}/api/v1`;
 }
 
-export function authHeaders(token: string, json = false): Record<string, string> {
-  return {
-    Authorization: `Bearer ${token}`,
-    ...(json ? { "Content-Type": "application/json" } : {}),
-  };
+export function buildAuthHeaders(token: string): Record<string, string> {
+  return { Authorization: `Bearer ${token}` };
+}
+
+export function buildJsonAuthHeaders(token: string): Record<string, string> {
+  return { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
 }
 
 export function extractHost(url: string): string {
@@ -119,8 +120,8 @@ export async function clearGatewayConfig(): Promise<void> {
   await chrome.storage.local.remove(GATEWAY_STORAGE_KEY);
 }
 
-export async function readGatewayError(res: Response, fallback: string): Promise<string> {
-  const body = (await res.json().catch(() => ({}))) as {
+export async function readGatewayError(response: Response, fallback: string): Promise<string> {
+  const body = (await response.json().catch(() => ({}))) as {
     error?: { code?: string; message?: string };
     message?: string;
   };
@@ -130,12 +131,55 @@ export async function readGatewayError(res: Response, fallback: string): Promise
   return message || code || fallback;
 }
 
-export async function pairWithGateway(
-  port: number,
-  code: string,
-): Promise<
-  { readonly ok: true; readonly config: StoredGatewayConfig } | { readonly ok: false; readonly error: string }
-> {
+export type GatewayPairResult =
+  | { readonly ok: true; readonly config: StoredGatewayConfig }
+  | { readonly ok: false; readonly error: string };
+
+async function persistIssuedGatewayClient(port: number, response: Response): Promise<GatewayPairResult> {
+  if (!response.ok) return { ok: false, error: await readGatewayError(response, `HTTP ${response.status}`) };
+  const issued = (await response.json()) as { token?: unknown; client?: { name?: string } };
+  const token = typeof issued?.token === "string" ? issued.token.trim() : "";
+  if (!token) return { ok: false, error: "Gateway returned an empty pairing token." };
+  const clientName = issued.client?.name;
+  const config: StoredGatewayConfig = {
+    gatewayPort: port,
+    token,
+    ...(clientName ? { clientName } : {}),
+  };
+  await saveGatewayConfig(config);
+  return { ok: true, config };
+}
+
+export async function probeGatewayHealth(
+  port = DEFAULT_GATEWAY_PORT,
+): Promise<{ readonly ok: boolean; readonly version?: string }> {
+  if (!isValidGatewayPort(port)) return { ok: false };
+  try {
+    const response = await fetch(`${buildGatewayBaseUrl(port)}/health`, {
+      method: "GET",
+      signal: AbortSignal.timeout(1_500),
+    });
+    if (!response.ok) return { ok: false };
+    const body = (await response.json().catch(() => ({}))) as {
+      companionExtensionVersion?: unknown;
+      version?: unknown;
+    };
+    const version =
+      typeof body.companionExtensionVersion === "string"
+        ? body.companionExtensionVersion
+        : typeof body.version === "string"
+          ? body.version
+          : undefined;
+    return { ok: true, ...(version ? { version } : {}) };
+  } catch {
+    return { ok: false };
+  }
+}
+
+export async function requestCompanionApproval(
+  port = DEFAULT_GATEWAY_PORT,
+  clientName = "Chrome Companion",
+): Promise<GatewayPairResult> {
   if (!isValidGatewayPort(port)) {
     return {
       ok: false,
@@ -143,24 +187,33 @@ export async function pairWithGateway(
     };
   }
   try {
-    const res = await fetch(`${gatewayBase(port)}/pair`, {
+    const response = await fetch(`${buildGatewayBaseUrl(port)}/pair/request`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clientName }),
+      signal: AbortSignal.timeout(125_000),
+    });
+    return await persistIssuedGatewayClient(port, response);
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+export async function pairWithGateway(port: number, code: string): Promise<GatewayPairResult> {
+  if (!isValidGatewayPort(port)) {
+    return {
+      ok: false,
+      error: `Gateway port must be an integer between ${MIN_GATEWAY_PORT} and ${MAX_GATEWAY_PORT}.`,
+    };
+  }
+  try {
+    const response = await fetch(`${buildGatewayBaseUrl(port)}/pair`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code: code.trim() }),
       signal: AbortSignal.timeout(8_000),
     });
-    if (!res.ok) return { ok: false, error: await readGatewayError(res, `HTTP ${res.status}`) };
-    const issued = (await res.json()) as { token?: unknown; client?: { name?: string } };
-    const token = typeof issued?.token === "string" ? issued.token.trim() : "";
-    if (!token) return { ok: false, error: "Gateway returned an empty pairing token." };
-    const clientName = issued.client?.name;
-    const config: StoredGatewayConfig = {
-      gatewayPort: port,
-      token,
-      ...(clientName ? { clientName } : {}),
-    };
-    await saveGatewayConfig(config);
-    return { ok: true, config };
+    return await persistIssuedGatewayClient(port, response);
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) };
   }

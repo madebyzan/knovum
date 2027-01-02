@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_GATEWAY_PORT,
   GATEWAY_STORAGE_KEY,
-  gatewayBase,
+  buildGatewayBaseUrl,
   isNewerVersion,
   isValidGatewayPort,
   loadGatewayConfig,
@@ -44,9 +44,9 @@ describe("gateway client port & token validation", () => {
 
     for (const invalid of [0, -1, 80, 1023, 65536, 47821.5, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(isValidGatewayPort(invalid)).toBe(false);
-      expect(() => gatewayBase(invalid)).toThrow(RangeError);
+      expect(() => buildGatewayBaseUrl(invalid)).toThrow(RangeError);
     }
-    expect(gatewayBase(47821)).toBe("http://127.0.0.1:47821/api/v1");
+    expect(buildGatewayBaseUrl(47821)).toBe("http://127.0.0.1:47821/api/v1");
   });
 
   it("rejects invalid port before fetching during pairWithGateway", async () => {

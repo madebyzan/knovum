@@ -62,9 +62,6 @@ const popoverOpen = ref(false);
 const disconnectArmed = ref(false);
 const userPickedTab = ref(false);
 
-const RELOAD_ATTEMPT_KEY = "knovumExtensionReloadTarget";
-const reloadStillOutdated = ref(false);
-
 const { start: armDisconnectReset, stop: cancelDisconnectReset } = useTimeoutFn(
   () => {
     disconnectArmed.value = false;
@@ -166,12 +163,6 @@ async function refreshStatus(): Promise<void> {
       return;
     }
     status.value = reply;
-    if (reply.updateAvailable && reply.desktopVersion) {
-      reloadStillOutdated.value = localStorage.getItem(RELOAD_ATTEMPT_KEY) === reply.desktopVersion;
-    } else {
-      reloadStillOutdated.value = false;
-      localStorage.removeItem(RELOAD_ATTEMPT_KEY);
-    }
     if (reply.paired && reply.connected) {
       await hydrateConnected();
     } else {
@@ -228,9 +219,6 @@ function handleRuntimeMessage(message: unknown, sender: ChromeMessageSender): vo
 }
 
 function handleReloadUpdate(): void {
-  if (status.value?.desktopVersion) {
-    localStorage.setItem(RELOAD_ATTEMPT_KEY, status.value.desktopVersion);
-  }
   chrome.runtime.reload();
 }
 
@@ -333,11 +321,11 @@ onUnmounted(() => {
         </button>
       </div>
       <p
-        v-if="reloadStillOutdated"
+        v-if="status.manualReloadRequired"
         class="m-0 text-[10.5px] leading-snug text-blue-800/80 dark:text-blue-200/80"
       >
-        Still on v{{ status.extensionVersion }}? Load Knovum’s managed folder in Settings → Local Access for
-        automatic in-place updates.
+        Still on v{{ status.extensionVersion }}? Drag Knovum’s managed folder from Settings → Local Access
+        into chrome://extensions for automatic background updates.
       </p>
     </div>
 
@@ -374,7 +362,9 @@ onUnmounted(() => {
     <PopupPairView
       v-else-if="!status.paired"
       :default-port="status.port || DEFAULT_GATEWAY_PORT"
+      :desktop-reachable="Boolean(status.desktopReachable)"
       @paired="refreshStatus()"
+      @refresh="refreshStatus()"
       @error="setError"
     />
 

@@ -2,12 +2,13 @@ use tauri::{AppHandle, Manager};
 
 use super::{
     audit::{self, AuditEvent},
-    companion_extension,
+    bridge, companion_extension,
     contracts::{
         CompanionExtensionStatus, CreateGatewayClientRequest, CreatePairingChallengeRequest,
-        GatewayAuditEvent, GatewayAuditOperation, GatewayAuditOutcome, GatewayClient,
-        GatewayClientSurface, IssuedGatewayClient, LocalGatewayStatus, PairingChallenge,
-        UpdateGatewayClientRequest, UpdateGatewaySettingsRequest,
+        DecideCompanionApprovalRequest, GatewayAuditEvent, GatewayAuditOperation,
+        GatewayAuditOutcome, GatewayClient, GatewayClientSurface, IssuedGatewayClient,
+        LocalGatewayStatus, PairingChallenge, PendingCompanionApproval, UpdateGatewayClientRequest,
+        UpdateGatewaySettingsRequest,
     },
     credentials, database,
     oauth::contracts::{
@@ -40,6 +41,7 @@ pub(super) async fn update_settings(
             &app,
             pool,
             state.pairing.clone(),
+            state.companion_approval.clone(),
             state.oauth_flow.clone(),
             &settings,
         )
@@ -170,6 +172,33 @@ pub(super) async fn decide_oauth_authorization(
     )
     .await;
     Ok(info.next_pending)
+}
+
+#[tauri::command]
+pub(super) fn get_pending_companion_approval(
+    app: AppHandle,
+) -> Result<Option<PendingCompanionApproval>, String> {
+    let now_ms = crate::foundation::clock::unix_time_millis()?;
+    let state = app.state::<LocalGatewayState>();
+    Ok(state.companion_approval.current(now_ms))
+}
+
+#[tauri::command]
+pub(super) async fn decide_companion_approval(
+    app: AppHandle,
+    request: DecideCompanionApprovalRequest,
+) -> Result<Option<PendingCompanionApproval>, String> {
+    let now_ms = crate::foundation::clock::unix_time_millis()?;
+    let state = app.state::<LocalGatewayState>();
+    let pool = database::pool(&app).await?;
+    bridge::companion_pair::decide_companion_approval(
+        &app,
+        &pool,
+        &state.companion_approval,
+        request,
+        now_ms,
+    )
+    .await
 }
 
 #[tauri::command]

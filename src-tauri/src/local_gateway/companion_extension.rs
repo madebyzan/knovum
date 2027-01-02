@@ -16,7 +16,9 @@ use super::contracts::CompanionExtensionStatus;
 /// requiring explicit one-time pairing for a scoped Bearer token.
 pub(crate) const OFFICIAL_EXTENSION_ID: &str = "dgeinpaiaelhjmcejhlcdfndkkdhmibk";
 
-const MANAGED_DIR_NAME: &str = "browser-extension";
+const BUNDLED_DIR_NAME: &str = "browser-extension";
+const MANAGED_PARENT_DIR_NAME: &str = "companion-extension";
+const MANAGED_EXTENSION_DIR_NAME: &str = "knovum-chrome-extension";
 const SYNC_STAMP_FILE: &str = ".knovum-sync-stamp";
 
 #[cfg(not(debug_assertions))]
@@ -44,14 +46,14 @@ pub(crate) fn effective_extension_allowlist(user_ids: &[String]) -> Vec<String> 
 pub(crate) fn resolve_bundled_extension_dir(app: &AppHandle) -> Option<PathBuf> {
     let mut candidates = Vec::new();
     if let Ok(resource_dir) = app.path().resource_dir() {
-        candidates.push(resource_dir.join("resources").join(MANAGED_DIR_NAME));
-        candidates.push(resource_dir.join(MANAGED_DIR_NAME));
+        candidates.push(resource_dir.join("resources").join(BUNDLED_DIR_NAME));
+        candidates.push(resource_dir.join(BUNDLED_DIR_NAME));
     }
     #[cfg(debug_assertions)]
     {
         let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        candidates.push(manifest_dir.join("resources").join(MANAGED_DIR_NAME));
-        candidates.push(manifest_dir.join("..").join("browser-extension").join("dist"));
+        candidates.push(manifest_dir.join("resources").join(BUNDLED_DIR_NAME));
+        candidates.push(manifest_dir.join("..").join(BUNDLED_DIR_NAME).join("dist"));
     }
     candidates
         .into_iter()
@@ -61,7 +63,10 @@ pub(crate) fn resolve_bundled_extension_dir(app: &AppHandle) -> Option<PathBuf> 
 pub(crate) fn managed_extension_dir(app: &AppHandle) -> Result<PathBuf, String> {
     app.path()
         .app_data_dir()
-        .map(|dir| dir.join(MANAGED_DIR_NAME))
+        .map(|dir| {
+            dir.join(MANAGED_PARENT_DIR_NAME)
+                .join(MANAGED_EXTENSION_DIR_NAME)
+        })
         .map_err(|error| error.to_string())
 }
 
@@ -93,7 +98,7 @@ pub(crate) fn open_install_dir(app: &AppHandle) -> Result<CompanionExtensionStat
             "companion-extension-unavailable: bundled browser extension files are missing".into(),
         );
     };
-    crate::platform_os::associated_app::open(app, Path::new(dir))?;
+    crate::platform_os::associated_app::reveal(app, Path::new(dir))?;
     Ok(status)
 }
 

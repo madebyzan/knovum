@@ -22,6 +22,7 @@ use super::super::{
 };
 use super::{
     capture::captures_handler,
+    companion_pair::pair_request_handler,
     http::{
         authenticate_bridge_token, error_response, extract_bridge_auth, json_response,
         origin_rejected_response, parse_json_body, rate_limited_response, verify_bridge_envelope,
@@ -57,6 +58,10 @@ pub(in crate::local_gateway) fn router() -> Router<Arc<GatewayHttpState>> {
         .route(
             "/api/v1/pair",
             post(pair_handler).options(preflight_handler),
+        )
+        .route(
+            "/api/v1/pair/request",
+            post(pair_request_handler).options(preflight_handler),
         )
         .route(
             "/api/v1/status",

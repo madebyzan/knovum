@@ -78,6 +78,7 @@ impl OAuthServerFixture {
             app: None,
             pool: pool.clone(),
             pairing: PairingStore::default(),
+            companion_approval: crate::local_gateway::companion_approval::CompanionApprovalStore::default(),
             oauth_flow: oauth_flow.clone(),
             expected_host: format!("{LOOPBACK_HOST}:{port}"),
             allowed_extension_ids: Arc::new(RwLock::new(Vec::new())),

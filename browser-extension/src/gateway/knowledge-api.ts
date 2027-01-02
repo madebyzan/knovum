@@ -1,7 +1,14 @@
 import { omitBy } from "es-toolkit";
 import { withQuery } from "ufo";
 
-import { authHeaders, extractHost, gatewayBase, readGatewayError, type StoredGatewayConfig } from "./client";
+import {
+  buildAuthHeaders,
+  buildGatewayBaseUrl,
+  buildJsonAuthHeaders,
+  extractHost,
+  readGatewayError,
+  type StoredGatewayConfig,
+} from "./client";
 
 export interface GatewaySpace {
   readonly id: string;
@@ -134,8 +141,8 @@ export function buildCaptureRequestBody(input: CapturePayloadInput): Record<stri
 
 export async function listGatewaySpaces(config: StoredGatewayConfig): Promise<GatewaySpace[]> {
   try {
-    const res = await fetch(`${gatewayBase(config.gatewayPort)}/spaces`, {
-      headers: authHeaders(config.token),
+    const res = await fetch(`${buildGatewayBaseUrl(config.gatewayPort)}/spaces`, {
+      headers: buildAuthHeaders(config.token),
       signal: AbortSignal.timeout(5_000),
     });
     if (!res.ok) return [];
@@ -152,8 +159,8 @@ export async function getSpaceStructure(
 ): Promise<GatewaySection[]> {
   try {
     const res = await fetch(
-      `${gatewayBase(config.gatewayPort)}/spaces/${encodeURIComponent(spaceId)}/structure`,
-      { headers: authHeaders(config.token), signal: AbortSignal.timeout(5_000) },
+      `${buildGatewayBaseUrl(config.gatewayPort)}/spaces/${encodeURIComponent(spaceId)}/structure`,
+      { headers: buildAuthHeaders(config.token), signal: AbortSignal.timeout(5_000) },
     );
     if (!res.ok) return [];
     const data = (await res.json()) as { sections?: GatewaySection[] };
@@ -187,9 +194,9 @@ export async function captureToGateway(
   input: CapturePayloadInput,
 ): Promise<CaptureOutcome> {
   try {
-    const res = await fetch(`${gatewayBase(config.gatewayPort)}/captures`, {
+    const res = await fetch(`${buildGatewayBaseUrl(config.gatewayPort)}/captures`, {
       method: "POST",
-      headers: authHeaders(config.token, true),
+      headers: buildJsonAuthHeaders(config.token),
       body: JSON.stringify(buildCaptureRequestBody(input)),
       signal: AbortSignal.timeout(15_000),
     });
@@ -205,10 +212,10 @@ export async function captureBinaryImageToGateway(
   meta: { spaceId?: string | undefined; title?: string | undefined; fileName?: string | undefined },
 ): Promise<CaptureOutcome> {
   try {
-    const url = withQuery(`${gatewayBase(config.gatewayPort)}/captures`, omitBy(meta, isEmptyValue));
+    const url = withQuery(`${buildGatewayBaseUrl(config.gatewayPort)}/captures`, omitBy(meta, isEmptyValue));
     const res = await fetch(url, {
       method: "POST",
-      headers: { ...authHeaders(config.token), "Content-Type": blob.type || "image/png" },
+      headers: { ...buildAuthHeaders(config.token), "Content-Type": blob.type || "image/png" },
       body: blob,
       signal: AbortSignal.timeout(15_000),
     });
@@ -223,9 +230,9 @@ export async function openInKnovumDesktop(
   target: { spaceId: string; nodeId?: string | undefined },
 ): Promise<boolean> {
   try {
-    const res = await fetch(`${gatewayBase(config.gatewayPort)}/open`, {
+    const res = await fetch(`${buildGatewayBaseUrl(config.gatewayPort)}/open`, {
       method: "POST",
-      headers: authHeaders(config.token, true),
+      headers: buildJsonAuthHeaders(config.token),
       body: JSON.stringify(omitBy({ spaceId: target.spaceId, nodeId: target.nodeId }, isEmptyValue)),
       signal: AbortSignal.timeout(4_000),
     });
@@ -240,9 +247,9 @@ export async function findDuplicateWebpages(
   url: string,
 ): Promise<DuplicateNodeMatch[]> {
   try {
-    const res = await fetch(`${gatewayBase(config.gatewayPort)}/search`, {
+    const res = await fetch(`${buildGatewayBaseUrl(config.gatewayPort)}/search`, {
       method: "POST",
-      headers: authHeaders(config.token, true),
+      headers: buildJsonAuthHeaders(config.token),
       body: JSON.stringify({ url: url.trim(), limit: 2 }),
       signal: AbortSignal.timeout(5_000),
     });

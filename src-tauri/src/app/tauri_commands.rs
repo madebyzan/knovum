@@ -203,6 +203,8 @@ pub(crate) const NON_SPACES_PLUGINS: &[PluginCommandSpec] = &[
             "clear_audit_log",
             "get_pending_oauth_authorization",
             "decide_oauth_authorization",
+            "get_pending_companion_approval",
+            "decide_companion_approval",
             "get_companion_extension_status",
             "open_companion_extension_dir",
         ],

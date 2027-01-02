@@ -7,11 +7,13 @@ export interface BridgeJobDispatcherOptions {
   readonly runMetrics: (config: StoredGatewayConfig, job: QueuedMetricsSyncJob) => Promise<void>;
   readonly onPublishError?: (job: AdapterJob, error: unknown) => void;
   readonly onMetricsError?: (job: QueuedMetricsSyncJob, error: unknown) => void;
+  readonly onIdle?: () => void;
 }
 
 export interface BridgeJobDispatcher {
   enqueuePublish(config: StoredGatewayConfig, job: AdapterJob): boolean;
   enqueueMetrics(config: StoredGatewayConfig, job: QueuedMetricsSyncJob): boolean;
+  isBusy(): boolean;
   whenIdle(): Promise<void>;
 }
 
@@ -25,6 +27,14 @@ export function createBridgeJobDispatcher(options: BridgeJobDispatcherOptions): 
   let publishChain: Promise<void> = Promise.resolve();
   let metricsChain: Promise<void> = Promise.resolve();
 
+  function isBusy(): boolean {
+    return inFlightPublishIds.size > 0 || inFlightMetricsIds.size > 0;
+  }
+
+  function notifyIfIdle(): void {
+    if (!isBusy()) options.onIdle?.();
+  }
+
   function enqueuePublish(config: StoredGatewayConfig, job: AdapterJob): boolean {
     if (inFlightPublishIds.has(job.recordId)) return false;
     inFlightPublishIds.add(job.recordId);
@@ -35,6 +45,7 @@ export function createBridgeJobDispatcher(options: BridgeJobDispatcherOptions): 
         options.onPublishError?.(job, error);
       } finally {
         inFlightPublishIds.delete(job.recordId);
+        notifyIfIdle();
       }
     };
     publishChain = publishChain.then(execute, execute);
@@ -51,6 +62,7 @@ export function createBridgeJobDispatcher(options: BridgeJobDispatcherOptions): 
         options.onMetricsError?.(job, error);
       } finally {
         inFlightMetricsIds.delete(job.syncId);
+        notifyIfIdle();
       }
     };
     metricsChain = metricsChain.then(execute, execute);
@@ -61,7 +73,7 @@ export function createBridgeJobDispatcher(options: BridgeJobDispatcherOptions): 
     await Promise.all([publishChain, metricsChain]);
   }
 
-  return { enqueuePublish, enqueueMetrics, whenIdle };
+  return { enqueuePublish, enqueueMetrics, isBusy, whenIdle };
 }
 
 export function respondAsync<T>(

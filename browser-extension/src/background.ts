@@ -1,11 +1,15 @@
 import { installCaptureContextMenuListener, syncCaptureContextMenus } from "./capture/context-menu";
+import { reloadExtensionIfUpdateReady, wasAutoReloadAttempted } from "./gateway/auto-update";
 import {
   clearGatewayConfig,
   DEFAULT_GATEWAY_PORT,
+  type GatewayPairResult,
   getExtensionVersion,
   isNewerVersion,
   loadGatewayConfig,
   pairWithGateway,
+  probeGatewayHealth,
+  requestCompanionApproval,
   type StoredGatewayConfig,
 } from "./gateway/client";
 import {
@@ -37,6 +41,8 @@ import { runMetricsSync } from "./publishing/metrics/runner";
 
 const ALARM_NAME = "knovum-bridge-keepalive";
 let pollingActive = false;
+let latestDesktopVersion: string | undefined;
+let activeConnectRequest: Promise<BridgePairReply> | null = null;
 
 async function dispatchJob(config: StoredGatewayConfig, job: AdapterJob): Promise<void> {
   const adapter = getPlatformAdapter(job.platformId);
@@ -90,7 +96,34 @@ async function dispatchMetricsSyncJob(config: StoredGatewayConfig, job: QueuedMe
 const dispatcher = createBridgeJobDispatcher({
   runPublish: dispatchJob,
   runMetrics: dispatchMetricsSyncJob,
+  onIdle: () => {
+    void reloadExtensionIfUpdateReady(latestDesktopVersion, () => dispatcher.isBusy()).catch(() => undefined);
+  },
 });
+
+async function finalizePairing(result: GatewayPairResult): Promise<BridgePairReply> {
+  if (!result.ok) return result;
+  const heartbeat = await sendGatewayHeartbeat(result.config);
+  if (heartbeat.ok) {
+    latestDesktopVersion = heartbeat.desktopVersion;
+    void flushPendingPublishReports(result.config).catch(() => undefined);
+  }
+  ensurePolling();
+  return {
+    ok: true,
+    ...(result.config.clientName ? { clientName: result.config.clientName } : {}),
+  };
+}
+
+async function handleConnectRequest(port: number): Promise<BridgePairReply> {
+  if (activeConnectRequest) return activeConnectRequest;
+  activeConnectRequest = requestCompanionApproval(port)
+    .then((result) => finalizePairing(result))
+    .finally(() => {
+      activeConnectRequest = null;
+    });
+  return activeConnectRequest;
+}
 
 async function pollStep(): Promise<void> {
   let shouldContinue = false;
@@ -129,30 +162,28 @@ async function ensureKeepaliveAlarm(): Promise<void> {
   }
 }
 
-async function handlePairRequest(port: number, code: string): Promise<BridgePairReply> {
-  const result = await pairWithGateway(port, code);
-  if (!result.ok) return result;
-  if ((await sendGatewayHeartbeat(result.config)).ok) {
-    void flushPendingPublishReports(result.config).catch(() => undefined);
-  }
+async function refreshGatewaySession(config: StoredGatewayConfig): Promise<{
+  readonly ok: boolean;
+  readonly desktopVersion?: string;
+}> {
+  const heartbeat = await sendGatewayHeartbeat(config);
+  if (!heartbeat.ok) return { ok: false };
+  latestDesktopVersion = heartbeat.desktopVersion;
+  await reloadExtensionIfUpdateReady(heartbeat.desktopVersion, () => dispatcher.isBusy());
+  void flushPendingPublishReports(config).catch(() => undefined);
   ensurePolling();
-  return {
-    ok: true,
-    ...(result.config.clientName ? { clientName: result.config.clientName } : {}),
-  };
+  return heartbeat;
 }
 
-async function handleStatusRequest(): Promise<BridgeStatusReply> {
-  const extensionVersion = getExtensionVersion();
-  const config = await loadGatewayConfig();
-  if (!config) return { paired: false, connected: false, port: DEFAULT_GATEWAY_PORT, extensionVersion };
-  const heartbeat = await sendGatewayHeartbeat(config);
-  if (heartbeat.ok) {
-    void flushPendingPublishReports(config).catch(() => undefined);
-    ensurePolling();
-  }
+async function buildPairedStatusReply(
+  config: StoredGatewayConfig,
+  extensionVersion: string,
+): Promise<BridgeStatusReply> {
+  const heartbeat = await refreshGatewaySession(config);
   const desktopVersion = heartbeat.ok ? heartbeat.desktopVersion : undefined;
   const updateAvailable = Boolean(desktopVersion && isNewerVersion(desktopVersion, extensionVersion));
+  const manualReloadRequired =
+    updateAvailable && desktopVersion ? await wasAutoReloadAttempted(desktopVersion) : false;
   return {
     paired: true,
     connected: heartbeat.ok,
@@ -160,8 +191,28 @@ async function handleStatusRequest(): Promise<BridgeStatusReply> {
     extensionVersion,
     ...(desktopVersion ? { desktopVersion } : {}),
     ...(updateAvailable ? { updateAvailable } : {}),
+    ...(manualReloadRequired ? { manualReloadRequired } : {}),
     ...(config.clientName ? { clientName: config.clientName } : {}),
   };
+}
+
+async function handleStatusRequest(): Promise<BridgeStatusReply> {
+  const extensionVersion = getExtensionVersion();
+  const config = await loadGatewayConfig();
+  if (config) return buildPairedStatusReply(config, extensionVersion);
+  const health = await probeGatewayHealth(DEFAULT_GATEWAY_PORT);
+  return {
+    paired: false,
+    connected: false,
+    port: DEFAULT_GATEWAY_PORT,
+    desktopReachable: health.ok,
+    extensionVersion,
+    ...(health.version ? { desktopVersion: health.version } : {}),
+  };
+}
+
+function resolvePort(rawPort: number | undefined): number {
+  return rawPort === undefined ? DEFAULT_GATEWAY_PORT : Number(rawPort);
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -169,12 +220,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   switch (message.type) {
     case "knovum-bridge-pair":
       return respondAsync(
-        handlePairRequest(
-          message.port === undefined ? DEFAULT_GATEWAY_PORT : Number(message.port),
-          String(message.code || ""),
-        ),
+        pairWithGateway(resolvePort(message.port), String(message.code || "")).then(finalizePairing),
         sendResponse,
       );
+    case "knovum-bridge-connect":
+      return respondAsync(handleConnectRequest(resolvePort(message.port)), sendResponse);
     case "knovum-bridge-status":
       return respondAsync(handleStatusRequest(), sendResponse);
     case "knovum-bridge-disconnect":
@@ -185,32 +235,36 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 });
 
+async function refreshConfiguredGateway(): Promise<void> {
+  const config = await loadGatewayConfig();
+  if (config) await refreshGatewaySession(config);
+}
+
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name !== ALARM_NAME) return;
-  void loadGatewayConfig()
-    .then(async (cfg) => {
-      if (cfg && (await sendGatewayHeartbeat(cfg)).ok) {
-        await flushPendingPublishReports(cfg);
-        ensurePolling();
-      }
-      return undefined;
-    })
-    .catch(() => undefined);
+  if (alarm.name === ALARM_NAME) void refreshConfiguredGateway().catch(() => undefined);
 });
+
+async function requestInitialApproval(): Promise<void> {
+  if (await loadGatewayConfig()) return;
+  const health = await probeGatewayHealth(DEFAULT_GATEWAY_PORT);
+  if (health.ok) void handleConnectRequest(DEFAULT_GATEWAY_PORT).catch(() => undefined);
+}
 
 function startServices(): void {
   void ensureKeepaliveAlarm().catch(() => undefined);
-  void flushPendingPublishReports().catch(() => undefined);
-  ensurePolling();
+  void refreshConfiguredGateway().catch(() => undefined);
 }
 
-function handleLifecycleBoot(): void {
+function bootExtensionServices(): void {
   void syncCaptureContextMenus().catch(() => undefined);
   startServices();
 }
 
 installPublishCompletionWatcher();
 installCaptureContextMenuListener();
-chrome.runtime.onStartup.addListener(handleLifecycleBoot);
-chrome.runtime.onInstalled.addListener(handleLifecycleBoot);
+chrome.runtime.onStartup.addListener(bootExtensionServices);
+chrome.runtime.onInstalled.addListener((details) => {
+  bootExtensionServices();
+  if (details?.reason === "install") void requestInitialApproval();
+});
 startServices();

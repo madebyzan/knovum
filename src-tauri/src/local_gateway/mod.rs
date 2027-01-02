@@ -1,6 +1,7 @@
 mod audit;
 mod bridge;
 mod commands;
+mod companion_approval;
 mod companion_extension;
 pub(crate) mod contracts;
 mod credentials;
@@ -30,6 +31,7 @@ pub(crate) struct WindowFocusHook(pub fn(&AppHandle) -> Result<(), String>);
 pub(crate) struct LocalGatewayState {
     database: OnceCell<SqlitePool>,
     pairing: pairing::PairingStore,
+    companion_approval: companion_approval::CompanionApprovalStore,
     oauth_flow: oauth::flow::OAuthFlowStore,
     runtime: Arc<Mutex<server::GatewayRuntime>>,
 }
@@ -39,6 +41,7 @@ impl Default for LocalGatewayState {
         Self {
             database: OnceCell::new(),
             pairing: pairing::PairingStore::default(),
+            companion_approval: companion_approval::CompanionApprovalStore::default(),
             oauth_flow: oauth::flow::OAuthFlowStore::default(),
             runtime: Arc::new(Mutex::new(server::GatewayRuntime::default())),
         }
@@ -62,6 +65,8 @@ pub(crate) fn plugin() -> TauriPlugin<Wry> {
             commands::clear_audit_log,
             commands::get_pending_oauth_authorization,
             commands::decide_oauth_authorization,
+            commands::get_pending_companion_approval,
+            commands::decide_companion_approval,
             commands::get_companion_extension_status,
             commands::open_companion_extension_dir,
         ])
@@ -104,6 +109,7 @@ pub(crate) fn install(app: &AppHandle) {
                 &app_handle,
                 pool,
                 state.pairing.clone(),
+                state.companion_approval.clone(),
                 state.oauth_flow.clone(),
                 &settings,
             )
