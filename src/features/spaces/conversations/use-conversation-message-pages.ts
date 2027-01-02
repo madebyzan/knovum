@@ -33,7 +33,14 @@ export function useConversationMessagePages(input: ConversationMessagePagesInput
     }
   }
 
-  function rememberScroll(conversationId: string, scrollTop: number) {
+  function rememberScroll(conversationId: string, scrollTop: number | undefined) {
+    if (!conversationId) return;
+    if (scrollTop === undefined) {
+      if (!(conversationId in scrollTopByConversationId.value)) return;
+      const { [conversationId]: _removed, ...rest } = scrollTopByConversationId.value;
+      scrollTopByConversationId.value = rest;
+      return;
+    }
     scrollTopByConversationId.value = { ...scrollTopByConversationId.value, [conversationId]: scrollTop };
   }
 

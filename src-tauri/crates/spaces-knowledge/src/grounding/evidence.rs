@@ -165,6 +165,17 @@ pub async fn cite_answer(
         .collect()
 }
 
+/// Finalizes `[Cn]` markers in a conversation answer against the Run's issued passages:
+/// compacts valid markers to sequential `[C1]..[Ck]` across any authorized Space the Run read,
+/// builds matching Grounded citation snapshots, and strips unissued markers outside code spans/fences.
+pub async fn finalize_answer_citations(
+    connection: &mut SqliteConnection,
+    run_id: &str,
+    text: &str,
+) -> Result<FinalizedRunCitations, String> {
+    finalize_citations_inner(connection, None, run_id, text, None).await
+}
+
 /// Rewrites `[Cn]` markers in a Run-authored Markdown document to compact sequential `[C1]..[Ck]`
 /// in order of first appearance, strips unissued markers outside code spans/fences, and builds
 /// matching Grounded citation snapshots plus live cited node IDs belonging to `space_id`.
@@ -173,6 +184,16 @@ pub async fn cite_answer(
 pub async fn finalize_run_citations(
     connection: &mut SqliteConnection,
     space_id: &str,
+    run_id: &str,
+    text: &str,
+    exclude_node_id: Option<&str>,
+) -> Result<FinalizedRunCitations, String> {
+    finalize_citations_inner(connection, Some(space_id), run_id, text, exclude_node_id).await
+}
+
+async fn finalize_citations_inner(
+    connection: &mut SqliteConnection,
+    space_id: Option<&str>,
     run_id: &str,
     text: &str,
     exclude_node_id: Option<&str>,
@@ -189,7 +210,7 @@ pub async fn finalize_run_citations(
         "SELECT r.ordinal,r.chunk_id,r.node_id,r.node_title,r.source_revision,r.locator,r.quote,
            EXISTS(SELECT 1 FROM spaces_current_knowledge_chunks c
              WHERE c.id=r.chunk_id AND c.source_revision=r.source_revision
-               AND c.space_id=$3) AS current
+               AND ($3 IS NULL OR c.space_id=$3)) AS current
          FROM spaces_run_citations r
          WHERE r.run_id=$1 AND r.ordinal IN (SELECT value FROM json_each($2))
            AND ($4 IS NULL OR r.node_id<>$4)",

@@ -170,14 +170,18 @@ async fn cite_answer(
     let Some((message_id, run_id, text)) = answer else {
         return Ok(());
     };
-    let citations = crate::spaces::knowledge::grounding::cite_answer(tx, &run_id, &text).await?;
-    if citations.is_empty() {
+    let finalized =
+        crate::spaces::knowledge::grounding::finalize_answer_citations(tx, &run_id, &text).await?;
+    if finalized.text == text && finalized.citations.is_empty() {
         return Ok(());
     }
     sqlx::query(
-        "UPDATE spaces_conversation_messages SET content=json_set(content,'$.citations',json($1)) WHERE id=$2",
+        "UPDATE spaces_conversation_messages
+         SET content=json_set(content,'$.parts[0].text',$1,'$.citations',json($2))
+         WHERE id=$3",
     )
-    .bind(sqlx::types::Json(&citations))
+    .bind(&finalized.text)
+    .bind(sqlx::types::Json(&finalized.citations))
     .bind(message_id)
     .execute(&mut **tx)
     .await

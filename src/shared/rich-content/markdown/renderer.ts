@@ -1,6 +1,7 @@
 import MarkdownIt, { type MarkdownIt as MarkdownItInstance, type StateCore, type Token } from "markdown-it";
 
 import { linkDestination } from "../../contracts/link-destination";
+import { registerCjkFriendlyEmphasis } from "./cjk-emphasis";
 import { registerRichMarkdownPlugins } from "./rich-plugins";
 
 /**
@@ -97,6 +98,7 @@ export function createMarkdownRenderer({
   if (wikiLinks) {
     registerWikiLinkRule(md, wikiLinks);
   }
+  registerCjkFriendlyEmphasis(md);
   registerRichMarkdownPlugins(md);
   return md;
 }

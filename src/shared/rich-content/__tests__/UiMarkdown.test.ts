@@ -234,3 +234,25 @@ describe("UiMarkdown rich blocks (KaTeX & Callout)", () => {
     expect(wrapper.find(".ui-image-group").exists()).toBe(false);
   });
 });
+
+describe("UiMarkdown CJK emphasis", () => {
+  it("renders bold emphasis cleanly when CJK text touches fullwidth punctuation", () => {
+    const wrapper = mount(UiMarkdown, {
+      props: {
+        content: [
+          "- **摘要把多个问题压成一长句。**现场问答、材料不阻燃。",
+          "- **来源链接不够稳妥。**当前链接是百度搜索结果页。",
+          "- 这是一段**「重点强调」**的内容，保留代码 `**不解析。**中文` 与 snake_case_name。",
+        ].join("\n"),
+      },
+    });
+    expect(wrapper.findAll("strong").map((el) => el.text())).toEqual([
+      "摘要把多个问题压成一长句。",
+      "来源链接不够稳妥。",
+      "「重点强调」",
+    ]);
+    expect(wrapper.get("code").text()).toBe("**不解析。**中文");
+    expect(wrapper.text()).toContain("snake_case_name");
+    expect(wrapper.findAll("em")).toHaveLength(0);
+  });
+});

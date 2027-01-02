@@ -2,7 +2,7 @@ use serde_json::{json, Value};
 use sqlx::{sqlite::SqlitePoolOptions, SqlitePool};
 
 use crate::spaces::knowledge::grounding::{
-    cite_answer, finalize_run_citations, number_passages,
+    cite_answer, finalize_answer_citations, finalize_run_citations, number_passages,
     prompt::collect_citation_ordinals as markers, Reading,
 };
 
@@ -136,6 +136,37 @@ async fn finalize_run_citations_compacts_valid_markers_strips_unissued_and_skips
                 "quote": "First passage"}),
         ]
     );
+}
+
+#[tokio::test]
+async fn finalize_answer_citations_strips_unissued_markers_while_keeping_code_and_valid_citations() {
+    let pool = database().await;
+    let mut connection = pool.acquire().await.unwrap();
+    let stripped = finalize_answer_citations(
+        &mut connection,
+        "run",
+        "把来源写清楚。[C1] 保留代码 `[C1]`。",
+    )
+    .await
+    .unwrap();
+    assert_eq!(stripped.text, "把来源写清楚。 保留代码 `[C1]`。");
+    assert!(stripped.citations.is_empty());
+
+    let mut read = search(&["second", "first"]);
+    number_passages(&mut connection, "run", Reading::Search, &mut read)
+        .await
+        .unwrap();
+    let resolved = finalize_answer_citations(
+        &mut connection,
+        "run",
+        "Claim [C2] and unissued [C9].",
+    )
+    .await
+    .unwrap();
+    assert_eq!(resolved.text, "Claim [C1] and unissued.");
+    assert_eq!(resolved.citations.len(), 1);
+    assert_eq!(resolved.citations[0]["index"], 1);
+    assert_eq!(resolved.citations[0]["chunkId"], "first");
 }
 
 #[test]

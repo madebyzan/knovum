@@ -1,5 +1,5 @@
 import { useVirtualizer } from "@tanstack/vue-virtual";
-import { useRafFn } from "@vueuse/core";
+import { useEventListener, useRafFn } from "@vueuse/core";
 import { computed, nextTick, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { createVirtualizedRowMeasurer } from "../model/media/measure-virtualized-row";
@@ -16,17 +16,24 @@ interface ConversationScrollOptions {
 
 /** A guess used only until a turn has been measured; every row reports its real height. */
 const ESTIMATED_TURN_HEIGHT = 140;
+const TAIL_THRESHOLD_PX = 48;
+const USER_SCROLL_INTENT_MS = 250;
+const INITIAL_TAIL_SETTLE_MS = 300;
 
 export function useConversationScroll(
   scroller: MaybeRefOrGetter<HTMLDivElement | null>,
   props: ConversationScrollOptions,
-  events: { loadOlder: () => void; remember: (key: string, top: number) => void },
+  events: { loadOlder: () => void; remember: (key: string, top: number | undefined) => void },
 ) {
   const atTail = shallowRef(true);
   let lastScrollTop = 0;
   let olderScrollHeight: number | undefined;
   let olderScrollTop = 0;
   let restorePending = true;
+  let userScrollIntentUntil = 0;
+  let initialTailSettleUntil = 0;
+  let pointerScrolling = false;
+
   const virtualizer = useVirtualizer(
     computed(() => ({
       count: props.rows.length,
@@ -40,13 +47,42 @@ export function useConversationScroll(
   const totalSize = computed(() => virtualizer.value.getTotalSize());
   const measureElement = createVirtualizedRowMeasurer(() => virtualizer.value);
 
+  function markUserScrollIntent() {
+    userScrollIntentUntil = performance.now() + USER_SCROLL_INTENT_MS;
+    initialTailSettleUntil = 0;
+  }
+
+  useEventListener(
+    scroller,
+    "wheel",
+    (event: WheelEvent) => {
+      if (event.deltaY < 0) markUserScrollIntent();
+    },
+    { passive: true },
+  );
+  useEventListener(scroller, "pointerdown", () => {
+    pointerScrolling = true;
+    markUserScrollIntent();
+  });
+  useEventListener(globalThis, "pointerup", () => {
+    if (pointerScrolling) {
+      pointerScrolling = false;
+      markUserScrollIntent();
+    }
+  });
+  useEventListener(scroller, "touchmove", markUserScrollIntent, { passive: true });
+
+  function hasUserScrollIntent() {
+    return pointerScrolling || performance.now() <= userScrollIntentUntil;
+  }
+
   function updateScrollPosition() {
     const element = toValue(scroller);
     if (!element) return;
     const distanceToBottom = element.scrollHeight - element.scrollTop - element.clientHeight;
-    if (distanceToBottom < 48) {
+    if (distanceToBottom < TAIL_THRESHOLD_PX) {
       atTail.value = true;
-    } else if (element.scrollTop < lastScrollTop) {
+    } else if (element.scrollTop < lastScrollTop && hasUserScrollIntent()) {
       atTail.value = false;
     }
     lastScrollTop = element.scrollTop;
@@ -69,14 +105,27 @@ export function useConversationScroll(
     atTail.value = true;
   }
 
+  function rememberPosition(key: string) {
+    if (!key) return;
+    const element = toValue(scroller);
+    if (!element || atTail.value) {
+      events.remember(key, undefined);
+      return;
+    }
+    events.remember(key, element.scrollTop);
+  }
+
   function restoreScrollPosition() {
     const element = toValue(scroller);
     if (!element) return;
-    if (props.savedScrollTop === undefined) scrollToTail();
-    else {
+    if (props.savedScrollTop === undefined) {
+      scrollToTail();
+      initialTailSettleUntil = performance.now() + INITIAL_TAIL_SETTLE_MS;
+    } else {
+      initialTailSettleUntil = 0;
       element.scrollTop = props.savedScrollTop;
       lastScrollTop = element.scrollTop;
-      atTail.value = element.scrollHeight - element.scrollTop - element.clientHeight < 48;
+      atTail.value = element.scrollHeight - element.scrollTop - element.clientHeight < TAIL_THRESHOLD_PX;
     }
     restorePending = false;
   }
@@ -93,20 +142,34 @@ export function useConversationScroll(
   watch(
     totalSize,
     () => {
-      if (olderScrollHeight !== undefined || restorePending || !atTail.value) return;
+      const shouldFollowTail = props.live !== undefined || performance.now() <= initialTailSettleUntil;
+      if (olderScrollHeight !== undefined || restorePending || !atTail.value || !shouldFollowTail) return;
       tailScroll.resume();
     },
     { flush: "post" },
   );
+  async function preserveOlderScrollAnchor(previousHeight: number) {
+    olderScrollHeight = undefined;
+    await nextTick();
+    const element = toValue(scroller);
+    if (element) element.scrollTop = olderScrollTop + element.scrollHeight - previousHeight;
+  }
+
+  function turnScrollMode(
+    count: number,
+    live: LiveTranscript | undefined,
+    previous: readonly [number, LiveTranscript | undefined] | undefined,
+  ): "none" | "defer" | "start" | "settle" {
+    if (live !== undefined && previous !== undefined && count > previous[0]) return "start";
+    if (!atTail.value) return "none";
+    return live === undefined && previous?.[1] !== undefined ? "settle" : "defer";
+  }
+
   watch(
     () => [props.rows.length, props.live] as const,
     async ([count, live], previous) => {
       if (olderScrollHeight !== undefined) {
-        const previousHeight = olderScrollHeight;
-        olderScrollHeight = undefined;
-        await nextTick();
-        const element = toValue(scroller);
-        if (element) element.scrollTop = olderScrollTop + element.scrollHeight - previousHeight;
+        await preserveOlderScrollAnchor(olderScrollHeight);
         return;
       }
       if (restorePending && count) {
@@ -114,14 +177,14 @@ export function useConversationScroll(
         restoreScrollPosition();
         return;
       }
-      const startedNewTurn = live !== undefined && previous !== undefined && count > previous[0];
-      if (!atTail.value && !startedNewTurn) return;
-      if (startedNewTurn) {
-        await nextTick();
-        scrollToTail();
-      } else {
+      const mode = turnScrollMode(count, live, previous);
+      if (mode === "none") return;
+      if (mode === "defer") {
         tailScroll.resume();
+        return;
       }
+      await nextTick();
+      if (mode === "start" || atTail.value) scrollToTail();
     },
     { immediate: true },
   );
@@ -137,8 +200,7 @@ export function useConversationScroll(
   watch(
     () => props.scrollKey,
     async (_, previousKey) => {
-      const element = toValue(scroller);
-      if (previousKey !== undefined && element) events.remember(previousKey, element.scrollTop);
+      if (previousKey !== undefined) rememberPosition(previousKey);
       restorePending = true;
       await nextTick();
       if (props.rows.length) restoreScrollPosition();
@@ -146,8 +208,7 @@ export function useConversationScroll(
     { immediate: true },
   );
   onBeforeUnmount(() => {
-    const element = toValue(scroller);
-    if (element) events.remember(props.scrollKey, element.scrollTop);
+    rememberPosition(props.scrollKey);
   });
 
   return { atTail, rows, totalSize, measureElement, updateScrollPosition, scrollToTail, loadOlder };
