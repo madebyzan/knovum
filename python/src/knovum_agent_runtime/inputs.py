@@ -8,6 +8,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
 
 from knovum_agent_runtime.contracts.generated.control import AgentExecute
+from knovum_agent_runtime.contracts.generated.messages import AgentInputRole
 from knovum_agent_runtime.host_tools import content_blocks
 
 
@@ -53,7 +54,7 @@ def _build_messages(request: AgentExecute) -> dict[str, list[HumanMessage | AIMe
     return {
         "messages": [
             HumanMessage(id=message.id, content=content_blocks(message.content))
-            if message.role.value == "user"
+            if message.role is AgentInputRole.user
             else AIMessage(id=message.id, content=content_blocks(message.content))
             for message in request.messages
         ]

@@ -8,6 +8,10 @@ from langchain_core.messages import BaseMessage, HumanMessage, ToolMessage
 from langchain_core.tools import StructuredTool
 from langgraph.types import Command, interrupt
 
+from knovum_agent_runtime.contracts.generated.control import (
+    AgentChildRunInterrupt,
+    AgentToolInterventionInterrupt,
+)
 from knovum_agent_runtime.contracts.generated.messages import AgentContentPart
 from knovum_agent_runtime.contracts.generated.tools import AgentToolDefinition, AgentToolInvocation, AgentToolOutcome
 from knovum_agent_runtime.control import ExecutionContext, find_tool_call_message
@@ -49,9 +53,17 @@ def create_tool(definition: AgentToolDefinition) -> StructuredTool:
             if outcome.type == "completed":
                 break
             if outcome.type == "await_child":
-                interrupt({"type": "child_run", "runId": outcome.run_id})
+                interrupt(
+                    AgentChildRunInterrupt(type="child_run", run_id=outcome.run_id).model_dump(
+                        mode="json", by_alias=True
+                    )
+                )
             else:
-                interrupt({"type": "tool_intervention", "operationId": outcome.operation_id, "reason": outcome.reason})
+                interrupt(
+                    AgentToolInterventionInterrupt(
+                        type="tool_intervention", operation_id=outcome.operation_id, reason=outcome.reason
+                    ).model_dump(mode="json", by_alias=True)
+                )
         tool_message = ToolMessage(
             id=f"tool:{runtime.tool_call_id}",
             content=json.dumps(outcome.value, ensure_ascii=False),

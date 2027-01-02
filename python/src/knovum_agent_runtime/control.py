@@ -21,7 +21,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.runtime import Runtime
 from langgraph.types import Command, interrupt
 
-from knovum_agent_runtime.contracts.generated.control import AgentExecutionIdentity
+from knovum_agent_runtime.contracts.generated.control import AgentExecutionIdentity, AgentPauseInterrupt
 from knovum_agent_runtime.contracts.generated.tools import AgentToolAdmission
 from knovum_agent_runtime.contracts.values import RESEARCH_EXCLUDED_TOOLS
 from knovum_agent_runtime.projection import ProjectionPublisher
@@ -44,7 +44,9 @@ class ExecutionContext:
         if self.is_cancelled:
             raise asyncio.CancelledError("agent-runtime-cancelled")
         if self.is_paused:
-            interrupt({"type": "pause", "runId": self.identity.run_id})
+            interrupt(
+                AgentPauseInterrupt(type="pause", run_id=self.identity.run_id).model_dump(mode="json", by_alias=True)
+            )
 
     async def checkpoint_id(self) -> str | None:
         return await self.projection.latest_checkpoint_id()

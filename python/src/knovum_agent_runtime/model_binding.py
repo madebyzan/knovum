@@ -18,50 +18,37 @@ DEFAULT_LOCAL_TIMEOUT_SECONDS = 600
 MIN_TIMEOUT_SECONDS = 30
 MAX_TIMEOUT_SECONDS = 3600
 
-_SHARED_HTTP_CLIENTS: dict[tuple[int, int], httpx.AsyncClient] = {}
-_LOOP_REFS: dict[int, weakref.ref[asyncio.AbstractEventLoop]] = {}
-_TRACKED_MODEL_CLOSERS: dict[int, list[Callable[[], Awaitable[None]]]] = {}
+_SHARED_HTTP_CLIENTS: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, dict[int, httpx.AsyncClient]] = (
+    weakref.WeakKeyDictionary()
+)
+_UNBOUND_HTTP_CLIENTS: dict[int, httpx.AsyncClient] = {}
+_TRACKED_MODEL_CLOSERS: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, list[Callable[[], Awaitable[None]]]] = (
+    weakref.WeakKeyDictionary()
+)
+_UNBOUND_MODEL_CLOSERS: list[Callable[[], Awaitable[None]]] = []
 
 
-def _purge_loop_entries(loop_id: int) -> None:
-    for key in [key for key in _SHARED_HTTP_CLIENTS if key[0] == loop_id]:
-        _SHARED_HTTP_CLIENTS.pop(key, None)
-    _TRACKED_MODEL_CLOSERS.pop(loop_id, None)
-    _LOOP_REFS.pop(loop_id, None)
-
-
-def _prune_dead_loops() -> None:
-    for loop_id, ref in list(_LOOP_REFS.items()):
-        loop = ref()
-        if loop is None or loop.is_closed():
-            _purge_loop_entries(loop_id)
-
-
-def _current_loop_id() -> int:
+def _running_loop() -> asyncio.AbstractEventLoop | None:
     try:
-        loop = asyncio.get_running_loop()
+        return asyncio.get_running_loop()
     except RuntimeError:
-        return 0
-    loop_id = id(loop)
-    existing = _LOOP_REFS.get(loop_id)
-    if existing is None or existing() is not loop:
-        _purge_loop_entries(loop_id)
-        _LOOP_REFS[loop_id] = weakref.ref(loop)
-    return loop_id
+        return None
 
 
 def _shared_http_client(timeout_seconds: int) -> httpx.AsyncClient:
     """Reuses keep-alive TCP/TLS connection pools across turns within the same event loop and timeout bucket."""
-    key = (_current_loop_id(), timeout_seconds)
-    client = _SHARED_HTTP_CLIENTS.get(key)
+    loop = _running_loop()
+    clients = _UNBOUND_HTTP_CLIENTS if loop is None else _SHARED_HTTP_CLIENTS.setdefault(loop, {})
+    client = clients.get(timeout_seconds)
     if client is None or client.is_closed:
         client = httpx.AsyncClient(timeout=timeout_seconds)
-        _SHARED_HTTP_CLIENTS[key] = client
+        clients[timeout_seconds] = client
     return client
 
 
 def _track_model_clients(model: BaseChatModel, protocol: TextModelProtocol) -> None:
     """Tracks unpooled per-model HTTP clients (Ollama/Gemini) so they close cleanly after turns and on shutdown."""
+    closer: Callable[[], Awaitable[None]] | None = None
     if protocol == TextModelProtocol.ollama:
 
         async def close_ollama() -> None:
@@ -74,7 +61,7 @@ def _track_model_clients(model: BaseChatModel, protocol: TextModelProtocol) -> N
             if callable(close_sync):
                 cast(Callable[[], None], close_sync)()
 
-        _TRACKED_MODEL_CLOSERS.setdefault(_current_loop_id(), []).append(close_ollama)
+        closer = close_ollama
     elif protocol == TextModelProtocol.gemini:
 
         async def close_gemini() -> None:
@@ -82,15 +69,23 @@ def _track_model_clients(model: BaseChatModel, protocol: TextModelProtocol) -> N
             if callable(aclose):
                 await cast(Callable[[], Awaitable[None]], aclose)()
 
-        _TRACKED_MODEL_CLOSERS.setdefault(_current_loop_id(), []).append(close_gemini)
+        closer = close_gemini
+    if closer is None:
+        return
+    loop = _running_loop()
+    closers = _UNBOUND_MODEL_CLOSERS if loop is None else _TRACKED_MODEL_CLOSERS.setdefault(loop, [])
+    closers.append(closer)
 
 
 async def close_tracked_model_clients() -> None:
     """Closes tracked per-model Ollama/Gemini HTTP clients owned by the current event loop."""
-    loop_ids = {_current_loop_id(), 0}
+    loop = _running_loop()
     closers: list[Callable[[], Awaitable[None]]] = []
-    for loop_id in loop_ids:
-        closers.extend(_TRACKED_MODEL_CLOSERS.pop(loop_id, []))
+    if loop is not None:
+        closers.extend(_TRACKED_MODEL_CLOSERS.pop(loop, []))
+    if _UNBOUND_MODEL_CLOSERS:
+        closers.extend(_UNBOUND_MODEL_CLOSERS)
+        _UNBOUND_MODEL_CLOSERS.clear()
     first_error: Exception | None = None
     for closer in closers:
         try:
@@ -98,21 +93,24 @@ async def close_tracked_model_clients() -> None:
         except Exception as error:
             if first_error is None:
                 first_error = error
-    _prune_dead_loops()
     if first_error is not None:
         raise first_error
 
 
 async def close_shared_http_clients() -> None:
     """Closes all pooled and tracked provider HTTP clients owned by the current event loop."""
-    loop_ids = {_current_loop_id(), 0}
+    loop = _running_loop()
     first_error: Exception | None = None
     try:
         await close_tracked_model_clients()
     except Exception as error:
         first_error = error
-    keys = [key for key in _SHARED_HTTP_CLIENTS if key[0] in loop_ids]
-    clients = [_SHARED_HTTP_CLIENTS.pop(key) for key in keys]
+    clients: list[httpx.AsyncClient] = []
+    if loop is not None:
+        clients.extend(_SHARED_HTTP_CLIENTS.pop(loop, {}).values())
+    if _UNBOUND_HTTP_CLIENTS:
+        clients.extend(_UNBOUND_HTTP_CLIENTS.values())
+        _UNBOUND_HTTP_CLIENTS.clear()
     for client in clients:
         if not client.is_closed:
             try:
@@ -120,7 +118,6 @@ async def close_shared_http_clients() -> None:
             except Exception as error:
                 if first_error is None:
                     first_error = error
-    _prune_dead_loops()
     if first_error is not None:
         raise first_error
 

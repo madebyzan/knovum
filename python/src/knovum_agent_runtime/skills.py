@@ -5,7 +5,7 @@ from collections.abc import Callable, Sequence
 from langchain_core.tools import BaseTool
 from langgraph.runtime import Runtime
 
-from knovum_agent_runtime.contracts.generated.control import AgentSkillFile
+from knovum_agent_runtime.contracts.generated.control import AgentSkillFile, SkillFileEncoding
 
 
 def _validate_skill_path(path: str) -> str:
@@ -24,7 +24,7 @@ def skill_files(files: list[AgentSkillFile]) -> list[tuple[str, bytes]]:
         path = _validate_skill_path(file.path)
         content = (
             file.content.encode("utf-8")
-            if file.encoding.value == "utf8"
+            if file.encoding is SkillFileEncoding.utf8
             else base64.b64decode(file.content, validate=True)
         )
         if hashlib.sha256(content).hexdigest() != file.digest:
