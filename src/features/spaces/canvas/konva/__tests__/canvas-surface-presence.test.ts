@@ -24,7 +24,6 @@ vi.mock("../../../knowledge/use-source-updates", () => ({
 vi.mock("../../../ingestion/files/presentation/use-space-canvas-imports", () => ({
   useSpaceCanvasImports: () => ({
     fileHover: { value: false },
-    error: { value: undefined },
     fileHoverPosition: { value: undefined },
   }),
 }));

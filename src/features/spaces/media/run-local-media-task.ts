@@ -1,10 +1,10 @@
 import type { Ref } from "vue";
-import { toast } from "vue-sonner";
 
 import { admitAiRequirements } from "../../../foundation/ai/ai-readiness-admission";
 import { preferredLocalModel } from "../../../foundation/ai/local-model-choice";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { LocalModelId } from "../../../shared/contracts/generated/ai/LocalModelId";
+import { toast } from "../../../shared/ui/toast";
 import { refreshEnrichmentJobs } from "../enrichment/enrichment-jobs-query";
 
 export async function runLocalMediaTask(

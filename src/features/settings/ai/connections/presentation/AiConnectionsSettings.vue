@@ -3,7 +3,6 @@ import { CloudOff, Plug, Plus, RefreshCw } from "@lucide/vue";
 import { useQuery } from "@tanstack/vue-query";
 import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { compatibleReplacementTargets, type RoutingSlotKey } from "../../../../../foundation/ai/ai-execution";
 import type { ExecutionTargetOption } from "../../../../../foundation/ai/ai-target-collection";
@@ -12,6 +11,7 @@ import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { ExternalAgentSettings } from "../../../../../shared/contracts/generated/ai/ExternalAgentSettings";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
+import { toast } from "../../../../../shared/ui/toast";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiSettingsSection from "../../../../../shared/ui/UiSettingsSection.vue";
 import AiTargetDeleteCascadeDialog from "../../models/presentation/AiTargetDeleteCascadeDialog.vue";

@@ -117,12 +117,6 @@ watch(
 );
 
 const imports = useSpaceCanvasImports(canvasRoot);
-const canvasError = computed(() => lifecycle.error.value ?? imports.error.value);
-
-function dismissError() {
-  lifecycle.error.value = undefined;
-  imports.error.value = undefined;
-}
 
 async function activateNode(nodeId: string) {
   const node = store.nodes.find((candidate) => candidate.id === nodeId);
@@ -212,11 +206,7 @@ const persistence = computed(() => store.spacePersistence(spaceId.value));
       :relations="visibleRelations"
       :left-inset-px="leftInsetPx"
       :file-hover="imports.fileHover.value"
-      v-bind="{
-        ...(canvasError ? { error: canvasError } : {}),
-        ...(imports.fileHoverPosition.value ? { fileHoverPosition: imports.fileHoverPosition.value } : {}),
-      }"
-      @dismiss-error="dismissError"
+      v-bind="imports.fileHoverPosition.value ? { fileHoverPosition: imports.fileHoverPosition.value } : {}"
     />
   </section>
 </template>

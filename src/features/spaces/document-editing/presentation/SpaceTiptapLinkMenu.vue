@@ -5,12 +5,12 @@ import type { Editor } from "@tiptap/vue-3";
 import { BubbleMenu } from "@tiptap/vue-3/menus";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { openExternalUrl as openUrl } from "../../../../foundation/desktop/opener";
 import { useClipboardCopy } from "../../../../foundation/desktop/use-clipboard-copy";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { parseKnovumNodeHref } from "../../../../shared/contracts/link-destination";
+import { toast } from "../../../../shared/ui/toast";
 import { POPOVER_SURFACE_CLASSES } from "../../../../shared/ui/ui-classes";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";

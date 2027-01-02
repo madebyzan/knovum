@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, shallowRef, nextTick, onMounted, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { openAiSettings } from "../../../../foundation/ai/ai-settings-navigation";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useLocalModelsQuery } from "../../../../foundation/runtime/use-local-models-query";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
 import type { ImageExecutionTarget } from "../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
+import { toast } from "../../../../shared/ui/toast";
 import { preferredVerifiedImageTarget, verifiedImageTargetOptions } from "../../actions/image-model-targets";
 import AiExecutionTargetField from "../../ai/presentation/AiExecutionTargetField.vue";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";

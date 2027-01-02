@@ -205,7 +205,6 @@
     "urlPlaceholder": "Beitrags-URL einfügen"
   },
   "toasts": {
-    "copied": "Text kopiert",
     "bundleExported": "Veröffentlichungspaket exportiert",
     "dispatched": "{platform} geöffnet — prüfen und auf Veröffentlichen klicken"
   },
@@ -286,7 +285,6 @@
     "groupViews": "{count} Aufrufe",
     "groupEngagement": "{count} Interaktionen",
     "linkCopied": "Beitragslink kopiert",
-    "statusUpdated": "Veröffentlichungsstatus aktualisiert",
     "metrics": {
       "views": "Aufrufe",
       "likes": "Likes",

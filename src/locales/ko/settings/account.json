@@ -12,8 +12,7 @@
     "manualCodeToggle": "일회용 코드 입력",
     "reopenBrowser": "브라우저 다시 열기",
     "pasteCodePlaceholder": "일회용 코드",
-    "completeCode": "계속",
-    "signedInToast": "로그인됨"
+    "completeCode": "계속"
   },
   "dock": {
     "signIn": "로그인",
@@ -25,8 +24,7 @@
     "unverifiedNotice": "Knovum Cloud를 사용하려면 이메일 인증이 필요합니다.",
     "verified": "인증됨",
     "manageWeb": "관리",
-    "signOut": "로그아웃",
-    "signedOutToast": "로그아웃됨"
+    "signOut": "로그아웃"
   },
   "credits": {
     "total": "사용 가능",
@@ -41,7 +39,6 @@
     "revokeTitle": "기기 해제",
     "revokeConfirm": "{name}을(를) Knovum Cloud에서 로그아웃할까요?",
     "revokeAction": "해제",
-    "revokedToast": "기기가 해제됨",
     "empty": "로그인된 기기가 없습니다."
   },
   "managedProvider": {

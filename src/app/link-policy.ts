@@ -1,10 +1,10 @@
 import { useEventListener } from "@vueuse/core";
-import { toast } from "vue-sonner";
 
 import { openExternalUrl } from "../foundation/desktop/opener";
 import { getErrorMessage } from "../foundation/errors/error-format";
 import { i18n } from "../foundation/i18n/instance";
 import { linkDestination, parseKnovumNodeHref } from "../shared/contracts/link-destination";
+import { toast } from "../shared/ui/toast";
 
 interface LinkPolicyOptions {
   /** Handles internal `knovum-node://<nodeId>` links in-app instead of dropping clicks. */

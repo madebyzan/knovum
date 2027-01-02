@@ -1,8 +1,7 @@
-import { toast } from "vue-sonner";
-
 import { decodeAppError } from "../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { i18n } from "../../../foundation/i18n/instance";
+import { toast } from "../../../shared/ui/toast";
 import { EditorResourceProtectedError } from "./editor-resource-protection";
 import { useSpaceStore } from "./space-store";
 

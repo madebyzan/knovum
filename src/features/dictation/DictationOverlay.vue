@@ -2,10 +2,10 @@
 import { X } from "@lucide/vue";
 import { computed, onMounted, onScopeDispose, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../foundation/errors/error-format";
 import { formatResourceProgressMessage } from "../../foundation/runtime/resource-progress";
+import { toast } from "../../shared/ui/toast";
 import { OVERLAY_LAYER_CLASSES, POPOVER_SURFACE_CLASSES } from "../../shared/ui/ui-classes";
 import UiButton from "../../shared/ui/UiButton.vue";
 import UiDialog from "../../shared/ui/UiDialog.vue";

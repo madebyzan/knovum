@@ -1,12 +1,12 @@
 import { defineAsyncComponent } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
-import { toast } from "vue-sonner";
 
 import { normalizeSettingsPaneQuery } from "../features/settings/settings-route";
 import { commitSpacesNavigation } from "../features/spaces/space-startup";
 import { logDesktopError } from "../foundation/desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../foundation/errors/error-format";
 import { isApplicationLeaveCancelled } from "../shared/contracts/application-leave";
+import { toast } from "../shared/ui/toast";
 import { returnToWorkspace } from "./workspace-session";
 
 const voiceLibraryComponent = defineAsyncComponent(

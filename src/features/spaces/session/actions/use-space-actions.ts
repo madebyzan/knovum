@@ -1,6 +1,5 @@
-import { toast } from "vue-sonner";
-
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { toast } from "../../../../shared/ui/toast";
 import { useEnrichmentJobObservation } from "../../enrichment/use-enrichment-job-observation";
 import type { SpacePlacement } from "../canvas/navigation-requests";
 import { materializeActiveSpace } from "../draft-space-actions";

@@ -90,7 +90,6 @@
     "branch": "從這裡分支",
     "branchNumber": "分支 {number}",
     "regenerateAttachments": "這則訊息含有附件，請重新新增資料後發送",
-    "branchCreated": "已切換到新分支",
     "returnToRunning": "對話任務正在進行中。點擊返回對應對話。"
   },
   "evidence": {

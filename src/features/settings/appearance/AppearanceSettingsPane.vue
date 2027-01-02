@@ -2,7 +2,6 @@
 import { storeToRefs } from "pinia";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { CANVAS_PATTERN_LABEL_KEY } from "../../../foundation/preferences/canvas-options";
@@ -15,6 +14,7 @@ import type {
   ThemePreference,
 } from "../../../foundation/preferences/schema/preferences";
 import { canvasBackgroundPatterns } from "../../../shared/contracts/generated/core/contract-values";
+import { toast } from "../../../shared/ui/toast";
 import UiSelect from "../../../shared/ui/UiSelect.vue";
 import type { SelectOption } from "../../../shared/ui/UiSelect.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";

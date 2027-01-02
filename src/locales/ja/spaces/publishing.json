@@ -205,7 +205,6 @@
     "urlPlaceholder": "投稿URLを貼り付け"
   },
   "toasts": {
-    "copied": "本文をコピーしました",
     "bundleExported": "公開バンドルを書き出しました",
     "dispatched": "{platform} を開きました — 内容を確認して公開してください"
   },
@@ -286,7 +285,6 @@
     "groupViews": "{count} 閲覧",
     "groupEngagement": "{count} 反応",
     "linkCopied": "投稿リンクをコピーしました",
-    "statusUpdated": "公開ステータスを更新しました",
     "metrics": {
       "views": "閲覧",
       "likes": "いいね",

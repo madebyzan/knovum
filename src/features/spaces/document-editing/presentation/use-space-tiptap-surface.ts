@@ -11,12 +11,12 @@ import {
   type MaybeRefOrGetter,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { readStorageItem, writeStorageItem } from "../../../../foundation/storage/local-storage";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import type { MarkdownCitations } from "../../../../shared/rich-content/markdown/renderer";
+import { toast } from "../../../../shared/ui/toast";
 import { exportSpaceMarkdown } from "../../assets/export/text";
 import { cleanSerializedMarkdown } from "../../assets/markdown-document";
 import { createContextDock } from "../../canvas/host/use-context-dock";

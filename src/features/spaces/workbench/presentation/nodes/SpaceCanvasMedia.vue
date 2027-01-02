@@ -2,10 +2,10 @@
 import { storeToRefs } from "pinia";
 import { computed, nextTick, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { SpaceMediaPlaybackState } from "../../../../../foundation/media/playback";
+import { toast } from "../../../../../shared/ui/toast";
 import { nodePayloadWork } from "../../../canvas/host/presentation/nodes/canvas-node-work";
 import SpaceCanvasProcessingState from "../../../canvas/host/presentation/nodes/SpaceCanvasProcessingState.vue";
 import SpaceMediaPlayer from "../../../media/presentation/SpaceMediaPlayer.vue";

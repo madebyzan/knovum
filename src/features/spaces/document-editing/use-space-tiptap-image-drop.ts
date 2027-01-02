@@ -2,11 +2,11 @@ import type { Editor } from "@tiptap/vue-3";
 import { clamp } from "es-toolkit";
 import { onBeforeUnmount, onMounted, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { isFileDropInside, listenFileDrops } from "../../../foundation/desktop/file-drop";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { createAsyncDisposer } from "../../../foundation/lifecycle/async-disposer";
+import { toast } from "../../../shared/ui/toast";
 import { insertSpaceTiptapImagePaths } from "../rich-text/tiptap-images";
 import { measureTopLevelBlocks, resolveBlockDropSlot } from "./tiptap-block-gutter";
 

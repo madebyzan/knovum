@@ -20,7 +20,7 @@ import {
   DEFAULT_CLOUD_ACCOUNT_URL,
   DEFAULT_CLOUD_SUPPORT_URL,
   openSafeExternalUrl,
-  signOutWithToast,
+  runCloudSignOut,
 } from "../../../../foundation/cloud-account/cloud-presentation";
 import CloudAvatar from "../../../../foundation/cloud-account/CloudAvatar.vue";
 import { loadAppVersion } from "../../../../foundation/desktop/app-version";
@@ -83,11 +83,7 @@ function openExternal(url: string) {
 }
 
 async function handleSignOut() {
-  const signedOut = await signOutWithToast(
-    () => cloudAccount.signOut(),
-    t("settings.account.profile.signedOutToast"),
-  );
-  if (signedOut) popoverOpen.value = false;
+  if (await runCloudSignOut(() => cloudAccount.signOut())) popoverOpen.value = false;
 }
 </script>
 

@@ -205,7 +205,6 @@
     "urlPlaceholder": "Paste post URL"
   },
   "toasts": {
-    "copied": "Body copied to clipboard",
     "bundleExported": "Publishing bundle exported",
     "dispatched": "Opened {platform} — review and click Publish"
   },
@@ -286,7 +285,6 @@
     "groupViews": "{count} views",
     "groupEngagement": "{count} engagement",
     "linkCopied": "Post link copied",
-    "statusUpdated": "Publication status updated",
     "metrics": {
       "views": "Views",
       "likes": "Likes",

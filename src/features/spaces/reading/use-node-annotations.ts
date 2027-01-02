@@ -1,12 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { AnnotationKind } from "../../../shared/contracts/generated/spaces/AnnotationKind";
 import type { AnnotationStyle } from "../../../shared/contracts/generated/spaces/AnnotationStyle";
 import type { StrictOmit } from "../../../shared/contracts/strict-omit";
+import { toast } from "../../../shared/ui/toast";
 import {
   createNodeAnnotation,
   deleteNodeAnnotation,

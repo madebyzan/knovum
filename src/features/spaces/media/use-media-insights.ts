@@ -1,9 +1,9 @@
 import { shallowRef, type Ref } from "vue";
-import { toast } from "vue-sonner";
 
 import { admitAiRequirements } from "../../../foundation/ai/ai-readiness-admission";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
+import { toast } from "../../../shared/ui/toast";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { SpaceMediaAnalysisLabels } from "../session/media/actions";
 import { spaceMediaAnalysisLabels } from "./analysis-labels";

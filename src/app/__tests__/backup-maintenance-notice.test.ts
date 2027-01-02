@@ -12,7 +12,7 @@ const calls = vi.hoisted(() => ({
 }));
 vi.mock("../../foundation/ipc/invoke-command", () => ({ invokeCommand: calls.invoke }));
 vi.mock("../../foundation/desktop/logger", () => ({ logDesktopError: calls.log }));
-vi.mock("vue-sonner", () => ({ toast: calls }));
+vi.mock("../../shared/ui/toast", () => ({ toast: calls }));
 vi.mock("../../foundation/i18n/instance", () => ({
   i18n: { global: { t: (key: string) => key } },
 }));

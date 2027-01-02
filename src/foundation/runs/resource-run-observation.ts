@@ -1,7 +1,7 @@
 import { debounce } from "es-toolkit";
-import { toast } from "vue-sonner";
 
 import type { RunObservation } from "../../shared/contracts/generated/spaces/RunObservation";
+import { toast } from "../../shared/ui/toast";
 import { getErrorMessage } from "../errors/error-format";
 import { i18n } from "../i18n/instance";
 import { invokeCommand } from "../ipc/invoke-command";

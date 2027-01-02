@@ -6,13 +6,13 @@ import { TabsList, TabsRoot } from "reka-ui";
 import { computed, nextTick, useTemplateRef, watch, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
-import { toast } from "vue-sonner";
 
 import { logDesktopError as logError } from "../../../../foundation/desktop/logger";
 import { syncWorkspaceMenuState } from "../../../../foundation/desktop/workspace-menu";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../../foundation/errors/error-format";
 import { isApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";
 import { scrollChildIntoHorizontalView } from "../../../../shared/dom/scrollable-target";
+import { toast } from "../../../../shared/ui/toast";
 import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import { useHorizontalEdgeFade } from "../../../../shared/ui/use-horizontal-edge-fade";

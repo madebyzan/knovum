@@ -12,8 +12,7 @@
     "manualCodeToggle": "Saisir un code à usage unique",
     "reopenBrowser": "Rouvrir le navigateur",
     "pasteCodePlaceholder": "Code à usage unique",
-    "completeCode": "Continuer",
-    "signedInToast": "Connecté"
+    "completeCode": "Continuer"
   },
   "dock": {
     "signIn": "Se connecter",
@@ -25,8 +24,7 @@
     "unverifiedNotice": "Vérifiez votre e-mail pour activer Knovum Cloud.",
     "verified": "Vérifié",
     "manageWeb": "Gérer",
-    "signOut": "Déconnexion",
-    "signedOutToast": "Déconnecté"
+    "signOut": "Déconnexion"
   },
   "credits": {
     "total": "Disponibles",
@@ -41,7 +39,6 @@
     "revokeTitle": "Révoquer l'appareil",
     "revokeConfirm": "Déconnecter {name} de Knovum Cloud ?",
     "revokeAction": "Révoquer",
-    "revokedToast": "Appareil révoqué",
     "empty": "Aucun appareil connecté."
   },
   "managedProvider": {

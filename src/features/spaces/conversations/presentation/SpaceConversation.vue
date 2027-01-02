@@ -2,10 +2,10 @@
 import { CornerUpLeft } from "@lucide/vue";
 import { computed, inject, nextTick, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
+import { toast } from "../../../../shared/ui/toast";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import { quotedFollowUp } from "../../model/conversations/answer-capture";
 import { useConversationSessionStore } from "../conversation-session-store";

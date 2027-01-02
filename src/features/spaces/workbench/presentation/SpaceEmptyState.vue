@@ -2,10 +2,10 @@
 import { BookOpen, ChevronRight, FileText, Upload } from "@lucide/vue";
 import { computed, inject, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
+import { toast } from "../../../../shared/ui/toast";
 import UiKbd from "../../../../shared/ui/UiKbd.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import { useCanvasToolStore } from "../../canvas/host/canvas-tool-store";

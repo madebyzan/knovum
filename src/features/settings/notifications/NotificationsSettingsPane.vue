@@ -3,7 +3,6 @@ import { BellRing, ExternalLink, ShieldCheck, TriangleAlert } from "@lucide/vue"
 import { storeToRefs } from "pinia";
 import { computed, onBeforeUnmount, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import {
   getNotificationPermission,
@@ -14,6 +13,7 @@ import {
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { usePreferencesStore } from "../../../foundation/preferences/preferences-store";
 import type { DesktopNotificationPermission } from "../../../shared/contracts/generated/core/DesktopNotificationPermission";
+import { toast } from "../../../shared/ui/toast";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSettingsHeaderActions from "../../../shared/ui/UiSettingsHeaderActions.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";

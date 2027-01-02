@@ -2,7 +2,6 @@
 import { storeToRefs } from "pinia";
 import { onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { useAnalyticsPreferencesStore } from "../../../foundation/analytics/analytics-preferences";
 import { loadAppVersion as getVersion } from "../../../foundation/desktop/app-version";
@@ -10,6 +9,7 @@ import { logDesktopError as logError } from "../../../foundation/desktop/logger"
 import { formatErrorDiagnostic } from "../../../foundation/errors/error-format";
 import { useUpdateStore } from "../../../foundation/updates/update-store";
 import { isApplicationLeaveCancelled } from "../../../shared/contracts/application-leave";
+import { toast } from "../../../shared/ui/toast";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";
 import UiSwitch from "../../../shared/ui/UiSwitch.vue";
 import PreferenceField from "../presentation/PreferenceField.vue";

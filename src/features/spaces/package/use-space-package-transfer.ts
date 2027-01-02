@@ -1,11 +1,11 @@
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { decodeAppError } from "../../../foundation/errors/app-error";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { useTaskStore } from "../../../foundation/tasks/task-store";
 import type { SpacePackageProgress } from "../../../shared/contracts/generated/spaces/SpacePackageProgress";
 import { formatBytes } from "../../../shared/format/bytes";
+import { toast } from "../../../shared/ui/toast";
 import type { Space } from "../model/space";
 import { useSpaceStore } from "../session/space-store";
 import {

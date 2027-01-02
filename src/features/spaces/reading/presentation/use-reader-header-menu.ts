@@ -1,9 +1,9 @@
 import { ArrowUpRight, LocateFixed, MousePointerClick, Pencil } from "@lucide/vue";
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { toast } from "../../../../shared/ui/toast";
 import { openSpaceAsset, openSpaceAssetAtLocation } from "../../assets/asset-operations";
 import type { KnowledgeLocator } from "../../model/knowledge/schema/chunk";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";

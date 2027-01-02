@@ -90,7 +90,6 @@
     "branch": "Diramazione qui",
     "branchNumber": "Ramo {number}",
     "regenerateAttachments": "Ricollega le risorse originali prima di inviare nuovamente questa richiesta",
-    "branchCreated": "Passato alla nuova filiale",
     "returnToRunning": "È in esecuzione un'attività di conversazione. Ritorna alla sua conversazione."
   },
   "evidence": {

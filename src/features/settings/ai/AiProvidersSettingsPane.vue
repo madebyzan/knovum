@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { storeToRefs } from "pinia";
 import { computed, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
 import { syncRemoteRegistry } from "../../../foundation/ai/remote-registry";
@@ -12,6 +11,7 @@ import { resetAiSettings } from "../../../foundation/ai/settings-mutations";
 import { agentDescriptorsQueryOptions } from "../../../foundation/ai/use-execution-catalog-query";
 import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { toast } from "../../../shared/ui/toast";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSettingsHeaderActions from "../../../shared/ui/UiSettingsHeaderActions.vue";
 import UiSpinner from "../../../shared/ui/UiSpinner.vue";

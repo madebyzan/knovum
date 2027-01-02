@@ -22,9 +22,6 @@
   "edit": "Change",
   "reset": "Reset",
   "resetAll": "Reset All to Defaults",
-  "saved": "Shortcut updated",
-  "resetSuccess": "Shortcut reset to default",
-  "resetAllSuccess": "All shortcuts reset to defaults",
   "quickCapture": {
     "label": "Quick Capture",
     "description": "Open the floating Quick Capture window from any app."

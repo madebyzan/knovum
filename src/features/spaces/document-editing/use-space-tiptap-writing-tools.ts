@@ -1,11 +1,11 @@
 import type { Editor } from "@tiptap/vue-3";
 import { computed, onScopeDispose, readonly, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { cancelAiJob } from "../../../foundation/ai/ai-runtime";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { EditorTransformAction } from "../../../shared/contracts/generated/ai/EditorTransformAction";
+import { toast } from "../../../shared/ui/toast";
 import {
   LABEL_KEY_BY_TRANSLATION_TARGET,
   TRANSLATION_TARGETS,

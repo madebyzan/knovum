@@ -90,7 +90,6 @@
     "branch": "Hier verzweigen",
     "branchNumber": "Zweig {number}",
     "regenerateAttachments": "Hängen Sie die ursprünglichen Ressourcen erneut an, bevor Sie diese Anfrage erneut senden",
-    "branchCreated": "Auf die neue Filiale umgestiegen",
     "returnToRunning": "Eine Konversationsaufgabe wird ausgeführt. Kehren Sie zu seinem Gespräch zurück."
   },
   "evidence": {

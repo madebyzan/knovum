@@ -3,11 +3,11 @@ import { ArrowUpRight, Check, Link2, PenLine } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, shallowRef, watch, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import { relationKinds } from "../../../../../shared/contracts/generated/spaces/contract-values";
 import type { RelationKind } from "../../../../../shared/contracts/generated/spaces/RelationKind";
+import { toast } from "../../../../../shared/ui/toast";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiDropdownMenu from "../../../../../shared/ui/UiDropdownMenu.vue";
 import UiDropdownMenuItem from "../../../../../shared/ui/UiDropdownMenuItem.vue";

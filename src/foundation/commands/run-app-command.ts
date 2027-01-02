@@ -1,9 +1,8 @@
-import { toast } from "vue-sonner";
-
 import { canRunAction, type ActionAvailability } from "../../shared/contracts/action-availability";
 import type { AppCommand } from "../../shared/contracts/app-command";
 import { isApplicationLeaveCancelled } from "../../shared/contracts/application-leave";
 import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
+import { toast } from "../../shared/ui/toast";
 import { logDesktopError, logDesktopInfo } from "../desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../errors/error-format";
 import { listenEvent } from "../ipc/listen-event";

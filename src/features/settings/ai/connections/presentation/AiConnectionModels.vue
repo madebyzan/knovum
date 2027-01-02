@@ -2,7 +2,6 @@
 import { Pencil, Plus, RefreshCw, Trash2 } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { compatibleReplacementTargets, type RoutingSlotKey } from "../../../../../foundation/ai/ai-execution";
 import type { ExecutionTargetOption } from "../../../../../foundation/ai/ai-target-collection";
@@ -12,6 +11,7 @@ import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { AiConnectionSettings } from "../../../../../shared/contracts/generated/ai/AiConnectionSettings";
 import type { ExternalAgentSettings } from "../../../../../shared/contracts/generated/ai/ExternalAgentSettings";
 import type { ProviderDescriptor } from "../../../../../shared/contracts/generated/ai/ProviderDescriptor";
+import { toast } from "../../../../../shared/ui/toast";
 import UiBadge from "../../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
@@ -90,20 +90,27 @@ const slotReplacementOptions = computed<Partial<Record<RoutingSlotKey, readonly 
 );
 
 function notifySyncOutcome(counts: { syncedCount: number; skippedCount: number; truncatedCount: number }) {
-  if (counts.syncedCount > 0) {
-    toast.success(t("settings.ai.models.syncedCount", { count: counts.syncedCount }));
-  }
+  const details: string[] = [];
   if (counts.skippedCount > 0) {
-    toast.info(t("settings.ai.models.syncSkipped", { count: counts.skippedCount }));
+    details.push(t("settings.ai.models.syncSkipped", { count: counts.skippedCount }));
   }
   if (counts.truncatedCount > 0) {
-    toast.info(
+    details.push(
       t("settings.ai.models.syncTruncated", { count: counts.truncatedCount, limit: MAX_SYNC_BATCH }),
     );
   }
-  if (counts.syncedCount === 0 && counts.skippedCount === 0 && counts.truncatedCount === 0) {
-    toast.info(t("settings.ai.models.syncUpToDate"));
+  if (counts.syncedCount > 0) {
+    toast.success(
+      t("settings.ai.models.syncedCount", { count: counts.syncedCount }),
+      details.length > 0 ? { description: details.join("\n") } : undefined,
+    );
+    return;
   }
+  if (details.length > 0) {
+    toast.info(details[0]!, details.length > 1 ? { description: details.slice(1).join("\n") } : undefined);
+    return;
+  }
+  toast.info(t("settings.ai.models.syncUpToDate"));
 }
 
 async function syncFromEndpoint() {

@@ -2,9 +2,9 @@
 import { Plus } from "@lucide/vue";
 import { ToolbarButton } from "reka-ui";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
+import { toast } from "../../../../../shared/ui/toast";
 import UiDropdownMenu from "../../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../../shared/ui/UiIconButton.vue";
 import { useCanvasToolStore } from "../../../canvas/host/canvas-tool-store";

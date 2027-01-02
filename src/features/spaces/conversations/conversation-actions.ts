@@ -1,11 +1,11 @@
 import type { ComputedRef, ShallowRef } from "vue";
-import { toast } from "vue-sonner";
 
 import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { i18n } from "../../../foundation/i18n/instance";
 import type { Conversation } from "../../../shared/contracts/generated/spaces/Conversation";
 import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
+import { toast } from "../../../shared/ui/toast";
 import { exportFilter, safeExportFileName } from "../assets/export/naming";
 import { saveSpaceTextFile } from "../assets/export/text";
 import {
@@ -98,7 +98,6 @@ export function createConversationActions(state: ConversationActionState) {
         throughMessageId: message.id,
       });
       await adoptBranch(conversation.id, branchId);
-      toast.success(i18n.global.t("spaces.conversation.conversations.branchCreated"));
     } catch (cause) {
       toast.error(getErrorMessage(cause));
     }

@@ -1,7 +1,6 @@
 import { search } from "fast-fuzzy";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { getProductShortcuts } from "../../../foundation/shortcuts/shortcut-catalog";
@@ -9,6 +8,7 @@ import { useShortcutsStore } from "../../../foundation/shortcuts/shortcut-store"
 import type { CommandCategory } from "../../../shared/contracts/app-command";
 import { fuzzySearchThreshold } from "../../../shared/contracts/fuzzy-search-threshold";
 import type { GlobalShortcutAction } from "../../../shared/contracts/generated/core/GlobalShortcutAction";
+import { toast } from "../../../shared/ui/toast";
 
 const CATEGORIES: readonly CommandCategory[] = ["general", "navigation", "canvas", "editing"];
 
@@ -119,14 +119,11 @@ export function useShortcutsEditor() {
     try {
       if (isGlobal && isGlobalShortcutAction(id)) {
         const status = await shortcutsStore.setGlobalShortcut(id, chord);
-        if (status.registered) {
-          toast.success(t("settings.shortcuts.saved"));
-        } else {
+        if (!status.registered) {
           toast.warning(status.error ?? t("settings.shortcuts.conflictWarning"));
         }
       } else {
         await shortcutsStore.setCustomShortcut(id, chord);
-        toast.success(t("settings.shortcuts.saved"));
       }
     } catch (error) {
       toast.error(getErrorMessage(error));
@@ -140,7 +137,6 @@ export function useShortcutsEditor() {
       } else {
         await shortcutsStore.resetCustomShortcut(shortcutId);
       }
-      toast.success(t("settings.shortcuts.resetSuccess"));
     } catch (error) {
       toast.error(getErrorMessage(error));
     }
@@ -149,7 +145,6 @@ export function useShortcutsEditor() {
   async function handleResetAll() {
     try {
       await shortcutsStore.resetAll();
-      toast.success(t("settings.shortcuts.resetAllSuccess"));
     } catch (error) {
       toast.error(getErrorMessage(error));
     }

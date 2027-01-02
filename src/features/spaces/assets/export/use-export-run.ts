@@ -1,6 +1,6 @@
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
+import { toast } from "../../../../shared/ui/toast";
 import { cancelResourceExport } from "./ipc";
 import type { ExportTarget } from "./target";
 
@@ -16,7 +16,6 @@ export function useExportRun() {
     try {
       saved = await target.save(format, (jobId) => {
         notice = toast.loading(t("spaces.importExport.export.running"), {
-          duration: Infinity,
           action: { label: t("common.cancel"), onClick: () => void cancelResourceExport(jobId) },
         });
       });

@@ -12,8 +12,7 @@
     "manualCodeToggle": "Introducir código de un solo uso",
     "reopenBrowser": "Abrir el navegador de nuevo",
     "pasteCodePlaceholder": "Código de un solo uso",
-    "completeCode": "Continuar",
-    "signedInToast": "Sesión iniciada"
+    "completeCode": "Continuar"
   },
   "dock": {
     "signIn": "Iniciar sesión",
@@ -25,8 +24,7 @@
     "unverifiedNotice": "Verifica tu correo para activar Knovum Cloud.",
     "verified": "Verificado",
     "manageWeb": "Gestionar",
-    "signOut": "Cerrar sesión",
-    "signedOutToast": "Sesión cerrada"
+    "signOut": "Cerrar sesión"
   },
   "credits": {
     "total": "Disponibles",
@@ -41,7 +39,6 @@
     "revokeTitle": "Revocar dispositivo",
     "revokeConfirm": "¿Cerrar sesión de {name} en Knovum Cloud?",
     "revokeAction": "Revocar",
-    "revokedToast": "Dispositivo revocado",
     "empty": "No hay dispositivos conectados."
   },
   "managedProvider": {

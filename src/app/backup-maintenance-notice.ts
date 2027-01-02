@@ -1,4 +1,3 @@
-import { toast } from "vue-sonner";
 import { z } from "zod";
 
 import { logDesktopError } from "../foundation/desktop/logger";
@@ -10,6 +9,7 @@ import {
   maintenanceStatuses,
 } from "../shared/contracts/generated/settings/contract-values";
 import type { MaintenanceReceipt } from "../shared/contracts/generated/settings/MaintenanceReceipt";
+import { toast } from "../shared/ui/toast";
 
 const receiptSchema: z.ZodType<MaintenanceReceipt> = z
   .object({

@@ -1,9 +1,9 @@
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { writeDesktopClipboardText } from "../../../../foundation/desktop/clipboard";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { toast } from "../../../../shared/ui/toast";
 import type { CanvasPoint } from "../../canvas/core/contracts/canvas-editor-port";
 import { useCanvasSelectionProjection } from "../../canvas/host/use-canvas-selection-projection";
 import { useContextDock } from "../../canvas/host/use-context-dock";

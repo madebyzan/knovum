@@ -1,10 +1,10 @@
 import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { KnowledgeMatchResponse } from "../../../../shared/contracts/generated/spaces/KnowledgeMatchResponse";
 import type { QuickCaptureDestination } from "../../../../shared/contracts/generated/spaces/QuickCaptureDestination";
+import { toast } from "../../../../shared/ui/toast";
 import type { SelectOption } from "../../../../shared/ui/UiSelect.vue";
 import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
 import {

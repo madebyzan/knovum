@@ -14,7 +14,7 @@ vi.mock("vue-router", () => ({
   useRouter: () => ({ push: calls.routerPush }),
   useRoute: () => ({ path: "/settings", query: { pane: "aiRouting" } }),
 }));
-vi.mock("vue-sonner", () => ({
+vi.mock("../../../../shared/ui/toast", () => ({
   toast: { success: vi.fn<(msg: string) => void>(), error: vi.fn<(msg: string) => void>() },
 }));
 vi.mock("../execution-settings", () => ({

@@ -21,7 +21,7 @@ async function start(): Promise<void> {
       const { navigateToSpaceNode } = await import("./features/spaces/space-startup");
       const navigated = await navigateToSpaceNode(nodeId);
       if (!navigated) {
-        const { toast } = await import("vue-sonner");
+        const { toast } = await import("./shared/ui/toast");
         toast.error(i18n.global.t("spaces.richtext.link.openFailed"));
       }
     },

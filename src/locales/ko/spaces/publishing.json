@@ -205,7 +205,6 @@
     "urlPlaceholder": "게시물 URL 붙여넣기"
   },
   "toasts": {
-    "copied": "본문을 복사했습니다",
     "bundleExported": "게시 번들을 내보냈습니다",
     "dispatched": "{platform} 페이지를 열었습니다 — 확인 후 게시를 클릭하세요"
   },
@@ -286,7 +285,6 @@
     "groupViews": "조회 {count}",
     "groupEngagement": "반응 {count}",
     "linkCopied": "게시물 링크가 복사되었습니다",
-    "statusUpdated": "게시 상태가 업데이트되었습니다",
     "metrics": {
       "views": "조회",
       "likes": "좋아요",

@@ -90,7 +90,6 @@
     "branch": "ここに分岐",
     "branchNumber": "ブランチ {number}",
     "regenerateAttachments": "このリクエストを再度送信する前に、元のリソースを再接続してください",
-    "branchCreated": "新しい支店に切り替えました",
     "returnToRunning": "会話タスクが実行中です。会話に戻ります。"
   },
   "evidence": {

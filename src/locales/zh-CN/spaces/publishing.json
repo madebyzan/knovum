@@ -205,7 +205,6 @@
     "urlPlaceholder": "粘贴帖子链接"
   },
   "toasts": {
-    "copied": "已复制正文内容",
     "bundleExported": "已导出发布素材包",
     "dispatched": "已打开 {platform} 并开始填入——检查后点击发布"
   },
@@ -286,7 +285,6 @@
     "groupViews": "{count} 浏览",
     "groupEngagement": "{count} 互动",
     "linkCopied": "已复制帖子链接",
-    "statusUpdated": "已更新发布状态",
     "metrics": {
       "views": "阅读",
       "likes": "点赞",

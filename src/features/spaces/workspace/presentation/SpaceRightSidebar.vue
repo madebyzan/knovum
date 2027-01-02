@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, inject, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { toDesktopAssetUrl } from "../../../../foundation/desktop/asset-url";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
+import { toast } from "../../../../shared/ui/toast";
 import { browserTabLabelFromUrl, faviconUrlFromUrl } from "../../browser/browser-url";
 import {
   mountBrowserRuntimeListeners,

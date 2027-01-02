@@ -2,9 +2,9 @@ import type { Editor } from "@tiptap/vue-3";
 import { useEventListener } from "@vueuse/core";
 import { nextTick, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
+import { toast } from "../../../../../shared/ui/toast";
 import { isDocumentEdit } from "../../../document-editing/tiptap-edits";
 import type { SpaceCanvasTextPayload } from "../../../model/nodes/capabilities";
 import { tiptapContentSchema } from "../../../model/nodes/schema/content";

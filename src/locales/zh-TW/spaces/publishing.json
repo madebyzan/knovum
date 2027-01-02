@@ -205,7 +205,6 @@
     "urlPlaceholder": "貼上貼文連結"
   },
   "toasts": {
-    "copied": "已複製正文內容",
     "bundleExported": "已匯出發佈素材包",
     "dispatched": "已開啟 {platform} 並開始填入——確認後點擊發佈"
   },
@@ -286,7 +285,6 @@
     "groupViews": "{count} 次瀏覽",
     "groupEngagement": "{count} 次互動",
     "linkCopied": "已複製貼文連結",
-    "statusUpdated": "已更新發佈狀態",
     "metrics": {
       "views": "閱讀",
       "likes": "按讚",

@@ -1,7 +1,6 @@
 import { nextTick, onScopeDispose, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Router } from "vue-router";
-import { toast } from "vue-sonner";
 
 import {
   listenNotificationAlert,
@@ -13,6 +12,7 @@ import { useTaskStore } from "../../../foundation/tasks/task-store";
 import type { DesktopNotificationAlert } from "../../../shared/contracts/generated/core/DesktopNotificationAlert";
 import type { DesktopNotificationTarget } from "../../../shared/contracts/generated/core/DesktopNotificationTarget";
 import type { WorkspaceRightSidebarController } from "../../../shared/contracts/workspace-right-sidebar";
+import { toast } from "../../../shared/ui/toast";
 import type { useSpaceStore } from "./space-store";
 
 interface DesktopNotificationsOptions {
@@ -80,7 +80,7 @@ export function useDesktopNotifications(options: DesktopNotificationsOptions): v
     } else if (alert.kind === "success") {
       toast.success(alert.title, toastOptions);
     } else {
-      toast(alert.title, toastOptions);
+      toast.info(alert.title, toastOptions);
     }
   };
 

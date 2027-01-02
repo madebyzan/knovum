@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { Editor } from "@tiptap/vue-3";
 import { computed, shallowRef, useTemplateRef } from "vue";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { toast } from "../../../../shared/ui/toast";
 import SpaceCitationPreview from "../../canvas/host/citations/SpaceCitationPreview.vue";
 import type { useCitationHover } from "../../canvas/host/citations/use-citation-hover";
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";

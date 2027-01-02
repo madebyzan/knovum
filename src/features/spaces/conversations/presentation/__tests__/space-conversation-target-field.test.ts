@@ -25,7 +25,7 @@ vi.mock("../../../../../foundation/ai/ai-settings-store", () => ({ useAiSettings
 vi.mock("../../../../../foundation/ai/use-execution-catalog-query", () => ({
   useExecutionCatalogQuery: () => ({ data: ref({ agents: [] }), error: ref(undefined) }),
 }));
-vi.mock("vue-sonner", () => ({
+vi.mock("../../../../../shared/ui/toast", () => ({
   toast: { error: mocks.toastError },
 }));
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key, locale: ref("en") }) }));

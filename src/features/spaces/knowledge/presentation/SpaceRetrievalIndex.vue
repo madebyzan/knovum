@@ -4,11 +4,11 @@ import { useIntervalFn, whenever } from "@vueuse/core";
 import { storeToRefs } from "pinia";
 import { computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useTaskStore } from "../../../../foundation/tasks/task-store";
 import { assertNever } from "../../../../shared/contracts/exhaustive";
+import { toast } from "../../../../shared/ui/toast";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiProgress from "../../../../shared/ui/UiProgress.vue";

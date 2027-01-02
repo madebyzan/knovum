@@ -205,7 +205,6 @@
     "urlPlaceholder": "Pegar URL de publicación"
   },
   "toasts": {
-    "copied": "Texto copiado",
     "bundleExported": "Paquete de publicación exportado",
     "dispatched": "Se abrió {platform} — revisa y haz clic en Publicar"
   },
@@ -286,7 +285,6 @@
     "groupViews": "{count} vistas",
     "groupEngagement": "{count} interacciones",
     "linkCopied": "Enlace de publicación copiado",
-    "statusUpdated": "Estado de publicación actualizado",
     "metrics": {
       "views": "Vistas",
       "likes": "Me gusta",

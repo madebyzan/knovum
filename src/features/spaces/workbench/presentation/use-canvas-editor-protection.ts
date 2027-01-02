@@ -1,7 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { toast } from "../../../../shared/ui/toast";
 import type { CanvasSelectionSnapshot } from "../../canvas/core/contracts/canvas-editor-port";
 import { editorsWithinStructure } from "../../session/editor-resource-protection";
 import { useSpaceStore } from "../../session/space-store";

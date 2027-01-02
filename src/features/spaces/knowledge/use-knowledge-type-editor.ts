@@ -3,10 +3,10 @@ import { compact, isEqual } from "es-toolkit";
 import { storeToRefs } from "pinia";
 import { computed, ref, shallowRef, watch, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { toast } from "../../../shared/ui/toast";
 import type { SpaceObjectFieldDefinition, SpaceObjectFieldKind } from "../model/knowledge/object-types";
 import {
   createObjectType,

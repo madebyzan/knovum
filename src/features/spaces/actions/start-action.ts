@@ -1,5 +1,3 @@
-import { toast } from "vue-sonner";
-
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { invokeCommand } from "../../../foundation/ipc/invoke-command";
 import { observeResourceRun } from "../../../foundation/runs/resource-run-observation";
@@ -8,6 +6,7 @@ import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarg
 import type { OutputFrame } from "../../../shared/contracts/generated/spaces/OutputFrame";
 import type { RunObservation } from "../../../shared/contracts/generated/spaces/RunObservation";
 import type { StartSpaceActionRequest } from "../../../shared/contracts/generated/spaces/StartSpaceActionRequest";
+import { toast } from "../../../shared/ui/toast";
 import { useSpaceStore } from "../session/space-store";
 import type { CreationSource } from "./catalog/creation-source";
 

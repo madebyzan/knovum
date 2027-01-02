@@ -9,7 +9,7 @@ import {
 import ArchivedSpacesSettingsPane from "../ArchivedSpacesSettingsPane.vue";
 
 const toast = vi.hoisted(() => ({ error: vi.fn<(message: string, options?: object) => void>() }));
-vi.mock("vue-sonner", () => ({ toast }));
+vi.mock("../../../../shared/ui/toast", () => ({ toast }));
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 
 function mountPane(contract: ArchiveSettingsContract) {

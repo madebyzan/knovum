@@ -1,11 +1,10 @@
-import { toast } from "vue-sonner";
-
 import {
   ApplicationLeaveCancelled,
   isApplicationLeaveCancelled,
 } from "../../shared/contracts/application-leave";
 import type { AppExitDecision } from "../../shared/contracts/generated/core/AppExitDecision";
 import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
+import { toast } from "../../shared/ui/toast";
 import { logDesktopError } from "../desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../errors/error-format";
 import { i18n } from "../i18n/instance";

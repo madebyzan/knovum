@@ -2,12 +2,12 @@
 import { Check, CircleAlert, ExternalLink, X } from "@lucide/vue";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { openExternalUrl } from "../../../../foundation/desktop/opener";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { PublishFieldDiagnostic } from "../../../../shared/contracts/generated/spaces/PublishFieldDiagnostic";
 import type { PublishJobUpdate } from "../../../../shared/contracts/generated/spaces/PublishJobUpdate";
+import { toast } from "../../../../shared/ui/toast";
 import { describePublishError } from "../publish-diagnostics";
 import { PUBLISH_STATUS_LABEL_KEYS, resolvePublishStatusDisplay } from "../publish-labels";
 

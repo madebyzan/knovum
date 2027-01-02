@@ -7,9 +7,9 @@ import {
   type SuggestionProps,
 } from "@tiptap/suggestion";
 import { shallowRef, type ShallowRef } from "vue";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { toast } from "../../../shared/ui/toast";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import type { WikiLinkAttrs } from "../rich-text/tiptap-wikilink";
 import {

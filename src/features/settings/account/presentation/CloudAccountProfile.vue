@@ -3,18 +3,18 @@ import { CircleCheck, ExternalLink, Laptop, LogOut, ShieldAlert, Trash2 } from "
 import { storeToRefs } from "pinia";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { useCloudAccountStore } from "../../../../foundation/cloud-account/cloud-account-store";
 import {
   formatCloudTimestamp,
   openSafeExternalUrl,
-  signOutWithToast,
+  runCloudSignOut,
 } from "../../../../foundation/cloud-account/cloud-presentation";
 import CloudAvatar from "../../../../foundation/cloud-account/CloudAvatar.vue";
 import { confirmAction } from "../../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { CloudAccountSnapshot } from "../../../../shared/contracts/generated/settings/CloudAccountSnapshot";
+import { toast } from "../../../../shared/ui/toast";
 import UiBadge from "../../../../shared/ui/UiBadge.vue";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
@@ -44,7 +44,6 @@ async function handleRevokeDevice(deviceId: string, deviceName: string) {
   revokingId.value = deviceId;
   try {
     await cloudAccount.revokeDevice(deviceId);
-    toast.success(t("settings.account.devices.revokedToast"));
   } catch (cause) {
     toast.error(getErrorMessage(cause));
   } finally {
@@ -53,7 +52,7 @@ async function handleRevokeDevice(deviceId: string, deviceName: string) {
 }
 
 function handleSignOut() {
-  void signOutWithToast(() => cloudAccount.signOut(), t("settings.account.profile.signedOutToast"));
+  void runCloudSignOut(() => cloudAccount.signOut());
 }
 
 function formatDeviceSeenAt(raw: string): string | null {

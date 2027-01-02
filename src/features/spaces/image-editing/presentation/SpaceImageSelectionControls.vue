@@ -2,10 +2,10 @@
 import { Undo2, MousePointer2, SquareDashed, Paintbrush, X } from "@lucide/vue";
 import { computed, nextTick, onMounted, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { useLocalModelsQuery } from "../../../../foundation/runtime/use-local-models-query";
+import { toast } from "../../../../shared/ui/toast";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
 import { verifiedImageTargetOptions } from "../../actions/image-model-targets";

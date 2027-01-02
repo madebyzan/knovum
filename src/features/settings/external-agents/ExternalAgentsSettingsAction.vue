@@ -2,11 +2,11 @@
 import { RefreshCw } from "@lucide/vue";
 import { shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { syncRemoteRegistry } from "../../../foundation/ai/remote-registry";
 import { useExecutionCatalogQuery } from "../../../foundation/ai/use-execution-catalog-query";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { toast } from "../../../shared/ui/toast";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSettingsHeaderActions from "../../../shared/ui/UiSettingsHeaderActions.vue";
 

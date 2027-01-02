@@ -1,12 +1,12 @@
 import { debounce } from "es-toolkit";
 import { onScopeDispose, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { logDesktopError } from "../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../foundation/errors/error-format";
 import { usePreferencesStore } from "../../foundation/preferences/preferences-store";
 import { preferenceDefaults } from "../../shared/contracts/generated/core/contract-values";
+import { toast } from "../../shared/ui/toast";
 import { PANEL_MOTION } from "./workspace-edges";
 
 const PERSIST_DEBOUNCE_MS = PANEL_MOTION.durationMs + 60;

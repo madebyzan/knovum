@@ -3,9 +3,9 @@ import { Pencil } from "@lucide/vue";
 import { useId } from "reka-ui";
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { toast } from "../../../../shared/ui/toast";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiTextarea from "../../../../shared/ui/UiTextarea.vue";
 import type { SpaceRelation } from "../../model/relations/relation";

@@ -10,7 +10,6 @@ import {
 import { onMounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
-import { toast } from "vue-sonner";
 
 import { logDesktopError as logError } from "../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../foundation/errors/error-format";
@@ -22,6 +21,7 @@ import {
 import { UPDATE_TASK_ID, useUpdateStore } from "../foundation/updates/update-store";
 import { isApplicationLeaveCancelled } from "../shared/contracts/application-leave";
 import type { UpdateState } from "../shared/contracts/generated/core/UpdateState";
+import { toast } from "../shared/ui/toast";
 
 const updates = useUpdateStore();
 const tasks = useTaskStore();
@@ -55,7 +55,6 @@ function announceUpdate(state: UpdateState) {
   if (state.status === "available" && !notifiedVersions.has(state.release.version)) {
     notifiedVersions.add(state.release.version);
     toast.info(t("updates.available.title", { version: state.release.version }), {
-      duration: 8000,
       action: { label: t("updates.available.review"), onClick: reviewUpdate },
     });
     return;
@@ -63,7 +62,6 @@ function announceUpdate(state: UpdateState) {
   if (state.status === "ready" && !notifiedReadyVersions.has(state.release.version)) {
     notifiedReadyVersions.add(state.release.version);
     toast.success(t("updates.ready.title", { version: state.release.version }), {
-      duration: 10000,
       action: {
         label: updates.canInstall ? t("updates.install.action") : t("updates.available.review"),
         onClick: () => {

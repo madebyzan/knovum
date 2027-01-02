@@ -2,9 +2,9 @@
 import { AudioLines } from "@lucide/vue";
 import { watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { useDefaultVoiceProfile } from "../../../foundation/voices/use-default-voice-profile";
+import { toast } from "../../../shared/ui/toast";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSettingsEmptyState from "../../../shared/ui/UiSettingsEmptyState.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";

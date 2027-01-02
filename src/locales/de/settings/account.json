@@ -12,8 +12,7 @@
     "manualCodeToggle": "Einmalcode eingeben",
     "reopenBrowser": "Browser erneut öffnen",
     "pasteCodePlaceholder": "Einmalcode",
-    "completeCode": "Weiter",
-    "signedInToast": "Angemeldet"
+    "completeCode": "Weiter"
   },
   "dock": {
     "signIn": "Anmelden",
@@ -25,8 +24,7 @@
     "unverifiedNotice": "Bestätigen Sie Ihre E-Mail-Adresse für Knovum Cloud.",
     "verified": "Bestätigt",
     "manageWeb": "Verwalten",
-    "signOut": "Abmelden",
-    "signedOutToast": "Abgemeldet"
+    "signOut": "Abmelden"
   },
   "credits": {
     "total": "Verfügbar",
@@ -41,7 +39,6 @@
     "revokeTitle": "Gerät entfernen",
     "revokeConfirm": "{name} von Knovum Cloud abmelden?",
     "revokeAction": "Entfernen",
-    "revokedToast": "Gerät entfernt",
     "empty": "Keine angemeldeten Geräte."
   },
   "managedProvider": {

@@ -2,12 +2,12 @@
 import { storeToRefs } from "pinia";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { PublishDispatchStatus } from "../../../../shared/contracts/generated/spaces/PublishDispatchStatus";
 import type { PublishRecord } from "../../../../shared/contracts/generated/spaces/PublishRecord";
 import PublishIcon from "../../../../shared/ui/icons/PublishIcon.vue";
+import { toast } from "../../../../shared/ui/toast";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiScrollArea from "../../../../shared/ui/UiScrollArea.vue";
 import { usePublishCenterStore } from "../publish-center-store";
@@ -154,7 +154,6 @@ async function handleConfirmStatus(
 ) {
   try {
     await center.markStatus(record, status, externalUrl);
-    toast.success(t("spaces.publishing.center.statusUpdated"));
   } catch (err) {
     toast.error(getErrorMessage(err));
   }

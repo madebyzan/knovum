@@ -1,7 +1,6 @@
-import { toast } from "vue-sonner";
-
 import { logDesktopError } from "../../../foundation/desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../../../foundation/errors/error-format";
+import { toast } from "../../../shared/ui/toast";
 import { ensureDraftSpace } from "./draft-space-actions";
 import { recordWorkbenchNavigation } from "./navigation-history";
 import { flushSpaceSessionBackground } from "./session-participants";

@@ -205,7 +205,6 @@
     "urlPlaceholder": "Incolla URL del post"
   },
   "toasts": {
-    "copied": "Testo copiato",
     "bundleExported": "Pacchetto di pubblicazione esportato",
     "dispatched": "{platform} aperto — verifica e clicca su Pubblica"
   },
@@ -286,7 +285,6 @@
     "groupViews": "{count} visualizzazioni",
     "groupEngagement": "{count} interazioni",
     "linkCopied": "Link del post copiato",
-    "statusUpdated": "Stato di pubblicazione aggiornato",
     "metrics": {
       "views": "Visite",
       "likes": "Mi piace",

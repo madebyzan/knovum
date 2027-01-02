@@ -15,7 +15,6 @@ import {
 } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
-import { toast } from "vue-sonner";
 
 import { normalizeError } from "../../foundation/errors/app-error";
 import { getErrorMessage } from "../../foundation/errors/error-format";
@@ -24,6 +23,7 @@ import { usePreferencesStore } from "../../foundation/preferences/preferences-st
 import { overlayScopeVisibleKey } from "../../shared/contracts/overlay-scope-visibility";
 import { SPACE_NODE_INDICATORS_KEY } from "../../shared/contracts/space-node-indicators";
 import { workspaceRightSidebarKey } from "../../shared/contracts/workspace-right-sidebar";
+import { toast } from "../../shared/ui/toast";
 import UiButton from "../../shared/ui/UiButton.vue";
 import { restoreConversationRuns } from "./conversations/conversation-run-observation";
 import { enrichmentProjectionKey } from "./enrichment/enrichment-projection-key";

@@ -5,10 +5,10 @@ import { storeToRefs } from "pinia";
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "reka-ui";
 import { computed, inject, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
+import { toast } from "../../../../shared/ui/toast";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
 import { revealSpaceNode } from "../../session/canvas/selection-actions";

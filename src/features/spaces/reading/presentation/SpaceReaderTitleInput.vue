@@ -2,9 +2,9 @@
 import { Pencil } from "@lucide/vue";
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { toast } from "../../../../shared/ui/toast";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import { useNodeDraft } from "../../canvas/host/use-node-draft";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";

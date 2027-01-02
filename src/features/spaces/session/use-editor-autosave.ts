@@ -10,9 +10,9 @@ import {
   type WatchSource,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { toast } from "../../../shared/ui/toast";
 import { registerSpaceSessionParticipant } from "./session-participants";
 import type { SpaceEditorTab } from "./workbench-tab";
 

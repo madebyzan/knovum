@@ -1,9 +1,9 @@
 import type { ComputedRef, Ref, WatchSource } from "vue";
-import { toast } from "vue-sonner";
 
 import { useWebviewHost, type WebviewSlotBounds } from "../../../../foundation/desktop/use-webview-host";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { SpaceBrowserBounds } from "../../../../shared/contracts/generated/spaces/SpaceBrowserBounds";
+import { toast } from "../../../../shared/ui/toast";
 import { normalizeBrowserZoom } from "../browser-preferences";
 import {
   getSyncedNavSeq,

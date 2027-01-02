@@ -1,6 +1,5 @@
 import { computed, onMounted, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import {
   availableModelTargets,
@@ -13,6 +12,7 @@ import { formatTargetKey } from "../../../../foundation/ai/target-key";
 import { useExecutionCatalogQuery } from "../../../../foundation/ai/use-execution-catalog-query";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { TaskTarget } from "../../../../shared/contracts/generated/ai/TaskTarget";
+import { toast } from "../../../../shared/ui/toast";
 import { useKnovumCloudTextRates } from "./use-knovum-cloud-text-rates";
 
 export function useConversationTargetOptions(options: {

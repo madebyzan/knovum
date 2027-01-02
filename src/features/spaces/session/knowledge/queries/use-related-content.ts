@@ -1,9 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
+import { toast } from "../../../../../shared/ui/toast";
 import {
   scheduleSpaceKnowledgeIndex,
   subscribeKnowledgeIndexChanges,

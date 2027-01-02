@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   toastError: vi.fn<(message: string, options?: { description?: string }) => void>(),
 }));
 vi.mock("../../foundation/desktop/opener", () => ({ openExternalUrl: mocks.openUrl }));
-vi.mock("vue-sonner", () => ({ toast: { error: mocks.toastError } }));
+vi.mock("../../shared/ui/toast", () => ({ toast: { error: mocks.toastError } }));
 
 import { createMarkdownRenderer } from "../../shared/rich-content/markdown/renderer";
 import { createMarkdownStream } from "../../shared/rich-content/markdown/stream";

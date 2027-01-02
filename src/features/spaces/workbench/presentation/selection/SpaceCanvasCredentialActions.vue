@@ -2,10 +2,10 @@
 import { Copy, KeyRound, UserRound } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { useClipboardCopy } from "../../../../../foundation/desktop/use-clipboard-copy";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
+import { toast } from "../../../../../shared/ui/toast";
 import SpaceCanvasActionTrigger from "../../../canvas/host/presentation/SpaceCanvasActionTrigger.vue";
 import { loadSpaceCredentialField, type SpaceCredentialField } from "../../../credentials/credential-actions";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";

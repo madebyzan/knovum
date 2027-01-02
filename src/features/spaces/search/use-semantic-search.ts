@@ -1,12 +1,12 @@
 import { defineStore } from "pinia";
 import { computed, shallowRef, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { createDesktopStore } from "../../../foundation/desktop/key-value-store";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { textEmbeddingReady } from "../../../foundation/runtime/local-resources";
 import { useLocalResourcesQuery } from "../../../foundation/runtime/use-local-resources-query";
+import { toast } from "../../../shared/ui/toast";
 import { prepareTextEmbedding } from "../session/knowledge/indexing/prepare-text-embedding";
 import { startKnowledgeIndexing } from "../session/knowledge/indexing/start-indexing";
 import { useSpaceStore } from "../session/space-store";

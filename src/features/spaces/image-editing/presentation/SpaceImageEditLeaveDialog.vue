@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, toRef } from "vue";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { toast } from "../../../../shared/ui/toast";
 import SpaceUnsavedChangesDialog from "../../session/presentation/SpaceUnsavedChangesDialog.vue";
 import { useUnsavedSessionParticipant } from "../../session/use-unsaved-session-participant";
 import { useImageEditSessionStore } from "../image-edit-session-store";

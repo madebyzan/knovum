@@ -1,8 +1,8 @@
 import type { MaybeRefOrGetter } from "vue";
-import { toast } from "vue-sonner";
 
 import { writeDesktopClipboardText } from "../../../../foundation/desktop/clipboard";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { toast } from "../../../../shared/ui/toast";
 import { usePointerDrag } from "../../../../shared/ui/use-pointer-drag";
 import type { AnswerPassage } from "../../model/conversations/answer-capture";
 import type { useAnswerCapture } from "../use-answer-capture";

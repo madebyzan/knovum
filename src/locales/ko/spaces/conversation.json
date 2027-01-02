@@ -90,7 +90,6 @@
     "branch": "여기에서 분기",
     "branchNumber": "지점 {number}",
     "regenerateAttachments": "이 요청을 다시 보내기 전에 원래 리소스를 다시 연결하세요.",
-    "branchCreated": "새로운 지점으로 전환했습니다",
     "returnToRunning": "대화 작업이 실행 중입니다. 대화로 돌아갑니다."
   },
   "evidence": {

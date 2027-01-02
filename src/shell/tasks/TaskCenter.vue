@@ -3,12 +3,12 @@ import { CircleAlert, CircleCheck, CircleX, ListTodo } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../foundation/errors/error-format";
 import { isRetryableTask, type TaskAction, type TaskStatus } from "../../foundation/tasks/task-model";
 import { useTaskStore } from "../../foundation/tasks/task-store";
 import type { TaskReference } from "../../shared/contracts/task-reference";
+import { toast } from "../../shared/ui/toast";
 import UiButton from "../../shared/ui/UiButton.vue";
 import UiPopover from "../../shared/ui/UiPopover.vue";
 import UiTooltip from "../../shared/ui/UiTooltip.vue";

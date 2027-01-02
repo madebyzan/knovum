@@ -1,8 +1,8 @@
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import type { ContextMenuItem } from "../../../foundation/desktop/context-menu/popup";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { toast } from "../../../shared/ui/toast";
 import type { CanvasExchangePort } from "../canvas-exchange/canvas-exchange-port";
 import { activeCanvasExchangePort as activePort } from "../canvas-exchange/canvas-exchange-session";
 import { exportJsonCanvasFile } from "../canvas-exchange/transfer";

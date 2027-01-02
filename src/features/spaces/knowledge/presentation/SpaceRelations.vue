@@ -4,10 +4,10 @@ import { storeToRefs } from "pinia";
 import { AccordionRoot } from "reka-ui";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { confirmAction } from "../../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { toast } from "../../../../shared/ui/toast";
 import { spaceCanvasOverviewSource } from "../../assets/node-preview-source";
 import { useCanvasSelectionProjection } from "../../canvas/host/use-canvas-selection-projection";
 import { isSpaceSemanticNode } from "../../model/knowledge/semantic-node";

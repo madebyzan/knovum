@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../shared/__tests__/support/deferred";
 
 vi.mock("../../i18n/instance", () => ({ i18n: { global: { t: (key: string) => key } } }));
-vi.mock("vue-sonner", () => ({ toast: { error: vi.fn<(message: string) => void>() } }));
+vi.mock("../../../shared/ui/toast", () => ({ toast: { error: vi.fn<(message: string) => void>() } }));
 
 vi.mock("../../ipc/listen-event", () => ({
   listenEvent: vi.fn<() => Promise<() => void>>(async () => vi.fn<() => void>()),

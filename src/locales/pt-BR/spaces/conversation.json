@@ -90,7 +90,6 @@
     "branch": "Filial aqui",
     "branchNumber": "Filial {number}",
     "regenerateAttachments": "Anexe novamente os recursos originais antes de enviar esta solicitação novamente",
-    "branchCreated": "Mudou para a nova filial",
     "returnToRunning": "Uma tarefa de conversação está em execução. Volte à conversa."
   },
   "evidence": {

@@ -5,8 +5,8 @@ import { search } from "fast-fuzzy";
 import { storeToRefs } from "pinia";
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
+import { toast } from "../../../../../shared/ui/toast";
 import UiScrollArea from "../../../../../shared/ui/UiScrollArea.vue";
 import type { Space, SpaceLibraryScope } from "../../../model/space";
 import { popupSpaceContextMenu, spaceCheckItem, spaceMenuItem } from "../../../session/space-menu";

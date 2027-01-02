@@ -1,6 +1,5 @@
-import { toast } from "vue-sonner";
-
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { toast } from "../../../../shared/ui/toast";
 import { useNodeOperationGate, type NodeOperationEffect } from "../../canvas/host/use-node-operation-gate";
 import { reportEditorProtection } from "../../session/editor-protection-feedback";
 

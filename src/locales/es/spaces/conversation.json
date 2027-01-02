@@ -90,7 +90,6 @@
     "branch": "Sucursal aquí",
     "branchNumber": "Sucursal {number}",
     "regenerateAttachments": "Vuelva a adjuntar los recursos originales antes de volver a enviar esta solicitud.",
-    "branchCreated": "Cambiado a la nueva sucursal.",
     "returnToRunning": "Se está ejecutando una tarea de conversación. Regrese a su conversación."
   },
   "evidence": {

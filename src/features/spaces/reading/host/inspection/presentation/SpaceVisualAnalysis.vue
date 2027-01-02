@@ -3,13 +3,13 @@ import { RotateCcw, ScanEye } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { admitAiRequirements } from "../../../../../../foundation/ai/ai-readiness-admission";
 import { useRoutedTargetOptions } from "../../../../../../foundation/ai/use-model-choice-options";
 import { getErrorMessage } from "../../../../../../foundation/errors/error-format";
 import type { TaskTarget } from "../../../../../../shared/contracts/generated/ai/TaskTarget";
 import type { TaskTargetSelection } from "../../../../../../shared/contracts/generated/ai/TaskTargetSelection";
+import { toast } from "../../../../../../shared/ui/toast";
 import UiExpandableText from "../../../../../../shared/ui/UiExpandableText.vue";
 import UiIconButton from "../../../../../../shared/ui/UiIconButton.vue";
 import ModelChoiceTrigger from "../../../../ai/presentation/ModelChoiceTrigger.vue";

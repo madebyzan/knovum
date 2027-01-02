@@ -2,11 +2,11 @@
 import { RefreshCw, SlidersHorizontal } from "@lucide/vue";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { openAiRequirementSettings } from "../../../../foundation/ai/ai-readiness-admission";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { EnrichmentJobState } from "../../../../shared/contracts/generated/spaces/EnrichmentJobState";
+import { toast } from "../../../../shared/ui/toast";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiShimmerText from "../../../../shared/ui/UiShimmerText.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";

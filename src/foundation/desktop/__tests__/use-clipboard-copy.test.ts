@@ -2,15 +2,15 @@ import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent } from "vue";
 import { createI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
+import { toast } from "../../../shared/ui/toast";
 import { useClipboardCopy } from "../use-clipboard-copy";
 
 const writeDesktopClipboardText = vi.fn<(text: string) => Promise<void>>();
 vi.mock("../clipboard", () => ({
   writeDesktopClipboardText: (text: string) => writeDesktopClipboardText(text),
 }));
-vi.mock("vue-sonner", () => ({
+vi.mock("../../../shared/ui/toast", () => ({
   toast: { error: vi.fn<(title: string, options: { description: string }) => void>() },
 }));
 

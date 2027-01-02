@@ -1,8 +1,7 @@
-import { toast } from "vue-sonner";
-
 import { admitAiRequirements } from "../../../foundation/ai/ai-readiness-admission";
 import { i18n } from "../../../foundation/i18n/instance";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
+import { toast } from "../../../shared/ui/toast";
 import { creationSources } from "../actions/catalog/creation-source";
 import { startDerivationAction } from "../actions/start-action";
 import type { TranslationTarget } from "../ai/translation";

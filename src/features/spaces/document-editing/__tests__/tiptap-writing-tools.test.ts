@@ -19,7 +19,7 @@ const ai = vi.hoisted(() => ({
 vi.mock("../../../../foundation/ai/ai-readiness-admission", () => ({ admitAiRequirements: ai.admit }));
 vi.mock("../../ai/editor-transform", () => ({ transformEditorTextStream: ai.transform }));
 vi.mock("../../../../foundation/ai/ai-runtime", () => ({ cancelAiJob: ai.cancel }));
-vi.mock("vue-sonner", () => ({ toast: { error: ai.error, info: vi.fn<() => void>() } }));
+vi.mock("../../../../shared/ui/toast", () => ({ toast: { error: ai.error, info: vi.fn<() => void>() } }));
 vi.mock("vue-i18n", async (original) => ({
   ...(await original<typeof VueI18n>()),
   useI18n: () => ({ t: (key: string) => key }),

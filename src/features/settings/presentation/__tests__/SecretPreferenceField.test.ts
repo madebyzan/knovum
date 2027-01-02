@@ -9,7 +9,7 @@ vi.mock("../../../../foundation/secrets/secret-store", () => ({
   setSecret,
 }));
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
-vi.mock("vue-sonner", () => ({
+vi.mock("../../../../shared/ui/toast", () => ({
   toast: { error: vi.fn<(message: string) => void>(), success: vi.fn<(message: string) => void>() },
 }));
 

@@ -23,7 +23,7 @@ vi.mock("../../../foundation/desktop/notifications", () => ({
   openNotificationSettings: mocks.openSettings,
 }));
 
-vi.mock("vue-sonner", () => ({
+vi.mock("../../../shared/ui/toast", () => ({
   toast: {
     success: mocks.toastSuccess,
     error: mocks.toastError,

@@ -2,7 +2,6 @@
 import { ArrowUpCircle, RotateCw } from "@lucide/vue";
 import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { logDesktopError as logError } from "../../foundation/desktop/logger";
 import { formatErrorDiagnostic } from "../../foundation/errors/error-format";
@@ -13,6 +12,7 @@ import {
 } from "../../foundation/updates/update-presentation";
 import { useUpdateStore } from "../../foundation/updates/update-store";
 import { isApplicationLeaveCancelled } from "../../shared/contracts/application-leave";
+import { toast } from "../../shared/ui/toast";
 import UiPopover from "../../shared/ui/UiPopover.vue";
 import UiTooltip from "../../shared/ui/UiTooltip.vue";
 import TaskActivityIndicator from "../tasks/TaskActivityIndicator.vue";

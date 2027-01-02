@@ -3,9 +3,9 @@ import { Check, ChevronDown, Plus } from "@lucide/vue";
 import { union } from "es-toolkit";
 import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../../foundation/errors/error-format";
+import { toast } from "../../../../../../shared/ui/toast";
 import { useNodeOperationGate } from "../../../../canvas/host/use-node-operation-gate";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import { createTagChanges } from "../../../../model/nodes/tag-changes";

@@ -2,9 +2,9 @@
 import { RefreshCw } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { toast } from "../../../../shared/ui/toast";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiSearchInput from "../../../../shared/ui/UiSearchInput.vue";
 import { usePublishCenterStore } from "../publish-center-store";

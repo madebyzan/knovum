@@ -2,13 +2,13 @@
 import { useElementSize } from "@vueuse/core";
 import { computed, inject, nextTick, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { confirmAction } from "../../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { overlayScopeVisibleKey } from "../../../../shared/contracts/overlay-scope-visibility";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import { hasOpenModalDialog } from "../../../../shared/ui/dialog-overlay-state";
+import { toast } from "../../../../shared/ui/toast";
 import { MIN_BROWSER_ZOOM } from "../browser-preferences";
 import { useSpaceBrowser, type SpaceWebsiteEntry } from "../use-space-browser";
 import {

@@ -12,8 +12,7 @@
     "manualCodeToggle": "Ввести одноразовый код",
     "reopenBrowser": "Открыть браузер снова",
     "pasteCodePlaceholder": "Одноразовый код",
-    "completeCode": "Продолжить",
-    "signedInToast": "Вход выполнен"
+    "completeCode": "Продолжить"
   },
   "dock": {
     "signIn": "Войти",
@@ -25,8 +24,7 @@
     "unverifiedNotice": "Подтвердите email, чтобы включить Knovum Cloud.",
     "verified": "Подтверждён",
     "manageWeb": "Управление",
-    "signOut": "Выйти",
-    "signedOutToast": "Выход выполнен"
+    "signOut": "Выйти"
   },
   "credits": {
     "total": "Доступно",
@@ -41,7 +39,6 @@
     "revokeTitle": "Удалить устройство",
     "revokeConfirm": "Выйти из Knovum Cloud на {name}?",
     "revokeAction": "Удалить",
-    "revokedToast": "Устройство удалено",
     "empty": "Нет подключённых устройств."
   },
   "managedProvider": {

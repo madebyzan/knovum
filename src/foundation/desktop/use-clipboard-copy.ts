@@ -1,8 +1,8 @@
 import { useTimeoutFn } from "@vueuse/core";
 import { shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
+import { toast } from "../../shared/ui/toast";
 import { getErrorMessage } from "../errors/error-format";
 import { writeDesktopClipboardText } from "./clipboard";
 

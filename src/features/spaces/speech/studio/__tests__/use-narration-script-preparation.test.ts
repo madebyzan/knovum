@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { effectScope } from "vue";
 
-vi.mock("vue-sonner", () => ({ toast: { error: vi.fn<(message: string) => void>() } }));
+vi.mock("../../../../../shared/ui/toast", () => ({ toast: { error: vi.fn<(message: string) => void>() } }));
 
 const cancelAiJobMock = vi.fn<() => Promise<void>>(() => Promise.resolve());
 vi.mock("../../../../../foundation/ai/ai-runtime", () => ({

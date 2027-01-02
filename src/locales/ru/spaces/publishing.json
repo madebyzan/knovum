@@ -205,7 +205,6 @@
     "urlPlaceholder": "Вставьте URL публикации"
   },
   "toasts": {
-    "copied": "Текст скопирован",
     "bundleExported": "Пакет публикации экспортирован",
     "dispatched": "Открыто {platform} — проверьте и нажмите «Опубликовать»"
   },
@@ -286,7 +285,6 @@
     "groupViews": "Просмотров: {count}",
     "groupEngagement": "Реакций: {count}",
     "linkCopied": "Ссылка на публикацию скопирована",
-    "statusUpdated": "Статус публикации обновлён",
     "metrics": {
       "views": "Просмотры",
       "likes": "Лайки",

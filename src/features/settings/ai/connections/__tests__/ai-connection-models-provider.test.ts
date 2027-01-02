@@ -29,12 +29,12 @@ const mocks = vi.hoisted(() => ({
         changes: { additions: readonly AiModelDefinition[]; updates: readonly AiModelDefinition[] },
       ) => Promise<{ addedCount: number; updatedCount: number }>
     >(),
-  toastSuccess: vi.fn<(msg: string) => void>(),
-  toastInfo: vi.fn<(msg: string) => void>(),
+  toastSuccess: vi.fn<(msg: string, options?: { description?: string }) => void>(),
+  toastInfo: vi.fn<(msg: string, options?: { description?: string }) => void>(),
   toastError: vi.fn<(msg: string) => void>(),
 }));
 
-vi.mock("vue-sonner", () => ({
+vi.mock("../../../../../shared/ui/toast", () => ({
   toast: {
     success: mocks.toastSuccess,
     info: mocks.toastInfo,
@@ -207,8 +207,11 @@ describe("connection model editor wiring", () => {
       traits: [],
     });
     expect(mocks.toastSuccess).toHaveBeenCalledOnce();
-    // Both skipped (1) and truncated (2) notices fired
-    expect(mocks.toastInfo).toHaveBeenCalledTimes(2);
+    // Both skipped (1) and truncated (2) notices are folded into the single sync toast description
+    expect(mocks.toastInfo).not.toHaveBeenCalled();
+    const syncDescription = mocks.toastSuccess.mock.calls[0]![1]?.description ?? "";
+    expect(syncDescription).toContain("1");
+    expect(syncDescription).toContain("2");
     wrapper.unmount();
   });
 });

@@ -3,7 +3,6 @@ import { ChevronRight, ExternalLink } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { useCloudAccountStore } from "../foundation/cloud-account/cloud-account-store";
 import { CLOUD_WEB_HOST } from "../foundation/cloud-account/cloud-presentation";
@@ -21,22 +20,12 @@ const manualCodeExpanded = shallowRef(false);
 const manualCode = shallowRef("");
 const completingCode = shallowRef(false);
 const codeError = shallowRef("");
-let waitingForSignIn = false;
 
 watch(authDialogOpen, (open) => {
-  if (open) {
-    waitingForSignIn = !cloudAccount.signedIn;
-    return;
-  }
+  if (open) return;
   manualCodeExpanded.value = false;
   manualCode.value = "";
   codeError.value = "";
-  if (waitingForSignIn && cloudAccount.signedIn) {
-    waitingForSignIn = false;
-    toast.success(t("settings.account.auth.signedInToast"));
-  } else {
-    waitingForSignIn = false;
-  }
 });
 
 async function reopenBrowser() {

@@ -3,10 +3,10 @@ import { useTimeoutFn } from "@vueuse/core";
 import { ToolbarRoot } from "reka-ui";
 import { computed, inject, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { SpaceMediaPlaybackState } from "../../../../foundation/media/playback";
+import { toast } from "../../../../shared/ui/toast";
 import UiOutlineRail from "../../../../shared/ui/UiOutlineRail.vue";
 import UiScrollEdgeFade from "../../../../shared/ui/UiScrollEdgeFade.vue";
 import { SPACE_CAPABILITY_COMPONENTS_KEY } from "../../canvas/host/presentation/space-capability-components";

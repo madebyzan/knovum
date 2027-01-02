@@ -9,10 +9,10 @@ import {
   type MaybeRefOrGetter,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { toDesktopAssetUrl as convertFileSrc } from "../../../../../../foundation/desktop/asset-url";
 import { getErrorMessage } from "../../../../../../foundation/errors/error-format";
+import { toast } from "../../../../../../shared/ui/toast";
 import type { SpaceCanvasNode } from "../../../../model/nodes/canvas-node";
 import type { PdfNormalizedRect } from "../../../../model/reading/pdf-rect-geometry";
 import { getCanvasEditorSession } from "../../../../session/canvas/editor-session";

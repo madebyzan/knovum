@@ -1,8 +1,8 @@
 import { watch } from "vue";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { i18n } from "../../../foundation/i18n/instance";
+import { toast } from "../../../shared/ui/toast";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { resolveEditorSessionAdapter } from "./editor-sessions";
 import type { SpaceState } from "./session-state";

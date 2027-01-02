@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, shallowRef, watch } from "vue";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { toast } from "../../../shared/ui/toast";
 import type { SpaceCredentialPayload } from "../model/nodes/node-payload";
 import { commitSpaceCredentialChange } from "./credential-actions";
 import { loadSpaceCredential } from "./credential-storage";

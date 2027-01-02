@@ -14,7 +14,7 @@ const calls = vi.hoisted(() => ({
   refetchDescriptors: vi.fn<() => Promise<void>>(),
   refreshInstallations: vi.fn<() => Promise<{ error?: Error }>>(),
 }));
-vi.mock("vue-sonner", () => ({
+vi.mock("../../../../shared/ui/toast", () => ({
   toast: {
     success: vi.fn<(msg: string) => void>(),
     error: vi.fn<(msg: string) => void>(),

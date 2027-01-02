@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import { isSecretConfigured, setSecret } from "../../../foundation/secrets/secret-store";
+import { toast } from "../../../shared/ui/toast";
 import UiSecretInput from "../../../shared/ui/UiSecretInput.vue";
 import PreferenceField from "./PreferenceField.vue";
 

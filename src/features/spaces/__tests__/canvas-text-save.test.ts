@@ -13,7 +13,7 @@ import SpaceCanvasTextSelectionBar from "../workbench/presentation/nodes/SpaceCa
 import { useCanvasTextEditor } from "../workbench/presentation/nodes/use-canvas-text-editor";
 
 const notices = vi.hoisted(() => ({ error: vi.fn<(message: string) => void>() }));
-vi.mock("vue-sonner", () => ({ toast: notices }));
+vi.mock("../../../shared/ui/toast", () => ({ toast: notices }));
 
 afterEach(() => notices.error.mockReset());
 

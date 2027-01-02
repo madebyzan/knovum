@@ -35,7 +35,6 @@ const props = withDefaults(
     navigationEnabled: boolean;
     relations: readonly SpaceRelation[];
     leftInsetPx?: number;
-    error?: string;
     fileHover: boolean;
     fileHoverPosition?: { x: number; y: number };
   }>(),
@@ -77,7 +76,6 @@ const selectedContent = computed(() =>
 );
 const derivations = useSelectionDerivations(selectedContent);
 const generators = useCanvasGeneratorStore();
-const emit = defineEmits<{ dismissError: [] }>();
 const safeArea = computed(() => ({
   top: 8,
   right: 16,
@@ -228,13 +226,7 @@ const selectionBarGap = computed(() => {
         @invoke-derivation="derivations.run"
       />
     </SpaceCanvasSelectionAnchor>
-    <SpaceCanvasFeedback
-      :empty="empty"
-      :file-hover="fileHover"
-      :error="error"
-      :file-hover-position="fileHoverPosition"
-      @dismiss-error="emit('dismissError')"
-    />
+    <SpaceCanvasFeedback :empty="empty" :file-hover="fileHover" :file-hover-position="fileHoverPosition" />
     <SpaceSearchWorkbench v-if="store.findOpen" v-model:open="store.findOpen" initial-scope="space" />
     <SpaceInboxTriageDialog v-if="triageOpen" v-model:open="triageOpen" />
   </div>

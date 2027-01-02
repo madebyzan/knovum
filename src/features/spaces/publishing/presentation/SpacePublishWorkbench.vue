@@ -2,9 +2,9 @@
 import { useWindowSize } from "@vueuse/core";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { toast } from "../../../../shared/ui/toast";
 import type { SpacePublishTab } from "../../session/workbench-tab";
 import { isVideoAsset, type PlatformDraftState } from "../draft-state";
 import type { MediaPickKind } from "../media-staging";
@@ -163,7 +163,6 @@ async function handleCopyFormatted() {
   await runToastAction(async () => {
     await wb.dispatch.copyFormattedDraft(wb.activeDraft.value);
     copied.value = true;
-    toast.success(t("spaces.publishing.toasts.copied"));
     clearTimeout(copyResetTimer);
     copyResetTimer = globalThis.setTimeout(() => (copied.value = false), 1800);
   });

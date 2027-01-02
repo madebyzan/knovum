@@ -16,7 +16,7 @@ vi.mock("@tanstack/vue-query", () => ({
   useQuery: () => ({ data: mocks.queryData }),
 }));
 vi.mock("vue-i18n", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
-vi.mock("vue-sonner", () => ({ toast: { error: mocks.toastError } }));
+vi.mock("../../../../../../shared/ui/toast", () => ({ toast: { error: mocks.toastError } }));
 vi.mock("../../indexing/prepare-text-embedding", () => ({
   prepareTextEmbedding: mocks.prepareTextEmbedding,
 }));

@@ -1,8 +1,8 @@
 import { shallowRef } from "vue";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import type { ImageLayersModels } from "../../../../../shared/contracts/generated/spaces/ImageLayersModels";
+import { toast } from "../../../../../shared/ui/toast";
 import { parseImageExecutionTarget } from "../../../actions/image-model-targets";
 import { loadImageLayersModelChoice, type ImageLayersChoiceGroup } from "../../image-layers-models";
 

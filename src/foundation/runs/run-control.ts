@@ -1,7 +1,6 @@
-import { toast } from "vue-sonner";
-
 import type { TauriCommandName } from "../../shared/contracts/generated/core/tauri-commands";
 import type { RunControlReceipt } from "../../shared/contracts/generated/spaces/RunControlReceipt";
+import { toast } from "../../shared/ui/toast";
 import { getErrorMessage } from "../errors/error-format";
 import { invokeCommand } from "../ipc/invoke-command";
 

@@ -2,11 +2,11 @@
 import { Archive, RotateCcw, Trash2 } from "@lucide/vue";
 import { onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { ArchivedSpace } from "../../../shared/contracts/archive-settings";
+import { toast } from "../../../shared/ui/toast";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSettingsEmptyState from "../../../shared/ui/UiSettingsEmptyState.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";

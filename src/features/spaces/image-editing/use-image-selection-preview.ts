@@ -1,9 +1,9 @@
 import { debounce } from "es-toolkit";
 import { onScopeDispose, shallowRef } from "vue";
-import { toast } from "vue-sonner";
 
 import { cancelAiJob } from "../../../foundation/ai/ai-runtime";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { toast } from "../../../shared/ui/toast";
 import { promptsSelection } from "./image-selection-derivation";
 import { previewImageSelection, type SelectionPreviewInput } from "./image-selection-preview";
 

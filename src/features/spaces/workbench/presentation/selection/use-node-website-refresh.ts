@@ -1,8 +1,8 @@
 import { computed, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
+import { toast } from "../../../../../shared/ui/toast";
 import { useNodeOperationGate } from "../../../canvas/host/use-node-operation-gate";
 import { refreshSavedWebsite } from "../../../ingestion/websites/capture";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";

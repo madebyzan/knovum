@@ -2,12 +2,12 @@
 import { Camera, Check, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from "@lucide/vue";
 import { computed, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { formatDurationMs } from "../../../../foundation/media/format-duration";
 import { versionedMediaSource } from "../../../../foundation/media/media-element-source";
 import type { SpaceMediaPlaybackState } from "../../../../foundation/media/playback";
 import { useMediaPlayback } from "../../../../foundation/media/use-media-playback";
+import { toast } from "../../../../shared/ui/toast";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import SpaceMediaTimeline from "../../../../shared/ui/UiMediaTimeline.vue";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";

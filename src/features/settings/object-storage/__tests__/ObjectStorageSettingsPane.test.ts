@@ -34,7 +34,7 @@ vi.mock("vue-i18n", () => ({
   useI18n: () => ({ t: (k: string) => k }),
 }));
 
-vi.mock("vue-sonner", () => ({
+vi.mock("../../../../shared/ui/toast", () => ({
   toast: { error: vi.fn<(msg: string) => void>(), success: vi.fn<(msg: string) => void>() },
 }));
 

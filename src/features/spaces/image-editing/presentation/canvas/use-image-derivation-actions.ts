@@ -1,5 +1,4 @@
 import { computed, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
-import { toast } from "vue-sonner";
 
 import { openAiSettings } from "../../../../../foundation/ai/ai-settings-navigation";
 import { useAiReadiness } from "../../../../../foundation/ai/use-ai-readiness";
@@ -9,6 +8,7 @@ import { canRunAction } from "../../../../../shared/contracts/action-availabilit
 import type { TaskTarget } from "../../../../../shared/contracts/generated/ai/TaskTarget";
 import type { ImageExecutionTarget } from "../../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
 import type { ImageOperation } from "../../../../../shared/contracts/generated/spaces/ImageOperation";
+import { toast } from "../../../../../shared/ui/toast";
 import {
   preferredVerifiedImageTarget,
   verifiedImageTargetOptions,

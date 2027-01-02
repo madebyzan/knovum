@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/vue-query";
 import { computed, watch, type Ref } from "vue";
-import { toast } from "vue-sonner";
 
 import { openAiRequirementSettings } from "../../../foundation/ai/ai-readiness-admission";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
@@ -10,6 +9,7 @@ import type { ObservedTaskBatchHandlers } from "../../../foundation/tasks/task-o
 import { useTaskStore } from "../../../foundation/tasks/task-store";
 import type { EnrichmentJobProjection } from "../../../shared/contracts/generated/spaces/EnrichmentJobProjection";
 import type { EnrichmentJobState } from "../../../shared/contracts/generated/spaces/EnrichmentJobState";
+import { toast } from "../../../shared/ui/toast";
 import {
   cancelEnrichmentJob,
   cancelEnrichmentJobs,

@@ -12,8 +12,7 @@
     "manualCodeToggle": "ワンタイムコードを入力",
     "reopenBrowser": "ブラウザをもう一度開く",
     "pasteCodePlaceholder": "ワンタイムコード",
-    "completeCode": "続行",
-    "signedInToast": "サインインしました"
+    "completeCode": "続行"
   },
   "dock": {
     "signIn": "サインイン",
@@ -25,8 +24,7 @@
     "unverifiedNotice": "Knovum Cloud を有効にするにはメール認証が必要です。",
     "verified": "認証済み",
     "manageWeb": "管理",
-    "signOut": "サインアウト",
-    "signedOutToast": "サインアウトしました"
+    "signOut": "サインアウト"
   },
   "credits": {
     "total": "利用可能",
@@ -41,7 +39,6 @@
     "revokeTitle": "デバイスを削除",
     "revokeConfirm": "{name} を Knovum Cloud からサインアウトしますか？",
     "revokeAction": "削除",
-    "revokedToast": "デバイスを削除しました",
     "empty": "サインイン済みのデバイスはありません。"
   },
   "managedProvider": {

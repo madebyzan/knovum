@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("../../desktop/logger", () => ({ logDesktopError: mocks.logError }));
-vi.mock("vue-sonner", () => ({ toast: { error: mocks.toastError } }));
+vi.mock("../../../shared/ui/toast", () => ({ toast: { error: mocks.toastError } }));
 
 function command(): AppCommand {
   return { id: "test.edit", title: "Edit", run: vi.fn<() => void>() };

@@ -1,9 +1,9 @@
 import { storeToRefs } from "pinia";
 import { computed, ref, shallowRef, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import type { LocalModelId } from "../../../shared/contracts/generated/ai/LocalModelId";
+import { toast } from "../../../shared/ui/toast";
 import { useNodeOperationGate } from "../canvas/host/use-node-operation-gate";
 import {
   MEDIA_ENRICHMENT_JOB_TYPES,

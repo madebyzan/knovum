@@ -90,7 +90,6 @@
     "branch": "Branchez ici",
     "branchNumber": "Branche {number}",
     "regenerateAttachments": "Rattachez les ressources d'origine avant de renvoyer cette demande",
-    "branchCreated": "Passé à la nouvelle branche",
     "returnToRunning": "Une tâche de conversation est en cours d'exécution. Revenez à sa conversation."
   },
   "evidence": {

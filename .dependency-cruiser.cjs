@@ -44,6 +44,11 @@ module.exports = {
       to: { path: "node_modules/(?:@tauri-apps|tauri-plugin-)" },
     },
     {
+      name: "sonner-is-confined-to-shared-toast-ui",
+      from: { path: "^src/(?!shared/ui/(?:toast\\.ts|UiToaster\\.vue)$)", pathNot: "(?:^|/)__tests__/" },
+      to: { path: "node_modules/vue-sonner(?:/|$)" },
+    },
+    {
       name: "shared-is-leaf",
       comment: "Shared contracts and UI cannot depend on application, shell, foundation, or feature code.",
       from: { path: "^src/shared(?:/|$)" },
@@ -192,35 +197,21 @@ module.exports = {
     },
     {
       name: "konva-is-confined-to-the-spaces-adapter",
-      comment: "Only Spaces Konva adapters may depend on Konva packages.",
-      from: {
-        path: "^src/(?!features/spaces/canvas/konva(?:/|$))",
-        pathNot: "(?:^|/)__tests__/",
-      },
+      from: { path: "^src/(?!features/spaces/canvas/konva(?:/|$))", pathNot: "(?:^|/)__tests__/" },
       to: { path: "node_modules/(?:konva|vue-konva)(?:/|$)" },
     },
     {
       name: "spaces-business-does-not-depend-on-konva-implementation",
-      comment: "Only the neutral canvas host inside konva may assemble the Konva implementation.",
-      from: {
-        path: "^src/features/spaces/(?!canvas/konva(?:/|$))",
-        pathNot: "(?:^|/)__tests__/",
-      },
-      to: {
-        path: "^src/features/spaces/canvas/konva/(?!host/CanvasSurfaceHost[.]vue$|persistence/)",
-      },
+      from: { path: "^src/features/spaces/(?!canvas/konva(?:/|$))", pathNot: "(?:^|/)__tests__/" },
+      to: { path: "^src/features/spaces/canvas/konva/(?!host/CanvasSurfaceHost[.]vue$|persistence/)" },
     },
     {
       name: "canvas-host-only-assembles-the-konva-surface",
-      comment: "The neutral host may assemble the adapter entry component, never its internals.",
       from: { path: "^src/features/spaces/canvas/konva/host(?:/|$)" },
-      to: {
-        path: "^src/features/spaces/canvas/konva/(?!KonvaCanvasSurface[.]vue$|host/|persistence/)",
-      },
+      to: { path: "^src/features/spaces/canvas/konva/(?!KonvaCanvasSurface[.]vue$|host/|persistence/)" },
     },
     {
       name: "konva-adapter-does-not-own-canvas-exchange",
-      comment: "Konva adapter never parses or serializes exchange formats.",
       from: {
         path: "^src/features/spaces/canvas/konva(?:/|$)",
         pathNot: "^src/features/spaces/canvas/konva/host(?:/|$)",

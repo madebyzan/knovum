@@ -1,5 +1,4 @@
-import { toast } from "vue-sonner";
-
+import { toast } from "../../shared/ui/toast";
 import { openExternalUrl } from "../desktop/opener";
 import { getErrorMessage } from "../errors/error-format";
 
@@ -33,13 +32,9 @@ export function campaignBadgeVariant(tone?: string | null): "warning" | "danger"
   return "accent";
 }
 
-export async function signOutWithToast(
-  signOut: () => Promise<void>,
-  successMessage: string,
-): Promise<boolean> {
+export async function runCloudSignOut(signOut: () => Promise<void>): Promise<boolean> {
   try {
     await signOut();
-    toast.success(successMessage);
     return true;
   } catch (cause) {
     toast.error(getErrorMessage(cause));

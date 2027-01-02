@@ -9,7 +9,7 @@ const notifications = vi.hoisted(() => ({
   warning: vi.fn<(message: string) => void>(),
 }));
 
-vi.mock("vue-sonner", () => ({ toast: { warning: notifications.warning } }));
+vi.mock("../../../shared/ui/toast", () => ({ toast: { warning: notifications.warning } }));
 
 import { cancelResourceRun } from "../../../foundation/runs/resource-run-observation";
 import { requestRunControl } from "../../../foundation/runs/run-control";

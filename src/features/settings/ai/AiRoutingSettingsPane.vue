@@ -3,7 +3,6 @@ import { storeToRefs } from "pinia";
 import { onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
-import { toast } from "vue-sonner";
 
 import type { RoutingSlotKey } from "../../../foundation/ai/ai-execution";
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
@@ -11,6 +10,7 @@ import { resetAiSettings } from "../../../foundation/ai/settings-mutations";
 import { confirmAction } from "../../../foundation/confirm-action/confirm-action";
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
+import { toast } from "../../../shared/ui/toast";
 import UiSpinner from "../../../shared/ui/UiSpinner.vue";
 import SettingsLoadFailure from "../presentation/SettingsLoadFailure.vue";
 import { setDefaultExecutionTarget } from "./execution-settings";

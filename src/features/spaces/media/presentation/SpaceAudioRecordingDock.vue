@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
+import { toast } from "../../../../shared/ui/toast";
 import { useSpaceStore } from "../../session/space-store";
 import SpaceAudioRecorder from "./SpaceAudioRecorder.vue";
 

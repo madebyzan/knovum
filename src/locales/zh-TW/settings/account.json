@@ -12,8 +12,7 @@
     "manualCodeToggle": "手動輸入授權碼",
     "reopenBrowser": "重新開啟瀏覽器",
     "pasteCodePlaceholder": "一次性授權碼",
-    "completeCode": "繼續",
-    "signedInToast": "已登入"
+    "completeCode": "繼續"
   },
   "dock": {
     "signIn": "登入 Knovum",
@@ -25,8 +24,7 @@
     "unverifiedNotice": "請先驗證電子郵件以啟用 Knovum Cloud。",
     "verified": "已驗證",
     "manageWeb": "管理",
-    "signOut": "登出",
-    "signedOutToast": "已登出"
+    "signOut": "登出"
   },
   "credits": {
     "total": "可用積分",
@@ -41,7 +39,6 @@
     "revokeTitle": "移除裝置",
     "revokeConfirm": "確定讓 {name} 登出 Knovum Cloud 嗎？",
     "revokeAction": "移除",
-    "revokedToast": "已移除裝置",
     "empty": "尚無已登入裝置。"
   },
   "managedProvider": {

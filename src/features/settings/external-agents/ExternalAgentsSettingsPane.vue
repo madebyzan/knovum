@@ -3,7 +3,6 @@ import { CloudOff, RefreshCw } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { useAiSettingsStore } from "../../../foundation/ai/ai-settings-store";
 import { syncRemoteRegistry } from "../../../foundation/ai/remote-registry";
@@ -13,6 +12,7 @@ import { confirmAction } from "../../../foundation/confirm-action/confirm-action
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { AgentApprovalMode } from "../../../shared/contracts/generated/ai/AgentApprovalMode";
 import type { ExternalAgentKind } from "../../../shared/contracts/generated/ai/ExternalAgentKind";
+import { toast } from "../../../shared/ui/toast";
 import UiButton from "../../../shared/ui/UiButton.vue";
 import UiSelect from "../../../shared/ui/UiSelect.vue";
 import UiSettingsSection from "../../../shared/ui/UiSettingsSection.vue";

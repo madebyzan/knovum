@@ -4,9 +4,9 @@ import { useDebounceFn } from "@vueuse/core";
 import { storeToRefs } from "pinia";
 import { nextTick, onBeforeUnmount, shallowRef, watch, type MaybeRefOrGetter, type Ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
+import { toast } from "../../../shared/ui/toast";
 import type { SpaceEditorPayload } from "../model/nodes/capabilities";
 import { useSpaceStore } from "../session/space-store";
 import type { SpaceEditorTab } from "../session/workbench-tab";

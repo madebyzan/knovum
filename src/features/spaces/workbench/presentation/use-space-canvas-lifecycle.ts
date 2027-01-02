@@ -1,6 +1,7 @@
 import { nextTick, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
+import { toast } from "../../../../shared/ui/toast";
 import type { CanvasExchangePort } from "../../canvas-exchange/canvas-exchange-port";
 import { registerCanvasExchangePort } from "../../canvas-exchange/canvas-exchange-session";
 import type { CanvasEditorPort } from "../../canvas/core/contracts/canvas-editor-port";
@@ -31,7 +32,12 @@ export function useSpaceCanvasLifecycle(options: SpaceCanvasLifecycleOptions) {
   let detachExchange: (() => void) | undefined;
 
   function reportError(cause: unknown) {
-    error.value = getErrorMessage(cause);
+    const message = getErrorMessage(cause);
+    if (activeEditor) {
+      toast.error(message);
+      return;
+    }
+    error.value = message;
   }
 
   function observeEditorOverview(editor: CanvasEditorPort) {

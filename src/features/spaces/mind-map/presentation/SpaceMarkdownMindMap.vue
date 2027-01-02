@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { MarkdownCitations } from "../../../../shared/rich-content/markdown/renderer";
+import { toast } from "../../../../shared/ui/toast";
 import {
   buildParsedMindMapDocument,
   extractMindMapBranchBodyMarkdown,

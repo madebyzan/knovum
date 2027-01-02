@@ -27,7 +27,7 @@ vi.mock("../../enrichment/use-node-enrichment-status", () => ({
 }));
 vi.mock("../../enrichment/enrichment-jobs-query", () => ({ refreshEnrichmentJobs: mocks.refresh }));
 vi.mock("../../../../foundation/i18n/instance", () => ({ i18n: { global: { t: (key: string) => key } } }));
-vi.mock("vue-sonner", () => ({ toast: { error: mocks.error } }));
+vi.mock("../../../../shared/ui/toast", () => ({ toast: { error: mocks.error } }));
 vi.mock("../../../../foundation/ai/ai-readiness-admission", () => ({
   admitAiRequirements: () => Promise.resolve(true),
 }));

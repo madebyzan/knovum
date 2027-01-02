@@ -12,7 +12,9 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("../../../../foundation/ipc/invoke-command", () => ({ invokeCommand: mocks.invoke }));
 vi.mock("../../../../foundation/desktop/dialogs", () => ({ saveDesktopFileDialog: mocks.save }));
-vi.mock("vue-sonner", () => ({ toast: { error: mocks.error, success: vi.fn<() => void>() } }));
+vi.mock("../../../../shared/ui/toast", () => ({
+  toast: { error: mocks.error, success: vi.fn<() => void>() },
+}));
 
 function actions() {
   const conversation: Conversation = {

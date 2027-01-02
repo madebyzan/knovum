@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { TriangleAlert } from "@lucide/vue";
 import { computed, shallowRef, toRef } from "vue";
-import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import DerivationLineageIcon from "../../../../shared/ui/icons/DerivationLineageIcon.vue";
+import { toast } from "../../../../shared/ui/toast";
 import { refreshSpaceAsset } from "../../assets/asset-operations";
 import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";
@@ -19,7 +18,6 @@ import SpaceDerivationProvenanceView from "./SpaceDerivationProvenanceView.vue";
 import SpaceGroundedDocumentCitations from "./SpaceGroundedDocumentCitations.vue";
 
 const props = defineProps<{ node: SpaceCanvasNode }>();
-const { t } = useI18n();
 const store = useSpaceStore();
 const operations = useNodeOperationGate();
 const currentNode = toRef(props, "node");
@@ -51,7 +49,6 @@ async function onRetry() {
         data: { ...props.node.data, derivationState: undefined },
       });
     }
-    toast.success(t("common.retry"));
   } catch (error) {
     toast.error(getErrorMessage(error));
   } finally {

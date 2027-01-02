@@ -12,8 +12,7 @@
     "manualCodeToggle": "Enter one-time code",
     "reopenBrowser": "Open browser again",
     "pasteCodePlaceholder": "One-time code",
-    "completeCode": "Continue",
-    "signedInToast": "Signed in"
+    "completeCode": "Continue"
   },
   "dock": {
     "signIn": "Sign in",
@@ -25,8 +24,7 @@
     "unverifiedNotice": "Verify your email address to enable Knovum Cloud.",
     "verified": "Verified",
     "manageWeb": "Manage",
-    "signOut": "Sign out",
-    "signedOutToast": "Signed out"
+    "signOut": "Sign out"
   },
   "credits": {
     "total": "Available",
@@ -41,7 +39,6 @@
     "revokeTitle": "Revoke device",
     "revokeConfirm": "Sign out {name} from Knovum Cloud?",
     "revokeAction": "Revoke",
-    "revokedToast": "Device revoked",
     "empty": "No signed-in devices."
   },
   "managedProvider": {

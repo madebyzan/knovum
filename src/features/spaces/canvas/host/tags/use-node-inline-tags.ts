@@ -1,9 +1,9 @@
 import { union, without } from "es-toolkit";
 import { storeToRefs } from "pinia";
 import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
+import { toast } from "../../../../../shared/ui/toast";
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
 import { createTagChanges } from "../../../model/nodes/tag-changes";
 import { useSpaceStore } from "../../../session/space-store";

@@ -34,7 +34,7 @@ vi.mock("../external-agents", () => ({
     ]),
   detectExternalAgentInstallations: mocks.installations,
 }));
-vi.mock("vue-sonner", () => ({ toast: { info: mocks.info, warning: mocks.warning } }));
+vi.mock("../../../shared/ui/toast", () => ({ toast: { info: mocks.info, warning: mocks.warning } }));
 vi.mock("../ai-settings-store", () => ({ useAiSettingsStore: () => mocks.settings }));
 
 const whisper: LocalModelAvailability = {

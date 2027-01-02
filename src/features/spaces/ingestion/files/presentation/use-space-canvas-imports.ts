@@ -1,9 +1,10 @@
-import { onBeforeUnmount, onMounted, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
+import { onBeforeUnmount, onMounted, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { isFileDropInside, listenFileDrops } from "../../../../../foundation/desktop/file-drop";
 import { getErrorMessage } from "../../../../../foundation/errors/error-format";
 import { createAsyncDisposer } from "../../../../../foundation/lifecycle/async-disposer";
+import { toast } from "../../../../../shared/ui/toast";
 import type { SpaceImportSourceAccess } from "../../../assets/asset-operations";
 import { addImportedSpaceAsset } from "../../../assets/import-asset";
 import type {
@@ -24,23 +25,18 @@ import { captureSpaceUrl } from "../../urls/capture-url";
 import { classifySpaceUrl } from "../../urls/classify-url";
 import { urlCaptureContext } from "../../urls/url-capture-context";
 
+function reportError(cause: unknown) {
+  toast.error(getErrorMessage(cause));
+}
+
 export function useSpaceCanvasImports(dropTarget: MaybeRefOrGetter<HTMLElement | null>) {
   const store = useSpaceStore();
   const editorSession = getCanvasEditorSession();
   const { t } = useI18n();
   const operations = useNodeOperationGate();
   const fileDropListener = createAsyncDisposer();
-  const error = shallowRef<string>();
   const fileHover = shallowRef(false);
   const fileHoverPosition = shallowRef<{ x: number; y: number }>();
-  watch(
-    () => store.activeSpaceId,
-    () => (error.value = undefined),
-  );
-
-  function reportError(cause: unknown) {
-    error.value = getErrorMessage(cause);
-  }
 
   async function insertText(text: string, point: { x: number; y: number }) {
     if (!operations.allows("create")) return;
@@ -160,7 +156,6 @@ export function useSpaceCanvasImports(dropTarget: MaybeRefOrGetter<HTMLElement |
   onBeforeUnmount(() => fileDropListener.dispose());
 
   return {
-    error,
     fileHover,
     fileHoverPosition,
     importFiles,

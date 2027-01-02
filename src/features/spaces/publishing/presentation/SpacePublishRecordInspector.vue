@@ -2,13 +2,13 @@
 import { ArrowUpRight, Copy, ExternalLink, FileText, Pencil, RefreshCw, Trash2, X } from "@lucide/vue";
 import { computed, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { writeDesktopClipboardText } from "../../../../foundation/desktop/clipboard";
 import { openExternalUrl } from "../../../../foundation/desktop/opener";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { PublishDispatchStatus } from "../../../../shared/contracts/generated/spaces/PublishDispatchStatus";
 import type { PublishRecord } from "../../../../shared/contracts/generated/spaces/PublishRecord";
+import { toast } from "../../../../shared/ui/toast";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";

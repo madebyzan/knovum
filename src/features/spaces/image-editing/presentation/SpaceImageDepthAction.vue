@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Layers } from "@lucide/vue";
 import { computed } from "vue";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { availableWhen } from "../../../../shared/contracts/action-availability";
 import type { ImageExecutionTarget } from "../../../../shared/contracts/generated/spaces/ImageExecutionTarget";
+import { toast } from "../../../../shared/ui/toast";
 import { deriveImage } from "../../actions/image-operation";
 import { useNodeOperationGate } from "../../canvas/host/use-node-operation-gate";
 import type { SpaceCanvasNode } from "../../model/nodes/canvas-node";

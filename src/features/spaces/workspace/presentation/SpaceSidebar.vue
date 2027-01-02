@@ -3,12 +3,12 @@ import { Clock3, Inbox, LayoutGrid, Search, Star } from "@lucide/vue";
 import { storeToRefs } from "pinia";
 import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { isApplicationLeaveCancelled } from "../../../../shared/contracts/application-leave";
 import { workspaceSidebarKey } from "../../../../shared/contracts/workspace-sidebar";
 import PublishIcon from "../../../../shared/ui/icons/PublishIcon.vue";
+import { toast } from "../../../../shared/ui/toast";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import SpaceSidebarOutline from "../../outline/presentation/SpaceSidebarOutline.vue";
 import { useSpaceStore } from "../../session/space-store";

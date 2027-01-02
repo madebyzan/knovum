@@ -22,9 +22,6 @@
   "edit": "Ändern",
   "reset": "Zurücksetzen",
   "resetAll": "Alle auf Standard zurücksetzen",
-  "saved": "Tastenkürzel aktualisiert",
-  "resetSuccess": "Tastenkürzel auf Standard zurückgesetzt",
-  "resetAllSuccess": "Alle Tastenkürzel auf Standard zurückgesetzt",
   "quickCapture": {
     "label": "Schnellerfassung",
     "description": "Öffnet das schwebende Schnellerfassungsfenster aus jeder App."

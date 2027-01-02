@@ -2,12 +2,12 @@
 import { StickyNote } from "@lucide/vue";
 import { computed, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
 
 import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import type { ConversationMessage } from "../../../../shared/contracts/generated/spaces/ConversationMessage";
 import UiMarkdown from "../../../../shared/rich-content/UiMarkdown.vue";
+import { toast } from "../../../../shared/ui/toast";
 import UiCollapsibleClamp from "../../../../shared/ui/UiCollapsibleClamp.vue";
 import UiDragGhost from "../../../../shared/ui/UiDragGhost.vue";
 import SpaceCitationPreview from "../../canvas/host/citations/SpaceCitationPreview.vue";
