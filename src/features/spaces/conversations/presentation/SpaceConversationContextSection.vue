@@ -6,6 +6,7 @@ import { nodeIcon } from "../../canvas/host/presentation/node-icon";
 import type { SpaceQuickContextItem } from "../conversation-empty-guide";
 
 defineProps<{
+  heading?: string | undefined;
   contextItems: readonly SpaceQuickContextItem[];
   totalCount: number;
 }>();
@@ -18,7 +19,7 @@ const { t } = useI18n();
   <section v-if="contextItems.length > 0" class="border-t border-stroke-divider/70 py-3">
     <div class="mb-1 flex items-center justify-between gap-2">
       <h3 class="text-caption font-medium text-fg-tertiary">
-        {{ t("spaces.conversation.empty.contextHeading") }}
+        {{ heading ?? t("spaces.conversation.empty.contextHeading") }}
       </h3>
       <span class="text-caption-sm text-fg-tertiary/80 tabular-nums">{{ totalCount }}</span>
     </div>

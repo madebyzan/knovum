@@ -59,7 +59,32 @@
     "decision": "Entscheidungsvorlage erstellen",
     "decisionDesc": "Optionen, Abwägungen und Bewertungskriterien auf dem Canvas strukturieren",
     "decisionPrompt": "Erstelle auf dem Canvas eine strukturierte Entscheidungsvorlage mit Ziel, Optionen, Abwägungen und Bewertungskriterien.",
-    "contextHeading": "In diesem Space"
+    "contextHeading": "In diesem Space",
+    "documentInSpace": "Dokument in {space}",
+    "publishHeading": "{count} Quelle | {count} Quellen",
+    "publishInSpace": "Veröffentlichung · {space}",
+    "otherSourcesHeading": "Weitere Quellen im Space",
+    "docReview": "Dokument prüfen & schärfen",
+    "docReviewDesc": "Struktur, Klarheit und Argumentation des offenen Dokuments prüfen",
+    "docReviewPrompt": "Prüfe das angehängte Dokument, das ich gerade bearbeite: zeige Strukturlücken, unklare Formulierungen und konkrete Verbesserungen auf.",
+    "docVerify": "Mit Space-Quellen abgleichen",
+    "docVerifyDesc": "Fakten, Zahlen und Aussagen gegen andere Quellen im Space prüfen",
+    "docVerifyPrompt": "Gleiche Fakten, Zahlen und Kernaussagen im angehängten Dokument mit den übrigen Quellen dieses Space ab und markiere Abweichungen oder fehlende Belege.",
+    "docSummarize": "Kernaussagen zusammenfassen",
+    "docSummarizeDesc": "Prägnante Zusammenfassung und wichtigste Punkte erstellen",
+    "docSummarizePrompt": "Fasse das angehängte Dokument in einer kurzen Übersicht und den wichtigsten Kernpunkten zusammen.",
+    "docExpand": "Mit Space-Belegen erweitern",
+    "docExpandDesc": "Unterstützende Absätze oder den nächsten Abschnitt aus Space-Quellen entwerfen",
+    "docExpandPrompt": "Nutze die weiteren Quellen in diesem Space, um stützende Belege vorzuschlagen oder den nächsten Abschnitt für das angehängte Dokument zu entwerfen.",
+    "publishHooks": "Aufhänger & Blickwinkel finden",
+    "publishHooksDesc": "Stärkere Einstiege und Perspektiven aus diesen Quellen entwickeln",
+    "publishHooksPrompt": "Entwickle auf Basis der angehängten Veröffentlichungsquellen 3–5 prägnante Einstiege und Blickwinkel für Leser.",
+    "publishFactCheck": "Faktencheck vor Veröffentlichung",
+    "publishFactCheckDesc": "Zahlen, Zitate und Aussagen gegen Originalquellen im Space prüfen",
+    "publishFactCheckPrompt": "Prüfe vor der Veröffentlichung alle wichtigen Zahlen, Zitate und Aussagen in den angehängten Quellen anhand der Originalmaterialien in diesem Space.",
+    "publishSharpen": "Klarheit & Aufbau schärfen",
+    "publishSharpenDesc": "Fachjargon, Gedankensprünge und Längen für bessere Lesbarkeit erkennen",
+    "publishSharpenPrompt": "Prüfe die angehängten Veröffentlichungsquellen aus Lesersicht, markiere Jargon oder Längen und schlage einen strafferen Aufbau vor."
   },
   "input": {
     "placeholder": "Frage zu diesem Space stellen oder Inhalt entwerfen…",
@@ -71,7 +96,9 @@
       "notReady": "Konversation wird vorbereitet…",
       "pickingFiles": "Dateiauswahl zuerst abschließen",
       "unresolvedFiles": "Nicht verfügbare externe Dateien zuerst erneut verknüpfen oder entfernen"
-    }
+    },
+    "placeholderDocument": "Fragen zu diesem Dokument stellen oder mit dem Space abgleichen…",
+    "placeholderPublish": "Zu diesen Quellen fragen, Fakten prüfen oder Blickwinkel schärfen…"
   },
   "conversations": {
     "preparing": "Konversation wird gestartet…",
@@ -220,6 +247,8 @@
     "saved": "Zum Canvas hinzugefügt",
     "show": "Anzeigen",
     "appendTo": "An „{title}“ anhängen",
-    "appended": "An „{title}“ angehängt"
+    "appended": "An „{title}“ angehängt",
+    "insertIntoDocument": "In „{title}“ einfügen",
+    "insertedIntoDocument": "In „{title}“ eingefügt"
   }
 }

@@ -55,6 +55,17 @@ export function findRightSidebarChatTab(
   );
 }
 
+export function findPreferredRightSidebarChatTab(
+  tabs: readonly RightSidebarTab[],
+  preferredConversationId?: string,
+): RightSidebarChatTab | undefined {
+  if (preferredConversationId) {
+    const preferred = findRightSidebarChatTab(tabs, preferredConversationId);
+    if (preferred) return preferred;
+  }
+  return tabs.find(isRightSidebarChatTab);
+}
+
 export function findRightSidebarBrowserTab(
   tabs: readonly RightSidebarTab[],
   browserTabId: string,

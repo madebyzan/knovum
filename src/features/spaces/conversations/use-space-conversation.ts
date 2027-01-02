@@ -3,6 +3,7 @@ import { computed, shallowRef, watch, type Ref } from "vue";
 import type { TaskTarget } from "../../../shared/contracts/generated/ai/TaskTarget";
 import type { Conversation } from "../../../shared/contracts/generated/spaces/Conversation";
 import type { ConversationMessage } from "../../../shared/contracts/generated/spaces/ConversationMessage";
+import { useRightSidebarTabStore } from "../session/right-sidebar-tab-store";
 import { useSpaceStore } from "../session/space-store";
 import { createConversationActions } from "./conversation-actions";
 import { createConversationFilePicker } from "./conversation-file-reacquisition";
@@ -19,6 +20,9 @@ import { useConversationTask } from "./use-conversation-task";
 import { useImageCommentDraft } from "./use-image-comment-draft";
 export function useSpaceConversation(spaceId: Ref<string | undefined>) {
   const store = useSpaceStore();
+  const rightSidebarTabs = useRightSidebarTabStore();
+  const forgetUnavailableConversation = (conversationId: string) =>
+    rightSidebarTabs.forgetConversation(conversationId);
   const attachmentSession = useConversationAttachments();
   const conversations = shallowRef<Conversation[]>([]);
   const selectedSnapshot = shallowRef<Conversation>();
@@ -70,6 +74,7 @@ export function useSpaceConversation(spaceId: Ref<string | undefined>) {
     restoreDraft: draft.restore,
     clearBranches: () => (branchSession.branches.value = []),
     loadBranches: (conversationId) => branchSession.load(conversationId),
+    onConversationUnavailable: forgetUnavailableConversation,
   });
   const branchSession = useConversationBranches({
     selected: selectedConversation,
@@ -166,6 +171,7 @@ export function useSpaceConversation(spaceId: Ref<string | undefined>) {
     refresh: refreshConversations,
     select: selectConversation,
     send: task.send,
+    onConversationUnavailable: forgetUnavailableConversation,
   });
   return {
     ...extensionSession,

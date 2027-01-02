@@ -8,6 +8,7 @@ import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace
 import { toast } from "../../../../shared/ui/toast";
 import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import { quotedFollowUp } from "../../model/conversations/answer-capture";
+import { useSpaceStore } from "../../session/space-store";
 import { useConversationSessionStore } from "../conversation-session-store";
 import AgentExtensionPicker from "./AgentExtensionPicker.vue";
 import ConversationToolInterventions from "./ConversationToolInterventions.vue";
@@ -15,11 +16,17 @@ import SpaceConversationComposer from "./SpaceConversationComposer.vue";
 import SpaceConversationMessages from "./SpaceConversationMessages.vue";
 import SpaceConversationRunStatus from "./SpaceConversationRunStatus.vue";
 
+const store = useSpaceStore();
 const session = useConversationSessionStore();
 const rightSidebar = inject(workspaceRightSidebarKey, undefined);
 const expanded = computed(() => rightSidebar?.expanded?.value ?? false);
 const composer = useTemplateRef<InstanceType<typeof SpaceConversationComposer>>("composer");
 const { t } = useI18n();
+const composerPlaceholder = computed(() => {
+  if (store.surface.kind === "document") return t("spaces.conversation.input.placeholderDocument");
+  if (store.surface.kind === "publish") return t("spaces.conversation.input.placeholderPublish");
+  return t("spaces.conversation.input.placeholder");
+});
 watch(
   () => session.target,
   () => session.warmRuntime(),
@@ -79,7 +86,7 @@ async function previewAttachment(key: string) {
         class="mx-3 mt-2 flex shrink-0 items-center gap-2 rounded-md border border-stroke-divider bg-surface-muted px-2.5 py-1.5 text-left text-caption text-fg-secondary transition-colors duration-100 ease-standard hover:bg-surface-control-hover hover:text-fg-primary focus-visible:outline-2 focus-visible:outline-stroke-focus"
         @click="session.selectConversation(session.activeConversationId)"
       >
-        <UiSpinner size="sm" />
+        <UiSpinner size="sm" decorative />
         <span class="min-w-0 flex-1 truncate">{{
           $t("spaces.conversation.conversations.returnToRunning")
         }}</span>
@@ -125,6 +132,7 @@ async function previewAttachment(key: string) {
         ref="composer"
         v-model="session.prompt"
         v-model:target="session.target"
+        :placeholder="composerPlaceholder"
         :attachments="session.visibleAttachments"
         :attachment-candidates="session.attachmentCandidates"
         :attachment-error="composerError"

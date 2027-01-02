@@ -19,10 +19,10 @@ const { t } = useI18n();
     @mousedown.prevent
   >
     <UiIconButton
+      v-if="canSave"
       :label="t('spaces.conversation.capture.saveSelection')"
       tooltip
       size="sm"
-      :disabled="!canSave"
       @click="emit('save')"
     >
       <StickyNote class="size-3.5" />

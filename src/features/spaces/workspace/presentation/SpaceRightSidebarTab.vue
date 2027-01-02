@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { Compass, Loader2, MessageCircle, Plus, X } from "@lucide/vue";
+import { X } from "@lucide/vue";
 import { reactive, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
+import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
+import { useDelayedLoading } from "../../../../shared/ui/use-delayed-loading";
 import SpacePublishPlatformMark from "../../publishing/presentation/SpacePublishPlatformMark.vue";
-import type { RightSidebarTabView } from "./use-right-sidebar-tab-views";
+import type { RightSidebarTabView } from "./right-sidebar-panel-registry";
+
+const LOADING_REVEAL_DELAY_MS = 120;
 
 const props = defineProps<{ view: RightSidebarTabView }>();
 const emit = defineEmits<{
@@ -16,6 +20,9 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const failedFavicons = reactive<Record<string, boolean>>({});
+const showLoadingSpinner = useDelayedLoading(() => Boolean(props.view.loading), {
+  delayMs: LOADING_REVEAL_DELAY_MS,
+});
 
 watch(
   () => props.view.loading,
@@ -29,7 +36,7 @@ function markFaviconFailed(url: string | undefined) {
 }
 
 function handleDoubleClick() {
-  if (props.view.active && props.view.kind === "chat") emit("beginRename");
+  if (props.view.active && props.view.renamable) emit("beginRename");
 }
 </script>
 
@@ -51,32 +58,20 @@ function handleDoubleClick() {
       @click="emit('activate')"
       @dblclick="handleDoubleClick"
     >
-      <MessageCircle
-        v-if="view.kind === 'chat'"
-        class="size-3.5 shrink-0 text-fg-secondary"
-        :stroke-width="1.6"
+      <UiSpinner v-if="showLoadingSpinner" size="sm" tone="faint" decorative />
+      <SpacePublishPlatformMark
+        v-else-if="view.platformId"
+        :platform-id="view.platformId"
+        class="size-3.5 shrink-0"
       />
-      <template v-else-if="view.kind === 'browser'">
-        <Loader2
-          v-if="view.loading"
-          class="size-3.5 shrink-0 animate-spin text-fg-tertiary"
-          :stroke-width="1.75"
-        />
-        <SpacePublishPlatformMark
-          v-else-if="view.platformId"
-          :platform-id="view.platformId"
-          class="size-3.5 shrink-0"
-        />
-        <img
-          v-else-if="view.faviconUrl && !failedFavicons[view.faviconUrl]"
-          :src="view.faviconUrl"
-          alt=""
-          class="size-3.5 shrink-0 rounded-sm object-contain"
-          @error="markFaviconFailed(view.faviconUrl)"
-        />
-        <Compass v-else class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
-      </template>
-      <Plus v-else class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
+      <img
+        v-else-if="view.faviconUrl && !failedFavicons[view.faviconUrl]"
+        :src="view.faviconUrl"
+        alt=""
+        class="size-3.5 shrink-0 rounded-sm object-contain"
+        @error="markFaviconFailed(view.faviconUrl)"
+      />
+      <component :is="view.icon" v-else class="size-3.5 shrink-0 text-fg-secondary" :stroke-width="1.6" />
       <span class="truncate">{{ view.title }}</span>
     </button>
     <div class="relative mr-1.5 size-4 shrink-0">

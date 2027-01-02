@@ -26,6 +26,7 @@ interface ConversationActionState {
   refresh: () => Promise<void>;
   select: (conversationId: string, options?: ConversationSelectionOptions) => Promise<void>;
   send: () => Promise<void>;
+  onConversationUnavailable?: (conversationId: string) => void;
 }
 
 export function createConversationActions(state: ConversationActionState) {
@@ -41,6 +42,7 @@ export function createConversationActions(state: ConversationActionState) {
     const conversation = state.selected.value;
     if (!conversation) return;
     await archiveConversation(conversation.id);
+    state.onConversationUnavailable?.(conversation.id);
     await state.select("");
     await state.refresh();
   }
@@ -66,6 +68,7 @@ export function createConversationActions(state: ConversationActionState) {
     });
     if (!confirmed) return;
     await deleteConversation(conversation.id);
+    state.onConversationUnavailable?.(conversation.id);
     // The draft went with the Conversation; there is nothing left to remember it into.
     await state.select("", { rememberDraft: false });
     await state.refresh();

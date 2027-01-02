@@ -1,7 +1,21 @@
-import { Compass, FileText, Focus, ListChecks, ListTodo, Map, Scale, Waypoints } from "@lucide/vue";
+import {
+  Compass,
+  Feather,
+  FileCheck2,
+  FileEdit,
+  FileText,
+  Focus,
+  ListChecks,
+  ListTodo,
+  Map,
+  Scale,
+  Waypoints,
+} from "@lucide/vue";
 import type { Component } from "vue";
 
 import ClaimThesisIcon from "../../../shared/ui/icons/ClaimThesisIcon.vue";
+
+export type ConversationStarterSurface = "canvas" | "document" | "publish";
 
 export interface ConversationStarter {
   readonly id: string;
@@ -90,6 +104,70 @@ const EMPTY_STARTERS: readonly ConversationStarter[] = [
   },
 ];
 
+const DOCUMENT_STARTERS: readonly ConversationStarter[] = [
+  {
+    id: "doc-review",
+    icon: FileEdit,
+    titleKey: "spaces.conversation.empty.docReview",
+    descriptionKey: "spaces.conversation.empty.docReviewDesc",
+    promptKey: "spaces.conversation.empty.docReviewPrompt",
+    accent: true,
+    attachSelection: true,
+  },
+  {
+    id: "doc-verify",
+    icon: FileCheck2,
+    titleKey: "spaces.conversation.empty.docVerify",
+    descriptionKey: "spaces.conversation.empty.docVerifyDesc",
+    promptKey: "spaces.conversation.empty.docVerifyPrompt",
+    attachSelection: true,
+  },
+  {
+    id: "doc-summarize",
+    icon: ListChecks,
+    titleKey: "spaces.conversation.empty.docSummarize",
+    descriptionKey: "spaces.conversation.empty.docSummarizeDesc",
+    promptKey: "spaces.conversation.empty.docSummarizePrompt",
+    attachSelection: true,
+  },
+  {
+    id: "doc-expand",
+    icon: Compass,
+    titleKey: "spaces.conversation.empty.docExpand",
+    descriptionKey: "spaces.conversation.empty.docExpandDesc",
+    promptKey: "spaces.conversation.empty.docExpandPrompt",
+    attachSelection: true,
+  },
+];
+
+const PUBLISH_STARTERS: readonly ConversationStarter[] = [
+  {
+    id: "publish-hooks",
+    icon: Feather,
+    titleKey: "spaces.conversation.empty.publishHooks",
+    descriptionKey: "spaces.conversation.empty.publishHooksDesc",
+    promptKey: "spaces.conversation.empty.publishHooksPrompt",
+    accent: true,
+    attachSelection: true,
+  },
+  {
+    id: "publish-fact-check",
+    icon: FileCheck2,
+    titleKey: "spaces.conversation.empty.publishFactCheck",
+    descriptionKey: "spaces.conversation.empty.publishFactCheckDesc",
+    promptKey: "spaces.conversation.empty.publishFactCheckPrompt",
+    attachSelection: true,
+  },
+  {
+    id: "publish-sharpen",
+    icon: FileEdit,
+    titleKey: "spaces.conversation.empty.publishSharpen",
+    descriptionKey: "spaces.conversation.empty.publishSharpenDesc",
+    promptKey: "spaces.conversation.empty.publishSharpenPrompt",
+    attachSelection: true,
+  },
+];
+
 const SELECTION_SINGLE: ConversationStarter = {
   id: "selection-single",
   icon: Focus,
@@ -109,8 +187,12 @@ const SELECTION_MULTI: ConversationStarter = {
 export function buildEmptyConversationStarters(input: {
   sourceCount: number;
   selectedTitles: readonly string[];
+  surfaceKind?: ConversationStarterSurface;
   maxCount?: number;
 }): readonly ConversationStarter[] {
+  const limit = input.maxCount ?? 5;
+  if (input.surfaceKind === "document") return DOCUMENT_STARTERS.slice(0, limit);
+  if (input.surfaceKind === "publish") return PUBLISH_STARTERS.slice(0, limit);
   const count = input.selectedTitles.length;
   const selection =
     count === 0
@@ -131,5 +213,5 @@ export function buildEmptyConversationStarters(input: {
           POPULATED_STARTERS.actions,
         ]
       : EMPTY_STARTERS;
-  return (selection ? [selection, ...base] : base).slice(0, input.maxCount ?? 5);
+  return (selection ? [selection, ...base] : base).slice(0, limit);
 }

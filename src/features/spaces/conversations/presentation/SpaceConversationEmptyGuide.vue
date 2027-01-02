@@ -5,6 +5,10 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
+import {
+  activeSurfaceContextNodeIds,
+  resolveActiveSurfaceContext,
+} from "../../session/active-surface-context";
 import { useSpaceStore } from "../../session/space-store";
 import {
   formatRecentConversationTimestamp,
@@ -22,18 +26,48 @@ const ROW_CLASS =
 
 const emit = defineEmits<{ select: [prompt: string] }>();
 const { locale, t } = useI18n();
-const { activeSpace, nodes } = storeToRefs(useSpaceStore());
+const { activeSpace, activeSpaceId, nodes, surface } = storeToRefs(useSpaceStore());
 const session = useConversationSessionStore();
 const { attachmentCandidates, conversations, showingArchived } = storeToRefs(session);
 
-const inventory = computed(() => summarizeSpaceSources(nodes.value));
-const heading = computed(() => {
+const surfaceContext = computed(() => resolveActiveSurfaceContext(surface.value, activeSpaceId.value, []));
+const surfaceKind = computed<"canvas" | "document" | "publish">(() =>
+  surfaceContext.value.kind === "document" || surfaceContext.value.kind === "publish"
+    ? surfaceContext.value.kind
+    : "canvas",
+);
+const focusedNodeIds = computed(() => new Set(activeSurfaceContextNodeIds(surfaceContext.value)));
+const spaceLabel = computed(() => {
   const space = activeSpace.value;
   if (!space) return t("spaces.conversation.empty.title");
   if (space.kind === "inbox") return t("spaces.space.inbox");
   return space.title.trim() || t("spaces.conversation.empty.title");
 });
+const inventory = computed(() => summarizeSpaceSources(nodes.value));
+const heading = computed(() => {
+  const current = surface.value;
+  if (current.kind === "document") {
+    const doc = nodes.value.find((node) => node.id === current.nodeId);
+    return doc?.data.title.trim() || t("spaces.editor.markdown.untitled");
+  }
+  if (current.kind === "publish") {
+    const first = nodes.value.find((node) => current.nodeIds.includes(node.id));
+    if (current.nodeIds.length === 1 && first?.data.title.trim()) return first.data.title.trim();
+    return t(
+      "spaces.conversation.empty.publishHeading",
+      { count: current.nodeIds.length },
+      current.nodeIds.length,
+    );
+  }
+  return spaceLabel.value;
+});
 const subtitle = computed(() => {
+  if (surface.value.kind === "document") {
+    return t("spaces.conversation.empty.documentInSpace", { space: spaceLabel.value });
+  }
+  if (surface.value.kind === "publish") {
+    return t("spaces.conversation.empty.publishInSpace", { space: spaceLabel.value });
+  }
   if (inventory.value.totalCount === 0) return t("spaces.conversation.empty.emptySpaceSummary");
   const total = t(
     "spaces.space.nodeCount",
@@ -46,12 +80,22 @@ const subtitle = computed(() => {
   return [total, ...breakdown].join(" · ");
 });
 const recentConversations = computed(() => (showingArchived.value ? [] : conversations.value.slice(0, 3)));
+const secondaryCandidates = computed(() =>
+  focusedNodeIds.value.size > 0
+    ? attachmentCandidates.value.filter((candidate) => !focusedNodeIds.value.has(candidate.nodeId))
+    : attachmentCandidates.value,
+);
 const contextItems = computed(() =>
   selectQuickContextItems(
-    attachmentCandidates.value,
+    secondaryCandidates.value,
     nodes.value,
     recentConversations.value.length > 0 ? 4 : 5,
   ),
+);
+const contextHeading = computed(() =>
+  surfaceKind.value === "canvas"
+    ? t("spaces.conversation.empty.contextHeading")
+    : t("spaces.conversation.empty.otherSourcesHeading"),
 );
 const selectedTitles = computed(() =>
   attachmentCandidates.value
@@ -63,6 +107,7 @@ const starters = computed(() =>
   buildEmptyConversationStarters({
     sourceCount: inventory.value.totalCount,
     selectedTitles: selectedTitles.value,
+    surfaceKind: surfaceKind.value,
     maxCount: recentConversations.value.length > 0 ? 4 : 5,
   }),
 );
@@ -138,8 +183,9 @@ function formatRecentTime(updatedAt: number) {
     </section>
 
     <SpaceConversationContextSection
+      :heading="contextHeading"
       :context-items="contextItems"
-      :total-count="attachmentCandidates.length"
+      :total-count="secondaryCandidates.length"
       @toggle="toggleContextItem"
     />
 

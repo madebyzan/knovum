@@ -117,6 +117,13 @@ watch(
   },
   { immediate: true },
 );
+watch(
+  () => store.askScopeRequest,
+  (request) => {
+    if (request && store.workbench.rightSidebar) rightSidebar?.open();
+  },
+  { immediate: true },
+);
 
 async function initialize() {
   if (initializing.value) return;
@@ -225,8 +232,8 @@ onMounted(() => void initialize());
   transform: translate3d(0, 0, 0);
   visibility: visible;
   transition:
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 160ms ease-out,
+    transform 200ms var(--ease-standard),
+    opacity var(--knovum-motion-base) var(--ease-decelerate),
     visibility 0s linear 0s;
 }
 
@@ -236,8 +243,8 @@ onMounted(() => void initialize());
   visibility: hidden;
   pointer-events: none;
   transition:
-    transform 150ms cubic-bezier(0.4, 0, 1, 1),
-    opacity 130ms ease-in,
+    transform 150ms var(--ease-exit),
+    opacity 130ms var(--ease-exit),
     visibility 0s linear 150ms;
 }
 

@@ -59,7 +59,32 @@
     "decision": "Frame a decision memo",
     "decisionDesc": "Lay out options, tradeoffs, and evaluation criteria in a note on the canvas",
     "decisionPrompt": "Create a structured decision memo on the canvas laying out the goal, options, tradeoffs, and evaluation criteria.",
-    "contextHeading": "In this Space"
+    "contextHeading": "In this Space",
+    "documentInSpace": "Document in {space}",
+    "publishHeading": "{count} source | {count} sources",
+    "publishInSpace": "Publishing · {space}",
+    "otherSourcesHeading": "Other sources in Space",
+    "docReview": "Review & refine this document",
+    "docReviewDesc": "Critique structure, clarity, and argument strength of the open document",
+    "docReviewPrompt": "Review the attached document I am editing: point out structural gaps, unclear phrasing, and concrete ways to tighten the argument.",
+    "docVerify": "Verify against Space sources",
+    "docVerifyDesc": "Cross-check facts, numbers, and claims against other sources in this Space",
+    "docVerifyPrompt": "Cross-check the facts, numbers, and key claims in the attached document against the other sources in this Space, flagging any discrepancies or missing citations.",
+    "docSummarize": "Summarize key takeaways",
+    "docSummarizeDesc": "Distill a crisp executive summary and core takeaways from this document",
+    "docSummarizePrompt": "Distill the attached document into a concise executive summary and bullet-point key takeaways.",
+    "docExpand": "Expand with Space evidence",
+    "docExpandDesc": "Draft supporting paragraphs or next sections grounded in Space sources",
+    "docExpandPrompt": "Using the other sources in this Space, suggest concrete supporting evidence or draft the next section to strengthen the attached document.",
+    "publishHooks": "Brainstorm angles & hooks",
+    "publishHooksDesc": "Propose stronger openings and narrative angles from these sources",
+    "publishHooksPrompt": "Based on the attached publish sources, suggest 3–5 sharper opening hooks and narrative angles tailored for social readers.",
+    "publishFactCheck": "Fact-check before publishing",
+    "publishFactCheckDesc": "Verify numbers, quotes, and claims against original sources in this Space",
+    "publishFactCheckPrompt": "Before publishing, fact-check every key number, quote, and claim in the attached sources against the original materials in this Space.",
+    "publishSharpen": "Sharpen clarity & pacing",
+    "publishSharpenDesc": "Spot jargon, logical leaps, or bloat to make the post tighter",
+    "publishSharpenPrompt": "Review the attached publish sources from a reader perspective: flag jargon, weak transitions, or bloat, and suggest a tighter structure."
   },
   "input": {
     "placeholder": "Ask about this Space, or describe what to build…",
@@ -71,7 +96,9 @@
       "notReady": "Preparing conversation…",
       "pickingFiles": "Finish selecting files first",
       "unresolvedFiles": "Reattach or remove unavailable external files first"
-    }
+    },
+    "placeholderDocument": "Ask about this document, or verify against this Space…",
+    "placeholderPublish": "Ask about these sources, fact-check, or refine angles…"
   },
   "conversations": {
     "preparing": "Starting conversation…",
@@ -220,6 +247,8 @@
     "saved": "Added to canvas",
     "show": "Show",
     "appendTo": "Add to the end of “{title}”",
-    "appended": "Added to “{title}”"
+    "appended": "Added to “{title}”",
+    "insertIntoDocument": "Insert into “{title}”",
+    "insertedIntoDocument": "Inserted into “{title}”"
   }
 }

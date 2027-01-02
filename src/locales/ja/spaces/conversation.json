@@ -59,7 +59,32 @@
     "decision": "意思決定メモを作成",
     "decisionDesc": "選択肢・トレードオフ・評価基準をキャンバス上のノートにまとめる",
     "decisionPrompt": "目的・選択肢・トレードオフ・評価基準を整理した構造化された意思決定メモをキャンバスに作成してください。",
-    "contextHeading": "このスペースの資料"
+    "contextHeading": "このスペースの資料",
+    "documentInSpace": "{space} 内のドキュメント",
+    "publishHeading": "{count} 件の公開ソース",
+    "publishInSpace": "公開中 · {space}",
+    "otherSourcesHeading": "スペース内のその他の資料",
+    "docReview": "このドキュメントを推敲・改善",
+    "docReviewDesc": "構成・論理性・表現の明確さを確認し改善案を提案",
+    "docReviewPrompt": "添付した編集中のドキュメントを確認し、構成の弱点や分かりにくい表現を指摘し、具体的な改善案を提案してください。",
+    "docVerify": "スペース内の資料と事実確認",
+    "docVerifyDesc": "スペース内の他の一次資料と数値・主張・引用を照合",
+    "docVerifyPrompt": "添付したドキュメントの数値・事実・主な主張をスペース内の他の資料と照合し、矛盾や根拠不足を指摘してください。",
+    "docSummarize": "要点を簡潔にまとめる",
+    "docSummarizeDesc": "このドキュメントの要旨と重要ポイントを抽出",
+    "docSummarizePrompt": "添付したドキュメントを簡潔なエグゼクティブサマリーと箇条書きの要点にまとめてください。",
+    "docExpand": "スペースの資料で内容を補強",
+    "docExpandDesc": "スペース内の他の資料をもとに根拠や次のセクションを提案",
+    "docExpandPrompt": "スペース内の他の資料をもとに、添付したドキュメントを強化する根拠や次のセクション案を作成してください。",
+    "publishHooks": "切り口と導入案をブレスト",
+    "publishHooksDesc": "読者の興味を引く導入フックや切り口を複数提案",
+    "publishHooksPrompt": "添付した公開ソースをもとに、SNS読者の関心を引く導入フックと切り口を3〜5案提案してください。",
+    "publishFactCheck": "公開前のファクトチェック",
+    "publishFactCheckDesc": "スペース内の一次資料と照らし合わせて数値や引用を検証",
+    "publishFactCheckPrompt": "公開前に、添付ソース内の重要な数値・引用・主張をスペース内の一次資料と照合して確認してください。",
+    "publishSharpen": "読みやすさと構成を磨く",
+    "publishSharpenDesc": "専門用語や冗長な箇所を見つけ、より明快な流れに整える",
+    "publishSharpenPrompt": "読者目線で添付した公開ソースを見直し、分かりにくい専門用語や冗長な部分を指摘し、より簡潔な構成案を提案してください。"
   },
   "input": {
     "placeholder": "このスペースについて質問、または整理したい内容を入力…",
@@ -71,7 +96,9 @@
       "notReady": "会話を準備しています…",
       "pickingFiles": "先にファイルの選択を完了してください",
       "unresolvedFiles": "利用できない外部ファイルを再選択するか削除してください"
-    }
+    },
+    "placeholderDocument": "このドキュメントについて質問、またはスペース資料と照合…",
+    "placeholderPublish": "公開ソースについて質問、事実確認、切り口を相談…"
   },
   "conversations": {
     "preparing": "会話を開始しています…",
@@ -220,6 +247,8 @@
     "saved": "キャンバスに追加しました",
     "show": "表示",
     "appendTo": "「{title}」の末尾に追加",
-    "appended": "「{title}」に追加しました"
+    "appended": "「{title}」に追加しました",
+    "insertIntoDocument": "「{title}」に挿入",
+    "insertedIntoDocument": "「{title}」に挿入しました"
   }
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleCheck, Database, LoaderCircle, RefreshCw, TriangleAlert } from "@lucide/vue";
+import { CircleCheck, Database, RefreshCw, TriangleAlert } from "@lucide/vue";
 import { useIntervalFn, whenever } from "@vueuse/core";
 import { storeToRefs } from "pinia";
 import { computed, watch } from "vue";
@@ -12,6 +12,7 @@ import { toast } from "../../../../shared/ui/toast";
 import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiProgress from "../../../../shared/ui/UiProgress.vue";
+import UiSpinner from "../../../../shared/ui/UiSpinner.vue";
 import { readKnowledgeIndex } from "../../session/knowledge/indexing/index-reading";
 import {
   knowledgeIndexingTaskId,
@@ -34,6 +35,9 @@ const taskId = computed(() =>
 const task = computed(() => tasks.tasks.find(({ id }) => id === taskId.value));
 const ourPass = computed(() => task.value?.status === "running");
 const reading = computed(() => readKnowledgeIndex(data.value, ourPass.value ? "running" : "idle"));
+const showProgress = computed(
+  () => reading.value.condition === "indexing" || reading.value.condition === "incomplete",
+);
 const progress = computed(() => (ourPass.value ? (task.value?.progress ?? 0) : reading.value.coverage));
 const statusLabel = computed(() => {
   switch (reading.value.condition) {
@@ -45,19 +49,13 @@ const statusLabel = computed(() => {
       return t("spaces.knowledge.index.unbuilt");
     case "empty":
     case "incomplete":
-      return t("spaces.knowledge.index.incomplete", { count: reading.value.pending });
+      return t("spaces.knowledge.index.incomplete");
     default:
       return assertNever(reading.value.condition, "KnowledgeIndexCondition");
   }
 });
 const actionLabel = computed(() =>
   reading.value.action === "build" ? t("spaces.knowledge.index.build") : t("spaces.knowledge.index.fill"),
-);
-const coverageLabel = computed(() =>
-  t("spaces.knowledge.index.coverage", {
-    indexed: reading.value.indexed,
-    total: reading.value.total,
-  }),
 );
 const poll = useIntervalFn(() => void refetch(), POLL_WHILE_INDEXING_MS, { immediate: false });
 
@@ -73,11 +71,7 @@ async function index() {
   if (!spaceId || !reading.value.action) return;
   try {
     const { indexed } = await startKnowledgeIndexing(spaceId, t("spaces.knowledge.index.task")).completion;
-    toast.success(
-      indexed > 0
-        ? t("spaces.knowledge.index.done", { count: indexed })
-        : t("spaces.knowledge.index.upToDate"),
-    );
+    toast.success(indexed > 0 ? t("spaces.knowledge.index.done") : t("spaces.knowledge.index.upToDate"));
   } catch (cause) {
     if (!isKnowledgeIndexingCancelled(cause)) toast.error(getErrorMessage(cause));
   } finally {
@@ -103,51 +97,61 @@ async function index() {
       </UiIconButton>
     </div>
 
-    <p v-if="reading.condition === 'empty'" class="mt-1 text-caption text-fg-tertiary">
+    <p v-if="reading.condition === 'empty'" class="mt-1.5 text-caption text-fg-tertiary">
       {{ t("spaces.knowledge.index.empty") }}
     </p>
     <template v-else>
-      <div class="mt-2 flex items-center gap-2 text-caption">
-        <LoaderCircle
-          v-if="reading.condition === 'indexing'"
-          class="size-3.5 shrink-0 animate-spin text-fg-accent"
-        />
-        <CircleCheck v-else-if="reading.condition === 'current'" class="size-3.5 shrink-0 text-fg-success" />
-        <TriangleAlert
-          v-else
-          class="size-3.5 shrink-0"
-          :class="reading.condition === 'unbuilt' ? 'text-fg-danger' : 'text-fg-warning'"
-        />
-        <span class="min-w-0 flex-1 text-fg-primary">{{ statusLabel }}</span>
-        <span class="shrink-0 text-caption-sm text-fg-tertiary tabular-nums">{{ progress }}%</span>
-      </div>
-      <UiProgress class="mt-2" :value="progress" :label="coverageLabel" />
-      <p class="mt-1.5 text-caption-sm text-fg-tertiary">
-        {{ coverageLabel
-        }}<template v-if="reading.indexedAt">
-          · {{ t("spaces.knowledge.index.indexedAt", { time: $d(reading.indexedAt, "medium") }) }}</template
-        >
-      </p>
+      <div class="mt-2 flex items-center justify-between gap-3 text-caption">
+        <div class="flex min-w-0 items-center gap-2">
+          <UiSpinner
+            v-if="reading.condition === 'indexing'"
+            size="sm"
+            tone="accent"
+            decorative
+          />
+          <CircleCheck
+            v-else-if="reading.condition === 'current'"
+            class="size-3.5 shrink-0 text-fg-success"
+          />
+          <TriangleAlert
+            v-else
+            class="size-3.5 shrink-0"
+            :class="reading.condition === 'unbuilt' ? 'text-fg-danger' : 'text-fg-warning'"
+          />
+          <span class="min-w-0 truncate text-fg-primary">{{ statusLabel }}</span>
+          <span v-if="showProgress" class="shrink-0 text-caption-sm text-fg-tertiary tabular-nums">
+            {{ progress }}%
+          </span>
+        </div>
 
-      <UiButton
-        v-if="reading.action"
-        class="mt-3 w-full"
-        size="sm"
-        variant="secondary"
-        @click="() => void index()"
-      >
-        {{ actionLabel }}
-      </UiButton>
-      <UiButton
-        v-else-if="ourPass && taskId"
-        class="mt-3 w-full"
-        size="sm"
-        variant="ghost"
-        :disabled="task?.cancelling"
-        @click="() => void tasks.cancel(taskId!)"
-      >
-        {{ t("common.cancel") }}
-      </UiButton>
+        <span
+          v-if="reading.condition === 'current' && reading.indexedAt"
+          class="shrink-0 text-caption-sm text-fg-tertiary"
+        >
+          {{ t("spaces.knowledge.index.indexedAt", { time: $d(reading.indexedAt, "medium") }) }}
+        </span>
+        <UiButton
+          v-else-if="reading.action"
+          class="shrink-0"
+          size="sm"
+          variant="secondary"
+          @click="() => void index()"
+        >
+          {{ actionLabel }}
+        </UiButton>
+        <UiButton
+          v-else-if="ourPass && taskId"
+          class="shrink-0"
+          size="sm"
+          variant="ghost"
+          :disabled="task?.cancelling"
+          @click="() => void tasks.cancel(taskId!)"
+        >
+          {{ t("common.cancel") }}
+        </UiButton>
+      </div>
+
+      <UiProgress v-if="showProgress" class="mt-2" :value="progress" :label="statusLabel" />
     </template>
   </section>
 </template>

@@ -1,12 +1,11 @@
 import { defineStore } from "pinia";
 import { computed, shallowRef } from "vue";
-import { z } from "zod";
 
-import { readStorageItem, writeStorageItem } from "../../../foundation/storage/local-storage";
 import {
   createRightSidebarBrowserTab,
   createRightSidebarChatTab,
   createRightSidebarNewTab,
+  findPreferredRightSidebarChatTab,
   findRightSidebarBrowserTab,
   findRightSidebarChatTab,
   findRightSidebarNewTab,
@@ -14,73 +13,49 @@ import {
   rightSidebarTabInsertionIndex,
   type RightSidebarTab,
 } from "./right-sidebar-tab";
+import {
+  readRightSidebarSnapshots,
+  writeRightSidebarSnapshots,
+  type SpaceRightSidebarSnapshot,
+} from "./right-sidebar-tab-storage";
 
 export interface CloseRightSidebarTabsResult {
   readonly removed: readonly RightSidebarTab[];
   readonly collapsed: boolean;
 }
 
-interface SpaceRightSidebarSnapshot {
-  readonly tabs: readonly RightSidebarTab[];
-  readonly activeTabId: string | undefined;
-}
-
-const STORAGE_KEY = "knovum:right-sidebar:space-tabs";
-const MAX_STORED_SPACES = 24;
-
-const persistedRightSidebarTabSchema: z.ZodType<RightSidebarTab> = z.discriminatedUnion("kind", [
-  z.object({ id: z.string(), kind: z.literal("chat"), conversationId: z.string() }),
-  z.object({ id: z.string(), kind: z.literal("browser"), browserTabId: z.string() }),
-  z.object({ id: z.string(), kind: z.literal("new-tab") }),
-]);
-
-const persistedSpaceSnapshotSchema = z
-  .object({
-    tabs: z
-      .array(z.unknown())
-      .catch([])
-      .transform((items) =>
-        items.flatMap((item) => {
-          const parsed = persistedRightSidebarTabSchema.safeParse(item);
-          return parsed.success ? [parsed.data] : [];
-        }),
-      ),
-    activeTabId: z.string().optional().catch(undefined),
-  })
-  .transform(({ tabs, activeTabId }): SpaceRightSidebarSnapshot => ({
-    tabs,
-    activeTabId: tabs.some((t) => t.id === activeTabId) ? activeTabId : tabs[0]?.id,
-  }));
-
-const persistedSnapshotsRecordSchema = z.record(z.string(), z.unknown());
-
-function readPersistedSnapshots(): Map<string, SpaceRightSidebarSnapshot> {
-  const map = new Map<string, SpaceRightSidebarSnapshot>();
-  const raw = readStorageItem(STORAGE_KEY);
-  if (!raw) return map;
-  try {
-    const record = persistedSnapshotsRecordSchema.safeParse(JSON.parse(raw));
-    if (!record.success) return map;
-    for (const [spaceId, value] of Object.entries(record.data)) {
-      const snapshot = persistedSpaceSnapshotSchema.safeParse(value);
-      if (snapshot.success) map.set(spaceId, snapshot.data);
-    }
-  } catch {
-    return map;
+function scrubConversationFromSnapshot(
+  snapshot: SpaceRightSidebarSnapshot,
+  conversationId: string,
+): SpaceRightSidebarSnapshot {
+  if (!snapshot.tabs.some((tab) => tab.kind === "chat" && tab.conversationId === conversationId)) {
+    return snapshot;
   }
-  return map;
-}
-
-function writePersistedSnapshots(snapshots: Map<string, SpaceRightSidebarSnapshot>): void {
-  const entries = [...snapshots.entries()].slice(-MAX_STORED_SPACES);
-  writeStorageItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)));
+  const existingEmpty = findRightSidebarChatTab(snapshot.tabs, "");
+  let nextActiveId = snapshot.activeTabId;
+  const nextTabs: RightSidebarTab[] = [];
+  for (const tab of snapshot.tabs) {
+    if (tab.kind === "chat" && tab.conversationId === conversationId) {
+      if (existingEmpty) {
+        if (nextActiveId === tab.id) nextActiveId = existingEmpty.id;
+        continue;
+      }
+      nextTabs.push({ id: tab.id, kind: "chat", conversationId: "" });
+      continue;
+    }
+    nextTabs.push(tab);
+  }
+  return {
+    tabs: nextTabs,
+    activeTabId: nextTabs.some((tab) => tab.id === nextActiveId) ? nextActiveId : nextTabs[0]?.id,
+  };
 }
 
 /**
  * Single source of truth for opened panels in the right sidebar, scoped and persisted per Space.
  */
 export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", () => {
-  const snapshotsBySpace = readPersistedSnapshots();
+  const snapshotsBySpace = readRightSidebarSnapshots();
   let currentSpaceId: string | undefined;
 
   const tabs = shallowRef<readonly RightSidebarTab[]>([]);
@@ -91,7 +66,7 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     if (!currentSpaceId) return;
     snapshotsBySpace.delete(currentSpaceId);
     snapshotsBySpace.set(currentSpaceId, { tabs: tabs.value, activeTabId: activeTabId.value });
-    writePersistedSnapshots(snapshotsBySpace);
+    writeRightSidebarSnapshots(snapshotsBySpace);
   }
 
   function activateSpace(spaceId: string | undefined): void {
@@ -157,6 +132,25 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     return newTab ? replaceTab(newTab.id, chatTab) : insertTab(chatTab);
   }
 
+  function focusChatTab(
+    options: {
+      conversationId?: string | undefined;
+      restart?: boolean | undefined;
+      fallbackConversationId?: string | undefined;
+    } = {},
+  ): RightSidebarTab {
+    if (options.conversationId) return openChatTab(options.conversationId);
+    if (options.restart) return openChatTab("");
+    if (activeTab.value?.kind === "chat") return activeTab.value;
+    const existing = findPreferredRightSidebarChatTab(tabs.value, options.fallbackConversationId);
+    if (existing) {
+      activeTabId.value = existing.id;
+      persistCurrent();
+      return existing;
+    }
+    return openChatTab(options.fallbackConversationId ?? "");
+  }
+
   function rebindChatTab(tabId: string, conversationId: string): void {
     const existing = findRightSidebarChatTab(tabs.value, conversationId);
     if (existing && existing.id !== tabId) {
@@ -171,6 +165,30 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     next[index] = { id: tabId, kind: "chat", conversationId };
     tabs.value = next;
     persistCurrent();
+  }
+
+  /** Rebinds any chat tab pointing to a deleted/unavailable conversation back to an unsent tab. */
+  function forgetConversation(conversationId: string): void {
+    if (!conversationId) return;
+    let persistedDirty = false;
+    for (const [spaceId, snapshot] of snapshotsBySpace.entries()) {
+      const cleaned = scrubConversationFromSnapshot(snapshot, conversationId);
+      if (cleaned !== snapshot) {
+        snapshotsBySpace.set(spaceId, cleaned);
+        persistedDirty = true;
+      }
+    }
+    const liveCleaned = scrubConversationFromSnapshot(
+      { tabs: tabs.value, activeTabId: activeTabId.value },
+      conversationId,
+    );
+    if (liveCleaned.tabs !== tabs.value || liveCleaned.activeTabId !== activeTabId.value) {
+      tabs.value = liveCleaned.tabs;
+      activeTabId.value = liveCleaned.activeTabId;
+      if (currentSpaceId) snapshotsBySpace.set(currentSpaceId, liveCleaned);
+      persistedDirty = true;
+    }
+    if (persistedDirty) writeRightSidebarSnapshots(snapshotsBySpace);
   }
 
   function openBrowserTab(browserTabId: string): RightSidebarTab {
@@ -214,7 +232,9 @@ export const useRightSidebarTabStore = defineStore("spaces-right-sidebar-tabs", 
     ensureInitialTab,
     activateTab,
     openChatTab,
+    focusChatTab,
     rebindChatTab,
+    forgetConversation,
     openBrowserTab,
     openNewTab,
     closeTabs,

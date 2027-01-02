@@ -59,7 +59,32 @@
     "decision": "Estructurar un memorando de decisión",
     "decisionDesc": "Plantear opciones, compensaciones y criterios de evaluación en el lienzo",
     "decisionPrompt": "Crea un memorando de decisión estructurado en el lienzo con objetivo, opciones, compensaciones y criterios de evaluación.",
-    "contextHeading": "En este Space"
+    "contextHeading": "En este Space",
+    "documentInSpace": "Documento en {space}",
+    "publishHeading": "{count} fuente | {count} fuentes",
+    "publishInSpace": "Publicación · {space}",
+    "otherSourcesHeading": "Otras fuentes del espacio",
+    "docReview": "Revisar y pulir este documento",
+    "docReviewDesc": "Evaluar estructura, claridad y solidez del documento abierto",
+    "docReviewPrompt": "Revisa el documento adjunto que estoy editando: señala fallos de estructura, frases poco claras y mejoras concretas.",
+    "docVerify": "Verificar con fuentes del espacio",
+    "docVerifyDesc": "Contrastar datos, cifras y afirmaciones con otras fuentes del espacio",
+    "docVerifyPrompt": "Contrasta los datos, cifras y afirmaciones del documento adjunto con las demás fuentes de este espacio y señala discrepancias o citas faltantes.",
+    "docSummarize": "Resumir puntos clave",
+    "docSummarizeDesc": "Extraer un resumen ejecutivo y conclusiones principales",
+    "docSummarizePrompt": "Resume el documento adjunto en una síntesis ejecutiva breve y una lista de puntos clave.",
+    "docExpand": "Ampliar con evidencia del espacio",
+    "docExpandDesc": "Redactar argumentos de apoyo o la siguiente sección desde el espacio",
+    "docExpandPrompt": "Usa las demás fuentes de este espacio para proponer evidencia de apoyo o redactar la siguiente sección del documento adjunto.",
+    "publishHooks": "Idear ganchos y enfoques",
+    "publishHooksDesc": "Proponer aperturas más potentes y ángulos narrativos",
+    "publishHooksPrompt": "Con base en las fuentes adjuntas, propón entre 3 y 5 ganchos de apertura y enfoques narrativos atractivos para lectores.",
+    "publishFactCheck": "Verificar datos antes de publicar",
+    "publishFactCheckDesc": "Comprobar cifras, citas y afirmaciones frente a fuentes originales",
+    "publishFactCheckPrompt": "Antes de publicar, verifica cada cifra, cita y afirmación clave de las fuentes adjuntas frente a los materiales originales de este espacio.",
+    "publishSharpen": "Afinar claridad y ritmo",
+    "publishSharpenDesc": "Detectar jerga, saltos lógicos o relleno para hacerlo más directo",
+    "publishSharpenPrompt": "Revisa las fuentes adjuntas desde la perspectiva del lector: señala jerga o relleno y sugiere una estructura más ágil."
   },
   "input": {
     "placeholder": "Pregunta sobre este espacio o describe qué quieres crear…",
@@ -71,7 +96,9 @@
       "notReady": "Preparando conversación…",
       "pickingFiles": "Termina primero de seleccionar los archivos",
       "unresolvedFiles": "Vuelve a adjuntar o quita primero los archivos externos no disponibles"
-    }
+    },
+    "placeholderDocument": "Pregunta sobre este documento o verifica con el espacio…",
+    "placeholderPublish": "Pregunta sobre estas fuentes, verifica datos o afina enfoques…"
   },
   "conversations": {
     "preparing": "Iniciando conversación…",
@@ -220,6 +247,8 @@
     "saved": "Añadido al lienzo",
     "show": "Mostrar",
     "appendTo": "Añadir al final de «{title}»",
-    "appended": "Añadido a «{title}»"
+    "appended": "Añadido a «{title}»",
+    "insertIntoDocument": "Insertar en «{title}»",
+    "insertedIntoDocument": "Insertado en «{title}»"
   }
 }

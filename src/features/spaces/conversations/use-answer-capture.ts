@@ -11,6 +11,7 @@ import type { ProvenanceSource } from "../model/knowledge/provenance";
 import type { GroundedCitation } from "../model/knowledge/schema/grounded-citation";
 import type { SpaceCanvasNode } from "../model/nodes/canvas-node";
 import { truncateUtf16 } from "../model/text";
+import { getActiveDocumentInsertTarget } from "../session/active-surface-context";
 import { currentCanvasEditor, getCanvasEditorSession } from "../session/canvas/editor-session";
 import { acceptsPassage, addPassageNode, appendPassage } from "../session/import/passage-capture";
 import { noteFromPlainText } from "../session/import/text-import";
@@ -19,20 +20,40 @@ import { useSpaceStore } from "../session/space-store";
 const TITLE_UNITS = 40;
 
 /**
- * Puts what an answer says on the canvas, where the person can arrange, edit and connect it. What
- * lands there is linked to the canvas items the answer cited for it, and keeps the cited passages.
+ * Bridges finished AI answers back into whichever main surface is active:
+ * - Canvas: creates a provenance-linked Canvas card or appends to a selected Canvas note.
+ * - Document editor: inserts directly into the live open Markdown/note editor (undoable).
+ * - Publish workbench: disables Canvas-only writes so no broken actions appear.
  */
 export function useAnswerCapture(citations: MaybeRefOrGetter<readonly GroundedCitation[]>) {
   const store = useSpaceStore();
   const gate = useNodeOperationGate();
   const { selectedNodes } = useCanvasSelectionProjection(() => store.nodes);
   const { t } = useI18n();
-  const canSave = computed(() => Boolean(store.activeSpaceId) && gate.allows("create"));
-  /** The one note or Markdown item selected on the canvas: a passage can go on the end of it. */
+
+  const activeDocumentTarget = computed(() =>
+    store.surface.kind === "document" ? getActiveDocumentInsertTarget(store.surface.nodeId) : undefined,
+  );
+  const canSaveToCanvas = computed(() => Boolean(store.activeSpaceId) && gate.allows("create"));
+  const canCaptureAnswer = computed(() => canSaveToCanvas.value || Boolean(activeDocumentTarget.value));
+  const captureAnswerLabel = computed(() => {
+    const docTarget = activeDocumentTarget.value;
+    if (docTarget) {
+      return t("spaces.conversation.capture.insertIntoDocument", {
+        title: truncateUtf16(docTarget.getTitle(), TITLE_UNITS),
+      });
+    }
+    return t("spaces.conversation.capture.saveAnswer");
+  });
+
   const appendTarget = computed(() => {
+    const docTarget = activeDocumentTarget.value;
+    if (docTarget) {
+      return { id: docTarget.nodeId, title: truncateUtf16(docTarget.getTitle(), TITLE_UNITS), live: true };
+    }
     const [node, ...others] = selectedNodes.value;
     if (!node || others.length || !acceptsPassage(node.data) || !gate.allows("edit")) return undefined;
-    return { id: node.id, title: truncateUtf16(node.data.title, TITLE_UNITS) };
+    return { id: node.id, title: truncateUtf16(node.data.title, TITLE_UNITS), live: false };
   });
 
   function sources(indexes?: readonly number[]): ProvenanceSource[] {
@@ -63,20 +84,34 @@ export function useAnswerCapture(citations: MaybeRefOrGetter<readonly GroundedCi
     }
   }
 
+  function insertIntoOpenDocument(markdown: string): boolean {
+    const docTarget = activeDocumentTarget.value;
+    if (!docTarget) return false;
+    if (!docTarget.insertMarkdown(markdown)) return false;
+    toast.success(
+      t("spaces.conversation.capture.insertedIntoDocument", {
+        title: truncateUtf16(docTarget.getTitle(), TITLE_UNITS),
+      }),
+    );
+    return true;
+  }
+
   return {
-    canSave,
+    canSave: canSaveToCanvas,
+    canCaptureAnswer,
+    captureAnswerLabel,
     appendTarget,
     async saveAnswer(markdown: string) {
-      if (!canSave.value) return;
+      if (insertIntoOpenDocument(markdown)) return;
+      if (!canSaveToCanvas.value) return;
       const payload = markdownFromAnswer(markdown, t("spaces.editor.markdown.untitled"));
       await report(
         () => addPassageNode(payload, sources()),
         () => t("spaces.conversation.capture.saved"),
       );
     },
-    /** Saves the passage as a note at `point`, or beside the items it cites. */
     async saveSelection(passage: AnswerPassage, point?: CanvasPoint) {
-      if (!canSave.value) return;
+      if (!canSaveToCanvas.value) return;
       const payload = noteFromPlainText(passage.text, t("spaces.editor.note.new"));
       await report(
         () => addPassageNode(payload, sources(passage.citations), point),
@@ -86,13 +121,16 @@ export function useAnswerCapture(citations: MaybeRefOrGetter<readonly GroundedCi
     async appendSelection(passage: AnswerPassage) {
       const target = appendTarget.value;
       if (!target) return;
+      if (target.live) {
+        insertIntoOpenDocument(passage.text);
+        return;
+      }
       await report(
         () => appendPassage(target.id, passage.text, sources(passage.citations)),
         (title) => t("spaces.conversation.capture.appended", { title }),
       );
     },
-    /** The canvas point under a viewport point, where a dragged passage would land. */
     canvasPointAt: (point: CanvasPoint) =>
-      canSave.value ? currentCanvasEditor()?.canvasPointAt(point) : undefined,
+      canSaveToCanvas.value ? currentCanvasEditor()?.canvasPointAt(point) : undefined,
   };
 }

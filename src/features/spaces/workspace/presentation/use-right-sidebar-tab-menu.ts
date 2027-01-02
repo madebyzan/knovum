@@ -3,33 +3,26 @@ import { useI18n } from "vue-i18n";
 import type { ContextMenuItem } from "../../../../foundation/desktop/context-menu/popup";
 import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 import { popupSpaceContextMenu, spaceMenuItem } from "../../session/space-menu";
-import type { RightSidebarTabView } from "./use-right-sidebar-tab-views";
+import { useRightSidebarPanels, type RightSidebarTabView } from "./right-sidebar-panel-registry";
 
 interface RightSidebarTabMenuActions {
   readonly closeTab: (tabId: string) => void;
   readonly closeOtherTabs: (tabId: string) => void;
   readonly closeTabsToRight: (tabId: string) => void;
-  readonly reloadBrowserTab: (browserTabId: string) => void;
-  readonly copyBrowserTabUrl: (browserTabId: string) => void;
-  readonly openBrowserTabExternal: (browserTabId: string) => void;
 }
 
-/** Uniform context menu for every right sidebar tab kind, with browser-specific actions when applicable. */
+/** Uniform context menu for every right sidebar tab kind, delegating panel-specific items to the registry. */
 export function useRightSidebarTabMenu(actions: RightSidebarTabMenuActions) {
   const tabStore = useRightSidebarTabStore();
+  const registry = useRightSidebarPanels();
   const { t } = useI18n();
 
   return (view: RightSidebarTabView) => {
     const index = tabStore.tabs.findIndex(({ id }) => id === view.id);
+    const tab = index >= 0 ? tabStore.tabs[index] : undefined;
     const groups: ContextMenuItem[][] = [];
-    if (view.kind === "browser" && view.browserTabId) {
-      const browserTabId = view.browserTabId;
-      groups.push([
-        spaceMenuItem(t("spaces.browser.reload"), () => actions.reloadBrowserTab(browserTabId)),
-        spaceMenuItem(t("spaces.browser.copyUrl"), () => actions.copyBrowserTabUrl(browserTabId)),
-        spaceMenuItem(t("spaces.browser.openExternal"), () => actions.openBrowserTabExternal(browserTabId)),
-      ]);
-    }
+    const panelItems = tab ? registry.getPanel(tab.kind)?.resolveContextMenu?.(tab as never) : undefined;
+    if (panelItems && panelItems.length > 0) groups.push(panelItems);
     groups.push([
       spaceMenuItem(t("spaces.space.tabs.close"), () => actions.closeTab(view.id)),
       spaceMenuItem(t("spaces.space.tabs.closeOthers"), () => actions.closeOtherTabs(view.id), {

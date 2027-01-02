@@ -17,7 +17,13 @@ const capture = vi.hoisted(() => ({
 }));
 const appendTarget = shallowRef<{ id: string; title: string }>();
 vi.mock("../../use-answer-capture", () => ({
-  useAnswerCapture: () => ({ ...capture, canSave: computed(() => true), appendTarget }),
+  useAnswerCapture: () => ({
+    ...capture,
+    canSave: computed(() => true),
+    canCaptureAnswer: computed(() => true),
+    captureAnswerLabel: computed(() => i18n.global.t("spaces.conversation.capture.saveAnswer")),
+    appendTarget,
+  }),
 }));
 vi.mock("../../../../../foundation/desktop/clipboard", () => ({
   writeDesktopClipboardText: vi.fn<(text: string) => Promise<void>>(() => Promise.resolve()),

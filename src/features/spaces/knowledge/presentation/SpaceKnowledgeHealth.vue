@@ -3,11 +3,10 @@ import { ChevronDown, CircleCheck, RefreshCw, ShieldAlert, TriangleAlert } from 
 import { whenever } from "@vueuse/core";
 import { storeToRefs } from "pinia";
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "reka-ui";
-import { computed, inject, ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import { toast } from "../../../../shared/ui/toast";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiKnovumAiIcon from "../../../../shared/ui/UiKnovumAiIcon.vue";
@@ -20,7 +19,6 @@ const props = defineProps<{ compact?: boolean; inDialog?: boolean }>();
 const store = useSpaceStore();
 const { activeSpaceId } = storeToRefs(store);
 const { t } = useI18n();
-const rightSidebar = inject(workspaceRightSidebarKey, undefined);
 const expanded = ref(false);
 const { data, isFetching: loading, error: queryError, refetch } = useSpaceKnowledgeHealthQuery(activeSpaceId);
 const issues = computed(() => data.value ?? []);
@@ -35,7 +33,6 @@ function askAboutIssue(issue: SpaceKnowledgeHealthIssue) {
   revealSpaceNode(issue.nodeId);
   store.knowledgeHealthOpen = false;
   if (!store.workbench.rightSidebar) return;
-  rightSidebar?.open();
   store.requestAsk("selection", { nodeIds: [issue.nodeId] });
 }
 </script>
@@ -104,7 +101,9 @@ function askAboutIssue(issue: SpaceKnowledgeHealthIssue) {
         <template v-else>
           <div v-if="inDialog" class="mb-2 flex items-center justify-between gap-2">
             <h3 class="flex items-center gap-1.5 text-caption font-semibold text-fg-secondary">
-              <ShieldAlert class="size-3" />{{ t("spaces.knowledge.health.title") }}
+              <ShieldAlert class="size-3" />
+              <span>{{ t("spaces.knowledge.health.title") }}</span>
+              <span class="font-normal text-fg-tertiary tabular-nums">{{ issues.length }}</span>
             </h3>
             <UiIconButton
               :label="t('common.refresh')"
@@ -145,7 +144,7 @@ function askAboutIssue(issue: SpaceKnowledgeHealthIssue) {
                 :label="t('spaces.conversation.askSelection')"
                 tooltip
                 size="sm"
-                class="shrink-0 text-fg-secondary opacity-0 transition-opacity group-hover:opacity-100 hover:text-fg-primary focus-visible:opacity-100"
+                class="shrink-0 text-fg-secondary opacity-0 group-hover:opacity-100 hover:text-fg-primary focus-visible:opacity-100"
                 @click.stop="askAboutIssue(issue)"
               >
                 <UiKnovumAiIcon class="size-3.5" />

@@ -29,8 +29,14 @@ export function createContextDock(rightSidebar: WorkspaceRightSidebarController)
   }
 
   function openAsk(scope?: ConversationScope, options: AskSidebarOptions = {}) {
-    if (scope) store.requestAsk(scope, options);
-    rightSidebarTabs.openChatTab(options.conversationId ?? "");
+    if (scope) {
+      store.requestAsk(scope, options);
+    } else {
+      rightSidebarTabs.focusChatTab({
+        conversationId: options.conversationId,
+        restart: options.restart,
+      });
+    }
     rightSidebar.open();
   }
 

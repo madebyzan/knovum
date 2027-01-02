@@ -16,16 +16,15 @@
     "title": "Index de recherche",
     "task": "Indexation de l’espace",
     "empty": "Cet espace ne contient pas encore de texte à indexer.",
-    "current": "L’index couvre tout l’espace",
-    "incomplete": "{count} passage n’est pas encore indexé | {count} passages ne sont pas encore indexés",
-    "unbuilt": "La recherche sémantique ne peut pas encore répondre depuis cet espace",
+    "current": "À jour",
+    "incomplete": "Une partie du contenu n’est pas encore indexée",
+    "unbuilt": "Pas encore indexé",
     "indexing": "Indexation…",
-    "coverage": "{indexed} passages sur {total} consultables",
-    "indexedAt": "créé le {time}",
+    "indexedAt": "Mis à jour le {time}",
     "build": "Créer l’index",
-    "fill": "Compléter l’index",
-    "done": "{count} passage indexé. | {count} passages indexés.",
-    "upToDate": "L’index était déjà à jour."
+    "fill": "Mettre à jour l’index",
+    "done": "Index de recherche mis à jour.",
+    "upToDate": "L’index est déjà à jour."
   },
   "history": {
     "title": "Historique des versions de connaissances",

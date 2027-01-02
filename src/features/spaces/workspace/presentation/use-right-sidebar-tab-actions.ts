@@ -1,49 +1,35 @@
 import { inject } from "vue";
 
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
-import { useSpaceBrowser } from "../../browser/use-space-browser";
-import { useConversationSessionStore } from "../../conversations/conversation-session-store";
 import {
   useRightSidebarTabStore,
   type CloseRightSidebarTabsResult,
 } from "../../session/right-sidebar-tab-store";
+import { useRightSidebarPanels, type RightSidebarPanelRegistry } from "./right-sidebar-panel-registry";
 
 /**
- * Single coordination point for activating and closing right-sidebar tabs across
- * chat and embedded browser panes (eliminates duplicated sync/close logic).
+ * Panel-agnostic coordination point for activating and closing right-sidebar tabs.
+ * Individual panel lifecycles live on their registered panel definitions.
  */
-export function useRightSidebarTabActions() {
+export function useRightSidebarTabActions(registryOverride?: RightSidebarPanelRegistry) {
   const rightSidebar = inject(workspaceRightSidebarKey, undefined);
   const tabStore = useRightSidebarTabStore();
-  const session = useConversationSessionStore();
-  const browser = useSpaceBrowser();
+  const registry = registryOverride ?? useRightSidebarPanels();
 
   function syncActiveSelection(): void {
     const active = tabStore.activeTab;
-    if (!active) {
-      browser.activeTabId.value = null;
-      return;
+    for (const panel of registry.panels) {
+      if (panel.kind !== active?.kind) panel.onDeactivate?.();
     }
-    if (active.kind === "browser") {
-      browser.activeTabId.value = active.browserTabId;
-      return;
-    }
-    if (active.kind === "new-tab") {
-      browser.activeTabId.value = null;
-      return;
-    }
-    browser.activeTabId.value = null;
-    if (active.conversationId !== (session.selectedConversationId ?? "")) {
-      void session.selectConversation(active.conversationId);
-    }
+    if (active) registry.getPanel(active.kind)?.onActivate?.(active as never);
   }
 
   function finalizeClose(result: CloseRightSidebarTabsResult): void {
     for (const removed of result.removed) {
-      if (removed.kind === "browser") void browser.closeTab(removed.browserTabId);
+      void registry.getPanel(removed.kind)?.onClose?.(removed as never);
     }
     if (result.collapsed) {
-      browser.activeTabId.value = null;
+      for (const panel of registry.panels) panel.onDeactivate?.();
       rightSidebar?.close();
       return;
     }
@@ -67,9 +53,14 @@ export function useRightSidebarTabActions() {
     finalizeClose(tabStore.closeTabsToRight(tabId));
   }
 
+  function openChatTab(conversationId = ""): void {
+    tabStore.openChatTab(conversationId);
+    syncActiveSelection();
+  }
+
   function openNewTab(): void {
-    browser.activeTabId.value = null;
     tabStore.openNewTab();
+    syncActiveSelection();
   }
 
   return {
@@ -78,6 +69,7 @@ export function useRightSidebarTabActions() {
     closeTab,
     closeOtherTabs,
     closeTabsToRight,
+    openChatTab,
     openNewTab,
   };
 }

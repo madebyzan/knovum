@@ -6,7 +6,7 @@ import CopyButton from "../../../../foundation/desktop/CopyButton.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 
 /** What can be done with a finished answer: keep it, branch from it or ask for it again. */
-defineProps<{ text: string; busy: boolean; canSave: boolean }>();
+defineProps<{ text: string; busy: boolean; canSave: boolean; saveLabel?: string | undefined }>();
 const emit = defineEmits<{ save: []; branch: []; regenerate: [] }>();
 const { t } = useI18n();
 </script>
@@ -22,10 +22,10 @@ const { t } = useI18n();
       :error-message="t('spaces.conversation.messages.copyFailed')"
     />
     <UiIconButton
-      :label="t('spaces.conversation.capture.saveAnswer')"
+      v-if="canSave"
+      :label="saveLabel ?? t('spaces.conversation.capture.saveAnswer')"
       tooltip
       size="sm"
-      :disabled="!canSave"
       @click="emit('save')"
     >
       <SquarePlus class="size-3.5" />

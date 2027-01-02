@@ -4,8 +4,8 @@ import { useI18n } from "vue-i18n";
 
 import { scrollChildIntoHorizontalView } from "../../../../shared/dom/scrollable-target";
 import { useHorizontalEdgeFade } from "../../../../shared/ui/use-horizontal-edge-fade";
+import type { RightSidebarTabView } from "./right-sidebar-panel-registry";
 import SpaceRightSidebarTab from "./SpaceRightSidebarTab.vue";
-import type { RightSidebarTabView } from "./use-right-sidebar-tab-views";
 
 const props = defineProps<{
   tabs: readonly RightSidebarTabView[];

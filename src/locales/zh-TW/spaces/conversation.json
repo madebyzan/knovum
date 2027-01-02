@@ -59,7 +59,32 @@
     "decision": "起草決策備忘錄",
     "decisionDesc": "在畫布中梳理備選方案、利弊權衡與評估標準",
     "decisionPrompt": "在畫布中幫我建立一份結構化的決策備忘錄，梳理目標背景、備選方案、利弊權衡與關鍵評估標準。",
-    "contextHeading": "目前空間資料"
+    "contextHeading": "目前空間資料",
+    "documentInSpace": "位於 {space} 的文件",
+    "publishHeading": "{count} 份發佈素材",
+    "publishInSpace": "發佈中 · {space}",
+    "otherSourcesHeading": "空間內其他參考資料",
+    "docReview": "審校並潤飾目前文件",
+    "docReviewDesc": "從結構、邏輯與表達清晰度審視正在編輯的文件",
+    "docReviewPrompt": "審校我目前正在編輯並附加的這份文件：指出結構漏洞、晦澀表達，並給出具體可落地的潤飾與精簡建議。",
+    "docVerify": "對照空間資料核查事實",
+    "docVerifyDesc": "結合空間內其他原始資料核對文件中的數據、結論與引用",
+    "docVerifyPrompt": "對照目前空間裡的其他原始資料，核查我附加的這份文件中的關鍵數據、事實與論斷，指出可能存在的偏差或缺失依據。",
+    "docSummarize": "提煉核心要點與摘要",
+    "docSummarizeDesc": "為目前文件產生精煉的核心結論與要點總結",
+    "docSummarizePrompt": "將我附加的這份文件提煉為一段精煉的核心摘要與 3-5 條關鍵要點。",
+    "docExpand": "結合空間資料補充深化",
+    "docExpandDesc": "運用空間內其他資料為目前文件補全論據或起草下一章節",
+    "docExpandPrompt": "結合目前空間裡的其他資料，為我附加的這份文件補充更有力的論據，或起草下一節內容。",
+    "publishHooks": "構思傳播角度與開頭",
+    "publishHooksDesc": "根據發佈素材提煉更具吸引力的切入點與敘事開場",
+    "publishHooksPrompt": "根據我附加的發佈素材，提出 3-5 個更具傳播力的切入角度與開場鉤子，適合社群讀者快速進入主題。",
+    "publishFactCheck": "發佈前事實與數據核查",
+    "publishFactCheckDesc": "對照空間原始來源核驗待發佈內容中的數字、引述與結論",
+    "publishFactCheckPrompt": "在正式發佈前，對照目前空間中的原始資料，逐項核查我附加素材裡的關鍵數字、引述與論斷是否準確無誤。",
+    "publishSharpen": "打磨可讀性與節奏",
+    "publishSharpenDesc": "從讀者視角挑出術語堆砌、跳躍或冗餘，讓表達更俐落",
+    "publishSharpenPrompt": "從一般讀者的視角審視我附加的發佈素材，指出術語過重、邏輯跳躍或冗餘的地方，並給出更俐落的改寫建議。"
   },
   "input": {
     "placeholder": "圍繞目前空間提問，或描述想整理的內容…",
@@ -71,7 +96,9 @@
       "notReady": "正在準備對話…",
       "pickingFiles": "請先完成檔案選擇",
       "unresolvedFiles": "請先重新選擇或移除無法使用的外部檔案"
-    }
+    },
+    "placeholderDocument": "圍繞目前文件提問，或結合空間資料核查…",
+    "placeholderPublish": "圍繞發佈素材提問、核查事實或打磨角度…"
   },
   "conversations": {
     "preparing": "正在啟動對話…",
@@ -220,6 +247,8 @@
     "saved": "已加入畫布",
     "show": "定位",
     "appendTo": "附加到「{title}」",
-    "appended": "已附加到「{title}」"
+    "appended": "已附加到「{title}」",
+    "insertIntoDocument": "插入到「{title}」",
+    "insertedIntoDocument": "已插入到「{title}」"
   }
 }

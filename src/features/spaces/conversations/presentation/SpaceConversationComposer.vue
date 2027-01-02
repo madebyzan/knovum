@@ -32,6 +32,7 @@ const props = defineProps<{
   /** This conversation cannot accept a question yet — its draft, extensions or Space are not ready. */
   disabled: boolean;
   canPause: boolean;
+  placeholder?: string | undefined;
   attachments: readonly ConversationAttachmentPresentation[];
   attachmentCandidates: readonly ConversationAttachmentCandidatePresentation[];
   attachmentError?: string | undefined;
@@ -114,8 +115,8 @@ function submit(event?: KeyboardEvent) {
         v-model="prompt"
         rows="1"
         class="block max-h-48 min-h-13 w-full resize-none overflow-y-auto border-0 bg-transparent px-3 pt-2.5 pb-1.5 text-body leading-relaxed text-fg-primary outline-none placeholder:text-fg-tertiary"
-        :aria-label="$t('spaces.conversation.input.placeholder')"
-        :placeholder="$t('spaces.conversation.input.placeholder')"
+        :aria-label="placeholder ?? $t('spaces.conversation.input.placeholder')"
+        :placeholder="placeholder ?? $t('spaces.conversation.input.placeholder')"
         @keydown.enter.exact="submit"
         @keydown.meta.enter="submit"
         @keydown.ctrl.enter="submit"

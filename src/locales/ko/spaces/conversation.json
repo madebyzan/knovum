@@ -59,7 +59,32 @@
     "decision": "의사결정 메모 작성",
     "decisionDesc": "대안, 트레이드오프, 평가 기준을 캔버스 노트로 정리합니다",
     "decisionPrompt": "목표, 대안, 트레이드오프, 평가 기준을 정리한 구조화된 의사결정 메모를 캔버스에 작성해 주세요.",
-    "contextHeading": "이 스페이스의 자료"
+    "contextHeading": "이 스페이스의 자료",
+    "documentInSpace": "{space}의 문서",
+    "publishHeading": "게시 소스 {count}개",
+    "publishInSpace": "게시 중 · {space}",
+    "otherSourcesHeading": "스페이스의 다른 참고 자료",
+    "docReview": "이 문서 검토 및 다듬기",
+    "docReviewDesc": "편집 중인 문서의 구조, 명확성, 논리 전개 점검",
+    "docReviewPrompt": "첨부된 편집 중인 문서를 검토해 구조적 허점과 모호한 표현을 짚고 구체적인 개선안을 제안해 주세요.",
+    "docVerify": "스페이스 자료와 사실 검증",
+    "docVerifyDesc": "스페이스의 다른 원본 자료와 수치, 주장, 인용 대조",
+    "docVerifyPrompt": "첨부된 문서의 핵심 수치, 사실, 주장을 이 스페이스의 다른 자료와 대조해 불일치나 근거가 부족한 부분을 알려주세요.",
+    "docSummarize": "핵심 요점 정리",
+    "docSummarizeDesc": "이 문서의 핵심 요약과 주요 시사점 추출",
+    "docSummarizePrompt": "첨부된 문서를 간결한 핵심 요약과 글머리 기호 요점으로 정리해 주세요.",
+    "docExpand": "스페이스 근거로 내용 확장",
+    "docExpandDesc": "스페이스의 다른 자료를 바탕으로 근거 보강 및 다음 섹션 초안 작성",
+    "docExpandPrompt": "이 스페이스의 다른 자료를 바탕으로 첨부된 문서를 보강할 근거와 다음 섹션 초안을 제안해 주세요.",
+    "publishHooks": "도입부와 관점 브레인스토밍",
+    "publishHooksDesc": "독자의 시선을 끄는 도입 훅과 서사 각도 제안",
+    "publishHooksPrompt": "첨부된 게시 소스를 바탕으로 독자의 관심을 끌 수 있는 날카로운 도입 훅과 관점 3~5가지를 제안해 주세요.",
+    "publishFactCheck": "게시 전 팩트체크",
+    "publishFactCheckDesc": "스페이스 원본 자료와 대조해 수치, 인용, 주장 검증",
+    "publishFactCheckPrompt": "게시하기 전에 첨부된 소스의 주요 수치, 인용, 주장을 스페이스의 원본 자료와 대조해 검증해 주세요.",
+    "publishSharpen": "가독성과 흐름 다듬기",
+    "publishSharpenDesc": "어려운 용어나 군더더기를 찾아 더 간결하게 정리",
+    "publishSharpenPrompt": "독자 관점에서 첨부된 게시 소스를 점검해 불필요한 전문 용어나 늘어지는 부분을 지적하고 더 탄탄한 구성을 제안해 주세요."
   },
   "input": {
     "placeholder": "이 스페이스에 대해 질문하거나 정리할 내용을 입력하세요…",
@@ -71,7 +96,9 @@
       "notReady": "대화를 준비하는 중…",
       "pickingFiles": "파일 선택을 먼저 완료하세요",
       "unresolvedFiles": "사용할 수 없는 외부 파일을 다시 선택하거나 제거하세요"
-    }
+    },
+    "placeholderDocument": "이 문서에 대해 질문하거나 스페이스 자료와 대조하세요…",
+    "placeholderPublish": "게시 소스에 대해 질문하거나 팩트체크, 관점을 다듬어 보세요…"
   },
   "conversations": {
     "preparing": "대화 시작 중…",
@@ -220,6 +247,8 @@
     "saved": "캔버스에 추가됨",
     "show": "보기",
     "appendTo": "“{title}” 끝에 추가",
-    "appended": "“{title}”에 추가됨"
+    "appended": "“{title}”에 추가됨",
+    "insertIntoDocument": "“{title}”에 삽입",
+    "insertedIntoDocument": "“{title}”에 삽입했습니다"
   }
 }

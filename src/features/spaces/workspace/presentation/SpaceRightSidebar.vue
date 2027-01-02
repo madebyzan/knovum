@@ -1,26 +1,18 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, inject, ref, watch } from "vue";
+import { computed, inject, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { toDesktopAssetUrl } from "../../../../foundation/desktop/asset-url";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import { toast } from "../../../../shared/ui/toast";
-import { browserTabLabelFromUrl, faviconUrlFromUrl } from "../../browser/browser-url";
-import {
-  mountBrowserRuntimeListeners,
-  useSpaceBrowser,
-  type SpaceWebsiteEntry,
-} from "../../browser/use-space-browser";
+import { mountBrowserRuntimeListeners, useSpaceBrowser } from "../../browser/use-space-browser";
 import { useConversationSessionStore } from "../../conversations/conversation-session-store";
-import SpaceConversation from "../../conversations/presentation/SpaceConversation.vue";
+import type { RightSidebarTab } from "../../session/right-sidebar-tab";
 import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
 import { useSpaceStore } from "../../session/space-store";
+import { provideRightSidebarPanels } from "./right-sidebar-panel-registry";
 import SpaceRightSidebarHeader from "./SpaceRightSidebarHeader.vue";
+import { useRightSidebarPanelsRegistration } from "./use-right-sidebar-panels";
 import { useRightSidebarTabActions } from "./use-right-sidebar-tab-actions";
-
-const SpaceBrowserStage = defineAsyncComponent(
-  () => import("../../browser/presentation/SpaceBrowserStage.vue"),
-);
 
 const { t } = useI18n();
 const store = useSpaceStore();
@@ -28,10 +20,10 @@ const session = useConversationSessionStore();
 const browser = useSpaceBrowser();
 const tabStore = useRightSidebarTabStore();
 const rightSidebar = inject(workspaceRightSidebarKey, undefined);
-const { syncActiveSelection } = useRightSidebarTabActions();
-const browserMounted = ref(false);
 
-type SpaceNodeItem = (typeof store.nodes)[number];
+const registry = useRightSidebarPanelsRegistration();
+provideRightSidebarPanels(registry);
+const { syncActiveSelection } = useRightSidebarTabActions(registry);
 
 mountBrowserRuntimeListeners((download) => {
   if (download.success) {
@@ -42,49 +34,25 @@ mountBrowserRuntimeListeners((download) => {
 });
 
 const activeKind = computed(() => tabStore.activeTab?.kind);
-const isChatVisible = computed(() => activeKind.value === "chat");
-const isBrowserVisible = computed(() => activeKind.value === "browser" || activeKind.value === "new-tab");
+const mountedKinds = shallowRef<ReadonlySet<RightSidebarTab["kind"]>>(
+  new Set(registry.panels.filter((panel) => panel.mountPolicy === "keep-alive").map((panel) => panel.kind)),
+);
 
-function firstNonEmpty(values: readonly (string | undefined)[]): string | undefined {
-  for (const value of values) {
-    const trimmed = value?.trim();
-    if (trimmed) return trimmed;
-  }
-  return undefined;
-}
+watch(
+  activeKind,
+  (kind) => {
+    if (!kind || mountedKinds.value.has(kind)) return;
+    mountedKinds.value = new Set([...mountedKinds.value, kind]);
+  },
+  { immediate: true },
+);
 
-function toSpaceWebsiteEntry(node: SpaceNodeItem): SpaceWebsiteEntry | null {
-  if (node.hidden || node.data.kind !== "website") return null;
-  const url = node.data.url.trim();
-  if (!url) return null;
-  const host = browserTabLabelFromUrl(url);
-  const title = firstNonEmpty([node.data.pageTitle, node.data.title, node.data.siteName]) ?? host;
-  const faviconUrl = node.data.faviconPath
-    ? toDesktopAssetUrl(node.data.faviconPath)
-    : faviconUrlFromUrl(url);
-  return { id: node.id, url, title, host, faviconUrl };
-}
-
-const spaceWebsites = computed<SpaceWebsiteEntry[]>(() => {
-  const seenUrls = new Set<string>();
-  const entries: SpaceWebsiteEntry[] = [];
-  for (const node of store.nodes) {
-    const entry = toSpaceWebsiteEntry(node);
-    if (!entry || seenUrls.has(entry.url)) continue;
-    seenUrls.add(entry.url);
-    entries.push(entry);
-  }
-  return entries;
-});
-
-function handleOpenNewChat() {
-  tabStore.openChatTab("");
-  void session.selectConversation("");
-}
+let syncedSpaceId: string | undefined;
 
 watch(
   () => store.activeSpaceId,
   (spaceId) => {
+    syncedSpaceId = spaceId;
     browser.activateSpace(spaceId);
     tabStore.activateSpace(spaceId);
     if (rightSidebar?.openState?.value !== false && tabStore.tabs.length === 0) {
@@ -92,7 +60,7 @@ watch(
     }
     syncActiveSelection();
   },
-  { immediate: true },
+  { immediate: true, flush: "sync" },
 );
 
 watch(
@@ -102,14 +70,6 @@ watch(
       tabStore.ensureInitialTab(session.selectedConversationId ?? "");
       syncActiveSelection();
     }
-  },
-  { immediate: true },
-);
-
-watch(
-  activeKind,
-  (kind) => {
-    if (kind === "browser" || kind === "new-tab") browserMounted.value = true;
   },
   { immediate: true },
 );
@@ -130,6 +90,7 @@ watch(
 watch(
   () => session.selectedConversationId,
   (conversationId) => {
+    if (store.activeSpaceId !== syncedSpaceId) return;
     const active = tabStore.activeTab;
     if (active?.kind === "chat" && conversationId && active.conversationId !== conversationId) {
       tabStore.rebindChatTab(active.id, conversationId);
@@ -143,11 +104,25 @@ watch(
     if (!request) return;
     const opened = browser.openUrlTab(request.url, request.title);
     if (opened) tabStore.openBrowserTab(opened.id);
-    browserMounted.value = true;
     rightSidebar?.open();
     store.pendingBrowserUrl = undefined;
   },
   { immediate: true },
+);
+
+watch(
+  () => store.askScopeRequest,
+  (request) => {
+    if (!request) return;
+    tabStore.focusChatTab({
+      conversationId: request.conversationId,
+      restart: request.restart,
+      fallbackConversationId: session.selectedConversationId,
+    });
+    syncActiveSelection();
+    rightSidebar?.open();
+  },
+  { immediate: true, flush: "sync" },
 );
 </script>
 
@@ -156,23 +131,22 @@ watch(
     class="pointer-events-auto relative flex h-full w-full min-w-0 flex-col overflow-hidden bg-surface-panel select-none"
   >
     <SpaceRightSidebarHeader />
-    <div v-show="isChatVisible" class="dock-pane min-h-0 flex-1 overflow-hidden select-text">
-      <SpaceConversation class="h-full" />
-    </div>
-    <div v-if="browserMounted" v-show="isBrowserVisible" class="min-h-0 flex-1 overflow-hidden select-text">
-      <SpaceBrowserStage
-        :active="isBrowserVisible"
-        :websites="spaceWebsites"
-        class="h-full"
-        @open-chat="handleOpenNewChat"
-      />
-    </div>
+    <template v-for="panel in registry.panels" :key="panel.kind">
+      <div
+        v-if="mountedKinds.has(panel.kind)"
+        v-show="activeKind === panel.kind"
+        class="min-h-0 flex-1 overflow-hidden select-text"
+        :class="panel.animateEnter && 'dock-pane'"
+      >
+        <component :is="panel.component" :active="activeKind === panel.kind" class="h-full" />
+      </div>
+    </template>
   </aside>
 </template>
 
 <style scoped>
 .dock-pane {
-  animation: dock-pane-enter 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: dock-pane-enter var(--knovum-motion-base) var(--ease-standard);
 }
 
 @keyframes dock-pane-enter {

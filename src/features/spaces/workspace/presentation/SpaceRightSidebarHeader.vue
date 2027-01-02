@@ -1,20 +1,13 @@
 <script setup lang="ts">
-import { Ellipsis, GitBranch, Plus } from "@lucide/vue";
-import { storeToRefs } from "pinia";
-import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue";
+import { Plus } from "@lucide/vue";
+import { computed, nextTick, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
-import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { toast } from "../../../../shared/ui/toast";
-import UiButton from "../../../../shared/ui/UiButton.vue";
-import UiDropdownMenu from "../../../../shared/ui/UiDropdownMenu.vue";
 import UiIconButton from "../../../../shared/ui/UiIconButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
-import { useSpaceBrowser } from "../../browser/use-space-browser";
-import { useConversationSessionStore } from "../../conversations/conversation-session-store";
-import SpaceConversationHistory from "../../conversations/presentation/SpaceConversationHistory.vue";
 import SpaceContextHeader from "../../session/presentation/SpaceContextHeader.vue";
 import { useRightSidebarTabStore } from "../../session/right-sidebar-tab-store";
+import { useRightSidebarPanels } from "./right-sidebar-panel-registry";
 import SpaceRightSidebarTabStrip from "./SpaceRightSidebarTabStrip.vue";
 import { useRightSidebarTabActions } from "./use-right-sidebar-tab-actions";
 import { useRightSidebarTabMenu } from "./use-right-sidebar-tab-menu";
@@ -22,103 +15,32 @@ import { useRightSidebarTabViews } from "./use-right-sidebar-tab-views";
 
 const { t } = useI18n();
 const tabStore = useRightSidebarTabStore();
-const session = useConversationSessionStore();
-const browser = useSpaceBrowser();
+const registry = useRightSidebarPanels();
 const tabViews = useRightSidebarTabViews();
 const { activateTab, closeTab, closeOtherTabs, closeTabsToRight, openNewTab } = useRightSidebarTabActions();
-const {
-  conversations,
-  branches,
-  selectedConversationId,
-  selectedConversation,
-  loading,
-  conversationQuery,
-  showingArchived,
-} = storeToRefs(session);
+const openTabMenu = useRightSidebarTabMenu({ closeTab, closeOtherTabs, closeTabsToRight });
 
-const historyOpen = shallowRef(false);
-const renaming = shallowRef(false);
-const titleDraft = shallowRef("");
-let savingTitle = false;
+const activePanel = computed(() =>
+  tabStore.activeTab ? registry.getPanel(tabStore.activeTab.kind) : undefined,
+);
+const activeRename = computed(() => activePanel.value?.rename);
 const titleInput = useTemplateRef<InstanceType<typeof UiInput>>("titleInput");
 
-const isChatActive = computed(() => tabStore.activeTab?.kind === "chat");
-
-async function runAction(action: () => Promise<void>) {
-  try {
-    await action();
-  } catch (cause) {
-    toast.error(getErrorMessage(cause));
-  }
-}
-
-const openTabMenu = useRightSidebarTabMenu({
-  closeTab,
-  closeOtherTabs,
-  closeTabsToRight,
-  reloadBrowserTab: (browserTabId) => void runAction(() => browser.reloadTab(browserTabId)),
-  copyBrowserTabUrl: (browserTabId) =>
-    void runAction(async () => {
-      if (await browser.copyTabUrl(browserTabId)) toast.success(t("spaces.browser.urlCopied"));
-    }),
-  openBrowserTabExternal: (browserTabId) =>
-    void runAction(() => browser.openTabInExternalBrowser(browserTabId)),
-});
-
-function selectConversationFromHistory(conversationId: string) {
-  tabStore.openChatTab(conversationId);
-  if (conversationId !== selectedConversationId.value) {
-    void session.selectConversation(conversationId);
-  }
-}
-
-async function beginRename() {
-  if (!selectedConversation.value || !isChatActive.value) return;
-  titleDraft.value = selectedConversation.value.title;
-  renaming.value = true;
-  await nextTick();
-  titleInput.value?.focus();
-}
-
-const chatActions = computed(() => [
-  { label: t("common.rename"), onSelect: () => void beginRename() },
-  { label: t("common.export"), onSelect: () => void session.exportSelected() },
-  {
-    label: t(showingArchived.value ? "common.restore" : "common.archive"),
-    onSelect: () =>
-      void runAction(() => (showingArchived.value ? session.unarchiveSelected() : session.archiveSelected())),
+watch(
+  () => activeRename.value?.editing.value ?? false,
+  async (editing) => {
+    if (!editing) return;
+    await nextTick();
+    titleInput.value?.focus();
   },
-  {
-    label: t("common.delete"),
-    destructive: true,
-    onSelect: () => void runAction(session.deleteSelected),
-  },
-]);
-
-const branchItems = computed(() =>
-  branches.value.map((id, index) => ({
-    label: t("spaces.conversation.conversations.branchNumber", { number: index + 1 }),
-    checked: selectedConversation.value?.branchId === id,
-    onSelect: () => void runAction(() => session.selectBranch(id)),
-  })),
 );
 
-watch(selectedConversation, (conversation) => {
-  titleDraft.value = conversation?.title ?? "";
-  renaming.value = false;
-});
+function beginRename() {
+  void activeRename.value?.begin();
+}
 
-async function saveTitle() {
-  if (!renaming.value || savingTitle) return;
-  savingTitle = true;
-  try {
-    await session.renameSelected(titleDraft.value);
-    renaming.value = false;
-  } catch (cause) {
-    toast.error(getErrorMessage(cause));
-  } finally {
-    savingTitle = false;
-  }
+function updateRenameDraft(value: string) {
+  if (activeRename.value) activeRename.value.draft.value = value;
 }
 </script>
 
@@ -127,14 +49,15 @@ async function saveTitle() {
     <template #leading>
       <div class="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
         <UiInput
-          v-if="renaming && isChatActive"
+          v-if="activeRename?.editing.value"
           ref="titleInput"
-          v-model="titleDraft"
+          :model-value="activeRename.draft.value"
           size="sm"
           class="min-w-0 flex-1 text-label font-semibold"
-          @blur="saveTitle"
-          @commit.prevent="saveTitle"
-          @cancel.prevent="renaming = false"
+          @update:model-value="updateRenameDraft"
+          @blur="void activeRename.commit()"
+          @commit.prevent="void activeRename.commit()"
+          @cancel.prevent="activeRename.cancel()"
         />
         <template v-else>
           <SpaceRightSidebarTabStrip
@@ -158,41 +81,7 @@ async function saveTitle() {
       </div>
     </template>
     <template #actions>
-      <template v-if="isChatActive">
-        <UiDropdownMenu v-if="branches.length > 1" :items="branchItems" align="end">
-          <template #trigger>
-            <UiButton size="sm" variant="ghost" :disabled="loading" class="gap-1 text-fg-secondary">
-              <GitBranch class="size-3.5" />
-              {{
-                t("spaces.conversation.conversations.branchNumber", {
-                  number: branches.indexOf(selectedConversation?.branchId ?? "") + 1,
-                })
-              }}
-            </UiButton>
-          </template>
-        </UiDropdownMenu>
-        <SpaceConversationHistory
-          v-model:open="historyOpen"
-          v-model:query="conversationQuery"
-          v-model:archived="showingArchived"
-          :conversations="conversations"
-          :selected-id="selectedConversationId"
-          @select="selectConversationFromHistory"
-          @refresh="session.refreshConversations"
-        />
-        <UiDropdownMenu v-if="selectedConversation" :items="chatActions">
-          <template #trigger>
-            <UiIconButton
-              :label="t('spaces.conversation.conversations.actions')"
-              size="sm"
-              tooltip
-              tooltip-side="bottom"
-            >
-              <Ellipsis class="size-3.5" :stroke-width="1.6" />
-            </UiIconButton>
-          </template>
-        </UiDropdownMenu>
-      </template>
+      <component :is="activePanel.headerActions" v-if="activePanel?.headerActions" />
     </template>
   </SpaceContextHeader>
 </template>

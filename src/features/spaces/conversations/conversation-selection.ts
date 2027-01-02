@@ -17,6 +17,7 @@ interface ConversationSelectionInput {
   restoreDraft: (conversationId: string) => Promise<boolean>;
   clearBranches: () => void;
   loadBranches: (conversationId: string) => Promise<void>;
+  onConversationUnavailable?: (conversationId: string) => void;
 }
 
 export interface ConversationSelectionOptions {
@@ -27,6 +28,29 @@ export interface ConversationSelectionOptions {
 }
 
 export function createConversationSelection(input: ConversationSelectionInput) {
+  async function reconcileSelectedConversation(loaded: readonly Conversation[], allowStaleReset: boolean) {
+    const activeId = input.selectedId.value;
+    if (!activeId) {
+      input.selectedSnapshot.value = undefined;
+      return;
+    }
+    const matched = loaded.find(({ id }) => id === activeId);
+    if (matched) {
+      input.selectedSnapshot.value = matched;
+      return;
+    }
+    if (!allowStaleReset || input.selectedSnapshot.value?.id === activeId) return;
+    // Stale conversation reference (e.g. deleted conversation restored from persisted tabs):
+    // self-heal cleanly to an unsent conversation so draft persistence never targets a ghost ID.
+    input.selectedId.value = "";
+    input.selectedSnapshot.value = undefined;
+    input.messages.value = [];
+    input.clearBranches();
+    input.hasOlder.value = false;
+    input.onConversationUnavailable?.(activeId);
+    await input.restoreDraft("");
+  }
+
   async function refreshConversations() {
     const requestedSpaceId = input.spaceId.value;
     if (!requestedSpaceId) return;
@@ -40,9 +64,7 @@ export function createConversationSelection(input: ConversationSelectionInput) {
     )
       return;
     input.conversations.value = loaded;
-    input.selectedSnapshot.value = input.selectedId.value
-      ? (loaded.find(({ id }) => id === input.selectedId.value) ?? input.selectedSnapshot.value)
-      : undefined;
+    await reconcileSelectedConversation(loaded, !requestedQuery && !requestedArchived);
   }
 
   async function loadSelection(conversationId: string, branchId: string) {
@@ -57,7 +79,9 @@ export function createConversationSelection(input: ConversationSelectionInput) {
   }
 
   async function selectConversation(conversationId: string, options: ConversationSelectionOptions = {}) {
-    if (options.rememberDraft !== false) await input.rememberDraft();
+    if (options.rememberDraft !== false && input.selectedId.value !== conversationId) {
+      await input.rememberDraft();
+    }
     const conversation =
       input.conversations.value.find((item) => item.id === conversationId) ??
       (input.selectedId.value === conversationId ? input.selectedSnapshot.value : undefined);

@@ -8,6 +8,7 @@ import type { ConversationAttachment } from "../../../shared/contracts/generated
 import { currentSelectionRoots } from "../canvas/core/selection-roots";
 import { createStructureIndex } from "../model/structure/structure-index";
 import { contentNodeIdsWithin } from "../model/structure/structure-queries";
+import { activeSurfaceContextNodeIds, resolveActiveSurfaceContext } from "../session/active-surface-context";
 import { getCanvasEditorSession } from "../session/canvas/editor-session";
 import { useSpaceStore } from "../session/space-store";
 import {
@@ -41,22 +42,26 @@ export function useConversationAttachments() {
   const imagePreview = useConversationImagePreviews(attachments);
   const pickingFiles = shallowRef(false);
   const attachmentError = shallowRef<string>();
-  const selectedSourceNodeIds = computed(() => {
+  const canvasSelectedNodeIds = computed(() => {
     if (!canvas.selection.value.nodeIds.length && !canvas.selection.value.structureNodeIds.length)
-      return new Set<string>();
+      return [] as string[];
     const index = createStructureIndex(store.editSnapshot.structure);
     const roots = currentSelectionRoots(
       canvas.selection.value.nodeIds,
       canvas.selection.value.structureNodeIds,
       index,
     );
-    return new Set(
-      contentNodeIdsWithin(
-        roots.map(({ id }) => id),
-        index,
-      ),
+    return contentNodeIdsWithin(
+      roots.map(({ id }) => id),
+      index,
     );
   });
+  const activeSurfaceContext = computed(() =>
+    resolveActiveSurfaceContext(store.surface, store.activeSpaceId, canvasSelectedNodeIds.value),
+  );
+  const selectedSourceNodeIds = computed(
+    () => new Set(activeSurfaceContextNodeIds(activeSurfaceContext.value)),
+  );
   const visibleAttachments = computed<ConversationAttachmentPresentation[]>(() =>
     attachments.value.map((attachment) => {
       if (attachment.kind === "file")

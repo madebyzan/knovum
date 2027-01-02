@@ -16,16 +16,15 @@
     "title": "Abrufindex",
     "task": "Abrufindex wird erstellt",
     "empty": "Dieser Space enthält noch keinen indizierbaren Text.",
-    "current": "Der Index deckt den gesamten Space ab",
-    "incomplete": "{count} Abschnitt ist noch nicht im Index | {count} Abschnitte sind noch nicht im Index",
-    "unbuilt": "Die semantische Suche kann diesen Space noch nicht beantworten",
+    "current": "Auf dem neuesten Stand",
+    "incomplete": "Einige Inhalte sind noch nicht indiziert",
+    "unbuilt": "Noch nicht indiziert",
     "indexing": "Wird indiziert …",
-    "coverage": "{indexed} von {total} Abschnitten durchsuchbar",
-    "indexedAt": "zuletzt erstellt am {time}",
+    "indexedAt": "Aktualisiert am {time}",
     "build": "Index erstellen",
-    "fill": "Index vervollständigen",
-    "done": "{count} Abschnitt indiziert. | {count} Abschnitte indiziert.",
-    "upToDate": "Der Index war bereits aktuell."
+    "fill": "Index aktualisieren",
+    "done": "Abrufindex aktualisiert.",
+    "upToDate": "Der Index ist bereits aktuell."
   },
   "history": {
     "title": "Knowledge-Versionsverlauf",

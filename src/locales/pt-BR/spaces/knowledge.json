@@ -16,16 +16,15 @@
     "title": "Índice de busca",
     "task": "Indexando o espaço",
     "empty": "Este espaço ainda não tem texto para indexar.",
-    "current": "O índice cobre todo o espaço",
-    "incomplete": "{count} trecho ainda não está no índice | {count} trechos ainda não estão no índice",
-    "unbuilt": "A busca semântica ainda não consegue responder a partir deste espaço",
+    "current": "Atualizado",
+    "incomplete": "Parte do conteúdo ainda não foi indexada",
+    "unbuilt": "Ainda não indexado",
     "indexing": "Indexando…",
-    "coverage": "{indexed} de {total} trechos pesquisáveis",
-    "indexedAt": "criado em {time}",
+    "indexedAt": "Atualizado em {time}",
     "build": "Criar índice",
-    "fill": "Completar o índice",
-    "done": "{count} trecho indexado. | {count} trechos indexados.",
-    "upToDate": "O índice já estava atualizado."
+    "fill": "Atualizar índice",
+    "done": "Índice de busca atualizado.",
+    "upToDate": "O índice já está atualizado."
   },
   "history": {
     "title": "Histórico de versões de conhecimento",

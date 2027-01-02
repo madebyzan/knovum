@@ -1,19 +1,9 @@
 import type { Editor } from "@tiptap/vue-3";
-import { useDebounceFn } from "@vueuse/core";
-import {
-  computed,
-  inject,
-  nextTick,
-  onBeforeUnmount,
-  shallowRef,
-  toValue,
-  watch,
-  type MaybeRefOrGetter,
-} from "vue";
+import { useDebounceFn, useStorage } from "@vueuse/core";
+import { computed, inject, onBeforeUnmount, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
-import { readStorageItem, writeStorageItem } from "../../../../foundation/storage/local-storage";
 import { workspaceRightSidebarKey } from "../../../../shared/contracts/workspace-right-sidebar";
 import type { MarkdownCitations } from "../../../../shared/rich-content/markdown/renderer";
 import { toast } from "../../../../shared/ui/toast";
@@ -24,6 +14,7 @@ import { unescapeCitationMarkers } from "../../model/knowledge/citation-markers"
 import { findGroundedCitation } from "../../model/knowledge/grounded-citation";
 import type { GroundedCitation } from "../../model/knowledge/schema/grounded-citation";
 import type { MindMapViewMode } from "../../model/mind-map/document";
+import { registerActiveDocumentInsertTarget } from "../../session/active-surface-context";
 import { useSpaceStore } from "../../session/space-store";
 import { registerDocumentEditCommands } from "../document-edit-commands";
 import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools";
@@ -31,26 +22,8 @@ import type { SpaceTiptapWritingTools } from "../use-space-tiptap-writing-tools"
 const VIEW_PREFS_KEY = "knovum.editor.viewPreferences";
 
 interface EditorViewPreferences {
-  readonly showToolbar: boolean;
-  readonly fullWidth: boolean;
-}
-
-function readViewPreferences(): EditorViewPreferences {
-  const raw = readStorageItem(VIEW_PREFS_KEY);
-  if (!raw) return { showToolbar: true, fullWidth: false };
-  try {
-    const parsed = JSON.parse(raw) as Partial<EditorViewPreferences>;
-    return {
-      showToolbar: parsed.showToolbar !== false,
-      fullWidth: parsed.fullWidth === true,
-    };
-  } catch {
-    return { showToolbar: true, fullWidth: false };
-  }
-}
-
-function writeViewPreferences(prefs: EditorViewPreferences) {
-  writeStorageItem(VIEW_PREFS_KEY, JSON.stringify(prefs));
+  showToolbar: boolean;
+  fullWidth: boolean;
 }
 
 interface SurfaceDocument {
@@ -81,9 +54,24 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
   const rightSidebar = inject(workspaceRightSidebarKey, undefined);
   const dock = rightSidebar ? createContextDock(rightSidebar) : undefined;
 
-  const initialPrefs = readViewPreferences();
-  const showToolbar = shallowRef(initialPrefs.showToolbar);
-  const fullWidth = shallowRef(initialPrefs.fullWidth);
+  const viewPrefs = useStorage<EditorViewPreferences>(
+    VIEW_PREFS_KEY,
+    { showToolbar: true, fullWidth: false },
+    undefined,
+    { mergeDefaults: true },
+  );
+  const showToolbar = computed({
+    get: () => viewPrefs.value.showToolbar,
+    set: (value: boolean) => {
+      viewPrefs.value = { ...viewPrefs.value, showToolbar: value };
+    },
+  });
+  const fullWidth = computed({
+    get: () => viewPrefs.value.fullWidth,
+    set: (value: boolean) => {
+      viewPrefs.value = { ...viewPrefs.value, fullWidth: value };
+    },
+  });
   const viewMode = shallowRef<MindMapViewMode>("document");
   const mindMapMounted = shallowRef(false);
   const editorRevision = shallowRef(0);
@@ -134,10 +122,6 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
     const citation = findGroundedCitation(toValue(doc.groundedCitations), index);
     if (citation) doc.openGroundedCitation(citation);
   }
-
-  watch([showToolbar, fullWidth], ([toolbar, wide]) => {
-    writeViewPreferences({ showToolbar: toolbar, fullWidth: wide });
-  });
 
   function syncSourceToEditor() {
     const instance = toValue(doc.editor);
@@ -192,13 +176,25 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
   async function askInChat(quote?: string) {
     if (!dock || !store.activeSpaceId) return;
     await persistDocument();
-    await store.openSpace(store.activeSpaceId);
-    await nextTick();
     const trimmed = quote?.trim();
     dock.openAsk("selection", {
       nodeIds: [toValue(doc.editorNode).id],
       ...(trimmed ? { quote: trimmed } : {}),
     });
+  }
+
+  function insertMarkdownFromSidebar(markdown: string): boolean {
+    const trimmed = markdown.trim();
+    if (!trimmed) return false;
+    if (sourceMode.value) {
+      const before = sourceDraft.value.trimEnd();
+      sourceDraft.value = before ? `${before}\n\n${trimmed}` : trimmed;
+      syncSourceToEditor();
+      return true;
+    }
+    const instance = toValue(doc.editor);
+    if (!instance || instance.isDestroyed) return false;
+    return instance.chain().focus().insertContent(trimmed, { contentType: "markdown" }).run();
   }
 
   async function exportMarkdown() {
@@ -218,25 +214,33 @@ export function useSpaceTiptapSurface(options: SurfaceOptions) {
   watch(
     [
       () => toValue(doc.editor),
+      () => toValue(doc.editorNode).id,
       () => toValue(options.active),
       () => toValue(doc.error),
       () => toValue(doc.suspended),
       viewMode,
     ],
-    ([instance, active, error, suspended, mode], _previous, cleanup) => {
+    ([instance, nodeId, active, error, suspended, mode], _previous, cleanup) => {
       if (!instance || !active || error || suspended || mode !== "document") return;
-      cleanup(
-        registerDocumentEditCommands({
-          canUndo: () => instance.can().undo(),
-          canRedo: () => instance.can().redo(),
-          undo: () => void instance.commands.undo(),
-          redo: () => void instance.commands.redo(),
-          find: options.onFind,
-          hasOutline: () => toValue(doc.headings).length > 0 && !sourceMode.value,
-          focusOutline: options.onFocusOutline,
-          save: persistDocument,
-        }),
-      );
+      const unregisterCommands = registerDocumentEditCommands({
+        canUndo: () => instance.can().undo(),
+        canRedo: () => instance.can().redo(),
+        undo: () => void instance.commands.undo(),
+        redo: () => void instance.commands.redo(),
+        find: options.onFind,
+        hasOutline: () => toValue(doc.headings).length > 0 && !sourceMode.value,
+        focusOutline: options.onFocusOutline,
+        save: persistDocument,
+      });
+      const unregisterInsert = registerActiveDocumentInsertTarget({
+        nodeId,
+        getTitle: () => toValue(doc.title).trim() || titlePlaceholder.value,
+        insertMarkdown: insertMarkdownFromSidebar,
+      });
+      cleanup(() => {
+        unregisterCommands();
+        unregisterInsert();
+      });
     },
     { immediate: true },
   );

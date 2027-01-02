@@ -16,16 +16,15 @@
     "title": "Índice de recuperación",
     "task": "Indexando el espacio",
     "empty": "Este espacio todavía no tiene texto que indexar.",
-    "current": "El índice cubre todo el espacio",
-    "incomplete": "{count} fragmento aún no está en el índice | {count} fragmentos aún no están en el índice",
-    "unbuilt": "La búsqueda semántica todavía no puede responder desde este espacio",
+    "current": "Actualizado",
+    "incomplete": "Parte del contenido aún no está indexado",
+    "unbuilt": "Aún sin indexar",
     "indexing": "Indexando…",
-    "coverage": "{indexed} de {total} fragmentos consultables",
-    "indexedAt": "creado el {time}",
+    "indexedAt": "Actualizado el {time}",
     "build": "Crear índice",
-    "fill": "Completar el índice",
-    "done": "Se indexó {count} fragmento. | Se indexaron {count} fragmentos.",
-    "upToDate": "El índice ya estaba actualizado."
+    "fill": "Actualizar índice",
+    "done": "Índice de recuperación actualizado.",
+    "upToDate": "El índice ya está actualizado."
   },
   "history": {
     "title": "Historial de versiones de conocimientos",
