@@ -60,7 +60,6 @@
     "writing": "Redactando…",
     "thinkingHint": "Preparando el borrador a partir de tus fuentes…",
     "noUsableSource": "Conserva al menos una fuente o añade una instrucción.",
-    "rewriteCurrent": "Reescribir con IA",
     "adaptAll": "Adaptar todo ({count})",
     "adaptPending": "Adaptar restantes ({count})",
     "regenerateAll": "Regenerar todo ({count})",

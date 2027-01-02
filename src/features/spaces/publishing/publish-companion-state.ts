@@ -99,7 +99,7 @@ export function collectDispatchBatchOutcomes(
 ) {
   const succeeded: PublishRecord[] = [];
   const errors: Array<{ platformId: PlatformDraftState["platformId"]; message: string }> = [];
-  const batchIds: string[] = [];
+  const dispatchedRecordIds: string[] = [];
   const nextLiveUpdates = { ...existingUpdates };
   outcomes.forEach((outcome, index) => {
     if (outcome.status === "fulfilled") {
@@ -108,12 +108,12 @@ export function collectDispatchBatchOutcomes(
       const merged = buffered ? (applyPublishJobUpdate([record], buffered)?.[0] ?? record) : record;
       if (!buffered) nextLiveUpdates[record.id] = recordToInitialJobUpdate(merged);
       succeeded.push(merged);
-      batchIds.push(merged.id);
+      dispatchedRecordIds.push(merged.id);
     } else {
       errors.push({ platformId: drafts[index]!.platformId, message: formatError(outcome.reason) });
     }
   });
-  return { succeeded, errors, batchIds, nextLiveUpdates };
+  return { succeeded, errors, dispatchedRecordIds, nextLiveUpdates };
 }
 
 export function applyPublishJobUpdate(
@@ -170,8 +170,8 @@ export function isWithinPublishAutoSyncCooldown(
   lastSyncedByScope: ReadonlyMap<string, number>,
   allScopesKey: string,
   scopeKey: string,
-  now: number,
+  nowMs: number,
 ): boolean {
   const last = Math.max(lastSyncedByScope.get(allScopesKey) ?? 0, lastSyncedByScope.get(scopeKey) ?? 0);
-  return now - last < AUTO_SYNC_COOLDOWN_MS;
+  return nowMs - last < AUTO_SYNC_COOLDOWN_MS;
 }

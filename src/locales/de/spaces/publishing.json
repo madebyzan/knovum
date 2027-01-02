@@ -60,7 +60,6 @@
     "writing": "Schreibt…",
     "thinkingHint": "Entwurf wird aus deinen Quellen erstellt…",
     "noUsableSource": "Behalten Sie mindestens eine Quelle oder geben Sie eine Anweisung ein.",
-    "rewriteCurrent": "KI-Neuformulierung",
     "adaptAll": "Alle anpassen ({count})",
     "adaptPending": "Rest anpassen ({count})",
     "regenerateAll": "Alle neu erstellen ({count})",

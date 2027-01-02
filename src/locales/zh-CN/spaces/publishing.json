@@ -43,7 +43,7 @@
     "audiencePlaceholder": "目标读者（可选）",
     "includeCitations": "附带来源引用",
     "instructionPlaceholder": "补充指令（如：开头用反常识观点切入）",
-    "generateCurrent": "AI 撰稿",
+    "generateCurrent": "AI 撰写",
     "tones": {
       "insightful": "深度洞见",
       "conversational": "自然口语",
@@ -57,14 +57,13 @@
       "deep": "深度长文"
     },
     "thinking": "正在思考…",
-    "writing": "正在撰稿…",
+    "writing": "正在撰写…",
     "thinkingHint": "正在结合源节点构思适配稿件…",
     "noUsableSource": "请至少保留一项源内容或输入补充指令。",
-    "rewriteCurrent": "AI 重写",
-    "adaptAll": "AI 适配全部（{count}）",
-    "adaptPending": "AI 补全其余（{count}）",
-    "regenerateAll": "全部重新生成（{count}）",
-    "batchProgress": "AI 适配中 {completed}/{total}",
+    "adaptAll": "AI 撰写全部（{count}）",
+    "adaptPending": "AI 撰写其余（{count}）",
+    "regenerateAll": "AI 撰写全部（{count}）",
+    "batchProgress": "AI 撰写中 {completed}/{total}",
     "styleOptions": "风格与指令"
   },
   "composer": {

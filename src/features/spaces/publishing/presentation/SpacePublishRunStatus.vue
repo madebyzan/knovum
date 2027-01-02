@@ -84,7 +84,7 @@ const focusedStatusDisplay = computed(() =>
 const visibleDiagnostics = computed(() =>
   (focusedUpdate.value?.diagnostics ?? []).filter((diag) => diag.status !== "skipped"),
 );
-const focusedSummaryText = computed(() => {
+const focusedStatusMessage = computed(() => {
   const item = focusedUpdate.value;
   if (!item) return "";
   if (item.status === "failed") return describePublishError(item.errorMessage, t) ?? "";
@@ -217,8 +217,8 @@ async function openPublishedUrl(raw?: string | null) {
         </Transition>
       </span>
 
-      <span v-if="focusedSummaryText" class="min-w-0 truncate text-caption text-fg-secondary">
-        {{ focusedSummaryText }}
+      <span v-if="focusedStatusMessage" class="min-w-0 truncate text-caption text-fg-secondary">
+        {{ focusedStatusMessage }}
       </span>
 
       <button

@@ -50,7 +50,7 @@ export function usePublishWorkbench(options: {
     spaceId: options.spaceId,
     onReset: () => {
       for (const key of Object.keys(drafts) as SocialPlatformId[]) {
-        generationPublic.cancelGeneration(key);
+        generation.cancelGeneration(key);
         delete drafts[key];
       }
       for (const id of selectedPlatforms.value) drafts[id] = createDraft(id);
@@ -89,7 +89,7 @@ export function usePublishWorkbench(options: {
     }
   }
 
-  const { generateForPlatforms, ...generationPublic } = usePublishGeneration({
+  const { generateForPlatforms, ...generation } = usePublishGeneration({
     initialLocale: options.locale(),
     sources: sourceState.sources,
     ensureDraft,
@@ -99,13 +99,13 @@ export function usePublishWorkbench(options: {
   const dispatch = usePublishDispatch({
     spaceId: options.spaceId,
     sources: sourceState.sources,
-    includeCitations: generationPublic.includeCitations,
+    includeCitations: generation.includeCitations,
     citationsHeading: options.citationsHeading,
     ...(options.calloutLabels ? { calloutLabels: options.calloutLabels } : {}),
   });
 
   const payloadOptions = () => ({
-    includeCitations: generationPublic.includeCitations.value,
+    includeCitations: generation.includeCitations.value,
     citationsHeading: options.citationsHeading(),
     calloutLabels: options.calloutLabels?.(),
   });
@@ -150,7 +150,7 @@ export function usePublishWorkbench(options: {
     (issuesByPlatform.value[id] ?? []).some((issue) => issue.severity === "error");
   const readyPlatforms = computed(() => selectedPlatforms.value.filter((id) => !hasPlatformErrors(id)));
   const blockedPlatforms = computed(() => selectedPlatforms.value.filter(hasPlatformErrors));
-  const pendingAiPlatforms = computed(() =>
+  const unadaptedPlatforms = computed(() =>
     selectedPlatforms.value.filter((id) => !readDraft(id).aiGenerated && !readDraft(id).bodyEdited),
   );
   const aiGeneratedPlatforms = computed(() =>
@@ -174,7 +174,7 @@ export function usePublishWorkbench(options: {
       return;
     }
     if (selectedPlatforms.value.length <= 1) return;
-    generationPublic.cancelGeneration(platformId);
+    generation.cancelGeneration(platformId);
     setSelectedPlatforms(selectedPlatforms.value.filter((id) => id !== platformId));
     if (activePlatform.value === platformId) activePlatform.value = selectedPlatforms.value[0]!;
   };
@@ -203,7 +203,7 @@ export function usePublishWorkbench(options: {
   }
 
   return {
-    ...generationPublic,
+    ...generation,
     sources: sourceState.sources,
     loadingSources: sourceState.loadingSources,
     sourceError: sourceState.sourceError,
@@ -218,7 +218,7 @@ export function usePublishWorkbench(options: {
     issuesByPlatform,
     readyPlatforms,
     blockedPlatforms,
-    pendingAiPlatforms,
+    unadaptedPlatforms,
     aiGeneratedPlatforms,
     pickingMedia,
     dispatch,
@@ -254,9 +254,9 @@ export function usePublishWorkbench(options: {
     removeDraftAsset: (assetId: string) => removeAssetFromDraft(ensureDraft(activePlatform.value), assetId),
     reorderDraftAssets: (fromId: string, toId: string) =>
       reorderDraftAssetOrder(ensureDraft(activePlatform.value), sourceState.sources.value, fromId, toId),
-    generateForPending: () =>
+    generateForUnadapted: () =>
       generateForPlatforms(
-        pendingAiPlatforms.value.length > 0 ? pendingAiPlatforms.value : selectedPlatforms.value,
+        unadaptedPlatforms.value.length > 0 ? unadaptedPlatforms.value : selectedPlatforms.value,
       ),
     generateForAllSelected: () => generateForPlatforms(selectedPlatforms.value),
   };

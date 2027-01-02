@@ -17,7 +17,7 @@ import {
 } from "../publish-labels";
 import SpacePublishPlatformMark from "./SpacePublishPlatformMark.vue";
 
-interface IndicatorMetrics {
+interface IndicatorBounds {
   readonly x: number;
   readonly width: number;
 }
@@ -25,7 +25,7 @@ interface IndicatorMetrics {
 const props = defineProps<{
   selected: readonly SocialPlatformId[];
   activePlatform: SocialPlatformId;
-  issueCounts: Record<string, { errors: number; warnings: number }>;
+  issueCounts: Partial<Record<SocialPlatformId, { errors: number; warnings: number }>>;
   generatingPlatforms: readonly SocialPlatformId[];
   aiGeneratedPlatforms: readonly SocialPlatformId[];
   liveUpdatesByPlatform: Partial<Record<SocialPlatformId, PublishJobUpdate>>;
@@ -40,11 +40,11 @@ const { t } = useI18n();
 const navRef = useTemplateRef<HTMLElement>("navRef");
 const pickerOpen = ref(false);
 const platformGroups = [
-  { key: "international", items: listPlatformsByRegion("international") },
-  { key: "china", items: listPlatformsByRegion("china") },
+  { key: "international", platforms: listPlatformsByRegion("international") },
+  { key: "china", platforms: listPlatformsByRegion("china") },
 ];
-const tabEls = new Map<SocialPlatformId, HTMLElement>();
-const activeMetrics = shallowRef<IndicatorMetrics | null>(null);
+const tabElements = new Map<SocialPlatformId, HTMLElement>();
+const activeIndicatorBounds = shallowRef<IndicatorBounds | null>(null);
 const activeReady = shallowRef(false);
 
 const enableActiveGlide = useRafFn(
@@ -59,13 +59,13 @@ const aiAdaptedSet = computed(() => new Set(props.aiGeneratedPlatforms));
 const selectedSet = computed(() => new Set(props.selected));
 
 function setTabRef(id: SocialPlatformId, el: unknown) {
-  if (el instanceof HTMLElement) tabEls.set(id, el);
-  else tabEls.delete(id);
+  if (el instanceof HTMLElement) tabElements.set(id, el);
+  else tabElements.delete(id);
 }
 
 function syncActiveIndicator() {
-  const el = tabEls.get(props.activePlatform);
-  activeMetrics.value = el ? { x: el.offsetLeft, width: el.offsetWidth } : null;
+  const el = tabElements.get(props.activePlatform);
+  activeIndicatorBounds.value = el ? { x: el.offsetLeft, width: el.offsetWidth } : null;
 }
 
 useResizeObserver(navRef, syncActiveIndicator);
@@ -91,8 +91,8 @@ function resolveBadge(id: SocialPlatformId): PlatformBadgeKind {
 }
 
 const activePillStyle = computed(() => {
-  const m = activeMetrics.value;
-  return m ? { left: `${m.x}px`, width: `${m.width}px` } : undefined;
+  const bounds = activeIndicatorBounds.value;
+  return bounds ? { left: `${bounds.x}px`, width: `${bounds.width}px` } : undefined;
 });
 
 onMounted(async () => {
@@ -122,39 +122,47 @@ watch(
         aria-hidden="true"
         class="pointer-events-none absolute top-0.5 bottom-0.5 left-0 z-1 rounded-lg"
         :class="[
-          activeMetrics ? 'bg-surface-raised shadow-xs ring-1 ring-stroke-default/80 ring-inset' : '',
+          activeIndicatorBounds ? 'bg-surface-raised shadow-xs ring-1 ring-stroke-default/80 ring-inset' : '',
           activeReady ? 'platform-active-pill' : '',
         ]"
         :style="activePillStyle"
       />
 
-      <TransitionGroup name="platform-tab">
-        <div
-          v-for="id in selected"
-          :key="id"
-          :ref="(el) => setTabRef(id, el)"
-          class="group/tab relative z-10 inline-flex h-7.5 shrink-0 items-center rounded-lg transition-colors duration-140"
-          :class="activePlatform === id ? '' : 'hover:bg-surface-control/70'"
+      <div
+        v-for="id in selected"
+        :key="id"
+        :ref="(el) => setTabRef(id, el)"
+        class="group/tab relative z-10 inline-flex h-7.5 shrink-0 items-center rounded-lg transition-colors duration-120"
+        :class="activePlatform === id ? '' : 'hover:bg-surface-control/70'"
+      >
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="activePlatform === id"
+          :aria-label="t(platformLabelKey(id))"
+          class="inline-flex h-full items-center gap-1.5 rounded-lg pl-2.5 text-caption outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus"
+          :class="[
+            activePlatform === id ? 'font-medium text-fg-primary' : 'text-fg-secondary hover:text-fg-primary',
+            selected.length > 1 || resolveBadge(id) ? 'pr-1' : 'pr-2.5',
+          ]"
+          @click="emit('selectPlatform', id)"
         >
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="activePlatform === id"
-            :aria-label="t(platformLabelKey(id))"
-            class="inline-flex h-full items-center gap-1.5 rounded-lg pl-2.5 text-caption outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus"
-            :class="[
-              activePlatform === id
-                ? 'font-medium text-fg-primary'
-                : 'text-fg-secondary hover:text-fg-primary',
-              selected.length > 1 ? 'pr-1' : 'pr-2.5',
-            ]"
-            @click="emit('selectPlatform', id)"
-          >
-            <SpacePublishPlatformMark :platform-id="id" class="size-3.5 shrink-0" />
-            <span v-if="!isSelfNamedPlatformMark(id)" class="whitespace-nowrap">
-              {{ t(platformLabelKey(id)) }}
-            </span>
+          <SpacePublishPlatformMark :platform-id="id" class="size-3.5 shrink-0" />
+          <span v-if="!isSelfNamedPlatformMark(id)" class="whitespace-nowrap">
+            {{ t(platformLabelKey(id)) }}
+          </span>
+        </button>
 
+        <div
+          v-if="selected.length > 1 || resolveBadge(id)"
+          class="relative mr-1 grid size-4 shrink-0 place-items-center"
+        >
+          <span
+            v-if="resolveBadge(id)"
+            aria-hidden="true"
+            class="pointer-events-none grid place-items-center"
+            :class="selected.length > 1 ? 'group-focus-within/tab:invisible group-hover/tab:invisible' : ''"
+          >
             <LoaderCircle
               v-if="resolveBadge(id) === 'generating'"
               class="size-3 shrink-0 animate-spin text-fg-accent"
@@ -162,7 +170,6 @@ watch(
             />
             <span
               v-else-if="resolveBadge(id) === 'running'"
-              aria-hidden="true"
               class="size-1.5 shrink-0 animate-pulse rounded-full bg-fg-accent"
             />
             <Check
@@ -172,20 +179,17 @@ watch(
             />
             <span
               v-else-if="resolveBadge(id) === 'error'"
-              aria-hidden="true"
               class="size-1.5 shrink-0 rounded-full bg-fg-danger"
             />
             <span
               v-else-if="resolveBadge(id) === 'warning'"
-              aria-hidden="true"
               class="size-1.5 shrink-0 rounded-full bg-fg-warning"
             />
             <span
               v-else-if="resolveBadge(id) === 'adapted'"
-              aria-hidden="true"
               class="size-1.5 shrink-0 rounded-full bg-fg-accent/55"
             />
-          </button>
+          </span>
 
           <button
             v-if="selected.length > 1"
@@ -193,13 +197,13 @@ watch(
             :aria-label="
               t('spaces.publishing.platforms.removePlatform', { platform: t(platformLabelKey(id)) })
             "
-            class="mr-1 grid size-4 shrink-0 place-items-center rounded text-fg-tertiary opacity-0 transition-opacity duration-120 outline-none group-focus-within/tab:opacity-100 group-hover/tab:opacity-100 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-stroke-focus"
+            class="pointer-events-none absolute inset-0 grid place-items-center rounded text-fg-tertiary opacity-0 transition-colors duration-100 outline-none group-focus-within/tab:pointer-events-auto group-focus-within/tab:opacity-100 group-hover/tab:pointer-events-auto group-hover/tab:opacity-100 hover:bg-surface-control-hover hover:text-fg-primary focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-stroke-focus"
             @click="emit('togglePlatform', id)"
           >
-            <X class="size-2.5" :stroke-width="2" />
+            <X class="size-3" :stroke-width="1.75" />
           </button>
         </div>
-      </TransitionGroup>
+      </div>
     </nav>
 
     <UiPopover v-model:open="pickerOpen" align="start" class="w-72 space-y-2.5 p-2.5">
@@ -226,7 +230,7 @@ watch(
       >
         <div class="grid grid-cols-2 gap-1">
           <button
-            v-for="spec in group.items"
+            v-for="spec in group.platforms"
             :key="spec.id"
             type="button"
             :disabled="selectedSet.has(spec.id) && selected.length <= 1"
@@ -264,21 +268,8 @@ watch(
     left 220ms cubic-bezier(0.22, 1, 0.36, 1),
     width 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.platform-tab-enter-active,
-.platform-tab-leave-active {
-  transition:
-    opacity 150ms var(--ease-standard),
-    transform 150ms var(--ease-standard);
-}
-.platform-tab-enter-from,
-.platform-tab-leave-to {
-  opacity: 0;
-  transform: scale(0.94);
-}
 @media (prefers-reduced-motion: reduce) {
-  .platform-active-pill,
-  .platform-tab-enter-active,
-  .platform-tab-leave-active {
+  .platform-active-pill {
     transition: none;
   }
 }

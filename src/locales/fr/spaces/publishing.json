@@ -60,7 +60,6 @@
     "writing": "Rédaction…",
     "thinkingHint": "Préparation du brouillon à partir de vos sources…",
     "noUsableSource": "Conservez au moins une source ou saisissez une consigne.",
-    "rewriteCurrent": "Réécrire par IA",
     "adaptAll": "Adapter tout ({count})",
     "adaptPending": "Adapter le reste ({count})",
     "regenerateAll": "Tout régénérer ({count})",

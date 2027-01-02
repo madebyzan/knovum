@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, LoaderCircle, RefreshCw, Sparkles, Square } from "@lucide/vue";
+import { ChevronDown, LoaderCircle, RefreshCw, Square } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -16,12 +16,11 @@ import AiExecutionTargetField from "../../ai/presentation/AiExecutionTargetField
 import type { PublishGenerationPhase } from "../draft-state";
 
 const props = defineProps<{
-  isAnyGenerating: boolean;
+  generating: boolean;
   generationPhase: PublishGenerationPhase;
   batchProgress: { readonly total: number; readonly completed: number; readonly active: boolean };
   selectedCount: number;
-  pendingAiCount: number;
-  activeAdapted: boolean;
+  unadaptedCount: number;
   lastError: string | null;
 }>();
 
@@ -87,21 +86,18 @@ const runningLabel = computed(() => {
 
 const primaryLabel = computed(() => {
   if (props.selectedCount > 1) {
-    if (props.pendingAiCount === props.selectedCount) {
+    if (props.unadaptedCount === props.selectedCount) {
       return t("spaces.publishing.ai.adaptAll", { count: props.selectedCount });
     }
-    if (props.pendingAiCount > 0) {
-      return t("spaces.publishing.ai.adaptPending", { count: props.pendingAiCount });
+    if (props.unadaptedCount > 0) {
+      return t("spaces.publishing.ai.adaptPending", { count: props.unadaptedCount });
     }
-    return t("spaces.publishing.ai.rewriteCurrent");
   }
-  return props.activeAdapted
-    ? t("spaces.publishing.ai.rewriteCurrent")
-    : t("spaces.publishing.ai.generateCurrent");
+  return t("spaces.publishing.ai.generateCurrent");
 });
 
 function handlePrimaryClick() {
-  if (props.selectedCount > 1 && props.pendingAiCount > 0) {
+  if (props.selectedCount > 1 && props.unadaptedCount > 0) {
     emit("generatePending");
     return;
   }
@@ -122,13 +118,13 @@ function triggerMenuAction(action: "current" | "all") {
       purpose="writing"
       compact
       ghost
-      :disabled="isAnyGenerating"
+      :disabled="generating"
       class="max-w-38 shrink-0"
     />
 
     <Transition name="ai-pill" mode="out-in">
       <div
-        v-if="isAnyGenerating"
+        v-if="generating"
         key="running"
         class="inline-flex h-7 shrink-0 items-center overflow-hidden rounded-md border border-stroke-accent/40 bg-surface-accent-subtle/60"
       >
@@ -187,8 +183,8 @@ function triggerMenuAction(action: "current" | "all") {
               class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-caption text-fg-primary transition-colors duration-100 hover:bg-surface-control-hover"
               @click="triggerMenuAction('current')"
             >
-              <Sparkles class="size-3.5 shrink-0 text-fg-accent" :stroke-width="1.6" />
-              <span>{{ t("spaces.publishing.ai.rewriteCurrent") }}</span>
+              <UiKnovumAiIcon class="size-3.5 shrink-0 text-fg-accent" />
+              <span>{{ t("spaces.publishing.ai.generateCurrent") }}</span>
             </button>
             <button
               type="button"

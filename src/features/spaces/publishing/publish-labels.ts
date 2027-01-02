@@ -141,11 +141,11 @@ export const PUBLISH_CONSTRAINT_LABEL_KEYS: Record<PublishConstraintIssue["code"
   "schedule-too-far": "spaces.publishing.validation.scheduleTooFar",
 };
 
-export function summarizeIssueCountsByPlatform(
+export function countIssuesByPlatform(
   platforms: readonly SocialPlatformId[],
   issuesByPlatform: Partial<Record<SocialPlatformId, readonly PublishConstraintIssue[]>>,
-): Record<string, { errors: number; warnings: number }> {
-  const counts: Record<string, { errors: number; warnings: number }> = {};
+): Partial<Record<SocialPlatformId, { errors: number; warnings: number }>> {
+  const counts: Partial<Record<SocialPlatformId, { errors: number; warnings: number }>> = {};
   for (const id of platforms) {
     const list = issuesByPlatform[id] ?? [];
     counts[id] = {

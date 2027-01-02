@@ -210,7 +210,7 @@ export function usePublishDispatch(options: {
       const batch = collectDispatchBatchOutcomes(drafts, outcomes, liveUpdates.value, getErrorMessage);
       if (batch.succeeded.length > 0) {
         liveUpdates.value = batch.nextLiveUpdates;
-        batchRecordIds.value = batch.batchIds;
+        batchRecordIds.value = batch.dispatchedRecordIds;
         history.value = [...batch.succeeded, ...history.value];
       }
       return { succeeded: batch.succeeded, errors: batch.errors, actualChannel: channel };

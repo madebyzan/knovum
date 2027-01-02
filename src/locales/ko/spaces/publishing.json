@@ -60,7 +60,6 @@
     "writing": "작성 중…",
     "thinkingHint": "소스를 바탕으로 플랫폼 맞춤 초안을 작성 중입니다…",
     "noUsableSource": "소스 항목을 하나 이상 유지하거나 추가 지시를 입력하세요.",
-    "rewriteCurrent": "AI 다시 쓰기",
     "adaptAll": "전체 AI 맞춤 생성 ({count})",
     "adaptPending": "나머지 AI 생성 ({count})",
     "regenerateAll": "전체 다시 생성 ({count})",

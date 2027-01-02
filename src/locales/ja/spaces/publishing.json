@@ -60,7 +60,6 @@
     "writing": "執筆中…",
     "thinkingHint": "ソースをもとに投稿案を構成しています…",
     "noUsableSource": "ソース項目を残すか、追加の指示を入力してください。",
-    "rewriteCurrent": "AI で書き直す",
     "adaptAll": "すべて AI 最適化（{count}）",
     "adaptPending": "残りを AI 最適化（{count}）",
     "regenerateAll": "すべて再生成（{count}）",

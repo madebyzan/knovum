@@ -43,7 +43,7 @@
     "audiencePlaceholder": "目標讀者（選填）",
     "includeCitations": "附帶來源引用",
     "instructionPlaceholder": "補充指示（例如：用鮮明觀點破題）",
-    "generateCurrent": "AI 撰稿",
+    "generateCurrent": "AI 撰寫",
     "tones": {
       "insightful": "深度洞見",
       "conversational": "自然口語",
@@ -57,14 +57,13 @@
       "deep": "深度長文"
     },
     "thinking": "正在思考…",
-    "writing": "正在撰稿…",
+    "writing": "正在撰寫…",
     "thinkingHint": "正在結合源節點構思適配稿件…",
     "noUsableSource": "請至少保留一項來源內容或輸入補充指令。",
-    "rewriteCurrent": "AI 重寫",
-    "adaptAll": "AI 適配全部（{count}）",
-    "adaptPending": "AI 補全其餘（{count}）",
-    "regenerateAll": "全部重新產生（{count}）",
-    "batchProgress": "AI 適配中 {completed}/{total}",
+    "adaptAll": "AI 撰寫全部（{count}）",
+    "adaptPending": "AI 撰寫其餘（{count}）",
+    "regenerateAll": "AI 撰寫全部（{count}）",
+    "batchProgress": "AI 撰寫中 {completed}/{total}",
     "styleOptions": "風格與指令"
   },
   "composer": {

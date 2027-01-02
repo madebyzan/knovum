@@ -19,12 +19,11 @@ const props = defineProps<{
   sources: readonly SourceInclusionState[];
   issues: readonly PublishConstraintIssue[];
   generating: boolean;
-  isAnyGenerating: boolean;
+  anyGenerating: boolean;
   generationPhase: PublishGenerationPhase;
   batchProgress: { readonly total: number; readonly completed: number; readonly active: boolean };
   selectedCount: number;
-  pendingAiCount: number;
-  activeAdapted: boolean;
+  unadaptedCount: number;
   lastError: string | null;
 }>();
 
@@ -165,12 +164,11 @@ function triggerAiFix() {
       v-model:include-citations="includeCitations"
       v-model:custom-instruction="customInstruction"
       v-model:ai-target="aiTarget"
-      :is-any-generating="isAnyGenerating"
+      :generating="anyGenerating"
       :generation-phase="generationPhase"
       :batch-progress="batchProgress"
       :selected-count="selectedCount"
-      :pending-ai-count="pendingAiCount"
-      :active-adapted="activeAdapted"
+      :unadapted-count="unadaptedCount"
       :last-error="lastError"
       @generate-current="emit('generateCurrent')"
       @generate-pending="emit('generatePending')"
@@ -179,7 +177,7 @@ function triggerAiFix() {
     />
 
     <div
-      v-if="isAnyGenerating"
+      v-if="anyGenerating"
       aria-hidden="true"
       class="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-stroke-divider/60"
     >

@@ -60,7 +60,6 @@
     "writing": "Writing…",
     "thinkingHint": "Drafting platform-ready copy from your sources…",
     "noUsableSource": "Keep at least one source item or enter an instruction.",
-    "rewriteCurrent": "AI rewrite",
     "adaptAll": "Adapt all ({count})",
     "adaptPending": "Adapt remaining ({count})",
     "regenerateAll": "Regenerate all ({count})",

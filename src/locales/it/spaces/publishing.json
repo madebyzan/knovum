@@ -60,7 +60,6 @@
     "writing": "Scrittura…",
     "thinkingHint": "Creazione della bozza dalle tue fonti…",
     "noUsableSource": "Mantieni almeno una fonte o inserisci un’istruzione.",
-    "rewriteCurrent": "Riscrivi con IA",
     "adaptAll": "Adatta tutto ({count})",
     "adaptPending": "Adatta rimanenti ({count})",
     "regenerateAll": "Rigenera tutto ({count})",

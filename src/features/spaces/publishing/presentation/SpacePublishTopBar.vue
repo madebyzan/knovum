@@ -21,12 +21,12 @@ const props = defineProps<{
   channel: PublishDeliveryChannel;
   selectedPlatforms: readonly SocialPlatformId[];
   activePlatform: SocialPlatformId;
-  issueCounts: Record<string, { errors: number; warnings: number }>;
+  issueCounts: Partial<Record<SocialPlatformId, { errors: number; warnings: number }>>;
   generatingPlatforms: readonly SocialPlatformId[];
   aiGeneratedPlatforms: readonly SocialPlatformId[];
   liveUpdatesByPlatform: Partial<Record<SocialPlatformId, PublishJobUpdate>>;
   companion: PublishCompanionSnapshot;
-  isNarrowViewport: boolean;
+  narrowViewport: boolean;
   dispatching: boolean;
   activeHasErrors: boolean;
   readyCount: number;
@@ -130,7 +130,7 @@ function pickChannel(next: PublishDeliveryChannel) {
 
     <div class="flex shrink-0 items-center gap-1.5">
       <UiSegmentedControl
-        v-if="isNarrowViewport"
+        v-if="narrowViewport"
         v-model="narrowPane"
         size="sm"
         :options="narrowPaneOptions"
@@ -197,7 +197,7 @@ function pickChannel(next: PublishDeliveryChannel) {
               <button
                 type="button"
                 :disabled="dispatching || activeHasErrors"
-                class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-caption text-fg-primary transition-colors duration-100 hover:bg-surface-control-hover disabled:cursor-not-allowed disabled:opacity-45"
+                class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-caption text-fg-primary transition-colors duration-100 hover:bg-surface-control-hover disabled:cursor-not-allowed disabled:opacity-40"
                 @click="
                   channelOpen = false;
                   emit('dispatchCurrentOnly');
@@ -266,7 +266,7 @@ function pickChannel(next: PublishDeliveryChannel) {
 
         <div class="space-y-0.5">
           <button
-            v-if="!isNarrowViewport"
+            v-if="!narrowViewport"
             type="button"
             class="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-caption text-fg-secondary transition-colors duration-100 hover:bg-surface-control-hover hover:text-fg-primary"
             @click="((showPreview = !showPreview), (moreOpen = false))"
