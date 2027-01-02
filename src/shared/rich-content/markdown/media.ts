@@ -1,3 +1,7 @@
+import { basename } from "pathe";
+
+import { escapeHtml } from "../escape-html";
+
 const VIDEO_EXTENSION_PATTERN = /\.(?:mp4|webm|mov|m4v)$/iu;
 const AUDIO_EXTENSION_PATTERN = /\.(?:mp3|wav|m4a|ogg|opus|flac|aac)$/iu;
 const PENDING_MEDIA_DIRECTIVE_PATTERN = /^knovum-gen:\/\/(image|video)(?:\?|$)/iu;
@@ -44,17 +48,8 @@ export function classifyMarkdownMediaUrl(url: string): MarkdownMediaKind {
 export function extractMediaDisplayLabel(caption: string, url: string): string {
   const trimmedCaption = caption.trim();
   if (trimmedCaption) return trimmedCaption;
-  const path = normalizedMediaPath(url).replace(/\/+$/u, "");
-  const segment = path.slice(path.lastIndexOf("/") + 1).trim();
+  const segment = basename(normalizedMediaPath(url)).trim();
   return segment || "Media";
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
 }
 
 /**

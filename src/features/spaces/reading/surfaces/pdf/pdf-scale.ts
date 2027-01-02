@@ -1,4 +1,4 @@
-import { clamp } from "es-toolkit";
+import { clamp, debounce } from "es-toolkit";
 
 import type { PdfSpreadMode } from "./pdf-editor-params";
 
@@ -61,18 +61,16 @@ export function createPdfScaleController(
   let pagesReady = false;
   let active = initialState === "active";
   let pendingRefitOnActivate = false;
-  let resizeTimer: ReturnType<typeof setTimeout> | undefined;
   let lastWidth = layoutWidth(container);
   let lastHeight = layoutHeight(container);
 
-  function cancelPendingResize() {
-    if (resizeTimer === undefined) return;
-    clearTimeout(resizeTimer);
-    resizeTimer = undefined;
-  }
+  const scheduleDebouncedResize = debounce(() => {
+    if (active) apply();
+    else pendingRefitOnActivate = true;
+  }, PDF_RESIZE_DEBOUNCE_MS);
 
   function apply() {
-    cancelPendingResize();
+    scheduleDebouncedResize.cancel();
     if (!fitMode) return;
     if (fitMode !== "auto") {
       viewer.currentScaleValue = fitMode;
@@ -93,7 +91,7 @@ export function createPdfScaleController(
   function handleResize() {
     if (!pagesReady || !fitMode) return;
     if (!active) {
-      cancelPendingResize();
+      scheduleDebouncedResize.cancel();
       pendingRefitOnActivate = true;
       return;
     }
@@ -106,12 +104,7 @@ export function createPdfScaleController(
     lastWidth = width;
     lastHeight = height;
     // Debounce splitter/window drags so pdf.js does not cancel and re-rasterize pages every frame.
-    cancelPendingResize();
-    resizeTimer = setTimeout(() => {
-      resizeTimer = undefined;
-      if (active) apply();
-      else pendingRefitOnActivate = true;
-    }, PDF_RESIZE_DEBOUNCE_MS);
+    scheduleDebouncedResize();
   }
 
   const resizeObserver = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(handleResize);
@@ -129,7 +122,7 @@ export function createPdfScaleController(
       if (active === nextActive) return;
       active = nextActive;
       if (!active) {
-        cancelPendingResize();
+        scheduleDebouncedResize.cancel();
         return;
       }
       if (pendingRefitOnActivate) {
@@ -142,13 +135,13 @@ export function createPdfScaleController(
       if (applyAutoFit) setFit("auto");
     },
     zoom(direction: 1 | -1) {
-      cancelPendingResize();
+      scheduleDebouncedResize.cancel();
       fitMode = undefined;
       const scale = viewer.currentScale * PDF_ZOOM_STEP ** direction;
       viewer.currentScale = clamp(scale, PDF_MIN_SCALE, PDF_MAX_SCALE);
     },
     setScalePercent(percent: number) {
-      cancelPendingResize();
+      scheduleDebouncedResize.cancel();
       fitMode = undefined;
       viewer.currentScale = clamp(percent / 100, PDF_MIN_SCALE, PDF_MAX_SCALE);
     },
@@ -158,7 +151,7 @@ export function createPdfScaleController(
     refit: apply,
     dispose() {
       resizeObserver?.disconnect();
-      cancelPendingResize();
+      scheduleDebouncedResize.cancel();
       pagesReady = false;
       pendingRefitOnActivate = false;
     },

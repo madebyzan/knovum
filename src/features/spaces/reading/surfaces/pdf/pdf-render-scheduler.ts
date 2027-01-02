@@ -1,3 +1,5 @@
+import { debounce } from "es-toolkit";
+
 import { WORKSPACE_MEMORY_POLICY } from "../../../session/workspace-memory-policy";
 
 /**
@@ -74,7 +76,6 @@ export function createPdfRenderScheduler(
   let disposed = false;
   let lastScrollTop = container.scrollTop;
   let lastScrollTime = 0;
-  let scrollIdleTimer: ReturnType<typeof setTimeout> | undefined;
   let cancelIdlePageCleanup: (() => void) | undefined;
 
   const renderingQueue = viewer.renderingQueue;
@@ -90,11 +91,12 @@ export function createPdfRenderScheduler(
     };
   }
 
-  function clearScrollTimer() {
-    if (scrollIdleTimer === undefined) return;
-    clearTimeout(scrollIdleTimer);
-    scrollIdleTimer = undefined;
-  }
+  const scheduleScrollIdle = debounce(() => {
+    const wasFastScrolling = fastScrolling;
+    fastScrolling = false;
+    cleanupDistantPages(viewer.currentPageNumber || 1);
+    if (wasFastScrolling) resumeRendering();
+  }, SCROLL_IDLE_RENDER_DELAY_MS);
 
   function resumeRendering() {
     if (disposed || !active) return;
@@ -134,14 +136,7 @@ export function createPdfRenderScheduler(
     if (velocity >= FAST_SCROLL_VELOCITY_PX_PER_SEC) {
       fastScrolling = true;
     }
-    clearScrollTimer();
-    scrollIdleTimer = setTimeout(() => {
-      scrollIdleTimer = undefined;
-      const wasFastScrolling = fastScrolling;
-      fastScrolling = false;
-      cleanupDistantPages(viewer.currentPageNumber || 1);
-      if (wasFastScrolling) resumeRendering();
-    }, SCROLL_IDLE_RENDER_DELAY_MS);
+    scheduleScrollIdle();
   }
 
   container.addEventListener("scroll", handleContainerScroll, { passive: true });
@@ -150,7 +145,7 @@ export function createPdfRenderScheduler(
     setActive(nextActive: boolean) {
       active = nextActive;
       if (!nextActive) {
-        clearScrollTimer();
+        scheduleScrollIdle.cancel();
         fastScrolling = false;
         cancelPendingPageRenders();
         // Keep only current page ±1 warm for instant switch-back; free all other canvases immediately.
@@ -169,7 +164,7 @@ export function createPdfRenderScheduler(
     dispose() {
       disposed = true;
       active = false;
-      clearScrollTimer();
+      scheduleScrollIdle.cancel();
       container.removeEventListener("scroll", handleContainerScroll);
       if (renderingQueue && originalRenderHighestPriority) {
         renderingQueue.renderHighestPriority = originalRenderHighestPriority;

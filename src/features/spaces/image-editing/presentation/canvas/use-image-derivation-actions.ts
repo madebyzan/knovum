@@ -1,3 +1,4 @@
+import { isEqual } from "es-toolkit";
 import { computed, shallowRef, toValue, type MaybeRefOrGetter } from "vue";
 
 import { openAiSettings } from "../../../../../foundation/ai/ai-settings-navigation";
@@ -46,10 +47,7 @@ export function useImageDerivationActions({ node, mode, open, close }: ImageDeri
   );
   const executionOption = computed(() => {
     const selected = selectedExecution.value;
-    if (selected)
-      return configuredOptions.value.find(
-        (option) => JSON.stringify(option.execution) === JSON.stringify(selected),
-      );
+    if (selected) return configuredOptions.value.find((option) => isEqual(option.execution, selected));
     return (
       preferredVerifiedImageTarget(targetOptions.value) ??
       configuredOptions.value.find((option) => option.selected)

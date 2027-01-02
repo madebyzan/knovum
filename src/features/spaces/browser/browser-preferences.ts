@@ -1,4 +1,5 @@
 import { clamp } from "es-toolkit";
+import { z } from "zod";
 
 import { readStorageItem, writeStorageItem } from "../../../foundation/storage/local-storage";
 import type { SpaceBrowserUserAgent } from "../../../shared/contracts/generated/spaces/SpaceBrowserUserAgent";
@@ -33,14 +34,21 @@ export function extractHttpOrigin(rawUrl: string): string | null {
   }
 }
 
+const jsonRecordSchema = z.record(z.string(), z.unknown());
+const zoomValueSchema = z.number().refine(Number.isFinite).transform(normalizeBrowserZoom);
+const persistedBrowserTabSchema: z.ZodType<PersistedBrowserTab> = z.object({
+  id: z.string(),
+  url: z.string().refine((url) => extractHttpOrigin(url) !== null),
+  title: z.string(),
+  userAgent: z.enum(["desktop", "mobile"]).catch("desktop"),
+});
+
 function readJsonRecord(key: string): Record<string, unknown> {
   const raw = readStorageItem(key);
   if (!raw) return {};
   try {
-    const parsed: unknown = JSON.parse(raw);
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-      ? (parsed as Record<string, unknown>)
-      : {};
+    const parsed = jsonRecordSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : {};
   } catch {
     return {};
   }
@@ -49,9 +57,8 @@ function readJsonRecord(key: string): Record<string, unknown> {
 function readZoomMap(): Record<string, number> {
   const result: Record<string, number> = {};
   for (const [origin, value] of Object.entries(readJsonRecord(ORIGIN_ZOOM_STORAGE_KEY))) {
-    if (typeof value === "number" && Number.isFinite(value)) {
-      result[origin] = normalizeBrowserZoom(value);
-    }
+    const parsed = zoomValueSchema.safeParse(value);
+    if (parsed.success) result[origin] = parsed.data;
   }
   return result;
 }
@@ -74,27 +81,14 @@ export function writeOriginZoom(rawUrl: string, zoom: number): void {
   writeStorageItem(ORIGIN_ZOOM_STORAGE_KEY, JSON.stringify(trimmed));
 }
 
-function parsePersistedTab(raw: unknown): PersistedBrowserTab | null {
-  if (!raw || typeof raw !== "object") return null;
-  const item = raw as Record<string, unknown>;
-  if (typeof item.id !== "string" || typeof item.url !== "string" || typeof item.title !== "string") {
-    return null;
-  }
-  if (!extractHttpOrigin(item.url)) return null;
-  return {
-    id: item.id,
-    url: item.url,
-    title: item.title,
-    userAgent: item.userAgent === "mobile" ? "mobile" : "desktop",
-  };
-}
-
 export function readPersistedSpaceBrowserTabs(spaceId: string): readonly PersistedBrowserTab[] {
   const entry = readJsonRecord(SPACE_TABS_STORAGE_KEY)[spaceId];
   if (!Array.isArray(entry)) return [];
   return entry
-    .map(parsePersistedTab)
-    .filter((tab): tab is PersistedBrowserTab => tab !== null)
+    .flatMap((item) => {
+      const parsed = persistedBrowserTabSchema.safeParse(item);
+      return parsed.success ? [parsed.data] : [];
+    })
     .slice(0, MAX_TABS_PER_SPACE);
 }
 

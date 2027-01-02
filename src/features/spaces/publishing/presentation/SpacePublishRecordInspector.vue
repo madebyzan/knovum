@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ArrowUpRight, Copy, ExternalLink, FileText, Pencil, RefreshCw, Trash2, X } from "@lucide/vue";
+import { withoutProtocol } from "ufo";
 import { computed, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -101,7 +102,7 @@ const sourceBreadcrumb = computed(() => {
 });
 const compactDisplayUrl = computed(() => {
   const raw = (urlDraft.value || props.record.externalUrl || "").trim();
-  return raw.replace(/^https?:\/\//i, "");
+  return /^https?:\/\//iu.test(raw) ? withoutProtocol(raw) : raw;
 });
 const humanError = computed(() => describePublishError(props.record.errorMessage, t));
 

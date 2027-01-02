@@ -1,3 +1,4 @@
+import { useTimeoutFn } from "@vueuse/core";
 import { onScopeDispose, shallowRef, watch, type ComputedRef, type Ref } from "vue";
 
 import { captureSpaceBrowserSnapshot } from "../browser-runtime-bridge";
@@ -35,14 +36,13 @@ export function useBrowserDragSnapshot(options: BrowserDragSnapshotOptions) {
   const dragFrozen = shallowRef(false);
 
   let captureSeq = 0;
-  let clearTimer: ReturnType<typeof setTimeout> | undefined;
-
-  function cancelClearTimer() {
-    if (clearTimer !== undefined) {
-      clearTimeout(clearTimer);
-      clearTimer = undefined;
-    }
-  }
+  const { start: scheduleSnapshotClear, stop: cancelClearTimer } = useTimeoutFn(
+    () => {
+      dragSnapshot.value = null;
+    },
+    REVEAL_CLEANUP_DELAY_MS,
+    { immediate: false },
+  );
 
   function resetSnapshot() {
     captureSeq += 1;
@@ -55,10 +55,7 @@ export function useBrowserDragSnapshot(options: BrowserDragSnapshotOptions) {
     captureSeq += 1;
     dragFrozen.value = false;
     if (!dragSnapshot.value) return;
-    clearTimer = setTimeout(() => {
-      clearTimer = undefined;
-      dragSnapshot.value = null;
-    }, REVEAL_CLEANUP_DELAY_MS);
+    scheduleSnapshotClear();
   }
 
   function isCaptureStillValid(tabId: string, seq: number): boolean {

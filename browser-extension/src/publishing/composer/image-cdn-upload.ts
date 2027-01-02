@@ -1,3 +1,5 @@
+import { normalize } from "pathe";
+
 import { runSequential } from "../drivers/driver-contract";
 import {
   type AdapterAsset,
@@ -42,9 +44,9 @@ export function matchLocalAssetUrl(url: string, images: readonly AdapterAsset[])
   } catch {
     // Keep raw URL if percent-decoding fails.
   }
-  const norm = decoded.replace(/\\/gu, "/");
+  const norm = normalize(decoded);
   return images.find((asset) => {
-    const localNorm = asset.localPath.replace(/\\/gu, "/");
+    const localNorm = asset.localPath ? normalize(asset.localPath) : "";
     return (
       norm === localNorm ||
       (localNorm.length > 0 && norm.endsWith(localNorm)) ||

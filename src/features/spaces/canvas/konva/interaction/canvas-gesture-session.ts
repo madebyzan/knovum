@@ -1,4 +1,5 @@
 import type Konva from "konva";
+import pLimit from "p-limit";
 import { nextTick, shallowRef } from "vue";
 
 import type { SpaceCanvasNode } from "../../../model/nodes/canvas-node";
@@ -29,7 +30,7 @@ interface CanvasGestureSessionOptions {
 
 export type CanvasDirectManipulation = "drag" | "transform";
 export function createCanvasGestureSession(options: CanvasGestureSessionOptions) {
-  let mutationTail = Promise.resolve();
+  const serializeMutation = pLimit(1);
   let pendingMutations = 0;
   const busy = shallowRef(false);
   const directManipulation = shallowRef<CanvasDirectManipulation>();
@@ -106,12 +107,7 @@ export function createCanvasGestureSession(options: CanvasGestureSessionOptions)
     pendingMutations += 1;
     busy.value = true;
     if (pendingMutations === 1) options.events.onMutationPendingChange(true);
-    const gestureCommit = mutationTail.then(mutation);
-    mutationTail = gestureCommit.then(
-      () => undefined,
-      () => undefined,
-    );
-    return gestureCommit.finally(() => {
+    return serializeMutation(mutation).finally(() => {
       pendingMutations -= 1;
       busy.value = pendingMutations > 0;
       if (pendingMutations === 0) options.events.onMutationPendingChange(false);

@@ -1,6 +1,7 @@
+import { fromAbsolute, getLocalTimeZone, toCalendarDate } from "@internationalized/date";
+
 import type { PublishMetricsDailyPoint } from "../../../shared/contracts/generated/spaces/PublishMetricsDailyPoint";
 import type { SocialPlatformId } from "../../../shared/contracts/generated/spaces/SocialPlatformId";
-import { pad2 } from "./publish-metrics-format";
 
 export interface OverviewDailySeries {
   readonly days: readonly string[];
@@ -22,16 +23,11 @@ export function formatPercent(value: number | null): string {
   return `${value.toFixed(1)}%`;
 }
 
-function localDayString(date: Date): string {
-  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
-}
-
 function recentDayKeys(dayCount: number, nowMs: number): string[] {
-  const today = new Date(nowMs);
+  const today = toCalendarDate(fromAbsolute(nowMs, getLocalTimeZone()));
   const days: string[] = [];
   for (let offset = dayCount - 1; offset >= 0; offset -= 1) {
-    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
-    days.push(localDayString(d));
+    days.push(today.subtract({ days: offset }).toString());
   }
   return days;
 }

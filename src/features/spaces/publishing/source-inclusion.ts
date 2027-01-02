@@ -1,3 +1,5 @@
+import { uniqBy } from "es-toolkit";
+
 import type { SocialPostSourceFragment } from "../../../shared/contracts/generated/ai/SocialPostSourceFragment";
 import type { PublishRecordSource } from "../../../shared/contracts/generated/spaces/PublishRecordSource";
 import type { PublishSourceCitation } from "../../../shared/contracts/generated/spaces/PublishSourceCitation";
@@ -53,18 +55,8 @@ export function collectVerifiedCitations(
   globalIncludeCitations: boolean,
 ): PublishSourceCitation[] {
   if (!globalIncludeCitations) return [];
-  const seen = new Set<string>();
-  const citations: PublishSourceCitation[] = [];
-  for (const item of sources) {
-    if (!item.includeCitations) continue;
-    for (const cite of item.node.citations) {
-      const key = `${cite.label}|${cite.url ?? ""}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      citations.push(cite);
-    }
-  }
-  return citations;
+  const allCitations = sources.flatMap((item) => (item.includeCitations ? item.node.citations : []));
+  return uniqBy(allCitations, (cite) => `${cite.label}|${cite.url ?? ""}`);
 }
 
 export function isMediaMetadataOnlySource(node: PublishSourceNode): boolean {

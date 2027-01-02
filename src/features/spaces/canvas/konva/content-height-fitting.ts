@@ -1,3 +1,5 @@
+import pLimit from "p-limit";
+
 import type { StructureLayout } from "../../model/structure/schema/structure";
 import { createStructureIndex } from "../../model/structure/structure-index";
 import { worldTransformFor } from "../../model/structure/world-transform";
@@ -10,7 +12,7 @@ type FittingOptions = Pick<
 >;
 
 export function createCanvasContentHeightFitting(options: FittingOptions) {
-  let commitTail: Promise<unknown> = Promise.resolve();
+  const serialize = pLimit(1);
   return createNodeContentHeightBatch(
     options.nodeById,
     (id) => options.scene().nodesById.get(id)?.layout,
@@ -19,7 +21,7 @@ export function createCanvasContentHeightFitting(options: FittingOptions) {
 
   function commit(heightByNodeId: ReadonlyMap<string, FittedContentHeight>) {
     if (!heightByNodeId.size) return;
-    const submission = commitTail.then(() => {
+    void serialize(() => {
       const snapshot = options.snapshot();
       const index = createStructureIndex(snapshot.structure);
       const layoutByStructureNodeId = new Map(
@@ -31,9 +33,7 @@ export function createCanvasContentHeightFitting(options: FittingOptions) {
       return updates.length
         ? options.onExecuteSpaceEdit({ kind: "content.update-heights", updates })
         : undefined;
-    });
-    commitTail = submission.catch(() => undefined);
-    void submission.catch(options.onError);
+    }).catch(options.onError);
   }
 
   function update(

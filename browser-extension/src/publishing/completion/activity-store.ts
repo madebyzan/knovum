@@ -1,3 +1,5 @@
+import pLimit from "p-limit";
+
 import type { AdapterJob, AdapterPlatformId } from "../composer/adapter-contract";
 import { derivePublishMatchText } from "../metrics/matching";
 
@@ -6,13 +8,7 @@ export const PENDING_REPORTS_KEY = "knovum_pending_publish_reports";
 const WATCH_TTL_MS = 2 * 60 * 60 * 1000;
 const PENDING_REPORT_TTL_MS = 24 * 60 * 60 * 1000;
 
-let storageQueue: Promise<unknown> = Promise.resolve();
-
-function enqueueStorageOp<T>(op: () => Promise<T>): Promise<T> {
-  const next = storageQueue.then(op, op);
-  storageQueue = next.catch(() => undefined);
-  return next;
-}
+const serializeStorageOp = pLimit(1);
 
 export interface WatchedPublishTab {
   readonly tabId: number;
@@ -60,7 +56,7 @@ export function upsertWatchedTab(
   initialUrl: string,
   nowMs = Date.now(),
 ): Promise<WatchedPublishTab> {
-  return enqueueStorageOp(async () => {
+  return serializeStorageOp(async () => {
     const matchText = derivePublishMatchText(job.platformId, job.payload);
     const entry: WatchedPublishTab = {
       tabId,
@@ -81,7 +77,7 @@ export function upsertWatchedTab(
 }
 
 export function removeWatchedTab(tabId: number): Promise<string[]> {
-  return enqueueStorageOp(async () => {
+  return serializeStorageOp(async () => {
     const current = await readWatchedTabs();
     const removed = current.filter((item) => item.tabId === tabId).map((item) => item.recordId);
     if (removed.length > 0) {
@@ -92,7 +88,7 @@ export function removeWatchedTab(tabId: number): Promise<string[]> {
 }
 
 export function removeWatchedRecord(recordId: string): Promise<void> {
-  return enqueueStorageOp(async () => {
+  return serializeStorageOp(async () => {
     const current = await readWatchedTabs();
     const next = current.filter((item) => item.recordId !== recordId);
     if (next.length !== current.length) {
@@ -123,7 +119,7 @@ async function writePendingPublishReports(entries: readonly PendingPublishReport
 }
 
 export function enqueuePendingPublishReport(report: PendingPublishReport): Promise<void> {
-  return enqueueStorageOp(async () => {
+  return serializeStorageOp(async () => {
     const current = await readPendingPublishReports(report.verifiedAt);
     const next = [...current.filter((item) => item.recordId !== report.recordId), report];
     await writePendingPublishReports(next);
@@ -131,7 +127,7 @@ export function enqueuePendingPublishReport(report: PendingPublishReport): Promi
 }
 
 export function removePendingPublishReport(recordId: string): Promise<void> {
-  return enqueueStorageOp(async () => {
+  return serializeStorageOp(async () => {
     const current = await readPendingPublishReports();
     const next = current.filter((item) => item.recordId !== recordId);
     if (next.length !== current.length) {

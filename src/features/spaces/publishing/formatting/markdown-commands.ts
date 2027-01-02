@@ -1,3 +1,5 @@
+import { clamp } from "es-toolkit";
+
 export interface MarkdownEditResult {
   readonly nextValue: string;
   readonly selectionStart: number;
@@ -100,8 +102,8 @@ export function toggleInlineWrap(
   wrap: { open: string; close: string; placeholder?: string },
 ): MarkdownEditResult {
   const { open, close, placeholder = "" } = wrap;
-  const start = Math.max(0, Math.min(range.start, text.length));
-  const end = Math.max(start, Math.min(range.end, text.length));
+  const start = clamp(range.start, 0, text.length);
+  const end = clamp(range.end, start, text.length);
   const selected = text.slice(start, end);
 
   if (
@@ -142,8 +144,8 @@ export function toggleLinePrefix(
   selEnd: number,
   prefix: string,
 ): MarkdownEditResult {
-  const start = Math.max(0, Math.min(selStart, text.length));
-  const end = Math.max(start, Math.min(selEnd, text.length));
+  const start = clamp(selStart, 0, text.length);
+  const end = clamp(selEnd, start, text.length);
   const lineStart = text.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
   const rawLineEnd = text.indexOf("\n", end);
   const lineEnd = rawLineEnd === -1 ? text.length : rawLineEnd;
@@ -169,7 +171,7 @@ export function toggleLinePrefix(
 }
 
 export function detectSlashCommand(text: string, caretPos: number): SlashTriggerMatch | null {
-  const pos = Math.max(0, Math.min(caretPos, text.length));
+  const pos = clamp(caretPos, 0, text.length);
   const lineStart = text.lastIndexOf("\n", Math.max(0, pos - 1)) + 1;
   const beforeCaret = text.slice(lineStart, pos);
   const match = /^\s*\/([A-Za-z0-9\u4E00-\u9FFF]*)$/u.exec(beforeCaret);

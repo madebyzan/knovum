@@ -1,3 +1,4 @@
+import { useResizeObserver } from "@vueuse/core";
 import { nextTick, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 
 const EDGE_FADE_THRESHOLD_PX = 4;
@@ -13,7 +14,6 @@ export function useRailScrollEdges(
   const canScrollUp = shallowRef(false);
   const canScrollDown = shallowRef(false);
 
-  let resizeObserver: ResizeObserver | undefined;
   let syncFrameId: number | undefined;
 
   function readEdges() {
@@ -44,31 +44,23 @@ export function useRailScrollEdges(
     syncFrameId = undefined;
   }
 
-  function reconnectObserver() {
-    resizeObserver?.disconnect();
-    const scroller = scrollerRef.value;
-    const content = contentRef.value;
-    if (!scroller || !content) {
-      readEdges();
-      return;
-    }
-    resizeObserver = new ResizeObserver(scheduleSync);
-    resizeObserver.observe(scroller);
-    resizeObserver.observe(content);
-    scheduleSync();
-  }
-
   function resetToTop() {
     scrollerRef.value?.scrollTo({ top: 0 });
     void nextTick(scheduleSync);
   }
 
-  watch([scrollerRef, contentRef], reconnectObserver, { flush: "post" });
+  useResizeObserver([scrollerRef, contentRef], scheduleSync);
 
-  onBeforeUnmount(() => {
-    cancelPendingSync();
-    resizeObserver?.disconnect();
-  });
+  watch(
+    [scrollerRef, contentRef],
+    ([scroller, content]) => {
+      if (!scroller || !content) readEdges();
+      else scheduleSync();
+    },
+    { flush: "post" },
+  );
+
+  onBeforeUnmount(cancelPendingSync);
 
   return {
     canScrollUp,

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, shallowRef, useTemplateRef, watch } from "vue";
+import { useTimeoutFn } from "@vueuse/core";
+import { shallowRef, useTemplateRef, watch } from "vue";
 
 import SpaceReaderRelatedPreview from "./SpaceReaderRelatedPreview.vue";
 import SpaceReaderRelatedSeamHandle from "./SpaceReaderRelatedSeamHandle.vue";
@@ -19,13 +20,13 @@ const contentRef = useTemplateRef<HTMLDivElement>("content");
 const scrollEdges = useRailScrollEdges(scrollerRef, contentRef);
 
 const staggeringReveal = shallowRef(false);
-let revealStaggerTimer: ReturnType<typeof setTimeout> | undefined;
-
-function clearRevealStaggerTimer() {
-  if (revealStaggerTimer === undefined) return;
-  clearTimeout(revealStaggerTimer);
-  revealStaggerTimer = undefined;
-}
+const { start: startRevealStagger, stop: stopRevealStagger } = useTimeoutFn(
+  () => {
+    staggeringReveal.value = false;
+  },
+  REVEAL_STAGGER_WINDOW_MS,
+  { immediate: false },
+);
 
 function handleToggleCollapsed() {
   rail.collapsed.value = !rail.collapsed.value;
@@ -41,20 +42,15 @@ watch(
 watch(
   () => rail.collapsed.value,
   (collapsed, wasCollapsed) => {
-    clearRevealStaggerTimer();
+    stopRevealStagger();
     if (wasCollapsed && !collapsed) {
       staggeringReveal.value = true;
-      revealStaggerTimer = setTimeout(() => {
-        revealStaggerTimer = undefined;
-        staggeringReveal.value = false;
-      }, REVEAL_STAGGER_WINDOW_MS);
+      startRevealStagger();
     } else {
       staggeringReveal.value = false;
     }
   },
 );
-
-onBeforeUnmount(clearRevealStaggerTimer);
 </script>
 
 <template>

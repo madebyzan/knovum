@@ -1,3 +1,5 @@
+import { escapeRegExp } from "es-toolkit";
+
 import {
   type AdapterAsset,
   type AdapterJob,
@@ -102,10 +104,7 @@ function appendMissingTagsToFirstPost(
     .map((t) => t.replace(/\s+/gu, ""))
     .filter(
       (t) =>
-        t.length > 0 &&
-        !new RegExp(`#${t.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}(?![\\p{L}\\p{N}_])`, "iu").test(
-          allSegmentsText,
-        ),
+        t.length > 0 && !new RegExp(`#${escapeRegExp(t)}(?![\\p{L}\\p{N}_])`, "iu").test(allSegmentsText),
     )
     .map((t) => `#${t}`);
   if (missing.length === 0) return text;

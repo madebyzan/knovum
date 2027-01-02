@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isEqual } from "es-toolkit";
 import { computed, shallowRef, nextTick, onMounted, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -43,9 +44,7 @@ const targetOptions = computed(() =>
 );
 const target = computed(() =>
   selectedExecution.value
-    ? configuredOptions.value.find(
-        (option) => JSON.stringify(option.execution) === JSON.stringify(selectedExecution.value),
-      )
+    ? configuredOptions.value.find((option) => isEqual(option.execution, selectedExecution.value))
     : (preferredVerifiedImageTarget(targetOptions.value) ??
       configuredOptions.value.find((option) => option.selected)),
 );

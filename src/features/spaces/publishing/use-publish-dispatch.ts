@@ -1,3 +1,4 @@
+import { useIntervalFn } from "@vueuse/core";
 import { onBeforeUnmount, ref, type Ref } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
@@ -54,7 +55,12 @@ export function usePublishDispatch(options: {
   let pollingActive = true;
   let unlisten: (() => void) | undefined;
   let pendingStart: Promise<void> | undefined;
-  let pollHandle: ReturnType<typeof setInterval> | undefined;
+
+  const {
+    isActive: isPolling,
+    pause: stopPolling,
+    resume: resumePolling,
+  } = useIntervalFn(() => void refreshCompanionStatus(), 10_000, { immediate: false });
 
   const payloadFor = (draft: PlatformDraftState) =>
     buildDispatchPayload(draft, options.sources.value, {
@@ -94,15 +100,9 @@ export function usePublishDispatch(options: {
     }
   }
 
-  function stopPolling() {
-    if (!pollHandle) return;
-    clearInterval(pollHandle);
-    pollHandle = undefined;
-  }
-
   function startPollingIfActive() {
-    if (pollingActive && !disposed && !pollHandle) {
-      pollHandle = setInterval(() => void refreshCompanionStatus(), 10_000);
+    if (pollingActive && !disposed && !isPolling.value) {
+      resumePolling();
     }
   }
 
@@ -132,7 +132,7 @@ export function usePublishDispatch(options: {
     if (pollingActive === active) return;
     pollingActive = active;
     if (!active) return stopPolling();
-    if (!disposed && unlisten && !pollHandle) {
+    if (!disposed && unlisten && !isPolling.value) {
       void refreshCompanionStatus();
       startPollingIfActive();
     }

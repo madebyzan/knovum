@@ -1,3 +1,5 @@
+import { withQuery } from "ufo";
+
 import {
   authHeaders,
   gatewayBase,
@@ -229,11 +231,10 @@ export async function fetchPublishRecords(
   config: StoredGatewayConfig,
   options?: { readonly limit?: number; readonly platformId?: AdapterPlatformId },
 ): Promise<PublishRecordsFeed> {
-  const params = new URLSearchParams();
-  if (typeof options?.limit === "number") params.set("limit", String(options.limit));
-  if (options?.platformId) params.set("platformId", options.platformId);
-  const query = params.toString();
-  const url = `${gatewayBase(config.gatewayPort)}/publish/records${query ? `?${query}` : ""}`;
+  const url = withQuery(`${gatewayBase(config.gatewayPort)}/publish/records`, {
+    ...(typeof options?.limit === "number" ? { limit: options.limit } : {}),
+    ...(options?.platformId ? { platformId: options.platformId } : {}),
+  });
   const res = await fetch(url, {
     headers: authHeaders(config.token),
     signal: AbortSignal.timeout(10_000),

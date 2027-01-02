@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Bold, Code2, Heading2, Highlighter, Link2, Quote } from "@lucide/vue";
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { useEventListener, useTimeoutFn } from "@vueuse/core";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import UiTooltip from "../../../../shared/ui/UiTooltip.vue";
@@ -28,7 +29,14 @@ const { t } = useI18n();
 const hasSelection = ref(false);
 const slashMatch = ref<SlashTriggerMatch | null>(null);
 const slashIndex = ref(0);
-let blurTimer: ReturnType<typeof setTimeout> | undefined;
+const { start: scheduleBlurClear, stop: cancelBlurClear } = useTimeoutFn(
+  () => {
+    hasSelection.value = false;
+    slashMatch.value = null;
+  },
+  120,
+  { immediate: false },
+);
 
 const filteredCommands = computed(() =>
   slashMatch.value ? filterSlashCommands(slashMatch.value.query, (key) => t(key)) : [],
@@ -126,48 +134,11 @@ function handleKeydown(event: KeyboardEvent) {
   }
 }
 
-function handleBlur() {
-  if (blurTimer !== undefined) clearTimeout(blurTimer);
-  blurTimer = globalThis.setTimeout(() => {
-    blurTimer = undefined;
-    hasSelection.value = false;
-    slashMatch.value = null;
-  }, 120);
-}
-
-let boundEl: HTMLTextAreaElement | null = null;
-function unbind() {
-  if (blurTimer !== undefined) {
-    clearTimeout(blurTimer);
-    blurTimer = undefined;
-  }
-  if (!boundEl) return;
-  boundEl.removeEventListener("keyup", syncEditorState);
-  boundEl.removeEventListener("mouseup", syncEditorState);
-  boundEl.removeEventListener("select", syncEditorState);
-  boundEl.removeEventListener("input", syncEditorState);
-  boundEl.removeEventListener("keydown", handleKeydown);
-  boundEl.removeEventListener("blur", handleBlur);
-  boundEl = null;
-}
-
-watch(
-  () => props.textareaEl,
-  (el) => {
-    unbind();
-    if (!el) return;
-    boundEl = el;
-    el.addEventListener("keyup", syncEditorState);
-    el.addEventListener("mouseup", syncEditorState);
-    el.addEventListener("select", syncEditorState);
-    el.addEventListener("input", syncEditorState);
-    el.addEventListener("keydown", handleKeydown);
-    el.addEventListener("blur", handleBlur);
-  },
-  { immediate: true },
-);
-
-onBeforeUnmount(unbind);
+const textareaTarget = () => props.textareaEl;
+useEventListener(textareaTarget, ["keyup", "mouseup", "select", "input"], syncEditorState);
+useEventListener(textareaTarget, "keydown", handleKeydown);
+useEventListener(textareaTarget, "blur", () => scheduleBlurClear());
+watch(textareaTarget, () => cancelBlurClear());
 
 const selectionActions = computed(() => [
   {

@@ -1,3 +1,5 @@
+import { escapeRegExp } from "es-toolkit";
+
 import type { PublishPostMode } from "../../../../shared/contracts/generated/spaces/PublishPostMode";
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 
@@ -188,7 +190,7 @@ export function findMissingHashtags(text: string, tags: readonly string[]): stri
     const key = clean.toLowerCase();
     if (!clean || seen.has(key)) continue;
     seen.add(key);
-    const pattern = new RegExp(`#${clean.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}(?![\\p{L}\\p{N}_])`, "iu");
+    const pattern = new RegExp(`#${escapeRegExp(clean)}(?![\\p{L}\\p{N}_])`, "iu");
     if (!pattern.test(text)) missing.push(clean);
   }
   return missing;

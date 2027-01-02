@@ -1,5 +1,6 @@
+import { useTimeoutFn } from "@vueuse/core";
 import { defineStore } from "pinia";
-import { onScopeDispose, watch } from "vue";
+import { watch } from "vue";
 
 import { i18n } from "../../../foundation/i18n/instance";
 import { useSpaceActions } from "./actions/use-space-actions";
@@ -23,20 +24,18 @@ export const useSpaceStore = defineStore("spaces", () => {
     selectionClearNonce: state.selectionClearNonce,
     sceneCue: state.sceneCue,
   });
-  let settledThumbnailTimer: ReturnType<typeof setTimeout> | undefined;
+  const { start: startSettledThumbnailCapture, stop: stopSettledThumbnailCapture } = useTimeoutFn(
+    () => captureActiveCanvasThumbnail(state),
+    SETTLED_THUMBNAIL_CAPTURE_MS,
+    { immediate: false },
+  );
 
   function scheduleSettledThumbnailCapture() {
-    if (settledThumbnailTimer !== undefined) {
-      clearTimeout(settledThumbnailTimer);
-      settledThumbnailTimer = undefined;
-    }
+    stopSettledThumbnailCapture();
     const active = state.activeSpace.value;
     if (!active || state.loading.value || state.surface.value.kind !== "canvas") return;
     if (!state.thumbnailDirty.value && active.thumbnailPath) return;
-    settledThumbnailTimer = setTimeout(() => {
-      settledThumbnailTimer = undefined;
-      captureActiveCanvasThumbnail(state);
-    }, SETTLED_THUMBNAIL_CAPTURE_MS);
+    startSettledThumbnailCapture();
   }
 
   watch(
@@ -88,12 +87,6 @@ export const useSpaceStore = defineStore("spaces", () => {
   watch(i18n.global.locale, () => {
     if (!state.ready.value) return;
     void syncInboxTitle(state, i18n.global.t("spaces.space.inbox"));
-  });
-  onScopeDispose(() => {
-    if (settledThumbnailTimer !== undefined) {
-      clearTimeout(settledThumbnailTimer);
-      settledThumbnailTimer = undefined;
-    }
   });
   return {
     ...spaceSessionBindings(state),

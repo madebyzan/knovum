@@ -1,4 +1,5 @@
 import { compact } from "es-toolkit";
+import pLimit from "p-limit";
 import { readonly, shallowRef } from "vue";
 
 import type {
@@ -24,7 +25,7 @@ const selection = shallowRef<CanvasSelectionSnapshot>(EMPTY_SELECTION);
 const directManipulation = shallowRef(false);
 const transitioning = shallowRef(false);
 const activeTextEditorNodeId = shallowRef<string>();
-let transitionTail = Promise.resolve();
+const serializeTransition = pLimit(1);
 let pendingTransitions = 0;
 let suspendedEditor: CanvasEditorPort | undefined;
 let suspendedParticipants = snapshotSpaceSessionParticipants();
@@ -125,12 +126,7 @@ export function runCanvasSessionTransition<T>(transition: () => Promise<T>) {
   }
   pendingTransitions += 1;
   transitioning.value = true;
-  const operation = transitionTail.then(transition);
-  transitionTail = operation.then(
-    () => undefined,
-    () => undefined,
-  );
-  return operation.finally(() => {
+  return serializeTransition(transition).finally(() => {
     pendingTransitions -= 1;
     transitioning.value = pendingTransitions > 0;
     if (pendingTransitions === 0 && !activeEditor.value) activeEditor.value = suspendedEditor;

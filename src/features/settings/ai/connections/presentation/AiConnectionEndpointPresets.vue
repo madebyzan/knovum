@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { withoutTrailingSlash } from "ufo";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
@@ -13,13 +14,11 @@ const props = defineProps<{
 const emit = defineEmits<{ select: [baseUrl: string] }>();
 const { t } = useI18n();
 
-function normalizeUrl(url: string) {
-  return url.trim().replace(/\/+$/, "");
-}
-
 const activePreset = computed(() => {
-  const current = normalizeUrl(props.baseUrl);
-  return props.presets.find((preset) => normalizeUrl(preset.baseUrl) === current);
+  const trimmed = props.baseUrl.trim();
+  if (!trimmed) return undefined;
+  const current = withoutTrailingSlash(trimmed);
+  return props.presets.find((preset) => withoutTrailingSlash(preset.baseUrl.trim()) === current);
 });
 const options = computed(() => props.presets.map((preset) => ({ value: preset.id, label: preset.label })));
 const selected = computed({

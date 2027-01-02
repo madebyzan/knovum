@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useWindowSize } from "@vueuse/core";
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { refAutoReset, useWindowSize } from "@vueuse/core";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
@@ -35,10 +35,9 @@ const wb = usePublishWorkbench({
 const showPreview = ref(true);
 const narrowPane = ref<"edit" | "preview">("edit");
 const { width: viewportWidth } = useWindowSize();
-const copied = ref(false);
+const copied = refAutoReset(false, 1800);
 const activeSlideIndex = ref(0);
 const focusedThreadIndex = ref(0);
-let copyResetTimer: ReturnType<typeof setTimeout> | undefined;
 
 const isNarrowViewport = computed(() => viewportWidth.value < 860);
 const activePlatformHasErrors = computed(() =>
@@ -105,8 +104,6 @@ watch(
   },
 );
 
-onBeforeUnmount(() => clearTimeout(copyResetTimer));
-
 usePublishWorkbenchShortcuts({
   onTogglePreview: () => props.active && (showPreview.value = !showPreview.value),
   onCopyFormatted: () => props.active && void handleCopyFormatted(),
@@ -163,8 +160,6 @@ async function handleCopyFormatted() {
   await runToastAction(async () => {
     await wb.dispatch.copyFormattedDraft(wb.activeDraft.value);
     copied.value = true;
-    clearTimeout(copyResetTimer);
-    copyResetTimer = globalThis.setTimeout(() => (copied.value = false), 1800);
   });
 }
 async function handleExportBundle() {

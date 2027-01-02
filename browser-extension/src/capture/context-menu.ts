@@ -1,3 +1,6 @@
+import pLimit from "p-limit";
+import { basename } from "pathe";
+
 import { loadGatewayConfig } from "../gateway/client";
 import { captureBinaryImageToGateway, captureToGateway } from "../gateway/knowledge-api";
 import { extractTabSnapshot } from "./page-extractor";
@@ -9,7 +12,7 @@ const MENU_SAVE_IMAGE = "knovum-save-image";
 
 const badgeTimers = new Map<number | "global", ReturnType<typeof setTimeout>>();
 let menuListenerInstalled = false;
-let menuSyncChain: Promise<void> = Promise.resolve();
+const serializeMenuSync = pLimit(1);
 
 async function flashBadge(tabId: number | undefined, ok: boolean): Promise<void> {
   const key = typeof tabId === "number" ? tabId : "global";
@@ -35,12 +38,8 @@ function fileNameFromUrl(rawUrl: string): string | undefined {
   try {
     const parsed = new URL(rawUrl);
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return undefined;
-    const segments = parsed.pathname.split("/");
-    for (let i = segments.length - 1; i >= 0; i -= 1) {
-      const seg = segments[i];
-      if (seg) return decodeURIComponent(seg).slice(0, 120);
-    }
-    return undefined;
+    const segment = basename(parsed.pathname);
+    return segment ? decodeURIComponent(segment).slice(0, 120) : undefined;
   } catch {
     return undefined;
   }
@@ -216,6 +215,5 @@ export function installCaptureContextMenuListener(): void {
 
 export function syncCaptureContextMenus(): Promise<void> {
   if (!chrome.contextMenus) return Promise.resolve();
-  menuSyncChain = menuSyncChain.then(recreateContextMenus, recreateContextMenus);
-  return menuSyncChain;
+  return serializeMenuSync(recreateContextMenus);
 }

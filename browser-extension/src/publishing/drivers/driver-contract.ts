@@ -1,3 +1,7 @@
+import { delay } from "es-toolkit";
+
+export { delay as sleep };
+
 export type NamedKey = "Enter" | "Tab" | "Escape" | "Backspace";
 export type EditCommand = "selectAll" | "paste" | "delete";
 
@@ -46,10 +50,6 @@ export interface CdpTransport extends BrowserSessionOps {
   send<T = unknown>(tabId: string, method: string, params?: Record<string, unknown>): Promise<T>;
 }
 
-export function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 export function runSequential<T>(
   items: readonly T[],
   fn: (item: T, index: number) => Promise<void>,
@@ -69,7 +69,7 @@ export async function pollUntil<T>(
     const value = await fn();
     if (value !== null && value !== undefined) return value;
     if (Date.now() >= deadline) return null;
-    await sleep(opts.intervalMs);
+    await delay(opts.intervalMs);
     return tick();
   };
   return tick();

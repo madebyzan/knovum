@@ -1,4 +1,5 @@
 import { compact } from "es-toolkit";
+import pLimit from "p-limit";
 import { basename } from "pathe";
 
 import { decodeAppError } from "../../../foundation/errors/app-error";
@@ -35,14 +36,10 @@ interface JsonCanvasExchangeOptions {
 }
 
 export function createJsonCanvasExchangePort(options: JsonCanvasExchangeOptions): CanvasExchangePort {
-  let importTail: Promise<unknown> = Promise.resolve();
+  const serializeImport = pLimit(1);
   return {
     spaceId: options.spaceId,
-    importJsonCanvas(sourcePath) {
-      const imported = importTail.then(() => importDocument(options, sourcePath));
-      importTail = imported.catch(() => undefined);
-      return imported;
-    },
+    importJsonCanvas: (sourcePath) => serializeImport(() => importDocument(options, sourcePath)),
     exportJsonCanvas: () => exportDocument(options.snapshot(), options.nodes(), options.relations()),
   };
 }

@@ -1,3 +1,5 @@
+import { groupBy } from "es-toolkit";
+
 import { type BrowserDriver, runSequential } from "../drivers/driver-contract";
 import { getMetricsCollector } from "./collectors";
 import { matchTargetsToPosts } from "./matching";
@@ -14,16 +16,6 @@ export interface RunMetricsSyncOptions {
   driver: BrowserDriver;
   job: QueuedMetricsSyncJob;
   report: (report: MetricsSyncReport) => Promise<void> | void;
-}
-
-function groupTargetsByPlatform(targets: readonly MetricsSyncTarget[]): Map<string, MetricsSyncTarget[]> {
-  const byPlatform = new Map<string, MetricsSyncTarget[]>();
-  for (const target of targets) {
-    const list = byPlatform.get(target.platformId) ?? [];
-    list.push(target);
-    byPlatform.set(target.platformId, list);
-  }
-  return byPlatform;
 }
 
 function countBackfilledUrls(
@@ -97,8 +89,8 @@ async function collectSinglePlatform(
 
 export async function runMetricsSync(options: RunMetricsSyncOptions): Promise<void> {
   const { driver, job, report } = options;
-  const byPlatform = groupTargetsByPlatform(job.targets);
-  const platforms = [...byPlatform.keys()];
+  const byPlatform = groupBy(job.targets, (target) => target.platformId);
+  const platforms = Object.keys(byPlatform);
   const allItems: CollectedRecordMetrics[] = [];
   const outcomes: MetricsPlatformOutcome[] = [];
 
@@ -118,7 +110,7 @@ export async function runMetricsSync(options: RunMetricsSyncOptions): Promise<vo
       platformOutcomes: [...outcomes],
       errorMessage: null,
     });
-    const { items, outcome } = await collectSinglePlatform(driver, platformId, byPlatform.get(platformId)!);
+    const { items, outcome } = await collectSinglePlatform(driver, platformId, byPlatform[platformId] ?? []);
     allItems.push(...items);
     outcomes.push(outcome);
   });

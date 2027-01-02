@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { BellRing, ExternalLink, ShieldCheck, TriangleAlert } from "@lucide/vue";
+import { useEventListener } from "@vueuse/core";
 import { storeToRefs } from "pinia";
-import { computed, onBeforeUnmount, onMounted, shallowRef } from "vue";
+import { computed, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 
 import {
@@ -97,17 +98,12 @@ async function handleOpenSystemSettings() {
   }
 }
 
-function handleWindowFocus() {
+useEventListener(globalThis, "focus", () => {
   void refreshPermission();
-}
+});
 
 onMounted(() => {
   void refreshPermission();
-  window.addEventListener("focus", handleWindowFocus);
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener("focus", handleWindowFocus);
 });
 </script>
 

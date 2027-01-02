@@ -1,4 +1,4 @@
-import { usePreferredReducedMotion } from "@vueuse/core";
+import { useEventListener, usePreferredReducedMotion } from "@vueuse/core";
 import { computed, onScopeDispose, shallowRef, watch, type Ref } from "vue";
 
 import { PANEL_MOTION, type WorkspaceEdges } from "./workspace-edges";
@@ -234,19 +234,15 @@ export function useWorkspaceLayoutMotion(
     }
   }
 
-  watch(
-    () => props.rightSidebarExpanded || (props.sidebarPreview && !props.sidebarPinned),
-    (active) => {
-      if (active) globalThis.addEventListener("keydown", handleEscapeKey);
-      else globalThis.removeEventListener("keydown", handleEscapeKey);
-    },
-    { immediate: true },
+  useEventListener(
+    () => (props.rightSidebarExpanded || (props.sidebarPreview && !props.sidebarPinned) ? globalThis : null),
+    "keydown",
+    handleEscapeKey,
   );
 
   onScopeDispose(() => {
     leadingTracker.stop();
     trailingTracker.stop();
-    globalThis.removeEventListener("keydown", handleEscapeKey);
   });
 
   return {

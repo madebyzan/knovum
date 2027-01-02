@@ -1,3 +1,6 @@
+import { omitBy } from "es-toolkit";
+import { withQuery } from "ufo";
+
 import { authHeaders, extractHost, gatewayBase, readGatewayError, type StoredGatewayConfig } from "./client";
 
 export interface GatewaySpace {
@@ -69,42 +72,45 @@ export interface DuplicateNodeMatch {
   readonly updatedAt: number;
 }
 
-function omitEmpty<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(obj)) {
-    if (v !== undefined && v !== null && v !== "") out[k] = v;
-  }
-  return out;
-}
+const isEmptyValue = (value: unknown): boolean => value === undefined || value === null || value === "";
 
 function buildCaptureContent(input: CapturePayloadInput): Record<string, unknown> {
   if (input.kind === "webpage") {
-    return omitEmpty({
-      type: "webpage",
-      url: input.url,
-      canonicalUrl: input.canonicalUrl,
-      pageTitle: input.pageTitle,
-      siteName: extractHost(input.url) || undefined,
-      description: input.description,
-      contentPreview: input.contentPreview,
-      sections: input.sections?.length ? input.sections : undefined,
-    });
+    return omitBy(
+      {
+        type: "webpage",
+        url: input.url,
+        canonicalUrl: input.canonicalUrl,
+        pageTitle: input.pageTitle,
+        siteName: extractHost(input.url) || undefined,
+        description: input.description,
+        contentPreview: input.contentPreview,
+        sections: input.sections?.length ? input.sections : undefined,
+      },
+      isEmptyValue,
+    );
   }
   if (input.kind === "selection") {
-    return omitEmpty({
-      type: "selection",
-      text: input.text,
-      sourceUrl: input.sourceUrl,
-      sourceTitle: input.sourceTitle,
-      note: input.note,
-    });
+    return omitBy(
+      {
+        type: "selection",
+        text: input.text,
+        sourceUrl: input.sourceUrl,
+        sourceTitle: input.sourceTitle,
+        note: input.note,
+      },
+      isEmptyValue,
+    );
   }
   if (input.kind === "image") {
-    return omitEmpty({
-      type: "image",
-      imageUrl: input.imageUrl,
-      fileName: input.fileName,
-    });
+    return omitBy(
+      {
+        type: "image",
+        imageUrl: input.imageUrl,
+        fileName: input.fileName,
+      },
+      isEmptyValue,
+    );
   }
   return { type: "note", text: input.text, markdown: true };
 }
@@ -112,12 +118,15 @@ function buildCaptureContent(input: CapturePayloadInput): Record<string, unknown
 export function buildCaptureRequestBody(input: CapturePayloadInput): Record<string, unknown> {
   const tags = (input.tags ?? []).map((t) => t.trim()).filter(Boolean);
   return {
-    ...omitEmpty({
-      spaceId: input.spaceId,
-      sectionId: input.sectionId,
-      title: input.title?.trim(),
-      tags: tags.length > 0 ? tags : undefined,
-    }),
+    ...omitBy(
+      {
+        spaceId: input.spaceId,
+        sectionId: input.sectionId,
+        title: input.title?.trim(),
+        tags: tags.length > 0 ? tags : undefined,
+      },
+      isEmptyValue,
+    ),
     deduplicate: true,
     content: buildCaptureContent(input),
   };
@@ -196,9 +205,8 @@ export async function captureBinaryImageToGateway(
   meta: { spaceId?: string | undefined; title?: string | undefined; fileName?: string | undefined },
 ): Promise<CaptureOutcome> {
   try {
-    const params = new URLSearchParams(omitEmpty(meta) as Record<string, string>);
-    const qs = params.toString();
-    const res = await fetch(`${gatewayBase(config.gatewayPort)}/captures${qs ? `?${qs}` : ""}`, {
+    const url = withQuery(`${gatewayBase(config.gatewayPort)}/captures`, omitBy(meta, isEmptyValue));
+    const res = await fetch(url, {
       method: "POST",
       headers: { ...authHeaders(config.token), "Content-Type": blob.type || "image/png" },
       body: blob,
@@ -218,7 +226,7 @@ export async function openInKnovumDesktop(
     const res = await fetch(`${gatewayBase(config.gatewayPort)}/open`, {
       method: "POST",
       headers: authHeaders(config.token, true),
-      body: JSON.stringify(omitEmpty({ spaceId: target.spaceId, nodeId: target.nodeId })),
+      body: JSON.stringify(omitBy({ spaceId: target.spaceId, nodeId: target.nodeId }, isEmptyValue)),
       signal: AbortSignal.timeout(4_000),
     });
     return res.ok;

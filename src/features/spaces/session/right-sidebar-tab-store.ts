@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { computed, shallowRef } from "vue";
+import { z } from "zod";
 
 import { readStorageItem, writeStorageItem } from "../../../foundation/storage/local-storage";
 import {
@@ -27,36 +28,42 @@ interface SpaceRightSidebarSnapshot {
 const STORAGE_KEY = "knovum:right-sidebar:space-tabs";
 const MAX_STORED_SPACES = 24;
 
-function isValidTab(raw: unknown): raw is RightSidebarTab {
-  if (!raw || typeof raw !== "object") return false;
-  const item = raw as Record<string, unknown>;
-  if (typeof item.id !== "string" || typeof item.kind !== "string") return false;
-  if (item.kind === "chat") return typeof item.conversationId === "string";
-  if (item.kind === "browser") return typeof item.browserTabId === "string";
-  return item.kind === "new-tab";
-}
+const persistedRightSidebarTabSchema: z.ZodType<RightSidebarTab> = z.discriminatedUnion("kind", [
+  z.object({ id: z.string(), kind: z.literal("chat"), conversationId: z.string() }),
+  z.object({ id: z.string(), kind: z.literal("browser"), browserTabId: z.string() }),
+  z.object({ id: z.string(), kind: z.literal("new-tab") }),
+]);
 
-function parseSpaceSnapshot(value: unknown): SpaceRightSidebarSnapshot | null {
-  if (!value || typeof value !== "object") return null;
-  const snap = value as Record<string, unknown>;
-  const validTabs = Array.isArray(snap.tabs) ? snap.tabs.filter(isValidTab) : [];
-  const activeId = typeof snap.activeTabId === "string" ? snap.activeTabId : undefined;
-  return {
-    tabs: validTabs,
-    activeTabId: validTabs.some((t) => t.id === activeId) ? activeId : validTabs[0]?.id,
-  };
-}
+const persistedSpaceSnapshotSchema = z
+  .object({
+    tabs: z
+      .array(z.unknown())
+      .catch([])
+      .transform((items) =>
+        items.flatMap((item) => {
+          const parsed = persistedRightSidebarTabSchema.safeParse(item);
+          return parsed.success ? [parsed.data] : [];
+        }),
+      ),
+    activeTabId: z.string().optional().catch(undefined),
+  })
+  .transform(({ tabs, activeTabId }): SpaceRightSidebarSnapshot => ({
+    tabs,
+    activeTabId: tabs.some((t) => t.id === activeTabId) ? activeTabId : tabs[0]?.id,
+  }));
+
+const persistedSnapshotsRecordSchema = z.record(z.string(), z.unknown());
 
 function readPersistedSnapshots(): Map<string, SpaceRightSidebarSnapshot> {
   const map = new Map<string, SpaceRightSidebarSnapshot>();
   const raw = readStorageItem(STORAGE_KEY);
   if (!raw) return map;
   try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return map;
-    for (const [spaceId, value] of Object.entries(parsed)) {
-      const snapshot = parseSpaceSnapshot(value);
-      if (snapshot) map.set(spaceId, snapshot);
+    const record = persistedSnapshotsRecordSchema.safeParse(JSON.parse(raw));
+    if (!record.success) return map;
+    for (const [spaceId, value] of Object.entries(record.data)) {
+      const snapshot = persistedSpaceSnapshotSchema.safeParse(value);
+      if (snapshot.success) map.set(spaceId, snapshot.data);
     }
   } catch {
     return map;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fromAbsolute, getLocalTimeZone, toCalendarDateTime } from "@internationalized/date";
 import { CalendarClock, X } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -8,7 +9,7 @@ import UiButton from "../../../../shared/ui/UiButton.vue";
 import UiInput from "../../../../shared/ui/UiInput.vue";
 import UiPopover from "../../../../shared/ui/UiPopover.vue";
 import { getPlatformSpec } from "../destinations/catalog";
-import { formatShortDateTime, pad2 } from "../publish-metrics-format";
+import { formatShortDateTime } from "../publish-metrics-format";
 
 const props = defineProps<{
   platformId: SocialPlatformId;
@@ -26,10 +27,13 @@ const open = ref(false);
 
 const constraint = computed(() => getPlatformSpec(props.platformId).scheduleConstraint);
 
+function formatLocalDateTimeInput(zdt: ReturnType<typeof fromAbsolute>): string {
+  return toCalendarDateTime(zdt).toString().slice(0, 16);
+}
+
 function toLocalInputValue(epochMs: number | null): string {
   if (!epochMs) return "";
-  const d = new Date(epochMs);
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  return formatLocalDateTimeInput(fromAbsolute(epochMs, getLocalTimeZone()));
 }
 
 const inputValue = computed({
@@ -46,29 +50,29 @@ const inputValue = computed({
 
 const minInputValue = computed(() => {
   const mins = constraint.value?.minAheadMinutes ?? 15;
-  return toLocalInputValue(Date.now() + mins * 60_000);
+  return formatLocalDateTimeInput(fromAbsolute(Date.now(), getLocalTimeZone()).add({ minutes: mins }));
 });
 
 const maxInputValue = computed(() => {
   const days = constraint.value?.maxAheadDays ?? 14;
-  return toLocalInputValue(Date.now() + days * 86_400_000);
+  return formatLocalDateTimeInput(fromAbsolute(Date.now(), getLocalTimeZone()).add({ days }));
 });
 
 function pickRelativeHours(hours: number) {
-  const target = new Date(Date.now() + hours * 3_600_000);
-  target.setSeconds(0, 0);
-  emit("update:scheduledAt", target.getTime());
+  const target = fromAbsolute(Date.now(), getLocalTimeZone())
+    .add({ hours })
+    .set({ second: 0, millisecond: 0 });
+  emit("update:scheduledAt", target.toDate().getTime());
 }
 
 function pickPresetHour(daysOffset: number, hour: number) {
-  const target = new Date();
-  target.setDate(target.getDate() + daysOffset);
-  target.setHours(hour, 0, 0, 0);
-  const minAhead = (constraint.value?.minAheadMinutes ?? 60) * 60_000;
-  if (target.getTime() < Date.now() + minAhead) {
-    target.setDate(target.getDate() + 1);
+  const now = fromAbsolute(Date.now(), getLocalTimeZone());
+  const minTarget = now.add({ minutes: constraint.value?.minAheadMinutes ?? 60 });
+  let target = now.add({ days: daysOffset }).set({ hour, minute: 0, second: 0, millisecond: 0 });
+  if (target.compare(minTarget) < 0) {
+    target = target.add({ days: 1 });
   }
-  emit("update:scheduledAt", target.getTime());
+  emit("update:scheduledAt", target.toDate().getTime());
 }
 
 function clearSchedule() {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ArrowUpCircle, ChevronDown, LoaderCircle, RefreshCw, Unplug } from "@lucide/vue";
+import { useTimeoutFn } from "@vueuse/core";
 import {
   PopoverContent,
   PopoverPortal,
@@ -64,7 +65,13 @@ const userPickedTab = ref(false);
 const RELOAD_ATTEMPT_KEY = "knovumExtensionReloadTarget";
 const reloadStillOutdated = ref(false);
 
-let disconnectTimer: ReturnType<typeof setTimeout> | undefined;
+const { start: armDisconnectReset, stop: cancelDisconnectReset } = useTimeoutFn(
+  () => {
+    disconnectArmed.value = false;
+  },
+  3_000,
+  { immediate: false },
+);
 let publishRefreshSeq = 0;
 
 function setError(message?: string): void {
@@ -195,13 +202,10 @@ function handleCaptured(captured: CapturedPayloadEvent): void {
 async function handleDisconnectClick(): Promise<void> {
   if (!disconnectArmed.value) {
     disconnectArmed.value = true;
-    clearTimeout(disconnectTimer);
-    disconnectTimer = setTimeout(() => {
-      disconnectArmed.value = false;
-    }, 3_000);
+    armDisconnectReset();
     return;
   }
-  clearTimeout(disconnectTimer);
+  cancelDisconnectReset();
   disconnectArmed.value = false;
   popoverOpen.value = false;
   await sendBridgeMessage<BridgeDisconnectReply>({ type: "knovum-bridge-disconnect" });
@@ -244,7 +248,6 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  clearTimeout(disconnectTimer);
   chrome.storage.onChanged.removeListener(handleStorageChanged);
   chrome.runtime.onMessage.removeListener(handleRuntimeMessage);
 });

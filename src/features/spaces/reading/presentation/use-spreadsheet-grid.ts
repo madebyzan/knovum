@@ -1,6 +1,6 @@
 import { useEventListener } from "@vueuse/core";
 import { clamp } from "es-toolkit";
-import { computed, ref, shallowRef, type ComputedRef } from "vue";
+import { computed, onScopeDispose, ref, shallowRef, type ComputedRef } from "vue";
 
 import {
   formatSelectionTsv,
@@ -100,23 +100,32 @@ export function useSpreadsheetGrid(
     return formatSelectionTsv(columns.value, rows.value, selection.value);
   }
 
+  let stopResizeListeners: (() => void) | undefined;
+
+  function clearResizeListeners() {
+    stopResizeListeners?.();
+    stopResizeListeners = undefined;
+  }
+
   function startColumnResize(col: string, event: MouseEvent) {
     event.preventDefault();
     event.stopPropagation();
+    clearResizeListeners();
     const header = (event.currentTarget as HTMLElement | null)?.parentElement;
     const startWidth = columnWidths.value[col] ?? header?.offsetWidth ?? 140;
     const startX = event.clientX;
-    const onMove = (moveEvent: MouseEvent) => {
+    const stopMove = useEventListener(globalThis, "mousemove", (moveEvent: MouseEvent) => {
       const nextWidth = clamp(Math.round(startWidth + moveEvent.clientX - startX), 72, 640);
       columnWidths.value = { ...columnWidths.value, [col]: nextWidth };
+    });
+    const stopUp = useEventListener(globalThis, "mouseup", clearResizeListeners);
+    stopResizeListeners = () => {
+      stopMove();
+      stopUp();
     };
-    const onUp = () => {
-      globalThis.removeEventListener("mousemove", onMove);
-      globalThis.removeEventListener("mouseup", onUp);
-    };
-    globalThis.addEventListener("mousemove", onMove);
-    globalThis.addEventListener("mouseup", onUp);
   }
+
+  onScopeDispose(clearResizeListeners);
 
   function resetColumnWidth(col: string) {
     const next = { ...columnWidths.value };
