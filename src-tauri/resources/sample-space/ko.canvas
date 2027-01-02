@@ -1,118 +1,214 @@
 {
   "nodes": [
     {
-      "id": "start",
-      "type": "text",
-      "x": 0,
-      "y": 0,
-      "width": 260,
-      "height": 380,
-      "text": "여기서 시작하세요\n이 Space는 작은 예시입니다. 카페가 2호점을 열어야 할까요? 내용은 모두 가상이며 언제든 삭제할 수 있습니다.\n\n1. 시장 보고서를 선택하고 “PDF 열기”를 누르면 Knovum 안에서 열립니다.\n\n2. 보고서 3페이지와 화이트보드 사진은 이미지일 뿐입니다. Knovum이 이 컴퓨터에서 글자를 읽어 냅니다. 선택한 뒤 “인식된 텍스트”를 확인하세요. 처음 실행할 때 작은 모델을 내려받습니다.\n\n3. 설정에서 모델을 연결하고 “무상 임대 기간은 얼마나 되고, 언제 손익분기점에 도달하나요?”라고 물어보세요. 답변마다 출처가 표시되며 인용에서 해당 페이지로 이동할 수 있습니다.",
-      "color": "3"
-    },
-    {
       "id": "sources",
       "type": "group",
-      "x": 296,
+      "x": 0,
       "y": 0,
-      "width": 590,
-      "height": 388,
-      "label": "자료"
+      "width": 604,
+      "height": 492,
+      "label": "01 · 원본 자료"
     },
     {
       "id": "brief",
       "type": "file",
-      "x": 316,
-      "y": 48,
-      "width": 210,
-      "height": 320,
+      "x": 24,
+      "y": 56,
+      "width": 240,
+      "height": 368,
       "file": "assets/harbor-street-market-brief.pdf"
     },
     {
       "id": "whiteboard",
       "type": "file",
-      "x": 566,
-      "y": 48,
-      "width": 300,
+      "x": 288,
+      "y": 56,
+      "width": 292,
       "height": 204,
       "file": "assets/mill-lane-whiteboard.png"
     },
     {
-      "id": "thinking",
+      "id": "guide",
+      "type": "text",
+      "x": 288,
+      "y": 280,
+      "width": 292,
+      "height": 188,
+      "text": "빠른 둘러보기\nKnovum이 흩어진 자료를 구조화된 판단과 문서로 바꾸는 흐름을 확인해 보세요:\n\n1. 왼쪽 PDF와 화이트보드 사진을 열어 분할 읽기 및 오프라인 OCR을 체험하세요.\n2. 가운데 지식 객체(질문 / 근거 / 결정)와 의미 연결선을 살펴보세요.\n3. 오른쪽 문서를 선택해 「Knovum에게 묻기」 또는 「게시」를 눌러 보세요.",
+      "color": "3"
+    },
+    {
+      "id": "graph",
       "type": "group",
-      "x": 296,
-      "y": 432,
-      "width": 590,
-      "height": 388,
-      "label": "나의 생각 (주장과 근거 예시)"
+      "x": 656,
+      "y": 0,
+      "width": 640,
+      "height": 492,
+      "label": "02 · 지식 그래프"
     },
     {
       "id": "question",
       "type": "text",
-      "x": 316,
-      "y": 480,
-      "width": 245,
-      "height": 152,
-      "text": "질문\nHarbor Street Coffee는 Mill Lane 41번지에 매장을 열어야 할까?\n\n남은 문제: 여름철 수요 감소, 그리고 임대인이 무상 임대 개월 수를 서면으로 확인하는지 여부.",
-      "color": "5"
+      "x": 680,
+      "y": 56,
+      "width": 284,
+      "height": 184,
+      "text": "Mill Lane 41호 출점 계약을 진행할까?\n\n여름철 비수기 변동과 렌트프리 구두 합의 리스크 속에서 14개월 회수 추정이 충분한지 검토합니다.",
+      "color": "5",
+      "knovum": {
+        "objectTypeId": "system:question",
+        "status": "open",
+        "title": "Mill Lane 41호 출점 계약을 진행할까?",
+        "properties": {
+          "question": "여름철 비수기 변동과 렌트프리 구두 합의 리스크 속에서 14개월 회수 추정이 충분한지 검토합니다."
+        }
+      }
     },
     {
-      "id": "evidence",
+      "id": "evidence-finance",
       "type": "text",
-      "x": 316,
-      "y": 652,
-      "width": 245,
-      "height": 148,
-      "text": "핵심 근거\n• 시장 보고서 [p.1]: 하루 190건 예상, 인테리어 비용은 14개월 차에 회수.\n• 화이트보드 및 보고서 [p.3]: 무상 임대 기간은 구두 언급뿐이며 서면 확인 대기 중.",
-      "color": "2"
+      "x": 680,
+      "y": 264,
+      "width": 284,
+      "height": 204,
+      "text": "재무 추정: 일 190건, 14개월 투자 회수\n\n브리프 p.1 기준 객단가 £4.80, 매출총이익률 68%로 일 190건 달성 시 14개월 차에 인테리어 투자 회수.",
+      "color": "4",
+      "knovum": {
+        "objectTypeId": "system:evidence",
+        "status": "accepted",
+        "title": "재무 추정: 일 190건, 14개월 투자 회수",
+        "properties": {
+          "observation": "브리프 p.1 기준 객단가 £4.80, 매출총이익률 68%로 일 190건 달성 시 14개월 차에 인테리어 투자 회수."
+        }
+      }
     },
     {
-      "id": "draft",
+      "id": "evidence-risk",
       "type": "text",
-      "x": 621,
-      "y": 480,
-      "width": 245,
-      "height": 320,
-      "text": "근거 기반 답변 초안 (예시)\n조건부 출점 권장: 무상 임대 기간이 서면으로 확인되면 Mill Lane 41번지 출점을 진행한다.\n\n근거:\n1. 하루 190건 기준 인테리어 투자는 14개월 차에 손익분기점에 도달한다 (시장 보고서 p.1).\n2. 여름철 수요 감소와 무상 임대 조건은 계약 전 서면 확정 필요 (화이트보드 및 보고서 p.3).\n\n이 내용을 자신의 판단으로 바꾸거나 오른쪽 대화창에서 AI에게 질문해 보세요.",
-      "color": "4"
+      "x": 988,
+      "y": 56,
+      "width": 284,
+      "height": 184,
+      "text": "핵심 리스크: 2개월 렌트프리 서면 미확정\n\n화이트보드와 p.3에 따르면 구두 제안만 존재하며 7–8월 유동 인구가 약 18% 감소할 수 있습니다.",
+      "color": "2",
+      "knovum": {
+        "objectTypeId": "system:evidence",
+        "status": "contested",
+        "title": "핵심 리스크: 2개월 렌트프리 서면 미확정",
+        "properties": {
+          "observation": "화이트보드와 p.3에 따르면 구두 제안만 존재하며 7–8월 유동 인구가 약 18% 감소할 수 있습니다."
+        }
+      }
+    },
+    {
+      "id": "decision",
+      "type": "text",
+      "x": 988,
+      "y": 264,
+      "width": 284,
+      "height": 204,
+      "text": "필수 조건부 계약 추진\n\n「2개월 렌트프리 서면 명시 + 6주 운영 자금 확보」를 전제로 Mill Lane 41호 계약을 진행합니다.",
+      "color": "4",
+      "knovum": {
+        "objectTypeId": "system:decision",
+        "status": "draft",
+        "title": "필수 조건부 계약 추진",
+        "properties": {
+          "decision": "「2개월 렌트프리 서면 명시 + 6주 운영 자금 확보」를 전제로 Mill Lane 41호 계약을 진행합니다."
+        }
+      }
+    },
+    {
+      "id": "deliverable",
+      "type": "group",
+      "x": 1348,
+      "y": 0,
+      "width": 488,
+      "height": 492,
+      "label": "03 · 의사결정 메모"
+    },
+    {
+      "id": "memo",
+      "type": "file",
+      "x": 1372,
+      "y": 56,
+      "width": 440,
+      "height": 412,
+      "file": "docs/ko-decision-memo.md"
     }
   ],
   "edges": [
     {
-      "id": "brief-question",
+      "id": "brief-finance",
       "fromNode": "brief",
-      "fromSide": "bottom",
-      "toNode": "question",
-      "toSide": "top",
+      "fromSide": "right",
+      "toNode": "evidence-finance",
+      "toSide": "left",
       "toEnd": "arrow",
-      "label": "제기"
+      "label": "재무 근거",
+      "knovum": {
+        "relationKind": "supports"
+      }
     },
     {
-      "id": "whiteboard-evidence",
+      "id": "whiteboard-risk",
       "fromNode": "whiteboard",
+      "fromSide": "right",
+      "toNode": "evidence-risk",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "리스크 근거",
+      "knovum": {
+        "relationKind": "contradicts"
+      }
+    },
+    {
+      "id": "finance-decision",
+      "fromNode": "evidence-finance",
+      "fromSide": "right",
+      "toNode": "decision",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "수익성 뒷받침",
+      "knovum": {
+        "relationKind": "supports"
+      }
+    },
+    {
+      "id": "risk-decision",
+      "fromNode": "evidence-risk",
       "fromSide": "bottom",
-      "toNode": "evidence",
+      "toNode": "decision",
       "toSide": "top",
       "toEnd": "arrow",
-      "label": "뒷받침"
+      "label": "선결 조건",
+      "knovum": {
+        "relationKind": "depends-on"
+      }
     },
     {
-      "id": "evidence-draft",
-      "fromNode": "evidence",
-      "fromSide": "right",
-      "toNode": "draft",
-      "toSide": "left",
+      "id": "decision-question",
+      "fromNode": "decision",
+      "fromSide": "left",
+      "toNode": "question",
+      "toSide": "right",
       "toEnd": "arrow",
-      "label": "근거"
+      "label": "질문에 답변",
+      "knovum": {
+        "relationKind": "answers"
+      }
     },
     {
-      "id": "question-draft",
-      "fromNode": "question",
+      "id": "decision-memo",
+      "fromNode": "decision",
       "fromSide": "right",
-      "toNode": "draft",
+      "toNode": "memo",
       "toSide": "left",
       "toEnd": "arrow",
-      "label": "결론으로"
+      "label": "문서로 정리",
+      "knovum": {
+        "relationKind": "supports"
+      }
     }
   ]
 }

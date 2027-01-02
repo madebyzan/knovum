@@ -1,118 +1,214 @@
 {
   "nodes": [
     {
-      "id": "start",
-      "type": "text",
-      "x": 0,
-      "y": 0,
-      "width": 260,
-      "height": 380,
-      "text": "Comece aqui\nEste Space é um pequeno exemplo: uma cafeteria deve abrir uma segunda loja? Todo o conteúdo é fictício, e você pode excluí-lo quando quiser.\n\n1. Selecione o relatório de mercado e escolha “Abrir PDF”. Ele abre dentro do Knovum.\n\n2. A página 3 do relatório e a foto do quadro branco são apenas pixels. O Knovum os lê neste computador: selecione um e procure “Texto reconhecido”. Na primeira vez, um modelo pequeno é baixado.\n\n3. Conecte um modelo nas Configurações e pergunte: “Quanto dura a carência de aluguel e quando a loja atinge o ponto de equilíbrio?” Cada resposta cita a fonte, e uma citação leva à página.",
-      "color": "3"
-    },
-    {
       "id": "sources",
       "type": "group",
-      "x": 296,
+      "x": 0,
       "y": 0,
-      "width": 590,
-      "height": 388,
-      "label": "Fontes"
+      "width": 604,
+      "height": 492,
+      "label": "01 · Fontes"
     },
     {
       "id": "brief",
       "type": "file",
-      "x": 316,
-      "y": 48,
-      "width": 210,
-      "height": 320,
+      "x": 24,
+      "y": 56,
+      "width": 240,
+      "height": 368,
       "file": "assets/harbor-street-market-brief.pdf"
     },
     {
       "id": "whiteboard",
       "type": "file",
-      "x": 566,
-      "y": 48,
-      "width": 300,
+      "x": 288,
+      "y": 56,
+      "width": 292,
       "height": 204,
       "file": "assets/mill-lane-whiteboard.png"
     },
     {
-      "id": "thinking",
+      "id": "guide",
+      "type": "text",
+      "x": 288,
+      "y": 280,
+      "width": 292,
+      "height": 188,
+      "text": "Tour rápido\nVeja como o Knovum transforma fontes soltas em raciocínio estruturado e documentos:\n\n1. Abra o PDF ou a foto do quadro para testar leitura dividida e OCR local.\n2. Explore os objetos de conhecimento (Pergunta / Evidência / Decisão) e relações semânticas.\n3. Selecione o documento à direita e teste Perguntar ao Knovum ou Publicar.",
+      "color": "3"
+    },
+    {
+      "id": "graph",
       "type": "group",
-      "x": 296,
-      "y": 432,
-      "width": 590,
-      "height": 388,
-      "label": "Sua análise (Exemplo de tese e evidências)"
+      "x": 656,
+      "y": 0,
+      "width": 640,
+      "height": 492,
+      "label": "02 · Grafo de conhecimento"
     },
     {
       "id": "question",
       "type": "text",
-      "x": 316,
-      "y": 480,
-      "width": 245,
-      "height": 152,
-      "text": "A pergunta\nA Harbor Street Coffee deve abrir na Mill Lane, 41?\n\nEm aberto: a queda do verão e se o proprietário confirma por escrito os meses de carência.",
-      "color": "5"
+      "x": 680,
+      "y": 56,
+      "width": 284,
+      "height": 184,
+      "text": "Devemos assinar o ponto da Mill Lane 41?\n\nUm retorno projetado em 14 meses justifica a expansão com a carência ainda sem assinatura?",
+      "color": "5",
+      "knovum": {
+        "objectTypeId": "system:question",
+        "status": "open",
+        "title": "Devemos assinar o ponto da Mill Lane 41?",
+        "properties": {
+          "question": "Um retorno projetado em 14 meses justifica a expansão com a carência ainda sem assinatura?"
+        }
+      }
     },
     {
-      "id": "evidence",
+      "id": "evidence-finance",
       "type": "text",
-      "x": 316,
-      "y": 652,
-      "width": 245,
-      "height": 148,
-      "text": "Evidências-chave\n• Relatório de mercado [p. 1]: previsão de 190 pedidos/dia, reforma paga no mês 14.\n• Quadro branco e relatório [p. 3]: carência citada verbalmente, ainda aguardando confirmação por escrito.",
-      "color": "2"
+      "x": 680,
+      "y": 264,
+      "width": 284,
+      "height": 204,
+      "text": "Modelo: 190 pedidos/dia, retorno em 14 meses\n\nRelatório p.1: ticket médio £4,80 e margem de 68%; 190 pedidos diários recuperam a reforma no mês 14.",
+      "color": "4",
+      "knovum": {
+        "objectTypeId": "system:evidence",
+        "status": "accepted",
+        "title": "Modelo: 190 pedidos/dia, retorno em 14 meses",
+        "properties": {
+          "observation": "Relatório p.1: ticket médio £4,80 e margem de 68%; 190 pedidos diários recuperam a reforma no mês 14."
+        }
+      }
     },
     {
-      "id": "draft",
+      "id": "evidence-risk",
       "type": "text",
-      "x": 621,
-      "y": 480,
-      "width": 245,
-      "height": 320,
-      "text": "Rascunho fundamentado (exemplo)\nSeguir com condição: abrir na Mill Lane, 41 assim que a carência de aluguel for confirmada por escrito.\n\nBase:\n1. A reforma se paga no mês 14 com 190 pedidos/dia (Relatório de mercado, p. 1).\n2. A queda no verão e os meses de carência precisam ser fechados antes da assinatura (Quadro branco e relatório, p. 3).\n\nSubstitua isto pela sua opinião ou pergunte à IA na barra direita.",
-      "color": "4"
+      "x": 988,
+      "y": 56,
+      "width": 284,
+      "height": 184,
+      "text": "Risco: 2 meses de carência apenas verbais\n\nQuadro e p.3 mostram falta de confirmação por escrito e possível queda de 18% no verão.",
+      "color": "2",
+      "knovum": {
+        "objectTypeId": "system:evidence",
+        "status": "contested",
+        "title": "Risco: 2 meses de carência apenas verbais",
+        "properties": {
+          "observation": "Quadro e p.3 mostram falta de confirmação por escrito e possível queda de 18% no verão."
+        }
+      }
+    },
+    {
+      "id": "decision",
+      "type": "text",
+      "x": 988,
+      "y": 264,
+      "width": 284,
+      "height": 204,
+      "text": "Avançar sob condições obrigatórias\n\nAssinar apenas com 2 meses de carência em contrato e reserva de 6 semanas de capital de giro.",
+      "color": "4",
+      "knovum": {
+        "objectTypeId": "system:decision",
+        "status": "draft",
+        "title": "Avançar sob condições obrigatórias",
+        "properties": {
+          "decision": "Assinar apenas com 2 meses de carência em contrato e reserva de 6 semanas de capital de giro."
+        }
+      }
+    },
+    {
+      "id": "deliverable",
+      "type": "group",
+      "x": 1348,
+      "y": 0,
+      "width": 488,
+      "height": 492,
+      "label": "03 · Memo de decisão"
+    },
+    {
+      "id": "memo",
+      "type": "file",
+      "x": 1372,
+      "y": 56,
+      "width": 440,
+      "height": 412,
+      "file": "docs/pt-BR-decision-memo.md"
     }
   ],
   "edges": [
     {
-      "id": "brief-question",
+      "id": "brief-finance",
       "fromNode": "brief",
-      "fromSide": "bottom",
-      "toNode": "question",
-      "toSide": "top",
+      "fromSide": "right",
+      "toNode": "evidence-finance",
+      "toSide": "left",
       "toEnd": "arrow",
-      "label": "Enquadra"
+      "label": "Base financeira",
+      "knovum": {
+        "relationKind": "supports"
+      }
     },
     {
-      "id": "whiteboard-evidence",
+      "id": "whiteboard-risk",
       "fromNode": "whiteboard",
+      "fromSide": "right",
+      "toNode": "evidence-risk",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Risco contratual",
+      "knovum": {
+        "relationKind": "contradicts"
+      }
+    },
+    {
+      "id": "finance-decision",
+      "fromNode": "evidence-finance",
+      "fromSide": "right",
+      "toNode": "decision",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Sustenta ROI",
+      "knovum": {
+        "relationKind": "supports"
+      }
+    },
+    {
+      "id": "risk-decision",
+      "fromNode": "evidence-risk",
       "fromSide": "bottom",
-      "toNode": "evidence",
+      "toNode": "decision",
       "toSide": "top",
       "toEnd": "arrow",
-      "label": "Embasa"
+      "label": "Pré-requisito",
+      "knovum": {
+        "relationKind": "depends-on"
+      }
     },
     {
-      "id": "evidence-draft",
-      "fromNode": "evidence",
-      "fromSide": "right",
-      "toNode": "draft",
-      "toSide": "left",
+      "id": "decision-question",
+      "fromNode": "decision",
+      "fromSide": "left",
+      "toNode": "question",
+      "toSide": "right",
       "toEnd": "arrow",
-      "label": "Sustenta"
+      "label": "Responde",
+      "knovum": {
+        "relationKind": "answers"
+      }
     },
     {
-      "id": "question-draft",
-      "fromNode": "question",
+      "id": "decision-memo",
+      "fromNode": "decision",
       "fromSide": "right",
-      "toNode": "draft",
+      "toNode": "memo",
       "toSide": "left",
       "toEnd": "arrow",
-      "label": "Leva a"
+      "label": "Sintetiza",
+      "knovum": {
+        "relationKind": "supports"
+      }
     }
   ]
 }

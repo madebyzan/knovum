@@ -1,118 +1,214 @@
 {
   "nodes": [
     {
-      "id": "start",
-      "type": "text",
-      "x": 0,
-      "y": 0,
-      "width": 260,
-      "height": 380,
-      "text": "Inizia da qui\nQuesto Space è un piccolo esempio: un bar dovrebbe aprire un secondo locale? Tutti i contenuti sono inventati e puoi eliminarlo in qualsiasi momento.\n\n1. Seleziona il rapporto di mercato e scegli “Apri PDF”. Si apre direttamente in Knovum.\n\n2. La pagina 3 del rapporto e la foto della lavagna sono solo pixel. Knovum li legge su questo computer: selezionane uno e cerca “Testo riconosciuto”. La prima volta viene scaricato un piccolo modello.\n\n3. Collega un modello nelle Impostazioni e chiedi: “Quanto dura il periodo senza canone e quando il locale raggiunge il pareggio?” Ogni risposta cita la fonte, e una citazione porta alla pagina.",
-      "color": "3"
-    },
-    {
       "id": "sources",
       "type": "group",
-      "x": 296,
+      "x": 0,
       "y": 0,
-      "width": 590,
-      "height": 388,
-      "label": "Fonti"
+      "width": 604,
+      "height": 492,
+      "label": "01 · Fonti"
     },
     {
       "id": "brief",
       "type": "file",
-      "x": 316,
-      "y": 48,
-      "width": 210,
-      "height": 320,
+      "x": 24,
+      "y": 56,
+      "width": 240,
+      "height": 368,
       "file": "assets/harbor-street-market-brief.pdf"
     },
     {
       "id": "whiteboard",
       "type": "file",
-      "x": 566,
-      "y": 48,
-      "width": 300,
+      "x": 288,
+      "y": 56,
+      "width": 292,
       "height": 204,
       "file": "assets/mill-lane-whiteboard.png"
     },
     {
-      "id": "thinking",
+      "id": "guide",
+      "type": "text",
+      "x": 288,
+      "y": 280,
+      "width": 292,
+      "height": 188,
+      "text": "Tour rapido\nScopri come Knovum trasforma fonti sparse in ragionamento strutturato e documenti:\n\n1. Apri il PDF o la foto della lavagna per provare lettura affiancata e OCR locale.\n2. Esplora gli oggetti di conoscenza (Domanda / Evidenza / Decisione) e i collegamenti semantici.\n3. Seleziona il memo a destra e prova Chiedi a Knovum o Pubblica.",
+      "color": "3"
+    },
+    {
+      "id": "graph",
       "type": "group",
-      "x": 296,
-      "y": 432,
-      "width": 590,
-      "height": 388,
-      "label": "Le tue riflessioni (Esempio tesi e prove)"
+      "x": 656,
+      "y": 0,
+      "width": 640,
+      "height": 492,
+      "label": "02 · Grafo di conoscenza"
     },
     {
       "id": "question",
       "type": "text",
-      "x": 316,
-      "y": 480,
-      "width": 245,
-      "height": 152,
-      "text": "La domanda\nHarbor Street Coffee dovrebbe aprire al 41 di Mill Lane?\n\nAncora aperti: il calo estivo e la conferma scritta dei mesi senza canone da parte del proprietario.",
-      "color": "5"
+      "x": 680,
+      "y": 56,
+      "width": 284,
+      "height": 184,
+      "text": "Conviene firmare per Mill Lane 41?\n\nUn rientro in 14 mesi giustifica l’apertura mentre i mesi senza affitto restano solo verbali?",
+      "color": "5",
+      "knovum": {
+        "objectTypeId": "system:question",
+        "status": "open",
+        "title": "Conviene firmare per Mill Lane 41?",
+        "properties": {
+          "question": "Un rientro in 14 mesi giustifica l’apertura mentre i mesi senza affitto restano solo verbali?"
+        }
+      }
     },
     {
-      "id": "evidence",
+      "id": "evidence-finance",
       "type": "text",
-      "x": 316,
-      "y": 652,
-      "width": 245,
-      "height": 148,
-      "text": "Prove chiave\n• Rapporto di mercato [p. 1]: previsti 190 ordini/giorno, allestimento ripagato al 14° mese.\n• Lavagna e rapporto [p. 3]: periodo senza canone discusso a voce, in attesa di conferma scritta.",
-      "color": "2"
+      "x": 680,
+      "y": 264,
+      "width": 284,
+      "height": 204,
+      "text": "Stima: 190 ordini/giorno, rientro in 14 mesi\n\nBrief p.1: scontrino medio £4,80 e margine 68 %; 190 ordini al giorno coprono i costi e rientrano al 14° mese.",
+      "color": "4",
+      "knovum": {
+        "objectTypeId": "system:evidence",
+        "status": "accepted",
+        "title": "Stima: 190 ordini/giorno, rientro in 14 mesi",
+        "properties": {
+          "observation": "Brief p.1: scontrino medio £4,80 e margine 68 %; 190 ordini al giorno coprono i costi e rientrano al 14° mese."
+        }
+      }
     },
     {
-      "id": "draft",
+      "id": "evidence-risk",
       "type": "text",
-      "x": 621,
-      "y": 480,
-      "width": 245,
-      "height": 320,
-      "text": "Bozza ragionata (esempio)\nProcedere con riserva: aprire al 41 di Mill Lane una volta confermato per iscritto il periodo senza canone.\n\nBasi:\n1. L’allestimento va in pareggio al 14° mese con 190 ordini/giorno (Rapporto di mercato, p. 1).\n2. Calo estivo e mesi senza canone vanno definiti prima della firma (Lavagna e rapporto, p. 3).\n\nSostituisci questo testo con la tua opinione o chiedi all’IA a destra.",
-      "color": "4"
+      "x": 988,
+      "y": 56,
+      "width": 284,
+      "height": 184,
+      "text": "Rischio: 2 mesi gratuiti non ancora firmati\n\nLavagna e brief p.3: accordo solo verbale e possibile calo estivo del 18 % a luglio–agosto.",
+      "color": "2",
+      "knovum": {
+        "objectTypeId": "system:evidence",
+        "status": "contested",
+        "title": "Rischio: 2 mesi gratuiti non ancora firmati",
+        "properties": {
+          "observation": "Lavagna e brief p.3: accordo solo verbale e possibile calo estivo del 18 % a luglio–agosto."
+        }
+      }
+    },
+    {
+      "id": "decision",
+      "type": "text",
+      "x": 988,
+      "y": 264,
+      "width": 284,
+      "height": 204,
+      "text": "Procedere con condizioni vincolanti\n\nFirmare solo con 2 mesi gratuiti scritti nel contratto e 6 settimane di liquidità riservata.",
+      "color": "4",
+      "knovum": {
+        "objectTypeId": "system:decision",
+        "status": "draft",
+        "title": "Procedere con condizioni vincolanti",
+        "properties": {
+          "decision": "Firmare solo con 2 mesi gratuiti scritti nel contratto e 6 settimane di liquidità riservata."
+        }
+      }
+    },
+    {
+      "id": "deliverable",
+      "type": "group",
+      "x": 1348,
+      "y": 0,
+      "width": 488,
+      "height": 492,
+      "label": "03 · Memo decisionale"
+    },
+    {
+      "id": "memo",
+      "type": "file",
+      "x": 1372,
+      "y": 56,
+      "width": 440,
+      "height": 412,
+      "file": "docs/it-decision-memo.md"
     }
   ],
   "edges": [
     {
-      "id": "brief-question",
+      "id": "brief-finance",
       "fromNode": "brief",
-      "fromSide": "bottom",
-      "toNode": "question",
-      "toSide": "top",
+      "fromSide": "right",
+      "toNode": "evidence-finance",
+      "toSide": "left",
       "toEnd": "arrow",
-      "label": "Inquadra"
+      "label": "Dati finanziari",
+      "knovum": {
+        "relationKind": "supports"
+      }
     },
     {
-      "id": "whiteboard-evidence",
+      "id": "whiteboard-risk",
       "fromNode": "whiteboard",
+      "fromSide": "right",
+      "toNode": "evidence-risk",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Rischio aperto",
+      "knovum": {
+        "relationKind": "contradicts"
+      }
+    },
+    {
+      "id": "finance-decision",
+      "fromNode": "evidence-finance",
+      "fromSide": "right",
+      "toNode": "decision",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Supporta ROI",
+      "knovum": {
+        "relationKind": "supports"
+      }
+    },
+    {
+      "id": "risk-decision",
+      "fromNode": "evidence-risk",
       "fromSide": "bottom",
-      "toNode": "evidence",
+      "toNode": "decision",
       "toSide": "top",
       "toEnd": "arrow",
-      "label": "Sostiene"
+      "label": "Prerequisito",
+      "knovum": {
+        "relationKind": "depends-on"
+      }
     },
     {
-      "id": "evidence-draft",
-      "fromNode": "evidence",
-      "fromSide": "right",
-      "toNode": "draft",
-      "toSide": "left",
+      "id": "decision-question",
+      "fromNode": "decision",
+      "fromSide": "left",
+      "toNode": "question",
+      "toSide": "right",
       "toEnd": "arrow",
-      "label": "Fonda"
+      "label": "Risponde",
+      "knovum": {
+        "relationKind": "answers"
+      }
     },
     {
-      "id": "question-draft",
-      "fromNode": "question",
+      "id": "decision-memo",
+      "fromNode": "decision",
       "fromSide": "right",
-      "toNode": "draft",
+      "toNode": "memo",
       "toSide": "left",
       "toEnd": "arrow",
-      "label": "Porta a"
+      "label": "Sintetizza",
+      "knovum": {
+        "relationKind": "supports"
+      }
     }
   ]
 }

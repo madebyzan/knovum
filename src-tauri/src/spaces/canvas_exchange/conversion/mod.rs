@@ -270,6 +270,24 @@ fn memberships(document: &JsonCanvasDocumentV1) -> Result<HashMap<String, String
     Ok(parents)
 }
 
+fn edge_relation_kind(
+    edge: &super::contracts::JsonCanvasEdgeV1,
+) -> Result<crate::spaces::knowledge::contracts::RelationKind, AppError> {
+    let Some(raw) = edge.extensions.get("knovum") else {
+        return Ok(crate::spaces::knowledge::contracts::RelationKind::Related);
+    };
+    let object = raw
+        .as_object()
+        .ok_or("JSON Canvas edge knovum extension must be an object")?;
+    let Some(kind) = object.get("relationKind") else {
+        return Ok(crate::spaces::knowledge::contracts::RelationKind::Related);
+    };
+    let raw_kind = kind
+        .as_str()
+        .ok_or("JSON Canvas edge knovum.relationKind must be a string")?;
+    crate::spaces::knowledge::contracts::RelationKind::parse(raw_kind).map_err(Into::into)
+}
+
 fn relation(
     edge: &super::contracts::JsonCanvasEdgeV1,
     node_id_by_source_id: &HashMap<String, String>,
@@ -287,7 +305,7 @@ fn relation(
                 .get(&edge.to_node)
                 .ok_or("Unknown JSON Canvas edge target")?
                 .clone(),
-            kind: crate::spaces::knowledge::contracts::RelationKind::Related,
+            kind: edge_relation_kind(edge)?,
             rationale: edge.label.clone().unwrap_or_default(),
             status: crate::spaces::knowledge::contracts::RelationStatus::Active,
             confidence: None,

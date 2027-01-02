@@ -1,118 +1,214 @@
 {
   "nodes": [
     {
-      "id": "start",
-      "type": "text",
-      "x": 0,
-      "y": 0,
-      "width": 260,
-      "height": 380,
-      "text": "从这里开始\n这个 Space 是一个小例子：一家咖啡店该不该开第二家分店？里面的内容都是虚构的，随时可以删除。\n\n1. 选中市场简报，点击“打开 PDF”，即可在 Knovum 内分屏对照阅读。\n\n2. 简报第 3 页和白板照片都只是图片。Knovum 会在本机离线识别其中的文字：选中后查看“识别出的文字”（首次运行会自动下载小模型）。\n\n3. 直接在右侧对话栏提问（如尚未配置模型，可先在设置中连接 API 或本机桌面 Agent）：“免租期有多长？这家店什么时候能回本？”每个回答都会附带出处，点击引用即可直达原文页面。",
-      "color": "3"
-    },
-    {
       "id": "sources",
       "type": "group",
-      "x": 296,
+      "x": 0,
       "y": 0,
-      "width": 590,
-      "height": 388,
-      "label": "资料"
+      "width": 604,
+      "height": 492,
+      "label": "01 · 原始资料"
     },
     {
       "id": "brief",
       "type": "file",
-      "x": 316,
-      "y": 48,
-      "width": 210,
-      "height": 320,
+      "x": 24,
+      "y": 56,
+      "width": 240,
+      "height": 368,
       "file": "assets/harbor-street-market-brief.pdf"
     },
     {
       "id": "whiteboard",
       "type": "file",
-      "x": 566,
-      "y": 48,
-      "width": 300,
+      "x": 288,
+      "y": 56,
+      "width": 292,
       "height": 204,
       "file": "assets/mill-lane-whiteboard.png"
     },
     {
-      "id": "thinking",
+      "id": "guide",
+      "type": "text",
+      "x": 288,
+      "y": 280,
+      "width": 292,
+      "height": 188,
+      "text": "快速体验指南\n这个示例展示了 Knovum 如何把零散资料变成结构化结论与可发布文档：\n\n1. 双击左侧 PDF 与白板照片，体验分屏阅读与离线 OCR 文字识别。\n2. 中间列是 Knovum 知识对象（问题 / 证据 / 决策）与语义关系连线。\n3. 选中右侧决策文档，点顶部「问 Knovum」追问出处，或点「发布」一键多平台撰稿。",
+      "color": "3"
+    },
+    {
+      "id": "graph",
       "type": "group",
-      "x": 296,
-      "y": 432,
-      "width": 590,
-      "height": 388,
-      "label": "你的思考（论点与证据示范）"
+      "x": 656,
+      "y": 0,
+      "width": 640,
+      "height": 492,
+      "label": "02 · 知识图谱与推演"
     },
     {
       "id": "question",
       "type": "text",
-      "x": 316,
-      "y": 480,
-      "width": 245,
-      "height": 152,
-      "text": "核心问题\nHarbor Street Coffee 该不该在 Mill Lane 41 号开店？\n\n待确认：暑期客流下滑如何应对，房东是否书面确认免租月份。",
-      "color": "5"
+      "x": 680,
+      "y": 56,
+      "width": 284,
+      "height": 184,
+      "text": "Mill Lane 41 号是否值得签约扩店？\n\nHarbor Street Coffee 计划开第二家门店。在暑期淡季波动与免租期未书面落地的背景下，14 个月回本测算是否足以支撑现在签约？",
+      "color": "5",
+      "knovum": {
+        "objectTypeId": "system:question",
+        "status": "open",
+        "title": "Mill Lane 41 号是否值得签约扩店？",
+        "properties": {
+          "question": "Harbor Street Coffee 计划开第二家门店。在暑期淡季波动与免租期未书面落地的背景下，14 个月回本测算是否足以支撑现在签约？"
+        }
+      }
     },
     {
-      "id": "evidence",
+      "id": "evidence-finance",
       "type": "text",
-      "x": 316,
-      "y": 652,
-      "width": 245,
-      "height": 148,
-      "text": "关键证据摘录\n• 市场简报 [p.1]：日均预计 190 单，装修回本周期 14 个月。\n• 白板照片 / 简报 [p.3]：房东口头提及免租期，但尚未书面签字确认。",
-      "color": "2"
+      "x": 680,
+      "y": 264,
+      "width": 284,
+      "height": 204,
+      "text": "财务测算：日均 190 单，14 个月回本\n\n市场简报 p.1 测算：客单价 £4.80、毛利率 68%，日均 190 单即可覆盖租金与人工成本，装修投入预计第 14 个月收回。",
+      "color": "4",
+      "knovum": {
+        "objectTypeId": "system:evidence",
+        "status": "accepted",
+        "title": "财务测算：日均 190 单，14 个月回本",
+        "properties": {
+          "observation": "市场简报 p.1 测算：客单价 £4.80、毛利率 68%，日均 190 单即可覆盖租金与人工成本，装修投入预计第 14 个月收回。"
+        }
+      }
     },
     {
-      "id": "draft",
+      "id": "evidence-risk",
       "type": "text",
-      "x": 621,
-      "y": 480,
-      "width": 245,
-      "height": 320,
-      "text": "带出处结论草稿（示范）\n建议有条件开店：若免租期获得书面确认，则推进 Mill Lane 41 号选址。\n\n依据：\n1. 按日均 190 单测算，装修投入预计在第 14 个月收回（见市场简报 p.1）。\n2. 暑期淡季波动与免租条款需在签约前闭环（见白板照片与简报 p.3）。\n\n你可以把这里换成自己的判断，或在右侧直接向 AI 追问。",
-      "color": "4"
+      "x": 988,
+      "y": 56,
+      "width": 284,
+      "height": 184,
+      "text": "关键缺口：2 个月免租期仅口头提及\n\n白板照片与简报 p.3 显示，房东虽口头同意给予 2 个月免租期，但尚未书面签字；且 7–8 月暑期客流预计回落约 18%。",
+      "color": "2",
+      "knovum": {
+        "objectTypeId": "system:evidence",
+        "status": "contested",
+        "title": "关键缺口：2 个月免租期仅口头提及",
+        "properties": {
+          "observation": "白板照片与简报 p.3 显示，房东虽口头同意给予 2 个月免租期，但尚未书面签字；且 7–8 月暑期客流预计回落约 18%。"
+        }
+      }
+    },
+    {
+      "id": "decision",
+      "type": "text",
+      "x": 988,
+      "y": 264,
+      "width": 284,
+      "height": 204,
+      "text": "有条件推进签约（附红线条款）\n\n推进 Mill Lane 41 号选址，但将「书面锁定 2 个月免租期 + 预留 6 周淡季周转现金」设为不可妥协的签约前置条件。",
+      "color": "4",
+      "knovum": {
+        "objectTypeId": "system:decision",
+        "status": "draft",
+        "title": "有条件推进签约（附红线条款）",
+        "properties": {
+          "decision": "推进 Mill Lane 41 号选址，但将「书面锁定 2 个月免租期 + 预留 6 周淡季周转现金」设为不可妥协的签约前置条件。"
+        }
+      }
+    },
+    {
+      "id": "deliverable",
+      "type": "group",
+      "x": 1348,
+      "y": 0,
+      "width": 488,
+      "height": 492,
+      "label": "03 · 决策文档与输出"
+    },
+    {
+      "id": "memo",
+      "type": "file",
+      "x": 1372,
+      "y": 56,
+      "width": 440,
+      "height": 412,
+      "file": "docs/zh-CN-decision-memo.md"
     }
   ],
   "edges": [
     {
-      "id": "brief-question",
+      "id": "brief-finance",
       "fromNode": "brief",
-      "fromSide": "bottom",
-      "toNode": "question",
-      "toSide": "top",
+      "fromSide": "right",
+      "toNode": "evidence-finance",
+      "toSide": "left",
       "toEnd": "arrow",
-      "label": "提出"
+      "label": "财务依据",
+      "knovum": {
+        "relationKind": "supports"
+      }
     },
     {
-      "id": "whiteboard-evidence",
+      "id": "whiteboard-risk",
       "fromNode": "whiteboard",
+      "fromSide": "right",
+      "toNode": "evidence-risk",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "风险证据",
+      "knovum": {
+        "relationKind": "contradicts"
+      }
+    },
+    {
+      "id": "finance-decision",
+      "fromNode": "evidence-finance",
+      "fromSide": "right",
+      "toNode": "decision",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "支撑回本",
+      "knovum": {
+        "relationKind": "supports"
+      }
+    },
+    {
+      "id": "risk-decision",
+      "fromNode": "evidence-risk",
       "fromSide": "bottom",
-      "toNode": "evidence",
+      "toNode": "decision",
       "toSide": "top",
       "toEnd": "arrow",
-      "label": "支撑"
+      "label": "前置条件",
+      "knovum": {
+        "relationKind": "depends-on"
+      }
     },
     {
-      "id": "evidence-draft",
-      "fromNode": "evidence",
-      "fromSide": "right",
-      "toNode": "draft",
-      "toSide": "left",
+      "id": "decision-question",
+      "fromNode": "decision",
+      "fromSide": "left",
+      "toNode": "question",
+      "toSide": "right",
       "toEnd": "arrow",
-      "label": "佐证"
+      "label": "回应问题",
+      "knovum": {
+        "relationKind": "answers"
+      }
     },
     {
-      "id": "question-draft",
-      "fromNode": "question",
+      "id": "decision-memo",
+      "fromNode": "decision",
       "fromSide": "right",
-      "toNode": "draft",
+      "toNode": "memo",
       "toSide": "left",
       "toEnd": "arrow",
-      "label": "推出"
+      "label": "沉淀为文档",
+      "knovum": {
+        "relationKind": "supports"
+      }
     }
   ]
 }

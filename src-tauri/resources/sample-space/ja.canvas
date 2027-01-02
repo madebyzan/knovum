@@ -1,118 +1,214 @@
 {
   "nodes": [
     {
-      "id": "start",
-      "type": "text",
-      "x": 0,
-      "y": 0,
-      "width": 260,
-      "height": 380,
-      "text": "ここから始めましょう\nこの Space は小さな実例です。カフェは 2 号店を出すべきでしょうか。内容はすべて架空のもので、いつでも削除できます。\n\n1. 市場レポートを選択して「PDF を開く」を押すと、Knovum の中で開きます。\n\n2. レポートの 3 ページ目とホワイトボードの写真は画像だけです。Knovum はこのコンピューター上で文字を読み取ります。選択して「認識されたテキスト」を確認してください。初回は小さなモデルをダウンロードします。\n\n3. 設定でモデルを接続し、「フリーレント期間はどのくらいで、いつ損益分岐点に達しますか？」と質問してください。回答には出典が付き、引用からそのページへ移動できます。",
-      "color": "3"
-    },
-    {
       "id": "sources",
       "type": "group",
-      "x": 296,
+      "x": 0,
       "y": 0,
-      "width": 590,
-      "height": 388,
-      "label": "資料"
+      "width": 604,
+      "height": 492,
+      "label": "01 · 一次資料"
     },
     {
       "id": "brief",
       "type": "file",
-      "x": 316,
-      "y": 48,
-      "width": 210,
-      "height": 320,
+      "x": 24,
+      "y": 56,
+      "width": 240,
+      "height": 368,
       "file": "assets/harbor-street-market-brief.pdf"
     },
     {
       "id": "whiteboard",
       "type": "file",
-      "x": 566,
-      "y": 48,
-      "width": 300,
+      "x": 288,
+      "y": 56,
+      "width": 292,
       "height": 204,
       "file": "assets/mill-lane-whiteboard.png"
     },
     {
-      "id": "thinking",
+      "id": "guide",
+      "type": "text",
+      "x": 288,
+      "y": 280,
+      "width": 292,
+      "height": 188,
+      "text": "クイックツアー\nKnovum が資料を構造化された判断とドキュメントへ変える流れを体験できます：\n\n1. 左の PDF やホワイトボード写真を開き、分割閲覧とオフライン OCR を確認。\n2. 中央のナレッジオブジェクト（問い・根拠・意思決定）と意味リンクを確認。\n3. 右のメモを選択し、「Knovum に質問」や「公開」を試してみてください。",
+      "color": "3"
+    },
+    {
+      "id": "graph",
       "type": "group",
-      "x": 296,
-      "y": 432,
-      "width": 590,
-      "height": 388,
-      "label": "あなたの考え（主張と根拠の例）"
+      "x": 656,
+      "y": 0,
+      "width": 640,
+      "height": 492,
+      "label": "02 · ナレッジグラフ"
     },
     {
       "id": "question",
       "type": "text",
-      "x": 316,
-      "y": 480,
-      "width": 245,
-      "height": 152,
-      "text": "問い\nHarbor Street Coffee は Mill Lane 41 番地に出店すべきか？\n\n未解決：夏の客足の落ち込みと、家主がフリーレント月数を書面で確認するかどうか。",
-      "color": "5"
+      "x": 680,
+      "y": 56,
+      "width": 284,
+      "height": 184,
+      "text": "Mill Lane 41 号の出店契約を進めるべきか？\n\n夏場の来客減とフリーレント未書面化のリスクを踏まえ、14 か月回収計画で契約すべきか検討します。",
+      "color": "5",
+      "knovum": {
+        "objectTypeId": "system:question",
+        "status": "open",
+        "title": "Mill Lane 41 号の出店契約を進めるべきか？",
+        "properties": {
+          "question": "夏場の来客減とフリーレント未書面化のリスクを踏まえ、14 か月回収計画で契約すべきか検討します。"
+        }
+      }
     },
     {
-      "id": "evidence",
+      "id": "evidence-finance",
       "type": "text",
-      "x": 316,
-      "y": 652,
-      "width": 245,
-      "height": 148,
-      "text": "主な根拠\n• 市場レポート [p.1]：1 日 190 件の見込みで、内装費は 14 か月目に回収。\n• ホワイトボード・レポート [p.3]：フリーレント期間は口頭合意のみで、書面確認が未了。",
-      "color": "2"
+      "x": 680,
+      "y": 264,
+      "width": 284,
+      "height": 204,
+      "text": "収支試算：1日190件・14か月で投資回収\n\nブリーフ p.1：客単価 £4.80・粗利率 68%、日販 190 件で 14 か月目に内装費を回収見込み。",
+      "color": "4",
+      "knovum": {
+        "objectTypeId": "system:evidence",
+        "status": "accepted",
+        "title": "収支試算：1日190件・14か月で投資回収",
+        "properties": {
+          "observation": "ブリーフ p.1：客単価 £4.80・粗利率 68%、日販 190 件で 14 か月目に内装費を回収見込み。"
+        }
+      }
     },
     {
-      "id": "draft",
+      "id": "evidence-risk",
       "type": "text",
-      "x": 621,
-      "y": 480,
-      "width": 245,
-      "height": 320,
-      "text": "根拠付きの回答下書き（例）\n条件付きで出店を進める：フリーレント期間の書面確認が取れ次第、Mill Lane 41 番地で契約する。\n\n根拠：\n1. 1 日 190 件の想定なら、内装投資は 14 か月目に回収できる（市場レポート p.1）。\n2. 夏場の落ち込み対策と免除条件は契約前に書面で確定すべき（ホワイトボード・レポート p.3）。\n\nここをあなた自身の考えに書き換えるか、右のチャットで AI に質問してみてください。",
-      "color": "4"
+      "x": 988,
+      "y": 56,
+      "width": 284,
+      "height": 184,
+      "text": "懸念点：フリーレント 2 か月は口頭約束のみ\n\nホワイトボード写真と p.3 より、書面合意が未完で 7–8 月は約 18% の減少リスクがあります。",
+      "color": "2",
+      "knovum": {
+        "objectTypeId": "system:evidence",
+        "status": "contested",
+        "title": "懸念点：フリーレント 2 か月は口頭約束のみ",
+        "properties": {
+          "observation": "ホワイトボード写真と p.3 より、書面合意が未完で 7–8 月は約 18% の減少リスクがあります。"
+        }
+      }
+    },
+    {
+      "id": "decision",
+      "type": "text",
+      "x": 988,
+      "y": 264,
+      "width": 284,
+      "height": 204,
+      "text": "条件付きで契約を推進\n\n「2 か月フリーレントの書面確定＋6 週間分の運転資金確保」を必須条件として契約を進めます。",
+      "color": "4",
+      "knovum": {
+        "objectTypeId": "system:decision",
+        "status": "draft",
+        "title": "条件付きで契約を推進",
+        "properties": {
+          "decision": "「2 か月フリーレントの書面確定＋6 週間分の運転資金確保」を必須条件として契約を進めます。"
+        }
+      }
+    },
+    {
+      "id": "deliverable",
+      "type": "group",
+      "x": 1348,
+      "y": 0,
+      "width": 488,
+      "height": 492,
+      "label": "03 · 意思決定メモ"
+    },
+    {
+      "id": "memo",
+      "type": "file",
+      "x": 1372,
+      "y": 56,
+      "width": 440,
+      "height": 412,
+      "file": "docs/ja-decision-memo.md"
     }
   ],
   "edges": [
     {
-      "id": "brief-question",
+      "id": "brief-finance",
       "fromNode": "brief",
-      "fromSide": "bottom",
-      "toNode": "question",
-      "toSide": "top",
+      "fromSide": "right",
+      "toNode": "evidence-finance",
+      "toSide": "left",
       "toEnd": "arrow",
-      "label": "提起"
+      "label": "収支根拠",
+      "knovum": {
+        "relationKind": "supports"
+      }
     },
     {
-      "id": "whiteboard-evidence",
+      "id": "whiteboard-risk",
       "fromNode": "whiteboard",
+      "fromSide": "right",
+      "toNode": "evidence-risk",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "リスク根拠",
+      "knovum": {
+        "relationKind": "contradicts"
+      }
+    },
+    {
+      "id": "finance-decision",
+      "fromNode": "evidence-finance",
+      "fromSide": "right",
+      "toNode": "decision",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "回収を裏付け",
+      "knovum": {
+        "relationKind": "supports"
+      }
+    },
+    {
+      "id": "risk-decision",
+      "fromNode": "evidence-risk",
       "fromSide": "bottom",
-      "toNode": "evidence",
+      "toNode": "decision",
       "toSide": "top",
       "toEnd": "arrow",
-      "label": "裏付け"
+      "label": "必須条件",
+      "knovum": {
+        "relationKind": "depends-on"
+      }
     },
     {
-      "id": "evidence-draft",
-      "fromNode": "evidence",
-      "fromSide": "right",
-      "toNode": "draft",
-      "toSide": "left",
+      "id": "decision-question",
+      "fromNode": "decision",
+      "fromSide": "left",
+      "toNode": "question",
+      "toSide": "right",
       "toEnd": "arrow",
-      "label": "根拠"
+      "label": "問いに回答",
+      "knovum": {
+        "relationKind": "answers"
+      }
     },
     {
-      "id": "question-draft",
-      "fromNode": "question",
+      "id": "decision-memo",
+      "fromNode": "decision",
       "fromSide": "right",
-      "toNode": "draft",
+      "toNode": "memo",
       "toSide": "left",
       "toEnd": "arrow",
-      "label": "結論へ"
+      "label": "文書化",
+      "knovum": {
+        "relationKind": "supports"
+      }
     }
   ]
 }

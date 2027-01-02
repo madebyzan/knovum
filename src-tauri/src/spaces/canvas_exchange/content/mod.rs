@@ -1,7 +1,53 @@
 use serde_json::{json, Value};
 
-use super::contracts::JsonCanvasNodeV1;
+use super::contracts::{JsonCanvasNodeV1, TextNodeV1};
 use crate::spaces::assets::PreparedAsset;
+
+const SYSTEM_OBJECT_TYPE_IDS: [&str; 6] = [
+    "system:claim",
+    "system:evidence",
+    "system:question",
+    "system:decision",
+    "system:concept",
+    "system:experiment",
+];
+
+fn knowledge_object_payload(node: &TextNodeV1) -> Result<Option<Value>, String> {
+    let Some(raw) = node.extensions.get("knovum") else {
+        return Ok(None);
+    };
+    let object = raw
+        .as_object()
+        .ok_or("JSON Canvas knovum extension must be an object")?;
+    let object_type_id = object
+        .get("objectTypeId")
+        .and_then(Value::as_str)
+        .filter(|id| SYSTEM_OBJECT_TYPE_IDS.contains(id))
+        .ok_or("JSON Canvas knovum.objectTypeId is missing or unsupported")?;
+    let title = object
+        .get("title")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|title| !title.is_empty())
+        .ok_or("JSON Canvas knovum.title must be a non-empty string")?;
+    let status = object
+        .get("status")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|status| !status.is_empty())
+        .ok_or("JSON Canvas knovum.status must be a non-empty string")?;
+    let properties = object
+        .get("properties")
+        .filter(|value| value.is_object())
+        .ok_or("JSON Canvas knovum.properties must be an object")?;
+    Ok(Some(json!({
+        "kind": "object",
+        "objectTypeId": object_type_id,
+        "title": title,
+        "status": status,
+        "properties": properties,
+    })))
+}
 
 pub(super) fn payload(
     node: &JsonCanvasNodeV1,
@@ -10,6 +56,9 @@ pub(super) fn payload(
 ) -> Result<Value, String> {
     match node {
         JsonCanvasNodeV1::Text(node) => {
+            if let Some(object_payload) = knowledge_object_payload(node)? {
+                return Ok(object_payload);
+            }
             let first = node
                 .text
                 .split('\n')

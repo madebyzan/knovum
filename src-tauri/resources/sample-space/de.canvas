@@ -1,118 +1,214 @@
 {
   "nodes": [
     {
-      "id": "start",
-      "type": "text",
-      "x": 0,
-      "y": 0,
-      "width": 260,
-      "height": 380,
-      "text": "Hier beginnen\nDieser Space ist ein kleines Beispiel: Soll ein Café eine zweite Filiale eröffnen? Alle Inhalte sind erfunden, und du kannst ihn jederzeit löschen.\n\n1. Wähle den Marktbericht aus und klicke auf „PDF öffnen“. Er öffnet sich direkt in Knovum.\n\n2. Seite 3 des Berichts und das Whiteboard-Foto bestehen nur aus Pixeln. Knovum liest sie auf diesem Computer: Wähle eines aus und suche nach „Erkannter Text“. Beim ersten Mal wird ein kleines Modell geladen.\n\n3. Verbinde in den Einstellungen ein Modell und frage: „Wie lange ist die mietfreie Zeit, und wann erreicht die Filiale die Gewinnschwelle?“ Jede Antwort nennt ihre Quelle, und ein Zitat führt zur Seite.",
-      "color": "3"
-    },
-    {
       "id": "sources",
       "type": "group",
-      "x": 296,
+      "x": 0,
       "y": 0,
-      "width": 590,
-      "height": 388,
-      "label": "Quellen"
+      "width": 604,
+      "height": 492,
+      "label": "01 · Quellen"
     },
     {
       "id": "brief",
       "type": "file",
-      "x": 316,
-      "y": 48,
-      "width": 210,
-      "height": 320,
+      "x": 24,
+      "y": 56,
+      "width": 240,
+      "height": 368,
       "file": "assets/harbor-street-market-brief.pdf"
     },
     {
       "id": "whiteboard",
       "type": "file",
-      "x": 566,
-      "y": 48,
-      "width": 300,
+      "x": 288,
+      "y": 56,
+      "width": 292,
       "height": 204,
       "file": "assets/mill-lane-whiteboard.png"
     },
     {
-      "id": "thinking",
+      "id": "guide",
+      "type": "text",
+      "x": 288,
+      "y": 280,
+      "width": 292,
+      "height": 188,
+      "text": "Kurztour\nEntdecke, wie Knovum Quellen in strukturiertes Wissen und Dokumente verwandelt:\n\n1. Öffne das PDF oder das Whiteboard-Foto für Split-View und lokales OCR.\n2. Sieh dir die Wissensobjekte (Frage / Evidenz / Entscheidung) und semantischen Verknüpfungen an.\n3. Wähle das Memo rechts aus und teste „Knovum fragen“ oder „Veröffentlichen“.",
+      "color": "3"
+    },
+    {
+      "id": "graph",
       "type": "group",
-      "x": 296,
-      "y": 432,
-      "width": 590,
-      "height": 388,
-      "label": "Deine Überlegungen (These & Belege)"
+      "x": 656,
+      "y": 0,
+      "width": 640,
+      "height": 492,
+      "label": "02 · Wissensgraph"
     },
     {
       "id": "question",
       "type": "text",
-      "x": 316,
-      "y": 480,
-      "width": 245,
-      "height": 152,
-      "text": "Die Frage\nSoll Harbor Street Coffee in der Mill Lane 41 eröffnen?\n\nNoch offen: das Sommerloch und ob der Vermieter die mietfreien Monate schriftlich bestätigt.",
-      "color": "5"
+      "x": 680,
+      "y": 56,
+      "width": 284,
+      "height": 184,
+      "text": "Soll Mill Lane 41 angemietet werden?\n\nReicht eine erwartete Amortisation von 14 Monaten trotz Sommerflaute und mündlicher Mietfreiheit?",
+      "color": "5",
+      "knovum": {
+        "objectTypeId": "system:question",
+        "status": "open",
+        "title": "Soll Mill Lane 41 angemietet werden?",
+        "properties": {
+          "question": "Reicht eine erwartete Amortisation von 14 Monaten trotz Sommerflaute und mündlicher Mietfreiheit?"
+        }
+      }
     },
     {
-      "id": "evidence",
+      "id": "evidence-finance",
       "type": "text",
-      "x": 316,
-      "y": 652,
-      "width": 245,
-      "height": 148,
-      "text": "Wichtige Belege\n• Marktbericht [S. 1]: 190 Bestellungen/Tag erwartet, Ausbau im 14. Monat bezahlt.\n• Whiteboard & Bericht [S. 3]: Mietfreie Zeit mündlich erwähnt, schriftliche Bestätigung steht aus.",
-      "color": "2"
+      "x": 680,
+      "y": 264,
+      "width": 284,
+      "height": 204,
+      "text": "Kalkulation: 190 Bestellungen/Tag, 14 Monate\n\nMarktbrief S. 1: £4,80 Durchschnittsbon bei 68 % Marge decken Miete und Personal; Umbau in Monat 14 amortisiert.",
+      "color": "4",
+      "knovum": {
+        "objectTypeId": "system:evidence",
+        "status": "accepted",
+        "title": "Kalkulation: 190 Bestellungen/Tag, 14 Monate",
+        "properties": {
+          "observation": "Marktbrief S. 1: £4,80 Durchschnittsbon bei 68 % Marge decken Miete und Personal; Umbau in Monat 14 amortisiert."
+        }
+      }
     },
     {
-      "id": "draft",
+      "id": "evidence-risk",
       "type": "text",
-      "x": 621,
-      "y": 480,
-      "width": 245,
-      "height": 320,
-      "text": "Belegter Antwortentwurf (Beispiel)\nUnter Vorbehalt eröffnen: Mill Lane 41 vorantreiben, sobald die mietfreie Zeit schriftlich bestätigt ist.\n\nGrundlage:\n1. Ausbau erreicht im 14. Monat die Gewinnschwelle bei 190 Bestellungen/Tag (Marktbericht, S. 1).\n2. Sommerloch und mietfreie Monate vor Unterschrift klären (Whiteboard & Bericht, S. 3).\n\nErsetze dies durch deine eigene Einschätzung oder frage die KI rechts.",
-      "color": "4"
+      "x": 988,
+      "y": 56,
+      "width": 284,
+      "height": 184,
+      "text": "Risiko: Mietfreie Monate nur mündlich\n\nWhiteboard und Brief S. 3: Zwei mietfreie Monate sind noch nicht unterschrieben; im Juli–August drohen ca. 18 % weniger Laufkundschaft.",
+      "color": "2",
+      "knovum": {
+        "objectTypeId": "system:evidence",
+        "status": "contested",
+        "title": "Risiko: Mietfreie Monate nur mündlich",
+        "properties": {
+          "observation": "Whiteboard und Brief S. 3: Zwei mietfreie Monate sind noch nicht unterschrieben; im Juli–August drohen ca. 18 % weniger Laufkundschaft."
+        }
+      }
+    },
+    {
+      "id": "decision",
+      "type": "text",
+      "x": 988,
+      "y": 264,
+      "width": 284,
+      "height": 204,
+      "text": "Bedingt fortfahren mit klaren Klauseln\n\nMill Lane 41 nur unterzeichnen, wenn 2 mietfreie Monate schriftlich fixiert und 6 Wochen Liquiditätspuffer reserviert sind.",
+      "color": "4",
+      "knovum": {
+        "objectTypeId": "system:decision",
+        "status": "draft",
+        "title": "Bedingt fortfahren mit klaren Klauseln",
+        "properties": {
+          "decision": "Mill Lane 41 nur unterzeichnen, wenn 2 mietfreie Monate schriftlich fixiert und 6 Wochen Liquiditätspuffer reserviert sind."
+        }
+      }
+    },
+    {
+      "id": "deliverable",
+      "type": "group",
+      "x": 1348,
+      "y": 0,
+      "width": 488,
+      "height": 492,
+      "label": "03 · Entscheidungsmemo"
+    },
+    {
+      "id": "memo",
+      "type": "file",
+      "x": 1372,
+      "y": 56,
+      "width": 440,
+      "height": 412,
+      "file": "docs/de-decision-memo.md"
     }
   ],
   "edges": [
     {
-      "id": "brief-question",
+      "id": "brief-finance",
       "fromNode": "brief",
-      "fromSide": "bottom",
-      "toNode": "question",
-      "toSide": "top",
+      "fromSide": "right",
+      "toNode": "evidence-finance",
+      "toSide": "left",
       "toEnd": "arrow",
-      "label": "Rahmt"
+      "label": "Finanzmodell",
+      "knovum": {
+        "relationKind": "supports"
+      }
     },
     {
-      "id": "whiteboard-evidence",
+      "id": "whiteboard-risk",
       "fromNode": "whiteboard",
+      "fromSide": "right",
+      "toNode": "evidence-risk",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Risikohinweis",
+      "knovum": {
+        "relationKind": "contradicts"
+      }
+    },
+    {
+      "id": "finance-decision",
+      "fromNode": "evidence-finance",
+      "fromSide": "right",
+      "toNode": "decision",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "Stützt ROI",
+      "knovum": {
+        "relationKind": "supports"
+      }
+    },
+    {
+      "id": "risk-decision",
+      "fromNode": "evidence-risk",
       "fromSide": "bottom",
-      "toNode": "evidence",
+      "toNode": "decision",
       "toSide": "top",
       "toEnd": "arrow",
-      "label": "Stützt"
+      "label": "Vorbedingung",
+      "knovum": {
+        "relationKind": "depends-on"
+      }
     },
     {
-      "id": "evidence-draft",
-      "fromNode": "evidence",
-      "fromSide": "right",
-      "toNode": "draft",
-      "toSide": "left",
+      "id": "decision-question",
+      "fromNode": "decision",
+      "fromSide": "left",
+      "toNode": "question",
+      "toSide": "right",
       "toEnd": "arrow",
-      "label": "Belegt"
+      "label": "Beantwortet",
+      "knovum": {
+        "relationKind": "answers"
+      }
     },
     {
-      "id": "question-draft",
-      "fromNode": "question",
+      "id": "decision-memo",
+      "fromNode": "decision",
       "fromSide": "right",
-      "toNode": "draft",
+      "toNode": "memo",
       "toSide": "left",
       "toEnd": "arrow",
-      "label": "Führt zu"
+      "label": "Verdichtet",
+      "knovum": {
+        "relationKind": "supports"
+      }
     }
   ]
 }
