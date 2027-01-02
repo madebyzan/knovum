@@ -31,7 +31,10 @@
     "bilibili": "Bilibili",
     "douyin": "Douyin",
     "wechatChannels": "WeChat 채널",
-    "instagram": "Instagram"
+    "instagram": "Instagram",
+    "addPlatform": "플랫폼 추가",
+    "manageTitle": "게시 플랫폼 선택",
+    "removePlatform": "{platform} 제거"
   },
   "ai": {
     "tone": "어조",
@@ -41,7 +44,6 @@
     "includeCitations": "출처 포함",
     "instructionPlaceholder": "추가 지침 (예: 반전 있는 도입으로 시작)",
     "generateCurrent": "AI 초안",
-    "generateAll": "전체 생성 ({count})",
     "tones": {
       "insightful": "통찰력 있는",
       "conversational": "대화체",
@@ -57,7 +59,13 @@
     "thinking": "생각 중…",
     "writing": "작성 중…",
     "thinkingHint": "소스를 바탕으로 플랫폼 맞춤 초안을 작성 중입니다…",
-    "noUsableSource": "소스 항목을 하나 이상 유지하거나 추가 지시를 입력하세요."
+    "noUsableSource": "소스 항목을 하나 이상 유지하거나 추가 지시를 입력하세요.",
+    "rewriteCurrent": "AI 다시 쓰기",
+    "adaptAll": "전체 AI 맞춤 생성 ({count})",
+    "adaptPending": "나머지 AI 생성 ({count})",
+    "regenerateAll": "전체 다시 생성 ({count})",
+    "batchProgress": "AI 생성 중 {completed}/{total}",
+    "styleOptions": "스타일 및 지침"
   },
   "composer": {
     "titlePlaceholder": "플랫폼에 어울리는 명확한 제목을 입력하세요",
@@ -180,7 +188,11 @@
       "extensionNotConnected": "Knovum 브라우저 확장 프로그램이 연결되지 않았습니다. 페어링하거나 전용 Chrome으로 전환하세요.",
       "managedChromeMissing": "전용 Chrome에 사용할 Chromium 브라우저(Chrome, Edge, Brave)를 찾을 수 없습니다.",
       "syncChannelUnavailable": "크리에이터 스튜디오 지표를 동기화하려면 Knovum 브라우저 확장 프로그램을 연결하거나 Chrome 또는 Edge를 설치하세요."
-    }
+    },
+    "dispatchAllAction": "전체 게시 ({count})",
+    "dispatchReadyAction": "준비된 항목 게시 ({ready}/{total})",
+    "dispatchCurrentOnly": "현재 플랫폼만 게시 · {platform}",
+    "blockedHint": "유효성 오류가 있는 {count}개 플랫폼은 건너뜁니다"
   },
   "statuses": {
     "draft": "초안",
@@ -206,7 +218,8 @@
   },
   "toasts": {
     "bundleExported": "게시 번들을 내보냈습니다",
-    "dispatched": "{platform} 페이지를 열었습니다 — 확인 후 게시를 클릭하세요"
+    "dispatched": "{platform} 페이지를 열었습니다 — 확인 후 게시를 클릭하세요",
+    "dispatchedBatch": "{count}개 플랫폼을 순서대로 대기열에 추가했습니다"
   },
   "media": {
     "addMedia": "사진 / 동영상 추가",
@@ -361,6 +374,9 @@
   },
   "runStatus": {
     "readyHint": "초안 입력 완료 — 게시 후 상태와 링크가 자동으로 동기화됩니다.",
-    "partialHint": "일부 항목은 페이지에서 보완이 필요합니다."
+    "partialHint": "일부 항목은 페이지에서 보완이 필요합니다.",
+    "batchRunning": "일괄 게시 중 · {done}/{total}",
+    "batchDone": "일괄 입력 완료 · {done}/{total}",
+    "batchFailed": "{done}/{total} 완료 · {failed}개 실패"
   }
 }

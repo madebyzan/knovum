@@ -51,7 +51,7 @@ function applyParsedPostToDraft(
   if (parsed.bodyMarkdown) draft.bodyMarkdown = extractPlatformInitialBody(parsed.bodyMarkdown, spec);
   if (parsed.tags.length > 0) draft.tags = spec.maxTags > 0 ? parsed.tags.slice(0, spec.maxTags) : [];
   applyThreadToDraft(draft, parsed.threadTexts, spec, finalize);
-  if (finalize) Object.assign(draft, { userEdited: true, bodyEdited: true });
+  if (finalize) Object.assign(draft, { userEdited: true, bodyEdited: true, aiGenerated: true });
 }
 
 export function applyStreamingPreviewToDraft(draft: PlatformDraftState, partialOutput: string): void {

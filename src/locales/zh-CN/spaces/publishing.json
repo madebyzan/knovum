@@ -31,7 +31,10 @@
     "bilibili": "B 站",
     "douyin": "抖音",
     "wechatChannels": "视频号",
-    "instagram": "Instagram"
+    "instagram": "Instagram",
+    "addPlatform": "添加平台",
+    "manageTitle": "选择发布平台",
+    "removePlatform": "移除 {platform}"
   },
   "ai": {
     "tone": "语气",
@@ -41,7 +44,6 @@
     "includeCitations": "附带来源引用",
     "instructionPlaceholder": "补充指令（如：开头用反常识观点切入）",
     "generateCurrent": "AI 撰稿",
-    "generateAll": "批量生成（{count}）",
     "tones": {
       "insightful": "深度洞见",
       "conversational": "自然口语",
@@ -57,7 +59,13 @@
     "thinking": "正在思考…",
     "writing": "正在撰稿…",
     "thinkingHint": "正在结合源节点构思适配稿件…",
-    "noUsableSource": "请至少保留一项源内容或输入补充指令。"
+    "noUsableSource": "请至少保留一项源内容或输入补充指令。",
+    "rewriteCurrent": "AI 重写",
+    "adaptAll": "AI 适配全部（{count}）",
+    "adaptPending": "AI 补全其余（{count}）",
+    "regenerateAll": "全部重新生成（{count}）",
+    "batchProgress": "AI 适配中 {completed}/{total}",
+    "styleOptions": "风格与指令"
   },
   "composer": {
     "titlePlaceholder": "输入符合平台调性的标题",
@@ -180,7 +188,11 @@
       "extensionNotConnected": "Knovum 浏览器扩展未连接。请先配对扩展或切换到独立浏览器。",
       "managedChromeMissing": "未检测到可用的 Chromium 浏览器（Chrome / Edge / Brave），无法启动独立浏览器。",
       "syncChannelUnavailable": "请连接 Knovum 浏览器扩展或安装 Chrome / Edge 以同步创作者后台数据。"
-    }
+    },
+    "dispatchAllAction": "一键发布全部（{count}）",
+    "dispatchReadyAction": "发布就绪（{ready}/{total}）",
+    "dispatchCurrentOnly": "仅发布当前 · {platform}",
+    "blockedHint": "将跳过 {count} 个存在校验错误的平台"
   },
   "statuses": {
     "draft": "草稿",
@@ -206,7 +218,8 @@
   },
   "toasts": {
     "bundleExported": "已导出发布素材包",
-    "dispatched": "已打开 {platform} 并开始填入——检查后点击发布"
+    "dispatched": "已打开 {platform} 并开始填入——检查后点击发布",
+    "dispatchedBatch": "已按序派发 {count} 个平台，可在上方实时查看进度"
   },
   "media": {
     "addMedia": "添加图片 / 视频",
@@ -361,6 +374,9 @@
   },
   "runStatus": {
     "readyHint": "已填入草稿，发布后自动同步状态与链接",
-    "partialHint": "部分字段未自动填入，请在页面补充"
+    "partialHint": "部分字段未自动填入，请在页面补充",
+    "batchRunning": "批量发布中 · {done}/{total}",
+    "batchDone": "批量填充完成 · {done}/{total}",
+    "batchFailed": "已完成 {done}/{total} · {failed} 项失败"
   }
 }

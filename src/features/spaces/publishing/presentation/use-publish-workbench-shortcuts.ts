@@ -3,7 +3,6 @@ import { onBeforeUnmount, onMounted } from "vue";
 
 import type { SocialPlatformId } from "../../../../shared/contracts/generated/spaces/SocialPlatformId";
 import { isEditableTarget } from "../../../../shared/dom/editable-target";
-import { SOCIAL_PLATFORM_CATALOG } from "../destinations/catalog";
 
 function hasActiveDialog(): boolean {
   return Boolean(document.querySelector('[role="dialog"], [role="alertdialog"]'));
@@ -17,6 +16,7 @@ function hasTextSelection(target: EventTarget | null): boolean {
 }
 
 export function usePublishWorkbenchShortcuts(options: {
+  selectedPlatforms: () => readonly SocialPlatformId[];
   onTogglePreview: () => void;
   onCopyFormatted: () => void;
   onSelectPlatform: (platformId: SocialPlatformId) => void;
@@ -36,10 +36,11 @@ export function usePublishWorkbenchShortcuts(options: {
         options.onCopyFormatted();
       },
     };
-    for (let i = 0; i < Math.min(9, SOCIAL_PLATFORM_CATALOG.length); i++) {
-      const target = SOCIAL_PLATFORM_CATALOG[i]!.id;
+    for (let i = 0; i < 9; i++) {
       keymap[`$mod+Digit${i + 1}`] = (e) => {
         if (hasActiveDialog() || isEditableTarget(e.target)) return;
+        const target = options.selectedPlatforms()[i];
+        if (!target) return;
         e.preventDefault();
         options.onSelectPlatform(target);
       };

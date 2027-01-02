@@ -31,7 +31,10 @@
     "bilibili": "Bilibili",
     "douyin": "Douyin",
     "wechatChannels": "WeChat Channels",
-    "instagram": "Instagram"
+    "instagram": "Instagram",
+    "addPlatform": "Ajouter",
+    "manageTitle": "Plateformes de publication",
+    "removePlatform": "Retirer {platform}"
   },
   "ai": {
     "tone": "Ton",
@@ -41,7 +44,6 @@
     "includeCitations": "Inclure les sources",
     "instructionPlaceholder": "Consigne supplémentaire (ex. commencer par une accroche contre-intuitive)",
     "generateCurrent": "Rédaction IA",
-    "generateAll": "Tout rédiger ({count})",
     "tones": {
       "insightful": "Pertinent",
       "conversational": "Conversationnel",
@@ -57,7 +59,13 @@
     "thinking": "Réflexion…",
     "writing": "Rédaction…",
     "thinkingHint": "Préparation du brouillon à partir de vos sources…",
-    "noUsableSource": "Conservez au moins une source ou saisissez une consigne."
+    "noUsableSource": "Conservez au moins une source ou saisissez une consigne.",
+    "rewriteCurrent": "Réécrire par IA",
+    "adaptAll": "Adapter tout ({count})",
+    "adaptPending": "Adapter le reste ({count})",
+    "regenerateAll": "Tout régénérer ({count})",
+    "batchProgress": "Adaptation {completed}/{total}",
+    "styleOptions": "Style et consignes"
   },
   "composer": {
     "titlePlaceholder": "Saisissez un titre clair adapté à la plateforme",
@@ -180,7 +188,11 @@
       "extensionNotConnected": "L'extension navigateur Knovum n'est pas connectée. Associez-la ou passez à Chrome dédié.",
       "managedChromeMissing": "Aucun navigateur Chromium (Chrome, Edge ou Brave) trouvé pour Chrome dédié.",
       "syncChannelUnavailable": "Connectez l'extension navigateur Knovum ou installez Chrome ou Edge pour synchroniser les statistiques des studios créateurs."
-    }
+    },
+    "dispatchAllAction": "Tout publier ({count})",
+    "dispatchReadyAction": "Publier les prêts ({ready}/{total})",
+    "dispatchCurrentOnly": "Publier uniquement · {platform}",
+    "blockedHint": "Ignore {count} avec erreurs de validation"
   },
   "statuses": {
     "draft": "Brouillon",
@@ -206,7 +218,8 @@
   },
   "toasts": {
     "bundleExported": "Dossier de publication exporté",
-    "dispatched": "{platform} ouvert — vérifiez et cliquez sur Publier"
+    "dispatched": "{platform} ouvert — vérifiez et cliquez sur Publier",
+    "dispatchedBatch": "{count} plateformes mises en file — suivez la progression ci-dessus"
   },
   "media": {
     "addMedia": "Ajouter photo / vidéo",
@@ -361,6 +374,9 @@
   },
   "runStatus": {
     "readyHint": "Brouillon rempli — le statut et le lien se synchronisent automatiquement après publication.",
-    "partialHint": "Certains champs doivent être complétés sur la page."
+    "partialHint": "Certains champs doivent être complétés sur la page.",
+    "batchRunning": "Publication · {done}/{total}",
+    "batchDone": "Lot prêt · {done}/{total}",
+    "batchFailed": "{done}/{total} prêts · {failed} échec"
   }
 }

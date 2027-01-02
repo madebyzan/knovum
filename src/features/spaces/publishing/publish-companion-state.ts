@@ -8,6 +8,7 @@ import { prepareCoverAssetsForPlatform } from "./cover-prep";
 import { compileDraftAssets } from "./draft-media";
 import type { PlatformDraftState } from "./draft-state";
 import { createPublishDispatch, getPublishCompanionStatus } from "./publish-ipc";
+import { isPublishStatusTerminal } from "./publish-labels";
 import { buildRecordSources, type SourceInclusionState } from "./source-inclusion";
 
 export function assertPublishChannelReady(
@@ -73,6 +74,48 @@ export async function fetchPublishCompanionSnapshot(
   }
 }
 
+function recordToInitialJobUpdate(record: PublishRecord): PublishJobUpdate {
+  return {
+    recordId: record.id,
+    spaceId: record.spaceId,
+    platformId: record.platformId,
+    deliveryChannel: record.deliveryChannel,
+    status: record.status,
+    failureCategory: record.failureCategory,
+    diagnostics: record.diagnostics,
+    screenshotPath: record.screenshotPath,
+    stepMessage: null,
+    externalUrl: record.externalUrl,
+    errorMessage: record.errorMessage,
+    updatedAt: record.updatedAt,
+  };
+}
+
+export function collectDispatchBatchOutcomes(
+  drafts: readonly PlatformDraftState[],
+  outcomes: readonly PromiseSettledResult<PublishRecord>[],
+  existingUpdates: Record<string, PublishJobUpdate>,
+  formatError: (reason: unknown) => string,
+) {
+  const succeeded: PublishRecord[] = [];
+  const errors: Array<{ platformId: PlatformDraftState["platformId"]; message: string }> = [];
+  const batchIds: string[] = [];
+  const nextLiveUpdates = { ...existingUpdates };
+  outcomes.forEach((outcome, index) => {
+    if (outcome.status === "fulfilled") {
+      const record = outcome.value;
+      const buffered = nextLiveUpdates[record.id];
+      const merged = buffered ? (applyPublishJobUpdate([record], buffered)?.[0] ?? record) : record;
+      if (!buffered) nextLiveUpdates[record.id] = recordToInitialJobUpdate(merged);
+      succeeded.push(merged);
+      batchIds.push(merged.id);
+    } else {
+      errors.push({ platformId: drafts[index]!.platformId, message: formatError(outcome.reason) });
+    }
+  });
+  return { succeeded, errors, batchIds, nextLiveUpdates };
+}
+
 export function applyPublishJobUpdate(
   records: readonly PublishRecord[],
   update: PublishJobUpdate,
@@ -98,7 +141,6 @@ export function applyPublishJobUpdate(
 export type PublishCenterStatusFilter = "all" | "published" | "scheduled" | "pending" | "failed" | "drift";
 
 const AUTO_SYNC_COOLDOWN_MS = 15 * 60 * 1000;
-const TERMINAL_OR_SCHEDULED = new Set(["published", "scheduled", "failed", "cancelled"]);
 
 export function matchesPublishStatusFilter(
   record: PublishRecord,
@@ -106,7 +148,13 @@ export function matchesPublishStatusFilter(
 ): boolean {
   if (filter === "all") return true;
   if (filter === "drift") return record.hasSourceDrift;
-  if (filter === "pending") return !TERMINAL_OR_SCHEDULED.has(record.status);
+  if (filter === "pending") {
+    return (
+      !isPublishStatusTerminal(record.status) ||
+      record.status === "ready_to_publish" ||
+      record.status === "partial_filled"
+    );
+  }
   return record.status === filter;
 }
 

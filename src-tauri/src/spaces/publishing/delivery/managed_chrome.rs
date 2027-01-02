@@ -1,6 +1,8 @@
 use std::process::{Command, Stdio};
+use std::sync::{Arc, OnceLock};
 
 use tauri::AppHandle;
+use tokio::sync::Mutex;
 
 use super::super::chrome::cdp_runner::{
     prepare_launch_inputs, run_cdp_process, CdpLineAction, RunnerStdinMode,
@@ -123,8 +125,17 @@ async fn handle_runner_line(app: &AppHandle, record_id: &str, line: &str) -> Cdp
     }
 }
 
+/// Serializes managed Chrome CDP jobs in FIFO order so batch dispatches never contend on the
+/// single managed Chrome user-data-dir profile or host OS clipboard.
+static MANAGED_CHROME_DISPATCH_LOCK: OnceLock<Arc<Mutex<()>>> = OnceLock::new();
+
+fn managed_chrome_dispatch_lock() -> Arc<Mutex<()>> {
+    Arc::clone(MANAGED_CHROME_DISPATCH_LOCK.get_or_init(|| Arc::new(Mutex::new(()))))
+}
+
 pub(crate) fn spawn_managed_cdp_job(app: AppHandle, job: QueuedPublishJob) {
     tauri::async_runtime::spawn(async move {
+        let _serial_guard = managed_chrome_dispatch_lock().lock_owned().await;
         let record_id = job.record_id.clone();
         let inputs = match prepare_launch_inputs(
             &app,

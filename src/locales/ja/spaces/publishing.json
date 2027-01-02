@@ -31,7 +31,10 @@
     "bilibili": "Bilibili",
     "douyin": "Douyin",
     "wechatChannels": "WeChat Channels",
-    "instagram": "Instagram"
+    "instagram": "Instagram",
+    "addPlatform": "プラットフォームを追加",
+    "manageTitle": "投稿先を選択",
+    "removePlatform": "{platform} を除外"
   },
   "ai": {
     "tone": "トーン",
@@ -41,7 +44,6 @@
     "includeCitations": "出典を含める",
     "instructionPlaceholder": "追加の指示（例：逆説的な導入から始める）",
     "generateCurrent": "AI 下書き",
-    "generateAll": "一括生成（{count}）",
     "tones": {
       "insightful": "洞察的",
       "conversational": "会話調",
@@ -57,7 +59,13 @@
     "thinking": "思考中…",
     "writing": "執筆中…",
     "thinkingHint": "ソースをもとに投稿案を構成しています…",
-    "noUsableSource": "ソース項目を残すか、追加の指示を入力してください。"
+    "noUsableSource": "ソース項目を残すか、追加の指示を入力してください。",
+    "rewriteCurrent": "AI で書き直す",
+    "adaptAll": "すべて AI 最適化（{count}）",
+    "adaptPending": "残りを AI 最適化（{count}）",
+    "regenerateAll": "すべて再生成（{count}）",
+    "batchProgress": "AI 最適化中 {completed}/{total}",
+    "styleOptions": "スタイルと指示"
   },
   "composer": {
     "titlePlaceholder": "プラットフォームに適したタイトルを入力",
@@ -180,7 +188,11 @@
       "extensionNotConnected": "Knovum ブラウザ拡張機能が未接続です。ペアリングするか専用 Chrome に切り替えてください。",
       "managedChromeMissing": "専用 Chrome 用の Chromium ブラウザ（Chrome / Edge / Brave）が見つかりませんでした。",
       "syncChannelUnavailable": "クリエイタースタジオ指標を同期するには、Knovum ブラウザ拡張機能を接続するか Chrome / Edge をインストールしてください。"
-    }
+    },
+    "dispatchAllAction": "まとめて投稿（{count}）",
+    "dispatchReadyAction": "準備済みを投稿（{ready}/{total}）",
+    "dispatchCurrentOnly": "この媒体のみ投稿 · {platform}",
+    "blockedHint": "検証エラーのある {count} 件はスキップされます"
   },
   "statuses": {
     "draft": "下書き",
@@ -206,7 +218,8 @@
   },
   "toasts": {
     "bundleExported": "公開バンドルを書き出しました",
-    "dispatched": "{platform} を開きました — 内容を確認して公開してください"
+    "dispatched": "{platform} を開きました — 内容を確認して公開してください",
+    "dispatchedBatch": "{count} 件のプラットフォームを順番に送信しました"
   },
   "media": {
     "addMedia": "写真 / 動画を追加",
@@ -361,6 +374,9 @@
   },
   "runStatus": {
     "readyHint": "下書き入力済み。公開後にステータスとリンクが自動同期されます。",
-    "partialHint": "一部の項目はページ上で補完が必要です。"
+    "partialHint": "一部の項目はページ上で補完が必要です。",
+    "batchRunning": "一括投稿中 · {done}/{total}",
+    "batchDone": "一括入力完了 · {done}/{total}",
+    "batchFailed": "{done}/{total} 完了 · {failed} 件失敗"
   }
 }

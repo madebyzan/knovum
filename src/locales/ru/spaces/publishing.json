@@ -31,7 +31,10 @@
     "bilibili": "Bilibili",
     "douyin": "Douyin",
     "wechatChannels": "WeChat Channels",
-    "instagram": "Instagram"
+    "instagram": "Instagram",
+    "addPlatform": "Добавить",
+    "manageTitle": "Площадки для публикации",
+    "removePlatform": "Убрать {platform}"
   },
   "ai": {
     "tone": "Тон",
@@ -41,7 +44,6 @@
     "includeCitations": "Добавить источники",
     "instructionPlaceholder": "Доп. указание (напр., начать с неожиданного тезиса)",
     "generateCurrent": "ИИ-черновик",
-    "generateAll": "Создать для всех ({count})",
     "tones": {
       "insightful": "Содержательный",
       "conversational": "Разговорный",
@@ -57,7 +59,13 @@
     "thinking": "Думает…",
     "writing": "Пишет…",
     "thinkingHint": "Готовим черновик на основе ваших источников…",
-    "noUsableSource": "Оставьте хотя бы один источник или введите инструкцию."
+    "noUsableSource": "Оставьте хотя бы один источник или введите инструкцию.",
+    "rewriteCurrent": "Переписать с ИИ",
+    "adaptAll": "Адаптировать все ({count})",
+    "adaptPending": "Дополнить остальные ({count})",
+    "regenerateAll": "Пересоздать все ({count})",
+    "batchProgress": "Адаптация {completed}/{total}",
+    "styleOptions": "Стиль и указания"
   },
   "composer": {
     "titlePlaceholder": "Введите понятный заголовок для этой платформы",
@@ -180,7 +188,11 @@
       "extensionNotConnected": "Расширение браузера Knovum не подключено. Свяжите его или переключитесь на выделенный Chrome.",
       "managedChromeMissing": "Не найден браузер на базе Chromium (Chrome, Edge или Brave) для выделенного Chrome.",
       "syncChannelUnavailable": "Подключите расширение браузера Knovum или установите Chrome либо Edge для синхронизации статистики."
-    }
+    },
+    "dispatchAllAction": "Опубликовать все ({count})",
+    "dispatchReadyAction": "Опубликовать готовые ({ready}/{total})",
+    "dispatchCurrentOnly": "Только текущую · {platform}",
+    "blockedHint": "Пропустит {count} с ошибками проверки"
   },
   "statuses": {
     "draft": "Черновик",
@@ -206,7 +218,8 @@
   },
   "toasts": {
     "bundleExported": "Пакет публикации экспортирован",
-    "dispatched": "Открыто {platform} — проверьте и нажмите «Опубликовать»"
+    "dispatched": "Открыто {platform} — проверьте и нажмите «Опубликовать»",
+    "dispatchedBatch": "В очередь добавлено площадок: {count} — статус показан выше"
   },
   "media": {
     "addMedia": "Добавить фото / видео",
@@ -361,6 +374,9 @@
   },
   "runStatus": {
     "readyHint": "Черновик заполнен — статус и ссылка синхронизируются автоматически после публикации.",
-    "partialHint": "Некоторые поля нужно дополнить на странице."
+    "partialHint": "Некоторые поля нужно дополнить на странице.",
+    "batchRunning": "Публикация · {done}/{total}",
+    "batchDone": "Готово · {done}/{total}",
+    "batchFailed": "Готово {done}/{total} · ошибок: {failed}"
   }
 }

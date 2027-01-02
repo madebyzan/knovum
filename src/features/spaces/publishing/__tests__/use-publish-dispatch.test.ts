@@ -199,4 +199,41 @@ describe("usePublishDispatch", () => {
     expect(result.succeeded).toHaveLength(1);
     expect(dispatch.companion.value.connected).toBe(true);
   });
+
+  it("seeds batch updates immediately in dispatch order and updates per-platform progress", async () => {
+    ipcMocks.createPublishDispatch
+      .mockResolvedValueOnce(makeRecord({ id: "rec-x", platformId: "x", status: "queued" }))
+      .mockResolvedValueOnce(makeRecord({ id: "rec-zhihu", platformId: "zhihu", status: "queued" }));
+
+    const dispatch = scope.run(() =>
+      usePublishDispatch({
+        spaceId: () => "space-1",
+        sources: ref([]),
+        includeCitations: ref(false),
+        citationsHeading: () => "Refs",
+      }),
+    )!;
+    await dispatch.startListeners();
+
+    const xDraft = createInitialPlatformDraft("x", []);
+    xDraft.bodyMarkdown = "Hello X";
+    const zhihuDraft = createInitialPlatformDraft("zhihu", []);
+    zhihuDraft.title = "Title";
+    zhihuDraft.bodyMarkdown = "Hello Zhihu";
+
+    await dispatch.dispatchDrafts([xDraft, zhihuDraft], { channel: "browser_extension" });
+
+    expect(dispatch.batchRecordIds.value).toEqual(["rec-x", "rec-zhihu"]);
+    expect(dispatch.batchUpdates.value.map((u) => [u.platformId, u.status])).toEqual([
+      ["x", "queued"],
+      ["zhihu", "queued"],
+    ]);
+
+    emitJobUpdate?.(makeUpdate({ recordId: "rec-x", platformId: "x", status: "ready_to_publish" }));
+    expect(dispatch.latestUpdateByPlatform.value.x?.status).toBe("ready_to_publish");
+    expect(dispatch.latestUpdateByPlatform.value.zhihu?.status).toBe("queued");
+
+    dispatch.dismissBatch();
+    expect(dispatch.batchUpdates.value).toEqual([]);
+  });
 });

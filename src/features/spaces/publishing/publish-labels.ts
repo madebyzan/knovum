@@ -141,6 +141,21 @@ export const PUBLISH_CONSTRAINT_LABEL_KEYS: Record<PublishConstraintIssue["code"
   "schedule-too-far": "spaces.publishing.validation.scheduleTooFar",
 };
 
+export function summarizeIssueCountsByPlatform(
+  platforms: readonly SocialPlatformId[],
+  issuesByPlatform: Partial<Record<SocialPlatformId, readonly PublishConstraintIssue[]>>,
+): Record<string, { errors: number; warnings: number }> {
+  const counts: Record<string, { errors: number; warnings: number }> = {};
+  for (const id of platforms) {
+    const list = issuesByPlatform[id] ?? [];
+    counts[id] = {
+      errors: list.filter((i) => i.severity === "error").length,
+      warnings: list.filter((i) => i.severity === "warning").length,
+    };
+  }
+  return counts;
+}
+
 export const PUBLISH_STATUS_LABEL_KEYS: Record<PublishDispatchStatus, string> = {
   draft: "spaces.publishing.statuses.draft",
   queued: "spaces.publishing.statuses.queued",
@@ -158,6 +173,33 @@ export const PUBLISH_STATUS_LABEL_KEYS: Record<PublishDispatchStatus, string> = 
   failed: "spaces.publishing.statuses.failed",
   cancelled: "spaces.publishing.statuses.cancelled",
 };
+
+const TERMINAL_PUBLISH_STATUSES = new Set<PublishDispatchStatus>([
+  "ready_to_publish",
+  "partial_filled",
+  "scheduled",
+  "published",
+  "failed",
+  "cancelled",
+]);
+
+const SUCCESS_PUBLISH_STATUSES = new Set<PublishDispatchStatus>([
+  "ready_to_publish",
+  "scheduled",
+  "published",
+]);
+
+export function isPublishStatusTerminal(status: PublishDispatchStatus): boolean {
+  return TERMINAL_PUBLISH_STATUSES.has(status);
+}
+
+export function isPublishStatusInFlight(status: PublishDispatchStatus): boolean {
+  return status !== "draft" && !TERMINAL_PUBLISH_STATUSES.has(status);
+}
+
+export function isPublishStatusSuccess(status: PublishDispatchStatus): boolean {
+  return SUCCESS_PUBLISH_STATUSES.has(status);
+}
 
 export interface PublishStatusDisplay {
   readonly dotClass: string;

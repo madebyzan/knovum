@@ -31,7 +31,10 @@
     "bilibili": "Bilibili",
     "douyin": "Douyin",
     "wechatChannels": "WeChat Channels",
-    "instagram": "Instagram"
+    "instagram": "Instagram",
+    "addPlatform": "Add platform",
+    "manageTitle": "Publishing destinations",
+    "removePlatform": "Remove {platform}"
   },
   "ai": {
     "tone": "Tone",
@@ -41,7 +44,6 @@
     "includeCitations": "Include citations",
     "instructionPlaceholder": "Extra guidance (e.g. start with a contrarian hook)",
     "generateCurrent": "AI Draft",
-    "generateAll": "Draft all ({count})",
     "tones": {
       "insightful": "Insightful",
       "conversational": "Conversational",
@@ -57,7 +59,13 @@
     "thinking": "Thinking…",
     "writing": "Writing…",
     "thinkingHint": "Drafting platform-ready copy from your sources…",
-    "noUsableSource": "Keep at least one source item or enter an instruction."
+    "noUsableSource": "Keep at least one source item or enter an instruction.",
+    "rewriteCurrent": "AI rewrite",
+    "adaptAll": "Adapt all ({count})",
+    "adaptPending": "Adapt remaining ({count})",
+    "regenerateAll": "Regenerate all ({count})",
+    "batchProgress": "Adapting {completed}/{total}",
+    "styleOptions": "Style & instructions"
   },
   "composer": {
     "titlePlaceholder": "Enter a clear, platform-appropriate title",
@@ -180,7 +188,11 @@
       "extensionNotConnected": "The Knovum browser extension is not connected. Pair it or switch to Managed Chrome.",
       "managedChromeMissing": "No Chromium browser (Chrome, Edge, or Brave) was found for Managed Chrome.",
       "syncChannelUnavailable": "Connect the Knovum browser extension or install Chrome or Edge to sync creator studio metrics."
-    }
+    },
+    "dispatchAllAction": "Publish all ({count})",
+    "dispatchReadyAction": "Publish ready ({ready}/{total})",
+    "dispatchCurrentOnly": "Publish only · {platform}",
+    "blockedHint": "Skips {count} with validation errors"
   },
   "statuses": {
     "draft": "Draft",
@@ -206,7 +218,8 @@
   },
   "toasts": {
     "bundleExported": "Publishing bundle exported",
-    "dispatched": "Opened {platform} — review and click Publish"
+    "dispatched": "Opened {platform} — review and click Publish",
+    "dispatchedBatch": "Queued {count} platforms — track live progress above"
   },
   "media": {
     "addMedia": "Add photo / video",
@@ -361,6 +374,9 @@
   },
   "runStatus": {
     "readyHint": "Draft filled — status and link sync automatically after publishing",
-    "partialHint": "Some fields need completion on the page."
+    "partialHint": "Some fields need completion on the page.",
+    "batchRunning": "Publishing · {done}/{total}",
+    "batchDone": "Batch ready · {done}/{total}",
+    "batchFailed": "{done}/{total} ready · {failed} failed"
   }
 }

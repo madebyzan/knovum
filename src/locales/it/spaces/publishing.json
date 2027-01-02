@@ -31,7 +31,10 @@
     "bilibili": "Bilibili",
     "douyin": "Douyin",
     "wechatChannels": "WeChat Channels",
-    "instagram": "Instagram"
+    "instagram": "Instagram",
+    "addPlatform": "Aggiungi",
+    "manageTitle": "Destinazioni di pubblicazione",
+    "removePlatform": "Rimuovi {platform}"
   },
   "ai": {
     "tone": "Tono",
@@ -41,7 +44,6 @@
     "includeCitations": "Includi fonti",
     "instructionPlaceholder": "Indicazione extra (es. inizia con un'apertura controintuitiva)",
     "generateCurrent": "Bozza IA",
-    "generateAll": "Crea tutto ({count})",
     "tones": {
       "insightful": "Approfondito",
       "conversational": "Colloquiale",
@@ -57,7 +59,13 @@
     "thinking": "Elaborazione…",
     "writing": "Scrittura…",
     "thinkingHint": "Creazione della bozza dalle tue fonti…",
-    "noUsableSource": "Mantieni almeno una fonte o inserisci un’istruzione."
+    "noUsableSource": "Mantieni almeno una fonte o inserisci un’istruzione.",
+    "rewriteCurrent": "Riscrivi con IA",
+    "adaptAll": "Adatta tutto ({count})",
+    "adaptPending": "Adatta rimanenti ({count})",
+    "regenerateAll": "Rigenera tutto ({count})",
+    "batchProgress": "Adattamento {completed}/{total}",
+    "styleOptions": "Stile e istruzioni"
   },
   "composer": {
     "titlePlaceholder": "Inserisci un titolo chiaro e adatto alla piattaforma",
@@ -180,7 +188,11 @@
       "extensionNotConnected": "L'estensione browser Knovum non è connessa. Associala o passa a Chrome dedicato.",
       "managedChromeMissing": "Nessun browser Chromium (Chrome, Edge o Brave) trovato per Chrome dedicato.",
       "syncChannelUnavailable": "Connetti l'estensione browser Knovum oppure installa Chrome o Edge per sincronizzare le metriche dello studio creator."
-    }
+    },
+    "dispatchAllAction": "Pubblica tutto ({count})",
+    "dispatchReadyAction": "Pubblica pronti ({ready}/{total})",
+    "dispatchCurrentOnly": "Pubblica solo · {platform}",
+    "blockedHint": "Salta {count} con errori di validazione"
   },
   "statuses": {
     "draft": "Bozza",
@@ -206,7 +218,8 @@
   },
   "toasts": {
     "bundleExported": "Pacchetto di pubblicazione esportato",
-    "dispatched": "{platform} aperto — verifica e clicca su Pubblica"
+    "dispatched": "{platform} aperto — verifica e clicca su Pubblica",
+    "dispatchedBatch": "{count} piattaforme in coda — segui lo stato sopra"
   },
   "media": {
     "addMedia": "Aggiungi foto / video",
@@ -361,6 +374,9 @@
   },
   "runStatus": {
     "readyHint": "Bozza compilata — stato e link si sincronizzano automaticamente dopo la pubblicazione.",
-    "partialHint": "Alcuni campi vanno completati sulla pagina."
+    "partialHint": "Alcuni campi vanno completati sulla pagina.",
+    "batchRunning": "Pubblicazione · {done}/{total}",
+    "batchDone": "Lotto pronto · {done}/{total}",
+    "batchFailed": "{done}/{total} pronti · {failed} non riusciti"
   }
 }

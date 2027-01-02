@@ -19,8 +19,12 @@ const props = defineProps<{
   sources: readonly SourceInclusionState[];
   issues: readonly PublishConstraintIssue[];
   generating: boolean;
+  isAnyGenerating: boolean;
   generationPhase: PublishGenerationPhase;
+  batchProgress: { readonly total: number; readonly completed: number; readonly active: boolean };
   selectedCount: number;
+  pendingAiCount: number;
+  activeAdapted: boolean;
   lastError: string | null;
 }>();
 
@@ -38,6 +42,7 @@ const emit = defineEmits<{
   addLinkedSource: [nodeId: string];
   changeSourceInclusion: [];
   generateCurrent: [];
+  generatePending: [];
   generateAll: [];
   cancelGeneration: [];
   fixWithAi: [instruction: string];
@@ -49,6 +54,11 @@ const issuesOpen = ref(false);
 
 const errorCount = computed(() => props.issues.filter((i) => i.severity === "error").length);
 const primaryIssue = computed(() => props.issues[0] ?? null);
+const isBatchRunning = computed(() => props.batchProgress.active && props.batchProgress.total > 1);
+const batchProgressPercent = computed(() => {
+  if (!isBatchRunning.value) return 0;
+  return Math.max(12, Math.round((props.batchProgress.completed / props.batchProgress.total) * 100));
+});
 
 function formatIssue(issue: PublishConstraintIssue): string {
   return t(PUBLISH_CONSTRAINT_LABEL_KEYS[issue.code], issue.params);
@@ -155,22 +165,32 @@ function triggerAiFix() {
       v-model:include-citations="includeCitations"
       v-model:custom-instruction="customInstruction"
       v-model:ai-target="aiTarget"
-      :generating="generating"
+      :is-any-generating="isAnyGenerating"
       :generation-phase="generationPhase"
+      :batch-progress="batchProgress"
       :selected-count="selectedCount"
+      :pending-ai-count="pendingAiCount"
+      :active-adapted="activeAdapted"
       :last-error="lastError"
       @generate-current="emit('generateCurrent')"
+      @generate-pending="emit('generatePending')"
       @generate-all="emit('generateAll')"
       @cancel="emit('cancelGeneration')"
     />
 
     <div
-      v-if="generating"
+      v-if="isAnyGenerating"
       aria-hidden="true"
       class="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-stroke-divider/60"
     >
       <div
-        class="publish-ai-beam h-full w-1/3 rounded-full bg-fg-primary/55"
+        v-if="isBatchRunning"
+        class="h-full bg-fg-accent/80 transition-[width] duration-300 ease-out"
+        :style="{ width: `${batchProgressPercent}%` }"
+      />
+      <div
+        v-else
+        class="publish-ai-beam h-full w-1/3 rounded-full bg-fg-accent/70"
         :class="generationPhase === 'streaming' && 'is-streaming'"
       />
     </div>

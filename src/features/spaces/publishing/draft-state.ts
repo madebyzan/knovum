@@ -42,6 +42,7 @@ export interface PlatformDraftState {
   scheduledAt: number | null;
   userEdited: boolean;
   bodyEdited: boolean;
+  aiGenerated: boolean;
   generating: boolean;
   generationPhase: PublishGenerationPhase;
   lastError: string | null;
@@ -130,6 +131,7 @@ export function createInitialPlatformDraft(
     scheduledAt: null,
     userEdited: false,
     bodyEdited: false,
+    aiGenerated: false,
     generating: false,
     generationPhase: "idle",
     lastError: null,
@@ -154,4 +156,37 @@ export function syncDraftContentFromSources(
     threadItems: fresh.threadItems,
     extraMediaAssets: uniqBy([...manualExtras, ...fresh.extraMediaAssets], (a) => a.assetId),
   });
+}
+
+export function applyDraftPatch(draft: PlatformDraftState, patch: Partial<PlatformDraftState>): void {
+  Object.assign(draft, patch);
+  draft.userEdited = true;
+  if ("title" in patch || "digest" in patch || "bodyMarkdown" in patch || "threadItems" in patch) {
+    draft.bodyEdited = true;
+  }
+}
+
+export function addDraftTag(draft: PlatformDraftState, tag: string): void {
+  if (draft.tags.includes(tag)) return;
+  draft.tags = [...draft.tags, tag];
+  draft.userEdited = true;
+}
+
+export function removeDraftTag(draft: PlatformDraftState, tag: string): void {
+  draft.tags = draft.tags.filter((item) => item !== tag);
+  draft.userEdited = true;
+}
+
+export function applyScheduleIfSupported(draft: PlatformDraftState, epochMs: number | null): void {
+  const constraint = getPlatformSpec(draft.platformId).scheduleConstraint;
+  if (!constraint) return;
+  if (
+    epochMs !== null &&
+    constraint.singlePostOnly &&
+    draft.xPostFormat === "thread" &&
+    draft.threadItems.length > 1
+  ) {
+    return;
+  }
+  Object.assign(draft, { scheduledAt: epochMs, userEdited: true });
 }

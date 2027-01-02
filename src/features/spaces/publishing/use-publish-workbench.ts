@@ -14,13 +14,22 @@ import {
 } from "./draft-media";
 import { buildDispatchPayload, buildValidationPayload } from "./draft-payload";
 import {
+  addDraftTag,
+  applyDraftPatch,
+  applyScheduleIfSupported,
   createInitialPlatformDraft,
+  removeDraftTag,
   syncDraftContentFromSources,
   type PlatformDraftState,
 } from "./draft-state";
 import type { RichArticleCalloutLabels } from "./formatting/themes";
 import { stageSelectedLocalMedia, type MediaPickKind } from "./media-staging";
-import { readPreferredXAccountTier, writePreferredXAccountTier } from "./publish-preferences";
+import {
+  readPreferredPublishPlatforms,
+  readPreferredXAccountTier,
+  writePreferredPublishPlatforms,
+  writePreferredXAccountTier,
+} from "./publish-preferences";
 import { usePublishDispatch } from "./use-publish-dispatch";
 import { usePublishGeneration } from "./use-publish-generation";
 import { usePublishSources } from "./use-publish-sources";
@@ -32,8 +41,9 @@ export function usePublishWorkbench(options: {
   calloutLabels?: () => RichArticleCalloutLabels;
   emptySourceMessage: () => string;
 }) {
-  const selectedPlatforms = ref<SocialPlatformId[]>(["x"]);
-  const activePlatform = ref<SocialPlatformId>("x");
+  const initialPlatforms = readPreferredPublishPlatforms();
+  const selectedPlatforms = ref<SocialPlatformId[]>([...initialPlatforms]);
+  const activePlatform = ref<SocialPlatformId>(initialPlatforms[0] ?? "x");
   const pickingMedia = ref(false);
 
   const sourceState = usePublishSources({
@@ -57,9 +67,9 @@ export function usePublishWorkbench(options: {
       platformId === "x" ? { xAccountTier: readPreferredXAccountTier() } : undefined,
     );
 
-  const drafts = reactive<Partial<Record<SocialPlatformId, PlatformDraftState>>>({
-    x: createDraft("x"),
-  });
+  const drafts = reactive<Partial<Record<SocialPlatformId, PlatformDraftState>>>(
+    Object.fromEntries(initialPlatforms.map((id) => [id, createDraft(id)])),
+  );
 
   const ensureDraft = (platformId: SocialPlatformId): PlatformDraftState =>
     (drafts[platformId] ??= createDraft(platformId));
@@ -136,35 +146,41 @@ export function usePublishWorkbench(options: {
     () => issuesByPlatform.value[activePlatform.value] ?? validateDraft(activeDraft.value),
   );
 
-  function selectActivePlatform(platformId: SocialPlatformId) {
-    if (!selectedPlatforms.value.includes(platformId))
-      selectedPlatforms.value = [...selectedPlatforms.value, platformId];
+  const hasPlatformErrors = (id: SocialPlatformId) =>
+    (issuesByPlatform.value[id] ?? []).some((issue) => issue.severity === "error");
+  const readyPlatforms = computed(() => selectedPlatforms.value.filter((id) => !hasPlatformErrors(id)));
+  const blockedPlatforms = computed(() => selectedPlatforms.value.filter(hasPlatformErrors));
+  const pendingAiPlatforms = computed(() =>
+    selectedPlatforms.value.filter((id) => !readDraft(id).aiGenerated && !readDraft(id).bodyEdited),
+  );
+  const aiGeneratedPlatforms = computed(() =>
+    selectedPlatforms.value.filter((id) => readDraft(id).aiGenerated),
+  );
+  const setSelectedPlatforms = (next: SocialPlatformId[]) => {
+    selectedPlatforms.value = next;
+    writePreferredPublishPlatforms(next);
+  };
+  const selectActivePlatform = (platformId: SocialPlatformId) => {
+    if (!selectedPlatforms.value.includes(platformId)) {
+      setSelectedPlatforms([...selectedPlatforms.value, platformId]);
+    }
     ensureDraft(platformId);
     activePlatform.value = platformId;
-  }
-
-  function togglePlatform(platformId: SocialPlatformId) {
-    if (!selectedPlatforms.value.includes(platformId)) return selectActivePlatform(platformId);
+  };
+  const togglePlatform = (platformId: SocialPlatformId) => {
+    if (!selectedPlatforms.value.includes(platformId)) {
+      setSelectedPlatforms([...selectedPlatforms.value, platformId]);
+      ensureDraft(platformId);
+      return;
+    }
     if (selectedPlatforms.value.length <= 1) return;
-    selectedPlatforms.value = selectedPlatforms.value.filter((id) => id !== platformId);
-    if (activePlatform.value === platformId) selectActivePlatform(selectedPlatforms.value[0]!);
-  }
+    generationPublic.cancelGeneration(platformId);
+    setSelectedPlatforms(selectedPlatforms.value.filter((id) => id !== platformId));
+    if (activePlatform.value === platformId) activePlatform.value = selectedPlatforms.value[0]!;
+  };
 
   function applyScheduleToSupportedPlatforms(epochMs: number | null) {
-    for (const id of selectedPlatforms.value) {
-      const constraint = getPlatformSpec(id).scheduleConstraint;
-      if (!constraint) continue;
-      const draft = ensureDraft(id);
-      if (
-        epochMs !== null &&
-        constraint.singlePostOnly &&
-        draft.xPostFormat === "thread" &&
-        draft.threadItems.length > 1
-      ) {
-        continue;
-      }
-      Object.assign(draft, { scheduledAt: epochMs, userEdited: true });
-    }
+    for (const id of selectedPlatforms.value) applyScheduleIfSupported(ensureDraft(id), epochMs);
   }
 
   async function pickLocalMediaFiles(kind: MediaPickKind = "all"): Promise<string[]> {
@@ -200,15 +216,21 @@ export function usePublishWorkbench(options: {
     canScheduleActive,
     activeIssues,
     issuesByPlatform,
+    readyPlatforms,
+    blockedPlatforms,
+    pendingAiPlatforms,
+    aiGeneratedPlatforms,
     pickingMedia,
     dispatch,
     ensureDraft,
     refreshUntouchedDrafts,
-    initializeForNodes: (nodeIds: readonly string[]) =>
-      sourceState.initializeForNodes(nodeIds, async () => {
+    initializeForNodes: (nodeIds: readonly string[]) => {
+      dispatch.dismissBatch();
+      return sourceState.initializeForNodes(nodeIds, async () => {
         await dispatch.startListeners();
         void dispatch.refreshHistory().catch(() => undefined);
-      }),
+      });
+    },
     addSourceNodes: sourceState.addSourceNodes,
     removeSourceNode: sourceState.removeSourceNode,
     reorderSources: sourceState.reorderSources,
@@ -224,9 +246,18 @@ export function usePublishWorkbench(options: {
       Object.assign(ensureDraft(activePlatform.value), { scheduledAt: epochMs, userEdited: true }),
     pickLocalMediaFiles,
     dispatchPlatform: (platformId: SocialPlatformId) => dispatch.dispatchDrafts([ensureDraft(platformId)]),
+    dispatchReadyPlatforms: () => dispatch.dispatchDrafts(readyPlatforms.value.map((id) => ensureDraft(id))),
+    updateActiveDraft: (patch: Partial<PlatformDraftState>) =>
+      applyDraftPatch(ensureDraft(activePlatform.value), patch),
+    addTagToActive: (tag: string) => addDraftTag(ensureDraft(activePlatform.value), tag),
+    removeTagFromActive: (tag: string) => removeDraftTag(ensureDraft(activePlatform.value), tag),
     removeDraftAsset: (assetId: string) => removeAssetFromDraft(ensureDraft(activePlatform.value), assetId),
     reorderDraftAssets: (fromId: string, toId: string) =>
       reorderDraftAssetOrder(ensureDraft(activePlatform.value), sourceState.sources.value, fromId, toId),
+    generateForPending: () =>
+      generateForPlatforms(
+        pendingAiPlatforms.value.length > 0 ? pendingAiPlatforms.value : selectedPlatforms.value,
+      ),
     generateForAllSelected: () => generateForPlatforms(selectedPlatforms.value),
   };
 }

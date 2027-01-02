@@ -1,5 +1,5 @@
 import pLimit from "p-limit";
-import { onBeforeUnmount, ref, type Ref } from "vue";
+import { onScopeDispose, ref, type Ref } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { SocialPostLength } from "../../../shared/contracts/generated/ai/SocialPostLength";
@@ -98,19 +98,31 @@ export function usePublishGeneration(options: {
   }
 
   const activeJobs = new Map<SocialPlatformId, ActiveJob>();
+  const generatingPlatforms = ref<SocialPlatformId[]>([]);
+  const batchProgress = ref({ total: 0, completed: 0, active: false });
   let nextJobSeq = 0;
+  let activeBatchSeq = 0;
+
+  function syncGeneratingPlatforms() {
+    generatingPlatforms.value = [...activeJobs.keys()];
+  }
 
   function cancelGeneration(platformId: SocialPlatformId) {
     const running = activeJobs.get(platformId);
     if (!running) return;
     activeJobs.delete(platformId);
+    syncGeneratingPlatforms();
     running.controller.abort();
     running.cleanupOnCancel();
   }
 
-  onBeforeUnmount(() => {
+  function cancelAllGeneration() {
+    activeBatchSeq += 1;
+    batchProgress.value = { total: 0, completed: 0, active: false };
     for (const platformId of activeJobs.keys()) cancelGeneration(platformId);
-  });
+  }
+
+  onScopeDispose(cancelAllGeneration);
 
   async function generateForPlatform(platformId: SocialPlatformId, instructionOverride?: string) {
     const draft = options.ensureDraft(platformId);
@@ -142,6 +154,7 @@ export function usePublishGeneration(options: {
         draft.generationPhase = "idle";
       },
     });
+    syncGeneratingPlatforms();
 
     draft.generating = true;
     draft.generationPhase = "thinking";
@@ -186,13 +199,39 @@ export function usePublishGeneration(options: {
         draft.generating = false;
         draft.generationPhase = "idle";
         activeJobs.delete(platformId);
+        syncGeneratingPlatforms();
       }
     }
   }
 
   async function generateForPlatforms(platformIds: readonly SocialPlatformId[]) {
+    if (platformIds.length === 0) return;
+    if (platformIds.length === 1) {
+      await generateForPlatform(platformIds[0]!);
+      return;
+    }
+    const batchSeq = ++activeBatchSeq;
+    batchProgress.value = { total: platformIds.length, completed: 0, active: true };
     const limit = pLimit(3);
-    await Promise.all(platformIds.map((platformId) => limit(() => generateForPlatform(platformId))));
+    try {
+      await Promise.all(
+        platformIds.map((platformId) =>
+          limit(async () => {
+            await generateForPlatform(platformId);
+            if (activeBatchSeq === batchSeq) {
+              batchProgress.value = {
+                ...batchProgress.value,
+                completed: Math.min(batchProgress.value.total, batchProgress.value.completed + 1),
+              };
+            }
+          }),
+        ),
+      );
+    } finally {
+      if (activeBatchSeq === batchSeq) {
+        batchProgress.value = { ...batchProgress.value, active: false };
+      }
+    }
   }
 
   return {
@@ -203,8 +242,11 @@ export function usePublishGeneration(options: {
     includeCitations,
     customInstruction,
     aiTarget,
+    generatingPlatforms,
+    batchProgress,
     generateForPlatform,
     generateForPlatforms,
     cancelGeneration,
+    cancelAllGeneration,
   };
 }

@@ -6,9 +6,13 @@ import { useI18n } from "vue-i18n";
 import { getErrorMessage } from "../../../../foundation/errors/error-format";
 import { toast } from "../../../../shared/ui/toast";
 import type { SpacePublishTab } from "../../session/workbench-tab";
-import { isVideoAsset, type PlatformDraftState } from "../draft-state";
+import { isVideoAsset } from "../draft-state";
 import type { MediaPickKind } from "../media-staging";
-import { buildPublishCalloutLabels, platformLabelKey } from "../publish-labels";
+import {
+  buildPublishCalloutLabels,
+  platformLabelKey,
+  summarizeIssueCountsByPlatform,
+} from "../publish-labels";
 import { usePublishWorkbench } from "../use-publish-workbench";
 import SpacePublishComposer from "./SpacePublishComposer.vue";
 import SpacePublishEditorBar from "./SpacePublishEditorBar.vue";
@@ -43,36 +47,15 @@ const isNarrowViewport = computed(() => viewportWidth.value < 860);
 const activePlatformHasErrors = computed(() =>
   wb.activeIssues.value.some((issue) => issue.severity === "error"),
 );
-const activeLiveUpdate = computed(() => {
-  const id = wb.dispatch.activeRecordId.value;
-  return id ? (wb.dispatch.liveUpdates.value[id] ?? null) : null;
-});
-const dismissedRunId = ref<string | null>(null);
-watch(
-  () => wb.dispatch.activeRecordId.value,
-  () => (dismissedRunId.value = null),
+const isAnyGenerating = computed(
+  () => wb.generatingPlatforms.value.length > 0 || wb.batchProgress.value.active,
 );
-const visibleLiveUpdate = computed(() =>
-  activeLiveUpdate.value && dismissedRunId.value !== activeLiveUpdate.value.recordId
-    ? activeLiveUpdate.value
-    : null,
+const activeAdapted = computed(() => wb.activeDraft.value.aiGenerated || wb.activeDraft.value.bodyEdited);
+const issueCountsByPlatform = computed(() =>
+  summarizeIssueCountsByPlatform(wb.selectedPlatforms.value, wb.issuesByPlatform.value),
 );
-const issueCountsByPlatform = computed<Record<string, { errors: number; warnings: number }>>(() => {
-  const counts: Record<string, { errors: number; warnings: number }> = {};
-  for (const id of wb.selectedPlatforms.value) {
-    const list = wb.issuesByPlatform.value[id] ?? [];
-    counts[id] = {
-      errors: list.filter((i) => i.severity === "error").length,
-      warnings: list.filter((i) => i.severity === "warning").length,
-    };
-  }
-  return counts;
-});
 
-function resetPreviewFocus() {
-  activeSlideIndex.value = 0;
-  focusedThreadIndex.value = 0;
-}
+const resetPreviewFocus = () => ((activeSlideIndex.value = 0), (focusedThreadIndex.value = 0));
 
 watch(
   () => props.active,
@@ -105,31 +88,12 @@ watch(
 );
 
 usePublishWorkbenchShortcuts({
+  selectedPlatforms: () => wb.selectedPlatforms.value,
   onTogglePreview: () => props.active && (showPreview.value = !showPreview.value),
   onCopyFormatted: () => props.active && void handleCopyFormatted(),
   onSelectPlatform: (id) => props.active && wb.selectActivePlatform(id),
 });
 
-function updateActiveDraft(patch: Partial<PlatformDraftState>) {
-  const draft = wb.ensureDraft(wb.activePlatform.value);
-  Object.assign(draft, patch);
-  draft.userEdited = true;
-  if ("title" in patch || "digest" in patch || "bodyMarkdown" in patch || "threadItems" in patch) {
-    draft.bodyEdited = true;
-  }
-}
-
-function addTagToActive(tag: string) {
-  const draft = wb.ensureDraft(wb.activePlatform.value);
-  if (draft.tags.includes(tag)) return;
-  draft.tags = [...draft.tags, tag];
-  draft.userEdited = true;
-}
-function removeTagFromActive(tag: string) {
-  const draft = wb.ensureDraft(wb.activePlatform.value);
-  draft.tags = draft.tags.filter((item) => item !== tag);
-  draft.userEdited = true;
-}
 async function runToastAction(action: () => Promise<void>) {
   try {
     await action();
@@ -137,47 +101,56 @@ async function runToastAction(action: () => Promise<void>) {
     toast.error(getErrorMessage(err));
   }
 }
-async function handleGenerateCurrent() {
-  await wb.generateForPlatform(wb.activePlatform.value);
-  if (wb.activeDraft.value.lastError) toast.error(wb.activeDraft.value.lastError);
-}
-async function handleGenerateAll() {
-  await wb.generateForAllSelected();
+async function runGeneration(work: () => Promise<void>) {
+  await work();
   const err =
     wb.activeDraft.value.lastError ??
     wb.selectedPlatforms.value.map((id) => wb.ensureDraft(id).lastError).find(Boolean);
   if (err) toast.error(err);
 }
-async function handleFixWithAi(instruction: string) {
-  await wb.generateForPlatform(wb.activePlatform.value, instruction);
-  if (wb.activeDraft.value.lastError) toast.error(wb.activeDraft.value.lastError);
-}
-async function handlePickMedia(kind: MediaPickKind) {
-  const errors = await wb.pickLocalMediaFiles(kind);
-  if (errors.length > 0) toast.error(errors[0]!);
-}
-async function handleCopyFormatted() {
-  await runToastAction(async () => {
+const handleGenerateCurrent = () => runGeneration(() => wb.generateForPlatform(wb.activePlatform.value));
+const handleGeneratePending = () => runGeneration(() => wb.generateForPending());
+const handleGenerateAll = () => runGeneration(() => wb.generateForAllSelected());
+const handleFixWithAi = (instruction: string) =>
+  runGeneration(() => wb.generateForPlatform(wb.activePlatform.value, instruction));
+const handlePickMedia = async (kind: MediaPickKind) => {
+  const [firstError] = await wb.pickLocalMediaFiles(kind);
+  if (firstError) toast.error(firstError);
+};
+const handleCopyFormatted = () =>
+  runToastAction(async () => {
     await wb.dispatch.copyFormattedDraft(wb.activeDraft.value);
     copied.value = true;
   });
-}
-async function handleExportBundle() {
-  await runToastAction(async () => {
+const handleExportBundle = () =>
+  runToastAction(async () => {
     if (await wb.dispatch.exportBundleForDraft(wb.activeDraft.value))
       toast.success(t("spaces.publishing.toasts.bundleExported"));
   });
-}
 const handleOpenManagedLogin = () =>
   runToastAction(() => wb.dispatch.openManagedLogin(wb.activePlatform.value));
 
-async function handleDispatch() {
+async function handleDispatchCurrent() {
   const platformId = wb.activePlatform.value;
   const platform = t(platformLabelKey(platformId));
   await runToastAction(async () => {
     const result = await wb.dispatchPlatform(platformId);
     if (result.errors.length > 0) return void toast.error(result.errors[0]!.message);
     toast.success(t("spaces.publishing.toasts.dispatched", { platform }));
+  });
+}
+
+async function handleDispatchPrimary() {
+  if (wb.selectedPlatforms.value.length <= 1) return handleDispatchCurrent();
+  await runToastAction(async () => {
+    const result = await wb.dispatchReadyPlatforms();
+    if (result.errors.length > 0) toast.error(result.errors[0]!.message);
+    if (result.succeeded.length === 1) {
+      const platform = t(platformLabelKey(result.succeeded[0]!.platformId));
+      toast.success(t("spaces.publishing.toasts.dispatched", { platform }));
+    } else if (result.succeeded.length > 1) {
+      toast.success(t("spaces.publishing.toasts.dispatchedBatch", { count: result.succeeded.length }));
+    }
   });
 }
 </script>
@@ -191,10 +164,15 @@ async function handleDispatch() {
       :selected-platforms="wb.selectedPlatforms.value"
       :active-platform="wb.activePlatform.value"
       :issue-counts="issueCountsByPlatform"
+      :generating-platforms="wb.generatingPlatforms.value"
+      :ai-generated-platforms="wb.aiGeneratedPlatforms.value"
+      :live-updates-by-platform="wb.dispatch.latestUpdateByPlatform.value"
       :companion="wb.dispatch.companion.value"
       :is-narrow-viewport="isNarrowViewport"
       :dispatching="wb.dispatch.dispatching.value"
-      :has-errors="activePlatformHasErrors"
+      :active-has-errors="activePlatformHasErrors"
+      :ready-count="wb.readyPlatforms.value.length"
+      :blocked-count="wb.blockedPlatforms.value.length"
       :scheduled-at="wb.activeDraft.value.scheduledAt"
       :can-schedule="wb.canScheduleActive.value"
       @toggle-platform="wb.togglePlatform"
@@ -204,14 +182,19 @@ async function handleDispatch() {
       @apply-schedule-to-all="wb.applyScheduleToSupportedPlatforms"
       @open-managed-login="void handleOpenManagedLogin()"
       @export-bundle="void handleExportBundle()"
-      @dispatch="void handleDispatch()"
+      @dispatch-primary="void handleDispatchPrimary()"
+      @dispatch-current-only="void handleDispatchCurrent()"
     />
 
-    <SpacePublishRunStatus
-      v-if="visibleLiveUpdate"
-      :update="visibleLiveUpdate"
-      @dismiss="dismissedRunId = visibleLiveUpdate.recordId"
-    />
+    <Transition name="run-dock">
+      <SpacePublishRunStatus
+        v-if="wb.dispatch.batchUpdates.value.length > 0"
+        :updates="wb.dispatch.batchUpdates.value"
+        :active-platform="wb.activePlatform.value"
+        @select-platform="wb.selectActivePlatform"
+        @dismiss="wb.dispatch.dismissBatch()"
+      />
+    </Transition>
 
     <div
       class="grid min-h-0 min-w-0 flex-1 overflow-hidden"
@@ -234,16 +217,21 @@ async function handleDispatch() {
           :sources="wb.sources.value"
           :issues="wb.activeIssues.value"
           :generating="wb.activeDraft.value.generating"
+          :is-any-generating="isAnyGenerating"
           :generation-phase="wb.activeDraft.value.generationPhase"
+          :batch-progress="wb.batchProgress.value"
           :selected-count="wb.selectedPlatforms.value.length"
+          :pending-ai-count="wb.pendingAiPlatforms.value.length"
+          :active-adapted="activeAdapted"
           :last-error="wb.activeDraft.value.lastError"
           @reorder-source="wb.reorderSources"
           @remove-source="wb.removeSourceNode"
           @add-linked-source="(nodeId) => void wb.addSourceNodes([nodeId])"
           @change-source-inclusion="wb.refreshUntouchedDrafts"
           @generate-current="handleGenerateCurrent"
+          @generate-pending="handleGeneratePending"
           @generate-all="handleGenerateAll"
-          @cancel-generation="wb.cancelGeneration(wb.activePlatform.value)"
+          @cancel-generation="wb.cancelAllGeneration()"
           @fix-with-ai="void handleFixWithAi($event)"
         />
 
@@ -256,9 +244,9 @@ async function handleDispatch() {
             :picking-media="wb.pickingMedia.value"
             :body-copied="copied"
             :body-copying="wb.dispatch.copying.value"
-            @update-field="updateActiveDraft"
-            @add-tag="addTagToActive"
-            @remove-tag="removeTagFromActive"
+            @update-field="wb.updateActiveDraft"
+            @add-tag="wb.addTagToActive"
+            @remove-tag="wb.removeTagFromActive"
             @pick-media="(kind) => void handlePickMedia(kind)"
             @remove-asset="wb.removeDraftAsset"
             @reorder-asset="wb.reorderDraftAssets"
@@ -285,3 +273,23 @@ async function handleDispatch() {
     </div>
   </section>
 </template>
+
+<style scoped>
+.run-dock-enter-active,
+.run-dock-leave-active {
+  transition:
+    opacity 180ms var(--ease-standard),
+    transform 180ms var(--ease-standard);
+}
+.run-dock-enter-from,
+.run-dock-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .run-dock-enter-active,
+  .run-dock-leave-active {
+    transition: none;
+  }
+}
+</style>

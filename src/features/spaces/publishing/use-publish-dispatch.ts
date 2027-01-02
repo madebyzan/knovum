@@ -1,5 +1,5 @@
 import { useIntervalFn } from "@vueuse/core";
-import { onBeforeUnmount, ref, type Ref } from "vue";
+import { computed, onScopeDispose, ref, type Ref } from "vue";
 
 import { getErrorMessage } from "../../../foundation/errors/error-format";
 import type { PublishDeliveryChannel } from "../../../shared/contracts/generated/spaces/PublishDeliveryChannel";
@@ -14,6 +14,7 @@ import type { RichArticleCalloutLabels } from "./formatting/themes";
 import {
   applyPublishJobUpdate,
   assertPublishChannelReady,
+  collectDispatchBatchOutcomes,
   createEmptyPublishCompanionSnapshot,
   dispatchSinglePublishDraft,
   fetchPublishCompanionSnapshot,
@@ -46,10 +47,21 @@ export function usePublishDispatch(options: {
   const companion = ref(createEmptyPublishCompanionSnapshot());
   const history = ref<PublishRecord[]>([]);
   const liveUpdates = ref<Record<string, PublishJobUpdate>>({});
-  const activeRecordId = ref<string | null>(null);
+  const batchRecordIds = ref<string[]>([]);
   const dispatching = ref(false);
   const copying = ref(false);
   const historyLoading = ref(false);
+
+  const batchUpdates = computed<PublishJobUpdate[]>(() =>
+    batchRecordIds.value
+      .map((id) => liveUpdates.value[id])
+      .filter((update): update is PublishJobUpdate => Boolean(update)),
+  );
+  const latestUpdateByPlatform = computed<Partial<Record<SocialPlatformId, PublishJobUpdate>>>(() => {
+    const map: Partial<Record<SocialPlatformId, PublishJobUpdate>> = {};
+    for (const update of batchUpdates.value) map[update.platformId] = update;
+    return map;
+  });
 
   let disposed = false;
   let pollingActive = true;
@@ -144,7 +156,7 @@ export function usePublishDispatch(options: {
     stopPolling();
   }
 
-  onBeforeUnmount(() => {
+  onScopeDispose(() => {
     disposed = true;
     stopListeners();
   });
@@ -180,8 +192,6 @@ export function usePublishDispatch(options: {
     if (disposed) return { succeeded: [], errors: [], actualChannel: channel };
     assertPublishChannelReady(channel, companion.value);
 
-    const succeeded: PublishRecord[] = [];
-    const errors: Array<{ platformId: SocialPlatformId; message: string }> = [];
     dispatching.value = true;
     try {
       const outcomes = await Promise.allSettled(
@@ -196,23 +206,17 @@ export function usePublishDispatch(options: {
           }),
         ),
       );
-      if (disposed) return { succeeded, errors, actualChannel: channel };
-      outcomes.forEach((outcome, index) => {
-        if (outcome.status === "fulfilled") {
-          const record = outcome.value;
-          const buffered = liveUpdates.value[record.id];
-          const merged = buffered ? (applyPublishJobUpdate([record], buffered)?.[0] ?? record) : record;
-          succeeded.push(merged);
-          activeRecordId.value = merged.id;
-        } else {
-          errors.push({ platformId: drafts[index]!.platformId, message: getErrorMessage(outcome.reason) });
-        }
-      });
-      if (succeeded.length > 0) history.value = [...succeeded, ...history.value];
+      if (disposed) return { succeeded: [], errors: [], actualChannel: channel };
+      const batch = collectDispatchBatchOutcomes(drafts, outcomes, liveUpdates.value, getErrorMessage);
+      if (batch.succeeded.length > 0) {
+        liveUpdates.value = batch.nextLiveUpdates;
+        batchRecordIds.value = batch.batchIds;
+        history.value = [...batch.succeeded, ...history.value];
+      }
+      return { succeeded: batch.succeeded, errors: batch.errors, actualChannel: channel };
     } finally {
       if (!disposed) dispatching.value = false;
     }
-    return { succeeded, errors, actualChannel: channel };
   }
 
   async function markRecordStatus(recordId: string, status: PublishDispatchStatus, externalUrl?: string) {
@@ -230,15 +234,19 @@ export function usePublishDispatch(options: {
   async function removeRecord(recordId: string): Promise<void> {
     await deletePublishRecord(options.spaceId(), recordId);
     history.value = history.value.filter((item) => item.id !== recordId);
-    if (activeRecordId.value === recordId) activeRecordId.value = null;
+    batchRecordIds.value = batchRecordIds.value.filter((id) => id !== recordId);
   }
+
+  const dismissBatch = () => (batchRecordIds.value = []);
 
   return {
     deliveryChannel,
     companion,
     history,
     liveUpdates,
-    activeRecordId,
+    batchRecordIds,
+    batchUpdates,
+    latestUpdateByPlatform,
     dispatching,
     copying,
     historyLoading,
@@ -255,5 +263,6 @@ export function usePublishDispatch(options: {
     dispatchDrafts,
     markRecordStatus,
     removeRecord,
+    dismissBatch,
   };
 }

@@ -31,7 +31,10 @@
     "bilibili": "Bilibili",
     "douyin": "Douyin",
     "wechatChannels": "WeChat Channels",
-    "instagram": "Instagram"
+    "instagram": "Instagram",
+    "addPlatform": "Plattform",
+    "manageTitle": "Veröffentlichungsziele",
+    "removePlatform": "{platform} entfernen"
   },
   "ai": {
     "tone": "Tonfall",
@@ -41,7 +44,6 @@
     "includeCitations": "Quellen einbinden",
     "instructionPlaceholder": "Zusätzliche Hinweise (z. B. mit einem pointierten Einstieg beginnen)",
     "generateCurrent": "KI-Entwurf",
-    "generateAll": "Alle entwerfen ({count})",
     "tones": {
       "insightful": "Tiefgründig",
       "conversational": "Locker",
@@ -57,7 +59,13 @@
     "thinking": "Denkt nach…",
     "writing": "Schreibt…",
     "thinkingHint": "Entwurf wird aus deinen Quellen erstellt…",
-    "noUsableSource": "Behalten Sie mindestens eine Quelle oder geben Sie eine Anweisung ein."
+    "noUsableSource": "Behalten Sie mindestens eine Quelle oder geben Sie eine Anweisung ein.",
+    "rewriteCurrent": "KI-Neuformulierung",
+    "adaptAll": "Alle anpassen ({count})",
+    "adaptPending": "Rest anpassen ({count})",
+    "regenerateAll": "Alle neu erstellen ({count})",
+    "batchProgress": "Anpassung {completed}/{total}",
+    "styleOptions": "Stil & Anweisungen"
   },
   "composer": {
     "titlePlaceholder": "Einen klaren, plattformgerechten Titel eingeben",
@@ -180,7 +188,11 @@
       "extensionNotConnected": "Die Knovum-Browsererweiterung ist nicht verbunden. Koppeln Sie sie oder wechseln Sie zu Eigener Chrome.",
       "managedChromeMissing": "Für Eigener Chrome wurde kein Chromium-Browser (Chrome, Edge oder Brave) gefunden.",
       "syncChannelUnavailable": "Verbinde die Knovum-Browsererweiterung oder installiere Chrome oder Edge, um Creator-Studio-Kennzahlen zu synchronisieren."
-    }
+    },
+    "dispatchAllAction": "Alle senden ({count})",
+    "dispatchReadyAction": "Bereite senden ({ready}/{total})",
+    "dispatchCurrentOnly": "Nur aktuell · {platform}",
+    "blockedHint": "Überspringt {count} mit Validierungsfehlern"
   },
   "statuses": {
     "draft": "Entwurf",
@@ -206,7 +218,8 @@
   },
   "toasts": {
     "bundleExported": "Veröffentlichungspaket exportiert",
-    "dispatched": "{platform} geöffnet — prüfen und auf Veröffentlichen klicken"
+    "dispatched": "{platform} geöffnet — prüfen und auf Veröffentlichen klicken",
+    "dispatchedBatch": "{count} Plattformen eingereiht — Fortschritt oben verfolgen"
   },
   "media": {
     "addMedia": "Foto / Video hinzufügen",
@@ -361,6 +374,9 @@
   },
   "runStatus": {
     "readyHint": "Entwurf ausgefüllt — Status und Link werden nach dem Veröffentlichen automatisch synchronisiert.",
-    "partialHint": "Einige Felder müssen auf der Seite ergänzt werden."
+    "partialHint": "Einige Felder müssen auf der Seite ergänzt werden.",
+    "batchRunning": "Wird gesendet · {done}/{total}",
+    "batchDone": "Alle bereit · {done}/{total}",
+    "batchFailed": "{done}/{total} bereit · {failed} fehlgeschlagen"
   }
 }
