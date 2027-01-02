@@ -463,3 +463,60 @@ async fn gateway_http_enforces_preflight_origins_host_pairing_and_surface_separa
 
     server.abort();
 }
+
+#[test]
+fn companion_extension_allowlist_always_includes_official_id_and_deduplicates() {
+    use super::companion_extension::{effective_extension_allowlist, OFFICIAL_EXTENSION_ID};
+
+    let empty = effective_extension_allowlist(&[]);
+    assert_eq!(empty, vec![OFFICIAL_EXTENSION_ID.to_owned()]);
+
+    let merged = effective_extension_allowlist(&[
+        OFFICIAL_EXTENSION_ID.to_ascii_uppercase(),
+        "customext1".into(),
+        "CUSTOMEXT1".into(),
+        "  ".into(),
+    ]);
+    assert_eq!(
+        merged,
+        vec![OFFICIAL_EXTENSION_ID.to_owned(), "customext1".to_owned()]
+    );
+}
+
+#[test]
+fn companion_extension_syncs_in_place_and_prunes_obsolete_files() {
+    use super::companion_extension::sync_directory_in_place;
+
+    let root = std::env::temp_dir().join(format!("knovum-ext-sync-{}", uuid::Uuid::new_v4()));
+    let src = root.join("src");
+    let dst = root.join("dst");
+    std::fs::create_dir_all(src.join("icons")).unwrap();
+    std::fs::write(
+        src.join("manifest.json"),
+        r#"{"version":"0.6.2","version_name":"0.6.2"}"#,
+    )
+    .unwrap();
+    std::fs::write(src.join("background.js"), "v1").unwrap();
+    std::fs::write(src.join("icons/icon-16.png"), [1u8, 2, 3]).unwrap();
+
+    // First sync creates files in place.
+    let (v1, _) = sync_directory_in_place(&src, &dst, "0.0.0").unwrap();
+    assert_eq!(v1, "0.6.2");
+    assert_eq!(std::fs::read_to_string(dst.join("background.js")).unwrap(), "v1");
+
+    // Seed an obsolete file that should be pruned on next update.
+    std::fs::write(dst.join("obsolete.js"), "stale").unwrap();
+    std::fs::write(
+        src.join("manifest.json"),
+        r#"{"version":"0.6.3","version_name":"0.6.3"}"#,
+    )
+    .unwrap();
+    std::fs::write(src.join("background.js"), "v2").unwrap();
+
+    let (v2, _) = sync_directory_in_place(&src, &dst, "0.0.0").unwrap();
+    assert_eq!(v2, "0.6.3");
+    assert_eq!(std::fs::read_to_string(dst.join("background.js")).unwrap(), "v2");
+    assert!(!dst.join("obsolete.js").exists());
+
+    let _ = std::fs::remove_dir_all(&root);
+}

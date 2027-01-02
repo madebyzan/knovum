@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, LoaderCircle, RefreshCw, Unplug } from "@lucide/vue";
+import { ArrowUpCircle, ChevronDown, LoaderCircle, RefreshCw, Unplug } from "@lucide/vue";
 import {
   PopoverContent,
   PopoverPortal,
@@ -60,6 +60,9 @@ const errorMessage = ref("");
 const popoverOpen = ref(false);
 const disconnectArmed = ref(false);
 const userPickedTab = ref(false);
+
+const RELOAD_ATTEMPT_KEY = "knovumExtensionReloadTarget";
+const reloadStillOutdated = ref(false);
 
 let disconnectTimer: ReturnType<typeof setTimeout> | undefined;
 let publishRefreshSeq = 0;
@@ -156,6 +159,12 @@ async function refreshStatus(): Promise<void> {
       return;
     }
     status.value = reply;
+    if (reply.updateAvailable && reply.desktopVersion) {
+      reloadStillOutdated.value = localStorage.getItem(RELOAD_ATTEMPT_KEY) === reply.desktopVersion;
+    } else {
+      reloadStillOutdated.value = false;
+      localStorage.removeItem(RELOAD_ATTEMPT_KEY);
+    }
     if (reply.paired && reply.connected) {
       await hydrateConnected();
     } else {
@@ -214,6 +223,13 @@ function handleRuntimeMessage(message: unknown, sender: ChromeMessageSender): vo
   }
 }
 
+function handleReloadUpdate(): void {
+  if (status.value?.desktopVersion) {
+    localStorage.setItem(RELOAD_ATTEMPT_KEY, status.value.desktopVersion);
+  }
+  chrome.runtime.reload();
+}
+
 function handleTabChange(nextTab: string | number): void {
   userPickedTab.value = true;
   if (nextTab === "publish" && config.value) {
@@ -265,6 +281,7 @@ onUnmounted(() => {
               </div>
               <div class="font-mono text-[11px] text-zinc-400">
                 127.0.0.1:{{ status.port || DEFAULT_GATEWAY_PORT }}
+                <span v-if="status.extensionVersion"> · v{{ status.extensionVersion }}</span>
               </div>
             </div>
             <div class="flex items-center gap-1.5">
@@ -294,6 +311,32 @@ onUnmounted(() => {
         </PopoverPortal>
       </PopoverRoot>
     </header>
+
+    <div
+      v-if="status?.updateAvailable && status.desktopVersion"
+      class="flex flex-col gap-1 border-b border-blue-200/75 bg-blue-50/80 px-3.5 py-2 text-[11.5px] text-blue-900 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-200"
+    >
+      <div class="flex items-center justify-between gap-2.5">
+        <div class="flex min-w-0 items-center gap-1.5">
+          <ArrowUpCircle class="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
+          <span class="truncate">v{{ status.desktopVersion }} ready — reload to update</span>
+        </div>
+        <button
+          type="button"
+          class="inline-flex h-6 shrink-0 items-center rounded-md bg-blue-600 px-2 text-[11px] font-medium text-white transition hover:bg-blue-700"
+          @click="handleReloadUpdate()"
+        >
+          Reload
+        </button>
+      </div>
+      <p
+        v-if="reloadStillOutdated"
+        class="m-0 text-[10.5px] leading-snug text-blue-800/80 dark:text-blue-200/80"
+      >
+        Still on v{{ status.extensionVersion }}? Load Knovum’s managed folder in Settings → Local Access for
+        automatic in-place updates.
+      </p>
+    </div>
 
     <div
       v-if="errorMessage"

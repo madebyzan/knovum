@@ -14,7 +14,7 @@
     "mcpEndpoint": "MCP-Endpunkt",
     "bridgeEndpoint": "Local-Bridge-API",
     "extensionAllowlistLabel": "Erlaubte Browser-Erweiterungs-IDs",
-    "extensionAllowlistDescription": "Nur hier aufgeführte Browser-Erweiterungen dürfen die Local-Bridge-API aufrufen. Normale Websites und /mcp-Anfragen mit Origin werden immer abgelehnt.",
+    "extensionAllowlistDescription": "Die offizielle Knovum-Browsererweiterung wird automatisch vertraut. Fügen Sie hier nur eigene oder Drittanbieter-Erweiterungs-IDs hinzu; reguläre Websites und /mcp-Origins werden stets abgelehnt.",
     "extensionAllowlistPlaceholder": "Chrome-, Edge-, Firefox- oder Safari-Erweiterungs-ID einfügen",
     "extensionAllowlistAdd": "ID hinzufügen",
     "extensionAllowlistRemove": "Erweiterungs-ID {id} entfernen",
@@ -160,15 +160,6 @@
     "clearAuditTitle": "Zugriffsprotokoll leeren?",
     "clearAuditDescription": "Alle auf diesem Gerät gespeicherten Gateway-Aktivitätseinträge werden entfernt."
   },
-  "toasts": {
-    "settingsSaved": "Einstellungen für lokales Gateway gespeichert",
-    "clientCreated": "Client erstellt",
-    "clientUpdated": "Client aktualisiert",
-    "tokenRotated": "Client-Token rotiert",
-    "clientRevoked": "Client widerrufen",
-    "pairingCancelled": "Kopplungscode abgebrochen",
-    "auditCleared": "Zugriffsprotokoll geleert"
-  },
   "loadFailed": "Status des lokalen Gateways konnte nicht geladen werden.",
   "validation": {
     "portInvalid": "Geben Sie eine numerische Portnummer ein.",
@@ -189,5 +180,13 @@
     "queuePosition": "1 von {total}",
     "approveAction": "Autorisieren",
     "denyAction": "Ablehnen"
+  },
+  "companionExtension": {
+    "title": "Chrome-Begleiterweiterung",
+    "description": "Wird mit Knovum Desktop ausgeliefert und automatisch in einen festen lokalen Ordner synchronisiert. Updates überschreiben die Dateien direkt, sodass beim Neuladen die Kopplung erhalten bleibt.",
+    "openFolderAction": "Erweiterungsordner öffnen",
+    "folderLabel": "Verwalteter Ordner",
+    "installHint": "Öffnen Sie die Chrome-Erweiterungen, aktivieren Sie den Entwicklermodus, laden Sie den Ordner einmalig und koppeln Sie. Bei Updates einfach in der Erweiterung neu laden statt neu installieren.",
+    "unavailableHint": "Gebündelte Erweiterungsdateien wurden nicht gefunden. Führen Sie in der Entwicklung zuerst pnpm build:browser-extension aus."
   }
 }

@@ -12,7 +12,7 @@ use tokio::{net::TcpListener, task::JoinHandle};
 use tokio_util::sync::CancellationToken;
 
 use super::{
-    bridge,
+    bridge, companion_extension,
     contracts::{LocalGatewayChangeKind, LocalGatewayStatus, BRIDGE_API_PREFIX},
     database::StoredGatewaySettings,
     http_state::{emit_gateway_change, GatewayHttpState},
@@ -88,7 +88,9 @@ impl GatewayRuntime {
                     .allowed_extension_ids
                     .write()
                     .unwrap_or_else(std::sync::PoisonError::into_inner);
-                *guard = settings.allowed_extension_ids.clone();
+                *guard = companion_extension::effective_extension_allowlist(
+                    &settings.allowed_extension_ids,
+                );
                 self.last_error = None;
                 return self.status(settings);
             }
@@ -152,7 +154,9 @@ impl GatewayRuntime {
             .map_err(|error| error.to_string())?
             .port();
         let mcp_pool = McpServicePool::default();
-        let allowed_extension_ids = Arc::new(RwLock::new(settings.allowed_extension_ids.clone()));
+        let allowed_extension_ids = Arc::new(RwLock::new(
+            companion_extension::effective_extension_allowlist(&settings.allowed_extension_ids),
+        ));
         let state = Arc::new(GatewayHttpState {
             app: Some(app.clone()),
             pool,

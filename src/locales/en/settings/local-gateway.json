@@ -14,7 +14,7 @@
     "mcpEndpoint": "MCP Endpoint",
     "bridgeEndpoint": "Local Bridge API",
     "extensionAllowlistLabel": "Allowed browser extension IDs",
-    "extensionAllowlistDescription": "Only browser extensions listed here can call the Local Bridge API. Regular websites and /mcp origins are always rejected.",
+    "extensionAllowlistDescription": "The official Knovum browser extension is trusted automatically. Add custom or third-party extension IDs here; regular websites and /mcp origins are always rejected.",
     "extensionAllowlistPlaceholder": "Paste a Chrome, Edge, Firefox, or Safari extension ID",
     "extensionAllowlistAdd": "Add ID",
     "extensionAllowlistRemove": "Remove extension ID {id}",
@@ -160,15 +160,6 @@
     "clearAuditTitle": "Clear access log?",
     "clearAuditDescription": "All recorded local gateway activity entries will be removed from this device."
   },
-  "toasts": {
-    "settingsSaved": "Local gateway settings saved",
-    "clientCreated": "Client created",
-    "clientUpdated": "Client updated",
-    "tokenRotated": "Client token rotated",
-    "clientRevoked": "Client revoked",
-    "pairingCancelled": "Pairing code cancelled",
-    "auditCleared": "Access log cleared"
-  },
   "loadFailed": "Could not load local gateway status.",
   "validation": {
     "portInvalid": "Enter a numeric port.",
@@ -189,5 +180,13 @@
     "queuePosition": "1 of {total}",
     "approveAction": "Authorize",
     "denyAction": "Deny"
+  },
+  "companionExtension": {
+    "title": "Chrome Companion Extension",
+    "description": "Bundled with Knovum Desktop and synced automatically into a fixed local folder. Future desktop updates overwrite files in place so reloading the extension keeps your pairing intact.",
+    "openFolderAction": "Open extension folder",
+    "folderLabel": "Managed folder",
+    "installHint": "Open Chrome Extensions, enable Developer mode, load the folder above once, and pair. When Knovum updates, click Reload in the extension instead of reinstalling to keep pairing.",
+    "unavailableHint": "Bundled extension files are not present. In development, run pnpm build:browser-extension first."
   }
 }

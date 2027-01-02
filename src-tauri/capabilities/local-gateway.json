@@ -17,6 +17,8 @@
     "local-gateway:allow-list-audit-events",
     "local-gateway:allow-clear-audit-log",
     "local-gateway:allow-get-pending-oauth-authorization",
-    "local-gateway:allow-decide-oauth-authorization"
+    "local-gateway:allow-decide-oauth-authorization",
+    "local-gateway:allow-get-companion-extension-status",
+    "local-gateway:allow-open-companion-extension-dir"
   ]
 }

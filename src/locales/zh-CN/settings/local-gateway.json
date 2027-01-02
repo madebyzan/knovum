@@ -14,7 +14,7 @@
     "mcpEndpoint": "外部 MCP 端点",
     "bridgeEndpoint": "本地桥接 API",
     "extensionAllowlistLabel": "允许的浏览器扩展 ID",
-    "extensionAllowlistDescription": "仅列表中的浏览器扩展可访问本地桥接 API。普通网页以及任何携带 Origin 的 /mcp 请求都会被直接拒绝。",
+    "extensionAllowlistDescription": "官方 Knovum 浏览器扩展已自动信任。此处仅用于额外授权其他自建或第三方浏览器扩展；普通网页和任何带 Origin 的 /mcp 请求始终会被拒绝。",
     "extensionAllowlistPlaceholder": "输入 Chrome、Edge、Firefox 或 Safari 扩展 ID",
     "extensionAllowlistAdd": "添加 ID",
     "extensionAllowlistRemove": "移除扩展 ID {id}",
@@ -160,15 +160,6 @@
     "clearAuditTitle": "确认清空访问日志？",
     "clearAuditDescription": "本机保存的所有本地网关访问记录将被永久清除。"
   },
-  "toasts": {
-    "settingsSaved": "本地网关设置已保存",
-    "clientCreated": "客户端已创建",
-    "clientUpdated": "客户端已更新",
-    "tokenRotated": "客户端令牌已轮换",
-    "clientRevoked": "客户端已吊销",
-    "pairingCancelled": "配对码已取消",
-    "auditCleared": "访问日志已清空"
-  },
   "loadFailed": "无法加载本地网关状态。",
   "validation": {
     "portInvalid": "请输入数字端口号。",
@@ -189,5 +180,13 @@
     "queuePosition": "第 1 / {total} 项",
     "approveAction": "允许授权",
     "denyAction": "拒绝"
+  },
+  "companionExtension": {
+    "title": "Chrome 配套扩展",
+    "description": "随 Knovum 桌面端内置并自动同步到本机固定目录。以后桌面端更新时会自动原地覆盖扩展文件，在扩展中一键重载即可完成更新，无需重新配对。",
+    "openFolderAction": "打开扩展目录",
+    "folderLabel": "固定扩展目录",
+    "installHint": "在 Chrome 中打开扩展管理页，开启「开发者模式」后加载上方目录并完成一次配对即可。请勿删除扩展重装，更新时直接点扩展内重载即可保留配对。",
+    "unavailableHint": "未找到内置扩展文件。开发环境下请先运行 pnpm build:browser-extension。"
   }
 }

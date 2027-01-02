@@ -60,7 +60,11 @@ pub(in crate::local_gateway::bridge) async fn heartbeat_handler(
     let payload: HeartbeatPayload = ctx.parse_body(request, 4 * 1024).await?;
     let now = crate::foundation::clock::unix_time_millis().unwrap_or(0);
     hub(ctx.app).record_heartbeat(&ctx.client.name, payload.extension_version.as_deref(), now);
-    Ok(ctx.ok(json!({ "ok": true, "serverTime": now })))
+    Ok(ctx.ok(json!({
+        "ok": true,
+        "serverTime": now,
+        "companionExtensionVersion": state.version,
+    })))
 }
 
 pub(in crate::local_gateway::bridge) async fn pending_handler(

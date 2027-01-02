@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -102,6 +102,17 @@ function writeChecksums(outputDir) {
   return [...filenames, "SHA256SUMS.txt"];
 }
 
+function stageBrowserExtensionAsset({ inputDir, outputDir, version }) {
+  const extensionDir = join(inputDir, "browser-extension");
+  if (!existsSync(extensionDir)) return null;
+  const files = collectFiles(extensionDir);
+  if (files.length === 0) return null;
+  const archive = findSingleFile(files, (file) => file.endsWith(".zip"), "browser extension zip archive");
+  const archiveName = `${PRODUCT_NAME}_${version}_chrome-extension.zip`;
+  copyFileSync(archive, join(outputDir, archiveName));
+  return archiveName;
+}
+
 export function stageReleaseAssets({
   root,
   inputDir,
@@ -127,10 +138,11 @@ export function stageReleaseAssets({
     platforms[spec.platform] = { signature, url };
   }
 
+  const browserExtensionAsset = stageBrowserExtensionAsset({ inputDir, outputDir, version });
   const manifest = { version, notes: updaterNotes.trim(), pub_date: pubDate, platforms };
   writeFileSync(join(outputDir, "latest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
   const files = writeChecksums(outputDir);
-  return { version, manifest, files };
+  return { version, manifest, browserExtensionAsset, files };
 }
 
 function runCli() {

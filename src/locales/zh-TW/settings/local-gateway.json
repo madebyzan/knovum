@@ -14,7 +14,7 @@
     "mcpEndpoint": "外部 MCP 端點",
     "bridgeEndpoint": "本機橋接 API",
     "extensionAllowlistLabel": "允許的瀏覽器擴充功能 ID",
-    "extensionAllowlistDescription": "僅清單中的瀏覽器擴充功能可呼叫本機橋接 API。一般網頁與任何含 Origin 的 /mcp 請求皆會被拒絕。",
+    "extensionAllowlistDescription": "官方 Knovum 瀏覽器擴充功能已自動信任。此處僅用於額外授權其他自建或第三方瀏覽器擴充功能；一般網頁與任何帶 Origin 的 /mcp 請求一律會被拒絕。",
     "extensionAllowlistPlaceholder": "貼上 Chrome、Edge、Firefox 或 Safari 擴充功能 ID",
     "extensionAllowlistAdd": "新增 ID",
     "extensionAllowlistRemove": "移除擴充功能 ID {id}",
@@ -160,15 +160,6 @@
     "clearAuditTitle": "確定要清除存取紀錄？",
     "clearAuditDescription": "此裝置上記錄的所有本機閘道活動項目都將被移除。"
   },
-  "toasts": {
-    "settingsSaved": "已儲存本機閘道設定",
-    "clientCreated": "已建立用戶端",
-    "clientUpdated": "已更新用戶端",
-    "tokenRotated": "已輪換用戶端權杖",
-    "clientRevoked": "已撤銷用戶端",
-    "pairingCancelled": "已取消配對碼",
-    "auditCleared": "已清除存取紀錄"
-  },
   "loadFailed": "無法載入本機閘道狀態。",
   "validation": {
     "portInvalid": "請輸入數字連接埠。",
@@ -189,5 +180,13 @@
     "queuePosition": "第 1 / {total} 項",
     "approveAction": "允許授權",
     "denyAction": "拒絕"
+  },
+  "companionExtension": {
+    "title": "Chrome 配套擴充功能",
+    "description": "隨 Knovum 桌面端內建並自動同步至本機固定目錄。日後桌面端更新時會自動原地覆寫檔案，在擴充功能內一鍵重新載入即可完成更新，無需重新配對。",
+    "openFolderAction": "開啟擴充目錄",
+    "folderLabel": "固定擴充目錄",
+    "installHint": "在 Chrome 開啟擴充管理頁並啟用「開發人員模式」，載入上方目錄並配對一次即可。更新時請勿移除重裝，直接於擴充功能內重新載入即可保留配對。",
+    "unavailableHint": "找不到內建擴充功能檔案。開發環境下請先執行 pnpm build:browser-extension。"
   }
 }

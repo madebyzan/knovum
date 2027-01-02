@@ -201,6 +201,15 @@ pub struct LocalGatewayStatus {
 #[derive(Clone, Debug, Deserialize, Serialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[ts(export_to = "settings/")]
+pub struct CompanionExtensionStatus {
+    pub version: String,
+    pub install_dir: Option<String>,
+    pub ready: bool,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export_to = "settings/")]
 pub struct UpdateGatewaySettingsRequest {
     pub enabled: bool,
     pub port: u16,

@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { onTestFinished, type Mock } from "vitest";
 
 import { i18n } from "../../../foundation/i18n/instance";
+import type { CompanionExtensionStatus } from "../../../shared/contracts/generated/settings/CompanionExtensionStatus";
 import type { CreateGatewayClientRequest } from "../../../shared/contracts/generated/settings/CreateGatewayClientRequest";
 import type { CreatePairingChallengeRequest } from "../../../shared/contracts/generated/settings/CreatePairingChallengeRequest";
 import type { GatewayAuditEvent } from "../../../shared/contracts/generated/settings/GatewayAuditEvent";
@@ -18,6 +19,8 @@ import LocalGatewaySettingsPane from "../LocalGatewaySettingsPane.vue";
 
 export interface GatewayOperationMocks {
   loadLocalGatewayStatus: Mock<() => Promise<LocalGatewayStatus>>;
+  loadCompanionExtensionStatus: Mock<() => Promise<CompanionExtensionStatus>>;
+  openCompanionExtensionDir: Mock<() => Promise<CompanionExtensionStatus>>;
   updateLocalGatewaySettings: Mock<(request: UpdateGatewaySettingsRequest) => Promise<LocalGatewayStatus>>;
   listGatewayClients: Mock<() => Promise<GatewayClient[]>>;
   createGatewayClient: Mock<(request: CreateGatewayClientRequest) => Promise<IssuedGatewayClient>>;
@@ -46,6 +49,17 @@ export function createGatewayStatus(overrides: Partial<LocalGatewayStatus> = {})
   };
 }
 
+function createCompanionExtensionStatus(
+  overrides: Partial<CompanionExtensionStatus> = {},
+): CompanionExtensionStatus {
+  return {
+    version: "0.6.2",
+    installDir: "/Users/test/Library/Application Support/com.zand.knovum/browser-extension",
+    ready: true,
+    ...overrides,
+  };
+}
+
 export function createGatewayClientFixture(overrides: Partial<GatewayClient> = {}): GatewayClient {
   return {
     id: "client-1",
@@ -65,6 +79,8 @@ export function createGatewayClientFixture(overrides: Partial<GatewayClient> = {
 
 export function resetGatewayOperationDefaults(operations: GatewayOperationMocks): void {
   operations.loadLocalGatewayStatus.mockResolvedValue(createGatewayStatus());
+  operations.loadCompanionExtensionStatus.mockResolvedValue(createCompanionExtensionStatus());
+  operations.openCompanionExtensionDir.mockResolvedValue(createCompanionExtensionStatus());
   operations.updateLocalGatewaySettings.mockResolvedValue(createGatewayStatus());
   operations.listGatewayClients.mockResolvedValue([createGatewayClientFixture()]);
   operations.loadGatewayPairingChallenge.mockResolvedValue(null);

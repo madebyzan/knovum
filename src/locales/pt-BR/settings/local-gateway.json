@@ -14,7 +14,7 @@
     "mcpEndpoint": "Endpoint MCP",
     "bridgeEndpoint": "API Local Bridge",
     "extensionAllowlistLabel": "IDs de extensões de navegador permitidas",
-    "extensionAllowlistDescription": "Apenas as extensões listadas aqui podem chamar a API Local Bridge. Sites comuns e requisições /mcp com Origin são sempre rejeitados.",
+    "extensionAllowlistDescription": "A extensão oficial do Knovum é confiável automaticamente. Adicione aqui apenas IDs de extensões personalizadas ou de terceiros; sites comuns e origens /mcp são sempre recusados.",
     "extensionAllowlistPlaceholder": "Cole o ID de uma extensão Chrome, Edge, Firefox ou Safari",
     "extensionAllowlistAdd": "Adicionar ID",
     "extensionAllowlistRemove": "Remover ID da extensão {id}",
@@ -160,15 +160,6 @@
     "clearAuditTitle": "Limpar registro de acesso?",
     "clearAuditDescription": "Todas as entradas de atividade do gateway local neste dispositivo serão removidas."
   },
-  "toasts": {
-    "settingsSaved": "Configurações do gateway local salvas",
-    "clientCreated": "Cliente criado",
-    "clientUpdated": "Cliente atualizado",
-    "tokenRotated": "Token do cliente rotacionado",
-    "clientRevoked": "Cliente revogado",
-    "pairingCancelled": "Código de pareamento cancelado",
-    "auditCleared": "Registro de acesso limpo"
-  },
   "loadFailed": "Não foi possível carregar o status do gateway local.",
   "validation": {
     "portInvalid": "Informe uma porta numérica.",
@@ -189,5 +180,13 @@
     "queuePosition": "1 de {total}",
     "approveAction": "Autorizar",
     "denyAction": "Negar"
+  },
+  "companionExtension": {
+    "title": "Extensão complementar do Chrome",
+    "description": "Integrada ao Knovum Desktop e sincronizada automaticamente em uma pasta local fixa. Atualizações futuras sobrescrevem os arquivos no local para recarregar sem parear novamente.",
+    "openFolderAction": "Abrir pasta da extensão",
+    "folderLabel": "Pasta gerenciada",
+    "installHint": "Abra as extensões do Chrome, ative o modo do desenvolvedor, carregue a pasta acima uma vez e pareie. Quando o Knovum atualizar, recarregue pela extensão em vez de reinstalar para manter o pareamento.",
+    "unavailableHint": "Arquivos integrados da extensão não encontrados. Em desenvolvimento, execute primeiro pnpm build:browser-extension."
   }
 }

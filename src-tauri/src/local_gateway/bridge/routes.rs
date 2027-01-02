@@ -148,6 +148,7 @@ async fn health_handler(
             "ok": true,
             "product": "Knovum",
             "version": state.version,
+            "companionExtensionVersion": state.version,
             "protocolVersion": BRIDGE_PROTOCOL_VERSION,
         }),
         cors.as_deref(),

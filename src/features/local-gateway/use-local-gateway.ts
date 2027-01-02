@@ -15,12 +15,14 @@ import {
   clearGatewayAuditLog,
   createGatewayClient,
   createGatewayPairingChallenge,
+  loadCompanionExtensionStatus,
   loadGatewayPairingChallenge,
   loadLocalGatewayStatus,
   listGatewayAuditLog,
   listGatewayClients,
   listSelectableGatewaySpaces,
   LOCAL_GATEWAY_QUERY_KEYS,
+  openCompanionExtensionDir,
   revokeGatewayClient,
   rotateGatewayClientToken,
   updateGatewayClient,
@@ -34,6 +36,11 @@ export function useLocalGateway() {
   const statusQuery = useQuery({
     queryKey: LOCAL_GATEWAY_QUERY_KEYS.status,
     queryFn: loadLocalGatewayStatus,
+  });
+
+  const companionExtensionQuery = useQuery({
+    queryKey: LOCAL_GATEWAY_QUERY_KEYS.companionExtension,
+    queryFn: loadCompanionExtensionStatus,
   });
 
   const clientsQuery = useQuery({
@@ -153,7 +160,15 @@ export function useLocalGateway() {
     },
   });
 
+  const openCompanionExtensionMutation = useMutation({
+    mutationFn: () => openCompanionExtensionDir(),
+    onSuccess: (nextStatus) => {
+      queryClient.setQueryData(LOCAL_GATEWAY_QUERY_KEYS.companionExtension, nextStatus);
+    },
+  });
+
   const savingSettings = computed(() => updateSettingsMutation.isPending.value);
+  const openingCompanionExtension = computed(() => openCompanionExtensionMutation.isPending.value);
   const mutatingClient = computed(
     () =>
       createClientMutation.isPending.value ||
@@ -177,6 +192,7 @@ export function useLocalGateway() {
 
   return {
     statusQuery,
+    companionExtensionQuery,
     clientsQuery,
     pairingQuery,
     auditLogQuery,
@@ -185,6 +201,7 @@ export function useLocalGateway() {
     clearLastPairedClient,
     clearExpiredPairing,
     updateSettingsMutation,
+    openCompanionExtensionMutation,
     createClientMutation,
     updateClientMutation,
     rotateTokenMutation,
@@ -193,6 +210,7 @@ export function useLocalGateway() {
     cancelPairingMutation,
     clearAuditMutation,
     savingSettings,
+    openingCompanionExtension,
     mutatingClient,
     mutatingPairing,
     clearingAudit,

@@ -14,7 +14,7 @@
     "mcpEndpoint": "Point de terminaison MCP",
     "bridgeEndpoint": "API Local Bridge",
     "extensionAllowlistLabel": "ID d'extensions navigateur autorisés",
-    "extensionAllowlistDescription": "Seules les extensions listées ici peuvent appeler l'API Local Bridge. Les sites web classiques et les requêtes /mcp avec Origin sont toujours rejetés.",
+    "extensionAllowlistDescription": "L’extension officielle Knovum est approuvée automatiquement. Ajoutez ici uniquement des ID d’extensions personnalisées ou tierces ; les sites web et les origines /mcp sont toujours refusés.",
     "extensionAllowlistPlaceholder": "Collez un ID d'extension Chrome, Edge, Firefox ou Safari",
     "extensionAllowlistAdd": "Ajouter l'ID",
     "extensionAllowlistRemove": "Supprimer l'ID d'extension {id}",
@@ -160,15 +160,6 @@
     "clearAuditTitle": "Vider le journal d'accès ?",
     "clearAuditDescription": "Toutes les entrées d'activité de la passerelle locale seront supprimées de cet appareil."
   },
-  "toasts": {
-    "settingsSaved": "Paramètres de la passerelle locale enregistrés",
-    "clientCreated": "Client créé",
-    "clientUpdated": "Client mis à jour",
-    "tokenRotated": "Jeton client renouvelé",
-    "clientRevoked": "Client révoqué",
-    "pairingCancelled": "Code d'appairage annulé",
-    "auditCleared": "Journal d'accès vidé"
-  },
   "loadFailed": "Impossible de charger l'état de la passerelle locale.",
   "validation": {
     "portInvalid": "Saisissez un numéro de port.",
@@ -189,5 +180,13 @@
     "queuePosition": "1 sur {total}",
     "approveAction": "Autoriser",
     "denyAction": "Refuser"
+  },
+  "companionExtension": {
+    "title": "Extension compagnon Chrome",
+    "description": "Intégrée à Knovum Desktop et synchronisée automatiquement dans un dossier local fixe. Les mises à jour écrasent les fichiers sur place : rechargez l’extension sans refaire l’appairage.",
+    "openFolderAction": "Ouvrir le dossier",
+    "folderLabel": "Dossier géré",
+    "installHint": "Ouvrez les extensions Chrome, activez le mode développeur, chargez le dossier ci-dessus une fois puis appairez. Lors des mises à jour, rechargez simplement l’extension pour conserver l’appairage.",
+    "unavailableHint": "Les fichiers intégrés de l’extension sont absents. En développement, exécutez d’abord pnpm build:browser-extension."
   }
 }

@@ -153,6 +153,13 @@ jobs:
         with:
           pattern: release-*
           path: ${{ runner.temp }}/release-artifacts
+      - name: Build Chrome companion extension archive
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          version="${TAG_NAME#v}"
+          pnpm build:browser-extension \
+            --zip "$RUNNER_TEMP/release-artifacts/browser-extension/Knovum_${version}_chrome-extension.zip"
       - name: Generate structured release notes from merged pull requests
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

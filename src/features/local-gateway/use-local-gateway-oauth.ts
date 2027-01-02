@@ -1,5 +1,4 @@
 import { onScopeDispose, ref } from "vue";
-import { toast } from "vue-sonner";
 
 import { logDesktopError } from "../../foundation/desktop/logger";
 import { formatErrorDiagnostic, getErrorMessage } from "../../foundation/errors/error-format";
@@ -8,6 +7,7 @@ import { createAsyncDisposer } from "../../foundation/lifecycle/async-disposer";
 import { tauriEvents } from "../../shared/contracts/generated/core/tauri-events";
 import type { GatewayAccessLevel } from "../../shared/contracts/generated/settings/GatewayAccessLevel";
 import type { PendingOAuthAuthorization } from "../../shared/contracts/generated/settings/PendingOAuthAuthorization";
+import { toast } from "../../shared/ui/toast";
 import {
   decideOAuthAuthorization,
   type GatewaySpaceOption,

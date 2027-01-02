@@ -319,6 +319,7 @@ pub(super) fn export(config: &Config) -> Result<(), String> {
         crate::local_gateway::contracts::GatewayAuditOutcome::export_all,
         crate::local_gateway::contracts::LocalGatewayChangeKind::export_all,
         crate::local_gateway::contracts::LocalGatewayStatus::export_all,
+        crate::local_gateway::contracts::CompanionExtensionStatus::export_all,
         crate::local_gateway::contracts::UpdateGatewaySettingsRequest::export_all,
         crate::local_gateway::contracts::GatewayClient::export_all,
         crate::local_gateway::contracts::CreateGatewayClientRequest::export_all,

@@ -23,6 +23,9 @@ export interface BridgeStatusReply {
   readonly connected: boolean;
   readonly port: number;
   readonly clientName?: string;
+  readonly extensionVersion?: string;
+  readonly desktopVersion?: string;
+  readonly updateAvailable?: boolean;
 }
 
 export interface BridgeDisconnectReply {

@@ -14,7 +14,7 @@
     "mcpEndpoint": "Точка входа MCP",
     "bridgeEndpoint": "API локального моста",
     "extensionAllowlistLabel": "Разрешённые ID расширений браузера",
-    "extensionAllowlistDescription": "Только указанные здесь расширения могут обращаться к Local Bridge API. Обычные сайты и запросы /mcp с заголовком Origin всегда отклоняются.",
+    "extensionAllowlistDescription": "Официальное расширение Knovum доверяется автоматически. Добавляйте сюда только ID сторонних или собственных расширений; обычные сайты и запросы /mcp с заголовком Origin всегда отклоняются.",
     "extensionAllowlistPlaceholder": "Вставьте ID расширения Chrome, Edge, Firefox или Safari",
     "extensionAllowlistAdd": "Добавить ID",
     "extensionAllowlistRemove": "Удалить ID расширения {id}",
@@ -160,15 +160,6 @@
     "clearAuditTitle": "Очистить журнал доступа?",
     "clearAuditDescription": "Все записи об активности локального шлюза на этом устройстве будут удалены."
   },
-  "toasts": {
-    "settingsSaved": "Настройки локального шлюза сохранены",
-    "clientCreated": "Клиент создан",
-    "clientUpdated": "Клиент обновлён",
-    "tokenRotated": "Токен клиента обновлён",
-    "clientRevoked": "Клиент отозван",
-    "pairingCancelled": "Код привязки отменён",
-    "auditCleared": "Журнал доступа очищен"
-  },
   "loadFailed": "Не удалось загрузить состояние локального шлюза.",
   "validation": {
     "portInvalid": "Введите числовой номер порта.",
@@ -189,5 +180,13 @@
     "queuePosition": "1 из {total}",
     "approveAction": "Разрешить",
     "denyAction": "Отклонить"
+  },
+  "companionExtension": {
+    "title": "Расширение-компаньон для Chrome",
+    "description": "Поставляется вместе с Knovum Desktop и автоматически синхронизируется в постоянную локальную папку. При обновлениях файлы перезаписываются на месте, поэтому сопряжение сохраняется после перезагрузки расширения.",
+    "openFolderAction": "Открыть папку расширения",
+    "folderLabel": "Управляемая папка",
+    "installHint": "Откройте расширения Chrome, включите режим разработчика, загрузите папку выше один раз и выполните сопряжение. При обновлении Knovum просто перезагрузите расширение без переустановки.",
+    "unavailableHint": "Встроенные файлы расширения не найдены. В режиме разработки сначала выполните pnpm build:browser-extension."
   }
 }

@@ -14,7 +14,7 @@
     "mcpEndpoint": "Punto de conexión MCP",
     "bridgeEndpoint": "API Local Bridge",
     "extensionAllowlistLabel": "ID de extensiones de navegador permitidas",
-    "extensionAllowlistDescription": "Solo las extensiones indicadas aquí pueden llamar a la API Local Bridge. Los sitios web normales y las solicitudes /mcp con Origin siempre se rechazan.",
+    "extensionAllowlistDescription": "La extensión oficial de Knovum es de confianza automáticamente. Agrega aquí solo IDs de extensiones propias o de terceros; los sitios web y orígenes /mcp siempre se rechazan.",
     "extensionAllowlistPlaceholder": "Pega un ID de extensión de Chrome, Edge, Firefox o Safari",
     "extensionAllowlistAdd": "Añadir ID",
     "extensionAllowlistRemove": "Eliminar ID de extensión {id}",
@@ -160,15 +160,6 @@
     "clearAuditTitle": "¿Limpiar el registro de acceso?",
     "clearAuditDescription": "Se eliminarán todas las entradas de actividad de la puerta de enlace local en este dispositivo."
   },
-  "toasts": {
-    "settingsSaved": "Configuración de puerta de enlace local guardada",
-    "clientCreated": "Cliente creado",
-    "clientUpdated": "Cliente actualizado",
-    "tokenRotated": "Token del cliente rotado",
-    "clientRevoked": "Cliente revocado",
-    "pairingCancelled": "Código de vinculación cancelado",
-    "auditCleared": "Registro de acceso limpiado"
-  },
   "loadFailed": "No se pudo cargar el estado de la puerta de enlace local.",
   "validation": {
     "portInvalid": "Introduce un número de puerto.",
@@ -189,5 +180,13 @@
     "queuePosition": "1 de {total}",
     "approveAction": "Autorizar",
     "denyAction": "Denegar"
+  },
+  "companionExtension": {
+    "title": "Extensión complementaria de Chrome",
+    "description": "Incluida con Knovum Desktop y sincronizada automáticamente en una carpeta local fija. Las actualizaciones sobrescriben los archivos en su sitio para recargar sin volver a emparejar.",
+    "openFolderAction": "Abrir carpeta de extensión",
+    "folderLabel": "Carpeta administrada",
+    "installHint": "Abre las extensiones de Chrome, activa el modo de desarrollador, carga la carpeta anterior una vez y empareja. Al actualizar Knovum, recarga desde la extensión sin reinstalar para conservar el emparejamiento.",
+    "unavailableHint": "No se encontraron los archivos integrados de la extensión. En desarrollo, ejecuta primero pnpm build:browser-extension."
   }
 }

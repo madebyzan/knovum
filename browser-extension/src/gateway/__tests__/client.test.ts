@@ -4,6 +4,7 @@ import {
   DEFAULT_GATEWAY_PORT,
   GATEWAY_STORAGE_KEY,
   gatewayBase,
+  isNewerVersion,
   isValidGatewayPort,
   loadGatewayConfig,
   pairWithGateway,
@@ -86,5 +87,15 @@ describe("gateway client port & token validation", () => {
       [GATEWAY_STORAGE_KEY]: { gatewayPort: 47821, token: "   " },
     });
     expect(await loadGatewayConfig()).toBeNull();
+  });
+
+  it("compares stable and prerelease semver versions accurately", () => {
+    expect(isNewerVersion("0.6.3", "0.6.2")).toBe(true);
+    expect(isNewerVersion("0.6.2", "0.6.2")).toBe(false);
+    expect(isNewerVersion("0.6.1", "0.6.2")).toBe(false);
+    expect(isNewerVersion("1.0.0", "1.0.0-beta.5")).toBe(true);
+    expect(isNewerVersion("1.0.0-beta.6", "1.0.0-beta.5")).toBe(true);
+    expect(isNewerVersion("1.0.0-beta.5", "1.0.0")).toBe(false);
+    expect(isNewerVersion("invalid", "0.6.2")).toBe(false);
   });
 });

@@ -14,7 +14,7 @@
     "mcpEndpoint": "Endpoint MCP",
     "bridgeEndpoint": "API Local Bridge",
     "extensionAllowlistLabel": "ID estensioni browser consentite",
-    "extensionAllowlistDescription": "Solo le estensioni elencate qui possono chiamare l'API Local Bridge. I normali siti web e le richieste /mcp con Origin vengono sempre respinti.",
+    "extensionAllowlistDescription": "L’estensione ufficiale Knovum è attendibile automaticamente. Aggiungi qui solo ID di estensioni personalizzate o di terze parti; i siti web e le origini /mcp sono sempre rifiutati.",
     "extensionAllowlistPlaceholder": "Incolla un ID estensione Chrome, Edge, Firefox o Safari",
     "extensionAllowlistAdd": "Aggiungi ID",
     "extensionAllowlistRemove": "Rimuovi ID estensione {id}",
@@ -160,15 +160,6 @@
     "clearAuditTitle": "Cancellare il registro accessi?",
     "clearAuditDescription": "Tutte le voci di attività del gateway locale su questo dispositivo verranno rimosse."
   },
-  "toasts": {
-    "settingsSaved": "Impostazioni gateway locale salvate",
-    "clientCreated": "Client creato",
-    "clientUpdated": "Client aggiornato",
-    "tokenRotated": "Token client ruotato",
-    "clientRevoked": "Client revocato",
-    "pairingCancelled": "Codice di associazione annullato",
-    "auditCleared": "Registro accessi cancellato"
-  },
   "loadFailed": "Impossibile caricare lo stato del gateway locale.",
   "validation": {
     "portInvalid": "Inserisci un numero di porta.",
@@ -189,5 +180,13 @@
     "queuePosition": "1 di {total}",
     "approveAction": "Autorizza",
     "denyAction": "Nega"
+  },
+  "companionExtension": {
+    "title": "Estensione companion Chrome",
+    "description": "Inclusa in Knovum Desktop e sincronizzata automaticamente in una cartella locale fissa. Gli aggiornamenti sovrascrivono i file sul posto per ricaricare l’estensione senza ripetere l’associazione.",
+    "openFolderAction": "Apri cartella estensione",
+    "folderLabel": "Cartella gestita",
+    "installHint": "Apri le estensioni di Chrome, attiva la modalità sviluppatore, carica la cartella sopra una volta e associa. Quando Knovum si aggiorna, ricarica dall’estensione invece di reinstallare.",
+    "unavailableHint": "File integrati dell’estensione non trovati. In sviluppo, esegui prima pnpm build:browser-extension."
   }
 }

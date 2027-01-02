@@ -15,6 +15,8 @@ const operations = vi.hoisted(
   () =>
     ({
       loadLocalGatewayStatus: vi.fn<() => Promise<unknown>>(),
+      loadCompanionExtensionStatus: vi.fn<() => Promise<unknown>>(),
+      openCompanionExtensionDir: vi.fn<() => Promise<unknown>>(),
       updateLocalGatewaySettings: vi.fn<() => Promise<unknown>>(),
       listGatewayClients: vi.fn<() => Promise<unknown>>(),
       createGatewayClient: vi.fn<() => Promise<unknown>>(),

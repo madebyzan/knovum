@@ -105,7 +105,11 @@ export async function reportPublishJob(
   }
 }
 
-export async function sendGatewayHeartbeat(config: StoredGatewayConfig): Promise<boolean> {
+export type GatewayHeartbeatResult =
+  | { readonly ok: true; readonly desktopVersion?: string }
+  | { readonly ok: false };
+
+export async function sendGatewayHeartbeat(config: StoredGatewayConfig): Promise<GatewayHeartbeatResult> {
   try {
     const res = await fetch(`${gatewayBase(config.gatewayPort)}/publish/heartbeat`, {
       method: "POST",
@@ -113,9 +117,15 @@ export async function sendGatewayHeartbeat(config: StoredGatewayConfig): Promise
       body: JSON.stringify({ extensionVersion: getExtensionVersion() }),
       signal: AbortSignal.timeout(5_000),
     });
-    return res.ok;
+    if (!res.ok) return { ok: false };
+    const body = (await res.json().catch(() => ({}))) as { companionExtensionVersion?: unknown };
+    const desktopVersion =
+      typeof body.companionExtensionVersion === "string" && body.companionExtensionVersion.trim()
+        ? body.companionExtensionVersion.trim()
+        : undefined;
+    return desktopVersion ? { ok: true, desktopVersion } : { ok: true };
   } catch {
-    return false;
+    return { ok: false };
   }
 }
 

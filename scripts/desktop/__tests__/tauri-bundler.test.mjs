@@ -16,6 +16,10 @@ for (const runtimePlatform of ["macos-arm64", "macos-x64", "windows-x64"]) {
       configuration.bundle.resources["resources/publish-cdp-runner.mjs"],
       "resources/publish-cdp-runner.mjs",
     );
+    assert.equal(
+      configuration.bundle.resources["resources/browser-extension/"],
+      "resources/browser-extension/",
+    );
     if (runtimePlatform.startsWith("macos-")) {
       assert.equal(
         configuration.bundle.macOS.files["Resources/resources/agent-runtime/knovum-agent"],

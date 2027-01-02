@@ -33,6 +33,7 @@ function productionConfiguration(repository, options) {
 function resourceConfiguration(configuration, options) {
   const paths = {
     "resources/agent-plugins/": "resources/agent-plugins/",
+    "resources/browser-extension/": "resources/browser-extension/",
     "resources/sample-space/": "resources/sample-space/",
     "resources/publish-cdp-runner.mjs": "resources/publish-cdp-runner.mjs",
     "resources/inference-runtime/": "resources/inference-runtime/",
@@ -64,6 +65,7 @@ function copyAdjacentResources(repository, sidecars, options) {
   mkdirSync(join(destination, "bundled-runtime"), { recursive: true });
   for (const relativePath of [
     "agent-plugins",
+    "browser-extension",
     "sample-space",
     "inference-runtime",
     "agent-runtime/knovum-agent",

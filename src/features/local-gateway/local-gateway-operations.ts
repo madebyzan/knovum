@@ -1,4 +1,5 @@
 import { invokeCommand } from "../../foundation/ipc/invoke-command";
+import type { CompanionExtensionStatus } from "../../shared/contracts/generated/settings/CompanionExtensionStatus";
 import type { CreateGatewayClientRequest } from "../../shared/contracts/generated/settings/CreateGatewayClientRequest";
 import type { CreatePairingChallengeRequest } from "../../shared/contracts/generated/settings/CreatePairingChallengeRequest";
 import type { DecideOAuthAuthorizationRequest } from "../../shared/contracts/generated/settings/DecideOAuthAuthorizationRequest";
@@ -20,6 +21,7 @@ export interface GatewaySpaceOption {
 
 export const LOCAL_GATEWAY_QUERY_KEYS = {
   status: ["settings", "localGateway", "status"] as const,
+  companionExtension: ["settings", "localGateway", "companionExtension"] as const,
   clients: ["settings", "localGateway", "clients"] as const,
   pairing: ["settings", "localGateway", "pairing"] as const,
   auditLog: ["settings", "localGateway", "auditLog"] as const,
@@ -94,6 +96,14 @@ export function decideOAuthAuthorization(
   return invokeCommand<PendingOAuthAuthorization | null>("plugin:local-gateway|decide_oauth_authorization", {
     request,
   });
+}
+
+export function loadCompanionExtensionStatus(): Promise<CompanionExtensionStatus> {
+  return invokeCommand<CompanionExtensionStatus>("plugin:local-gateway|get_companion_extension_status");
+}
+
+export function openCompanionExtensionDir(): Promise<CompanionExtensionStatus> {
+  return invokeCommand<CompanionExtensionStatus>("plugin:local-gateway|open_companion_extension_dir");
 }
 
 export async function listSelectableGatewaySpaces(): Promise<GatewaySpaceOption[]> {

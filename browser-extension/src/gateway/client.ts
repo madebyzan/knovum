@@ -38,7 +38,61 @@ export function extractHost(url: string): string {
 }
 
 export function getExtensionVersion(): string {
-  return chrome.runtime.getManifest().version;
+  const manifest = chrome.runtime.getManifest();
+  return manifest.version_name?.trim() || manifest.version;
+}
+
+interface ParsedSemver {
+  readonly major: number;
+  readonly minor: number;
+  readonly patch: number;
+  readonly prerelease: readonly (string | number)[];
+}
+
+function parseSemver(raw: string): ParsedSemver | null {
+  const match = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$/u.exec(raw.trim());
+  if (!match) return null;
+  const prerelease = match[4]
+    ? match[4].split(".").map((part) => (/^\d+$/u.test(part) ? Number.parseInt(part, 10) : part))
+    : [];
+  return {
+    major: Number.parseInt(match[1]!, 10),
+    minor: Number.parseInt(match[2]!, 10),
+    patch: Number.parseInt(match[3]!, 10),
+    prerelease,
+  };
+}
+
+function comparePrereleasePart(x: string | number | undefined, y: string | number | undefined): number {
+  if (x === y) return 0;
+  if (x === undefined) return -1;
+  if (y === undefined) return 1;
+  if (typeof x === "number" && typeof y === "number") return x - y;
+  if (typeof x === "number") return -1;
+  if (typeof y === "number") return 1;
+  return x > y ? 1 : -1;
+}
+
+function comparePrerelease(a: readonly (string | number)[], b: readonly (string | number)[]): number {
+  if (a.length === 0 && b.length === 0) return 0;
+  if (a.length === 0) return 1;
+  if (b.length === 0) return -1;
+  const len = Math.max(a.length, b.length);
+  for (let i = 0; i < len; i++) {
+    const diff = comparePrereleasePart(a[i], b[i]);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+/** Returns true when `remote` is strictly newer than `local` according to SemVer precedence. */
+export function isNewerVersion(remote: string, local: string): boolean {
+  const a = parseSemver(remote);
+  const b = parseSemver(local);
+  if (!a || !b) return false;
+  const coreDiff = a.major - b.major || a.minor - b.minor || a.patch - b.patch;
+  if (coreDiff !== 0) return coreDiff > 0;
+  return comparePrerelease(a.prerelease, b.prerelease) > 0;
 }
 
 export async function loadGatewayConfig(): Promise<StoredGatewayConfig | null> {

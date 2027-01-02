@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
     vi.fn<(_event: string, handler: (payload: LocalGatewayChangeEvent) => void) => Promise<() => void>>(),
   logDesktopError: vi.fn<(message: string) => Promise<void>>(),
   loadLocalGatewayStatus: vi.fn<() => Promise<LocalGatewayStatus>>(),
+  loadCompanionExtensionStatus: vi.fn<() => Promise<unknown>>(),
+  openCompanionExtensionDir: vi.fn<() => Promise<unknown>>(),
   listGatewayClients: vi.fn<() => Promise<unknown[]>>(),
   loadGatewayPairingChallenge: vi.fn<() => Promise<null>>(),
   listGatewayAuditLog: vi.fn<() => Promise<unknown[]>>(),
@@ -33,6 +35,8 @@ vi.mock("../local-gateway-operations", async (importOriginal) => {
   return {
     ...actual,
     loadLocalGatewayStatus: mocks.loadLocalGatewayStatus,
+    loadCompanionExtensionStatus: mocks.loadCompanionExtensionStatus,
+    openCompanionExtensionDir: mocks.openCompanionExtensionDir,
     listGatewayClients: mocks.listGatewayClients,
     loadGatewayPairingChallenge: mocks.loadGatewayPairingChallenge,
     listGatewayAuditLog: mocks.listGatewayAuditLog,
@@ -59,6 +63,11 @@ describe("local-gateway event subscription lifecycle", () => {
       lastError: null,
     });
     mocks.listGatewayClients.mockResolvedValue([]);
+    mocks.loadCompanionExtensionStatus.mockResolvedValue({
+      version: "0.6.2",
+      installDir: null,
+      ready: false,
+    });
     mocks.loadGatewayPairingChallenge.mockResolvedValue(null);
     mocks.listGatewayAuditLog.mockResolvedValue([]);
     mocks.listSelectableGatewaySpaces.mockResolvedValue([]);

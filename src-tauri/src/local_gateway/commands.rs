@@ -2,11 +2,12 @@ use tauri::{AppHandle, Manager};
 
 use super::{
     audit::{self, AuditEvent},
+    companion_extension,
     contracts::{
-        CreateGatewayClientRequest, CreatePairingChallengeRequest, GatewayAuditEvent,
-        GatewayAuditOperation, GatewayAuditOutcome, GatewayClient, GatewayClientSurface,
-        IssuedGatewayClient, LocalGatewayStatus, PairingChallenge, UpdateGatewayClientRequest,
-        UpdateGatewaySettingsRequest,
+        CompanionExtensionStatus, CreateGatewayClientRequest, CreatePairingChallengeRequest,
+        GatewayAuditEvent, GatewayAuditOperation, GatewayAuditOutcome, GatewayClient,
+        GatewayClientSurface, IssuedGatewayClient, LocalGatewayStatus, PairingChallenge,
+        UpdateGatewayClientRequest, UpdateGatewaySettingsRequest,
     },
     credentials, database,
     oauth::contracts::{
@@ -169,6 +170,21 @@ pub(super) async fn decide_oauth_authorization(
     )
     .await;
     Ok(info.next_pending)
+}
+
+#[tauri::command]
+pub(super) async fn get_companion_extension_status(
+    app: AppHandle,
+) -> Result<CompanionExtensionStatus, String> {
+    crate::foundation::blocking::run(move || companion_extension::sync_bundled_extension(&app))
+        .await
+}
+
+#[tauri::command]
+pub(super) async fn open_companion_extension_dir(
+    app: AppHandle,
+) -> Result<CompanionExtensionStatus, String> {
+    crate::foundation::blocking::run(move || companion_extension::open_install_dir(&app)).await
 }
 
 fn apply_oauth_decision(

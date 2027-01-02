@@ -61,6 +61,14 @@ export function verifyPackagedResources(resourcesDirectory, repository, context)
   ) {
     throw new Error(`Missing or empty packaged publish CDP runner at ${publishRunnerPath}`);
   }
+  const extensionManifestPath = join(resourcesDirectory, "browser-extension", "manifest.json");
+  if (
+    !existsSync(extensionManifestPath) ||
+    !statSync(extensionManifestPath).isFile() ||
+    statSync(extensionManifestPath).size === 0
+  ) {
+    throw new Error(`Missing or empty packaged browser extension manifest at ${extensionManifestPath}`);
+  }
   verifyResourceManifest(
     join(resourcesDirectory, "inference-runtime"),
     "inference-runtime-manifest.json",

@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Knovum",
-  "version": "0.0.1",
+  "version": "0.6.2",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw2HPKryIPBRnyx1Kw/YFM62mJNVzpJXhwdMHtwt2zQkIRS+m11QKgvGOm0dspLMFT45vYZYs+6E35Bkz+kTM/Ba3STCzVfl0iBW2tudksiBRzE0tWER9G/+ARFd756PnE3AxrQI+wg32UarrZ5mngaqDj/zupbh64XcmAPIOb97k1h5bJU4zt19rc3iVSQ0IIyBa/D75FU1aCfuathGPcuoO14Et5MLO7xFbXdmLonm5wpxo/YV2dGX5sFrXYzqRb/MhG8BDEIYlPM4KmpTzFyPMo0u7TYsLOdxHVnQJQ1Gk/rfkI2JqSfoX9UIyGq826sEyrx0jV7NjNd750wyqmQIDAQAB",
   "description": "Clip webpages, highlights, images, and notes to Knovum Desktop and sync publishing workflows.",
   "icons": {
     "16": "icons/icon-16.png",

@@ -18,6 +18,7 @@ import { buildGatewayEndpoints, DEFAULT_GATEWAY_PORT } from "./local-gateway-val
 import GatewayAuditSection from "./presentation/GatewayAuditSection.vue";
 import GatewayClientDialog from "./presentation/GatewayClientDialog.vue";
 import GatewayClientsSection from "./presentation/GatewayClientsSection.vue";
+import GatewayCompanionExtensionSection from "./presentation/GatewayCompanionExtensionSection.vue";
 import GatewayLoadFailure from "./presentation/GatewayLoadFailure.vue";
 import GatewayPairingDialog from "./presentation/GatewayPairingDialog.vue";
 import GatewayServiceSection from "./presentation/GatewayServiceSection.vue";
@@ -48,6 +49,7 @@ watch(pairingDialogOpen, (isOpen) => {
 });
 
 const status = computed(() => gateway.statusQuery.data.value);
+const companionExtension = computed(() => gateway.companionExtensionQuery.data.value);
 const gatewayRunning = computed(() => Boolean(status.value?.running));
 const clients = computed(() => gateway.clientsQuery.data.value ?? []);
 const auditEntries = computed(() => gateway.auditLogQuery.data.value ?? []);
@@ -173,6 +175,12 @@ async function handleEnableFromPairing() {
         :status="status"
         :busy="gateway.savingSettings.value"
         @save="actions.saveSettings"
+      />
+
+      <GatewayCompanionExtensionSection
+        :extension="companionExtension"
+        :opening="gateway.openingCompanionExtension.value"
+        @open-folder="actions.openCompanionExtensionDir"
       />
 
       <TabsRoot v-model="activeTab" class="space-y-3">

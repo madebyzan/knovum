@@ -3,6 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { i18n } from "../../../foundation/i18n/instance";
+import type { CompanionExtensionStatus } from "../../../shared/contracts/generated/settings/CompanionExtensionStatus";
 import type { DecideOAuthAuthorizationRequest } from "../../../shared/contracts/generated/settings/DecideOAuthAuthorizationRequest";
 import type { GatewayAuditEvent } from "../../../shared/contracts/generated/settings/GatewayAuditEvent";
 import type { GatewayClient } from "../../../shared/contracts/generated/settings/GatewayClient";
@@ -32,6 +33,8 @@ vi.mock("../../../foundation/ipc/listen-event", () => ({
 
 const operations = vi.hoisted(() => ({
   loadLocalGatewayStatus: vi.fn<() => Promise<LocalGatewayStatus>>(),
+  loadCompanionExtensionStatus: vi.fn<() => Promise<CompanionExtensionStatus>>(),
+  openCompanionExtensionDir: vi.fn<() => Promise<CompanionExtensionStatus>>(),
   listGatewayClients: vi.fn<() => Promise<GatewayClient[]>>(),
   loadGatewayPairingChallenge: vi.fn<() => Promise<PairingChallenge | null>>(),
   listGatewayAuditLog: vi.fn<(limit?: number) => Promise<GatewayAuditEvent[]>>(),
@@ -188,6 +191,11 @@ describe("LocalGatewayOAuthHost", () => {
       mcpUrl: "http://127.0.0.1:47821/mcp",
       allowedExtensionIds: [],
       lastError: null,
+    });
+    operations.loadCompanionExtensionStatus.mockResolvedValue({
+      version: "0.6.2",
+      installDir: "/tmp/browser-extension",
+      ready: true,
     });
     operations.listGatewayClients.mockResolvedValue([
       {

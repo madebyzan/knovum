@@ -14,6 +14,8 @@ const operations = vi.hoisted(
   () =>
     ({
       loadLocalGatewayStatus: vi.fn<() => Promise<unknown>>(),
+      loadCompanionExtensionStatus: vi.fn<() => Promise<unknown>>(),
+      openCompanionExtensionDir: vi.fn<() => Promise<unknown>>(),
       updateLocalGatewaySettings: vi.fn<() => Promise<unknown>>(),
       listGatewayClients: vi.fn<() => Promise<unknown>>(),
       createGatewayClient: vi.fn<() => Promise<unknown>>(),
@@ -52,7 +54,15 @@ describe("LocalGatewaySettingsPane connection and status", () => {
 
     expect(wrapper.get('[data-testid="gateway-mcp-url"]').text()).toBe("http://127.0.0.1:47821/mcp");
     expect(wrapper.get('[data-testid="gateway-bridge-url"]').text()).toBe("http://127.0.0.1:47821/api/v1");
+    expect(wrapper.get('[data-testid="gateway-extension-install-dir"]').text()).toContain(
+      "browser-extension",
+    );
     expect(wrapper.find('[data-testid="gateway-client-row-client-1"]').exists()).toBe(true);
+
+    // Opening the managed companion extension directory triggers the backend IPC command.
+    await wrapper.get('[data-testid="gateway-open-extension-dir"]').trigger("click");
+    await flushPromises();
+    expect(operations.openCompanionExtensionDir).toHaveBeenCalledTimes(1);
 
     // Invalid port shows inline error and disables save.
     await wrapper.get('[data-testid="gateway-port-input"]').setValue("80");

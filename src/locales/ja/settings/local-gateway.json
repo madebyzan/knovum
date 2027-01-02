@@ -14,7 +14,7 @@
     "mcpEndpoint": "MCP エンドポイント",
     "bridgeEndpoint": "ローカルブリッジ API",
     "extensionAllowlistLabel": "許可するブラウザ拡張機能 ID",
-    "extensionAllowlistDescription": "ここに登録されたブラウザ拡張機能のみ Local Bridge API を呼び出せます。一般 Web サイトや /mcp への Origin 付きリクエストは常に拒否されます。",
+    "extensionAllowlistDescription": "公式の Knovum ブラウザ拡張機能は自動的に信頼されます。ここではカスタムまたはサードパーティの拡張機能 ID のみを追加してください。通常の Web サイトと /mcp の Origin は常に拒否されます。",
     "extensionAllowlistPlaceholder": "Chrome・Edge・Firefox・Safari の拡張機能 ID を貼り付け",
     "extensionAllowlistAdd": "ID を追加",
     "extensionAllowlistRemove": "拡張機能 ID {id} を削除",
@@ -160,15 +160,6 @@
     "clearAuditTitle": "アクセス履歴をクリアしますか？",
     "clearAuditDescription": "このデバイスに記録されたローカルゲートウェイの履歴がすべて削除されます。"
   },
-  "toasts": {
-    "settingsSaved": "ローカルゲートウェイ設定を保存しました",
-    "clientCreated": "クライアントを作成しました",
-    "clientUpdated": "クライアントを更新しました",
-    "tokenRotated": "トークンを更新しました",
-    "clientRevoked": "クライアントを失効させました",
-    "pairingCancelled": "ペアリングコードをキャンセルしました",
-    "auditCleared": "アクセス履歴をクリアしました"
-  },
   "loadFailed": "ローカルゲートウェイの状態を読み込めませんでした。",
   "validation": {
     "portInvalid": "数値のポート番号を入力してください。",
@@ -189,5 +180,13 @@
     "queuePosition": "1 / {total}",
     "approveAction": "認可する",
     "denyAction": "拒否"
+  },
+  "companionExtension": {
+    "title": "Chrome コンパニオン拡張機能",
+    "description": "Knovum デスクトップに同梱され、ローカルの固定フォルダへ自動同期されます。今後の更新ではファイルを上書き同期するため、拡張機能を再読み込みするだけでペアリングを維持したまま更新できます。",
+    "openFolderAction": "拡張フォルダを開く",
+    "folderLabel": "管理フォルダ",
+    "installHint": "Chrome の拡張機能ページでデベロッパーモードを有効にし、上のフォルダを読み込んで一度ペアリングします。更新時は削除せず拡張機能内の再読み込みを使うとペアリングが保持されます。",
+    "unavailableHint": "同梱の拡張機能ファイルが見つかりません。開発環境では先に pnpm build:browser-extension を実行してください。"
   }
 }

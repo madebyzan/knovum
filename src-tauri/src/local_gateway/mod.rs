@@ -1,6 +1,7 @@
 mod audit;
 mod bridge;
 mod commands;
+mod companion_extension;
 pub(crate) mod contracts;
 mod credentials;
 mod database;
@@ -61,6 +62,8 @@ pub(crate) fn plugin() -> TauriPlugin<Wry> {
             commands::clear_audit_log,
             commands::get_pending_oauth_authorization,
             commands::decide_oauth_authorization,
+            commands::get_companion_extension_status,
+            commands::open_companion_extension_dir,
         ])
         .build()
 }
@@ -69,6 +72,14 @@ pub(crate) fn install(app: &AppHandle) {
     app.manage(LocalGatewayState::default());
     let app_handle = app.clone();
     tauri::async_runtime::spawn(async move {
+        let sync_handle = app_handle.clone();
+        if let Err(error) = crate::foundation::blocking::run(move || {
+            companion_extension::sync_bundled_extension(&sync_handle).map(|_| ())
+        })
+        .await
+        {
+            log::warn!("local_gateway failed to sync bundled companion extension: {error}");
+        }
         let pool = match database::pool(&app_handle).await {
             Ok(pool) => pool,
             Err(error) => {

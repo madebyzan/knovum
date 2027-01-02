@@ -27,6 +27,7 @@ interface ChromeDebuggee {
 
 interface ChromeManifest {
   version: string;
+  version_name?: string;
   name?: string;
 }
 
@@ -35,6 +36,7 @@ declare const chrome: {
     readonly id: string;
     readonly lastError: { message?: string } | undefined;
     getManifest(): ChromeManifest;
+    reload(): void;
     sendMessage<TMessage = unknown, TReply = unknown>(
       message: TMessage,
       callback?: (response: TReply | undefined) => void,

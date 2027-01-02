@@ -2,6 +2,8 @@ import { installCaptureContextMenuListener, syncCaptureContextMenus } from "./ca
 import {
   clearGatewayConfig,
   DEFAULT_GATEWAY_PORT,
+  getExtensionVersion,
+  isNewerVersion,
   loadGatewayConfig,
   pairWithGateway,
   type StoredGatewayConfig,
@@ -130,7 +132,7 @@ async function ensureKeepaliveAlarm(): Promise<void> {
 async function handlePairRequest(port: number, code: string): Promise<BridgePairReply> {
   const result = await pairWithGateway(port, code);
   if (!result.ok) return result;
-  if (await sendGatewayHeartbeat(result.config)) {
+  if ((await sendGatewayHeartbeat(result.config)).ok) {
     void flushPendingPublishReports(result.config).catch(() => undefined);
   }
   ensurePolling();
@@ -141,17 +143,23 @@ async function handlePairRequest(port: number, code: string): Promise<BridgePair
 }
 
 async function handleStatusRequest(): Promise<BridgeStatusReply> {
+  const extensionVersion = getExtensionVersion();
   const config = await loadGatewayConfig();
-  if (!config) return { paired: false, connected: false, port: DEFAULT_GATEWAY_PORT };
-  const connected = await sendGatewayHeartbeat(config);
-  if (connected) {
+  if (!config) return { paired: false, connected: false, port: DEFAULT_GATEWAY_PORT, extensionVersion };
+  const heartbeat = await sendGatewayHeartbeat(config);
+  if (heartbeat.ok) {
     void flushPendingPublishReports(config).catch(() => undefined);
     ensurePolling();
   }
+  const desktopVersion = heartbeat.ok ? heartbeat.desktopVersion : undefined;
+  const updateAvailable = Boolean(desktopVersion && isNewerVersion(desktopVersion, extensionVersion));
   return {
     paired: true,
-    connected,
+    connected: heartbeat.ok,
     port: config.gatewayPort,
+    extensionVersion,
+    ...(desktopVersion ? { desktopVersion } : {}),
+    ...(updateAvailable ? { updateAvailable } : {}),
     ...(config.clientName ? { clientName: config.clientName } : {}),
   };
 }
@@ -181,7 +189,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name !== ALARM_NAME) return;
   void loadGatewayConfig()
     .then(async (cfg) => {
-      if (cfg && (await sendGatewayHeartbeat(cfg))) {
+      if (cfg && (await sendGatewayHeartbeat(cfg)).ok) {
         await flushPendingPublishReports(cfg);
         ensurePolling();
       }

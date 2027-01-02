@@ -14,7 +14,7 @@
     "mcpEndpoint": "MCP 엔드포인트",
     "bridgeEndpoint": "로컬 브리지 API",
     "extensionAllowlistLabel": "허용된 브라우저 확장 ID",
-    "extensionAllowlistDescription": "여기에 등록된 브라우저 확장만 Local Bridge API를 호출할 수 있습니다. 일반 웹사이트와 Origin이 포함된 /mcp 요청은 항상 차단됩니다.",
+    "extensionAllowlistDescription": "공식 Knovum 브라우저 확장 프로그램은 자동으로 신뢰됩니다. 여기에는 사용자 지정 또는 서드파티 확장 ID만 추가하세요. 일반 웹사이트와 /mcp Origin은 항상 거부됩니다.",
     "extensionAllowlistPlaceholder": "Chrome, Edge, Firefox 또는 Safari 확장 ID 입력",
     "extensionAllowlistAdd": "ID 추가",
     "extensionAllowlistRemove": "확장 ID {id} 제거",
@@ -160,15 +160,6 @@
     "clearAuditTitle": "액세스 로그를 지울까요?",
     "clearAuditDescription": "이 기기에 기록된 모든 로컬 게이트웨이 활동 항목이 삭제됩니다."
   },
-  "toasts": {
-    "settingsSaved": "로컬 게이트웨이 설정이 저장되었습니다",
-    "clientCreated": "클라이언트가 생성되었습니다",
-    "clientUpdated": "클라이언트가 업데이트되었습니다",
-    "tokenRotated": "클라이언트 토큰이 교체되었습니다",
-    "clientRevoked": "클라이언트가 철회되었습니다",
-    "pairingCancelled": "페어링 코드가 취소되었습니다",
-    "auditCleared": "액세스 로그가 지워졌습니다"
-  },
   "loadFailed": "로컬 게이트웨이 상태를 불러올 수 없습니다.",
   "validation": {
     "portInvalid": "숫자 포트를 입력하세요.",
@@ -189,5 +180,13 @@
     "queuePosition": "1 / {total}",
     "approveAction": "승인",
     "denyAction": "거부"
+  },
+  "companionExtension": {
+    "title": "Chrome 컴패니언 확장 프로그램",
+    "description": "Knovum 데스크톱에 내장되어 고정된 로컬 폴더로 자동 동기화됩니다. 이후 앱 업데이트 시 파일이 제자리에 덮어쓰이므로 확장 프로그램에서 새로고침만 누르면 다시 페어링할 필요가 없습니다.",
+    "openFolderAction": "확장 폴더 열기",
+    "folderLabel": "고정 폴더",
+    "installHint": "Chrome 확장 프로그램 페이지에서 개발자 모드를 켜고 위 폴더를 한 번 불러온 뒤 페어링하세요. 업데이트 시 삭제하지 말고 확장 내에서 다시 불러오면 페어링이 유지됩니다.",
+    "unavailableHint": "내장된 확장 파일이 없습니다. 개발 환경에서는 먼저 pnpm build:browser-extension 을 실행하세요."
   }
 }
