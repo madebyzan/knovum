@@ -90,12 +90,8 @@ pub fn resolve_collected(root: &Path, relative_path: &str) -> AppResult<PathBuf>
     {
         return Err(AppError::invalid("Invalid Agent artifact path"));
     }
-    let root = root
-        .canonicalize()
-        .map_err(|error| AppError::internal(error.to_string()))?;
-    let candidate = root
-        .join(relative)
-        .canonicalize()
+    let root = dunce::canonicalize(root).map_err(|error| AppError::internal(error.to_string()))?;
+    let candidate = dunce::canonicalize(root.join(relative))
         .map_err(|error| AppError::invalid(error.to_string()))?;
     if !candidate.starts_with(&root) || !candidate.is_file() {
         return Err(AppError::invalid(

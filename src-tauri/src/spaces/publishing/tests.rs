@@ -1058,3 +1058,23 @@ fn publish_records_feed_aggregates_metrics_enforces_space_scope_and_resolves_tit
         "First line of untitled X thread"
     );
 }
+
+#[test]
+fn reddit_compose_url_encodes_crafted_subreddits_as_single_path_segment() {
+    assert_eq!(
+        SocialPlatformId::Reddit.compose_url(None, false),
+        "https://www.reddit.com/submit"
+    );
+    assert_eq!(
+        SocialPlatformId::Reddit.compose_url(Some("r/rust"), false),
+        "https://www.reddit.com/r/rust/submit"
+    );
+    assert_eq!(
+        SocialPlatformId::Reddit.compose_url(Some("rust/../evil?a=1#frag"), false),
+        "https://www.reddit.com/r/rust%2F..%2Fevil%3Fa=1%23frag/submit"
+    );
+    assert_eq!(
+        SocialPlatformId::Reddit.compose_url(Some(".."), false),
+        "https://www.reddit.com/submit"
+    );
+}

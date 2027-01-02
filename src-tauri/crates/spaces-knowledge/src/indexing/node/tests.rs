@@ -33,6 +33,20 @@ fn markdown_offsets_follow_crlf_utf16_positions() {
 }
 
 #[test]
+fn markdown_headings_ignore_hash_comments_inside_fenced_code_blocks() {
+    let data = json!({
+        "kind": "markdown",
+        "knowledgeRevision": "node1:fence",
+        "text": "# Real Heading\n\n```python\n# Not a heading\nprint('ok')\n```\n\n## Second Heading\nbody"
+    });
+    let chunks = derived_chunks(&data).unwrap();
+    assert_eq!(chunks.len(), 2);
+    assert_eq!(chunks[0].metadata["heading"], "Real Heading");
+    assert!(chunks[0].text.contains("# Not a heading"));
+    assert_eq!(chunks[1].metadata["heading"], "Second Heading");
+}
+
+#[test]
 fn image_visual_knowledge_generates_derived_chunk() {
     let data = json!({
         "kind":"image",

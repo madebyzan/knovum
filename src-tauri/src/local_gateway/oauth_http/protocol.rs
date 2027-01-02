@@ -227,7 +227,8 @@ pub(in crate::local_gateway) async fn parse_token_request_params(
         .headers()
         .get(header::CONTENT_TYPE)
         .and_then(|value| value.to_str().ok())
-        .is_some_and(|ct| ct.to_ascii_lowercase().starts_with("application/json"));
+        .and_then(|ct| ct.parse::<mime::Mime>().ok())
+        .is_some_and(|ct| ct.essence_str() == "application/json");
     let bytes = read_bounded_body(request, MAX_OAUTH_BODY_BYTES).await?;
     if is_json {
         let parsed: Value = serde_json::from_slice(&bytes).map_err(|_| StatusCode::BAD_REQUEST)?;

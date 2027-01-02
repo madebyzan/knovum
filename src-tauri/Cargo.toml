@@ -196,7 +196,6 @@ reqwest = { workspace = true }
 zip = { workspace = true }
 encoding_rs = { workspace = true }
 pulldown-cmark = { workspace = true }
-fontdb = { workspace = true }
 futures = { workspace = true }
 
 serde_json = { workspace = true }
@@ -226,7 +225,6 @@ tauri-plugin-notification = "=2.8.1"
 # framework crates default to every class they bind, which would pull UIKit and AppKit image
 # bindings into a macOS-only thumbnail path, so the ones Knovum adds enable only the classes it names.
 [target.'cfg(target_os = "macos")'.dependencies]
-libc = { workspace = true }
 block2 = "0.6.2"
 objc2 = { workspace = true }
 objc2-core-graphics = { version = "=0.3.2", default-features = false, features = [
@@ -287,7 +285,6 @@ quicklook = "0.2.2"
 
 # Windows Shell owns document thumbnails. Opening content to look at uses the associated app.
 [target.'cfg(target_os = "windows")'.dependencies]
-windows-version = { workspace = true }
 windows = { workspace = true, features = [
   "Data_Pdf",
   "Foundation",

@@ -292,7 +292,10 @@ pub(super) fn extract_source_attributions(
         &["contentPreview", "summary", "excerpt", "description"],
     );
 
-    if effective_url.starts_with("http://") || effective_url.starts_with("https://") {
+    if url::Url::parse(effective_url).is_ok_and(|parsed| {
+        matches!(parsed.scheme(), "http" | "https")
+            && parsed.host_str().is_some_and(|host| !host.is_empty())
+    }) {
         citations.push(PublishSourceCitation {
             label: title.to_owned(),
             url: Some(effective_url.to_owned()),

@@ -90,15 +90,12 @@ fn record(root: &Path, producer_id: String, active_paths: &[PathBuf]) -> AppResu
 }
 
 fn relative_paths(root: &Path, paths: &[PathBuf]) -> AppResult<BTreeSet<String>> {
-    let root = root
-        .canonicalize()
-        .map_err(|error| AppError::internal(error.to_string()))?;
+    let root = dunce::canonicalize(root).map_err(|error| AppError::internal(error.to_string()))?;
     paths
         .iter()
         .map(|path| {
-            let path = path
-                .canonicalize()
-                .map_err(|error| AppError::invalid(error.to_string()))?;
+            let path =
+                dunce::canonicalize(path).map_err(|error| AppError::invalid(error.to_string()))?;
             let relative = path
                 .strip_prefix(&root)
                 .map_err(|_| AppError::invalid("Agent output is outside its session workspace"))?;

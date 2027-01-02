@@ -6786,7 +6786,6 @@ dependencies = [
  "cpal",
  "dunce",
  "encoding_rs 0.8.44",
- "fontdb 0.24.0",
  "futures",
  "hex",
  "hound",
@@ -6806,7 +6805,6 @@ dependencies = [
  "knovum-spaces-db",
  "knovum-spaces-knowledge",
  "knovum-sqlite",
- "libc",
  "log",
  "mime",
  "mime_guess",
@@ -6854,7 +6852,6 @@ dependencies = [
  "uuid",
  "walkdir",
  "windows 0.62.2",
- "windows-version 0.100.0",
  "zip 9.3.0",
 ]
 
@@ -7008,7 +7005,6 @@ dependencies = [
  "async-trait",
  "dotenvy",
  "hex",
- "libc",
  "log",
  "schemars 1.2.2",
  "serde",
@@ -7081,7 +7077,6 @@ dependencies = [
  "sha2 0.11.3",
  "tokio",
  "tokio-util",
- "url",
  "uuid",
 ]
 
@@ -7125,7 +7120,6 @@ dependencies = [
  "knovum-foundation",
  "knovum-inference-contracts",
  "knovum-local-resources",
- "log",
  "mime",
  "mime_guess",
  "serde",

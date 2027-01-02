@@ -79,7 +79,10 @@ async fn read(
                 ..
             } if digest.len() == 64 && digest.bytes().all(|byte| byte.is_ascii_hexdigit()) => {}
             PluginSource::Git { url, reference, .. }
-                if url.starts_with("https://") && !reference.is_empty() => {}
+                if url::Url::parse(url).is_ok_and(|parsed| {
+                    parsed.scheme() == "https"
+                        && parsed.host_str().is_some_and(|host| !host.is_empty())
+                }) && !reference.is_empty() => {}
             PluginSource::Directory { path } | PluginSource::Zip { path } => {
                 let MarketplaceSource::Directory { path: root } = source else {
                     return Err("remote-marketplace-cannot-reference-local-files".into());

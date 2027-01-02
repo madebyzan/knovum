@@ -318,23 +318,26 @@ fn parse_status(
 
 pub(crate) fn video_status_url(endpoint: &str, video_id: &str) -> AppResult<reqwest::Url> {
     validate_video_id(video_id)?;
-    let base = validate_endpoint(openai_endpoint(endpoint))?;
-    if base.query().is_some() || base.fragment().is_some() {
+    let mut url = validate_endpoint(openai_endpoint(endpoint))?;
+    if url.query().is_some() || url.fragment().is_some() {
         return Err(AppError::invalid(
             "OpenAI API endpoint cannot contain a query or fragment",
         ));
     }
-    reqwest::Url::parse(&format!(
-        "{}/videos/{video_id}",
-        base.as_str().trim_end_matches('/')
-    ))
-    .map_err(|error| AppError::new(AppErrorCode::InvalidResponse, error.to_string()))
+    url.path_segments_mut()
+        .map_err(|()| AppError::invalid("OpenAI API endpoint cannot be a base URL"))?
+        .pop_if_empty()
+        .extend(["videos", video_id]);
+    Ok(url)
 }
 
 pub(crate) fn video_content_url(endpoint: &str, video_id: &str) -> AppResult<reqwest::Url> {
-    let status = video_status_url(endpoint, video_id)?;
-    reqwest::Url::parse(&format!("{status}/content"))
-        .map_err(|error| AppError::new(AppErrorCode::InvalidResponse, error.to_string()))
+    let mut url = video_status_url(endpoint, video_id)?;
+    url.path_segments_mut()
+        .map_err(|()| AppError::invalid("OpenAI API endpoint cannot be a base URL"))?
+        .pop_if_empty()
+        .push("content");
+    Ok(url)
 }
 
 fn validate_video_id(video_id: &str) -> AppResult<()> {

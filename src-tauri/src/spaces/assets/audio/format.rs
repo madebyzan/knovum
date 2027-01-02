@@ -7,10 +7,11 @@ pub(super) fn validate_container(path: &Path, mime_type: &str) -> Result<(), Str
     let detected = infer::get(&prefix[..read])
         .map(|kind| kind.mime_type())
         .ok_or_else(|| "Audio recording container could not be verified".to_owned())?;
-    let matches = match normalized_mime(mime_type) {
-        "audio/webm" => detected.ends_with("/webm"),
-        "audio/mp4" => detected.contains("mp4") || detected.contains("m4a"),
-        "audio/ogg" => detected.contains("ogg"),
+    let parsed = mime_type.parse::<mime::Mime>().ok();
+    let matches = match parsed.as_ref().map(mime::Mime::essence_str) {
+        Some("audio/webm") => detected.ends_with("/webm"),
+        Some("audio/mp4") => detected.contains("mp4") || detected.contains("m4a"),
+        Some("audio/ogg") => detected.contains("ogg"),
         _ => false,
     };
     matches
@@ -19,14 +20,11 @@ pub(super) fn validate_container(path: &Path, mime_type: &str) -> Result<(), Str
 }
 
 pub(super) fn extension_for_mime(mime_type: &str) -> Result<&'static str, String> {
-    match normalized_mime(mime_type) {
-        "audio/webm" => Ok("weba"),
-        "audio/mp4" => Ok("m4a"),
-        "audio/ogg" => Ok("oga"),
+    let parsed = mime_type.parse::<mime::Mime>().ok();
+    match parsed.as_ref().map(mime::Mime::essence_str) {
+        Some("audio/webm") => Ok("weba"),
+        Some("audio/mp4") => Ok("m4a"),
+        Some("audio/ogg") => Ok("oga"),
         _ => Err("Unsupported audio recording format".to_owned()),
     }
-}
-
-fn normalized_mime(mime_type: &str) -> &str {
-    mime_type.split(';').next().unwrap_or("").trim()
 }

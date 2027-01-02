@@ -1,7 +1,4 @@
-use std::{
-    path::{Path, PathBuf},
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::path::{Path, PathBuf};
 
 use tauri::{AppHandle, Runtime};
 use tokio_util::sync::CancellationToken;
@@ -151,10 +148,9 @@ fn audio_reference(
 }
 
 fn attempt_epoch() -> Result<u64, DictationFailure> {
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_err(|error| DictationFailure::classified("dictation_failed", error.to_string()))?;
-    u64::try_from(now.as_millis())
+    let millis = knovum_foundation::clock::unix_time_millis()
+        .map_err(|error| DictationFailure::classified("dictation_failed", error))?;
+    u64::try_from(millis)
         .map_err(|error| DictationFailure::classified("dictation_failed", error.to_string()))
 }
 

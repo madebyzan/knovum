@@ -92,11 +92,9 @@ fn finalize_streamed_capture_sync(
     file_name: Option<String>,
 ) -> Result<PreparedCapture, String> {
     let mime = content_type
-        .split(';')
-        .next()
-        .unwrap_or("")
-        .trim()
-        .to_ascii_lowercase();
+        .parse::<mime::Mime>()
+        .map(|parsed| parsed.essence_str().to_owned())
+        .unwrap_or_default();
     let ext = infer_file_extension(&streamed.head_bytes, &mime, file_name.as_deref());
     let size = streamed.size_bytes;
     let source_revision = format!("sha256:{}", streamed.sha256);
@@ -326,14 +324,7 @@ pub(super) fn pick_title(primary: Option<&str>, secondary: Option<&str>, fallbac
 }
 
 pub(super) fn truncate_utf8(input: &str, max_bytes: usize) -> String {
-    if input.len() <= max_bytes {
-        return input.to_owned();
-    }
-    let mut end = max_bytes;
-    while end > 0 && !input.is_char_boundary(end) {
-        end -= 1;
-    }
-    input[..end].to_owned()
+    input[..input.floor_char_boundary(max_bytes)].to_owned()
 }
 
 /// Resolves the storage extension with binary magic-byte sniffing taking priority over untrusted

@@ -8,23 +8,11 @@ use super::extract::clean_str;
 use crate::spaces::{assets::access, previews};
 
 pub(crate) fn infer_media_mime(path: &Path, fallback: &str) -> String {
-    match path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(str::to_ascii_lowercase)
-        .as_deref()
-    {
-        Some("png") => "image/png".to_owned(),
-        Some("jpg" | "jpeg" | "jfif") => "image/jpeg".to_owned(),
-        Some("webp") => "image/webp".to_owned(),
-        Some("gif") => "image/gif".to_owned(),
-        Some("svg") => "image/svg+xml".to_owned(),
-        Some("mp4" | "m4v") => "video/mp4".to_owned(),
-        Some("mov") => "video/quicktime".to_owned(),
-        Some("webm") => "video/webm".to_owned(),
-        _ if !fallback.is_empty() => fallback.to_owned(),
-        _ => "application/octet-stream".to_owned(),
-    }
+    mime_guess::from_path(path)
+        .first_raw()
+        .map(str::to_owned)
+        .or_else(|| (!fallback.is_empty()).then(|| fallback.to_owned()))
+        .unwrap_or_else(|| "application/octet-stream".to_owned())
 }
 
 fn extract_duration_seconds(data: &Value) -> Option<u64> {

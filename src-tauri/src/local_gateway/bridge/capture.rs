@@ -73,13 +73,11 @@ pub(super) async fn captures_handler(
         },
         None => "application/json".to_owned(),
     };
-    let mime = content_type
-        .split(';')
-        .next()
-        .unwrap_or("")
-        .trim()
-        .to_ascii_lowercase();
-    if mime.starts_with("multipart/") {
+    let parsed_mime = content_type.parse::<mime::Mime>().ok();
+    if parsed_mime
+        .as_ref()
+        .is_some_and(|mime| mime.type_() == mime::MULTIPART)
+    {
         return error_response(
             StatusCode::UNSUPPORTED_MEDIA_TYPE,
             "bridge-unsupported-media-type",
@@ -94,7 +92,10 @@ pub(super) async fn captures_handler(
     };
     let actor_id = format!("local_bridge:{}", client.id);
     let allowed = client.allowed_space_set();
-    let result = if mime == "application/json" {
+    let result = if parsed_mime
+        .as_ref()
+        .is_some_and(|mime| mime.essence_str() == "application/json")
+    {
         let mut payload: CaptureRequest =
             match parse_json_body(request, DEFAULT_MAX_BODY_BYTES).await {
                 Ok(parsed) => parsed,

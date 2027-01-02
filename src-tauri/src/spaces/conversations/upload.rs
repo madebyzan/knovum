@@ -96,7 +96,7 @@ pub(super) fn authorize(app: &tauri::AppHandle, path: &str) -> Result<PathBuf, A
             "conversation-upload-invalid: select a regular file",
         ));
     }
-    let canonical = source.canonicalize().map_err(|error| error.to_string())?;
+    let canonical = dunce::canonicalize(source).map_err(|error| error.to_string())?;
     if !app.fs_scope().is_allowed(&canonical) {
         return Err(AppError::new(
             crate::foundation::app_error::AppErrorCode::ConversationUploadUnauthorized,

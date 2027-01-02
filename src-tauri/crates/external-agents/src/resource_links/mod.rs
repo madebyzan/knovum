@@ -35,9 +35,11 @@ async fn acquire(
             .map_err(|error| error.to_string())?;
         let canonical = tokio::fs::canonicalize(&path)
             .await
+            .map(|resolved| dunce::simplified(&resolved).to_path_buf())
             .map_err(|error| error.to_string())?;
         let root = tokio::fs::canonicalize(workspace)
             .await
+            .map(|resolved| dunce::simplified(&resolved).to_path_buf())
             .map_err(|error| error.to_string())?;
         if !metadata.is_file() || metadata.file_type().is_symlink() || !canonical.starts_with(&root)
         {

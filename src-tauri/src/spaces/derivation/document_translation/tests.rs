@@ -91,11 +91,14 @@ fn splits_long_documents_without_breaking_fenced_code_or_tables() {
     let para = "This is a moderately long paragraph describing architecture. ".repeat(40);
     let table = "| Col A | Col B |\n| --- | --- |\n| 1 | 2 |\n| 3 | 4 |";
     let code = "```ts\nconst x = 1;\n\nconst y = 2;\n```";
-    let doc = format!("# Section 1\n\n{para}\n\n{table}\n\n# Section 2\n\n{para}\n\n{code}");
+    let doc = format!("# Section 1\n\n{para}\n\n{table}\n\n<!-- Page 2 -->\n\n{para}\n\n{code}");
     let segments = split_markdown_segments(&doc);
     assert!(segments.len() >= 2);
     assert!(segments.iter().any(|segment| segment.contains(table)));
     assert!(segments.iter().any(|segment| segment.contains(code)));
+    assert!(segments
+        .iter()
+        .any(|segment| segment.starts_with("<!-- Page 2 -->")));
 }
 
 #[test]

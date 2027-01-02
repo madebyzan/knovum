@@ -159,20 +159,15 @@ pub(super) fn interaction_url(endpoint: &str, id: &str) -> AppResult<reqwest::Ur
             "Gemini returned an invalid interaction id",
         ));
     }
-    let base = validate_endpoint(endpoint)?;
-    if base.query().is_some() || base.fragment().is_some() {
+    let mut url = validate_endpoint(endpoint)?;
+    if url.query().is_some() || url.fragment().is_some() {
         return Err(AppError::invalid(
             "Gemini API endpoint cannot contain a query or fragment",
         ));
     }
-    reqwest::Url::parse(&format!(
-        "{}/interactions/{id}",
-        base.as_str().trim_end_matches('/')
-    ))
-    .map_err(|error| {
-        AppError::new(
-            knovum_foundation::app_error::AppErrorCode::InvalidResponse,
-            error.to_string(),
-        )
-    })
+    url.path_segments_mut()
+        .map_err(|()| AppError::invalid("Gemini API endpoint cannot be a base URL"))?
+        .pop_if_empty()
+        .extend(["interactions", id]);
+    Ok(url)
 }

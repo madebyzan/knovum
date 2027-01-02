@@ -53,15 +53,7 @@ pub(super) fn compute_pkce_challenge(verifier: &str) -> String {
 }
 
 pub(super) fn states_match(expected: &str, actual: &str) -> bool {
-    let (left, right) = (expected.as_bytes(), actual.as_bytes());
-    if left.len() != right.len() {
-        return false;
-    }
-    let diff = left
-        .iter()
-        .zip(right.iter())
-        .fold(0u8, |acc, (&a, &b)| acc | (a ^ b));
-    std::hint::black_box(diff) == 0
+    crate::foundation::local_http::bearer_matches(expected, actual)
 }
 
 pub(super) fn build_desktop_auth_url(

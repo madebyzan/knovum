@@ -1,8 +1,5 @@
 use knovum_ai::local_runtime::compute_budget::ComputeBudget;
-use std::{
-    path::Path,
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::path::Path;
 
 use tauri::ipc::Channel;
 use tokio_util::sync::CancellationToken;
@@ -146,8 +143,6 @@ pub(super) fn audio_reference(wav: &Path) -> Result<AudioFileReference, String> 
 }
 
 fn attempt_epoch() -> Result<u64, String> {
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_err(|error| error.to_string())?;
-    u64::try_from(now.as_millis()).map_err(|error| error.to_string())
+    let millis = knovum_foundation::clock::unix_time_millis()?;
+    u64::try_from(millis).map_err(|error| error.to_string())
 }

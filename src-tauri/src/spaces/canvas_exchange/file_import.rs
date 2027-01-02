@@ -33,7 +33,7 @@ pub(super) async fn import(
     let source = PathBuf::from(&request.source_path);
     let (document, directory, raw) = crate::foundation::blocking::run(move || {
         crate::spaces::assets::authorize_source(&read_app, &source)?;
-        let source = source.canonicalize().map_err(|error| error.to_string())?;
+        let source = dunce::canonicalize(&source).map_err(|error| error.to_string())?;
         if std::fs::metadata(&source)
             .map_err(|error| error.to_string())?
             .len()

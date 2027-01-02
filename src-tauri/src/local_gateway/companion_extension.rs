@@ -6,6 +6,7 @@ use std::{
 
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Manager};
+use walkdir::WalkDir;
 
 use super::contracts::CompanionExtensionStatus;
 
@@ -149,7 +150,7 @@ pub(super) fn sync_directory_in_place(
         for rel in &source_files {
             replace_file_atomically(&source_dir.join(rel), &dest_dir.join(rel))?;
         }
-        remove_obsolete_entries(dest_dir, dest_dir, &expected)?;
+        remove_obsolete_entries(dest_dir, &expected)?;
         write_file_atomically(&stamp_path, format!("{fingerprint}\n").as_bytes())?;
     }
 
@@ -180,31 +181,19 @@ fn write_file_atomically(dst: &Path, bytes: &[u8]) -> Result<(), String> {
 
 fn collect_relative_files(root: &Path) -> Result<Vec<PathBuf>, String> {
     let mut files = Vec::new();
-    collect_relative_files_recursive(root, root, &mut files)?;
-    files.sort();
-    Ok(files)
-}
-
-fn collect_relative_files_recursive(
-    root: &Path,
-    current: &Path,
-    out: &mut Vec<PathBuf>,
-) -> Result<(), String> {
-    for entry in fs::read_dir(current).map_err(|error| error.to_string())? {
+    for entry in WalkDir::new(root).sort_by_file_name() {
         let entry = entry.map_err(|error| error.to_string())?;
-        let path = entry.path();
-        let file_type = entry.file_type().map_err(|error| error.to_string())?;
-        if file_type.is_dir() {
-            collect_relative_files_recursive(root, &path, out)?;
-        } else if file_type.is_file() {
-            let rel = path
+        if entry.file_type().is_file() {
+            let rel = entry
+                .path()
                 .strip_prefix(root)
                 .map_err(|error| error.to_string())?
                 .to_path_buf();
-            out.push(rel);
+            files.push(rel);
         }
     }
-    Ok(())
+    files.sort();
+    Ok(files)
 }
 
 fn compute_tree_fingerprint(root: &Path, rel_files: &[PathBuf]) -> Result<String, String> {
@@ -220,33 +209,18 @@ fn compute_tree_fingerprint(root: &Path, rel_files: &[PathBuf]) -> Result<String
     Ok(hex::encode(hasher.finalize()))
 }
 
-fn remove_obsolete_entries(
-    root: &Path,
-    current: &Path,
-    expected: &BTreeSet<PathBuf>,
-) -> Result<(), String> {
-    for entry in fs::read_dir(current).map_err(|error| error.to_string())? {
+fn remove_obsolete_entries(root: &Path, expected: &BTreeSet<PathBuf>) -> Result<(), String> {
+    for entry in WalkDir::new(root).min_depth(1).contents_first(true) {
         let entry = entry.map_err(|error| error.to_string())?;
         let path = entry.path();
-        let rel = path
-            .strip_prefix(root)
-            .map_err(|error| error.to_string())?
-            .to_path_buf();
+        let rel = path.strip_prefix(root).map_err(|error| error.to_string())?;
         if rel == Path::new(SYNC_STAMP_FILE) {
             continue;
         }
-        let file_type = entry.file_type().map_err(|error| error.to_string())?;
-        if file_type.is_dir() {
-            remove_obsolete_entries(root, &path, expected)?;
-            if fs::read_dir(&path)
-                .map_err(|error| error.to_string())?
-                .next()
-                .is_none()
-            {
-                let _ = fs::remove_dir(&path);
-            }
-        } else if !expected.contains(&rel) {
-            let _ = fs::remove_file(&path);
+        if entry.file_type().is_dir() {
+            let _ = fs::remove_dir(path);
+        } else if !expected.contains(rel) {
+            let _ = fs::remove_file(path);
         }
     }
     Ok(())

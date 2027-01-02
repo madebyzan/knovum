@@ -236,7 +236,8 @@ pub(super) fn device_failed<R: Runtime>(
 }
 
 fn epoch_millis() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |duration| duration.as_millis() as u64)
+    knovum_foundation::clock::unix_time_millis()
+        .ok()
+        .and_then(|millis| u64::try_from(millis).ok())
+        .unwrap_or(0)
 }

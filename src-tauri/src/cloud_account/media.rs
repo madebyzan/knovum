@@ -34,12 +34,13 @@ pub(super) fn validate_temp_media_input(
             "Knovum Cloud temporary media uploads must be between 1 byte and 20 MiB.",
         ));
     }
-    let essence = media_type
-        .split(';')
-        .next()
-        .unwrap_or("")
-        .trim()
-        .to_ascii_lowercase();
+    let parsed = media_type.parse::<mime::Mime>().map_err(|_| {
+        AppError::invalid(format!(
+            "Unsupported Knovum Cloud temporary media type: {}",
+            media_type.trim()
+        ))
+    })?;
+    let essence = parsed.essence_str();
     ALLOWED_TEMP_MEDIA_TYPES
         .iter()
         .copied()

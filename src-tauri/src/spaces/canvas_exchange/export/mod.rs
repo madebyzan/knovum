@@ -41,11 +41,12 @@ pub(super) fn write(app: &AppHandle, request: ExportRequest) -> Result<(), Strin
             _ => None,
         })
         .collect();
-    let parent = destination
-        .parent()
-        .ok_or("JSON Canvas destination has no parent")?
-        .canonicalize()
-        .map_err(|error| error.to_string())?;
+    let parent = dunce::canonicalize(
+        destination
+            .parent()
+            .ok_or("JSON Canvas destination has no parent")?,
+    )
+    .map_err(|error| error.to_string())?;
     let mut seen = HashSet::new();
     let mut plans = Vec::new();
     for resource in &request.resources {

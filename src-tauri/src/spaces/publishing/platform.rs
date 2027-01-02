@@ -85,11 +85,19 @@ impl SocialPlatformId {
             }
             Self::X => "https://x.com/compose/post".to_owned(),
             Self::Linkedin => "https://www.linkedin.com/feed/?shareActive=true".to_owned(),
-            Self::Reddit => match subreddit.map(str::trim).filter(|s| !s.is_empty()) {
-                Some(sub) => format!(
-                    "https://www.reddit.com/r/{}/submit",
-                    sub.trim_start_matches("r/")
-                ),
+            Self::Reddit => match subreddit
+                .map(str::trim)
+                .map(|s| s.trim_start_matches("r/").trim())
+                .filter(|s| !s.is_empty() && !matches!(*s, "." | ".."))
+            {
+                Some(sub) => {
+                    let mut url = url::Url::parse("https://www.reddit.com/")
+                        .expect("static reddit base URL is valid");
+                    if let Ok(mut segments) = url.path_segments_mut() {
+                        segments.clear().extend(["r", sub, "submit"]);
+                    }
+                    url.into()
+                }
                 None => "https://www.reddit.com/submit".to_owned(),
             },
             Self::Youtube => "https://www.youtube.com/upload".to_owned(),
