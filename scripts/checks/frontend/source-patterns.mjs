@@ -37,6 +37,22 @@ const BOUNDARY_RULES = [
     extensions: [".vue"],
     message: "canvas node surfaces must not use floating popover/dialog elevation",
   },
+  {
+    regex: /import\s*\{[^}]*\b(?:Loader|Loader2|LoaderCircle)\b[^}]*\}\s*from\s*["']@lucide\/vue["']/u,
+    message: "raw Lucide spinner icons are forbidden; use UiSpinner from src/shared/ui/UiSpinner.vue",
+  },
+  {
+    regex: /\banimate-pulse\b/u,
+    extensions: [".vue", ".ts"],
+    message:
+      "animate-pulse is forbidden; use UiSkeleton for placeholders, UiActivityMark/UiShimmerText for live work, or ui-live-breathe for live hardware indicators",
+  },
+  {
+    regex: /\bcubic-bezier\(/u,
+    extensions: [".vue", ".ts"],
+    message:
+      "hardcoded cubic-bezier(...) is forbidden; use motion easing tokens from src/styles/tokens.css (--ease-standard, --ease-panel, --ease-loop, --ease-decelerate, --ease-exit)",
+  },
 ];
 
 function maskOrNewline(ch) {
